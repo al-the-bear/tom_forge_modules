@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart';
-import 'package:tom_text_testing/tom_text_testing.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 ForgeConfigurationDescription _description(String id) =>
     ForgeConfigurationDescription(

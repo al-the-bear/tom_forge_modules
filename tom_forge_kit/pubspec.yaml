@@ -36,8 +36,8 @@ dependencies:
 
 dev_dependencies:
   # The texts of the test fixtures, mounted under scopes (PackageTexts).
-  tom_text_testing:
-    path: ../../core/tom_text_testing
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   flutter_test:
     sdk: flutter
   # A shared_preferences platform the tests install, to prove that no

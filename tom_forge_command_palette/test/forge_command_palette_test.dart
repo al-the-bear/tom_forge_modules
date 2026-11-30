@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_command_palette/tom_forge_command_palette.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
-import 'package:tom_text_testing/tom_text_testing.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// An editor host that is no layout.
 class _Host implements ForgeEditorHost {

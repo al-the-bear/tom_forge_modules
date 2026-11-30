@@ -9,7 +9,7 @@ import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart'
     show ForgeConfigurationDescription;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
-import 'package:tom_text_testing/tom_text_testing.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 const _run = ForgeText.id('actions.runAction.label');
 
