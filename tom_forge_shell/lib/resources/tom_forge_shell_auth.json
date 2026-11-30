@@ -46,6 +46,286 @@
       "rightPanel": {},
       "bottomPanel": {},
       "statusBarPanel": {}
+    },
+    "actions": {
+      "commandPaletteAction": {},
+      "toggleLeftPanelAction": {},
+      "toggleRightPanelAction": {},
+      "toggleBottomPanelAction": {},
+      "focusSearchAction": {},
+      "focusPanel1Action": {},
+      "focusPanel2Action": {},
+      "focusPanel3Action": {},
+      "focusPanel4Action": {},
+      "saveAllAction": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "focusNextPanelAction": {},
+      "focusPreviousPanelAction": {},
+      "goBackAction": {},
+      "goForwardAction": {},
+      "closeApplicationAction": {},
+      "quitAction": {},
+      "allEditorsAction": {},
+      "findAction": {},
+      "replaceAction": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "openSettingsAction": {
+        "tags": [
+          "admin"
+        ]
+      },
+      "saveAction": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "closeEditorAction": {},
+      "openFolderAction": {}
+    },
+    "editorTabs": {
+      "closeMenuItem": {},
+      "closeOthersMenuItem": {},
+      "closeToRightMenuItem": {},
+      "closeAllMenuItem": {},
+      "editActionBarMenuItem": {
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "menu": {
+      "fileMenuItem": {},
+      "file": {
+        "newFileMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "openFolderMenuItem": {},
+        "saveMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "saveAllMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "closeEditorMenuItem": {},
+        "settingsMenuItem": {
+          "tags": [
+            "admin"
+          ]
+        }
+      },
+      "editMenuItem": {},
+      "edit": {
+        "undoMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "redoMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "cutMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "copyMenuItem": {
+          "tags": [
+            "export"
+          ]
+        },
+        "pasteMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "findMenuItem": {},
+        "replaceMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "viewMenuItem": {},
+      "view": {
+        "commandPaletteMenuItem": {},
+        "toggleLeftPanelMenuItem": {},
+        "toggleRightPanelMenuItem": {},
+        "middlePanel1MenuItem": {},
+        "middlePanel2MenuItem": {},
+        "middlePanel3MenuItem": {},
+        "middlePanel4MenuItem": {},
+        "darkThemeMenuItem": {},
+        "lightThemeMenuItem": {},
+        "systemThemeMenuItem": {},
+        "highContrastMenuItem": {}
+      },
+      "goMenuItem": {},
+      "go": {
+        "backMenuItem": {},
+        "forwardMenuItem": {},
+        "goToFileMenuItem": {},
+        "goToSymbolMenuItem": {},
+        "goToLineMenuItem": {}
+      },
+      "toolsMenuItem": {},
+      "helpMenuItem": {},
+      "help": {
+        "welcomeMenuItem": {},
+        "documentationMenuItem": {},
+        "aboutMenuItem": {}
+      },
+      "tools": {
+        "noToolsMenuItem": {}
+      },
+      "about": {
+        "aboutDialog": {}
+      }
+    },
+    "common": {
+      "okButton": {},
+      "cancelButton": {}
+    },
+    "panels": {
+      "deleteTabMenuItem": {
+        "tags": [
+          "destructive"
+        ]
+      },
+      "hideSectionIconButton": {},
+      "addTabIconButton": {},
+      "tabCreation": {
+        "addTabDialog": {},
+        "nameField": {},
+        "addButton": {}
+      },
+      "unpinIconButton": {},
+      "pinIconButton": {},
+      "newTerminalMenuItem": {
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "applications": {
+      "close": {
+        "closeDialog": {},
+        "keepOpenButton": {},
+        "closeAnywayButton": {
+          "tags": [
+            "destructive"
+          ]
+        }
+      },
+      "quit": {
+        "quitDialog": {},
+        "quitAnywayButton": {
+          "tags": [
+            "destructive"
+          ]
+        }
+      }
+    },
+    "editorMenu": {
+      "cutMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "copyMenuItem": {
+        "tags": [
+          "export"
+        ]
+      },
+      "pasteMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "findMenuItem": {},
+      "replaceMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "formatDocumentMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "editActionBarMenuItem": {
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "header": {
+      "goBackIconButton": {},
+      "goForwardIconButton": {},
+      "commandPaletteIconButton": {},
+      "applicationSelect": {},
+      "resetPanelLocationsIconButton": {},
+      "resetPanelSizesIconButton": {}
+    },
+    "find": {
+      "previousMatchIconButton": {},
+      "nextMatchIconButton": {},
+      "hideReplaceButton": {},
+      "showReplaceButton": {},
+      "replaceButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "replaceAllButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "closeIconButton": {}
+    },
+    "unsaved": {
+      "unsavedDialog": {},
+      "dontSaveButton": {
+        "tags": [
+          "destructive"
+        ]
+      },
+      "saveButton": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "toolbar": {
+      "editDialog": {
+        "tags": [
+          "admin"
+        ]
+      },
+      "resetButton": {
+        "tags": [
+          "admin"
+        ]
+      },
+      "saveButton": {
+        "tags": [
+          "admin"
+        ]
+      }
     }
   }
 }

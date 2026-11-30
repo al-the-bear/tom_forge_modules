@@ -9,6 +9,7 @@ import '../defaults/default_layout_controller.dart';
 import '../module/forge_module.dart';
 import '../shell/forge_shell_api.dart';
 import '../shell/forge_shell_components.dart';
+import '../text/forge_shell_scope.dart';
 
 /// The built-in shell module that registers the editor adapters for
 /// known file types (Dart, Markdown, YAML) and provides the forge-level
@@ -34,7 +35,12 @@ import '../shell/forge_shell_components.dart';
 /// module.activate(shellApi);
 /// print(module.supportedExtensions); // {dart, md, markdown, yaml, yml, txt}
 /// ```
-class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
+class TomForgeShellModule extends ForgeModule
+    implements ForgeKitApiProvider, ForgeShellTextScopeOwner {
+  /// The shell's texts are mounted where this module is constructed.
+  @override
+  ForgeTextScope get shellTextScope => textScope;
+
   final List<ForgeEditor> _editors = [];
   final List<ForgeAction> _actions = [];
   final List<ForgeShortcutBinding> _shortcuts = [];
@@ -57,7 +63,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
   ForgeKitApi? get activeKitApi => _shell;
 
   @override
-  String get displayName => 'Tom Forge Editors';
+  String get displayName => textScope.text('module.nameText.label');
 
   /// File extensions handled by this module's built-in editor adapters.
   static const Set<String> supportedExtensions = {
@@ -136,6 +142,11 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
   @override
   List<ForgeShortcutBinding> get shortcuts => List.unmodifiable(_shortcuts);
 
+  /// The context the shell's own shortcuts are listed under. It is the
+  /// key the kit's bindings carry (`ForgeShortcutBinding.context`), not a
+  /// text of the shell.
+  static const String _shortcutContext = 'Shell';
+
   // ── Shell-level actions ──
 
   /// Builds placeholder actions for the 13 shell-level shortcuts.
@@ -144,10 +155,15 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
   /// overrides them with widget-level implementations via
   /// [ForgeActionRegistry.registerAction].
   void _buildShellActions() {
-    void add(String id, String label, ForgeShortcutKey key, {IconData? icon}) {
+    void add(
+      String id,
+      ForgeText title,
+      ForgeShortcutKey key, {
+      IconData? icon,
+    }) {
       final action = ForgeAction(
         id: id,
-        label: label,
+        title: title,
         icon: icon,
         menu: ForgeMenuLocation.commandPalette,
         execute: (_) async {
@@ -160,14 +176,18 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
       );
       _actions.add(action);
       _shortcuts.add(
-        ForgeShortcutBinding(action: action, key: key, context: 'Shell'),
+        ForgeShortcutBinding(
+          action: action,
+          key: key,
+          context: _shortcutContext,
+        ),
       );
     }
 
     // Single command palette action with two shortcut bindings.
     final paletteAction = ForgeAction(
       id: 'forge.commandPalette',
-      label: 'Command Palette',
+      title: const ForgeText.id('actions.commandPaletteAction.label'),
       icon: Icons.terminal,
       menu: ForgeMenuLocation.commandPalette,
       execute: (_) async {
@@ -191,20 +211,20 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
           primaryModifier: true,
           shift: true,
         ),
-        context: 'Shell',
+        context: _shortcutContext,
       ),
     );
     _shortcuts.add(
       ForgeShortcutBinding(
         action: paletteAction,
         key: const ForgeShortcutKey(key: LogicalKeyboardKey.f1),
-        context: 'Shell',
+        context: _shortcutContext,
       ),
     );
 
     add(
       'forge.toggleLeftPanel',
-      'Toggle Left Panel',
+      const ForgeText.id('actions.toggleLeftPanelAction.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.keyL,
         primaryModifier: true,
@@ -213,7 +233,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.toggleRightPanel',
-      'Toggle Right Panel',
+      const ForgeText.id('actions.toggleRightPanelAction.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.keyR,
         primaryModifier: true,
@@ -222,7 +242,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.toggleBottomPanel',
-      'Toggle Bottom Panel',
+      const ForgeText.id('actions.toggleBottomPanelAction.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.keyB,
         primaryModifier: true,
@@ -231,7 +251,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.focusSearch',
-      'Focus Search',
+      const ForgeText.id('actions.focusSearchAction.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.keyF,
         primaryModifier: true,
@@ -240,7 +260,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.focusPanel1',
-      'Focus Panel 1',
+      const ForgeText.id('actions.focusPanel1Action.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.digit1,
         primaryModifier: true,
@@ -249,7 +269,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.focusPanel2',
-      'Focus Panel 2',
+      const ForgeText.id('actions.focusPanel2Action.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.digit2,
         primaryModifier: true,
@@ -258,7 +278,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.focusPanel3',
-      'Focus Panel 3',
+      const ForgeText.id('actions.focusPanel3Action.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.digit3,
         primaryModifier: true,
@@ -267,7 +287,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.focusPanel4',
-      'Focus Panel 4',
+      const ForgeText.id('actions.focusPanel4Action.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.digit4,
         primaryModifier: true,
@@ -276,7 +296,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.saveAll',
-      'Save All',
+      const ForgeText.id('actions.saveAllAction.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.keyS,
         primaryModifier: true,
@@ -285,7 +305,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.focusNextPanel',
-      'Focus Next Panel',
+      const ForgeText.id('actions.focusNextPanelAction.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.bracketRight,
         primaryModifier: true,
@@ -294,7 +314,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     add(
       'forge.focusPreviousPanel',
-      'Focus Previous Panel',
+      const ForgeText.id('actions.focusPreviousPanelAction.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.bracketLeft,
         primaryModifier: true,
@@ -311,7 +331,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     final history = shellApi.navigationHistory;
     void navigate(
       String id,
-      String label,
+      ForgeText title,
       ForgeShortcutKey key,
       IconData icon,
       bool Function() go,
@@ -319,7 +339,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     ) {
       final action = ForgeAction(
         id: id,
-        label: label,
+        title: title,
         icon: icon,
         menu: ForgeMenuLocation.commandPalette,
         execute: (_) async {
@@ -332,13 +352,17 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
       );
       _actions.add(action);
       _shortcuts.add(
-        ForgeShortcutBinding(action: action, key: key, context: 'Shell'),
+        ForgeShortcutBinding(
+          action: action,
+          key: key,
+          context: _shortcutContext,
+        ),
       );
     }
 
     navigate(
       navigateBackActionId,
-      'Go Back',
+      const ForgeText.id('actions.goBackAction.label'),
       const ForgeShortcutKey(key: LogicalKeyboardKey.minus, control: true),
       Icons.arrow_back,
       history.goBack,
@@ -346,7 +370,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     );
     navigate(
       navigateForwardActionId,
-      'Go Forward',
+      const ForgeText.id('actions.goForwardAction.label'),
       const ForgeShortcutKey(
         key: LogicalKeyboardKey.minus,
         control: true,

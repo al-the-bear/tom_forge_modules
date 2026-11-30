@@ -4,7 +4,10 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
     show ForgeNotPermitted;
 
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
+
 import '../adapters/tom_forge_shell_module.dart';
+import '../text/forge_shell_scope.dart';
 import '../defaults/default_shell_api.dart';
 import '../defaults/default_system_state.dart';
 
@@ -69,149 +72,176 @@ class ForgeMenuBar extends StatelessWidget {
         children: [
           const SizedBox(width: 8),
           _MenuButton(
-            label: 'File',
+            tomId: 'menu.fileMenuItem',
             items: [
               _MenuItem(
                 auth: _auth(_actionFileNew),
-                label: 'New File',
+                tomId: 'menu.file.newFileMenuItem',
                 shortcut: '⌘N',
-                onTap: () =>
-                    _executeActionOrInform(context, _actionFileNew, 'New File'),
+                onTap: () => _executeActionOrInform(
+                  context,
+                  _actionFileNew,
+                  const ForgeText.id('menu.file.newFileMenuItem.label'),
+                ),
               ),
               _MenuItem(
                 auth: _auth(_actionFileOpenFolder),
-                label: 'Open Folder...',
+                tomId: 'menu.file.openFolderMenuItem',
                 shortcut: '⌘O',
                 onTap: () => _executeActionOrInform(
                   context,
                   _actionFileOpenFolder,
-                  'Open Folder',
+                  const ForgeText.id('menu.names.openFolderText.label'),
                 ),
               ),
               const _MenuDivider(),
               _MenuItem(
                 auth: _auth(_actionFileSave),
-                label: 'Save',
+                tomId: 'menu.file.saveMenuItem',
                 shortcut: '⌘S',
-                onTap: () =>
-                    _executeActionOrInform(context, _actionFileSave, 'Save'),
+                onTap: () => _executeActionOrInform(
+                  context,
+                  _actionFileSave,
+                  const ForgeText.id('menu.file.saveMenuItem.label'),
+                ),
               ),
               _MenuItem(
                 auth: _auth(_actionFileSaveAll),
-                label: 'Save All',
+                tomId: 'menu.file.saveAllMenuItem',
                 shortcut: '⇧⌘S',
                 onTap: () => _executeActionOrInform(
                   context,
                   _actionFileSaveAll,
-                  'Save All',
+                  const ForgeText.id('menu.file.saveAllMenuItem.label'),
                 ),
               ),
               const _MenuDivider(),
               _MenuItem(
                 auth: _auth(_actionFileClose),
-                label: 'Close Editor',
+                tomId: 'menu.file.closeEditorMenuItem',
                 shortcut: '⌘W',
                 onTap: () => _executeActionOrInform(
                   context,
                   _actionFileClose,
-                  'Close Editor',
+                  const ForgeText.id('menu.file.closeEditorMenuItem.label'),
                 ),
               ),
               const _MenuDivider(),
               _MenuItem(
-                label: 'Settings...',
+                tomId: 'menu.file.settingsMenuItem',
                 shortcut: '⌘,',
                 onTap:
                     onSettings ??
-                    () => _showNotImplemented(context, 'Settings'),
+                    () => _showNotImplemented(
+                      context,
+                      const ForgeText.id('menu.names.settingsText.label'),
+                    ),
               ),
             ],
             isDark: isDark,
           ),
           _MenuButton(
-            label: 'Edit',
+            tomId: 'menu.editMenuItem',
             items: [
               _MenuItem(
                 auth: _auth(_actionEditUndo),
-                label: 'Undo',
+                tomId: 'menu.edit.undoMenuItem',
                 shortcut: '⌘Z',
-                onTap: () =>
-                    _executeActionOrInform(context, _actionEditUndo, 'Undo'),
+                onTap: () => _executeActionOrInform(
+                  context,
+                  _actionEditUndo,
+                  const ForgeText.id('menu.edit.undoMenuItem.label'),
+                ),
               ),
               _MenuItem(
                 auth: _auth(_actionEditRedo),
-                label: 'Redo',
+                tomId: 'menu.edit.redoMenuItem',
                 shortcut: '⇧⌘Z',
-                onTap: () =>
-                    _executeActionOrInform(context, _actionEditRedo, 'Redo'),
+                onTap: () => _executeActionOrInform(
+                  context,
+                  _actionEditRedo,
+                  const ForgeText.id('menu.edit.redoMenuItem.label'),
+                ),
               ),
               const _MenuDivider(),
               _MenuItem(
                 auth: _auth(_actionEditCut),
-                label: 'Cut',
+                tomId: 'menu.edit.cutMenuItem',
                 shortcut: '⌘X',
-                onTap: () =>
-                    _executeActionOrInform(context, _actionEditCut, 'Cut'),
+                onTap: () => _executeActionOrInform(
+                  context,
+                  _actionEditCut,
+                  const ForgeText.id('menu.edit.cutMenuItem.label'),
+                ),
               ),
               _MenuItem(
                 auth: _auth(_actionEditCopy),
-                label: 'Copy',
+                tomId: 'menu.edit.copyMenuItem',
                 shortcut: '⌘C',
-                onTap: () =>
-                    _executeActionOrInform(context, _actionEditCopy, 'Copy'),
+                onTap: () => _executeActionOrInform(
+                  context,
+                  _actionEditCopy,
+                  const ForgeText.id('menu.edit.copyMenuItem.label'),
+                ),
               ),
               _MenuItem(
                 auth: _auth(_actionEditPaste),
-                label: 'Paste',
+                tomId: 'menu.edit.pasteMenuItem',
                 shortcut: '⌘V',
-                onTap: () =>
-                    _executeActionOrInform(context, _actionEditPaste, 'Paste'),
+                onTap: () => _executeActionOrInform(
+                  context,
+                  _actionEditPaste,
+                  const ForgeText.id('menu.edit.pasteMenuItem.label'),
+                ),
               ),
               const _MenuDivider(),
               _MenuItem(
                 auth: _auth(_actionEditFind),
-                label: 'Find',
+                tomId: 'menu.edit.findMenuItem',
                 shortcut: '⌘F',
-                onTap: () =>
-                    _executeActionOrInform(context, _actionEditFind, 'Find'),
+                onTap: () => _executeActionOrInform(
+                  context,
+                  _actionEditFind,
+                  const ForgeText.id('menu.edit.findMenuItem.label'),
+                ),
               ),
               _MenuItem(
                 auth: _auth(_actionEditReplace),
-                label: 'Replace',
+                tomId: 'menu.edit.replaceMenuItem',
                 shortcut: '⌥⌘F',
                 onTap: () => _executeActionOrInform(
                   context,
                   _actionEditReplace,
-                  'Replace',
+                  const ForgeText.id('menu.edit.replaceMenuItem.label'),
                 ),
               ),
             ],
             isDark: isDark,
           ),
           _MenuButton(
-            label: 'View',
+            tomId: 'menu.viewMenuItem',
             items: [
               _MenuItem(
-                label: 'Command Palette...',
+                tomId: 'menu.view.commandPaletteMenuItem',
                 shortcut: '⌘P',
                 onTap: onCommandPalette,
               ),
               const _MenuDivider(),
               _MenuItem(
-                label: 'Toggle Left Panel',
+                tomId: 'menu.view.toggleLeftPanelMenuItem',
                 shortcut: '⌘L',
                 onTap: () =>
                     shellApi.layout.togglePanel(ForgePanelLocation.left),
               ),
               _MenuItem(
-                label: 'Toggle Right Panel',
+                tomId: 'menu.view.toggleRightPanelMenuItem',
                 shortcut: '⌘R',
                 onTap: () =>
                     shellApi.layout.togglePanel(ForgePanelLocation.right),
               ),
               const _MenuDivider(),
               _MenuItem(
-                label: 'Middle Panel 1',
+                tomId: 'menu.view.middlePanel1MenuItem',
                 shortcut: '⌘1',
                 onTap: () {
                   if (_systemState.middlePanelCount > 0) {
@@ -223,7 +253,7 @@ class ForgeMenuBar extends StatelessWidget {
                 },
               ),
               _MenuItem(
-                label: 'Middle Panel 2',
+                tomId: 'menu.view.middlePanel2MenuItem',
                 shortcut: '⌘2',
                 onTap: () {
                   if (_systemState.middlePanelCount > 1) {
@@ -235,7 +265,7 @@ class ForgeMenuBar extends StatelessWidget {
                 },
               ),
               _MenuItem(
-                label: 'Middle Panel 3',
+                tomId: 'menu.view.middlePanel3MenuItem',
                 shortcut: '⌘3',
                 onTap: () {
                   if (_systemState.middlePanelCount > 2) {
@@ -247,7 +277,7 @@ class ForgeMenuBar extends StatelessWidget {
                 },
               ),
               _MenuItem(
-                label: 'Middle Panel 4',
+                tomId: 'menu.view.middlePanel4MenuItem',
                 shortcut: '⌘4',
                 onTap: () {
                   if (_systemState.middlePanelCount > 3) {
@@ -259,24 +289,24 @@ class ForgeMenuBar extends StatelessWidget {
                 },
               ),
               const _MenuDivider(),
-              _MenuSubHeader(label: 'Appearance'),
+              const _MenuSubHeader(tomId: 'menu.view.appearanceText'),
               _MenuItem(
-                label: 'Dark Theme',
+                tomId: 'menu.view.darkThemeMenuItem',
                 shortcut: currentThemeMode == ThemeMode.dark ? '✓' : '',
                 onTap: () => onThemeModeChanged?.call(ThemeMode.dark),
               ),
               _MenuItem(
-                label: 'Light Theme',
+                tomId: 'menu.view.lightThemeMenuItem',
                 shortcut: currentThemeMode == ThemeMode.light ? '✓' : '',
                 onTap: () => onThemeModeChanged?.call(ThemeMode.light),
               ),
               _MenuItem(
-                label: 'System Theme',
+                tomId: 'menu.view.systemThemeMenuItem',
                 shortcut: currentThemeMode == ThemeMode.system ? '✓' : '',
                 onTap: () => onThemeModeChanged?.call(ThemeMode.system),
               ),
               _MenuItem(
-                label: 'High Contrast',
+                tomId: 'menu.view.highContrastMenuItem',
                 shortcut: highContrast ? '✓' : '',
                 onTap: () => onHighContrastChanged?.call(!highContrast),
               ),
@@ -284,48 +314,66 @@ class ForgeMenuBar extends StatelessWidget {
             isDark: isDark,
           ),
           _MenuButton(
-            label: 'Go',
+            tomId: 'menu.goMenuItem',
             items: [
-              _actionItem('Back', TomForgeShellModule.navigateBackActionId),
               _actionItem(
-                'Forward',
-                TomForgeShellModule.navigateForwardActionId,
+                tomId: 'menu.go.backMenuItem',
+                actionId: TomForgeShellModule.navigateBackActionId,
+              ),
+              _actionItem(
+                tomId: 'menu.go.forwardMenuItem',
+                actionId: TomForgeShellModule.navigateForwardActionId,
               ),
               const _MenuDivider(),
               _MenuItem(
-                label: 'Go to File...',
+                tomId: 'menu.go.goToFileMenuItem',
                 shortcut: '⌘P',
                 onTap: onCommandPalette,
               ),
               _MenuItem(
-                label: 'Go to Symbol...',
-                onTap: () => _showNotImplemented(context, 'Go to Symbol'),
+                tomId: 'menu.go.goToSymbolMenuItem',
+                onTap: () => _showNotImplemented(
+                  context,
+                  const ForgeText.id('menu.names.goToSymbolText.label'),
+                ),
               ),
               _MenuItem(
-                label: 'Go to Line...',
-                onTap: () => _showNotImplemented(context, 'Go to Line'),
+                tomId: 'menu.go.goToLineMenuItem',
+                onTap: () => _showNotImplemented(
+                  context,
+                  const ForgeText.id('menu.names.goToLineText.label'),
+                ),
               ),
             ],
             isDark: isDark,
           ),
           _MenuButton(
-            label: 'Tools',
+            tomId: 'menu.toolsMenuItem',
             items: _buildToolsMenuItems(context),
             isDark: isDark,
           ),
           _MenuButton(
-            label: 'Help',
+            tomId: 'menu.helpMenuItem',
             items: [
               _MenuItem(
-                label: 'Welcome',
-                onTap: () => _showNotImplemented(context, 'Welcome'),
+                tomId: 'menu.help.welcomeMenuItem',
+                onTap: () => _showNotImplemented(
+                  context,
+                  const ForgeText.id('menu.help.welcomeMenuItem.label'),
+                ),
               ),
               _MenuItem(
-                label: 'Documentation',
-                onTap: () => _showNotImplemented(context, 'Documentation'),
+                tomId: 'menu.help.documentationMenuItem',
+                onTap: () => _showNotImplemented(
+                  context,
+                  const ForgeText.id('menu.help.documentationMenuItem.label'),
+                ),
               ),
               const _MenuDivider(),
-              _MenuItem(label: 'About', onTap: () => _showAbout(context)),
+              _MenuItem(
+                tomId: 'menu.help.aboutMenuItem',
+                onTap: () => _showAbout(context),
+              ),
             ],
             isDark: isDark,
           ),
@@ -357,8 +405,11 @@ class ForgeMenuBar extends StatelessWidget {
     if (grouped.isEmpty) {
       return [
         _MenuItem(
-          label: 'No Tools Available',
-          onTap: () => _showNotImplemented(context, 'Tools'),
+          tomId: 'menu.tools.noToolsMenuItem',
+          onTap: () => _showNotImplemented(
+            context,
+            const ForgeText.id('menu.toolsMenuItem.label'),
+          ),
         ),
       ];
     }
@@ -379,8 +430,11 @@ class ForgeMenuBar extends StatelessWidget {
           _MenuItem(
             auth: forgeActionAuth(action),
             label: action.label,
-            onTap: () =>
-                _executeActionOrInform(context, action.id, action.label),
+            onTap: () => _executeActionOrInform(
+              context,
+              action.id,
+              ForgeText.literal(action.label),
+            ),
           ),
         );
       }
@@ -390,10 +444,12 @@ class ForgeMenuBar extends StatelessWidget {
     return items;
   }
 
+  /// Runs [actionId]; when nothing ran, says that [name] (the entry's
+  /// caption) is unavailable.
   void _executeActionOrInform(
     BuildContext context,
     String actionId,
-    String actionName,
+    ForgeText name,
   ) {
     final executed = shellApi.executeAction(actionId);
     if (executed) {
@@ -401,8 +457,13 @@ class ForgeMenuBar extends StatelessWidget {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$actionName is currently unavailable'),
+      TomSnackBar(
+        content: Text(
+          context.shellTextScope.text(
+            'menu.unavailableMessage.text',
+            params: {'name': name},
+          ),
+        ),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -410,32 +471,44 @@ class ForgeMenuBar extends StatelessWidget {
 
   /// A menu entry running the shell action [actionId], showing the key the
   /// shell's table binds it to.
-  _MenuItem _actionItem(String label, String actionId) => _MenuItem(
-    auth: _auth(actionId),
-    label: label,
-    shortcut: shellApi.shortcuts.getBinding(actionId)?.key.toDisplayString(),
-    onTap: () => shellApi.executeAction(actionId),
-  );
+  _MenuItem _actionItem({required String tomId, required String actionId}) =>
+      _MenuItem(
+        auth: _auth(actionId),
+        tomId: tomId,
+        shortcut: shellApi.shortcuts
+            .getBinding(actionId)
+            ?.key
+            .toDisplayString(),
+        onTap: () => shellApi.executeAction(actionId),
+      );
 
-  void _showNotImplemented(BuildContext context, String feature) {
+  void _showNotImplemented(BuildContext context, ForgeText feature) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature: Not implemented yet'),
+      TomSnackBar(
+        content: Text(
+          context.shellTextScope.text(
+            'menu.notImplementedMessage.text',
+            params: {'feature': feature},
+          ),
+        ),
         duration: const Duration(seconds: 2),
       ),
     );
   }
 
   void _showAbout(BuildContext context) {
+    final scope = context.shellScope;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tom Forge'),
-        content: const Text('Visual IDE Shell Framework\nVersion 0.1.0'),
+      builder: (context) => TomAlertDialog(
+        tomId: 'menu.about.aboutDialog',
+        scope: scope,
+        content: TomText(tomId: 'menu.about.descriptionText', scope: scope),
         actions: [
-          TextButton(
+          TomTextButton(
+            tomId: 'common.okButton',
+            scope: scope,
             onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
           ),
         ],
       ),
@@ -444,12 +517,13 @@ class ForgeMenuBar extends StatelessWidget {
 }
 
 class _MenuButton extends StatefulWidget {
-  final String label;
+  /// The id of the menu's title (a `MenuItem` element of the shell).
+  final String tomId;
   final List<_MenuItemBase> items;
   final bool isDark;
 
   const _MenuButton({
-    required this.label,
+    required this.tomId,
     required this.items,
     required this.isDark,
   });
@@ -469,6 +543,8 @@ class _MenuButtonState extends State<_MenuButton> {
     _hideCurrentMenu();
 
     final overlay = Overlay.of(context);
+    // The overlay is above the scaffold: the shell's scope goes with it.
+    final textScope = context.shellTextScope;
     final renderBox = context.findRenderObject() as RenderBox;
     final position = renderBox.localToGlobal(Offset.zero);
 
@@ -476,6 +552,7 @@ class _MenuButtonState extends State<_MenuButton> {
       builder: (context) => _MenuOverlay(
         position: Offset(position.dx, position.dy + 28),
         items: widget.items,
+        textScope: textScope,
         isDark: widget.isDark,
         onDismiss: _hideMenu,
       ),
@@ -538,8 +615,9 @@ class _MenuButtonState extends State<_MenuButton> {
           color: isActive
               ? (widget.isDark ? Colors.grey[600] : Colors.grey[300])
               : null,
-          child: Text(
-            widget.label,
+          child: TomText(
+            tomId: widget.tomId,
+            scope: context.shellScope,
             style: TextStyle(
               color: widget.isDark ? Colors.white : Colors.black87,
               fontSize: 13,
@@ -553,10 +631,13 @@ class _MenuButtonState extends State<_MenuButton> {
 
 /// [items] without the entries whose action the user may not see, and
 /// without the dividers that would then stand first, last or doubled.
-List<_MenuItemBase> _permittedItems(List<_MenuItemBase> items) {
+List<_MenuItemBase> _permittedItems(
+  List<_MenuItemBase> items,
+  ForgeTextScope textScope,
+) {
   final out = <_MenuItemBase>[];
   for (final item in items) {
-    if (item is _MenuItem && !item.auth.isVisible) continue;
+    if (item is _MenuItem && !item.gradeUnder(textScope).isVisible) continue;
     if (item is _MenuDivider && (out.isEmpty || out.last is _MenuDivider)) {
       continue;
     }
@@ -571,12 +652,16 @@ List<_MenuItemBase> _permittedItems(List<_MenuItemBase> items) {
 class _MenuOverlay extends StatelessWidget {
   final Offset position;
   final List<_MenuItemBase> items;
+
+  /// The shell's text scope, which the entries are read and graded under.
+  final ForgeTextScope textScope;
   final bool isDark;
   final VoidCallback onDismiss;
 
   const _MenuOverlay({
     required this.position,
     required this.items,
+    required this.textScope,
     required this.isDark,
     required this.onDismiss,
   });
@@ -605,7 +690,7 @@ class _MenuOverlay extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
-                children: _permittedItems(items).map((item) {
+                children: _permittedItems(items, textScope).map((item) {
                   if (item is _MenuDivider) {
                     return Divider(
                       height: 1,
@@ -620,8 +705,10 @@ class _MenuOverlay extends StatelessWidget {
                         top: 6,
                         bottom: 2,
                       ),
-                      child: Text(
-                        item.label,
+                      child: _caption(
+                        tomId: item.tomId,
+                        label: item.label,
+                        scope: textScope.scope,
                         style: TextStyle(
                           color: isDark ? Colors.grey[500] : Colors.grey[600],
                           fontSize: 11,
@@ -632,11 +719,14 @@ class _MenuOverlay extends StatelessWidget {
                     );
                   }
                   final menuItem = item as _MenuItem;
-                  final permitted = menuItem.auth.isInteractive;
+                  final permitted = menuItem
+                      .gradeUnder(textScope)
+                      .isInteractive;
                   return ForgeNotPermitted(
                     notPermitted: !permitted,
                     child: _MenuItemWidget(
                       item: menuItem,
+                      scope: textScope.scope,
                       isDark: isDark,
                       onTap: permitted
                           ? () {
@@ -658,6 +748,9 @@ class _MenuOverlay extends StatelessWidget {
 
 class _MenuItemWidget extends StatefulWidget {
   final _MenuItem item;
+
+  /// The shell's scope, which a fixed entry's caption is read under.
+  final TomScope scope;
   final bool isDark;
 
   /// Runs the item; null: the item is drawn greyed out.
@@ -665,6 +758,7 @@ class _MenuItemWidget extends StatefulWidget {
 
   const _MenuItemWidget({
     required this.item,
+    required this.scope,
     required this.isDark,
     required this.onTap,
   });
@@ -692,8 +786,10 @@ class _MenuItemWidgetState extends State<_MenuItemWidget> {
               : null,
           child: Row(
             children: [
-              Text(
-                widget.item.label,
+              _caption(
+                tomId: widget.item.tomId,
+                label: widget.item.label,
+                scope: widget.scope,
                 style: TextStyle(
                   color: widget.onTap == null
                       ? (widget.isDark ? Colors.grey[600] : Colors.grey[500])
@@ -722,8 +818,24 @@ abstract class _MenuItemBase {
   const _MenuItemBase();
 }
 
+/// The caption of a menu entry or sub header: a fixed one of the shell by
+/// its id ([tomId]), one that comes from data (an action's label, a
+/// module's name) as it is ([label]).
+Widget _caption({
+  required String? tomId,
+  required String? label,
+  required TomScope scope,
+  required TextStyle style,
+}) => tomId != null
+    ? TomText(tomId: tomId, scope: scope, style: style)
+    : Text(label ?? '', style: style);
+
 class _MenuItem extends _MenuItemBase {
-  final String label;
+  /// The id of a fixed entry of the shell (a `MenuItem` element).
+  final String? tomId;
+
+  /// The caption of an entry made from data (an action's label).
+  final String? label;
   final String? shortcut;
   final VoidCallback onTap;
 
@@ -733,11 +845,21 @@ class _MenuItem extends _MenuItemBase {
   final TomAuthState auth;
 
   _MenuItem({
-    required this.label,
+    this.tomId,
+    this.label,
     this.shortcut,
     required this.onTap,
     this.auth = TomAuthState.full,
-  }) : super();
+  }) : assert((tomId == null) != (label == null)),
+       super();
+
+  /// The entry's grade: its action's, narrowed by the grade of the entry
+  /// itself under the shell's scope (a fixed entry is an element of the
+  /// shell's package).
+  TomAuthState gradeUnder(ForgeTextScope textScope) {
+    final id = tomId;
+    return id == null ? auth : auth.narrow(textScope.auth(id));
+  }
 }
 
 class _MenuDivider extends _MenuItemBase {
@@ -745,6 +867,12 @@ class _MenuDivider extends _MenuItemBase {
 }
 
 class _MenuSubHeader extends _MenuItemBase {
-  final String label;
-  const _MenuSubHeader({required this.label}) : super();
+  /// The id of a fixed heading of the shell (a `Text` element).
+  final String? tomId;
+
+  /// A heading made from data (a module's name).
+  final String? label;
+  const _MenuSubHeader({this.tomId, this.label})
+    : assert((tomId == null) != (label == null)),
+      super();
 }

@@ -34,6 +34,14 @@ dependencies:
   # modules' configuration descriptions with.
   tom_configuration_ui:
     path: ../tom_configuration_ui
+  # The components the shell's chrome is drawn with: each reads its texts
+  # from Tom Core's text resources by its tomId and is graded by Tom Core's
+  # authorization (the workspace guidelines i18n.md and ui_authorization.md).
+  tom_flutter_ui:
+    path: ../../core/tom_flutter_ui
+  # TomScope, which the shell hands its components.
+  tom_core_kernel:
+    path: ../../core/tom_core_kernel
   shared_preferences: ^2.2.0
 
 dev_dependencies:

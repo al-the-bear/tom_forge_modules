@@ -22,6 +22,10 @@ void main() {
     tester,
   ) async {
     await prepareSurface(tester);
+    // The application's texts, from its bundle, as `main` installs them.
+    await forgeInstallTextResources(
+      'assets/resources/tom_forge_lite_example_en.json',
+    );
     // The workspace folder: the sample's files in the app's own temporary
     // folder, removed afterwards.
     final folder = Directory.systemTemp.createTempSync('lite_example_');

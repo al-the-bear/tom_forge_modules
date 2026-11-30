@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Loading an application's texts**: `forgeInstallTextResources(asset)`
+  loads the file `buildkit :tom-resources` assembled and installs it as Tom
+  Core's text resources (`forgeInstallTexts` installs a map), and
+  `forgeInScope(scopePath, body)` constructs a module in the (nested) scope
+  the application mounts its package under.
 - **UI authorization of views, editors, settings and notification actions**
   (`forge_element_auth.dart`): the element ids `forgeViewAuthId`,
   `forgeEditorAuthId`, `forgeConfigurationAuthId`, `forgeSettingAuthId`

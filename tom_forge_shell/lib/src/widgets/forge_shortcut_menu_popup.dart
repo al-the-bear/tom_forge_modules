@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
+import '../text/forge_shell_scope.dart';
 
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
@@ -148,8 +150,9 @@ class _ForgeShortcutMenuPopupState extends State<ForgeShortcutMenuPopup>
                     ),
                     const SizedBox(height: 8),
                     // Footer hint.
-                    Text(
-                      'Press key or ESC to cancel',
+                    TomText(
+                      tomId: 'shortcutMenu.hintText',
+                      scope: context.shellScope,
                       style: TextStyle(
                         color: fgColor.withValues(alpha: 0.5),
                         fontSize: 11,

@@ -54,3 +54,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # The assembled text resources and authorization file
+    # (buildkit :tom-resources, from the mounts in buildkit.yaml).
+    - assets/resources/

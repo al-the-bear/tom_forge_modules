@@ -7,7 +7,11 @@
 // (no terminals, files opened as plain text).
 
 import 'dart:async';
+import 'dart:io';
+import 'dart:convert';
 
+import 'package:tom_forge_kit/tom_forge_kit.dart' show forgeInstallTexts;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_dart_editor/tom_forge_dart_editor.dart';
 import 'package:tom_forge_desktop_host/tom_forge_desktop_host.dart';
 import 'package:tom_forge_md_editor/tom_forge_md_editor.dart';
@@ -30,6 +34,23 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
         )
         .mergedWith(forgePlatformSecretComponents)
         .mergedWith(forgeDesktopHostComponents),
+  );
+  // The application's assembled texts (buildkit :tom-resources), installed
+  // before every test as `main` installs them before the first widget. A
+  // suite that constructs the shell's module itself, outside the scope the
+  // application mounts it under, reads the shell's texts at the root too.
+  final texts =
+      jsonDecode(
+            File(
+              'assets/resources/tom_specs_editor_en.json',
+            ).readAsStringSync(),
+          )
+          as Map<String, dynamic>;
+  setUp(
+    () => forgeInstallTexts({
+      ...texts['shell'] as Map<String, dynamic>,
+      ...texts,
+    }),
   );
   await testMain();
 }

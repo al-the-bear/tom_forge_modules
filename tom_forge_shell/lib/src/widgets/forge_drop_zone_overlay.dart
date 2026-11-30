@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
+import '../text/forge_shell_scope.dart';
 
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'forge_drag_data.dart';
@@ -156,7 +158,7 @@ class _EditorDropZoneOverlayState extends State<EditorDropZoneOverlay> {
                     borderColor: validColor,
                     invalidColor: invalidColor,
                     icon: Icons.vertical_split,
-                    label: 'Split Left',
+                    tomId: 'dropZones.splitLeftText',
                     onEnter: () =>
                         setState(() => _hoveredZone = DropPosition.left),
                   ),
@@ -176,7 +178,7 @@ class _EditorDropZoneOverlayState extends State<EditorDropZoneOverlay> {
                     borderColor: validColor,
                     invalidColor: invalidColor,
                     icon: Icons.vertical_split,
-                    label: 'Split Right',
+                    tomId: 'dropZones.splitRightText',
                     onEnter: () =>
                         setState(() => _hoveredZone = DropPosition.right),
                   ),
@@ -195,7 +197,7 @@ class _EditorDropZoneOverlayState extends State<EditorDropZoneOverlay> {
                   borderColor: validColor,
                   invalidColor: invalidColor,
                   icon: Icons.tab,
-                  label: 'Add to Tab Bar',
+                  tomId: 'dropZones.addToTabBarText',
                   onEnter: () =>
                       setState(() => _hoveredZone = DropPosition.center),
                 ),
@@ -215,7 +217,9 @@ class _DropZone extends StatefulWidget {
   final Color borderColor;
   final Color invalidColor;
   final IconData icon;
-  final String label;
+
+  /// The id of the zone's caption (a `Text` element of the shell).
+  final String tomId;
   final VoidCallback onEnter;
 
   const _DropZone({
@@ -225,7 +229,7 @@ class _DropZone extends StatefulWidget {
     required this.borderColor,
     required this.invalidColor,
     required this.icon,
-    required this.label,
+    required this.tomId,
     required this.onEnter,
   });
 
@@ -294,8 +298,9 @@ class _DropZoneState extends State<_DropZone>
                       children: [
                         Icon(widget.icon, size: 28, color: widget.borderColor),
                         const SizedBox(height: 4),
-                        Text(
-                          widget.label,
+                        TomText(
+                          tomId: widget.tomId,
+                          scope: context.shellScope,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurface
                                 .withValues(alpha: 0.7),
@@ -386,14 +391,22 @@ class _EmptyPanelDropTargetState extends State<EmptyPanelDropTarget> {
                       : theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  _isDragOver ? 'Drop here' : 'Drop a tab here',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: _isDragOver
-                        ? theme.colorScheme.onSurface
-                        : theme.colorScheme.onSurfaceVariant,
+                if (_isDragOver)
+                  TomText(
+                    tomId: 'dropZones.dropHereText',
+                    scope: context.shellScope,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  )
+                else
+                  TomText(
+                    tomId: 'dropZones.dropTabText',
+                    scope: context.shellScope,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
               ],
             ),
           ),

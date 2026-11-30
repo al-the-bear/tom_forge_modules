@@ -162,6 +162,7 @@ export 'src/tools/forge_external_tool.dart';
 
 // Texts (the workspace guideline i18n.md)
 export 'src/text/forge_text_scope.dart';
+export 'src/text/forge_text_resources.dart';
 export 'src/text/forge_notification_texts.dart';
 export 'src/text/forge_text_scope_widget.dart';
 export 'src/module/forge_module_actions.dart';

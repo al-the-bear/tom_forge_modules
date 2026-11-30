@@ -98,7 +98,14 @@ Map<String, dynamic> _texts(String side) => {
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    installTexts({'left': _texts('left'), 'right': _texts('right')});
+    // The shell's own texts (its module is constructed at the root scope
+    // here) and the two modules' wordings.
+    installTexts(
+      mergeTexts([
+        PackageTexts.load('tom_forge_shell').mountedAt(''),
+        {'left': _texts('left'), 'right': _texts('right')},
+      ]),
+    );
   });
   tearDown(clearTexts);
 

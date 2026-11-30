@@ -256,15 +256,19 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: ForgeOpenWithDialog(
-            uri: Uri.file('/report.doc'),
-            choices: [
-              choice('rich', TomAuthState.full),
-              choice('raw', TomAuthState.disabled),
-              choice('preview', TomAuthState.read),
-            ],
-            onChoiceSelected: (choice) => picked.add(choice.id),
-            onCancel: () {},
+          // Below the shell's scope, as the scaffold shows it.
+          home: ForgeShellScope(
+            textScope: runInScopePath('shell', ForgeTextScope.new),
+            child: ForgeOpenWithDialog(
+              uri: Uri.file('/report.doc'),
+              choices: [
+                choice('rich', TomAuthState.full),
+                choice('raw', TomAuthState.disabled),
+                choice('preview', TomAuthState.read),
+              ],
+              onChoiceSelected: (choice) => picked.add(choice.id),
+              onCancel: () {},
+            ),
           ),
         ),
       );

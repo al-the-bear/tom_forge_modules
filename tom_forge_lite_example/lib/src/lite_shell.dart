@@ -76,7 +76,8 @@ class LiteForgeShell {
     (shell.systemState as DefaultSystemState).setWorkspaceRootPath(
       workspaceRoot,
     );
-    final shellModule = TomForgeShellModule();
+    // Constructed in the scope its texts are mounted under (buildkit.yaml).
+    final shellModule = forgeInScope('shell', TomForgeShellModule.new);
     shellModule.activate(shell);
     (shell.modules as DefaultModuleRegistry).register(shellModule);
     final explorerModule = forgeFileExplorerModule(

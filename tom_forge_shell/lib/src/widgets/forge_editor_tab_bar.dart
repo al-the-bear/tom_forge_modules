@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
+import '../text/forge_shell_scope.dart';
 
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
@@ -119,7 +121,7 @@ class _ForgeEditorTabBarState extends State<ForgeEditorTabBar> {
     final theme = Theme.of(context);
     return Semantics(
       container: true,
-      label: 'Editor tabs',
+      label: context.shellTextScope.text('editorTabs.tabsMessage.text'),
       child: KeyboardListener(
         focusNode: _focusNode,
         onKeyEvent: _handleKeyEvent,
@@ -274,8 +276,12 @@ class _ForgeEditorTabBarState extends State<ForgeEditorTabBar> {
                           child: Semantics(
                             selected: isActive,
                             hint: isActive
-                                ? 'Active editor tab'
-                                : 'Editor tab',
+                                ? context.shellTextScope.text(
+                                    'editorTabs.activeTabMessage.text',
+                                  )
+                                : context.shellTextScope.text(
+                                    'editorTabs.tabMessage.text',
+                                  ),
                             child: Text(
                               isDirty ? '$title *' : title,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -330,8 +336,9 @@ class _ForgeEditorTabBarState extends State<ForgeEditorTabBar> {
                       _hoveredCloseEditor = null;
                     }
                   }),
-                  child: Tooltip(
-                    message: 'Close',
+                  child: TomTooltip(
+                    tomId: 'editorTabs.closeTooltip',
+                    scope: context.shellScope,
                     child: InkResponse(
                       radius: 14,
                       onTap: () => widget.onClose(editor),
@@ -448,6 +455,8 @@ class _ForgeEditorTabBarState extends State<ForgeEditorTabBar> {
       );
     }
 
+    // The shell's scope, read before the menu's route takes over.
+    final scope = context.shellScope;
     final selected = await showMenu<Object>(
       context: context,
       position: RelativeRect.fromRect(
@@ -455,33 +464,43 @@ class _ForgeEditorTabBarState extends State<ForgeEditorTabBar> {
         Offset.zero & overlay.size,
       ),
       items: [
-        const PopupMenuItem<String>(
+        TomPopupMenuItem<String>(
+          tomId: 'editorTabs.closeMenuItem',
+          scope: scope,
           value: 'close',
-          child: Text('Close'),
+          child: TomText(tomId: 'editorTabs.closeMenuItem', scope: scope),
         ),
-        PopupMenuItem<String>(
+        TomPopupMenuItem<String>(
+          tomId: 'editorTabs.closeOthersMenuItem',
+          scope: scope,
           value: 'closeOthers',
           enabled: hasOthers,
-          child: const Text('Close Others'),
+          child: TomText(tomId: 'editorTabs.closeOthersMenuItem', scope: scope),
         ),
-        PopupMenuItem<String>(
+        TomPopupMenuItem<String>(
+          tomId: 'editorTabs.closeToRightMenuItem',
+          scope: scope,
           value: 'closeToRight',
           enabled: hasToRight,
-          child: const Text('Close to the Right'),
+          child: TomText(tomId: 'editorTabs.closeToRightMenuItem', scope: scope),
         ),
         const PopupMenuDivider(),
-        const PopupMenuItem<String>(
+        TomPopupMenuItem<String>(
+          tomId: 'editorTabs.closeAllMenuItem',
+          scope: scope,
           value: 'closeAll',
-          child: Text('Close All'),
+          child: TomText(tomId: 'editorTabs.closeAllMenuItem', scope: scope),
         ),
         if (openWith != null) ...[
           const PopupMenuDivider(),
           ...forgeContextMenuItems([openWith]),
         ],
         const PopupMenuDivider(),
-        const PopupMenuItem<String>(
+        TomPopupMenuItem<String>(
+          tomId: 'editorTabs.editActionBarMenuItem',
+          scope: scope,
           value: 'editActionBar',
-          child: Text('Edit Action Bar...'),
+          child: TomText(tomId: 'editorTabs.editActionBarMenuItem', scope: scope),
         ),
       ],
     );

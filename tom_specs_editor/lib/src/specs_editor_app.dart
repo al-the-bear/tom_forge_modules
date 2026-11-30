@@ -287,6 +287,7 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
     // hosting the structure view as the DocSpecs left panel's "Structure" tab
     // and the agent chat view as the bottom panel's "Chat" tab.
     _shellModule = SpecsShellModule(
+      shellTextScope: forgeInScope('shell', ForgeTextScope.new),
       structureView: _structureModule.structureView,
       chatView: _chatModule.chatView,
       documentEditor: SpecDocumentEditor(controller: _documentController),

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../model/forge_application.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
+import '../text/forge_shell_scope.dart';
 import 'forge_drag_data.dart';
 
 /// Position of vertical icon strip on side panels.
@@ -395,13 +397,16 @@ class _ForgeSidePanelWidgetState extends State<ForgeSidePanelWidget> {
 
     // Delete tab option — only for tabs with no sections.
     if (tab.sections.isEmpty) {
-      items.add(const PopupMenuItem(
+      final scope = context.shellScope;
+      items.add(TomPopupMenuItem(
+        tomId: 'panels.deleteTabMenuItem',
+        scope: scope,
         value: 'delete_tab',
         child: Row(
           children: [
-            Icon(Icons.delete_outline, size: 16),
-            SizedBox(width: 8),
-            Text('Delete Tab'),
+            const Icon(Icons.delete_outline, size: 16),
+            const SizedBox(width: 8),
+            TomText(tomId: 'panels.deleteTabMenuItem', scope: scope),
           ],
         ),
       ));
@@ -423,8 +428,9 @@ class _ForgeSidePanelWidgetState extends State<ForgeSidePanelWidget> {
 
   Widget _buildAddTabButton(BuildContext context) {
     final theme = Theme.of(context);
-    return Tooltip(
-      message: 'Add Tab',
+    return TomTooltip(
+      tomId: 'panels.addTabTooltip',
+      scope: context.shellScope,
       child: InkWell(
         onTap: () => _showAddTabDialog(context),
         child: SizedBox(
@@ -444,7 +450,7 @@ class _ForgeSidePanelWidgetState extends State<ForgeSidePanelWidget> {
   Future<void> _showAddTabDialog(BuildContext context) async {
     final result = await showDialog<PanelTabConfig>(
       context: context,
-      builder: (ctx) => const _AddTabDialog(),
+      builder: ForgeShellScope.keep(context, (ctx) => const _AddTabDialog()),
     );
     if (result != null && mounted) {
       setState(() {
@@ -458,8 +464,9 @@ class _ForgeSidePanelWidgetState extends State<ForgeSidePanelWidget> {
 
   Widget _buildConfigTab(BuildContext context) {
     final theme = Theme.of(context);
-    return Tooltip(
-      message: 'Configuration',
+    return TomTooltip(
+      tomId: 'panels.configurationTooltip',
+      scope: context.shellScope,
       child: InkWell(
         onTap: () {
           setState(() {
@@ -514,8 +521,9 @@ class _ForgeSidePanelWidgetState extends State<ForgeSidePanelWidget> {
         alignment: AlignmentDirectional.topStart,
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: Text(
-            'No tabs available',
+          child: TomText(
+            tomId: 'panels.noTabsText',
+            scope: context.shellScope,
             softWrap: true,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -559,15 +567,7 @@ class _ForgeSidePanelWidgetState extends State<ForgeSidePanelWidget> {
                       )
                     : null,
                 child: Center(
-                  child: Text(
-                    isHovering ? 'Drop here' : 'Drop editors here',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: isHovering ? 0.7 : 0.4),
-                        ),
-                  ),
+                  child: _dropEditorsText(context, isHovering: isHovering),
                 ),
               );
             },
@@ -606,8 +606,9 @@ class _ForgeSidePanelWidgetState extends State<ForgeSidePanelWidget> {
       return builder(context);
     }
     return Center(
-      child: Text(
-        'No configuration panel available',
+      child: TomText(
+        tomId: 'panels.noConfigurationText',
+        scope: context.shellScope,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context)
                   .colorScheme
@@ -1176,29 +1177,17 @@ class _AccordeonSectionHeader extends StatelessWidget {
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                 ),
               // Pin button
-              IconButton(
-                icon: Icon(
-                  isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                  size: 14,
-                ),
-                padding: EdgeInsets.zero,
-                constraints:
-                    const BoxConstraints(minWidth: 24, minHeight: 24),
-                onPressed: onTogglePin,
-                tooltip: isPinned ? 'Unpin' : 'Pin',
-                color: isPinned
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurface.withValues(alpha: 0.4),
-              ),
+              _pinButton(context, isPinned: isPinned, onPressed: onTogglePin),
               // Close/hide button (not shown for single-section tabs)
               if (onClose != null)
-                IconButton(
+                TomIconButton(
+                  tomId: 'panels.hideSectionIconButton',
+                  scope: context.shellScope,
                   icon: const Icon(Icons.close, size: 14),
                   padding: EdgeInsets.zero,
                   constraints:
                       const BoxConstraints(minWidth: 24, minHeight: 24),
                   onPressed: onClose,
-                  tooltip: 'Hide section',
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                 ),
             ],
@@ -1747,19 +1736,7 @@ class _BottomSectionHeader extends StatelessWidget {
                       : forgeNotPermittedTooltip(),
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
               ),
-            IconButton(
-              icon: Icon(
-                isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                size: 14,
-              ),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-              onPressed: onTogglePin,
-              tooltip: isPinned ? 'Unpin' : 'Pin',
-              color: isPinned
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurface.withValues(alpha: 0.4),
-            ),
+            _pinButton(context, isPinned: isPinned, onPressed: onTogglePin),
           ],
         ),
       ),
@@ -2010,7 +1987,7 @@ class _ForgePanelWidgetState extends State<ForgePanelWidget> {
   Future<void> _showAddTabDialog(BuildContext context) async {
     final result = await showDialog<PanelTabConfig>(
       context: context,
-      builder: (ctx) => const _AddTabDialog(),
+      builder: ForgeShellScope.keep(context, (ctx) => const _AddTabDialog()),
     );
     if (result != null && mounted) {
       setState(() {
@@ -2103,10 +2080,11 @@ class _ForgePanelWidgetState extends State<ForgePanelWidget> {
                 ),
               ),
               // Add tab button
-              IconButton(
+              TomIconButton(
+                tomId: 'panels.addTabIconButton',
+                scope: context.shellScope,
                 icon: const Icon(Icons.add, size: 16),
                 onPressed: () => _showAddTabDialog(context),
-                tooltip: 'Add Tab',
               ),
             ],
           ),
@@ -2243,15 +2221,7 @@ class _ForgePanelWidgetState extends State<ForgePanelWidget> {
                       )
                     : null,
                 child: Center(
-                  child: Text(
-                    isHovering ? 'Drop here' : 'Drop editors here',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: isHovering ? 0.7 : 0.4),
-                        ),
-                  ),
+                  child: _dropEditorsText(context, isHovering: isHovering),
                 ),
               );
             },
@@ -2438,8 +2408,9 @@ class _BottomPanelEmptyPlaceholderState
                       : theme.colorScheme.onSurface.withValues(alpha: 0.3),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  'Drop panel here',
+                TomText(
+                  tomId: 'panels.dropPanelText',
+                  scope: context.shellScope,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: isDropTarget
                         ? theme.colorScheme.primary
@@ -2507,25 +2478,29 @@ class _AddTabDialogState extends State<_AddTabDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
-      title: const Text('Add Tab'),
+    final scope = context.shellScope;
+    return TomAlertDialog(
+      tomId: 'panels.tabCreation.addTabDialog',
+      scope: scope,
       content: SizedBox(
         width: 300,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
+            TomTextField(
+              tomId: 'panels.tabCreation.nameField',
+              scope: scope,
               controller: _nameController,
               autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'Tab Name',
-                hintText: 'Enter tab name',
-              ),
               onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 16),
-            Text('Icon', style: theme.textTheme.titleSmall),
+            TomText(
+              tomId: 'panels.tabCreation.iconText',
+              scope: scope,
+              style: theme.textTheme.titleSmall,
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 4,
@@ -2543,13 +2518,15 @@ class _AddTabDialogState extends State<_AddTabDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        TomTextButton(
+          tomId: 'common.cancelButton',
+          scope: scope,
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
         ),
-        FilledButton(
+        TomFilledButton(
+          tomId: 'panels.tabCreation.addButton',
+          scope: scope,
           onPressed: _submit,
-          child: const Text('Add'),
         ),
       ],
     );
@@ -2619,3 +2596,45 @@ bool forgePanelTabNotPermitted(BuildContext context, PanelTabConfig tab) =>
       ).showsContent,
     );
 
+/// The caption of a panel's empty drop target for editors.
+Widget _dropEditorsText(BuildContext context, {required bool isHovering}) {
+  final style = Theme.of(context).textTheme.bodySmall?.copyWith(
+    color: Theme.of(
+      context,
+    ).colorScheme.onSurface.withValues(alpha: isHovering ? 0.7 : 0.4),
+  );
+  return isHovering
+      ? TomText(
+          tomId: 'panels.dropHereText',
+          scope: context.shellScope,
+          style: style,
+        )
+      : TomText(
+          tomId: 'panels.dropEditorsText',
+          scope: context.shellScope,
+          style: style,
+        );
+}
+
+/// The pin button of a section header: pins the section, or unpins it.
+Widget _pinButton(
+  BuildContext context, {
+  required bool isPinned,
+  required VoidCallback? onPressed,
+}) {
+  final theme = Theme.of(context);
+  TomIconButton button({required String tomId}) => TomIconButton(
+    tomId: tomId,
+    scope: context.shellScope,
+    icon: Icon(isPinned ? Icons.push_pin : Icons.push_pin_outlined, size: 14),
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+    onPressed: onPressed,
+    color: isPinned
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurface.withValues(alpha: 0.4),
+  );
+  return isPinned
+      ? button(tomId: 'panels.unpinIconButton')
+      : button(tomId: 'panels.pinIconButton');
+}

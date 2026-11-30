@@ -20,7 +20,10 @@
 // does at start (useForgeDesktopComponents).
 
 import 'dart:async';
+import 'dart:io';
+import 'dart:convert';
 
+import 'package:tom_forge_shell/tom_forge_shell.dart' show forgeInstallTexts;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_ui/tom_forge_ui.dart' show useForgeDesktopComponents;
@@ -40,6 +43,19 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     Uri.parse('${defaultComparator.basedir}flutter_test_config.dart'),
     tolerance: _goldenTolerance,
   );
+  // The panel shell's texts, which every suite that shows the shell needs:
+  // installed before every test at the root scope (a shell module
+  // constructed as it is) and under `shell` (one mounted as an application
+  // mounts it).
+  final shellTexts =
+      (jsonDecode(
+                File(
+                  '../tom_forge_shell/lib/resources/tom_forge_shell_en.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>)['tom_forge_shell']
+          as Map<String, dynamic>;
+  setUp(() => forgeInstallTexts({...shellTexts, 'shell': shellTexts}));
   await testMain();
 }
 

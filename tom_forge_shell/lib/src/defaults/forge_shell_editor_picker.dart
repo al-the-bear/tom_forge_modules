@@ -4,9 +4,9 @@ import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter/material.dart' show Icons;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
-import '../adapters/tom_forge_shell_module.dart';
 import '../components/forge_editor_choice.dart';
 import '../services/forge_preferences_service.dart';
+import '../text/forge_shell_scope.dart';
 import 'default_layout_controller.dart';
 import 'default_shell_api.dart';
 
@@ -57,11 +57,7 @@ class ForgeShellEditorPicker extends ForgeEditorPicker {
   ForgeTextScope scopeOfType(ForgeKitEditorType type) => _shellScope;
 
   ForgeTextScope get _shellScope =>
-      shell.modules.allModules
-          .whereType<TomForgeShellModule>()
-          .firstOrNull
-          ?.textScope ??
-      ForgeTextScope.root;
+      forgeShellTextScopeOf(shell.modules.allModules);
 
   // The shell's plain text editor is an element of the shell's package; an
   // editor already open on the file was graded when it was opened.

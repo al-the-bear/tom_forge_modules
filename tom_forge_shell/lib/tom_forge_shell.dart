@@ -17,6 +17,7 @@ library;
 export 'package:tom_forge_kit/tom_forge_kit.dart';
 
 // ── Components the shell is assembled from ──
+export 'src/text/forge_shell_scope.dart';
 export 'src/shell/forge_shell_components.dart';
 export 'src/shell/forge_tab_editor_host.dart';
 

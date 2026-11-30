@@ -144,6 +144,14 @@ The panel shell's own parts, in `tom_forge_shell_auth.json` under `chrome`:
 | `chrome.leftPanel`, `chrome.rightPanel`, `chrome.bottomPanel` | the side panels | `none` hides the panel; `disabled` and `read` are handed to its views, which narrow by them |
 | `chrome.statusBarPanel` | the status bar | `none` removes it, else inert |
 
+The chrome's own elements are declared beside them: the menu bar's menus and
+entries (`menu.<menu>MenuItem`, `menu.<menu>.<entry>MenuItem`; an entry
+that runs an action is narrowed by the action's grade too), the header's
+buttons (`header.*`), the tab bar's and panels' menu entries and buttons
+(`editorTabs.*`, `panels.*`), the find bar (`find.*`), the dialogs and their
+buttons, and the shell's actions (`actions.<name>Action`). Most are
+`tom_flutter_ui` components and are graded by Tom Core itself.
+
 The shell also declares its plain text editor (`editors.plaintextEditor`) and the tiles and
 settings of its own configuration descriptions. The editor types and external tools an
 application registers with the shell are the application's data: they are graded under the

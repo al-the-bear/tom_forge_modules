@@ -5,6 +5,7 @@ import 'package:tom_forge_shell/tom_forge_shell.dart'
         ForgeApplication,
         ForgeModule,
         ForgeShellApi,
+        ForgeShellTextScopeOwner,
         MiddlePanelConfig,
         MiddleTabConfig,
         PanelConfig,
@@ -39,8 +40,9 @@ import 'placeholder_components.dart';
 /// DocSpecs chat/queue/trail/change-log instances stay DocSpecs-only — wiring
 /// them per-phase needs each app's own model-driven document controller
 /// (OE-24a), or the agent would edit the DocSpecs document from the wrong app.
-class SpecsShellModule extends ForgeModule {
+class SpecsShellModule extends ForgeModule implements ForgeShellTextScopeOwner {
   SpecsShellModule({
+    ForgeTextScope? shellTextScope,
     this.structureView,
     this.chatView,
     this.documentEditor,
@@ -48,7 +50,14 @@ class SpecsShellModule extends ForgeModule {
     this.trailEditor,
     this.navigatorView,
     this.configRailView,
-  });
+  }) : shellTextScope = shellTextScope ?? ForgeTextScope.root;
+
+  /// The scope the application mounts the panel shell's texts under
+  /// (`buildkit.yaml`): the editor registers this module in place of the
+  /// shell's own, so it is the one that says. The root scope when none is
+  /// given.
+  @override
+  final ForgeTextScope shellTextScope;
 
   /// The model-driven document editor (`tom_specs_editor_specification.md`
   /// §13), hosted as the DocSpecs middle "Document" split when provided. Null

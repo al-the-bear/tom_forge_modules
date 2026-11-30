@@ -12,6 +12,7 @@ import 'package:tom_editors_shared/text_types.dart'
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
 import '../configuration/forge_files_tools_configuration.dart';
 import '../configuration/forge_shell_configuration.dart';
 import '../components/forge_editor_choice.dart';
@@ -26,6 +27,7 @@ import '../services/forge_preferences_service.dart';
 import '../shell/forge_layout_controller.dart';
 import '../shell/forge_shell_components.dart';
 import '../shell/forge_status_bar_controller.dart';
+import '../text/forge_shell_scope.dart';
 import 'forge_configuration_panel.dart';
 import 'forge_context_menu.dart';
 import 'forge_drag_data.dart';
@@ -390,17 +392,25 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     if (!mounted) return false;
     final close = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Close ${application.title}?'),
+      builder: (context) => TomAlertDialog(
+        tomId: 'applications.close.closeDialog',
+        scope: _scope,
+        titleText: _shellTextScope.text(
+          'applications.close.closeDialog.title',
+          params: {'name': application.title},
+        ),
+        // The application's own words for why it objects.
         content: Text(reason),
         actions: [
-          TextButton(
+          TomTextButton(
+            tomId: 'applications.close.keepOpenButton',
+            scope: _scope,
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Keep open'),
           ),
-          TextButton(
+          TomTextButton(
+            tomId: 'applications.close.closeAnywayButton',
+            scope: _scope,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Close anyway'),
           ),
         ],
       ),
@@ -417,10 +427,11 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       context: context,
       builder: (context) {
         final theme = Theme.of(context);
-        return AlertDialog(
+        return TomAlertDialog(
           key: const Key('forge-quit-dialog'),
+          tomId: 'applications.quit.quitDialog',
+          scope: _scope,
           scrollable: true,
-          title: const Text('Quit while work is still open?'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,8 +448,17 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                       ),
                       if (objection.reason case final reason?) Text(reason),
                       if (objection.unsavedEditors.isNotEmpty)
-                        Text(
-                          'Unsaved: ${objection.unsavedEditors.map((e) => e.title.value).join(', ')}',
+                        TomText(
+                          tomId: 'applications.quit.unsavedText',
+                          scope: _scope,
+                          text: _shellTextScope.text(
+                            'applications.quit.unsavedText.label',
+                            params: {
+                              'editors': objection.unsavedEditors
+                                  .map((e) => e.title.value)
+                                  .join(', '),
+                            },
+                          ),
                         ),
                     ],
                   ),
@@ -446,15 +466,17 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
             ],
           ),
           actions: [
-            TextButton(
+            TomTextButton(
               key: const Key('forge-quit-cancel'),
+              tomId: 'common.cancelButton',
+              scope: _scope,
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
             ),
-            TextButton(
+            TomTextButton(
               key: const Key('forge-quit-anyway'),
+              tomId: 'applications.quit.quitAnywayButton',
+              scope: _scope,
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Quit anyway'),
             ),
           ],
         );
@@ -499,7 +521,8 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     widget.shell.actionRegistry.registerAction(
       ForgeAction(
         id: 'forge.application.close',
-        label: 'Close Application',
+        title: const ForgeText.id('actions.closeApplicationAction.label'),
+        textResolver: _shellTextScope,
         menu: ForgeMenuLocation.file,
         execute: (_) async {
           final active = widget.shell.applications.active;
@@ -516,7 +539,8 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     widget.shell.actionRegistry.registerAction(
       ForgeAction(
         id: 'forge.application.quit',
-        label: 'Quit',
+        title: const ForgeText.id('actions.quitAction.label'),
+        textResolver: _shellTextScope,
         menu: ForgeMenuLocation.file,
         execute: (_) async {
           await ServicesBinding.instance.exitApplication(
@@ -575,6 +599,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     // Grades are read while the shell builds; a refresh (a sign-in, new
     // roles, a reloaded policy) rebuilds it.
     TomAuthorization.addListener(_authorizationRefreshed);
+    // The wording of what the user may not do, in the shell's words under
+    // the scope the shell is mounted with (also when the application
+    // registers a shell module of its own in place of TomForgeShellModule).
+    _previousNotPermittedTooltip = forgeNotPermittedTooltipText;
+    _previousEditorNotPermitted = forgeEditorNotPermittedMessageText;
+    forgeNotPermittedTooltipText = _notPermittedTooltip;
+    forgeEditorNotPermittedMessageText = _editorNotPermitted;
     // Tom Core's text resources, which the configuration labels resolve
     // through: an empty bundle (every label its fallback) unless the
     // application installed its own.
@@ -682,12 +713,22 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
   /// The text scope the shell's own elements are read and graded under:
   /// the scope the application mounted the shell's module with.
+  String Function()? _previousNotPermittedTooltip;
+  String Function(String name)? _previousEditorNotPermitted;
+
+  String _notPermittedTooltip() =>
+      _shellTextScope.text('actions.notPermittedTooltip.tooltip');
+
+  String _editorNotPermitted(String name) => _shellTextScope.text(
+    'editors.notPermittedMessage.text',
+    params: {'name': name},
+  );
+
+  /// The `TomScope` the shell's `tom_flutter_ui` components are given.
+  TomScope get _scope => _shellTextScope.scope;
+
   ForgeTextScope get _shellTextScope =>
-      widget.shell.modules.allModules
-          .whereType<TomForgeShellModule>()
-          .firstOrNull
-          ?.textScope ??
-      ForgeTextScope.root;
+      forgeShellTextScopeOf(widget.shell.modules.allModules);
 
   void _authorizationRefreshed() {
     if (mounted) setState(() {});
@@ -696,6 +737,12 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   @override
   void dispose() {
     TomAuthorization.removeListener(_authorizationRefreshed);
+    if (forgeNotPermittedTooltipText == _notPermittedTooltip) {
+      forgeNotPermittedTooltipText = _previousNotPermittedTooltip;
+    }
+    if (forgeEditorNotPermittedMessageText == _editorNotPermitted) {
+      forgeEditorNotPermittedMessageText = _previousEditorNotPermitted;
+    }
     HardwareKeyboard.instance.removeHandler(_recordKeyDown);
     _exitListener.dispose();
     _detachApplications(widget.shell);
@@ -788,7 +835,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
               ? filters.expand((f) => f.extensions).toList()
               : null;
           final paths = await widget.shell.components.pickers.pickFiles(
-            title: title ?? 'Open File',
+            title: title ?? _shellTextScope.text('files.openFileDialog.title'),
             allowMultiple: canSelectMany,
             extensions: extensions,
           );
@@ -801,7 +848,8 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           // The caller writes the file; the picker only says where.
           final location = await widget.shell.components.pickers
               .pickSaveLocation(
-                title: title ?? 'Save File',
+                title:
+                    title ?? _shellTextScope.text('files.saveFileDialog.title'),
                 suggestedName: defaultUri?.pathSegments.isNotEmpty == true
                     ? defaultUri!.pathSegments.last
                     : null,
@@ -1009,7 +1057,11 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
         final suffix = entry.key.substring(2);
         final wildcardAction = ForgeAction(
           id: entry.key,
-          label: '$suffix (all editors)',
+          title: ForgeText.id(
+            'actions.allEditorsAction.label',
+            params: {'action': suffix},
+          ),
+          textResolver: _shellTextScope,
           menu: ForgeMenuLocation.commandPalette,
           execute: (_) async => null,
           isEnabled: () => true,
@@ -1151,8 +1203,14 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       if (debugEnabled) {
         debugPrint('[ForgeShellScaffold] restore config failed: $e');
       }
-      widget.shell.notifications.showWarning(
-        'Configuration could not be loaded — using defaults. ($e)',
+      unawaited(
+        widget.shell.notifications.showWarningText(
+          _shellTextScope,
+          ForgeText.id(
+            'configuration.loadFailedMessage.text',
+            params: {'reason': '$e'},
+          ),
+        ),
       );
     }
 
@@ -1570,7 +1628,8 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     widget.shell.actionRegistry.registerAction(
       ForgeAction(
         id: _actionEditorFind,
-        label: 'Find',
+        title: const ForgeText.id('actions.findAction.label'),
+        textResolver: _shellTextScope,
         menu: ForgeMenuLocation.edit,
         execute: (_) async {
           _openFindReplaceBar(showReplaceFields: false);
@@ -1584,7 +1643,8 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     widget.shell.actionRegistry.registerAction(
       ForgeAction(
         id: _actionEditReplace,
-        label: 'Replace',
+        title: const ForgeText.id('actions.replaceAction.label'),
+        textResolver: _shellTextScope,
         menu: ForgeMenuLocation.edit,
         execute: (_) async {
           _openFindReplaceBar(showReplaceFields: true);
@@ -1605,13 +1665,14 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   void _registerShellShortcuts() {
     void overrideAction(
       String id,
-      String label,
+      ForgeText title,
       VoidCallback handler, {
       bool Function()? isEnabled,
     }) {
       final action = ForgeAction(
         id: id,
-        label: label,
+        title: title,
+        textResolver: _shellTextScope,
         menu: ForgeMenuLocation.commandPalette,
         execute: (_) async {
           handler();
@@ -1625,38 +1686,38 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
     overrideAction(
       'forge.commandPalette',
-      'Command Palette',
+      const ForgeText.id('actions.commandPaletteAction.label'),
       _toggleCommandPalette,
     );
     overrideAction(
       'forge.openSettings',
-      'Open Settings',
+      const ForgeText.id('actions.openSettingsAction.label'),
       _openSettings,
     );
     overrideAction(
       'forge.toggleLeftPanel',
-      'Toggle Left Panel',
+      const ForgeText.id('actions.toggleLeftPanelAction.label'),
       () => widget.shell.layout.togglePanel(ForgePanelLocation.left),
     );
     overrideAction(
       'forge.toggleRightPanel',
-      'Toggle Right Panel',
+      const ForgeText.id('actions.toggleRightPanelAction.label'),
       () => widget.shell.layout.togglePanel(ForgePanelLocation.right),
     );
     overrideAction(
       'forge.toggleBottomPanel',
-      'Toggle Bottom Panel',
+      const ForgeText.id('actions.toggleBottomPanelAction.label'),
       () => widget.shell.layout.togglePanel(ForgePanelLocation.bottom),
     );
     overrideAction(
       'forge.focusSearch',
-      'Focus Search',
+      const ForgeText.id('actions.focusSearchAction.label'),
       () => _openFindReplaceBar(showReplaceFields: false),
       isEnabled: () => _canFind,
     );
     overrideAction(
       'forge.focusPanel1',
-      'Focus Panel 1',
+      const ForgeText.id('actions.focusPanel1Action.label'),
       () {
         if ((_layout.middlePanels.value).isNotEmpty) {
           _layout.setActiveMiddlePanelIndex(0);
@@ -1666,7 +1727,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     );
     overrideAction(
       'forge.focusPanel2',
-      'Focus Panel 2',
+      const ForgeText.id('actions.focusPanel2Action.label'),
       () {
         if ((_layout.middlePanels.value).length > 1) {
           _layout.setActiveMiddlePanelIndex(1);
@@ -1676,7 +1737,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     );
     overrideAction(
       'forge.focusPanel3',
-      'Focus Panel 3',
+      const ForgeText.id('actions.focusPanel3Action.label'),
       () {
         if ((_layout.middlePanels.value).length > 2) {
           _layout.setActiveMiddlePanelIndex(2);
@@ -1686,7 +1747,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     );
     overrideAction(
       'forge.focusPanel4',
-      'Focus Panel 4',
+      const ForgeText.id('actions.focusPanel4Action.label'),
       () {
         if ((_layout.middlePanels.value).length > 3) {
           _layout.setActiveMiddlePanelIndex(3);
@@ -1696,17 +1757,17 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     );
     overrideAction(
       'forge.saveAll',
-      'Save All',
+      const ForgeText.id('actions.saveAllAction.label'),
       () => widget.shell.executeAction('file.saveAll'),
     );
     overrideAction(
       'forge.focusNextPanel',
-      'Focus Next Panel',
+      const ForgeText.id('actions.focusNextPanelAction.label'),
       () => widget.systemState.focusNextPanel(),
     );
     overrideAction(
       'forge.focusPreviousPanel',
-      'Focus Previous Panel',
+      const ForgeText.id('actions.focusPreviousPanelAction.label'),
       () => widget.systemState.focusPreviousPanel(),
     );
 
@@ -1715,17 +1776,17 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     // and keyboard shortcuts delegate to (file.save, file.saveAll).
     overrideAction(
       'file.save',
-      'Save',
+      const ForgeText.id('actions.saveAction.label'),
       () => _saveActiveEditor(),
     );
     overrideAction(
       'file.saveAll',
-      'Save All',
+      const ForgeText.id('actions.saveAllAction.label'),
       () => _saveAllDirtyEditors(),
     );
     overrideAction(
       'file.close',
-      'Close Editor',
+      const ForgeText.id('actions.closeEditorAction.label'),
       () {
         final editor = widget.systemState.activeEditor;
         if (editor != null && mounted) {
@@ -1737,7 +1798,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     );
     overrideAction(
       'file.openFolder',
-      'Open Folder...',
+      const ForgeText.id('actions.openFolderAction.label'),
       () {
         // ignore: discarded_futures
         _handleOpenFolder();
@@ -1747,7 +1808,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
   Future<void> _handleOpenFolder() async {
     final result = await widget.shell.components.pickers.pickFolder(
-      title: 'Open Workspace Folder',
+      title: _shellTextScope.text('files.openFolderDialog.title'),
     );
     if (result == null || !mounted) return;
     widget.onOpenFolder?.call(result);
@@ -1830,8 +1891,11 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     }
     final editor = _activeTextEditor;
     if (editor == null) {
-      widget.shell.notifications.showWarning(
-        'Find/Replace is available for text editors only.',
+      unawaited(
+        widget.shell.notifications.showWarningText(
+          _shellTextScope,
+          const ForgeText.id('find.textEditorsOnlyMessage.text'),
+        ),
       );
       return;
     }
@@ -2024,41 +2088,61 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
         .toList(growable: false);
 
     final entries = <PopupMenuEntry<String>>[
-      PopupMenuItem<String>(
+      TomPopupMenuItem<String>(
+        tomId: 'editorMenu.cutMenuItem',
+        scope: _scope,
         value: 'cmd.cut',
         enabled: activeTextEditor != null,
-        child: const Text('Cut'),
+        child: TomText(tomId: 'editorMenu.cutMenuItem', scope: _scope),
       ),
-      PopupMenuItem<String>(
+      TomPopupMenuItem<String>(
+        tomId: 'editorMenu.copyMenuItem',
+        scope: _scope,
         value: 'cmd.copy',
         enabled: activeTextEditor != null,
-        child: const Text('Copy'),
+        child: TomText(tomId: 'editorMenu.copyMenuItem', scope: _scope),
       ),
-      PopupMenuItem<String>(
+      TomPopupMenuItem<String>(
+        tomId: 'editorMenu.pasteMenuItem',
+        scope: _scope,
         value: 'cmd.paste',
         enabled: activeTextEditor != null,
-        child: const Text('Paste'),
+        child: TomText(tomId: 'editorMenu.pasteMenuItem', scope: _scope),
       ),
       const PopupMenuDivider(),
-      PopupMenuItem<String>(
+      TomPopupMenuItem<String>(
+        tomId: 'editorMenu.findMenuItem',
+        scope: _scope,
         value: 'cmd.find',
         enabled: activeTextEditor != null,
-        child: const Text('Find'),
+        child: TomText(tomId: 'editorMenu.findMenuItem', scope: _scope),
       ),
-      PopupMenuItem<String>(
+      TomPopupMenuItem<String>(
+        tomId: 'editorMenu.replaceMenuItem',
+        scope: _scope,
         value: 'cmd.replace',
         enabled: activeTextEditor != null,
-        child: const Text('Replace'),
+        child: TomText(tomId: 'editorMenu.replaceMenuItem', scope: _scope),
       ),
-      PopupMenuItem<String>(
+      TomPopupMenuItem<String>(
+        tomId: 'editorMenu.formatDocumentMenuItem',
+        scope: _scope,
         value: 'cmd.format',
         enabled: widget.shell.isActionEnabled(_actionEditFormatDocument),
-        child: const Text('Format Document'),
+        child: TomText(
+          tomId: 'editorMenu.formatDocumentMenuItem',
+          scope: _scope,
+        ),
       ),
       const PopupMenuDivider(),
-      const PopupMenuItem<String>(
+      TomPopupMenuItem<String>(
+        tomId: 'editorMenu.editActionBarMenuItem',
+        scope: _scope,
         value: 'cmd.editActionBar',
-        child: Text('Edit Action Bar...'),
+        child: TomText(
+          tomId: 'editorMenu.editActionBarMenuItem',
+          scope: _scope,
+        ),
       ),
     ];
 
@@ -2173,8 +2257,11 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   Future<void> _showEditActionBarDialog(ForgeEditor editor) async {
     final editorTypeId = _editorTypeId(editor);
     if (editorTypeId == null) {
-      widget.shell.notifications.showWarning(
-        'Cannot edit action bar for this editor type',
+      unawaited(
+        widget.shell.notifications.showWarningText(
+          _shellTextScope,
+          const ForgeText.id('toolbar.cannotEditMessage.text'),
+        ),
       );
       return;
     }
@@ -2209,6 +2296,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     final result = await showDialog<List<String>>(
       context: context,
       builder: (ctx) => _EditActionBarDialog(
+        textScope: _shellTextScope,
         editorTypeId: editorTypeId,
         currentActions: effectiveActions,
         availableActions: availableActions,
@@ -2520,7 +2608,11 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    Widget body = Shortcuts(
+    // The shell's own widgets read their texts and are graded under the
+    // scope the shell's module was mounted with.
+    Widget body = ForgeShellScope(
+      textScope: _shellTextScope,
+      child: Shortcuts(
       shortcuts: _buildShortcuts(),
       child: Actions(
         actions: _buildActions(),
@@ -2609,6 +2701,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           ),
         ),
       ),
+      ),
     );
 
     // Wrap with native platform menu bar on macOS desktop.
@@ -2631,7 +2724,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   List<PlatformMenuItem> _buildPlatformMenus() {
     return [
       PlatformMenu(
-        label: _application?.title ?? 'Forge',
+        label:
+            _application?.title ??
+            _shellTextScope.text('menu.applicationMenuItem.label'),
         menus: [
           PlatformMenuItemGroup(members: [
             const PlatformProvidedMenuItem(
@@ -2646,16 +2741,16 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
         ],
       ),
       PlatformMenu(
-        label: 'File',
+        label: _shellTextScope.text('menu.fileMenuItem.label'),
         menus: [
           PlatformMenuItemGroup(members: [
-            _actionPlatformMenuItem('New File', 'file.new'),
-            _actionPlatformMenuItem('Open Folder...', 'file.openFolder'),
+            _actionPlatformMenuItem(_shellTextScope.text('menu.file.newFileMenuItem.label'), 'file.new'),
+            _actionPlatformMenuItem(_shellTextScope.text('menu.file.openFolderMenuItem.label'), 'file.openFolder'),
           ]),
           // Concept §11.3: Cmd+S = "Save all dirty editors".
           PlatformMenuItemGroup(members: [
             _guardedPlatformMenuItem(
-              label: 'Save All',
+              label: _shellTextScope.text('menu.file.saveAllMenuItem.label'),
               shortcut: const SingleActivator(
                 LogicalKeyboardKey.keyS,
                 meta: true,
@@ -2663,33 +2758,33 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
               actionId: 'file.saveAll',
               run: () => widget.shell.executeAction('file.saveAll'),
             ),
-            _actionPlatformMenuItem('Close Editor', 'file.close'),
+            _actionPlatformMenuItem(_shellTextScope.text('menu.file.closeEditorMenuItem.label'), 'file.close'),
           ]),
           PlatformMenuItemGroup(members: [
-            PlatformMenuItem(label: 'Settings...', onSelected: _openSettings),
+            PlatformMenuItem(label: _shellTextScope.text('menu.file.settingsMenuItem.label'), onSelected: _openSettings),
           ]),
         ],
       ),
       PlatformMenu(
-        label: 'Edit',
+        label: _shellTextScope.text('menu.editMenuItem.label'),
         menus: [
           // The accelerators are the binding table's (concept §11.3), so a
           // rebound key shows here too.
           PlatformMenuItemGroup(members: [
             _platformMenuItem(
-              'Undo',
+              _shellTextScope.text('menu.edit.undoMenuItem.label'),
               'edit.undo',
               bindingId: StandardEditingActions.undoActionId,
             ),
             _platformMenuItem(
-              'Redo',
+              _shellTextScope.text('menu.edit.redoMenuItem.label'),
               'edit.redo',
               bindingId: StandardEditingActions.redoActionId,
             ),
           ]),
           PlatformMenuItemGroup(members: [
             _guardedPlatformMenuItem(
-              label: 'Cut',
+              label: _shellTextScope.text('menu.edit.cutMenuItem.label'),
               shortcut: const SingleActivator(
                 LogicalKeyboardKey.keyX,
                 meta: true,
@@ -2698,7 +2793,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
               run: () => widget.shell.executeAction('edit.cut'),
             ),
             _guardedPlatformMenuItem(
-              label: 'Copy',
+              label: _shellTextScope.text('menu.edit.copyMenuItem.label'),
               shortcut: const SingleActivator(
                 LogicalKeyboardKey.keyC,
                 meta: true,
@@ -2707,7 +2802,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
               run: () => widget.shell.executeAction('edit.copy'),
             ),
             _guardedPlatformMenuItem(
-              label: 'Paste',
+              label: _shellTextScope.text('menu.edit.pasteMenuItem.label'),
               shortcut: const SingleActivator(
                 LogicalKeyboardKey.keyV,
                 meta: true,
@@ -2719,7 +2814,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           // Concept §11.3: Cmd+F = Find in focused component.
           PlatformMenuItemGroup(members: [
             _guardedPlatformMenuItem(
-              label: 'Find',
+              label: _shellTextScope.text('menu.edit.findMenuItem.label'),
               shortcut: const SingleActivator(
                 LogicalKeyboardKey.keyF,
                 meta: true,
@@ -2727,16 +2822,16 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
               actionId: 'editor.find',
               run: () => widget.shell.executeAction('editor.find'),
             ),
-            _actionPlatformMenuItem('Replace', 'edit.replace'),
+            _actionPlatformMenuItem(_shellTextScope.text('menu.edit.replaceMenuItem.label'), 'edit.replace'),
           ]),
         ],
       ),
       PlatformMenu(
-        label: 'View',
+        label: _shellTextScope.text('menu.viewMenuItem.label'),
         menus: [
           PlatformMenuItemGroup(members: [
             _guardedPlatformMenuItem(
-              label: 'Command Palette...',
+              label: _shellTextScope.text('menu.view.commandPaletteMenuItem.label'),
               shortcut: const SingleActivator(
                 LogicalKeyboardKey.keyP,
                 meta: true,
@@ -2747,7 +2842,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           ]),
           PlatformMenuItemGroup(members: [
             _guardedPlatformMenuItem(
-              label: 'Toggle Left Panel',
+              label: _shellTextScope.text('menu.view.toggleLeftPanelMenuItem.label'),
               shortcut: const SingleActivator(
                 LogicalKeyboardKey.keyL,
                 meta: true,
@@ -2756,7 +2851,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                   widget.shell.layout.togglePanel(ForgePanelLocation.left),
             ),
             _guardedPlatformMenuItem(
-              label: 'Toggle Right Panel',
+              label: _shellTextScope.text('menu.view.toggleRightPanelMenuItem.label'),
               shortcut: const SingleActivator(
                 LogicalKeyboardKey.keyR,
                 meta: true,
@@ -2768,21 +2863,21 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
         ],
       ),
       PlatformMenu(
-        label: 'Go',
+        label: _shellTextScope.text('menu.goMenuItem.label'),
         menus: [
           PlatformMenuItemGroup(members: [
             _platformMenuItem(
-              'Back',
+              _shellTextScope.text('menu.go.backMenuItem.label'),
               TomForgeShellModule.navigateBackActionId,
             ),
             _platformMenuItem(
-              'Forward',
+              _shellTextScope.text('menu.go.forwardMenuItem.label'),
               TomForgeShellModule.navigateForwardActionId,
             ),
           ]),
           PlatformMenuItemGroup(members: [
             _guardedPlatformMenuItem(
-              label: 'Go to File...',
+              label: _shellTextScope.text('menu.go.goToFileMenuItem.label'),
               shortcut: const SingleActivator(
                 LogicalKeyboardKey.keyP,
                 meta: true,
@@ -2793,10 +2888,10 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           ]),
         ],
       ),
-      PlatformMenu(label: 'Tools', menus: _buildToolsPlatformMenuItems()),
+      PlatformMenu(label: _shellTextScope.text('menu.toolsMenuItem.label'), menus: _buildToolsPlatformMenuItems()),
       PlatformMenu(
-        label: 'Help',
-        menus: [PlatformMenuItem(label: 'About Tom Forge', onSelected: () {})],
+        label: _shellTextScope.text('menu.helpMenuItem.label'),
+        menus: [PlatformMenuItem(label: _shellTextScope.text('menu.help.aboutApplicationMenuItem.label'), onSelected: () {})],
       ),
     ];
   }
@@ -2828,7 +2923,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   List<PlatformMenuItem> _buildToolsPlatformMenuItems() {
     final grouped = _toolActionsByModule();
     if (grouped.isEmpty) {
-      return [PlatformMenuItem(label: 'No Tools Available', onSelected: () {})];
+      return [PlatformMenuItem(label: _shellTextScope.text('menu.tools.noToolsMenuItem.label'), onSelected: () {})];
     }
 
     final hasMultipleModules = grouped.length > 1;
@@ -2965,7 +3060,10 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           }
           widget.systemState.setFocusedPanelLocation(ForgePanelLocation.middle);
           ForgeAccessibility.announcePolite(
-            'Middle panel ${panelIndex + 1} focused',
+            _shellTextScope.text(
+              'accessibility.middlePanelFocusedMessage.text',
+              params: {'number': panelIndex + 1},
+            ),
           );
           return null;
         },
@@ -2973,14 +3071,20 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       _FocusNextPanelIntent: CallbackAction<_FocusNextPanelIntent>(
         onInvoke: (_) {
           widget.systemState.focusNextPanel();
-          ForgeAccessibility.announcePolite('Next panel focused');
+          ForgeAccessibility.announcePolite(
+            _shellTextScope.text('accessibility.nextPanelFocusedMessage.text'),
+          );
           return null;
         },
       ),
       _FocusPreviousPanelIntent: CallbackAction<_FocusPreviousPanelIntent>(
         onInvoke: (_) {
           widget.systemState.focusPreviousPanel();
-          ForgeAccessibility.announcePolite('Previous panel focused');
+          ForgeAccessibility.announcePolite(
+            _shellTextScope.text(
+              'accessibility.previousPanelFocusedMessage.text',
+            ),
+          );
           return null;
         },
       ),
@@ -3036,8 +3140,10 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     _quickOpenFocusNode.requestFocus();
     ForgeAccessibility.announceAssertive(
       mode == ForgeQuickOpenMode.actions
-          ? 'Action palette opened'
-          : 'Quick open search opened',
+          ? _shellTextScope.text(
+              'accessibility.actionPaletteOpenedMessage.text',
+            )
+          : _shellTextScope.text('accessibility.quickOpenOpenedMessage.text'),
     );
   }
 
@@ -3060,7 +3166,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     });
     _quickOpenFocusNode.requestFocus();
     ForgeAccessibility.announceAssertive(
-      'Chord shortcut: press second key',
+      _shellTextScope.text('accessibility.chordPendingMessage.text'),
     );
   }
 
@@ -3088,57 +3194,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     final fs = widget.shell.fileSystem;
     final help = fs.uriOf('.forge/help/keyboard_shortcuts.md');
     if (!await fs.exists(help)) {
-      await fs.writeTextMakingFolder(help, _keyboardShortcutsHelpContent);
+      await fs.writeTextMakingFolder(
+        help,
+        _shellTextScope.text('help.keyboardShortcutsMessage.text'),
+      );
     }
     if (mounted) _layout.openFile(help);
   }
-
-  static const _keyboardShortcutsHelpContent = '''
-# Keyboard Shortcuts
-
-## Quick Open
-
-| Shortcut | Action |
-|----------|--------|
-| Click search bar | Search files, actions, and settings |
-| Ctrl+P / Cmd+P | Search actions only |
-| F1 | Open quick open (all) |
-| Escape | Close quick open |
-
-## Navigation
-
-| Shortcut | Action |
-|----------|--------|
-| Ctrl+L / Cmd+L | Toggle left panel |
-| Ctrl+R / Cmd+R | Toggle right panel |
-| Ctrl+1 / Cmd+1 | Focus middle panel 1 |
-| Ctrl+2 / Cmd+2 | Focus middle panel 2 |
-| Ctrl+3 / Cmd+3 | Focus middle panel 3 |
-| Ctrl+4 / Cmd+4 | Focus middle panel 4 |
-
-## Chord Shortcuts
-
-Press the first key combination, then the second key to execute.
-
-When a chord is active, the search bar shows available completions.
-Press "?" for this help document.
-
-## Editing
-
-| Shortcut | Action |
-|----------|--------|
-| Ctrl+S / Cmd+S | Save all |
-| Ctrl+Z / Cmd+Z | Undo in the active editor |
-| Shift+Ctrl+Z / Shift+Cmd+Z, Ctrl+Y | Redo in the active editor |
-| Shift+Ctrl+K / Shift+Cmd+K | Delete line |
-
-In a text field outside the editors (find, quick open) these keys act on
-the field, not the document.
-
----
-
-*This document will be expanded with more shortcuts as they are added.*
-''';
 
   Widget _buildQuickOpenOverlay() {
     final mode = _quickOpenMode!;
@@ -3229,13 +3291,13 @@ the field, not the document.
                     children: [
                       _buildNavigationButton(
                         icon: Icons.arrow_back,
-                        tooltip: 'Go Back',
+                        tomId: 'header.goBackIconButton',
                         enabled: widget.shell.navigationHistory.canGoBack,
                         go: widget.shell.navigationHistory.goBack,
                       ),
                       _buildNavigationButton(
                         icon: Icons.arrow_forward,
-                        tooltip: 'Go Forward',
+                        tomId: 'header.goForwardIconButton',
                         enabled: widget.shell.navigationHistory.canGoForward,
                         go: widget.shell.navigationHistory.goForward,
                       ),
@@ -3256,7 +3318,9 @@ the field, not the document.
                               SizedBox(
                                 width: 32,
                                 height: 32,
-                                child: IconButton(
+                                child: TomIconButton(
+                                  tomId: 'header.commandPaletteIconButton',
+                                  scope: _scope,
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(
                                     minWidth: 32,
@@ -3268,7 +3332,6 @@ the field, not the document.
                                     color: theme.colorScheme.onSurface
                                         .withValues(alpha: 0.5),
                                   ),
-                                  tooltip: 'Command Palette',
                                   onPressed: _toggleCommandPalette,
                                 ),
                               ),
@@ -3282,11 +3345,19 @@ the field, not the document.
                                     color: theme.colorScheme.onSurface,
                                   ),
                                   decoration: InputDecoration(
-                                    hintText: _quickOpenMode == ForgeQuickOpenMode.actions
-                                        ? 'Type an action...'
-                                        : _quickOpenMode == ForgeQuickOpenMode.chord
-                                            ? 'Search shortcuts or press key...'
-                                            : 'Search files, actions, and settings',
+                                    hintText: switch (_quickOpenMode) {
+                                      ForgeQuickOpenMode.actions =>
+                                        _shellTextScope.text(
+                                          'header.actionsSearchField.hint',
+                                        ),
+                                      ForgeQuickOpenMode.chord =>
+                                        _shellTextScope.text(
+                                          'header.shortcutsSearchField.hint',
+                                        ),
+                                      _ => _shellTextScope.text(
+                                        'header.quickOpenSearchField.hint',
+                                      ),
+                                    },
                                     // The theme's muted text colour: a
                                     // hint is text, held to 4.5:1.
                                     hintStyle:
@@ -3306,8 +3377,9 @@ the field, not the document.
                         ),
                       ),
                       const SizedBox(width: 12),
-                      PopupMenuButton<ForgeApplication>(
-                        tooltip: 'Switch Application',
+                      TomPopupMenuButton<ForgeApplication>(
+                        tomId: 'header.applicationSelect',
+                        scope: _scope,
                         onSelected: (app) {
                           widget.shell.applications.activate(app.id);
                         },
@@ -3398,21 +3470,23 @@ the field, not the document.
           ),
           // Right cluster: layout reset buttons.
           const SizedBox(width: 8),
-          IconButton(
+          TomIconButton(
+            tomId: 'header.resetPanelLocationsIconButton',
+            scope: _scope,
             icon: Icon(
               Icons.flip_to_front,
               size: ForgeDimensions.iconToolbar,
             ),
             onPressed: _resetPanelLocations,
-            tooltip: 'Reset Panel Locations',
           ),
-          IconButton(
+          TomIconButton(
+            tomId: 'header.resetPanelSizesIconButton',
+            scope: _scope,
             icon: Icon(
               Icons.fit_screen_outlined,
               size: ForgeDimensions.iconToolbar,
             ),
             onPressed: _resetPanelSizes,
-            tooltip: 'Reset Panel Sizes',
           ),
         ],
       ),
@@ -3435,15 +3509,16 @@ the field, not the document.
   /// navigation history has somewhere to go.
   Widget _buildNavigationButton({
     required IconData icon,
-    required String tooltip,
+    required String tomId,
     required ValueListenable<bool> enabled,
     required bool Function() go,
   }) => ValueListenableBuilder<bool>(
     valueListenable: enabled,
-    builder: (context, canGo, _) => IconButton(
+    builder: (context, canGo, _) => TomIconButton(
+      tomId: tomId,
+      scope: _scope,
       icon: Icon(icon, size: ForgeDimensions.iconToolbar),
       onPressed: canGo ? () => go() : null,
-      tooltip: tooltip,
     ),
   );
 
@@ -4396,6 +4471,12 @@ the field, not the document.
     );
   }
 
+  void _toggleReplaceFields() {
+    setState(() {
+      _showReplaceFields = !_showReplaceFields;
+    });
+  }
+
   Widget _buildFindReplaceBar() {
     final theme = Theme.of(context);
     final target = _findTarget;
@@ -4429,26 +4510,28 @@ the field, not the document.
                 key: const Key('find-bar-query-field'),
                 controller: _findQueryController,
                 focusNode: _findFieldFocusNode,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   isDense: true,
-                  hintText: 'Find',
-                  prefixIcon: Icon(Icons.search, size: 18),
+                  hintText: _shellTextScope.text('find.querySearchField.hint'),
+                  prefixIcon: const Icon(Icons.search, size: 18),
                 ),
                 onSubmitted: (_) => _selectFindMatch(next: true),
               ),
             ),
             const SizedBox(width: 8),
-            IconButton(
+            TomIconButton(
               key: const Key('find-prev-button'),
-              tooltip: 'Previous match',
+              tomId: 'find.previousMatchIconButton',
+              scope: _scope,
               onPressed: hasMatches
                   ? () => _selectFindMatch(next: false)
                   : null,
               icon: const Icon(Icons.keyboard_arrow_up),
             ),
-            IconButton(
+            TomIconButton(
               key: const Key('find-next-button'),
-              tooltip: 'Next match',
+              tomId: 'find.nextMatchIconButton',
+              scope: _scope,
               onPressed: hasMatches ? () => _selectFindMatch(next: true) : null,
               icon: const Icon(Icons.keyboard_arrow_down),
             ),
@@ -4459,15 +4542,20 @@ the field, not the document.
             ),
             const SizedBox(width: 8),
             if (target == null)
-            TextButton(
-              key: const Key('find-toggle-replace-button'),
-              onPressed: () {
-                setState(() {
-                  _showReplaceFields = !_showReplaceFields;
-                });
-              },
-              child: Text(_showReplaceFields ? 'Hide Replace' : 'Replace'),
-            ),
+            if (_showReplaceFields)
+              TomTextButton(
+                key: const Key('find-toggle-replace-button'),
+                tomId: 'find.hideReplaceButton',
+                scope: _scope,
+                onPressed: _toggleReplaceFields,
+              )
+            else
+              TomTextButton(
+                key: const Key('find-toggle-replace-button'),
+                tomId: 'find.showReplaceButton',
+                scope: _scope,
+                onPressed: _toggleReplaceFields,
+              ),
             if (_showReplaceFields && target == null) ...[
               const SizedBox(width: 8),
               SizedBox(
@@ -4476,33 +4564,40 @@ the field, not the document.
                   key: const Key('find-bar-replace-field'),
                   controller: _replaceValueController,
                   focusNode: _replaceFieldFocusNode,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'Replace with',
-                    prefixIcon: Icon(Icons.find_replace, size: 18),
+                    hintText: _shellTextScope.text(
+                      'find.replaceSearchField.hint',
+                    ),
+                    prefixIcon: const Icon(Icons.find_replace, size: 18),
                   ),
                   onSubmitted: (_) => _replaceCurrentMatch(),
                 ),
               ),
               const SizedBox(width: 8),
-              FilledButton.tonal(
+              TomFilledButton(
                 key: const Key('find-replace-button'),
+                tomId: 'find.replaceButton',
+                scope: _scope,
+                tonal: true,
                 onPressed: hasMatches ? _replaceCurrentMatch : null,
-                child: const Text('Replace'),
               ),
               const SizedBox(width: 6),
-              FilledButton.tonal(
+              TomFilledButton(
                 key: const Key('find-replace-all-button'),
+                tomId: 'find.replaceAllButton',
+                scope: _scope,
+                tonal: true,
                 onPressed: _findQueryController.text.isEmpty
                     ? null
                     : _replaceAllMatches,
-                child: const Text('Replace All'),
               ),
             ],
             const SizedBox(width: 8),
-            IconButton(
+            TomIconButton(
               key: const Key('find-close-button'),
-              tooltip: 'Close find/replace',
+              tomId: 'find.closeIconButton',
+              scope: _scope,
               onPressed: _closeFindReplaceBar,
               icon: const Icon(Icons.close),
             ),
@@ -4852,24 +4947,33 @@ the field, not the document.
       final result = await showDialog<_DirtyCloseAction>(
         context: context,
         barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          title: const Text('Unsaved Changes'),
-          content: Text(
-            'Do you want to save the changes to "${editor.title.value}"?',
+        builder: (context) => TomAlertDialog(
+          tomId: 'unsaved.unsavedDialog',
+          scope: _scope,
+          content: TomText(
+            tomId: 'unsaved.questionText',
+            scope: _scope,
+            text: _shellTextScope.text(
+              'unsaved.questionText.label',
+              params: {'name': editor.title.value},
+            ),
           ),
           actions: [
-            TextButton(
+            TomTextButton(
+              tomId: 'common.cancelButton',
+              scope: _scope,
               onPressed: () => Navigator.pop(context, _DirtyCloseAction.cancel),
-              child: const Text('Cancel'),
             ),
-            TextButton(
+            TomTextButton(
+              tomId: 'unsaved.dontSaveButton',
+              scope: _scope,
               onPressed: () =>
                   Navigator.pop(context, _DirtyCloseAction.discard),
-              child: const Text("Don't Save"),
             ),
-            FilledButton(
+            TomFilledButton(
+              tomId: 'unsaved.saveButton',
+              scope: _scope,
               onPressed: () => Navigator.pop(context, _DirtyCloseAction.save),
-              child: const Text('Save'),
             ),
           ],
         ),
@@ -4883,8 +4987,11 @@ the field, not the document.
             if (!mounted) return;
             final recovery = await ForgeErrorRecoveryDialog.show(
               context,
-              title: 'Save Failed',
-              message: 'Could not save "${editor.title.value}": $e',
+              title: _shellTextScope.text('unsaved.saveFailedMessage.title'),
+              message: _shellTextScope.text(
+                'unsaved.saveFailedMessage.text',
+                params: {'name': editor.title.value, 'reason': '$e'},
+              ),
               showOverwrite: true,
             );
             switch (recovery) {
@@ -4925,13 +5032,15 @@ the field, not the document.
 
     // Terminal tabs have create action.
     if (tab.terminalSections) {
-      items.add(const PopupMenuItem(
+      items.add(TomPopupMenuItem(
+        tomId: 'panels.newTerminalMenuItem',
+        scope: _scope,
         value: 'new_terminal',
         child: Row(
           children: [
-            Icon(Icons.add, size: 16),
-            SizedBox(width: 8),
-            Text('New Terminal'),
+            const Icon(Icons.add, size: 16),
+            const SizedBox(width: 8),
+            TomText(tomId: 'panels.newTerminalMenuItem', scope: _scope),
           ],
         ),
       ));
@@ -4939,13 +5048,15 @@ the field, not the document.
 
     // Empty tabs can be deleted.
     if (tab.sections.isEmpty) {
-      items.add(const PopupMenuItem(
+      items.add(TomPopupMenuItem(
+        tomId: 'panels.deleteTabMenuItem',
+        scope: _scope,
         value: 'delete_tab',
         child: Row(
           children: [
-            Icon(Icons.delete_outline, size: 16),
-            SizedBox(width: 8),
-            Text('Delete Tab'),
+            const Icon(Icons.delete_outline, size: 16),
+            const SizedBox(width: 8),
+            TomText(tomId: 'panels.deleteTabMenuItem', scope: _scope),
           ],
         ),
       ));
@@ -5225,11 +5336,14 @@ class _ResizeHandleState extends State<_ResizeHandle> {
 /// Dialog for editing the action bar configuration.
 class _EditActionBarDialog extends StatefulWidget {
   const _EditActionBarDialog({
+    required this.textScope,
     required this.editorTypeId,
     required this.currentActions,
     required this.availableActions,
   });
 
+  /// The shell's text scope: the dialog's route is not below the scaffold.
+  final ForgeTextScope textScope;
   final String editorTypeId;
   final List<String> currentActions;
   final List<(String, String, IconData?)> availableActions;
@@ -5247,41 +5361,46 @@ class _EditActionBarDialogState extends State<_EditActionBarDialog> {
     _selectedActions = List<String>.from(widget.currentActions);
   }
 
-  String get _editorTitle {
-    switch (widget.editorTypeId) {
-      case 'dart':
-        return 'Dart Editor';
-      case 'md':
-        return 'Markdown Editor';
-      case 'yaml':
-        return 'YAML Editor';
-      case 'plaintext':
-        return 'Plain Text Editor';
-      default:
-        return 'Editor';
-    }
-  }
+  TomScope get _scope => widget.textScope.scope;
+
+  /// The name of the editor type the action bar belongs to.
+  ForgeText get _editorTitle => switch (widget.editorTypeId) {
+    'dart' => const ForgeText.id('toolbar.editors.dartEditorText.label'),
+    'md' => const ForgeText.id('toolbar.editors.markdownEditorText.label'),
+    'yaml' => const ForgeText.id('toolbar.editors.yamlEditorText.label'),
+    'plaintext' => const ForgeText.id(
+      'toolbar.editors.plainTextEditorText.label',
+    ),
+    _ => const ForgeText.id('toolbar.editors.otherEditorText.label'),
+  };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
-      title: Text('Edit Action Bar - $_editorTitle'),
+    return TomAlertDialog(
+      tomId: 'toolbar.editDialog',
+      scope: _scope,
+      titleText: widget.textScope.text(
+        'toolbar.editDialog.title',
+        params: {'editor': _editorTitle},
+      ),
       content: SizedBox(
         width: 400,
         height: 500,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Current action bar:',
+            TomText(
+              tomId: 'toolbar.currentText',
+              scope: _scope,
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 8),
             _buildCurrentActions(theme),
             const SizedBox(height: 16),
-            Text(
-              'Available actions:',
+            TomText(
+              tomId: 'toolbar.availableText',
+              scope: _scope,
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 8),
@@ -5290,7 +5409,9 @@ class _EditActionBarDialogState extends State<_EditActionBarDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        TomTextButton(
+          tomId: 'toolbar.resetButton',
+          scope: _scope,
           onPressed: () {
             setState(() {
               _selectedActions.clear();
@@ -5299,15 +5420,16 @@ class _EditActionBarDialogState extends State<_EditActionBarDialog> {
               );
             });
           },
-          child: const Text('Reset to Defaults'),
         ),
-        TextButton(
+        TomTextButton(
+          tomId: 'common.cancelButton',
+          scope: _scope,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
         ),
-        ElevatedButton(
+        TomElevatedButton(
+          tomId: 'toolbar.saveButton',
+          scope: _scope,
           onPressed: () => Navigator.of(context).pop(_selectedActions),
-          child: const Text('Save'),
         ),
       ],
     );
@@ -5321,8 +5443,9 @@ class _EditActionBarDialogState extends State<_EditActionBarDialog> {
           color: theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text(
-          'No actions selected',
+        child: TomText(
+          tomId: 'toolbar.noActionsText',
+          scope: _scope,
           style: TextStyle(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
           ),

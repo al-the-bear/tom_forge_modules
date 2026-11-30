@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart' show forgeChoiceAuth;
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
     show ForgeNotPermitted;
 
 import '../components/forge_editor_choice.dart';
-
+import '../text/forge_shell_scope.dart';
 
 /// The **Open With** choice: the editors offered for a file
 /// (`DefaultLayoutController.openFileWith`), each with its name and what it
@@ -55,15 +56,21 @@ class ForgeOpenWithDialog extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Open With',
+                  TomText(
+                    tomId: 'openWith.titleText',
+                    scope: context.shellScope,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    'Choose an editor to open "$fileName"',
+                  TomText(
+                    tomId: 'openWith.chooseText',
+                    scope: context.shellScope,
+                    text: context.shellTextScope.text(
+                      'openWith.chooseText.label',
+                      params: {'name': fileName},
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -104,7 +111,11 @@ class ForgeOpenWithDialog extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(onPressed: onCancel, child: const Text('Cancel')),
+                  TomTextButton(
+                    tomId: 'common.cancelButton',
+                    scope: context.shellScope,
+                    onPressed: onCancel,
+                  ),
                 ],
               ),
             ),

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# Tom Build Configuration for tom_forge_lite_example.
+#
+# `tom-resources` assembles the application's text resources
+# (assets/resources/tom_forge_lite_example_en.json) and its authorization file
+# (assets/resources/tom_forge_lite_example_auth.json) from the packages mounted below, each
+# under the scope the application constructs that package's modules in
+# (`forgeInScope`). `buildkit :build` runs the step first; `buildkit
+# :tom-resources --check` fails when a committed file differs from a fresh
+# assembly. A package gets its mount here when its texts move into its
+# resource file.
+tom-resources:
+  languages: [en]
+  mounts:
+    # The panel shell: its chrome, menus, dialogs and action titles.
+    - scope: shell
+      package: tom_forge_shell

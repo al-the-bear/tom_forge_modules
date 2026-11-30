@@ -7,7 +7,11 @@
 // not this package's: its suites register file kinds of their own.
 
 import 'dart:async';
+import 'dart:io';
+import 'dart:convert';
 
+import 'package:tom_forge_kit/tom_forge_kit.dart' show forgeInstallTexts;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_dart_editor/tom_forge_dart_editor.dart';
 import 'package:tom_forge_desktop_host/tom_forge_desktop_host.dart';
 import 'package:tom_forge_platform_secrets/tom_forge_platform_secrets.dart';
@@ -21,5 +25,18 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
         .mergedWith(forgePlatformSecretComponents)
         .mergedWith(forgeDesktopHostComponents),
   );
+  // The panel shell's texts, which every suite that shows the shell needs:
+  // installed before every test at the root scope (a shell module
+  // constructed as it is) and under `shell` (one mounted as an application
+  // mounts it).
+  final shellTexts =
+      (jsonDecode(
+                File(
+                  '../tom_forge_shell/lib/resources/tom_forge_shell_en.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>)['tom_forge_shell']
+          as Map<String, dynamic>;
+  setUp(() => forgeInstallTexts({...shellTexts, 'shell': shellTexts}));
   await testMain();
 }

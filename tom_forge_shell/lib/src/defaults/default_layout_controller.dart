@@ -15,6 +15,7 @@ import '../module/forge_module.dart';
 import '../shell/forge_layout_controller.dart';
 import '../shell/forge_module_registry.dart';
 import '../shell/forge_shell_components.dart';
+import '../text/forge_shell_scope.dart';
 import 'default_system_state.dart';
 import 'stub_services.dart';
 
@@ -677,15 +678,12 @@ class DefaultLayoutController implements ForgeLayoutController {
   }
 
   /// The authorization grade of the shell's editor type [editorTypeId]:
-  /// `editors.<name>Editor` under the scope the shell's editors module
-  /// ([TomForgeShellModule]) was mounted with; full without that module.
+  /// `editors.<name>Editor` under the scope the shell is mounted with
+  /// ([forgeShellTextScopeOf]).
   TomAuthState editorTypeAuth(String editorTypeId) {
-    final owner = _moduleRegistry.allModules
-        .whereType<TomForgeShellModule>()
-        .firstOrNull;
-    return owner == null
-        ? TomAuthState.full
-        : owner.textScope.auth(forgeEditorAuthId(editorTypeId));
+    return forgeShellTextScopeOf(
+      _moduleRegistry.allModules,
+    ).auth(forgeEditorAuthId(editorTypeId));
   }
 
   /// Whether the user may open [uri] in an editor of [grade]: refused with
