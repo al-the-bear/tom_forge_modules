@@ -6,23 +6,23 @@ import 'forge_text.dart';
 /// | Key | Fallback | Parameters |
 /// | --- | --- | --- |
 /// | `forge.configuration.validation.wrongType` | `Not a valid value.` | — |
-/// | `forge.configuration.validation.min` | `At least {min}.` | `min` |
-/// | `forge.configuration.validation.max` | `At most {max}.` | `max` |
+/// | `forge.configuration.validation.min` | `At least ${min}.` | `min` |
+/// | `forge.configuration.validation.max` | `At most ${max}.` | `max` |
 /// | `forge.configuration.validation.required` | `A value is required.` | — |
 /// | `forge.configuration.validation.pattern` | `Does not have the expected form.` | `pattern` |
-/// | `forge.configuration.validation.maxLength` | `At most {max} characters.` | `max` |
+/// | `forge.configuration.validation.maxLength` | `At most ${max} characters.` | `max` |
 /// | `forge.configuration.validation.choice` | `Not one of the choices.` | — |
-/// | `forge.configuration.validation.duplicate` | `"{item}" is listed twice.` | `item` |
-/// | `forge.configuration.validation.item` | `"{item}": {message}` | `item`, `message` |
+/// | `forge.configuration.validation.duplicate` | `"${item}" is listed twice.` | `item` |
+/// | `forge.configuration.validation.item` | `"${item}": ${message}` | `item`, `message` |
 /// | `forge.configuration.validation.multiline` | `One line only.` | — |
 /// | `forge.configuration.validation.keyRequired` | `Press a key.` | — |
 /// | `forge.configuration.validation.modifierRequired` | `Hold a modifier key with it.` | — |
-/// | `forge.configuration.validation.chordLength` | `A chord of {min} to {max} keys.` | `min`, `max` |
-/// | `forge.configuration.validation.notBefore` | `Not before {limit}.` | `limit` |
-/// | `forge.configuration.validation.notAfter` | `Not after {limit}.` | `limit` |
-/// | `forge.configuration.validation.noBinding` | `Cannot be kept: the storage "{binding}" is not available.` | `binding` |
+/// | `forge.configuration.validation.chordLength` | `A chord of ${min} to ${max} keys.` | `min`, `max` |
+/// | `forge.configuration.validation.notBefore` | `Not before ${limit}.` | `limit` |
+/// | `forge.configuration.validation.notAfter` | `Not after ${limit}.` | `limit` |
+/// | `forge.configuration.validation.noBinding` | `Cannot be kept: the storage "${binding}" is not available.` | `binding` |
 /// | `forge.configuration.hook.missing` | `Not available here.` | `hook` |
-/// | `forge.configuration.hook.failed` | `Failed: {message}` | `message` |
+/// | `forge.configuration.hook.failed` | `Failed: ${message}` | `message` |
 abstract final class ForgeConfigurationTexts {
   /// The stored or typed value is not of the setting's type.
   static const wrongType = ForgeText(
@@ -33,14 +33,14 @@ abstract final class ForgeConfigurationTexts {
   /// Below the setting's minimum.
   static ForgeText min(num min) => ForgeText(
     'forge.configuration.validation.min',
-    'At least {min}.',
+    'At least \${min}.',
     params: {'min': min},
   );
 
   /// Above the setting's maximum.
   static ForgeText max(num max) => ForgeText(
     'forge.configuration.validation.max',
-    'At most {max}.',
+    'At most \${max}.',
     params: {'max': max},
   );
 
@@ -60,7 +60,7 @@ abstract final class ForgeConfigurationTexts {
   /// Longer than the setting allows.
   static ForgeText maxLength(int max) => ForgeText(
     'forge.configuration.validation.maxLength',
-    'At most {max} characters.',
+    'At most \${max} characters.',
     params: {'max': max},
   );
 
@@ -73,7 +73,7 @@ abstract final class ForgeConfigurationTexts {
   /// An item listed twice where duplicates are not allowed.
   static ForgeText duplicate(String item) => ForgeText(
     'forge.configuration.validation.duplicate',
-    '"{item}" is listed twice.',
+    '"\${item}" is listed twice.',
     params: {'item': item},
   );
 
@@ -81,7 +81,7 @@ abstract final class ForgeConfigurationTexts {
   /// the same lookup, so it is translated too).
   static ForgeText item(String item, ForgeText message) => ForgeText(
     'forge.configuration.validation.item',
-    '"{item}": {message}',
+    '"\${item}": \${message}',
     params: {'item': item, 'message': message},
   );
 
@@ -106,28 +106,28 @@ abstract final class ForgeConfigurationTexts {
   /// A chord with too few or too many keys.
   static ForgeText chordLength(int min, int max) => ForgeText(
     'forge.configuration.validation.chordLength',
-    'A chord of {min} to {max} keys.',
+    'A chord of \${min} to \${max} keys.',
     params: {'min': min, 'max': max},
   );
 
   /// A date or time before the earliest allowed ([limit], as text).
   static ForgeText notBefore(String limit) => ForgeText(
     'forge.configuration.validation.notBefore',
-    'Not before {limit}.',
+    'Not before \${limit}.',
     params: {'limit': limit},
   );
 
   /// A date or time after the latest allowed ([limit], as text).
   static ForgeText notAfter(String limit) => ForgeText(
     'forge.configuration.validation.notAfter',
-    'Not after {limit}.',
+    'Not after \${limit}.',
     params: {'limit': limit},
   );
 
   /// A setting whose storage binding the application has not supplied.
   static ForgeText noBinding(String binding) => ForgeText(
     'forge.configuration.validation.noBinding',
-    'Cannot be kept: the storage "{binding}" is not available.',
+    'Cannot be kept: the storage "\${binding}" is not available.',
     params: {'binding': binding},
   );
 
@@ -141,7 +141,7 @@ abstract final class ForgeConfigurationTexts {
   /// A hook run that threw ([message]: what it threw).
   static ForgeText hookFailed(String message) => ForgeText(
     'forge.configuration.hook.failed',
-    'Failed: {message}',
+    'Failed: \${message}',
     params: {'message': message},
   );
 }

@@ -14,6 +14,8 @@ import 'package:tom_forge_kit/tom_forge_kit.dart'
     show
         ForgeAuthGrade,
         forgeConfigurationAuthId,
+        forgeGroupAuthId,
+        forgeSectionAuthId,
         ForgeConfigurationValues,
         forgeNotPermittedTooltip,
         forgeSettingControlSuffix,
@@ -342,9 +344,13 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
   TomAuthState _tileGrade(BuildContext context) {
     final id = widget.descriptionId;
     if (id == null) return ForgeAuthGrade.of(context);
+    // The description's grade, narrowed by the grade of the section this
+    // tile shows.
     return ForgeAuthGrade.narrow(
       context,
-      _textScope.auth(forgeConfigurationAuthId(id)),
+      _textScope
+          .auth(forgeConfigurationAuthId(id))
+          .narrow(_textScope.auth(forgeSectionAuthId(id, widget.section.id))),
     );
   }
 
@@ -352,15 +358,27 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
   /// suffix of its control, never wider than the tile.
   TomAuthState _settingGrade(
     BuildContext context,
-    ForgeSetting<Object> setting,
-  ) {
-    final tile = ForgeAuthGrade.of(context);
+    ForgeSetting<Object> setting, {
+    TomAuthState? group,
+  }) {
+    final tile = group ?? ForgeAuthGrade.of(context);
     final id = widget.descriptionId;
     if (id == null) return tile;
     return tile.narrow(
       _textScope.auth(
         forgeSettingAuthId(id, setting.id, forgeSettingControlSuffix(setting)),
       ),
+    );
+  }
+
+  /// The grade of [group], a child of the tile's section, never wider than
+  /// the tile; full for a tile without a description id.
+  TomAuthState _groupGrade(BuildContext context, ForgeSettingsGroup group) {
+    final tile = ForgeAuthGrade.of(context);
+    final id = widget.descriptionId;
+    if (id == null) return tile;
+    return tile.narrow(
+      _textScope.auth(forgeGroupAuthId(id, widget.section.id, group.id)),
     );
   }
 
@@ -423,9 +441,9 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
       children.add(const SizedBox.shrink());
     } else {
       var first = true;
-      void addSetting(ForgeSetting<Object> setting) {
+      void addSetting(ForgeSetting<Object> setting, {TomAuthState? group}) {
         if (!values.isVisible(setting)) return;
-        final grade = _settingGrade(context, setting);
+        final grade = _settingGrade(context, setting, group: group);
         if (!grade.isVisible) return;
         if (!first) children.add(SizedBox(height: style.spacing));
         first = false;
@@ -452,12 +470,16 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
           addSetting(entry);
         } else if (entry is ForgeSettingsGroup) {
           if (!entry.settings.any(values.isVisible)) continue;
+          // A group the user may not see is left out with its settings; its
+          // grade narrows the settings it holds.
+          final group = _groupGrade(context, entry);
+          if (!group.isVisible) continue;
           if (!first) children.add(SizedBox(height: style.spacing));
           first = false;
           children.add(_groupHeader(context, entry));
           if (_folded[entry.id] ?? entry.collapsed) continue;
           for (final setting in entry.settings) {
-            addSetting(setting);
+            addSetting(setting, group: group);
           }
         }
       }

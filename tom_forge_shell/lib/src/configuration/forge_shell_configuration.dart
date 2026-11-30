@@ -7,6 +7,7 @@ import '../services/forge_preferences_service.dart';
 import 'forge_shell_setting_bindings.dart';
 import 'forge_files_tools_configuration.dart';
 import 'forge_shortcut_configuration.dart';
+import '../text/forge_shell_scope.dart';
 
 /// The shell's own options as a configuration description: the *Shell*
 /// section (appearance, quick access, auto save, search, layout) and the
@@ -41,9 +42,6 @@ abstract final class ForgeShellConfiguration {
 
   static const _prefs = ForgePreferencesSettingBinding.bindingId;
 
-  static ForgeText _label(String section, String setting, String text) =>
-      ForgeText('forge.config.$section.$setting.label', text);
-
   // ── Shell: appearance ──
 
   /// The theme: dark, light or the platform's.
@@ -53,20 +51,28 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.themeModeKey,
       binding: _prefs,
     ),
-    label: _label('shell', 'themeMode', 'Theme'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.themeModeSelect.label',
+    ),
     defaultValue: 'dark',
     choices: const [
       ForgeSettingChoice(
         'dark',
-        ForgeText('forge.config.shell.themeMode.dark', 'Dark'),
+        ForgeText.id(
+          'configuration.forgeShellPanel.themeModeSelect.darkOption.label',
+        ),
       ),
       ForgeSettingChoice(
         'light',
-        ForgeText('forge.config.shell.themeMode.light', 'Light'),
+        ForgeText.id(
+          'configuration.forgeShellPanel.themeModeSelect.lightOption.label',
+        ),
       ),
       ForgeSettingChoice(
         'system',
-        ForgeText('forge.config.shell.themeMode.system', 'System'),
+        ForgeText.id(
+          'configuration.forgeShellPanel.themeModeSelect.systemOption.label',
+        ),
       ),
     ],
     display: ForgeChoiceDisplay.segmented,
@@ -79,7 +85,9 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.highContrastKey,
       binding: _prefs,
     ),
-    label: _label('shell', 'highContrast', 'High contrast'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.highContrastSwitch.label',
+    ),
   );
 
   // ── Shell: quick access ──
@@ -91,7 +99,9 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.maxRecentWorkspacesKey,
       binding: _prefs,
     ),
-    label: _label('shell', 'maxRecentWorkspaces', 'Max recent'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.maxRecentWorkspacesField.label',
+    ),
     defaultValue: 10,
     min: 1,
     max: 50,
@@ -110,7 +120,9 @@ abstract final class ForgeShellConfiguration {
       path: ['enabled'],
       binding: _autoSave,
     ),
-    label: _label('shell', 'autoSaveEnabled', 'Enabled'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.autoSaveEnabledSwitch.label',
+    ),
     defaultValue: true,
   );
 
@@ -122,7 +134,9 @@ abstract final class ForgeShellConfiguration {
       path: ['saveOnFocusLoss'],
       binding: _autoSave,
     ),
-    label: _label('shell', 'autoSaveOnFocusLoss', 'Save on focus loss'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.autoSaveOnFocusLossSwitch.label',
+    ),
     defaultValue: true,
   );
 
@@ -134,10 +148,12 @@ abstract final class ForgeShellConfiguration {
       path: ['idleDelaySeconds'],
       binding: _autoSave,
     ),
-    label: _label('shell', 'autoSaveIdleDelay', 'Idle delay'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.autoSaveIdleDelayField.label',
+    ),
     defaultValue: 2,
     min: 1,
-    unit: const ForgeText('forge.config.unit.seconds', 's'),
+    unit: const ForgeText.id('configuration.units.secondsText.label'),
   );
 
   // ── Shell: search ──
@@ -152,7 +168,9 @@ abstract final class ForgeShellConfiguration {
       path: ['excludeHiddenDirectories'],
       binding: _prefs,
     ),
-    label: _label('shell', 'searchHideHiddenDirectories', 'Hide hidden dirs'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.searchHideHiddenDirectoriesSwitch.label',
+    ),
     defaultValue: true,
   );
 
@@ -164,7 +182,9 @@ abstract final class ForgeShellConfiguration {
       path: ['excludeGitIgnored'],
       binding: _prefs,
     ),
-    label: _label('shell', 'searchUseGitIgnore', 'Use .gitignore'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.searchUseGitIgnoreSwitch.label',
+    ),
     defaultValue: true,
   );
 
@@ -176,7 +196,9 @@ abstract final class ForgeShellConfiguration {
       path: ['excludedExtensions'],
       binding: _prefs,
     ),
-    label: _label('shell', 'searchExcludedExtensions', 'Excluded extensions'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.searchExcludedExtensionsField.label',
+    ),
     // ForgeSearchConfig's defaults, sorted as it stores them.
     defaultValue: const [
       '7z', 'a', 'aot', 'avi', 'bmp', 'bz2', 'class', 'dill', 'dll', //
@@ -184,9 +206,8 @@ abstract final class ForgeShellConfiguration {
       'mov', 'mp3', 'mp4', 'o', 'png', 'pyc', 'rar', 'so', 'svg', 'tar',
       'wav', 'webp', 'xz', 'zip',
     ],
-    hint: const ForgeText(
-      'forge.config.shell.searchExcludedExtensions.hint',
-      'png, jpg, exe, lock',
+    hint: const ForgeText.id(
+      'configuration.forgeShellPanel.searchExcludedExtensionsField.hint',
     ),
   );
 
@@ -198,14 +219,15 @@ abstract final class ForgeShellConfiguration {
       path: ['excludedDirectories'],
       binding: _prefs,
     ),
-    label: _label('shell', 'searchExcludedDirectories', 'Excluded directories'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.searchExcludedDirectoriesField.label',
+    ),
     defaultValue: const [
       '.dart_tool', '.git', '.idea', '.vscode', '__pycache__', 'build', //
       'node_modules',
     ],
-    hint: const ForgeText(
-      'forge.config.shell.searchExcludedDirectories.hint',
-      'node_modules, build, .dart_tool',
+    hint: const ForgeText.id(
+      'configuration.forgeShellPanel.searchExcludedDirectoriesField.hint',
     ),
   );
 
@@ -217,11 +239,13 @@ abstract final class ForgeShellConfiguration {
       path: ['fileSizeLimit'],
       binding: _prefs,
     ),
-    label: _label('shell', 'searchFileSizeLimit', 'Size'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.searchFileSizeLimitField.label',
+    ),
     defaultValue: 10 * 1024 * 1024,
     min: 1024 * 1024,
     scale: 1024 * 1024,
-    unit: const ForgeText('forge.config.unit.megabytes', 'MB'),
+    unit: const ForgeText.id('configuration.units.megabytesText.label'),
   );
 
   /// The most files a search lists (1–1000).
@@ -232,7 +256,9 @@ abstract final class ForgeShellConfiguration {
       path: ['maxFileResults'],
       binding: _prefs,
     ),
-    label: _label('shell', 'searchMaxFileResults', 'Max results'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.searchMaxFileResultsField.label',
+    ),
     defaultValue: 50,
     min: 1,
     max: 1000,
@@ -247,32 +273,36 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.reduceMotionKey,
       binding: _prefs,
     ),
-    label: _label('shell', 'reduceMotion', 'Reduce motion'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.reduceMotionSwitch.label',
+    ),
   );
 
   static ForgeDoubleSetting _dimension({
     required String id,
     required String key,
-    required String text,
+    required ForgeText label,
     required double defaultValue,
     required double min,
     required double max,
   }) => ForgeDoubleSetting(
     id: id,
     storage: ForgeSettingStorage(key, binding: _prefs),
-    label: _label('shell', id, text),
+    label: label,
     defaultValue: defaultValue,
     min: min,
     max: max,
     decimals: 0,
-    unit: const ForgeText('forge.config.unit.pixels', 'px'),
+    unit: const ForgeText.id('configuration.units.pixelsText.label'),
   );
 
   /// The narrowest a side panel's content is laid out (100–2000).
   static final panelContentMinWidth = _dimension(
     id: 'panelContentMinWidth',
     key: ForgePreferencesSettingBinding.panelContentMinWidthKey,
-    text: 'Panel min width',
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.panelContentMinWidthField.label',
+    ),
     defaultValue: 400,
     min: 100,
     max: 2000,
@@ -282,7 +312,9 @@ abstract final class ForgeShellConfiguration {
   static final leftPanelDefaultWidth = _dimension(
     id: 'leftPanelDefaultWidth',
     key: ForgePreferencesSettingBinding.leftPanelDefaultWidthKey,
-    text: 'Left panel',
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.leftPanelDefaultWidthField.label',
+    ),
     defaultValue: 280,
     min: 100,
     max: 800,
@@ -292,7 +324,9 @@ abstract final class ForgeShellConfiguration {
   static final rightPanelDefaultWidth = _dimension(
     id: 'rightPanelDefaultWidth',
     key: ForgePreferencesSettingBinding.rightPanelDefaultWidthKey,
-    text: 'Right panel',
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.rightPanelDefaultWidthField.label',
+    ),
     defaultValue: 280,
     min: 100,
     max: 800,
@@ -302,7 +336,9 @@ abstract final class ForgeShellConfiguration {
   static final bottomPanelDefaultHeight = _dimension(
     id: 'bottomPanelDefaultHeight',
     key: ForgePreferencesSettingBinding.bottomPanelDefaultHeightKey,
-    text: 'Bottom panel',
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.bottomPanelDefaultHeightField.label',
+    ),
     defaultValue: 200,
     min: 50,
     max: 600,
@@ -312,7 +348,9 @@ abstract final class ForgeShellConfiguration {
   static final dividerHitTarget = _dimension(
     id: 'dividerHitTarget',
     key: ForgePreferencesSettingBinding.dividerHitTargetKey,
-    text: 'Divider hit',
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.dividerHitTargetField.label',
+    ),
     defaultValue: 14,
     min: 4,
     max: 40,
@@ -327,10 +365,11 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.terminalDefaultShellKey,
       binding: _prefs,
     ),
-    label: _label('terminal', 'defaultShell', 'Default Shell'),
-    hint: const ForgeText(
-      'forge.config.terminal.defaultShell.hint',
-      '/bin/bash',
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.defaultShellField.label',
+    ),
+    hint: const ForgeText.id(
+      'configuration.forgeShellPanel.defaultShellField.hint',
     ),
   );
 
@@ -341,10 +380,11 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.terminalShellPathsKey,
       binding: _prefs,
     ),
-    label: _label('terminal', 'shellPaths', 'Shell paths'),
-    hint: const ForgeText(
-      'forge.config.terminal.shellPaths.hint',
-      '/bin/zsh, /bin/bash',
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.shellPathsField.label',
+    ),
+    hint: const ForgeText.id(
+      'configuration.forgeShellPanel.shellPathsField.hint',
     ),
   );
 
@@ -355,25 +395,27 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.terminalStartFolderKey,
       binding: _prefs,
     ),
-    label: _label('terminal', 'startFolder', 'Start Folder'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.startFolderSelect.label',
+    ),
     defaultValue: 'workspace',
     choices: const [
       ForgeSettingChoice(
         'workspace',
-        ForgeText(
-          'forge.config.terminal.startFolder.workspace',
-          'Workspace root',
+        ForgeText.id(
+          'configuration.forgeShellPanel.startFolderSelect.workspaceOption.label',
         ),
       ),
       ForgeSettingChoice(
         'home',
-        ForgeText('forge.config.terminal.startFolder.home', 'Home directory'),
+        ForgeText.id(
+          'configuration.forgeShellPanel.startFolderSelect.homeOption.label',
+        ),
       ),
       ForgeSettingChoice(
         'lastUsed',
-        ForgeText(
-          'forge.config.terminal.startFolder.lastUsed',
-          'Last used directory',
+        ForgeText.id(
+          'configuration.forgeShellPanel.startFolderSelect.lastUsedOption.label',
         ),
       ),
     ],
@@ -387,7 +429,9 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.terminalFontFamilyKey,
       binding: _prefs,
     ),
-    label: _label('terminal', 'fontFamily', 'Font'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.fontFamilySelect.label',
+    ),
     defaultValue: 'monospace',
     monospace: true,
     fontsProvider: terminalFontsProvider,
@@ -401,7 +445,9 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.terminalFontSizeKey,
       binding: _prefs,
     ),
-    label: _label('terminal', 'fontSize', 'Size'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.fontSizeField.label',
+    ),
     defaultValue: 14,
     min: 1,
     max: 200,
@@ -415,7 +461,9 @@ abstract final class ForgeShellConfiguration {
       ForgePreferencesSettingBinding.terminalScrollbackLinesKey,
       binding: _prefs,
     ),
-    label: _label('terminal', 'scrollbackLines', 'Scrollback'),
+    label: const ForgeText.id(
+      'configuration.forgeShellPanel.scrollbackLinesField.label',
+    ),
     defaultValue: 10000,
     min: 1,
   );
@@ -423,31 +471,38 @@ abstract final class ForgeShellConfiguration {
   /// The *Shell* section.
   static final shellSection = ForgeSettingsSection(
     id: shellSectionId,
-    title: const ForgeText('forge.config.shell.title', 'Shell'),
+    title: const ForgeText.id(
+      'configuration.forgeShellPanel.shellSection.title',
+    ),
     icon: ForgeIconRef(Icons.desktop_mac_outlined.codePoint),
     order: 0,
     settings: [
       ForgeSettingsGroup(
         id: 'appearance',
-        title: const ForgeText('forge.config.shell.appearance', 'Appearance'),
+        title: const ForgeText.id(
+          'configuration.forgeShellPanel.shellSection.appearanceSection.title',
+        ),
         settings: [themeMode, highContrast],
       ),
       ForgeSettingsGroup(
         id: 'quickAccess',
-        title: const ForgeText(
-          'forge.config.shell.quickAccess',
-          'Quick Access',
+        title: const ForgeText.id(
+          'configuration.forgeShellPanel.shellSection.quickAccessSection.title',
         ),
         settings: [maxRecentWorkspaces],
       ),
       ForgeSettingsGroup(
         id: 'autoSave',
-        title: const ForgeText('forge.config.shell.autoSave', 'Auto Save'),
+        title: const ForgeText.id(
+          'configuration.forgeShellPanel.shellSection.autoSaveSection.title',
+        ),
         settings: [autoSaveEnabled, autoSaveOnFocusLoss, autoSaveIdleDelay],
       ),
       ForgeSettingsGroup(
         id: 'search',
-        title: const ForgeText('forge.config.shell.search', 'Search'),
+        title: const ForgeText.id(
+          'configuration.forgeShellPanel.shellSection.searchSection.title',
+        ),
         settings: [
           searchHideHiddenDirectories,
           searchUseGitIgnore,
@@ -459,7 +514,9 @@ abstract final class ForgeShellConfiguration {
       ),
       ForgeSettingsGroup(
         id: 'layout',
-        title: const ForgeText('forge.config.shell.layout', 'Layout'),
+        title: const ForgeText.id(
+          'configuration.forgeShellPanel.shellSection.layoutSection.title',
+        ),
         settings: [
           reduceMotion,
           panelContentMinWidth,
@@ -475,7 +532,9 @@ abstract final class ForgeShellConfiguration {
   /// The *Terminal* section.
   static final terminalSection = ForgeSettingsSection(
     id: terminalSectionId,
-    title: const ForgeText('forge.config.terminal.title', 'Terminal'),
+    title: const ForgeText.id(
+      'configuration.forgeShellPanel.terminalSection.title',
+    ),
     icon: ForgeIconRef(Icons.terminal.codePoint),
     order: 1,
     settings: [
@@ -484,9 +543,8 @@ abstract final class ForgeShellConfiguration {
       terminalStartFolder,
       ForgeSettingsGroup(
         id: 'fontAndDisplay',
-        title: const ForgeText(
-          'forge.config.terminal.fontAndDisplay',
-          'Font & Display',
+        title: const ForgeText.id(
+          'configuration.forgeShellPanel.terminalSection.fontAndDisplaySection.title',
         ),
         settings: [
           terminalFontFamily,
@@ -500,7 +558,7 @@ abstract final class ForgeShellConfiguration {
   /// The description: [shellSection] and [terminalSection].
   static final description = ForgeConfigurationDescription(
     id: descriptionId,
-    title: const ForgeText('forge.config.shell.description', 'Shell'),
+    title: const ForgeText.id('configuration.forgeShellPanel.title'),
     sections: [shellSection, terminalSection],
   );
 
@@ -556,6 +614,18 @@ List<ForgeSettingBinding> forgeShellSettingBindings(
   if (config != null) ForgeConfigSettingBinding(config),
 ];
 
+/// The text scopes of the shell's own configuration descriptions: each is
+/// read under [shellTextScope], the scope the shell is mounted with
+/// (`forgeShellTextScopeOf`), whichever module contributes it.
+Map<String, ForgeTextScope> forgeShellDescriptionTextScopes(
+  ForgeTextScope shellTextScope,
+) => {
+  ForgeShellConfiguration.descriptionId: shellTextScope,
+  ForgeShortcutConfiguration.descriptionId: shellTextScope,
+  ForgeFileTypesConfiguration.descriptionId: shellTextScope,
+  ForgeExternalToolsConfiguration.descriptionId: shellTextScope,
+};
+
 /// A values service over [preferences]' store with the shell's description
 /// ([ForgeShellConfiguration.description]) and any further [descriptions],
 /// the shell's bindings ([forgeShellSettingBindings]) and [hooks] (default:
@@ -568,8 +638,16 @@ ForgeConfigurationValues forgeShellConfigurationValues(
   ForgeSettingHooks? hooks,
 }) => ForgeConfigurationValues(
   preferences.stateStore,
-  // Each description's texts under the scope of the module contributing it.
-  textScopes: shell == null ? const {} : forgeConfigurationTextScopesOf(shell),
+  // Each description's texts under the scope of the module contributing it;
+  // the shell's own under the shell's.
+  textScopes: {
+    if (shell != null) ...forgeConfigurationTextScopesOf(shell),
+    ...forgeShellDescriptionTextScopes(
+      forgeShellTextScopeOf(
+        shell is DefaultShellApi ? shell.modules.allModules : const [],
+      ),
+    ),
+  },
   descriptions: [
     ForgeShellConfiguration.description,
     for (final d in descriptions)
@@ -606,11 +684,18 @@ class ForgeShellConfigurationModule extends ForgeKitModule
     )) {
       return;
     }
-    shell.registerModule(ForgeShellConfigurationModule(shell: shell));
+    // Constructed in the shell's scope: its name and its descriptions are
+    // the shell's texts.
+    shell.registerModule(
+      forgeShellTextScopeOf(
+        shell.modules.allModules,
+      ).scope.runInScope(() => ForgeShellConfigurationModule(shell: shell)),
+    );
   }
 
   @override
-  String get displayName => 'Shell configuration';
+  String get displayName =>
+      textScope.text('module.configurationNameText.label');
 
   @override
   void activate(ForgeKitApi api) {}

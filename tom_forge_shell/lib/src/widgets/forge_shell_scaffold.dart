@@ -4223,8 +4223,12 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           widget.shell.stateStore,
           descriptions: descriptions,
           bindings: _configurationBindings(),
-          // Each description's texts under its module's text scope.
-          textScopes: forgeConfigurationTextScopesOf(widget.shell),
+          // Each description's texts under its module's text scope; the
+          // shell's own under the shell's.
+          textScopes: {
+            ...forgeConfigurationTextScopesOf(widget.shell),
+            ...forgeShellDescriptionTextScopes(_shellTextScope),
+          },
           hooks: ForgeSettingHooks.merged([
             forgeConfigurationHooksOf(widget.shell),
             ForgeExternalToolsConfiguration.hooks(_toolsOfDescription),

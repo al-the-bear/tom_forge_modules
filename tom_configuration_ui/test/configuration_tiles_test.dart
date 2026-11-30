@@ -389,7 +389,7 @@ void main() {
       TomTextResourceProvider.setAppResourceProvider(
         TomTextResourceProvider.from(<String, dynamic>{
           'demo.size': 'Tabulatorbreite',
-          'forge.configuration.validation.max': 'Höchstens {max}.',
+          'forge.configuration.validation.max': 'Höchstens \${max}.',
         }),
       );
       await start(tester);

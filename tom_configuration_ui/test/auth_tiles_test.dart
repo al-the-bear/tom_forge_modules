@@ -50,6 +50,36 @@ final _archive = _description('archive', 'Archive', [
   _flag('a', 'Archive flag'),
 ]);
 
+/// A description with two sections, the first holding a group.
+final _grouped = ForgeConfigurationDescription(
+  id: 'grouped',
+  title: ForgeText.literal('Grouped'),
+  sections: [
+    ForgeSettingsSection(
+      id: 'main',
+      title: ForgeText.literal('Main'),
+      settings: [
+        _flag('plain', 'Plain flag'),
+        ForgeSettingsGroup(
+          id: 'advanced',
+          title: ForgeText.literal('Advanced'),
+          settings: [_flag('deep', 'Deep flag')],
+        ),
+        ForgeSettingsGroup(
+          id: 'expert',
+          title: ForgeText.literal('Expert'),
+          settings: [_flag('deeper', 'Deeper flag')],
+        ),
+      ],
+    ),
+    ForgeSettingsSection(
+      id: 'other',
+      title: ForgeText.literal('Other'),
+      settings: [_flag('elsewhere', 'Elsewhere flag')],
+    ),
+  ],
+);
+
 /// The descriptions' module is mounted under `left`.
 const _grades = {
   'left.configuration.editingPanel.hiddenSwitch': TomAuthState.none,
@@ -87,9 +117,15 @@ void main() {
     final left = runInScopePath('left', () => ForgeTextScope());
     values = ForgeConfigurationValues(
       ForgeMemoryStateStore(),
-      descriptions: [_editing, _secret, _frozen, _archive],
+      descriptions: [_editing, _secret, _frozen, _archive, _grouped],
       textScopes: {
-        for (final id in const ['editing', 'secret', 'frozen', 'archive'])
+        for (final id in const [
+          'editing',
+          'secret',
+          'frozen',
+          'archive',
+          'grouped',
+        ])
           id: left,
       },
     );
@@ -205,5 +241,33 @@ void main() {
         isFalse,
       );
     });
+  });
+
+  testWidgets('sections and groups: a section of grade none is no tile, a '
+      'group of grade none is left out with its settings, a read group '
+      'narrows its settings', (tester) async {
+    await withAuthGrades(
+      const {
+        'left.configuration.groupedPanel.otherSection': TomAuthState.none,
+        'left.configuration.groupedPanel.mainSection.advancedSection':
+            TomAuthState.none,
+        'left.configuration.groupedPanel.mainSection.expertSection':
+            TomAuthState.read,
+      },
+      () async {
+        await pump(tester);
+        expect(find.text('Main'), findsOneWidget);
+        expect(find.text('Plain flag'), findsOneWidget);
+        expect(find.text('Other'), findsNothing);
+        expect(find.text('Elsewhere flag'), findsNothing);
+        expect(find.text('Advanced'), findsNothing);
+        expect(find.text('Deep flag'), findsNothing);
+        expect(find.text('Expert'), findsOneWidget);
+        expect(
+          find.descendant(of: _graded('deeper'), matching: find.byType(Switch)),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

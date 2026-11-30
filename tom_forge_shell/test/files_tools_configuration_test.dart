@@ -257,7 +257,8 @@ void main() {
     );
     final missing = await detector.check(context, '', setting.hints);
     expect(missing.level, ForgeStatusLevel.error);
-    expect(missing.message?.fallback, 'Not found');
+    // Worded by the shell's resource file (installed at the root scope).
+    expect(ForgeTextScope.root.resolve(missing.message!), 'Not found');
     expect(missing.reason, 'not found', reason: 'the copy\'s own reason');
     final detected = await detector.detect(context, setting.hints);
     expect(detected.single.version, '2.0');

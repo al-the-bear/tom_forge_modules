@@ -54,16 +54,18 @@ class ForgeShellEditorPicker extends ForgeEditorPicker {
   // was mounted with, and the layout controller keeps what opens read-only
   // (it tells the editor when it shows it).
   @override
-  ForgeTextScope scopeOfType(ForgeKitEditorType type) => _shellScope;
+  ForgeTextScope scopeOfType(ForgeKitEditorType type) => _shellTextScope;
 
-  ForgeTextScope get _shellScope =>
+  ForgeTextScope get _shellTextScope =>
       forgeShellTextScopeOf(shell.modules.allModules);
 
   // The shell's plain text editor is an element of the shell's package; an
   // editor already open on the file was graded when it was opened.
   @override
   ForgeTextScope? scopeOfHostChoice(ForgeKitEditorChoice choice) =>
-      choice.id == DefaultLayoutController.plainTextTypeId ? _shellScope : null;
+      choice.id == DefaultLayoutController.plainTextTypeId
+      ? _shellTextScope
+      : null;
 
   @override
   bool opensReadOnly(Uri uri) =>
@@ -115,8 +117,10 @@ class ForgeShellEditorPicker extends ForgeEditorPicker {
   ForgeEditorChoice _plainTextChoice(DefaultLayoutController layout) =>
       ForgeEditorChoice(
         id: DefaultLayoutController.plainTextTypeId,
-        label: 'Plain text',
-        description: 'Basic text editing',
+        label: _shellTextScope.text('editors.plaintextEditor.choiceText.label'),
+        description: _shellTextScope.text(
+          'editors.plaintextEditor.description',
+        ),
         icon: Icons.notes,
         open: (uri, {middlePanelIndex}) => unawaited(
           layout.openFileInEditorType(

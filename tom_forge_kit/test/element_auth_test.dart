@@ -202,7 +202,7 @@ void main() {
         'notPermittedTooltip': {'tooltip': 'Not permitted'},
       },
       'editors': {
-        'notPermittedMessage': {'text': 'You may not open {name}.'},
+        'notPermittedMessage': {'text': 'You may not open \${name}.'},
       },
       'docs': {
         'save': {

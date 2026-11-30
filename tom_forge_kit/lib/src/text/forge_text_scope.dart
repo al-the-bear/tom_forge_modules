@@ -1,5 +1,10 @@
 import 'package:tom_core_kernel/tom_core_kernel.dart'
-    show TomAuthState, TomAuthorization, TomScope, TomTextResourceProvider;
+    show
+        TomAuthState,
+        TomAuthorization,
+        TomScope,
+        TomTextResourceProvider,
+        TomTextTemplate;
 import 'package:tom_forge_core/tom_forge_core.dart'
     show ForgeText, ForgeTextResolver;
 
@@ -13,6 +18,11 @@ import 'package:tom_forge_core/tom_forge_core.dart'
 /// does for a widget. [resolve] then reads a [ForgeText.id]'s id as
 /// `<scope path>.<id>` from the application's `TomTextResourceProvider`, so
 /// a package mounted under two scopes has two independent sets of texts.
+///
+/// A text is rendered in Tom Core's text language (`TomTextTemplate`,
+/// `tom_core_kernel`'s `doc/resources/text_language.md`): a parameter is
+/// `${name}`, and braces without a prefix are plain text. A parameter that
+/// is itself a [ForgeText] is resolved under this scope first.
 ///
 /// A [ForgeText] of a package not migrated yet (an absolute key with an
 /// English fallback) resolves as before: its key is tried under the scope,
@@ -49,7 +59,11 @@ class ForgeTextScope implements ForgeTextResolver {
     if (text.isLiteral) return _fill(text.fallback ?? '', text.params);
     final scoped = forgeTextLookup(pathOf(text.key));
     final found = scoped ?? (path.isEmpty ? null : forgeTextLookup(text.key));
-    return _fill(found ?? text.fallback ?? pathOf(text.key), text.params);
+    return _fill(
+      found ?? text.fallback ?? pathOf(text.key),
+      text.params,
+      key: pathOf(text.key),
+    );
   }
 
   /// The text of [id] (relative to the owning package) with [params].
@@ -65,15 +79,17 @@ class ForgeTextScope implements ForgeTextResolver {
   /// `TomAuthorization.refresh()` shows on the next one.
   TomAuthState auth(String id) => TomAuthorization.resolveAuth(pathOf(id));
 
-  String _fill(String text, Map<String, Object?> params) {
-    if (params.isEmpty) return text;
-    var out = text;
-    params.forEach((name, value) {
-      final shown = value is ForgeText ? resolve(value) : '$value';
-      out = out.replaceAll('{$name}', shown);
-    });
-    return out;
-  }
+  /// [text] rendered with [params]; [key] names the text in an error and
+  /// anchors its relative imports.
+  String _fill(String text, Map<String, Object?> params, {String? key}) =>
+      TomTextTemplate.renderText(
+        text,
+        key: key,
+        params: {
+          for (final MapEntry(:key, :value) in params.entries)
+            key: value is ForgeText ? resolve(value) : value,
+        },
+      );
 
   @override
   String toString() => 'ForgeTextScope(${path.isEmpty ? '<root>' : path})';

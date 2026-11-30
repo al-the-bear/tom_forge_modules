@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Texts in Tom Core's text language.** `ForgeTextScope` renders every
+  text through `TomTextTemplate` (`tom_core_kernel` 1.6.0): a parameter is
+  `${name}`, braces without a prefix are plain text, a `ForgeText`
+  parameter is resolved under the scope first.
+- `forgeSectionAuthId` and `forgeGroupAuthId`: the authorization ids of a
+  configuration description's sections and their groups;
+  `forgeConfigurationAuthIds` lists them too.
 - **Loading an application's texts**: `forgeInstallTextResources(asset)`
   loads the file `buildkit :tom-resources` assembled and installs it as Tom
   Core's text resources (`forgeInstallTexts` installs a map), and

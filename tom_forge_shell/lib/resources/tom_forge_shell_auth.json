@@ -5,6 +5,9 @@
     },
     "configuration": {
       "forgeShellPanel": {
+        "tags": [
+          "admin"
+        ],
         "themeModeSelect": {},
         "highContrastSwitch": {},
         "maxRecentWorkspacesField": {},
@@ -28,16 +31,48 @@
         "startFolderSelect": {},
         "fontFamilySelect": {},
         "fontSizeField": {},
-        "scrollbackLinesField": {}
+        "scrollbackLinesField": {},
+        "shellSection": {
+          "appearanceSection": {},
+          "quickAccessSection": {},
+          "autoSaveSection": {},
+          "searchSection": {},
+          "layoutSection": {}
+        },
+        "terminalSection": {
+          "tags": [
+            "external"
+          ],
+          "fontAndDisplaySection": {}
+        }
       },
       "forgeShortcutsPanel": {
+        "tags": [
+          "admin"
+        ],
         "shortcutsField": {},
-        "chordsField": {}
+        "chordsField": {},
+        "deletedBindingsField": {},
+        "shortcutsSection": {},
+        "chordsSection": {}
       },
       "forgeFilesPanel": {
-        "associationsField": {}
+        "tags": [
+          "admin"
+        ],
+        "associationsField": {},
+        "fileTypesSection": {}
       },
-      "forgeToolsPanel": {}
+      "forgeToolsPanel": {
+        "tags": [
+          "admin"
+        ],
+        "toolsSection": {
+          "tags": [
+            "external"
+          ]
+        }
+      }
     },
     "chrome": {
       "menuBarPanel": {},

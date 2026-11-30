@@ -50,10 +50,7 @@ abstract final class ForgeShortcutConfiguration {
       ForgeShortcutsSettingBinding.deletedBindingsKey,
       binding: _binding,
     ),
-    label: const ForgeText(
-      'forge.config.shortcuts.deletedBindings.label',
-      'Deleted bindings',
-    ),
+    label: const ForgeText.id('configuration.forgeShortcutsPanel.deletedBindingsField.label'),
   );
 
   /// The single-key bindings.
@@ -63,10 +60,7 @@ abstract final class ForgeShortcutConfiguration {
       ForgeShortcutsSettingBinding.overridesKey,
       binding: _binding,
     ),
-    label: const ForgeText(
-      'forge.config.shortcuts.shortcuts.label',
-      'Shortcuts',
-    ),
+    label: const ForgeText.id('configuration.forgeShortcutsPanel.shortcutsField.label'),
     catalogue: actionsCatalogue,
     deletedBindings: deletedBindings,
     wildcardPrefixes: wildcardPrefixes,
@@ -79,10 +73,7 @@ abstract final class ForgeShortcutConfiguration {
       ForgeShortcutsSettingBinding.chordOverridesKey,
       binding: _binding,
     ),
-    label: const ForgeText(
-      'forge.config.shortcuts.chords.label',
-      'Chord shortcuts',
-    ),
+    label: const ForgeText.id('configuration.forgeShortcutsPanel.chordsField.label'),
     catalogue: actionsCatalogue,
     chords: true,
     deletedBindings: deletedBindings,
@@ -92,7 +83,7 @@ abstract final class ForgeShortcutConfiguration {
   /// The *Shortcuts* section.
   static final shortcutsSection = ForgeSettingsSection(
     id: shortcutsSectionId,
-    title: const ForgeText('forge.config.shortcuts.title', 'Shortcuts'),
+    title: const ForgeText.id('configuration.forgeShortcutsPanel.shortcutsSection.title'),
     icon: ForgeIconRef(Icons.keyboard.codePoint),
     order: 5,
     settings: [shortcuts],
@@ -101,7 +92,7 @@ abstract final class ForgeShortcutConfiguration {
   /// The *Chord Shortcuts* section.
   static final chordsSection = ForgeSettingsSection(
     id: chordsSectionId,
-    title: const ForgeText('forge.config.chords.title', 'Chord Shortcuts'),
+    title: const ForgeText.id('configuration.forgeShortcutsPanel.chordsSection.title'),
     icon: ForgeIconRef(Icons.piano.codePoint),
     order: 6,
     settings: [chords],
@@ -110,7 +101,7 @@ abstract final class ForgeShortcutConfiguration {
   /// The description: [shortcutsSection] and [chordsSection].
   static final description = ForgeConfigurationDescription(
     id: descriptionId,
-    title: const ForgeText('forge.config.shortcuts.description', 'Shortcuts'),
+    title: const ForgeText.id('configuration.forgeShortcutsPanel.title'),
     sections: [shortcutsSection, chordsSection],
   );
 

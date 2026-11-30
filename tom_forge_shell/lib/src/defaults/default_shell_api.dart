@@ -30,6 +30,7 @@ import 'stub_services.dart';
 import '../shell/forge_tab_editor_host.dart';
 import '../services/forge_preferences_service.dart';
 import 'forge_shell_editor_picker.dart';
+import '../text/forge_shell_scope.dart';
 
 /// Default implementation of [ForgeShellApi].
 ///
@@ -481,13 +482,22 @@ class DefaultShellApi
 
   /// Resolves a wildcard action ID like '*.deleteLine' by checking the
   /// action registry for actions with a matching suffix.
+  /// The shell's own texts, under the scope the shell is mounted with.
+  ForgeTextScope get _shellTextScope => forgeShellTextScopeOf(modules.allModules);
+
   bool _executeWildcardAction(String wildcardId) {
     final actionSuffix = wildcardId.substring(2); // Remove '*.'
     final activeEditor = systemState.activeEditor;
 
     if (activeEditor == null) {
-      notifications.showInformation(
-        'No active editor for action "$actionSuffix"',
+      unawaited(
+        notifications.showInformationText(
+          _shellTextScope,
+          ForgeText.id(
+            'actions.noActiveEditorMessage.text',
+            params: {'action': actionSuffix},
+          ),
+        ),
       );
       return false;
     }
@@ -498,8 +508,14 @@ class DefaultShellApi
         .toList();
 
     if (candidates.isEmpty) {
-      notifications.showInformation(
-        'No editor supports action "$actionSuffix"',
+      unawaited(
+        notifications.showInformationText(
+          _shellTextScope,
+          ForgeText.id(
+            'actions.noEditorSupportsMessage.text',
+            params: {'action': actionSuffix},
+          ),
+        ),
       );
       return false;
     }
@@ -537,8 +553,14 @@ class DefaultShellApi
 
     // Report that the active editor doesn't support this action.
     final editorTitle = activeEditor.title.value;
-    notifications.showInformation(
-      '$editorTitle doesn\'t support "$actionSuffix" action',
+    unawaited(
+      notifications.showInformationText(
+        _shellTextScope,
+        ForgeText.id(
+          'actions.editorDoesNotSupportMessage.text',
+          params: {'editor': editorTitle, 'action': actionSuffix},
+        ),
+      ),
     );
     return false;
   }
@@ -829,8 +851,14 @@ class DefaultShellApi
             await workspaceState.deleteApplicationState(id);
           }
         } on Exception catch (e) {
-          notifications.showWarning(
-            'The open applications could not be saved for the next start: $e',
+          unawaited(
+            notifications.showWarningText(
+              _shellTextScope,
+              ForgeText.id(
+                'applications.saveFailedMessage.text',
+                params: {'reason': '$e'},
+              ),
+            ),
           );
         }
         // Disposing the shell disposes the workspace state: a change that

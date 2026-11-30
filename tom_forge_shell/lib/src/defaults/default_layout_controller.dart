@@ -389,8 +389,10 @@ class DefaultLayoutController implements ForgeLayoutController {
   }
 
   void _reportOpenTimeoutAttempt(Uri uri, int attempt, TimeoutException error) {
-    final message =
-        'Open timed out for "$uri" (attempt $attempt/3). Retrying...';
+    final message = _shellTextScope.text(
+      'files.openTimedOutMessage.text',
+      params: {'uri': '$uri', 'attempt': attempt, 'attempts': 3},
+    );
     _setOpenRecoveryDiagnostic(
       uri,
       message: message,
@@ -405,8 +407,14 @@ class DefaultLayoutController implements ForgeLayoutController {
     TimeoutException error,
   ) {
     final effectiveAttempts = attempt == 0 ? 3 : attempt;
-    final message =
-        'Open failed for "$uri" after $effectiveAttempts retries: $error';
+    final message = _shellTextScope.text(
+      'files.openRetriesFailedMessage.text',
+      params: {
+        'uri': '$uri',
+        'attempts': effectiveAttempts,
+        'reason': '$error',
+      },
+    );
     _setOpenRecoveryDiagnostic(
       uri,
       message: message,
@@ -416,7 +424,10 @@ class DefaultLayoutController implements ForgeLayoutController {
   }
 
   void _reportOpenFailure(Uri uri, Object error) {
-    final message = 'Failed to open "$uri": $error';
+    final message = _shellTextScope.text(
+      'files.openFailedMessage.text',
+      params: {'uri': '$uri', 'reason': '$error'},
+    );
     _setOpenRecoveryDiagnostic(
       uri,
       message: message,
@@ -677,6 +688,10 @@ class DefaultLayoutController implements ForgeLayoutController {
     }
   }
 
+  /// The shell's own texts, under the scope the shell is mounted with.
+  ForgeTextScope get _shellTextScope =>
+      forgeShellTextScopeOf(_moduleRegistry.allModules);
+
   /// The authorization grade of the shell's editor type [editorTypeId]:
   /// `editors.<name>Editor` under the scope the shell is mounted with
   /// ([forgeShellTextScopeOf]).
@@ -704,11 +719,17 @@ class DefaultLayoutController implements ForgeLayoutController {
   (String, String) _describeEditor(ForgeEditor editor) {
     final typeId = forgeEditorTypeIdOf(editor);
     if (typeId == plainTextTypeId) {
-      return ('Plain Text Editor', 'Basic text editing');
+      return (
+        _shellTextScope.text('editors.plaintextEditor.title'),
+        _shellTextScope.text('editors.plaintextEditor.description'),
+      );
     }
     final type = _editorType(typeId);
     if (type != null) return (type.label, type.description);
-    return (editor.title.value, 'Open with this editor');
+    return (
+      editor.title.value,
+      _shellTextScope.text('editors.openEditorText.label'),
+    );
   }
 
   /// The registered editor type [id], or null.
@@ -1183,7 +1204,10 @@ class DefaultLayoutController implements ForgeLayoutController {
       ForgeDiagnostic(
         uri: uri,
         range: const ForgeTextRange.empty(),
-        message: 'No editor registered for ".$ext" — opened as plain text',
+        message: _shellTextScope.text(
+          'files.noEditorMessage.text',
+          params: {'extension': ext},
+        ),
         severity: ForgeSeverity.info,
         source: 'forge-shell',
         code: ForgeErrorCodes.edNoEditor,

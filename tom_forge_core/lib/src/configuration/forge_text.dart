@@ -48,7 +48,7 @@ class ForgeText {
   /// Whether this is a [ForgeText.literal].
   bool get isLiteral => key.isEmpty;
 
-  /// The values of the `{name}` placeholders.
+  /// The values of the `${name}` parameters.
   final Map<String, Object?> params;
 
   /// The same text with [values] added to its [params].
@@ -63,14 +63,17 @@ class ForgeText {
     lookup,
   );
 
-  /// [text] with every `{name}` of [params] replaced by its value (a
-  /// [ForgeText] value resolved with [lookup]).
+  /// [text] with every `${name}` of [params] replaced by its value (a
+  /// [ForgeText] value resolved with [lookup]). This is the plain parameter
+  /// of Tom Core's text language, which a resolver with Tom Core
+  /// (`ForgeTextScope` of `tom_forge_kit`) renders in full; braces without
+  /// the `$` are text.
   String fill(String text, [String? Function(String key)? lookup]) {
     if (params.isEmpty) return text;
     var out = text;
     params.forEach((name, value) {
       final shown = value is ForgeText ? value.resolve(lookup) : '$value';
-      out = out.replaceAll('{$name}', shown);
+      out = out.replaceAll('\${$name}', shown);
     });
     return out;
   }

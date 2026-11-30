@@ -47,15 +47,15 @@ const _custom = ForgeBoolSetting(
 void main() {
   group('ForgeText', () {
     test('falls back to the English text with its parameters filled', () {
-      const text = ForgeText('k', 'At least {min}.', params: {'min': 3});
+      const text = ForgeText('k', 'At least \${min}.', params: {'min': 3});
       expect(text.resolve(), 'At least 3.');
       expect(text.toString(), 'At least 3.');
     });
 
     test('takes the lookup\'s text when it has one', () {
-      const text = ForgeText('k', 'At least {min}.', params: {'min': 3});
+      const text = ForgeText('k', 'At least \${min}.', params: {'min': 3});
       expect(
-        text.resolve((key) => key == 'k' ? 'Mindestens {min}.' : null),
+        text.resolve((key) => key == 'k' ? 'Mindestens \${min}.' : null),
         'Mindestens 3.',
       );
       expect(text.resolve((_) => null), 'At least 3.');

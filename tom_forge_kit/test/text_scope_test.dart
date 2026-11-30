@@ -116,7 +116,7 @@ void main() {
         },
         'settings': {'title': 'Left settings'},
         'save': {
-          'failedMessage': {'text': 'Saving {file} failed: {reason}'},
+          'failedMessage': {'text': 'Saving \${file} failed: \${reason}'},
           'retryAction': {'label': 'Retry'},
         },
         'reason': {
@@ -190,6 +190,18 @@ void main() {
             },
           ),
           'Saving a.md failed: the disk is full',
+        );
+        // Tom Core's text language: a parameter is \${name}; braces without
+        // a prefix are text.
+        expect(
+          left.resolve(
+            const ForgeText(
+              'not.there',
+              'Keep {file}, fill \${file}',
+              params: {'file': 'a.md'},
+            ),
+          ),
+          'Keep {file}, fill a.md',
         );
       },
     );

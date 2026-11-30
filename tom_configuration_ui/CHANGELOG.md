@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Sections and groups are graded too**: a tile is narrowed by the grade
+  of its section (`configuration.<description>Panel.<section>Section`), a
+  group by its own (`...<section>Section.<group>Section`): a section of
+  grade none is no tile, a group of grade none is left out with its
+  settings, and a group's grade narrows its settings.
+- The texts' English fallbacks write their parameters as `${name}` (Tom
+  Core's text language).
 - **UI authorization**: a tile is the element
   `configuration.<description>Panel` of the module that contributed the
   description and each setting a child named by its id and control

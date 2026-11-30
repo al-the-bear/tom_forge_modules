@@ -67,6 +67,8 @@ suffix (`forgeElementName`).
 | View or panel | `views.<name>View` (`forgeViewAuthId`: the last segment of the placement hint's id; the hint's `authId` overrides it) | no tab or section, no entry | its entry is shown inactive under the not-permitted tooltip and cannot be selected (`forgePanelTabNotPermitted`: a tab whose every view is disabled); beside other views of one tab its body is the not-permitted text | the body is built below `ForgeAuthGrade(read)` and narrows its children |
 | Editor | `editors.<name>Editor` (`forgeEditorAuthId`: the editor choice's or editor type's id) | left out of Open With; a document only such editors take is refused with a message | listed inactive in Open With under the not-permitted tooltip | opens read-only |
 | Configuration tile | `configuration.<name>Panel` (`forgeConfigurationAuthId`: the description's id) | not built | shown, its settings inactive | shown, its settings not editable |
+| Section (one tile) | `configuration.<name>Panel.<section>Section` (`forgeSectionAuthId`) | the tile is not built | shown, its settings inactive | shown, its settings not editable |
+| Group of a section | `configuration.<name>Panel.<section>Section.<group>Section` (`forgeGroupAuthId`) | left out with its settings | its settings inactive | its settings not editable |
 | Setting | `configuration.<name>Panel.<setting><Suffix>` (`forgeSettingAuthId`; the suffix is the control's: `Switch`, `Select`, `Button`, else `Field`) | not shown | its label alone, greyed out, without the value | value shown, not editable |
 | Notification action | the action's text id without its key (`save.retryAction.label` gives `save.retryAction`) | not offered | not offered | not offered |
 
@@ -84,10 +86,11 @@ suffix (`forgeElementName`).
   `isRefused`. Opening goes through `ForgeEditorPicker.runOpen` (the shell's
   `DefaultLayoutController.admitEditor`): refused with the message
   `editors.notPermittedMessage.text` of the host (`forgeEditorNotPermittedMessage`, parameter
-  `{name}`; the shell's is in `tom_forge_shell_en.json`) unless the grade shows content. An
+  `${name}`; the shell's is in `tom_forge_shell_en.json`) unless the grade shows content. An
   editor keeps the grade it was opened with until it is opened again.
-- **Configuration.** `ForgeConfigurationTile` (`tom_configuration_ui`) grades the tile and each
-  setting under the scope of the module that contributed the description
+- **Configuration.** `ForgeConfigurationTile` (`tom_configuration_ui`) grades the description,
+  its own section, the section's groups and each setting under the scope of the module that
+  contributed the description
   (`ForgeConfigurationValues.textScopeOf`). `forgeConfigurationAuthIds(description)` lists what
   a module declares for one description.
 - **Notification actions.** `showInformationText`, `showWarningText` and `showErrorText` offer

@@ -55,12 +55,12 @@ import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
 /// | `forge.configuration.ui.copy` | `Copy` |
 /// | `forge.configuration.ui.showGroup` | `Show settings` |
 /// | `forge.configuration.ui.hideGroup` | `Hide settings` |
-/// | `forge.configuration.ui.conflict` | `Also bound to {actions}.` |
-/// | `forge.configuration.ui.prefixConflict` | `Begins the chord of {actions}.` |
-/// | `forge.configuration.ui.scope` | `In {scope}` |
-/// | `forge.configuration.ui.version` | `Version {version}` |
-/// | `forge.configuration.ui.moreItems` | `and {count} more` |
-/// | `forge.configuration.ui.unknownKind` | `No editor for settings of the kind "{kind}".` |
+/// | `forge.configuration.ui.conflict` | `Also bound to ${actions}.` |
+/// | `forge.configuration.ui.prefixConflict` | `Begins the chord of ${actions}.` |
+/// | `forge.configuration.ui.scope` | `In ${scope}` |
+/// | `forge.configuration.ui.version` | `Version ${version}` |
+/// | `forge.configuration.ui.moreItems` | `and ${count} more` |
+/// | `forge.configuration.ui.unknownKind` | `No editor for settings of the kind "${kind}".` |
 abstract final class ForgeConfigurationUiTexts {
   /// The tooltip of an entry's reset button.
   static const reset = ForgeText(
@@ -293,42 +293,42 @@ abstract final class ForgeConfigurationUiTexts {
   /// A key binding table's conflict: the other actions bound alike.
   static ForgeText conflict(String actions) => ForgeText(
     'forge.configuration.ui.conflict',
-    'Also bound to {actions}.',
+    'Also bound to \${actions}.',
     params: {'actions': actions},
   );
 
   /// A key binding table's prefix conflict: the chords this binding begins.
   static ForgeText prefixConflict(String actions) => ForgeText(
     'forge.configuration.ui.prefixConflict',
-    'Begins the chord of {actions}.',
+    'Begins the chord of \${actions}.',
     params: {'actions': actions},
   );
 
   /// Where an action of a key binding table is active.
   static ForgeText scope(String scope) => ForgeText(
     'forge.configuration.ui.scope',
-    'In {scope}',
+    'In \${scope}',
     params: {'scope': scope},
   );
 
   /// A detected candidate's version.
   static ForgeText version(String version) => ForgeText(
     'forge.configuration.ui.version',
-    'Version {version}',
+    'Version \${version}',
     params: {'version': version},
   );
 
   /// The count of a status's items not listed.
   static ForgeText moreItems(int count) => ForgeText(
     'forge.configuration.ui.moreItems',
-    'and {count} more',
+    'and \${count} more',
     params: {'count': count},
   );
 
   /// Shown in place of a setting whose kind has no editor registered.
   static ForgeText unknownKind(String kind) => ForgeText(
     'forge.configuration.ui.unknownKind',
-    'No editor for settings of the kind "{kind}".',
+    'No editor for settings of the kind "\${kind}".',
     params: {'kind': kind},
   );
 }

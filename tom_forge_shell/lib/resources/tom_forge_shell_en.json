@@ -53,7 +53,7 @@
         "label": "Quit"
       },
       "allEditorsAction": {
-        "label": "{action} (all editors)"
+        "label": "${action} (all editors)"
       },
       "findAction": {
         "label": "Find"
@@ -72,11 +72,30 @@
       },
       "openFolderAction": {
         "label": "Open Folder..."
+      },
+      "noActiveEditorMessage": {
+        "text": "No active editor for action \"${action}\""
+      },
+      "noEditorSupportsMessage": {
+        "text": "No editor supports action \"${action}\""
+      },
+      "editorDoesNotSupportMessage": {
+        "text": "${editor} doesn't support \"${action}\" action"
       }
     },
     "editors": {
       "notPermittedMessage": {
-        "text": "You are not permitted to open \"{name}\"."
+        "text": "You are not permitted to open \"${name}\"."
+      },
+      "plaintextEditor": {
+        "title": "Plain Text Editor",
+        "description": "Basic text editing",
+        "choiceText": {
+          "label": "Plain text"
+        }
+      },
+      "openEditorText": {
+        "label": "Open with this editor"
       }
     },
     "common": {
@@ -92,7 +111,7 @@
         "label": "Open With"
       },
       "chooseText": {
-        "label": "Choose an editor to open \"{name}\""
+        "label": "Choose an editor to open \"${name}\""
       }
     },
     "dropZones": {
@@ -358,10 +377,10 @@
         }
       },
       "unavailableMessage": {
-        "text": "{name} is currently unavailable"
+        "text": "${name} is currently unavailable"
       },
       "notImplementedMessage": {
-        "text": "{feature}: Not implemented yet"
+        "text": "${feature}: Not implemented yet"
       },
       "about": {
         "aboutDialog": {
@@ -378,12 +397,15 @@
     "module": {
       "nameText": {
         "label": "Tom Forge Editors"
+      },
+      "configurationNameText": {
+        "label": "Shell configuration"
       }
     },
     "applications": {
       "close": {
         "closeDialog": {
-          "title": "Close {name}?"
+          "title": "Close ${name}?"
         },
         "keepOpenButton": {
           "label": "Keep open"
@@ -397,11 +419,14 @@
           "title": "Quit while work is still open?"
         },
         "unsavedText": {
-          "label": "Unsaved: {editors}"
+          "label": "Unsaved: ${editors}"
         },
         "quitAnywayButton": {
           "label": "Quit anyway"
         }
+      },
+      "saveFailedMessage": {
+        "text": "The open applications could not be saved for the next start: ${reason}"
       }
     },
     "files": {
@@ -413,11 +438,227 @@
       },
       "openFolderDialog": {
         "title": "Open Workspace Folder"
+      },
+      "openTimedOutMessage": {
+        "text": "Open timed out for \"${uri}\" (attempt ${attempt}/${attempts}). Retrying..."
+      },
+      "openRetriesFailedMessage": {
+        "text": "Open failed for \"${uri}\" after ${attempts} retries: ${reason}"
+      },
+      "openFailedMessage": {
+        "text": "Failed to open \"${uri}\": ${reason}"
+      },
+      "noEditorMessage": {
+        "text": "No editor registered for \".${extension}\" — opened as plain text"
       }
     },
     "configuration": {
       "loadFailedMessage": {
-        "text": "Configuration could not be loaded — using defaults. ({reason})"
+        "text": "Configuration could not be loaded — using defaults. (${reason})"
+      },
+      "forgeShellPanel": {
+        "themeModeSelect": {
+          "label": "Theme",
+          "darkOption": {
+            "label": "Dark"
+          },
+          "lightOption": {
+            "label": "Light"
+          },
+          "systemOption": {
+            "label": "System"
+          }
+        },
+        "highContrastSwitch": {
+          "label": "High contrast"
+        },
+        "maxRecentWorkspacesField": {
+          "label": "Max recent"
+        },
+        "autoSaveEnabledSwitch": {
+          "label": "Enabled"
+        },
+        "autoSaveOnFocusLossSwitch": {
+          "label": "Save on focus loss"
+        },
+        "autoSaveIdleDelayField": {
+          "label": "Idle delay"
+        },
+        "searchHideHiddenDirectoriesSwitch": {
+          "label": "Hide hidden dirs"
+        },
+        "searchUseGitIgnoreSwitch": {
+          "label": "Use .gitignore"
+        },
+        "searchExcludedExtensionsField": {
+          "label": "Excluded extensions",
+          "hint": "png, jpg, exe, lock"
+        },
+        "searchExcludedDirectoriesField": {
+          "label": "Excluded directories",
+          "hint": "node_modules, build, .dart_tool"
+        },
+        "searchFileSizeLimitField": {
+          "label": "Size"
+        },
+        "searchMaxFileResultsField": {
+          "label": "Max results"
+        },
+        "reduceMotionSwitch": {
+          "label": "Reduce motion"
+        },
+        "defaultShellField": {
+          "label": "Default Shell",
+          "hint": "/bin/bash"
+        },
+        "shellPathsField": {
+          "label": "Shell paths",
+          "hint": "/bin/zsh, /bin/bash"
+        },
+        "startFolderSelect": {
+          "label": "Start Folder",
+          "workspaceOption": {
+            "label": "Workspace root"
+          },
+          "homeOption": {
+            "label": "Home directory"
+          },
+          "lastUsedOption": {
+            "label": "Last used directory"
+          }
+        },
+        "fontFamilySelect": {
+          "label": "Font"
+        },
+        "fontSizeField": {
+          "label": "Size"
+        },
+        "scrollbackLinesField": {
+          "label": "Scrollback"
+        },
+        "shellSection": {
+          "title": "Shell",
+          "appearanceSection": {
+            "title": "Appearance"
+          },
+          "quickAccessSection": {
+            "title": "Quick Access"
+          },
+          "autoSaveSection": {
+            "title": "Auto Save"
+          },
+          "searchSection": {
+            "title": "Search"
+          },
+          "layoutSection": {
+            "title": "Layout"
+          }
+        },
+        "terminalSection": {
+          "title": "Terminal",
+          "fontAndDisplaySection": {
+            "title": "Font & Display"
+          }
+        },
+        "title": "Shell",
+        "panelContentMinWidthField": {
+          "label": "Panel min width"
+        },
+        "leftPanelDefaultWidthField": {
+          "label": "Left panel"
+        },
+        "rightPanelDefaultWidthField": {
+          "label": "Right panel"
+        },
+        "bottomPanelDefaultHeightField": {
+          "label": "Bottom panel"
+        },
+        "dividerHitTargetField": {
+          "label": "Divider hit"
+        }
+      },
+      "units": {
+        "secondsText": {
+          "label": "s"
+        },
+        "megabytesText": {
+          "label": "MB"
+        },
+        "pixelsText": {
+          "label": "px"
+        }
+      },
+      "forgeShortcutsPanel": {
+        "deletedBindingsField": {
+          "label": "Deleted bindings"
+        },
+        "shortcutsField": {
+          "label": "Shortcuts"
+        },
+        "chordsField": {
+          "label": "Chord shortcuts"
+        },
+        "shortcutsSection": {
+          "title": "Shortcuts"
+        },
+        "chordsSection": {
+          "title": "Chord Shortcuts"
+        },
+        "title": "Shortcuts"
+      },
+      "forgeFilesPanel": {
+        "associationsField": {
+          "label": "File Type Associations",
+          "extensionText": {
+            "label": "Extension"
+          },
+          "editorText": {
+            "label": "Editor"
+          },
+          "defaultEditorText": {
+            "label": "Default Editor (unmapped extensions)"
+          },
+          "markdownOption": {
+            "label": "Markdown"
+          },
+          "dartOption": {
+            "label": "Dart"
+          },
+          "yamlOption": {
+            "label": "YAML"
+          },
+          "plainTextOption": {
+            "label": "Plain Text"
+          }
+        },
+        "fileTypesSection": {
+          "title": "File Types"
+        },
+        "title": "File Types"
+      },
+      "forgeToolsPanel": {
+        "title": "External Tools",
+        "toolsSection": {
+          "title": "External Tools",
+          "downloadText": {
+            "label": "Download: ${url}"
+          },
+          "foundStateText": {
+            "label": "Found"
+          },
+          "missingStateText": {
+            "label": "Not found"
+          },
+          "tooOldStateText": {
+            "label": "Too old"
+          },
+          "damagedStateText": {
+            "label": "Cannot be used"
+          },
+          "quarantinedStateText": {
+            "label": "Not opened yet"
+          }
+        }
       }
     },
     "find": {
@@ -497,7 +738,7 @@
         }
       },
       "editDialog": {
-        "title": "Edit Action Bar - {editor}"
+        "title": "Edit Action Bar - ${editor}"
       },
       "currentText": {
         "label": "Current action bar:"
@@ -517,7 +758,7 @@
     },
     "accessibility": {
       "middlePanelFocusedMessage": {
-        "text": "Middle panel {number} focused"
+        "text": "Middle panel ${number} focused"
       },
       "nextPanelFocusedMessage": {
         "text": "Next panel focused"
@@ -574,7 +815,7 @@
         "title": "Unsaved Changes"
       },
       "questionText": {
-        "label": "Do you want to save the changes to \"{name}\"?"
+        "label": "Do you want to save the changes to \"${name}\"?"
       },
       "dontSaveButton": {
         "label": "Don't Save"
@@ -584,7 +825,7 @@
       },
       "saveFailedMessage": {
         "title": "Save Failed",
-        "text": "Could not save \"{name}\": {reason}"
+        "text": "Could not save \"${name}\": ${reason}"
       }
     }
   }

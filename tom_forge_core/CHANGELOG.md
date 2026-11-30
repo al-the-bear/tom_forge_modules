@@ -1,5 +1,8 @@
 ## Unreleased
 
+- The configuration texts' English fallbacks (`ForgeConfigurationTexts`)
+  write their parameters as `${name}`, the form Tom Core's text language
+  reads; plain braces are text.
 - `ForgeText.id(id, params: ...)`: a text reference without English (an id
   relative to its package, read under its owner's scope; an unresolved one
   shows its id). `ForgeText.fallback` is nullable; `ForgeText.isLiteral`.

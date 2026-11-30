@@ -35,11 +35,19 @@ abstract final class ForgeFileTypesConfiguration {
   static const editorChoicesProvider = 'forge.shell.editorChoices';
 
   /// The editors every row offers.
-  static const builtInEditors = {
-    'md': 'Markdown',
-    'dart': 'Dart',
-    'yaml': 'YAML',
-    'plaintext': 'Plain Text',
+  static const builtInEditors = <String, ForgeText>{
+    'md': ForgeText.id(
+      'configuration.forgeFilesPanel.associationsField.markdownOption.label',
+    ),
+    'dart': ForgeText.id(
+      'configuration.forgeFilesPanel.associationsField.dartOption.label',
+    ),
+    'yaml': ForgeText.id(
+      'configuration.forgeFilesPanel.associationsField.yamlOption.label',
+    ),
+    'plaintext': ForgeText.id(
+      'configuration.forgeFilesPanel.associationsField.plainTextOption.label',
+    ),
   };
 
   /// The associations while nothing is stored, as the shell always had
@@ -61,28 +69,32 @@ abstract final class ForgeFileTypesConfiguration {
       ForgeFileTypesSettingBinding.typeDefaultsKey,
       binding: ForgeFileTypesSettingBinding.bindingId,
     ),
-    label: const ForgeText(
-      'forge.config.fileTypes.associations.label',
-      'File Type Associations',
+    label: const ForgeText.id(
+      'configuration.forgeFilesPanel.associationsField.label',
     ),
     defaultValue: defaultAssociations,
-    keyLabel: const ForgeText('forge.config.fileTypes.extension', 'Extension'),
-    valueLabel: const ForgeText('forge.config.fileTypes.editor', 'Editor'),
+    keyLabel: const ForgeText.id(
+      'configuration.forgeFilesPanel.associationsField.extensionText.label',
+    ),
+    valueLabel: const ForgeText.id(
+      'configuration.forgeFilesPanel.associationsField.editorText.label',
+    ),
     keyPattern: r'\.[a-z0-9_.+-]+',
     valueChoicesProvider: editorChoicesProvider,
     keyNormalizer: ForgeMapKeyNormalizer.fileExtension,
     mergeDefaults: true,
     defaultKey: '*',
-    defaultKeyLabel: const ForgeText(
-      'forge.config.fileTypes.default',
-      'Default Editor (unmapped extensions)',
+    defaultKeyLabel: const ForgeText.id(
+      'configuration.forgeFilesPanel.associationsField.defaultEditorText.label',
     ),
   );
 
   /// The *File Types* section.
   static final section = ForgeSettingsSection(
     id: sectionId,
-    title: const ForgeText('forge.config.fileTypes.title', 'File Types'),
+    title: const ForgeText.id(
+      'configuration.forgeFilesPanel.fileTypesSection.title',
+    ),
     icon: ForgeIconRef(Icons.folder_open.codePoint),
     order: 7,
     settings: [associations],
@@ -91,7 +103,7 @@ abstract final class ForgeFileTypesConfiguration {
   /// The description: [section].
   static final description = ForgeConfigurationDescription(
     id: descriptionId,
-    title: const ForgeText('forge.config.fileTypes.description', 'File Types'),
+    title: const ForgeText.id('configuration.forgeFilesPanel.title'),
     sections: [section],
   );
 
@@ -122,15 +134,7 @@ abstract final class ForgeFileTypesConfiguration {
           }
           for (final entry in builtInEditors.entries) {
             if (seen.add(entry.key)) {
-              out.add(
-                ForgeSettingChoice(
-                  entry.key,
-                  ForgeText(
-                    'forge.config.fileTypes.editor.${entry.key}',
-                    entry.value,
-                  ),
-                ),
-              );
+              out.add(ForgeSettingChoice(entry.key, entry.value));
             }
           }
           return out;
@@ -284,16 +288,12 @@ abstract final class ForgeExternalToolsConfiguration {
     final ordered = [...tools]..sort((a, b) => a.order.compareTo(b.order));
     return ForgeConfigurationDescription(
       id: descriptionId,
-      title: const ForgeText(
-        'forge.config.externalTools.description',
-        'External Tools',
-      ),
+      title: const ForgeText.id('configuration.forgeToolsPanel.title'),
       sections: [
         ForgeSettingsSection(
           id: sectionId,
-          title: const ForgeText(
-            'forge.config.externalTools.title',
-            'External Tools',
+          title: const ForgeText.id(
+            'configuration.forgeToolsPanel.toolsSection.title',
           ),
           icon: ForgeIconRef(Icons.build_outlined.codePoint),
           order: 8,
@@ -354,33 +354,27 @@ abstract final class ForgeExternalToolsConfiguration {
 
   /// Where to get [tool] (`ForgeExternalTool.downloadUrl`), shown under its
   /// row while it is missing or too old and it has no help of its own.
-  static ForgeText downloadOf(String url) => ForgeText(
-    'forge.config.externalTools.download',
-    'Download: {url}',
+  static ForgeText downloadOf(String url) => ForgeText.id(
+    'configuration.forgeToolsPanel.toolsSection.downloadText.label',
     params: {'url': url},
   );
 
   /// What a copy in [state] is called on its row.
   static ForgeText stateLabelOf(ForgeToolState state) => switch (state) {
-    ForgeToolState.found => const ForgeText(
-      'forge.config.externalTools.state.found',
-      'Found',
+    ForgeToolState.found => const ForgeText.id(
+      'configuration.forgeToolsPanel.toolsSection.foundStateText.label',
     ),
-    ForgeToolState.missing => const ForgeText(
-      'forge.config.externalTools.state.missing',
-      'Not found',
+    ForgeToolState.missing => const ForgeText.id(
+      'configuration.forgeToolsPanel.toolsSection.missingStateText.label',
     ),
-    ForgeToolState.tooOld => const ForgeText(
-      'forge.config.externalTools.state.tooOld',
-      'Too old',
+    ForgeToolState.tooOld => const ForgeText.id(
+      'configuration.forgeToolsPanel.toolsSection.tooOldStateText.label',
     ),
-    ForgeToolState.damaged => const ForgeText(
-      'forge.config.externalTools.state.damaged',
-      'Cannot be used',
+    ForgeToolState.damaged => const ForgeText.id(
+      'configuration.forgeToolsPanel.toolsSection.damagedStateText.label',
     ),
-    ForgeToolState.quarantined => const ForgeText(
-      'forge.config.externalTools.state.quarantined',
-      'Not opened yet',
+    ForgeToolState.quarantined => const ForgeText.id(
+      'configuration.forgeToolsPanel.toolsSection.quarantinedStateText.label',
     ),
   };
 

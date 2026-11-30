@@ -7,7 +7,8 @@ import 'package:tom_forge_core/tom_forge_core.dart'
         ForgeChoiceSetting,
         ForgeConfigurationDescription,
         ForgeFontFamilySetting,
-        ForgeSetting;
+        ForgeSetting,
+        ForgeSettingsGroup;
 
 import '../components/forge_editor.dart';
 import '../components/forge_view.dart';
@@ -57,6 +58,25 @@ String forgeEditorAuthId(String editorId) =>
 String forgeConfigurationAuthId(String descriptionId) =>
     'configuration.${forgeElementName(descriptionId, 'Panel')}';
 
+/// The authorization id of the section [sectionId] of the description
+/// [descriptionId] (one configuration tile): a child of the description's
+/// element, `configuration.<name>Panel.<section>Section`. Its title is the
+/// element's `title`.
+String forgeSectionAuthId(String descriptionId, String sectionId) =>
+    '${forgeConfigurationAuthId(descriptionId)}.'
+    '${forgeElementName(sectionId, 'Section')}';
+
+/// The authorization id of the group [groupId] of a section
+/// ([forgeSectionAuthId]): a child of the section,
+/// `...<section>Section.<group>Section`. It narrows the settings it holds.
+String forgeGroupAuthId(
+  String descriptionId,
+  String sectionId,
+  String groupId,
+) =>
+    '${forgeSectionAuthId(descriptionId, sectionId)}.'
+    '${forgeElementName(groupId, 'Section')}';
+
 /// The authorization id of the setting [settingId] of the description
 /// [descriptionId]: a child of the tile ([forgeConfigurationAuthId]) named
 /// by the setting's id and the suffix of its control ([controlSuffix]:
@@ -82,14 +102,21 @@ String forgeSettingControlSuffix(ForgeSetting<Object> setting) =>
     };
 
 /// Every authorization id of [description], relative to the package of the
-/// module that contributes it: its tile ([forgeConfigurationAuthId]) and
-/// each of its settings ([forgeSettingAuthId]). What the module declares in
+/// module that contributes it: the description ([forgeConfigurationAuthId]),
+/// its sections ([forgeSectionAuthId]) and their groups
+/// ([forgeGroupAuthId]), and each of its settings ([forgeSettingAuthId]). What the module declares in
 /// its `_auth.json`, and what its coverage test names as used
 /// (`expectAuthCoverage(usedIds: ...)`), since the ids are data.
 List<String> forgeConfigurationAuthIds(
   ForgeConfigurationDescription description,
 ) => [
   forgeConfigurationAuthId(description.id),
+  for (final section in description.sections) ...[
+    forgeSectionAuthId(description.id, section.id),
+    for (final entry in section.entries)
+      if (entry is ForgeSettingsGroup)
+        forgeGroupAuthId(description.id, section.id, entry.id),
+  ],
   for (final setting in description.settings)
     forgeSettingAuthId(
       description.id,
