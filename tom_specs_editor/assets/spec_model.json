@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-24T14:17:25.887396Z",
+  "generatedAt": "2026-11-30T20:04:20.915388Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.13.0+42.dbd44da4",
+  "modelVersionLabel": "1.13.1+43.b3bd30af",
   "classCount": 1274,
   "rootCount": 14,
-  "modelHash": "c4b686fd7c156592b8587032b9ea8eeb01eb3fd865d60bc5f8b78ddb376a9764",
+  "modelHash": "c127116093b53e5eaa8dfe25d7410f5a32f6a7019132298fb9341656474f2136",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -210927,14 +210927,17 @@
               "name": "ExtractsLinks",
               "arguments": {
                 "from": [
-                  "FRED.description"
+                  "FRED.description",
+                  "TRED.description",
+                  "SECRQ.description",
+                  "ORRQ.description"
                 ],
                 "ref": "RQDEP-RELA-REF.ref",
                 "set": {
                   "RQDEP.dependencyType": "namedInText"
                 },
                 "mode": "ExtractMode.generate",
-                "note": "a requirement named in the description gets a row of its own; an id that already has a row of any type gets none"
+                "note": "a requirement named in the description — by its id or by the number its headline starts with (FR-74) — gets a row of its own; an id that already has a row of any type gets none. Each requirement class holds its description in its own place: FRED, TRED, or the entry form of SECRQ and ORRQ"
               }
             },
             {
