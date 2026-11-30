@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
+import '../authorization/forge_not_permitted.dart';
+
 /// The widget key of the menu entry for the action [actionId]:
 /// `forge.menu.<actionId>`.
 Key forgeMenuEntryKey(String actionId) => ValueKey('forge.menu.$actionId');
@@ -8,23 +10,27 @@ Key forgeMenuEntryKey(String actionId) => ValueKey('forge.menu.$actionId');
 /// Draws a [ForgeMenuModel] as menu children for a [MenuAnchor], a
 /// [SubmenuButton] or a [MenuBar] of the application's: one
 /// [MenuItemButton] per action — its icon, label and key, disabled while
-/// the action cannot run, running it through `api.executeAction` — and a
-/// divider between two groups.
+/// the action cannot run (with the not-permitted tooltip when the user may
+/// not run it), running it through `api.executeAction` — and a divider
+/// between two groups.
 List<Widget> forgeMenuChildren(ForgeKitApi api, ForgeMenuModel model) => [
   for (final entry in model.entries)
     switch (entry) {
       ForgeMenuSeparatorEntry() => const Divider(height: 1),
-      ForgeMenuActionEntry(:final action) => MenuItemButton(
-        key: forgeMenuEntryKey(action.id),
-        leadingIcon: action.icon == null ? null : Icon(action.icon, size: 16),
-        trailingIcon: action.shortcut == null
-            ? null
-            : Padding(
-                padding: const EdgeInsets.only(left: 16),
-                child: Text(action.shortcut!),
-              ),
-        onPressed: action.enabled ? () => api.executeAction(action.id) : null,
-        child: Text(action.label),
+      ForgeMenuActionEntry(:final action) => ForgeNotPermitted(
+        notPermitted: action.notPermitted,
+        child: MenuItemButton(
+          key: forgeMenuEntryKey(action.id),
+          leadingIcon: action.icon == null ? null : Icon(action.icon, size: 16),
+          trailingIcon: action.shortcut == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Text(action.shortcut!),
+                ),
+          onPressed: action.enabled ? () => api.executeAction(action.id) : null,
+          child: Text(action.label),
+        ),
       ),
     },
 ];

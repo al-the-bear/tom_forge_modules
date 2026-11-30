@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
+import '../authorization/forge_not_permitted.dart';
+
 /// The widget key of the command list's row for [actionId]:
 /// `forge.commandList.<actionId>`.
 Key forgeCommandListEntryKey(String actionId) =>
@@ -156,6 +158,19 @@ class _ForgeCommandListState extends State<ForgeCommandList> {
     final color = command.enabled
         ? theme.colorScheme.onSurface
         : theme.colorScheme.onSurface.withValues(alpha: 0.4);
+    return ForgeNotPermitted(
+      notPermitted: command.notPermitted,
+      child: _buildRowBody(context, command, highlighted, color),
+    );
+  }
+
+  Widget _buildRowBody(
+    BuildContext context,
+    ForgeActionState command,
+    bool highlighted,
+    Color color,
+  ) {
+    final theme = Theme.of(context);
     return InkWell(
       key: forgeCommandListEntryKey(command.id),
       onTap: command.enabled ? () => _run(command) : null,

@@ -8,32 +8,53 @@ described in [i18n.md](i18n.md).
 
 ## Asking: `ForgeTextScope.auth`
 
-- `ForgeTextScope.auth(id)` answers the grade of `<scope path>.<id>`, under the scope its
-  component was constructed in, the same scope that resolves the component's texts.
+- `ForgeTextScope.auth(id)` (`tom_forge_kit`) answers the grade of `<scope path>.<id>`, under
+  the scope its component was constructed in, the same scope that resolves the component's
+  texts. It asks `TomAuthorization.resolveAuth`.
 - Inside a widget subtree, `ForgeTextScopeWidget.of(context).auth(id)` does the same.
 - A Forge widget that is no `tom_flutter_ui` component asks one of these during build and renders
-  the grade as the guideline's section 3 says.
+  the grade as the guideline's section 3 says. `ForgeNotPermitted` (`tom_forge_shared_ui`) puts
+  the not-permitted tooltip around a greyed-out element.
+- **A refresh.** Grades are read during build. `ForgeAuthorizationBuilder` (`tom_forge_kit`)
+  rebuilds its subtree on `TomAuthorization.refresh()`; the panel shell's scaffold listens
+  itself, so a sign-in or a reloaded policy shows on the next frame.
+- The kit's barrel exports `TomAuthState` and `TomAuthorization`.
 
 ## Actions
 
-- **Path:** a `ForgeAction`'s authorization path is its title's element: the title id without its
-  key, under the module's scope. `title: ForgeText.id('actions.saveAction.label')` gives
-  `actions.saveAction`. `authId` overrides it for an action whose title is shared.
-- **One helper, `forgeActionAuth(action)`,** resolves through the action's text resolver, so the
-  grade comes from the same scope as the label. It is the only way Forge asks about an action.
+- **Path:** a `ForgeAction`'s authorization path (`authPath`) is its title's element: the title
+  id without its key, under the module's scope. `title: ForgeText.id('actions.saveAction.label')`
+  gives `actions.saveAction`. `authId` overrides it, for an action whose title is shared or
+  whose label is still a literal. An action with neither (a literal label, a key with an
+  English fallback) has no path: nothing grades it, and it is always permitted.
+- **One helper, `forgeActionAuth(action)`,** resolves the path through the action's text
+  resolver (the module's scope: `forgeModuleActions` binds a module's actions to it, an
+  `authId`-only action included), so the grade comes from the same scope as the label. It is
+  the only way Forge asks about an action. `forgeActionListed(action)` (visible and not `none`)
+  and `forgeActionPermitted(action)` (`full`) are what a presenting element tests;
+  `ForgeActionState` carries `auth`, `visible`, `enabled` and `notPermitted` for the kit's
+  models.
 - **Presented** through it:
-  - the menu bar and the context menus;
-  - tool bars;
+  - the shell's menu bar (the native macOS menu too) and the context menus;
+  - tool bars: the action bar, the header buttons of a panel and of an editor tab;
   - the command palette and the command mode of quick open;
-  - shortcut hints;
-  - Open With actions;
-  - notification actions.
+  - shortcut hints: quick open's chord completions, the chord overlay, the shortcut menu;
+  - notification actions and Open With are no `ForgeAction`s; they follow with the views and
+    editors.
 
-  `none` is not listed. `disabled` and `read` are greyed out with the shell's "not permitted"
-  tooltip. `full` is normal.
-- **Run** through it: `executeAction` and the shortcut dispatch refuse an action that is not
-  `full`. The refusal goes to the debug trail ([debug_mode.md](debug_mode.md)), with no message to
-  the user.
+  `none` is not listed. `disabled` and `read` are greyed out with the not-permitted tooltip
+  (`forgeNotPermittedTooltip()`; a native menu disables the item without a tooltip). `full` is
+  normal.
+- **The tooltip's text** is `actions.notPermittedTooltip.tooltip` (`forgeNotPermittedTooltipId`)
+  of the host that draws the actions: the panel shell's is in `tom_forge_shell_en.json`, and
+  its module installs it (`forgeNotPermittedTooltipText`) when it is activated. A kit
+  application without the shell installs its own; without one the id is read under the root
+  scope.
+- **Run** through it: `executeAction` (the kit's and the shell's, wildcard ids and standard
+  editing actions included) and with it every shortcut, the context-menu entries and the header
+  buttons refuse an action that is not `full` (`forgeActionMayRun`). The refusal goes to the
+  trail `[FA]` switched on with `kForgeActionAuthDebug` ([debug_mode.md](debug_mode.md)), with
+  no message to the user.
 
 ## Elements the shell enforces centrally
 
@@ -53,15 +74,24 @@ can then restrict them, or hide them to customise the tool, through its policy.
 
 ## Tests
 
-`test/auth_coverage_test.dart` beside `test/i18n_coverage_test.dart`, with the same carriers
-plus Forge's action titles:
+`test/auth_coverage_test.dart` beside `test/i18n_coverage_test.dart`, with Forge's carriers: an
+action's title and a text read in place name the element without its key, an `authId` names it
+as it is.
 
 ```dart
-expectAuthCoverage('tom_forge_quick_open', carriers: forgeAuthCarriers);
+expectAuthCoverage(
+  'tom_forge_quick_open',
+  carriers: const [
+    TextIdCarrier.call(r'\bForgeText\.id', includesKey: true),
+    TextIdCarrier.call(r'\b[tT]extScope\.text', includesKey: true),
+    TextIdCarrier.namedArgument('authId'),
+  ],
+);
 ```
 
-A widget test of a component installs grades with `withAuthGrades` and checks at least one
-`none`, one `disabled` and one `read` element.
+A package whose code names no interactive element yet passes without an `_auth.json`. A widget
+test of a component installs grades with `withAuthGrades` and checks at least one `none`, one
+`disabled` and one `read` element.
 
 ## Applications
 
@@ -72,7 +102,9 @@ installs `TomCatalogueAuthorizationAdapter` before its first widget.
 
 ## Not available yet
 
-Nothing on this page is built yet. Until it is, every Forge element is `full`. The missing parts
-and their todos are listed in the workspace guideline's section 10.
+- Views, editors, configuration tiles and settings are not graded yet (the table above); until
+  then they are `full`. The workspace guideline's section 10 names the todo.
+- No action of this repository has a `ForgeText.id` title or an `authId` yet, so every action
+  is `full`. The packages' migrations give them their ids and their `_auth.json` entries.
 
 <!-- markdownlint-disable-file MD013 -->

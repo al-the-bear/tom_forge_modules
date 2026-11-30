@@ -1,3 +1,4 @@
+import '../actions/forge_action_auth.dart';
 import '../kit/forge_kit_api.dart';
 import 'forge_action_state.dart';
 
@@ -14,7 +15,7 @@ class ForgeCommandListModel {
     final commands =
         [
           for (final action in api.actionRegistry.allActions)
-            if (action.isVisible() &&
+            if (forgeActionListed(action) &&
                 (needle.isEmpty ||
                     action.label.toLowerCase().contains(needle) ||
                     action.id.toLowerCase().contains(needle)))

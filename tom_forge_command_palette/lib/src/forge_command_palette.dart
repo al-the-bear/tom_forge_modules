@@ -69,17 +69,21 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
 
       final commandsById = <String, _CommandItem>{};
 
-      void putAction(ForgeAction action) {
+      // An action the user may not see is not listed; one he may see but
+      // not run is listed greyed out and does nothing (UI authorization).
+      _CommandItem itemOf(ForgeAction action) {
         final binding = widget.api.shortcuts.getBinding(action.id);
         final shortcutText = binding != null
             ? binding.displayString
             : _formatShortcut(action.defaultShortcut);
-        commandsById[action.id] = _CommandItem(
+        return _CommandItem(
           id: action.id,
           label: action.label,
           shortcut: shortcutText,
           icon: action.icon ?? Icons.play_arrow,
+          notPermitted: !forgeActionPermitted(action),
           onExecute: () {
+            if (!forgeActionMayRun(action, where: 'commandPalette')) return;
             if (!widget.api.executeAction(action.id)) {
               action.execute({});
             }
@@ -88,7 +92,9 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
       }
 
       for (final action in widget.api.actionRegistry.allActions) {
-        putAction(action);
+        if (forgeActionAuth(action).isVisible) {
+          commandsById[action.id] = itemOf(action);
+        }
       }
 
       // Include module actions that may not yet be in registry.
@@ -96,23 +102,8 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
           in forgeKitModulesOf(widget.api)?.allKitModules ??
               const <ForgeKitModule>[]) {
         for (final action in forgeModuleActions(module)) {
-          commandsById.putIfAbsent(action.id, () {
-            final binding = widget.api.shortcuts.getBinding(action.id);
-            final shortcutText = binding != null
-                ? binding.displayString
-                : _formatShortcut(action.defaultShortcut);
-            return _CommandItem(
-              id: action.id,
-              label: action.label,
-              shortcut: shortcutText,
-              icon: action.icon ?? Icons.play_arrow,
-              onExecute: () {
-                if (!widget.api.executeAction(action.id)) {
-                  action.execute({});
-                }
-              },
-            );
-          });
+          if (!forgeActionAuth(action).isVisible) continue;
+          commandsById.putIfAbsent(action.id, () => itemOf(action));
         }
       }
 
@@ -215,6 +206,7 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
   void _executeSelected() {
     if (_filteredCommands.isNotEmpty && _selectedIndex < _filteredCommands.length) {
       final cmd = _filteredCommands[_selectedIndex];
+      if (cmd.notPermitted) return;
       cmd.onExecute();
       widget.onDismiss();
     }
@@ -342,11 +334,14 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
                           final cmd = _filteredCommands[index];
                           final isSelected = index == _selectedIndex;
 
-                          return InkWell(
-                            onTap: () {
-                              cmd.onExecute();
-                              widget.onDismiss();
-                            },
+                          final row = InkWell(
+                            key: ValueKey('forge.palette.${cmd.id}'),
+                            onTap: cmd.notPermitted
+                                ? null
+                                : () {
+                                    cmd.onExecute();
+                                    widget.onDismiss();
+                                  },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -371,7 +366,9 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
                                     child: Text(
                                       cmd.label,
                                       style: TextStyle(
-                                        color: isDark
+                                        color: cmd.notPermitted
+                                            ? Colors.grey[600]
+                                            : isDark
                                             ? Colors.white
                                             : Colors.black,
                                         fontSize: 13,
@@ -405,6 +402,12 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
                               ),
                             ),
                           );
+                          return cmd.notPermitted
+                              ? Tooltip(
+                                  message: forgeNotPermittedTooltip(),
+                                  child: row,
+                                )
+                              : row;
                         },
                       ),
                     ),
@@ -438,11 +441,16 @@ class _CommandItem {
   final IconData icon;
   final VoidCallback onExecute;
 
+  /// Whether the user sees the command but may not run it: its row is
+  /// greyed out with the not-permitted tooltip and does nothing.
+  final bool notPermitted;
+
   _CommandItem({
     required this.id,
     required this.label,
     this.shortcut,
     required this.icon,
     required this.onExecute,
+    this.notPermitted = false,
   });
 }

@@ -101,6 +101,32 @@ class ForgeAction {
   /// key alone.
   final ForgeTextResolver? textResolver;
 
+  /// The action's authorization id, relative to the owning module's package
+  /// like [title], for the rare action that cannot take it from its title
+  /// (a title shared with another action, a literal label). Null: the
+  /// title's element ([authPath]).
+  final String? authId;
+
+  /// The element a policy grades this action by (the workspace guideline
+  /// `ui_authorization.md`), relative to the owning module's package:
+  /// [authId], else the element of a [title] that is an id — the id without
+  /// its key, so `actions.saveAction.label` gives `actions.saveAction`.
+  /// Null for an action with a literal label and no [authId]: nothing can
+  /// grade it, so it is always permitted.
+  ///
+  /// The scope the module was mounted under is put in front of it by
+  /// whoever asks (the kit's `forgeActionAuth`), as for the label.
+  String? get authPath {
+    final authId = this.authId;
+    if (authId != null) return authId;
+    final title = this.title;
+    if (title == null || title.isLiteral || title.fallback != null) {
+      return null;
+    }
+    final dot = title.key.lastIndexOf('.');
+    return dot <= 0 ? null : title.key.substring(0, dot);
+  }
+
   /// Optional icon for menus and toolbars.
   final IconData? icon;
 
@@ -138,6 +164,7 @@ class ForgeAction {
     String label = '',
     this.title,
     this.textResolver,
+    this.authId,
     this.icon,
     this.menu = ForgeMenuLocation.commandPalette,
     this.group,
@@ -151,15 +178,17 @@ class ForgeAction {
   }) : _label = label;
 
   /// This action with [resolver] as its [textResolver], when it has a
-  /// [title] and no resolver yet; else this action itself.
+  /// [title] or an [authId] and no resolver yet; else this action itself.
+  /// The resolver's scope is also the scope its [authPath] is graded under.
   ForgeAction withTextResolver(ForgeTextResolver resolver) =>
-      title == null || textResolver != null
+      (title == null && authId == null) || textResolver != null
           ? this
           : ForgeAction(
               id: id,
               label: _label,
               title: title,
               textResolver: resolver,
+              authId: authId,
               icon: icon,
               menu: menu,
               group: group,

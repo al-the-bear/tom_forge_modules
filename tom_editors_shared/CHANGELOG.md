@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `ForgeAction.authId` and `ForgeAction.authPath`: the element a policy
+  grades the action by (the title's id without its key, or the `authId`);
+  `withTextResolver` also binds an action that has only an `authId`.
 - `ForgeAction.title` (a `ForgeText`) and `textResolver`: `label` is a getter
   that resolves the title with the resolver when there is one, else the
   label given (now optional); `withTextResolver` binds a resolver.

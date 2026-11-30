@@ -43,6 +43,7 @@ export 'package:tom_forge_core/tom_forge_core.dart'
 
 export 'src/action_bar/forge_action_bar.dart';
 export 'src/action_bar/forge_action_item.dart';
+export 'src/authorization/forge_not_permitted.dart';
 export 'src/command_list/forge_command_list.dart';
 export 'src/context_menu/forge_context_menu.dart';
 export 'src/editor_surface/forge_editor_surface.dart';

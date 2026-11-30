@@ -149,7 +149,11 @@ class _ForgeChordOverlayState extends State<ForgeChordOverlay>
                     ),
                     const SizedBox(height: 8),
                     // List available completions.
-                    ..._completions.map(
+                    // A hint follows its action's grade: not listed when
+                    // the user may not see the action.
+                    ..._completions
+                        .where((b) => forgeActionAuth(b.action).isVisible)
+                        .map(
                       (binding) => _ChordCompletionRow(
                         binding: binding,
                         fgColor: fgColor,
@@ -181,6 +185,17 @@ class _ChordCompletionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final secondKey = binding.chord?.secondKey;
+    final permitted = forgeActionPermitted(binding.action);
+    final fgColor = permitted
+        ? this.fgColor
+        : this.fgColor.withValues(alpha: 0.4);
+    return ForgeNotPermitted(
+      notPermitted: !permitted,
+      child: _row(secondKey, fgColor),
+    );
+  }
+
+  Widget _row(ForgeShortcutKey? secondKey, Color fgColor) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(

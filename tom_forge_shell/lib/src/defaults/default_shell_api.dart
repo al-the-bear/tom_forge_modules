@@ -437,6 +437,12 @@ class DefaultShellApi
     // Route standard editing actions through the active editor's
     // EditorActionProvider interface instead of the global registry.
     if (StandardEditingActions.standardActionIds.contains(actionId)) {
+      // A standard action the registry knows is graded like any other.
+      final registered = actionRegistry.getAction(actionId);
+      if (registered != null &&
+          !forgeActionMayRun(registered, where: 'executeAction')) {
+        return false;
+      }
       final editor = systemState.activeEditor;
       if (editor != null && editor.isActionEnabled(actionId)) {
         _executingActions.add(actionId);
@@ -451,6 +457,11 @@ class DefaultShellApi
 
     final action = actionRegistry.getAction(actionId);
     if (action == null) {
+      return false;
+    }
+    // What the user may not run is refused here whoever asks: a menu that
+    // is stale, a shortcut, a programmatic call.
+    if (!forgeActionMayRun(action, where: 'executeAction')) {
       return false;
     }
     if (!action.isEnabled()) {
@@ -493,7 +504,7 @@ class DefaultShellApi
     // If only one candidate, use it directly.
     if (candidates.length == 1) {
       final action = candidates.first;
-      if (!action.isEnabled()) return false;
+      if (!_mayRun(action) || !action.isEnabled()) return false;
       action.execute({});
       return true;
     }
@@ -505,7 +516,7 @@ class DefaultShellApi
       final resolvedId = '$editorPrefix.$actionSuffix';
       final action = actionRegistry.getAction(resolvedId);
       if (action != null) {
-        if (!action.isEnabled()) return false;
+        if (!_mayRun(action) || !action.isEnabled()) return false;
         action.execute({});
         return true;
       }
@@ -515,7 +526,7 @@ class DefaultShellApi
     for (final prefix in ['edit', 'editor']) {
       final resolvedId = '$prefix.$actionSuffix';
       final action = actionRegistry.getAction(resolvedId);
-      if (action != null && action.isEnabled()) {
+      if (action != null && _mayRun(action) && action.isEnabled()) {
         action.execute({});
         return true;
       }
@@ -528,6 +539,9 @@ class DefaultShellApi
     );
     return false;
   }
+
+  bool _mayRun(ForgeAction action) =>
+      forgeActionMayRun(action, where: 'executeAction');
 
   /// Maps a file URI extension to the editor action prefix.
   String? _editorPrefixFromUri(Uri uri) {
@@ -547,15 +561,19 @@ class DefaultShellApi
       // Wildcard actions are enabled if any candidate exists.
       final suffix = actionId.substring(2);
       return actionRegistry.allActions.any(
-        (a) => a.id.endsWith('.$suffix') && a.isEnabled(),
+        (a) =>
+            a.id.endsWith('.$suffix') &&
+            forgeActionPermitted(a) &&
+            a.isEnabled(),
       );
     }
+    final action = actionRegistry.getAction(actionId);
+    if (action != null && !forgeActionPermitted(action)) return false;
     // Route standard editing actions through the active editor.
     if (StandardEditingActions.standardActionIds.contains(actionId)) {
       final editor = systemState.activeEditor;
       return editor?.isActionEnabled(actionId) ?? false;
     }
-    final action = actionRegistry.getAction(actionId);
     return action?.isEnabled() ?? false;
   }
 
@@ -619,7 +637,12 @@ class DefaultShellApi
   List<ForgeAction> getContextActionsFor(String editorId) {
     return actionRegistry.allActions
         .where((action) => action.showInContextMenu)
-        .where((action) => action.isVisible() && action.isEnabled())
+        .where(
+          (action) =>
+              forgeActionListed(action) &&
+              forgeActionPermitted(action) &&
+              action.isEnabled(),
+        )
         .toList(growable: false);
   }
 

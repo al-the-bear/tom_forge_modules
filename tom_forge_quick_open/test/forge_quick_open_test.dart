@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_quick_open/tom_forge_quick_open.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// An editor host that is no layout: it records what it is asked to open.
 class _Host implements ForgeEditorHost {
@@ -76,10 +77,15 @@ ForgeAction _action(String id, String label, List<String> ran) => ForgeAction(
 /// Hosts the search field the way an application does and shows the
 /// contributed quick open below it.
 class _Overlay extends StatefulWidget {
-  const _Overlay({required this.api, required this.mode});
+  const _Overlay({
+    required this.api,
+    required this.mode,
+    this.chordCompletions = const [],
+  });
 
   final ForgeKitApi api;
   final ForgeQuickOpenMode mode;
+  final List<ForgeShortcutBinding> chordCompletions;
 
   @override
   State<_Overlay> createState() => _OverlayState();
@@ -115,6 +121,7 @@ class _OverlayState extends State<_Overlay> {
               ForgeQuickOpenRequest(
                 api: widget.api,
                 mode: widget.mode,
+                chordCompletions: widget.chordCompletions,
                 onDismiss: () => setState(() => open = false),
                 searchController: controller,
                 searchFocusNode: focusNode,
@@ -204,5 +211,121 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ForgeQuickOpen), findsNothing);
     expect(host.opened, [Uri.file('/lib/alpha_widget.dart')]);
+  });
+
+  group('UI authorization', () {
+    ForgeAction graded(String name, List<String> ran) => ForgeAction(
+      id: 'test.$name',
+      label: 'Do $name',
+      authId: 'actions.${name}Action',
+      execute: (_) async {
+        ran.add(name);
+        return null;
+      },
+      isEnabled: () => true,
+      isVisible: () => true,
+    );
+    const grades = {
+      'actions.deleteAction': TomAuthState.none,
+      'actions.exportAction': TomAuthState.disabled,
+      'actions.printAction': TomAuthState.read,
+    };
+
+    setUp(() => forgeNotPermittedTooltipText = () => 'Not permitted');
+    tearDown(() => forgeNotPermittedTooltipText = null);
+
+    String tooltipOf(WidgetTester tester, String id) => tester
+        .widget<Tooltip>(
+          find
+              .ancestor(
+                of: find.byKey(ValueKey('forge.quickOpen.$id')),
+                matching: find.byType(Tooltip),
+              )
+              .first,
+        )
+        .message!;
+
+    testWidgets('the command mode leaves out none, greys disabled and read '
+        'under the tooltip, and runs full', (tester) async {
+      final ran = <String>[];
+      for (final name in ['save', 'delete', 'export', 'print']) {
+        api.actionRegistry.registerAction(graded(name, ran));
+      }
+      api.registerModule(forgeQuickOpenModule());
+      await withAuthGrades(grades, () async {
+        await _show(
+          tester,
+          _Overlay(api: api, mode: ForgeQuickOpenMode.actions),
+        );
+        expect(find.text('Do save'), findsOneWidget);
+        expect(find.text('Do delete'), findsNothing);
+        for (final id in ['test.export', 'test.print']) {
+          expect(
+            tester
+                .widget<InkWell>(find.byKey(ValueKey('forge.quickOpen.$id')))
+                .onTap,
+            isNull,
+            reason: id,
+          );
+          expect(tooltipOf(tester, id), 'Not permitted', reason: id);
+        }
+        await tester.tap(find.text('Do export'), warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.byType(ForgeQuickOpen), findsOneWidget);
+        await tester.tap(find.text('Do save'));
+        await tester.pumpAndSettle();
+      });
+      expect(ran, ['save']);
+    });
+
+    testWidgets('a shortcut hint (a chord completion) follows its action: '
+        'not listed for none, greyed out for disabled', (tester) async {
+      final ran = <String>[];
+      ForgeShortcutBinding chord(String name, LogicalKeyboardKey second) {
+        final action = graded(name, ran);
+        api.actionRegistry.registerAction(action);
+        const first = ForgeShortcutKey(
+          key: LogicalKeyboardKey.keyK,
+          primaryModifier: true,
+        );
+        return ForgeShortcutBinding(
+          action: action,
+          key: first,
+          chord: ForgeChordKey(
+            firstKey: first,
+            secondKey: ForgeShortcutKey(key: second),
+          ),
+        );
+      }
+
+      api.registerModule(forgeQuickOpenModule());
+      final completions = [
+        chord('save', LogicalKeyboardKey.keyS),
+        chord('delete', LogicalKeyboardKey.keyD),
+        chord('export', LogicalKeyboardKey.keyE),
+      ];
+      await withAuthGrades(grades, () async {
+        await _show(
+          tester,
+          _Overlay(
+            api: api,
+            mode: ForgeQuickOpenMode.chord,
+            chordCompletions: completions,
+          ),
+        );
+        expect(find.text('Do save'), findsOneWidget);
+        expect(find.text('Do delete'), findsNothing);
+        expect(tooltipOf(tester, 'test.export'), 'Not permitted');
+        expect(
+          tester
+              .widget<InkWell>(
+                find.byKey(const ValueKey('forge.quickOpen.test.export')),
+              )
+              .onTap,
+          isNull,
+        );
+      });
+      expect(ran, isEmpty);
+    });
   });
 }

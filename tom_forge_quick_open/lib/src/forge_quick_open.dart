@@ -25,6 +25,10 @@ class _QuickOpenItem {
   /// The actual chord second key for matching key events (chord mode only).
   final ForgeShortcutKey? chordSecondKey;
 
+  /// Whether the user sees the action but may not run it: its row is greyed
+  /// out with the not-permitted tooltip and does nothing.
+  final bool notPermitted;
+
   _QuickOpenItem({
     required this.id,
     required this.label,
@@ -34,6 +38,7 @@ class _QuickOpenItem {
     required this.type,
     required this.onExecute,
     this.chordSecondKey,
+    this.notPermitted = false,
   });
 }
 
@@ -260,6 +265,10 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
       if (lowerQuery.isNotEmpty && !label.toLowerCase().contains(lowerQuery)) {
         continue;
       }
+      // A shortcut hint follows its action's grade: not listed when the
+      // user may not see the action, greyed out when he may not run it.
+      final grade = forgeActionAuth(binding.action);
+      if (!grade.isVisible) continue;
       items.add(_QuickOpenItem(
         id: binding.action.id,
         label: label,
@@ -267,7 +276,9 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
         chordSecondKey: secondKey,
         icon: binding.action.icon ?? Icons.keyboard,
         type: _ResultType.action,
+        notPermitted: !grade.isInteractive,
         onExecute: () {
+          if (!grade.isInteractive) return;
           final api = widget.api;
           final actionId = binding.action.id;
           widget.onDismiss();
@@ -292,6 +303,8 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
     final commandsById = <String, _QuickOpenItem>{};
 
     void addAction(ForgeAction action) {
+      final grade = forgeActionAuth(action);
+      if (!grade.isVisible) return;
       final binding = widget.api.shortcuts.getBinding(action.id);
       final shortcutText = binding?.displayString ?? _formatShortcut(action.defaultShortcut);
       commandsById[action.id] = _QuickOpenItem(
@@ -300,7 +313,9 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
         shortcut: shortcutText,
         icon: action.icon ?? Icons.play_arrow,
         type: _ResultType.action,
+        notPermitted: !grade.isInteractive,
         onExecute: () {
+          if (!forgeActionMayRun(action, where: 'quickOpen')) return;
           // Capture references before dismiss (which may dispose this State).
           final api = widget.api;
           final actionId = action.id;
@@ -943,8 +958,9 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
         : Colors.blue.withValues(alpha: 0.1);
     return MouseRegion(
       onEnter: (_) => setState(() => _selectedIndex = index),
-      child: InkWell(
-        onTap: item.onExecute,
+      child: _notPermittedTooltip(item, InkWell(
+        key: ValueKey('forge.quickOpen.${item.id}'),
+        onTap: item.notPermitted ? null : item.onExecute,
         hoverColor: Colors.transparent,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -965,7 +981,11 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
                   Text(
                     item.label,
                     style: TextStyle(
-                      color: isDark ? Colors.white : Colors.black,
+                      color: item.notPermitted
+                          ? Colors.grey[600]
+                          : isDark
+                          ? Colors.white
+                          : Colors.black,
                       fontSize: 13,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -1002,9 +1022,16 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
           ],
         ),
       ),
-      ),
+      )),
     );
   }
+
+  /// [row] with the not-permitted tooltip around it for an item the user
+  /// sees but may not run.
+  Widget _notPermittedTooltip(_QuickOpenItem item, Widget row) =>
+      item.notPermitted
+      ? Tooltip(message: forgeNotPermittedTooltip(), child: row)
+      : row;
 
   Widget _buildSearchOptions(bool isDark) {
     return Padding(

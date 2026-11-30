@@ -1156,14 +1156,18 @@ class _AccordeonSectionHeader extends StatelessWidget {
                 ),
               ),
               // Header action buttons from the view/editor
-              for (final action in view.headerActions)
+              for (final action in view.headerActions.where(forgeActionListed))
                 IconButton(
                   icon: Icon(action.icon ?? Icons.play_arrow, size: 14),
                   padding: EdgeInsets.zero,
                   constraints:
                       const BoxConstraints(minWidth: 24, minHeight: 24),
-                  onPressed: action.isEnabled() ? () => action.execute({}) : null,
-                  tooltip: action.label,
+                  onPressed: forgeActionPermitted(action) && action.isEnabled()
+                      ? () => forgeRunHeaderAction(action)
+                      : null,
+                  tooltip: forgeActionPermitted(action)
+                      ? action.label
+                      : forgeNotPermittedTooltip(),
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                 ),
               // Pin button
@@ -1725,13 +1729,17 @@ class _BottomSectionHeader extends StatelessWidget {
               ),
             ),
             // Header action buttons from the view/editor
-            for (final action in view.headerActions)
+            for (final action in view.headerActions.where(forgeActionListed))
               IconButton(
                 icon: Icon(action.icon ?? Icons.play_arrow, size: 14),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-                onPressed: action.isEnabled() ? () => action.execute({}) : null,
-                tooltip: action.label,
+                onPressed: forgeActionPermitted(action) && action.isEnabled()
+                      ? () => forgeRunHeaderAction(action)
+                      : null,
+                tooltip: forgeActionPermitted(action)
+                      ? action.label
+                      : forgeNotPermittedTooltip(),
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
               ),
             IconButton(

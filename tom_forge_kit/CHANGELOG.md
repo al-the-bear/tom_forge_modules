@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **UI authorization of actions** (the workspace guideline
+  `ui_authorization.md`): `forgeActionAuth(action)` grades an action by its
+  `ForgeAction.authPath` under the scope its label is read under;
+  `ForgeTextScope.auth(id)`; `forgeActionListed`, `forgeActionPermitted`,
+  `forgeActionMayRun` (refuses and writes `[FA] refused ...` to the trail
+  switched on with `kForgeActionAuthDebug`), `forgeRunHeaderAction`,
+  `forgeNotPermittedTooltip` (worded by the host through
+  `forgeNotPermittedTooltipText`) and `ForgeAuthorizationBuilder` (rebuilds on
+  `TomAuthorization.refresh()`). `ForgeActionState` carries `auth` and
+  `notPermitted`; the menu, command list, action bar and context menu models
+  leave out an action of grade none and disable one the user may not run;
+  `DefaultKitApi.executeAction` and `isActionEnabled` refuse it. The barrel
+  exports `TomAuthState` and `TomAuthorization`.
 - **Texts under the owner's scope** (the workspace guideline `i18n.md`):
   `ForgeTextScope` (captures `TomScope.current`; `resolve`, `text`, `pathOf`,
   `root`), `forgeTextLookup`, `ForgeTextScopeWidget` (`of`, `resolve`,

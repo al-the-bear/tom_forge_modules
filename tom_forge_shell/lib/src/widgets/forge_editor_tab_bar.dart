@@ -293,20 +293,27 @@ class _ForgeEditorTabBarState extends State<ForgeEditorTabBar> {
                 const SizedBox(width: 6),
                 // Show action icons when tab is expanded (after 2s hover)
                 if (_expandedEditor == editor)
-                  for (final action in editor.headerActions)
+                  for (final action
+                      in editor.headerActions.where(forgeActionListed))
                     Padding(
                       padding: const EdgeInsets.only(right: 2),
                       child: Tooltip(
-                        message: action.label,
+                        message: forgeActionPermitted(action)
+                            ? action.label
+                            : forgeNotPermittedTooltip(),
                         child: InkResponse(
                           radius: 12,
-                          onTap: action.isEnabled()
-                              ? () => action.execute({})
+                          onTap:
+                              forgeActionPermitted(action) &&
+                                  action.isEnabled()
+                              ? () => forgeRunHeaderAction(action)
                               : null,
                           child: Icon(
                             action.icon ?? Icons.play_arrow,
                             size: 14,
-                            color: action.isEnabled()
+                            color:
+                                forgeActionPermitted(action) &&
+                                    action.isEnabled()
                                 ? theme.colorScheme.onSurface
                                     .withValues(alpha: 0.6)
                                 : theme.colorScheme.onSurface

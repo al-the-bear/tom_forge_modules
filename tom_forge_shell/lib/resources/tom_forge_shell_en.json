@@ -1,0 +1,7 @@
+{
+  "tom_forge_shell": {
+    "actions": {
+      "notPermittedTooltip": { "tooltip": "You are not permitted to do this." }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import 'package:tom_core_kernel/tom_core_kernel.dart'
-    show TomScope, TomTextResourceProvider;
+    show TomAuthState, TomAuthorization, TomScope, TomTextResourceProvider;
 import 'package:tom_forge_core/tom_forge_core.dart'
     show ForgeText, ForgeTextResolver;
 
@@ -55,6 +55,15 @@ class ForgeTextScope implements ForgeTextResolver {
   /// The text of [id] (relative to the owning package) with [params].
   String text(String id, {Map<String, Object?> params = const {}}) =>
       resolve(ForgeText.id(id, params: params));
+
+  /// The authorization grade of the element [id] (relative to the owning
+  /// package, as its text id: `actions.saveAction`, `views.outlineView`)
+  /// under this scope: what `TomAuthorization` answers for [pathOf] of the
+  /// id, the path a `tom_flutter_ui` widget with that `tomId` constructed
+  /// in this scope is graded by (the workspace guideline
+  /// `ui_authorization.md` section 4). Read it during build, so a
+  /// `TomAuthorization.refresh()` shows on the next one.
+  TomAuthState auth(String id) => TomAuthorization.resolveAuth(pathOf(id));
 
   String _fill(String text, Map<String, Object?> params) {
     if (params.isEmpty) return text;

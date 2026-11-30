@@ -82,12 +82,24 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
   @override
   void activate(ForgeShellApi shell) {
     _shell = shell;
+    // The tooltip of an action the user sees but may not run, in the
+    // shell's wording (`tom_forge_shell_en.json`, read under the scope the
+    // application mounted the shell with).
+    forgeNotPermittedTooltipText = _notPermittedTooltip;
     _buildShellActions();
     _buildEditorDescriptorActions();
   }
 
+  // The id is written out (it is `forgeNotPermittedTooltipId`), so the
+  // package's text coverage check finds its use.
+  String _notPermittedTooltip() =>
+      textScope.text('actions.notPermittedTooltip.tooltip');
+
   @override
   void deactivate() {
+    if (forgeNotPermittedTooltipText == _notPermittedTooltip) {
+      forgeNotPermittedTooltipText = null;
+    }
     _editors.clear();
     _actions.clear();
     _shortcuts.clear();

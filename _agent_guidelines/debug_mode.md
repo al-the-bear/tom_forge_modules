@@ -47,6 +47,7 @@ flag lets the compiler eliminate all dead code.
 | ZetaOffice editor in Forge (`tom_forge_office_zetaoffice`) | `lib/src/forge_zetaoffice_trail.dart` | `kForgeZetaOfficeDebug` (switchable at run time), prefix `[FZO]` |
 | File explorer (`tom_forge_file_explorer`) | `lib/src/forge_file_explorer_trail.dart` | `kForgeFileExplorerDebug` (switchable at run time), prefix `[FX]`: the walks, root and filter changes, the restore |
 | Configuration tiles (`tom_configuration_ui`) | `lib/src/configuration_ui_trail.dart` | `kConfigurationUiDebug` (switchable at run time), prefix `[CU`: edits, commits and refusals, resets, tiles mounted and disposed |
+| Refused actions (`tom_forge_kit`) | `lib/src/actions/forge_action_auth.dart` | `kForgeActionAuthDebug` (switchable at run time), prefix `[FA]`: an action the user may not run, refused where it was about to run (`executeAction`, a shortcut, a context menu, a header button, the palette), with its element and grade |
 
 `tom_forge_app/test/editor_component_contract_test.dart` (EC-4) checks that
 every editor component has such a trail with its switch off.

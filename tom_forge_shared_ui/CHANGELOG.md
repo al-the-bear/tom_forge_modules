@@ -2,6 +2,10 @@
 
 ## 0.2.0 (unreleased)
 
+- **UI authorization**: `ForgeNotPermitted` puts the not-permitted tooltip
+  around an element the user sees but may not use; the menu entries, the
+  command list rows and the action bar buttons (`ForgeActionItem.notPermitted`)
+  show it for an action of grade disabled or read.
 - Context menu: submenus and checkmarks. `forgeContextMenuItems` draws a
   submenu entry (`ForgeContextMenuEntry.children`) with an arrow and a
   checkable one (`checked`) with a checkmark or its room

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart' show IconData;
 import 'package:tom_editors_shared/text_types.dart' show StandardEditingActions;
 
 import '../actions/forge_action.dart';
+import '../actions/forge_action_auth.dart';
 import '../kit/forge_kit_api.dart';
 
 /// One action as an element shows it now: its label, icon and key, and
@@ -17,6 +18,7 @@ class ForgeActionState {
     this.group,
     this.enabled = true,
     this.visible = true,
+    this.auth = TomAuthState.full,
   });
 
   /// The action's id, what `api.executeAction` runs.
@@ -34,11 +36,21 @@ class ForgeActionState {
   /// The action's group within its menu, or null.
   final String? group;
 
-  /// Whether the action can run now ([forgeActionEnabled]).
+  /// Whether the action can run now: [forgeActionEnabled], and the user
+  /// may run it ([auth] is full).
   final bool enabled;
 
-  /// Whether the action is shown now (`ForgeAction.isVisible`).
+  /// Whether the action is shown now: `ForgeAction.isVisible`, and its
+  /// [auth] is not [TomAuthState.none].
   final bool visible;
+
+  /// The action's authorization grade ([forgeActionAuth]).
+  final TomAuthState auth;
+
+  /// Whether the action is shown but the user may not run it: an element
+  /// draws it greyed out with the not-permitted tooltip
+  /// ([forgeNotPermittedTooltip]).
+  bool get notPermitted => auth.isVisible && !auth.isInteractive;
 
   /// The state of the action [actionId] in [api] now; null when no such
   /// action is registered.
@@ -48,16 +60,19 @@ class ForgeActionState {
   }
 
   /// The state of [action] in [api] now.
-  static ForgeActionState ofAction(ForgeKitApi api, ForgeAction action) =>
-      ForgeActionState(
-        id: action.id,
-        label: action.label,
-        icon: action.icon,
-        shortcut: api.shortcuts.getBinding(action.id)?.displayString,
-        group: action.group,
-        enabled: forgeActionEnabled(api, action),
-        visible: action.isVisible(),
-      );
+  static ForgeActionState ofAction(ForgeKitApi api, ForgeAction action) {
+    final auth = forgeActionAuth(action);
+    return ForgeActionState(
+      id: action.id,
+      label: action.label,
+      icon: action.icon,
+      shortcut: api.shortcuts.getBinding(action.id)?.displayString,
+      group: action.group,
+      enabled: auth.isInteractive && forgeActionEnabled(api, action),
+      visible: auth.isVisible && action.isVisible(),
+      auth: auth,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -68,11 +83,12 @@ class ForgeActionState {
       other.shortcut == shortcut &&
       other.group == group &&
       other.enabled == enabled &&
-      other.visible == visible;
+      other.visible == visible &&
+      other.auth == auth;
 
   @override
   int get hashCode =>
-      Object.hash(id, label, icon, shortcut, group, enabled, visible);
+      Object.hash(id, label, icon, shortcut, group, enabled, visible, auth);
 
   @override
   String toString() =>

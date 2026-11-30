@@ -8,6 +8,7 @@ import 'package:tom_editors_shared/text_types.dart'
 import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 import 'package:tom_forge_core/tom_forge_core.dart' show ForgeConfig;
 
+import '../actions/forge_action_auth.dart';
 import '../actions/forge_action.dart';
 import '../actions/forge_shortcut_binding.dart';
 import '../components/forge_editor.dart';
@@ -247,6 +248,7 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
   bool executeAction(String actionId) {
     if (_executingActions.contains(actionId)) return false;
     if (StandardEditingActions.standardActionIds.contains(actionId)) {
+      if (!_mayRunRegistered(actionId)) return false;
       final editor = state.activeEditor;
       if (editor == null || !editor.isActionEnabled(actionId)) return false;
       _executingActions.add(actionId);
@@ -257,7 +259,9 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
       }
     }
     final action = actionRegistry.getAction(actionId);
-    if (action == null || !action.isEnabled()) return false;
+    if (action == null) return false;
+    if (!forgeActionMayRun(action, where: 'executeAction')) return false;
+    if (!action.isEnabled()) return false;
     _executingActions.add(actionId);
     try {
       action.execute({});
@@ -267,19 +271,34 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
     return true;
   }
 
+  /// Whether the user may run the action registered as [actionId]; true
+  /// when none is registered (an editor's own action, which the registry
+  /// does not know and nothing grades).
+  bool _mayRunRegistered(String actionId) {
+    final action = actionRegistry.getAction(actionId);
+    return action == null || forgeActionMayRun(action, where: 'executeAction');
+  }
+
   @override
   bool isActionEnabled(String actionId) {
+    final action = actionRegistry.getAction(actionId);
+    if (action != null && !forgeActionPermitted(action)) return false;
     if (StandardEditingActions.standardActionIds.contains(actionId)) {
       return state.activeEditor?.isActionEnabled(actionId) ?? false;
     }
-    return actionRegistry.getAction(actionId)?.isEnabled() ?? false;
+    return action?.isEnabled() ?? false;
   }
 
   @override
   List<ForgeAction> getContextActionsFor(String editorId) => actionRegistry
       .allActions
       .where((action) => action.showInContextMenu)
-      .where((action) => action.isVisible() && action.isEnabled())
+      .where(
+        (action) =>
+            forgeActionListed(action) &&
+            forgeActionPermitted(action) &&
+            action.isEnabled(),
+      )
       .toList(growable: false);
 
   @override

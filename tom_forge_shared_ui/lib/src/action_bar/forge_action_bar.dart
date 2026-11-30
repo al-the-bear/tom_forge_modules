@@ -55,6 +55,7 @@ class ForgeActionBar extends StatelessWidget {
               label: state.label,
               shortcut: state.shortcut,
               enabled: ForgeFixedListenable<bool>(state.enabled),
+              notPermitted: state.notPermitted,
               onInvoke: () => api.executeAction(state.id),
             ),
         ],
@@ -125,7 +126,9 @@ class ForgeActionBar extends StatelessWidget {
       builder: (context, _, _) {
         final isEnabled = item.isEnabled;
         return Tooltip(
-          message: item.tooltip,
+          message: item.notPermitted
+              ? forgeNotPermittedTooltip()
+              : item.tooltip,
           child: InkWell(
             onTap: isEnabled ? item.onInvoke : null,
             borderRadius: BorderRadius.circular(4),

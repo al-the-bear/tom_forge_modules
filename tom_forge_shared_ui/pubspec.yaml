@@ -29,6 +29,10 @@ dependencies:
     path: ../../modules/tom_file_session_ui
 
 dev_dependencies:
+  # Grades installed for a test (withAuthGrades) and the authorization
+  # coverage check.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   flutter_test:
     sdk: flutter
   # The editor contract's types (state snapshot, standard editing actions)

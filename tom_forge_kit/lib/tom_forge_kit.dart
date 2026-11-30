@@ -48,6 +48,7 @@ library;
 
 // ── Actions ──
 export 'src/actions/forge_action.dart';
+export 'src/actions/forge_action_auth.dart';
 export 'src/actions/forge_shortcut_binding.dart';
 export 'src/actions/forge_shortcut_menu.dart';
 

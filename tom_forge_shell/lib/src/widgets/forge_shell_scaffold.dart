@@ -572,6 +572,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   @override
   void initState() {
     super.initState();
+    // Grades are read while the shell builds; a refresh (a sign-in, new
+    // roles, a reloaded policy) rebuilds it.
+    TomAuthorization.addListener(_authorizationRefreshed);
     // Tom Core's text resources, which the configuration labels resolve
     // through: an empty bundle (every label its fallback) unless the
     // application installed its own.
@@ -677,8 +680,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     }
   }
 
+  void _authorizationRefreshed() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    TomAuthorization.removeListener(_authorizationRefreshed);
     HardwareKeyboard.instance.removeHandler(_recordKeyDown);
     _exitListener.dispose();
     _detachApplications(widget.shell);
@@ -2046,8 +2054,11 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
         entries.add(
           PopupMenuItem<String>(
             value: 'action.${action.id}',
-            enabled: action.isEnabled(),
-            child: Text(action.label),
+            enabled: forgeActionPermitted(action) && action.isEnabled(),
+            child: ForgeNotPermitted.grade(
+              grade: forgeActionAuth(action),
+              child: Text(action.label),
+            ),
           ),
         );
       }
@@ -2407,12 +2418,65 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     required String label,
     required SingleActivator? shortcut,
     required VoidCallback run,
+    String? actionId,
   }) {
-    return PlatformMenuItem(
+    final item = PlatformMenuItem(
       label: label,
       shortcut: shortcut,
       onSelected: () => _fromPlatformMenu(shortcut, run),
     );
+    if (actionId != null) _platformItemAction[item] = actionId;
+    return item;
+  }
+
+  /// The action a platform menu item runs, for [_gradedPlatformMenus].
+  final Expando<String> _platformItemAction = Expando<String>();
+
+  /// A platform menu item that runs the action [actionId].
+  PlatformMenuItem _actionPlatformMenuItem(String label, String actionId) {
+    final item = PlatformMenuItem(
+      label: label,
+      onSelected: () => widget.shell.executeAction(actionId),
+    );
+    _platformItemAction[item] = actionId;
+    return item;
+  }
+
+  /// The authorization grade of the registered action [actionId]
+  /// ([forgeActionAuth]); full for an id nothing is registered under.
+  TomAuthState _actionAuth(String actionId) {
+    final action = widget.shell.actionRegistry.getAction(actionId);
+    return action == null ? TomAuthState.full : forgeActionAuth(action);
+  }
+
+  /// [menus] as the user may use them: an item whose action he may not see
+  /// is left out, one he may see but not run is disabled (a native menu has
+  /// no tooltip to say why), a group or menu left empty is left out.
+  List<PlatformMenuItem> _gradedPlatformMenus(List<PlatformMenuItem> menus) {
+    final out = <PlatformMenuItem>[];
+    for (final item in menus) {
+      if (item is PlatformMenu) {
+        final inner = _gradedPlatformMenus(item.menus);
+        if (inner.isNotEmpty) {
+          out.add(PlatformMenu(label: item.label, menus: inner));
+        }
+      } else if (item is PlatformMenuItemGroup) {
+        final inner = _gradedPlatformMenus(item.members);
+        if (inner.isNotEmpty) out.add(PlatformMenuItemGroup(members: inner));
+      } else {
+        final actionId = _platformItemAction[item];
+        final grade = actionId == null
+            ? TomAuthState.full
+            : _actionAuth(actionId);
+        if (!grade.isVisible) continue;
+        out.add(
+          grade.isInteractive
+              ? item
+              : PlatformMenuItem(label: item.label, shortcut: item.shortcut),
+        );
+      }
+    }
+    return out;
   }
 
   /// The menu accelerator of [actionId]: its binding in the shell's table.
@@ -2430,6 +2494,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     return _guardedPlatformMenuItem(
       label: label,
       shortcut: _acceleratorFor(bindingId ?? actionId),
+      actionId: actionId,
       run: () => widget.shell.executeAction(actionId),
     );
   }
@@ -2526,7 +2591,10 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
     // Wrap with native platform menu bar on macOS desktop.
     if (_usePlatformMenu) {
-      body = PlatformMenuBar(menus: _buildPlatformMenus(), child: body);
+      body = PlatformMenuBar(
+        menus: _gradedPlatformMenus(_buildPlatformMenus()),
+        child: body,
+      );
     }
 
     return body;
@@ -2559,14 +2627,8 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
         label: 'File',
         menus: [
           PlatformMenuItemGroup(members: [
-            PlatformMenuItem(
-              label: 'New File',
-              onSelected: () => widget.shell.executeAction('file.new'),
-            ),
-            PlatformMenuItem(
-              label: 'Open Folder...',
-              onSelected: () => widget.shell.executeAction('file.openFolder'),
-            ),
+            _actionPlatformMenuItem('New File', 'file.new'),
+            _actionPlatformMenuItem('Open Folder...', 'file.openFolder'),
           ]),
           // Concept §11.3: Cmd+S = "Save all dirty editors".
           PlatformMenuItemGroup(members: [
@@ -2576,12 +2638,10 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                 LogicalKeyboardKey.keyS,
                 meta: true,
               ),
+              actionId: 'file.saveAll',
               run: () => widget.shell.executeAction('file.saveAll'),
             ),
-            PlatformMenuItem(
-              label: 'Close Editor',
-              onSelected: () => widget.shell.executeAction('file.close'),
-            ),
+            _actionPlatformMenuItem('Close Editor', 'file.close'),
           ]),
           PlatformMenuItemGroup(members: [
             PlatformMenuItem(label: 'Settings...', onSelected: _openSettings),
@@ -2612,6 +2672,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                 LogicalKeyboardKey.keyX,
                 meta: true,
               ),
+              actionId: 'edit.cut',
               run: () => widget.shell.executeAction('edit.cut'),
             ),
             _guardedPlatformMenuItem(
@@ -2620,6 +2681,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                 LogicalKeyboardKey.keyC,
                 meta: true,
               ),
+              actionId: 'edit.copy',
               run: () => widget.shell.executeAction('edit.copy'),
             ),
             _guardedPlatformMenuItem(
@@ -2628,6 +2690,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                 LogicalKeyboardKey.keyV,
                 meta: true,
               ),
+              actionId: 'edit.paste',
               run: () => widget.shell.executeAction('edit.paste'),
             ),
           ]),
@@ -2639,12 +2702,10 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                 LogicalKeyboardKey.keyF,
                 meta: true,
               ),
+              actionId: 'editor.find',
               run: () => widget.shell.executeAction('editor.find'),
             ),
-            PlatformMenuItem(
-              label: 'Replace',
-              onSelected: () => widget.shell.executeAction('edit.replace'),
-            ),
+            _actionPlatformMenuItem('Replace', 'edit.replace'),
           ]),
         ],
       ),
@@ -2727,7 +2788,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
               .where(
                 (action) => action.menu == ForgeMenuLocation.tools,
               )
-              .where((action) => action.isVisible())
+              .where(forgeActionListed)
               .toList(growable: false)
             ..sort((a, b) {
               final priority = a.priority.compareTo(b.priority);
@@ -2753,10 +2814,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     for (final entry in grouped.entries) {
       final moduleItems = entry.value
           .map(
-            (action) => PlatformMenuItem(
-              label: action.label,
-              onSelected: () => widget.shell.executeAction(action.id),
-            ),
+            (action) => _actionPlatformMenuItem(action.label, action.id),
           )
           .toList(growable: false);
 

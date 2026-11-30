@@ -183,10 +183,26 @@ class _ShortcutMenuEntryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A hint follows its action's grade (UI authorization): not drawn when
+    // the user may not see the action, greyed out with the not-permitted
+    // tooltip when he may not run it.
+    final grade = forgeActionAuth(entry.action);
+    if (!grade.isVisible) return const SizedBox.shrink();
+    final permitted = grade.isInteractive;
+    final fgColor = permitted
+        ? this.fgColor
+        : this.fgColor.withValues(alpha: 0.4);
+    return ForgeNotPermitted(
+      notPermitted: !permitted,
+      child: _row(fgColor, permitted),
+    );
+  }
+
+  Widget _row(Color fgColor, bool permitted) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: permitted ? onTap : null,
       child: MouseRegion(
-        cursor: SystemMouseCursors.click,
+        cursor: permitted ? SystemMouseCursors.click : MouseCursor.defer,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
           decoration: isHighlighted

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 
+import '../actions/forge_action_auth.dart';
 import '../module/forge_kit_module_registry.dart';
 import '../services/forge_action_registry.dart';
 
@@ -52,12 +53,19 @@ class ForgeContextMenuController {
       if (contribution.targetKind != target.kind) continue;
       if (!(contribution.isApplicable?.call(target) ?? true)) continue;
       final action = _actions.getAction(contribution.actionId);
-      if (action == null || !action.isVisible()) continue;
+      // An action the user may not see is not listed; one he may see but
+      // not run is listed disabled, its reason the not-permitted tooltip.
+      if (action == null || !forgeActionListed(action)) continue;
       if (!drawn.add(action.id)) continue;
-      final reason = contribution.unavailableReason?.call(target);
-      final enabled = contribution.unavailableReason != null
-          ? reason == null
-          : action.isEnabled();
+      final permitted = forgeActionPermitted(action);
+      final reason = permitted
+          ? contribution.unavailableReason?.call(target)
+          : forgeNotPermittedTooltip();
+      final enabled =
+          permitted &&
+          (contribution.unavailableReason != null
+              ? reason == null
+              : action.isEnabled());
       entries.add(
         ForgeContextMenuEntry(
           id: action.id,
@@ -66,6 +74,7 @@ class ForgeContextMenuController {
           unavailableReason: enabled ? null : reason,
           group: contribution.group,
           run: () async {
+            if (!forgeActionMayRun(action, where: 'contextMenu')) return;
             await action.execute({ForgeContextTarget.parameterKey: target});
           },
         ),

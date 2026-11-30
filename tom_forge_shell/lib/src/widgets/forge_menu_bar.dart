@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeNotPermitted;
 
 import '../adapters/tom_forge_shell_module.dart';
 import '../defaults/default_shell_api.dart';
@@ -47,6 +49,14 @@ class ForgeMenuBar extends StatelessWidget {
   DefaultSystemState get _systemState =>
       shellApi.systemState as DefaultSystemState;
 
+  /// The authorization grade of the registered action [actionId]
+  /// ([forgeActionAuth]); full for an id nothing is registered under. Read
+  /// while the bar builds, so a refresh shows on the next build.
+  TomAuthState _auth(String actionId) {
+    final action = shellApi.actionRegistry.getAction(actionId);
+    return action == null ? TomAuthState.full : forgeActionAuth(action);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -62,12 +72,14 @@ class ForgeMenuBar extends StatelessWidget {
             label: 'File',
             items: [
               _MenuItem(
+                auth: _auth(_actionFileNew),
                 label: 'New File',
                 shortcut: '⌘N',
                 onTap: () =>
                     _executeActionOrInform(context, _actionFileNew, 'New File'),
               ),
               _MenuItem(
+                auth: _auth(_actionFileOpenFolder),
                 label: 'Open Folder...',
                 shortcut: '⌘O',
                 onTap: () => _executeActionOrInform(
@@ -78,12 +90,14 @@ class ForgeMenuBar extends StatelessWidget {
               ),
               const _MenuDivider(),
               _MenuItem(
+                auth: _auth(_actionFileSave),
                 label: 'Save',
                 shortcut: '⌘S',
                 onTap: () =>
                     _executeActionOrInform(context, _actionFileSave, 'Save'),
               ),
               _MenuItem(
+                auth: _auth(_actionFileSaveAll),
                 label: 'Save All',
                 shortcut: '⇧⌘S',
                 onTap: () => _executeActionOrInform(
@@ -94,6 +108,7 @@ class ForgeMenuBar extends StatelessWidget {
               ),
               const _MenuDivider(),
               _MenuItem(
+                auth: _auth(_actionFileClose),
                 label: 'Close Editor',
                 shortcut: '⌘W',
                 onTap: () => _executeActionOrInform(
@@ -117,12 +132,14 @@ class ForgeMenuBar extends StatelessWidget {
             label: 'Edit',
             items: [
               _MenuItem(
+                auth: _auth(_actionEditUndo),
                 label: 'Undo',
                 shortcut: '⌘Z',
                 onTap: () =>
                     _executeActionOrInform(context, _actionEditUndo, 'Undo'),
               ),
               _MenuItem(
+                auth: _auth(_actionEditRedo),
                 label: 'Redo',
                 shortcut: '⇧⌘Z',
                 onTap: () =>
@@ -130,18 +147,21 @@ class ForgeMenuBar extends StatelessWidget {
               ),
               const _MenuDivider(),
               _MenuItem(
+                auth: _auth(_actionEditCut),
                 label: 'Cut',
                 shortcut: '⌘X',
                 onTap: () =>
                     _executeActionOrInform(context, _actionEditCut, 'Cut'),
               ),
               _MenuItem(
+                auth: _auth(_actionEditCopy),
                 label: 'Copy',
                 shortcut: '⌘C',
                 onTap: () =>
                     _executeActionOrInform(context, _actionEditCopy, 'Copy'),
               ),
               _MenuItem(
+                auth: _auth(_actionEditPaste),
                 label: 'Paste',
                 shortcut: '⌘V',
                 onTap: () =>
@@ -149,12 +169,14 @@ class ForgeMenuBar extends StatelessWidget {
               ),
               const _MenuDivider(),
               _MenuItem(
+                auth: _auth(_actionEditFind),
                 label: 'Find',
                 shortcut: '⌘F',
                 onTap: () =>
                     _executeActionOrInform(context, _actionEditFind, 'Find'),
               ),
               _MenuItem(
+                auth: _auth(_actionEditReplace),
                 label: 'Replace',
                 shortcut: '⌥⌘F',
                 onTap: () => _executeActionOrInform(
@@ -320,7 +342,7 @@ class ForgeMenuBar extends StatelessWidget {
       final actions =
           forgeModuleActions(module)
               .where((action) => action.menu == ForgeMenuLocation.tools)
-              .where((action) => action.isVisible())
+              .where(forgeActionListed)
               .toList(growable: false)
             ..sort((a, b) {
               final priority = a.priority.compareTo(b.priority);
@@ -355,6 +377,7 @@ class ForgeMenuBar extends StatelessWidget {
       for (final action in entry.value) {
         items.add(
           _MenuItem(
+            auth: forgeActionAuth(action),
             label: action.label,
             onTap: () =>
                 _executeActionOrInform(context, action.id, action.label),
@@ -388,6 +411,7 @@ class ForgeMenuBar extends StatelessWidget {
   /// A menu entry running the shell action [actionId], showing the key the
   /// shell's table binds it to.
   _MenuItem _actionItem(String label, String actionId) => _MenuItem(
+    auth: _auth(actionId),
     label: label,
     shortcut: shellApi.shortcuts.getBinding(actionId)?.key.toDisplayString(),
     onTap: () => shellApi.executeAction(actionId),
@@ -527,6 +551,23 @@ class _MenuButtonState extends State<_MenuButton> {
   }
 }
 
+/// [items] without the entries whose action the user may not see, and
+/// without the dividers that would then stand first, last or doubled.
+List<_MenuItemBase> _permittedItems(List<_MenuItemBase> items) {
+  final out = <_MenuItemBase>[];
+  for (final item in items) {
+    if (item is _MenuItem && !item.auth.isVisible) continue;
+    if (item is _MenuDivider && (out.isEmpty || out.last is _MenuDivider)) {
+      continue;
+    }
+    out.add(item);
+  }
+  while (out.isNotEmpty && out.last is _MenuDivider) {
+    out.removeLast();
+  }
+  return out;
+}
+
 class _MenuOverlay extends StatelessWidget {
   final Offset position;
   final List<_MenuItemBase> items;
@@ -564,7 +605,7 @@ class _MenuOverlay extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
-                children: items.map((item) {
+                children: _permittedItems(items).map((item) {
                   if (item is _MenuDivider) {
                     return Divider(
                       height: 1,
@@ -591,13 +632,19 @@ class _MenuOverlay extends StatelessWidget {
                     );
                   }
                   final menuItem = item as _MenuItem;
-                  return _MenuItemWidget(
-                    item: menuItem,
-                    isDark: isDark,
-                    onTap: () {
-                      onDismiss();
-                      menuItem.onTap();
-                    },
+                  final permitted = menuItem.auth.isInteractive;
+                  return ForgeNotPermitted(
+                    notPermitted: !permitted,
+                    child: _MenuItemWidget(
+                      item: menuItem,
+                      isDark: isDark,
+                      onTap: permitted
+                          ? () {
+                              onDismiss();
+                              menuItem.onTap();
+                            }
+                          : null,
+                    ),
                   );
                 }).toList(),
               ),
@@ -612,7 +659,9 @@ class _MenuOverlay extends StatelessWidget {
 class _MenuItemWidget extends StatefulWidget {
   final _MenuItem item;
   final bool isDark;
-  final VoidCallback onTap;
+
+  /// Runs the item; null: the item is drawn greyed out.
+  final VoidCallback? onTap;
 
   const _MenuItemWidget({
     required this.item,
@@ -636,7 +685,7 @@ class _MenuItemWidgetState extends State<_MenuItemWidget> {
         onTap: widget.onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-          color: _isHovered
+          color: _isHovered && widget.onTap != null
               ? (widget.isDark
                     ? const Color(0xFF094771)
                     : Colors.blue.withValues(alpha: 0.1))
@@ -646,7 +695,9 @@ class _MenuItemWidgetState extends State<_MenuItemWidget> {
               Text(
                 widget.item.label,
                 style: TextStyle(
-                  color: widget.isDark ? Colors.white : Colors.black87,
+                  color: widget.onTap == null
+                      ? (widget.isDark ? Colors.grey[600] : Colors.grey[500])
+                      : (widget.isDark ? Colors.white : Colors.black87),
                   fontSize: 13,
                 ),
               ),
@@ -676,8 +727,17 @@ class _MenuItem extends _MenuItemBase {
   final String? shortcut;
   final VoidCallback onTap;
 
-  _MenuItem({required this.label, this.shortcut, required this.onTap})
-    : super();
+  /// The grade of the action the item runs: an item of grade none is not
+  /// drawn, one of disabled or read is drawn greyed out with the
+  /// not-permitted tooltip and does nothing.
+  final TomAuthState auth;
+
+  _MenuItem({
+    required this.label,
+    this.shortcut,
+    required this.onTap,
+    this.auth = TomAuthState.full,
+  }) : super();
 }
 
 class _MenuDivider extends _MenuItemBase {

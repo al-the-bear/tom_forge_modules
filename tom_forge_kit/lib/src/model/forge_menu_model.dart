@@ -1,4 +1,5 @@
 import '../actions/forge_action.dart';
+import '../actions/forge_action_auth.dart';
 import '../kit/forge_kit_api.dart';
 import 'forge_action_state.dart';
 
@@ -35,7 +36,7 @@ class ForgeMenuModel {
   factory ForgeMenuModel.of(ForgeKitApi api, ForgeMenuLocation location) {
     final groups = <String?, List<ForgeAction>>{null: []};
     for (final action in api.actionRegistry.allActions) {
-      if (action.menu != location || !action.isVisible()) continue;
+      if (action.menu != location || !forgeActionListed(action)) continue;
       groups.putIfAbsent(action.group, () => []).add(action);
     }
     final entries = <ForgeMenuModelEntry>[];

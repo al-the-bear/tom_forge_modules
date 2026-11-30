@@ -256,4 +256,86 @@ void main() {
     expect(find.text('Run on the right'), findsOneWidget);
     expect(api.actionRegistry.getAction('test.left')!.label, 'Run on the left');
   });
+
+  testWidgets('UI authorization: an action of grade none is not listed, one '
+      'of grade disabled or read is greyed out under the not-permitted '
+      'tooltip and does nothing, a full one runs', (tester) async {
+    final ran = <String>[];
+    ForgeAction graded(String name) => ForgeAction(
+      id: 'test.$name',
+      label: 'Do $name',
+      authId: 'actions.${name}Action',
+      execute: (_) async {
+        ran.add(name);
+        return null;
+      },
+      isEnabled: () => true,
+      isVisible: () => true,
+    );
+    for (final name in ['save', 'delete', 'export']) {
+      api.actionRegistry.registerAction(graded(name));
+    }
+    // A module's action, never registered: graded under the module's scope.
+    api.registerModule(
+      runInScopePath('files', () => _ActionModule(graded('print'))),
+    );
+    api.registerModule(forgeCommandPaletteModule());
+    forgeNotPermittedTooltipText = () => 'Not permitted';
+    addTearDown(() => forgeNotPermittedTooltipText = null);
+    var dismissed = 0;
+    final builder = forgeQuickOpenBuilderFor(
+      api.modules,
+      ForgeQuickOpenMode.actions,
+    )!;
+
+    await withAuthGrades(
+      {
+        'actions.deleteAction': TomAuthState.none,
+        'actions.exportAction': TomAuthState.disabled,
+        'files.actions.printAction': TomAuthState.read,
+      },
+      () async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: builder(
+                null,
+                ForgeQuickOpenRequest(
+                  api: api,
+                  mode: ForgeQuickOpenMode.actions,
+                  onDismiss: () => dismissed++,
+                  searchController: TextEditingController(),
+                  searchFocusNode: FocusNode(),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Do save'), findsOneWidget);
+        expect(find.text('Do delete'), findsNothing);
+        for (final id in ['test.export', 'test.print']) {
+          final row = find.byKey(ValueKey('forge.palette.$id'));
+          expect(tester.widget<InkWell>(row).onTap, isNull, reason: id);
+          expect(
+            tester
+                .widget<Tooltip>(
+                  find.ancestor(of: row, matching: find.byType(Tooltip)).first,
+                )
+                .message,
+            'Not permitted',
+            reason: id,
+          );
+        }
+        await tester.tap(find.text('Do export'), warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(dismissed, 0);
+        await tester.tap(find.text('Do save'));
+        await tester.pumpAndSettle();
+      },
+    );
+    expect(ran, ['save']);
+    expect(dismissed, 1);
+  });
 }

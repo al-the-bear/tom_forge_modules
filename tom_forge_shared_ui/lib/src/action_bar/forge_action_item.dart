@@ -13,7 +13,12 @@ class ForgeActionItem {
     this.shortcut,
     this.enabled = const ForgeFixedListenable<bool>(true),
     this.onInvoke,
+    this.notPermitted = false,
   });
+
+  /// Whether the user sees the action but may not run it: the button is
+  /// disabled and its tooltip is the not-permitted text.
+  final bool notPermitted;
 
   /// The action's id; the button's key is `ValueKey('forge.actionBar.<id>')`.
   final String id;
@@ -35,7 +40,7 @@ class ForgeActionItem {
   final VoidCallback? onInvoke;
 
   /// Whether the button can be pressed now.
-  bool get isEnabled => onInvoke != null && enabled.value;
+  bool get isEnabled => !notPermitted && onInvoke != null && enabled.value;
 
   /// The tooltip text.
   String get tooltip => shortcut != null ? '$label\n$shortcut' : label;
