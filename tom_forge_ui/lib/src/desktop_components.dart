@@ -50,11 +50,17 @@ void useForgeDesktopComponents() =>
 List<ForgeKitModule> forgeDesktopViewModules({Uri? workspaceRootUri}) => [
   forgeFileExplorerModule(rootUri: workspaceRootUri),
   forgeProblemsViewModule(),
-  forgeSearchViewModule(workspaceRoot: workspaceRootUri?.toFilePath()),
-  forgeOutlineViewModule(),
+  // The migrated views are constructed in the scopes an application mounts
+  // their texts under (`search`, `outline`, `revisions`, `quickOpen`,
+  // `commandPalette`, as Tom Forge's buildkit.yaml does).
+  forgeInScope(
+    'search',
+    () => forgeSearchViewModule(workspaceRoot: workspaceRootUri?.toFilePath()),
+  ),
+  forgeInScope('outline', forgeOutlineViewModule),
   forgeOutputViewModule(),
-  forgeRevisionViewModule(),
-  forgeQuickOpenModule(),
-  forgeCommandPaletteModule(),
+  forgeInScope('revisions', forgeRevisionViewModule),
+  forgeInScope('quickOpen', forgeQuickOpenModule),
+  forgeInScope('commandPalette', forgeCommandPaletteModule),
   forgeTerminalModule(),
 ];

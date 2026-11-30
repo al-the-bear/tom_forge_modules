@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_search_view/tom_forge_search_view.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// An editor host that is no layout: it records what it is asked to open.
 class _Host implements ForgeEditorHost {
@@ -161,5 +162,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.positions, [(_uri, 1, 2)]);
     expect(host.opened, isEmpty);
+  });
+
+  testWidgets('mounted under a nested scope: its texts and grades there; the '
+      'match-case toggle none, the whole-word toggle disabled, the query '
+      'field read', (tester) async {
+    installTexts(
+      PackageTexts.load('tom_forge_search_view').mountedAt('workbench.find'),
+    );
+    final api = DefaultKitApi(editorHost: _Host(), fileSystem: _files());
+    addTearDown(api.dispose);
+    final module = runInScopePath('workbench.find', forgeSearchViewModule);
+    api.registerModule(module);
+    expect(module.displayName, 'Search');
+    expect(module.view!.title.value, 'Search');
+    await withAuthGrades(
+      const {
+        'workbench.find.search.matchCaseIconButton': TomAuthState.none,
+        'workbench.find.search.matchWordIconButton': TomAuthState.disabled,
+        'workbench.find.search.querySearchField': TomAuthState.read,
+      },
+      () async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: Builder(builder: module.view!.buildMain)),
+          ),
+        );
+        expect(find.text('Type to search'), findsOneWidget);
+        expect(find.text('Aa'), findsNothing);
+        expect(find.byTooltip('Match Whole Word'), findsNothing);
+        expect(find.byTooltip(forgeNotPermittedTooltip()), findsOneWidget);
+        expect(find.byTooltip('Use Regular Expression'), findsOneWidget);
+        expect(
+          tester.widget<TextField>(find.byType(TextField)).enabled,
+          isFalse,
+        );
+      },
+    );
   });
 }

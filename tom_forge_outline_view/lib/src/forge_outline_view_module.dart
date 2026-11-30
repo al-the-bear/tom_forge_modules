@@ -12,6 +12,7 @@ const ForgeViewPlacementHint forgeOutlineViewPlacement = ForgeViewPlacementHint(
   id: forgeOutlineViewId,
   role: ForgeViewRole.details,
   group: 'Outline',
+  groupTitle: ForgeText.id('views.outlineGroupText.label'),
   groupIcon: Icons.account_tree,
 );
 
@@ -40,13 +41,17 @@ class ForgeOutlineViewModule extends ForgeKitModule
   ForgeOutlineView? get view => _view;
 
   @override
-  String get displayName => 'Outline';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {
     final outline = api.outline;
     if (outline is! DefaultOutlineManager) return;
-    _view = ForgeOutlineView(outlineManager: outline, systemState: api.state);
+    _view = ForgeOutlineView(
+      outlineManager: outline,
+      systemState: api.state,
+      textScope: textScope,
+    );
   }
 
   @override

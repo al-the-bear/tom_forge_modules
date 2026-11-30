@@ -18,12 +18,13 @@ class ForgeQuickOpenModule extends ForgeKitModule
   ForgeQuickOpenModule();
 
   late final ForgeQuickOpenExtra _extra = ForgeQuickOpenExtra(
-    (key, request) => ForgeQuickOpen.fromRequest(request, key: key),
+    (key, request) =>
+        ForgeQuickOpen.fromRequest(request, key: key, textScope: textScope),
     priority: forgeQuickOpenPriority,
   );
 
   @override
-  String get displayName => 'Quick Open';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {}

@@ -13,6 +13,7 @@ const ForgeViewPlacementHint forgeRevisionViewPlacement =
       id: forgeRevisionViewId,
       role: ForgeViewRole.navigation,
       group: 'Explorer',
+      groupTitle: ForgeText.id('views.explorerGroupText.label'),
       groupIcon: Icons.folder_outlined,
       order: 1,
     );
@@ -39,11 +40,11 @@ class ForgeRevisionViewModule extends ForgeKitModule
   ForgeRevisionView? get view => _view;
 
   @override
-  String get displayName => 'Revisions';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {
-    _view = ForgeRevisionView.forApi(api);
+    _view = ForgeRevisionView.forApi(api, textScope: textScope);
   }
 
   @override

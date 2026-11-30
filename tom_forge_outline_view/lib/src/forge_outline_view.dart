@@ -15,10 +15,19 @@ class ForgeOutlineView extends ForgeView {
   final DefaultOutlineManager outlineManager;
   final ForgeKitState systemState;
 
-  final _title = ValueNotifier<String>('Outline');
+  /// The scope the view's texts are read under: its module's.
+  final ForgeTextScope textScope;
+
+  late final _title = ValueNotifier<String>(
+    textScope.text('views.outlineView.title'),
+  );
   final _titleExtension = ValueNotifier<String?>(null);
 
-  ForgeOutlineView({required this.outlineManager, required this.systemState});
+  ForgeOutlineView({
+    required this.outlineManager,
+    required this.systemState,
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
 
   @override
   ValueListenable<String> get title => _title;
@@ -38,6 +47,7 @@ class ForgeOutlineView extends ForgeView {
     return _OutlineContent(
       outlineManager: outlineManager,
       systemState: systemState,
+      textScope: textScope,
     );
   }
 
@@ -48,10 +58,12 @@ class ForgeOutlineView extends ForgeView {
 class _OutlineContent extends StatefulWidget {
   final DefaultOutlineManager outlineManager;
   final ForgeKitState systemState;
+  final ForgeTextScope textScope;
 
   const _OutlineContent({
     required this.outlineManager,
     required this.systemState,
+    required this.textScope,
   });
 
   @override
@@ -108,7 +120,7 @@ class _OutlineContentState extends State<_OutlineContent> {
     if (_items.isEmpty) {
       return Center(
         child: Text(
-          'No outline available',
+          widget.textScope.text('views.outlineView.empty'),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(
               context,

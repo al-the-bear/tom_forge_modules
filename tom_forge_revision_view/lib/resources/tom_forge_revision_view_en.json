@@ -1,0 +1,37 @@
+{
+  "tom_forge_revision_view": {
+    "module": {
+      "nameText": {
+        "label": "Revisions"
+      }
+    },
+    "views": {
+      "explorerGroupText": {
+        "label": "Explorer"
+      },
+      "revisionsView": {
+        "title": "Revisions"
+      }
+    },
+    "revisions": {
+      "noFileText": {
+        "label": "No file selected"
+      },
+      "noRevisionsText": {
+        "label": "No revisions"
+      },
+      "restoreIconButton": {
+        "tooltip": "Replace current file with this revision"
+      },
+      "openMenuItem": {
+        "label": "Open in editor"
+      },
+      "restoreMenuItem": {
+        "label": "Replace current file"
+      },
+      "deleteMenuItem": {
+        "label": "Delete revision"
+      }
+    }
+  }
+}

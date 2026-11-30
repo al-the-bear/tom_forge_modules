@@ -338,4 +338,61 @@ void main() {
     expect(ran, ['save']);
     expect(dismissed, 1);
   });
+
+  testWidgets('mounted under a nested scope: its texts there; its own '
+      'commands graded: close none, left panel disabled, right panel read', (
+    tester,
+  ) async {
+    installTexts(
+      PackageTexts.load(
+        'tom_forge_command_palette',
+      ).mountedAt('workbench.palette'),
+    );
+    final module = runInScopePath(
+      'workbench.palette',
+      forgeCommandPaletteModule,
+    );
+    api.registerModule(module);
+    expect(module.displayName, 'Command Palette');
+    final builder = forgeQuickOpenBuilderFor(
+      api.modules,
+      ForgeQuickOpenMode.actions,
+    )!;
+    await withAuthGrades(
+      const {
+        'workbench.palette.commands.closePaletteAction': TomAuthState.none,
+        'workbench.palette.commands.toggleLeftPanelAction':
+            TomAuthState.disabled,
+        'workbench.palette.commands.toggleRightPanelAction': TomAuthState.read,
+      },
+      () async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: builder(
+                null,
+                ForgeQuickOpenRequest(
+                  api: api,
+                  mode: ForgeQuickOpenMode.actions,
+                  onDismiss: () {},
+                  searchController: TextEditingController(),
+                  searchFocusNode: FocusNode(),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Close Command Palette'), findsNothing);
+        for (final id in ['view.toggleLeftPanel', 'view.toggleRightPanel']) {
+          final row = find.byKey(ValueKey('forge.palette.$id'));
+          expect(row, findsOneWidget, reason: id);
+          expect(tester.widget<InkWell>(row).onTap, isNull, reason: id);
+        }
+        await tester.enterText(find.byType(TextField), 'zzz-nothing');
+        await tester.pumpAndSettle();
+        expect(find.text('No commands found'), findsOneWidget);
+      },
+    );
+  });
 }

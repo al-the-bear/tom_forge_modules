@@ -1,5 +1,6 @@
 import '../actions/forge_element_auth.dart';
 import 'package:flutter/widgets.dart' show IconData;
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
 
 import '../components/forge_view.dart';
 import 'forge_kit_module.dart';
@@ -25,13 +26,14 @@ enum ForgeViewRole {
 /// editor's placement hint to a middle panel).
 ///
 /// Views of one [group] are shown together (the panel shell: as sections of
-/// one tab, titled [group] with [groupIcon]); groups and the views in a group
+/// one tab, titled [groupTitle], else [group], with [groupIcon]); groups and the views in a group
 /// are ordered by [order], lowest first.
 class ForgeViewPlacementHint {
   const ForgeViewPlacementHint({
     required this.id,
     required this.role,
     this.group,
+    this.groupTitle,
     this.groupIcon,
     this.order = 0,
     this.authId,
@@ -51,6 +53,12 @@ class ForgeViewPlacementHint {
   /// The views shown together with it; null: a group of its own, named by
   /// the view's title.
   final String? group;
+
+  /// The group's title as the user reads it, resolved under the scope of
+  /// the module that contributes the view (a text of its package); null:
+  /// [group] itself. [group] stays the key that joins views of several
+  /// modules into one group.
+  final ForgeText? groupTitle;
 
   /// The group's icon; null: the view's own icon.
   final IconData? groupIcon;

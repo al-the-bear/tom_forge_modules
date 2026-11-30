@@ -1,0 +1,47 @@
+{
+  "tom_forge_search_view": {
+    "module": {
+      "nameText": {
+        "label": "Search"
+      }
+    },
+    "views": {
+      "searchGroupText": {
+        "label": "Search"
+      },
+      "searchView": {
+        "title": "Search",
+        "empty": "No results found"
+      }
+    },
+    "search": {
+      "querySearchField": {
+        "hint": "Search"
+      },
+      "matchCaseIconButton": {
+        "tooltip": "Match Case"
+      },
+      "matchWordIconButton": {
+        "tooltip": "Match Whole Word"
+      },
+      "useRegexIconButton": {
+        "tooltip": "Use Regular Expression"
+      },
+      "searchingMessage": {
+        "text": "${matches} matches in ${files} files (searching...)"
+      },
+      "resultsMessage": {
+        "text": "${matches} matches in ${files} files"
+      },
+      "errorMessage": {
+        "text": "Error: ${reason}"
+      },
+      "stopIconButton": {
+        "tooltip": "Stop Search"
+      },
+      "typeToSearchText": {
+        "label": "Type to search"
+      }
+    }
+  }
+}

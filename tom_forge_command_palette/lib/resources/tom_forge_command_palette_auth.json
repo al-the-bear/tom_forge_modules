@@ -1,0 +1,9 @@
+{
+  "tom_forge_command_palette": {
+    "commands": {
+      "closePaletteAction": {},
+      "toggleLeftPanelAction": {},
+      "toggleRightPanelAction": {}
+    }
+  }
+}

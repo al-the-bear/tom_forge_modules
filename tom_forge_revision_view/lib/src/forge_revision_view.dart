@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 /// Opens a resource in the application, wherever it places editors.
@@ -22,7 +23,12 @@ class ForgeRevisionView extends ForgeView {
   final ForgeRevisionRestorer? restorer;
   final Stream<Uri>? onDidSave;
 
-  final _title = ValueNotifier<String>('Revisions');
+  /// The scope the view's texts are read under: its module's.
+  final ForgeTextScope textScope;
+
+  late final _title = ValueNotifier<String>(
+    textScope.text('views.revisionsView.title'),
+  );
   final _titleExtension = ValueNotifier<String?>(null);
 
   ForgeRevisionView({
@@ -31,12 +37,17 @@ class ForgeRevisionView extends ForgeView {
     required this.openFile,
     this.restorer,
     this.onDidSave,
-  });
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
 
   /// The view over [api]: its workspace state and state, revisions opened
   /// with [ForgeKitApi.openFile], restored when the API is a
   /// [ForgeRevisionRestorer], reloaded when its file system saves.
-  factory ForgeRevisionView.forApi(ForgeKitApi api) => ForgeRevisionView(
+  factory ForgeRevisionView.forApi(
+    ForgeKitApi api, {
+    ForgeTextScope? textScope,
+  }) => ForgeRevisionView(
+    textScope: textScope,
     workspaceState: api.workspaceState,
     systemState: api.state,
     openFile: (uri) => api.openFile(uri),
@@ -67,6 +78,7 @@ class ForgeRevisionView extends ForgeView {
       openFile: openFile,
       restorer: restorer,
       onDidSave: onDidSave,
+      textScope: textScope,
     );
   }
 
@@ -80,11 +92,13 @@ class _RevisionContent extends StatefulWidget {
   final ForgeRevisionOpener openFile;
   final ForgeRevisionRestorer? restorer;
   final Stream<Uri>? onDidSave;
+  final ForgeTextScope textScope;
 
   const _RevisionContent({
     required this.workspaceState,
     required this.systemState,
     required this.openFile,
+    required this.textScope,
     this.restorer,
     this.onDidSave,
   });
@@ -214,6 +228,7 @@ class _RevisionContentState extends State<_RevisionContent> {
     String revisionId,
     Offset globalPosition,
   ) {
+    final scope = widget.textScope.scope;
     showMenu<String>(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -223,13 +238,25 @@ class _RevisionContentState extends State<_RevisionContent> {
         globalPosition.dy,
       ),
       items: [
-        const PopupMenuItem(value: 'open', child: Text('Open in editor')),
-        const PopupMenuItem(
+        TomPopupMenuItem(
+          tomId: 'revisions.openMenuItem',
+          scope: scope,
+          value: 'open',
+          child: TomText(tomId: 'revisions.openMenuItem', scope: scope),
+        ),
+        TomPopupMenuItem(
+          tomId: 'revisions.restoreMenuItem',
+          scope: scope,
           value: 'restore',
-          child: Text('Replace current file'),
+          child: TomText(tomId: 'revisions.restoreMenuItem', scope: scope),
         ),
         const PopupMenuDivider(),
-        const PopupMenuItem(value: 'delete', child: Text('Delete revision')),
+        TomPopupMenuItem(
+          tomId: 'revisions.deleteMenuItem',
+          scope: scope,
+          value: 'delete',
+          child: TomText(tomId: 'revisions.deleteMenuItem', scope: scope),
+        ),
       ],
     ).then((value) {
       if (value == null) return;
@@ -250,8 +277,9 @@ class _RevisionContentState extends State<_RevisionContent> {
 
     if (_currentUri == null) {
       return Center(
-        child: Text(
-          'No file selected',
+        child: TomText(
+          tomId: 'revisions.noFileText',
+          scope: widget.textScope.scope,
           style: TextStyle(
             fontSize: 12,
             color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
@@ -266,8 +294,9 @@ class _RevisionContentState extends State<_RevisionContent> {
 
     if (_revisions.isEmpty) {
       return Center(
-        child: Text(
-          'No revisions',
+        child: TomText(
+          tomId: 'revisions.noRevisionsText',
+          scope: widget.textScope.scope,
           style: TextStyle(
             fontSize: 12,
             color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
@@ -276,6 +305,12 @@ class _RevisionContentState extends State<_RevisionContent> {
       );
     }
 
+    // The restore button of each row: graded as an element of the view
+    // (UI authorization).
+    final restoreGrade = ForgeAuthGrade.narrow(
+      context,
+      widget.textScope.auth('revisions.restoreIconButton'),
+    );
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 4),
       itemCount: _revisions.length,
@@ -303,23 +338,30 @@ class _RevisionContentState extends State<_RevisionContent> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Tooltip(
-                    message: 'Replace current file with this revision',
-                    child: InkWell(
-                      onTap: () => _restoreRevision(id),
-                      borderRadius: BorderRadius.circular(4),
-                      child: Padding(
-                        padding: const EdgeInsets.all(2),
-                        child: Icon(
-                          Icons.file_download,
-                          size: 14,
-                          color: theme.colorScheme.onSurface.withValues(
-                            alpha: 0.5,
+                  if (restoreGrade.isVisible)
+                    Tooltip(
+                      message: restoreGrade.isInteractive
+                          ? widget.textScope.text(
+                              'revisions.restoreIconButton.tooltip',
+                            )
+                          : forgeNotPermittedTooltip(),
+                      child: InkWell(
+                        onTap: restoreGrade.isInteractive
+                            ? () => _restoreRevision(id)
+                            : null,
+                        borderRadius: BorderRadius.circular(4),
+                        child: Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: Icon(
+                            Icons.file_download,
+                            size: 14,
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.5,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),

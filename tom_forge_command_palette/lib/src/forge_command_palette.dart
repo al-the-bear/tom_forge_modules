@@ -22,11 +22,16 @@ class ForgeCommandPalette extends StatefulWidget {
   /// actions instead.
   final void Function(ForgePanelLocation location)? onTogglePanel;
 
+  /// The scope the palette's texts are read and its own commands graded
+  /// under: its module's; null: the scope it is constructed in.
+  final ForgeTextScope? textScope;
+
   const ForgeCommandPalette({
     super.key,
     required this.api,
     required this.onDismiss,
     this.onTogglePanel,
+    this.textScope,
   });
 
   /// The command palette an application asks for with [request] (what
@@ -35,8 +40,10 @@ class ForgeCommandPalette extends StatefulWidget {
   factory ForgeCommandPalette.fromRequest(
     ForgeQuickOpenRequest request, {
     Key? key,
+    ForgeTextScope? textScope,
   }) => ForgeCommandPalette(
     key: key,
+    textScope: textScope,
     api: request.api,
     onDismiss: request.onDismiss,
   );
@@ -46,6 +53,9 @@ class ForgeCommandPalette extends StatefulWidget {
 }
 
 class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
+  // The scope it was constructed in, when no module scope is given.
+  late final ForgeTextScope _textScope = widget.textScope ?? ForgeTextScope();
+
   final _searchController = TextEditingController();
   final _focusNode = FocusNode();
   final _listFocusNode = FocusNode();
@@ -107,19 +117,28 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
         }
       }
 
-      // Add built-in commands
+      // Add built-in commands: elements of the palette, graded by their
+      // own ids (UI authorization).
+      final textScope = _textScope;
+      final closeGrade = textScope.auth('commands.closePaletteAction');
+      final leftGrade = textScope.auth('commands.toggleLeftPanelAction');
+      final rightGrade = textScope.auth('commands.toggleRightPanelAction');
       final commands = <_CommandItem>[
         ...commandsById.values,
+        if (closeGrade.isVisible)
         _CommandItem(
           id: 'palette.close',
-          label: 'Close Command Palette',
+          label: textScope.text('commands.closePaletteAction.label'),
+          notPermitted: !closeGrade.isInteractive,
           shortcut: 'Escape',
           icon: Icons.close,
           onExecute: widget.onDismiss,
         ),
+        if (leftGrade.isVisible)
         _CommandItem(
           id: 'view.toggleLeftPanel',
-          label: 'Toggle Left Panel',
+          label: textScope.text('commands.toggleLeftPanelAction.label'),
+          notPermitted: !leftGrade.isInteractive,
           shortcut: _primaryLabel(LogicalKeyboardKey.keyL),
           icon: Icons.view_sidebar,
           onExecute: () {
@@ -127,9 +146,11 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
             widget.onDismiss();
           },
         ),
+        if (rightGrade.isVisible)
         _CommandItem(
           id: 'view.toggleRightPanel',
-          label: 'Toggle Right Panel',
+          label: textScope.text('commands.toggleRightPanelAction.label'),
+          notPermitted: !rightGrade.isInteractive,
           shortcut: _primaryLabel(LogicalKeyboardKey.keyR),
           icon: Icons.view_sidebar_outlined,
           onExecute: () {
@@ -305,7 +326,9 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
                           fontSize: 14,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Type a command...',
+                          hintText: _textScope.text(
+                            'palette.commandSearchField.hint',
+                          ),
                           hintStyle: TextStyle(
                             color: isDark ? Colors.grey[500] : Colors.grey[600],
                           ),
@@ -415,7 +438,7 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          'No commands found',
+                          _textScope.text('palette.noCommandsText.label'),
                           style: TextStyle(
                             color: isDark ? Colors.grey[500] : Colors.grey[600],
                             fontSize: 13,

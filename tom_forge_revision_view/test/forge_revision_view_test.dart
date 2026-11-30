@@ -10,6 +10,7 @@ import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_revision_view/tom_forge_revision_view.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 class _Editor extends ForgeEditor {
   _Editor(this.uri);
@@ -184,5 +185,54 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(restorer.restored, [(file, revision)]);
+  });
+
+  testWidgets('mounted under a nested scope: its texts and grades there; '
+      'the restore button none, the delete entry disabled, the restore '
+      'entry read', (tester) async {
+    installTexts(
+      PackageTexts.load('tom_forge_revision_view').mountedAt('workbench.revs'),
+    );
+    final restorer = _Restorer();
+    final scoped = runInScopePath('workbench.revs', ForgeTextScope.new);
+    final view = ForgeRevisionView(
+      workspaceState: api.workspaceState,
+      systemState: api.state,
+      openFile: (uri) => api.openFile(uri),
+      restorer: restorer,
+      textScope: scoped,
+    );
+    expect(view.title.value, 'Revisions');
+    await tester.runAsync(() async {
+      await api.workspaceState.initialize(fileSystem);
+      await api.workspaceState.createRevision(file, 'before\n');
+      await api.openFile(file);
+    });
+    await withAuthGrades(
+      const {
+        'workbench.revs.revisions.restoreIconButton': TomAuthState.none,
+        'workbench.revs.revisions.deleteMenuItem': TomAuthState.disabled,
+        'workbench.revs.revisions.restoreMenuItem': TomAuthState.read,
+      },
+      () async {
+        await tester.pumpWidget(hostOf(view));
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.file_download), findsNothing);
+
+        await tester.tap(find.byIcon(Icons.restore), buttons: 2);
+        await tester.pumpAndSettle();
+        expect(find.text('Open in editor'), findsOneWidget);
+        expect(find.text('Replace current file'), findsOneWidget);
+        expect(find.text('Delete revision'), findsOneWidget);
+        // Disabled and read entries take no tap.
+        await tester.tap(
+          find.text('Replace current file'),
+          warnIfMissed: false,
+        );
+        await tester.pumpAndSettle();
+        expect(restorer.restored, isEmpty);
+      },
+    );
   });
 }

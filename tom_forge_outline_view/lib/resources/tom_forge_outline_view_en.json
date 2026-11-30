@@ -1,0 +1,18 @@
+{
+  "tom_forge_outline_view": {
+    "module": {
+      "nameText": {
+        "label": "Outline"
+      }
+    },
+    "views": {
+      "outlineGroupText": {
+        "label": "Outline"
+      },
+      "outlineView": {
+        "title": "Outline",
+        "empty": "No outline available"
+      }
+    }
+  }
+}

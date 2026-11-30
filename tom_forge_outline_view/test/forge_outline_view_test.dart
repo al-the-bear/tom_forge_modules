@@ -11,6 +11,7 @@ import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_outline_view/tom_forge_outline_view.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 class _Editor extends ForgeEditor {
   _Editor(this.uri);
@@ -109,7 +110,87 @@ class _Provider implements ForgeOutlineProvider {
   Stream<void> get onDidChange => _changes.stream;
 }
 
+/// The module and its view, under the scope an application mounts the
+/// package under, with grades installed.
+void _gradesAndScopes() {
+  group('texts and grades under the mounted scope', () {
+    late DefaultKitApi api;
+    late ForgeOutlineViewModule module;
+
+    setUp(() {
+      // The package's texts mounted under a nested scope.
+      installTexts(
+        PackageTexts.load(
+          'tom_forge_outline_view',
+        ).mountedAt('workbench.outline'),
+      );
+      final host = _Host();
+      api = DefaultKitApi(
+        editorHost: host,
+        fileSystem: TomMemoryFileSystem(),
+        stateStore: ForgeMemoryStateStore(),
+      );
+      host.state = api.state;
+      module = runInScopePath('workbench.outline', forgeOutlineViewModule);
+      api.registerModule(module);
+    });
+    tearDown(() => api.dispose());
+
+    testWidgets('the module, its tab and its view are worded there', (
+      tester,
+    ) async {
+      expect(module.displayName, 'Outline');
+      expect(module.view!.title.value, 'Outline');
+      expect(
+        module.textScope.resolve(forgeOutlineViewPlacement.groupTitle!),
+        'Outline',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: Builder(builder: module.view!.buildMain)),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('No outline available'), findsOneWidget);
+    });
+
+    for (final (grade, shown) in [
+      (TomAuthState.none, false),
+      (TomAuthState.disabled, false),
+      (TomAuthState.read, true),
+    ]) {
+      testWidgets('a view of grade ${grade.name}', (tester) async {
+        await withAuthGrades(
+          {'workbench.outline.views.outlineView': grade},
+          () async {
+            final view = forgeContributedViewById(
+              api.modules,
+              forgeOutlineViewId,
+            )!;
+            expect(forgeViewAuth(view), grade);
+            await tester.pumpWidget(
+              MaterialApp(
+                home: Scaffold(
+                  body: Builder(
+                    builder: (context) => forgeViewBody(context, view),
+                  ),
+                ),
+              ),
+            );
+            expect(
+              find.text('No outline available'),
+              shown ? findsOneWidget : findsNothing,
+            );
+          },
+        );
+      });
+    }
+  });
+}
+
 void main() {
+  _gradesAndScopes();
+
   late _Host host;
   late DefaultKitApi api;
   late ForgeOutlineViewModule module;

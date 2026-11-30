@@ -43,7 +43,7 @@ List<PanelTabConfig> forgeContributedPanelTabs(
         // A view the user may not see has no section, and a tab left
         // without a section is not made (UI authorization).
         if (forgeViewAuth(contributed.view).isVisible)
-          (view: contributed.view, hint: hint),
+          (view: contributed.view, hint: hint, module: contributed.module),
   ];
   final indexed =
       [for (var i = 0; i < placed.length; i++) (index: i, entry: placed[i])]
@@ -52,16 +52,28 @@ List<PanelTabConfig> forgeContributedPanelTabs(
           return byOrder != 0 ? byOrder : a.index.compareTo(b.index);
         });
   final groups =
-      <String, List<({ForgeView view, ForgeViewPlacementHint hint})>>{};
+      <
+        String,
+        List<
+          ({ForgeView view, ForgeViewPlacementHint hint, ForgeKitModule module})
+        >
+      >{};
   for (final item in indexed) {
     final entry = item.entry;
     final group = entry.hint.group ?? entry.view.title.value;
     groups.putIfAbsent(group, () => []).add(entry);
   }
   return [
-    for (final MapEntry(key: title, value: entries) in groups.entries)
+    for (final MapEntry(key: group, value: entries) in groups.entries)
       PanelTabConfig(
-        title: title,
+        // The first view of the group that words the group's title names
+        // it, in its module's texts; else the group's key.
+        title:
+            entries
+                .where((e) => e.hint.groupTitle != null)
+                .map((e) => e.module.textScope.resolve(e.hint.groupTitle!))
+                .firstOrNull ??
+            group,
         icon:
             entries
                 .map((e) => e.hint.groupIcon)

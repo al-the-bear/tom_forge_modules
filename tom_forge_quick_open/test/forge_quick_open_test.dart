@@ -328,4 +328,39 @@ void main() {
       expect(ran, isEmpty);
     });
   });
+
+  testWidgets('mounted under a nested scope: its texts there; the option '
+      'toggles graded: match case none, whole word disabled, regex read', (
+    tester,
+  ) async {
+    installTexts(
+      PackageTexts.load('tom_forge_quick_open').mountedAt('workbench.qo'),
+    );
+    final module = runInScopePath('workbench.qo', forgeQuickOpenModule);
+    api.registerModule(module);
+    expect(module.displayName, 'Quick Open');
+    forgeNotPermittedTooltipText = () => 'Not permitted';
+    addTearDown(() => forgeNotPermittedTooltipText = null);
+    await withAuthGrades(
+      const {
+        'workbench.qo.options.matchCaseIconButton': TomAuthState.none,
+        'workbench.qo.options.matchWordIconButton': TomAuthState.disabled,
+        'workbench.qo.options.useRegexIconButton': TomAuthState.read,
+      },
+      () async {
+        await _show(tester, _Overlay(api: api, mode: ForgeQuickOpenMode.all));
+        expect(find.text('Aa'), findsNothing);
+        expect(find.text('ab'), findsOneWidget);
+        expect(find.text('.*'), findsOneWidget);
+        expect(find.byTooltip('Not permitted'), findsNWidgets(2));
+        await tester.enterText(find.byType(TextField), 'zzz-nothing-here');
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('No matching editors, files, actions, or settings'),
+          findsOneWidget,
+        );
+      },
+    );
+  });
 }

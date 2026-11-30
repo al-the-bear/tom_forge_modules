@@ -415,7 +415,15 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       expect(find.byKey(_stopSearchKey), findsOneWidget);
 
-      final stopButton = tester.widget<IconButton>(find.byKey(_stopSearchKey).first);
+      // The stop button is a TomIconButton drawing Flutter's IconButton.
+      final stopButton = tester.widget<IconButton>(
+        find
+            .descendant(
+              of: find.byKey(_stopSearchKey),
+              matching: find.byType(IconButton),
+            )
+            .first,
+      );
       stopButton.onPressed?.call();
       await tester.pump();
 

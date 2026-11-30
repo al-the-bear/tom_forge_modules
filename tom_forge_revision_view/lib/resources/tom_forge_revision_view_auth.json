@@ -1,0 +1,25 @@
+{
+  "tom_forge_revision_view": {
+    "views": {
+      "revisionsView": {}
+    },
+    "revisions": {
+      "openMenuItem": {},
+      "restoreMenuItem": {
+        "tags": [
+          "destructive"
+        ]
+      },
+      "restoreIconButton": {
+        "tags": [
+          "destructive"
+        ]
+      },
+      "deleteMenuItem": {
+        "tags": [
+          "destructive"
+        ]
+      }
+    }
+  }
+}

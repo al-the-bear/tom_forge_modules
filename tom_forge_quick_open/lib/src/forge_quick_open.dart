@@ -91,8 +91,13 @@ class ForgeQuickOpen extends StatefulWidget {
   /// Target accordion section index to expand when opening settings.
   final ValueNotifier<int?>? configSectionTarget;
 
+  /// The scope the overlay's texts are read and its option toggles graded
+  /// under: its module's; null: the scope it is constructed in.
+  final ForgeTextScope? textScope;
+
   const ForgeQuickOpen({
     super.key,
+    this.textScope,
     required this.api,
     this.mode = ForgeQuickOpenMode.all,
     required this.onDismiss,
@@ -114,8 +119,10 @@ class ForgeQuickOpen extends StatefulWidget {
   factory ForgeQuickOpen.fromRequest(
     ForgeQuickOpenRequest request, {
     Key? key,
+    ForgeTextScope? textScope,
   }) => ForgeQuickOpen(
     key: key,
+    textScope: textScope,
     api: request.api,
     mode: request.mode,
     onDismiss: request.onDismiss,
@@ -137,6 +144,8 @@ class ForgeQuickOpen extends StatefulWidget {
 }
 
 class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
+  // The scope it was constructed in, when no module scope is given.
+  late final ForgeTextScope _textScope = widget.textScope ?? ForgeTextScope();
   List<_QuickOpenItem> _results = [];
   int _selectedIndex = 0;
   Timer? _searchDebounce;
@@ -248,8 +257,8 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
     // "?" help is always first.
     items.add(_QuickOpenItem(
       id: 'chord.help',
-      label: 'Help',
-      detail: 'Show keyboard shortcut help',
+      label: _textScope.text('chords.helpText.label'),
+      detail: _textScope.text('chords.helpDetailText.label'),
       shortcut: '?',
       icon: Icons.help_outline,
       type: _ResultType.action,
@@ -355,59 +364,59 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
     // Build searchable setting entries from known preference keys.
     final settings = <_QuickOpenItem>[
       // Shell (section 0) — Appearance
-      _settingItem('Theme Mode', 'forge.appearance.themeMode', Icons.palette, 0),
-      _settingItem('Max Recent Workspaces', 'forge.startup.maxRecentWorkspaces', Icons.history, 0),
+      _settingItem(_textScope.text('settings.themeModeText.label'), 'forge.appearance.themeMode', Icons.palette, 0),
+      _settingItem(_textScope.text('settings.maxRecentWorkspacesText.label'), 'forge.startup.maxRecentWorkspaces', Icons.history, 0),
       // Shell (section 0) — Auto Save
-      _settingItem('Auto Save: Enabled', 'forge.autoSave.enabled', Icons.save, 0),
-      _settingItem('Auto Save: Idle Delay', 'forge.autoSave.idleDelay', Icons.timer, 0),
-      _settingItem('Auto Save: On Focus Loss', 'forge.autoSave.saveOnFocusLoss', Icons.visibility_off, 0),
+      _settingItem(_textScope.text('settings.autoSaveEnabledText.label'), 'forge.autoSave.enabled', Icons.save, 0),
+      _settingItem(_textScope.text('settings.autoSaveIdleDelayText.label'), 'forge.autoSave.idleDelay', Icons.timer, 0),
+      _settingItem(_textScope.text('settings.autoSaveOnFocusLossText.label'), 'forge.autoSave.saveOnFocusLoss', Icons.visibility_off, 0),
       // Shell (section 0) — Search
-      _settingItem('Search: Excluded Extensions', 'forge.search.excludedExtensions', Icons.extension_off, 0),
-      _settingItem('Search: Excluded Directories', 'forge.search.excludedDirectories', Icons.folder_off, 0),
-      _settingItem('Search: File Size Limit', 'forge.search.fileSizeLimit', Icons.data_usage, 0),
-      _settingItem('Search: Max File Results', 'forge.search.maxFileResults', Icons.format_list_numbered, 0),
-      _settingItem('Search: Hide Hidden Directories', 'forge.search.excludeHiddenDirectories', Icons.visibility_off, 0),
-      _settingItem('Search: Use .gitignore', 'forge.search.excludeGitIgnored', Icons.rule, 0),
+      _settingItem(_textScope.text('settings.searchExcludedExtensionsText.label'), 'forge.search.excludedExtensions', Icons.extension_off, 0),
+      _settingItem(_textScope.text('settings.searchExcludedDirectoriesText.label'), 'forge.search.excludedDirectories', Icons.folder_off, 0),
+      _settingItem(_textScope.text('settings.searchFileSizeLimitText.label'), 'forge.search.fileSizeLimit', Icons.data_usage, 0),
+      _settingItem(_textScope.text('settings.searchMaxFileResultsText.label'), 'forge.search.maxFileResults', Icons.format_list_numbered, 0),
+      _settingItem(_textScope.text('settings.searchHideHiddenDirectoriesText.label'), 'forge.search.excludeHiddenDirectories', Icons.visibility_off, 0),
+      _settingItem(_textScope.text('settings.searchUseGitignoreText.label'), 'forge.search.excludeGitIgnored', Icons.rule, 0),
       // Terminal (section 1)
-      _settingItem('Terminal Shell', 'forge.terminal.defaultShell', Icons.terminal, 1),
-      _settingItem('Terminal Start Folder', 'forge.terminal.startFolder', Icons.folder_open, 1),
-      _settingItem('Terminal Font Family', 'forge.terminal.fontFamily', Icons.font_download, 1),
-      _settingItem('Terminal Font Size', 'forge.terminal.fontSize', Icons.text_fields, 1),
-      _settingItem('Terminal Scrollback', 'forge.terminal.scrollbackLines', Icons.swap_vert, 1),
+      _settingItem(_textScope.text('settings.terminalShellText.label'), 'forge.terminal.defaultShell', Icons.terminal, 1),
+      _settingItem(_textScope.text('settings.terminalStartFolderText.label'), 'forge.terminal.startFolder', Icons.folder_open, 1),
+      _settingItem(_textScope.text('settings.terminalFontFamilyText.label'), 'forge.terminal.fontFamily', Icons.font_download, 1),
+      _settingItem(_textScope.text('settings.terminalFontSizeText.label'), 'forge.terminal.fontSize', Icons.text_fields, 1),
+      _settingItem(_textScope.text('settings.terminalScrollbackText.label'), 'forge.terminal.scrollbackLines', Icons.swap_vert, 1),
       // Dart Editor (section 2)
-      _settingItem('Dart: Font Family', 'forge.editor.dart.fontFamily', Icons.font_download, 2),
-      _settingItem('Dart: Font Size', 'forge.editor.dart.fontSize', Icons.format_size, 2),
-      _settingItem('Dart: Line Height', 'forge.editor.dart.lineHeight', Icons.height, 2),
-      _settingItem('Dart: Tab Size', 'forge.editor.dart.tabSize', Icons.space_bar, 2),
-      _settingItem('Dart: Word Wrap', 'forge.editor.dart.wordWrap', Icons.wrap_text, 2),
-      _settingItem('Dart: Line Numbers', 'forge.editor.dart.lineNumbers', Icons.format_list_numbered, 2),
-      _settingItem('Dart: Highlight Line', 'forge.editor.dart.highlightLine', Icons.highlight, 2),
-      _settingItem('Dart: Whitespace', 'forge.editor.dart.showWhitespace', Icons.space_bar, 2),
+      _settingItem(_textScope.text('settings.dartFontFamilyText.label'), 'forge.editor.dart.fontFamily', Icons.font_download, 2),
+      _settingItem(_textScope.text('settings.dartFontSizeText.label'), 'forge.editor.dart.fontSize', Icons.format_size, 2),
+      _settingItem(_textScope.text('settings.dartLineHeightText.label'), 'forge.editor.dart.lineHeight', Icons.height, 2),
+      _settingItem(_textScope.text('settings.dartTabSizeText.label'), 'forge.editor.dart.tabSize', Icons.space_bar, 2),
+      _settingItem(_textScope.text('settings.dartWordWrapText.label'), 'forge.editor.dart.wordWrap', Icons.wrap_text, 2),
+      _settingItem(_textScope.text('settings.dartLineNumbersText.label'), 'forge.editor.dart.lineNumbers', Icons.format_list_numbered, 2),
+      _settingItem(_textScope.text('settings.dartHighlightLineText.label'), 'forge.editor.dart.highlightLine', Icons.highlight, 2),
+      _settingItem(_textScope.text('settings.dartWhitespaceText.label'), 'forge.editor.dart.showWhitespace', Icons.space_bar, 2),
       // YAML Editor (section 3)
-      _settingItem('YAML: Font Family', 'forge.editor.yaml.fontFamily', Icons.font_download, 3),
-      _settingItem('YAML: Font Size', 'forge.editor.yaml.fontSize', Icons.format_size, 3),
-      _settingItem('YAML: Line Height', 'forge.editor.yaml.lineHeight', Icons.height, 3),
-      _settingItem('YAML: Tab Size', 'forge.editor.yaml.tabSize', Icons.space_bar, 3),
-      _settingItem('YAML: Word Wrap', 'forge.editor.yaml.wordWrap', Icons.wrap_text, 3),
-      _settingItem('YAML: Line Numbers', 'forge.editor.yaml.lineNumbers', Icons.format_list_numbered, 3),
-      _settingItem('YAML: Tree Lines', 'forge.editor.yaml.treeLines', Icons.account_tree, 3),
+      _settingItem(_textScope.text('settings.yamlFontFamilyText.label'), 'forge.editor.yaml.fontFamily', Icons.font_download, 3),
+      _settingItem(_textScope.text('settings.yamlFontSizeText.label'), 'forge.editor.yaml.fontSize', Icons.format_size, 3),
+      _settingItem(_textScope.text('settings.yamlLineHeightText.label'), 'forge.editor.yaml.lineHeight', Icons.height, 3),
+      _settingItem(_textScope.text('settings.yamlTabSizeText.label'), 'forge.editor.yaml.tabSize', Icons.space_bar, 3),
+      _settingItem(_textScope.text('settings.yamlWordWrapText.label'), 'forge.editor.yaml.wordWrap', Icons.wrap_text, 3),
+      _settingItem(_textScope.text('settings.yamlLineNumbersText.label'), 'forge.editor.yaml.lineNumbers', Icons.format_list_numbered, 3),
+      _settingItem(_textScope.text('settings.yamlTreeLinesText.label'), 'forge.editor.yaml.treeLines', Icons.account_tree, 3),
       // Markdown Editor (section 4)
-      _settingItem('Markdown: Font Family', 'forge.editor.md.fontFamily', Icons.font_download, 4),
-      _settingItem('Markdown: Font Size', 'forge.editor.md.fontSize', Icons.format_size, 4),
-      _settingItem('Markdown: Line Height', 'forge.editor.md.lineHeight', Icons.height, 4),
-      _settingItem('Markdown: Tab Size', 'forge.editor.md.tabSize', Icons.space_bar, 4),
-      _settingItem('Markdown: Word Wrap', 'forge.editor.md.wordWrap', Icons.wrap_text, 4),
-      _settingItem('Markdown: Line Numbers', 'forge.editor.md.lineNumbers', Icons.format_list_numbered, 4),
-      _settingItem('Markdown: Mermaid', 'forge.editor.md.enableMermaid', Icons.schema, 4),
-      _settingItem('Markdown: Math (KaTeX)', 'forge.editor.md.enableMath', Icons.functions, 4),
+      _settingItem(_textScope.text('settings.markdownFontFamilyText.label'), 'forge.editor.md.fontFamily', Icons.font_download, 4),
+      _settingItem(_textScope.text('settings.markdownFontSizeText.label'), 'forge.editor.md.fontSize', Icons.format_size, 4),
+      _settingItem(_textScope.text('settings.markdownLineHeightText.label'), 'forge.editor.md.lineHeight', Icons.height, 4),
+      _settingItem(_textScope.text('settings.markdownTabSizeText.label'), 'forge.editor.md.tabSize', Icons.space_bar, 4),
+      _settingItem(_textScope.text('settings.markdownWordWrapText.label'), 'forge.editor.md.wordWrap', Icons.wrap_text, 4),
+      _settingItem(_textScope.text('settings.markdownLineNumbersText.label'), 'forge.editor.md.lineNumbers', Icons.format_list_numbered, 4),
+      _settingItem(_textScope.text('settings.markdownMermaidText.label'), 'forge.editor.md.enableMermaid', Icons.schema, 4),
+      _settingItem(_textScope.text('settings.markdownMathKaTeXText.label'), 'forge.editor.md.enableMath', Icons.functions, 4),
       // Shortcuts (section 5)
-      _settingItem('Shortcuts', 'forge.shortcuts', Icons.keyboard, 5),
+      _settingItem(_textScope.text('settings.shortcutsText.label'), 'forge.shortcuts', Icons.keyboard, 5),
       // Chord Shortcuts (section 6)
-      _settingItem('Chord Shortcuts', 'forge.shortcuts.chords', Icons.piano, 6),
+      _settingItem(_textScope.text('settings.chordShortcutsText.label'), 'forge.shortcuts.chords', Icons.piano, 6),
       // File Types (section 7)
-      _settingItem('File Type Defaults', 'forge.editor.fileTypeDefaults', Icons.file_copy, 7),
+      _settingItem(_textScope.text('settings.fileTypeDefaultsText.label'), 'forge.editor.fileTypeDefaults', Icons.file_copy, 7),
       // External Tools (section 8)
-      _settingItem('External Tools', 'forge.tools', Icons.build_outlined, 8),
+      _settingItem(_textScope.text('settings.externalToolsText.label'), 'forge.tools', Icons.build_outlined, 8),
     ];
 
     if (query.isEmpty) return settings;
@@ -677,7 +686,7 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
       try {
         _activePattern = RegExp(query, caseSensitive: _caseSensitive);
       } on FormatException {
-        _regexError = 'Invalid regex';
+        _regexError = _textScope.text('options.invalidRegexMessage.text');
       }
       return;
     }
@@ -829,9 +838,11 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
 
   Widget _buildEmpty(bool isDark) {
     final label = switch (widget.mode) {
-      ForgeQuickOpenMode.all => 'No matching editors, files, actions, or settings',
-      ForgeQuickOpenMode.actions => 'No matching actions',
-      ForgeQuickOpenMode.chord => 'No matching shortcuts',
+      ForgeQuickOpenMode.all => _textScope.text('results.noMatchesText.label'),
+      ForgeQuickOpenMode.actions =>
+        _textScope.text('results.noActionsText.label'),
+      ForgeQuickOpenMode.chord =>
+        _textScope.text('results.noShortcutsText.label'),
     };
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -866,22 +877,26 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
     var runningIndex = 0;
 
     if (openEditors.isNotEmpty) {
-      sections.add(_buildSectionHeader('Open Editors', isDark));
+      sections.add(_buildSectionHeader(
+          _textScope.text('results.openEditorsText.label'), isDark));
       sections.add(_buildItemGroup(openEditors, runningIndex, isDark, theme));
       runningIndex += openEditors.length;
     }
     if (files.isNotEmpty) {
-      sections.add(_buildSectionHeader('Files', isDark));
+      sections.add(_buildSectionHeader(
+          _textScope.text('results.filesText.label'), isDark));
       sections.add(_buildItemGroup(files, runningIndex, isDark, theme));
       runningIndex += files.length;
     }
     if (actions.isNotEmpty) {
-      sections.add(_buildSectionHeader('Actions', isDark));
+      sections.add(_buildSectionHeader(
+          _textScope.text('results.actionsText.label'), isDark));
       sections.add(_buildItemGroup(actions, runningIndex, isDark, theme));
       runningIndex += actions.length;
     }
     if (settings.isNotEmpty) {
-      sections.add(_buildSectionHeader('Settings', isDark));
+      sections.add(_buildSectionHeader(
+          _textScope.text('results.settingsText.label'), isDark));
       sections.add(_buildItemGroup(settings, runningIndex, isDark, theme));
       runningIndex += settings.length;
     }
@@ -1040,7 +1055,8 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
         children: [
           _optionToggle(
             'Aa',
-            'Match Case',
+            _textScope.text('options.matchCaseIconButton.tooltip'),
+            _textScope.auth('options.matchCaseIconButton'),
             _caseSensitive,
             _toggleCaseSensitive,
             isDark,
@@ -1048,7 +1064,8 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
           const SizedBox(width: 4),
           _optionToggle(
             'ab',
-            'Match Whole Word',
+            _textScope.text('options.matchWordIconButton.tooltip'),
+            _textScope.auth('options.matchWordIconButton'),
             _wholeWord,
             _toggleWholeWord,
             isDark,
@@ -1056,7 +1073,8 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
           const SizedBox(width: 4),
           _optionToggle(
             '.*',
-            'Use Regex',
+            _textScope.text('options.useRegexIconButton.tooltip'),
+            _textScope.auth('options.useRegexIconButton'),
             _useRegex,
             _toggleRegex,
             isDark,
@@ -1079,14 +1097,19 @@ class _ForgeQuickOpenState extends State<ForgeQuickOpen> {
   Widget _optionToggle(
     String label,
     String tooltip,
+    TomAuthState grade,
     bool active,
     VoidCallback onTap,
     bool isDark,
   ) {
+    // A toggle is an element of the overlay: not shown for none, inactive
+    // under the not-permitted tooltip for disabled and read.
+    if (!grade.isVisible) return const SizedBox.shrink();
+    final permitted = grade.isInteractive;
     return Tooltip(
-      message: tooltip,
+      message: permitted ? tooltip : forgeNotPermittedTooltip(),
       child: InkWell(
-        onTap: onTap,
+        onTap: permitted ? onTap : null,
         borderRadius: BorderRadius.circular(3),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),

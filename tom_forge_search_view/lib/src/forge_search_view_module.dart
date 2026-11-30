@@ -12,6 +12,7 @@ const ForgeViewPlacementHint forgeSearchViewPlacement = ForgeViewPlacementHint(
   id: forgeSearchViewId,
   role: ForgeViewRole.navigation,
   group: 'Search',
+  groupTitle: ForgeText.id('views.searchGroupText.label'),
   groupIcon: Icons.search,
   order: 10,
 );
@@ -48,11 +49,15 @@ class ForgeSearchViewModule extends ForgeKitModule
   ForgeSearchView? get view => _view;
 
   @override
-  String get displayName => 'Search';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {
-    _view = ForgeSearchView.forApi(api, workspaceRoot: workspaceRoot);
+    _view = ForgeSearchView.forApi(
+      api,
+      workspaceRoot: workspaceRoot,
+      textScope: textScope,
+    );
   }
 
   @override

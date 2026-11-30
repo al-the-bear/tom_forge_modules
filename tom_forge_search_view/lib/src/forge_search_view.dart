@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 /// Search view with query input, toggle options, and results grouped by file.
@@ -25,7 +26,12 @@ class ForgeSearchView extends ForgeView {
   /// Workspace root path for displaying relative file paths.
   final String? workspaceRoot;
 
-  final _title = ValueNotifier<String>('Search');
+  /// The scope the view's texts are read under: its module's.
+  final ForgeTextScope textScope;
+
+  late final _title = ValueNotifier<String>(
+    textScope.text('views.searchView.title'),
+  );
   final _titleExtension = ValueNotifier<String?>(null);
 
   ForgeSearchView({
@@ -33,15 +39,21 @@ class ForgeSearchView extends ForgeView {
     required this.openFile,
     this.searchState,
     this.workspaceRoot,
-  });
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
 
   /// The view over [api]: its search manager, opening a match through the
   /// application's [ForgeFileNavigator] ([forgeOpenFileAtOf]), recording the
   /// query in its state when that is a [ForgeSearchQueryState], with paths
   /// relative to [workspaceRoot] (default: the state's [ForgeWorkspaceRoot]).
-  factory ForgeSearchView.forApi(ForgeKitApi api, {String? workspaceRoot}) {
+  factory ForgeSearchView.forApi(
+    ForgeKitApi api, {
+    String? workspaceRoot,
+    ForgeTextScope? textScope,
+  }) {
     final state = api.state;
     return ForgeSearchView(
+      textScope: textScope,
       searchManager: api.search,
       openFile: forgeOpenFileAtOf(api),
       searchState: switch (state) {
@@ -77,6 +89,7 @@ class ForgeSearchView extends ForgeView {
       openFile: openFile,
       searchState: searchState,
       workspaceRoot: workspaceRoot,
+      textScope: textScope,
     );
   }
 
@@ -89,10 +102,12 @@ class _SearchContent extends StatefulWidget {
   final ForgeOpenFileAt openFile;
   final ForgeSearchQueryState? searchState;
   final String? workspaceRoot;
+  final ForgeTextScope textScope;
 
   const _SearchContent({
     required this.searchManager,
     required this.openFile,
+    required this.textScope,
     this.searchState,
     this.workspaceRoot,
   });
@@ -235,6 +250,11 @@ class _SearchContentState extends State<_SearchContent> {
 
   @override
   Widget build(BuildContext context) {
+    final textScope = widget.textScope;
+    final queryGrade = ForgeAuthGrade.narrow(
+      context,
+      textScope.auth('search.querySearchField'),
+    );
     final theme = Theme.of(context);
     return Column(
       children: [
@@ -246,16 +266,21 @@ class _SearchContentState extends State<_SearchContent> {
               Row(
                 children: [
                   Expanded(
-                    child: TextField(
+                    child: !queryGrade.isVisible
+                        ? const SizedBox.shrink()
+                        : TextField(
                       controller: _queryController,
-                      decoration: const InputDecoration(
-                        hintText: 'Search',
+                      // The query field is an element of the view: hidden,
+                      // or not editable, by its grade (UI authorization).
+                      enabled: queryGrade.isInteractive,
+                      decoration: InputDecoration(
+                        hintText: textScope.text('search.querySearchField.hint'),
                         isDense: true,
-                        contentPadding: EdgeInsets.symmetric(
+                        contentPadding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 6,
                         ),
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
                       ),
                       style: theme.textTheme.bodySmall,
                       onSubmitted: (_) => _doSearch(),
@@ -270,7 +295,8 @@ class _SearchContentState extends State<_SearchContent> {
                       _doSearch();
                     },
                     key: _caseToggleKey,
-                    tooltip: 'Match Case',
+                    tooltip: textScope.text('search.matchCaseIconButton.tooltip'),
+                    grade: textScope.auth('search.matchCaseIconButton'),
                   ),
                   _buildToggle(
                     'W',
@@ -280,7 +306,8 @@ class _SearchContentState extends State<_SearchContent> {
                       _doSearch();
                     },
                     key: _wordToggleKey,
-                    tooltip: 'Match Whole Word',
+                    tooltip: textScope.text('search.matchWordIconButton.tooltip'),
+                    grade: textScope.auth('search.matchWordIconButton'),
                   ),
                   _buildToggle(
                     '.*',
@@ -290,7 +317,8 @@ class _SearchContentState extends State<_SearchContent> {
                       _doSearch();
                     },
                     key: _regexToggleKey,
-                    tooltip: 'Use Regular Expression',
+                    tooltip: textScope.text('search.useRegexIconButton.tooltip'),
+                    grade: textScope.auth('search.useRegexIconButton'),
                   ),
                 ],
               ),
@@ -302,10 +330,25 @@ class _SearchContentState extends State<_SearchContent> {
                       Expanded(
                         child: Text(
                           _searchError != null
-                              ? 'Error: $_searchError'
+                              ? textScope.text(
+                                  'search.errorMessage.text',
+                                  params: {'reason': '$_searchError'},
+                                )
                               : _isSearching
-                              ? '$_totalMatchCount matches in ${_results.length} files (searching...)'
-                              : '$_totalMatchCount matches in ${_results.length} files',
+                              ? textScope.text(
+                                  'search.searchingMessage.text',
+                                  params: {
+                                    'matches': _totalMatchCount,
+                                    'files': _results.length,
+                                  },
+                                )
+                              : textScope.text(
+                                  'search.resultsMessage.text',
+                                  params: {
+                                    'matches': _totalMatchCount,
+                                    'files': _results.length,
+                                  },
+                                ),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: _searchError != null
                                 ? theme.colorScheme.error
@@ -317,9 +360,10 @@ class _SearchContentState extends State<_SearchContent> {
                         ),
                       ),
                       if (_isSearching)
-                        IconButton(
+                        TomIconButton(
                           key: _stopSearchKey,
-                          tooltip: 'Stop Search',
+                          tomId: 'search.stopIconButton',
+                          scope: textScope.scope,
                           onPressed: () {
                             _cancelSearch();
                             setState(() => _isSearching = false);
@@ -354,17 +398,23 @@ class _SearchContentState extends State<_SearchContent> {
     VoidCallback onTap, {
     required Key key,
     required String tooltip,
+    required TomAuthState grade,
   }) {
     final theme = Theme.of(context);
+    // A toggle is an element of the view ([grade], its own narrowed by the
+    // view's): not shown for none, inactive under the not-permitted tooltip
+    // for disabled and read.
+    final effective = ForgeAuthGrade.narrow(context, grade);
+    if (!effective.isVisible) return const SizedBox.shrink();
     return Tooltip(
-      message: tooltip,
+      message: effective.isInteractive ? tooltip : forgeNotPermittedTooltip(),
       child: Semantics(
         button: true,
         toggled: active,
         child: InkWell(
           key: key,
           borderRadius: BorderRadius.circular(2),
-          onTap: onTap,
+          onTap: effective.isInteractive ? onTap : null,
           child: Container(
             width: 24,
             height: 24,
@@ -398,7 +448,9 @@ class _SearchContentState extends State<_SearchContent> {
     if (_results.isEmpty) {
       return Center(
         child: Text(
-          _queryController.text.isEmpty ? 'Type to search' : 'No results found',
+          _queryController.text.isEmpty
+              ? widget.textScope.text('search.typeToSearchText.label')
+              : widget.textScope.text('views.searchView.empty'),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(
               context,

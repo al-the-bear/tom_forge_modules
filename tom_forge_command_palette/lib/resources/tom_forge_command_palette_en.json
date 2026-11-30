@@ -1,0 +1,28 @@
+{
+  "tom_forge_command_palette": {
+    "module": {
+      "nameText": {
+        "label": "Command Palette"
+      }
+    },
+    "palette": {
+      "commandSearchField": {
+        "hint": "Type a command..."
+      },
+      "noCommandsText": {
+        "label": "No commands found"
+      }
+    },
+    "commands": {
+      "closePaletteAction": {
+        "label": "Close Command Palette"
+      },
+      "toggleLeftPanelAction": {
+        "label": "Toggle Left Panel"
+      },
+      "toggleRightPanelAction": {
+        "label": "Toggle Right Panel"
+      }
+    }
+  }
+}

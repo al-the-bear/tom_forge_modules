@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `ForgeViewPlacementHint.groupTitle`: the group's title as a text of the
+  contributing module's package (the panel shell titles the tab with it,
+  resolved under that module's scope); `group` stays the joining key.
 - **Texts in Tom Core's text language.** `ForgeTextScope` renders every
   text through `TomTextTemplate` (`tom_core_kernel` 1.6.0): a parameter is
   `${name}`, braces without a prefix are plain text, a `ForgeText`

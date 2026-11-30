@@ -43,19 +43,30 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     Uri.parse('${defaultComparator.basedir}flutter_test_config.dart'),
     tolerance: _goldenTolerance,
   );
-  // The panel shell's texts, which every suite that shows the shell needs:
-  // installed before every test at the root scope (a shell module
-  // constructed as it is) and under `shell` (one mounted as an application
-  // mounts it).
-  final shellTexts =
+  // The texts of the shell and of the views, which the suites show:
+  // installed before every test at the root scope (a module constructed as
+  // it is; merged section by section) and under the scope each is mounted
+  // with (as forgeDesktopViewModules constructs them).
+  Map<String, dynamic> textsOf(String package) =>
       (jsonDecode(
                 File(
-                  '../tom_forge_shell/lib/resources/tom_forge_shell_en.json',
+                  '../$package/lib/resources/${package}_en.json',
                 ).readAsStringSync(),
               )
-              as Map<String, dynamic>)['tom_forge_shell']
+              as Map<String, dynamic>)[package]
           as Map<String, dynamic>;
-  setUp(() => forgeInstallTexts({...shellTexts, 'shell': shellTexts}));
+  // The shell's last, so its texts win where two packages name the same
+  // element at the root (each package's `module.nameText`).
+  final mounted = {
+    'search': textsOf('tom_forge_search_view'),
+    'outline': textsOf('tom_forge_outline_view'),
+    'revisions': textsOf('tom_forge_revision_view'),
+    'quickOpen': textsOf('tom_forge_quick_open'),
+    'commandPalette': textsOf('tom_forge_command_palette'),
+    'shell': textsOf('tom_forge_shell'),
+  };
+  final atRoot = mounted.values.fold(<String, dynamic>{}, _merged);
+  setUp(() => forgeInstallTexts(_merged(atRoot, mounted)));
   await testMain();
 }
 
@@ -80,3 +91,13 @@ class _TolerantGoldenComparator extends LocalFileComparator {
     throw FlutterError(error);
   }
 }
+
+/// [b] laid over [a], section by section.
+Map<String, dynamic> _merged(Map<String, dynamic> a, Map<String, dynamic> b) =>
+    {
+      ...a,
+      for (final MapEntry(:key, :value) in b.entries)
+        key: value is Map<String, dynamic> && a[key] is Map<String, dynamic>
+            ? _merged(a[key] as Map<String, dynamic>, value)
+            : value,
+    };

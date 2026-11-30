@@ -18,12 +18,16 @@ class ForgeCommandPaletteModule extends ForgeKitModule
   ForgeCommandPaletteModule();
 
   late final ForgeQuickOpenExtra _extra = ForgeQuickOpenExtra(
-    (key, request) => ForgeCommandPalette.fromRequest(request, key: key),
+    (key, request) => ForgeCommandPalette.fromRequest(
+      request,
+      key: key,
+      textScope: textScope,
+    ),
     modes: const {ForgeQuickOpenMode.all, ForgeQuickOpenMode.actions},
   );
 
   @override
-  String get displayName => 'Command Palette';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {}

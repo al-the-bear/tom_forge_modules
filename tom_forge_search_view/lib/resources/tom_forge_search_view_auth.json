@@ -1,0 +1,14 @@
+{
+  "tom_forge_search_view": {
+    "views": {
+      "searchView": {}
+    },
+    "search": {
+      "querySearchField": {},
+      "matchCaseIconButton": {},
+      "matchWordIconButton": {},
+      "useRegexIconButton": {},
+      "stopIconButton": {}
+    }
+  }
+}
