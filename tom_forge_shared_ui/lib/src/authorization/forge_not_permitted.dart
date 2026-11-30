@@ -30,3 +30,35 @@ class ForgeNotPermitted extends StatelessWidget {
       ? Tooltip(message: forgeNotPermittedTooltip(), child: child)
       : child;
 }
+
+/// An optional part of a host (a menu bar, a status bar, a tool bar, a side
+/// pane) drawn as its authorization [grade] says (the workspace guideline
+/// `ui_authorization.md` section 3): not built for `none`; greyed out and
+/// inert under the not-permitted tooltip for `disabled` and `read`; as it
+/// is for `full`. Its subtree is below a `ForgeAuthGrade` of the grade, so
+/// what it holds is never wider than it. The grade is narrowed by an owner
+/// above ([ForgeAuthGrade.of]).
+class ForgeGraded extends StatelessWidget {
+  const ForgeGraded({super.key, required this.grade, required this.child});
+
+  /// The part's own grade (`textScope.auth('<id>')`).
+  final TomAuthState grade;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final grade = ForgeAuthGrade.narrow(context, this.grade);
+    if (!grade.isVisible) return const SizedBox.shrink();
+    if (grade.isInteractive) return child;
+    return ForgeAuthGrade(
+      grade: grade,
+      child: Tooltip(
+        message: forgeNotPermittedTooltip(),
+        child: IgnorePointer(
+          child: ExcludeFocus(child: Opacity(opacity: 0.5, child: child)),
+        ),
+      ),
+    );
+  }
+}

@@ -1,5 +1,6 @@
 import 'package:tom_forge_core/tom_forge_core.dart' show ForgeContextMenuEntry;
 
+import '../actions/forge_action_auth.dart';
 import '../components/forge_editor_choice.dart';
 import 'forge_editor_picker.dart';
 
@@ -85,14 +86,20 @@ ForgeContextMenuEntry? forgeOpenWithMenuEntry(
           label: choices.isDefault(choice) && key != null
               ? '${choice.label} (default for $key)'
               : choice.label,
-          enabled: true,
+          // An editor the user may not open is listed inactive, with the
+          // not-permitted tooltip as its reason.
+          enabled: choices.canOpen(choice),
+          unavailableReason: choices.canOpen(choice)
+              ? null
+              : forgeNotPermittedTooltip(),
           group: 'editors',
           checked: choices.isDefault(choice),
           run: () async {
+            if (!choices.canOpen(choice)) return;
             if (open != null) {
               open(choice);
             } else {
-              picker.openOnce(item, choice);
+              picker.openOnce(item, choice, grade: choices.gradeOf(choice));
             }
           },
         ),
@@ -108,9 +115,13 @@ ForgeContextMenuEntry? forgeOpenWithMenuEntry(
               ForgeContextMenuEntry(
                 id: forgeOpenWithDefaultMenuId(choice.id),
                 label: choice.label,
-                enabled: true,
+                enabled: choices.canOpen(choice),
+                unavailableReason: choices.canOpen(choice)
+                    ? null
+                    : forgeNotPermittedTooltip(),
                 checked: choices.isDefault(choice),
                 run: () async {
+                  if (!choices.canOpen(choice)) return;
                   picker.setDefault(item, choice, scope: scope);
                 },
               ),

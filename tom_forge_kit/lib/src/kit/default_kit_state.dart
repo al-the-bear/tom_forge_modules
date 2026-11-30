@@ -115,9 +115,15 @@ class DefaultKitState
 
   /// [editor] is shown; its unsaved state is followed from now on. An editor
   /// already reported is left as it is.
+  /// Called with an editor when it is shown, before it is listed: the kit
+  /// tells it whether the user may only read it
+  /// (`ForgeEditorPicker.applyAuthorization`).
+  void Function(ForgeEditor editor)? onEditorOpened;
+
   @override
   void addOpenEditor(ForgeEditor editor) {
     if (_openEditors.contains(editor)) return;
+    onEditorOpened?.call(editor);
     _openEditors = [..._openEditors, editor];
     _onEditorsChanged.add(EditorListChangeEvent(opened: [editor]));
     void dirtyChanged() {

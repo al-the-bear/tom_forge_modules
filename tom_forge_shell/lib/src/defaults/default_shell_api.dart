@@ -444,6 +444,9 @@ class DefaultShellApi
         return false;
       }
       final editor = systemState.activeEditor;
+      // An editor the user may only read takes no action that changes or
+      // saves its document.
+      if (editor != null && forgeEditorRefuses(editor, actionId)) return false;
       if (editor != null && editor.isActionEnabled(actionId)) {
         _executingActions.add(actionId);
         try {
@@ -572,7 +575,8 @@ class DefaultShellApi
     // Route standard editing actions through the active editor.
     if (StandardEditingActions.standardActionIds.contains(actionId)) {
       final editor = systemState.activeEditor;
-      return editor?.isActionEnabled(actionId) ?? false;
+      if (editor == null || forgeEditorRefuses(editor, actionId)) return false;
+      return editor.isActionEnabled(actionId);
     }
     return action?.isEnabled() ?? false;
   }

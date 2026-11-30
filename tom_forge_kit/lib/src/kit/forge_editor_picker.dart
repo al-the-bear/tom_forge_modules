@@ -1,9 +1,13 @@
 import 'package:flutter/foundation.dart';
 
+import '../actions/forge_action_auth.dart';
+import '../actions/forge_element_auth.dart';
+import '../components/forge_editor.dart';
 import '../components/forge_editor_choice.dart';
 import '../components/forge_kit_editor_type.dart';
 import '../files/forge_content_item.dart';
 import '../module/forge_kit_module.dart';
+import '../text/forge_text_scope.dart';
 
 /// Where the default editors are kept: an editor choice id per file
 /// extension (`.md` → `md`) and per content type (`text/markdown` → `md`).
@@ -52,7 +56,39 @@ class ForgeEditorChoices {
     this.defaultScope,
     this.storedDefaultId,
     this.isFallback = false,
+    this.grades = const {},
+    this.withheld = 0,
   });
+
+  /// The authorization grade of each choice that is not full, by choice id
+  /// (the workspace guideline `ui_authorization.md` section 3). An editor of
+  /// grade none is not among [choices] at all.
+  final Map<String, TomAuthState> grades;
+
+  /// How many editors take the item but are not offered because the user
+  /// may not see them (grade none).
+  final int withheld;
+
+  /// The grade of [choice]: full unless [grades] says otherwise.
+  TomAuthState gradeOf(ForgeKitEditorChoice choice) =>
+      grades[choice.id] ?? TomAuthState.full;
+
+  /// Whether the user may open the item in [choice]: its grade is full, or
+  /// read (the editor then opens read-only). A disabled choice is listed
+  /// inactive.
+  bool canOpen(ForgeKitEditorChoice choice) => gradeOf(choice).showsContent;
+
+  /// The choices the user may open the item in.
+  List<ForgeKitEditorChoice> get openable => [
+    for (final choice in choices)
+      if (canOpen(choice)) choice,
+  ];
+
+  /// Whether editors take the item but authorization lets the user open it
+  /// in none of them: the host refuses the document with a message
+  /// (`forgeEditorNotPermittedMessage`).
+  bool get isRefused =>
+      openable.isEmpty && (withheld > 0 || choices.isNotEmpty);
 
   /// The item the choices are for.
   final ForgeContentItem item;
@@ -84,8 +120,12 @@ class ForgeEditorChoices {
 
   /// The editor the item opens in without asking: the default, else the
   /// only choice; null when there are several and none is the default.
-  ForgeKitEditorChoice? get preferred =>
-      defaultChoice ?? (choices.length == 1 ? choices.single : null);
+  ForgeKitEditorChoice? get preferred {
+    final defaultChoice = this.defaultChoice;
+    if (defaultChoice != null && canOpen(defaultChoice)) return defaultChoice;
+    final openable = this.openable;
+    return openable.length == 1 ? openable.single : null;
+  }
 }
 
 /// The editor picker: for a content item (a file, or content of a type),
@@ -116,9 +156,43 @@ class ForgeEditorPicker {
     List<ForgeKitEditorType> Function()? editorTypes,
     ForgeKitEditorChoice Function(ForgeKitEditorType type)? choiceForType,
     this.fallback,
+    ForgeTextScope Function(ForgeKitEditorType type)? typeScope,
+    this.onRefused,
   }) : _modules = modules,
        _editorTypes = editorTypes,
-       _choiceForType = choiceForType;
+       _choiceForType = choiceForType,
+       _typeScope = typeScope;
+
+  final ForgeTextScope Function(ForgeKitEditorType type)? _typeScope;
+
+  /// Called with an item the user may not open in any editor that takes
+  /// it; the host shows `forgeEditorNotPermittedMessage`. Null: nothing is
+  /// shown.
+  void Function(ForgeContentItem item)? onRefused;
+
+  /// The scope an editor type is graded under: the scope of the module that
+  /// offers it, as the host knows it; the root scope by default.
+  @protected
+  ForgeTextScope scopeOfType(ForgeKitEditorType type) =>
+      _typeScope?.call(type) ?? ForgeTextScope.root;
+
+  /// The scope one of the host's own choices ([moreChoices]) is graded
+  /// under; null (the default) for a choice nothing grades.
+  @protected
+  ForgeTextScope? scopeOfHostChoice(ForgeKitEditorChoice choice) => null;
+
+  final Set<Uri> _readOnly = {};
+
+  /// Whether the item at [uri] was last opened in an editor the user may
+  /// only read.
+  bool opensReadOnly(Uri uri) => _readOnly.contains(uri);
+
+  /// Tells [editor] whether the user may only read it
+  /// ([ForgeEditor.authorizationReadOnly]): the host's editor state calls it
+  /// when an editor is shown.
+  void applyAuthorization(ForgeEditor editor) {
+    editor.authorizationReadOnly.value = opensReadOnly(editor.uri);
+  }
 
   final Iterable<ForgeKitModule> Function() _modules;
   final List<ForgeKitEditorType> Function()? _editorTypes;
@@ -163,12 +237,29 @@ class ForgeEditorPicker {
   /// The editors [item] can be opened in, with the default marked.
   Future<ForgeEditorChoices> choicesFor(ForgeContentItem item) async {
     final byId = <String, ForgeKitEditorChoice>{};
-    void add(ForgeKitEditorChoice choice) =>
-        byId.putIfAbsent(choice.id, () => choice);
+    final grades = <String, TomAuthState>{};
+    final withheldIds = <String>{};
+    // An editor is graded under the scope of the module that offers it
+    // (`editors.<name>Editor`): none is not offered, disabled is listed
+    // inactive, read opens read-only.
+    void add(ForgeKitEditorChoice choice, [ForgeTextScope? scope]) {
+      if (byId.containsKey(choice.id) || withheldIds.contains(choice.id)) {
+        return;
+      }
+      final grade =
+          scope?.auth(forgeEditorAuthId(choice.id)) ?? TomAuthState.full;
+      if (!grade.isVisible) {
+        withheldIds.add(choice.id);
+        return;
+      }
+      byId[choice.id] = choice;
+      forgeBindChoiceAuth(choice, grade);
+      if (grade != TomAuthState.full) grades[choice.id] = grade;
+    }
 
     for (final module in modules.toList(growable: false)) {
       for (final choice in module.editorChoicesForContent(item)) {
-        add(adaptChoice(choice));
+        add(adaptChoice(choice), module.textScope);
       }
     }
     for (final type in editorTypes) {
@@ -177,16 +268,18 @@ class ForgeEditorPicker {
         continue;
       }
       final choice = choiceForType(type);
-      if (choice != null) add(choice);
+      if (choice != null) add(choice, scopeOfType(type));
     }
     for (final choice in await moreChoices(item)) {
-      add(choice);
+      add(choice, scopeOfHostChoice(choice));
     }
 
     var choices = byId.values.toList(growable: false);
     var isFallback = false;
     final fallbackChoice = fallback;
-    if (choices.isEmpty && fallbackChoice != null) {
+    // The fallback stands in when nothing takes the item, not when the user
+    // may not see what does.
+    if (choices.isEmpty && withheldIds.isEmpty && fallbackChoice != null) {
       choices = [fallbackChoice];
       isFallback = true;
     }
@@ -201,6 +294,8 @@ class ForgeEditorPicker {
       defaultScope: scope,
       storedDefaultId: storedId,
       isFallback: isFallback,
+      grades: Map.unmodifiable(grades),
+      withheld: withheldIds.length,
     );
   }
 
@@ -229,9 +324,46 @@ class ForgeEditorPicker {
     return null;
   }
 
-  /// Opens [item] in [choice] once, leaving the default as it is.
-  void openOnce(ForgeContentItem item, ForgeKitEditorChoice choice) {
-    choice.open(item.uri);
+  /// Opens [item] in [choice] once, leaving the default as it is. With
+  /// [grade] (the choice's; by default the one it was gathered with) the user's
+  /// authorization is applied: a choice he may not open is refused
+  /// ([onRefused]), one he may only read opens read-only
+  /// ([opensReadOnly]).
+  void openOnce(
+    ForgeContentItem item,
+    ForgeKitEditorChoice choice, {
+    TomAuthState? grade,
+  }) => runOpen(
+    item,
+    grade ?? forgeChoiceAuth(choice),
+    () => choice.open(item.uri),
+  );
+
+  /// Runs [open] for [item] as an editor of [grade] allows: refused
+  /// ([onRefused]) for a grade that shows no content, marked read-only
+  /// ([opensReadOnly]) for `read`, and as it is for `full`. Answers whether
+  /// it ran. A host that opens editors its own way runs them through this.
+  bool runOpen(
+    ForgeContentItem item,
+    TomAuthState grade,
+    void Function() open,
+  ) {
+    if (!grade.showsContent) {
+      onRefused?.call(item);
+      return false;
+    }
+    markReadOnly(item.uri, !grade.isInteractive);
+    open();
+    return true;
+  }
+
+  /// Records whether the item at [uri] opens read-only.
+  void markReadOnly(Uri uri, bool readOnly) {
+    if (readOnly) {
+      _readOnly.add(uri);
+    } else {
+      _readOnly.remove(uri);
+    }
   }
 
   /// Opens [item] in its default editor, else its only choice, else the
@@ -239,8 +371,12 @@ class ForgeEditorPicker {
   /// open it.
   Future<ForgeKitEditorChoice?> open(ForgeContentItem item) async {
     final answer = await choicesFor(item);
-    final choice = answer.preferred ?? answer.choices.firstOrNull;
-    if (choice != null) openOnce(item, choice);
+    final choice = answer.preferred ?? answer.openable.firstOrNull;
+    if (choice != null) {
+      openOnce(item, choice, grade: answer.gradeOf(choice));
+    } else if (answer.isRefused) {
+      onRefused?.call(item);
+    }
     return choice;
   }
 

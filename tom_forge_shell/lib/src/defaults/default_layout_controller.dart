@@ -464,6 +464,8 @@ class DefaultLayoutController implements ForgeLayoutController {
 
   @override
   void openEditor(ForgeEditor editor, Uri uri, {int? middlePanelIndex}) {
+    // An editor on a file the user may only read is told so.
+    editor.authorizationReadOnly.value = opensReadOnly(editor.uri);
     if (_systemState.openEditors.contains(editor)) {
       _systemState.setActiveEditor(editor);
       _editorLastFocused[editor] = DateTime.now();
@@ -510,12 +512,29 @@ class DefaultLayoutController implements ForgeLayoutController {
   /// [openFile] does; more set [pendingEditorChoice] for the shell to show.
   @override
   Future<void> openFileWith(Uri uri, {int? middlePanelIndex}) async {
-    final choices = <ForgeEditorChoice>[
-      for (final module in _moduleRegistry.allKitModules)
-        for (final choice in module.editorChoicesFor(uri))
-          shellChoiceOf(choice),
-      ...await openEditorChoicesFor(uri),
-    ];
+    // A module's editor is graded under the module's scope
+    // (`editors.<name>Editor`): one the user may not see is not offered,
+    // one that is disabled is listed inactive.
+    var withheld = 0;
+    final choices = <ForgeEditorChoice>[];
+    for (final module in _moduleRegistry.allKitModules) {
+      for (final choice in module.editorChoicesFor(uri)) {
+        final grade = module.textScope.auth(forgeEditorAuthId(choice.id));
+        if (!grade.isVisible) {
+          withheld++;
+          continue;
+        }
+        final shellChoice = shellChoiceOf(choice);
+        forgeBindChoiceAuth(shellChoice, grade);
+        choices.add(shellChoice);
+      }
+    }
+    choices.addAll(await openEditorChoicesFor(uri));
+    if (withheld > 0 &&
+        !choices.any((choice) => forgeChoiceAuth(choice).showsContent)) {
+      admitEditor(uri, TomAuthState.none);
+      return;
+    }
 
     final preferredTypeId =
         _fileTypeDefaultEditors[_normalizeExtension(_extensionForUri(uri))];
@@ -605,6 +624,9 @@ class DefaultLayoutController implements ForgeLayoutController {
     String editorTypeId, {
     int? middlePanelIndex,
   }) async {
+    // The user's authorization for editors of this type: refused with a
+    // message when he may not open it, read-only when he may only read.
+    if (!admitEditor(uri, editorTypeAuth(editorTypeId))) return null;
     for (final editor in _systemState.openEditors) {
       if (editor.uri == uri && forgeEditorTypeIdOf(editor) == editorTypeId) {
         openEditor(editor, uri, middlePanelIndex: middlePanelIndex);
@@ -636,6 +658,50 @@ class DefaultLayoutController implements ForgeLayoutController {
     return editor;
   }
 
+  // ── UI authorization of editors ──
+
+  final Set<Uri> _authorizationReadOnly = {};
+
+  /// Whether the file at [uri] was last opened in an editor the user may
+  /// only read; [openEditor] tells the editor
+  /// (`ForgeEditor.authorizationReadOnly`).
+  bool opensReadOnly(Uri uri) => _authorizationReadOnly.contains(uri);
+
+  /// Records whether the file at [uri] opens read-only.
+  void markReadOnly(Uri uri, bool readOnly) {
+    if (readOnly) {
+      _authorizationReadOnly.add(uri);
+    } else {
+      _authorizationReadOnly.remove(uri);
+    }
+  }
+
+  /// The authorization grade of the shell's editor type [editorTypeId]:
+  /// `editors.<name>Editor` under the scope the shell's editors module
+  /// ([TomForgeShellModule]) was mounted with; full without that module.
+  TomAuthState editorTypeAuth(String editorTypeId) {
+    final owner = _moduleRegistry.allModules
+        .whereType<TomForgeShellModule>()
+        .firstOrNull;
+    return owner == null
+        ? TomAuthState.full
+        : owner.textScope.auth(forgeEditorAuthId(editorTypeId));
+  }
+
+  /// Whether the user may open [uri] in an editor of [grade]: refused with
+  /// the not-permitted message for a grade that shows no content, admitted
+  /// read-only for `read`, admitted as it is for `full`.
+  bool admitEditor(Uri uri, TomAuthState grade) {
+    if (!grade.showsContent) {
+      notificationManager?.showWarning(
+        forgeEditorNotPermittedMessage(forgeContentItemName(uri)),
+      );
+      return false;
+    }
+    markReadOnly(uri, !grade.isInteractive);
+    return true;
+  }
+
   /// The name and purpose of one of the shell's own editor types.
   (String, String) _describeEditor(ForgeEditor editor) {
     final typeId = forgeEditorTypeIdOf(editor);
@@ -663,6 +729,7 @@ class DefaultLayoutController implements ForgeLayoutController {
     int? middlePanelIndex,
   }) {
     pendingEditorChoice.value = null;
+    if (!admitEditor(uri, forgeChoiceAuth(choice))) return;
     choice.open(uri, middlePanelIndex: middlePanelIndex);
   }
 

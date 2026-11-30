@@ -9,6 +9,7 @@ import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 import 'package:tom_forge_core/tom_forge_core.dart' show ForgeConfig;
 
 import '../actions/forge_action_auth.dart';
+import '../actions/forge_element_auth.dart';
 import '../actions/forge_action.dart';
 import '../actions/forge_shortcut_binding.dart';
 import '../components/forge_editor.dart';
@@ -128,7 +129,12 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
       editorTypes: () => this.editorTypes,
       choiceForType: _choiceForType,
       fallback: fallbackEditor,
+      onRefused: (item) => notifications.showWarning(
+        forgeEditorNotPermittedMessage(forgeContentItemName(item.uri)),
+      ),
     );
+    // An editor opened in a choice the user may only read is told so.
+    this.state.onEditorOpened = editorPicker.applyAuthorization;
   }
 
   /// The editor types this API opens files with when the user picks one
@@ -251,6 +257,7 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
       if (!_mayRunRegistered(actionId)) return false;
       final editor = state.activeEditor;
       if (editor == null || !editor.isActionEnabled(actionId)) return false;
+      if (forgeEditorRefuses(editor, actionId)) return false;
       _executingActions.add(actionId);
       try {
         return editor.executeAction(actionId);
@@ -284,7 +291,9 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
     final action = actionRegistry.getAction(actionId);
     if (action != null && !forgeActionPermitted(action)) return false;
     if (StandardEditingActions.standardActionIds.contains(actionId)) {
-      return state.activeEditor?.isActionEnabled(actionId) ?? false;
+      final editor = state.activeEditor;
+      if (editor == null || forgeEditorRefuses(editor, actionId)) return false;
+      return editor.isActionEnabled(actionId);
     }
     return action?.isEnabled() ?? false;
   }

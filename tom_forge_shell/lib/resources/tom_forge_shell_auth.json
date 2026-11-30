@@ -1,0 +1,51 @@
+{
+  "tom_forge_shell": {
+    "editors": {
+      "plaintextEditor": {}
+    },
+    "configuration": {
+      "forgeShellPanel": {
+        "themeModeSelect": {},
+        "highContrastSwitch": {},
+        "maxRecentWorkspacesField": {},
+        "autoSaveEnabledSwitch": {},
+        "autoSaveOnFocusLossSwitch": {},
+        "autoSaveIdleDelayField": {},
+        "searchHideHiddenDirectoriesSwitch": {},
+        "searchUseGitIgnoreSwitch": {},
+        "searchExcludedExtensionsField": {},
+        "searchExcludedDirectoriesField": {},
+        "searchFileSizeLimitField": {},
+        "searchMaxFileResultsField": {},
+        "reduceMotionSwitch": {},
+        "panelContentMinWidthField": {},
+        "leftPanelDefaultWidthField": {},
+        "rightPanelDefaultWidthField": {},
+        "bottomPanelDefaultHeightField": {},
+        "dividerHitTargetField": {},
+        "defaultShellField": {},
+        "shellPathsField": {},
+        "startFolderSelect": {},
+        "fontFamilySelect": {},
+        "fontSizeField": {},
+        "scrollbackLinesField": {}
+      },
+      "forgeShortcutsPanel": {
+        "shortcutsField": {},
+        "chordsField": {}
+      },
+      "forgeFilesPanel": {
+        "associationsField": {}
+      },
+      "forgeToolsPanel": {}
+    },
+    "chrome": {
+      "menuBarPanel": {},
+      "actionBarPanel": {},
+      "leftPanel": {},
+      "rightPanel": {},
+      "bottomPanel": {},
+      "statusBarPanel": {}
+    }
+  }
+}

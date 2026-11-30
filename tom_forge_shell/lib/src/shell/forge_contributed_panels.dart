@@ -22,6 +22,12 @@ ForgePanelLocation forgePanelLocationOf(ForgeViewRole role) => switch (role) {
 /// its sections the group's views; tabs and sections ordered by the hints'
 /// order (a group by its first view), the registration order breaking ties.
 ///
+/// A view is graded under its module's scope (`views.<name>View`,
+/// `forgeViewAuth`): one of grade none is left out here, when the tabs are
+/// made; the body of a view follows its grade on every build
+/// (`forgeViewBody`: an inactive placeholder for a disabled view, a
+/// read-only subtree for one the user may only read).
+///
 /// The shell names no view: an application lays its panels out from these
 /// tabs, adds its own beside them or leaves them out. Views without a hint
 /// are not placed. Empty when no module contributes a view for [location];
@@ -34,7 +40,10 @@ List<PanelTabConfig> forgeContributedPanelTabs(
     for (final contributed in forgeContributedViews(registry))
       if (contributed.hint case final hint?
           when forgePanelLocationOf(hint.role) == location)
-        (view: contributed.view, hint: hint),
+        // A view the user may not see has no section, and a tab left
+        // without a section is not made (UI authorization).
+        if (forgeViewAuth(contributed.view).isVisible)
+          (view: contributed.view, hint: hint),
   ];
   final indexed =
       [for (var i = 0; i < placed.length; i++) (index: i, entry: placed[i])]

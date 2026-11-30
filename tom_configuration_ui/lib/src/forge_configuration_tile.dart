@@ -11,7 +11,16 @@ import 'package:tom_core_kernel/tom_core_kernel.dart'
 import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomFormStyleScope;
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart'
-    show ForgeConfigurationValues, ForgeTextScope, ForgeTextScopeWidget;
+    show
+        ForgeAuthGrade,
+        forgeConfigurationAuthId,
+        ForgeConfigurationValues,
+        forgeNotPermittedTooltip,
+        forgeSettingControlSuffix,
+        forgeSettingAuthId,
+        ForgeTextScope,
+        ForgeTextScopeWidget,
+        TomAuthState;
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
     show ForgeShellTheme;
 
@@ -312,10 +321,74 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
   // The tile's own widgets resolve their texts under the section's text
   // scope too, so the tile is built below it.
   @override
-  Widget build(BuildContext context) => ForgeTextScopeWidget(
-    textScope: _textScope,
-    child: Builder(builder: _buildTile),
-  );
+  Widget build(BuildContext context) {
+    // The tile is an element of its module (`configuration.<name>Panel`):
+    // not built for a user who may not see it, and its settings are never
+    // wider than it (UI authorization).
+    final grade = _tileGrade(context);
+    if (!grade.isVisible) return const SizedBox.shrink();
+    return ForgeTextScopeWidget(
+      textScope: _textScope,
+      child: ForgeAuthGrade(
+        grade: grade,
+        child: Builder(builder: _buildTile),
+      ),
+    );
+  }
+
+  /// The tile's authorization grade: its module's scope's answer for
+  /// `forgeConfigurationAuthId`, narrowed by an owner above; full for a tile
+  /// without a description id, which nothing grades.
+  TomAuthState _tileGrade(BuildContext context) {
+    final id = widget.descriptionId;
+    if (id == null) return ForgeAuthGrade.of(context);
+    return ForgeAuthGrade.narrow(
+      context,
+      _textScope.auth(forgeConfigurationAuthId(id)),
+    );
+  }
+
+  /// The grade of [setting]: a child of the tile, named by its id and the
+  /// suffix of its control, never wider than the tile.
+  TomAuthState _settingGrade(
+    BuildContext context,
+    ForgeSetting<Object> setting,
+  ) {
+    final tile = ForgeAuthGrade.of(context);
+    final id = widget.descriptionId;
+    if (id == null) return tile;
+    return tile.narrow(
+      _textScope.auth(
+        forgeSettingAuthId(id, setting.id, forgeSettingControlSuffix(setting)),
+      ),
+    );
+  }
+
+  /// [entry] as the user may use it: as it is when he may edit the setting;
+  /// its value shown but not editable when he may only read it; its label
+  /// alone, greyed out, when it is disabled — each of the two under the
+  /// not-permitted tooltip.
+  Widget _graded(
+    BuildContext context,
+    ForgeSetting<Object> setting,
+    TomAuthState grade,
+    Widget Function() entry,
+  ) {
+    if (grade.isInteractive) return entry();
+    final Widget shown = grade.showsContent
+        ? IgnorePointer(child: ExcludeFocus(child: entry()))
+        : Opacity(
+            opacity: 0.5,
+            child: Text(
+              ForgeConfigurationLabels.resolveIn(context, setting.label),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          );
+    return KeyedSubtree(
+      key: ValueKey('forge.configuration.graded.${setting.id}'),
+      child: Tooltip(message: forgeNotPermittedTooltip(), child: shown),
+    );
+  }
 
   Widget _buildTile(BuildContext context) {
     final scope = ForgeConfigurationScope.maybeOf(context);
@@ -352,17 +425,24 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
       var first = true;
       void addSetting(ForgeSetting<Object> setting) {
         if (!values.isVisible(setting)) return;
+        final grade = _settingGrade(context, setting);
+        if (!grade.isVisible) return;
         if (!first) children.add(SizedBox(height: style.spacing));
         first = false;
         children.add(
-          _entry(
+          _graded(
             context,
             setting,
-            values,
-            registry,
-            style,
-            pickPath,
-            buildHelpPanel,
+            grade,
+            () => _entry(
+              context,
+              setting,
+              values,
+              registry,
+              style,
+              pickPath,
+              buildHelpPanel,
+            ),
           ),
         );
       }

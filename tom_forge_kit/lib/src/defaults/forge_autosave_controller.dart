@@ -52,6 +52,9 @@ class ForgeAutosaveController {
   }
 
   void _saveEditor(ForgeEditor editor) {
+    // A document the user may only read is never written, whatever its
+    // editor did with it (UI authorization).
+    if (editor.authorizationReadOnly.value) return;
     if (saveOwnedEditor(editor, trigger: ForgeSaveTrigger.automatic) != null) {
       return;
     }

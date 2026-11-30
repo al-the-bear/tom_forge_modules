@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show forgeChoiceAuth;
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeNotPermitted;
 
 import '../components/forge_editor_choice.dart';
 
@@ -76,10 +79,21 @@ class ForgeOpenWithDialog extends StatelessWidget {
                 itemCount: choices.length,
                 itemBuilder: (context, index) {
                   final choice = choices[index];
-                  return _ChoiceTile(
-                    key: ValueKey('forge-open-with-${choice.id}'),
-                    choice: choice,
-                    onTap: () => onChoiceSelected(choice),
+                  // An editor the user may not open is listed inactive
+                  // under the not-permitted tooltip.
+                  final permitted = forgeChoiceAuth(choice).showsContent;
+                  return ForgeNotPermitted(
+                    notPermitted: !permitted,
+                    child: Opacity(
+                      opacity: permitted ? 1 : 0.4,
+                      child: _ChoiceTile(
+                        key: ValueKey('forge-open-with-${choice.id}'),
+                        choice: choice,
+                        onTap: permitted
+                            ? () => onChoiceSelected(choice)
+                            : null,
+                      ),
+                    ),
                   );
                 },
               ),
@@ -121,7 +135,7 @@ class ForgeOpenWithDialog extends StatelessWidget {
 /// One editor offered.
 class _ChoiceTile extends StatelessWidget {
   final ForgeEditorChoice choice;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _ChoiceTile({super.key, required this.choice, required this.onTap});
 

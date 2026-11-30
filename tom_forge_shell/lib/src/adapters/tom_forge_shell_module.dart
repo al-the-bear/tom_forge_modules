@@ -86,6 +86,7 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
     // shell's wording (`tom_forge_shell_en.json`, read under the scope the
     // application mounted the shell with).
     forgeNotPermittedTooltipText = _notPermittedTooltip;
+    forgeEditorNotPermittedMessageText = _editorNotPermitted;
     _buildShellActions();
     _buildEditorDescriptorActions();
   }
@@ -95,10 +96,19 @@ class TomForgeShellModule extends ForgeModule implements ForgeKitApiProvider {
   String _notPermittedTooltip() =>
       textScope.text('actions.notPermittedTooltip.tooltip');
 
+  // The message for a document the user may not open in any editor.
+  String _editorNotPermitted(String name) => textScope.text(
+    'editors.notPermittedMessage.text',
+    params: {'name': name},
+  );
+
   @override
   void deactivate() {
     if (forgeNotPermittedTooltipText == _notPermittedTooltip) {
       forgeNotPermittedTooltipText = null;
+    }
+    if (forgeEditorNotPermittedMessageText == _editorNotPermitted) {
+      forgeEditorNotPermittedMessageText = null;
     }
     _editors.clear();
     _actions.clear();

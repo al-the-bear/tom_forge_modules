@@ -2,6 +2,9 @@
 
 ## 0.2.0 (unreleased)
 
+- **UI authorization**: `ForgeGraded` draws an optional part of a host as
+  its grade says: not built for none, greyed out and inert under the
+  not-permitted tooltip for disabled and read, below a `ForgeAuthGrade`.
 - **UI authorization**: `ForgeNotPermitted` puts the not-permitted tooltip
   around an element the user sees but may not use; the menu entries, the
   command list rows and the action bar buttons (`ForgeActionItem.notPermitted`)

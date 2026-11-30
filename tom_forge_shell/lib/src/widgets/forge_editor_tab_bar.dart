@@ -438,9 +438,13 @@ class _ForgeEditorTabBarState extends State<ForgeEditorTabBar> {
       openWith = forgeOpenWithMenuEntry(
         picker,
         choices,
-        open: (choice) => choice is ForgeEditorChoice
-            ? choice.open(editor.uri, middlePanelIndex: widget.panelIndex)
-            : picker.openOnce(choices.item, choice),
+        open: (choice) => picker.runOpen(
+          choices.item,
+          choices.gradeOf(choice),
+          () => choice is ForgeEditorChoice
+              ? choice.open(editor.uri, middlePanelIndex: widget.panelIndex)
+              : choice.open(editor.uri),
+        ),
       );
     }
 

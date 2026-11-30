@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- **UI authorization of views, editors, settings and notification actions**
+  (`forge_element_auth.dart`): the element ids `forgeViewAuthId`,
+  `forgeEditorAuthId`, `forgeConfigurationAuthId`, `forgeSettingAuthId`
+  (`forgeElementName`, `forgeSettingControlSuffix`,
+  `forgeConfigurationAuthIds`); `ForgeAuthGrade` hands an owner's grade to
+  its subtree; `forgeBindViewAuth` / `forgeViewAuth` / `forgeViewBody`
+  (`ForgeViewPlacementHint.authId` overrides a view's id);
+  `ForgeEditorPicker` grades its choices (`ForgeEditorChoices.grades`,
+  `withheld`, `canOpen`, `openable`, `isRefused`; `runOpen`, `onRefused`,
+  `scopeOfType`, `scopeOfHostChoice`, `opensReadOnly`,
+  `applyAuthorization`), Open With lists a disabled editor inactive, and a
+  refused document shows `forgeEditorNotPermittedMessage`;
+  `ForgeEditor.authorizationReadOnly` (reported by the default
+  `capabilities.isReadOnly`), with `forgeEditorReadOnly` and
+  `forgeEditorRefuses`: `executeAction` refuses the standard editing actions
+  that change a read-only editor, and auto-save does not write it;
+  notifications offer only actions of grade full
+  (`forgeNotificationActionAuth`).
 - **UI authorization of actions** (the workspace guideline
   `ui_authorization.md`): `forgeActionAuth(action)` grades an action by its
   `ForgeAction.authPath` under the scope its label is read under;

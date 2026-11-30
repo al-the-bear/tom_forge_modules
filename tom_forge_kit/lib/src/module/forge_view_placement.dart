@@ -1,3 +1,4 @@
+import '../actions/forge_element_auth.dart';
 import 'package:flutter/widgets.dart' show IconData;
 
 import '../components/forge_view.dart';
@@ -33,7 +34,12 @@ class ForgeViewPlacementHint {
     this.group,
     this.groupIcon,
     this.order = 0,
+    this.authId,
   });
+
+  /// The view's authorization id, relative to the module's package; null:
+  /// `views.<name>View` from the last segment of [id] (`forgeViewAuthId`).
+  final String? authId;
 
   /// The view's stable id, e.g. `forge.view.outline`: what an application
   /// finds the view by ([forgeContributedViewById]).
@@ -112,9 +118,16 @@ List<ForgeContributedView> forgeContributedViews(
           contribution.view: contribution.hint,
     };
     for (final view in views) {
-      out.add(
-        ForgeContributedView(view: view, module: module, hint: hints[view]),
-      );
+      final hint = hints[view];
+      // A placed view is graded under its module's scope from here on.
+      if (hint != null) {
+        forgeBindViewAuth(
+          view,
+          module.textScope,
+          hint.authId ?? forgeViewAuthId(hint.id),
+        );
+      }
+      out.add(ForgeContributedView(view: view, module: module, hint: hint));
     }
   }
   return out;

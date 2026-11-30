@@ -680,6 +680,15 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     }
   }
 
+  /// The text scope the shell's own elements are read and graded under:
+  /// the scope the application mounted the shell's module with.
+  ForgeTextScope get _shellTextScope =>
+      widget.shell.modules.allModules
+          .whereType<TomForgeShellModule>()
+          .firstOrNull
+          ?.textScope ??
+      ForgeTextScope.root;
+
   void _authorizationRefreshed() {
     if (mounted) setState(() {});
   }
@@ -1310,6 +1319,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   Future<void> _performAutoSave(TomSaveReason reason) async {
     final dirtyEditors = widget.systemState.dirtyEditors.toList();
     for (final editor in dirtyEditors) {
+      // A document the user may only read is never written, whatever its
+      // editor did with it (UI authorization).
+      if (editor.authorizationReadOnly.value) continue;
       if (saveOwnedEditor(editor, trigger: ForgeSaveTrigger.automatic) != null) {
         continue;
       }
@@ -1339,6 +1351,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   void _saveActiveEditor() {
     final editor = widget.systemState.activeEditor;
     if (editor == null || !editor.isDirty.value) return;
+    if (editor.authorizationReadOnly.value) return;
     if (saveOwnedEditor(editor) != null) return;
     final content = editor.getContent();
     if (content == null) return;
@@ -1360,6 +1373,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   void _saveAllDirtyEditors() {
     final dirtyEditors = widget.systemState.dirtyEditors.toList();
     for (final editor in dirtyEditors) {
+      if (editor.authorizationReadOnly.value) continue;
       if (saveOwnedEditor(editor) != null) continue;
       final content = editor.getContent();
       if (content == null) continue;
@@ -2528,24 +2542,32 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                         // a full-screen application shows none in the window.
                         if (!_usePlatformMenu &&
                             !(_application?.isFullScreen ?? false))
-                          ForgeMenuBar(
-                            shellApi: widget.shell,
-                            onCommandPalette: _toggleCommandPalette,
-                            onSettings: _openSettings,
-                            currentThemeMode: _preferences.themeMode,
-                            onThemeModeChanged: (mode) {
-                              _preferences.themeMode = mode;
-                            },
-                            highContrast: _preferences.highContrast,
-                            onHighContrastChanged: (value) {
-                              _preferences.highContrast = value;
-                            },
+                          // The shell's own optional parts are elements of
+                          // the shell's package, graded like any other.
+                          ForgeGraded(
+                            grade: _shellTextScope.auth('chrome.menuBarPanel'),
+                            child: ForgeMenuBar(
+                              shellApi: widget.shell,
+                              onCommandPalette: _toggleCommandPalette,
+                              onSettings: _openSettings,
+                              currentThemeMode: _preferences.themeMode,
+                              onThemeModeChanged: (mode) {
+                                _preferences.themeMode = mode;
+                              },
+                              highContrast: _preferences.highContrast,
+                              onHighContrastChanged: (value) {
+                                _preferences.highContrast = value;
+                              },
+                            ),
                           ),
                         Expanded(child: _buildContentArea(context)),
-                        ForgeStatusBarWidget(
-                          controller: widget.statusBarController,
-                          systemState: widget.systemState,
-                          progressManager: widget.shell.progress,
+                        ForgeGraded(
+                          grade: _shellTextScope.auth('chrome.statusBarPanel'),
+                          child: ForgeStatusBarWidget(
+                            controller: widget.statusBarController,
+                            systemState: widget.systemState,
+                            progressManager: widget.shell.progress,
+                          ),
                         ),
                       ],
                     ),
@@ -3175,8 +3197,11 @@ the field, not the document.
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
-          // Left cluster: action bar.
-          _buildActionBar(context),
+          // Left cluster: action bar, an optional part of the shell.
+          ForgeGraded(
+            grade: _shellTextScope.auth('chrome.actionBarPanel'),
+            child: _buildActionBar(context),
+          ),
           const SizedBox(width: 8),
           // Center cluster: nav buttons + search field + application switcher.
           Expanded(
@@ -3509,13 +3534,21 @@ the field, not the document.
         return ValueListenableBuilder<LayoutPanelConfig>(
           valueListenable: _layout.rightPanel,
           builder: (context, rightConfig, _) {
+            // The side panels are optional parts of the shell: not shown
+            // for a user who may not see them, and their views never wider
+            // than they are (UI authorization).
+            final leftGrade = _shellTextScope.auth('chrome.leftPanel');
+            final rightGrade = _shellTextScope.auth('chrome.rightPanel');
+            final showLeft = leftConfig.isVisible && leftGrade.isVisible;
+            final showRight = rightConfig.isVisible && rightGrade.isVisible;
             return Row(
               children: [
                 // Left Panel — always in tree to preserve state
                 Visibility(
-                  visible: leftConfig.isVisible,
+                  visible: showLeft,
                   maintainState: true,
-                  child: _buildSidePanel(
+                  child: _gradedPanel(
+                    leftGrade,
                     context,
                     width: leftConfig.size,
                     tabs: _panels.leftPanel.tabs,
@@ -3533,7 +3566,7 @@ the field, not the document.
                     },
                   ),
                 ),
-                if (leftConfig.isVisible)
+                if (showLeft)
                   _buildVerticalResizeHandle(
                     onDragDelta: _resizeLeftPanel,
                     onDoubleTap: () => _layout.setPanelSize(
@@ -3546,7 +3579,7 @@ the field, not the document.
                 Expanded(child: _buildCenterColumn(context)),
 
                 // Right Panel — always in tree to preserve state
-                if (rightConfig.isVisible)
+                if (showRight)
                   _buildVerticalResizeHandle(
                     onDragDelta: _resizeRightPanel,
                     onDoubleTap: () => _layout.setPanelSize(
@@ -3555,9 +3588,10 @@ the field, not the document.
                     ),
                   ),
                 Visibility(
-                  visible: rightConfig.isVisible,
+                  visible: showRight,
                   maintainState: true,
-                  child: _buildSidePanel(
+                  child: _gradedPanel(
+                    rightGrade,
                     context,
                     width: rightConfig.size,
                     tabs: _panels.rightPanel.tabs,
@@ -3585,12 +3619,14 @@ the field, not the document.
     return ValueListenableBuilder<LayoutPanelConfig>(
       valueListenable: _layout.bottomPanel,
       builder: (context, bottomConfig, _) {
+        final bottomGrade = _shellTextScope.auth('chrome.bottomPanel');
+        final showBottom = bottomConfig.isVisible && bottomGrade.isVisible;
         return Column(
           children: [
             // Middle editor panels
             Expanded(child: _buildMiddleArea(context)),
             // Bottom panel — always in tree to preserve state
-            if (bottomConfig.isVisible)
+            if (showBottom)
               _buildHorizontalResizeHandle(
                 onDragDelta: _resizeBottomPanel,
                 onDoubleTap: () => _layout.setPanelSize(
@@ -3599,9 +3635,15 @@ the field, not the document.
                 ),
               ),
             Visibility(
-              visible: bottomConfig.isVisible,
+              visible: showBottom,
               maintainState: true,
-              child: _buildBottomPanel(context, bottomConfig),
+              child: ForgeAuthGrade(
+                grade: bottomGrade,
+                child: Builder(
+                  builder: (context) =>
+                      _buildBottomPanel(context, bottomConfig),
+                ),
+              ),
             ),
           ],
         );
@@ -3966,6 +4008,40 @@ the field, not the document.
       hitTarget: _preferences.dividerHitTarget,
     );
   }
+
+  /// A side panel below its authorization [grade], which its views narrow
+  /// their own by (`forgeViewBody`).
+  Widget _gradedPanel(
+    TomAuthState grade,
+    BuildContext context, {
+    required double width,
+    required List<PanelTabConfig> tabs,
+    required IconStripPosition iconStripPosition,
+    required PanelArea panelArea,
+    required bool showConfigTab,
+    WidgetBuilder? configurationPanelBuilder,
+    ValueNotifier<bool>? configPanelVisible,
+    int initialActiveTabIndex = 0,
+    bool initialShowConfig = false,
+    void Function(int tabIndex, bool showConfig)? onTabChanged,
+  }) => ForgeAuthGrade(
+    grade: grade,
+    child: Builder(
+      builder: (context) => _buildSidePanel(
+        context,
+        width: width,
+        tabs: tabs,
+        iconStripPosition: iconStripPosition,
+        panelArea: panelArea,
+        showConfigTab: showConfigTab,
+        configurationPanelBuilder: configurationPanelBuilder,
+        configPanelVisible: configPanelVisible,
+        initialActiveTabIndex: initialActiveTabIndex,
+        initialShowConfig: initialShowConfig,
+        onTabChanged: onTabChanged,
+      ),
+    ),
+  );
 
   Widget _buildSidePanel(
     BuildContext context, {

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **UI authorization**: a tile is the element
+  `configuration.<description>Panel` of the module that contributed the
+  description and each setting a child named by its id and control
+  (`themeModeSelect`). A tile of grade none is not built; a setting of grade
+  none is not shown, a disabled one shows its label alone, and one the user
+  may only read shows its value without editing, both under the
+  not-permitted tooltip. A setting is never wider than its tile.
 - A tile reads its section's texts under the text scope of the module that
   contributed the description (`ForgeConfigurationValues.textScopeOf`, or the
   tile's `textScope`), and its editors and dialogs under the same scope:

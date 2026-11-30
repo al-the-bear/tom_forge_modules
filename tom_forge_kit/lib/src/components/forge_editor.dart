@@ -114,13 +114,23 @@ abstract class ForgeEditor extends ForgeComponent
   @override
   bool executeAction(String actionId) => false;
 
+  /// Whether authorization lets the user only read this editor: set by the
+  /// kit when the editor is opened and its grade is `read` (the workspace
+  /// guideline `ui_authorization.md` section 3). An editor honours it: it
+  /// reports `capabilities.isReadOnly`, takes no edit and does not save
+  /// while it is true, and follows a change.
+  /// The kit refuses the standard editing actions that change the document
+  /// whether or not the editor does.
+  final ValueNotifier<bool> authorizationReadOnly = ValueNotifier<bool>(false);
+
   @override
-  EditorCapabilities get capabilities => const EditorCapabilities(
+  EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: false,
     supportsUndoRedo: false,
     supportsClipboard: false,
     supportsLineEditing: false,
     supportsSelection: false,
+    isReadOnly: authorizationReadOnly.value,
   );
 
   @override

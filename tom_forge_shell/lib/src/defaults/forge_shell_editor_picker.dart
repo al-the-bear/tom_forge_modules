@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter/material.dart' show Icons;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
+import '../adapters/tom_forge_shell_module.dart';
 import '../components/forge_editor_choice.dart';
 import '../services/forge_preferences_service.dart';
 import 'default_layout_controller.dart';
@@ -33,6 +34,9 @@ class ForgeShellEditorPicker extends ForgeEditorPicker {
     : super(
         modules: () => shell.modules.allKitModules,
         defaults: _ShellEditorDefaults(shell),
+        onRefused: (item) => shell.notifications.showWarning(
+          forgeEditorNotPermittedMessage(forgeContentItemName(item.uri)),
+        ),
       );
 
   /// The shell the picker offers editors in.
@@ -45,6 +49,35 @@ class ForgeShellEditorPicker extends ForgeEditorPicker {
 
   @override
   List<ForgeKitEditorType> get editorTypes => _layout?.editorTypes ?? const [];
+
+  // The shell's editor types are graded under the scope its editors module
+  // was mounted with, and the layout controller keeps what opens read-only
+  // (it tells the editor when it shows it).
+  @override
+  ForgeTextScope scopeOfType(ForgeKitEditorType type) => _shellScope;
+
+  ForgeTextScope get _shellScope =>
+      shell.modules.allModules
+          .whereType<TomForgeShellModule>()
+          .firstOrNull
+          ?.textScope ??
+      ForgeTextScope.root;
+
+  // The shell's plain text editor is an element of the shell's package; an
+  // editor already open on the file was graded when it was opened.
+  @override
+  ForgeTextScope? scopeOfHostChoice(ForgeKitEditorChoice choice) =>
+      choice.id == DefaultLayoutController.plainTextTypeId ? _shellScope : null;
+
+  @override
+  bool opensReadOnly(Uri uri) =>
+      _layout?.opensReadOnly(uri) ?? super.opensReadOnly(uri);
+
+  @override
+  void markReadOnly(Uri uri, bool readOnly) {
+    super.markReadOnly(uri, readOnly);
+    _layout?.markReadOnly(uri, readOnly);
+  }
 
   @override
   ForgeKitEditorChoice? choiceForType(ForgeKitEditorType type) {

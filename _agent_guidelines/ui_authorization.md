@@ -39,8 +39,7 @@ described in [i18n.md](i18n.md).
   - tool bars: the action bar, the header buttons of a panel and of an editor tab;
   - the command palette and the command mode of quick open;
   - shortcut hints: quick open's chord completions, the chord overlay, the shortcut menu;
-  - notification actions and Open With are no `ForgeAction`s; they follow with the views and
-    editors.
+  - notification actions and Open With are no `ForgeAction`s; the next section covers them.
 
   `none` is not listed. `disabled` and `read` are greyed out with the not-permitted tooltip
   (`forgeNotPermittedTooltip()`; a native menu disables the item without a tooltip). `full` is
@@ -59,24 +58,103 @@ described in [i18n.md](i18n.md).
 ## Elements the shell enforces centrally
 
 A module declares these in its `_auth.json`. The shell and the kit present them, and the module
-writes no code for it.
+writes no code for it. The ids are built from the ids the module registers its parts with
+(`tom_forge_kit`, `forge_element_auth.dart`): the id's words in lowerCamelCase, then the type
+suffix (`forgeElementName`).
 
 | Element | Id under the module's scope | `none` | `disabled` | `read` |
 | --- | --- | --- | --- | --- |
-| View or panel | `views.<viewId>View` | view and activity-bar entry removed | entry shown inactive | the view gets the grade and narrows its children |
-| Editor | `editors.<editorId>Editor` | left out of Open With; a document only it opens is refused with a message | inactive in Open With | opens read-only (`EditorCapabilities.isReadOnly`) |
-| Configuration tile | `configuration.<descriptionId>Panel` | not shown | shown inactive | shown, not editable |
-| Setting | `configuration.<descriptionId>Panel.<settingKey><Suffix>` | not shown | inactive, value hidden | value shown, not editable |
+| View or panel | `views.<name>View` (`forgeViewAuthId`: the last segment of the placement hint's id; the hint's `authId` overrides it) | no tab or section, no entry | its entry is shown inactive under the not-permitted tooltip and cannot be selected (`forgePanelTabNotPermitted`: a tab whose every view is disabled); beside other views of one tab its body is the not-permitted text | the body is built below `ForgeAuthGrade(read)` and narrows its children |
+| Editor | `editors.<name>Editor` (`forgeEditorAuthId`: the editor choice's or editor type's id) | left out of Open With; a document only such editors take is refused with a message | listed inactive in Open With under the not-permitted tooltip | opens read-only |
+| Configuration tile | `configuration.<name>Panel` (`forgeConfigurationAuthId`: the description's id) | not built | shown, its settings inactive | shown, its settings not editable |
+| Setting | `configuration.<name>Panel.<setting><Suffix>` (`forgeSettingAuthId`; the suffix is the control's: `Switch`, `Select`, `Button`, else `Field`) | not shown | its label alone, greyed out, without the value | value shown, not editable |
+| Notification action | the action's text id without its key (`save.retryAction.label` gives `save.retryAction`) | not offered | not offered | not offered |
+
+- **Views.** `forgeContributedViews` binds each view a module contributes with a placement hint
+  to its module's scope (`forgeBindViewAuth`); `forgeViewAuth(view)` answers the grade. The
+  panel shell leaves a `none` view out when it makes the tabs (`forgeContributedPanelTabs`) and
+  draws every view body through `forgeViewBody`, which follows the grade on each build. A view
+  reads the grade handed to it with `ForgeAuthGrade.of(context)` and narrows its own elements
+  with `ForgeAuthGrade.narrow`. An application that places a view of its own calls
+  `forgeBindViewAuth` itself.
+- **Editors.** `ForgeEditorPicker.choicesFor` grades a module's editor choice under the
+  module's scope and an editor type under the host's scope (the panel shell: the scope its
+  `TomForgeShellModule` is mounted with, since the application registers the types with the
+  shell). `ForgeEditorChoices` carries `grades`, `withheld`, `canOpen`, `openable` and
+  `isRefused`. Opening goes through `ForgeEditorPicker.runOpen` (the shell's
+  `DefaultLayoutController.admitEditor`): refused with the message
+  `editors.notPermittedMessage.text` of the host (`forgeEditorNotPermittedMessage`, parameter
+  `{name}`; the shell's is in `tom_forge_shell_en.json`) unless the grade shows content. An
+  editor keeps the grade it was opened with until it is opened again.
+- **Configuration.** `ForgeConfigurationTile` (`tom_configuration_ui`) grades the tile and each
+  setting under the scope of the module that contributed the description
+  (`ForgeConfigurationValues.textScopeOf`). `forgeConfigurationAuthIds(description)` lists what
+  a module declares for one description.
+- **Notification actions.** `showInformationText`, `showWarningText` and `showErrorText` offer
+  only the actions whose grade is `full` (`forgeNotificationActionAuth`). An action worded by a
+  literal has no element and is always offered.
+
+### Read-only editors
+
+An editor graded `read` is opened with `ForgeEditor.authorizationReadOnly` set, and the base
+class's `capabilities.isReadOnly` reports it. The hosts enforce what they can see:
+
+- `executeAction` and `isActionEnabled` (the kit's and the shell's) refuse every standard
+  editing action but copy and select all on such an editor (`forgeEditorRefuses`), so menus,
+  tool bars and shortcuts do not change it;
+- no save loop writes it: the save action, save all and auto-save skip it.
+
+An editor's own body is the editor's to lock: it listens to `authorizationReadOnly`, takes no
+edit while it is set, disables its own changing actions, and includes the value in
+`capabilities.isReadOnly` when it overrides `capabilities`. These editors do not do that yet
+(each has a todo in the quest that owns it), so typing in them changes the open document in
+memory, though it is never saved:
+
+| Editor | Package |
+| --- | --- |
+| `ForgePlainTextEditor` | `tom_forge_plain_text_editor` |
+| `ForgeMdEditor` (`ForgeMarkdownFileEditor`) | `tom_forge_md_editor` |
+| `ForgeDartEditor` | `tom_forge_dart_editor` |
+| `ForgeYamlEditor` (`ForgeYamlFileEditor`, `WebsiteConfigEditor`) | `tom_forge_yaml_editor`, `tom_website_editor` |
+| `ForgeEnvFileEditor`, `ForgeTodoFileEditor` | `tom_forge_file_editors` |
+| `ForgeOfficeEditor` | `tom_forge_office_lok` |
+| `ForgeZetaOfficeEditor` | `tom_forge_office_zetaoffice` |
+| `ForgePdfEditor`, `ForgePdfJsEditor` | `tom_forge_pdf_pdfium`, `tom_forge_pdf_pdfjs` |
+| `PromptQueueEditor`, `PromptTrailEditor` | `tom_forge_agentic` |
+| a view shown in an editor tab (`_ViewEditorAdapter`) | `tom_forge_shell` |
+| `SpecDocumentEditor`, `PhaseOverviewEditor`, `PhaseSurfaceEditor`, `ConfigListEditor`, `ConfigObjectEditor` | `tom_specs_editor` |
+| `ForgeWebworkEditor` (`ForgeWebworkSectionEditor`) | `tom_webwork_forge` (Webwork) |
+
+### Parts of an owner
 
 Parts of a view, editor or panel that can be shown or disabled on their own (tool-bar buttons,
 tabs, side panes, context-menu entries) are declared as children of their owner. An application
-can then restrict them, or hide them to customise the tool, through its policy.
+can then restrict them, or hide them to customise the tool, through its policy. A part asks
+with `textScope.auth('<id>')` and is drawn through `ForgeGraded` (`tom_forge_shared_ui`): not
+built for `none`, greyed out and inert under the not-permitted tooltip for `disabled` and
+`read`. Tool-bar buttons and context-menu entries are actions and follow the section above;
+a tab is its view.
+
+The panel shell's own parts, in `tom_forge_shell_auth.json` under `chrome`:
+
+| Id | Part | Not `full` |
+| --- | --- | --- |
+| `chrome.menuBarPanel` | the menu bar inside the window (the native macOS menu grades its items as actions only) | `none` removes it, else inert |
+| `chrome.actionBarPanel` | the tool bar of the title bar | `none` removes it, else inert |
+| `chrome.leftPanel`, `chrome.rightPanel`, `chrome.bottomPanel` | the side panels | `none` hides the panel; `disabled` and `read` are handed to its views, which narrow by them |
+| `chrome.statusBarPanel` | the status bar | `none` removes it, else inert |
+
+The shell also declares its plain text editor (`editors.plaintextEditor`) and the tiles and
+settings of its own configuration descriptions. The editor types and external tools an
+application registers with the shell are the application's data: they are graded under the
+shell's scope (`<shell scope>.editors.<type>Editor`), an application's policy names them
+there, and no package declares them, so each has its package default.
 
 ## Tests
 
 `test/auth_coverage_test.dart` beside `test/i18n_coverage_test.dart`, with Forge's carriers: an
-action's title and a text read in place name the element without its key, an `authId` names it
-as it is.
+action's title and a text read in place name the element without its key, an `authId` and a
+part graded in place (`textScope.auth`) name it as it is.
 
 ```dart
 expectAuthCoverage(
@@ -84,14 +162,22 @@ expectAuthCoverage(
   carriers: const [
     TextIdCarrier.call(r'\bForgeText\.id', includesKey: true),
     TextIdCarrier.call(r'\b[tT]extScope\.text', includesKey: true),
+    TextIdCarrier.call(r'[tT]extScope\.auth'),
     TextIdCarrier.namedArgument('authId'),
   ],
 );
 ```
 
+The ids of views, editors, tiles and settings are built from data, so no carrier reads them. A
+package that contributes them passes them as `usedIds`, computed from its real registrations
+(the shell's test: `forgeEditorAuthId` of its plain text type and `forgeConfigurationAuthIds`
+of each of its descriptions; a module with views adds `forgeViewAuthId` of each hint id). The
+check then holds the declarations to them in both directions.
+
 A package whose code names no interactive element yet passes without an `_auth.json`. A widget
 test of a component installs grades with `withAuthGrades` and checks at least one `none`, one
-`disabled` and one `read` element.
+`disabled` and one `read` element. The central enforcement has its own: `element_auth_test.dart`
+in `tom_forge_kit` and `tom_forge_shell`, `auth_tiles_test.dart` in `tom_configuration_ui`.
 
 ## Applications
 
@@ -102,9 +188,12 @@ installs `TomCatalogueAuthorizationAdapter` before its first widget.
 
 ## Not available yet
 
-- Views, editors, configuration tiles and settings are not graded yet (the table above); until
-  then they are `full`. The workspace guideline's section 10 names the todo.
-- No action of this repository has a `ForgeText.id` title or an `authId` yet, so every action
-  is `full`. The packages' migrations give them their ids and their `_auth.json` entries.
+- The editors listed under "Read-only editors" do not lock their bodies for a `read` grade.
+- An open editor or a tab already made does not follow a grade that changes while it is shown:
+  the editor keeps the grade it was opened with, a view's tab stays until the panels are laid
+  out again (its body follows at once).
+- No action, view, editor or description of this repository's modules is declared yet apart
+  from the shell's own, so each has its package default (`full`). The packages' migrations give
+  them their ids and their `_auth.json` entries.
 
 <!-- markdownlint-disable-file MD013 -->

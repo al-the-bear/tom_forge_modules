@@ -327,16 +327,19 @@ class _ForgeSidePanelWidgetState extends State<ForgeSidePanelWidget> {
   Widget _buildIconTab(BuildContext context, int index, PanelTabConfig tab) {
     final isActive = index == _activeTabIndex && !_showConfigPanel;
     final theme = Theme.of(context);
+    // A tab whose every view is disabled for the user is shown inactive
+    // (UI authorization).
+    final notPermitted = forgePanelTabNotPermitted(context, tab);
 
     return Tooltip(
-      message: tab.title,
+      message: notPermitted ? forgeNotPermittedTooltip() : tab.title,
       waitDuration: const Duration(milliseconds: 500),
       child: GestureDetector(
         onSecondaryTapDown: (details) {
           _showSideTabContextMenu(context, index, tab, details.globalPosition);
         },
         child: InkWell(
-        onTap: () {
+        onTap: notPermitted ? null : () {
           // Unfocus text fields (e.g. from config panel) so scaffold
           // shortcuts like Ctrl+L continue to work.
           FocusManager.instance.primaryFocus?.unfocus();
@@ -370,7 +373,9 @@ class _ForgeSidePanelWidgetState extends State<ForgeSidePanelWidget> {
           child: Icon(
             tab.icon,
             size: ForgeDimensions.iconTab,
-            color: isActive
+            color: notPermitted
+                ? theme.colorScheme.onSurface.withValues(alpha: 0.25)
+                : isActive
                 ? theme.colorScheme.primary
                 : theme.colorScheme.onSurface.withValues(alpha: 0.6),
           ),
@@ -749,7 +754,7 @@ class _AccordeonLayoutState extends State<_AccordeonLayout> {
                   )
                   else
                     sectionHeader,
-                  Expanded(child: widget.sections.first.buildMain(context)),
+                  Expanded(child: forgeViewBody(context, widget.sections.first)),
                 ],
               );
               if (editorCandidates.isEmpty && sectionCandidates.isEmpty) {
@@ -888,7 +893,7 @@ class _AccordeonLayoutState extends State<_AccordeonLayout> {
           if (_expandedSections.contains(i))
             Flexible(
               flex: (_flexFor(i) * 1000).round(),
-              child: widget.sections[i].buildMain(context),
+              child: forgeViewBody(context, widget.sections[i]),
             ),
           // Drag divider between adjacent expanded sections
           if (_expandedSections.contains(i) &&
@@ -1405,7 +1410,7 @@ class _BottomAccordeonLayoutState extends State<_BottomAccordeonLayout> {
                   )
                   else
                     sectionHeader,
-                  Expanded(child: widget.sections.first.buildMain(context)),
+                  Expanded(child: forgeViewBody(context, widget.sections.first)),
                 ],
               );
               if (editorCandidates.isEmpty && sectionCandidates.isEmpty) {
@@ -1532,7 +1537,7 @@ class _BottomAccordeonLayoutState extends State<_BottomAccordeonLayout> {
                               ),
                             Expanded(
                                 child:
-                                    widget.sections[i].buildMain(context)),
+                                    forgeViewBody(context, widget.sections[i])),
                           ],
                         ),
                       ),
@@ -2145,16 +2150,25 @@ class _ForgePanelWidgetState extends State<ForgePanelWidget> {
       BuildContext context, int index, PanelTabConfig tab) {
     final isActive = index == _activeTabIndex;
     final theme = Theme.of(context);
+    // A tab whose every view is disabled for the user is shown inactive
+    // (UI authorization).
+    final notPermitted = forgePanelTabNotPermitted(context, tab);
 
     return GestureDetector(
-      onTap: () {
-        setState(() => _activeTabIndex = index);
-        widget.onTabChanged?.call(index);
-      },
+      onTap: notPermitted
+          ? null
+          : () {
+              setState(() => _activeTabIndex = index);
+              widget.onTabChanged?.call(index);
+            },
       onSecondaryTapDown: (details) {
         widget.onTabContextMenu?.call(index, details.globalPosition);
       },
-      child: Container(
+      child: Tooltip(
+        message: notPermitted ? forgeNotPermittedTooltip() : '',
+        child: Opacity(
+        opacity: notPermitted ? 0.4 : 1,
+        child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: isActive
@@ -2188,6 +2202,8 @@ class _ForgePanelWidgetState extends State<ForgePanelWidget> {
             ),
           ],
         ),
+      ),
+      ),
       ),
     );
   }
@@ -2589,3 +2605,17 @@ class _IconOption extends StatelessWidget {
     );
   }
 }
+
+/// Whether [tab] is shown inactive: it has views and the user's
+/// authorization shows the content of none of them (each `disabled`, by its
+/// own grade or its panel's). Its entry is greyed out under the
+/// not-permitted tooltip and cannot be selected.
+bool forgePanelTabNotPermitted(BuildContext context, PanelTabConfig tab) =>
+    tab.sections.isNotEmpty &&
+    tab.sections.every(
+      (view) => !ForgeAuthGrade.narrow(
+        context,
+        forgeViewAuth(view),
+      ).showsContent,
+    );
+
