@@ -28,10 +28,11 @@ import 'configuration_ui_trail.dart';
 /// their labels whenever it changes
 /// (`TomTextResourceProvider.appResourcesRevision`).
 ///
-/// **Defensive:** with no bundle installed, `getAppResources()` throws; a
-/// lookup then answers null, so every label shows its fallback, and the
-/// lookups of the same revision do not ask again (`forgeTextLookup`; the
-/// exception logs itself once, not once per label).
+/// **Defensive:** with no bundle installed, a lookup answers null, so every
+/// label shows its fallback. Whether one is installed is asked without an
+/// exception (`forgeTextLookup`, over
+/// `TomTextResourceProvider.isAppResourceProviderInstalled`), so nothing is
+/// logged.
 abstract final class ForgeConfigurationLabels {
   /// [text] read at the root scope: its key alone, else its fallback.
   static String resolve(ForgeText text) => ForgeTextScope.root.resolve(text);

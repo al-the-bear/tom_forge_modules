@@ -4,7 +4,8 @@
 // notifications worded by text references.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tom_core_kernel/tom_core_kernel.dart' show TomScope;
+import 'package:tom_core_kernel/tom_core_kernel.dart'
+    show TomLogLevel, TomLogOutput, TomScope, tomLog;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart'
     show ForgeConfigurationDescription;
@@ -201,6 +202,22 @@ void main() {
       );
       expect(ForgeTextScope.root.resolve(_run), 'actions.runAction.label');
     });
+
+    test('without installed texts: asking and looking up log nothing', () {
+      // Asking whether texts are installed is no error. Catching the
+      // exception of `getAppResources()` wrote an ERROR line with a stack
+      // trace into the log of every application without a bundle.
+      clearTexts();
+      final log = _RecordingLog();
+      final previous = tomLog.logOutput;
+      tomLog.logOutput = log;
+      addTearDown(() => tomLog.logOutput = previous);
+
+      expect(forgeTextResourcesInstalled, isFalse);
+      expect(forgeTextLookup('actions.runAction.label'), isNull);
+      expect(ForgeTextScope.root.resolve(_run), 'actions.runAction.label');
+      expect(log.messages, isEmpty);
+    });
   });
 
   group('a module', () {
@@ -347,4 +364,22 @@ void main() {
     );
     expect(seen, same(ForgeTextScope.root));
   });
+}
+
+/// Keeps what is logged, for the tests that hold the log empty.
+class _RecordingLog extends TomLogOutput {
+  final List<String> messages = [];
+
+  @override
+  void output(
+    TomLogLevel loggerLevel,
+    TomLogLevel logLevel,
+    String level,
+    Object message,
+    String isolateName,
+    DateTime timeStamp, [
+    String? origin,
+  ]) {
+    messages.add('$message');
+  }
 }

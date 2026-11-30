@@ -1,5 +1,5 @@
 import 'package:tom_core_kernel/tom_core_kernel.dart'
-    show TomResourceException, TomScope, TomTextResourceProvider;
+    show TomScope, TomTextResourceProvider;
 import 'package:tom_forge_core/tom_forge_core.dart'
     show ForgeText, ForgeTextResolver;
 
@@ -70,38 +70,18 @@ class ForgeTextScope implements ForgeTextResolver {
   String toString() => 'ForgeTextScope(${path.isEmpty ? '<root>' : path})';
 }
 
-/// The revision of the application's text resources at which none were
-/// installed, or null.
-int? _missingAt;
-
 /// The text the application's `TomTextResourceProvider` holds under [key],
 /// or null: none, or no text resources installed.
 ///
-/// Without installed resources `getAppResources()` throws an exception that
-/// logs itself; the answer is then remembered until the resources change
-/// (`TomTextResourceProvider.appResourcesRevision`), so the log shows it
-/// once and not once per text.
-String? forgeTextLookup(String key) {
-  final revision = TomTextResourceProvider.appResourcesRevision.get();
-  if (_missingAt == revision) return null;
-  try {
-    return TomTextResourceProvider.getAppResources().getTextOrNull(key);
-  } on TomResourceException {
-    _missingAt = revision;
-    return null;
-  }
-}
+/// Whether resources are installed is asked with
+/// `TomTextResourceProvider.isAppResourceProviderInstalled`, which neither
+/// throws nor logs; `getAppResources()` alone would throw an exception that
+/// logs itself as an error.
+String? forgeTextLookup(String key) =>
+    TomTextResourceProvider.isAppResourceProviderInstalled
+    ? TomTextResourceProvider.getAppResources().getTextOrNull(key)
+    : null;
 
-/// Whether the application has installed text resources (asked as
-/// [forgeTextLookup] asks, without logging more than once per revision).
-bool get forgeTextResourcesInstalled {
-  final revision = TomTextResourceProvider.appResourcesRevision.get();
-  if (_missingAt == revision) return false;
-  try {
-    TomTextResourceProvider.getAppResources();
-    return true;
-  } on TomResourceException {
-    _missingAt = revision;
-    return false;
-  }
-}
+/// Whether the application has installed text resources.
+bool get forgeTextResourcesInstalled =>
+    TomTextResourceProvider.isAppResourceProviderInstalled;
