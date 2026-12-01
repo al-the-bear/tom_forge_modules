@@ -227,7 +227,8 @@ void main() {
     test('WSC-07: placeholder error surfaced', () async {
       final (controller, _) = await _loaded(activeId: 'broken');
       expect(controller.error, isNotNull);
-      expect(controller.error, contains('unknownToken'));
+      expect(controller.error?.id, 'placeholder.unknownMessage.text');
+      expect(controller.error?.params['name'], 'unknownToken');
       expect(controller.nodes, isEmpty);
     });
 

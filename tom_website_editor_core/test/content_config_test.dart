@@ -105,7 +105,10 @@ websites:
       expect(result.isValid, isFalse);
       expect(
           result.issues.any((i) =>
-              i.path.contains('content') && i.message.contains('dir')),
+              i.path.endsWith('content.dir') &&
+              i.text ==
+                  const WebsiteCoreText('config.missingKeyMessage.text',
+                      params: {'key': 'dir'})),
           isTrue,
           reason: result.issues.toString());
 
@@ -137,7 +140,12 @@ websites:
       componnts: "components/*.yaml"
 '''));
       expect(result.isValid, isFalse);
-      expect(result.issues.any((i) => i.message.contains('componnts')), isTrue,
+      expect(
+          result.issues.any((i) =>
+              i.text ==
+              const WebsiteCoreText('config.unknownKeyMessage.text',
+                  params: {'key': 'componnts'})),
+          isTrue,
           reason: result.issues.toString());
     });
   });

@@ -1,3 +1,4 @@
+import '../core_text.dart';
 import 'config_issue.dart';
 import 'config_schema.dart';
 
@@ -26,7 +27,12 @@ void _checkDuplicateIds(Object? decoded, List<ConfigIssue> issues) {
     final id = website['id'];
     if (id is String && !seen.add(id)) {
       issues.add(ConfigIssue(
-          path: 'websites[$i].id', message: 'duplicate website id "$id"'));
+        path: 'websites[$i].id',
+        text: WebsiteCoreText(
+          'config.duplicateIdMessage.text',
+          params: {'id': id},
+        ),
+      ));
     }
   }
 }

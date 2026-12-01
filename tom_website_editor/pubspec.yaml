@@ -36,6 +36,10 @@ dependencies:
     path: ../tom_forge_core
   tom_yaml_editor:
     path: ../tom_yaml_editor
+  # The Tom components every text of the views is drawn with (TomText,
+  # TomIconButton, TomAlertDialog, ...), graded under the module's scope.
+  tom_flutter_ui:
+    path: ../../core/tom_flutter_ui
   # Vendored fork consumed via path across the monorepo (same as
   # tom_editors_shared); powers the embedded website preview webview (§4).
   flutter_inappwebview:
@@ -53,6 +57,10 @@ dev_dependencies:
     path: ../tom_forge_dart_editor
   flutter_test:
     sdk: flutter
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   # The undo conformance harness and the shell test doubles.
   tom_forge_ui_testing:
     path: ../tom_forge_ui_testing

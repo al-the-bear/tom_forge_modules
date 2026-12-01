@@ -177,6 +177,19 @@ void main() {
       },
     );
 
+    test('a literal is shown as it came, never read as a template', () {
+      // A runtime text (a process's output line, a file's name) may hold the
+      // text language's markers; nothing in it is looked up or rendered.
+      final left = runInScopePath('left', () => ForgeTextScope());
+      for (final line in const [
+        r'echo ${HOME} and @{.import}',
+        r'%{if broken',
+        r'$${ escaped }',
+      ]) {
+        expect(left.resolve(ForgeText.literal(line)), line);
+      }
+    });
+
     test(
       'fills parameters, a ForgeText parameter resolved under the scope',
       () {

@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import '../core_text.dart';
 import '../model/website_editor_config.dart';
 import 'placeholder_exception.dart';
 
@@ -99,6 +100,10 @@ class PlaceholderResolver {
       throw PlaceholderException(
         token: '',
         location: location,
+        text: WebsiteCoreText(
+          'placeholder.maxDepthMessage.text',
+          params: {'maxDepth': maxDepth},
+        ),
         message: 'max expansion depth ($maxDepth) exceeded',
       );
     }
@@ -119,6 +124,10 @@ class PlaceholderResolver {
       throw PlaceholderException(
         token: name,
         location: location,
+        text: WebsiteCoreText(
+          'placeholder.cycleMessage.text',
+          params: {'name': name},
+        ),
         message: 'placeholder resolution cycle detected at "$name"',
       );
     }
@@ -127,6 +136,10 @@ class PlaceholderResolver {
       throw PlaceholderException(
         token: name,
         location: location,
+        text: WebsiteCoreText(
+          'placeholder.unknownMessage.text',
+          params: {'name': name},
+        ),
         message: 'unknown placeholder "$name"',
       );
     }
@@ -140,6 +153,10 @@ class PlaceholderResolver {
       throw PlaceholderException(
         token: token,
         location: location,
+        text: WebsiteCoreText(
+          'placeholder.environmentUnsetMessage.text',
+          params: {'variable': varName},
+        ),
         message: 'environment variable "$varName" is not set',
       );
     }

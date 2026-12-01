@@ -1,3 +1,5 @@
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
+
 /// Severity of a [WebsiteLogEntry] in the control-panel message log (§5).
 enum WebsiteLogLevel {
   /// Normal progress (stdout, command echo, exit `0`).
@@ -15,10 +17,14 @@ enum WebsiteLogLevel {
 /// Entries are immutable values; the controller owns the list and re-emits it on
 /// change. [pinned] marks the latest errors so the view can keep them visible
 /// even when the user filters the log.
+///
+/// [text] is resolved when it is shown (`WebsiteControlController.messageOf`):
+/// a message of the website editor's resource file, or a process's output
+/// line, a runtime text kept as it came (`ForgeText.literal`).
 class WebsiteLogEntry {
   const WebsiteLogEntry({
     required this.level,
-    required this.message,
+    required this.text,
     required this.timestamp,
     this.pinned = false,
   });
@@ -26,8 +32,8 @@ class WebsiteLogEntry {
   /// Severity of this entry.
   final WebsiteLogLevel level;
 
-  /// The human-readable text.
-  final String message;
+  /// What the line says.
+  final ForgeText text;
 
   /// When the entry was recorded.
   final DateTime timestamp;

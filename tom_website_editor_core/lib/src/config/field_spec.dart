@@ -1,3 +1,4 @@
+import '../core_text.dart';
 import 'config_issue.dart';
 
 /// A declarative description of one node in the `tom.website-editor.yaml`
@@ -37,7 +38,12 @@ class StringSpec extends FieldSpec {
   void validateNode(Object? value, String path, List<ConfigIssue> issues) {
     if (value is! String) {
       issues.add(ConfigIssue(
-          path: path, message: 'expected a string, got ${_typeName(value)}'));
+          path: path,
+          text: WebsiteCoreText(
+            'config.expectedStringMessage.text',
+            params: {'type': _typeName(value)},
+          ),
+        ));
     }
   }
 }
@@ -59,11 +65,22 @@ class IntSpec extends FieldSpec {
   void validateNode(Object? value, String path, List<ConfigIssue> issues) {
     if (value is! int) {
       issues.add(ConfigIssue(
-          path: path, message: 'expected an integer, got ${_typeName(value)}'));
+          path: path,
+          text: WebsiteCoreText(
+            'config.expectedIntegerMessage.text',
+            params: {'type': _typeName(value)},
+          ),
+        ));
       return;
     }
     if (constValue != null && value != constValue) {
-      issues.add(ConfigIssue(path: path, message: 'must be $constValue'));
+      issues.add(ConfigIssue(
+        path: path,
+        text: WebsiteCoreText(
+          'config.constantMessage.text',
+          params: {'value': constValue},
+        ),
+      ));
     }
   }
 }
@@ -86,12 +103,22 @@ class ListSpec extends FieldSpec {
   void validateNode(Object? value, String path, List<ConfigIssue> issues) {
     if (value is! List) {
       issues.add(ConfigIssue(
-          path: path, message: 'expected a list, got ${_typeName(value)}'));
+          path: path,
+          text: WebsiteCoreText(
+            'config.expectedListMessage.text',
+            params: {'type': _typeName(value)},
+          ),
+        ));
       return;
     }
     if (minItems != null && value.length < minItems!) {
       issues.add(ConfigIssue(
-          path: path, message: 'must contain at least $minItems item(s)'));
+          path: path,
+          text: WebsiteCoreText(
+            'config.minItemsMessage.text',
+            params: {'count': minItems},
+          ),
+        ));
     }
     for (var i = 0; i < value.length; i++) {
       items.validateNode(value[i], '$path[$i]', issues);
@@ -116,7 +143,12 @@ class MapSpec extends FieldSpec {
   void validateNode(Object? value, String path, List<ConfigIssue> issues) {
     if (value is! Map) {
       issues.add(ConfigIssue(
-          path: path, message: 'expected a map, got ${_typeName(value)}'));
+          path: path,
+          text: WebsiteCoreText(
+            'config.expectedMapMessage.text',
+            params: {'type': _typeName(value)},
+          ),
+        ));
       return;
     }
     for (final entry in value.entries) {
@@ -157,14 +189,22 @@ class ObjectSpec extends FieldSpec {
   void validateNode(Object? value, String path, List<ConfigIssue> issues) {
     if (value is! Map) {
       issues.add(ConfigIssue(
-          path: path, message: 'expected a map, got ${_typeName(value)}'));
+          path: path,
+          text: WebsiteCoreText(
+            'config.expectedMapMessage.text',
+            params: {'type': _typeName(value)},
+          ),
+        ));
       return;
     }
     for (final key in required) {
       if (!value.containsKey(key)) {
         issues.add(ConfigIssue(
             path: path.isEmpty ? key : '$path.$key',
-            message: 'missing required key "$key"'));
+            text: WebsiteCoreText(
+              'config.missingKeyMessage.text',
+              params: {'key': key},
+            )));
       }
     }
     for (final entry in value.entries) {
@@ -177,7 +217,13 @@ class ObjectSpec extends FieldSpec {
         additionalProperties!.validateNode(entry.value, childPath, issues);
       } else {
         issues.add(
-            ConfigIssue(path: childPath, message: 'unknown key "$key"'));
+ConfigIssue(
+          path: childPath,
+          text: WebsiteCoreText(
+            'config.unknownKeyMessage.text',
+            params: {'key': key},
+          ),
+        ));
       }
     }
   }

@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart'
+    show TomElevatedButton, TomFilterChip, TomIconButton;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import 'website_control_controller.dart';
 import 'website_control_log.dart';
+import 'website_select_dropdown.dart';
+import 'website_texts.dart';
 
 /// Forge view for the control panel (§5): one action button per configured
 /// command, a levelled + filterable message log, and a status line.
@@ -12,13 +16,20 @@ import 'website_control_log.dart';
 /// All state lives in the [WebsiteControlController]; this view only renders it
 /// and drives it on tap. The controller is owned by the module (created in
 /// `activate`, disposed in `deactivate`) — the view does not dispose it.
+///
+/// Its texts and grades are read under [textScope], the module's.
 class WebsiteControlView extends ForgeView {
-  WebsiteControlView({required this.controller});
+  WebsiteControlView({required this.controller, ForgeTextScope? textScope})
+      : textScope = textScope ?? ForgeTextScope();
 
   /// Drives command dispatch, the message log, and the status line.
   final WebsiteControlController controller;
 
-  final _title = ValueNotifier<String>('Control');
+  /// The scope the view's texts are read under.
+  final ForgeTextScope textScope;
+
+  late final _title =
+      ValueNotifier<String>(textScope.text('views.controlView.title'));
   final _titleExtension = ValueNotifier<String?>(null);
 
   @override
@@ -37,8 +48,14 @@ class WebsiteControlView extends ForgeView {
       );
 
   @override
-  Widget buildMain(BuildContext context) =>
-      _ControlContent(controller: controller, title: _title);
+  Widget buildMain(BuildContext context) => websiteViewBody(
+        context,
+        _ControlContent(
+          controller: controller,
+          title: _title,
+          textScope: textScope,
+        ),
+      );
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);
@@ -47,17 +64,38 @@ class WebsiteControlView extends ForgeView {
 /// Stateful body that rebuilds on controller changes, keeps the [title] in sync,
 /// and owns the (view-local) log level filter.
 class _ControlContent extends StatefulWidget {
-  const _ControlContent({required this.controller, required this.title});
+  const _ControlContent({
+    required this.controller,
+    required this.title,
+    required this.textScope,
+  });
 
   final WebsiteControlController controller;
   final ValueNotifier<String> title;
+  final ForgeTextScope textScope;
 
   @override
   State<_ControlContent> createState() => _ControlContentState();
 }
 
+/// A log level's filter chip: its element of the resource file.
+class _LevelChip {
+  const _LevelChip(this.level, {required this.tomId});
+
+  final WebsiteLogLevel level;
+  final String tomId;
+}
+
+const _levelChips = [
+  _LevelChip(WebsiteLogLevel.info, tomId: 'control.infoChip'),
+  _LevelChip(WebsiteLogLevel.warning, tomId: 'control.warningChip'),
+  _LevelChip(WebsiteLogLevel.error, tomId: 'control.errorChip'),
+];
+
 class _ControlContentState extends State<_ControlContent> {
   final Set<WebsiteLogLevel> _visibleLevels = {...WebsiteLogLevel.values};
+
+  ForgeTextScope get textScope => widget.textScope;
 
   @override
   void initState() {
@@ -80,7 +118,9 @@ class _ControlContentState extends State<_ControlContent> {
 
   void _syncTitle() {
     final id = widget.controller.activeWebsiteId;
-    widget.title.value = id == null ? 'Control' : 'Control: $id';
+    widget.title.value = id == null
+        ? textScope.text('views.controlView.title')
+        : textScope.text('control.titleText.label', params: {'website': id});
   }
 
   @override
@@ -109,30 +149,25 @@ class _ControlContentState extends State<_ControlContent> {
       child: Row(
         children: [
           if (controller.websites.isNotEmpty)
-            DropdownButton<String>(
-              value: controller.activeWebsiteId,
-              isDense: true,
-              underline: const SizedBox.shrink(),
-              items: [
-                for (final website in controller.websites)
-                  DropdownMenuItem(
-                    value: website.id,
-                    child: Text(website.label ?? website.id),
-                  ),
-              ],
-              onChanged: (id) {
-                if (id != null) controller.selectWebsite(id);
-              },
+            WebsiteSelectDropdown(
+              textScope: textScope,
+              authId: 'control.websiteSelect',
+              label: textScope.text('control.websiteSelect.label'),
+              websites: controller.websites,
+              activeWebsiteId: controller.activeWebsiteId,
+              onSelected: controller.selectWebsite,
             ),
           const Spacer(),
-          IconButton(
+          TomIconButton(
+            tomId: 'control.copyLogIconButton',
+            scope: textScope.scope,
             icon: const Icon(Icons.copy_all_outlined, size: 18),
-            tooltip: 'Copy log',
             onPressed: _visibleEntries().isEmpty ? null : _copyLog,
           ),
-          IconButton(
+          TomIconButton(
+            tomId: 'control.clearLogIconButton',
+            scope: textScope.scope,
             icon: const Icon(Icons.delete_sweep_outlined, size: 18),
-            tooltip: 'Clear log',
             onPressed: controller.log.isEmpty ? null : controller.clearLog,
           ),
         ],
@@ -144,7 +179,9 @@ class _ControlContentState extends State<_ControlContent> {
   /// Drag-selection across lines is also possible via the [SelectionArea] around
   /// the log; this button is the quick "copy everything shown" affordance.
   Future<void> _copyLog() async {
-    final text = _visibleEntries().map((e) => e.message).join('\n');
+    final text = _visibleEntries()
+        .map(widget.controller.messageOf)
+        .join('\n');
     if (text.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: text));
   }
@@ -170,7 +207,14 @@ class _ControlContentState extends State<_ControlContent> {
 
   Widget _buildCommandButton(WebsiteCommandButton button) {
     final controller = widget.controller;
-    return ElevatedButton.icon(
+    return TomElevatedButton(
+      tomId: button.tomId,
+      scope: textScope.scope,
+      // A configured command that is none of the §7 ones is labelled with its
+      // name, a runtime text.
+      label: button.tomId == WebsiteCommand.customTomId
+          ? WebsiteControlController.commandLabel(button.name)
+          : null,
       icon: button.isRunning
           ? const SizedBox(
               width: 14,
@@ -178,7 +222,6 @@ class _ControlContentState extends State<_ControlContent> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.play_arrow, size: 16),
-      label: Text(button.label),
       onPressed: button.isAvailable && !button.isRunning
           ? () => controller.runCommand(button.name)
           : null,
@@ -193,17 +236,25 @@ class _ControlContentState extends State<_ControlContent> {
     final controller = widget.controller;
     final running = controller.isServerRunning;
     return [
-      ElevatedButton.icon(
-        icon: Icon(running ? Icons.stop : Icons.play_arrow, size: 16),
-        label: Text(running ? 'Stop dev server' : 'Start dev server'),
-        onPressed: !button.isAvailable
-            ? null
-            : (running ? controller.stopServer : controller.startServer),
-      ),
       if (running)
-        IconButton(
+        TomElevatedButton(
+          tomId: 'control.stopDevServerButton',
+          scope: textScope.scope,
+          icon: const Icon(Icons.stop, size: 16),
+          onPressed: button.isAvailable ? controller.stopServer : null,
+        )
+      else
+        TomElevatedButton(
+          tomId: button.tomId,
+          scope: textScope.scope,
+          icon: const Icon(Icons.play_arrow, size: 16),
+          onPressed: button.isAvailable ? controller.startServer : null,
+        ),
+      if (running)
+        TomIconButton(
+          tomId: 'control.restartDevServerIconButton',
+          scope: textScope.scope,
           icon: const Icon(Icons.restart_alt, size: 18),
-          tooltip: 'Restart dev server',
           onPressed: controller.restartServer,
         ),
     ];
@@ -214,17 +265,18 @@ class _ControlContentState extends State<_ControlContent> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Row(
         children: [
-          for (final level in WebsiteLogLevel.values)
+          for (final chip in _levelChips)
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: FilterChip(
-                label: Text(_levelLabel(level)),
-                selected: _visibleLevels.contains(level),
+              child: TomFilterChip(
+                tomId: chip.tomId,
+                scope: textScope.scope,
+                selected: _visibleLevels.contains(chip.level),
                 onSelected: (selected) => setState(() {
                   if (selected) {
-                    _visibleLevels.add(level);
+                    _visibleLevels.add(chip.level);
                   } else {
-                    _visibleLevels.remove(level);
+                    _visibleLevels.remove(chip.level);
                   }
                 }),
               ),
@@ -244,7 +296,7 @@ class _ControlContentState extends State<_ControlContent> {
   Widget _buildLog(BuildContext context) {
     final entries = _visibleEntries();
     if (entries.isEmpty) {
-      return const Center(child: Text('No output yet.'));
+      return Center(child: Text(textScope.text('views.controlView.empty')));
     }
     // SelectionArea lets the user drag-select across multiple log lines (and
     // copy with the platform shortcut); each line renders plain Text so the
@@ -253,7 +305,10 @@ class _ControlContentState extends State<_ControlContent> {
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         itemCount: entries.length,
-        itemBuilder: (context, index) => _LogLine(entry: entries[index]),
+        itemBuilder: (context, index) => _LogLine(
+          entry: entries[index],
+          message: widget.controller.messageOf(entries[index]),
+        ),
       ),
     );
   }
@@ -261,49 +316,41 @@ class _ControlContentState extends State<_ControlContent> {
   Widget _buildStatusLine(BuildContext context) {
     final theme = Theme.of(context);
     final controller = widget.controller;
-    final id = controller.activeWebsiteId ?? '—';
-    final errors = controller.errorCount;
-    final warnings = controller.warningCount;
-    final parts = <String>[
-      id,
-      'server: ${controller.isServerRunning ? 'running' : 'stopped'}',
-      '$errors error${errors == 1 ? '' : 's'}',
-      '$warnings warning${warnings == 1 ? '' : 's'}',
-    ];
-    final last = controller.lastRunAt;
-    if (last != null) {
-      parts.add('last run ${_formatTime(last)}');
-    }
+    final status = textScope.text(
+      'control.statusMessage.text',
+      params: {
+        'website': controller.activeWebsiteId ?? '—',
+        'server': controller.isServerRunning
+            ? const ForgeText.id('control.serverRunningText.label')
+            : const ForgeText.id('control.serverStoppedText.label'),
+        'errors': controller.errorCount,
+        'warnings': controller.warningCount,
+        'lastRun': controller.lastRunAt,
+      },
+    );
     return Container(
       height: 28,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.centerLeft,
       color: theme.colorScheme.surfaceContainerHighest,
       child: Text(
-        parts.join('  ·  '),
+        status,
         style: theme.textTheme.bodySmall,
         overflow: TextOverflow.ellipsis,
       ),
     );
   }
 
-  static String _levelLabel(WebsiteLogLevel level) => switch (level) {
-        WebsiteLogLevel.info => 'Info',
-        WebsiteLogLevel.warning => 'Warning',
-        WebsiteLogLevel.error => 'Error',
-      };
-
-  static String _formatTime(DateTime t) =>
-      '${_two(t.hour)}:${_two(t.minute)}:${_two(t.second)}';
-
-  static String _two(int v) => v.toString().padLeft(2, '0');
 }
 
 /// Renders a single log entry, coloured by level and marked when pinned.
 class _LogLine extends StatelessWidget {
-  const _LogLine({required this.entry});
+  const _LogLine({required this.entry, required this.message});
 
   final WebsiteLogEntry entry;
+
+  /// The entry's words, resolved by the controller.
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -325,7 +372,7 @@ class _LogLine extends StatelessWidget {
             ),
           Expanded(
             child: Text(
-              entry.message,
+              message,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: color,
                 fontFamily: 'monospace',

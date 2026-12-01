@@ -5,6 +5,8 @@
 // selection, and the editor-routing summary (.yaml → YAML, .md → Markdown).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show TomAuthState;
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_website_editor/tom_website_editor.dart';
 
 const _config = '''
@@ -323,5 +325,39 @@ void main() {
     await tester.tap(find.text('news'));
     await tester.pumpAndSettle();
     expect(opened, [Uri.file('/sites/a/content/copy/news.md')]);
+  });
+
+  // ui_authorization.md section 3: the view's elements graded in the scope
+  // the package is mounted at.
+  testWidgets('TWE-STRUCT-AUTH: none hides an element, disabled shows it '
+      'without acting, read shows it without acting', (tester) async {
+    const scope = 'tom_website_editor';
+    await withAuthGrades(const {
+      '$scope.structure.filterSearchField': TomAuthState.none,
+      '$scope.structure.fileActionsIconButton': TomAuthState.disabled,
+      '$scope.structure.newFileIconButton': TomAuthState.read,
+    }, () async {
+      final controller = await _loaded(activeId: 'alpha');
+      final view = runInScopePath(
+        scope,
+        () => WebsiteStructureExplorer(controller: controller),
+      );
+      await _pump(tester, view);
+
+      expect(find.text('Filter files'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+
+      final menus = tester.widgetList<PopupMenuButton<String>>(
+        find.byType(PopupMenuButton<String>),
+      );
+      expect(menus, isNotEmpty);
+      expect(menus.every((menu) => !menu.enabled), isTrue);
+
+      final newFile = find.byIcon(Icons.add).first;
+      expect(newFile, findsOneWidget);
+      await tester.tap(newFile, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    });
   });
 }

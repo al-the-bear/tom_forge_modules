@@ -1,3 +1,4 @@
+import '../core_text.dart';
 import 'config_issue.dart';
 
 /// Validates a decoded `content/site.yaml` document (plain Dart maps/lists,
@@ -20,14 +21,18 @@ List<ConfigIssue> validateSiteConfig(
   final issues = <ConfigIssue>[];
   if (decoded is! Map) {
     issues.add(const ConfigIssue(
-        path: '', message: 'site.yaml must be a YAML mapping'));
+      path: '',
+      text: WebsiteCoreText('site.notMappingMessage.text'),
+    ));
     return issues;
   }
 
   final home = decoded['home'];
   if (home != null && home is! Map) {
     issues.add(const ConfigIssue(
-        path: 'home', message: 'home must be a mapping of home-page fields'));
+      path: 'home',
+      text: WebsiteCoreText('site.homeNotMappingMessage.text'),
+    ));
     return issues;
   }
   if (home is Map) {
@@ -50,8 +55,9 @@ void _validateDetailedComponents(
   if (detailed == null) return; // absent → fall back to the default scope.
   if (detailed is! List) {
     issues.add(const ConfigIssue(
-        path: 'detailedComponents',
-        message: 'detailedComponents must be a list of component ids'));
+      path: 'detailedComponents',
+      text: WebsiteCoreText('site.detailedComponentsNotListMessage.text'),
+    ));
     return;
   }
   if (knownComponentIds.isEmpty) return;
@@ -61,7 +67,10 @@ void _validateDetailedComponents(
     issues.add(ConfigIssue(
       path: 'detailedComponents',
       severity: ConfigSeverity.warning,
-      message: 'detailedComponents references unknown component "$id"',
+      text: WebsiteCoreText(
+        'site.unknownDetailedComponentMessage.text',
+        params: {'id': id},
+      ),
     ));
   }
 }
@@ -76,8 +85,9 @@ void _validateFeatured(
   if (featured == null) return; // blank `featured:` → no featured component.
   if (featured is! String && featured is! num) {
     issues.add(const ConfigIssue(
-        path: 'home.featured',
-        message: 'featured must be a component id'));
+      path: 'home.featured',
+      text: WebsiteCoreText('site.featuredNotIdMessage.text'),
+    ));
     return;
   }
   final id = featured.toString().trim();
@@ -86,7 +96,10 @@ void _validateFeatured(
     issues.add(ConfigIssue(
       path: 'home.featured',
       severity: ConfigSeverity.warning,
-      message: 'featured references unknown component "$id"',
+      text: WebsiteCoreText(
+        'site.unknownFeaturedMessage.text',
+        params: {'id': id},
+      ),
     ));
   }
 }

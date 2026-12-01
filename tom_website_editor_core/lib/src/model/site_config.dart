@@ -2,6 +2,7 @@ import 'package:tom_basics/utilities.dart' show tomYamlToPlain;
 import 'package:yaml/yaml.dart';
 
 import '../config/config_issue.dart';
+import '../core_text.dart';
 import '../config/site_validator.dart';
 
 /// A structured, validated view of a website's `content/site.yaml` (§4.3).
@@ -152,7 +153,13 @@ SiteConfigResult loadSiteConfig(
     return SiteConfigResult(
       config: null,
       issues: [
-        ConfigIssue(path: 'site.yaml', message: 'invalid YAML: ${error.message}'),
+        ConfigIssue(
+          path: 'site.yaml',
+          text: WebsiteCoreText(
+            'config.invalidYamlMessage.text',
+            params: {'error': error.message},
+          ),
+        ),
       ],
     );
   }

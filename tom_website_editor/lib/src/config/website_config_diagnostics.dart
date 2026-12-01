@@ -1,6 +1,8 @@
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 
+import '../website_texts.dart';
+
 /// Diagnostic `source` tag for everything the config editor (§6) emits, so the
 /// shell can group / filter website-config diagnostics distinctly.
 const String websiteConfigDiagnosticSource = 'website-editor-config';
@@ -25,9 +27,13 @@ const String websiteConfigDiagnosticSource = 'website-editor-config';
 /// (e.g. `websites[0].commands.build`). Callers that want inline squiggles per
 /// line can map [ForgeDiagnostic.code] to a line; precise line mapping is a
 /// tracked refinement (see `deferred.tom_forge.md`).
+///
+/// The messages are the core's, worded by [texts]: the website editor's text
+/// scope, which reads them below it ([websiteCoreScope]).
 List<ForgeDiagnostic> websiteConfigDiagnostics({
   required String yamlText,
   required Uri uri,
+  required ForgeTextResolver texts,
   Map<String, String> builtins = const {},
 }) {
   final diagnostics = <ForgeDiagnostic>[];
@@ -37,7 +43,7 @@ List<ForgeDiagnostic> websiteConfigDiagnostics({
     diagnostics.add(
       _diagnostic(
         uri: uri,
-        message: issue.message,
+        message: texts.resolve(websiteCoreForgeText(issue.text)),
         severity: issue.severity == ConfigSeverity.error
             ? ForgeSeverity.error
             : ForgeSeverity.warning,
@@ -51,7 +57,7 @@ List<ForgeDiagnostic> websiteConfigDiagnostics({
   // tell the author what to fix.
   final config = result.config;
   if (config != null) {
-    diagnostics.addAll(_placeholderWarnings(config, uri, builtins));
+    diagnostics.addAll(_placeholderWarnings(config, uri, texts, builtins));
   }
 
   return diagnostics;
@@ -62,6 +68,7 @@ List<ForgeDiagnostic> websiteConfigDiagnostics({
 List<ForgeDiagnostic> _placeholderWarnings(
   WebsiteEditorConfig config,
   Uri uri,
+  ForgeTextResolver texts,
   Map<String, String> builtins,
 ) {
   final warnings = <ForgeDiagnostic>[];
@@ -81,7 +88,7 @@ List<ForgeDiagnostic> _placeholderWarnings(
         warnings.add(
           _diagnostic(
             uri: uri,
-            message: e.message,
+            message: texts.resolve(websiteCoreForgeText(e.text)),
             severity: ForgeSeverity.warning,
             code: location,
           ),

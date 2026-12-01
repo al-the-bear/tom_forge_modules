@@ -117,7 +117,7 @@ class WebsiteContentController extends ChangeNotifier {
   SiteConfig? _siteConfig;
   List<ConfigIssue> _siteIssues = const [];
   bool _isLoading = false;
-  String? _error;
+  WebsiteCoreText? _error;
 
   /// The active website's content configuration, or `null` when it opts out.
   WebsiteContentConfig? get _content =>
@@ -182,8 +182,9 @@ class WebsiteContentController extends ChangeNotifier {
   /// `true` while a refresh is in flight.
   bool get isLoading => _isLoading;
 
-  /// The last placeholder-resolution error, or `null` when the tree is healthy.
-  String? get error => _error;
+  /// The last placeholder-resolution error (the core's message, which the
+  /// view words), or `null` when the tree is healthy.
+  WebsiteCoreText? get error => _error;
 
   String? _loadedWebsiteId;
 
@@ -235,7 +236,7 @@ class WebsiteContentController extends ChangeNotifier {
       _pages = const [];
       _repoDocs = const {};
       _clearSite();
-      _error = e.message;
+      _error = e.text;
     } finally {
       _isLoading = false;
       notifyListeners();

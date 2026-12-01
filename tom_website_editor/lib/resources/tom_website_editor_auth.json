@@ -1,0 +1,235 @@
+{
+  "tom_website_editor": {
+    "actions": {
+      "editConfigurationAction": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "openExternalPreviewAction": {
+        "tags": [
+          "external"
+        ]
+      },
+      "reloadConfigurationAction": {},
+      "reloadPreviewAction": {}
+    },
+    "configuration": {
+      "tomWebsiteEditorPanel": {
+        "activeWebsiteSelect": {},
+        "editConfigurationButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "reloadConfigurationButton": {},
+        "statusField": {},
+        "websiteEditorSection": {}
+      }
+    },
+    "content": {
+      "attributeNameSearchField": {},
+      "attributeValueSearchField": {},
+      "field": {
+        "pinButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "unpinButton": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "filterSearchField": {},
+      "groups": {
+        "addGroupButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "assignModuleIconButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "deleteGroupIconButton": {
+          "tags": [
+            "edit",
+            "destructive"
+          ]
+        },
+        "groupLabelField": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "moveDownIconButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "moveUpIconButton": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "openButton": {},
+      "site": {
+        "detailedChip": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "featuredSelect": {
+          "tags": [
+            "edit"
+          ]
+        }
+      }
+    },
+    "control": {
+      "buildButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "clearLogIconButton": {},
+      "copyLogIconButton": {
+        "tags": [
+          "export"
+        ]
+      },
+      "customCommandButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "devServerButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "errorChip": {},
+      "extractDesignButton": {
+        "tags": [
+          "external",
+          "edit"
+        ]
+      },
+      "generateAllButton": {
+        "tags": [
+          "external",
+          "edit"
+        ]
+      },
+      "generateContentButton": {
+        "tags": [
+          "external",
+          "edit"
+        ]
+      },
+      "infoChip": {},
+      "openBrowserButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "restartDevServerIconButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "smokeButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "statusReportButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "stopDevServerButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "warningChip": {},
+      "websiteSelect": {}
+    },
+    "editors": {
+      "websiteConfigEditor": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "preview": {
+      "openExternalIconButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "reloadIconButton": {},
+      "sourceSelect": {},
+      "websiteSelect": {}
+    },
+    "structure": {
+      "cancelButton": {},
+      "deleteFileDialog": {
+        "cancelButton": {},
+        "deleteButton": {
+          "tags": [
+            "edit",
+            "destructive"
+          ]
+        }
+      },
+      "deleteMenuItem": {
+        "tags": [
+          "edit",
+          "destructive"
+        ]
+      },
+      "fileActionsIconButton": {},
+      "fileNameField": {},
+      "filterSearchField": {},
+      "newCopyFileDialog": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "newFileDialog": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "newFileIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "okButton": {},
+      "openButton": {},
+      "renameFileDialog": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "renameMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "views": {
+      "contentView": {},
+      "controlView": {},
+      "previewView": {},
+      "structureView": {}
+    }
+  }
+}

@@ -33,6 +33,30 @@ including the dedicated `WebsiteConfigEditor` (§6) that edits
 | `WebsiteStructureExplorer` | `ForgeView` (the structure explorer, §6b): the filesystem-driven `content/` tree on the left and a detail pane on the right. Tapping a file node opens its backing file through the `onOpenFile` seam (wired by the module to `ForgeLayoutController.openFile`); the detail pane names the routed editor and offers an **Open in editor** button. |
 | `StructureNode` / `groupCopyFiles` / `copyFileName` | Pure-Dart structure-tree model and §16 copy-file naming helpers (parse/encode/group) used by the controller; no Flutter dependency, fully unit-tested. |
 
+## Texts and authorization
+
+Every text the editor shows is in `lib/resources/tom_website_editor_en.json`
+and every element a user may be kept from — the views, the configuration
+editor, the settings page, the control panel's buttons, the content and
+structure views' fields, menus and dialogs — is declared in
+`lib/resources/tom_website_editor_auth.json`. They are read and graded under
+the scope the module is constructed in: an application constructs it in the
+scope it mounts the package at (`forgeInScope('tom_website_editor',
+WebsiteEditorModule.new)`), and the module hands that scope to the
+controllers and views it makes in `activate`, wherever the host activates it.
+It binds its four views' grades (`views.previewView`, `views.controlView`,
+`views.contentView`, `views.structureView`) to that scope, so they are
+graded wherever the host places them; a view the user may only read takes no
+input.
+
+The messages of `tom_website_editor_core` (validation issues, failed
+placeholders) are that package's texts, read below the editor's scope
+(`websiteCoreScope`): an application mounts `tom_website_editor_core` at
+`tom_website_editor.tom_website_editor_core`, so every copy of the editor
+carries them. A process's output in the control log is runtime content and
+is shown as it came (`ForgeText.literal`); the log's own lines are texts,
+resolved when shown (`WebsiteControlController.messageOf`).
+
 ## Architecture
 
 The module is intentionally thin — the behaviour lives in two well-tested
@@ -236,8 +260,8 @@ token (a leading letter, then word chars plus `:` `.` `-`), so built-ins like
 `{env:HOME}` and `{date}` count while a YAML flow map (`{ a: 1 }`) does not.
 
 **Status ladder (§9 item 6).** The managed `status` field carries a help hint
-(keyed `status-ladder-hint`, text `kStatusLadderHelp`) that names the maturity
-ladder `tom_package_scanner` assigns — `not_started → works → published →
+(keyed `status-ladder-hint`, text `content.field.statusLadderText`) that
+names the maturity ladder `tom_package_scanner` assigns — `not_started → works → published →
 released` — directly under the value, so the reader sees in place what each
 status means. A package reaches `released` when it carries a **`release.md`**
 marker in its package directory (formerly `RELEASED.md`; the same file also

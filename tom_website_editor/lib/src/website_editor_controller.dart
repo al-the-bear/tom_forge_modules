@@ -15,10 +15,16 @@ typedef WebsiteConfigReader = Future<String> Function();
 /// the config panel can rebuild. On an invalid reload the last-good registry is
 /// kept and the new issues are exposed for display.
 class WebsiteEditorController extends ChangeNotifier {
-  WebsiteEditorController({required WebsiteConfigReader configReader})
-      : _configReader = configReader;
+  WebsiteEditorController({
+    required WebsiteConfigReader configReader,
+    this.configSource = 'tom.website-editor.yaml',
+  }) : _configReader = configReader;
 
   final WebsiteConfigReader _configReader;
+
+  /// The name of the configuration source, the location an issue about
+  /// reading it is reported at.
+  final String configSource;
 
   WebsiteRegistry? _registry;
   List<ConfigIssue> _issues = const [];
@@ -100,10 +106,8 @@ class WebsiteEditorController extends ChangeNotifier {
   }
 
   /// Builds the error issue surfaced when the config source cannot be read.
-  ConfigIssue _readFailureIssue(Object error) => ConfigIssue(
-        path: '(config source)',
-        message: 'failed to read configuration source: $error',
-      );
+  ConfigIssue _readFailureIssue(Object error) =>
+      ConfigIssue.unreadable(configSource, error);
 
   /// Makes the website with [id] active and notifies listeners.
   ///

@@ -5,6 +5,9 @@
 // the typed-suffix inline-editor routing.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show ForgeTextScope, TomAuthState;
 import 'package:tom_website_editor/tom_website_editor.dart';
 
 const _config = '''
@@ -1288,14 +1291,51 @@ detailedComponents: [button]
     // The ladder hint is shown inline under the status field.
     expect(find.byKey(const ValueKey('status-ladder-hint')), findsOneWidget);
     // Its text names the release.md marker and the maturity ladder.
-    expect(kStatusLadderHelp, contains('release.md'));
-    expect(kStatusLadderHelp, isNot(contains('RELEASED.md')));
-    expect(kStatusLadderHelp, contains('released'));
-    expect(find.text(kStatusLadderHelp), findsOneWidget);
+    final help =
+        ForgeTextScope().text('content.field.statusLadderText.label');
+    expect(help, contains('release.md'));
+    expect(help, isNot(contains('RELEASED.md')));
+    expect(help, contains('released'));
+    expect(find.text(help), findsOneWidget);
     // The same text is the hint's tooltip (visible on hover too).
     final tooltip = tester.widget<Tooltip>(find.descendant(
         of: find.byKey(const ValueKey('status-ladder-hint')),
         matching: find.byType(Tooltip)));
     expect(tooltip.message, contains('release.md'));
+  });
+
+  // ui_authorization.md section 3: the view's elements graded in the scope
+  // the package is mounted at.
+  testWidgets('TWE-BROWSE-AUTH: none hides an element, disabled shows it '
+      'without acting, read shows the value without choosing', (tester) async {
+    const scope = 'tom_website_editor';
+    await withAuthGrades(const {
+      '$scope.content.attributeNameSearchField': TomAuthState.none,
+      '$scope.content.filterSearchField': TomAuthState.disabled,
+      '$scope.content.site.featuredSelect': TomAuthState.read,
+    }, () async {
+      final (controller, _) = await _loadedSiteConfig();
+      final view = runInScopePath(
+        scope,
+        () => WebsiteContentBrowser(controller: controller),
+      );
+      await _pumpTall(tester, view);
+
+      expect(find.byKey(const ValueKey('attr-name-search')), findsNothing);
+      expect(find.byKey(const ValueKey('attr-value-search')), findsOneWidget);
+
+      final filter = tester.widget<TextField>(
+        find.byKey(const ValueKey('tree-filter')),
+      );
+      expect(filter.enabled, isFalse);
+
+      await tester.tap(find.text('site.yaml'));
+      await tester.pumpAndSettle();
+      final featured = tester.widget<DropdownButton<String?>>(
+        find.byKey(const ValueKey('site-featured-dropdown')),
+      );
+      expect(featured.onChanged, isNull);
+      expect(find.text('Home featured component'), findsOneWidget);
+    });
   });
 }

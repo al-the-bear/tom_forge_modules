@@ -6,6 +6,7 @@ import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 
 import 'website_editor_controller.dart';
+import 'website_texts.dart';
 
 /// The website editor's settings (§9.2) as a configuration description: the
 /// active website (which drives every other view), *Edit configuration* and
@@ -35,9 +36,6 @@ abstract final class WebsiteEditorConfiguration {
   /// The status of the last load.
   static const statusProvider = 'tom_website_editor.status';
 
-  static ForgeText _text(String id, String fallback) =>
-      ForgeText('tom_website_editor.config.$id', fallback);
-
   /// The active website.
   static final activeWebsite = ForgeChoiceSetting(
     id: 'activeWebsite',
@@ -45,32 +43,37 @@ abstract final class WebsiteEditorConfiguration {
       WebsiteSelectionBinding.activeWebsiteKey,
       binding: WebsiteSelectionBinding.bindingId,
     ),
-    label: _text('activeWebsite', 'Active website'),
-    help: _text(
-      'activeWebsite.help',
-      'The website every other view of the website editor works on.',
+    label: const ForgeText.id(
+      'configuration.tomWebsiteEditorPanel.activeWebsiteSelect.label',
+    ),
+    help: const ForgeText.id(
+      'configuration.tomWebsiteEditorPanel.activeWebsiteSelect.helper',
     ),
     defaultValue: '',
     allowNone: true,
-    noneLabel: _text('activeWebsite.none', 'No website loaded'),
+    noneLabel: const ForgeText.id(
+      'configuration.tomWebsiteEditorPanel.activeWebsiteSelect.noneOption.label',
+    ),
     choicesProvider: websitesProvider,
   );
 
   /// *Edit configuration*: `tom.website-editor.yaml` in its editor.
   static final editConfiguration = ForgeActionSetting(
     id: 'editConfiguration',
-    label: _text('editConfiguration', 'Configuration file'),
+    label: const ForgeText.id(
+      'configuration.tomWebsiteEditorPanel.editConfigurationButton.label',
+    ),
     action: editAction,
   );
 
   /// *Reload configuration*.
   static final reloadConfiguration = ForgeActionSetting(
     id: 'reloadConfiguration',
-    label: _text('reloadConfiguration', 'Reload'),
-    help: _text(
-      'reloadConfiguration.help',
-      'Reads the configuration file again; an invalid file keeps the last '
-          'valid configuration.',
+    label: const ForgeText.id(
+      'configuration.tomWebsiteEditorPanel.reloadConfigurationButton.label',
+    ),
+    help: const ForgeText.id(
+      'configuration.tomWebsiteEditorPanel.reloadConfigurationButton.tooltip',
     ),
     action: reloadAction,
   );
@@ -78,18 +81,22 @@ abstract final class WebsiteEditorConfiguration {
   /// The state of the last load, with its issues.
   static final status = ForgeStatusSetting(
     id: 'status',
-    label: _text('status', 'Configuration'),
+    label: const ForgeText.id(
+      'configuration.tomWebsiteEditorPanel.statusField.label',
+    ),
     status: statusProvider,
   );
 
   /// The description.
   static final description = ForgeConfigurationDescription(
     id: descriptionId,
-    title: _text('description', 'Website Editor'),
+    title: const ForgeText.id('configuration.tomWebsiteEditorPanel.title'),
     sections: [
       ForgeSettingsSection(
         id: sectionId,
-        title: _text('title', 'Website Editor'),
+        title: const ForgeText.id(
+          'configuration.tomWebsiteEditorPanel.websiteEditorSection.title',
+        ),
         icon: ForgeIconRef(Icons.public.codePoint),
         order: 120,
         settings: [
@@ -105,9 +112,11 @@ abstract final class WebsiteEditorConfiguration {
   /// The hooks over the controller [controllerOf] answers (null before the
   /// module is activated, and asked again each time, so a controller made
   /// later is found); [onEditConfiguration] opens the configuration file
-  /// (null: *Edit configuration* is disabled).
+  /// (null: *Edit configuration* is disabled). [texts] is the module's text
+  /// scope, which words the status's issues.
   static ForgeSettingHooks hooks(
     WebsiteEditorController? Function() controllerOf, {
+    required ForgeTextResolver texts,
     void Function()? onEditConfiguration,
   }) => ForgeSettingHooks(
     choices: [
@@ -127,7 +136,7 @@ abstract final class WebsiteEditorConfiguration {
     actions: [
       ForgeCallbackAction(
         id: editAction,
-        label: _text('editConfiguration.button', 'Edit configuration'),
+        label: const ForgeText.id('actions.editConfigurationAction.label'),
         icon: ForgeIconRef(Icons.edit_note.codePoint),
         enabledWhen: (_) =>
             onEditConfiguration != null && controllerOf() != null,
@@ -138,7 +147,7 @@ abstract final class WebsiteEditorConfiguration {
       ),
       ForgeCallbackAction(
         id: reloadAction,
-        label: _text('reloadConfiguration.button', 'Reload configuration'),
+        label: const ForgeText.id('actions.reloadConfigurationAction.label'),
         icon: ForgeIconRef(Icons.refresh.codePoint),
         enabledWhen: (_) {
           final controller = controllerOf();
@@ -152,11 +161,8 @@ abstract final class WebsiteEditorConfiguration {
           final applied = await controller.reload();
           return applied
               ? const ForgeActionResult.success(refresh: true)
-              : ForgeActionResult.failure(
-                  _text(
-                    'reloadConfiguration.failed',
-                    'The configuration was not applied; see its issues.',
-                  ),
+              : const ForgeActionResult.failure(
+                  ForgeText.id('configuration.status.notAppliedMessage.text'),
                   refresh: true,
                 );
         },
@@ -165,21 +171,25 @@ abstract final class WebsiteEditorConfiguration {
     statuses: [
       ForgeCallbackStatusProvider(
         id: statusProvider,
-        onCurrent: (_) async => statusOf(controllerOf()),
-        onWatch: (_) =>
-            _changesOf(controllerOf).map((_) => statusOf(controllerOf())),
+        onCurrent: (_) async => statusOf(controllerOf(), texts),
+        onWatch: (_) => _changesOf(
+          controllerOf,
+        ).map((_) => statusOf(controllerOf(), texts)),
       ),
     ],
   );
 
-  static final _notLoaded = _text(
-    'status.notLoaded',
-    'No valid configuration loaded.',
+  static const _notLoaded = ForgeText.id(
+    'configuration.status.notLoadedMessage.text',
   );
 
   /// The status of [controller]: loading, not loaded, or the websites
-  /// registered; the issues of the last load as items.
-  static ForgeStatusInfo statusOf(WebsiteEditorController? controller) {
+  /// registered; the issues of the last load as items, worded by [texts]
+  /// (the module's text scope, the core's messages below it).
+  static ForgeStatusInfo statusOf(
+    WebsiteEditorController? controller,
+    ForgeTextResolver texts,
+  ) {
     if (controller == null) return ForgeStatusInfo.unknown;
     final items = [
       for (final issue in controller.issues)
@@ -187,13 +197,21 @@ abstract final class WebsiteEditorConfiguration {
           level: issue.severity == ConfigSeverity.error
               ? ForgeStatusLevel.error
               : ForgeStatusLevel.warning,
-          text: '${issue.path}: ${issue.message}',
+          text: texts.resolve(
+            ForgeText.id(
+              'configuration.status.issueMessage.text',
+              params: {
+                'path': issue.path,
+                'message': websiteCoreForgeText(issue.text),
+              },
+            ),
+          ),
         ),
     ];
     if (controller.isLoading) {
       return ForgeStatusInfo(
         level: ForgeStatusLevel.busy,
-        message: _text('status.loading', 'Loading the configuration …'),
+        message: const ForgeText.id('configuration.status.loadingMessage.text'),
         items: items,
       );
     }
@@ -209,10 +227,10 @@ abstract final class WebsiteEditorConfiguration {
       level: items.any((i) => i.level == ForgeStatusLevel.error)
           ? ForgeStatusLevel.warning
           : ForgeStatusLevel.ok,
-      message: _text(
-        'status.loaded',
-        '{count} website(s) registered',
-      ).withParams({'count': count}),
+      message: ForgeText.id(
+        'configuration.status.registeredMessage.text',
+        params: {'count': count},
+      ),
       items: items,
     );
   }

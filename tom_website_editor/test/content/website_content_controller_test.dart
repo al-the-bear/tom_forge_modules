@@ -871,7 +871,8 @@ modules:
     test('surfaces an error and leaves the catalog empty', () async {
       final (controller, _) = await _loaded(_badConfig);
       expect(controller.error, isNotNull);
-      expect(controller.error, contains('nope'));
+      expect(controller.error?.id, 'placeholder.unknownMessage.text');
+      expect(controller.error?.params['name'], 'nope');
       expect(controller.components, isEmpty);
     });
   });

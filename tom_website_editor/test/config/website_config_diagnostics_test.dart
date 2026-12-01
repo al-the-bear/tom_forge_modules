@@ -6,13 +6,20 @@
 // (single source of truth) and flag unresolvable placeholders as warnings.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
 import 'package:tom_website_editor/tom_website_editor.dart';
 
 final _uri = Uri.parse('file:///ws/tom.website-editor.yaml');
 
 List<ForgeDiagnostic> _diags(String yaml,
         {Map<String, String> builtins = const {}}) =>
-    websiteConfigDiagnostics(yamlText: yaml, uri: _uri, builtins: builtins);
+    websiteConfigDiagnostics(
+      yamlText: yaml,
+      uri: _uri,
+      // The suites' texts are installed at the root (flutter_test_config).
+      texts: ForgeTextScope(),
+      builtins: builtins,
+    );
 
 void main() {
   group('websiteConfigDiagnostics — schema agreement', () {

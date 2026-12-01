@@ -1,7 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart'
+    show
+        TomAlertDialog,
+        TomFilledButton,
+        TomIconButton,
+        TomPopupMenuItem,
+        TomText,
+        TomTextButton,
+        TomTextField;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
+import '../website_texts.dart';
 import 'copy_naming.dart';
 import 'website_structure_controller.dart';
 import 'website_structure_node.dart';
@@ -22,7 +32,14 @@ import 'website_structure_node.dart';
 /// (created in `activate`, disposed in `deactivate`) — the view does not dispose
 /// it.
 class WebsiteStructureExplorer extends ForgeView {
-  WebsiteStructureExplorer({required this.controller, this.onOpenFile});
+  WebsiteStructureExplorer({
+    required this.controller,
+    this.onOpenFile,
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
+
+  /// The scope the explorer's texts are read under (the module's).
+  final ForgeTextScope textScope;
 
   /// Owns the structure tree, refresh, and copy-file creation.
   final WebsiteStructureController controller;
@@ -31,7 +48,8 @@ class WebsiteStructureExplorer extends ForgeView {
   /// so a tap on a file node routes it to the matching editor.
   final void Function(Uri uri)? onOpenFile;
 
-  final _title = ValueNotifier<String>('Structure');
+  late final _title =
+      ValueNotifier<String>(textScope.text('views.structureView.title'));
   final _titleExtension = ValueNotifier<String?>(null);
 
   @override
@@ -50,15 +68,27 @@ class WebsiteStructureExplorer extends ForgeView {
       );
 
   @override
-  Widget buildMain(BuildContext context) =>
-      _StructureExplorerBody(controller: controller, onOpenFile: onOpenFile);
+  Widget buildMain(BuildContext context) => websiteViewBody(
+        context,
+        _StructureExplorerBody(
+          controller: controller,
+          onOpenFile: onOpenFile,
+          textScope: textScope,
+        ),
+      );
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);
 }
 
 class _StructureExplorerBody extends StatefulWidget {
-  const _StructureExplorerBody({required this.controller, this.onOpenFile});
+  const _StructureExplorerBody({
+    required this.controller,
+    required this.textScope,
+    this.onOpenFile,
+  });
+
+  final ForgeTextScope textScope;
 
   final WebsiteStructureController controller;
   final void Function(Uri uri)? onOpenFile;
@@ -70,6 +100,8 @@ class _StructureExplorerBody extends StatefulWidget {
 class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
   StructureNode? _selection;
   String _query = '';
+
+  ForgeTextScope get textScope => widget.textScope;
 
   @override
   void initState() {
@@ -97,13 +129,12 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (!controller.isEnabled) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'This website has no "content:" block — the structure explorer is '
-            'disabled. Add a content section to tom.website-editor.yaml to '
-            'browse its content/ tree.',
+          padding: const EdgeInsets.all(24),
+          child: TomText(
+            tomId: 'structure.disabledText',
+            scope: textScope.scope,
             textAlign: TextAlign.center,
           ),
         ),
@@ -114,7 +145,11 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (error != null) _buildErrorBanner(context, error),
+        if (error != null)
+          _buildErrorBanner(
+            context,
+            textScope.resolve(websiteCoreForgeText(error)),
+          ),
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -151,17 +186,23 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
   Widget _buildTreePane(BuildContext context) {
     final allNodes = widget.controller.nodes;
     final nodes = filterStructureNodes(allNodes, _query);
+    final filterGrade = websiteElementGrade(
+      context,
+      textScope,
+      'structure.filterSearchField',
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
+        if (filterGrade.isVisible) Padding(
           padding: const EdgeInsets.all(8),
           child: TextField(
-            decoration: const InputDecoration(
+            enabled: filterGrade.isInteractive,
+            decoration: InputDecoration(
               isDense: true,
-              prefixIcon: Icon(Icons.search, size: 18),
-              hintText: 'Filter files',
-              border: OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.search, size: 18),
+              hintText: textScope.text('structure.filterSearchField.hint'),
+              border: const OutlineInputBorder(),
             ),
             onChanged: (value) => setState(() => _query = value),
           ),
@@ -174,10 +215,14 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
   Widget _buildTreeList(BuildContext context, List<StructureNode> allNodes,
       List<StructureNode> nodes) {
     if (allNodes.isEmpty) {
-      return const Center(child: Text('No content found.'));
+      return Center(
+        child: TomText(tomId: 'structure.noContentText', scope: textScope.scope),
+      );
     }
     if (nodes.isEmpty) {
-      return const Center(child: Text('No files match the filter.'));
+      return Center(
+        child: TomText(tomId: 'structure.noMatchText', scope: textScope.scope),
+      );
     }
     return ListView(
       children: [for (final node in nodes) _buildNode(context, node)],
@@ -208,9 +253,14 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
         children: [
           Expanded(child: Text(node.label)),
           if (node.uri != null)
-            IconButton(
+            TomIconButton(
+              tomId: 'structure.newFileIconButton',
+              scope: textScope.scope,
               icon: const Icon(Icons.add, size: 16),
-              tooltip: 'New file in ${node.label}',
+              tooltip: textScope.text(
+                'structure.newFileIconButton.tooltip',
+                params: {'folder': node.label},
+              ),
               visualDensity: VisualDensity.compact,
               onPressed: () => _createIn(context, node),
             ),
@@ -223,16 +273,34 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
 
   Widget? _fileActions(BuildContext context, StructureNode node) {
     if (node.uri == null) return null;
+    final scope = textScope.scope;
+    final grade = websiteElementGrade(
+      context,
+      textScope,
+      'structure.fileActionsIconButton',
+    );
+    if (!grade.isVisible) return null;
     return PopupMenuButton<String>(
+      enabled: grade.isInteractive,
       icon: const Icon(Icons.more_vert, size: 16),
-      tooltip: 'File actions',
+      tooltip: textScope.text('structure.fileActionsIconButton.tooltip'),
       onSelected: (value) {
         if (value == 'rename') _renameFile(context, node);
         if (value == 'delete') _deleteFile(context, node);
       },
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 'rename', child: Text('Rename')),
-        PopupMenuItem(value: 'delete', child: Text('Delete')),
+      itemBuilder: (_) => [
+        TomPopupMenuItem(
+          tomId: 'structure.renameMenuItem',
+          scope: scope,
+          value: 'rename',
+          child: TomText(tomId: 'structure.renameMenuItem', scope: scope),
+        ),
+        TomPopupMenuItem(
+          tomId: 'structure.deleteMenuItem',
+          scope: scope,
+          value: 'delete',
+          child: TomText(tomId: 'structure.deleteMenuItem', scope: scope),
+        ),
       ],
     );
   }
@@ -246,12 +314,21 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
       await _createCopy(context, dir);
       return;
     }
-    final name = await _promptName(context, title: 'New file', initial: '');
+    final name = await _promptName(
+      context,
+      tomId: 'structure.newFileDialog',
+      initial: '',
+    );
     if (name == null || name.trim().isEmpty) return;
     try {
       await widget.controller.createFile(dir.uri!.resolve(name.trim()));
     } catch (e) {
-      _showError('Could not create file: $e');
+      _showError(
+        textScope.text(
+          'structure.createFailedMessage.text',
+          params: {'error': '$e'},
+        ),
+      );
     }
   }
 
@@ -259,7 +336,8 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
     final existing = copyGroup.children.map((n) => n.label).toSet();
     final result = await showDialog<_CopyCreateResult>(
       context: context,
-      builder: (_) => _CopyCreateDialog(existingLabels: existing),
+      builder: (_) =>
+          _CopyCreateDialog(existingLabels: existing, textScope: textScope),
     );
     if (result == null) return;
     try {
@@ -272,18 +350,36 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
         await widget.controller.createFile(copyGroup.uri!.resolve(name));
       }
     } catch (e) {
-      _showError('Could not create copy file: $e');
+      _showError(
+        textScope.text(
+          'structure.createCopyFailedMessage.text',
+          params: {'error': '$e'},
+        ),
+      );
     }
   }
 
   Future<void> _renameFile(BuildContext context, StructureNode node) async {
-    final name =
-        await _promptName(context, title: 'Rename file', initial: node.label);
+    final name = await _promptName(
+      context,
+      tomId: 'structure.renameFileDialog',
+      initial: node.label,
+    );
     if (name == null) return;
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed.contains('/')) {
+      _showError(textScope.text('structure.invalidNameMessage.text'));
+      return;
+    }
     try {
       await widget.controller.renameFile(node.uri!, name);
     } catch (e) {
-      _showError('Could not rename file: $e');
+      _showError(
+        textScope.text(
+          'structure.renameFailedMessage.text',
+          params: {'error': '$e'},
+        ),
+      );
     }
   }
 
@@ -292,31 +388,50 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
     try {
       await widget.controller.deleteFile(node.uri!);
     } catch (e) {
-      _showError('Could not delete file: $e');
+      _showError(
+        textScope.text(
+          'structure.deleteFailedMessage.text',
+          params: {'error': '$e'},
+        ),
+      );
     }
   }
 
+  /// Asks for a file name in the dialog [tomId] (its title is the
+  /// element's).
   Future<String?> _promptName(BuildContext context,
-      {required String title, required String initial}) {
+      {required String tomId, required String initial}) {
     return showDialog<String>(
       context: context,
-      builder: (_) => _NameDialog(title: title, initial: initial),
+      builder: (_) =>
+          _NameDialog(tomId: tomId, initial: initial, textScope: textScope),
     );
   }
 
   Future<bool> _confirmDelete(BuildContext context, String label) async {
+    final scope = textScope.scope;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete file'),
-        content: Text('Delete "$label"? This cannot be undone.'),
+      builder: (ctx) => TomAlertDialog(
+        tomId: 'structure.deleteFileDialog',
+        scope: scope,
+        content: TomText(
+          tomId: 'structure.deleteFileDialog.questionText',
+          scope: scope,
+          text: textScope.text(
+            'structure.deleteFileDialog.questionText.label',
+            params: {'file': label},
+          ),
+        ),
         actions: [
-          TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel')),
-          FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Delete')),
+          TomTextButton(
+              tomId: 'structure.deleteFileDialog.cancelButton',
+              scope: scope,
+              onPressed: () => Navigator.of(ctx).pop(false)),
+          TomFilledButton(
+              tomId: 'structure.deleteFileDialog.deleteButton',
+              scope: scope,
+              onPressed: () => Navigator.of(ctx).pop(true)),
         ],
       ),
     );
@@ -331,7 +446,9 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
   Widget _buildDetail(BuildContext context) {
     final node = _selection;
     if (node == null) {
-      return const Center(child: Text('Select a file to open it.'));
+      return Center(
+        child: TomText(tomId: 'structure.selectFileText', scope: textScope.scope),
+      );
     }
     final theme = Theme.of(context);
     return Padding(
@@ -341,8 +458,7 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
         children: [
           Text(node.label, style: theme.textTheme.titleMedium),
           const SizedBox(height: 4),
-          Text('Opens in ${_editorName(node.editorKind)}',
-              style: theme.textTheme.bodySmall),
+          Text(_opensIn(node.editorKind), style: theme.textTheme.bodySmall),
           if (node.uri != null) ...[
             const SizedBox(height: 8),
             SelectableText(node.uri!.path,
@@ -351,10 +467,11 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
             const SizedBox(height: 12),
             Align(
               alignment: Alignment.centerLeft,
-              child: FilledButton.icon(
+              child: TomFilledButton(
+                tomId: 'structure.openButton',
+                scope: textScope.scope,
                 onPressed: _canOpen ? () => _open(node.uri!) : null,
                 icon: const Icon(Icons.open_in_new, size: 16),
-                label: const Text('Open in editor'),
               ),
             ),
           ],
@@ -373,10 +490,12 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
           },
       };
 
-  static String _editorName(FileEditorKind? kind) => switch (kind) {
-        FileEditorKind.yaml => 'the YAML editor',
-        FileEditorKind.markdown => 'the Markdown editor',
-        _ => 'a read-only viewer',
+  /// Where a file of [kind] opens, as the detail pane says it.
+  String _opensIn(FileEditorKind? kind) => switch (kind) {
+        FileEditorKind.yaml => textScope.text('structure.opensInYamlText.label'),
+        FileEditorKind.markdown =>
+          textScope.text('structure.opensInMarkdownText.label'),
+        _ => textScope.text('structure.opensInViewerText.label'),
       };
 }
 
@@ -384,9 +503,18 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
 /// disposed only after the dialog route is fully removed (avoids using a
 /// disposed controller during the dialog's exit animation).
 class _NameDialog extends StatefulWidget {
-  const _NameDialog({required this.title, required this.initial});
+  const _NameDialog({
+    required this.tomId,
+    required this.initial,
+    required this.textScope,
+  });
 
-  final String title;
+  /// The dialog's element (its title).
+  final String tomId;
+
+  /// The scope the dialog's texts are read under (the module's).
+  final ForgeTextScope textScope;
+
   final String initial;
 
   @override
@@ -404,23 +532,30 @@ class _NameDialogState extends State<_NameDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.title),
-        content: TextField(
-          controller: _field,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'File name'),
-          onSubmitted: (value) => Navigator.of(context).pop(value),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel')),
-          FilledButton(
-              onPressed: () => Navigator.of(context).pop(_field.text),
-              child: const Text('OK')),
-        ],
-      );
+  Widget build(BuildContext context) {
+    final scope = widget.textScope.scope;
+    return TomAlertDialog(
+      tomId: widget.tomId,
+      scope: scope,
+      content: TomTextField(
+        tomId: 'structure.fileNameField',
+        scope: scope,
+        controller: _field,
+        autofocus: true,
+        onSubmitted: (value) => Navigator.of(context).pop(value),
+      ),
+      actions: [
+        TomTextButton(
+            tomId: 'structure.cancelButton',
+            scope: scope,
+            onPressed: () => Navigator.of(context).pop()),
+        TomFilledButton(
+            tomId: 'structure.okButton',
+            scope: scope,
+            onPressed: () => Navigator.of(context).pop(_field.text)),
+      ],
+    );
+  }
 }
 
 /// The outcome of [_CopyCreateDialog]: either a site-level copy [kind] to create
@@ -437,11 +572,17 @@ class _CopyCreateResult {
 /// as one-tap quick-creates (disabled when they already exist), plus a free-form
 /// name field for per-entity and other copy files.
 class _CopyCreateDialog extends StatefulWidget {
-  const _CopyCreateDialog({required this.existingLabels});
+  const _CopyCreateDialog({
+    required this.existingLabels,
+    required this.textScope,
+  });
 
   /// Labels already present in the copy group (e.g. `home`, `news`), used to
   /// disable a quick-create chip for a file that already exists.
   final Set<String> existingLabels;
+
+  /// The scope the dialog's texts are read under (the module's).
+  final ForgeTextScope textScope;
 
   @override
   State<_CopyCreateDialog> createState() => _CopyCreateDialogState();
@@ -459,13 +600,19 @@ class _CopyCreateDialogState extends State<_CopyCreateDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
-      title: const Text('New copy file'),
+    final scope = widget.textScope.scope;
+    return TomAlertDialog(
+      tomId: 'structure.newCopyFileDialog',
+      scope: scope,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Site-level copy', style: theme.textTheme.labelLarge),
+          TomText(
+            tomId: 'structure.newCopyFileDialog.siteLevelText',
+            scope: scope,
+            style: theme.textTheme.labelLarge,
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -483,24 +630,31 @@ class _CopyCreateDialogState extends State<_CopyCreateDialog> {
             ],
           ),
           const SizedBox(height: 16),
-          Text('Custom name', style: theme.textTheme.labelLarge),
+          TomText(
+            tomId: 'structure.newCopyFileDialog.customNameText',
+            scope: scope,
+            style: theme.textTheme.labelLarge,
+          ),
           const SizedBox(height: 8),
-          TextField(
+          TomTextField(
+            tomId: 'structure.fileNameField',
+            scope: scope,
             controller: _field,
-            decoration: const InputDecoration(labelText: 'File name'),
             onSubmitted: (value) =>
                 Navigator.of(context).pop(_CopyCreateResult.named(value)),
           ),
         ],
       ),
       actions: [
-        TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel')),
-        FilledButton(
+        TomTextButton(
+            tomId: 'structure.cancelButton',
+            scope: scope,
+            onPressed: () => Navigator.of(context).pop()),
+        TomFilledButton(
+            tomId: 'structure.okButton',
+            scope: scope,
             onPressed: () =>
-                Navigator.of(context).pop(_CopyCreateResult.named(_field.text)),
-            child: const Text('OK')),
+                Navigator.of(context).pop(_CopyCreateResult.named(_field.text))),
       ],
     );
   }

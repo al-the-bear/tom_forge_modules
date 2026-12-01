@@ -18,6 +18,7 @@ import 'website_editor_controller.dart';
 import 'website_process_runner.dart';
 import 'website_preview_controller.dart';
 import 'website_preview_view.dart';
+import 'website_texts.dart';
 
 /// Forge module that loads `tom.website-editor.yaml` and describes the
 /// website selection, the configuration file's actions and its load status
@@ -32,6 +33,13 @@ import 'website_preview_view.dart';
 /// The preview view (§9.3), control view (§9.4), content/structure browsers
 /// (§6a/§6b), and the dedicated [WebsiteConfigEditor] (§6) are all contributed
 /// here on the shared [controller].
+///
+/// Its texts are `tom_website_editor`'s, read under the scope the module was
+/// constructed in ([textScope]): an application constructs it inside the
+/// scope it mounts the package at (`forgeInScope('tom_website_editor',
+/// WebsiteEditorModule.new)`) and mounts the core's texts below it
+/// ([websiteCoreScope]). The controllers and views made in [activate] get
+/// that scope, wherever the host activates the module.
 class WebsiteEditorModule extends ForgeModule
     implements ForgeModuleExtrasProvider {
   WebsiteEditorModule({
@@ -90,7 +98,7 @@ class WebsiteEditorModule extends ForgeModule
   WebsiteStructureExplorer? get structureView => _structureView;
 
   @override
-  String get displayName => 'Website Editor';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeShellApi shell) {
@@ -99,6 +107,7 @@ class WebsiteEditorModule extends ForgeModule
     _configUri = configUri;
     final controller = WebsiteEditorController(
       configReader: () => shell.fileSystem.readText(configUri),
+      configSource: configFileName,
     );
     _controller = controller;
     // §6 config editor: built on ForgeYamlEditor, self-loads the on-disk config,
@@ -107,6 +116,7 @@ class WebsiteEditorModule extends ForgeModule
     final configEditor = WebsiteConfigEditor(
       controller: YamlEditorController(uri: configUri),
       module: this,
+      textScope: textScope,
       configFileName: configFileName,
       onSaveReload: controller.reload,
       configReader: () => shell.fileSystem.readText(configUri),
@@ -120,7 +130,10 @@ class WebsiteEditorModule extends ForgeModule
     _pushConfigDiagnostics();
     final previewController = WebsitePreviewController(editor: controller);
     _previewController = previewController;
-    _previewView = WebsitePreviewView(controller: previewController);
+    _previewView = WebsitePreviewView(
+      controller: previewController,
+      textScope: textScope,
+    );
     final controlController = WebsiteControlController(
       editor: controller,
       runner: _runner,
@@ -131,9 +144,13 @@ class WebsiteEditorModule extends ForgeModule
       // structure explorer from disk so they reflect what the generator wrote
       // (§5) — no manual reload needed.
       onContentRegenerated: _refreshContentTrees,
+      textScope: textScope,
     );
     _controlController = controlController;
-    _controlView = WebsiteControlView(controller: controlController);
+    _controlView = WebsiteControlView(
+      controller: controlController,
+      textScope: textScope,
+    );
     final contentController = WebsiteContentController(
       editor: controller,
       fileSystem: ForgeContentFs(shell.fileSystem),
@@ -142,6 +159,7 @@ class WebsiteEditorModule extends ForgeModule
     _contentView = WebsiteContentBrowser(
       controller: contentController,
       onOpenFile: _openFile,
+      textScope: textScope,
     );
     final structureController = WebsiteStructureController(
       editor: controller,
@@ -151,7 +169,18 @@ class WebsiteEditorModule extends ForgeModule
     _structureView = WebsiteStructureExplorer(
       controller: structureController,
       onOpenFile: _openFile,
+      textScope: textScope,
     );
+    // Every view is graded in the module's scope wherever a host draws it
+    // (`forgeViewBody`): the host places them itself, without placement hints.
+    for (final (view, authId) in [
+      (_previewView!, 'views.previewView'),
+      (_controlView!, 'views.controlView'),
+      (_contentView!, 'views.contentView'),
+      (_structureView!, 'views.structureView'),
+    ]) {
+      forgeBindViewAuth(view, textScope, authId);
+    }
     unawaited(controller.load());
   }
 
@@ -245,6 +274,7 @@ class WebsiteEditorModule extends ForgeModule
     ForgeConfigurationHooksExtra(
       WebsiteEditorConfiguration.hooks(
         () => _controller,
+        texts: textScope,
         onEditConfiguration: _openConfigEditor,
       ),
     ),

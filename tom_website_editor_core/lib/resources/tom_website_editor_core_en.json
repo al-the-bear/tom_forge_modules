@@ -1,0 +1,77 @@
+{
+  "tom_website_editor_core": {
+    "config": {
+      "invalidYamlMessage": {
+        "text": "invalid YAML: ${error}"
+      },
+      "unreadableMessage": {
+        "text": "failed to read configuration source: ${error}"
+      },
+      "expectedStringMessage": {
+        "text": "expected a string, got ${type}"
+      },
+      "expectedIntegerMessage": {
+        "text": "expected an integer, got ${type}"
+      },
+      "expectedListMessage": {
+        "text": "expected a list, got ${type}"
+      },
+      "expectedMapMessage": {
+        "text": "expected a map, got ${type}"
+      },
+      "constantMessage": {
+        "text": "must be ${value}"
+      },
+      "itemCountMessage": {
+        "one": "1 item",
+        "other": "${count} items"
+      },
+      "minItemsMessage": {
+        "text": "must contain at least @{..itemCountMessage.${count|plural}}"
+      },
+      "missingKeyMessage": {
+        "text": "missing required key \"${key}\""
+      },
+      "unknownKeyMessage": {
+        "text": "unknown key \"${key}\""
+      },
+      "duplicateIdMessage": {
+        "text": "duplicate website id \"${id}\""
+      }
+    },
+    "site": {
+      "notMappingMessage": {
+        "text": "site.yaml must be a YAML mapping"
+      },
+      "homeNotMappingMessage": {
+        "text": "home must be a mapping of home-page fields"
+      },
+      "detailedComponentsNotListMessage": {
+        "text": "detailedComponents must be a list of component ids"
+      },
+      "unknownDetailedComponentMessage": {
+        "text": "detailedComponents references unknown component \"${id}\""
+      },
+      "featuredNotIdMessage": {
+        "text": "featured must be a component id"
+      },
+      "unknownFeaturedMessage": {
+        "text": "featured references unknown component \"${id}\""
+      }
+    },
+    "placeholder": {
+      "maxDepthMessage": {
+        "text": "max expansion depth (${maxDepth}) exceeded"
+      },
+      "cycleMessage": {
+        "text": "placeholder resolution cycle detected at \"${name}\""
+      },
+      "unknownMessage": {
+        "text": "unknown placeholder \"${name}\""
+      },
+      "environmentUnsetMessage": {
+        "text": "environment variable \"${variable}\" is not set"
+      }
+    }
+  }
+}

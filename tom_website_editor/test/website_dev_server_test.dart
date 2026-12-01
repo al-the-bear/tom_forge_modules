@@ -163,8 +163,8 @@ void main() {
       expect(controller.isServerRunning, isFalse);
       expect(
         controller.log.any((e) =>
-            e.message.toLowerCase().contains('dev server') &&
-            e.message.contains('1')),
+            controller.messageOf(e).toLowerCase().contains('dev server') &&
+            controller.messageOf(e).contains('1')),
         isTrue,
       );
     });
@@ -217,12 +217,12 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(
         controller.log.any((e) =>
-            e.level == WebsiteLogLevel.info && e.message == 'serving at 8080'),
+            e.level == WebsiteLogLevel.info && controller.messageOf(e) == 'serving at 8080'),
         isTrue,
       );
       expect(
         controller.log.any((e) =>
-            e.level == WebsiteLogLevel.warning && e.message == 'minor warning'),
+            e.level == WebsiteLogLevel.warning && controller.messageOf(e) == 'minor warning'),
         isTrue,
       );
       await controller.stopServer();

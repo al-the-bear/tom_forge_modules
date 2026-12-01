@@ -48,7 +48,11 @@ void main() {
     controller = WebsiteEditorController(configReader: reader.read);
     await controller.load();
     edited = 0;
-    hooks = _W.hooks(() => controller, onEditConfiguration: () => edited++);
+    hooks = _W.hooks(
+      () => controller,
+      texts: ForgeTextScope(),
+      onEditConfiguration: () => edited++,
+    );
     values = ForgeConfigurationValues(
       ForgeMemoryStateStore(),
       descriptions: [_W.description],
@@ -69,7 +73,12 @@ void main() {
   });
 
   test('the description is sound with its hooks', () {
-    expect(_W.description.problems(hooks: _W.hooks(() => null)), isEmpty);
+    expect(
+      _W.description.problems(
+        hooks: _W.hooks(() => null, texts: ForgeTextScope()),
+      ),
+      isEmpty,
+    );
   });
 
   test('TWE-CONFIG-01: the websites are the choices, the active one is the '
@@ -130,7 +139,10 @@ websites:
     await start(_invalid);
     info = await hooks.status(_W.statusProvider)!.current(contextOf(_W.status));
     expect(info.level, ForgeStatusLevel.error);
-    expect(info.message?.fallback, 'No valid configuration loaded.');
+    expect(
+      ForgeTextScope().resolve(info.message!),
+      'No valid configuration loaded.',
+    );
     expect(info.items, isNotEmpty);
     expect(values.valueOf(_W.activeWebsite), '');
   });

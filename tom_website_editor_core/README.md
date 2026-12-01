@@ -21,6 +21,16 @@ This package implements **step 1** of the implementation plan in
 
 Loading never throws on malformed input: YAML parse errors and validation
 violations are returned as `ConfigIssue`s so the editor can render them.
+
+**Messages.** The core is pure Dart and resolves no text: a `ConfigIssue`
+and a `PlaceholderException` carry a `WebsiteCoreText`, an id of
+`lib/resources/tom_website_editor_core_en.json` with its parameters, which
+the editor resolves under the scope it mounts this package at
+(`tom_website_editor` mounts it below its own scope). A
+`PlaceholderException` keeps an English developer `message` for logs, which
+is never shown to the user. The package has no element to declare: its
+`lib/resources/tom_website_editor_core_auth.json` is empty, and
+`test/auth_coverage_test.dart` keeps it so.
 `ConfigLoadResult.isValid` is `true` only when there are no error-severity
 issues (and `config` is non-null).
 

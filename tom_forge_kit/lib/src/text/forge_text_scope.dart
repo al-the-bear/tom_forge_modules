@@ -56,7 +56,14 @@ class ForgeTextScope implements ForgeTextResolver {
   /// Parameters are filled, a [ForgeText] parameter resolved the same way.
   @override
   String resolve(ForgeText text) {
-    if (text.isLiteral) return _fill(text.fallback ?? '', text.params);
+    // A literal is a runtime text (a file's name, a process's output): shown
+    // as it came, never read as a template, since it may hold the text
+    // language's markers. Only a literal given parameters (`withParams`) is
+    // filled.
+    if (text.isLiteral) {
+      final literal = text.fallback ?? '';
+      return text.params.isEmpty ? literal : _fill(literal, text.params);
+    }
     final scoped = forgeTextLookup(pathOf(text.key));
     final found = scoped ?? (path.isEmpty ? null : forgeTextLookup(text.key));
     return _fill(

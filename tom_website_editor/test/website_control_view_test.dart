@@ -6,6 +6,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show TomAuthState;
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_website_editor/tom_website_editor.dart';
 
 const _config = '''
@@ -273,5 +275,39 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Stop dev server'));
     await tester.pumpAndSettle();
     expect(controller.isServerRunning, isFalse);
+  });
+
+  // ui_authorization.md section 3: the view's elements graded in the scope
+  // the package is mounted at.
+  testWidgets('TWE-CTRLV-AUTH: none hides an element, disabled shows it '
+      'without acting, read shows the value without choosing', (tester) async {
+    const scope = 'tom_website_editor';
+    await withAuthGrades(const {
+      '$scope.control.clearLogIconButton': TomAuthState.none,
+      '$scope.control.buildButton': TomAuthState.disabled,
+      '$scope.control.websiteSelect': TomAuthState.read,
+    }, () async {
+      final runner = _FakeRunner();
+      final controller = await _loadedController(runner);
+      final view = runInScopePath(
+        scope,
+        () => WebsiteControlView(controller: controller),
+      );
+      await _pump(tester, view);
+
+      expect(find.byTooltip('Clear log'), findsNothing);
+      expect(find.byTooltip('Copy log'), findsOneWidget);
+
+      expect(find.text('Build'), findsOneWidget);
+      await tester.tap(find.text('Build'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(runner.specs, isEmpty);
+
+      final picker = tester.widget<DropdownButton<String>>(
+        find.byType(DropdownButton<String>),
+      );
+      expect(picker.value, 'alpha');
+      expect(picker.onChanged, isNull);
+    });
   });
 }

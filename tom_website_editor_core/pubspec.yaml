@@ -17,6 +17,14 @@ dependencies:
 
 dev_dependencies:
   lints: ^6.0.0
+  # The coverage checks of lib/resources/ (test/i18n_coverage_test.dart,
+  # test/auth_coverage_test.dart) and the texts a test resolves.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
+  # TomTexts, which test/core_texts_test.dart reads the messages with as the
+  # editor does.
+  tom_core_kernel:
+    path: ../../core/tom_core_kernel
   # tool/schema_location.dart (the tool and the schema test).
   path: ^1.9.0
   test: ^1.25.6

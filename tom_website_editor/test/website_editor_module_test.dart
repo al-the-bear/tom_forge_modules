@@ -233,7 +233,7 @@ void main() {
       // The raw generator drift output is surfaced verbatim in the control log.
       expect(
         module.controlController!.log
-            .any((e) => e.message.contains('drift: 1 added')),
+            .any((e) => module.controlController!.messageOf(e).contains('drift: 1 added')),
         isTrue,
       );
     });

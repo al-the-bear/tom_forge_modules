@@ -3,9 +3,12 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomIconButton;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import 'website_preview_controller.dart';
+import 'website_select_dropdown.dart';
+import 'website_texts.dart';
 
 /// Builds the embedded preview surface for [url]. [reloadToken] changes on every
 /// [WebsitePreviewController.refresh]; the builder uses it as a key so the same
@@ -28,14 +31,20 @@ class WebsitePreviewView extends ForgeView {
   WebsitePreviewView({
     required this.controller,
     PreviewWebViewBuilder? webViewBuilder,
-  }) : _webViewBuilder = webViewBuilder ?? _defaultWebViewBuilder;
+    ForgeTextScope? textScope,
+  })  : textScope = textScope ?? ForgeTextScope(),
+        _webViewBuilder = webViewBuilder ?? _defaultWebViewBuilder;
+
+  /// The scope the view's texts are read under (the module's).
+  final ForgeTextScope textScope;
 
   /// Drives URL resolution, source toggle, refresh, and external open.
   final WebsitePreviewController controller;
 
   final PreviewWebViewBuilder _webViewBuilder;
 
-  final _title = ValueNotifier<String>('Preview');
+  late final _title =
+      ValueNotifier<String>(textScope.text('views.previewView.title'));
   final _titleExtension = ValueNotifier<String?>(null);
 
   @override
@@ -54,10 +63,14 @@ class WebsitePreviewView extends ForgeView {
       );
 
   @override
-  Widget buildMain(BuildContext context) => _PreviewContent(
-        controller: controller,
-        webViewBuilder: _webViewBuilder,
-        title: _title,
+  Widget buildMain(BuildContext context) => websiteViewBody(
+        context,
+        _PreviewContent(
+          controller: controller,
+          webViewBuilder: _webViewBuilder,
+          title: _title,
+          textScope: textScope,
+        ),
       );
 
   @override
@@ -67,7 +80,8 @@ class WebsitePreviewView extends ForgeView {
   List<ForgeAction> get headerActions => [
         ForgeAction(
           id: 'website-preview.refresh',
-          label: 'Reload preview',
+          title: const ForgeText.id('actions.reloadPreviewAction.label'),
+          textResolver: textScope,
           icon: Icons.refresh,
           execute: (_) async {
             controller.refresh();
@@ -78,7 +92,8 @@ class WebsitePreviewView extends ForgeView {
         ),
         ForgeAction(
           id: 'website-preview.open-external',
-          label: 'Open in external browser',
+          title: const ForgeText.id('actions.openExternalPreviewAction.label'),
+          textResolver: textScope,
           icon: Icons.open_in_browser,
           execute: (_) => controller.openInExternalBrowser(),
           isEnabled: () => controller.previewUrl != null,
@@ -94,17 +109,21 @@ class _PreviewContent extends StatefulWidget {
     required this.controller,
     required this.webViewBuilder,
     required this.title,
+    required this.textScope,
   });
 
   final WebsitePreviewController controller;
   final PreviewWebViewBuilder webViewBuilder;
   final ValueNotifier<String> title;
+  final ForgeTextScope textScope;
 
   @override
   State<_PreviewContent> createState() => _PreviewContentState();
 }
 
 class _PreviewContentState extends State<_PreviewContent> {
+  ForgeTextScope get textScope => widget.textScope;
+
   @override
   void initState() {
     super.initState();
@@ -126,7 +145,9 @@ class _PreviewContentState extends State<_PreviewContent> {
 
   void _syncTitle() {
     final id = widget.controller.activeWebsiteId;
-    widget.title.value = id == null ? 'Preview' : 'Preview: $id';
+    widget.title.value = id == null
+        ? textScope.text('views.previewView.title')
+        : textScope.text('preview.titleText.label', params: {'website': id});
   }
 
   @override
@@ -149,57 +170,72 @@ class _PreviewContentState extends State<_PreviewContent> {
       child: Row(
         children: [
           if (controller.websites.isNotEmpty)
-            DropdownButton<String>(
-              value: controller.activeWebsiteId,
-              isDense: true,
-              underline: const SizedBox.shrink(),
-              items: [
-                for (final website in controller.websites)
-                  DropdownMenuItem(
-                    value: website.id,
-                    child: Text(website.label ?? website.id),
-                  ),
-              ],
-              onChanged: (id) {
-                if (id != null) controller.selectWebsite(id);
-              },
+            WebsiteSelectDropdown(
+              textScope: textScope,
+              authId: 'preview.websiteSelect',
+              label: textScope.text('preview.websiteSelect.label'),
+              websites: controller.websites,
+              activeWebsiteId: controller.activeWebsiteId,
+              onSelected: controller.selectWebsite,
             ),
           const SizedBox(width: 12),
-          SegmentedButton<WebsitePreviewSource>(
-            segments: const [
-              ButtonSegment(
-                value: WebsitePreviewSource.devUrl,
-                label: Text('Dev'),
-              ),
-              ButtonSegment(
-                value: WebsitePreviewSource.builtIndex,
-                label: Text('Built'),
-              ),
-            ],
-            selected: {controller.source},
-            showSelectedIcon: false,
-            style: const ButtonStyle(
-              visualDensity: VisualDensity.compact,
-            ),
-            onSelectionChanged: (selection) =>
-                controller.setSource(selection.first),
-          ),
+          _buildSourceSelect(context),
           const Spacer(),
-          IconButton(
+          TomIconButton(
+            tomId: 'preview.reloadIconButton',
+            scope: textScope.scope,
             icon: const Icon(Icons.refresh, size: 18),
-            tooltip: 'Reload preview',
             onPressed:
                 controller.previewUrl == null ? null : controller.refresh,
           ),
-          IconButton(
+          TomIconButton(
+            tomId: 'preview.openExternalIconButton',
+            scope: textScope.scope,
             icon: const Icon(Icons.open_in_browser, size: 18),
-            tooltip: 'Open in external browser',
             onPressed: controller.previewUrl == null
                 ? null
                 : () => controller.openInExternalBrowser(),
           ),
         ],
       ),
+    );
+  }
+
+  /// The dev / built switch, graded as `preview.sourceSelect`: not built for
+  /// a user who may not see it, shown without switching for one who may only
+  /// read it.
+  Widget _buildSourceSelect(BuildContext context) {
+    final controller = widget.controller;
+    final grade = ForgeAuthGrade.narrow(
+      context,
+      textScope.auth('preview.sourceSelect'),
+    );
+    if (!grade.isVisible) return const SizedBox.shrink();
+    final select = SegmentedButton<WebsitePreviewSource>(
+      segments: [
+        ButtonSegment(
+          value: WebsitePreviewSource.devUrl,
+          label: Text(textScope.text('preview.sourceSelect.devOption.label')),
+        ),
+        ButtonSegment(
+          value: WebsitePreviewSource.builtIndex,
+          label: Text(textScope.text('preview.sourceSelect.builtOption.label')),
+        ),
+      ],
+      selected: {controller.source},
+      showSelectedIcon: false,
+      style: const ButtonStyle(
+        visualDensity: VisualDensity.compact,
+      ),
+      onSelectionChanged: grade.isInteractive
+          ? (selection) => controller.setSource(selection.first)
+          : null,
+    );
+    return Tooltip(
+      message: grade.isInteractive
+          ? textScope.text('preview.sourceSelect.label')
+          : forgeNotPermittedTooltip(),
+      child: select,
     );
   }
 
@@ -210,25 +246,33 @@ class _PreviewContentState extends State<_PreviewContent> {
     if (error != null) {
       return _PreviewMessage(
         icon: Icons.error_outline,
-        title: 'Cannot resolve preview URL',
-        detail: '${error.message}\nat ${error.location}',
+        title: textScope.text('preview.unresolvedText.label'),
+        detail: textScope.text(
+          'preview.unresolvedDetailText.label',
+          params: {
+            'reason': websiteCoreForgeText(error.text),
+            'location': error.location,
+          },
+        ),
         isError: true,
       );
     }
 
     final url = controller.previewUrl;
     if (url == null) {
-      final source = controller.source == WebsitePreviewSource.devUrl
-          ? 'dev server'
-          : 'built index';
       return _PreviewMessage(
         icon: Icons.public_off,
-        title: 'No preview available',
-        detail: 'The active website has no $source URL configured.',
+        title: textScope.text('preview.noPreviewText.label'),
+        detail: controller.source == WebsitePreviewSource.devUrl
+            ? textScope.text('preview.noDevUrlText.label')
+            : textScope.text('preview.noBuiltIndexText.label'),
       );
     }
 
-    return widget.webViewBuilder(context, url, controller.reloadToken);
+    return ForgeTextScopeWidget(
+      textScope: textScope,
+      child: widget.webViewBuilder(context, url, controller.reloadToken),
+    );
   }
 }
 
@@ -299,9 +343,11 @@ class _PreviewWebView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!_isSupported) {
+      // The view puts its scope above the web view.
+      final textScope = ForgeTextScopeWidget.of(context);
       return _PreviewMessage(
         icon: Icons.public_off,
-        title: 'Preview not supported on this platform',
+        title: textScope.text('preview.unsupportedText.label'),
         detail: url,
       );
     }

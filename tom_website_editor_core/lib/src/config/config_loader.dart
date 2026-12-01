@@ -1,6 +1,7 @@
 import 'package:tom_basics/utilities.dart' show tomYamlToPlain;
 import 'package:yaml/yaml.dart';
 
+import '../core_text.dart';
 import '../model/website_editor_config.dart';
 import 'config_issue.dart';
 import 'config_validator.dart';
@@ -37,7 +38,15 @@ ConfigLoadResult loadWebsiteEditorConfig(
   } on YamlException catch (error) {
     return ConfigLoadResult(
       config: null,
-      issues: [ConfigIssue(path: source, message: 'invalid YAML: ${error.message}')],
+      issues: [
+        ConfigIssue(
+          path: source,
+          text: WebsiteCoreText(
+            'config.invalidYamlMessage.text',
+            params: {'error': error.message},
+          ),
+        ),
+      ],
     );
   }
 

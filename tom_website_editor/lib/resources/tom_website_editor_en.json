@@ -1,0 +1,579 @@
+{
+  "tom_website_editor": {
+    "module": {
+      "nameText": {
+        "label": "Website Editor"
+      }
+    },
+    "views": {
+      "previewView": {
+        "title": "Preview"
+      },
+      "controlView": {
+        "title": "Control",
+        "empty": "No output yet."
+      },
+      "contentView": {
+        "title": "Content"
+      },
+      "structureView": {
+        "title": "Structure"
+      }
+    },
+    "editors": {
+      "websiteConfigEditor": {
+        "title": "Website Editor Config"
+      }
+    },
+    "actions": {
+      "editConfigurationAction": {
+        "label": "Edit configuration"
+      },
+      "reloadConfigurationAction": {
+        "label": "Reload configuration"
+      },
+      "reloadPreviewAction": {
+        "label": "Reload preview"
+      },
+      "openExternalPreviewAction": {
+        "label": "Open in external browser"
+      }
+    },
+    "configuration": {
+      "tomWebsiteEditorPanel": {
+        "title": "Website Editor",
+        "websiteEditorSection": {
+          "title": "Website Editor"
+        },
+        "activeWebsiteSelect": {
+          "label": "Active website",
+          "helper": "The website every other view of the website editor works on.",
+          "noneOption": {
+            "label": "No website loaded"
+          }
+        },
+        "statusField": {
+          "label": "Configuration"
+        },
+        "editConfigurationButton": {
+          "label": "Configuration file"
+        },
+        "reloadConfigurationButton": {
+          "label": "Reload",
+          "tooltip": "Reads the configuration file again; an invalid file keeps the last valid configuration."
+        }
+      },
+      "status": {
+        "notLoadedMessage": {
+          "text": "No valid configuration loaded."
+        },
+        "notAppliedMessage": {
+          "text": "The configuration was not applied; see its issues."
+        },
+        "loadingMessage": {
+          "text": "Loading the configuration …"
+        },
+        "websiteCountMessage": {
+          "one": "1 website",
+          "other": "${count} websites"
+        },
+        "registeredMessage": {
+          "text": "@{..websiteCountMessage.${count|plural}} registered"
+        },
+        "issueMessage": {
+          "text": "${path}: ${message}"
+        }
+      }
+    },
+    "control": {
+      "titleText": {
+        "label": "Control: ${website}"
+      },
+      "websiteSelect": {
+        "label": "Website"
+      },
+      "copyLogIconButton": {
+        "tooltip": "Copy log"
+      },
+      "clearLogIconButton": {
+        "tooltip": "Clear log"
+      },
+      "generateContentButton": {
+        "label": "Generate content"
+      },
+      "extractDesignButton": {
+        "label": "Extract design"
+      },
+      "generateAllButton": {
+        "label": "Generate all"
+      },
+      "statusReportButton": {
+        "label": "Status report"
+      },
+      "smokeButton": {
+        "label": "Smoke test"
+      },
+      "devServerButton": {
+        "label": "Start dev server"
+      },
+      "stopDevServerButton": {
+        "label": "Stop dev server"
+      },
+      "restartDevServerIconButton": {
+        "tooltip": "Restart dev server"
+      },
+      "buildButton": {
+        "label": "Build"
+      },
+      "openBrowserButton": {
+        "label": "Open in browser"
+      },
+      "customCommandButton": {
+        "label": "${command}"
+      },
+      "infoChip": {
+        "label": "Info"
+      },
+      "warningChip": {
+        "label": "Warning"
+      },
+      "errorChip": {
+        "label": "Error"
+      },
+      "serverRunningText": {
+        "label": "running"
+      },
+      "serverStoppedText": {
+        "label": "stopped"
+      },
+      "errorCountMessage": {
+        "one": "1 error",
+        "other": "${errors} errors"
+      },
+      "warningCountMessage": {
+        "one": "1 warning",
+        "other": "${warnings} warnings"
+      },
+      "statusMessage": {
+        "text": "${website}  ·  server: ${server}  ·  @{..errorCountMessage.${errors|plural}}  ·  @{..warningCountMessage.${warnings|plural}}%{if ${lastRun}}  ·  last run ${lastRun|time:'HH:mm:ss'}%{endif}"
+      },
+      "log": {
+        "buildLockMessage": {
+          "text": "Cannot run \"${command}\" while the dev server is running — both use build_runner and share one build lock. Stop the dev server first."
+        },
+        "commandMessage": {
+          "text": "$ ${command}  (cwd: ${directory})"
+        },
+        "serverStoppedMessage": {
+          "text": "dev server stopped (exit ${code})"
+        },
+        "notLoadedMessage": {
+          "text": "No website configuration is loaded."
+        },
+        "notConfiguredMessage": {
+          "text": "Command \"${command}\" is not configured for \"${website}\"."
+        },
+        "placeholderFailedMessage": {
+          "text": "Cannot run \"${command}\": ${reason}"
+        },
+        "completedMessage": {
+          "text": "✓ ${command} completed (exit 0)"
+        },
+        "failedMessage": {
+          "text": "✗ ${command} failed (exit 1)"
+        },
+        "usageErrorMessage": {
+          "text": "✗ ${command} usage/config error (exit 2)"
+        },
+        "exitedMessage": {
+          "text": "✗ ${command} exited with code ${code}"
+        }
+      }
+    },
+    "preview": {
+      "titleText": {
+        "label": "Preview: ${website}"
+      },
+      "websiteSelect": {
+        "label": "Website"
+      },
+      "sourceSelect": {
+        "label": "Preview source",
+        "devOption": {
+          "label": "Dev"
+        },
+        "builtOption": {
+          "label": "Built"
+        }
+      },
+      "reloadIconButton": {
+        "tooltip": "Reload preview"
+      },
+      "openExternalIconButton": {
+        "tooltip": "Open in external browser"
+      },
+      "unresolvedText": {
+        "label": "Cannot resolve preview URL"
+      },
+      "unresolvedDetailText": {
+        "label": "${reason}\nat ${location}"
+      },
+      "noPreviewText": {
+        "label": "No preview available"
+      },
+      "noDevUrlText": {
+        "label": "The active website has no dev server URL configured."
+      },
+      "noBuiltIndexText": {
+        "label": "The active website has no built index URL configured."
+      },
+      "unsupportedText": {
+        "label": "Preview not supported on this platform"
+      }
+    },
+    "structure": {
+      "disabledText": {
+        "label": "This website has no \"content:\" block — the structure explorer is disabled. Add a content section to tom.website-editor.yaml to browse its content/ tree."
+      },
+      "filterSearchField": {
+        "hint": "Filter files"
+      },
+      "noContentText": {
+        "label": "No content found."
+      },
+      "noMatchText": {
+        "label": "No files match the filter."
+      },
+      "newFileIconButton": {
+        "tooltip": "New file in ${folder}"
+      },
+      "fileActionsIconButton": {
+        "tooltip": "File actions"
+      },
+      "renameMenuItem": {
+        "label": "Rename"
+      },
+      "deleteMenuItem": {
+        "label": "Delete"
+      },
+      "newFileDialog": {
+        "title": "New file"
+      },
+      "renameFileDialog": {
+        "title": "Rename file"
+      },
+      "newCopyFileDialog": {
+        "title": "New copy file",
+        "siteLevelText": {
+          "label": "Site-level copy"
+        },
+        "customNameText": {
+          "label": "Custom name"
+        }
+      },
+      "deleteFileDialog": {
+        "title": "Delete file",
+        "questionText": {
+          "label": "Delete \"${file}\"? This cannot be undone."
+        },
+        "cancelButton": {
+          "label": "Cancel"
+        },
+        "deleteButton": {
+          "label": "Delete"
+        }
+      },
+      "fileNameField": {
+        "label": "File name",
+        "hint": "e.g. overview.md"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "okButton": {
+        "label": "OK"
+      },
+      "invalidNameMessage": {
+        "text": "A file name may not be empty or contain \"/\"."
+      },
+      "createFailedMessage": {
+        "text": "Could not create file: ${error}"
+      },
+      "createCopyFailedMessage": {
+        "text": "Could not create copy file: ${error}"
+      },
+      "renameFailedMessage": {
+        "text": "Could not rename file: ${error}"
+      },
+      "deleteFailedMessage": {
+        "text": "Could not delete file: ${error}"
+      },
+      "selectFileText": {
+        "label": "Select a file to open it."
+      },
+      "opensInYamlText": {
+        "label": "Opens in the YAML editor"
+      },
+      "opensInMarkdownText": {
+        "label": "Opens in the Markdown editor"
+      },
+      "opensInViewerText": {
+        "label": "Opens in a read-only viewer"
+      },
+      "openButton": {
+        "label": "Open in editor"
+      }
+    },
+    "content": {
+      "disabledText": {
+        "label": "This website has no \"content:\" block — the content browser is disabled. Add a content section to tom.website-editor.yaml to browse its data model."
+      },
+      "filterSearchField": {
+        "hint": "Filter by name"
+      },
+      "siteCopyText": {
+        "label": "Site copy"
+      },
+      "noContentText": {
+        "label": "No content found."
+      },
+      "noMatchText": {
+        "label": "No content matches the filter."
+      },
+      "fieldsText": {
+        "label": "Fields"
+      },
+      "attributeNameSearchField": {
+        "hint": "Search attribute names"
+      },
+      "attributeValueSearchField": {
+        "hint": "Search attribute values"
+      },
+      "selectRecordText": {
+        "label": "Select a record or page."
+      },
+      "noAttributeMatchText": {
+        "label": "No attributes match the search."
+      },
+      "componentKindText": {
+        "label": "component"
+      },
+      "moduleKindText": {
+        "label": "module"
+      },
+      "submoduleKindText": {
+        "label": "submodule"
+      },
+      "openButton": {
+        "label": "Open in editor"
+      },
+      "site": {
+        "unparsedText": {
+          "label": "Site-level config (site.yaml) — could not be parsed. Open it to fix the YAML."
+        },
+        "introText": {
+          "label": "Site-level config. The home page’s featured component is set below; leave it as “(none)” to render the flat components grid."
+        },
+        "titleText": {
+          "label": "Title"
+        },
+        "taglineText": {
+          "label": "Tagline"
+        },
+        "featuredHelpText": {
+          "label": "The component highlighted on the home page. Optional — “(none)” renders the flat components grid."
+        },
+        "featuredSelect": {
+          "label": "Home featured component",
+          "noneOption": {
+            "label": "(none)"
+          }
+        },
+        "unknownIdText": {
+          "label": "${id} (unknown)"
+        },
+        "noFeaturedKeyText": {
+          "label": "site.yaml has no home.featured key yet — open it in the editor to add one."
+        },
+        "detailedText": {
+          "label": "Detailed docs/API components"
+        },
+        "detailedHelpText": {
+          "label": "The components whose /docs and /api trees the site exposes. The others still appear in Overview, Areas and Components but carry no detail. Tap a chip to add or remove it from the scope."
+        },
+        "defaultScopeText": {
+          "label": "No explicit scope set — the website uses its built-in default. Select a component to make the scope explicit."
+        },
+        "emptyScopeText": {
+          "label": "Scope is empty — no component exposes /docs or /api detail."
+        },
+        "validText": {
+          "label": "site.yaml is valid."
+        },
+        "issueText": {
+          "label": "${path}: ${message}"
+        },
+        "detailedChip": {
+          "label": "${id}"
+        }
+      },
+      "page": {
+        "standaloneText": {
+          "label": "Standalone page."
+        },
+        "introText": {
+          "label": "Standalone page. The front-matter scalars below are editable; the route determines the page URL. Override (@tom:override) body regions are editable in the Markdown editor; managed (@tom:managed) regions are regenerated."
+        },
+        "noFrontMatterText": {
+          "label": "This page has no front-matter."
+        },
+        "frontMatterText": {
+          "label": "Front matter"
+        },
+        "bodyText": {
+          "label": "Body"
+        }
+      },
+      "copy": {
+        "nonStandardText": {
+          "label": "Copy file (non-standard name)"
+        },
+        "areaText": {
+          "label": "Area copy"
+        },
+        "componentText": {
+          "label": "Component copy"
+        },
+        "moduleText": {
+          "label": "Module copy"
+        },
+        "submoduleText": {
+          "label": "Submodule copy"
+        },
+        "targetText": {
+          "label": "${kind} · ${target}"
+        },
+        "nonStandardDetailText": {
+          "label": "Editorial copy file (§16). Its name does not match the home/news/<entity> convention; edits the Markdown body in tom_md_editor."
+        },
+        "siteDetailText": {
+          "label": "Site-level copy (§16). Edits the Markdown body in tom_md_editor; news.md feeds the home page news band."
+        },
+        "entityDetailText": {
+          "label": "${kind} for \"${target}\" (§16). Front-matter carries the curated fields (tagline / summary / enables); the overview is the Markdown body, edited in tom_md_editor."
+        }
+      },
+      "repoDocs": {
+        "titleText": {
+          "label": "Repository documents"
+        },
+        "introText": {
+          "label": "Sourced from the upstream repository — read-only here. Edit these in the source repo; the editor never regenerates or pins them."
+        },
+        "sourcedBadge": {
+          "label": "repo-sourced"
+        },
+        "sourcedTooltip": {
+          "tooltip": "Lives in the upstream repository (${file}) — read-only here; never regenerated or pinned by the editor."
+        }
+      },
+      "field": {
+        "unpinButton": {
+          "label": "Unpin"
+        },
+        "pinButton": {
+          "label": "Pin"
+        },
+        "pinnedBadge": {
+          "label": "pinned"
+        },
+        "pinnedTooltip": {
+          "tooltip": "Pinned with the manual marker (@manual) — protected from regeneration."
+        },
+        "editableBadge": {
+          "label": "editable"
+        },
+        "editableTooltip": {
+          "tooltip": "Hand-curated — edits are kept across regeneration."
+        },
+        "managedBadge": {
+          "label": "managed"
+        },
+        "managedTooltip": {
+          "tooltip": "Generator-managed — replaced on the next regenerate unless pinned."
+        },
+        "generatedBadge": {
+          "label": "generated"
+        },
+        "generatedTooltip": {
+          "tooltip": "Generated · ${provenance}"
+        },
+        "statusLadderText": {
+          "label": "Generator-managed by tom_package_scanner. Maturity ladder: not_started → works → published → released. A package reaches \"released\" when it carries a release.md marker in its package directory (or buildkit.yaml release.state: released)."
+        },
+        "placeholderText": {
+          "label": "Placeholder — resolves at generate time"
+        },
+        "placeholderTooltip": {
+          "tooltip": "Contains a {placeholder} (§3) — the literal value is computed when the website regenerates."
+        },
+        "markdownKindText": {
+          "label": "Markdown"
+        },
+        "jsonKindText": {
+          "label": "JSON"
+        },
+        "textKindText": {
+          "label": "Text"
+        }
+      },
+      "groups": {
+        "titleText": {
+          "label": "Module groups"
+        },
+        "addGroupButton": {
+          "label": "Add group"
+        },
+        "introText": {
+          "label": "Hand-authored groupings of this component’s modules. Editable and preserved across regeneration; modules left out fall under “Other modules” on the page."
+        },
+        "newGroupText": {
+          "label": "New group"
+        },
+        "noGroupsText": {
+          "label": "No groups yet."
+        },
+        "unknownMembersText": {
+          "label": "Unknown member id(s): ${ids} — these do not resolve to a module of this component. Remove them to clear the warning."
+        },
+        "groupLabelField": {
+          "label": "Group label"
+        },
+        "moveUpIconButton": {
+          "tooltip": "Move up"
+        },
+        "moveDownIconButton": {
+          "tooltip": "Move down"
+        },
+        "deleteGroupIconButton": {
+          "tooltip": "Delete group"
+        },
+        "noModulesText": {
+          "label": "No modules assigned."
+        },
+        "assignModuleIconButton": {
+          "tooltip": "Assign a module"
+        },
+        "addModuleText": {
+          "label": "Add module"
+        },
+        "otherModulesText": {
+          "label": "Other modules"
+        },
+        "allGroupedText": {
+          "label": "All modules are grouped."
+        }
+      }
+    }
+  }
+}

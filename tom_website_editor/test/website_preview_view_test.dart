@@ -7,6 +7,8 @@
 // picker, refresh, error surfacing, external-open, and the reactive title.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show TomAuthState;
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_website_editor/tom_website_editor.dart';
 
 const _config = '''
@@ -161,5 +163,43 @@ void main() {
     controller.selectWebsite('beta');
     await tester.pumpAndSettle();
     expect(view.title.value, contains('beta'));
+  });
+
+  // ui_authorization.md section 3: the view's elements graded in the scope
+  // the package is mounted at.
+  testWidgets('TWE-PREV-VIEW-AUTH: none hides an element, disabled shows it '
+      'without acting, read shows the value without choosing', (tester) async {
+    const scope = 'tom_website_editor';
+    await withAuthGrades(const {
+      '$scope.preview.sourceSelect': TomAuthState.none,
+      '$scope.preview.reloadIconButton': TomAuthState.disabled,
+      '$scope.preview.websiteSelect': TomAuthState.read,
+    }, () async {
+      final controller = await _loadedController();
+      final view = runInScopePath(
+        scope,
+        () => WebsitePreviewView(
+          controller: controller,
+          webViewBuilder: _stubWebView,
+        ),
+      );
+      await _pump(tester, view);
+
+      expect(find.text('Dev'), findsNothing);
+      expect(find.text('Built'), findsNothing);
+
+      expect(find.byTooltip('Reload preview'), findsWidgets);
+      await tester.tap(
+        find.byIcon(Icons.refresh).first,
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('#0'), findsOneWidget);
+
+      final picker = tester.widget<DropdownButton<String>>(
+        find.byType(DropdownButton<String>),
+      );
+      expect(picker.onChanged, isNull);
+    });
   });
 }

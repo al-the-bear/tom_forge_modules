@@ -67,11 +67,28 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
           )
           as Map<String, dynamic>,
   };
+  // The website editor's own texts with its core's below them, as an
+  // application mounts them: at the root (a component constructed as it is
+  // in a suite) and under `tom_website_editor` (one constructed in its
+  // package's scope).
+  Map<String, dynamic> block(String file, String package) =>
+      (jsonDecode(File(file).readAsStringSync())
+              as Map<String, dynamic>)[package]
+          as Map<String, dynamic>;
+  final editorTexts = {
+    ...block('lib/resources/tom_website_editor_en.json', 'tom_website_editor'),
+    'tom_website_editor_core': block(
+      '../tom_website_editor_core/lib/resources/tom_website_editor_core_en.json',
+      'tom_website_editor_core',
+    ),
+  };
   setUp(
     () => forgeInstallTexts({
       ...shellTexts,
       'shell': shellTexts,
       ...adapterTexts,
+      ...editorTexts,
+      'tom_website_editor': editorTexts,
     }),
   );
   await testMain();

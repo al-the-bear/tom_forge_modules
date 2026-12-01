@@ -178,7 +178,14 @@ websites:
 ''');
       expect(result.isValid, isFalse);
       expect(
-        result.issues.any((i) => i.message.toLowerCase().contains('duplicate')),
+        result.issues.any(
+          (i) =>
+              i.text ==
+              const WebsiteCoreText(
+                'config.duplicateIdMessage.text',
+                params: {'id': 'ef'},
+              ),
+        ),
         isTrue,
         reason: result.issues.toString(),
       );

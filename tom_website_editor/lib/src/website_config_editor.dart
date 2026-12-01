@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show forgeGradedBody;
 import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 
 import 'config/website_config_diagnostics.dart';
@@ -29,11 +31,16 @@ import 'config/website_config_diagnostics.dart';
 /// The YAML controller is created empty by the module; this editor self-loads
 /// the on-disk text via [configReader] once (module-contributed editors are not
 /// handed file content by the shell), marking the loaded document clean.
+///
+/// Its texts and its grade are the website editor's (`editors.
+/// websiteConfigEditor`), read under the module's [textScope]; the
+/// diagnostics word the core's messages below it.
 class WebsiteConfigEditor extends ForgeYamlEditor {
   WebsiteConfigEditor({
     required super.controller,
     required super.module,
     required this.onSaveReload,
+    super.textScope,
     this.configFileName = 'tom.website-editor.yaml',
     this.configReader,
     this.builtins = const {},
@@ -88,6 +95,7 @@ class WebsiteConfigEditor extends ForgeYamlEditor {
     _diagnostics.value = websiteConfigDiagnostics(
       yamlText: controller.yamlText,
       uri: uri,
+      texts: textScope,
       builtins: builtins,
     );
   }
@@ -107,7 +115,16 @@ class WebsiteConfigEditor extends ForgeYamlEditor {
   }
 
   @override
-  String get schemaLabel => 'Website Editor Config';
+  String get schemaLabel => textScope.text('editors.websiteConfigEditor.title');
+
+  /// The editor as the user may see it: graded `editors.websiteConfigEditor`
+  /// in the module's scope.
+  @override
+  Widget buildMain(BuildContext context) => forgeGradedBody(
+    context,
+    textScope.auth('editors.websiteConfigEditor'),
+    super.buildMain,
+  );
 
   @override
   void markClean() {

@@ -194,8 +194,8 @@ void main() {
       await controller.runCommand('generateAll');
       final echo = controller.log.first;
       expect(echo.level, WebsiteLogLevel.info);
-      expect(echo.message, contains('dart run tool/gen_all.dart'));
-      expect(echo.message, contains('/sites/a'));
+      expect(controller.messageOf(echo), contains('dart run tool/gen_all.dart'));
+      expect(controller.messageOf(echo), contains('/sites/a'));
     });
 
     test('TWE-CTRL-05: stdout → info, stderr → warning', () async {
@@ -209,12 +209,12 @@ void main() {
       await controller.runCommand('build');
       expect(
         controller.log.any((e) =>
-            e.level == WebsiteLogLevel.info && e.message == 'building'),
+            e.level == WebsiteLogLevel.info && controller.messageOf(e) == 'building'),
         isTrue,
       );
       expect(
         controller.log.any((e) =>
-            e.level == WebsiteLogLevel.warning && e.message == 'deprecated api'),
+            e.level == WebsiteLogLevel.warning && controller.messageOf(e) == 'deprecated api'),
         isTrue,
       );
     });
@@ -240,7 +240,7 @@ void main() {
       expect(code, 1);
       final err = controller.log.lastWhere((e) => e.level == WebsiteLogLevel.error);
       expect(err.pinned, isTrue);
-      expect(err.message, contains('1'));
+      expect(controller.messageOf(err), contains('1'));
       expect(controller.errorCount, greaterThanOrEqualTo(1));
     });
 
@@ -253,7 +253,7 @@ void main() {
       expect(code, 2);
       final err = controller.log.lastWhere((e) => e.level == WebsiteLogLevel.error);
       expect(err.pinned, isTrue);
-      expect(err.message.toLowerCase(), contains('usage'));
+      expect(controller.messageOf(err).toLowerCase(), contains('usage'));
     });
 
     test('TWE-CTRL-09: dryRun appends --dry-run to the command', () async {
@@ -290,7 +290,7 @@ void main() {
       final err =
           controller.log.lastWhere((e) => e.level == WebsiteLogLevel.error);
       expect(err.pinned, isTrue);
-      expect(err.message, contains('missing'));
+      expect(controller.messageOf(err), contains('missing'));
     });
   });
 
@@ -344,8 +344,8 @@ void main() {
       final err =
           controller.log.lastWhere((e) => e.level == WebsiteLogLevel.error);
       expect(err.pinned, isTrue);
-      expect(err.message, contains('dev server'));
-      expect(err.message.toLowerCase(), contains('build_runner'));
+      expect(controller.messageOf(err), contains('dev server'));
+      expect(controller.messageOf(err).toLowerCase(), contains('build_runner'));
 
       // Once the server stops, build runs normally.
       serverHandle.finish(0);
@@ -383,7 +383,7 @@ void main() {
       await controller.runCommand('generateAll');
       expect(regen, 1);
       expect(
-        controller.log.any((e) => e.message.contains('drift: 2 added')),
+        controller.log.any((e) => controller.messageOf(e).contains('drift: 2 added')),
         isTrue,
       );
     });

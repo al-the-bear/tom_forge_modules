@@ -2,29 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart'
+    show
+        TomFilledButton,
+        TomIconButton,
+        TomOutlinedButton,
+        TomText,
+        TomTextButton;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 
 import '../structure/copy_naming.dart';
+import '../website_texts.dart';
 import 'content_copy_file.dart';
 import 'content_field.dart';
 import 'content_group.dart';
 import 'content_record.dart';
 import 'repo_doc.dart';
 import 'website_content_controller.dart';
-
-/// The human-readable maturity-ladder explanation shown under the managed
-/// `status` field (§9 item 6).
-///
-/// Mirrors `tom_package_scanner`'s `ComponentStatus` ladder and names the
-/// **`release.md`** release marker (formerly `RELEASED.md`) — the file a
-/// package carries in its directory to reach the `released` status — so the
-/// editor's status provenance matches the scanner that produces the value.
-const String kStatusLadderHelp =
-    'Generator-managed by tom_package_scanner. Maturity ladder: '
-    'not_started → works → published → released. A package reaches "released" '
-    'when it carries a release.md marker in its package directory '
-    '(or buildkit.yaml release.state: released).';
 
 /// Forge view for the §6a content browser: a component → module → optional
 /// submodule tree (plus `site.yaml` and `pages/`) on the left and a field /
@@ -46,7 +41,14 @@ const String kStatusLadderHelp =
 /// here. When [onOpenFile] is `null` (e.g. the view rendered in isolation) taps
 /// only update the detail pane.
 class WebsiteContentBrowser extends ForgeView {
-  WebsiteContentBrowser({required this.controller, this.onOpenFile});
+  WebsiteContentBrowser({
+    required this.controller,
+    this.onOpenFile,
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
+
+  /// The scope the browser's texts are read under (the module's).
+  final ForgeTextScope textScope;
 
   /// Owns the catalog, refresh, and pin flow.
   final WebsiteContentController controller;
@@ -55,7 +57,8 @@ class WebsiteContentBrowser extends ForgeView {
   /// so a tap routes the file to the matching editor.
   final void Function(Uri uri)? onOpenFile;
 
-  final _title = ValueNotifier<String>('Content');
+  late final _title =
+      ValueNotifier<String>(textScope.text('views.contentView.title'));
   final _titleExtension = ValueNotifier<String?>(null);
 
   @override
@@ -74,10 +77,14 @@ class WebsiteContentBrowser extends ForgeView {
       );
 
   @override
-  Widget buildMain(BuildContext context) => _ContentBrowserBody(
-        controller: controller,
-        title: _title,
-        onOpenFile: onOpenFile,
+  Widget buildMain(BuildContext context) => websiteViewBody(
+        context,
+        _ContentBrowserBody(
+          controller: controller,
+          title: _title,
+          onOpenFile: onOpenFile,
+          textScope: textScope,
+        ),
       );
 
   @override
@@ -142,11 +149,13 @@ class _ContentBrowserBody extends StatefulWidget {
   const _ContentBrowserBody({
     required this.controller,
     required this.title,
+    required this.textScope,
     this.onOpenFile,
   });
 
   final WebsiteContentController controller;
   final ValueNotifier<String> title;
+  final ForgeTextScope textScope;
   final void Function(Uri uri)? onOpenFile;
 
   @override
@@ -155,6 +164,8 @@ class _ContentBrowserBody extends StatefulWidget {
 
 class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
   _Selection? _selection;
+
+  ForgeTextScope get textScope => widget.textScope;
 
   /// Tree search (§9, item 2a): matches a record's label by case-insensitive
   /// `contains`. A matched node reveals its full subtree; components with no
@@ -246,13 +257,12 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     if (!controller.isEnabled) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'This website has no "content:" block — the content browser is '
-            'disabled. Add a content section to tom.website-editor.yaml to '
-            'browse its data model.',
+          padding: const EdgeInsets.all(24),
+          child: TomText(
+            tomId: 'content.disabledText',
+            scope: textScope.scope,
             textAlign: TextAlign.center,
           ),
         ),
@@ -263,7 +273,11 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (error != null) _buildErrorBanner(context, error),
+        if (error != null)
+          _buildErrorBanner(
+            context,
+            textScope.resolve(websiteCoreForgeText(error)),
+          ),
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -298,18 +312,24 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
   }
 
   Widget _buildTree(BuildContext context) {
+    final filterGrade = websiteElementGrade(
+      context,
+      textScope,
+      'content.filterSearchField',
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
+        if (filterGrade.isVisible) Padding(
           padding: const EdgeInsets.all(8),
           child: TextField(
             key: const ValueKey('tree-filter'),
-            decoration: const InputDecoration(
+            enabled: filterGrade.isInteractive,
+            decoration: InputDecoration(
               isDense: true,
-              prefixIcon: Icon(Icons.search, size: 18),
-              hintText: 'Filter by name',
-              border: OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.search, size: 18),
+              hintText: textScope.text('content.filterSearchField.hint'),
+              border: const OutlineInputBorder(),
             ),
             onChanged: (value) => setState(() => _query = value),
           ),
@@ -357,7 +377,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
           key: ValueKey('site-copy-$name'),
           leading: const Icon(Icons.menu_book_outlined, size: 18),
           title: Text(name),
-          subtitle: const Text('Site copy'),
+          subtitle: TomText(tomId: 'content.siteCopyText', scope: textScope.scope),
           selected: _selection?.copy == doc.uri,
           onTap: () {
             setState(() => _selection = _Selection.copy(doc.uri));
@@ -416,10 +436,14 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     }
 
     if (total == 0) {
-      return const Center(child: Text('No content found.'));
+      return Center(
+        child: TomText(tomId: 'content.noContentText', scope: textScope.scope),
+      );
     }
     if (children.isEmpty) {
-      return const Center(child: Text('No content matches the filter.'));
+      return Center(
+        child: TomText(tomId: 'content.noMatchText', scope: textScope.scope),
+      );
     }
     return ListView(children: children);
   }
@@ -464,7 +488,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
         ListTile(
           dense: true,
           leading: const Icon(Icons.tune, size: 16),
-          title: const Text('Fields'),
+          title: TomText(tomId: 'content.fieldsText', scope: textScope.scope),
           selected: identical(_selection?.record, record),
           onTap: () {
             setState(() => _selection = _Selection.record(record, document));
@@ -495,31 +519,43 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
   /// other by value. When either is active, [_buildAttrResults] replaces the
   /// selection detail with the aggregated hits across the tree-visible records.
   Widget _buildAttrSearchBar(BuildContext context) {
+    final nameGrade = websiteElementGrade(
+      context,
+      textScope,
+      'content.attributeNameSearchField',
+    );
+    final valueGrade = websiteElementGrade(
+      context,
+      textScope,
+      'content.attributeValueSearchField',
+    );
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Row(
         children: [
-          Expanded(
+          if (nameGrade.isVisible) Expanded(
             child: TextField(
               key: const ValueKey('attr-name-search'),
-              decoration: const InputDecoration(
+              enabled: nameGrade.isInteractive,
+              decoration: InputDecoration(
                 isDense: true,
-                prefixIcon: Icon(Icons.label_outline, size: 18),
-                hintText: 'Search attribute names',
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.label_outline, size: 18),
+                hintText: textScope.text('content.attributeNameSearchField.hint'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) => setState(() => _attrNameQuery = value),
             ),
           ),
           const SizedBox(width: 8),
-          Expanded(
+          if (valueGrade.isVisible) Expanded(
             child: TextField(
               key: const ValueKey('attr-value-search'),
-              decoration: const InputDecoration(
+              enabled: valueGrade.isInteractive,
+              decoration: InputDecoration(
                 isDense: true,
-                prefixIcon: Icon(Icons.search, size: 18),
-                hintText: 'Search attribute values',
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search, size: 18),
+                hintText: textScope.text('content.attributeValueSearchField.hint'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) => setState(() => _attrValueQuery = value),
             ),
@@ -532,7 +568,9 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
   Widget _buildSelectionDetail(BuildContext context) {
     final selection = _selection;
     if (selection == null) {
-      return const Center(child: Text('Select a record or page.'));
+      return Center(
+        child: TomText(tomId: 'content.selectRecordText', scope: textScope.scope),
+      );
     }
     if (selection.site) {
       return _buildSitePane(context, widget.controller.siteFile!);
@@ -561,7 +599,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(record.label, style: theme.textTheme.titleMedium),
-        Text(record.kind.name, style: theme.textTheme.labelSmall),
+        Text(_recordKindLabel(record.kind), style: theme.textTheme.labelSmall),
         const SizedBox(height: 12),
         for (final field in record.fields)
           _fieldRow(context, record, document, field),
@@ -571,9 +609,14 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
             record: record,
             document: document,
             controller: widget.controller,
+            textScope: textScope,
           ),
         if (repoDocs.isNotEmpty)
-          _RepoDocsSection(recordId: record.id, docs: repoDocs),
+          _RepoDocsSection(
+            recordId: record.id,
+            docs: repoDocs,
+            textScope: textScope,
+          ),
       ],
     );
   }
@@ -586,7 +629,12 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     final theme = Theme.of(context);
     final hits = _attributeHits();
     if (hits.isEmpty) {
-      return const Center(child: Text('No attributes match the search.'));
+      return Center(
+        child: TomText(
+          tomId: 'content.noAttributeMatchText',
+          scope: textScope.scope,
+        ),
+      );
     }
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -618,6 +666,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     return _FieldRow(
       field: field,
       provenance: record.provenance,
+      textScope: textScope,
       onPin: field.isEditable
           ? null
           : () => widget.controller.pinField(document, field),
@@ -709,10 +758,11 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
+            child: TomFilledButton(
+              tomId: 'content.openButton',
+              scope: textScope.scope,
               onPressed: _canOpen ? () => _open(uri) : null,
               icon: const Icon(Icons.open_in_new, size: 16),
-              label: const Text('Open in editor'),
             ),
           ),
         ],
@@ -734,9 +784,11 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     // A parse failure leaves no model — fall back to the read-only file pane so
     // the user can open and fix the YAML directly.
     if (config == null) {
-      return _buildFilePane(context, uri,
-          'Site-level config (site.yaml) — could not be parsed. Open it to fix '
-          'the YAML.');
+      return _buildFilePane(
+        context,
+        uri,
+        textScope.text('content.site.unparsedText.label'),
+      );
     }
 
     final componentIds = [
@@ -748,6 +800,13 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     // Include the current (possibly unknown) featured id so the dropdown never
     // asserts on a value outside its item list.
     final ids = <String>{...componentIds, ?featured}.toList()..sort();
+    // The picker is the element `content.site.featuredSelect`: hidden from a
+    // user who may not see it, shown without choosing to one who may only
+    // read it.
+    final featuredGrade = ForgeAuthGrade.narrow(
+      context,
+      textScope.auth('content.site.featuredSelect'),
+    );
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -756,48 +815,64 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
         const SizedBox(height: 4),
         SelectableText(uri.path, style: theme.textTheme.bodySmall),
         const SizedBox(height: 4),
-        Text(
-          'Site-level config. The home page’s featured component is set below; '
-          'leave it as “(none)” to render the flat components grid.',
+        TomText(
+          tomId: 'content.site.introText',
+          scope: textScope.scope,
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 16),
-        if (config.title != null) _siteInfoRow(context, 'Title', config.title!),
+        if (config.title != null)
+          _siteInfoRow(
+            context,
+            textScope.text('content.site.titleText.label'),
+            config.title!,
+          ),
         if (config.taglineMd != null)
-          _siteInfoRow(context, 'Tagline', config.taglineMd!),
+          _siteInfoRow(
+            context,
+            textScope.text('content.site.taglineText.label'),
+            config.taglineMd!,
+          ),
         const SizedBox(height: 8),
-        Text('Home featured component', style: theme.textTheme.labelLarge),
+        TomText(
+          tomId: 'content.site.featuredSelect',
+          scope: textScope.scope,
+          style: theme.textTheme.labelLarge,
+        ),
         const SizedBox(height: 4),
-        Text(
-          'The component highlighted on the home page. Optional — “(none)” '
-          'renders the flat components grid.',
+        TomText(
+          tomId: 'content.site.featuredHelpText',
+          scope: textScope.scope,
           style: theme.textTheme.bodySmall
               ?.copyWith(color: theme.colorScheme.outline),
         ),
         const SizedBox(height: 8),
-        InputDecorator(
-          decoration: const InputDecoration(
+        if (featuredGrade.isVisible) InputDecorator(
+          decoration: InputDecoration(
             isDense: true,
-            border: OutlineInputBorder(),
+            border: const OutlineInputBorder(),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String?>(
               key: const ValueKey('site-featured-dropdown'),
               value: featured,
               isExpanded: true,
-              onChanged: canEditFeatured
+              onChanged: canEditFeatured && featuredGrade.isInteractive
                   ? (value) =>
                       unawaited(widget.controller.setSiteFeatured(value))
                   : null,
               items: [
-                const DropdownMenuItem<String?>(
+                DropdownMenuItem<String?>(
                   value: null,
-                  child: Text('(none)'),
+                  child: TomText(
+                    tomId: 'content.site.featuredSelect.noneOption',
+                    scope: textScope.scope,
+                  ),
                 ),
                 for (final id in ids)
                   DropdownMenuItem<String?>(
                     value: id,
-                    child: Text(knownIds.contains(id) ? id : '$id (unknown)'),
+                    child: Text(knownIds.contains(id) ? id : _unknownId(id)),
                   ),
               ],
             ),
@@ -805,9 +880,9 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
         ),
         if (!canEditFeatured) ...[
           const SizedBox(height: 4),
-          Text(
-            'site.yaml has no home.featured key yet — open it in the editor to '
-            'add one.',
+          TomText(
+            tomId: 'content.site.noFeaturedKeyText',
+            scope: textScope.scope,
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.outline),
           ),
@@ -819,10 +894,11 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
+          child: TomFilledButton(
+            tomId: 'content.openButton',
+            scope: textScope.scope,
             onPressed: _canOpen ? () => _open(uri) : null,
             icon: const Icon(Icons.open_in_new, size: 16),
-            label: const Text('Open in editor'),
           ),
         ),
       ],
@@ -868,17 +944,28 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     // Union of known ids and any explicitly-listed (possibly unknown) ids, so a
     // stale entry remains visible and toggle-off-able.
     final chipIds = <String>{...componentIds, ...selected}.toList()..sort();
+    // The chips are the element `content.site.detailedChip`: hidden from a
+    // user who may not see them, shown without toggling to one who may only
+    // read them.
+    final detailedGrade = ForgeAuthGrade.narrow(
+      context,
+      textScope.auth('content.site.detailedChip'),
+    );
+    if (!detailedGrade.isVisible) return const SizedBox.shrink();
 
     return Column(
       key: const ValueKey('site-detailed-components'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Detailed docs/API components', style: theme.textTheme.labelLarge),
+        TomText(
+          tomId: 'content.site.detailedText',
+          scope: textScope.scope,
+          style: theme.textTheme.labelLarge,
+        ),
         const SizedBox(height: 4),
-        Text(
-          'The components whose /docs and /api trees the site exposes. The '
-          'others still appear in Overview, Areas and Components but carry no '
-          'detail. Tap a chip to add or remove it from the scope.',
+        TomText(
+          tomId: 'content.site.detailedHelpText',
+          scope: textScope.scope,
           style: theme.textTheme.bodySmall
               ?.copyWith(color: theme.colorScheme.outline),
         ),
@@ -890,25 +977,34 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
             for (final id in chipIds)
               FilterChip(
                 key: ValueKey('site-detailed-chip-$id'),
-                label: Text(knownIds.contains(id) ? id : '$id (unknown)'),
+                label: Text(
+                  knownIds.contains(id)
+                      ? textScope.text(
+                          'content.site.detailedChip.label',
+                          params: {'id': id},
+                        )
+                      : _unknownId(id),
+                ),
                 selected: selected.contains(id),
-                onSelected: (value) =>
-                    _toggleDetailedComponent(config, id, value),
+                onSelected: detailedGrade.isInteractive
+                    ? (value) => _toggleDetailedComponent(config, id, value)
+                    : null,
               ),
           ],
         ),
         if (!hasExplicitScope) ...[
           const SizedBox(height: 4),
-          Text(
-            'No explicit scope set — the website uses its built-in default. '
-            'Select a component to make the scope explicit.',
+          TomText(
+            tomId: 'content.site.defaultScopeText',
+            scope: textScope.scope,
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.outline),
           ),
         ] else if (selected.isEmpty) ...[
           const SizedBox(height: 4),
-          Text(
-            'Scope is empty — no component exposes /docs or /api detail.',
+          TomText(
+            tomId: 'content.site.emptyScopeText',
+            scope: textScope.scope,
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.outline),
           ),
@@ -943,7 +1039,11 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
           Icon(Icons.check_circle_outline,
               size: 16, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
-          Text('site.yaml is valid.', style: theme.textTheme.bodySmall),
+          TomText(
+            tomId: 'content.site.validText',
+            scope: textScope.scope,
+            style: theme.textTheme.bodySmall,
+          ),
         ],
       );
     }
@@ -968,7 +1068,14 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('${issue.path}: ${issue.message}',
+                  child: Text(
+                      textScope.text(
+                        'content.site.issueText.label',
+                        params: {
+                          'path': issue.path,
+                          'message': websiteCoreForgeText(issue.text),
+                        },
+                      ),
                       style: theme.textTheme.bodySmall),
                 ),
               ],
@@ -996,7 +1103,11 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     // A page whose backing file vanished (e.g. mid-refresh) falls back to the
     // read-only file pane rather than throwing.
     if (document == null) {
-      return _buildFilePane(context, uri, 'Standalone page.');
+      return _buildFilePane(
+        context,
+        uri,
+        textScope.text('content.page.standaloneText.label'),
+      );
     }
 
     final frontMatter = document.file.frontMatter;
@@ -1007,24 +1118,30 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
         const SizedBox(height: 4),
         SelectableText(uri.path, style: theme.textTheme.bodySmall),
         const SizedBox(height: 4),
-        Text(
-          'Standalone page. The front-matter scalars below are editable; the '
-          'route determines the page URL. Override (@tom:override) body '
-          'regions are editable in the Markdown editor; managed '
-          '(@tom:managed) regions are regenerated.',
+        TomText(
+          tomId: 'content.page.introText',
+          scope: textScope.scope,
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 16),
         if (frontMatter.isEmpty)
-          Text('This page has no front-matter.',
-              style: theme.textTheme.bodySmall)
+          TomText(
+            tomId: 'content.page.noFrontMatterText',
+            scope: textScope.scope,
+            style: theme.textTheme.bodySmall,
+          )
         else ...[
-          Text('Front matter', style: theme.textTheme.labelLarge),
+          TomText(
+            tomId: 'content.page.frontMatterText',
+            scope: textScope.scope,
+            style: theme.textTheme.labelLarge,
+          ),
           const SizedBox(height: 8),
           for (final field in frontMatter)
             _PageFrontMatterRow(
               key: ValueKey('page-field-${field.name}'),
               field: field,
+              textScope: textScope,
               // Inline edit for short scalar fields; `-md` / `-json` route to
               // the full editor so the two paths don't fight.
               onCommit:
@@ -1039,14 +1156,19 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
             ),
         ],
         const SizedBox(height: 16),
-        Text('Body', style: theme.textTheme.labelLarge),
+        TomText(
+          tomId: 'content.page.bodyText',
+          scope: textScope.scope,
+          style: theme.textTheme.labelLarge,
+        ),
         const SizedBox(height: 8),
         Align(
           alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
+          child: TomFilledButton(
+            tomId: 'content.openButton',
+            scope: textScope.scope,
             onPressed: _canOpen ? () => _open(uri) : null,
             icon: const Icon(Icons.open_in_new, size: 16),
-            label: const Text('Open in editor'),
           ),
         ),
       ],
@@ -1076,43 +1198,55 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
   /// the file is copy for (e.g. "Module copy · auth › login") so its target is
   /// visible without opening the pane. A non-convention name is labelled so it
   /// is clearly surfaced rather than silently dropped (§16).
-  static String _copyKindLabel(CopyName? name) {
-    if (name == null) return 'Copy file (non-standard name)';
-    final target = name.parts.join(' › ');
-    return switch (name.kind) {
-      CopyFileKind.home => 'Site copy',
-      CopyFileKind.news => 'Site copy',
-      CopyFileKind.area => 'Area copy · $target',
-      CopyFileKind.component => 'Component copy · $target',
-      CopyFileKind.module => 'Module copy · $target',
-      CopyFileKind.submodule => 'Submodule copy · $target',
-    };
+  String _copyKindLabel(CopyName? name) {
+    if (name == null) return textScope.text('content.copy.nonStandardText.label');
+    final kind = _copyKind(name.kind);
+    if (kind == null) return textScope.text('content.siteCopyText.label');
+    return textScope.text(
+      'content.copy.targetText.label',
+      params: {'kind': kind, 'target': name.parts.join(' › ')},
+    );
   }
+
+  /// What a per-entity copy file is copy for ("Area copy"); null for the
+  /// site-level ones.
+  static ForgeText? _copyKind(CopyFileKind kind) => switch (kind) {
+        CopyFileKind.home || CopyFileKind.news => null,
+        CopyFileKind.area => const ForgeText.id('content.copy.areaText.label'),
+        CopyFileKind.component =>
+          const ForgeText.id('content.copy.componentText.label'),
+        CopyFileKind.module =>
+          const ForgeText.id('content.copy.moduleText.label'),
+        CopyFileKind.submodule =>
+          const ForgeText.id('content.copy.submoduleText.label'),
+      };
+
+  /// A record kind as the record pane names it.
+  String _recordKindLabel(ContentRecordKind kind) => switch (kind) {
+        ContentRecordKind.component =>
+          textScope.text('content.componentKindText.label'),
+        ContentRecordKind.module => textScope.text('content.moduleKindText.label'),
+        ContentRecordKind.submodule =>
+          textScope.text('content.submoduleKindText.label'),
+      };
+
+  /// A component id listed in site.yaml that is no known component.
+  String _unknownId(String id) =>
+      textScope.text('content.site.unknownIdText.label', params: {'id': id});
 
   /// The detail-pane routing description for a selected copy file, by its parsed
   /// [name]. Site-level copy names the home/news routing; per-entity copy names
   /// the entity it documents. Both edit the Markdown body in tom_md_editor.
-  static String _copyDetailDescription(CopyName? name) {
+  String _copyDetailDescription(CopyName? name) {
     if (name == null) {
-      return 'Editorial copy file (§16). Its name does not match the '
-          'home/news/<entity> convention; edits the Markdown body in '
-          'tom_md_editor.';
+      return textScope.text('content.copy.nonStandardDetailText.label');
     }
-    switch (name.kind) {
-      case CopyFileKind.home:
-      case CopyFileKind.news:
-        return 'Site-level copy (§16). Edits the Markdown body in '
-            'tom_md_editor; news.md feeds the home page news band.';
-      case CopyFileKind.area:
-      case CopyFileKind.component:
-      case CopyFileKind.module:
-      case CopyFileKind.submodule:
-        final target = name.parts.join(' › ');
-        return '${_copyKindLabel(name).split(' · ').first} for "$target" '
-            '(§16). Front-matter carries the curated fields '
-            '(tagline / summary / enables); the overview is the Markdown body, '
-            'edited in tom_md_editor.';
-    }
+    final kind = _copyKind(name.kind);
+    if (kind == null) return textScope.text('content.copy.siteDetailText.label');
+    return textScope.text(
+      'content.copy.entityDetailText.label',
+      params: {'kind': kind, 'target': name.parts.join(' › ')},
+    );
   }
 }
 
@@ -1127,7 +1261,14 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
 /// offered for inline edit or pinning — distinguishing repo-owned docs from the
 /// editable copy and generator-managed fields above.
 class _RepoDocsSection extends StatelessWidget {
-  const _RepoDocsSection({required this.recordId, required this.docs});
+  const _RepoDocsSection({
+    required this.recordId,
+    required this.docs,
+    required this.textScope,
+  });
+
+  /// The scope the section's texts are read under (the module's).
+  final ForgeTextScope textScope;
 
   /// The owning record's id, for per-row test keys.
   final String recordId;
@@ -1144,11 +1285,15 @@ class _RepoDocsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Repository documents', style: theme.textTheme.titleSmall),
+          TomText(
+            tomId: 'content.repoDocs.titleText',
+            scope: textScope.scope,
+            style: theme.textTheme.titleSmall,
+          ),
           const SizedBox(height: 4),
-          Text(
-            'Sourced from the upstream repository — read-only here. Edit these '
-            'in the source repo; the editor never regenerates or pins them.',
+          TomText(
+            tomId: 'content.repoDocs.introText',
+            scope: textScope.scope,
             style: theme.textTheme.labelSmall
                 ?.copyWith(color: theme.colorScheme.outline),
           ),
@@ -1187,8 +1332,10 @@ class _RepoDocsSection extends StatelessWidget {
             ),
           ),
           Tooltip(
-            message: 'Lives in the upstream repository (${doc.fileName}) — '
-                'read-only here; never regenerated or pinned by the editor.',
+            message: textScope.text(
+              'content.repoDocs.sourcedTooltip.tooltip',
+              params: {'file': doc.fileName},
+            ),
             child: Container(
               key: ValueKey('repo-doc-badge-$recordId-${doc.kind.name}'),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1201,7 +1348,7 @@ class _RepoDocsSection extends StatelessWidget {
                 children: [
                   Icon(Icons.lock_outline, size: 11, color: color),
                   const SizedBox(width: 3),
-                  Text('repo-sourced',
+                  Text(textScope.text('content.repoDocs.sourcedBadge.label'),
                       style:
                           theme.textTheme.labelSmall?.copyWith(color: color)),
                 ],
@@ -1217,6 +1364,7 @@ class _RepoDocsSection extends StatelessWidget {
 class _FieldRow extends StatelessWidget {
   const _FieldRow({
     required this.field,
+    required this.textScope,
     required this.onPin,
     this.onUnpin,
     this.provenance,
@@ -1225,6 +1373,9 @@ class _FieldRow extends StatelessWidget {
   });
 
   final ContentField field;
+
+  /// The scope the row's texts are read under (the module's).
+  final ForgeTextScope textScope;
 
   /// The owning record's `_generated` provenance (§6a); shown as a tooltip on
   /// managed fields. `null` when the record has no `_generated` block.
@@ -1267,10 +1418,11 @@ class _FieldRow extends StatelessWidget {
               ],
               if (field.isPinned && onUnpin != null) ...[
                 const SizedBox(width: 4),
-                TextButton.icon(
+                TomTextButton(
                   key: ValueKey('unpin-${field.name}'),
+                  tomId: 'content.field.unpinButton',
+                  scope: textScope.scope,
                   icon: const Icon(Icons.push_pin, size: 14),
-                  label: const Text('Unpin'),
                   onPressed: onUnpin,
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1285,11 +1437,12 @@ class _FieldRow extends StatelessWidget {
           if (field.isEditable)
             _EditableField(
               field: field,
+              textScope: textScope,
               onCommit: onCommit,
               onOpenFull: onOpenFull,
             )
           else
-            _ManagedValue(field: field, onPin: onPin),
+            _ManagedValue(field: field, onPin: onPin, textScope: textScope),
           if (field.name == 'status') _statusLadderHint(context),
           if (valueHasPlaceholder(field.value)) _placeholderHint(context),
         ],
@@ -1303,22 +1456,20 @@ class _FieldRow extends StatelessWidget {
     final theme = Theme.of(context);
     final (label, color, tip) = field.isPinned
         ? (
-            'pinned',
+            textScope.text('content.field.pinnedBadge.label'),
             theme.colorScheme.primary,
-            'Pinned with the manual marker (@manual) — protected from '
-                'regeneration.',
+            textScope.text('content.field.pinnedTooltip.tooltip'),
           )
         : field.isEditable
             ? (
-                'editable',
+                textScope.text('content.field.editableBadge.label'),
                 theme.colorScheme.tertiary,
-                'Hand-curated — edits are kept across regeneration.',
+                textScope.text('content.field.editableTooltip.tooltip'),
               )
             : (
-                'managed',
+                textScope.text('content.field.managedBadge.label'),
                 theme.colorScheme.outline,
-                'Generator-managed — replaced on the next regenerate unless '
-                    'pinned.',
+                textScope.text('content.field.managedTooltip.tooltip'),
               );
     return Tooltip(
       message: tip,
@@ -1341,7 +1492,10 @@ class _FieldRow extends StatelessWidget {
     final theme = Theme.of(context);
     final color = theme.colorScheme.secondary;
     return Tooltip(
-      message: 'Generated · $detail',
+      message: textScope.text(
+        'content.field.generatedTooltip.tooltip',
+        params: {'provenance': detail},
+      ),
       child: Container(
         key: ValueKey('provenance-${field.name}'),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1354,7 +1508,7 @@ class _FieldRow extends StatelessWidget {
           children: [
             Icon(Icons.auto_awesome, size: 11, color: color),
             const SizedBox(width: 3),
-            Text('generated',
+            Text(textScope.text('content.field.generatedBadge.label'),
                 style: theme.textTheme.labelSmall?.copyWith(color: color)),
           ],
         ),
@@ -1370,18 +1524,19 @@ class _FieldRow extends StatelessWidget {
   Widget _statusLadderHint(BuildContext context) {
     final theme = Theme.of(context);
     final color = theme.colorScheme.secondary;
+    final help = textScope.text('content.field.statusLadderText.label');
     return Padding(
       key: const ValueKey('status-ladder-hint'),
       padding: const EdgeInsets.only(top: 4),
       child: Tooltip(
-        message: kStatusLadderHelp,
+        message: help,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(Icons.timeline_outlined, size: 13, color: color),
             const SizedBox(width: 4),
             Expanded(
-              child: Text(kStatusLadderHelp,
+              child: Text(help,
                   style: theme.textTheme.labelSmall?.copyWith(color: color)),
             ),
           ],
@@ -1399,14 +1554,13 @@ class _FieldRow extends StatelessWidget {
       key: ValueKey('placeholder-hint-${field.name}'),
       padding: const EdgeInsets.only(top: 4),
       child: Tooltip(
-        message: 'Contains a {placeholder} (§3) — the literal value is '
-            'computed when the website regenerates.',
+        message: textScope.text('content.field.placeholderTooltip.tooltip'),
         child: Row(
           children: [
             Icon(Icons.bolt_outlined, size: 13, color: color),
             const SizedBox(width: 4),
             Expanded(
-              child: Text('Placeholder — resolves at generate time',
+              child: Text(textScope.text('content.field.placeholderText.label'),
                   style: theme.textTheme.labelSmall?.copyWith(color: color)),
             ),
           ],
@@ -1418,10 +1572,15 @@ class _FieldRow extends StatelessWidget {
 
 /// A read-only managed value with a "pin (# @manual)" affordance.
 class _ManagedValue extends StatelessWidget {
-  const _ManagedValue({required this.field, required this.onPin});
+  const _ManagedValue({
+    required this.field,
+    required this.onPin,
+    required this.textScope,
+  });
 
   final ContentField field;
   final VoidCallback? onPin;
+  final ForgeTextScope textScope;
 
   @override
   Widget build(BuildContext context) {
@@ -1443,9 +1602,10 @@ class _ManagedValue extends StatelessWidget {
             ),
           ),
           if (onPin != null)
-            TextButton.icon(
+            TomTextButton(
+              tomId: 'content.field.pinButton',
+              scope: textScope.scope,
               icon: const Icon(Icons.push_pin_outlined, size: 14),
-              label: const Text('Pin'),
               onPressed: onPin,
             ),
         ],
@@ -1459,9 +1619,17 @@ class _ManagedValue extends StatelessWidget {
 /// would fight the full editor item 4 routes to) — they show a read-only preview
 /// and an open-in-editor affordance ([onOpenFull]).
 class _EditableField extends StatefulWidget {
-  const _EditableField({required this.field, this.onCommit, this.onOpenFull});
+  const _EditableField({
+    required this.field,
+    required this.textScope,
+    this.onCommit,
+    this.onOpenFull,
+  });
 
   final ContentField field;
+
+  /// The scope the field's texts are read under (the module's).
+  final ForgeTextScope textScope;
 
   /// Persist the committed scalar value (string fields).
   final ValueChanged<String>? onCommit;
@@ -1507,24 +1675,30 @@ class _EditableFieldState extends State<_EditableField> {
         decoration: InputDecoration(
           isDense: true,
           border: const OutlineInputBorder(),
-          helperText: _editorLabel(field.editorKind),
+          helperText: _editorKindLabel(widget.textScope, field.editorKind),
         ),
       );
     }
     return _FullEditorField(
       fieldKey: key,
       value: field.value,
-      label: _editorLabel(field.editorKind),
+      label: _editorKindLabel(widget.textScope, field.editorKind),
+      textScope: widget.textScope,
       onOpenFull: widget.onOpenFull,
     );
   }
-
-  static String _editorLabel(ContentEditorKind kind) => switch (kind) {
-        ContentEditorKind.markdown => 'Markdown',
-        ContentEditorKind.json => 'JSON',
-        ContentEditorKind.string => 'Text',
-      };
 }
+
+/// The name of the editor a field of [kind] is edited with.
+String _editorKindLabel(ForgeTextScope textScope, ContentEditorKind kind) =>
+    switch (kind) {
+      ContentEditorKind.markdown =>
+        textScope.text('content.field.markdownKindText.label'),
+      ContentEditorKind.json =>
+        textScope.text('content.field.jsonKindText.label'),
+      ContentEditorKind.string =>
+        textScope.text('content.field.textKindText.label'),
+    };
 
 /// One editable page front-matter row (§9 item 3): the field [name] as a label
 /// and an inline [TextField] for short scalars (`title`, `route`), or a
@@ -1535,11 +1709,15 @@ class _PageFrontMatterRow extends StatefulWidget {
   const _PageFrontMatterRow({
     super.key,
     required this.field,
+    required this.textScope,
     this.onCommit,
     this.onOpenFull,
   });
 
   final CopyFrontMatterField field;
+
+  /// The scope the row's texts are read under (the module's).
+  final ForgeTextScope textScope;
 
   /// Persist the committed scalar value (string fields).
   final ValueChanged<String>? onCommit;
@@ -1599,9 +1777,8 @@ class _PageFrontMatterRowState extends State<_PageFrontMatterRow> {
             _FullEditorField(
               fieldKey: key,
               value: field.value,
-              label: field.editorKind == ContentEditorKind.markdown
-                  ? 'Markdown'
-                  : 'JSON',
+              label: _editorKindLabel(widget.textScope, field.editorKind),
+              textScope: widget.textScope,
               onOpenFull: widget.onOpenFull,
             ),
         ],
@@ -1625,20 +1802,29 @@ class _GroupsEditor extends StatelessWidget {
     required this.record,
     required this.document,
     required this.controller,
+    required this.textScope,
   });
 
   final ContentRecord record;
   final ContentComponentDocument document;
   final WebsiteContentController controller;
 
+  /// The scope the editor's texts are read under (the module's).
+  final ForgeTextScope textScope;
+
   /// Persists [groups] (the validated, member-resolving list) for this
   /// component's document.
   void _apply(List<ContentGroup> groups) =>
       unawaited(controller.setGroups(document, groups));
 
+  /// Adds a group named by the website editor's word for a new one; the
+  /// label is written into the component's content file.
   void _addGroup() => _apply([
         ...record.groups,
-        const ContentGroup(label: 'New group', members: []),
+        ContentGroup(
+          label: textScope.text('content.groups.newGroupText.label'),
+          members: const [],
+        ),
       ]);
 
   void _renameGroup(int index, String label) {
@@ -1689,6 +1875,7 @@ class _GroupsEditor extends StatelessWidget {
     final groups = record.groups;
     final ungrouped = record.ungroupedModuleIds;
     final unknown = record.unknownGroupMembers;
+    final scope = textScope.scope;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1698,22 +1885,24 @@ class _GroupsEditor extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('Module groups',
+              child: TomText(
+                  tomId: 'content.groups.titleText',
+                  scope: scope,
                   style: theme.textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w600)),
             ),
-            TextButton.icon(
+            TomTextButton(
               key: const ValueKey('add-group'),
+              tomId: 'content.groups.addGroupButton',
+              scope: scope,
               icon: const Icon(Icons.add, size: 16),
-              label: const Text('Add group'),
               onPressed: _addGroup,
             ),
           ],
         ),
-        Text(
-          'Hand-authored groupings of this component’s modules. Editable '
-          'and preserved across regeneration; modules left out fall under '
-          '“Other modules” on the page.',
+        TomText(
+          tomId: 'content.groups.introText',
+          scope: scope,
           style: theme.textTheme.bodySmall
               ?.copyWith(color: theme.colorScheme.outline),
         ),
@@ -1722,7 +1911,9 @@ class _GroupsEditor extends StatelessWidget {
         if (groups.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text('No groups yet.',
+            child: TomText(
+                tomId: 'content.groups.noGroupsText',
+                scope: scope,
                 style: theme.textTheme.bodySmall
                     ?.copyWith(fontStyle: FontStyle.italic)),
           )
@@ -1752,9 +1943,10 @@ class _GroupsEditor extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Unknown member id(s): ${unknown.join(', ')} — these do not '
-              'resolve to a module of this component. Remove them to clear the '
-              'warning.',
+              textScope.text(
+                'content.groups.unknownMembersText.label',
+                params: {'ids': unknown.join(', ')},
+              ),
               style: TextStyle(color: theme.colorScheme.onErrorContainer),
             ),
           ),
@@ -1769,6 +1961,12 @@ class _GroupsEditor extends StatelessWidget {
       for (final child in record.children)
         if (!group.members.contains(child.id)) child.id,
     ];
+    final scope = textScope.scope;
+    final assignGrade = websiteElementGrade(
+      context,
+      textScope,
+      'content.groups.assignModuleIconButton',
+    );
     return Card(
       key: ValueKey('group-card-$index'),
       margin: const EdgeInsets.only(bottom: 8),
@@ -1783,27 +1981,31 @@ class _GroupsEditor extends StatelessWidget {
                   child: _GroupLabelField(
                     key: ValueKey('group-label-$index'),
                     label: group.label,
+                    textScope: textScope,
                     onCommit: (value) => _renameGroup(index, value),
                   ),
                 ),
-                IconButton(
+                TomIconButton(
                   key: ValueKey('group-up-$index'),
+                  tomId: 'content.groups.moveUpIconButton',
+                  scope: scope,
                   icon: const Icon(Icons.arrow_upward, size: 18),
-                  tooltip: 'Move up',
                   onPressed: index == 0 ? null : () => _moveGroup(index, -1),
                 ),
-                IconButton(
+                TomIconButton(
                   key: ValueKey('group-down-$index'),
+                  tomId: 'content.groups.moveDownIconButton',
+                  scope: scope,
                   icon: const Icon(Icons.arrow_downward, size: 18),
-                  tooltip: 'Move down',
                   onPressed: index == record.groups.length - 1
                       ? null
                       : () => _moveGroup(index, 1),
                 ),
-                IconButton(
+                TomIconButton(
                   key: ValueKey('group-delete-$index'),
+                  tomId: 'content.groups.deleteGroupIconButton',
+                  scope: scope,
                   icon: const Icon(Icons.delete_outline, size: 18),
-                  tooltip: 'Delete group',
                   onPressed: () => _deleteGroup(index),
                 ),
               ],
@@ -1824,13 +2026,18 @@ class _GroupsEditor extends StatelessWidget {
                         size: 16),
                   ),
                 if (available.isEmpty && group.members.isEmpty)
-                  Text('No modules assigned.',
+                  TomText(
+                      tomId: 'content.groups.noModulesText',
+                      scope: scope,
                       style: theme.textTheme.bodySmall
                           ?.copyWith(fontStyle: FontStyle.italic)),
-                if (available.isNotEmpty)
+                if (available.isNotEmpty && assignGrade.isVisible)
                   PopupMenuButton<String>(
                     key: ValueKey('group-add-member-$index'),
-                    tooltip: 'Assign a module',
+                    enabled: assignGrade.isInteractive,
+                    tooltip: textScope.text(
+                      'content.groups.assignModuleIconButton.tooltip',
+                    ),
                     onSelected: (moduleId) => _addMember(index, moduleId),
                     itemBuilder: (context) => [
                       for (final moduleId in available)
@@ -1842,7 +2049,10 @@ class _GroupsEditor extends StatelessWidget {
                     ],
                     child: Chip(
                       avatar: const Icon(Icons.add, size: 16),
-                      label: const Text('Add module'),
+                      label: TomText(
+                        tomId: 'content.groups.addModuleText',
+                        scope: scope,
+                      ),
                     ),
                   ),
               ],
@@ -1859,12 +2069,16 @@ class _GroupsEditor extends StatelessWidget {
       key: const ValueKey('groups-other-modules'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Other modules',
+        TomText(
+            tomId: 'content.groups.otherModulesText',
+            scope: textScope.scope,
             style: theme.textTheme.labelMedium
                 ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         if (ungrouped.isEmpty)
-          Text('All modules are grouped.',
+          TomText(
+              tomId: 'content.groups.allGroupedText',
+              scope: textScope.scope,
               style: theme.textTheme.bodySmall
                   ?.copyWith(fontStyle: FontStyle.italic))
         else
@@ -1891,10 +2105,14 @@ class _GroupLabelField extends StatefulWidget {
   const _GroupLabelField({
     super.key,
     required this.label,
+    required this.textScope,
     required this.onCommit,
   });
 
   final String label;
+
+  /// The scope the field's texts are read under (the module's).
+  final ForgeTextScope textScope;
   final ValueChanged<String> onCommit;
 
   @override
@@ -1922,14 +2140,22 @@ class _GroupLabelFieldState extends State<_GroupLabelField> {
 
   @override
   Widget build(BuildContext context) {
+    final grade = websiteElementGrade(
+      context,
+      widget.textScope,
+      'content.groups.groupLabelField',
+    );
+    if (!grade.isVisible) return const SizedBox.shrink();
     return TextField(
       controller: _controller,
       maxLines: 1,
-      onSubmitted: widget.onCommit,
-      decoration: const InputDecoration(
+      readOnly: !grade.isInteractive,
+      enabled: grade.showsContent,
+      onSubmitted: grade.isInteractive ? widget.onCommit : null,
+      decoration: InputDecoration(
         isDense: true,
-        labelText: 'Group label',
-        border: OutlineInputBorder(),
+        labelText: widget.textScope.text('content.groups.groupLabelField.label'),
+        border: const OutlineInputBorder(),
       ),
     );
   }
@@ -1942,10 +2168,14 @@ class _FullEditorField extends StatelessWidget {
     required this.fieldKey,
     required this.value,
     required this.label,
+    required this.textScope,
     required this.onOpenFull,
   });
 
   final Key fieldKey;
+
+  /// The scope the field's texts are read under (the module's).
+  final ForgeTextScope textScope;
   final String value;
   final String label;
   final VoidCallback? onOpenFull;
@@ -1975,10 +2205,11 @@ class _FullEditorField extends StatelessWidget {
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
+            child: TomOutlinedButton(
+              tomId: 'content.openButton',
+              scope: textScope.scope,
               onPressed: onOpenFull,
               icon: const Icon(Icons.open_in_new, size: 14),
-              label: const Text('Open in editor'),
             ),
           ),
         ],

@@ -50,7 +50,7 @@ class WebsiteStructureController extends ChangeNotifier {
 
   List<StructureNode> _nodes = const [];
   bool _isLoading = false;
-  String? _error;
+  WebsiteCoreText? _error;
   String? _loadedWebsiteId;
 
   /// The active website's content configuration, or `null` when it opts out.
@@ -68,8 +68,9 @@ class WebsiteStructureController extends ChangeNotifier {
   /// `true` while a refresh is in flight.
   bool get isLoading => _isLoading;
 
-  /// The last placeholder-resolution error, or `null` when the tree is healthy.
-  String? get error => _error;
+  /// The last placeholder-resolution error (the core's message, which the
+  /// view words), or `null` when the tree is healthy.
+  WebsiteCoreText? get error => _error;
 
   /// Rebuilds the tree from disk for the active website (§6b refresh).
   ///
@@ -108,7 +109,7 @@ class WebsiteStructureController extends ChangeNotifier {
       _error = null;
     } on PlaceholderException catch (e) {
       _nodes = const [];
-      _error = e.message;
+      _error = e.text;
     } finally {
       _isLoading = false;
       notifyListeners();
