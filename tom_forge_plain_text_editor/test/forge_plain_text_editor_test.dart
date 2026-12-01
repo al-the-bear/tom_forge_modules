@@ -17,6 +17,7 @@ import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_plain_text_editor/tom_forge_plain_text_editor.dart';
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// Mounts [editor]'s main view, wrapped in [wrap] when given.
 Future<void> _mount(
@@ -54,13 +55,20 @@ Future<void> _pressPrimary(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.pumpAndSettle();
 }
 
+/// The scope an application mounts the package under, where the suites
+/// make the editors.
+const _scope = 'tom_forge_plain_text_editor';
+
 /// The editor of the file at [path] in [bed], read now, with the bed's
 /// shell as its application.
 ForgePlainTextEditor _forFile(ForgeFileKindTestBed bed, String path) =>
-    ForgePlainTextEditor.forFile(
-      fileSystem: bed.fileSystem,
-      uri: bed.fileSystem.uriOf(path),
-      module: bed.shellModule,
+    runInScopePath(
+      _scope,
+      () => ForgePlainTextEditor.forFile(
+        fileSystem: bed.fileSystem,
+        uri: bed.fileSystem.uriOf(path),
+        module: bed.shellModule,
+      ),
     );
 
 /// An application's own find on the primary find key, above the editor.
@@ -91,10 +99,13 @@ void main() {
 
   ForgePlainTextEditor inMemory(String content, {String name = 'notes.txt'}) =>
       track(
-        ForgePlainTextEditor.fromContent(
-          content: content,
-          uri: Uri.parse('file:///$name'),
-          module: bed.shellModule,
+        runInScopePath(
+          _scope,
+          () => ForgePlainTextEditor.fromContent(
+            content: content,
+            uri: Uri.parse('file:///$name'),
+            module: bed.shellModule,
+          ),
         ),
       );
 
@@ -422,10 +433,13 @@ void main() {
     testWidgets('FPT-14: without an application the source answers the find '
         'and the undo keys itself', (tester) async {
       final editor = track(
-        ForgePlainTextEditor.fromContent(
-          content: 'alone',
-          uri: Uri.parse('file:///alone.txt'),
-          module: _BareModule(),
+        runInScopePath(
+          _scope,
+          () => ForgePlainTextEditor.fromContent(
+            content: 'alone',
+            uri: Uri.parse('file:///alone.txt'),
+            module: _BareModule(),
+          ),
         ),
       );
       expect(editor.kitApi, isNull);
@@ -717,6 +731,14 @@ void main() {
         plain.children?.whereType<TextSpan>().where((s) => s.style != null),
         anyOf(isNull, isEmpty),
       );
+    });
+
+    test('FPT-24: an edit the editor makes itself is labelled in the '
+        'file\'s history in the words of the package\'s resource file', () {
+      final editor = inMemory('abc');
+      expect(editor.textScope.path, _scope);
+      editor.insertText('x');
+      expect(editor.session.history.last.label, 'Edit');
     });
   });
 }

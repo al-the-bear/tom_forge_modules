@@ -234,9 +234,9 @@ class ForgeEditorPicker {
     final byId = <String, ForgeKitEditorChoice>{};
     final grades = <String, TomAuthState>{};
     final withheldIds = <String>{};
-    // An editor is graded under the scope of the module that offers it
-    // (`editors.<name>Editor`): none is not offered, disabled is listed
-    // inactive, read opens read-only.
+    // An editor is graded under the scope of the module that offers it, or
+    // the one its choice names (`editors.<name>Editor`): none is not
+    // offered, disabled is listed inactive, read opens read-only.
     void add(ForgeKitEditorChoice choice, [ForgeTextScope? scope]) {
       if (byId.containsKey(choice.id) || withheldIds.contains(choice.id)) {
         return;
@@ -254,7 +254,7 @@ class ForgeEditorPicker {
 
     for (final module in modules.toList(growable: false)) {
       for (final choice in module.editorChoicesForContent(item)) {
-        add(adaptChoice(choice), module.textScope);
+        add(adaptChoice(choice), choice.textScope ?? module.textScope);
       }
     }
     for (final type in editorTypes) {

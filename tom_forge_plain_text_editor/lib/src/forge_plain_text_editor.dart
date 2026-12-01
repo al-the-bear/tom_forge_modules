@@ -44,9 +44,11 @@ class ForgePlainTextEditor extends ForgeTextEditor
     ForgeTextEditorOptions options = const ForgeTextEditorOptions(
       fontFamily: 'monospace',
     ),
+    ForgeTextScope? textScope,
   }) : _module = module,
        _api = api,
        _options = options,
+       textScope = textScope ?? ForgeTextScope(),
        _lastText = session.text {
     _positionConverter = PositionConverter(session.text);
     _document = _PlainTextForgeDocument(session.uri, this, _positionConverter);
@@ -58,8 +60,6 @@ class ForgePlainTextEditor extends ForgeTextEditor
       markSaved: () {},
     );
     session.addListener(_onSessionChanged);
-    final segments = session.uri.pathSegments;
-    if (segments.isNotEmpty) _title.value = segments.last;
     _isDirty.value = session.dirty;
   }
 
@@ -116,9 +116,21 @@ class ForgePlainTextEditor extends ForgeTextEditor
 
   /// The file this editor edits.
   final ForgeFileSession session;
+
+  /// The scope the editor reads its texts in (the label its own edits get
+  /// in the file's history): the one given, else the one it was constructed
+  /// in. An application constructs it in the scope it mounts this package
+  /// under (its package name).
+  final ForgeTextScope textScope;
   final ForgeKitModule _module;
   final ForgeKitApi? _api;
-  final _title = ValueNotifier<String>('Text');
+  /// The tab's title: the file's name (its path when the URI names none);
+  /// a session always has one, so the editor words no title of its own.
+  late final _title = ValueNotifier<String>(
+    session.uri.pathSegments.isEmpty
+        ? session.path
+        : session.uri.pathSegments.last,
+  );
   final _titleExtension = ValueNotifier<String?>(null);
   final _isDirty = ValueNotifier<bool>(false);
   final _cursorPos = ValueNotifier<ForgeTextPosition>(
@@ -402,7 +414,10 @@ class ForgePlainTextEditor extends ForgeTextEditor
   /// A programmatic edit: its own history entry.
   void _applyEdit(String text, {int? caret}) {
     session.endGesture();
-    session.edit(text, 'Edit');
+    session.edit(
+      text,
+      textScope.text('history.programmaticEditText.label'),
+    );
     session.endGesture();
     if (caret != null) {
       _requestedSelection.value = TextSelection.collapsed(offset: caret);

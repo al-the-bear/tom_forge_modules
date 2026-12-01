@@ -1,0 +1,20 @@
+{
+  "tom_forge_file_editors": {
+    "module": {
+      "nameText": {
+        "label": "File editors"
+      }
+    },
+    "editors": {
+      "todoFileEditor": {
+        "title": "Todo File Editor"
+      },
+      "envEditor": {
+        "title": ".env Editor"
+      },
+      "textEditor": {
+        "title": "Plain Text Editor"
+      }
+    }
+  }
+}

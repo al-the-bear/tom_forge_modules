@@ -42,6 +42,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   # Test support only: Forge's undo conformance harness and the shell its
   # suites run the editor in (it brings the panel shell to the suites, never
   # to the adapter).

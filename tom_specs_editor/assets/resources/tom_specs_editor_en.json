@@ -837,6 +837,9 @@
         "untitledText": {
           "label": "Markdown"
         }
+      },
+      "markdownEditor": {
+        "title": "Markdown Editor"
       }
     },
     "configuration": {
@@ -1123,6 +1126,13 @@
         "collapsedPreviewLinesField": {
           "label": "Preview lines"
         }
+      }
+    }
+  },
+  "tom_forge_plain_text_editor": {
+    "history": {
+      "programmaticEditText": {
+        "label": "Edit"
       }
     }
   }

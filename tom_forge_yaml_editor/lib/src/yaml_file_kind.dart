@@ -6,7 +6,8 @@ import 'yaml_file_editor.dart';
 /// The YAML file kind: `.yaml` and `.yml` files in [ForgeYamlFileEditor],
 /// each over the [ForgeFileSession] the module that opens it makes.
 ///
-/// Each call makes a new kind in the current scope, where its name is read
+/// Each call makes a new kind in the current scope, where its name is read,
+/// its choice is graded (`editors.yamlEditor`, the editor type's element)
 /// and its editors run: an application calls it in the scope it mounts this
 /// package under (by default the package name, `tom_forge_yaml_editor`),
 /// takes it with the other kinds it opens files with and hands them to its

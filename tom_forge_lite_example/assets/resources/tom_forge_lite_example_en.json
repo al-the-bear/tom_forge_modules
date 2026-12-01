@@ -883,5 +883,12 @@
         }
       }
     }
+  },
+  "tom_forge_plain_text_editor": {
+    "history": {
+      "programmaticEditText": {
+        "label": "Edit"
+      }
+    }
   }
 }

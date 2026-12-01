@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Markdown file kind's choice is its own element,
+  `editors.markdownEditor` (its title and its declaration), graded in the
+  scope the kind was made in.
 - **Texts and authorization in the package's resource files**
   (`lib/resources/tom_forge_md_editor_en.json`, `tom_forge_md_editor_auth.json`): the editor's
   name and purpose, its title without a file and the settings page's

@@ -12,9 +12,19 @@ import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final texts = PackageTexts.load('tom_forge_shell');
+  // The plain-text editor's, under its package's name, where the shell makes
+  // its text editors.
+  final plainText = PackageTexts.load(
+    'tom_forge_plain_text_editor',
+    packageRoot: '../tom_forge_plain_text_editor',
+  );
   setUp(
     () => installTexts(
-      mergeTexts([texts.mountedAt(''), texts.mountedAt('shell')]),
+      mergeTexts([
+        texts.mountedAt(''),
+        texts.mountedAt('shell'),
+        plainText.mountedAt(),
+      ]),
     ),
   );
   tearDown(clearTexts);

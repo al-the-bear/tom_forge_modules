@@ -48,10 +48,16 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
               )
               as Map<String, dynamic>)['tom_forge_shell']
           as Map<String, dynamic>;
-  // The code editor adapters' texts, under the names of their packages, where
-  // the editor types above are made.
+  // The code editor adapters' and the plain-text editor's texts, under the
+  // names of their packages, where the editor types above and the shell's
+  // text editors are made.
   final adapterTexts = <String, dynamic>{
-    for (final package in const ['tom_forge_md_editor', 'tom_forge_dart_editor', 'tom_forge_yaml_editor'])
+    for (final package in const [
+      'tom_forge_md_editor',
+      'tom_forge_dart_editor',
+      'tom_forge_yaml_editor',
+      'tom_forge_plain_text_editor',
+    ])
       ...jsonDecode(
             File(
               '../$package/lib/resources/${package}_en.json',

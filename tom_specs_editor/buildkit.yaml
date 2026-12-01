@@ -83,3 +83,7 @@ tom-resources:
       package: tom_forge_dart_editor
     - scope: tom_forge_yaml_editor
       package: tom_forge_yaml_editor
+    # The plain-text editor (tom_forge forgeintl13), under its package's
+    # name: the shell makes its text editors there.
+    - scope: tom_forge_plain_text_editor
+      package: tom_forge_plain_text_editor

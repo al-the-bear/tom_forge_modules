@@ -21,6 +21,7 @@ void main() {
       ],
       usedIds: [
         forgeEditorAuthId(forgeMarkdownEditorType().id),
+        forgeEditorAuthId(forgeMarkdownFileKind().id),
         ...forgeConfigurationAuthIds(
           ForgeMarkdownEditorConfiguration.description,
         ),

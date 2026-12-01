@@ -399,6 +399,7 @@
       "editors": {
         "yamlEditor": {}
       }
-    }
+    },
+    "tom_forge_plain_text_editor": {}
   }
 }

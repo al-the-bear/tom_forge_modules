@@ -44,10 +44,15 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
               )
               as Map<String, dynamic>)['tom_forge_shell']
           as Map<String, dynamic>;
-  // The Dart editor adapter's texts, under the names of their packages, where
-  // its editor type above is made.
+  // This package's texts, the plain-text editor's and the Dart editor
+  // adapter's, each under its package's name, where the suites make the
+  // module, its text editors and the editor type above.
   final adapterTexts = <String, dynamic>{
-    for (final package in const ['tom_forge_dart_editor'])
+    for (final package in const [
+      'tom_forge_file_editors',
+      'tom_forge_plain_text_editor',
+      'tom_forge_dart_editor',
+    ])
       ...jsonDecode(
             File(
               '../$package/lib/resources/${package}_en.json',

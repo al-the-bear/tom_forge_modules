@@ -39,17 +39,22 @@ registered kind and nothing registers itself on import; without registered
 kinds Markdown and YAML open as plain text.
 
 ```dart
-final module = ForgeFileEditorsModule(
-  // The kinds the application takes, from the adapters it depends on…
-  // each made in the scope the application mounts its package under…
-  fileKinds: ForgeFileKindRegistry([
-    forgeInScope('tom_forge_md_editor', forgeMarkdownFileKind),
-    forgeInScope('tom_forge_yaml_editor', forgeYamlFileKind),
-  ]),
-  // …a host replaces the editor of a kind, by the kind's id…
-  builders: {'markdown': (session, shell, shellModule) => …},
-  // …and leaves a file to another module.
-  claims: (uri) => !uri.path.endsWith('tom.website-editor.yaml'),
+// The kinds the application takes, from the adapters it depends on, each
+// made in the scope the application mounts its package under…
+final fileKinds = ForgeFileKindRegistry([
+  forgeInScope('tom_forge_md_editor', forgeMarkdownFileKind),
+  forgeInScope('tom_forge_yaml_editor', forgeYamlFileKind),
+]);
+// …and the module in the scope of this package's name.
+final module = forgeInScope(
+  'tom_forge_file_editors',
+  () => ForgeFileEditorsModule(
+    fileKinds: fileKinds,
+    // …a host replaces the editor of a kind, by the kind's id…
+    builders: {'markdown': (session, shell, shellModule) => …},
+    // …and leaves a file to another module.
+    claims: (uri) => !uri.path.endsWith('tom.website-editor.yaml'),
+  ),
 );
 module.activate(shell);
 (shell.modules as DefaultModuleRegistry).register(module);
@@ -75,6 +80,16 @@ ForgeFileEditorsModule(
   ],
 );
 ```
+
+**Texts and authorization.** The module's texts (its name, the names of its
+own kinds' editors) are in `lib/resources/tom_forge_file_editors_en.json`,
+read in the scope it was constructed in; its kinds' editors are declared in
+`lib/resources/tom_forge_file_editors_auth.json` (`editors.todoFileEditor`,
+`editors.envEditor`, `editors.textEditor`) and graded there. A registered
+kind's editor is graded in the scope the kind was made in (the adapter
+declares it); an alternative in the scope it names (`textScope`), else the
+module's. The text kind's plain-text editor is made in the scope
+`tom_forge_plain_text_editor`.
 
 The `.env` editor copies a value through a `ForgeProtectedClipboard`; the
 default writes it to the system clipboard and clears it after 30 seconds

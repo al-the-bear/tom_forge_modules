@@ -46,12 +46,24 @@ it (`ForgePlainTextEditor.forFile` over the shell's file system, or
 makes one itself the same way:
 
 ```dart
-final editor = ForgePlainTextEditor.forFile(
-  fileSystem: fileSystem,
-  uri: uri,
-  module: module, // its kit API: `api:`, else forgeKitApiOf(module)
+final editor = forgeInScope(
+  'tom_forge_plain_text_editor',
+  () => ForgePlainTextEditor.forFile(
+    fileSystem: fileSystem,
+    uri: uri,
+    module: module, // its kit API: `api:`, else forgeKitApiOf(module)
+  ),
 );
 ```
+
+**Texts.** The editor's one text, the label its own edits get in the file's
+history (`insertText` and the other programmatic edits), is in
+`lib/resources/tom_forge_plain_text_editor_en.json`, read in the scope the
+editor was constructed in (`textScope`): an application mounts the package
+under its name and constructs the editor there, as the shell and the file
+editors module do. It has no element of its own to declare
+(`tom_forge_plain_text_editor_auth.json` is empty): the editor is graded by
+whoever offers it. Its tab title is the file's name.
 
 ## Testing
 

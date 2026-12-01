@@ -7,6 +7,9 @@
         "untitledText": {
           "label": "Markdown"
         }
+      },
+      "markdownEditor": {
+        "title": "Markdown Editor"
       }
     },
     "configuration": {

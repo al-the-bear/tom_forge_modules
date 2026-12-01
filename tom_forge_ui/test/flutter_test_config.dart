@@ -67,13 +67,15 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'shell': textsOf('tom_forge_shell'),
   };
   final atRoot = mounted.values.fold(<String, dynamic>{}, _merged);
-  // The code editor adapters' texts under their packages' names, where
-  // forgeDesktopComponents makes their editor types.
+  // The code editor adapters' and the plain-text editor's texts under their
+  // packages' names, where forgeDesktopComponents makes the editor types and
+  // the shell its text editors.
   final adapters = {
     for (final package in const [
       'tom_forge_md_editor',
       'tom_forge_dart_editor',
       'tom_forge_yaml_editor',
+      'tom_forge_plain_text_editor',
     ])
       package: textsOf(package),
   };

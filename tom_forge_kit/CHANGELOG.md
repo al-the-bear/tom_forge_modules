@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `ForgeKitEditorChoice.textScope` (and the shell's `ForgeEditorChoice`): the
+  scope a choice is graded in when it is not its module's (a registered file
+  kind's editor offered by the file editors module); the editor picker and
+  the panel shell's Open With grade it there.
 - **Editor types and file kinds belong to the scope they are made in.**
   `ForgeKitEditorType` and `ForgeKitFileKind` take their name (and the
   type its purpose) as a `ForgeText` of their package and capture the scope

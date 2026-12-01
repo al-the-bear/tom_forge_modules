@@ -1,0 +1,9 @@
+{
+  "tom_forge_file_editors": {
+    "editors": {
+      "todoFileEditor": {},
+      "envEditor": {},
+      "textEditor": {}
+    }
+  }
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Texts in the package's resource file**
+  (`lib/resources/tom_forge_plain_text_editor_en.json`): the history label of
+  the editor's own edits, read in the scope the editor was constructed in
+  (`textScope`, a new constructor parameter); the tab title is the file's
+  name (the untitled `Text` is gone). Its callers construct it in the scope
+  `tom_forge_plain_text_editor`.
+
 ## 0.1.0
 
 - `ForgePlainTextEditor`, the plain-text editor the panel shell falls back

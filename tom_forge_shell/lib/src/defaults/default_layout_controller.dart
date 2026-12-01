@@ -524,14 +524,16 @@ class DefaultLayoutController implements ForgeLayoutController {
   /// [openFile] does; more set [pendingEditorChoice] for the shell to show.
   @override
   Future<void> openFileWith(Uri uri, {int? middlePanelIndex}) async {
-    // A module's editor is graded under the module's scope
-    // (`editors.<name>Editor`): one the user may not see is not offered,
-    // one that is disabled is listed inactive.
+    // A module's editor is graded under the module's scope, or the one its
+    // choice names (`editors.<name>Editor`): one the user may not see is
+    // not offered, one that is disabled is listed inactive.
     var withheld = 0;
     final choices = <ForgeEditorChoice>[];
     for (final module in _moduleRegistry.allKitModules) {
       for (final choice in module.editorChoicesFor(uri)) {
-        final grade = module.textScope.auth(forgeEditorAuthId(choice.id));
+        final grade = (choice.textScope ?? module.textScope).auth(
+          forgeEditorAuthId(choice.id),
+        );
         if (!grade.isVisible) {
           withheld++;
           continue;
@@ -576,6 +578,7 @@ class DefaultLayoutController implements ForgeLayoutController {
       description: choice.description,
       icon: choice.icon,
       contentTypes: choice.contentTypes,
+      textScope: choice.textScope,
       open: (uri, {middlePanelIndex}) {
         if (middlePanelIndex != null &&
             middlePanelIndex >= 0 &&
@@ -1127,21 +1130,24 @@ class DefaultLayoutController implements ForgeLayoutController {
     if (editorTypeId == plainTextTypeId) {
       // The editor edits the file through its own session (reading,
       // revision-checked save); a file outside the shell's file system is
-      // edited in memory.
-      if (_fileSystem.pathOf(uri) != null) {
-        return ForgePlainTextEditor.forFile(
-          fileSystem: _fileSystem,
+      // edited in memory. It is made in the scope of its package's name,
+      // where the application mounts its texts.
+      return forgeInScope('tom_forge_plain_text_editor', () {
+        if (_fileSystem.pathOf(uri) != null) {
+          return ForgePlainTextEditor.forFile(
+            fileSystem: _fileSystem,
+            uri: uri,
+            module: ownerModule,
+            api: forgeKitApiOf(ownerModule),
+          );
+        }
+        return ForgePlainTextEditor.fromContent(
+          content: content,
           uri: uri,
           module: ownerModule,
           api: forgeKitApiOf(ownerModule),
         );
-      }
-      return ForgePlainTextEditor.fromContent(
-        content: content,
-        uri: uri,
-        module: ownerModule,
-        api: forgeKitApiOf(ownerModule),
-      );
+      });
     }
     final type = _editorType(editorTypeId);
     if (type != null) {

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../files/forge_content_item.dart';
+import '../text/forge_text_scope.dart';
 
 /// One editor a file can be opened in, as **Open With** offers it: a module
 /// names the editors it has for a file (`ForgeKitModule.editorChoicesFor`),
@@ -15,6 +16,10 @@ import '../files/forge_content_item.dart';
 /// `ForgeKitModule.contentTypeEditorChoices`, and the editor picker
 /// (`ForgeEditorPicker`) offers them for a content item of that type, file or
 /// not.
+///
+/// A choice is graded as `editors.<name>Editor` in [textScope] when it names
+/// one (an editor of another package the module offers, such as a registered
+/// file kind's), else in the scope of the module that offers it.
 @immutable
 abstract class ForgeKitEditorChoice {
   /// A choice that opens the file with [open].
@@ -25,6 +30,7 @@ abstract class ForgeKitEditorChoice {
     required void Function(Uri uri) open,
     String? description,
     List<String> contentTypes,
+    ForgeTextScope? textScope,
   }) = _ForgeKitEditorChoice;
 
   /// For a subclass that provides [open] itself.
@@ -34,6 +40,7 @@ abstract class ForgeKitEditorChoice {
     required this.icon,
     this.description,
     this.contentTypes = const [],
+    this.textScope,
   });
 
   /// Which editor this is, stable across files: the key a file-type default
@@ -53,6 +60,10 @@ abstract class ForgeKitEditorChoice {
   /// by file only.
   final List<String> contentTypes;
 
+  /// The scope the choice is graded in (`editors.<name>Editor`); null: the
+  /// scope of the module that offers it.
+  final ForgeTextScope? textScope;
+
   /// Whether this choice opens content of [contentType] (one of
   /// [contentTypes] names it, parameters and case ignored).
   bool acceptsContentType(String? contentType) =>
@@ -70,6 +81,7 @@ class _ForgeKitEditorChoice extends ForgeKitEditorChoice {
     required this.open,
     super.description,
     super.contentTypes,
+    super.textScope,
   }) : super.base();
 
   @override

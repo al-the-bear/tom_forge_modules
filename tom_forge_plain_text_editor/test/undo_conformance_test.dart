@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_plain_text_editor/tom_forge_plain_text_editor.dart';
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// The plain-text editor over its file session.
 class _PlainTextSubject extends ForgeUndoSubject {
@@ -35,10 +36,13 @@ void main() {
   runForgeUndoConformance('Plain text editor (session)', (saved) {
     final bed = ForgeFileKindTestBed();
     return _PlainTextSubject(
-      ForgePlainTextEditor(
-        session: bed.sessionWithText('notes.txt', saved),
-        module: bed.shellModule,
-        api: bed.shell,
+      runInScopePath(
+        'tom_forge_plain_text_editor',
+        () => ForgePlainTextEditor(
+          session: bed.sessionWithText('notes.txt', saved),
+          module: bed.shellModule,
+          api: bed.shell,
+        ),
       ),
       bed,
     );
@@ -46,10 +50,13 @@ void main() {
   runForgeUndoConformance('Plain text editor (in memory)', (saved) {
     final bed = ForgeFileKindTestBed();
     return _PlainTextSubject(
-      ForgePlainTextEditor.fromContent(
-        content: saved,
-        uri: Uri.parse('file:///notes.txt'),
-        module: bed.shellModule,
+      runInScopePath(
+        'tom_forge_plain_text_editor',
+        () => ForgePlainTextEditor.fromContent(
+          content: saved,
+          uri: Uri.parse('file:///notes.txt'),
+          module: bed.shellModule,
+        ),
       ),
       bed,
     );

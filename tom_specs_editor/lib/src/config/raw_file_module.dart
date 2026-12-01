@@ -58,10 +58,15 @@ class RawFileModule extends ForgeModule {
     if (_shell == null) return; // deactivated while the file was made
     // The editor reads and saves the file itself, through a session over
     // the shell's file system: revision-checked, its encoding kept.
-    final editor = ForgePlainTextEditor.forFile(
-      fileSystem: fileSystem,
-      uri: uri,
-      module: this,
+    // In the scope of the plain-text editor's package, where the
+    // application mounts its texts.
+    final editor = forgeInScope(
+      'tom_forge_plain_text_editor',
+      () => ForgePlainTextEditor.forFile(
+        fileSystem: fileSystem,
+        uri: uri,
+        module: this,
+      ),
     );
     _editors.add(editor);
     shell.layout.openEditor(editor, uri);

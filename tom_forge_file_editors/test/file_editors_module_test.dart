@@ -28,6 +28,7 @@ import 'package:tom_forge_shell/tom_forge_shell.dart'
         TomForgeShellModule;
 import 'package:tom_forge_plain_text_editor/tom_forge_plain_text_editor.dart'
     show ForgePlainTextEditor;
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 const _undo = StandardEditingActions.undoActionId;
 const _redo = StandardEditingActions.redoActionId;
@@ -67,11 +68,15 @@ class _Workspace {
     );
     final registry = shell.modules as DefaultModuleRegistry;
     registry.register(TomForgeShellModule()..activate(shell));
-    module = ForgeFileEditorsModule(
-      fileKinds: ForgeFileKindRegistry(kinds ?? [_markdown, _yaml]),
-      builders: builders,
-      alternatives: alternatives,
-      claims: claims,
+    // In the package's scope, as an application mounts it.
+    module = runInScopePath(
+      'tom_forge_file_editors',
+      () => ForgeFileEditorsModule(
+        fileKinds: ForgeFileKindRegistry(kinds ?? [_markdown, _yaml]),
+        builders: builders,
+        alternatives: alternatives,
+        claims: claims,
+      ),
     )..activate(shell);
     registry.register(module);
   }
@@ -348,4 +353,74 @@ void main() {
     ]);
     await tester.pump(const Duration(seconds: 2));
   });
+
+  testWidgets('FE-9: the module and the editors of its own kinds are named '
+      'in the words of the package\'s resource file', (tester) async {
+    final w = _Workspace();
+    addTearDown(w.shell.dispose);
+    expect(w.module.textScope.path, 'tom_forge_file_editors');
+    expect(w.module.displayName, 'File editors');
+    String labelOf(String path) =>
+        w.module.editorChoicesFor(w.fs.uriOf(path)).first.label;
+    expect(labelOf('/.env'), '.env Editor');
+    expect(labelOf('/q/todos.garden.todo.yaml'), 'Todo File Editor');
+    expect(labelOf('/notes.txt'), 'Plain Text Editor');
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  group('FE-10: Open With grades', () {
+    Future<ForgeEditorChoices> choicesFor(_Workspace w, String path) =>
+        w.shell.editorPicker.choicesFor(ForgeContentItem(w.fs.uriOf(path)));
+
+    testWidgets('the editors of the module\'s own kinds in its scope: none '
+        'is not offered, disabled is inactive, read opens read-only', (
+      tester,
+    ) async {
+      final w = _Workspace();
+      addTearDown(w.shell.dispose);
+      await withAuthGrades(
+        const {
+          'tom_forge_file_editors.editors.envEditor': TomAuthState.none,
+          'tom_forge_file_editors.editors.todoFileEditor':
+              TomAuthState.disabled,
+          'tom_forge_file_editors.editors.textEditor': TomAuthState.read,
+        },
+        () async {
+          final env = await choicesFor(w, '/.env');
+          expect(env.choices.map((c) => c.id), isNot(contains('env')));
+          final todo = await choicesFor(w, '/q/todos.garden.todo.yaml');
+          expect(todo.gradeOf(_choice(todo, 'todoFile')), TomAuthState.disabled);
+          final text = await choicesFor(w, '/notes.txt');
+          expect(text.gradeOf(_choice(text, 'text')), TomAuthState.read);
+        },
+      );
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('a registered kind\'s editor in the scope the kind was made '
+        'in, not the module\'s', (tester) async {
+      final markdown = runInScopePath(
+        'tom_forge_md_editor',
+        () => _kind('markdown', 'Markdown Editor', ['md']),
+      );
+      final w = _Workspace(kinds: [markdown]);
+      addTearDown(w.shell.dispose);
+      await withAuthGrades(
+        const {
+          'tom_forge_md_editor.editors.markdownEditor': TomAuthState.none,
+          'tom_forge_file_editors.editors.markdownEditor': TomAuthState.full,
+        },
+        () async {
+          final md = await choicesFor(w, '/a.md');
+          expect(md.choices.map((c) => c.id), isNot(contains('markdown')));
+          expect(md.withheld, 1);
+        },
+      );
+      await tester.pump(const Duration(seconds: 2));
+    });
+  });
 }
+
+/// The choice [id] of [choices].
+ForgeKitEditorChoice _choice(ForgeEditorChoices choices, String id) =>
+    choices.choices.firstWhere((c) => c.id == id);

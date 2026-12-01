@@ -57,6 +57,10 @@ dependencies:
   tom_basics: ">=3.3.0"
 
 dev_dependencies:
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   # The sessions the undo suite makes (the editors take the session type
   # from the kit).
   tom_file_session:

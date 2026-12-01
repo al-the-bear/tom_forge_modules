@@ -24,6 +24,10 @@ typedef ForgeFileEditorBuilder =
 /// Another editor a host offers for some files beside the editor of their
 /// kind — **Open With** lists both (the TomSpecs editor for a
 /// `*.docspecs.yaml`, say, beside the YAML editor).
+///
+/// The host words it ([label], [description]: its own texts) and names the
+/// scope its choice is graded in (`editors.<name>Editor`, [textScope]; null:
+/// the module's).
 class ForgeFileEditorAlternative {
   const ForgeFileEditorAlternative({
     required this.id,
@@ -32,6 +36,7 @@ class ForgeFileEditorAlternative {
     required this.matches,
     required this.build,
     this.description,
+    this.textScope,
   });
 
   /// The choice's id, the key a file-type default names.
@@ -39,6 +44,9 @@ class ForgeFileEditorAlternative {
   final String label;
   final String? description;
   final IconData icon;
+
+  /// The scope the choice is graded in; null: the module's.
+  final ForgeTextScope? textScope;
 
   /// Whether it is offered for [uri].
   final bool Function(Uri uri) matches;
@@ -58,6 +66,13 @@ class ForgeFileEditorAlternative {
 /// and `forgeYamlFileKind`), in their order, then plain text. The module
 /// names no registered kind: an application that registers none opens
 /// Markdown and YAML as plain text, and takes neither editor with it.
+///
+/// Its own texts (its name, the names of its kinds' editors) are read in the
+/// scope it is constructed in; an application constructs it in the scope it
+/// mounts this package under (its package name). Open With grades the editor
+/// of one of its own kinds in that scope (`editors.todoFileEditor`,
+/// `editors.envEditor`, `editors.textEditor`), a registered kind's in the
+/// scope the kind was made in (`editors.<kind id>Editor`).
 ///
 /// A host replaces the editor of a kind through [builders], keyed by the
 /// kind's id (a GPL host injecting Webwork's rich Markdown editing, say),
@@ -108,8 +123,12 @@ class ForgeFileEditorsModule extends ForgeModule {
       notifications: shell.notifications,
       clipboard: clipboard,
     ),
-    ForgeFileKind.text.name: (session, _, shellModule) =>
-        ForgePlainTextEditor(session: session, module: shellModule),
+    // In the scope of the plain-text editor's package, where the
+    // application mounts its texts.
+    ForgeFileKind.text.name: (session, _, shellModule) => forgeInScope(
+      'tom_forge_plain_text_editor',
+      () => ForgePlainTextEditor(session: session, module: shellModule),
+    ),
   };
 
   /// The kind of the file named [name]: this package's `.env` or todo file,
@@ -122,7 +141,7 @@ class ForgeFileEditorsModule extends ForgeModule {
   }
 
   @override
-  String get displayName => 'File editors';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeShellApi shell) => _shell = shell;
@@ -176,12 +195,18 @@ class ForgeFileEditorsModule extends ForgeModule {
     return editor;
   }
 
-  /// The names of the editor of each of this package's kinds, as Open With
-  /// shows them (a registered kind names its own).
-  static const _kindLabels = {
-    ForgeFileKind.todoFile: ('Todo File Editor', Icons.checklist),
-    ForgeFileKind.env: ('.env Editor', Icons.key),
-    ForgeFileKind.text: ('Plain Text Editor', Icons.notes),
+  /// The name and icon of the editor of one of this package's kinds, as
+  /// Open With shows them (a registered kind names its own).
+  (String, IconData) _ownKindChoice(ForgeFileKind kind) => switch (kind) {
+    ForgeFileKind.todoFile => (
+      textScope.text('editors.todoFileEditor.title'),
+      Icons.checklist,
+    ),
+    ForgeFileKind.env => (textScope.text('editors.envEditor.title'), Icons.key),
+    ForgeFileKind.text => (
+      textScope.text('editors.textEditor.title'),
+      Icons.notes,
+    ),
   };
 
   /// The editor of [uri]'s kind and every alternative that matches it — none
@@ -195,12 +220,14 @@ class ForgeFileEditorsModule extends ForgeModule {
     final (own, registered) = _kindOf(name);
     final (label, icon) = registered != null
         ? (registered.labelText, registered.icon)
-        : _kindLabels[own]!;
+        : _ownKindChoice(own);
     return [
       ForgeEditorChoice(
         id: registered?.id ?? own.name,
         label: label,
         icon: icon,
+        // A registered kind's editor is graded where the kind was made.
+        textScope: registered?.textScope,
         open: (uri, {middlePanelIndex}) =>
             _openKindEditor(uri, middlePanelIndex: middlePanelIndex),
       ),
@@ -211,6 +238,7 @@ class ForgeFileEditorsModule extends ForgeModule {
             label: alternative.label,
             description: alternative.description,
             icon: alternative.icon,
+            textScope: alternative.textScope,
             open: (uri, {middlePanelIndex}) => _openAlternative(
               alternative,
               uri,

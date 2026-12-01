@@ -1,7 +1,8 @@
 {
   "tom_forge_md_editor": {
     "editors": {
-      "mdEditor": {}
+      "mdEditor": {},
+      "markdownEditor": {}
     },
     "configuration": {
       "forgeEditorMdPanel": {
