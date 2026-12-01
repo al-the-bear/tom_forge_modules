@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tom_forge_quests/tom_forge_quests.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart'
     show
@@ -64,11 +65,46 @@ void main() {
   });
 
   group('the application', () {
+    test('QIMN4-A1: an area of grade none has no tab; the Open Quest action '
+        'is graded in the module\'s scope', () {
+      withAuthGrades(
+        const {
+          'tom_forge_quests.areas.chatTab': TomAuthState.none,
+          'tom_forge_quests.actions.openQuestAction': TomAuthState.disabled,
+        },
+        () {
+          final registry = DefaultSystemState()
+            ..registerFactory(
+              runInScopePath(
+                'tom_forge_quests',
+                ForgeQuestApplicationFactory.new,
+              ),
+            );
+          final app = registry.open(
+            questApplicationKind,
+            title: 'alpha',
+            payload: const {questPayloadKey: 'alpha'},
+          );
+          expect(app.panelLayout.bottomPanel.tabs.map((t) => t.title), ['@WS']);
+          final module = runInScopePath(
+            'tom_forge_quests',
+            ForgeQuestsModule.new,
+          );
+          final open = forgeModuleActions(module).single;
+          expect(open.label, 'Open Quest…');
+          expect(forgeActionListed(open), isTrue);
+          expect(forgeActionPermitted(open), isFalse);
+        },
+      );
+    });
+
     test('QIMN4-2: the frame holds @TOM and @TOM WS on the left, one editor '
         'group, @CHAT and @WS at the bottom; a payload without a quest is '
         'refused', () {
       final registry = DefaultSystemState()
-        ..registerFactory(ForgeQuestApplicationFactory());
+        ..registerFactory(
+          runInScopePath('tom_forge_quests', ForgeQuestApplicationFactory.new),
+        );
       final app = registry.open(
         questApplicationKind,
         title: 'alpha',
@@ -96,7 +132,12 @@ void main() {
       'work, the busy badge, and a close or quit vetoed while busy',
       () async {
         final registry = DefaultSystemState()
-          ..registerFactory(ForgeQuestApplicationFactory());
+          ..registerFactory(
+            runInScopePath(
+              'tom_forge_quests',
+              ForgeQuestApplicationFactory.new,
+            ),
+          );
         final app = registry.open(
           questApplicationKind,
           title: 'alpha',
@@ -301,7 +342,7 @@ class _Session {
       workspaceState: state,
     );
     (shell.systemState as DefaultSystemState).setWorkspaceRootPath(_workspace);
-    final quests = ForgeQuestsModule();
+    final quests = runInScopePath('tom_forge_quests', ForgeQuestsModule.new);
     quests.activate(shell);
     (shell.modules as DefaultModuleRegistry).register(quests);
     shell.applications.add(

@@ -22,7 +22,7 @@ class ForgeQuestsModule extends ForgeModule {
   late final List<ForgeAction> _actions = [
     ForgeAction(
       id: forgeOpenQuestActionId,
-      label: 'Open Quest…',
+      title: const ForgeText.id('actions.openQuestAction.label'),
       menu: ForgeMenuLocation.file,
       execute: (_) async {
         await pickQuest();
@@ -34,7 +34,7 @@ class ForgeQuestsModule extends ForgeModule {
   ];
 
   @override
-  String get displayName => 'Quests';
+  String get displayName => textScope.text('module.questsNameText.label');
 
   @override
   void activate(ForgeShellApi shell) {
@@ -43,7 +43,9 @@ class ForgeQuestsModule extends ForgeModule {
     // Once per shell: a factory cannot be registered twice, and a module
     // activated again on the same shell finds its own there.
     if (!applications.hasFactory(questApplicationKind)) {
-      applications.registerFactory(ForgeQuestApplicationFactory());
+      applications.registerFactory(
+        ForgeQuestApplicationFactory(textScope: textScope),
+      );
     }
     questsTrailEvent('activated');
   }
@@ -79,8 +81,10 @@ class ForgeQuestsModule extends ForgeModule {
     final ids = await quests();
     if (ids.isEmpty) {
       shell.notifications.showInformation(
-        'This workspace has no quests: there is no $forgeQuestsFolder folder '
-        'with a quest in it.',
+        textScope.text(
+          'quests.noQuestsMessage.text',
+          params: {'folder': forgeQuestsFolder},
+        ),
       );
       return null;
     }
@@ -89,9 +93,11 @@ class ForgeQuestsModule extends ForgeModule {
         ForgeQuickPickItem(
           label: id,
           value: id,
-          description: applicationOf(id) == null ? null : 'open',
+          description: applicationOf(id) == null
+              ? null
+              : textScope.text('quests.openText.label'),
         ),
-    ], placeholder: 'Open a quest');
+    ], placeholder: textScope.text('quests.questSearchField.hint'));
     questsTrailEvent('picked ${picked ?? '(none)'}');
     return picked == null ? null : openQuest(picked);
   }

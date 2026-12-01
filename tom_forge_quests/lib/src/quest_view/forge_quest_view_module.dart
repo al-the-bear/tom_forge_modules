@@ -16,6 +16,7 @@ const ForgeViewPlacementHint forgeQuestViewPlacement = ForgeViewPlacementHint(
   id: forgeQuestViewId,
   role: ForgeViewRole.messages,
   group: 'Quest',
+  groupTitle: ForgeText.id('views.questGroupText.label'),
   groupIcon: Icons.flag_outlined,
 );
 
@@ -61,7 +62,7 @@ class ForgeQuestViewModule extends ForgeKitModule
   ForgeQuestView? get view => _view;
 
   @override
-  String get displayName => 'Quest view';
+  String get displayName => textScope.text('module.questViewNameText.label');
 
   /// The quest folder over [api]: [questFolder], else [quest] under the
   /// workspace root of [api]'s state.
@@ -86,6 +87,7 @@ class ForgeQuestViewModule extends ForgeKitModule
       quest: folder,
       pollInterval: pollInterval,
       watch: watch,
+      textScope: textScope,
     );
     questsTrailEvent('quest view module activated over $folder');
   }

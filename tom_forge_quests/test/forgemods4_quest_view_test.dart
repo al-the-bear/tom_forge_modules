@@ -21,6 +21,7 @@ import 'package:path/path.dart' as p;
 import 'package:tom_file_system/io.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_quests/tom_forge_quests.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_test_support/roots.dart';
 
 const _ws = '/w';
@@ -158,6 +159,12 @@ Future<void> _tab(
   real ? await _real(tester) : await _settle(tester);
 }
 
+/// The scope an application mounts the package under.
+const _scope = 'tom_forge_quests';
+
+/// The package's texts as an application mounted under [_scope] reads them.
+ForgeTextScope _textScope() => runInScopePath(_scope, ForgeTextScope.new);
+
 Future<void> _choose(WidgetTester tester, Key dropdown, String label) async {
   await tester.tap(find.byKey(dropdown));
   await tester.pump();
@@ -173,7 +180,10 @@ void main() {
     test('FMODS4-C1: the Logs panel tabs in their order, plus Todos, each at '
         'the end its file grows at', () {
       expect(
-        [for (final t in ForgeQuestLogTab.values) t.label],
+        [
+          for (final t in ForgeQuestLogTab.values)
+            forgeQuestLogTabLabel(_textScope(), t),
+        ],
         [
           'MD Trail',
           'Trail',
@@ -259,7 +269,10 @@ void main() {
       );
       expect(forgeQuestLogFile(q, ForgeQuestLogTab.todos), isNull);
       expect(
-        [for (final v in forgeCurrentPromptVariants) v.label],
+        [
+          for (final v in forgeCurrentPromptVariants)
+            forgeCurrentPromptVariantLabel(_textScope(), v),
+        ],
         [
           'Chat Literal Prompt',
           'Chat User Prompt',
@@ -383,9 +396,9 @@ void main() {
       fs = TomMemoryFileSystem(seed: _fixture(_quest));
       host = _Host();
       api = _NavigatingApi(editorHost: host, fileSystem: fs, state: _State());
-      final module = ForgeQuestViewModule(
-        quest: 'demo',
-        pollInterval: Duration.zero,
+      final module = runInScopePath(
+        _scope,
+        () => ForgeQuestViewModule(quest: 'demo', pollInterval: Duration.zero),
       );
       api.registerModule(module);
       final contributed = forgeContributedViews(api.modules).single;
@@ -400,6 +413,34 @@ void main() {
       await _mount(tester, view);
       await _settle(tester);
     }
+
+    testWidgets('FMODS4-A1: none hides a tab, disabled leaves a tab inert, '
+        'read shows Open file without opening', (tester) async {
+      await withAuthGrades(
+        const {
+          '$_scope.questLog.notesTab': TomAuthState.none,
+          '$_scope.questLog.trailTab': TomAuthState.disabled,
+          '$_scope.questLog.openFileButton': TomAuthState.read,
+        },
+        () async {
+          await open(tester);
+          expect(find.byKey(const Key('forge-quest-tab-notes')), findsNothing);
+          expect(
+            tester
+                .widget<InkWell>(find.byKey(const Key('forge-quest-tab-trail')))
+                .onTap,
+            isNull,
+          );
+          expect(find.text('Open file'), findsOneWidget);
+          await tester.tap(
+            find.byKey(const Key('forge-quest-open-file')),
+            warnIfMissed: false,
+          );
+          await _settle(tester);
+          expect(host.opened, isEmpty);
+        },
+      );
+    });
 
     testWidgets('FMODS4-V1: the trail per session, the extension\'s shape, '
         'prompts and answers; the selector switches', (tester) async {
@@ -466,7 +507,12 @@ void main() {
       // A missing file cannot be opened; every tab stays.
       expect(
         tester
-            .widget<TextButton>(find.byKey(const Key('forge-quest-open-file')))
+            .widget<TextButton>(
+              find.descendant(
+                of: find.byKey(const Key('forge-quest-open-file')),
+                matching: find.byType(TextButton),
+              ),
+            )
             .onPressed,
         isNull,
       );
@@ -565,10 +611,13 @@ void main() {
         editorHost: host,
         fileSystem: TomLocalFileSystem(base.path),
       );
-      final view = ForgeQuestView.forApi(
-        api,
-        quest: quest,
-        pollInterval: const Duration(milliseconds: 100),
+      final view = runInScopePath(
+        _scope,
+        () => ForgeQuestView.forApi(
+          api,
+          quest: quest,
+          pollInterval: const Duration(milliseconds: 100),
+        ),
       );
       await _mount(tester, view);
       await _real(tester);

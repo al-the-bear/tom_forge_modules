@@ -30,28 +30,73 @@ String? questOf(ForgeApplication application) =>
 /// The containers of a quest application's frame: where the quest runtime's
 /// views go.
 enum ForgeQuestContainer {
-  /// @TOM, on the left: the quest's own views (todos, process, notes).
-  tom('@TOM', Icons.flag_outlined, 'Quest views'),
+  /// The quest's views (`@TOM`).
+  tom(Icons.flag_outlined),
 
-  /// @TOM WS, on the left: the workspace as the quest sees it.
-  tomWorkspace('@TOM WS', Icons.workspaces_outline, 'Workspace views'),
+  /// The workspace's views (`@TOM WS`).
+  tomWorkspace(Icons.workspaces_outline),
 
-  /// @CHAT, at the bottom: the quest's chat and its prompt queue.
-  chat('@CHAT', Icons.chat_bubble_outline, 'Chat'),
+  /// The chat (`@CHAT`).
+  chat(Icons.chat_bubble_outline),
 
-  /// @WS, at the bottom: the workspace's shared views (trail, output).
-  workspace('@WS', Icons.terminal, 'Workspace output');
+  /// The workspace's output (`@WS`).
+  workspace(Icons.terminal);
 
-  const ForgeQuestContainer(this.label, this.icon, this.what);
+  const ForgeQuestContainer(this.icon);
 
-  /// The tab's title.
-  final String label;
-
+  /// The container's icon.
   final IconData icon;
-
-  /// What the runtime's views there show, for the placeholder.
-  final String what;
 }
+
+/// The name of [container] (its tab title, `@TOM` ...), read in
+/// [textScope].
+String forgeQuestContainerName(
+  ForgeTextScope textScope,
+  ForgeQuestContainer container,
+) => switch (container) {
+  ForgeQuestContainer.tom => textScope.text('areas.tomTab.text'),
+  ForgeQuestContainer.tomWorkspace => textScope.text(
+    'areas.tomWorkspaceTab.text',
+  ),
+  ForgeQuestContainer.chat => textScope.text('areas.chatTab.text'),
+  ForgeQuestContainer.workspace => textScope.text('areas.workspaceTab.text'),
+};
+
+/// The grade of [container]'s tab in [textScope] (`areas.<container>Tab`):
+/// a container the user may not see gets no tab.
+TomAuthState forgeQuestContainerGrade(
+  ForgeTextScope textScope,
+  ForgeQuestContainer container,
+) => switch (container) {
+  ForgeQuestContainer.tom => textScope.auth('areas.tomTab'),
+  ForgeQuestContainer.tomWorkspace => textScope.auth('areas.tomWorkspaceTab'),
+  ForgeQuestContainer.chat => textScope.auth('areas.chatTab'),
+  ForgeQuestContainer.workspace => textScope.auth('areas.workspaceTab'),
+};
+
+/// What [container] shows of [quest], read in [textScope].
+String forgeQuestContainerPlaceholder(
+  ForgeTextScope textScope,
+  ForgeQuestContainer container,
+  String quest,
+) => switch (container) {
+  ForgeQuestContainer.tom => textScope.text(
+    'areas.tomPlaceholderText.label',
+    params: {'quest': quest},
+  ),
+  ForgeQuestContainer.tomWorkspace => textScope.text(
+    'areas.tomWorkspacePlaceholderText.label',
+    params: {'quest': quest},
+  ),
+  ForgeQuestContainer.chat => textScope.text(
+    'areas.chatPlaceholderText.label',
+    params: {'quest': quest},
+  ),
+  ForgeQuestContainer.workspace => textScope.text(
+    'areas.workspacePlaceholderText.label',
+    params: {'quest': quest},
+  ),
+};
 
 /// Makes the quest applications: one [ForgeApplication] of kind
 /// [questApplicationKind] per quest, its payload `{'quest': <id>}`, titled by
@@ -63,6 +108,14 @@ enum ForgeQuestContainer {
 /// (`ForgeQuestsModule.openQuest`); the factory makes what it is asked for,
 /// as a restore needs.
 class ForgeQuestApplicationFactory implements ForgeApplicationFactory {
+  /// The applications' texts are read in [textScope] (the quests module's;
+  /// by default the scope the factory is constructed in).
+  ForgeQuestApplicationFactory({ForgeTextScope? textScope})
+    : textScope = textScope ?? ForgeTextScope();
+
+  /// Where the quest applications read their texts.
+  final ForgeTextScope textScope;
+
   @override
   String get kind => questApplicationKind;
 
@@ -78,9 +131,9 @@ class ForgeQuestApplicationFactory implements ForgeApplicationFactory {
     }
     questsTrailEvent('create ${context.id} for quest "$quest"');
     PanelTabConfig tab(ForgeQuestContainer container) => PanelTabConfig(
-      title: container.label,
+      title: forgeQuestContainerName(textScope, container),
       icon: container.icon,
-      sections: [ForgeQuestPlaceholderView(quest, container)],
+      sections: [ForgeQuestPlaceholderView(quest, container, textScope)],
     );
     return ForgeApplication(
       id: context.id,
@@ -88,20 +141,28 @@ class ForgeQuestApplicationFactory implements ForgeApplicationFactory {
       icon: Icons.flag,
       kind: kind,
       payload: context.payload,
-      lifecycle: ForgeQuestApplicationLifecycle(quest),
+      lifecycle: ForgeQuestApplicationLifecycle(quest, textScope: textScope),
       layout: PanelLayout(
         leftPanel: PanelConfig(
           initialSize: 280,
           tabs: [
-            tab(ForgeQuestContainer.tom),
-            tab(ForgeQuestContainer.tomWorkspace),
+            for (final container in const [
+              ForgeQuestContainer.tom,
+              ForgeQuestContainer.tomWorkspace,
+            ])
+              if (forgeQuestContainerGrade(textScope, container).isVisible)
+                tab(container),
           ],
         ),
         bottomPanel: PanelConfig(
           initialSize: 220,
           tabs: [
-            tab(ForgeQuestContainer.chat),
-            tab(ForgeQuestContainer.workspace),
+            for (final container in const [
+              ForgeQuestContainer.chat,
+              ForgeQuestContainer.workspace,
+            ])
+              if (forgeQuestContainerGrade(textScope, container).isVisible)
+                tab(container),
           ],
         ),
         middlePanels: const [MiddlePanelConfig()],
@@ -118,7 +179,11 @@ class ForgeQuestApplicationFactory implements ForgeApplicationFactory {
 /// Before a runtime is connected both stay unset, and the application closes
 /// unasked.
 class ForgeQuestApplicationLifecycle extends ForgeApplicationLifecycle {
-  ForgeQuestApplicationLifecycle(this.quest);
+  ForgeQuestApplicationLifecycle(this.quest, {ForgeTextScope? textScope})
+    : textScope = textScope ?? ForgeTextScope();
+
+  /// Where the lifecycle reads the reason it gives for refusing to close.
+  final ForgeTextScope textScope;
 
   /// The quest the application shows.
   final String quest;
@@ -143,7 +208,10 @@ class ForgeQuestApplicationLifecycle extends ForgeApplicationLifecycle {
     questsTrailEvent('closing ${application.id}: ${label ?? 'idle'}');
     return label == null
         ? null
-        : 'The quest runtime of $quest is still busy: $label.';
+        : textScope.text(
+            'application.busyMessage.text',
+            params: {'quest': quest, 'work': label},
+          );
   }
 
   @override
@@ -160,11 +228,17 @@ class ForgeQuestApplicationLifecycle extends ForgeApplicationLifecycle {
 /// runtime's views are there: the container, the quest, and that the runtime
 /// is not connected yet.
 class ForgeQuestPlaceholderView extends ForgeView {
-  ForgeQuestPlaceholderView(this.quest, this.container)
-    : title = ValueNotifier(container.label);
+  ForgeQuestPlaceholderView(this.quest, this.container, [ForgeTextScope? scope])
+    : textScope = scope ?? ForgeTextScope(),
+      title = ValueNotifier(
+        forgeQuestContainerName(scope ?? ForgeTextScope(), container),
+      );
 
   final String quest;
   final ForgeQuestContainer container;
+
+  /// Where the view reads its texts.
+  final ForgeTextScope textScope;
 
   @override
   final ValueListenable<String> title;
@@ -189,12 +263,12 @@ class ForgeQuestPlaceholderView extends ForgeView {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '${container.label} — ${container.what} of $quest',
+            forgeQuestContainerPlaceholder(textScope, container, quest),
             style: theme.textTheme.titleSmall,
           ),
           const SizedBox(height: 4),
           Text(
-            'The quest runtime is not connected yet.',
+            textScope.text('areas.notConnectedText.label'),
             style: theme.textTheme.bodySmall,
           ),
         ],

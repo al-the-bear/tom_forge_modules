@@ -19,6 +19,7 @@ import 'package:path/path.dart' as p;
 import 'package:tom_file_editors/tom_file_editors.dart'
     show TomMarkdownRendered, tomMarkdownHighlight;
 import 'package:tom_file_system/tom_file_system.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomTextButton;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart' show TomTodoAggregateView;
 
@@ -262,8 +263,16 @@ class ForgeQuestView extends ForgeView {
     required String quest,
     this.pollInterval = const Duration(seconds: 2),
     this.watch = false,
+    ForgeTextScope? textScope,
   }) : quest = p.normalize(quest),
-       _title = ValueNotifier('Quest: ${p.basename(quest)}');
+       textScope = textScope ?? ForgeTextScope() {
+    _title = ValueNotifier(
+      this.textScope.text(
+        'views.questView.title',
+        params: {'quest': p.basename(quest)},
+      ),
+    );
+  }
 
   /// The view over [api] showing the quest folder [quest] (absolute): its
   /// file system, opening files through the application's
@@ -273,13 +282,19 @@ class ForgeQuestView extends ForgeView {
     required String quest,
     Duration pollInterval = const Duration(seconds: 2),
     bool watch = false,
+    ForgeTextScope? textScope,
   }) => ForgeQuestView(
     fileSystem: api.fileSystem,
     openFile: forgeOpenFileAtOf(api),
     quest: quest,
     pollInterval: pollInterval,
     watch: watch,
+    textScope: textScope,
   );
+
+  /// Where the view reads its texts and its parts are graded: the one given
+  /// (its module's), else the scope it is constructed in.
+  final ForgeTextScope textScope;
 
   /// Where the quest's files are read.
   final TomFileSystem fileSystem;
@@ -297,7 +312,7 @@ class ForgeQuestView extends ForgeView {
   /// ([ForgeQuestViewController.watch]).
   final bool watch;
 
-  final ValueNotifier<String> _title;
+  late final ValueNotifier<String> _title;
   final _titleExtension = ValueNotifier<String?>(null);
 
   @override
@@ -389,8 +404,12 @@ class _QuestViewState extends State<ForgeQuestViewBody> {
       key: const Key('forge-quest-view'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _TabStrip(controller: _controller),
-        _Toolbar(controller: _controller, onOpen: _openFile),
+        _TabStrip(controller: _controller, textScope: _view.textScope),
+        _Toolbar(
+          controller: _controller,
+          onOpen: _openFile,
+          textScope: _view.textScope,
+        ),
         const Divider(height: 1),
         Expanded(child: _body(context)),
       ],
@@ -411,6 +430,7 @@ class _QuestViewState extends State<ForgeQuestViewBody> {
   Widget _body(BuildContext context) {
     final c = _controller;
     final theme = Theme.of(context);
+    final textScope = _view.textScope;
     if (c.tab == ForgeQuestLogTab.todos) {
       return TomTodoAggregateView(
         key: ValueKey('forge-quest-todos-${c.quest}'),
@@ -428,10 +448,14 @@ class _QuestViewState extends State<ForgeQuestViewBody> {
           padding: const EdgeInsets.all(24),
           child: Text(
             bucketMissing
-                ? 'This quest has no trail bucket yet: '
-                      '${p.dirname(file.path)} does not exist. The VS Code '
-                      'extension writes the current prompt there.'
-                : '${file.name} does not exist yet.',
+                ? textScope.text(
+                    'questLog.noBucketMessage.text',
+                    params: {'folder': p.dirname(file.path)},
+                  )
+                : textScope.text(
+                    'questLog.missingFileMessage.text',
+                    params: {'name': file.name},
+                  ),
             key: const Key('forge-quest-missing'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -471,9 +495,10 @@ class _QuestViewState extends State<ForgeQuestViewBody> {
 
 /// The tab strip, in the Logs panel's order.
 class _TabStrip extends StatelessWidget {
-  const _TabStrip({required this.controller});
+  const _TabStrip({required this.controller, required this.textScope});
 
   final ForgeQuestViewController controller;
+  final ForgeTextScope textScope;
 
   @override
   Widget build(BuildContext context) {
@@ -485,34 +510,40 @@ class _TabStrip extends StatelessWidget {
         child: Row(
           children: [
             for (final tab in ForgeQuestLogTab.values)
-              InkWell(
-                key: Key('forge-quest-tab-${tab.name}'),
-                onTap: () => controller.selectTab(tab),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        width: 2,
+              if (forgeQuestLogTabGrade(textScope, tab) case final grade
+                  when grade.isVisible)
+                InkWell(
+                  key: Key('forge-quest-tab-${tab.name}'),
+                  onTap: grade.isInteractive
+                      ? () => controller.selectTab(tab)
+                      : null,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          width: 2,
+                          color: controller.tab == tab
+                              ? theme.colorScheme.primary
+                              : Colors.transparent,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      forgeQuestLogTabLabel(textScope, tab),
+                      style: theme.textTheme.labelMedium?.copyWith(
                         color: controller.tab == tab
                             ? theme.colorScheme.primary
-                            : Colors.transparent,
+                            : grade.isInteractive
+                            ? theme.colorScheme.onSurfaceVariant
+                            : theme.disabledColor,
                       ),
                     ),
                   ),
-                  child: Text(
-                    tab.label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: controller.tab == tab
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
                 ),
-              ),
           ],
         ),
       ),
@@ -523,10 +554,15 @@ class _TabStrip extends StatelessWidget {
 /// The toolbar: the quest, the session or variant selector the tab uses,
 /// what is shown of the file, and *Open file*.
 class _Toolbar extends StatelessWidget {
-  const _Toolbar({required this.controller, required this.onOpen});
+  const _Toolbar({
+    required this.controller,
+    required this.onOpen,
+    required this.textScope,
+  });
 
   final ForgeQuestViewController controller;
   final ValueChanged<ForgeQuestLogFile> onOpen;
+  final ForgeTextScope textScope;
 
   @override
   Widget build(BuildContext context) {
@@ -534,6 +570,14 @@ class _Toolbar extends StatelessWidget {
     final c = controller;
     final file = c.file;
     final style = theme.textTheme.bodySmall;
+    final session = ForgeAuthGrade.narrow(
+      context,
+      textScope.auth('questLog.sessionSelect'),
+    );
+    final variant = ForgeAuthGrade.narrow(
+      context,
+      textScope.auth('questLog.variantSelect'),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
       child: Row(
@@ -542,8 +586,8 @@ class _Toolbar extends StatelessWidget {
           const SizedBox(width: 6),
           Text(c.name, style: theme.textTheme.labelLarge),
           const SizedBox(width: 12),
-          if (c.tab.isSessionScoped) ...[
-            Text('Session', style: style),
+          if (c.tab.isSessionScoped && session.isVisible) ...[
+            Text(textScope.text('questLog.sessionSelect.label'), style: style),
             const SizedBox(width: 6),
             DropdownButton<String>(
               key: const Key('forge-quest-session'),
@@ -554,12 +598,16 @@ class _Toolbar extends StatelessWidget {
                 for (final s in c.sessions)
                   DropdownMenuItem(value: s, child: Text(s)),
               ],
-              onChanged: (s) {
-                if (s != null) c.selectSession(s);
-              },
+              onChanged: session.isInteractive
+                  ? (s) {
+                      if (s != null) c.selectSession(s);
+                    }
+                  : null,
             ),
           ],
-          if (c.tab == ForgeQuestLogTab.currentPrompt)
+          if (c.tab == ForgeQuestLogTab.currentPrompt && variant.isVisible) ...[
+            Text(textScope.text('questLog.variantSelect.label'), style: style),
+            const SizedBox(width: 6),
             DropdownButton<ForgeCurrentPromptVariant>(
               key: const Key('forge-quest-variant'),
               value: c.variant,
@@ -567,21 +615,32 @@ class _Toolbar extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
               items: [
                 for (final v in forgeCurrentPromptVariants)
-                  DropdownMenuItem(value: v, child: Text(v.label)),
+                  DropdownMenuItem(
+                    value: v,
+                    child: Text(forgeCurrentPromptVariantLabel(textScope, v)),
+                  ),
               ],
-              onChanged: (v) {
-                if (v != null) c.selectVariant(v);
-              },
+              onChanged: variant.isInteractive
+                  ? (v) {
+                      if (v != null) c.selectVariant(v);
+                    }
+                  : null,
             ),
+          ],
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               file == null
-                  ? 'Every todo file in this quest folder.'
+                  ? textScope.text('questLog.allTodoFilesText.label')
                   : c.truncated
-                  ? '${file.name} — the newest '
-                        '${forgeQuestLogMaxBytes ~/ 1024} KiB of '
-                        '${(c.size! / 1024).ceil()} KiB'
+                  ? textScope.text(
+                      'questLog.truncatedText.label',
+                      params: {
+                        'name': file.name,
+                        'shown': forgeQuestLogMaxBytes ~/ 1024,
+                        'size': (c.size! / 1024).ceil(),
+                      },
+                    )
                   : file.name,
               key: const Key('forge-quest-file'),
               style: style,
@@ -589,14 +648,80 @@ class _Toolbar extends StatelessWidget {
             ),
           ),
           if (file != null)
-            TextButton.icon(
+            TomTextButton(
               key: const Key('forge-quest-open-file'),
+              tomId: 'questLog.openFileButton',
+              scope: textScope.scope,
               onPressed: c.text == null ? null : () => onOpen(file),
               icon: const Icon(Icons.open_in_new, size: 16),
-              label: const Text('Open file'),
             ),
         ],
       ),
     );
   }
 }
+
+/// The name of [tab] in the tab strip, read in [textScope].
+String forgeQuestLogTabLabel(
+  ForgeTextScope textScope,
+  ForgeQuestLogTab tab,
+) => switch (tab) {
+  ForgeQuestLogTab.mdTrail => textScope.text('questLog.mdTrailTab.text'),
+  ForgeQuestLogTab.trail => textScope.text('questLog.trailTab.text'),
+  ForgeQuestLogTab.prompts => textScope.text('questLog.promptsTab.text'),
+  ForgeQuestLogTab.answers => textScope.text('questLog.answersTab.text'),
+  ForgeQuestLogTab.progress => textScope.text('questLog.progressTab.text'),
+  ForgeQuestLogTab.overview => textScope.text('questLog.overviewTab.text'),
+  ForgeQuestLogTab.notes => textScope.text('questLog.notesTab.text'),
+  ForgeQuestLogTab.refresh => textScope.text('questLog.refreshTab.text'),
+  ForgeQuestLogTab.docUpdate => textScope.text('questLog.docUpdateTab.text'),
+  ForgeQuestLogTab.deferred => textScope.text('questLog.deferredTab.text'),
+  ForgeQuestLogTab.questions => textScope.text('questLog.questionsTab.text'),
+  ForgeQuestLogTab.decisions => textScope.text('questLog.decisionsTab.text'),
+  ForgeQuestLogTab.currentPrompt => textScope.text(
+    'questLog.currentPromptTab.text',
+  ),
+  ForgeQuestLogTab.todos => textScope.text('questLog.todosTab.text'),
+};
+
+/// The grade of [tab] in [textScope] (`questLog.<tab>Tab`): a tab the user
+/// may not see is not shown, one he may not use is shown inactive.
+TomAuthState forgeQuestLogTabGrade(
+  ForgeTextScope textScope,
+  ForgeQuestLogTab tab,
+) => switch (tab) {
+  ForgeQuestLogTab.mdTrail => textScope.auth('questLog.mdTrailTab'),
+  ForgeQuestLogTab.trail => textScope.auth('questLog.trailTab'),
+  ForgeQuestLogTab.prompts => textScope.auth('questLog.promptsTab'),
+  ForgeQuestLogTab.answers => textScope.auth('questLog.answersTab'),
+  ForgeQuestLogTab.progress => textScope.auth('questLog.progressTab'),
+  ForgeQuestLogTab.overview => textScope.auth('questLog.overviewTab'),
+  ForgeQuestLogTab.notes => textScope.auth('questLog.notesTab'),
+  ForgeQuestLogTab.refresh => textScope.auth('questLog.refreshTab'),
+  ForgeQuestLogTab.docUpdate => textScope.auth('questLog.docUpdateTab'),
+  ForgeQuestLogTab.deferred => textScope.auth('questLog.deferredTab'),
+  ForgeQuestLogTab.questions => textScope.auth('questLog.questionsTab'),
+  ForgeQuestLogTab.decisions => textScope.auth('questLog.decisionsTab'),
+  ForgeQuestLogTab.currentPrompt => textScope.auth('questLog.currentPromptTab'),
+  ForgeQuestLogTab.todos => textScope.auth('questLog.todosTab'),
+};
+
+/// The name of the Current Prompt choice [variant] ("Chat Literal Prompt",
+/// as the extension names it), read in [textScope].
+String forgeCurrentPromptVariantLabel(
+  ForgeTextScope textScope,
+  ForgeCurrentPromptVariant variant,
+) => switch ((variant.source, variant.part)) {
+  (ForgeCurrentPromptSource.chat, ForgeCurrentPromptPart.literal) =>
+    textScope.text('questLog.variantSelect.chatLiteralOption.label'),
+  (ForgeCurrentPromptSource.chat, ForgeCurrentPromptPart.user) =>
+    textScope.text('questLog.variantSelect.chatUserOption.label'),
+  (ForgeCurrentPromptSource.chat, ForgeCurrentPromptPart.system) =>
+    textScope.text('questLog.variantSelect.chatSystemOption.label'),
+  (ForgeCurrentPromptSource.queue, ForgeCurrentPromptPart.literal) =>
+    textScope.text('questLog.variantSelect.queueLiteralOption.label'),
+  (ForgeCurrentPromptSource.queue, ForgeCurrentPromptPart.user) =>
+    textScope.text('questLog.variantSelect.queueUserOption.label'),
+  (ForgeCurrentPromptSource.queue, ForgeCurrentPromptPart.system) =>
+    textScope.text('questLog.variantSelect.queueSystemOption.label'),
+};

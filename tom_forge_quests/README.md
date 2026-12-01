@@ -74,11 +74,12 @@ final suite = await composeForgeSuite(shell: shell, workspaceRoot: root);
 final application = suite.questsModule.openQuest('tom_forge');
 ```
 
-A host without the suite registers the module itself, before it restores the
+A host without the suite registers the module itself, made in the scope it
+mounts this package under (its package name), before it restores the
 applications:
 
 ```dart
-final quests = ForgeQuestsModule();
+final quests = forgeInScope('tom_forge_quests', ForgeQuestsModule.new);
 quests.activate(shell);
 (shell.modules as DefaultModuleRegistry).register(quests);
 await shell.restoreApplications();
@@ -87,11 +88,29 @@ await shell.restoreApplications();
 The quest view in an application on the kit:
 
 ```dart
-api.registerModule(ForgeQuestViewModule(quest: 'tom_forge'));
+api.registerModule(
+  forgeInScope(
+    'tom_forge_quests',
+    () => ForgeQuestViewModule(quest: 'tom_forge'),
+  ),
+);
 final view = forgeContributedViewById(api.modules, forgeQuestViewId);
 // or directly:
 final questView = ForgeQuestView.forApi(api, quest: '/ws/_ai/quests/tom_forge');
 ```
+
+## Texts and authorization
+
+The package's texts (the modules' names, *Open Quest…*, the picker's words,
+the frame's area names and placeholders, the busy message, the quest view's
+title, tabs, selects, messages and *Open file*) are in
+`lib/resources/tom_forge_quests_en.json`, read in the scope the modules are
+made in (the quest applications and the quest view take their module's).
+`lib/resources/tom_forge_quests_auth.json` declares the action
+(`actions.openQuestAction`), the quest view (`views.questView`), its tabs,
+selects and button (`questLog.*`) and the frame's area tabs (`areas.*Tab`);
+each is graded there. The texts the quest runtime sends are its own and are
+shown as they arrive.
 
 ## Debug mode
 

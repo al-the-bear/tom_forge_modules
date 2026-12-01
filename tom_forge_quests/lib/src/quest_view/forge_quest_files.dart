@@ -27,23 +27,20 @@ enum ForgeQuestLogPresentation {
 
 /// One tab of the quest view.
 enum ForgeQuestLogTab {
-  mdTrail('MD Trail', ForgeQuestLogPresentation.rendered, newestAtEnd: true),
-  trail('Trail', ForgeQuestLogPresentation.source, newestAtEnd: true),
-  prompts('Prompts', ForgeQuestLogPresentation.source),
-  answers('Answers', ForgeQuestLogPresentation.source),
-  progress('Progress', ForgeQuestLogPresentation.source),
-  overview('Overview', ForgeQuestLogPresentation.source),
-  notes('Notes', ForgeQuestLogPresentation.source),
-  refresh('Refresh', ForgeQuestLogPresentation.source),
-  docUpdate('DocUpdate', ForgeQuestLogPresentation.source),
-  deferred('Deferred', ForgeQuestLogPresentation.source, newestAtEnd: true),
-  questions('Questions', ForgeQuestLogPresentation.source, newestAtEnd: true),
-  decisions('Decisions', ForgeQuestLogPresentation.source, newestAtEnd: true),
-  currentPrompt('Current Prompt', ForgeQuestLogPresentation.source),
-  todos('Todos', ForgeQuestLogPresentation.todos);
-
-  /// The label in the tab strip.
-  final String label;
+  mdTrail(ForgeQuestLogPresentation.rendered, newestAtEnd: true),
+  trail(ForgeQuestLogPresentation.source, newestAtEnd: true),
+  prompts(ForgeQuestLogPresentation.source),
+  answers(ForgeQuestLogPresentation.source),
+  progress(ForgeQuestLogPresentation.source),
+  overview(ForgeQuestLogPresentation.source),
+  notes(ForgeQuestLogPresentation.source),
+  refresh(ForgeQuestLogPresentation.source),
+  docUpdate(ForgeQuestLogPresentation.source),
+  deferred(ForgeQuestLogPresentation.source, newestAtEnd: true),
+  questions(ForgeQuestLogPresentation.source, newestAtEnd: true),
+  decisions(ForgeQuestLogPresentation.source, newestAtEnd: true),
+  currentPrompt(ForgeQuestLogPresentation.source),
+  todos(ForgeQuestLogPresentation.todos);
 
   final ForgeQuestLogPresentation presentation;
 
@@ -52,11 +49,7 @@ enum ForgeQuestLogTab {
   /// that end and opens scrolled to it.
   final bool newestAtEnd;
 
-  const ForgeQuestLogTab(
-    this.label,
-    this.presentation, {
-    this.newestAtEnd = false,
-  });
+  const ForgeQuestLogTab(this.presentation, {this.newestAtEnd = false});
 
   /// Whether the session selector applies.
   bool get isSessionScoped =>
@@ -85,12 +78,6 @@ class ForgeCurrentPromptVariant {
   final ForgeCurrentPromptPart part;
 
   const ForgeCurrentPromptVariant(this.source, this.part);
-
-  /// "Chat Literal Prompt", as the extension labels it.
-  String get label {
-    String cap(String s) => '${s[0].toUpperCase()}${s.substring(1)}';
-    return '${cap(source.name)} ${cap(part.name)} Prompt';
-  }
 
   /// The file in the trail bucket.
   String get fileName => 'current_prompt.${source.name}.${part.name}.md';

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Texts and authorization in the package's resource files**
+  (`lib/resources/tom_forge_quests_en.json`, `_auth.json`), read and graded
+  in the scope the modules are made in; the factory, lifecycle and
+  placeholder views of the quest applications and the quest view take a
+  `textScope`. `ForgeQuestLogTab.label`, `ForgeCurrentPromptVariant.label`
+  and `ForgeQuestContainer.label` / `.what` are gone:
+  `forgeQuestLogTabLabel`, `forgeCurrentPromptVariantLabel`,
+  `forgeQuestContainerName` and `forgeQuestContainerPlaceholder` read them
+  (a choice is one entry, not a sentence built from enum names). Tabs,
+  selects, the area tabs and *Open file* are graded on their own.
+
 ## 0.2.0
 
 - The quest view as a kit view: `ForgeQuestView` (with `.forApi`) over a
