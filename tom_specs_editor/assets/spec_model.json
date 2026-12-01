@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-30T20:04:20.915388Z",
+  "generatedAt": "2026-12-01T07:48:24.100139Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.13.1+43.b3bd30af",
-  "classCount": 1274,
+  "modelVersionLabel": "1.13.2+44.38e9f563",
+  "classCount": 1275,
   "rootCount": 14,
-  "modelHash": "c127116093b53e5eaa8dfe25d7410f5a32f6a7019132298fb9341656474f2136",
+  "modelHash": "881c5c12590fa09f9cfb3a3827ad5d5b423a686396dffae348666aaa1e8c4b72",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -228855,6 +228855,17 @@
               "type": "String",
               "required": false,
               "multiParagraph": true
+            },
+            {
+              "name": "operations",
+              "label": "Operations",
+              "hint": "The server operations the action calls, by name; each names this screen among its caller screens (SVOCT.callerScreens). Empty for an action that stays on the client.",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "SVOPE.operationName"
+              ],
+              "multiple": true
             }
           ]
         },
@@ -241072,6 +241083,43 @@
               "name": "callers",
               "label": "Callers",
               "hint": "Who calls it — client applications, services, roles",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "callerScreens",
+              "label": "Caller Screens",
+              "hint": "The screens whose actions call it, by id; each names it back in an action (SCRAC.operations). Other callers stay in Callers.",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "SCREN.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "stepUp",
+              "label": "Step-Up",
+              "hint": "Whether a call asks the caller to raise their authentication assurance first; the step-up policy lists the operations that do (SUAP > SUOPE-OPER-LST)",
+              "type": "StepUpRequirement",
+              "required": false,
+              "enumValues": [
+                "none",
+                "always",
+                "conditional",
+                "tenantListed"
+              ],
+              "enumValueDocs": {
+                "none": "The operation runs at the session's current assurance level.",
+                "always": "Every call asks step-up.",
+                "conditional": "Only some calls ask step-up: the condition says which (a field changed,\na value granted, a secret issued).",
+                "tenantListed": "Step-up is asked where the tenant lists the operation as one that needs\nit."
+              }
+            },
+            {
+              "name": "stepUpCondition",
+              "label": "Step-Up Condition",
+              "hint": "With a conditional or tenant-listed step-up: which calls ask it (a field changed, a value granted, a secret issued)",
               "type": "String",
               "required": false
             }
@@ -258397,6 +258445,168 @@
           ],
           "elementType": "String",
           "elementIsComplex": false
+        },
+        {
+          "name": "stepUpOperations",
+          "kind": "list",
+          "doc": "The operations that ask step-up — derived, one entry per operation whose\ncontrols ask it (`SVOCT.stepUp`), so the policy cannot lag behind the\noperations. An entry keeps what is written beneath it.",
+          "help": "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list.",
+          "sectionId": "SUOPE-OPER-LST",
+          "sectionIdPattern": "SUOPE-OPER-xxx",
+          "standardReferences": {
+            "standards": [
+              "NIST SP 800-63B — authentication and authenticator lifecycle"
+            ],
+            "connotation": "The operations that ask step-up, derived from their controls."
+          },
+          "serializationOrder": 2,
+          "annotations": [
+            {
+              "name": "StandardReferences",
+              "arguments": {
+                "standards": [
+                  "NIST SP 800-63B — authentication and authenticator lifecycle"
+                ],
+                "connotation": "The operations that ask step-up, derived from their controls."
+              }
+            },
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "SUOPE-OPER-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "SUOPE-OPER-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Derived from the operations whose controls ask step-up; edit the operation's Step-Up fields, not this list."
+              }
+            },
+            {
+              "name": "DerivedFrom",
+              "arguments": {
+                "kind": "DerivationKind.rows",
+                "source": "SVOPE",
+                "where": "SVOCT.stepUp=always|conditional|tenantListed",
+                "take": [],
+                "map": {
+                  "SUOPE.operation": "SVOPE.operationName",
+                  "SUOPE.stepUp": "SVOCT.stepUp",
+                  "SUOPE.condition": "SVOCT.stepUpCondition"
+                },
+                "note": "one entry per operation asking step-up"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 2
+              }
+            }
+          ],
+          "elementType": "StepUpOperationEntry",
+          "elementIsComplex": true
+        }
+      ]
+    },
+    "StepUpOperationEntry": {
+      "name": "StepUpOperationEntry",
+      "sectionId": "SUOPE",
+      "doc": "An operation that asks step-up (form), derived from the operation's\ncontrols (`SVOCT.stepUp`, `SVOCT.stepUpCondition`).",
+      "standardReferences": {
+        "standards": [
+          "NIST SP 800-63B — authentication and authenticator lifecycle"
+        ],
+        "connotation": "Names an operation that asks step-up and when."
+      },
+      "annotations": [
+        {
+          "name": "StandardReferences",
+          "arguments": {
+            "standards": [
+              "NIST SP 800-63B — authentication and authenticator lifecycle"
+            ],
+            "connotation": "Names an operation that asks step-up and when."
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SUOPE"
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.overview",
+            "note": "repeats the operation controls (SVOCT.stepUp), which are routed"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "operation",
+              "label": "Operation",
+              "hint": "The operation that asks step-up",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "SVOPE.operationName"
+              ]
+            },
+            {
+              "name": "stepUp",
+              "label": "Step-Up",
+              "hint": "Always, conditional or where the tenant lists it",
+              "type": "StepUpRequirement",
+              "required": false,
+              "enumValues": [
+                "none",
+                "always",
+                "conditional",
+                "tenantListed"
+              ],
+              "enumValueDocs": {
+                "none": "The operation runs at the session's current assurance level.",
+                "always": "Every call asks step-up.",
+                "conditional": "Only some calls ask step-up: the condition says which (a field changed,\na value granted, a secret issued).",
+                "tenantListed": "Step-up is asked where the tenant lists the operation as one that needs\nit."
+              }
+            },
+            {
+              "name": "condition",
+              "label": "Condition",
+              "hint": "Which calls ask it, when not every call does",
+              "type": "String",
+              "required": false
+            }
+          ]
         }
       ]
     },
