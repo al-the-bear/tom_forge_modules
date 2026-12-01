@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Texts and authorization in the package's resource files**
+  (`lib/resources/tom_forge_md_editor_en.json`, `tom_forge_md_editor_auth.json`): the editor's
+  name and purpose, its title without a file and the settings page's
+  titles and labels, read by ids (no English in the code); the editor and
+  every element of the settings page declared.
+- **`forgeMarkdownEditorType()` and `forgeMarkdownFileKind()`** are functions that make the type and the kind in
+  the scope they are called in, where their texts are read and the editor is
+  graded; an application calls them in the scope it mounts the package
+  under (its package name). The top-level constants are gone. The editor
+  takes the type's `textScope`.
 - `ForgeMarkdownEditorConfiguration`: the Markdown editor's options as a
   configuration description (the shared text settings and the editor's
   layout, raw editor, main panel, tree, features, code blocks, tables,

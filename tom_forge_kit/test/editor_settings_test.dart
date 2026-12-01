@@ -7,7 +7,11 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 /// A description like an editor type's: the shared text groups of `demo`
 /// and one switch of its editor-specific configuration.
-final _toggle = ForgeEditorSettings.toggle('demo', 'showToolbar', 'Toolbar');
+final _toggle = ForgeEditorSettings.toggle(
+  'demo',
+  'showToolbar',
+  const ForgeText.literal('Toolbar'),
+);
 
 final _description = ForgeConfigurationDescription(
   id: 'forge.editor.demo',

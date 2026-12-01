@@ -7,6 +7,10 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 /// editor's own (layout, raw editor, main panel, tree, features, code
 /// blocks, tables, search, behaviour, the schema folder), stored in the
 /// editor-specific configuration of `md` under the keys the editor reads.
+///
+/// Its texts are this package's, read in the scope of the editor type that
+/// carries it (`forgeMarkdownEditorType`); their ids are the elements'
+/// authorization ids (`configuration.forgeEditorMdPanel...`).
 abstract final class ForgeMarkdownEditorConfiguration {
   /// The editor type id the settings are stored under.
   static const editorTypeId = 'md';
@@ -22,7 +26,7 @@ abstract final class ForgeMarkdownEditorConfiguration {
 
   static ForgeBoolSetting _toggle(
     String key,
-    String label, {
+    ForgeText label, {
     String? id,
     bool defaultValue = true,
   }) => ForgeEditorSettings.toggle(
@@ -35,99 +39,328 @@ abstract final class ForgeMarkdownEditorConfiguration {
 
   static ForgeSettingsGroup _group(
     String id,
-    String title,
+    ForgeText title,
     List<ForgeSetting<Object>> settings,
-  ) => ForgeSettingsGroup(
-    id: id,
-    title: ForgeText('forge.config.md.$id', title),
-    settings: settings,
-  );
+  ) => ForgeSettingsGroup(id: id, title: title, settings: settings);
 
   /// The description.
   static final description = ForgeConfigurationDescription(
     id: descriptionId,
-    title: const ForgeText('forge.config.md.description', 'Markdown Editor'),
+    title: const ForgeText.id('configuration.forgeEditorMdPanel.title'),
     sections: [
       ForgeSettingsSection(
         id: sectionId,
-        title: const ForgeText('forge.config.md.title', 'Markdown Editor'),
+        title: const ForgeText.id(
+          'configuration.forgeEditorMdPanel.editorSection.title',
+        ),
         icon: ForgeIconRef(Icons.description_outlined.codePoint),
         order: 4,
         settings: [
           ...ForgeEditorSettings.textGroups(editorTypeId),
-          _group('layout', 'Layout', [
-            _toggle('showTree', 'Show tree'),
-            _toggle('showToolbar', 'Show toolbar', defaultValue: false),
-            _toggle('showStatusBar', 'Show status bar'),
-            _toggle('showSearchBox', 'Show search box'),
-          ]),
-          _group('rawEditor', 'Raw Editor', [
-            _toggle('autoHideEditor', 'Auto-hide editor'),
-            _toggle('livePreview', 'Live preview'),
-            _toggle('allowEditorPositionChange', 'Allow position change'),
-          ]),
-          _group('mainPanel', 'Main Panel', [
-            // The main panel's line numbers, apart from the text setting of
-            // the same name.
-            _toggle(
-              'showLineNumbers',
-              'Line numbers',
-              id: 'mainPanelLineNumbers',
-              defaultValue: false,
+          _group(
+            'layout',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.layoutSection.title',
             ),
-            _toggle('showSectionBorders', 'Section borders'),
-            _toggle('highlightCurrentSection', 'Highlight section'),
-            _toggle('enableSmoothScrolling', 'Smooth scrolling'),
-          ]),
-          _group('tree', 'Tree', [
-            _toggle('expandAllByDefault', 'Expand all'),
-            _toggle('showValidationMarkers', 'Validation markers'),
-            _toggle('enableDragAndDrop', 'Drag and drop'),
-            _toggle('showSectionIcons', 'Section icons', defaultValue: false),
-          ]),
-          _group('features', 'Markdown Features', [
-            _toggle('enableMermaid', 'Mermaid diagrams'),
-            _toggle('enableMath', 'Math (KaTeX)'),
-            _toggle('enableFootnotes', 'Footnotes'),
-            _toggle('enableTaskLists', 'Task lists'),
-            _toggle('enableInteractiveTaskLists', 'Interactive tasks'),
-            _toggle('enableTables', 'Tables'),
-            _toggle('enableSyntaxHighlighting', 'Syntax highlighting'),
-          ]),
-          _group('codeBlocks', 'Code Blocks', [
-            _toggle('showCodeBlockLanguage', 'Show language'),
-            _toggle('showCopyCodeButton', 'Copy button'),
-            _toggle('showCodeEditButton', 'Edit button'),
-            _toggle('enableCodeEditing', 'Enable editing'),
-          ]),
-          _group('tables', 'Tables', [
-            _toggle('showTableEditButton', 'Edit button'),
-            _toggle('enableTableEditing', 'Enable editing'),
-          ]),
-          _group('search', 'Search', [
-            _toggle('enableSearch', 'Search'),
-            _toggle('enableReplace', 'Replace'),
-            _toggle('enableRegexSearch', 'Regex', defaultValue: false),
-          ]),
-          _group('behavior', 'Behavior', [
-            _toggle('readOnly', 'Read only', defaultValue: false),
-            _toggle('confirmDelete', 'Confirm delete'),
-            _toggle('autoSave', 'Auto save', defaultValue: false),
-          ]),
-          _group('schema', 'Schema', [
-            ForgePathSetting(
-              id: 'docspecSchemasPath',
-              storage: ForgeEditorSettings.specific(
-                editorTypeId,
-                'docspecSchemasPath',
+            [
+              _toggle(
+                'showTree',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showTreeSwitch.label',
+                ),
               ),
-              label: const ForgeText(
-                'forge.config.md.docspecSchemasPath.label',
-                'DocSpec schema directory',
+              _toggle(
+                'showToolbar',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showToolbarSwitch.label',
+                ),
+                defaultValue: false,
               ),
-              pathKind: ForgePathKind.folder,
+              _toggle(
+                'showStatusBar',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showStatusBarSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showSearchBox',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showSearchBoxSwitch.label',
+                ),
+              ),
+            ],
+          ),
+          _group(
+            'rawEditor',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.rawEditorSection.title',
             ),
-          ]),
+            [
+              _toggle(
+                'autoHideEditor',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.autoHideEditorSwitch.label',
+                ),
+              ),
+              _toggle(
+                'livePreview',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.livePreviewSwitch.label',
+                ),
+              ),
+              _toggle(
+                'allowEditorPositionChange',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.allowEditorPositionChangeSwitch.label',
+                ),
+              ),
+            ],
+          ),
+          _group(
+            'mainPanel',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.mainPanelSection.title',
+            ),
+            [
+              // The main panel's line numbers, apart from the text setting
+              // of the same name.
+              _toggle(
+                'showLineNumbers',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.mainPanelLineNumbersSwitch.label',
+                ),
+                id: 'mainPanelLineNumbers',
+                defaultValue: false,
+              ),
+              _toggle(
+                'showSectionBorders',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showSectionBordersSwitch.label',
+                ),
+              ),
+              _toggle(
+                'highlightCurrentSection',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.highlightCurrentSectionSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableSmoothScrolling',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableSmoothScrollingSwitch.label',
+                ),
+              ),
+            ],
+          ),
+          _group(
+            'tree',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.treeSection.title',
+            ),
+            [
+              _toggle(
+                'expandAllByDefault',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.expandAllByDefaultSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showValidationMarkers',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showValidationMarkersSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableDragAndDrop',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableDragAndDropSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showSectionIcons',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showSectionIconsSwitch.label',
+                ),
+                defaultValue: false,
+              ),
+            ],
+          ),
+          _group(
+            'features',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.featuresSection.title',
+            ),
+            [
+              _toggle(
+                'enableMermaid',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableMermaidSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableMath',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableMathSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableFootnotes',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableFootnotesSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableTaskLists',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableTaskListsSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableInteractiveTaskLists',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableInteractiveTaskListsSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableTables',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableTablesSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableSyntaxHighlighting',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableSyntaxHighlightingSwitch.label',
+                ),
+              ),
+            ],
+          ),
+          _group(
+            'codeBlocks',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.codeBlocksSection.title',
+            ),
+            [
+              _toggle(
+                'showCodeBlockLanguage',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showCodeBlockLanguageSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showCopyCodeButton',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showCopyCodeButtonSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showCodeEditButton',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showCodeEditButtonSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableCodeEditing',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableCodeEditingSwitch.label',
+                ),
+              ),
+            ],
+          ),
+          _group(
+            'tables',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.tablesSection.title',
+            ),
+            [
+              _toggle(
+                'showTableEditButton',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.showTableEditButtonSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableTableEditing',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableTableEditingSwitch.label',
+                ),
+              ),
+            ],
+          ),
+          _group(
+            'search',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.searchSection.title',
+            ),
+            [
+              _toggle(
+                'enableSearch',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableSearchSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableReplace',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableReplaceSwitch.label',
+                ),
+              ),
+              _toggle(
+                'enableRegexSearch',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.enableRegexSearchSwitch.label',
+                ),
+                defaultValue: false,
+              ),
+            ],
+          ),
+          _group(
+            'behavior',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.behaviorSection.title',
+            ),
+            [
+              _toggle(
+                'readOnly',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.readOnlySwitch.label',
+                ),
+                defaultValue: false,
+              ),
+              _toggle(
+                'confirmDelete',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.confirmDeleteSwitch.label',
+                ),
+              ),
+              _toggle(
+                'autoSave',
+                const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.autoSaveSwitch.label',
+                ),
+                defaultValue: false,
+              ),
+            ],
+          ),
+          _group(
+            'schema',
+            const ForgeText.id(
+              'configuration.forgeEditorMdPanel.editorSection.schemaSection.title',
+            ),
+            [
+              ForgePathSetting(
+                id: 'docspecSchemasPath',
+                storage: ForgeEditorSettings.specific(
+                  editorTypeId,
+                  'docspecSchemasPath',
+                ),
+                label: const ForgeText.id(
+                  'configuration.forgeEditorMdPanel.docspecSchemasPathField.label',
+                ),
+                pathKind: ForgePathKind.folder,
+              ),
+            ],
+          ),
         ],
       ),
     ],

@@ -627,21 +627,25 @@ Map<String, ForgeTextScope> forgeShellDescriptionTextScopes(
 };
 
 /// A values service over [preferences]' store with the shell's description
-/// ([ForgeShellConfiguration.description]) and any further [descriptions],
-/// the shell's bindings ([forgeShellSettingBindings]) and [hooks] (default:
-/// the shell's own), not loaded yet.
+/// ([ForgeShellConfiguration.description]), any further [descriptions] and
+/// those of [editorTypes] (each read in its type's scope,
+/// [forgeEditorTypeTextScopes]), the shell's bindings
+/// ([forgeShellSettingBindings]) and [hooks] (default: the shell's own), not
+/// loaded yet.
 ForgeConfigurationValues forgeShellConfigurationValues(
   ForgePreferencesService preferences, {
   ForgeConfigManager? config,
   ForgeKitApi? shell,
   Iterable<ForgeConfigurationDescription> descriptions = const [],
+  Iterable<ForgeKitEditorType> editorTypes = const [],
   ForgeSettingHooks? hooks,
 }) => ForgeConfigurationValues(
   preferences.stateStore,
-  // Each description's texts under the scope of the module contributing it;
-  // the shell's own under the shell's.
+  // Each description's texts under the scope of the module contributing it,
+  // an editor type's under the type's; the shell's own under the shell's.
   textScopes: {
     if (shell != null) ...forgeConfigurationTextScopesOf(shell),
+    ...forgeEditorTypeTextScopes(editorTypes),
     ...forgeShellDescriptionTextScopes(
       forgeShellTextScopeOf(
         shell is DefaultShellApi ? shell.modules.allModules : const [],
@@ -650,7 +654,10 @@ ForgeConfigurationValues forgeShellConfigurationValues(
   },
   descriptions: [
     ForgeShellConfiguration.description,
-    for (final d in descriptions)
+    for (final d in [
+      ...descriptions,
+      for (final type in editorTypes) ?type.configuration,
+    ])
       if (d.id != ForgeShellConfiguration.descriptionId) d,
   ],
   bindings: forgeShellSettingBindings(

@@ -1,0 +1,38 @@
+{
+  "tom_forge_yaml_editor": {
+    "configuration": {
+      "forgeEditorYamlPanel": {
+        "editorSection": {
+          "treeAndStructureSection": {},
+          "schemaSection": {},
+          "layoutSection": {},
+          "fontSection": {},
+          "indentationSection": {},
+          "displaySection": {},
+          "undoSection": {}
+        },
+        "showTreeLinesSwitch": {},
+        "showCollapseTogglesSwitch": {},
+        "showAddButtonsSwitch": {},
+        "showRemoveButtonsSwitch": {},
+        "showInlineValidationSwitch": {},
+        "yamlSchemasPathField": {},
+        "indentWidthField": {},
+        "collapsedPreviewLinesField": {},
+        "fontFamilySelect": {},
+        "fontSizeField": {},
+        "lineHeightField": {},
+        "tabSizeField": {},
+        "insertSpacesSwitch": {},
+        "showLineNumbersSwitch": {},
+        "wordWrapSwitch": {},
+        "highlightCurrentLineSwitch": {},
+        "showWhitespaceSwitch": {},
+        "maxUndoHistoryField": {}
+      }
+    },
+    "editors": {
+      "yamlEditor": {}
+    }
+  }
+}

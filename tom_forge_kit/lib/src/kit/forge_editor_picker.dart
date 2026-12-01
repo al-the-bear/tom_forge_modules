@@ -156,25 +156,20 @@ class ForgeEditorPicker {
     List<ForgeKitEditorType> Function()? editorTypes,
     ForgeKitEditorChoice Function(ForgeKitEditorType type)? choiceForType,
     this.fallback,
-    ForgeTextScope Function(ForgeKitEditorType type)? typeScope,
     this.onRefused,
   }) : _modules = modules,
        _editorTypes = editorTypes,
-       _choiceForType = choiceForType,
-       _typeScope = typeScope;
-
-  final ForgeTextScope Function(ForgeKitEditorType type)? _typeScope;
+       _choiceForType = choiceForType;
 
   /// Called with an item the user may not open in any editor that takes
   /// it; the host shows `forgeEditorNotPermittedMessage`. Null: nothing is
   /// shown.
   void Function(ForgeContentItem item)? onRefused;
 
-  /// The scope an editor type is graded under: the scope of the module that
-  /// offers it, as the host knows it; the root scope by default.
+  /// The scope an editor type is graded under: the scope it was constructed
+  /// in ([ForgeKitEditorType.textScope]).
   @protected
-  ForgeTextScope scopeOfType(ForgeKitEditorType type) =>
-      _typeScope?.call(type) ?? ForgeTextScope.root;
+  ForgeTextScope scopeOfType(ForgeKitEditorType type) => type.textScope;
 
   /// The scope one of the host's own choices ([moreChoices]) is graded
   /// under; null (the default) for a choice nothing grades.

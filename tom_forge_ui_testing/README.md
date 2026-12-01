@@ -14,6 +14,11 @@ Test support for Forge's shell (`tom_forge_ui`) and its editors:
   (`ForgeKitFileKind`) made as a file module of the shell makes them, over a
   `ForgeFileSession` of an in-memory shell, so the package that exports the
   kind (an editor adapter) runs its suites without the file editors module.
+- **Editor settings** — `ForgeEditorSettingsTestBed`: editor types'
+  settings pages drawn as configuration tiles (`tom_configuration_ui`), read
+  and graded in the scopes the types were made in, so an editor adapter
+  checks the words and grades of its settings page without taking the tiles
+  itself.
 
 It depends on `flutter_test`, so it is a package of its own and is taken only
 in `dev_dependencies`:

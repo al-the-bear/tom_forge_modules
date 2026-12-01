@@ -10,7 +10,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
 
-import 'package:tom_forge_kit/tom_forge_kit.dart' show forgeInstallTexts;
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show forgeInScope, forgeInstallTexts;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_dart_editor/tom_forge_dart_editor.dart';
 import 'package:tom_forge_desktop_host/tom_forge_desktop_host.dart';
@@ -21,7 +22,13 @@ import 'package:tom_forge_terminal/tom_forge_terminal.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   ForgeShellComponents.register(
     forgeTerminalComponents
-        .mergedWith(ForgeShellComponents(editorTypes: [forgeDartEditorType]))
+        .mergedWith(
+          ForgeShellComponents(
+            editorTypes: [
+              forgeInScope('tom_forge_dart_editor', forgeDartEditorType),
+            ],
+          ),
+        )
         .mergedWith(forgePlatformSecretComponents)
         .mergedWith(forgeDesktopHostComponents),
   );
@@ -37,6 +44,23 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
               )
               as Map<String, dynamic>)['tom_forge_shell']
           as Map<String, dynamic>;
-  setUp(() => forgeInstallTexts({...shellTexts, 'shell': shellTexts}));
+  // The Dart editor adapter's texts, under the names of their packages, where
+  // its editor type above is made.
+  final adapterTexts = <String, dynamic>{
+    for (final package in const ['tom_forge_dart_editor'])
+      ...jsonDecode(
+            File(
+              '../$package/lib/resources/${package}_en.json',
+            ).readAsStringSync(),
+          )
+          as Map<String, dynamic>,
+  };
+  setUp(
+    () => forgeInstallTexts({
+      ...shellTexts,
+      'shell': shellTexts,
+      ...adapterTexts,
+    }),
+  );
   await testMain();
 }

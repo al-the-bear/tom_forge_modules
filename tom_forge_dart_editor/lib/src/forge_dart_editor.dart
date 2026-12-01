@@ -56,7 +56,13 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
   final _stateStreamController = StreamController<void>.broadcast();
   final List<CodeError> Function()? errorsProvider;
 
-  final _title = ValueNotifier<String>('Dart');
+  /// The scope the editor reads its texts in: its type's, else the one it
+  /// was constructed in.
+  final ForgeTextScope textScope;
+
+  late final _title = ValueNotifier<String>(
+    textScope.text('editors.dartEditor.untitledText.label'),
+  );
   final _titleExtension = ValueNotifier<String?>(null);
   final _cursorPos = ValueNotifier<ForgeTextPosition>(
     const ForgeTextPosition.zero(),
@@ -92,9 +98,11 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
     this.errorsProvider,
     ForgeTextEditorOptions options = const ForgeTextEditorOptions(),
     ForgeDartSummaryAssets summaries = ForgeDartSummaryAssets.root,
+    ForgeTextScope? textScope,
   }) : _module = module,
        _api = api,
        _options = options,
+       textScope = textScope ?? ForgeTextScope(),
        _analysisAdapter = SummaryBackedDartAnalysisAdapter(
          sdkSummaryAsset: summaries.sdkSummary,
          packageSummaryAsset: summaries.packageSummary,

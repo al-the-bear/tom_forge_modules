@@ -21,7 +21,14 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
   final ForgeKitModule _module;
   final ForgeKitApi? _api;
   final _stateStreamController = StreamController<void>.broadcast();
-  final _title = ValueNotifier<String>('Markdown');
+
+  /// The scope the editor reads its texts in: its type's, else the one it
+  /// was constructed in.
+  final ForgeTextScope textScope;
+
+  late final _title = ValueNotifier<String>(
+    textScope.text('editors.mdEditor.untitledText.label'),
+  );
   final _titleExtension = ValueNotifier<String?>(null);
   final _cursorPos = ValueNotifier<ForgeTextPosition>(
     const ForgeTextPosition.zero(),
@@ -54,9 +61,11 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
     ForgeKitApi? api,
     ForgeTextEditorOptions options = const ForgeTextEditorOptions(),
     String? docspecSchemasPath,
+    ForgeTextScope? textScope,
   }) : _module = module,
        _api = api,
-       _options = options {
+       _options = options,
+       textScope = textScope ?? ForgeTextScope() {
     // Resolve docspec schemas path: constructor arg > editor config.
     // Guard: the module may not be activated yet (tests).
     String? configPath;

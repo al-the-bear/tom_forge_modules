@@ -6,18 +6,26 @@ import 'yaml_file_editor.dart';
 /// The YAML file kind: `.yaml` and `.yml` files in [ForgeYamlFileEditor],
 /// each over the [ForgeFileSession] the module that opens it makes.
 ///
-/// An application takes it with the other kinds it opens files with and
-/// hands them to its file module (Tom Forge: `ForgeFileEditorsModule`'s
+/// Each call makes a new kind in the current scope, where its name is read
+/// and its editors run: an application calls it in the scope it mounts this
+/// package under (by default the package name, `tom_forge_yaml_editor`),
+/// takes it with the other kinds it opens files with and hands them to its
+/// file module (Tom Forge: `ForgeFileEditorsModule`'s
 /// [ForgeFileKindRegistry]); importing this package registers nothing. A
 /// module that edits todo files (`*.todo.yaml`) asks its own kind first.
-final ForgeKitFileKind forgeYamlFileKind = ForgeKitFileKind(
-  id: 'yaml',
-  label: 'YAML Editor',
-  icon: Icons.data_object,
-  extensions: const ['yaml', 'yml'],
-  create: (request) => ForgeYamlFileEditor(
-    session: request.session,
-    module: request.module,
-    api: request.api,
-  ),
-);
+ForgeKitFileKind forgeYamlFileKind() {
+  final textScope = ForgeTextScope();
+  return ForgeKitFileKind(
+    id: 'yaml',
+    label: const ForgeText.id('editors.yamlEditor.title'),
+    icon: Icons.data_object,
+    extensions: const ['yaml', 'yml'],
+    textScope: textScope,
+    create: (request) => ForgeYamlFileEditor(
+      session: request.session,
+      module: request.module,
+      api: request.api,
+      textScope: textScope,
+    ),
+  );
+}

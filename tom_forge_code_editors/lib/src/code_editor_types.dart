@@ -4,16 +4,19 @@ import 'package:tom_forge_shell/tom_forge_shell.dart';
 import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 
 /// The code editor types, in the order **Open With** offers them, as
-/// [ForgeShellComponents] to register or give a shell.
+/// [ForgeShellComponents] to register or give a shell: each made in the
+/// scope of its package's name, which the application mounts the package's
+/// texts and authorization declarations under.
 ///
-/// Kept for one release: an application takes the types it uses from the
-/// adapter packages (`forgeMarkdownEditorType`, `forgeDartEditorType`,
-/// `forgeYamlEditorType`) as `ForgeShellComponents(editorTypes: [...])`.
-final ForgeShellComponents forgeCodeEditorComponents = ForgeShellComponents(
+/// Kept for one release: an application makes the types it uses with the
+/// adapter packages' functions (`forgeMarkdownEditorType()`,
+/// `forgeDartEditorType()`, `forgeYamlEditorType()`) in the scopes it mounts
+/// them under, as `ForgeShellComponents(editorTypes: [...])`.
+ForgeShellComponents forgeCodeEditorComponents() => ForgeShellComponents(
   editorTypes: [
-    forgeMarkdownEditorType,
-    forgeDartEditorType,
-    forgeYamlEditorType,
+    forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType),
+    forgeInScope('tom_forge_dart_editor', forgeDartEditorType),
+    forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType),
   ],
 );
 

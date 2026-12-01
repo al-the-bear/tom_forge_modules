@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Editor types and file kinds belong to the scope they are made in.**
+  `ForgeKitEditorType` and `ForgeKitFileKind` take their name (and the
+  type its purpose) as a `ForgeText` of their package and capture the scope
+  they are constructed in (`textScope`), where `labelText` and
+  `descriptionText` read them; the editor picker grades a type there
+  (`scopeOfType`; the `typeScope` hook is gone), and
+  `forgeEditorTypeTextScopes` maps each type's configuration description to
+  that scope. Their constructors are no longer `const`.
+- `ForgeEditorSettings.toggle` takes its label as a `ForgeText` (an id of
+  the editor's package) instead of an English text under a generated key.
 - `ForgeViewPlacementHint.groupTitle`: the group's title as a text of the
   contributing module's package (the panel shell titles the tab with it,
   resolved under that module's scope); `group` stays the joining key.

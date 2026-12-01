@@ -152,7 +152,7 @@ class KitToolModule extends ForgeKitModule {
 
 /// The single-window YAML tool: a [DefaultKitApi] over [fileSystem] with
 /// the example's [SingleWindowEditorHost] (the YAML editor type,
-/// [forgeYamlEditorType]) and its [KitToolModule]. No panel shell.
+/// `forgeYamlEditorType()`) and its [KitToolModule]. No panel shell.
 class KitYamlTool {
   KitYamlTool._(this.api, this.host, this.module);
 
@@ -166,13 +166,15 @@ class KitYamlTool {
     ForgeStateStore? stateStore,
     ForgeClipboard? clipboard,
   }) {
-    final host = SingleWindowEditorHost(editorTypes: [forgeYamlEditorType]);
+    // The YAML editor type in the scope of its package's name.
+    final yamlType = forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType);
+    final host = SingleWindowEditorHost(editorTypes: [yamlType]);
     final api = DefaultKitApi(
       editorHost: host,
       fileSystem: fileSystem,
       stateStore: stateStore ?? ForgeSharedPreferencesStateStore(),
       clipboard: clipboard,
-      editorTypes: [forgeYamlEditorType],
+      editorTypes: [yamlType],
     );
     host.attach(api);
     final module = KitToolModule();

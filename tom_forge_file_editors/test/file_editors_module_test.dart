@@ -44,7 +44,7 @@ class _KindEditor extends ForgePlainTextEditor {
 ForgeKitFileKind _kind(String id, String label, List<String> extensions) =>
     ForgeKitFileKind(
       id: id,
-      label: label,
+      label: ForgeText.literal(label),
       icon: Icons.description_outlined,
       extensions: extensions,
       create: _KindEditor.new,

@@ -35,10 +35,18 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   # Test support only: Forge's undo conformance harness with the file kind
   # test bed (it brings the panel shell to the suites, never to the
-  # adapter), and the file kind editor's undo subject.
+  # adapter), the settings page test bed, and the file kind editor's undo
+  # subject.
   tom_forge_ui_testing:
     path: ../tom_forge_ui_testing
   tom_forge_yaml_editor_testing:
     path: ../tom_forge_yaml_editor_testing
+
+flutter:
+  uses-material-design: true

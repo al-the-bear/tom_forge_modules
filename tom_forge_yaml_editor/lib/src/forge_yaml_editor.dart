@@ -25,7 +25,14 @@ class ForgeYamlEditor extends ForgeSchemaEditor
   final YamlEditorController controller;
   final ForgeKitModule _module;
   final ForgeKitApi? _api;
-  final _title = ValueNotifier<String>('YAML');
+
+  /// The scope the editor reads its texts in: its type's, else the one it
+  /// was constructed in.
+  final ForgeTextScope textScope;
+
+  late final _title = ValueNotifier<String>(
+    textScope.text('editors.yamlEditor.untitledText.label'),
+  );
   final _titleExtension = ValueNotifier<String?>(null);
   final _stateStreamController = StreamController<void>.broadcast();
   ShellEditorIntegration? _integration;
@@ -51,9 +58,11 @@ class ForgeYamlEditor extends ForgeSchemaEditor
     ForgeKitApi? api,
     ForgeTextEditorOptions options = const ForgeTextEditorOptions(),
     String? yamlSchemasPath,
+    ForgeTextScope? textScope,
   }) : _module = module,
        _api = api,
-       _options = options {
+       _options = options,
+       textScope = textScope ?? ForgeTextScope() {
     // Resolve schemas path: constructor arg > editor config.
     // Guard: the module may not be activated yet (tests).
     String? configPath;
@@ -296,7 +305,8 @@ class ForgeYamlEditor extends ForgeSchemaEditor
 
   @override
   String get schemaLabel =>
-      controller.schema?.root.title ?? 'YAML Schema Editor';
+      controller.schema?.root.title ??
+      textScope.text('editors.yamlEditor.schemaText.label');
 
   // ── Internal ──
 

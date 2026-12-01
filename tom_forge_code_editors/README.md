@@ -6,9 +6,11 @@ packages of their own on the Forge kit — `tom_forge_md_editor`,
 only the ones it uses. This package re-exports the three so its users keep
 compiling, with the shell-typed helpers it had:
 
-- `forgeCodeEditorComponents`: the three editor types as
-  `ForgeShellComponents` (new code: `ForgeShellComponents(editorTypes:
-  [forgeMarkdownEditorType, forgeDartEditorType, forgeYamlEditorType])`);
+- `forgeCodeEditorComponents()`: the three editor types as
+  `ForgeShellComponents`, each made in the scope of its package's name (new
+  code: `ForgeShellComponents(editorTypes: [forgeInScope('tom_forge_md_editor',
+  forgeMarkdownEditorType), ...])`, each in the scope the application mounts
+  its package under);
 - `dartSummaryAssets` on a `DefaultLayoutController`: where the Dart editors it
   opens read their analysis summaries (new code:
   `ForgeDartSummariesByHost.of(layout)` / `.set(layout, assets)` of

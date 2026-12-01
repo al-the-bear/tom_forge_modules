@@ -4223,10 +4223,14 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           widget.shell.stateStore,
           descriptions: descriptions,
           bindings: _configurationBindings(),
-          // Each description's texts under its module's text scope; the
-          // shell's own under the shell's.
+          // Each description's texts under its module's text scope, an
+          // editor type's under the type's; the shell's own under the
+          // shell's.
           textScopes: {
             ...forgeConfigurationTextScopesOf(widget.shell),
+            ...forgeEditorTypeTextScopes(
+              ForgeShellComponents.of(widget.shell).editorTypes,
+            ),
             ...forgeShellDescriptionTextScopes(_shellTextScope),
           },
           hooks: ForgeSettingHooks.merged([

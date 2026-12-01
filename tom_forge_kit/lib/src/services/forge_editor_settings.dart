@@ -295,17 +295,19 @@ abstract final class ForgeEditorSettings {
   }
 
   /// A switch in [editorTypeId]'s editor-specific configuration under
-  /// [key]; its label key is `forge.config.<editorTypeId>.<id>.label`.
+  /// [key], labelled [label] (a text of the editor's package; its id is the
+  /// setting's authorization id with its key,
+  /// `configuration.<name>Panel.<id>Switch.label`).
   static ForgeBoolSetting toggle(
     String editorTypeId,
     String key,
-    String label, {
+    ForgeText label, {
     String? id,
     bool defaultValue = true,
   }) => ForgeBoolSetting(
     id: id ?? key,
     storage: specific(editorTypeId, key),
-    label: ForgeText('forge.config.$editorTypeId.${id ?? key}.label', label),
+    label: label,
     defaultValue: defaultValue,
   );
 }

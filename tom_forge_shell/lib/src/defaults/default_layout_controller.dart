@@ -692,14 +692,14 @@ class DefaultLayoutController implements ForgeLayoutController {
   ForgeTextScope get _shellTextScope =>
       forgeShellTextScopeOf(_moduleRegistry.allModules);
 
-  /// The authorization grade of the shell's editor type [editorTypeId]:
-  /// `editors.<name>Editor` under the scope the shell is mounted with
-  /// ([forgeShellTextScopeOf]).
-  TomAuthState editorTypeAuth(String editorTypeId) {
-    return forgeShellTextScopeOf(
-      _moduleRegistry.allModules,
-    ).auth(forgeEditorAuthId(editorTypeId));
-  }
+  /// The authorization grade of the editor type [editorTypeId]:
+  /// `editors.<name>Editor` under the scope the type was constructed in
+  /// ([ForgeKitEditorType.textScope]); the shell's plain text editor under
+  /// the scope the shell is mounted with ([forgeShellTextScopeOf]).
+  TomAuthState editorTypeAuth(String editorTypeId) =>
+      (_editorType(editorTypeId)?.textScope ?? _shellTextScope).auth(
+        forgeEditorAuthId(editorTypeId),
+      );
 
   /// Whether the user may open [uri] in an editor of [grade]: refused with
   /// the not-permitted message for a grade that shows no content, admitted
@@ -716,7 +716,7 @@ class DefaultLayoutController implements ForgeLayoutController {
   }
 
   /// The name and purpose of one of the shell's own editor types.
-  (String, String) _describeEditor(ForgeEditor editor) {
+  (String, String?) _describeEditor(ForgeEditor editor) {
     final typeId = forgeEditorTypeIdOf(editor);
     if (typeId == plainTextTypeId) {
       return (
@@ -725,7 +725,7 @@ class DefaultLayoutController implements ForgeLayoutController {
       );
     }
     final type = _editorType(typeId);
-    if (type != null) return (type.label, type.description);
+    if (type != null) return (type.labelText, type.descriptionText);
     return (
       editor.title.value,
       _shellTextScope.text('editors.openEditorText.label'),

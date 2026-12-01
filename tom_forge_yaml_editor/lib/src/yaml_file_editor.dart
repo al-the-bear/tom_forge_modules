@@ -16,8 +16,12 @@ import 'forge_yaml_editor.dart';
 /// history over the source text, the session the bytes. The editor saves its
 /// own file, and a file changed on disk is not written over.
 class ForgeYamlFileEditor extends ForgeYamlEditor {
-  ForgeYamlFileEditor({required this.session, required super.module, super.api})
-    : super(controller: YamlEditorController(uri: session.uri)) {
+  ForgeYamlFileEditor({
+    required this.session,
+    required super.module,
+    super.api,
+    super.textScope,
+  }) : super(controller: YamlEditorController(uri: session.uri)) {
     file = ForgeSessionFile(
       session: session,
       textOf: () => controller.sourceText,

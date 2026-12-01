@@ -1,0 +1,90 @@
+{
+  "tom_forge_dart_editor": {
+    "editors": {
+      "dartEditor": {
+        "title": "Dart Code Editor",
+        "description": "Edit with Dart syntax highlighting",
+        "untitledText": {
+          "label": "Dart"
+        }
+      }
+    },
+    "configuration": {
+      "forgeEditorDartPanel": {
+        "title": "Dart Editor",
+        "editorSection": {
+          "title": "Dart Editor",
+          "toolbarSection": {
+            "title": "Toolbar"
+          },
+          "autocompletionSection": {
+            "title": "Autocompletion"
+          },
+          "diagnosticsErrorsSection": {
+            "title": "Diagnostics — Errors"
+          },
+          "diagnosticsWarningsSection": {
+            "title": "Diagnostics — Warnings"
+          },
+          "diagnosticsInfoSection": {
+            "title": "Diagnostics — Info"
+          },
+          "toolbarButtonsSection": {
+            "title": "Toolbar Buttons"
+          }
+        },
+        "showToolbarSwitch": {
+          "label": "Show toolbar"
+        },
+        "toolbarLineNumbersSwitch": {
+          "label": "Line numbers"
+        },
+        "autoCompleteEnabledSwitch": {
+          "label": "Enabled"
+        },
+        "popupPreferBelowSwitch": {
+          "label": "Popup below"
+        },
+        "maxCompletionItemsField": {
+          "label": "Max items"
+        },
+        "showErrorTooltipsSwitch": {
+          "label": "Tooltips"
+        },
+        "showErrorMarkersSwitch": {
+          "label": "Markers"
+        },
+        "showWarningTooltipsSwitch": {
+          "label": "Tooltips"
+        },
+        "showWarningMarkersSwitch": {
+          "label": "Markers"
+        },
+        "showInfoTooltipsSwitch": {
+          "label": "Tooltips"
+        },
+        "showInfoMarkersSwitch": {
+          "label": "Markers"
+        },
+        "showAutoCompleteToggleSwitch": {
+          "label": "Autocomplete toggle"
+        },
+        "showErrorTogglesSwitch": {
+          "label": "Error toggles"
+        },
+        "showWarningTogglesSwitch": {
+          "label": "Warning toggles"
+        },
+        "showInfoTogglesSwitch": {
+          "label": "Info toggles"
+        },
+        "showPopupPositionToggleSwitch": {
+          "label": "Popup position"
+        },
+        "showOpenReferenceButtonSwitch": {
+          "label": "Open reference"
+        }
+      }
+    }
+  }
+}

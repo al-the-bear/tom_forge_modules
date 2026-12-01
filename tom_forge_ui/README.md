@@ -8,10 +8,10 @@ Forge's panel shell with everything a desktop Forge needs, as one library.
 | `tom_forge_shell` | The shell core: `ForgeShellApi` and its default services, the scaffold, panels, tab bar, menus, configuration, and the plain-text editor as its fallback (the views, quick open and the command palette are packages of their own, re-exported here); builds for the web | Flutter, `tom_forge_core`, `tom_forge_shared_ui` (the theme tokens and the elements drawing the kit's models, which it re-exports), `tom_editors_shared` (webview-free), `tom_file_system`, `tom_file_session`, `tom_forge_plain_text_editor`, `shared_preferences` |
 | `tom_forge_plain_text_editor` | The plain-text editor adapter (`ForgePlainTextEditor`, over `tom_file_editors`' `TomTextFileEditor`) the shell opens every file no editor type takes in | `tom_forge_kit`, `tom_forge_shared_ui`, `tom_file_editors` |
 | `tom_forge_terminal` | PTY-backed and process-backed terminals and the terminal view, the Forge adapter of `tom_terminal_view` | `tom_forge_kit`, the core's `ForgeShellComponents`, `tom_terminal_view` (the shell in a pseudo-terminal and the xterm widget: `flutter_pty`, the `xterm` fork) |
-| `tom_forge_md_editor` | The Markdown editor adapter (`ForgeMdEditor`) and its editor type (`forgeMarkdownEditorType`, `.md` / `.markdown`) | `tom_forge_kit`, `tom_md_editor` |
-| `tom_forge_dart_editor` | The Dart editor adapter (`ForgeDartEditor`), its editor type (`forgeDartEditorType`, `.dart`), where its summaries are read (`ForgeDartSummariesByHost`) and the Dart outline provider | `tom_forge_kit`, `tom_dart_editor` |
-| `tom_forge_yaml_editor` | The YAML editor adapter (`ForgeYamlEditor`) and its editor type (`forgeYamlEditorType`, `.yaml` / `.yml`) | `tom_forge_kit`, `tom_yaml_editor` |
-| `tom_forge_code_editors` | For one release: the three adapters with the shell-typed helpers it had (`forgeCodeEditorComponents`, `DefaultLayoutController.dartSummaryAssets`, `TomForgeShellModule.registerMdEditor` and its twins) | the core, the three adapters |
+| `tom_forge_md_editor` | The Markdown editor adapter (`ForgeMdEditor`) and its editor type (`forgeMarkdownEditorType()`, `.md` / `.markdown`) | `tom_forge_kit`, `tom_md_editor` |
+| `tom_forge_dart_editor` | The Dart editor adapter (`ForgeDartEditor`), its editor type (`forgeDartEditorType()`, `.dart`), where its summaries are read (`ForgeDartSummariesByHost`) and the Dart outline provider | `tom_forge_kit`, `tom_dart_editor` |
+| `tom_forge_yaml_editor` | The YAML editor adapter (`ForgeYamlEditor`) and its editor type (`forgeYamlEditorType()`, `.yaml` / `.yml`) | `tom_forge_kit`, `tom_yaml_editor` |
+| `tom_forge_code_editors` | For one release: the three adapters with the shell-typed helpers it had (`forgeCodeEditorComponents()`, `DefaultLayoutController.dartSummaryAssets`, `TomForgeShellModule.registerMdEditor` and its twins) | the core, the three adapters |
 | `tom_forge_platform_secrets` | Secret storage in the platform keychain | the core, `flutter_secure_storage` |
 | `tom_forge_desktop_host` | The native file dialogs, the machine's shells and folders, the workspace folder above a picked folder, `.forge/` kept out of git, the workspace folder selector | the core, `file_picker`, `file_selector`, `dart:io` |
 
@@ -52,7 +52,8 @@ a module takes `tom_forge_kit`, the editor adapters and shell parts it uses and
 `tom_forge_shell` for the panel shell's extras; `tom_forge_app`, the TomSpecs
 Editor and the test packages merge the parts' components themselves
 (`forgeTerminalComponents.mergedWith(ForgeShellComponents(editorTypes:
-[forgeMarkdownEditorType, forgeDartEditorType, forgeYamlEditorType]))...`).
+[forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType), ...]))...`,
+each editor type made in the scope of its package's name).
 
 ## Context menus
 

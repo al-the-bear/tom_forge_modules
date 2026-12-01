@@ -22,6 +22,7 @@ class ForgeMarkdownFileEditor extends ForgeMdEditor {
     required this.session,
     required super.module,
     super.api,
+    super.textScope,
   }) : super(controller: MdEditorController(uri: session.uri)) {
     file = ForgeSessionFile(
       session: session,

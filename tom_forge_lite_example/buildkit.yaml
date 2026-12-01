@@ -15,3 +15,7 @@ tom-resources:
     # The panel shell: its chrome, menus, dialogs and action titles.
     - scope: shell
       package: tom_forge_shell
+    # The YAML editor adapter (tom_forge forgeintl12), under its package's
+    # name: its editor type is made there.
+    - scope: tom_forge_yaml_editor
+      package: tom_forge_yaml_editor

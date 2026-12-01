@@ -349,8 +349,8 @@ class _Harness {
         editorTypes: [
           ForgeEditorType(
             id: 'md',
-            label: 'Markdown editor',
-            description: 'Edit Markdown',
+            label: const ForgeText.literal('Markdown editor'),
+            description: const ForgeText.literal('Edit Markdown'),
             extensions: const ['md'],
             create: (request) => _MarkdownEditor(request.uri),
           ),

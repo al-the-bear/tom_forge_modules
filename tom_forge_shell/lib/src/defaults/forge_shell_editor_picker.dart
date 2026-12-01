@@ -50,11 +50,9 @@ class ForgeShellEditorPicker extends ForgeEditorPicker {
   @override
   List<ForgeKitEditorType> get editorTypes => _layout?.editorTypes ?? const [];
 
-  // The shell's editor types are graded under the scope its editors module
-  // was mounted with, and the layout controller keeps what opens read-only
-  // (it tells the editor when it shows it).
-  @override
-  ForgeTextScope scopeOfType(ForgeKitEditorType type) => _shellTextScope;
+  // An editor type is graded under the scope it was constructed in (the
+  // picker's default); the layout controller keeps what opens read-only (it
+  // tells the editor when it shows it).
 
   ForgeTextScope get _shellTextScope =>
       forgeShellTextScopeOf(shell.modules.allModules);
@@ -83,8 +81,8 @@ class ForgeShellEditorPicker extends ForgeEditorPicker {
     if (layout == null) return null;
     return ForgeEditorChoice(
       id: type.id,
-      label: type.label,
-      description: type.description.isEmpty ? null : type.description,
+      label: type.labelText,
+      description: type.descriptionText,
       icon: type.icon ?? Icons.description_outlined,
       contentTypes: type.contentTypes,
       open: (uri, {middlePanelIndex}) => unawaited(

@@ -1,0 +1,72 @@
+{
+  "tom_forge_md_editor": {
+    "editors": {
+      "mdEditor": {}
+    },
+    "configuration": {
+      "forgeEditorMdPanel": {
+        "editorSection": {
+          "layoutSection": {},
+          "rawEditorSection": {},
+          "mainPanelSection": {},
+          "treeSection": {},
+          "featuresSection": {},
+          "codeBlocksSection": {},
+          "tablesSection": {},
+          "searchSection": {},
+          "behaviorSection": {},
+          "schemaSection": {},
+          "fontSection": {},
+          "indentationSection": {},
+          "displaySection": {},
+          "undoSection": {}
+        },
+        "showTreeSwitch": {},
+        "showToolbarSwitch": {},
+        "showStatusBarSwitch": {},
+        "showSearchBoxSwitch": {},
+        "autoHideEditorSwitch": {},
+        "livePreviewSwitch": {},
+        "allowEditorPositionChangeSwitch": {},
+        "mainPanelLineNumbersSwitch": {},
+        "showSectionBordersSwitch": {},
+        "highlightCurrentSectionSwitch": {},
+        "enableSmoothScrollingSwitch": {},
+        "expandAllByDefaultSwitch": {},
+        "showValidationMarkersSwitch": {},
+        "enableDragAndDropSwitch": {},
+        "showSectionIconsSwitch": {},
+        "enableMermaidSwitch": {},
+        "enableMathSwitch": {},
+        "enableFootnotesSwitch": {},
+        "enableTaskListsSwitch": {},
+        "enableInteractiveTaskListsSwitch": {},
+        "enableTablesSwitch": {},
+        "enableSyntaxHighlightingSwitch": {},
+        "showCodeBlockLanguageSwitch": {},
+        "showCopyCodeButtonSwitch": {},
+        "showCodeEditButtonSwitch": {},
+        "enableCodeEditingSwitch": {},
+        "showTableEditButtonSwitch": {},
+        "enableTableEditingSwitch": {},
+        "enableSearchSwitch": {},
+        "enableReplaceSwitch": {},
+        "enableRegexSearchSwitch": {},
+        "readOnlySwitch": {},
+        "confirmDeleteSwitch": {},
+        "autoSaveSwitch": {},
+        "docspecSchemasPathField": {},
+        "fontFamilySelect": {},
+        "fontSizeField": {},
+        "lineHeightField": {},
+        "tabSizeField": {},
+        "insertSpacesSwitch": {},
+        "showLineNumbersSwitch": {},
+        "wordWrapSwitch": {},
+        "highlightCurrentLineSwitch": {},
+        "showWhitespaceSwitch": {},
+        "maxUndoHistoryField": {}
+      }
+    }
+  }
+}

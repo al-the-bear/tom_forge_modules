@@ -128,9 +128,9 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
           .mergedWith(
             ForgeShellComponents(
               editorTypes: [
-                forgeMarkdownEditorType,
-                forgeDartEditorType,
-                forgeYamlEditorType,
+                forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType),
+                forgeInScope('tom_forge_dart_editor', forgeDartEditorType),
+                forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType),
               ],
             ),
           )

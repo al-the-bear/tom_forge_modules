@@ -7,6 +7,10 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 /// own (toolbar, autocompletion, diagnostics, toolbar buttons), stored in
 /// the editor-specific configuration of `dart` under the keys the editor
 /// reads.
+///
+/// Its texts are this package's, read in the scope of the editor type that
+/// carries it (`forgeDartEditorType`); their ids are the elements'
+/// authorization ids (`configuration.forgeEditorDartPanel...`).
 abstract final class ForgeDartEditorConfiguration {
   /// The editor type id the settings are stored under.
   static const editorTypeId = 'dart';
@@ -22,7 +26,7 @@ abstract final class ForgeDartEditorConfiguration {
 
   static ForgeBoolSetting _toggle(
     String key,
-    String label, {
+    ForgeText label, {
     String? id,
     bool defaultValue = true,
   }) => ForgeEditorSettings.toggle(
@@ -33,50 +37,69 @@ abstract final class ForgeDartEditorConfiguration {
     defaultValue: defaultValue,
   );
 
-  static ForgeText _title(String id, String text) =>
-      ForgeText('forge.config.dart.$id', text);
-
   /// The description.
   static final description = ForgeConfigurationDescription(
     id: descriptionId,
-    title: const ForgeText('forge.config.dart.description', 'Dart Editor'),
+    title: const ForgeText.id('configuration.forgeEditorDartPanel.title'),
     sections: [
       ForgeSettingsSection(
         id: sectionId,
-        title: const ForgeText('forge.config.dart.title', 'Dart Editor'),
+        title: const ForgeText.id(
+          'configuration.forgeEditorDartPanel.editorSection.title',
+        ),
         icon: ForgeIconRef(Icons.code.codePoint),
         order: 2,
         settings: [
           ...ForgeEditorSettings.textGroups(editorTypeId),
           ForgeSettingsGroup(
             id: 'toolbar',
-            title: _title('toolbar', 'Toolbar'),
+            title: const ForgeText.id(
+              'configuration.forgeEditorDartPanel.editorSection.toolbarSection.title',
+            ),
             settings: [
-              _toggle('showToolbar', 'Show toolbar'),
+              _toggle(
+                'showToolbar',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showToolbarSwitch.label',
+                ),
+              ),
               // The editor's own line-number column, apart from the text
               // setting of the same name.
               _toggle(
                 'showLineNumbers',
-                'Line numbers',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.toolbarLineNumbersSwitch.label',
+                ),
                 id: 'toolbarLineNumbers',
               ),
             ],
           ),
           ForgeSettingsGroup(
             id: 'autocompletion',
-            title: _title('autocompletion', 'Autocompletion'),
+            title: const ForgeText.id(
+              'configuration.forgeEditorDartPanel.editorSection.autocompletionSection.title',
+            ),
             settings: [
-              _toggle('autoCompleteEnabled', 'Enabled'),
-              _toggle('popupPreferBelow', 'Popup below'),
+              _toggle(
+                'autoCompleteEnabled',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.autoCompleteEnabledSwitch.label',
+                ),
+              ),
+              _toggle(
+                'popupPreferBelow',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.popupPreferBelowSwitch.label',
+                ),
+              ),
               ForgeIntSetting(
                 id: 'maxCompletionItems',
                 storage: ForgeEditorSettings.specific(
                   editorTypeId,
                   'maxCompletionItems',
                 ),
-                label: const ForgeText(
-                  'forge.config.dart.maxCompletionItems.label',
-                  'Max items',
+                label: const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.maxCompletionItemsField.label',
                 ),
                 defaultValue: 8,
                 min: 1,
@@ -85,38 +108,108 @@ abstract final class ForgeDartEditorConfiguration {
           ),
           ForgeSettingsGroup(
             id: 'diagnosticsErrors',
-            title: _title('diagnosticsErrors', 'Diagnostics — Errors'),
+            title: const ForgeText.id(
+              'configuration.forgeEditorDartPanel.editorSection.diagnosticsErrorsSection.title',
+            ),
             settings: [
-              _toggle('showErrorTooltips', 'Tooltips'),
-              _toggle('showErrorMarkers', 'Markers'),
+              _toggle(
+                'showErrorTooltips',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showErrorTooltipsSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showErrorMarkers',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showErrorMarkersSwitch.label',
+                ),
+              ),
             ],
           ),
           ForgeSettingsGroup(
             id: 'diagnosticsWarnings',
-            title: _title('diagnosticsWarnings', 'Diagnostics — Warnings'),
+            title: const ForgeText.id(
+              'configuration.forgeEditorDartPanel.editorSection.diagnosticsWarningsSection.title',
+            ),
             settings: [
-              _toggle('showWarningTooltips', 'Tooltips'),
-              _toggle('showWarningMarkers', 'Markers'),
+              _toggle(
+                'showWarningTooltips',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showWarningTooltipsSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showWarningMarkers',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showWarningMarkersSwitch.label',
+                ),
+              ),
             ],
           ),
           ForgeSettingsGroup(
             id: 'diagnosticsInfo',
-            title: _title('diagnosticsInfo', 'Diagnostics — Info'),
+            title: const ForgeText.id(
+              'configuration.forgeEditorDartPanel.editorSection.diagnosticsInfoSection.title',
+            ),
             settings: [
-              _toggle('showInfoTooltips', 'Tooltips', defaultValue: false),
-              _toggle('showInfoMarkers', 'Markers', defaultValue: false),
+              _toggle(
+                'showInfoTooltips',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showInfoTooltipsSwitch.label',
+                ),
+                defaultValue: false,
+              ),
+              _toggle(
+                'showInfoMarkers',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showInfoMarkersSwitch.label',
+                ),
+                defaultValue: false,
+              ),
             ],
           ),
           ForgeSettingsGroup(
             id: 'toolbarButtons',
-            title: _title('toolbarButtons', 'Toolbar Buttons'),
+            title: const ForgeText.id(
+              'configuration.forgeEditorDartPanel.editorSection.toolbarButtonsSection.title',
+            ),
             settings: [
-              _toggle('showAutoCompleteToggle', 'Autocomplete toggle'),
-              _toggle('showErrorToggles', 'Error toggles'),
-              _toggle('showWarningToggles', 'Warning toggles'),
-              _toggle('showInfoToggles', 'Info toggles'),
-              _toggle('showPopupPositionToggle', 'Popup position'),
-              _toggle('showOpenReferenceButton', 'Open reference'),
+              _toggle(
+                'showAutoCompleteToggle',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showAutoCompleteToggleSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showErrorToggles',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showErrorTogglesSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showWarningToggles',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showWarningTogglesSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showInfoToggles',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showInfoTogglesSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showPopupPositionToggle',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showPopupPositionToggleSwitch.label',
+                ),
+              ),
+              _toggle(
+                'showOpenReferenceButton',
+                const ForgeText.id(
+                  'configuration.forgeEditorDartPanel.showOpenReferenceButtonSwitch.label',
+                ),
+              ),
             ],
           ),
         ],

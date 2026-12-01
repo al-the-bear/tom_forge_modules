@@ -28,8 +28,10 @@ const liteApplicationId = 'tom-forge-lite';
 /// What the light shell is given: the YAML editor type, nothing else. The
 /// shell falls back to its plain-text editor for every other file; there is
 /// no terminal, no code editor beside YAML, no keychain and no desktop host.
+/// The type is made in the scope of its package's name, which the example
+/// mounts the package's texts under.
 final ForgeShellComponents liteShellComponents = ForgeShellComponents(
-  editorTypes: [forgeYamlEditorType],
+  editorTypes: [forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType)],
 );
 
 /// The light panel shell: Forge's panel shell over [fileSystem] with the

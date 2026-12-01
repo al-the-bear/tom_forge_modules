@@ -43,7 +43,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     Uri.parse('${defaultComparator.basedir}flutter_test_config.dart'),
     tolerance: _goldenTolerance,
   );
-  // The texts of the shell and of the views, which the suites show:
+  // The texts of the shell, the views and the code editor adapters, which
+  // the suites show. The shell's and the views':
   // installed before every test at the root scope (a module constructed as
   // it is; merged section by section) and under the scope each is mounted
   // with (as forgeDesktopViewModules constructs them).
@@ -66,7 +67,19 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'shell': textsOf('tom_forge_shell'),
   };
   final atRoot = mounted.values.fold(<String, dynamic>{}, _merged);
-  setUp(() => forgeInstallTexts(_merged(atRoot, mounted)));
+  // The code editor adapters' texts under their packages' names, where
+  // forgeDesktopComponents makes their editor types.
+  final adapters = {
+    for (final package in const [
+      'tom_forge_md_editor',
+      'tom_forge_dart_editor',
+      'tom_forge_yaml_editor',
+    ])
+      package: textsOf(package),
+  };
+  setUp(
+    () => forgeInstallTexts({..._merged(atRoot, mounted), ...adapters}),
+  );
   await testMain();
 }
 

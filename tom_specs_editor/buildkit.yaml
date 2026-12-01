@@ -75,3 +75,11 @@ tom-resources:
     # The panel shell: its chrome, menus, dialogs and action titles.
     - scope: shell
       package: tom_forge_shell
+    # The code editor adapters (tom_forge forgeintl12), each under its
+    # package's name: the editor types and file kinds are made there.
+    - scope: tom_forge_md_editor
+      package: tom_forge_md_editor
+    - scope: tom_forge_dart_editor
+      package: tom_forge_dart_editor
+    - scope: tom_forge_yaml_editor
+      package: tom_forge_yaml_editor

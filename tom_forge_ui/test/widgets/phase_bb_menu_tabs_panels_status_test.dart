@@ -383,13 +383,15 @@ void main() {
         final preferences = ForgePreferencesService();
         final expandSection = ValueNotifier<int?>(null);
         addTearDown(() => expandSection.dispose());
-        // The editor sections are the editor types' own descriptions.
+        // The editor sections are the editor types' own descriptions, read
+        // in the scopes the types are made in (as forgeDesktopComponents
+        // makes them).
         final values = forgeShellConfigurationValues(
           preferences,
-          descriptions: [
-            ForgeDartEditorConfiguration.description,
-            ForgeYamlEditorConfiguration.description,
-            ForgeMarkdownEditorConfiguration.description,
+          editorTypes: [
+            forgeInScope('tom_forge_dart_editor', forgeDartEditorType),
+            forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType),
+            forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType),
           ],
         );
         addTearDown(values.dispose);

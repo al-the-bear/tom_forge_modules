@@ -29,18 +29,23 @@ editor works on its own.
 
 ## Registering
 
-The package exports its editor type, the kit's `ForgeKitEditorType`
-(`forgeMarkdownEditorType`: `.md`, `.markdown`). An application takes it with
-the other types it opens files with; the panel shell:
+The package exports a function that makes its editor type, the kit's
+`ForgeKitEditorType` (`forgeMarkdownEditorType()`: `.md`, `.markdown`), in the scope it is called
+in. An application calls it in the scope it mounts the package under (its
+package name) and takes the type with the other types it opens files with;
+the panel shell:
 
 ```dart
-final components = ForgeShellComponents(editorTypes: [forgeMarkdownEditorType]);
+final components = ForgeShellComponents(
+  editorTypes: [forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType)],
+);
 ```
 
 ## The file kind
 
-The package also exports its file kind, the kit's `ForgeKitFileKind`
-(`forgeMarkdownFileKind`: `.md`, `.markdown`), whose editor `ForgeMarkdownFileEditor` reads and saves its file
+The package also exports a function that makes its file kind, the kit's
+`ForgeKitFileKind` (`forgeMarkdownFileKind()`: `.md`, `.markdown`), made in the scope it is called
+in; its editor `ForgeMarkdownFileEditor` reads and saves its file
 through a `ForgeFileSession`: the controller keeps the one history, the
 session the bytes (encoding, byte-order mark and line endings kept), the
 editor saves its own file and a file changed on disk is not written over
@@ -50,9 +55,23 @@ nothing. Tom Forge:
 
 ```dart
 ForgeFileEditorsModule(
-  fileKinds: ForgeFileKindRegistry([forgeMarkdownFileKind]),
+  fileKinds: ForgeFileKindRegistry([
+    forgeInScope('tom_forge_md_editor', forgeMarkdownFileKind),
+  ]),
 );
 ```
+
+## Texts and authorization
+
+The package's texts are in `lib/resources/tom_forge_md_editor_en.json` and its
+authorization declarations in `lib/resources/tom_forge_md_editor_auth.json`: the editor
+(`editors.mdEditor`: its name and purpose in **Open With**, the title of an
+editor without a file), the file kind's name (the editor's) and the settings page
+(`configuration.forgeEditorMdPanel`, its sections and settings). They are read, and the
+editor and its settings are graded, in the scope the editor type, the file kind
+and the editors are made in. An application mounts the package under its
+package name (`buildkit.yaml`, `tom-resources`) and makes the type and the kind there,
+as the package's tests do.
 
 ## Testing
 

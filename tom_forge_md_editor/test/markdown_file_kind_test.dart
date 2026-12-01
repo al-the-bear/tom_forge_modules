@@ -11,18 +11,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show StandardEditingActions;
-import 'package:tom_forge_kit/tom_forge_kit.dart' show saveOwnedEditor;
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show ForgeKitFileKind, saveOwnedEditor;
 import 'package:tom_forge_md_editor/tom_forge_md_editor.dart';
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
+
+/// The kind as an application makes it: in the package's scope.
+ForgeKitFileKind _kind() =>
+    runInScopePath('tom_forge_md_editor', forgeMarkdownFileKind);
 
 List<int> _bom(String text) => [0xEF, 0xBB, 0xBF, ...utf8.encode(text)];
 
 void main() {
   test('MFK-1: the kind takes Markdown files, any case', () {
-    expect(forgeMarkdownFileKind.id, 'markdown');
-    expect(forgeMarkdownFileKind.matches('notes.md'), isTrue);
-    expect(forgeMarkdownFileKind.matches('README.MARKDOWN'), isTrue);
-    expect(forgeMarkdownFileKind.matches('notes.txt'), isFalse);
+    final kind = _kind();
+    expect(kind.id, 'markdown');
+    expect(kind.matches('notes.md'), isTrue);
+    expect(kind.matches('README.MARKDOWN'), isTrue);
+    expect(kind.matches('notes.txt'), isFalse);
   });
 
   testWidgets('MFK-2: undo, dirty and a save that keeps the BOM and the CRLF '
@@ -30,10 +37,7 @@ void main() {
     final bed = ForgeFileKindTestBed();
     addTearDown(bed.dispose);
     await bed.write('/a.md', _bom('# A\r\n\r\nfirst\r\n'));
-    final editor = bed.open<ForgeMarkdownFileEditor>(
-      forgeMarkdownFileKind,
-      '/a.md',
-    );
+    final editor = bed.open<ForgeMarkdownFileEditor>(_kind(), '/a.md');
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(body: Builder(builder: editor.buildMain)),

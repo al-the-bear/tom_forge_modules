@@ -26,13 +26,29 @@ editor works on its own.
 
 ## Registering
 
-The package exports its editor type, the kit's `ForgeKitEditorType`
-(`forgeDartEditorType`: `.dart`). An application takes it with the other types
-it opens files with; the panel shell:
+The package exports a function that makes its editor type, the kit's
+`ForgeKitEditorType` (`forgeDartEditorType()`: `.dart`), in the scope it is called
+in. An application calls it in the scope it mounts the package under (its
+package name) and takes the type with the other types it opens files with;
+the panel shell:
 
 ```dart
-final components = ForgeShellComponents(editorTypes: [forgeDartEditorType]);
+final components = ForgeShellComponents(
+  editorTypes: [forgeInScope('tom_forge_dart_editor', forgeDartEditorType)],
+);
 ```
+
+## Texts and authorization
+
+The package's texts are in `lib/resources/tom_forge_dart_editor_en.json` and its
+authorization declarations in `lib/resources/tom_forge_dart_editor_auth.json`: the editor
+(`editors.dartEditor`: its name and purpose in **Open With**, the title of an
+editor without a file), and the settings page
+(`configuration.forgeEditorDartPanel`, its sections and settings). They are read, and the
+editor and its settings are graded, in the scope the editor type
+and the editors are made in. An application mounts the package under its
+package name (`buildkit.yaml`, `tom-resources`) and makes the type there,
+as the package's tests do.
 
 ## Dependencies
 

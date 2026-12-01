@@ -1,0 +1,156 @@
+{
+  "tom_forge_md_editor": {
+    "editors": {
+      "mdEditor": {
+        "title": "Markdown Editor",
+        "description": "Edit with rich markdown preview",
+        "untitledText": {
+          "label": "Markdown"
+        }
+      }
+    },
+    "configuration": {
+      "forgeEditorMdPanel": {
+        "title": "Markdown Editor",
+        "editorSection": {
+          "title": "Markdown Editor",
+          "layoutSection": {
+            "title": "Layout"
+          },
+          "rawEditorSection": {
+            "title": "Raw Editor"
+          },
+          "mainPanelSection": {
+            "title": "Main Panel"
+          },
+          "treeSection": {
+            "title": "Tree"
+          },
+          "featuresSection": {
+            "title": "Markdown Features"
+          },
+          "codeBlocksSection": {
+            "title": "Code Blocks"
+          },
+          "tablesSection": {
+            "title": "Tables"
+          },
+          "searchSection": {
+            "title": "Search"
+          },
+          "behaviorSection": {
+            "title": "Behavior"
+          },
+          "schemaSection": {
+            "title": "Schema"
+          }
+        },
+        "showTreeSwitch": {
+          "label": "Show tree"
+        },
+        "showToolbarSwitch": {
+          "label": "Show toolbar"
+        },
+        "showStatusBarSwitch": {
+          "label": "Show status bar"
+        },
+        "showSearchBoxSwitch": {
+          "label": "Show search box"
+        },
+        "autoHideEditorSwitch": {
+          "label": "Auto-hide editor"
+        },
+        "livePreviewSwitch": {
+          "label": "Live preview"
+        },
+        "allowEditorPositionChangeSwitch": {
+          "label": "Allow position change"
+        },
+        "mainPanelLineNumbersSwitch": {
+          "label": "Line numbers"
+        },
+        "showSectionBordersSwitch": {
+          "label": "Section borders"
+        },
+        "highlightCurrentSectionSwitch": {
+          "label": "Highlight section"
+        },
+        "enableSmoothScrollingSwitch": {
+          "label": "Smooth scrolling"
+        },
+        "expandAllByDefaultSwitch": {
+          "label": "Expand all"
+        },
+        "showValidationMarkersSwitch": {
+          "label": "Validation markers"
+        },
+        "enableDragAndDropSwitch": {
+          "label": "Drag and drop"
+        },
+        "showSectionIconsSwitch": {
+          "label": "Section icons"
+        },
+        "enableMermaidSwitch": {
+          "label": "Mermaid diagrams"
+        },
+        "enableMathSwitch": {
+          "label": "Math (KaTeX)"
+        },
+        "enableFootnotesSwitch": {
+          "label": "Footnotes"
+        },
+        "enableTaskListsSwitch": {
+          "label": "Task lists"
+        },
+        "enableInteractiveTaskListsSwitch": {
+          "label": "Interactive tasks"
+        },
+        "enableTablesSwitch": {
+          "label": "Tables"
+        },
+        "enableSyntaxHighlightingSwitch": {
+          "label": "Syntax highlighting"
+        },
+        "showCodeBlockLanguageSwitch": {
+          "label": "Show language"
+        },
+        "showCopyCodeButtonSwitch": {
+          "label": "Copy button"
+        },
+        "showCodeEditButtonSwitch": {
+          "label": "Edit button"
+        },
+        "enableCodeEditingSwitch": {
+          "label": "Enable editing"
+        },
+        "showTableEditButtonSwitch": {
+          "label": "Edit button"
+        },
+        "enableTableEditingSwitch": {
+          "label": "Enable editing"
+        },
+        "enableSearchSwitch": {
+          "label": "Search"
+        },
+        "enableReplaceSwitch": {
+          "label": "Replace"
+        },
+        "enableRegexSearchSwitch": {
+          "label": "Regex"
+        },
+        "readOnlySwitch": {
+          "label": "Read only"
+        },
+        "confirmDeleteSwitch": {
+          "label": "Confirm delete"
+        },
+        "autoSaveSwitch": {
+          "label": "Auto save"
+        },
+        "docspecSchemasPathField": {
+          "label": "DocSpec schema directory"
+        }
+      }
+    }
+  }
+}

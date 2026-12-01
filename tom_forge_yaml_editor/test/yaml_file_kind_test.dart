@@ -9,18 +9,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show StandardEditingActions;
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeKitFileKind;
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
 import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_yaml_editor/tom_yaml_editor.dart' show kYamlEditorDebug;
+
+/// The kind as an application makes it: in the package's scope.
+ForgeKitFileKind _kind() =>
+    runInScopePath('tom_forge_yaml_editor', forgeYamlFileKind);
 
 void main() {
   setUp(() => kYamlEditorDebug = false);
 
   test('YFK-1: the kind takes YAML files, any case', () {
-    expect(forgeYamlFileKind.id, 'yaml');
-    expect(forgeYamlFileKind.matches('config.yaml'), isTrue);
-    expect(forgeYamlFileKind.matches('CONFIG.YML'), isTrue);
-    expect(forgeYamlFileKind.matches('config.json'), isFalse);
+    final kind = _kind();
+    expect(kind.id, 'yaml');
+    expect(kind.matches('config.yaml'), isTrue);
+    expect(kind.matches('CONFIG.YML'), isTrue);
+    expect(kind.matches('config.json'), isFalse);
   });
 
   testWidgets('YFK-2: an edit saved in place; a file changed on disk is not '
@@ -28,7 +35,7 @@ void main() {
     final bed = ForgeFileKindTestBed();
     addTearDown(bed.dispose);
     await bed.write('/b.yaml', utf8.encode('b: 1\n'));
-    final editor = bed.open<ForgeYamlFileEditor>(forgeYamlFileKind, '/b.yaml');
+    final editor = bed.open<ForgeYamlFileEditor>(_kind(), '/b.yaml');
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(body: Builder(builder: editor.buildMain)),

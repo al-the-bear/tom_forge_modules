@@ -7,17 +7,25 @@ import 'markdown_file_editor.dart';
 /// [ForgeMarkdownFileEditor], each over the [ForgeFileSession] the module
 /// that opens it makes.
 ///
-/// An application takes it with the other kinds it opens files with and
-/// hands them to its file module (Tom Forge: `ForgeFileEditorsModule`'s
+/// Each call makes a new kind in the current scope, where its name is read
+/// and its editors run: an application calls it in the scope it mounts this
+/// package under (by default the package name, `tom_forge_md_editor`),
+/// takes it with the other kinds it opens files with and hands them to its
+/// file module (Tom Forge: `ForgeFileEditorsModule`'s
 /// [ForgeFileKindRegistry]); importing this package registers nothing.
-final ForgeKitFileKind forgeMarkdownFileKind = ForgeKitFileKind(
-  id: 'markdown',
-  label: 'Markdown Editor',
-  icon: Icons.description_outlined,
-  extensions: const ['md', 'markdown'],
-  create: (request) => ForgeMarkdownFileEditor(
-    session: request.session,
-    module: request.module,
-    api: request.api,
-  ),
-);
+ForgeKitFileKind forgeMarkdownFileKind() {
+  final textScope = ForgeTextScope();
+  return ForgeKitFileKind(
+    id: 'markdown',
+    label: const ForgeText.id('editors.mdEditor.title'),
+    icon: Icons.description_outlined,
+    extensions: const ['md', 'markdown'],
+    textScope: textScope,
+    create: (request) => ForgeMarkdownFileEditor(
+      session: request.session,
+      module: request.module,
+      api: request.api,
+      textScope: textScope,
+    ),
+  );
+}

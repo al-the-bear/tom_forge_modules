@@ -1,5 +1,8 @@
 ## Unreleased
 
+* `forgeDesktopComponents` makes the Markdown, Dart and YAML editor types
+  in the scopes of their packages' names, which Tom Forge mounts the
+  adapters' texts and authorization declarations under.
 * The views, quick open and the command palette are packages of their own on
   the kit (`tom_forge_file_explorer`, `tom_forge_search_view`,
   `tom_forge_problems_view`, `tom_forge_outline_view`,

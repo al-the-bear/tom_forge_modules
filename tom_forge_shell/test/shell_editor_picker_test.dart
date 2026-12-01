@@ -90,8 +90,8 @@ void main() {
     final store = ForgeMemoryStateStore();
     final mdType = ForgeEditorType(
       id: 'md',
-      label: 'Markdown editor',
-      description: 'Edit Markdown',
+      label: const ForgeText.literal('Markdown editor'),
+      description: const ForgeText.literal('Edit Markdown'),
       extensions: const ['md'],
       create: (request) => _TypeEditor(request.uri, 'md'),
     );

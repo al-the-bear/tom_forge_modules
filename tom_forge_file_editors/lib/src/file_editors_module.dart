@@ -194,7 +194,7 @@ class ForgeFileEditorsModule extends ForgeModule {
     final name = uri.pathSegments.isEmpty ? '' : uri.pathSegments.last;
     final (own, registered) = _kindOf(name);
     final (label, icon) = registered != null
-        ? (registered.label, registered.icon)
+        ? (registered.labelText, registered.icon)
         : _kindLabels[own]!;
     return [
       ForgeEditorChoice(

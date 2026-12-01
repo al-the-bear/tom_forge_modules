@@ -9,7 +9,7 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 ForgeKitFileKind _kind(String id, List<String> extensions) => ForgeKitFileKind(
   id: id,
-  label: id,
+  label: ForgeText.literal(id),
   icon: const IconData(0xe24d, fontFamily: 'MaterialIcons'),
   extensions: extensions,
   create: (_) => throw UnimplementedError(),

@@ -123,7 +123,7 @@ class _EditorsModule extends ForgeKitModule {
 
 final _mdType = ForgeKitEditorType(
   id: 'md',
-  label: 'Markdown editor',
+  label: const ForgeText.literal('Markdown editor'),
   extensions: const ['md'],
   contentTypes: const ['text/markdown'],
   create: (request) => _TypeEditor(request.uri, 'md', request.content),
@@ -131,7 +131,7 @@ final _mdType = ForgeKitEditorType(
 
 final _yamlType = ForgeKitEditorType(
   id: 'yaml',
-  label: 'YAML editor',
+  label: const ForgeText.literal('YAML editor'),
   extensions: const ['yaml'],
   create: (request) => _TypeEditor(request.uri, 'yaml', request.content),
 );

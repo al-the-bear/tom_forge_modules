@@ -8,25 +8,34 @@ import 'dart_editor_configuration.dart';
 /// analysis summaries where [ForgeDartSummariesByHost] says for the
 /// request's host.
 ///
-/// An application takes it with the other editor types it opens files with
-/// (the panel shell: `ForgeShellComponents(editorTypes: [...])`).
-final ForgeKitEditorType forgeDartEditorType = ForgeKitEditorType(
-  id: 'dart',
-  label: 'Dart Code Editor',
-  description: 'Edit with Dart syntax highlighting',
-  extensions: const ['dart'],
-  actionDescriptors: DartEditorActions.descriptors,
-  configuration: ForgeDartEditorConfiguration.description,
-  create: (request) => ForgeDartEditor(
-    controller: DartCodeController(
-      initialCode: request.content,
-      uri: request.uri,
+/// Each call makes a new type in the current scope, where its texts are
+/// read, it is graded (`editors.dartEditor`) and its editors run: an
+/// application calls it in the scope it mounts this package under (by
+/// default the package name, `tom_forge_dart_editor`) and takes it with the
+/// other editor types it opens files with (the panel shell:
+/// `ForgeShellComponents(editorTypes: [...])`).
+ForgeKitEditorType forgeDartEditorType() {
+  final textScope = ForgeTextScope();
+  return ForgeKitEditorType(
+    id: 'dart',
+    label: const ForgeText.id('editors.dartEditor.title'),
+    description: const ForgeText.id('editors.dartEditor.description'),
+    extensions: const ['dart'],
+    actionDescriptors: DartEditorActions.descriptors,
+    configuration: ForgeDartEditorConfiguration.description,
+    textScope: textScope,
+    create: (request) => ForgeDartEditor(
+      controller: DartCodeController(
+        initialCode: request.content,
+        uri: request.uri,
+      ),
+      module: request.module,
+      api: request.api,
+      summaries: ForgeDartSummariesByHost.of(request.host),
+      textScope: textScope,
     ),
-    module: request.module,
-    api: request.api,
-    summaries: ForgeDartSummariesByHost.of(request.host),
-  ),
-);
+  );
+}
 
 /// Where the Dart editors an application opens read their analysis
 /// summaries, by the host value its editor requests carry

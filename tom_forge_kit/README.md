@@ -55,10 +55,16 @@ the content types (MIME types, `text/*` for a family) it opens by default, and
 a factory taking a `ForgeKitEditorRequest` — the file, its content, the
 module, the application's `ForgeKitApi`, its file system and an opaque `host`
 value (the panel shell: its layout controller). It names no panel, tab or
-window. The editor adapters export theirs (`forgeMarkdownEditorType` in
-`tom_forge_md_editor`, `forgeDartEditorType` in `tom_forge_dart_editor`,
-`forgeYamlEditorType` in `tom_forge_yaml_editor`); the panel shell takes them
-through `ForgeShellComponents.editorTypes`.
+window. Its name and purpose are `ForgeText`s of its package, read
+(`labelText`, `descriptionText`) in the scope the type was constructed in
+(`textScope`), where it is also graded (`editors.<name>Editor`) and its
+configuration description is read (`forgeEditorTypeTextScopes`). The editor
+adapters export functions that make theirs in the scope they are called in
+(`forgeMarkdownEditorType()` in `tom_forge_md_editor`, `forgeDartEditorType()`
+in `tom_forge_dart_editor`, `forgeYamlEditorType()` in
+`tom_forge_yaml_editor`); an application calls them in the scopes it mounts the
+packages under, and the panel shell takes the types through
+`ForgeShellComponents.editorTypes`.
 
 ## Choosing the editor
 
@@ -121,7 +127,9 @@ icon for **Open With**, the file extensions it takes and a factory taking a
 `ForgeFileKindRegistry` (asked in order, the first match taking the file; a
 kind registered again under its id replaces the old one in place) and hands it
 to its file module; nothing registers itself on import. The Markdown and YAML
-adapters export theirs (`forgeMarkdownFileKind`, `forgeYamlFileKind`).
+adapters export functions that make theirs in the scope they are called in
+(`forgeMarkdownFileKind()`, `forgeYamlFileKind()`); a kind's name is read
+there (`labelText`).
 
 `ForgeSessionFile` binds an editor's controller, which keeps the one history,
 to its session, which carries the bytes (the kit re-exports it from

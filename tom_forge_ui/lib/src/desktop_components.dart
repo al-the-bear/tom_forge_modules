@@ -16,14 +16,16 @@ import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 
 /// Forge on the desktop: the terminal, the Markdown, Dart and YAML editor
 /// types of the editor adapters, the platform keychain and the desktop host
-/// (file dialogs, shells, folders) together, as [ForgeShellComponents].
+/// (file dialogs, shells, folders) together, as [ForgeShellComponents]. Each
+/// editor type is made in the scope of its package's name, which Tom Forge
+/// mounts the package's texts and authorization declarations under.
 final ForgeShellComponents forgeDesktopComponents = forgeTerminalComponents
     .mergedWith(
       ForgeShellComponents(
         editorTypes: [
-          forgeMarkdownEditorType,
-          forgeDartEditorType,
-          forgeYamlEditorType,
+          forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType),
+          forgeInScope('tom_forge_dart_editor', forgeDartEditorType),
+          forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType),
         ],
       ),
     )

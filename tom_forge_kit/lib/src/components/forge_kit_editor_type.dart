@@ -3,11 +3,12 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorActionDescriptor;
 import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 import 'package:tom_forge_core/tom_forge_core.dart'
-    show ForgeConfigurationDescription;
+    show ForgeConfigurationDescription, ForgeText;
 
 import '../files/forge_content_item.dart';
 import '../kit/forge_kit_api.dart';
 import '../module/forge_kit_module.dart';
+import '../text/forge_text_scope.dart';
 import 'forge_editor.dart';
 
 /// What an editor type gets to open one file: the file and its content, the
@@ -56,32 +57,53 @@ class ForgeKitEditorRequest {
 /// types (MIME types) it opens by default and the factory that makes an
 /// editor for one file.
 ///
-/// It names no panel, tab or window. An editor package exports its type
-/// (e.g. `forgeYamlEditorType`); the application decides which types it
-/// takes and in which order **Open With** offers them (the panel shell takes
-/// them through its components).
+/// It names no panel, tab or window. An editor package exports a function
+/// that makes its type (e.g. `forgeYamlEditorType()`); the application
+/// calls it in the scope it mounts the package under and decides which
+/// types it takes and in which order **Open With** offers them (the panel
+/// shell takes them through its components).
+///
+/// A type belongs to the scope it is constructed in ([textScope]): its
+/// [label], [description] and [configuration] are read there, and it is
+/// graded there as `editors.<name>Editor` (`forgeEditorAuthId`).
 class ForgeKitEditorType {
-  const ForgeKitEditorType({
+  ForgeKitEditorType({
     required this.id,
     required this.label,
     required this.create,
-    this.description = '',
+    this.description,
     this.extensions = const [],
     this.contentTypes = const [],
     this.icon,
     this.actionDescriptors = const [],
     this.configuration,
-  });
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
 
   /// The id an editor of this type answers as
   /// [ForgeEditorOfType.editorTypeId], and the file-type defaults name.
   final String id;
 
-  /// The name **Open With** shows.
-  final String label;
+  /// The name **Open With** shows, a text of the type's package
+  /// ([labelText] reads it).
+  final ForgeText label;
 
-  /// What **Open With** says it is for.
-  final String description;
+  /// What **Open With** says it is for; null: nothing ([descriptionText]
+  /// reads it).
+  final ForgeText? description;
+
+  /// The scope the type was constructed in: its texts are read and it is
+  /// graded there.
+  final ForgeTextScope textScope;
+
+  /// [label] as the user reads it.
+  String get labelText => textScope.resolve(label);
+
+  /// [description] as the user reads it; null when there is none.
+  String? get descriptionText => switch (description) {
+    final description? => textScope.resolve(description),
+    null => null,
+  };
 
   /// The file extensions (without the dot, lower case) this type opens by
   /// default.
@@ -130,6 +152,19 @@ class ForgeKitEditorType {
   @override
   String toString() => 'ForgeKitEditorType($id)';
 }
+
+/// The text scope of each configuration description of [types], by
+/// description id: the scope the type was constructed in
+/// ([ForgeKitEditorType.textScope]). An application that shows the types'
+/// descriptions hands the map to its `ForgeConfigurationValues`
+/// (`textScopes`) with its modules' (`forgeConfigurationTextScopesOf`).
+Map<String, ForgeTextScope> forgeEditorTypeTextScopes(
+  Iterable<ForgeKitEditorType> types,
+) => {
+  for (final type in types)
+    if (type.configuration case final description?)
+      description.id: type.textScope,
+};
 
 /// A module that knows the API it was activated with: an editor created for
 /// it reaches the application through [activeKitApi].

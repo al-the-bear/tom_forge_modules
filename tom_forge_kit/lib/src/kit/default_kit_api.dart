@@ -355,8 +355,8 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
   ForgeKitEditorChoice _choiceForType(ForgeKitEditorType type) =>
       ForgeKitEditorChoice(
         id: type.id,
-        label: type.label,
-        description: type.description.isEmpty ? null : type.description,
+        label: type.labelText,
+        description: type.descriptionText,
         icon: type.icon ?? _editorTypeIcon,
         contentTypes: type.contentTypes,
         open: (uri) => unawaited(

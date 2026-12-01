@@ -2,8 +2,8 @@
 
 The light file editors of a Forge shell — plain text, `.env` and todo files —
 and the module that opens files in them and in the file kinds the application
-registers with it (the Markdown and YAML adapters' `forgeMarkdownFileKind` and
-`forgeYamlFileKind`). The package takes neither the Markdown nor the YAML
+registers with it (those the Markdown and YAML adapters'
+`forgeMarkdownFileKind()` and `forgeYamlFileKind()` make). The package takes neither the Markdown nor the YAML
 editor: an application that only wants `.env` files brings no webview and no
 math library.
 
@@ -41,9 +41,13 @@ kinds Markdown and YAML open as plain text.
 ```dart
 final module = ForgeFileEditorsModule(
   // The kinds the application takes, from the adapters it depends on…
-  fileKinds: ForgeFileKindRegistry([forgeMarkdownFileKind, forgeYamlFileKind]),
+  // each made in the scope the application mounts its package under…
+  fileKinds: ForgeFileKindRegistry([
+    forgeInScope('tom_forge_md_editor', forgeMarkdownFileKind),
+    forgeInScope('tom_forge_yaml_editor', forgeYamlFileKind),
+  ]),
   // …a host replaces the editor of a kind, by the kind's id…
-  builders: {forgeMarkdownFileKind.id: (session, shell, shellModule) => …},
+  builders: {'markdown': (session, shell, shellModule) => …},
   // …and leaves a file to another module.
   claims: (uri) => !uri.path.endsWith('tom.website-editor.yaml'),
 );

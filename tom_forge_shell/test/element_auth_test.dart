@@ -112,21 +112,22 @@ class _TypeEditor extends ForgeEditor implements ForgeEditorOfType {
 
 ForgeEditorType _type(String id) => ForgeEditorType(
   id: id,
-  label: '$id editor',
-  description: 'Edit as $id',
+  label: ForgeText.literal('$id editor'),
+  description: ForgeText.literal('Edit as $id'),
   extensions: const ['doc'],
   create: (request) => _TypeEditor(request.uri, id),
 );
 
-/// The application mounts the shell under `shell` and the views' module
-/// under `docs`.
+/// The application mounts the shell under `shell`, the views' module under
+/// `docs` and constructs its editor types under `docEditors` (each type is
+/// graded where it was constructed).
 const _grades = {
   'docs.views.secretsView': TomAuthState.none,
   'docs.views.historyView': TomAuthState.disabled,
   'docs.views.auditView': TomAuthState.read,
-  'shell.editors.hexEditor': TomAuthState.none,
-  'shell.editors.rawEditor': TomAuthState.disabled,
-  'shell.editors.previewEditor': TomAuthState.read,
+  'docEditors.editors.hexEditor': TomAuthState.none,
+  'docEditors.editors.rawEditor': TomAuthState.disabled,
+  'docEditors.editors.previewEditor': TomAuthState.read,
   // Plain text takes every text file; out of the way here.
   'shell.editors.plaintextEditor': TomAuthState.none,
 };
@@ -146,7 +147,8 @@ void main() {
       stateStore: ForgeMemoryStateStore(),
       components: ForgeShellComponents(
         editorTypes: [
-          for (final id in const ['rich', 'hex', 'raw', 'preview']) _type(id),
+          for (final id in const ['rich', 'hex', 'raw', 'preview'])
+            runInScopePath('docEditors', () => _type(id)),
         ],
       ),
     );
@@ -306,7 +308,10 @@ void main() {
       'a document only hidden editors take is refused with the message',
       () async {
         await withAuthGrades(
-          const {'shell.editors.*': TomAuthState.none},
+          const {
+            'shell.editors.*': TomAuthState.none,
+            'docEditors.editors.*': TomAuthState.none,
+          },
           () async {
             final item = ForgeContentItem(report);
             final choices = await shell.editorPicker.choicesFor(item);
