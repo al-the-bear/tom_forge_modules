@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `forgeGradedBody(context, grade, build)`: a component's body at a grade
+  (nothing for none, the inactive not-permitted placeholder when it shows no
+  content, the body below a `ForgeAuthGrade` otherwise); `forgeViewBody`
+  draws a view through it, and an editor that grades itself uses it.
 - `ForgeKitEditorChoice.textScope` (and the shell's `ForgeEditorChoice`): the
   scope a choice is graded in when it is not its module's (a registered file
   kind's editor offered by the file editors module); the editor picker and

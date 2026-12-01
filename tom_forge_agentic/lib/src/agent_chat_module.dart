@@ -96,10 +96,20 @@ class AgentChatModule extends ForgeKitModule {
       profiles: profiles,
       selectedProfileId: selectedProfileId,
       onProfileSelected: onProfileSelected,
+      textScope: textScope,
     );
+    // The view is graded in the module's scope wherever a host draws it
+    // (`forgeViewBody`).
+    forgeBindViewAuth(_view, textScope, 'views.chatView');
     _views = [_view];
-    _queueEditor = PromptQueueEditor(controller: this.queueController);
-    _trailEditor = PromptTrailEditor(controller: this.trailController);
+    _queueEditor = PromptQueueEditor(
+      controller: this.queueController,
+      textScope: textScope,
+    );
+    _trailEditor = PromptTrailEditor(
+      controller: this.trailController,
+      textScope: textScope,
+    );
     _editors = [_queueEditor, _trailEditor];
   }
 
@@ -134,7 +144,7 @@ class AgentChatModule extends ForgeKitModule {
   PromptTrailEditor get trailEditor => _trailEditor;
 
   @override
-  String get displayName => 'Agent Chat';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {

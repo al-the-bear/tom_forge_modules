@@ -12,14 +12,24 @@ import 'package:tom_agentic_ui/tom_agentic_ui.dart';
 /// the request/answer trail its own editor column instead of being stacked
 /// inside the bottom chat view.
 class PromptTrailEditor extends ForgeSurfaceEditor {
-  PromptTrailEditor({required this.controller})
-      : _title = ValueNotifier<String>('Prompt Trail'),
-        _titleExtension = ValueNotifier<String?>(null);
+  ///
+  /// Its texts are read and it is graded (`editors.promptTrailEditor`) in [textScope]:
+  /// its module's, else the scope it is constructed in.
+  PromptTrailEditor({required this.controller, ForgeTextScope? textScope})
+      : textScope = textScope ?? ForgeTextScope(),
+        _titleExtension = ValueNotifier<String?>(null) {
+    _title = ValueNotifier<String>(
+      this.textScope.text('editors.promptTrailEditor.title'),
+    );
+  }
+
+  /// Where the editor reads its texts and is graded.
+  final ForgeTextScope textScope;
 
   /// The trail controller the hosted [PromptTrailView] renders.
   final PromptTrailController controller;
 
-  final ValueNotifier<String> _title;
+  late final ValueNotifier<String> _title;
   final ValueNotifier<String?> _titleExtension;
 
   @override
@@ -35,8 +45,19 @@ class PromptTrailEditor extends ForgeSurfaceEditor {
   ValueListenable<String?> get titleExtension => _titleExtension;
 
   @override
-  Widget buildMain(BuildContext context) =>
-      PromptTrailView(controller: controller);
+  Widget buildMain(BuildContext context) => forgeGradedBody(
+        context,
+        textScope.auth('editors.promptTrailEditor'),
+        // The hosted view does not narrow by a grade itself: an editor the
+        // user may only read takes no input.
+        (context) => IgnorePointer(
+          ignoring: !ForgeAuthGrade.narrow(
+            context,
+            TomAuthState.full,
+          ).isInteractive,
+          child: PromptTrailView(controller: controller),
+        ),
+      );
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);

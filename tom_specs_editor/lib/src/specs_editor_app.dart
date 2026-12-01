@@ -358,26 +358,31 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
         break;
       }
     }
-    return AgentChatModule(
-      fileSystem: fileSystem,
-      environment: environment,
-      controller: connection,
-      sendController: sendController,
-      trailController: _trailController,
-      compose: _promptComposer.compose,
-      // The live placeholder preview (OE-14) expands the same way the sent
-      // prompt will, surfacing `${{…}}` as an inline error rather than a crash.
-      composePreview: _promptComposer.compose,
-      profiles: pickerProfiles,
-      selectedProfileId: _selectedProfileId,
-      onProfileSelected: (id) => _selectedProfileId = id,
-      // Bracket each agent send as one turn on the shared document controller
-      // (`tom_specs_editor_specification.md` §9/§10, step 15) so every
-      // `tom_specs_editor_specification.md` §8 tool mutation the agent makes
-      // mid-stream collapses into a single undo group / change-log turn
-      // (OE-10).
-      onTurnBegin: _documentController.beginTurn,
-      onTurnEnd: _documentController.endTurn,
+    // In the scope of its package's name, where the application mounts its
+    // texts.
+    return forgeInScope(
+      'tom_forge_agentic',
+      () => AgentChatModule(
+        fileSystem: fileSystem,
+        environment: environment,
+        controller: connection,
+        sendController: sendController,
+        trailController: _trailController,
+        compose: _promptComposer.compose,
+        // The live placeholder preview (OE-14) expands the same way the sent
+        // prompt will, surfacing `${{…}}` as an inline error rather than a crash.
+        composePreview: _promptComposer.compose,
+        profiles: pickerProfiles,
+        selectedProfileId: _selectedProfileId,
+        onProfileSelected: (id) => _selectedProfileId = id,
+        // Bracket each agent send as one turn on the shared document controller
+        // (`tom_specs_editor_specification.md` §9/§10, step 15) so every
+        // `tom_specs_editor_specification.md` §8 tool mutation the agent makes
+        // mid-stream collapses into a single undo group / change-log turn
+        // (OE-10).
+        onTurnBegin: _documentController.beginTurn,
+        onTurnEnd: _documentController.endTurn,
+      ),
     );
   }
 

@@ -1,0 +1,22 @@
+{
+  "tom_forge_agentic": {
+    "module": {
+      "nameText": {
+        "label": "Agent Chat"
+      }
+    },
+    "views": {
+      "chatView": {
+        "title": "Chat"
+      }
+    },
+    "editors": {
+      "promptQueueEditor": {
+        "title": "Prompt Queue"
+      },
+      "promptTrailEditor": {
+        "title": "Prompt Trail"
+      }
+    }
+  }
+}

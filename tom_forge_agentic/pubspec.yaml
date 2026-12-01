@@ -37,6 +37,10 @@ dependencies:
     path: ../tom_forge_core
 
 dev_dependencies:
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

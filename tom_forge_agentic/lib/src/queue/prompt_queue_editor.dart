@@ -13,14 +13,24 @@ import 'package:tom_agentic_ui/tom_agentic_ui.dart';
 /// purely to give the queue column its own column in the editor area instead of
 /// being stacked inside the bottom chat view.
 class PromptQueueEditor extends ForgeSurfaceEditor {
-  PromptQueueEditor({required this.controller})
-      : _title = ValueNotifier<String>('Prompt Queue'),
-        _titleExtension = ValueNotifier<String?>(null);
+  ///
+  /// Its texts are read and it is graded (`editors.promptQueueEditor`) in [textScope]:
+  /// its module's, else the scope it is constructed in.
+  PromptQueueEditor({required this.controller, ForgeTextScope? textScope})
+      : textScope = textScope ?? ForgeTextScope(),
+        _titleExtension = ValueNotifier<String?>(null) {
+    _title = ValueNotifier<String>(
+      this.textScope.text('editors.promptQueueEditor.title'),
+    );
+  }
+
+  /// Where the editor reads its texts and is graded.
+  final ForgeTextScope textScope;
 
   /// The queue controller the hosted [PromptQueueView] renders and drives.
   final PromptQueueController controller;
 
-  final ValueNotifier<String> _title;
+  late final ValueNotifier<String> _title;
   final ValueNotifier<String?> _titleExtension;
 
   @override
@@ -36,8 +46,19 @@ class PromptQueueEditor extends ForgeSurfaceEditor {
   ValueListenable<String?> get titleExtension => _titleExtension;
 
   @override
-  Widget buildMain(BuildContext context) =>
-      PromptQueueView(controller: controller);
+  Widget buildMain(BuildContext context) => forgeGradedBody(
+        context,
+        textScope.auth('editors.promptQueueEditor'),
+        // The hosted view does not narrow by a grade itself: an editor the
+        // user may only read takes no input.
+        (context) => IgnorePointer(
+          ignoring: !ForgeAuthGrade.narrow(
+            context,
+            TomAuthState.full,
+          ).isInteractive,
+          child: PromptQueueView(controller: controller),
+        ),
+      );
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);

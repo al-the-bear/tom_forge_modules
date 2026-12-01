@@ -10,7 +10,7 @@ import 'package:tom_core_agentic/tom_core_agentic.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_agentic/tom_forge_agentic.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart'
-    show DefaultShellApi, DefaultSystemState, ForgeShellScaffold;
+    show DefaultShellApi, DefaultSystemState, ForgeShellScaffold, forgeInScope;
 
 import 'package:tom_specs_editor/src/apps/phase_overview.dart';
 import 'package:tom_specs_editor/src/apps/phase_surfaces.dart';
@@ -22,14 +22,18 @@ import 'package:tom_specs_editor/src/specs_shell_module.dart';
 /// real sockets, so the smoke test leaves no pending socket timers.
 AgentChatModule _fakeChatModule() {
   final workspace = TomMemoryFileSystem();
-  return AgentChatModule(
-    fileSystem: workspace,
-    controller: AgentConnectionController(
-      service: BridgeConnectionService(
-        scanner: ({required host, required minPort, required maxPort}) async =>
-            const {19900: 'tom_agent_container'},
+  return forgeInScope(
+    'tom_forge_agentic',
+    () => AgentChatModule(
+      fileSystem: workspace,
+      controller: AgentConnectionController(
+        service: BridgeConnectionService(
+          scanner:
+              ({required host, required minPort, required maxPort}) async =>
+                  const {19900: 'tom_agent_container'},
+        ),
+        store: BridgeChoiceStore.resolveDefault(workspace),
       ),
-      store: BridgeChoiceStore.resolveDefault(workspace),
     ),
   );
 }

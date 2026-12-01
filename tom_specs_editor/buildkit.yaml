@@ -94,3 +94,7 @@ tom-resources:
       package: tom_forge_terminal
     - scope: tom_terminal_view
       package: tom_terminal_view
+    # The agentic views (tom_forge forgeintl16), under its package's name:
+    # the agent chat module is made there.
+    - scope: tom_forge_agentic
+      package: tom_forge_agentic

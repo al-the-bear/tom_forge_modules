@@ -174,22 +174,32 @@ void forgeBindViewAuth(ForgeView view, ForgeTextScope scope, String authId) {
 TomAuthState forgeViewAuth(ForgeView view) =>
     _viewGrades[view]?.call() ?? TomAuthState.full;
 
-/// The body of [view] as the user may see it: nothing for a view he may not
-/// see, an inactive placeholder with the not-permitted tooltip's text for
-/// one that is disabled, and [build]'s widget below a [ForgeAuthGrade] of
-/// the view's grade otherwise, so a read-only view's children narrow by it.
-/// A host draws a contributed view through this instead of calling
-/// `buildMain` itself.
+/// The body of [view] as the user may see it ([forgeGradedBody] of the
+/// view's grade, [forgeViewAuth]). A host draws a contributed view through
+/// this instead of calling `buildMain` itself.
 Widget forgeViewBody(
   BuildContext context,
   ForgeView view, {
   Widget Function(BuildContext context)? build,
-}) {
-  final grade = ForgeAuthGrade.narrow(context, forgeViewAuth(view));
-  if (!grade.isVisible) return const SizedBox.shrink();
-  if (!grade.showsContent) {
+}) => forgeGradedBody(context, forgeViewAuth(view), build ?? view.buildMain);
+
+/// A component's body as the user may see it at [grade] (narrowed by the
+/// grade above it, [ForgeAuthGrade.narrow]): nothing for a grade he may not
+/// see, an inactive placeholder with the not-permitted tooltip's text for one
+/// that shows no content (disabled), and [build]'s widget below a
+/// [ForgeAuthGrade] of the grade otherwise, so a read-only body's children
+/// narrow by it. A view's ([forgeViewBody]) and an editor that grades itself
+/// draw through it.
+Widget forgeGradedBody(
+  BuildContext context,
+  TomAuthState grade,
+  Widget Function(BuildContext context) build,
+) {
+  final narrowed = ForgeAuthGrade.narrow(context, grade);
+  if (!narrowed.isVisible) return const SizedBox.shrink();
+  if (!narrowed.showsContent) {
     return ForgeAuthGrade(
-      grade: grade,
+      grade: narrowed,
       child: Center(
         child: Opacity(
           opacity: 0.5,
@@ -203,8 +213,8 @@ Widget forgeViewBody(
     );
   }
   return ForgeAuthGrade(
-    grade: grade,
-    child: Builder(builder: build ?? view.buildMain),
+    grade: narrowed,
+    child: Builder(builder: build),
   );
 }
 

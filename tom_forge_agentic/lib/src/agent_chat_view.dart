@@ -23,8 +23,17 @@ class AgentChatView extends ForgeView {
     this.profiles = const <ChatComposerProfile>[],
     this.selectedProfileId,
     this.onProfileSelected,
-  })  : _title = ValueNotifier<String>('Chat'),
-        _titleExtension = ValueNotifier<String?>(null);
+    ForgeTextScope? textScope,
+  })  : textScope = textScope ?? ForgeTextScope(),
+        _titleExtension = ValueNotifier<String?>(null) {
+    _title = ValueNotifier<String>(
+      this.textScope.text('views.chatView.title'),
+    );
+  }
+
+  /// Where the view reads its texts: its module's, else the scope it is
+  /// constructed in.
+  final ForgeTextScope textScope;
 
   /// The connection controller driving the picker.
   final AgentConnectionController controller;
@@ -52,7 +61,7 @@ class AgentChatView extends ForgeView {
   /// Routes a profile selection back to the host (null = cleared).
   final ValueChanged<String?>? onProfileSelected;
 
-  final ValueNotifier<String> _title;
+  late final ValueNotifier<String> _title;
   final ValueNotifier<String?> _titleExtension;
 
   @override
@@ -82,8 +91,16 @@ class AgentChatView extends ForgeView {
           final height = available.isFinite && available > _minStackHeight
               ? available
               : _minStackHeight;
-          return SingleChildScrollView(
-            child: SizedBox(height: height, child: _stack()),
+          // The hosted composer does not narrow by a grade itself: a view the
+          // user may only read takes no input.
+          return IgnorePointer(
+            ignoring: !ForgeAuthGrade.narrow(
+              context,
+              TomAuthState.full,
+            ).isInteractive,
+            child: SingleChildScrollView(
+              child: SizedBox(height: height, child: _stack()),
+            ),
           );
         },
       );

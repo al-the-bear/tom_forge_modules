@@ -1,0 +1,11 @@
+{
+  "tom_forge_agentic": {
+    "views": {
+      "chatView": {}
+    },
+    "editors": {
+      "promptQueueEditor": {},
+      "promptTrailEditor": {}
+    }
+  }
+}

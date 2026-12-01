@@ -530,6 +530,15 @@
         }
       }
     },
-    "tom_terminal_view": {}
+    "tom_terminal_view": {},
+    "tom_forge_agentic": {
+      "views": {
+        "chatView": {}
+      },
+      "editors": {
+        "promptQueueEditor": {},
+        "promptTrailEditor": {}
+      }
+    }
   }
 }
