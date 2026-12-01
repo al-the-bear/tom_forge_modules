@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T07:48:24.100139Z",
+  "generatedAt": "2026-12-01T09:37:51.759883Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.13.2+44.38e9f563",
+  "modelVersionLabel": "1.13.3+45.7aafa400",
   "classCount": 1275,
   "rootCount": 14,
-  "modelHash": "881c5c12590fa09f9cfb3a3827ad5d5b423a686396dffae348666aaa1e8c4b72",
+  "modelHash": "ea259b830abd07a3fa0230e8e8a01747309fea26ade933783ee6152978642cd1",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -119384,7 +119384,6 @@
           "arguments": {
             "document": "D04RequirementsSpecification",
             "detailOnly": [
-              "REQDEP",
               "RBR",
               "RETECA",
               "RETRAR.relatedTestCases",
@@ -173769,7 +173768,6 @@
           "arguments": {
             "document": "D04RequirementsSpecification",
             "detailOnly": [
-              "REQDEP",
               "ORIP"
             ],
             "heldHere": [],
@@ -238093,7 +238091,6 @@
           "arguments": {
             "document": "D04RequirementsSpecification",
             "detailOnly": [
-              "REQDEP",
               "RETRAR.relatedTestCases"
             ],
             "heldHere": [],
@@ -276680,7 +276677,6 @@
           "arguments": {
             "document": "D04RequirementsSpecification",
             "detailOnly": [
-              "REQDEP",
               "RETRAR.relatedTestCases"
             ],
             "heldHere": [],
