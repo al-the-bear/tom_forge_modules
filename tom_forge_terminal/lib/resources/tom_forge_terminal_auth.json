@@ -1,0 +1,12 @@
+{
+  "tom_forge_terminal": {
+    "actions": {
+      "clearTerminalAction": {},
+      "killTerminalAction": {
+        "tags": [
+          "destructive"
+        ]
+      }
+    }
+  }
+}

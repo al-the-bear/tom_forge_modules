@@ -76,6 +76,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_forge_dart_editor',
       'tom_forge_yaml_editor',
       'tom_forge_plain_text_editor',
+      'tom_forge_terminal',
+      'tom_terminal_view',
     ])
       package: textsOf(package),
   };

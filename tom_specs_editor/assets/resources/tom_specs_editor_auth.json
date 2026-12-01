@@ -519,6 +519,17 @@
         "yamlEditor": {}
       }
     },
-    "tom_forge_plain_text_editor": {}
+    "tom_forge_plain_text_editor": {},
+    "tom_forge_terminal": {
+      "actions": {
+        "clearTerminalAction": {},
+        "killTerminalAction": {
+          "tags": [
+            "destructive"
+          ]
+        }
+      }
+    },
+    "tom_terminal_view": {}
   }
 }

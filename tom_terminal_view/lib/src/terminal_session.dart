@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_pty/flutter_pty.dart';
+import 'package:tom_core_kernel/tom_core_kernel.dart' show TomTexts;
 import 'package:xterm/xterm.dart';
 
 /// What a [TomTerminalSession] starts: the shell and its arguments, where it
@@ -139,12 +140,19 @@ class TomPtyProcess implements TomTerminalProcess {
 class TomTerminalSession {
   /// Starts [options]' shell, through [start] when given (else in a
   /// pseudo-terminal).
+  ///
+  /// The session's texts (the exit message it writes into the terminal) are
+  /// read in [texts], by default the scope it is constructed in: a host
+  /// constructs it in the scope it mounts this package under (its package
+  /// name, `tom_terminal_view`).
   TomTerminalSession({
     this.options = const TomTerminalOptions(),
     TomTerminalProcessStarter? start,
     this.onExit,
     this.onTitleChange,
-  }) : terminal = Terminal(maxLines: options.scrollback) {
+    TomTexts? texts,
+  }) : terminal = Terminal(maxLines: options.scrollback),
+       texts = texts ?? TomTexts() {
     shell = options.effectiveShell;
     terminal.resize(options.columns, options.rows);
     _process = (start ?? TomPtyProcess.start)(options);
@@ -173,7 +181,11 @@ class TomTerminalSession {
     _process.exitCode.then((code) {
       _exitCode = code;
       if (!_isClosed && options.exitMessage) {
-        _emit('\r\n[Process exited with code $code]\r\n');
+        final message = this.texts.text(
+          'session.exitedMessage.text',
+          params: {'code': code},
+        );
+        _emit('\r\n$message\r\n');
       }
       onExit?.call(code);
       if (!_exited.isCompleted) _exited.complete(code);
@@ -182,6 +194,9 @@ class TomTerminalSession {
 
   /// What was started.
   final TomTerminalOptions options;
+
+  /// Where the session reads its texts.
+  final TomTexts texts;
 
   /// The shell that runs ([TomTerminalOptions.effectiveShell]).
   late final String shell;

@@ -1,0 +1,25 @@
+{
+  "tom_forge_desktop_host": {
+    "workspace": {
+      "folderPickerDialog": {}
+    },
+    "workspaceDialog": {
+      "folderField": {},
+      "browseButton": {},
+      "cancelButton": {},
+      "openButton": {}
+    },
+    "start": {
+      "openFolderTile": {},
+      "resetUiCheckbox": {}
+    },
+    "quickAccess": {
+      "folderTile": {},
+      "removeIconButton": {
+        "tags": [
+          "destructive"
+        ]
+      }
+    }
+  }
+}

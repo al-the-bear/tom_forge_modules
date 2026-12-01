@@ -51,9 +51,10 @@ The umbrella is for consumers outside this repository. No package in
 a module takes `tom_forge_kit`, the editor adapters and shell parts it uses and
 `tom_forge_shell` for the panel shell's extras; `tom_forge_app`, the TomSpecs
 Editor and the test packages merge the parts' components themselves
-(`forgeTerminalComponents.mergedWith(ForgeShellComponents(editorTypes:
+(`forgeInScope('tom_forge_terminal', forgeTerminalComponents)
+.mergedWith(ForgeShellComponents(editorTypes:
 [forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType), ...]))...`,
-each editor type made in the scope of its package's name).
+each part made in the scope of its package's name).
 
 ## Context menus
 

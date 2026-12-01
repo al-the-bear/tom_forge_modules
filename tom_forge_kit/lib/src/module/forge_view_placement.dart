@@ -169,6 +169,23 @@ class ForgeTerminalSectionsExtra extends ForgeModuleExtra {
   ForgeViewPlacementHint get hint => value as ForgeViewPlacementHint;
 }
 
+/// The title of the terminals' tab ([forgeTerminalSectionsHint]): the
+/// hint's [ForgeViewPlacementHint.groupTitle] read in the scope of the module
+/// that contributes it, else its group; null when no module contributes a
+/// placement or it names neither.
+String? forgeTerminalSectionsTitle(ForgeKitModuleRegistry registry) {
+  for (final module in registry.allKitModules) {
+    for (final extra in module.extras.whereType<ForgeTerminalSectionsExtra>()) {
+      final hint = extra.hint;
+      return switch (hint.groupTitle) {
+        final title? => module.textScope.resolve(title),
+        null => hint.group,
+      };
+    }
+  }
+  return null;
+}
+
 /// The placement of the terminals the first module of [registry] that
 /// contributes one gives ([ForgeTerminalSectionsExtra]), or null.
 ForgeViewPlacementHint? forgeTerminalSectionsHint(

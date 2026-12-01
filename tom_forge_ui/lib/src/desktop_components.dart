@@ -19,18 +19,19 @@ import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 /// (file dialogs, shells, folders) together, as [ForgeShellComponents]. Each
 /// editor type is made in the scope of its package's name, which Tom Forge
 /// mounts the package's texts and authorization declarations under.
-final ForgeShellComponents forgeDesktopComponents = forgeTerminalComponents
-    .mergedWith(
-      ForgeShellComponents(
-        editorTypes: [
-          forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType),
-          forgeInScope('tom_forge_dart_editor', forgeDartEditorType),
-          forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType),
-        ],
-      ),
-    )
-    .mergedWith(forgePlatformSecretComponents)
-    .mergedWith(forgeDesktopHostComponents);
+final ForgeShellComponents forgeDesktopComponents =
+    forgeInScope('tom_forge_terminal', forgeTerminalComponents)
+        .mergedWith(
+          ForgeShellComponents(
+            editorTypes: [
+              forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType),
+              forgeInScope('tom_forge_dart_editor', forgeDartEditorType),
+              forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType),
+            ],
+          ),
+        )
+        .mergedWith(forgePlatformSecretComponents)
+        .mergedWith(forgeDesktopHostComponents);
 
 /// Registers [forgeDesktopComponents]: every shell made afterwards without
 /// components of its own has the terminal, the code editors and the
@@ -64,5 +65,5 @@ List<ForgeKitModule> forgeDesktopViewModules({Uri? workspaceRootUri}) => [
   forgeInScope('revisions', forgeRevisionViewModule),
   forgeInScope('quickOpen', forgeQuickOpenModule),
   forgeInScope('commandPalette', forgeCommandPaletteModule),
-  forgeTerminalModule(),
+  forgeInScope('tom_forge_terminal', forgeTerminalModule),
 ];

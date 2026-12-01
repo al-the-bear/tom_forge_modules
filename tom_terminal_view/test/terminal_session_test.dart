@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,11 +16,15 @@ void main() {
     TomTerminalOptions options = const TomTerminalOptions(),
     void Function(int)? onExit,
     void Function(String)? onTitleChange,
-  }) => TomTerminalSession(
-    options: options,
-    start: (o) => process = FakeTerminalProcess(o),
-    onExit: onExit,
-    onTitleChange: onTitleChange,
+  }) => runInScopePath(
+    // In the package's scope, as an application mounts it.
+    'tom_terminal_view',
+    () => TomTerminalSession(
+      options: options,
+      start: (o) => process = FakeTerminalProcess(o),
+      onExit: onExit,
+      onTitleChange: onTitleChange,
+    ),
   );
 
   group('TomTerminalOptions', () {

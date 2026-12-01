@@ -26,6 +26,8 @@ class ShellPane extends StatefulWidget {
 }
 
 class _ShellPaneState extends State<ShellPane> {
+  // In the scope the application mounts this package's texts under (the
+  // exit message); `texts:` names another.
   late final TomTerminalSession _session = TomTerminalSession(
     options: const TomTerminalOptions(
       // null: the user's $SHELL (%COMSPEC% on Windows).

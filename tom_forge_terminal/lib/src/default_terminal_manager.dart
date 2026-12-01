@@ -3,12 +3,21 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:tom_forge_core/tom_forge_core.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
 
 /// Default implementation of [ForgeTerminalManager].
 ///
 /// Uses [DefaultTerminal] which spawns individual processes per command.
 /// For a full PTY-backed terminal, see [PtyTerminalManager].
 class DefaultTerminalManager implements ForgeTerminalManager {
+  /// Its terminals' names, output and output-channel lines are read in
+  /// [textScope], by default the scope it is constructed in.
+  DefaultTerminalManager({ForgeTextScope? textScope})
+    : textScope = textScope ?? ForgeTextScope();
+
+  /// Where the manager and its terminals read their texts.
+  final ForgeTextScope textScope;
+
   static bool debugEnabled = false;
 
   final List<DefaultTerminal> _terminals = [];
@@ -29,11 +38,17 @@ class DefaultTerminalManager implements ForgeTerminalManager {
     ForgeOutputChannel? outputChannel,
   }) {
     final terminal = DefaultTerminal(
-      name: name ?? 'Terminal ${_terminals.length + 1}',
+      name:
+          name ??
+          textScope.text(
+            'terminals.defaultNameText.label',
+            params: {'number': _terminals.length + 1},
+          ),
       shellPath: shellPath,
       cwd: cwd,
       outputChannel: outputChannel,
       onDispose: _removeTerminal,
+      textScope: textScope,
     );
     _terminals.add(terminal);
     _activeTerminal = terminal;
@@ -123,10 +138,20 @@ class DefaultTerminal implements ForgeTerminal {
     this.cwd,
     this.outputChannel,
     required void Function(DefaultTerminal) onDispose,
-  }) : _onDispose = onDispose {
+    ForgeTextScope? textScope,
+  }) : _onDispose = onDispose,
+       textScope = textScope ?? ForgeTextScope() {
     final shell = shellPath ?? (Platform.isWindows ? 'cmd.exe' : '/bin/bash');
-    outputChannel?.appendLine('New terminal opened using $shell');
+    outputChannel?.appendLine(
+      this.textScope.text(
+        'output.openedMessage.text',
+        params: {'shell': shell},
+      ),
+    );
   }
+
+  /// Where the terminal reads its output and output-channel lines.
+  final ForgeTextScope textScope;
 
   @override
   Stream<String> get onOutput => _outputController.stream;
@@ -179,7 +204,12 @@ class DefaultTerminal implements ForgeTerminal {
       final exitCode = await process.exitCode;
       await Future.wait([stdoutDone, stderrDone]);
       if (exitCode != 0) {
-        _emit('[exit $exitCode]');
+        _emit(
+          textScope.text(
+            'terminals.exitCodeText.label',
+            params: {'code': exitCode},
+          ),
+        );
       }
     } catch (_) {
       // Fallback keeps tests and basic demo behavior usable on constrained
@@ -222,7 +252,7 @@ class DefaultTerminal implements ForgeTerminal {
   void _closeInternal() {
     if (_isDisposed) return;
     _isDisposed = true;
-    outputChannel?.appendLine('Terminal closed');
+    outputChannel?.appendLine(textScope.text('output.closedMessage.text'));
     _activeProcess?.kill(ProcessSignal.sigterm);
     _activeProcess = null;
     _outputController.close();

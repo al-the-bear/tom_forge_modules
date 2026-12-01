@@ -1,0 +1,62 @@
+{
+  "tom_forge_desktop_host": {
+    "workspace": {
+      "folderPickerDialog": {
+        "title": "Select Workspace Folder"
+      }
+    },
+    "workspaceDialog": {
+      "title": "Open Workspace",
+      "promptText": {
+        "label": "Select a folder to open as your workspace:"
+      },
+      "folderField": {
+        "label": "Workspace folder",
+        "hint": "/path/to/folder",
+        "error": {
+          "empty": "Please enter a folder path",
+          "missing": "Folder does not exist"
+        }
+      },
+      "browseButton": {
+        "label": "Browse..."
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "openButton": {
+        "label": "Open"
+      }
+    },
+    "start": {
+      "appNameText": {
+        "label": "Tom Forge"
+      },
+      "taglineText": {
+        "label": "Visual IDE Shell"
+      },
+      "titleText": {
+        "label": "Start"
+      },
+      "openFolderTile": {
+        "label": "Open Folder...",
+        "subtitle": "Open a folder as your workspace"
+      },
+      "resetUiCheckbox": {
+        "label": "Reset UI",
+        "subtitle": "Start with a fresh layout (discard panel positions)"
+      }
+    },
+    "quickAccess": {
+      "titleText": {
+        "label": "Quick Access"
+      },
+      "maxText": {
+        "label": "(max ${max})"
+      },
+      "removeIconButton": {
+        "tooltip": "Remove from Quick Access"
+      }
+    }
+  }
+}

@@ -2,24 +2,40 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
 
 import 'package:tom_forge_shell/tom_forge_shell.dart';
 
 /// A dialog for selecting a workspace folder.
 ///
-/// Returns the selected [Directory] or null if cancelled.
+/// Returns the selected [Directory] or null if cancelled. Its texts are this
+/// package's, read in [textScope] (by default the scope it is constructed
+/// in), where its fields and buttons are graded too; an application shows it
+/// from the scope it mounts this package under (its package name).
 class WorkspaceFolderSelector extends StatefulWidget {
   final String? initialPath;
 
-  const WorkspaceFolderSelector({super.key, this.initialPath});
+  /// Where the dialog reads its texts and its elements are graded.
+  final ForgeTextScope textScope;
 
-  /// Shows the workspace selector dialog.
+  WorkspaceFolderSelector({
+    super.key,
+    this.initialPath,
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
+
+  /// Shows the workspace selector dialog, its texts read in the scope [show]
+  /// is called in.
   /// Returns the selected directory or null if cancelled.
   static Future<Directory?> show(BuildContext context, {String? initialPath}) {
+    final textScope = ForgeTextScope();
     return showDialog<Directory>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => WorkspaceFolderSelector(initialPath: initialPath),
+      builder: (context) => WorkspaceFolderSelector(
+        initialPath: initialPath,
+        textScope: textScope,
+      ),
     );
   }
 
@@ -32,6 +48,8 @@ class _WorkspaceFolderSelectorState extends State<WorkspaceFolderSelector> {
   final _pathController = TextEditingController();
   String? _errorMessage;
   bool _isLoading = false;
+
+  ForgeTextScope get textScope => widget.textScope;
 
   @override
   void initState() {
@@ -50,7 +68,7 @@ class _WorkspaceFolderSelectorState extends State<WorkspaceFolderSelector> {
 
     try {
       final result = await FilePicker.getDirectoryPath(
-        dialogTitle: 'Select Workspace Folder',
+        dialogTitle: textScope.text('workspace.folderPickerDialog.title'),
         initialDirectory: _pathController.text.isNotEmpty
             ? _pathController.text
             : null,
@@ -71,13 +89,21 @@ class _WorkspaceFolderSelectorState extends State<WorkspaceFolderSelector> {
     final path = _pathController.text.trim();
 
     if (path.isEmpty) {
-      setState(() => _errorMessage = 'Please enter a folder path');
+      setState(
+        () => _errorMessage = textScope.text(
+          'workspaceDialog.folderField.error.empty',
+        ),
+      );
       return;
     }
 
     final dir = Directory(path);
     if (!dir.existsSync()) {
-      setState(() => _errorMessage = 'Folder does not exist');
+      setState(
+        () => _errorMessage = textScope.text(
+          'workspaceDialog.folderField.error.missing',
+        ),
+      );
       return;
     }
 
@@ -88,6 +114,10 @@ class _WorkspaceFolderSelectorState extends State<WorkspaceFolderSelector> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final scope = textScope.scope;
+    // The field reads its texts by id: its error is set by the dialog's own
+    // check, which a Tom field does not take.
+    final field = textScope.auth('workspaceDialog.folderField');
 
     return Dialog(
       child: Container(
@@ -105,34 +135,47 @@ class _WorkspaceFolderSelectorState extends State<WorkspaceFolderSelector> {
                   color: isDark ? Colors.blue[300] : Colors.blue[700],
                 ),
                 const SizedBox(width: 16),
-                Text('Open Workspace', style: theme.textTheme.headlineSmall),
+                Text(
+                  textScope.text('workspaceDialog.title'),
+                  style: theme.textTheme.headlineSmall,
+                ),
               ],
             ),
             const SizedBox(height: 24),
-            Text(
-              'Select a folder to open as your workspace:',
+            TomText(
+              tomId: 'workspaceDialog.promptText',
+              scope: scope,
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _pathController,
-                    decoration: InputDecoration(
-                      hintText: '/path/to/folder',
-                      border: const OutlineInputBorder(),
-                      errorText: _errorMessage,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 14,
+                if (field.isVisible)
+                  Expanded(
+                    child: TextField(
+                      controller: _pathController,
+                      enabled: field.isInteractive,
+                      decoration: InputDecoration(
+                        labelText: textScope.text(
+                          'workspaceDialog.folderField.label',
+                        ),
+                        hintText: textScope.text(
+                          'workspaceDialog.folderField.hint',
+                        ),
+                        border: const OutlineInputBorder(),
+                        errorText: _errorMessage,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 14,
+                        ),
                       ),
+                      onSubmitted: (_) => _confirmSelection(),
                     ),
-                    onSubmitted: (_) => _confirmSelection(),
                   ),
-                ),
                 const SizedBox(width: 8),
-                ElevatedButton(
+                TomElevatedButton(
+                  tomId: 'workspaceDialog.browseButton',
+                  scope: scope,
                   onPressed: _isLoading ? null : _browseFolder,
                   child: _isLoading
                       ? const SizedBox(
@@ -140,7 +183,7 @@ class _WorkspaceFolderSelectorState extends State<WorkspaceFolderSelector> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Browse...'),
+                      : null,
                 ),
               ],
             ),
@@ -148,14 +191,16 @@ class _WorkspaceFolderSelectorState extends State<WorkspaceFolderSelector> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton(
+                TomTextButton(
+                  tomId: 'workspaceDialog.cancelButton',
+                  scope: scope,
                   onPressed: () => Navigator.of(context).pop(null),
-                  child: const Text('Cancel'),
                 ),
                 const SizedBox(width: 8),
-                ElevatedButton(
+                TomElevatedButton(
+                  tomId: 'workspaceDialog.openButton',
+                  scope: scope,
                   onPressed: _confirmSelection,
-                  child: const Text('Open'),
                 ),
               ],
             ),
@@ -167,15 +212,24 @@ class _WorkspaceFolderSelectorState extends State<WorkspaceFolderSelector> {
 }
 
 /// A full-screen welcome page for selecting a workspace.
+///
+/// Its texts are this package's, read in [textScope] (by default the scope
+/// it is constructed in), where its tiles, check box and buttons are graded
+/// too; an application constructs it in the scope it mounts this package
+/// under (its package name).
 class WorkspaceWelcomePage extends StatefulWidget {
   final void Function(Directory directory) onFolderSelected;
   final ForgePreferencesService? preferencesService;
 
-  const WorkspaceWelcomePage({
+  /// Where the page reads its texts and its elements are graded.
+  final ForgeTextScope textScope;
+
+  WorkspaceWelcomePage({
     super.key,
     required this.onFolderSelected,
     this.preferencesService,
-  });
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
 
   @override
   State<WorkspaceWelcomePage> createState() => _WorkspaceWelcomePageState();
@@ -187,6 +241,8 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
   bool _resetUI = false;
   late ForgePreferencesService _prefs;
   List<String> _recentFolders = [];
+
+  ForgeTextScope get textScope => widget.textScope;
 
   @override
   void initState() {
@@ -212,7 +268,7 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
 
     try {
       final result = await FilePicker.getDirectoryPath(
-        dialogTitle: 'Select Workspace Folder',
+        dialogTitle: textScope.text('workspace.folderPickerDialog.title'),
       );
 
       if (result != null && mounted) {
@@ -251,6 +307,7 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final scope = textScope.scope;
 
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.grey[100],
@@ -271,8 +328,9 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
                     color: isDark ? Colors.blue[300] : Colors.blue[700],
                   ),
                   const SizedBox(width: 16),
-                  Text(
-                    'Tom Forge',
+                  TomText(
+                    tomId: 'start.appNameText',
+                    scope: scope,
                     style: theme.textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -280,8 +338,9 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
-                'Visual IDE Shell',
+              TomText(
+                tomId: 'start.taglineText',
+                scope: scope,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: Colors.grey[500],
                 ),
@@ -289,25 +348,35 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
               const SizedBox(height: 48),
 
               // Start section
-              Text('Start', style: theme.textTheme.titleLarge),
+              TomText(
+                tomId: 'start.titleText',
+                scope: scope,
+                style: theme.textTheme.titleLarge,
+              ),
               const SizedBox(height: 16),
               _ActionButton(
                 icon: Icons.folder_open,
-                label: 'Open Folder...',
-                subtitle: 'Open a folder as your workspace',
+                label: textScope.text('start.openFolderTile.label'),
+                subtitle: textScope.text('start.openFolderTile.subtitle'),
+                grade: textScope.auth('start.openFolderTile'),
                 isLoading: _isLoading,
                 onTap: _browseFolder,
                 isDark: isDark,
               ),
               const SizedBox(height: 8),
-              CheckboxListTile(
+              TomCheckboxListTile(
+                tomId: 'start.resetUiCheckbox',
+                scope: scope,
                 dense: true,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 controlAffinity: ListTileControlAffinity.leading,
-                title: const Text('Reset UI', style: TextStyle(fontSize: 13)),
-                subtitle: const Text(
-                  'Start with a fresh layout (discard panel positions)',
-                  style: TextStyle(fontSize: 11),
+                title: Text(
+                  textScope.text('start.resetUiCheckbox.label'),
+                  style: const TextStyle(fontSize: 13),
+                ),
+                subtitle: Text(
+                  textScope.text('start.resetUiCheckbox.subtitle'),
+                  style: const TextStyle(fontSize: 11),
                 ),
                 value: _resetUI,
                 onChanged: (v) => setState(() => _resetUI = v ?? false),
@@ -319,10 +388,19 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Quick Access', style: theme.textTheme.titleLarge),
+                    TomText(
+                      tomId: 'quickAccess.titleText',
+                      scope: scope,
+                      style: theme.textTheme.titleLarge,
+                    ),
                     if (_prefsLoaded)
-                      Text(
-                        '(max ${_prefs.maxRecentWorkspaces})',
+                      TomText(
+                        tomId: 'quickAccess.maxText',
+                        scope: scope,
+                        text: textScope.text(
+                          'quickAccess.maxText.label',
+                          params: {'max': _prefs.maxRecentWorkspaces},
+                        ),
                         style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                       ),
                   ],
@@ -334,6 +412,7 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
                     onTap: () => _selectFolder(path),
                     onRemove: () => _removeFromRecent(path),
                     isDark: isDark,
+                    textScope: textScope,
                   ),
                 ),
               ],
@@ -345,10 +424,14 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
   }
 }
 
+/// A start tile with its words read by its owner and its own grade: not
+/// built for none, inactive under the not-permitted tooltip when the user
+/// may not run it.
 class _ActionButton extends StatefulWidget {
   final IconData icon;
   final String label;
   final String subtitle;
+  final TomAuthState grade;
   final bool isLoading;
   final VoidCallback onTap;
   final bool isDark;
@@ -357,6 +440,7 @@ class _ActionButton extends StatefulWidget {
     required this.icon,
     required this.label,
     required this.subtitle,
+    required this.grade,
     required this.isLoading,
     required this.onTap,
     required this.isDark,
@@ -371,12 +455,15 @@ class _ActionButtonState extends State<_ActionButton> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
+    final grade = ForgeAuthGrade.narrow(context, widget.grade);
+    if (!grade.isVisible) return const SizedBox.shrink();
+    final active = grade.isInteractive;
+    final tile = MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
+      cursor: active ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: GestureDetector(
-        onTap: widget.isLoading ? null : widget.onTap,
+        onTap: widget.isLoading || !active ? null : widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.all(16),
@@ -436,20 +523,28 @@ class _ActionButtonState extends State<_ActionButton> {
         ),
       ),
     );
+    return active
+        ? tile
+        : Tooltip(message: forgeNotPermittedTooltip(), child: tile);
   }
 }
 
+/// A folder of Quick Access (`quickAccess.folderTile`, graded on its own:
+/// not built for none, inactive when the user may not open it) with its
+/// remove button.
 class _RecentFolderItem extends StatefulWidget {
   final String path;
   final VoidCallback onTap;
   final VoidCallback? onRemove;
   final bool isDark;
+  final ForgeTextScope textScope;
 
   const _RecentFolderItem({
     required this.path,
     required this.onTap,
     this.onRemove,
     required this.isDark,
+    required this.textScope,
   });
 
   @override
@@ -462,13 +557,19 @@ class _RecentFolderItemState extends State<_RecentFolderItem> {
   @override
   Widget build(BuildContext context) {
     final folderName = widget.path.split('/').last;
+    final grade = ForgeAuthGrade.narrow(
+      context,
+      widget.textScope.auth('quickAccess.folderTile'),
+    );
+    if (!grade.isVisible) return const SizedBox.shrink();
+    final active = grade.isInteractive;
 
-    return MouseRegion(
+    final item = MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
+      cursor: active ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: GestureDetector(
-        onTap: widget.onTap,
+        onTap: active ? widget.onTap : null,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
@@ -505,10 +606,11 @@ class _RecentFolderItemState extends State<_RecentFolderItem> {
                 ),
               ),
               if (_isHovered && widget.onRemove != null)
-                IconButton(
+                TomIconButton(
+                  tomId: 'quickAccess.removeIconButton',
+                  scope: widget.textScope.scope,
                   icon: Icon(Icons.close, size: 16, color: Colors.grey[500]),
                   onPressed: widget.onRemove,
-                  tooltip: 'Remove from Quick Access',
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(
                     minWidth: 24,
@@ -520,5 +622,8 @@ class _RecentFolderItemState extends State<_RecentFolderItem> {
         ),
       ),
     );
+    return active
+        ? item
+        : Tooltip(message: forgeNotPermittedTooltip(), child: item);
   }
 }

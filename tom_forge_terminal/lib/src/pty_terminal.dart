@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:tom_forge_core/tom_forge_core.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show ForgeTextScope, forgeInScope;
 import 'package:tom_terminal_view/tom_terminal_view.dart';
 
 /// PTY-backed terminal manager for desktop platforms.
@@ -8,6 +10,14 @@ import 'package:tom_terminal_view/tom_terminal_view.dart';
 /// Creates [PtyTerminal] instances, each a shell in a pseudo-terminal
 /// ([TomTerminalSession] of `tom_terminal_view`).
 class PtyTerminalManager implements ForgeTerminalManager {
+  /// Its terminals' names and output-channel lines are read in [textScope],
+  /// by default the scope it is constructed in.
+  PtyTerminalManager({ForgeTextScope? textScope})
+    : textScope = textScope ?? ForgeTextScope();
+
+  /// Where the manager and its terminals read their texts.
+  final ForgeTextScope textScope;
+
   final List<PtyTerminal> _terminals = [];
   PtyTerminal? _activeTerminal;
 
@@ -26,11 +36,17 @@ class PtyTerminalManager implements ForgeTerminalManager {
     ForgeOutputChannel? outputChannel,
   }) {
     final terminal = PtyTerminal(
-      name: name ?? 'Terminal ${_terminals.length + 1}',
+      name:
+          name ??
+          textScope.text(
+            'terminals.defaultNameText.label',
+            params: {'number': _terminals.length + 1},
+          ),
       shellPath: shellPath,
       cwd: cwd,
       outputChannel: outputChannel,
       onDispose: _removeTerminal,
+      textScope: textScope,
     );
     _terminals.add(terminal);
     _activeTerminal = terminal;
@@ -118,15 +134,34 @@ class PtyTerminal implements ForgeTerminal {
     String? cwd,
     this.outputChannel,
     required void Function(PtyTerminal) onDispose,
-  }) : _onDispose = onDispose {
-    session = TomTerminalSession(
-      options: TomTerminalOptions(shell: shellPath, workingDirectory: cwd),
-      onExit: (code) =>
-          outputChannel?.appendLine('Terminal process exited with code $code'),
+    ForgeTextScope? textScope,
+  }) : _onDispose = onDispose,
+       textScope = textScope ?? ForgeTextScope() {
+    // The session in the scope of its package's name, where the
+    // application mounts its texts.
+    session = forgeInScope(
+      'tom_terminal_view',
+      () => TomTerminalSession(
+        options: TomTerminalOptions(shell: shellPath, workingDirectory: cwd),
+        onExit: (code) => outputChannel?.appendLine(
+          this.textScope.text(
+            'output.exitedMessage.text',
+            params: {'code': code},
+          ),
+        ),
+      ),
     );
     // Log lifecycle event: terminal opened.
-    outputChannel?.appendLine('New terminal opened using ${session.shell}');
+    outputChannel?.appendLine(
+      this.textScope.text(
+        'output.openedMessage.text',
+        params: {'shell': session.shell},
+      ),
+    );
   }
+
+  /// Where the terminal reads its output-channel lines.
+  final ForgeTextScope textScope;
 
   /// The xterm [Terminal] model of [session], which drives the view.
   Terminal get terminalModel => session.terminal;
@@ -158,7 +193,7 @@ class PtyTerminal implements ForgeTerminal {
   void _closeInternal() {
     if (_isDisposed) return;
     _isDisposed = true;
-    outputChannel?.appendLine('Terminal closed');
+    outputChannel?.appendLine(textScope.text('output.closedMessage.text'));
     session.close();
     _onDispose(this);
   }

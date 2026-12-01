@@ -10,13 +10,20 @@ import 'pty_terminal.dart';
 
 /// View wrapper for a single terminal, used as a top-level section
 /// in the bottom panel's accordion layout.
+///
+/// Its actions are worded and graded (`actions.<name>Action`) in
+/// [textScope], by default the scope it is constructed in.
 class SingleTerminalView extends ForgeView {
   final ForgeTerminal terminal;
+
+  /// Where the view reads its texts and its actions are graded.
+  final ForgeTextScope textScope;
 
   final _title = ValueNotifier<String>('');
   final _titleExtension = ValueNotifier<String?>(null);
 
-  SingleTerminalView({required this.terminal}) {
+  SingleTerminalView({required this.terminal, ForgeTextScope? textScope})
+    : textScope = textScope ?? ForgeTextScope() {
     _title.value = terminal.name;
   }
 
@@ -40,7 +47,8 @@ class SingleTerminalView extends ForgeView {
   List<ForgeAction> get headerActions => [
     ForgeAction(
       id: 'terminal.clear',
-      label: 'Clear Terminal',
+      title: const ForgeText.id('actions.clearTerminalAction.label'),
+      textResolver: textScope,
       icon: Icons.delete_sweep,
       execute: (_) async {
         final terminal = this.terminal;
@@ -52,7 +60,8 @@ class SingleTerminalView extends ForgeView {
     ),
     ForgeAction(
       id: 'terminal.kill',
-      label: 'Kill Terminal',
+      title: const ForgeText.id('actions.killTerminalAction.label'),
+      textResolver: textScope,
       icon: Icons.stop_circle_outlined,
       execute: (_) async {
         terminal.close();

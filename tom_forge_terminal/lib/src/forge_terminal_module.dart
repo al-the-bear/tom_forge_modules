@@ -6,12 +6,14 @@ const String forgeTerminalViewId = 'forge.view.terminal';
 
 /// Where the terminals go unless the application says otherwise: with what
 /// the application reports (the panel shell: the bottom panel), in a group
-/// `Terminal` of their own, after the other groups there.
+/// `Terminal` of their own (its title a text of this package), after the
+/// other groups there.
 const ForgeViewPlacementHint forgeTerminalViewPlacement =
     ForgeViewPlacementHint(
       id: forgeTerminalViewId,
       role: ForgeViewRole.messages,
       group: 'Terminal',
+      groupTitle: ForgeText.id('views.terminalGroupText.label'),
       groupIcon: Icons.code,
       order: 100,
     );
@@ -35,7 +37,7 @@ class ForgeTerminalModule extends ForgeKitModule
   final ForgeViewPlacementHint placement;
 
   @override
-  String get displayName => 'Terminal';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {}

@@ -124,7 +124,7 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
       navigatorKey: _navigatorKey,
       // The terminal, the code editors, the keychain and the desktop host
       // (file dialogs, shells, folders), from the shell parts themselves.
-      components: forgeTerminalComponents
+      components: forgeInScope('tom_forge_terminal', forgeTerminalComponents)
           .mergedWith(
             ForgeShellComponents(
               editorTypes: [

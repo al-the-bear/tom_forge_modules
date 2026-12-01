@@ -1,5 +1,6 @@
 // A real shell in a pseudo-terminal, shown in the view: the native library
 // of flutter_pty is compiled for the test (support/pty_native_library.dart).
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_terminal_view/tom_terminal_view.dart';
@@ -36,12 +37,15 @@ void main() {
     }
     final exits = <int>[];
     final session = (await tester.runAsync(
-      () async => TomTerminalSession(
-        options: const TomTerminalOptions(
-          shell: '/bin/sh',
-          environment: {'PS1': r'$ ', 'ENV': ''},
+      () async => runInScopePath(
+        'tom_terminal_view',
+        () => TomTerminalSession(
+          options: const TomTerminalOptions(
+            shell: '/bin/sh',
+            environment: {'PS1': r'$ ', 'ENV': ''},
+          ),
+          onExit: exits.add,
         ),
-        onExit: exits.add,
       ),
     ))!;
 

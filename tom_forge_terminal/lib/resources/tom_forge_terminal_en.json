@@ -1,0 +1,41 @@
+{
+  "tom_forge_terminal": {
+    "module": {
+      "nameText": {
+        "label": "Terminal"
+      }
+    },
+    "views": {
+      "terminalGroupText": {
+        "label": "Terminal"
+      }
+    },
+    "actions": {
+      "clearTerminalAction": {
+        "label": "Clear Terminal"
+      },
+      "killTerminalAction": {
+        "label": "Kill Terminal"
+      }
+    },
+    "terminals": {
+      "defaultNameText": {
+        "label": "Terminal ${number}"
+      },
+      "exitCodeText": {
+        "label": "[exit ${code}]"
+      }
+    },
+    "output": {
+      "openedMessage": {
+        "text": "New terminal opened using ${shell}"
+      },
+      "exitedMessage": {
+        "text": "Terminal process exited with code ${code}"
+      },
+      "closedMessage": {
+        "text": "Terminal closed"
+      }
+    }
+  }
+}

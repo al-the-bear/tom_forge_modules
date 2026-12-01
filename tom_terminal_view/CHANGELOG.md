@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The exit message in the package's resource file**
+  (`lib/resources/tom_terminal_view_en.json`): `TomTerminalSession` reads it
+  through Tom Core's `TomTexts` (`tom_core_kernel`, a new dependency), by
+  default in the scope it is constructed in (`texts:` names another).
+
 ## 0.1.0
 
 - `TomTerminalSession`: a shell in a pseudo-terminal (`flutter_pty`) with the

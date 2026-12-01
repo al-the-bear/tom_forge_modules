@@ -23,7 +23,7 @@ import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   ForgeShellComponents.register(
-    forgeTerminalComponents
+    forgeInScope('tom_forge_terminal', forgeTerminalComponents)
         .mergedWith(
           ForgeShellComponents(
             editorTypes: [
