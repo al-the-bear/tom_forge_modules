@@ -1,0 +1,63 @@
+# What the Tom Forge modules need beyond Dart: Flutter (nearly every module is a Flutter package), LibreOffice
+# for the office editor on LibreOffice, and the tools a few tests and the evaluation harnesses call (Xcode's
+# swift, clang, Node.js). No secrets.
+# Format: _agent_guidelines/prerequisites_yaml.md (root guidelines); schema: the Tom AI extension's
+# prerequisites.schema.json.
+formatVersion: 1
+sections:
+  - id: repository
+    title: The Forge modules
+    description: The kit, the shell, the editors, views and hosts are Flutter packages.
+    secrets: []
+    tools:
+      - id: flutter
+        title: Flutter
+        command: flutter
+        description: Builds and tests every Flutter module.
+        obtain: Install Flutter (https://docs.flutter.dev/get-started/install) and put its bin folder on the PATH.
+  - id: tom_forge_office_lok
+    title: The office editor on LibreOffice (tom_forge_office_lok)
+    description: >-
+      Opens office documents through LibreOffice's LibreOfficeKit. The Configuration panel's External Tools row
+      (forge.tools.libreoffice.path) detects it and offers the install help while it is missing or too old.
+    secrets: []
+    tools:
+      - id: libreoffice
+        title: LibreOffice
+        command: soffice
+        required: false
+        description: Without it the LibreOffice office editor reports the tool missing; the other editors work.
+        obtain: https://www.libreoffice.org/download/ (macOS - LibreOffice.app in /Applications), or `brew install --cask libreoffice`.
+        check: test -d /Applications/LibreOffice.app || command -v soffice
+  - id: tests_and_evaluations
+    title: Tools of some tests and the evaluation harnesses
+    description: >-
+      tom_terminal_view's pty tests compile a small C library; tom_dart_editor's web build test runs a script in
+      Node.js; the evaluations of tom_forge_office_zetaoffice and tom_forge_pdf_pdfjs (tool/evaluation/,
+      run_evaluation.py) compile a Swift helper on PDFKit (macOS).
+    secrets: []
+    tools:
+      - id: clang
+        title: clang (a C compiler)
+        command: clang
+        required: false
+        description: tom_terminal_view's test/support/pty_native_library.dart builds the pty plugin; without it those tests skip.
+        obtain: macOS - the Xcode command line tools (`xcode-select --install`); elsewhere the distribution's clang.
+      - id: node
+        title: Node.js
+        command: node
+        required: false
+        description: tom_dart_editor's web_build_test runs the built web output's environment check in Node.js.
+        obtain: Install nvm, then `nvm install 22`; or https://nodejs.org.
+      - id: swift
+        title: Swift (Xcode)
+        command: swift
+        required: false
+        description: The evaluation harnesses' pdfkit_tool.swift renders and compares PDF pages (macOS only).
+        obtain: Xcode or the Xcode command line tools (`xcode-select --install`).
+      - id: python3
+        title: Python 3
+        command: python3
+        required: false
+        description: The evaluation harnesses are run by run_evaluation.py.
+        obtain: macOS ships it with the Xcode command line tools; elsewhere the distribution's python3 package.
