@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-01T09:37:51.759883Z",
+  "generatedAt": "2026-12-02T09:36:14.352302Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.13.3+45.7aafa400",
+  "modelVersionLabel": "1.13.4+46.8c888ab6",
   "classCount": 1275,
   "rootCount": 14,
-  "modelHash": "ea259b830abd07a3fa0230e8e8a01747309fea26ade933783ee6152978642cd1",
+  "modelHash": "710e43d2a23051601ca387e50a48d5f67fa6448fd36e51f3c5ddda7c5b23fef3",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -278790,12 +278790,13 @@
             {
               "name": "acceptanceCriterionRef",
               "label": "Acceptance Criterion Reference",
-              "hint": "The linked acceptance criterion — a delivery acceptance criterion section id (DACEN-ITEM-…); the criterion names this scenario back in its testScenarioRef",
+              "hint": "The linked acceptance criteria — delivery acceptance criterion section ids (DACEN-ITEM-…), comma-separated; each names this scenario back in its testScenarioRef",
               "type": "String",
               "required": false,
               "refersTo": [
                 "DACEN.@sectionId"
               ],
+              "multiple": true,
               "inverseOf": {
                 "fields": [
                   "DACET.testScenarioRef"
