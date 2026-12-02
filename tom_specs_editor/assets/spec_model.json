@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-02T09:36:14.352302Z",
+  "generatedAt": "2026-12-02T13:57:46.190404Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.13.4+46.8c888ab6",
+  "modelVersionLabel": "1.13.5+47.8bfd2540",
   "classCount": 1275,
   "rootCount": 14,
-  "modelHash": "710e43d2a23051601ca387e50a48d5f67fa6448fd36e51f3c5ddda7c5b23fef3",
+  "modelHash": "d69045a964a480c9cd5770c75d305cedcf015025d607c2a1c8ac580bfdbd5c84",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -90916,7 +90916,10 @@
               "label": "Recipient Count",
               "hint": "Number of recipients in this group",
               "type": "int",
-              "required": false
+              "required": false,
+              "countOf": [
+                "../DSRC"
+              ]
             },
             {
               "name": "internalCount",
@@ -307324,7 +307327,10 @@
               "name": "totalWorkflows",
               "label": "Total Workflows in Process",
               "type": "int",
-              "required": false
+              "required": false,
+              "countOf": [
+                "../CUWF"
+              ]
             },
             {
               "name": "primaryWorkflows",
