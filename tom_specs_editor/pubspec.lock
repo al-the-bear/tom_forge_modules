@@ -1424,7 +1424,7 @@ packages:
       path: "../../ai_build/tom_doc_scanner"
       relative: true
     source: path
-    version: "0.3.0"
+    version: "0.3.1"
   tom_doc_specs:
     dependency: transitive
     description:
