@@ -1357,7 +1357,7 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.10.0"
+    version: "1.11.0"
   tom_core_message_bus:
     dependency: transitive
     description:
@@ -1629,14 +1629,14 @@ packages:
       path: "../../ai_build/tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.13.5"
+    version: "1.13.6"
   tom_som_dart_v0:
     dependency: transitive
     description:
       path: "../../ai_build/tom_som_dart_v0"
       relative: true
     source: path
-    version: "1.13.5"
+    version: "1.13.6"
   tom_spec_engine:
     dependency: "direct main"
     description:
