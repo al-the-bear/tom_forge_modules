@@ -513,7 +513,7 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.11.0"
+    version: "1.12.0"
   tom_crypto:
     dependency: transitive
     description:
@@ -563,7 +563,7 @@ packages:
       path: "../../core/tom_flutter_ui"
       relative: true
     source: path
-    version: "1.8.0"
+    version: "1.9.0"
   tom_forge_core:
     dependency: "direct main"
     description:
