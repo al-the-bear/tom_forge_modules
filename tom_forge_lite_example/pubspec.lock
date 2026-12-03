@@ -275,10 +275,10 @@ packages:
     dependency: transitive
     description:
       name: meta
-      sha256: c82594181e3312f3d0695fc95aaaf7758d75b8d4ae2bbecf223b9fd5109a059d
+      sha256: "307249ce4ff29d58a18e97f6345f539382eb9c9c29ecda628900f31de0443dd9"
       url: "https://pub.dev"
     source: hosted
-    version: "1.18.3"
+    version: "1.19.0"
   package_config:
     dependency: transitive
     description:
@@ -513,7 +513,7 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.12.0"
+    version: "1.13.0"
   tom_crypto:
     dependency: transitive
     description:
@@ -563,7 +563,7 @@ packages:
       path: "../../core/tom_flutter_ui"
       relative: true
     source: path
-    version: "1.9.0"
+    version: "1.10.0"
   tom_forge_core:
     dependency: "direct main"
     description:
@@ -632,10 +632,10 @@ packages:
     dependency: transitive
     description:
       name: tom_todo_model
-      sha256: bb03976524b270b6d47257b6581f10268310d76f972e2409810db82f51d517d6
+      sha256: "7c4f72631e1f915c4dd3f1baac970cb440d24a92b18575e0bc7cc4820c4eaa7c"
       url: "https://pub.dev"
     source: hosted
-    version: "4.2.0"
+    version: "6.1.0"
   tom_ui_controls:
     dependency: transitive
     description:
