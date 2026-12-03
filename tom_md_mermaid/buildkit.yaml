@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_md_mermaid
+
+project_id: MDMERMAI
+natures: [tom-forge, tom-flutter]

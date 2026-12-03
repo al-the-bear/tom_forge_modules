@@ -21,6 +21,8 @@
 # Regenerate from this directory with:
 #   dart run ../tom_dart_editor_bundler/bin/dart_editor_bundler.dart \
 #     --config buildkit.yaml --verbose
+project_id: SPCEDITO
+natures: [tom-forge, tom-flutter]
 dart-editor-bundler:
   out-dir: assets/summaries
   generated-helper: lib/generated/summary_scopes.g.dart

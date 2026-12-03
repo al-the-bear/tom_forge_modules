@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
 # Tom Build Configuration for tom_dart_editor_bundler
 
+project_id: DEBUNDLE
+natures: [tom-forge]
 versioner:
   variable-prefix: dartEditorBundler
 

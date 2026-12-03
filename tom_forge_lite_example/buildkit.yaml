@@ -9,6 +9,7 @@
 # :tom-resources --check` fails when a committed file differs from a fresh
 # assembly. A package gets its mount here when its texts move into its
 # resource file.
+project_id: FRGLIEXA
 tom-resources:
   languages: [en]
   mounts:

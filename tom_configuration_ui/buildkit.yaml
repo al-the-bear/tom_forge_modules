@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_configuration_ui
+
+project_id: CONUI
+natures: [tom-forge, tom-flutter]

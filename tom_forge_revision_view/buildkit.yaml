@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_forge_revision_view
+
+project_id: FRGREVIE
+natures: [tom-forge, tom-flutter]

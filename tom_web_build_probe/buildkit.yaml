@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_web_build_probe
+
+project_id: WEBUPRO
+natures: [tom-forge]

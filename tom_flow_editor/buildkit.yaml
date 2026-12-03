@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_flow_editor
+
+project_id: FLOEDIT
+natures: [tom-forge, tom-flutter]
