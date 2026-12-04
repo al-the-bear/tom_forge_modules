@@ -498,7 +498,7 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.13.0"
+    version: "1.14.0"
   tom_crypto:
     dependency: transitive
     description:
