@@ -3,6 +3,7 @@ import 'package:tom_core_kernel/tom_core_kernel.dart'
         TomAuthState,
         TomAuthorization,
         TomScope,
+        TomTextPolicy,
         TomTextResourceProvider,
         TomTextTemplate;
 import 'package:tom_forge_core/tom_forge_core.dart'
@@ -59,10 +60,20 @@ class ForgeTextScope implements ForgeTextResolver {
     // A literal is a runtime text (a file's name, a process's output): shown
     // as it came, never read as a template, since it may hold the text
     // language's markers. Only a literal given parameters (`withParams`) is
-    // filled.
+    // filled, as a string built outside the resource system: under the
+    // standalone policy, after a marker that policy forbids is escaped, so
+    // it shows as written instead of reading the application's texts.
     if (text.isLiteral) {
       final literal = text.fallback ?? '';
-      return text.params.isEmpty ? literal : _fill(literal, text.params);
+      if (text.params.isEmpty) return literal;
+      return TomTextTemplate.renderRestricted(
+        TomTextTemplate.sanitize(
+          literal,
+          policy: TomTextPolicy.standalone,
+        ).text,
+        params: _resolvedParams(text.params),
+        policy: TomTextPolicy.standalone,
+      );
     }
     final scoped = forgeTextLookup(pathOf(text.key));
     final found = scoped ?? (path.isEmpty ? null : forgeTextLookup(text.key));
@@ -92,11 +103,14 @@ class ForgeTextScope implements ForgeTextResolver {
       TomTextTemplate.renderText(
         text,
         key: key,
-        params: {
-          for (final MapEntry(:key, :value) in params.entries)
-            key: value is ForgeText ? resolve(value) : value,
-        },
+        params: _resolvedParams(params),
       );
+
+  /// [params] with every [ForgeText] value resolved under this scope.
+  Map<String, Object?> _resolvedParams(Map<String, Object?> params) => {
+    for (final MapEntry(:key, :value) in params.entries)
+      key: value is ForgeText ? resolve(value) : value,
+  };
 
   @override
   String toString() => 'ForgeTextScope(${path.isEmpty ? '<root>' : path})';

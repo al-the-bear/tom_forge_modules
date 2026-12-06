@@ -190,6 +190,43 @@ void main() {
       }
     });
 
+    test('a literal given parameters is filled under the standalone policy: '
+        'nothing of the resource system is read, a forbidden marker shows as '
+        'written', () {
+      final left = runInScopePath('left', () => ForgeTextScope());
+      expect(
+        left.resolve(
+          const ForgeText.literal(
+            r'${file}: @{.save.retryAction.label} %{if ${file}}set%{endif}',
+          ).withParams({'file': 'a.md'}),
+        ),
+        'a.md: @{.save.retryAction.label} set',
+      );
+      expect(
+        left.resolve(
+          const ForgeText.literal(
+            r"${file|t:'left.save.retryAction.label'}",
+          ).withParams({'file': 'a.md'}),
+        ),
+        r"${file|t:'left.save.retryAction.label'}",
+      );
+    });
+
+    test('a raw text (@raw:) is delivered without its prefix, unrendered', () {
+      installTexts({
+        'left': {
+          'help': {
+            'formatText': {'label': r'@raw:Write ${name} or @{.x} as is.'},
+          },
+        },
+      });
+      final left = runInScopePath('left', () => ForgeTextScope());
+      expect(
+        left.text('help.formatText.label', params: {'name': 'Ada'}),
+        r'Write ${name} or @{.x} as is.',
+      );
+    });
+
     test(
       'fills parameters, a ForgeText parameter resolved under the scope',
       () {
