@@ -1,0 +1,15 @@
+{
+  "tom_forge_pdf_pdfium": {
+    "module": {
+      "nameText": {
+        "label": "PDF editor (PDFium)"
+      }
+    },
+    "editors": {
+      "pdfPdfiumEditor": {
+        "title": "PDF editor (PDFium)",
+        "description": "Native rendering, annotations and forms"
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "tom_forge_office_lok": {
+    "editors": {
+      "officeLokEditor": {}
+    },
+    "detection": {
+      "chooseLibreOfficeDialog": {}
+    },
+    "images": {
+      "insertImageDialog": {}
+    },
+    "installHelp": {
+      "installButton": {}
+    },
+    "missingLibreOffice": {
+      "chooseLibreOfficeButton": {},
+      "openAlternativeButton": {}
+    }
+  }
+}

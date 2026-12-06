@@ -31,6 +31,7 @@ class ForgeOfficeAlternativeRoute {
     required this.choiceId,
     required this.label,
     required this.open,
+    this.grade,
     this.icon = Icons.public,
     this.editors,
     this.available,
@@ -40,8 +41,14 @@ class ForgeOfficeAlternativeRoute {
   /// The route's choice id (`office.zetaoffice`).
   final String choiceId;
 
-  /// The panel's button label (`Open with ZetaOffice`).
-  final String label;
+  /// The panel's button label (`Open with ZetaOffice`), read under the
+  /// route's own scope each time the panel shows it.
+  final String Function() label;
+
+  /// The grade of the panel's button under the route's own scope (its
+  /// authorization path is the route's); null: the panel's own grade for
+  /// the button.
+  final TomAuthState Function()? grade;
 
   /// The panel's button icon.
   final IconData icon;
@@ -199,7 +206,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
   Future<void> get detection => _detection;
 
   @override
-  String get displayName => 'Office editor (LibreOfficeKit)';
+  String get displayName => textScope.text('module.nameText.label');
 
   /// LibreOffice's row in *External Tools*.
   @override
@@ -329,7 +336,10 @@ class ForgeOfficeLokModule extends ForgeKitModule
       final failed = LibreOfficeInstallation(
         state: LibreOfficeState.damaged,
         bundlePath: path.isEmpty ? null : path,
-        reason: 'detection failed: $e',
+        reason: textScope.text(
+          'detection.failedMessage.text',
+          params: {'error': '$e'},
+        ),
       );
       _installation = failed;
       _launcher = launcherFor(failed);
@@ -386,7 +396,12 @@ class ForgeOfficeLokModule extends ForgeKitModule
     platform: installer.platform,
     tool: installer.tool,
     routeAvailability: installer.routeAvailability,
-    onInstall: (route) => install(route, alsoCheck: alsoCheck),
+    // The help's install buttons run commands as the administrator: they
+    // stay inactive unless the user may run them (the help has no way to
+    // leave them out).
+    onInstall: textScope.auth('installHelp.installButton') == TomAuthState.full
+        ? (route) => install(route, alsoCheck: alsoCheck)
+        : null,
     onOpenDownloadPage: openExternal == null ? null : _openDownloadPage,
     onCheckAgain: () => unawaited(() async {
       await checkAgain();
@@ -419,12 +434,18 @@ class ForgeOfficeLokModule extends ForgeKitModule
   }
 
   Future<String?> _pick() async {
+    // The picked app becomes the path setting: only a user who may change
+    // it gets the picker.
+    if (textScope.auth('detection.chooseLibreOfficeDialog') !=
+        TomAuthState.full) {
+      return null;
+    }
     final given = _pickLibreOffice;
     if (given != null) return given();
     final pickers = filePickers?.call();
     if (pickers == null || !pickers.available) return null;
     return pickers.pickFolder(
-      title: 'Choose LibreOffice',
+      title: textScope.text('detection.chooseLibreOfficeDialog.title'),
       initialDirectory: '/Applications',
     );
   }
@@ -518,8 +539,11 @@ class ForgeOfficeLokModule extends ForgeKitModule
     return [
       ForgeKitEditorChoice(
         id: lokChoiceId,
-        label: kind.nativeLabel,
-        description: 'The installed LibreOffice through LibreOfficeKit',
+        label: textScope.text(
+          'editors.officeLokEditor.title',
+          params: {'application': kind.application},
+        ),
+        description: textScope.text('editors.officeLokEditor.description'),
         icon: kind.icon,
         open: _open,
       ),
@@ -548,6 +572,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
         openExternal: openExternal,
         filePickers: filePickers,
         pickImage: pickImage,
+        textScope: textScope,
       );
       final route = alternative;
       final editor = ForgeOfficeEditor(
@@ -561,11 +586,13 @@ class ForgeOfficeLokModule extends ForgeKitModule
           chooseLibreOffice: chooseLibreOffice,
           openLibreOffice: _openLibreOffice,
           openAlternative: route == null ? null : () => route.open(uri),
-          alternativeLabel: route?.label ?? 'Open with another editor',
+          alternativeLabel: route?.label,
+          alternativeGrade: route?.grade,
           alternativeIcon: route?.icon ?? Icons.open_in_new,
           alternativeAvailable: route?.available,
           installHelp: buildInstallHelp,
         ),
+        textScope: textScope,
       );
       if (route != null) {
         unawaited(

@@ -7,6 +7,7 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
 import 'package:tom_office_editor/tom_office_editor.dart';
 
 import 'forge_office_host.dart';
@@ -26,7 +27,8 @@ class ForgeOfficePanelActions {
     this.chooseLibreOffice,
     this.openLibreOffice,
     this.openAlternative,
-    this.alternativeLabel = 'Open with another editor',
+    this.alternativeLabel,
+    this.alternativeGrade,
     this.alternativeIcon = Icons.open_in_new,
     this.alternativeAvailable,
     this.installHelp,
@@ -53,8 +55,14 @@ class ForgeOfficePanelActions {
   /// application wires it ([ForgeOfficeAlternativeRoute]); null: no button.
   final VoidCallback? openAlternative;
 
-  /// The alternative's button label, e.g. `Open with ZetaOffice`.
-  final String alternativeLabel;
+  /// The alternative's button label, e.g. `Open with ZetaOffice`, read
+  /// under the route's scope each time the panel shows it; null: the
+  /// editor's own (`Open with another editor`).
+  final String Function()? alternativeLabel;
+
+  /// The grade of the alternative's button under the route's scope; null:
+  /// the editor's own grade of the button.
+  final TomAuthState Function()? alternativeGrade;
 
   /// The alternative's button icon.
   final IconData alternativeIcon;
@@ -83,7 +91,9 @@ class ForgeOfficeEditor extends ForgeEditor {
     Future<void>? detected,
     this.panelActions = const ForgeOfficePanelActions(),
     TomOfficeImageDecoder? decoder,
-  }) : controller = TomOfficeEditorController(host: host, decoder: decoder) {
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope(),
+       controller = TomOfficeEditorController(host: host, decoder: decoder) {
     _title = ValueNotifier(host.name);
     host.onHistoryChanged = _changed;
     controller.addListener(_changed);
@@ -107,6 +117,10 @@ class ForgeOfficeEditor extends ForgeEditor {
 
   /// The missing-LibreOffice panel's actions.
   final ForgeOfficePanelActions panelActions;
+
+  /// The scope the editor's texts and parts are read under: its module's
+  /// (default: the scope it is constructed in).
+  final ForgeTextScope textScope;
 
   /// The controller.
   final TomOfficeEditorController controller;
@@ -381,14 +395,23 @@ class _MissingLibreOfficePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = editor.controller;
+    final textScope = editor.textScope;
     final actions = editor.panelActions;
     final alternative = actions.openAlternative;
     final available = actions.alternativeAvailable;
-    Widget alternativeButton() => OutlinedButton.icon(
-      key: const ValueKey('forge-office-open-alternative'),
-      onPressed: alternative,
-      icon: Icon(actions.alternativeIcon),
-      label: Text(actions.alternativeLabel),
+    Widget alternativeButton() => ForgeGraded(
+      grade:
+          actions.alternativeGrade?.call() ??
+          textScope.auth('missingLibreOffice.openAlternativeButton'),
+      child: OutlinedButton.icon(
+        key: const ValueKey('forge-office-open-alternative'),
+        onPressed: alternative,
+        icon: Icon(actions.alternativeIcon),
+        label: Text(
+          actions.alternativeLabel?.call() ??
+              textScope.text('missingLibreOffice.openAlternativeButton.label'),
+        ),
+      ),
     );
     final installation =
         c.installation ??
@@ -407,7 +430,15 @@ class _MissingLibreOfficePanel extends StatelessWidget {
               : TomOfficeDetectionView(
                   installation: installation,
                   onCheckAgain: editor._checkAgain,
-                  onChooseLibreOffice: choose,
+                  // The view's own Choose LibreOffice… is offered only to a
+                  // user who may change the path setting with it.
+                  onChooseLibreOffice:
+                      textScope.auth(
+                            'missingLibreOffice.chooseLibreOfficeButton',
+                          ) ==
+                          TomAuthState.full
+                      ? choose
+                      : null,
                   onOpenLibreOffice: editor._openLibreOffice,
                   onOpenDownloadPage: () =>
                       editor.host.openLink(kLibreOfficeDownloadUrl),
@@ -416,10 +447,19 @@ class _MissingLibreOfficePanel extends StatelessWidget {
         if (install && choose != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: TextButton(
-              key: const ValueKey('forge-office-choose'),
-              onPressed: choose,
-              child: const Text('Choose LibreOffice…'),
+            child: ForgeGraded(
+              grade: textScope.auth(
+                'missingLibreOffice.chooseLibreOfficeButton',
+              ),
+              child: TextButton(
+                key: const ValueKey('forge-office-choose'),
+                onPressed: choose,
+                child: Text(
+                  textScope.text(
+                    'missingLibreOffice.chooseLibreOfficeButton.label',
+                  ),
+                ),
+              ),
             ),
           ),
         if (alternative != null)

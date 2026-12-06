@@ -17,6 +17,7 @@ import 'package:tom_forge_office_zetaoffice_testing/tom_forge_office_zetaoffice_
 import 'package:tom_office_editor/testing.dart';
 import 'package:tom_office_zetaoffice/testing.dart';
 import 'package:tom_office_zetaoffice/tom_office_zetaoffice.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// ZetaOffice's files are not cached and the CDN does not answer.
 class _OfflineZetaFiles extends FakeZetaOfficeFiles {
@@ -37,27 +38,32 @@ class _Both {
       zetaFiles: zetaFiles,
       registerFirst: (w) {
         final zeta = w.module;
-        lok = ForgeOfficeLokModule(
-          files: w.files,
-          detect: (_) async => installation,
-          libreOfficePath: () => null,
-          setLibreOfficePath: (_) async {},
-          launcherFor: (found) => FakeOfficeHelperLauncher(
-            installation: found,
-            channelFor: () => ScriptedOfficeHelper('doc', fileSystem: w.fs),
-          ),
-          pickLibreOffice: () async => null,
-          pickImage: () async => null,
-          cleanUpHelpers: () async {},
-          windowFocus: w.focus.stream,
-          tileDecoder: forgeOfficeTestDecoder,
-          alternative: ForgeOfficeAlternativeRoute(
-            choiceId: ForgeZetaOfficeModule.choiceId,
-            label: ForgeZetaOfficeModule.openLabel,
-            open: zeta.open,
-            editors: () => zeta.editors,
-            available: zeta.available,
-            check: zeta.checkAvailable,
+        // Under its package's scope, as Forge constructs it.
+        lok = forgeInScope(
+          'tom_forge_office_lok',
+          () => ForgeOfficeLokModule(
+            files: w.files,
+            detect: (_) async => installation,
+            libreOfficePath: () => null,
+            setLibreOfficePath: (_) async {},
+            launcherFor: (found) => FakeOfficeHelperLauncher(
+              installation: found,
+              channelFor: () => ScriptedOfficeHelper('doc', fileSystem: w.fs),
+            ),
+            pickLibreOffice: () async => null,
+            pickImage: () async => null,
+            cleanUpHelpers: () async {},
+            windowFocus: w.focus.stream,
+            tileDecoder: forgeOfficeTestDecoder,
+            alternative: ForgeOfficeAlternativeRoute(
+              choiceId: ForgeZetaOfficeModule.choiceId,
+              label: () => zeta.openLabel,
+              grade: () => zeta.openGrade,
+              open: zeta.open,
+              editors: () => zeta.editors,
+              available: zeta.available,
+              check: zeta.checkAvailable,
+            ),
           ),
         );
         w.shell.registerModule(lok);
@@ -75,6 +81,20 @@ class _Both {
 }
 
 void main() {
+  // Both adapters' texts, mounted under their packages' names as Forge
+  // mounts them.
+  setUp(
+    () => installTexts(
+      mergeTexts([
+        PackageTexts.load('tom_forge_office_zetaoffice').mountedAt(),
+        PackageTexts.load(
+          'tom_forge_office_lok',
+          packageRoot: '../tom_forge_office_lok',
+        ).mountedAt(),
+      ]),
+    ),
+  );
+
   testWidgets('FOR-BOTH-1: Open With offers both routes, LibreOfficeKit '
       'first and the default; a default naming ZetaOffice opens the file '
       'there; an editor of either route already open is shown', (tester) async {
@@ -145,5 +165,44 @@ void main() {
     );
     expect(find.text('Open with ZetaOffice'), findsNothing);
     await offline.close(tester);
+  });
+
+  testWidgets('FOR-BOTH-3: the panel\'s ZetaOffice button is graded under '
+      'the ZetaOffice module\'s scope: left out for none, inert for '
+      'disabled', (tester) async {
+    const missing = LibreOfficeInstallation(state: LibreOfficeState.missing);
+    const button =
+        'tom_forge_office_zetaoffice.routes.openWithZetaOfficeButton';
+    await withAuthGrades({button: TomAuthState.none}, () async {
+      final both = _Both(installation: missing);
+      final a = await both.w.add('/docs/a.docx');
+      await both.lok.detection;
+      both.lok.openUri(a);
+      await both.w.show(tester, both.w.editorOf(a)!);
+      expect(
+        find.byKey(const ValueKey('forge-office-missing-panel')),
+        findsOneWidget,
+      );
+      expect(find.text('Open with ZetaOffice'), findsNothing);
+      await both.close(tester);
+    });
+    await withAuthGrades({button: TomAuthState.disabled}, () async {
+      final both = _Both(installation: missing);
+      final w = both.w;
+      final a = await w.add('/docs/a.docx');
+      await both.lok.detection;
+      both.lok.openUri(a);
+      await w.show(tester, w.editorOf(a)!);
+      final open = find.text('Open with ZetaOffice');
+      expect(open, findsOneWidget);
+      await tester.ensureVisible(open);
+      await tester.tap(open, warnIfMissed: false);
+      await tester.pump();
+      expect(
+        w.shell.state.openEditors.whereType<ForgeZetaOfficeEditor>(),
+        isEmpty,
+      );
+      await both.close(tester);
+    });
   });
 }

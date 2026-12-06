@@ -1,0 +1,15 @@
+{
+  "tom_forge_pdf_pdfjs": {
+    "editors": {
+      "pdfPdfjsEditor": {}
+    },
+    "actions": {
+      "componentsViewAction": {},
+      "integratedViewAction": {},
+      "fullViewAction": {}
+    },
+    "split": {
+      "showMainButton": {}
+    }
+  }
+}

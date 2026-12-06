@@ -47,8 +47,15 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
   /// ZetaOffice's choice id.
   static const choiceId = 'office.zetaoffice';
 
-  /// The label of the button another route's panel offers this one with.
-  static const openLabel = 'Open with ZetaOffice';
+  /// The label of the button another route's panel offers this one with,
+  /// read under the module's scope when the panel shows it.
+  String get openLabel =>
+      textScope.text('routes.openWithZetaOfficeButton.label');
+
+  /// The grade of that button under the module's scope: the panel leaves it
+  /// out for `none` and shows it inactive for `disabled` and `read`.
+  TomAuthState get openGrade =>
+      textScope.auth('routes.openWithZetaOfficeButton');
 
   /// The file access for local files.
   final TomBinaryFiles files;
@@ -88,7 +95,7 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
   ValueListenable<bool> get available => _available;
 
   @override
-  String get displayName => 'Office editor (ZetaOffice)';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {
@@ -226,8 +233,10 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
     return [
       ForgeKitEditorChoice(
         id: choiceId,
-        label: 'ZetaOffice (web, comparison)',
-        description: 'LibreOffice compiled to WebAssembly, in a webview',
+        label: textScope.text('editors.officeZetaofficeEditor.title'),
+        description: textScope.text(
+          'editors.officeZetaofficeEditor.description',
+        ),
         icon: Icons.public,
         open: open,
       ),
@@ -263,6 +272,7 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
         serving: zetaServing(files),
         channelForTesting: zetaChannelForTesting?.call(),
         onShowMain: () => unawaited(api.editorHost.showEditor(editor)),
+        textScope: textScope,
       );
       _editors[uri] = editor;
       forgeZetaOfficeTrail('$choiceId: opened');

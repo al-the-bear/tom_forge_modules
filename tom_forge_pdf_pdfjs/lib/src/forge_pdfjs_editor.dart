@@ -7,6 +7,7 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
 import 'package:tom_file_session/io.dart' show TomLocalContentServer;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
 import 'package:tom_pdf_pdfjs/tom_pdf_pdfjs.dart';
 
 import 'forge_pdfjs_host.dart';
@@ -29,7 +30,8 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
     this.channelForTesting,
     this.testBaseUri,
     this.onShowMain,
-  }) {
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope() {
     _title = ValueNotifier(host.name);
     host.onHistoryChanged = _changed;
     _controller = ValueNotifier(_make(mode));
@@ -45,6 +47,10 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
 
   /// The host.
   final ForgePdfJsHost host;
+
+  /// The scope the editor's texts and parts are read under: its module's
+  /// (default: the scope it is constructed in).
+  final ForgeTextScope textScope;
 
   /// The content server (default: the process's shared one).
   final TomLocalContentServer? server;
@@ -97,9 +103,16 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
         : ForgeFindStatus(current: count.current, total: count.total);
     _titleExtension.value = controller.mode == defaultMode
         ? null
-        : 'pdf.js ${controller.mode.name}';
+        : _modeTitle(controller.mode);
     if (!_states.isClosed) _states.add(null);
   }
+
+  /// The tab title's extension naming [mode].
+  String _modeTitle(TomPdfJsMode mode) => switch (mode) {
+    TomPdfJsMode.components => textScope.text('modes.componentsModeText.label'),
+    TomPdfJsMode.integrated => textScope.text('modes.integratedModeText.label'),
+    TomPdfJsMode.full => textScope.text('modes.fullModeText.label'),
+  };
 
   /// Shows the document in [next] mode. A document with unsaved changes is
   /// not switched (the page is loaded anew): answers false with a notice.
@@ -107,8 +120,9 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
     if (next == mode) return true;
     if (controller.isDirty) {
       unawaited(
-        host.api.notifications.showWarning(
-          'Save the PDF before switching the pdf.js view.',
+        host.api.notifications.showWarningText(
+          textScope,
+          ForgeText.id('modes.saveFirstMessage.text'),
         ),
       );
       return false;
@@ -127,14 +141,27 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
 
   @override
   List<ForgeAction> get headerActions => [
-    for (final (m, icon) in const [
-      (TomPdfJsMode.components, Icons.view_compact_outlined),
-      (TomPdfJsMode.integrated, Icons.view_sidebar_outlined),
-      (TomPdfJsMode.full, Icons.web_asset_outlined),
+    for (final (m, title, icon) in const [
+      (
+        TomPdfJsMode.components,
+        ForgeText.id('actions.componentsViewAction.label'),
+        Icons.view_compact_outlined,
+      ),
+      (
+        TomPdfJsMode.integrated,
+        ForgeText.id('actions.integratedViewAction.label'),
+        Icons.view_sidebar_outlined,
+      ),
+      (
+        TomPdfJsMode.full,
+        ForgeText.id('actions.fullViewAction.label'),
+        Icons.web_asset_outlined,
+      ),
     ])
       ForgeAction(
         id: 'pdf.pdfjs.mode.${m.name}',
-        label: 'pdf.js view: ${m.name}',
+        title: title,
+        textResolver: textScope,
         icon: icon,
         execute: (_) async => setMode(m),
         isEnabled: () => mode != m,
@@ -328,11 +355,14 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('This view cannot be split.'),
+        Text(textScope.text('split.noSplitText.label')),
         if (onShowMain != null)
-          TextButton(
-            onPressed: onShowMain,
-            child: const Text('Show the main view'),
+          ForgeGraded(
+            grade: textScope.auth('split.showMainButton'),
+            child: TextButton(
+              onPressed: onShowMain,
+              child: Text(textScope.text('split.showMainButton.label')),
+            ),
           ),
       ],
     ),

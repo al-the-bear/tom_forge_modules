@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:tom_forge_kit/tom_forge_kit.dart' show forgeInScope;
 import 'package:tom_forge_office_lok/tom_forge_office_lok.dart';
 import 'package:tom_office_editor/tom_office_editor.dart' show TomToolPlatform;
 
@@ -159,15 +160,21 @@ class FakeInstallHttp extends ForgeInstallHttp {
 /// through [starter] (default: a [FakeInstallStarter] whose processes exit
 /// 1), `PATH` `/usr/bin:/bin` and only [executables] on disk (default
 /// Homebrew's `brew`), HTTP through [http]. It never runs a real install.
+/// It is constructed under the package's scope, so its messages read the
+/// package's texts as the module's installer does.
 ForgeLibreOfficeInstaller forgeOfficeTestInstaller({
   FakeInstallStarter? starter,
   ForgeInstallHttp? http,
   TomToolPlatform platform = TomToolPlatform.macos,
   Set<String> executables = const {'/opt/homebrew/bin/brew'},
-}) => ForgeLibreOfficeInstaller(
-  startProcess: (starter ?? FakeInstallStarter(onStart: (p) => p.exit(1))).call,
-  http: http ?? FakeInstallHttp(),
-  environment: const {'PATH': '/usr/bin:/bin'},
-  platform: platform,
-  executableExists: executables.contains,
+}) => forgeInScope(
+  'tom_forge_office_lok',
+  () => ForgeLibreOfficeInstaller(
+    startProcess:
+        (starter ?? FakeInstallStarter(onStart: (p) => p.exit(1))).call,
+    http: http ?? FakeInstallHttp(),
+    environment: const {'PATH': '/usr/bin:/bin'},
+    platform: platform,
+    executableExists: executables.contains,
+  ),
 );

@@ -25,6 +25,10 @@ this one has no webview and depends on no other route. An application that
 takes both wires ZetaOffice in as the module's `alternative`
 (`ForgeOfficeAlternativeRoute`, below).
 
+The module's texts are in `lib/resources/tom_forge_office_lok_en.json` and its protectable
+elements in `lib/resources/tom_forge_office_lok_auth.json`; an application mounts both under
+`tom_forge_office_lok` and constructs the module there.
+
 License: BSD-3-Clause. Not published (`publish_to: none`). Desktop only: a
 helper process. LibreOffice is never bundled (see `tom_office_editor`'s
 `THIRD_PARTY.md`).
@@ -45,18 +49,27 @@ The module is registered before the file editors; the application keeps
 *Plain Text Editor* away from office files with `office.handles(uri)`.
 
 With the ZetaOffice adapter, wired so that neither package depends on the
-other:
+other, each module constructed under its package's name (its texts and
+grades are read there; the panel's ZetaOffice button takes its label and
+grade from the ZetaOffice module each time it is drawn):
 
 ```dart
-final zeta = ForgeZetaOfficeModule(openExternal: shell.environment.openExternal);
-final lok = ForgeOfficeLokModule(
-  alternative: ForgeOfficeAlternativeRoute(
-    choiceId: ForgeZetaOfficeModule.choiceId,
-    label: ForgeZetaOfficeModule.openLabel,
-    open: zeta.open,
-    editors: () => zeta.editors,
-    available: zeta.available,
-    check: zeta.checkAvailable,
+final zeta = forgeInScope(
+  'tom_forge_office_zetaoffice',
+  () => ForgeZetaOfficeModule(openExternal: shell.environment.openExternal),
+);
+final lok = forgeInScope(
+  'tom_forge_office_lok',
+  () => ForgeOfficeLokModule(
+    alternative: ForgeOfficeAlternativeRoute(
+      choiceId: ForgeZetaOfficeModule.choiceId,
+      label: () => zeta.openLabel,
+      grade: () => zeta.openGrade,
+      open: zeta.open,
+      editors: () => zeta.editors,
+      available: zeta.available,
+      check: zeta.checkAvailable,
+    ),
   ),
 );
 shell

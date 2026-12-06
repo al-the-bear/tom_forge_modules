@@ -43,6 +43,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   # Test support only: Forge's undo conformance harness and this adapter's
   # undo subject.
   tom_forge_ui_testing:

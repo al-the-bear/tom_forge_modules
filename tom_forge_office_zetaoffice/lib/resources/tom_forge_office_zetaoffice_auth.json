@@ -1,0 +1,13 @@
+{
+  "tom_forge_office_zetaoffice": {
+    "editors": {
+      "officeZetaofficeEditor": {}
+    },
+    "routes": {
+      "openWithZetaOfficeButton": {}
+    },
+    "split": {
+      "showDocumentButton": {}
+    }
+  }
+}

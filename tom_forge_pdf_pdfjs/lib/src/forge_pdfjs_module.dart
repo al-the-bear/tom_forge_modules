@@ -84,7 +84,7 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
   ForgeKitApi? get activeKitApi => _api;
 
   @override
-  String get displayName => 'PDF view (pdf.js)';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {
@@ -179,8 +179,8 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
     return [
       ForgeKitEditorChoice(
         id: pdfJsChoiceId,
-        label: 'pdf.js (web, comparison)',
-        description: "Mozilla's pdf.js in a webview",
+        label: textScope.text('editors.pdfPdfjsEditor.title'),
+        description: textScope.text('editors.pdfPdfjsEditor.description'),
         icon: Icons.picture_as_pdf,
         open: _open,
       ),
@@ -220,6 +220,7 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
       channelForTesting: channelForTesting?.call(),
       testBaseUri: testBaseUri,
       onShowMain: () => unawaited(api.editorHost.showEditor(editor)),
+      textScope: textScope,
     );
     _editors[uri] = editor;
     forgePdfJsTrail('$pdfJsChoiceId: opened');

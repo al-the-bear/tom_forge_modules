@@ -101,7 +101,7 @@ class ForgePdfiumModule extends ForgeKitModule implements ForgeKitApiProvider {
   ForgeKitApi? get activeKitApi => _api;
 
   @override
-  String get displayName => 'PDF editor (PDFium)';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {
@@ -236,8 +236,8 @@ class ForgePdfiumModule extends ForgeKitModule implements ForgeKitApiProvider {
     return [
       ForgeKitEditorChoice(
         id: pdfiumChoiceId,
-        label: 'PDF editor (PDFium)',
-        description: 'Native rendering, annotations and forms',
+        label: textScope.text('editors.pdfPdfiumEditor.title'),
+        description: textScope.text('editors.pdfPdfiumEditor.description'),
         icon: Icons.picture_as_pdf_outlined,
         open: _open,
       ),

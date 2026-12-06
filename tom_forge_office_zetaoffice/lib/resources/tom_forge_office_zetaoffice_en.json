@@ -1,0 +1,28 @@
+{
+  "tom_forge_office_zetaoffice": {
+    "module": {
+      "nameText": {
+        "label": "Office editor (ZetaOffice)"
+      }
+    },
+    "editors": {
+      "officeZetaofficeEditor": {
+        "title": "ZetaOffice (web, comparison)",
+        "description": "LibreOffice compiled to WebAssembly, in a webview"
+      }
+    },
+    "routes": {
+      "openWithZetaOfficeButton": {
+        "label": "Open with ZetaOffice"
+      }
+    },
+    "split": {
+      "noSplitText": {
+        "label": "This view cannot be split."
+      },
+      "showDocumentButton": {
+        "label": "Show the document"
+      }
+    }
+  }
+}

@@ -9,6 +9,8 @@ import 'package:tom_forge_pdf_pdfium/tom_forge_pdf_pdfium.dart';
 import 'package:tom_forge_pdf_pdfium_testing/tom_forge_pdf_pdfium_testing.dart';
 import 'package:tom_pdf_editor/testing.dart';
 import 'package:tom_pdf_editor/tom_pdf_editor.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart'
+    show runInScopePath;
 
 /// A bare kit (no shell) with the module over a memory file system, a fake
 /// engine and in-memory binary files at the same paths.
@@ -16,14 +18,18 @@ class Workspace {
   Workspace({Uri? root}) : fs = TomMemoryFileSystem(root: root) {
     kit = ForgePdfTestKit(fileSystem: fs);
     engine = FakePdfEngine(docs, files: files);
-    module = ForgePdfiumModule(
-      files: files,
-      locatePdfium: () => forgePdfTestLibrary,
-      startEngine: (_) async => engine,
-      decoder: forgePdfTestDecoder,
-      authorName: 'Tester',
-      openExternal: (uri) async => links.add(uri),
-      windowFocusRegained: focus.stream,
+    // Under the package's scope, as an application mounts its texts.
+    module = runInScopePath(
+      'tom_forge_pdf_pdfium',
+      () => ForgePdfiumModule(
+        files: files,
+        locatePdfium: () => forgePdfTestLibrary,
+        startEngine: (_) async => engine,
+        decoder: forgePdfTestDecoder,
+        authorName: 'Tester',
+        openExternal: (uri) async => links.add(uri),
+        windowFocusRegained: focus.stream,
+      ),
     );
     api.registerModule(module);
   }

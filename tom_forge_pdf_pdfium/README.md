@@ -8,6 +8,10 @@ the kit, and the kit module that opens `.pdf` files in it.
 | --- | --- | --- |
 | `pdf.pdfium` | `ForgePdfEditor` | the PDFium editor: native rendering, annotations, form filling — the default for `.pdf` |
 
+The module's texts are in `lib/resources/tom_forge_pdf_pdfium_en.json` and its protectable
+elements in `lib/resources/tom_forge_pdf_pdfium_auth.json`; an application mounts both under
+`tom_forge_pdf_pdfium` and constructs the module there.
+
 License: BSD-3-Clause. Not published (`publish_to: none`). Desktop only:
 PDFium over FFI. It depends on `tom_forge_kit`, `tom_pdf_editor` and
 `tom_pdf_pdfium`, never on the shell, a webview or pdf.js: an application

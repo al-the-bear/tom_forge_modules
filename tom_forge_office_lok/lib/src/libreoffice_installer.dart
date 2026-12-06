@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart' show sha256;
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
 import 'package:tom_office_editor/io.dart';
 import 'package:tom_office_editor/tom_office_editor.dart';
 
@@ -49,7 +50,7 @@ class ForgeInstallCancelled implements Exception {
   const ForgeInstallCancelled();
 
   @override
-  String toString() => 'Stopped.';
+  String toString() => 'ForgeInstallCancelled';
 }
 
 /// [ForgeInstallHttp] over `dart:io`'s [HttpClient] (redirects followed, as
@@ -230,7 +231,9 @@ class ForgeLibreOfficeInstaller {
     TomToolPlatform? platform,
     bool Function(String path)? executableExists,
     this.tool = TomLibreOfficeTool.standard,
-  }) : startProcess = startProcess ?? _startProcess,
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope(),
+       startProcess = startProcess ?? _startProcess,
        http = http ?? const ForgeInstallHttpClient(),
        platform =
            platform ??
@@ -241,6 +244,10 @@ class ForgeLibreOfficeInstaller {
 
   /// Starts the commands.
   final ForgeInstallProcessStarter startProcess;
+
+  /// The scope the run's messages are read under: its module's (default:
+  /// the scope it is constructed in).
+  final ForgeTextScope textScope;
 
   /// Fetches a managed download's archive and hash.
   final ForgeInstallHttp http;
@@ -341,6 +348,13 @@ class _InstallJob {
   Process? _process;
   bool _cancelled = false;
 
+  /// The run's messages are read under the installer's scope.
+  ForgeTextScope get textScope => installer.textScope;
+
+  /// Adds [message] to the run's log as a line of its own.
+  void _log(String message, {String indent = ''}) =>
+      controller.add('$indent$message\n');
+
   void cancel() {
     if (_cancelled || controller.isFinished) return;
     forgeOfficeTrail('install ${route.id}: stop');
@@ -357,16 +371,16 @@ class _InstallJob {
         TomInstallRouteKind.packageManager => await _commands(route.commands),
         TomInstallRouteKind.byHand => (
           -1,
-          'This route is installed by hand from the download page.',
+          textScope.text('install.byHandMessage.text'),
         ),
       };
     } on ForgeInstallCancelled {
-      end = (-1, 'Stopped.');
+      end = (-1, textScope.text('install.stoppedMessage.text'));
     } catch (e, s) {
       forgeOfficeReport(e, s, 'installing LibreOffice (${route.id})');
       end = (-1, '$e');
     }
-    if (_cancelled) end = (-1, 'Stopped.');
+    if (_cancelled) end = (-1, textScope.text('install.stoppedMessage.text'));
     forgeOfficeTrail('install ${route.id}: exit ${end.$1}');
     controller.finish(end.$1, message: end.$2);
     if (onExit == null) return;
@@ -383,7 +397,15 @@ class _InstallJob {
       if (_cancelled) throw const ForgeInstallCancelled();
       final code = await _run(argv, elevate: true);
       if (_cancelled) throw const ForgeInstallCancelled();
-      if (code != 0) return (code, '${argv.join(' ')} exited with $code');
+      if (code != 0) {
+        return (
+          code,
+          textScope.text(
+            'install.commandFailedMessage.text',
+            params: {'command': argv.join(' '), 'code': code},
+          ),
+        );
+      }
     }
     return (0, null);
   }
@@ -442,7 +464,12 @@ class _InstallJob {
         try {
           controller.add(forgeDecodeInstallLog(log.readAsBytesSync()));
         } on FileSystemException catch (e) {
-          controller.add('The log ${log.path} could not be read: $e\n');
+          _log(
+            textScope.text(
+              'install.logUnreadableMessage.text',
+              params: {'path': log.path, 'error': '$e'},
+            ),
+          );
         }
       }
       return code;
@@ -458,12 +485,19 @@ class _InstallJob {
   /// A managed download: fetch, check, unpack, install.
   Future<(int, String?)> _managed() async {
     final download = route.download;
-    if (download == null) return (-1, 'The route names no download.');
+    if (download == null) {
+      return (-1, textScope.text('install.noDownloadMessage.text'));
+    }
     final scratch = await Directory.systemTemp.createTemp('forge_libreoffice_');
     final sep = Platform.pathSeparator;
     try {
       final archive = File('${scratch.path}$sep${download.fileName()}');
-      controller.add('Downloading ${download.url()}\n');
+      _log(
+        textScope.text(
+          'install.downloadingMessage.text',
+          params: {'url': download.url()},
+        ),
+      );
       var shown = -1;
       await installer.http.download(
         Uri.parse(download.url()),
@@ -474,27 +508,45 @@ class _InstallJob {
           final tenth = received * 10 ~/ total;
           if (tenth == shown) return;
           shown = tenth;
-          controller.add('  ${tenth * 10} % of ${total ~/ 1048576} MB\n');
+          _log(
+            textScope.text(
+              'install.progressMessage.text',
+              params: {'percent': tenth * 10, 'megabytes': total ~/ 1048576},
+            ),
+            indent: '  ',
+          );
         },
       );
       if (_cancelled) throw const ForgeInstallCancelled();
-      controller.add('Checking its SHA-256 against ${download.hashUrl()}\n');
+      _log(
+        textScope.text(
+          'install.checkingHashMessage.text',
+          params: {'url': download.hashUrl()},
+        ),
+      );
       final published = TomDownloadHashCheck.digestIn(
         await installer.http.getText(Uri.parse(download.hashUrl())),
       );
       if (published == null) {
-        return (-1, 'The published SHA-256 could not be read.');
+        return (-1, textScope.text('install.hashUnreadableMessage.text'));
       }
       final actual = (await sha256.bind(archive.openRead()).first).toString();
       if (actual != published) {
         forgeOfficeTrail('install ${route.id}: SHA-256 mismatch');
         return (
           -1,
-          'The SHA-256 does not match (published $published, downloaded '
-              '$actual); nothing was installed',
+          textScope.text(
+            'install.hashMismatchMessage.text',
+            params: {'published': published, 'actual': actual},
+          ),
         );
       }
-      controller.add('SHA-256 matches: $actual\n');
+      _log(
+        textScope.text(
+          'install.hashMatchesMessage.text',
+          params: {'actual': actual},
+        ),
+      );
       final unpacked = Directory('${scratch.path}${sep}unpacked');
       await unpacked.create();
       final tar = await _run([
@@ -505,12 +557,25 @@ class _InstallJob {
         unpacked.path,
       ], elevate: false);
       if (_cancelled) throw const ForgeInstallCancelled();
-      if (tar != 0) return (tar, 'Unpacking the archive failed');
+      if (tar != 0) {
+        return (tar, textScope.text('install.unpackFailedMessage.text'));
+      }
       final packages = forgeInstallGlob(unpacked, download.packageGlob);
       if (packages.isEmpty) {
-        return (-1, 'The archive holds no ${download.packageGlob}');
+        return (
+          -1,
+          textScope.text(
+            'install.noPackagesMessage.text',
+            params: {'glob': download.packageGlob},
+          ),
+        );
       }
-      controller.add('${packages.length} packages to install\n');
+      _log(
+        textScope.text(
+          'install.packagesMessage.text',
+          params: {'count': packages.length},
+        ),
+      );
       return await _commands(route.commandsWith(packages));
     } finally {
       try {

@@ -1,0 +1,84 @@
+{
+  "tom_forge_office_lok": {
+    "module": {
+      "nameText": {
+        "label": "Office editor (LibreOfficeKit)"
+      }
+    },
+    "editors": {
+      "officeLokEditor": {
+        "title": "LibreOffice ${application} (native)",
+        "description": "The installed LibreOffice through LibreOfficeKit"
+      }
+    },
+    "detection": {
+      "failedMessage": {
+        "text": "detection failed: ${error}"
+      },
+      "chooseLibreOfficeDialog": {
+        "title": "Choose LibreOffice"
+      }
+    },
+    "missingLibreOffice": {
+      "chooseLibreOfficeButton": {
+        "label": "Choose LibreOffice…"
+      },
+      "openAlternativeButton": {
+        "label": "Open with another editor"
+      }
+    },
+    "images": {
+      "insertImageDialog": {
+        "title": "Insert image"
+      }
+    },
+    "install": {
+      "byHandMessage": {
+        "text": "This route is installed by hand from the download page."
+      },
+      "stoppedMessage": {
+        "text": "Stopped."
+      },
+      "commandFailedMessage": {
+        "text": "${command} exited with ${code}"
+      },
+      "logUnreadableMessage": {
+        "text": "The log ${path} could not be read: ${error}"
+      },
+      "noDownloadMessage": {
+        "text": "The route names no download."
+      },
+      "downloadingMessage": {
+        "text": "Downloading ${url}"
+      },
+      "progressMessage": {
+        "text": "${percent} % of ${megabytes} MB"
+      },
+      "checkingHashMessage": {
+        "text": "Checking its SHA-256 against ${url}"
+      },
+      "hashUnreadableMessage": {
+        "text": "The published SHA-256 could not be read."
+      },
+      "hashMismatchMessage": {
+        "text": "The SHA-256 does not match (published ${published}, downloaded ${actual}); nothing was installed"
+      },
+      "hashMatchesMessage": {
+        "text": "SHA-256 matches: ${actual}"
+      },
+      "unpackFailedMessage": {
+        "text": "Unpacking the archive failed"
+      },
+      "noPackagesMessage": {
+        "text": "The archive holds no ${glob}"
+      },
+      "packageCountMessage": {
+        "one": "1 package",
+        "other": "${count} packages"
+      },
+      "packagesMessage": {
+        "text": "@{..packageCountMessage.${count|plural}} to install"
+      }
+    }
+  }
+}

@@ -11,6 +11,8 @@ import 'package:tom_forge_pdf_pdfjs/tom_forge_pdf_pdfjs.dart';
 import 'package:tom_forge_pdf_pdfjs_testing/tom_forge_pdf_pdfjs_testing.dart';
 import 'package:tom_pdf_editor/testing.dart';
 import 'package:tom_pdf_editor/tom_pdf_editor.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart'
+    show runInScopePath;
 
 /// A bare kit (no shell) with the pdf.js module over a memory file system and
 /// in-memory binary files at the same paths; with [withPdfium] the PDFium
@@ -27,13 +29,17 @@ class Workspace {
       );
       api.registerModule(pdfium!);
     }
-    module = ForgePdfJsModule(
-      files: files,
-      authorName: 'Tester',
-      openExternal: (uri) async => links.add(uri),
-      windowFocusRegained: focus.stream,
-      channelForTesting: () => pages.last,
-      testBaseUri: forgePdfJsTestBaseUri,
+    // Under the package's scope, as an application mounts its texts.
+    module = runInScopePath(
+      'tom_forge_pdf_pdfjs',
+      () => ForgePdfJsModule(
+        files: files,
+        authorName: 'Tester',
+        openExternal: (uri) async => links.add(uri),
+        windowFocusRegained: focus.stream,
+        channelForTesting: () => pages.last,
+        testBaseUri: forgePdfJsTestBaseUri,
+      ),
     );
     api.registerModule(module);
   }

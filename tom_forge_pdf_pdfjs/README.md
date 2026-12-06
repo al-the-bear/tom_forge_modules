@@ -8,6 +8,10 @@ kit, and the kit module that offers it under *Open With* for `.pdf` files.
 | --- | --- | --- |
 | `pdf.pdfjs` | `ForgePdfJsEditor` | pdf.js in a webview, offered under *Open With*; it opens in `full` mode, pdf.js's own viewer (`ForgePdfJsEditor.defaultMode`, DPEV-5), and the tab's actions *pdf.js view: components / integrated / full* switch it; a kept view state reopens the tab in its mode |
 
+The module's texts are in `lib/resources/tom_forge_pdf_pdfjs_en.json` and its protectable
+elements in `lib/resources/tom_forge_pdf_pdfjs_auth.json`; an application mounts both under
+`tom_forge_pdf_pdfjs` and constructs the module there.
+
 License: BSD-3-Clause. Not published (`publish_to: none`). Desktop only: a
 local content server serves pdf.js and the document to the webview. It
 depends on `tom_forge_kit`, `tom_pdf_editor` (the view host every PDF view

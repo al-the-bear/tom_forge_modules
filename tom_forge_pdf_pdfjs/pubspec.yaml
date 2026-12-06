@@ -39,11 +39,18 @@ dependencies:
   # The application's file system, for files without a local path.
   tom_file_system:
     path: ../../basics/tom_file_system
+  # A part graded on its own (ForgeGraded: the copy's Show the main view).
+  tom_forge_shared_ui:
+    path: ../tom_forge_shared_ui
 
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   # Test support only: Forge's undo conformance harness and this adapter's
   # undo subject; the PDFium adapter's test support for the suite that runs
   # both PDF modules together, as an application composes them.

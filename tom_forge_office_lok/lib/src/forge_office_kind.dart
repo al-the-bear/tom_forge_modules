@@ -12,15 +12,13 @@ enum ForgeOfficeKind {
   /// A presentation (`.pptx`, `.odp`, `.ppt`).
   presentation;
 
-  /// The LibreOffice application of the kind.
+  /// The LibreOffice application of the kind: a product name, the same in
+  /// every language (the native choice's title names it).
   String get application => switch (this) {
     document => 'Writer',
     spreadsheet => 'Calc',
     presentation => 'Impress',
   };
-
-  /// The native choice's label: `LibreOffice Writer (native)`.
-  String get nativeLabel => 'LibreOffice $application (native)';
 
   /// The tab icon.
   IconData get icon => switch (this) {

@@ -6,6 +6,7 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
 import 'package:tom_office_zetaoffice/tom_office_zetaoffice.dart';
 
 import 'forge_zetaoffice_host.dart';
@@ -29,7 +30,9 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
     required TomZetaOfficeServing serving,
     this.channelForTesting,
     this.onShowMain,
-  }) : controller = TomZetaOfficeController(
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope(),
+       controller = TomZetaOfficeController(
          host: host,
          files: files,
          serving: serving,
@@ -58,6 +61,10 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
 
   /// Brings the main view forward (the split copy's button).
   final VoidCallback? onShowMain;
+
+  /// The scope the editor's texts and parts are read under: its module's
+  /// (default: the scope it is constructed in).
+  final ForgeTextScope textScope;
 
   late final ValueNotifier<String> _title;
   final _titleExtension = ValueNotifier<String?>('ZetaOffice');
@@ -180,12 +187,15 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('This view cannot be split.'),
+        Text(textScope.text('split.noSplitText.label')),
         const SizedBox(height: 12),
         if (onShowMain != null)
-          OutlinedButton(
-            onPressed: onShowMain,
-            child: const Text('Show the document'),
+          ForgeGraded(
+            grade: textScope.auth('split.showDocumentButton'),
+            child: OutlinedButton(
+              onPressed: onShowMain,
+              child: Text(textScope.text('split.showDocumentButton.label')),
+            ),
           ),
       ],
     ),

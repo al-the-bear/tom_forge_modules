@@ -42,30 +42,34 @@ class ForgeOfficeLokWorkspace {
       navigatorKey: GlobalKey<NavigatorState>(),
     );
     files = TomFileSystemBinaryFiles(fs);
-    module = ForgeOfficeLokModule(
-      files: files,
-      detect: (path) async {
-        detections.add(path);
-        return installation;
-      },
-      libreOfficePath: () => userPath,
-      setLibreOfficePath: (path) async => userPath = path,
-      launcherFor: (found) => launcher = FakeOfficeHelperLauncher(
-        installation: found,
-        channelFor: () {
-          final helper = ScriptedOfficeHelper('doc', fileSystem: fs);
-          helpers.add(helper);
-          return helper;
+    // Under the package's scope, as an application mounts its texts.
+    module = forgeInScope(
+      'tom_forge_office_lok',
+      () => ForgeOfficeLokModule(
+        files: files,
+        detect: (path) async {
+          detections.add(path);
+          return installation;
         },
+        libreOfficePath: () => userPath,
+        setLibreOfficePath: (path) async => userPath = path,
+        launcherFor: (found) => launcher = FakeOfficeHelperLauncher(
+          installation: found,
+          channelFor: () {
+            final helper = ScriptedOfficeHelper('doc', fileSystem: fs);
+            helpers.add(helper);
+            return helper;
+          },
+        ),
+        pickLibreOffice: () async => picked,
+        pickImage: () async => null,
+        cleanUpHelpers: () async {},
+        openExternal: (uri) async => opened.add(uri),
+        windowFocus: _focus.stream,
+        alternative: alternative?.call(this),
+        tileDecoder: forgeOfficeTestDecoder,
+        installer: installer ?? forgeOfficeTestInstaller(),
       ),
-      pickLibreOffice: () async => picked,
-      pickImage: () async => null,
-      cleanUpHelpers: () async {},
-      openExternal: (uri) async => opened.add(uri),
-      windowFocus: _focus.stream,
-      alternative: alternative?.call(this),
-      tileDecoder: forgeOfficeTestDecoder,
-      installer: installer ?? forgeOfficeTestInstaller(),
     );
     shell.registerModule(module);
   }

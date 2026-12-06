@@ -32,7 +32,7 @@ class _Route {
 
   ForgeOfficeAlternativeRoute get route => ForgeOfficeAlternativeRoute(
     choiceId: _zeta,
-    label: 'Open with ZetaOffice',
+    label: () => 'Open with ZetaOffice',
     open: opened.add,
     available: available,
     check: () async => checks++,

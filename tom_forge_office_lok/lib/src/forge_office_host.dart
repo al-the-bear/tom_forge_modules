@@ -26,8 +26,10 @@ class ForgeOfficeHost implements TomOfficeEditorHost {
     this.openExternal,
     this.filePickers,
     Future<String?> Function()? pickImage,
+    ForgeTextScope? textScope,
   }) : _launcher = launcher,
-       _pickImage = pickImage;
+       _pickImage = pickImage,
+       textScope = textScope ?? ForgeTextScope();
 
   @override
   final String filePath;
@@ -45,6 +47,10 @@ class ForgeOfficeHost implements TomOfficeEditorHost {
   /// The application's file pickers (the panel shell:
   /// `ForgeShellComponents.of(shell).pickers`); null: none.
   final ForgeFilePickers Function()? filePickers;
+
+  /// The scope the host's texts are read under: its module's (default: the
+  /// scope it is constructed in).
+  final ForgeTextScope textScope;
 
   final TomOfficeHelperLauncher Function() _launcher;
   final Future<String?> Function()? _pickImage;
@@ -91,12 +97,17 @@ class ForgeOfficeHost implements TomOfficeEditorHost {
   /// the module was given.
   @override
   Future<String?> pickImage() async {
+    // The picker adds a picture to the document: only a user who may edit
+    // gets it.
+    if (textScope.auth('images.insertImageDialog') != TomAuthState.full) {
+      return null;
+    }
     final pick = _pickImage;
     if (pick != null) return pick();
     final pickers = filePickers?.call();
     if (pickers == null || !pickers.available) return null;
     final picked = await pickers.pickFiles(
-      title: 'Insert image',
+      title: textScope.text('images.insertImageDialog.title'),
       extensions: const [
         'png',
         'jpg',

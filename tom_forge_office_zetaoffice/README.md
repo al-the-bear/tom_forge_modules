@@ -21,10 +21,16 @@ The two adapters are separate packages (R6): an application that takes only
 the LibreOfficeKit adapter resolves no webview. Neither depends on the other;
 the application wires this module into the LibreOfficeKit module as its
 alternative route (`ForgeOfficeAlternativeRoute` from `tom_forge_office_lok`)
-with `open`, `editors`, `available`, `checkAvailable` and the label
-`openLabel` (*Open with ZetaOffice*), so the missing-LibreOffice panel offers
-ZetaOffice and a ZetaOffice tab already open on a file is shown. Usage:
-`tom_forge_office_lok`'s README.
+with `open`, `editors`, `available`, `checkAvailable`, the label
+`openLabel` (*Open with ZetaOffice*) and its grade `openGrade`, both read
+under this module's scope when the panel draws the button, so the
+missing-LibreOffice panel offers ZetaOffice and a ZetaOffice tab already
+open on a file is shown. Usage: `tom_forge_office_lok`'s README.
+
+The module's texts are in `lib/resources/tom_forge_office_zetaoffice_en.json`
+and its protectable elements in `lib/resources/tom_forge_office_zetaoffice_auth.json`;
+an application mounts both under `tom_forge_office_zetaoffice` and constructs
+the module there.
 
 License: BSD-3-Clause. Not published (`publish_to: none`). Desktop only: a
 webview (the workspace's `flutter_inappwebview` fork, WKWebView on macOS) and

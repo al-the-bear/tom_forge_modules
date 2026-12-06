@@ -1,0 +1,48 @@
+{
+  "tom_forge_pdf_pdfjs": {
+    "module": {
+      "nameText": {
+        "label": "PDF view (pdf.js)"
+      }
+    },
+    "editors": {
+      "pdfPdfjsEditor": {
+        "title": "pdf.js (web, comparison)",
+        "description": "Mozilla's pdf.js in a webview"
+      }
+    },
+    "actions": {
+      "componentsViewAction": {
+        "label": "pdf.js view: components"
+      },
+      "integratedViewAction": {
+        "label": "pdf.js view: integrated"
+      },
+      "fullViewAction": {
+        "label": "pdf.js view: full"
+      }
+    },
+    "modes": {
+      "componentsModeText": {
+        "label": "pdf.js components"
+      },
+      "integratedModeText": {
+        "label": "pdf.js integrated"
+      },
+      "fullModeText": {
+        "label": "pdf.js full"
+      },
+      "saveFirstMessage": {
+        "text": "Save the PDF before switching the pdf.js view."
+      }
+    },
+    "split": {
+      "noSplitText": {
+        "label": "This view cannot be split."
+      },
+      "showMainButton": {
+        "label": "Show the main view"
+      }
+    }
+  }
+}

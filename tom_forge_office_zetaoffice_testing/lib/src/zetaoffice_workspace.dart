@@ -34,22 +34,26 @@ class ForgeZetaOfficeWorkspace {
       navigatorKey: GlobalKey<NavigatorState>(),
     );
     files = TomFileSystemBinaryFiles(fs);
-    module = ForgeZetaOfficeModule(
-      files: files,
-      zetaFiles: this.zetaFiles,
-      zetaServing: (_) {
-        final serving = FakeZetaOfficeServing();
-        servings.add(serving);
-        return serving;
-      },
-      zetaChannelForTesting: () {
-        final page = ScriptedZetaOfficePage('doc', servings.last);
-        pages.add(page);
-        return page;
-      },
-      openExternal: (uri) async => opened.add(uri),
-      windowFocus: focus.stream,
-      opensByDefault: opensByDefault,
+    // Under the package's scope, as an application mounts its texts.
+    module = forgeInScope(
+      'tom_forge_office_zetaoffice',
+      () => ForgeZetaOfficeModule(
+        files: files,
+        zetaFiles: this.zetaFiles,
+        zetaServing: (_) {
+          final serving = FakeZetaOfficeServing();
+          servings.add(serving);
+          return serving;
+        },
+        zetaChannelForTesting: () {
+          final page = ScriptedZetaOfficePage('doc', servings.last);
+          pages.add(page);
+          return page;
+        },
+        openExternal: (uri) async => opened.add(uri),
+        windowFocus: focus.stream,
+        opensByDefault: opensByDefault,
+      ),
     );
     registerFirst?.call(this);
     shell.registerModule(module);
