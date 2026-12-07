@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tom_configuration_ui/tom_configuration_ui.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// Preferences as today's ForgePreferencesService stores them.
 final _stored = <String, Object?>{
@@ -95,7 +96,9 @@ Future<DefaultShellApi> _openSettings(
     navigatorKey: GlobalKey<NavigatorState>(),
     stateStore: store,
   );
-  shell.registerModule(TomForgeShellModule());
+  shell.registerModule(
+    runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+  );
   shell.applications.add(
     ForgeApplication(
       id: 'shellConfiguration',
@@ -174,7 +177,11 @@ void main() {
       prefs = ForgePreferencesService(stateStore: store);
       await prefs.load();
       config = DefaultConfigManager();
-      values = forgeShellConfigurationValues(prefs, config: config);
+      values = forgeShellConfigurationValues(
+        prefs,
+        config: config,
+        shellTextScope: runInScopePath('tom_forge_shell', ForgeTextScope.new),
+      );
       await values.load();
     });
 
@@ -527,6 +534,7 @@ void main() {
       );
       final values = forgeShellConfigurationValues(
         prefs,
+        shellTextScope: runInScopePath('tom_forge_shell', ForgeTextScope.new),
         descriptions: [dartEditor],
       );
       addTearDown(values.dispose);

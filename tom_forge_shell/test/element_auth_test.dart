@@ -118,9 +118,9 @@ ForgeEditorType _type(String id) => ForgeEditorType(
   create: (request) => _TypeEditor(request.uri, id),
 );
 
-/// The application mounts the shell under `shell`, the views' module under
-/// `docs` and constructs its editor types under `docEditors` (each type is
-/// graded where it was constructed).
+/// The shell's module is constructed under its package's name, the views'
+/// module under `docs`, and the editor types under `docEditors` (each type
+/// is graded where it was constructed).
 const _grades = {
   'docs.views.secretsView': TomAuthState.none,
   'docs.views.historyView': TomAuthState.disabled,
@@ -129,7 +129,7 @@ const _grades = {
   'docEditors.editors.rawEditor': TomAuthState.disabled,
   'docEditors.editors.previewEditor': TomAuthState.read,
   // Plain text takes every text file; out of the way here.
-  'shell.editors.plaintextEditor': TomAuthState.none,
+  'tom_forge_shell.editors.plaintextEditor': TomAuthState.none,
 };
 
 const _refused = 'You are not permitted to open "report.doc".';
@@ -139,7 +139,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    installTexts(PackageTexts.load('tom_forge_shell').mountedAt('shell'));
+    installTexts(PackageTexts.load('tom_forge_shell').mountedAt());
     shell = DefaultShellApi.withDefaults(
       fileSystemSeed: const {'/report.doc': 'text'},
       appName: 'Graded elements',
@@ -152,7 +152,9 @@ void main() {
         ],
       ),
     );
-    shell.registerModule(runInScopePath('shell', TomForgeShellModule.new));
+    shell.registerModule(
+      runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+    );
     shell.registerModule(runInScopePath('docs', _ViewsModule.new));
   });
   tearDown(() {
@@ -260,7 +262,7 @@ void main() {
         MaterialApp(
           // Below the shell's scope, as the scaffold shows it.
           home: ForgeShellScope(
-            textScope: runInScopePath('shell', ForgeTextScope.new),
+            textScope: runInScopePath('tom_forge_shell', ForgeTextScope.new),
             child: ForgeOpenWithDialog(
               uri: Uri.file('/report.doc'),
               choices: [
@@ -309,7 +311,7 @@ void main() {
       () async {
         await withAuthGrades(
           const {
-            'shell.editors.*': TomAuthState.none,
+            'tom_forge_shell.editors.*': TomAuthState.none,
             'docEditors.editors.*': TomAuthState.none,
           },
           () async {
@@ -382,8 +384,8 @@ void main() {
     ) async {
       await withAuthGrades(
         const {
-          'shell.chrome.menuBarPanel': TomAuthState.none,
-          'shell.chrome.statusBarPanel': TomAuthState.disabled,
+          'tom_forge_shell.chrome.menuBarPanel': TomAuthState.none,
+          'tom_forge_shell.chrome.statusBarPanel': TomAuthState.disabled,
         },
         () async {
           await pump(tester);
@@ -401,7 +403,7 @@ void main() {
 
     testWidgets('a side panel of grade read narrows its views', (tester) async {
       await withAuthGrades(
-        const {'shell.chrome.leftPanel': TomAuthState.read},
+        const {'tom_forge_shell.chrome.leftPanel': TomAuthState.read},
         () async {
           shell.applications.add(
             ForgeApplication(
@@ -419,7 +421,7 @@ void main() {
 
     testWidgets('a side panel of grade none is not shown', (tester) async {
       await withAuthGrades(
-        const {'shell.chrome.leftPanel': TomAuthState.none},
+        const {'tom_forge_shell.chrome.leftPanel': TomAuthState.none},
         () async {
           shell.applications.add(
             ForgeApplication(
@@ -442,7 +444,7 @@ void main() {
 
     testWidgets('the tool bar of grade none is not built', (tester) async {
       await withAuthGrades(
-        const {'shell.chrome.actionBarPanel': TomAuthState.none},
+        const {'tom_forge_shell.chrome.actionBarPanel': TomAuthState.none},
         () async {
           await pump(tester);
           expect(find.byType(ForgeKitActionBar), findsNothing);
@@ -452,7 +454,7 @@ void main() {
 
     testWidgets('read leaves the menu bar shown and inert', (tester) async {
       await withAuthGrades(
-        const {'shell.chrome.menuBarPanel': TomAuthState.read},
+        const {'tom_forge_shell.chrome.menuBarPanel': TomAuthState.read},
         () async {
           await pump(tester);
           final bar = find.byType(ForgeMenuBar);

@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tom_forge_core/tom_forge_core.dart' show ForgePanelLocation;
 import 'package:tom_forge_shell/tom_forge_shell.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// A view showing its title.
 class _View extends ForgeView {
@@ -158,7 +159,9 @@ void main() {
   testWidgets('a panel shell with no views starts', (tester) async {
     await _largeSurface(tester);
     final shell = _shell();
-    shell.registerModule(TomForgeShellModule());
+    shell.registerModule(
+      runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+    );
 
     expect(forgeContributedViews(shell.modules), isEmpty);
     // No quick open, no command palette, no terminal placement either.
@@ -197,7 +200,9 @@ void main() {
       'and makes the terminal tab from its placement', (tester) async {
     await _largeSurface(tester);
     final shell = _shell();
-    shell.registerModule(TomForgeShellModule());
+    shell.registerModule(
+      runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+    );
     final overlay = _OverlayModule();
     shell.registerModule(overlay);
 
@@ -240,7 +245,9 @@ void main() {
       'hints', (tester) async {
     await _largeSurface(tester);
     final shell = _shell();
-    shell.registerModule(TomForgeShellModule());
+    shell.registerModule(
+      runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+    );
 
     final files = _View('Files', Icons.folder);
     final history = _View('History', Icons.history);

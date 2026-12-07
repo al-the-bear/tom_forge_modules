@@ -109,6 +109,13 @@ ForgeAction _action(String id, String label, List<String> ran) => ForgeAction(
   ),
 );
 
+/// The package's name: the scope its tests construct the module in.
+const _package = 'tom_forge_command_palette';
+
+/// The module, constructed in the package's scope.
+ForgeCommandPaletteModule _module() =>
+    runInScopePath(_package, forgeCommandPaletteModule);
+
 void main() {
   late DefaultKitApi api;
 
@@ -120,7 +127,7 @@ void main() {
 
   test('the module contributes the palette for the all and actions modes, '
       'below quick open', () {
-    api.registerModule(forgeCommandPaletteModule());
+    api.registerModule(_module());
     expect(
       forgeQuickOpenBuilderFor(api.modules, ForgeQuickOpenMode.all),
       isNotNull,
@@ -163,7 +170,7 @@ void main() {
     api.registerModule(
       _ActionModule(_action('test.module', 'Module Thing', ran)),
     );
-    api.registerModule(forgeCommandPaletteModule());
+    api.registerModule(_module());
     final builder = forgeQuickOpenBuilderFor(
       api.modules,
       ForgeQuickOpenMode.all,
@@ -230,7 +237,7 @@ void main() {
     api.registerModule(
       runInScopePath('right', () => _OtherActionModule(titled('test.right'))),
     );
-    api.registerModule(forgeCommandPaletteModule());
+    api.registerModule(_module());
     final builder = forgeQuickOpenBuilderFor(
       api.modules,
       ForgeQuickOpenMode.actions,
@@ -279,7 +286,7 @@ void main() {
     api.registerModule(
       runInScopePath('files', () => _ActionModule(graded('print'))),
     );
-    api.registerModule(forgeCommandPaletteModule());
+    api.registerModule(_module());
     forgeNotPermittedTooltipText = () => 'Not permitted';
     addTearDown(() => forgeNotPermittedTooltipText = null);
     var dismissed = 0;
@@ -339,49 +346,51 @@ void main() {
     expect(dismissed, 1);
   });
 
-  testWidgets('mounted under a nested scope: its texts there; its own '
-      'commands graded: close none, left panel disabled, right panel read', (
+  /// The palette in the actions mode, as quick open shows it.
+  Widget paletteOf(DefaultKitApi api) => MaterialApp(
+    home: Scaffold(
+      body: forgeQuickOpenBuilderFor(api.modules, ForgeQuickOpenMode.actions)!(
+        null,
+        ForgeQuickOpenRequest(
+          api: api,
+          mode: ForgeQuickOpenMode.actions,
+          onDismiss: () {},
+          searchController: TextEditingController(),
+          searchFocusNode: FocusNode(),
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('mounted by a host under a nested scope: its texts there', (
     tester,
   ) async {
-    installTexts(
-      PackageTexts.load(
-        'tom_forge_command_palette',
-      ).mountedAt('workbench.palette'),
-    );
+    installTexts(PackageTexts.load(_package).mountedAt('workbench.palette'));
     final module = runInScopePath(
       'workbench.palette',
       forgeCommandPaletteModule,
     );
     api.registerModule(module);
     expect(module.displayName, 'Command Palette');
-    final builder = forgeQuickOpenBuilderFor(
-      api.modules,
-      ForgeQuickOpenMode.actions,
-    )!;
+    await tester.pumpWidget(paletteOf(api));
+    await tester.pumpAndSettle();
+    expect(find.text('Close Command Palette'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'zzz-nothing');
+    await tester.pumpAndSettle();
+    expect(find.text('No commands found'), findsOneWidget);
+  });
+
+  testWidgets('its own commands graded under its scope: close none, left '
+      'panel disabled, right panel read', (tester) async {
+    api.registerModule(_module());
     await withAuthGrades(
       const {
-        'workbench.palette.commands.closePaletteAction': TomAuthState.none,
-        'workbench.palette.commands.toggleLeftPanelAction':
-            TomAuthState.disabled,
-        'workbench.palette.commands.toggleRightPanelAction': TomAuthState.read,
+        '$_package.commands.closePaletteAction': TomAuthState.none,
+        '$_package.commands.toggleLeftPanelAction': TomAuthState.disabled,
+        '$_package.commands.toggleRightPanelAction': TomAuthState.read,
       },
       () async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: builder(
-                null,
-                ForgeQuickOpenRequest(
-                  api: api,
-                  mode: ForgeQuickOpenMode.actions,
-                  onDismiss: () {},
-                  searchController: TextEditingController(),
-                  searchFocusNode: FocusNode(),
-                ),
-              ),
-            ),
-          ),
-        );
+        await tester.pumpWidget(paletteOf(api));
         await tester.pumpAndSettle();
         expect(find.text('Close Command Palette'), findsNothing);
         for (final id in ['view.toggleLeftPanel', 'view.toggleRightPanel']) {
@@ -389,9 +398,6 @@ void main() {
           expect(row, findsOneWidget, reason: id);
           expect(tester.widget<InkWell>(row).onTap, isNull, reason: id);
         }
-        await tester.enterText(find.byType(TextField), 'zzz-nothing');
-        await tester.pumpAndSettle();
-        expect(find.text('No commands found'), findsOneWidget);
       },
     );
   });

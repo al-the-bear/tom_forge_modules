@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tom_configuration_ui/tom_configuration_ui.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 const _wrapSetting = ForgeBoolSetting(
   id: 'wrap',
@@ -128,7 +129,9 @@ Future<DefaultShellApi> _openSettings(
     navigatorKey: GlobalKey<NavigatorState>(),
     stateStore: store,
   );
-  shell.registerModule(TomForgeShellModule());
+  shell.registerModule(
+    runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+  );
   if (described) shell.registerModule(module ?? _DescribedModule());
   shell.applications.add(
     ForgeApplication(

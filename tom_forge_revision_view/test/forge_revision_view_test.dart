@@ -90,6 +90,10 @@ class _Restorer implements ForgeRevisionRestorer {
   }
 }
 
+/// The package's name: the scope its tests construct the module and the
+/// view in.
+const _package = 'tom_forge_revision_view';
+
 void main() {
   final file = Uri.file('/w/notes.txt');
   late _Host host;
@@ -106,7 +110,7 @@ void main() {
       stateStore: ForgeMemoryStateStore(),
     );
     host.state = api.state;
-    module = forgeRevisionViewModule();
+    module = runInScopePath(_package, forgeRevisionViewModule);
     api.registerModule(module);
   });
 
@@ -114,6 +118,21 @@ void main() {
 
   Widget hostOf(ForgeView view) => MaterialApp(
     home: Scaffold(body: Builder(builder: view.buildMain)),
+  );
+
+  /// A view with [restorer], constructed in [scopePath] (default: the
+  /// package's scope).
+  ForgeRevisionView viewWith(
+    _Restorer restorer, [
+    String scopePath = _package,
+  ]) => runInScopePath(
+    scopePath,
+    () => ForgeRevisionView(
+      workspaceState: api.workspaceState,
+      systemState: api.state,
+      openFile: (uri) => api.openFile(uri),
+      restorer: restorer,
+    ),
   );
 
   test('the module contributes the view with its placement hint', () {
@@ -163,12 +182,7 @@ void main() {
     tester,
   ) async {
     final restorer = _Restorer();
-    final view = ForgeRevisionView(
-      workspaceState: api.workspaceState,
-      systemState: api.state,
-      openFile: (uri) => api.openFile(uri),
-      restorer: restorer,
-    );
+    final view = viewWith(restorer);
     late String revision;
     await tester.runAsync(() async {
       await api.workspaceState.initialize(fileSystem);
@@ -187,22 +201,21 @@ void main() {
     expect(restorer.restored, [(file, revision)]);
   });
 
-  testWidgets('mounted under a nested scope: its texts and grades there; '
-      'the restore button none, the delete entry disabled, the restore '
-      'entry read', (tester) async {
-    installTexts(
-      PackageTexts.load('tom_forge_revision_view').mountedAt('workbench.revs'),
-    );
-    final restorer = _Restorer();
-    final scoped = runInScopePath('workbench.revs', ForgeTextScope.new);
-    final view = ForgeRevisionView(
-      workspaceState: api.workspaceState,
-      systemState: api.state,
-      openFile: (uri) => api.openFile(uri),
-      restorer: restorer,
-      textScope: scoped,
-    );
+  testWidgets('mounted by a host under a nested scope: its texts there', (
+    tester,
+  ) async {
+    installTexts(PackageTexts.load(_package).mountedAt('workbench.revs'));
+    final view = viewWith(_Restorer(), 'workbench.revs');
     expect(view.title.value, 'Revisions');
+    await tester.pumpWidget(hostOf(view));
+    await tester.pumpAndSettle();
+    expect(find.text('No file selected'), findsOneWidget);
+  });
+
+  testWidgets('graded under its scope: the restore button none, the delete '
+      'entry disabled, the restore entry read', (tester) async {
+    final restorer = _Restorer();
+    final view = viewWith(restorer);
     await tester.runAsync(() async {
       await api.workspaceState.initialize(fileSystem);
       await api.workspaceState.createRevision(file, 'before\n');
@@ -210,9 +223,9 @@ void main() {
     });
     await withAuthGrades(
       const {
-        'workbench.revs.revisions.restoreIconButton': TomAuthState.none,
-        'workbench.revs.revisions.deleteMenuItem': TomAuthState.disabled,
-        'workbench.revs.revisions.restoreMenuItem': TomAuthState.read,
+        '$_package.revisions.restoreIconButton': TomAuthState.none,
+        '$_package.revisions.deleteMenuItem': TomAuthState.disabled,
+        '$_package.revisions.restoreMenuItem': TomAuthState.read,
       },
       () async {
         await tester.pumpWidget(hostOf(view));

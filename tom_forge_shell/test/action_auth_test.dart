@@ -69,12 +69,12 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    // The application mounts the shell under `shell` and the module under
-    // `tools`; the shell's texts are its own resource file.
+    // The shell's module is constructed under its package's name, the
+    // module under `tools`; the shell's texts are its own resource file.
     shellTexts = PackageTexts.load('tom_forge_shell');
     installTexts(
       mergeTexts([
-        shellTexts.mountedAt('shell'),
+        shellTexts.mountedAt(),
         {
           'tools': {
             'actions': {
@@ -110,7 +110,9 @@ void main() {
       navigatorKey: GlobalKey<NavigatorState>(),
       stateStore: ForgeMemoryStateStore(),
     );
-    shell.registerModule(runInScopePath('shell', TomForgeShellModule.new));
+    shell.registerModule(
+      runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+    );
     shell.registerModule(runInScopePath('tools', () => _Module(ran)));
     shell.shortcuts.registerMenu(
       ForgeShortcutMenu(

@@ -67,6 +67,15 @@ class _NavigatingApi extends DefaultKitApi implements ForgeFileNavigator {
       positions.add((uri, line, column));
 }
 
+/// The package's name: the scope its tests construct the module in.
+const _package = 'tom_forge_search_view';
+
+/// The module, constructed in the package's scope.
+ForgeSearchViewModule _module({String? workspaceRoot}) => runInScopePath(
+  _package,
+  () => forgeSearchViewModule(workspaceRoot: workspaceRoot),
+);
+
 final _uri = Uri.file('/w/lib/a.dart');
 
 TomMemoryFileSystem _files() => TomMemoryFileSystem(
@@ -102,7 +111,7 @@ void main() {
   test('the module contributes the view with its placement hint', () {
     final api = DefaultKitApi(editorHost: _Host(), fileSystem: _files());
     addTearDown(api.dispose);
-    final module = forgeSearchViewModule();
+    final module = _module();
     api.registerModule(module);
 
     final contributed = forgeContributedViews(api.modules);
@@ -126,7 +135,7 @@ void main() {
     final host = _Host();
     final api = DefaultKitApi(editorHost: host, fileSystem: _files());
     addTearDown(api.dispose);
-    final module = forgeSearchViewModule(workspaceRoot: '/w');
+    final module = _module(workspaceRoot: '/w');
     api.registerModule(module);
 
     await _search(tester, module.view!, 'greet');
@@ -149,7 +158,7 @@ void main() {
       state: state,
     );
     addTearDown(api.dispose);
-    final module = forgeSearchViewModule();
+    final module = _module();
     api.registerModule(module);
     expect(module.view!.workspaceRoot, '/w');
 
@@ -164,23 +173,36 @@ void main() {
     expect(host.opened, isEmpty);
   });
 
-  testWidgets('mounted under a nested scope: its texts and grades there; the '
-      'match-case toggle none, the whole-word toggle disabled, the query '
-      'field read', (tester) async {
-    installTexts(
-      PackageTexts.load('tom_forge_search_view').mountedAt('workbench.find'),
-    );
+  testWidgets('mounted by a host under a nested scope: its texts there', (
+    tester,
+  ) async {
+    installTexts(PackageTexts.load(_package).mountedAt('workbench.find'));
     final api = DefaultKitApi(editorHost: _Host(), fileSystem: _files());
     addTearDown(api.dispose);
     final module = runInScopePath('workbench.find', forgeSearchViewModule);
     api.registerModule(module);
     expect(module.displayName, 'Search');
     expect(module.view!.title.value, 'Search');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: Builder(builder: module.view!.buildMain)),
+      ),
+    );
+    expect(find.text('Type to search'), findsOneWidget);
+    expect(find.byTooltip('Match Whole Word'), findsOneWidget);
+  });
+
+  testWidgets('graded under its scope: the match-case toggle none, the '
+      'whole-word toggle disabled, the query field read', (tester) async {
+    final api = DefaultKitApi(editorHost: _Host(), fileSystem: _files());
+    addTearDown(api.dispose);
+    final module = _module();
+    api.registerModule(module);
     await withAuthGrades(
       const {
-        'workbench.find.search.matchCaseIconButton': TomAuthState.none,
-        'workbench.find.search.matchWordIconButton': TomAuthState.disabled,
-        'workbench.find.search.querySearchField': TomAuthState.read,
+        '$_package.search.matchCaseIconButton': TomAuthState.none,
+        '$_package.search.matchWordIconButton': TomAuthState.disabled,
+        '$_package.search.querySearchField': TomAuthState.read,
       },
       () async {
         await tester.pumpWidget(

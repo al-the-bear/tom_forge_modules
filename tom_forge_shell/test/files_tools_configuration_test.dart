@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tom_configuration_ui/tom_configuration_ui.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 typedef _F = ForgeFileTypesConfiguration;
 typedef _T = ForgeExternalToolsConfiguration;
@@ -119,7 +120,9 @@ Future<DefaultShellApi> _openShell(
     navigatorKey: GlobalKey<NavigatorState>(),
     stateStore: store,
   );
-  shell.registerModule(TomForgeShellModule());
+  shell.registerModule(
+    runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+  );
   if (tool != null) shell.registerModule(_ToolModule(tool));
   shell.applications.add(
     ForgeApplication(
@@ -257,16 +260,33 @@ void main() {
     );
     final missing = await detector.check(context, '', setting.hints);
     expect(missing.level, ForgeStatusLevel.error);
-    // Worded by the shell's resource file (installed at the root scope).
-    expect(ForgeTextScope.root.resolve(missing.message!), 'Not found');
+    // Worded by the shell's resource file, under its package's name.
+    expect(
+      runInScopePath(
+        'tom_forge_shell',
+        ForgeTextScope.new,
+      ).resolve(missing.message!),
+      'Not found',
+    );
     expect(missing.reason, 'not found', reason: 'the copy\'s own reason');
     final detected = await detector.detect(context, setting.hints);
     expect(detected.single.version, '2.0');
 
+    // The help panel is built inside a tile, below the text scope the tile
+    // puts there (the shell's, for the shell's own descriptions).
+    BuildContext tileContext() => tester.element(
+      find
+          .descendant(
+            of: find.byWidgetPredicate((w) => w is ForgeConfigurationTile),
+            matching: find.byType(Builder),
+          )
+          .first,
+    );
+
     // The help panel: the tool's own help for the copy last checked.
     final help = _T.buildHelpPanel(
       [tool],
-      tester.element(find.byType(ForgeConfigurationScope).first),
+      tileContext(),
       _T.helpPanelOf(tool),
       () {},
     );
@@ -280,7 +300,7 @@ void main() {
         .check(context, '', setting.hints);
     final download = _T.buildHelpPanel(
       [plain],
-      tester.element(find.byType(ForgeConfigurationScope).first),
+      tileContext(),
       _T.helpPanelOf(plain),
       () {},
     );

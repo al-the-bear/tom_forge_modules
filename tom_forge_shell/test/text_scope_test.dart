@@ -98,11 +98,11 @@ Map<String, dynamic> _texts(String side) => {
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    // The shell's own texts (its module is constructed at the root scope
-    // here) and the two modules' wordings.
+    // The shell's own texts (its module is constructed under its
+    // package's name) and the two modules' wordings.
     installTexts(
       mergeTexts([
-        PackageTexts.load('tom_forge_shell').mountedAt(''),
+        PackageTexts.load('tom_forge_shell').mountedAt(),
         {'left': _texts('left'), 'right': _texts('right')},
       ]),
     );
@@ -119,7 +119,9 @@ void main() {
       navigatorKey: GlobalKey<NavigatorState>(),
       stateStore: ForgeMemoryStateStore(),
     );
-    shell.registerModule(TomForgeShellModule());
+    shell.registerModule(
+      runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+    );
     shell.registerModule(runInScopePath('left', () => _Module('left')));
     shell.registerModule(runInScopePath('right', () => _OtherModule('right')));
     shell.applications.add(

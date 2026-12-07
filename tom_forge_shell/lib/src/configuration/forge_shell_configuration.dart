@@ -632,10 +632,16 @@ Map<String, ForgeTextScope> forgeShellDescriptionTextScopes(
 /// [forgeEditorTypeTextScopes]), the shell's bindings
 /// ([forgeShellSettingBindings]) and [hooks] (default: the shell's own), not
 /// loaded yet.
+///
+/// The shell's own descriptions are read under [shellTextScope], the scope
+/// the application mounts `tom_forge_shell` under; without it, under
+/// [shell]'s ([forgeShellTextScopeOf]), the root scope when there is no
+/// shell.
 ForgeConfigurationValues forgeShellConfigurationValues(
   ForgePreferencesService preferences, {
   ForgeConfigManager? config,
   ForgeKitApi? shell,
+  ForgeTextScope? shellTextScope,
   Iterable<ForgeConfigurationDescription> descriptions = const [],
   Iterable<ForgeKitEditorType> editorTypes = const [],
   ForgeSettingHooks? hooks,
@@ -647,9 +653,10 @@ ForgeConfigurationValues forgeShellConfigurationValues(
     if (shell != null) ...forgeConfigurationTextScopesOf(shell),
     ...forgeEditorTypeTextScopes(editorTypes),
     ...forgeShellDescriptionTextScopes(
-      forgeShellTextScopeOf(
-        shell is DefaultShellApi ? shell.modules.allModules : const [],
-      ),
+      shellTextScope ??
+          forgeShellTextScopeOf(
+            shell is DefaultShellApi ? shell.modules.allModules : const [],
+          ),
     ),
   },
   descriptions: [

@@ -1,9 +1,8 @@
 // Every test of the shell runs on the shell's own texts
 // (lib/resources/tom_forge_shell_en.json), as the workspace guideline
-// i18n.md section 7 asks: installed before each test under the two scopes
-// the tests construct the shell's module in — the root scope (a module
-// constructed as it is) and `shell` (a module mounted as an application
-// mounts it). A test that installs texts of its own replaces them for
+// i18n.md section 7 asks: installed before each test under the package's
+// name, the scope the tests construct the shell's module in (Forge's i18n
+// page, Tests). A test that installs texts of its own replaces them for
 // itself.
 import 'dart:async';
 
@@ -19,13 +18,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     packageRoot: '../tom_forge_plain_text_editor',
   );
   setUp(
-    () => installTexts(
-      mergeTexts([
-        texts.mountedAt(''),
-        texts.mountedAt('shell'),
-        plainText.mountedAt(),
-      ]),
-    ),
+    () => installTexts(mergeTexts([texts.mountedAt(), plainText.mountedAt()])),
   );
   tearDown(clearTexts);
   await testMain();

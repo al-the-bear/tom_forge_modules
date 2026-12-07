@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_shell/tom_forge_shell.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 class _TypeEditor extends ForgeEditor implements ForgeEditorOfType {
   _TypeEditor(this.uri, this.editorTypeId);
@@ -104,7 +105,9 @@ void main() {
     );
     final preferences = ForgePreferencesService.forStore(store);
     await preferences.load();
-    shell.registerModule(TomForgeShellModule());
+    shell.registerModule(
+      runInScopePath('tom_forge_shell', TomForgeShellModule.new),
+    );
     final module = _KitModule();
     shell.registerModule(module);
     final picker = shell.editorPicker;

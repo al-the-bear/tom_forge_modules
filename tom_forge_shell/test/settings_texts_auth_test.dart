@@ -21,11 +21,12 @@ void main() {
     addTearDown(tester.view.reset);
     final prefs = ForgePreferencesService(stateStore: ForgeMemoryStateStore());
     await tester.runAsync(prefs.load);
-    // Without a shell the shell's descriptions are read at the root scope,
-    // where flutter_test_config installs the shell's texts too.
+    // Without a shell, the shell's descriptions are read under the scope
+    // given: its package's name, where flutter_test_config installs them.
     values = forgeShellConfigurationValues(
       prefs,
       config: DefaultConfigManager(),
+      shellTextScope: runInScopePath('tom_forge_shell', ForgeTextScope.new),
     );
     addTearDown(values.dispose);
     await tester.runAsync(values.load);
@@ -65,12 +66,13 @@ void main() {
       'out with its settings', (tester) async {
     await withAuthGrades(
       const {
-        'configuration.forgeShellPanel.highContrastSwitch': TomAuthState.none,
-        'configuration.forgeShellPanel.reduceMotionSwitch':
+        'tom_forge_shell.configuration.forgeShellPanel.highContrastSwitch':
+            TomAuthState.none,
+        'tom_forge_shell.configuration.forgeShellPanel.reduceMotionSwitch':
             TomAuthState.disabled,
-        'configuration.forgeShellPanel.searchUseGitIgnoreSwitch':
+        'tom_forge_shell.configuration.forgeShellPanel.searchUseGitIgnoreSwitch':
             TomAuthState.read,
-        'configuration.forgeShellPanel.shellSection.autoSaveSection':
+        'tom_forge_shell.configuration.forgeShellPanel.shellSection.autoSaveSection':
             TomAuthState.none,
       },
       () async {

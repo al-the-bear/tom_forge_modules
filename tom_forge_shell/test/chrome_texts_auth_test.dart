@@ -17,7 +17,7 @@ void main() {
   /// The shell with its module constructed in [scopePath], in a scaffold.
   Future<DefaultShellApi> pumpShell(
     WidgetTester tester, {
-    String scopePath = 'shell',
+    String scopePath = 'tom_forge_shell',
   }) async {
     await tester.binding.setSurfaceSize(const Size(1600, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -65,7 +65,9 @@ void main() {
 
   testWidgets('a header button of grade none is not built', (tester) async {
     await withAuthGrades(
-      const {'shell.header.resetPanelSizesIconButton': TomAuthState.none},
+      const {
+        'tom_forge_shell.header.resetPanelSizesIconButton': TomAuthState.none,
+      },
       () async {
         await pumpShell(tester);
         expect(find.byTooltip('Reset Panel Sizes'), findsNothing);
@@ -77,7 +79,8 @@ void main() {
   testWidgets('a header button of grade disabled takes no tap', (tester) async {
     await withAuthGrades(
       const {
-        'shell.header.resetPanelLocationsIconButton': TomAuthState.disabled,
+        'tom_forge_shell.header.resetPanelLocationsIconButton':
+            TomAuthState.disabled,
       },
       () async {
         await pumpShell(tester);
@@ -99,8 +102,8 @@ void main() {
       'under the not-permitted tooltip', (tester) async {
     await withAuthGrades(
       const {
-        'shell.menu.file.saveAllMenuItem': TomAuthState.none,
-        'shell.menu.file.saveMenuItem': TomAuthState.read,
+        'tom_forge_shell.menu.file.saveAllMenuItem': TomAuthState.none,
+        'tom_forge_shell.menu.file.saveMenuItem': TomAuthState.read,
       },
       () async {
         await pumpShell(tester);
