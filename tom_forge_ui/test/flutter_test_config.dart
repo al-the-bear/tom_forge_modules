@@ -43,47 +43,30 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     Uri.parse('${defaultComparator.basedir}flutter_test_config.dart'),
     tolerance: _goldenTolerance,
   );
-  // The texts of the shell, the views and the code editor adapters, which
-  // the suites show. The shell's and the views':
-  // installed before every test at the root scope (a module constructed as
-  // it is; merged section by section) and under the scope each is mounted
-  // with (as forgeDesktopViewModules constructs them).
-  Map<String, dynamic> textsOf(String package) =>
-      (jsonDecode(
-                File(
-                  '../$package/lib/resources/${package}_en.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>)[package]
+  // The umbrella's assembled texts (buildkit :tom-resources, from the mounts
+  // in buildkit.yaml): every package under the scope forgeDesktopComponents
+  // and forgeDesktopViewModules construct it in. The shell's and the views'
+  // are also installed at the root scope, for a suite that constructs a
+  // module as it is (merged section by section; the shell's last, so its
+  // texts win where two packages name the same element, each package's
+  // `module.nameText`).
+  final assembled =
+      jsonDecode(
+            File('assets/resources/tom_forge_ui_en.json').readAsStringSync(),
+          )
           as Map<String, dynamic>;
-  // The shell's last, so its texts win where two packages name the same
-  // element at the root (each package's `module.nameText`).
-  final mounted = {
-    'search': textsOf('tom_forge_search_view'),
-    'outline': textsOf('tom_forge_outline_view'),
-    'revisions': textsOf('tom_forge_revision_view'),
-    'quickOpen': textsOf('tom_forge_quick_open'),
-    'commandPalette': textsOf('tom_forge_command_palette'),
-    'shell': textsOf('tom_forge_shell'),
-  };
-  final atRoot = mounted.values.fold(<String, dynamic>{}, _merged);
-  // The code editor adapters' and the plain-text editor's texts under their
-  // packages' names, where forgeDesktopComponents makes the editor types and
-  // the shell its text editors.
-  final adapters = {
-    for (final package in const [
-      'tom_forge_md_editor',
-      'tom_forge_dart_editor',
-      'tom_forge_yaml_editor',
-      'tom_forge_plain_text_editor',
-      'tom_forge_terminal',
-      'tom_terminal_view',
-    ])
-      package: textsOf(package),
-  };
-  setUp(
-    () => forgeInstallTexts({..._merged(atRoot, mounted), ...adapters}),
-  );
+  final atRoot =
+      const [
+            'search',
+            'outline',
+            'revisions',
+            'quickOpen',
+            'commandPalette',
+            'shell',
+          ]
+          .map((scope) => assembled[scope] as Map<String, dynamic>)
+          .fold(<String, dynamic>{}, _merged);
+  setUp(() => forgeInstallTexts(_merged(atRoot, assembled)));
   await testMain();
 }
 

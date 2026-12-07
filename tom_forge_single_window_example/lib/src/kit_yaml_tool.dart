@@ -51,8 +51,27 @@ const List<ForgeMenuLocation> kitMenuLocations = [
   ForgeMenuLocation.edit,
 ];
 
+/// The scope the example's own texts and authorization declarations are
+/// mounted under (`buildkit.yaml`), its package's name: [KitToolModule] is
+/// made in it, and the window reads its texts there.
+const String kitExampleScope = 'tom_forge_single_window_example';
+
+/// The scope of the YAML editor type the window opens files with: its
+/// package's name.
+const String kitYamlEditorScope = 'tom_forge_yaml_editor';
+
+/// The scope of the second copy of the YAML editor, which opens the sample
+/// file: the same package mounted a second time, under a nested scope, with
+/// its title overridden (`lib/resources/overrides_en.json`).
+const String kitSampleEditorScope = 'sample.tom_forge_yaml_editor';
+
 /// The example's own module: it places Save in the File menu and the
 /// standard editing actions in the Edit menu, with their keys.
+///
+/// Its texts are the package's (`lib/resources/
+/// tom_forge_single_window_example_en.json`), read under the scope it is
+/// made in ([kitExampleScope]); the standard editing actions keep the
+/// labels of `tom_editors_shared`.
 ///
 /// The standard editing actions keep their ids, so the kit routes them to
 /// the active editor (`DefaultKitApi.executeAction`); the module only says
@@ -64,7 +83,7 @@ class KitToolModule extends ForgeKitModule {
   ForgeKitApi? _api;
 
   @override
-  String get displayName => 'Single-window YAML tool';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) => _api = api;
@@ -82,7 +101,9 @@ class KitToolModule extends ForgeKitModule {
   late final List<ForgeAction> actions = [
     ForgeAction(
       id: kitSaveActionId,
-      label: 'Save',
+      // Read and graded under the module's scope: the kit binds the title
+      // when it registers the action.
+      title: ForgeText.id('actions.saveAction.label'),
       icon: Icons.save_outlined,
       menu: ForgeMenuLocation.file,
       execute: (_) async {
@@ -153,22 +174,40 @@ class KitToolModule extends ForgeKitModule {
 /// The single-window YAML tool: a [DefaultKitApi] over [fileSystem] with
 /// the example's [SingleWindowEditorHost] (the YAML editor type,
 /// `forgeYamlEditorType()`) and its [KitToolModule]. No panel shell.
+///
+/// Every component is made in the scope its texts are mounted under: the
+/// module in [kitExampleScope], the YAML editor type in
+/// [kitYamlEditorScope], and a second copy of it, which opens the sample
+/// file ([sampleUri]), in the nested [kitSampleEditorScope].
 class KitYamlTool {
-  KitYamlTool._(this.api, this.host, this.module);
+  KitYamlTool._(
+    this.api,
+    this.host,
+    this.module,
+    this.yamlType,
+    this.sampleType,
+    this.sampleUri,
+  );
 
   /// Composes the tool over [fileSystem].
   ///
   /// [stateStore] keeps the kit's preferences (default: the platform's
   /// shared preferences); a test gives a [ForgeMemoryStateStore].
   /// [clipboard] is the kit's clipboard (default: the system's).
+  /// [sampleUri] is the sample file, which opens in the sample copy of the
+  /// YAML editor; null when the window shows a file the command line named.
   factory KitYamlTool.compose({
     required TomFileSystem fileSystem,
     ForgeStateStore? stateStore,
     ForgeClipboard? clipboard,
+    Uri? sampleUri,
   }) {
-    // The YAML editor type in the scope of its package's name.
-    final yamlType = forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType);
-    final host = SingleWindowEditorHost(editorTypes: [yamlType]);
+    final yamlType = forgeInScope(kitYamlEditorScope, forgeYamlEditorType);
+    final sampleType = forgeInScope(kitSampleEditorScope, forgeYamlEditorType);
+    final host = SingleWindowEditorHost(
+      editorTypes: [yamlType],
+      typeFor: (uri) => uri == sampleUri ? sampleType : null,
+    );
     final api = DefaultKitApi(
       editorHost: host,
       fileSystem: fileSystem,
@@ -177,11 +216,31 @@ class KitYamlTool {
       editorTypes: [yamlType],
     );
     host.attach(api);
-    final module = KitToolModule();
+    final module = forgeInScope(kitExampleScope, KitToolModule.new);
     api.registerModule(module);
     installForgeStandardEditingActions(api);
-    return KitYamlTool._(api, host, module);
+    // The window draws the actions without the shell: its tooltip for an
+    // action the user may not run is the example's.
+    // (forgeNotPermittedTooltipId, written out for the coverage test.)
+    forgeNotPermittedTooltipText = () =>
+        module.textScope.text('actions.notPermittedTooltip.tooltip');
+    return KitYamlTool._(api, host, module, yamlType, sampleType, sampleUri);
   }
+
+  /// The YAML editor type the window opens files with.
+  final ForgeKitEditorType yamlType;
+
+  /// The sample copy of the YAML editor, which opens [sampleUri].
+  final ForgeKitEditorType sampleType;
+
+  /// The sample file; null when the window shows a file the command line
+  /// named.
+  final Uri? sampleUri;
+
+  /// The editor type [uri] opens with: [sampleType] for the sample file,
+  /// else [yamlType].
+  ForgeKitEditorType editorTypeFor(Uri uri) =>
+      uri == sampleUri ? sampleType : yamlType;
 
   /// The kit: the actions, the editor's state, the file system.
   final DefaultKitApi api;
@@ -204,6 +263,7 @@ class KitYamlTool {
   Future<void> restore() => api.restore();
 
   void dispose() {
+    forgeNotPermittedTooltipText = null;
     unawaited(api.flushed().whenComplete(api.dispose));
     host.dispose();
   }

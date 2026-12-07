@@ -1,0 +1,1550 @@
+{
+  "shell": {
+    "actions": {
+      "notPermittedTooltip": {
+        "tooltip": "You are not permitted to do this."
+      },
+      "commandPaletteAction": {
+        "label": "Command Palette"
+      },
+      "toggleLeftPanelAction": {
+        "label": "Toggle Left Panel"
+      },
+      "toggleRightPanelAction": {
+        "label": "Toggle Right Panel"
+      },
+      "toggleBottomPanelAction": {
+        "label": "Toggle Bottom Panel"
+      },
+      "focusSearchAction": {
+        "label": "Focus Search"
+      },
+      "focusPanel1Action": {
+        "label": "Focus Panel 1"
+      },
+      "focusPanel2Action": {
+        "label": "Focus Panel 2"
+      },
+      "focusPanel3Action": {
+        "label": "Focus Panel 3"
+      },
+      "focusPanel4Action": {
+        "label": "Focus Panel 4"
+      },
+      "saveAllAction": {
+        "label": "Save All"
+      },
+      "focusNextPanelAction": {
+        "label": "Focus Next Panel"
+      },
+      "focusPreviousPanelAction": {
+        "label": "Focus Previous Panel"
+      },
+      "goBackAction": {
+        "label": "Go Back"
+      },
+      "goForwardAction": {
+        "label": "Go Forward"
+      },
+      "closeApplicationAction": {
+        "label": "Close Application"
+      },
+      "quitAction": {
+        "label": "Quit"
+      },
+      "allEditorsAction": {
+        "label": "${action} (all editors)"
+      },
+      "findAction": {
+        "label": "Find"
+      },
+      "replaceAction": {
+        "label": "Replace"
+      },
+      "openSettingsAction": {
+        "label": "Open Settings"
+      },
+      "saveAction": {
+        "label": "Save"
+      },
+      "closeEditorAction": {
+        "label": "Close Editor"
+      },
+      "openFolderAction": {
+        "label": "Open Folder..."
+      },
+      "noActiveEditorMessage": {
+        "text": "No active editor for action \"${action}\""
+      },
+      "noEditorSupportsMessage": {
+        "text": "No editor supports action \"${action}\""
+      },
+      "editorDoesNotSupportMessage": {
+        "text": "${editor} doesn't support \"${action}\" action"
+      }
+    },
+    "editors": {
+      "notPermittedMessage": {
+        "text": "You are not permitted to open \"${name}\"."
+      },
+      "plaintextEditor": {
+        "title": "Plain Text Editor",
+        "description": "Basic text editing",
+        "choiceText": {
+          "label": "Plain text"
+        }
+      },
+      "openEditorText": {
+        "label": "Open with this editor"
+      }
+    },
+    "common": {
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "okButton": {
+        "label": "OK"
+      }
+    },
+    "openWith": {
+      "titleText": {
+        "label": "Open With"
+      },
+      "chooseText": {
+        "label": "Choose an editor to open \"${name}\""
+      }
+    },
+    "dropZones": {
+      "splitLeftText": {
+        "label": "Split Left"
+      },
+      "splitRightText": {
+        "label": "Split Right"
+      },
+      "addToTabBarText": {
+        "label": "Add to Tab Bar"
+      },
+      "dropHereText": {
+        "label": "Drop here"
+      },
+      "dropTabText": {
+        "label": "Drop a tab here"
+      }
+    },
+    "chords": {
+      "waitingText": {
+        "label": "was pressed. Waiting for second key..."
+      }
+    },
+    "shortcutMenu": {
+      "hintText": {
+        "label": "Press key or ESC to cancel"
+      }
+    },
+    "editorTabs": {
+      "tabsMessage": {
+        "text": "Editor tabs"
+      },
+      "activeTabMessage": {
+        "text": "Active editor tab"
+      },
+      "tabMessage": {
+        "text": "Editor tab"
+      },
+      "closeTooltip": {
+        "tooltip": "Close"
+      },
+      "closeMenuItem": {
+        "label": "Close"
+      },
+      "closeOthersMenuItem": {
+        "label": "Close Others"
+      },
+      "closeToRightMenuItem": {
+        "label": "Close to the Right"
+      },
+      "closeAllMenuItem": {
+        "label": "Close All"
+      },
+      "editActionBarMenuItem": {
+        "label": "Edit Action Bar..."
+      }
+    },
+    "panels": {
+      "deleteTabMenuItem": {
+        "label": "Delete Tab"
+      },
+      "addTabTooltip": {
+        "tooltip": "Add Tab"
+      },
+      "configurationTooltip": {
+        "tooltip": "Configuration"
+      },
+      "noTabsText": {
+        "label": "No tabs available"
+      },
+      "dropHereText": {
+        "label": "Drop here"
+      },
+      "dropEditorsText": {
+        "label": "Drop editors here"
+      },
+      "noConfigurationText": {
+        "label": "No configuration panel available"
+      },
+      "pinIconButton": {
+        "tooltip": "Pin"
+      },
+      "unpinIconButton": {
+        "tooltip": "Unpin"
+      },
+      "hideSectionIconButton": {
+        "tooltip": "Hide section"
+      },
+      "addTabIconButton": {
+        "tooltip": "Add Tab"
+      },
+      "dropPanelText": {
+        "label": "Drop panel here"
+      },
+      "tabCreation": {
+        "addTabDialog": {
+          "title": "Add Tab"
+        },
+        "nameField": {
+          "label": "Tab Name",
+          "hint": "Enter tab name"
+        },
+        "iconText": {
+          "label": "Icon"
+        },
+        "addButton": {
+          "label": "Add"
+        }
+      },
+      "newTerminalMenuItem": {
+        "label": "New Terminal"
+      }
+    },
+    "menu": {
+      "fileMenuItem": {
+        "label": "File"
+      },
+      "editMenuItem": {
+        "label": "Edit"
+      },
+      "viewMenuItem": {
+        "label": "View"
+      },
+      "goMenuItem": {
+        "label": "Go"
+      },
+      "toolsMenuItem": {
+        "label": "Tools"
+      },
+      "helpMenuItem": {
+        "label": "Help"
+      },
+      "file": {
+        "newFileMenuItem": {
+          "label": "New File"
+        },
+        "openFolderMenuItem": {
+          "label": "Open Folder..."
+        },
+        "saveMenuItem": {
+          "label": "Save"
+        },
+        "saveAllMenuItem": {
+          "label": "Save All"
+        },
+        "closeEditorMenuItem": {
+          "label": "Close Editor"
+        },
+        "settingsMenuItem": {
+          "label": "Settings..."
+        }
+      },
+      "edit": {
+        "undoMenuItem": {
+          "label": "Undo"
+        },
+        "redoMenuItem": {
+          "label": "Redo"
+        },
+        "cutMenuItem": {
+          "label": "Cut"
+        },
+        "copyMenuItem": {
+          "label": "Copy"
+        },
+        "pasteMenuItem": {
+          "label": "Paste"
+        },
+        "findMenuItem": {
+          "label": "Find"
+        },
+        "replaceMenuItem": {
+          "label": "Replace"
+        }
+      },
+      "view": {
+        "commandPaletteMenuItem": {
+          "label": "Command Palette..."
+        },
+        "toggleLeftPanelMenuItem": {
+          "label": "Toggle Left Panel"
+        },
+        "toggleRightPanelMenuItem": {
+          "label": "Toggle Right Panel"
+        },
+        "middlePanel1MenuItem": {
+          "label": "Middle Panel 1"
+        },
+        "middlePanel2MenuItem": {
+          "label": "Middle Panel 2"
+        },
+        "middlePanel3MenuItem": {
+          "label": "Middle Panel 3"
+        },
+        "middlePanel4MenuItem": {
+          "label": "Middle Panel 4"
+        },
+        "darkThemeMenuItem": {
+          "label": "Dark Theme"
+        },
+        "lightThemeMenuItem": {
+          "label": "Light Theme"
+        },
+        "systemThemeMenuItem": {
+          "label": "System Theme"
+        },
+        "highContrastMenuItem": {
+          "label": "High Contrast"
+        },
+        "appearanceText": {
+          "label": "Appearance"
+        }
+      },
+      "go": {
+        "goToFileMenuItem": {
+          "label": "Go to File..."
+        },
+        "goToSymbolMenuItem": {
+          "label": "Go to Symbol..."
+        },
+        "goToLineMenuItem": {
+          "label": "Go to Line..."
+        },
+        "backMenuItem": {
+          "label": "Back"
+        },
+        "forwardMenuItem": {
+          "label": "Forward"
+        }
+      },
+      "help": {
+        "welcomeMenuItem": {
+          "label": "Welcome"
+        },
+        "documentationMenuItem": {
+          "label": "Documentation"
+        },
+        "aboutMenuItem": {
+          "label": "About"
+        },
+        "aboutApplicationMenuItem": {
+          "label": "About Tom Forge"
+        }
+      },
+      "tools": {
+        "noToolsMenuItem": {
+          "label": "No Tools Available"
+        }
+      },
+      "names": {
+        "openFolderText": {
+          "label": "Open Folder"
+        },
+        "settingsText": {
+          "label": "Settings"
+        },
+        "goToSymbolText": {
+          "label": "Go to Symbol"
+        },
+        "goToLineText": {
+          "label": "Go to Line"
+        }
+      },
+      "unavailableMessage": {
+        "text": "${name} is currently unavailable"
+      },
+      "notImplementedMessage": {
+        "text": "${feature}: Not implemented yet"
+      },
+      "about": {
+        "aboutDialog": {
+          "title": "Tom Forge"
+        },
+        "descriptionText": {
+          "label": "Visual IDE Shell Framework\nVersion 0.1.0"
+        }
+      },
+      "applicationMenuItem": {
+        "label": "Forge"
+      }
+    },
+    "module": {
+      "nameText": {
+        "label": "Tom Forge Editors"
+      },
+      "configurationNameText": {
+        "label": "Shell configuration"
+      }
+    },
+    "applications": {
+      "close": {
+        "closeDialog": {
+          "title": "Close ${name}?"
+        },
+        "keepOpenButton": {
+          "label": "Keep open"
+        },
+        "closeAnywayButton": {
+          "label": "Close anyway"
+        }
+      },
+      "quit": {
+        "quitDialog": {
+          "title": "Quit while work is still open?"
+        },
+        "unsavedText": {
+          "label": "Unsaved: ${editors}"
+        },
+        "quitAnywayButton": {
+          "label": "Quit anyway"
+        }
+      },
+      "saveFailedMessage": {
+        "text": "The open applications could not be saved for the next start: ${reason}"
+      }
+    },
+    "files": {
+      "openFileDialog": {
+        "title": "Open File"
+      },
+      "saveFileDialog": {
+        "title": "Save File"
+      },
+      "openFolderDialog": {
+        "title": "Open Workspace Folder"
+      },
+      "openTimedOutMessage": {
+        "text": "Open timed out for \"${uri}\" (attempt ${attempt}/${attempts}). Retrying..."
+      },
+      "openRetriesFailedMessage": {
+        "text": "Open failed for \"${uri}\" after ${attempts} retries: ${reason}"
+      },
+      "openFailedMessage": {
+        "text": "Failed to open \"${uri}\": ${reason}"
+      },
+      "noEditorMessage": {
+        "text": "No editor registered for \".${extension}\" — opened as plain text"
+      }
+    },
+    "configuration": {
+      "loadFailedMessage": {
+        "text": "Configuration could not be loaded — using defaults. (${reason})"
+      },
+      "forgeShellPanel": {
+        "themeModeSelect": {
+          "label": "Theme",
+          "darkOption": {
+            "label": "Dark"
+          },
+          "lightOption": {
+            "label": "Light"
+          },
+          "systemOption": {
+            "label": "System"
+          }
+        },
+        "highContrastSwitch": {
+          "label": "High contrast"
+        },
+        "maxRecentWorkspacesField": {
+          "label": "Max recent"
+        },
+        "autoSaveEnabledSwitch": {
+          "label": "Enabled"
+        },
+        "autoSaveOnFocusLossSwitch": {
+          "label": "Save on focus loss"
+        },
+        "autoSaveIdleDelayField": {
+          "label": "Idle delay"
+        },
+        "searchHideHiddenDirectoriesSwitch": {
+          "label": "Hide hidden dirs"
+        },
+        "searchUseGitIgnoreSwitch": {
+          "label": "Use .gitignore"
+        },
+        "searchExcludedExtensionsField": {
+          "label": "Excluded extensions",
+          "hint": "png, jpg, exe, lock"
+        },
+        "searchExcludedDirectoriesField": {
+          "label": "Excluded directories",
+          "hint": "node_modules, build, .dart_tool"
+        },
+        "searchFileSizeLimitField": {
+          "label": "Size"
+        },
+        "searchMaxFileResultsField": {
+          "label": "Max results"
+        },
+        "reduceMotionSwitch": {
+          "label": "Reduce motion"
+        },
+        "defaultShellField": {
+          "label": "Default Shell",
+          "hint": "/bin/bash"
+        },
+        "shellPathsField": {
+          "label": "Shell paths",
+          "hint": "/bin/zsh, /bin/bash"
+        },
+        "startFolderSelect": {
+          "label": "Start Folder",
+          "workspaceOption": {
+            "label": "Workspace root"
+          },
+          "homeOption": {
+            "label": "Home directory"
+          },
+          "lastUsedOption": {
+            "label": "Last used directory"
+          }
+        },
+        "fontFamilySelect": {
+          "label": "Font"
+        },
+        "fontSizeField": {
+          "label": "Size"
+        },
+        "scrollbackLinesField": {
+          "label": "Scrollback"
+        },
+        "shellSection": {
+          "title": "Shell",
+          "appearanceSection": {
+            "title": "Appearance"
+          },
+          "quickAccessSection": {
+            "title": "Quick Access"
+          },
+          "autoSaveSection": {
+            "title": "Auto Save"
+          },
+          "searchSection": {
+            "title": "Search"
+          },
+          "layoutSection": {
+            "title": "Layout"
+          }
+        },
+        "terminalSection": {
+          "title": "Terminal",
+          "fontAndDisplaySection": {
+            "title": "Font & Display"
+          }
+        },
+        "title": "Shell",
+        "panelContentMinWidthField": {
+          "label": "Panel min width"
+        },
+        "leftPanelDefaultWidthField": {
+          "label": "Left panel"
+        },
+        "rightPanelDefaultWidthField": {
+          "label": "Right panel"
+        },
+        "bottomPanelDefaultHeightField": {
+          "label": "Bottom panel"
+        },
+        "dividerHitTargetField": {
+          "label": "Divider hit"
+        }
+      },
+      "units": {
+        "secondsText": {
+          "label": "s"
+        },
+        "megabytesText": {
+          "label": "MB"
+        },
+        "pixelsText": {
+          "label": "px"
+        }
+      },
+      "forgeShortcutsPanel": {
+        "deletedBindingsField": {
+          "label": "Deleted bindings"
+        },
+        "shortcutsField": {
+          "label": "Shortcuts"
+        },
+        "chordsField": {
+          "label": "Chord shortcuts"
+        },
+        "shortcutsSection": {
+          "title": "Shortcuts"
+        },
+        "chordsSection": {
+          "title": "Chord Shortcuts"
+        },
+        "title": "Shortcuts"
+      },
+      "forgeFilesPanel": {
+        "associationsField": {
+          "label": "File Type Associations",
+          "extensionText": {
+            "label": "Extension"
+          },
+          "editorText": {
+            "label": "Editor"
+          },
+          "defaultEditorText": {
+            "label": "Default Editor (unmapped extensions)"
+          },
+          "markdownOption": {
+            "label": "Markdown"
+          },
+          "dartOption": {
+            "label": "Dart"
+          },
+          "yamlOption": {
+            "label": "YAML"
+          },
+          "plainTextOption": {
+            "label": "Plain Text"
+          }
+        },
+        "fileTypesSection": {
+          "title": "File Types"
+        },
+        "title": "File Types"
+      },
+      "forgeToolsPanel": {
+        "title": "External Tools",
+        "toolsSection": {
+          "title": "External Tools",
+          "downloadText": {
+            "label": "Download: ${url}"
+          },
+          "foundStateText": {
+            "label": "Found"
+          },
+          "missingStateText": {
+            "label": "Not found"
+          },
+          "tooOldStateText": {
+            "label": "Too old"
+          },
+          "damagedStateText": {
+            "label": "Cannot be used"
+          },
+          "quarantinedStateText": {
+            "label": "Not opened yet"
+          }
+        }
+      }
+    },
+    "find": {
+      "textEditorsOnlyMessage": {
+        "text": "Find/Replace is available for text editors only."
+      },
+      "querySearchField": {
+        "hint": "Find"
+      },
+      "previousMatchIconButton": {
+        "tooltip": "Previous match"
+      },
+      "nextMatchIconButton": {
+        "tooltip": "Next match"
+      },
+      "hideReplaceButton": {
+        "label": "Hide Replace"
+      },
+      "showReplaceButton": {
+        "label": "Replace"
+      },
+      "replaceSearchField": {
+        "hint": "Replace with"
+      },
+      "replaceButton": {
+        "label": "Replace"
+      },
+      "replaceAllButton": {
+        "label": "Replace All"
+      },
+      "closeIconButton": {
+        "tooltip": "Close find/replace"
+      }
+    },
+    "editorMenu": {
+      "cutMenuItem": {
+        "label": "Cut"
+      },
+      "copyMenuItem": {
+        "label": "Copy"
+      },
+      "pasteMenuItem": {
+        "label": "Paste"
+      },
+      "findMenuItem": {
+        "label": "Find"
+      },
+      "replaceMenuItem": {
+        "label": "Replace"
+      },
+      "formatDocumentMenuItem": {
+        "label": "Format Document"
+      },
+      "editActionBarMenuItem": {
+        "label": "Edit Action Bar..."
+      }
+    },
+    "toolbar": {
+      "cannotEditMessage": {
+        "text": "Cannot edit action bar for this editor type"
+      },
+      "editors": {
+        "dartEditorText": {
+          "label": "Dart Editor"
+        },
+        "markdownEditorText": {
+          "label": "Markdown Editor"
+        },
+        "yamlEditorText": {
+          "label": "YAML Editor"
+        },
+        "plainTextEditorText": {
+          "label": "Plain Text Editor"
+        },
+        "otherEditorText": {
+          "label": "Editor"
+        }
+      },
+      "editDialog": {
+        "title": "Edit Action Bar - ${editor}"
+      },
+      "currentText": {
+        "label": "Current action bar:"
+      },
+      "availableText": {
+        "label": "Available actions:"
+      },
+      "resetButton": {
+        "label": "Reset to Defaults"
+      },
+      "saveButton": {
+        "label": "Save"
+      },
+      "noActionsText": {
+        "label": "No actions selected"
+      }
+    },
+    "accessibility": {
+      "middlePanelFocusedMessage": {
+        "text": "Middle panel ${number} focused"
+      },
+      "nextPanelFocusedMessage": {
+        "text": "Next panel focused"
+      },
+      "previousPanelFocusedMessage": {
+        "text": "Previous panel focused"
+      },
+      "actionPaletteOpenedMessage": {
+        "text": "Action palette opened"
+      },
+      "quickOpenOpenedMessage": {
+        "text": "Quick open search opened"
+      },
+      "chordPendingMessage": {
+        "text": "Chord shortcut: press second key"
+      }
+    },
+    "help": {
+      "keyboardShortcutsMessage": {
+        "text": "\n# Keyboard Shortcuts\n\n## Quick Open\n\n| Shortcut | Action |\n|----------|--------|\n| Click search bar | Search files, actions, and settings |\n| Ctrl+P / Cmd+P | Search actions only |\n| F1 | Open quick open (all) |\n| Escape | Close quick open |\n\n## Navigation\n\n| Shortcut | Action |\n|----------|--------|\n| Ctrl+L / Cmd+L | Toggle left panel |\n| Ctrl+R / Cmd+R | Toggle right panel |\n| Ctrl+1 / Cmd+1 | Focus middle panel 1 |\n| Ctrl+2 / Cmd+2 | Focus middle panel 2 |\n| Ctrl+3 / Cmd+3 | Focus middle panel 3 |\n| Ctrl+4 / Cmd+4 | Focus middle panel 4 |\n\n## Chord Shortcuts\n\nPress the first key combination, then the second key to execute.\n\nWhen a chord is active, the search bar shows available completions.\nPress \"?\" for this help document.\n\n## Editing\n\n| Shortcut | Action |\n|----------|--------|\n| Ctrl+S / Cmd+S | Save all |\n| Ctrl+Z / Cmd+Z | Undo in the active editor |\n| Shift+Ctrl+Z / Shift+Cmd+Z, Ctrl+Y | Redo in the active editor |\n| Shift+Ctrl+K / Shift+Cmd+K | Delete line |\n\nIn a text field outside the editors (find, quick open) these keys act on\nthe field, not the document.\n\n---\n\n*This document will be expanded with more shortcuts as they are added.*\n"
+      }
+    },
+    "header": {
+      "goBackIconButton": {
+        "tooltip": "Go Back"
+      },
+      "goForwardIconButton": {
+        "tooltip": "Go Forward"
+      },
+      "commandPaletteIconButton": {
+        "tooltip": "Command Palette"
+      },
+      "actionsSearchField": {
+        "hint": "Type an action..."
+      },
+      "shortcutsSearchField": {
+        "hint": "Search shortcuts or press key..."
+      },
+      "quickOpenSearchField": {
+        "hint": "Search files, actions, and settings"
+      },
+      "applicationSelect": {
+        "tooltip": "Switch Application"
+      },
+      "resetPanelLocationsIconButton": {
+        "tooltip": "Reset Panel Locations"
+      },
+      "resetPanelSizesIconButton": {
+        "tooltip": "Reset Panel Sizes"
+      }
+    },
+    "unsaved": {
+      "unsavedDialog": {
+        "title": "Unsaved Changes"
+      },
+      "questionText": {
+        "label": "Do you want to save the changes to \"${name}\"?"
+      },
+      "dontSaveButton": {
+        "label": "Don't Save"
+      },
+      "saveButton": {
+        "label": "Save"
+      },
+      "saveFailedMessage": {
+        "title": "Save Failed",
+        "text": "Could not save \"${name}\": ${reason}"
+      }
+    }
+  },
+  "search": {
+    "module": {
+      "nameText": {
+        "label": "Search"
+      }
+    },
+    "views": {
+      "searchGroupText": {
+        "label": "Search"
+      },
+      "searchView": {
+        "title": "Search",
+        "empty": "No results found"
+      }
+    },
+    "search": {
+      "querySearchField": {
+        "hint": "Search"
+      },
+      "matchCaseIconButton": {
+        "tooltip": "Match Case"
+      },
+      "matchWordIconButton": {
+        "tooltip": "Match Whole Word"
+      },
+      "useRegexIconButton": {
+        "tooltip": "Use Regular Expression"
+      },
+      "searchingMessage": {
+        "text": "${matches} matches in ${files} files (searching...)"
+      },
+      "resultsMessage": {
+        "text": "${matches} matches in ${files} files"
+      },
+      "errorMessage": {
+        "text": "Error: ${reason}"
+      },
+      "stopIconButton": {
+        "tooltip": "Stop Search"
+      },
+      "typeToSearchText": {
+        "label": "Type to search"
+      }
+    }
+  },
+  "outline": {
+    "module": {
+      "nameText": {
+        "label": "Outline"
+      }
+    },
+    "views": {
+      "outlineGroupText": {
+        "label": "Outline"
+      },
+      "outlineView": {
+        "title": "Outline",
+        "empty": "No outline available"
+      }
+    }
+  },
+  "revisions": {
+    "module": {
+      "nameText": {
+        "label": "Revisions"
+      }
+    },
+    "views": {
+      "explorerGroupText": {
+        "label": "Explorer"
+      },
+      "revisionsView": {
+        "title": "Revisions"
+      }
+    },
+    "revisions": {
+      "noFileText": {
+        "label": "No file selected"
+      },
+      "noRevisionsText": {
+        "label": "No revisions"
+      },
+      "restoreIconButton": {
+        "tooltip": "Replace current file with this revision"
+      },
+      "openMenuItem": {
+        "label": "Open in editor"
+      },
+      "restoreMenuItem": {
+        "label": "Replace current file"
+      },
+      "deleteMenuItem": {
+        "label": "Delete revision"
+      }
+    }
+  },
+  "quickOpen": {
+    "module": {
+      "nameText": {
+        "label": "Quick Open"
+      }
+    },
+    "settings": {
+      "themeModeText": {
+        "label": "Theme Mode"
+      },
+      "maxRecentWorkspacesText": {
+        "label": "Max Recent Workspaces"
+      },
+      "autoSaveEnabledText": {
+        "label": "Auto Save: Enabled"
+      },
+      "autoSaveIdleDelayText": {
+        "label": "Auto Save: Idle Delay"
+      },
+      "autoSaveOnFocusLossText": {
+        "label": "Auto Save: On Focus Loss"
+      },
+      "searchExcludedExtensionsText": {
+        "label": "Search: Excluded Extensions"
+      },
+      "searchExcludedDirectoriesText": {
+        "label": "Search: Excluded Directories"
+      },
+      "searchFileSizeLimitText": {
+        "label": "Search: File Size Limit"
+      },
+      "searchMaxFileResultsText": {
+        "label": "Search: Max File Results"
+      },
+      "searchHideHiddenDirectoriesText": {
+        "label": "Search: Hide Hidden Directories"
+      },
+      "searchUseGitignoreText": {
+        "label": "Search: Use .gitignore"
+      },
+      "terminalShellText": {
+        "label": "Terminal Shell"
+      },
+      "terminalStartFolderText": {
+        "label": "Terminal Start Folder"
+      },
+      "terminalFontFamilyText": {
+        "label": "Terminal Font Family"
+      },
+      "terminalFontSizeText": {
+        "label": "Terminal Font Size"
+      },
+      "terminalScrollbackText": {
+        "label": "Terminal Scrollback"
+      },
+      "dartFontFamilyText": {
+        "label": "Dart: Font Family"
+      },
+      "dartFontSizeText": {
+        "label": "Dart: Font Size"
+      },
+      "dartLineHeightText": {
+        "label": "Dart: Line Height"
+      },
+      "dartTabSizeText": {
+        "label": "Dart: Tab Size"
+      },
+      "dartWordWrapText": {
+        "label": "Dart: Word Wrap"
+      },
+      "dartLineNumbersText": {
+        "label": "Dart: Line Numbers"
+      },
+      "dartHighlightLineText": {
+        "label": "Dart: Highlight Line"
+      },
+      "dartWhitespaceText": {
+        "label": "Dart: Whitespace"
+      },
+      "yamlFontFamilyText": {
+        "label": "YAML: Font Family"
+      },
+      "yamlFontSizeText": {
+        "label": "YAML: Font Size"
+      },
+      "yamlLineHeightText": {
+        "label": "YAML: Line Height"
+      },
+      "yamlTabSizeText": {
+        "label": "YAML: Tab Size"
+      },
+      "yamlWordWrapText": {
+        "label": "YAML: Word Wrap"
+      },
+      "yamlLineNumbersText": {
+        "label": "YAML: Line Numbers"
+      },
+      "yamlTreeLinesText": {
+        "label": "YAML: Tree Lines"
+      },
+      "markdownFontFamilyText": {
+        "label": "Markdown: Font Family"
+      },
+      "markdownFontSizeText": {
+        "label": "Markdown: Font Size"
+      },
+      "markdownLineHeightText": {
+        "label": "Markdown: Line Height"
+      },
+      "markdownTabSizeText": {
+        "label": "Markdown: Tab Size"
+      },
+      "markdownWordWrapText": {
+        "label": "Markdown: Word Wrap"
+      },
+      "markdownLineNumbersText": {
+        "label": "Markdown: Line Numbers"
+      },
+      "markdownMermaidText": {
+        "label": "Markdown: Mermaid"
+      },
+      "markdownMathKaTeXText": {
+        "label": "Markdown: Math (KaTeX)"
+      },
+      "shortcutsText": {
+        "label": "Shortcuts"
+      },
+      "chordShortcutsText": {
+        "label": "Chord Shortcuts"
+      },
+      "fileTypeDefaultsText": {
+        "label": "File Type Defaults"
+      },
+      "externalToolsText": {
+        "label": "External Tools"
+      }
+    },
+    "chords": {
+      "helpText": {
+        "label": "Help"
+      },
+      "helpDetailText": {
+        "label": "Show keyboard shortcut help"
+      }
+    },
+    "options": {
+      "invalidRegexMessage": {
+        "text": "Invalid regex"
+      },
+      "matchCaseIconButton": {
+        "tooltip": "Match Case"
+      },
+      "matchWordIconButton": {
+        "tooltip": "Match Whole Word"
+      },
+      "useRegexIconButton": {
+        "tooltip": "Use Regex"
+      }
+    },
+    "results": {
+      "noMatchesText": {
+        "label": "No matching editors, files, actions, or settings"
+      },
+      "noActionsText": {
+        "label": "No matching actions"
+      },
+      "noShortcutsText": {
+        "label": "No matching shortcuts"
+      },
+      "openEditorsText": {
+        "label": "Open Editors"
+      },
+      "filesText": {
+        "label": "Files"
+      },
+      "actionsText": {
+        "label": "Actions"
+      },
+      "settingsText": {
+        "label": "Settings"
+      }
+    }
+  },
+  "commandPalette": {
+    "module": {
+      "nameText": {
+        "label": "Command Palette"
+      }
+    },
+    "palette": {
+      "commandSearchField": {
+        "hint": "Type a command..."
+      },
+      "noCommandsText": {
+        "label": "No commands found"
+      }
+    },
+    "commands": {
+      "closePaletteAction": {
+        "label": "Close Command Palette"
+      },
+      "toggleLeftPanelAction": {
+        "label": "Toggle Left Panel"
+      },
+      "toggleRightPanelAction": {
+        "label": "Toggle Right Panel"
+      }
+    }
+  },
+  "tom_forge_md_editor": {
+    "editors": {
+      "mdEditor": {
+        "title": "Markdown Editor",
+        "description": "Edit with rich markdown preview",
+        "untitledText": {
+          "label": "Markdown"
+        }
+      },
+      "markdownEditor": {
+        "title": "Markdown Editor"
+      }
+    },
+    "configuration": {
+      "forgeEditorMdPanel": {
+        "title": "Markdown Editor",
+        "editorSection": {
+          "title": "Markdown Editor",
+          "layoutSection": {
+            "title": "Layout"
+          },
+          "rawEditorSection": {
+            "title": "Raw Editor"
+          },
+          "mainPanelSection": {
+            "title": "Main Panel"
+          },
+          "treeSection": {
+            "title": "Tree"
+          },
+          "featuresSection": {
+            "title": "Markdown Features"
+          },
+          "codeBlocksSection": {
+            "title": "Code Blocks"
+          },
+          "tablesSection": {
+            "title": "Tables"
+          },
+          "searchSection": {
+            "title": "Search"
+          },
+          "behaviorSection": {
+            "title": "Behavior"
+          },
+          "schemaSection": {
+            "title": "Schema"
+          }
+        },
+        "showTreeSwitch": {
+          "label": "Show tree"
+        },
+        "showToolbarSwitch": {
+          "label": "Show toolbar"
+        },
+        "showStatusBarSwitch": {
+          "label": "Show status bar"
+        },
+        "showSearchBoxSwitch": {
+          "label": "Show search box"
+        },
+        "autoHideEditorSwitch": {
+          "label": "Auto-hide editor"
+        },
+        "livePreviewSwitch": {
+          "label": "Live preview"
+        },
+        "allowEditorPositionChangeSwitch": {
+          "label": "Allow position change"
+        },
+        "mainPanelLineNumbersSwitch": {
+          "label": "Line numbers"
+        },
+        "showSectionBordersSwitch": {
+          "label": "Section borders"
+        },
+        "highlightCurrentSectionSwitch": {
+          "label": "Highlight section"
+        },
+        "enableSmoothScrollingSwitch": {
+          "label": "Smooth scrolling"
+        },
+        "expandAllByDefaultSwitch": {
+          "label": "Expand all"
+        },
+        "showValidationMarkersSwitch": {
+          "label": "Validation markers"
+        },
+        "enableDragAndDropSwitch": {
+          "label": "Drag and drop"
+        },
+        "showSectionIconsSwitch": {
+          "label": "Section icons"
+        },
+        "enableMermaidSwitch": {
+          "label": "Mermaid diagrams"
+        },
+        "enableMathSwitch": {
+          "label": "Math (KaTeX)"
+        },
+        "enableFootnotesSwitch": {
+          "label": "Footnotes"
+        },
+        "enableTaskListsSwitch": {
+          "label": "Task lists"
+        },
+        "enableInteractiveTaskListsSwitch": {
+          "label": "Interactive tasks"
+        },
+        "enableTablesSwitch": {
+          "label": "Tables"
+        },
+        "enableSyntaxHighlightingSwitch": {
+          "label": "Syntax highlighting"
+        },
+        "showCodeBlockLanguageSwitch": {
+          "label": "Show language"
+        },
+        "showCopyCodeButtonSwitch": {
+          "label": "Copy button"
+        },
+        "showCodeEditButtonSwitch": {
+          "label": "Edit button"
+        },
+        "enableCodeEditingSwitch": {
+          "label": "Enable editing"
+        },
+        "showTableEditButtonSwitch": {
+          "label": "Edit button"
+        },
+        "enableTableEditingSwitch": {
+          "label": "Enable editing"
+        },
+        "enableSearchSwitch": {
+          "label": "Search"
+        },
+        "enableReplaceSwitch": {
+          "label": "Replace"
+        },
+        "enableRegexSearchSwitch": {
+          "label": "Regex"
+        },
+        "readOnlySwitch": {
+          "label": "Read only"
+        },
+        "confirmDeleteSwitch": {
+          "label": "Confirm delete"
+        },
+        "autoSaveSwitch": {
+          "label": "Auto save"
+        },
+        "docspecSchemasPathField": {
+          "label": "DocSpec schema directory"
+        }
+      }
+    }
+  },
+  "tom_forge_dart_editor": {
+    "editors": {
+      "dartEditor": {
+        "title": "Dart Code Editor",
+        "description": "Edit with Dart syntax highlighting",
+        "untitledText": {
+          "label": "Dart"
+        }
+      }
+    },
+    "configuration": {
+      "forgeEditorDartPanel": {
+        "title": "Dart Editor",
+        "editorSection": {
+          "title": "Dart Editor",
+          "toolbarSection": {
+            "title": "Toolbar"
+          },
+          "autocompletionSection": {
+            "title": "Autocompletion"
+          },
+          "diagnosticsErrorsSection": {
+            "title": "Diagnostics — Errors"
+          },
+          "diagnosticsWarningsSection": {
+            "title": "Diagnostics — Warnings"
+          },
+          "diagnosticsInfoSection": {
+            "title": "Diagnostics — Info"
+          },
+          "toolbarButtonsSection": {
+            "title": "Toolbar Buttons"
+          }
+        },
+        "showToolbarSwitch": {
+          "label": "Show toolbar"
+        },
+        "toolbarLineNumbersSwitch": {
+          "label": "Line numbers"
+        },
+        "autoCompleteEnabledSwitch": {
+          "label": "Enabled"
+        },
+        "popupPreferBelowSwitch": {
+          "label": "Popup below"
+        },
+        "maxCompletionItemsField": {
+          "label": "Max items"
+        },
+        "showErrorTooltipsSwitch": {
+          "label": "Tooltips"
+        },
+        "showErrorMarkersSwitch": {
+          "label": "Markers"
+        },
+        "showWarningTooltipsSwitch": {
+          "label": "Tooltips"
+        },
+        "showWarningMarkersSwitch": {
+          "label": "Markers"
+        },
+        "showInfoTooltipsSwitch": {
+          "label": "Tooltips"
+        },
+        "showInfoMarkersSwitch": {
+          "label": "Markers"
+        },
+        "showAutoCompleteToggleSwitch": {
+          "label": "Autocomplete toggle"
+        },
+        "showErrorTogglesSwitch": {
+          "label": "Error toggles"
+        },
+        "showWarningTogglesSwitch": {
+          "label": "Warning toggles"
+        },
+        "showInfoTogglesSwitch": {
+          "label": "Info toggles"
+        },
+        "showPopupPositionToggleSwitch": {
+          "label": "Popup position"
+        },
+        "showOpenReferenceButtonSwitch": {
+          "label": "Open reference"
+        }
+      }
+    }
+  },
+  "tom_forge_yaml_editor": {
+    "editors": {
+      "yamlEditor": {
+        "title": "YAML Editor",
+        "description": "Edit with YAML structure view",
+        "untitledText": {
+          "label": "YAML"
+        },
+        "schemaText": {
+          "label": "YAML Schema Editor"
+        }
+      }
+    },
+    "configuration": {
+      "forgeEditorYamlPanel": {
+        "title": "YAML Editor",
+        "editorSection": {
+          "title": "YAML Editor",
+          "treeAndStructureSection": {
+            "title": "Tree & Structure"
+          },
+          "schemaSection": {
+            "title": "Schema"
+          },
+          "layoutSection": {
+            "title": "Layout"
+          }
+        },
+        "showTreeLinesSwitch": {
+          "label": "Tree lines"
+        },
+        "showCollapseTogglesSwitch": {
+          "label": "Collapse toggles"
+        },
+        "showAddButtonsSwitch": {
+          "label": "Add buttons"
+        },
+        "showRemoveButtonsSwitch": {
+          "label": "Remove buttons"
+        },
+        "showInlineValidationSwitch": {
+          "label": "Inline validation"
+        },
+        "yamlSchemasPathField": {
+          "label": "JSON Schema directory"
+        },
+        "indentWidthField": {
+          "label": "Indent"
+        },
+        "collapsedPreviewLinesField": {
+          "label": "Preview lines"
+        }
+      }
+    }
+  },
+  "tom_forge_plain_text_editor": {
+    "history": {
+      "programmaticEditText": {
+        "label": "Edit"
+      }
+    }
+  },
+  "tom_forge_terminal": {
+    "module": {
+      "nameText": {
+        "label": "Terminal"
+      }
+    },
+    "views": {
+      "terminalGroupText": {
+        "label": "Terminal"
+      }
+    },
+    "actions": {
+      "clearTerminalAction": {
+        "label": "Clear Terminal"
+      },
+      "killTerminalAction": {
+        "label": "Kill Terminal"
+      }
+    },
+    "terminals": {
+      "defaultNameText": {
+        "label": "Terminal ${number}"
+      },
+      "exitCodeText": {
+        "label": "[exit ${code}]"
+      }
+    },
+    "output": {
+      "openedMessage": {
+        "text": "New terminal opened using ${shell}"
+      },
+      "exitedMessage": {
+        "text": "Terminal process exited with code ${code}"
+      },
+      "closedMessage": {
+        "text": "Terminal closed"
+      }
+    }
+  },
+  "tom_terminal_view": {
+    "session": {
+      "exitedMessage": {
+        "text": "[Process exited with code ${code}]"
+      }
+    }
+  },
+  "tom_forge_desktop_host": {
+    "workspace": {
+      "folderPickerDialog": {
+        "title": "Select Workspace Folder"
+      }
+    },
+    "workspaceDialog": {
+      "title": "Open Workspace",
+      "promptText": {
+        "label": "Select a folder to open as your workspace:"
+      },
+      "folderField": {
+        "label": "Workspace folder",
+        "hint": "/path/to/folder",
+        "error": {
+          "empty": "Please enter a folder path",
+          "missing": "Folder does not exist"
+        }
+      },
+      "browseButton": {
+        "label": "Browse..."
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "openButton": {
+        "label": "Open"
+      }
+    },
+    "start": {
+      "appNameText": {
+        "label": "Tom Forge"
+      },
+      "taglineText": {
+        "label": "Visual IDE Shell"
+      },
+      "titleText": {
+        "label": "Start"
+      },
+      "openFolderTile": {
+        "label": "Open Folder...",
+        "subtitle": "Open a folder as your workspace"
+      },
+      "resetUiCheckbox": {
+        "label": "Reset UI",
+        "subtitle": "Start with a fresh layout (discard panel positions)"
+      }
+    },
+    "quickAccess": {
+      "titleText": {
+        "label": "Quick Access"
+      },
+      "maxText": {
+        "label": "(max ${max})"
+      },
+      "removeIconButton": {
+        "tooltip": "Remove from Quick Access"
+      }
+    }
+  }
+}

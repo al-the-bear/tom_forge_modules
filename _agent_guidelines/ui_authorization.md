@@ -195,7 +195,19 @@ in `tom_forge_kit` and `tom_forge_shell`, `auth_tiles_test.dart` in `tom_configu
 Tom Forge ships no `auth_policy.yaml`. As a single-user desktop tool, every element has its
 package default. An application built on the kit adds a policy beside its `buildkit.yaml`.
 `buildkit :tom-resources` assembles `assets/resources/{app}_auth.json`, and the application
-installs `TomCatalogueAuthorizationAdapter` before its first widget.
+installs `TomCatalogueAuthorizationAdapter` over it before its first widget:
+
+```dart
+await forgeInstallAuthorization(
+  'assets/resources/my_app_auth.json',
+  principal: () => signedIn, // null: nobody signed in, the policy's role `*`
+);
+```
+
+The single-window example (`tom_forge_single_window_example`) is the model with a policy: a
+`viewer` role with `edit: read`, signed in with `--role=viewer`, sees its Save action greyed
+out with the not-permitted tooltip (`test/scopes_and_policy_test.dart`). A kit application
+without the shell words that tooltip itself (`forgeNotPermittedTooltipText`).
 
 ## Not available yet
 
@@ -203,8 +215,9 @@ installs `TomCatalogueAuthorizationAdapter` before its first widget.
 - An open editor or a tab already made does not follow a grade that changes while it is shown:
   the editor keeps the grade it was opened with, a view's tab stays until the panels are laid
   out again (its body follows at once).
-- No action, view, editor or description of this repository's modules is declared yet apart
-  from the shell's own, so each has its package default (`full`). The packages' migrations give
-  them their ids and their `_auth.json` entries.
+- The packages of the Webwork rework (`tom_forge_core`, `tom_forge_kit`,
+  `tom_forge_shared_ui`, `tom_editors_shared`, `tom_configuration_ui`, the file explorer, the
+  problems and the output view) declare nothing yet, so their elements have the package
+  default (`full`); their migration in the Webwork rework gives them their `_auth.json`.
 
 <!-- markdownlint-disable-file MD013 -->

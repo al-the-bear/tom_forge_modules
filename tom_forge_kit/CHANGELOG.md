@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `forgeInstallAuthorization(asset, {bundle, principal})`: loads an
+  application's assembled authorization file (`buildkit :tom-resources`) and
+  installs Tom Core's catalogue adapter over it, before the first widget, as
+  `forgeInstallTextResources` does for the texts.
 - `forgeGradedBody(context, grade, build)`: a component's body at a grade
   (nothing for none, the inactive not-permitted placeholder when it shows no
   content, the body below a `ForgeAuthGrade` otherwise); `forgeViewBody`

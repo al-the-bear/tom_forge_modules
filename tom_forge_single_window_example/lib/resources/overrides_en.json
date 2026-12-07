@@ -1,0 +1,11 @@
+{
+  "sample": {
+    "tom_forge_yaml_editor": {
+      "editors": {
+        "yamlEditor": {
+          "title": "Sample YAML Editor"
+        }
+      }
+    }
+  }
+}

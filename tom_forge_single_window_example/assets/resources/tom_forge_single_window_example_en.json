@@ -1,0 +1,140 @@
+{
+  "tom_forge_single_window_example": {
+    "module": {
+      "nameText": {
+        "label": "Single-window YAML tool"
+      }
+    },
+    "actions": {
+      "saveAction": {
+        "label": "Save"
+      },
+      "notPermittedTooltip": {
+        "tooltip": "You are not permitted to do this."
+      }
+    },
+    "window": {
+      "noFileText": {
+        "label": "No file open"
+      },
+      "statusMessage": {
+        "text": "${editor} — ${path}"
+      },
+      "unsavedStatusMessage": {
+        "text": "${editor} — ${path} — unsaved changes"
+      }
+    }
+  },
+  "tom_forge_yaml_editor": {
+    "editors": {
+      "yamlEditor": {
+        "title": "YAML Editor",
+        "description": "Edit with YAML structure view",
+        "untitledText": {
+          "label": "YAML"
+        },
+        "schemaText": {
+          "label": "YAML Schema Editor"
+        }
+      }
+    },
+    "configuration": {
+      "forgeEditorYamlPanel": {
+        "title": "YAML Editor",
+        "editorSection": {
+          "title": "YAML Editor",
+          "treeAndStructureSection": {
+            "title": "Tree & Structure"
+          },
+          "schemaSection": {
+            "title": "Schema"
+          },
+          "layoutSection": {
+            "title": "Layout"
+          }
+        },
+        "showTreeLinesSwitch": {
+          "label": "Tree lines"
+        },
+        "showCollapseTogglesSwitch": {
+          "label": "Collapse toggles"
+        },
+        "showAddButtonsSwitch": {
+          "label": "Add buttons"
+        },
+        "showRemoveButtonsSwitch": {
+          "label": "Remove buttons"
+        },
+        "showInlineValidationSwitch": {
+          "label": "Inline validation"
+        },
+        "yamlSchemasPathField": {
+          "label": "JSON Schema directory"
+        },
+        "indentWidthField": {
+          "label": "Indent"
+        },
+        "collapsedPreviewLinesField": {
+          "label": "Preview lines"
+        }
+      }
+    }
+  },
+  "sample": {
+    "tom_forge_yaml_editor": {
+      "editors": {
+        "yamlEditor": {
+          "title": "Sample YAML Editor",
+          "description": "Edit with YAML structure view",
+          "untitledText": {
+            "label": "YAML"
+          },
+          "schemaText": {
+            "label": "YAML Schema Editor"
+          }
+        }
+      },
+      "configuration": {
+        "forgeEditorYamlPanel": {
+          "title": "YAML Editor",
+          "editorSection": {
+            "title": "YAML Editor",
+            "treeAndStructureSection": {
+              "title": "Tree & Structure"
+            },
+            "schemaSection": {
+              "title": "Schema"
+            },
+            "layoutSection": {
+              "title": "Layout"
+            }
+          },
+          "showTreeLinesSwitch": {
+            "label": "Tree lines"
+          },
+          "showCollapseTogglesSwitch": {
+            "label": "Collapse toggles"
+          },
+          "showAddButtonsSwitch": {
+            "label": "Add buttons"
+          },
+          "showRemoveButtonsSwitch": {
+            "label": "Remove buttons"
+          },
+          "showInlineValidationSwitch": {
+            "label": "Inline validation"
+          },
+          "yamlSchemasPathField": {
+            "label": "JSON Schema directory"
+          },
+          "indentWidthField": {
+            "label": "Indent"
+          },
+          "collapsedPreviewLinesField": {
+            "label": "Preview lines"
+          }
+        }
+      }
+    }
+  }
+}

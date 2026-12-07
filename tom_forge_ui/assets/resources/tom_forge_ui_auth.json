@@ -1,0 +1,612 @@
+{
+  "catalogue": {
+    "shell": {
+      "editors": {
+        "plaintextEditor": {}
+      },
+      "configuration": {
+        "forgeShellPanel": {
+          "tags": [
+            "admin"
+          ],
+          "themeModeSelect": {},
+          "highContrastSwitch": {},
+          "maxRecentWorkspacesField": {},
+          "autoSaveEnabledSwitch": {},
+          "autoSaveOnFocusLossSwitch": {},
+          "autoSaveIdleDelayField": {},
+          "searchHideHiddenDirectoriesSwitch": {},
+          "searchUseGitIgnoreSwitch": {},
+          "searchExcludedExtensionsField": {},
+          "searchExcludedDirectoriesField": {},
+          "searchFileSizeLimitField": {},
+          "searchMaxFileResultsField": {},
+          "reduceMotionSwitch": {},
+          "panelContentMinWidthField": {},
+          "leftPanelDefaultWidthField": {},
+          "rightPanelDefaultWidthField": {},
+          "bottomPanelDefaultHeightField": {},
+          "dividerHitTargetField": {},
+          "defaultShellField": {},
+          "shellPathsField": {},
+          "startFolderSelect": {},
+          "fontFamilySelect": {},
+          "fontSizeField": {},
+          "scrollbackLinesField": {},
+          "shellSection": {
+            "appearanceSection": {},
+            "quickAccessSection": {},
+            "autoSaveSection": {},
+            "searchSection": {},
+            "layoutSection": {}
+          },
+          "terminalSection": {
+            "tags": [
+              "external"
+            ],
+            "fontAndDisplaySection": {}
+          }
+        },
+        "forgeShortcutsPanel": {
+          "tags": [
+            "admin"
+          ],
+          "shortcutsField": {},
+          "chordsField": {},
+          "deletedBindingsField": {},
+          "shortcutsSection": {},
+          "chordsSection": {}
+        },
+        "forgeFilesPanel": {
+          "tags": [
+            "admin"
+          ],
+          "associationsField": {},
+          "fileTypesSection": {}
+        },
+        "forgeToolsPanel": {
+          "tags": [
+            "admin"
+          ],
+          "toolsSection": {
+            "tags": [
+              "external"
+            ]
+          }
+        }
+      },
+      "chrome": {
+        "menuBarPanel": {},
+        "actionBarPanel": {},
+        "leftPanel": {},
+        "rightPanel": {},
+        "bottomPanel": {},
+        "statusBarPanel": {}
+      },
+      "actions": {
+        "commandPaletteAction": {},
+        "toggleLeftPanelAction": {},
+        "toggleRightPanelAction": {},
+        "toggleBottomPanelAction": {},
+        "focusSearchAction": {},
+        "focusPanel1Action": {},
+        "focusPanel2Action": {},
+        "focusPanel3Action": {},
+        "focusPanel4Action": {},
+        "saveAllAction": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "focusNextPanelAction": {},
+        "focusPreviousPanelAction": {},
+        "goBackAction": {},
+        "goForwardAction": {},
+        "closeApplicationAction": {},
+        "quitAction": {},
+        "allEditorsAction": {},
+        "findAction": {},
+        "replaceAction": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "openSettingsAction": {
+          "tags": [
+            "admin"
+          ]
+        },
+        "saveAction": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "closeEditorAction": {},
+        "openFolderAction": {}
+      },
+      "editorTabs": {
+        "closeMenuItem": {},
+        "closeOthersMenuItem": {},
+        "closeToRightMenuItem": {},
+        "closeAllMenuItem": {},
+        "editActionBarMenuItem": {
+          "tags": [
+            "admin"
+          ]
+        }
+      },
+      "menu": {
+        "fileMenuItem": {},
+        "file": {
+          "newFileMenuItem": {
+            "tags": [
+              "edit"
+            ]
+          },
+          "openFolderMenuItem": {},
+          "saveMenuItem": {
+            "tags": [
+              "edit"
+            ]
+          },
+          "saveAllMenuItem": {
+            "tags": [
+              "edit"
+            ]
+          },
+          "closeEditorMenuItem": {},
+          "settingsMenuItem": {
+            "tags": [
+              "admin"
+            ]
+          }
+        },
+        "editMenuItem": {},
+        "edit": {
+          "undoMenuItem": {
+            "tags": [
+              "edit"
+            ]
+          },
+          "redoMenuItem": {
+            "tags": [
+              "edit"
+            ]
+          },
+          "cutMenuItem": {
+            "tags": [
+              "edit"
+            ]
+          },
+          "copyMenuItem": {
+            "tags": [
+              "export"
+            ]
+          },
+          "pasteMenuItem": {
+            "tags": [
+              "edit"
+            ]
+          },
+          "findMenuItem": {},
+          "replaceMenuItem": {
+            "tags": [
+              "edit"
+            ]
+          }
+        },
+        "viewMenuItem": {},
+        "view": {
+          "commandPaletteMenuItem": {},
+          "toggleLeftPanelMenuItem": {},
+          "toggleRightPanelMenuItem": {},
+          "middlePanel1MenuItem": {},
+          "middlePanel2MenuItem": {},
+          "middlePanel3MenuItem": {},
+          "middlePanel4MenuItem": {},
+          "darkThemeMenuItem": {},
+          "lightThemeMenuItem": {},
+          "systemThemeMenuItem": {},
+          "highContrastMenuItem": {}
+        },
+        "goMenuItem": {},
+        "go": {
+          "backMenuItem": {},
+          "forwardMenuItem": {},
+          "goToFileMenuItem": {},
+          "goToSymbolMenuItem": {},
+          "goToLineMenuItem": {}
+        },
+        "toolsMenuItem": {},
+        "helpMenuItem": {},
+        "help": {
+          "welcomeMenuItem": {},
+          "documentationMenuItem": {},
+          "aboutMenuItem": {}
+        },
+        "tools": {
+          "noToolsMenuItem": {}
+        },
+        "about": {
+          "aboutDialog": {}
+        }
+      },
+      "common": {
+        "okButton": {},
+        "cancelButton": {}
+      },
+      "panels": {
+        "deleteTabMenuItem": {
+          "tags": [
+            "destructive"
+          ]
+        },
+        "hideSectionIconButton": {},
+        "addTabIconButton": {},
+        "tabCreation": {
+          "addTabDialog": {},
+          "nameField": {},
+          "addButton": {}
+        },
+        "unpinIconButton": {},
+        "pinIconButton": {},
+        "newTerminalMenuItem": {
+          "tags": [
+            "external"
+          ]
+        }
+      },
+      "applications": {
+        "close": {
+          "closeDialog": {},
+          "keepOpenButton": {},
+          "closeAnywayButton": {
+            "tags": [
+              "destructive"
+            ]
+          }
+        },
+        "quit": {
+          "quitDialog": {},
+          "quitAnywayButton": {
+            "tags": [
+              "destructive"
+            ]
+          }
+        }
+      },
+      "editorMenu": {
+        "cutMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "copyMenuItem": {
+          "tags": [
+            "export"
+          ]
+        },
+        "pasteMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "findMenuItem": {},
+        "replaceMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "formatDocumentMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "editActionBarMenuItem": {
+          "tags": [
+            "admin"
+          ]
+        }
+      },
+      "header": {
+        "goBackIconButton": {},
+        "goForwardIconButton": {},
+        "commandPaletteIconButton": {},
+        "applicationSelect": {},
+        "resetPanelLocationsIconButton": {},
+        "resetPanelSizesIconButton": {}
+      },
+      "find": {
+        "previousMatchIconButton": {},
+        "nextMatchIconButton": {},
+        "hideReplaceButton": {},
+        "showReplaceButton": {},
+        "replaceButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "replaceAllButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "closeIconButton": {}
+      },
+      "unsaved": {
+        "unsavedDialog": {},
+        "dontSaveButton": {
+          "tags": [
+            "destructive"
+          ]
+        },
+        "saveButton": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "toolbar": {
+        "editDialog": {
+          "tags": [
+            "admin"
+          ]
+        },
+        "resetButton": {
+          "tags": [
+            "admin"
+          ]
+        },
+        "saveButton": {
+          "tags": [
+            "admin"
+          ]
+        }
+      }
+    },
+    "search": {
+      "views": {
+        "searchView": {}
+      },
+      "search": {
+        "querySearchField": {},
+        "matchCaseIconButton": {},
+        "matchWordIconButton": {},
+        "useRegexIconButton": {},
+        "stopIconButton": {}
+      }
+    },
+    "outline": {
+      "views": {
+        "outlineView": {}
+      }
+    },
+    "revisions": {
+      "views": {
+        "revisionsView": {}
+      },
+      "revisions": {
+        "openMenuItem": {},
+        "restoreMenuItem": {
+          "tags": [
+            "destructive"
+          ]
+        },
+        "restoreIconButton": {
+          "tags": [
+            "destructive"
+          ]
+        },
+        "deleteMenuItem": {
+          "tags": [
+            "destructive"
+          ]
+        }
+      }
+    },
+    "quickOpen": {
+      "options": {
+        "matchCaseIconButton": {},
+        "matchWordIconButton": {},
+        "useRegexIconButton": {}
+      }
+    },
+    "commandPalette": {
+      "commands": {
+        "closePaletteAction": {},
+        "toggleLeftPanelAction": {},
+        "toggleRightPanelAction": {}
+      }
+    },
+    "tom_forge_md_editor": {
+      "editors": {
+        "mdEditor": {},
+        "markdownEditor": {}
+      },
+      "configuration": {
+        "forgeEditorMdPanel": {
+          "editorSection": {
+            "layoutSection": {},
+            "rawEditorSection": {},
+            "mainPanelSection": {},
+            "treeSection": {},
+            "featuresSection": {},
+            "codeBlocksSection": {},
+            "tablesSection": {},
+            "searchSection": {},
+            "behaviorSection": {},
+            "schemaSection": {},
+            "fontSection": {},
+            "indentationSection": {},
+            "displaySection": {},
+            "undoSection": {}
+          },
+          "showTreeSwitch": {},
+          "showToolbarSwitch": {},
+          "showStatusBarSwitch": {},
+          "showSearchBoxSwitch": {},
+          "autoHideEditorSwitch": {},
+          "livePreviewSwitch": {},
+          "allowEditorPositionChangeSwitch": {},
+          "mainPanelLineNumbersSwitch": {},
+          "showSectionBordersSwitch": {},
+          "highlightCurrentSectionSwitch": {},
+          "enableSmoothScrollingSwitch": {},
+          "expandAllByDefaultSwitch": {},
+          "showValidationMarkersSwitch": {},
+          "enableDragAndDropSwitch": {},
+          "showSectionIconsSwitch": {},
+          "enableMermaidSwitch": {},
+          "enableMathSwitch": {},
+          "enableFootnotesSwitch": {},
+          "enableTaskListsSwitch": {},
+          "enableInteractiveTaskListsSwitch": {},
+          "enableTablesSwitch": {},
+          "enableSyntaxHighlightingSwitch": {},
+          "showCodeBlockLanguageSwitch": {},
+          "showCopyCodeButtonSwitch": {},
+          "showCodeEditButtonSwitch": {},
+          "enableCodeEditingSwitch": {},
+          "showTableEditButtonSwitch": {},
+          "enableTableEditingSwitch": {},
+          "enableSearchSwitch": {},
+          "enableReplaceSwitch": {},
+          "enableRegexSearchSwitch": {},
+          "readOnlySwitch": {},
+          "confirmDeleteSwitch": {},
+          "autoSaveSwitch": {},
+          "docspecSchemasPathField": {},
+          "fontFamilySelect": {},
+          "fontSizeField": {},
+          "lineHeightField": {},
+          "tabSizeField": {},
+          "insertSpacesSwitch": {},
+          "showLineNumbersSwitch": {},
+          "wordWrapSwitch": {},
+          "highlightCurrentLineSwitch": {},
+          "showWhitespaceSwitch": {},
+          "maxUndoHistoryField": {}
+        }
+      }
+    },
+    "tom_forge_dart_editor": {
+      "configuration": {
+        "forgeEditorDartPanel": {
+          "editorSection": {
+            "toolbarSection": {},
+            "autocompletionSection": {},
+            "diagnosticsErrorsSection": {},
+            "diagnosticsWarningsSection": {},
+            "diagnosticsInfoSection": {},
+            "toolbarButtonsSection": {},
+            "fontSection": {},
+            "indentationSection": {},
+            "displaySection": {},
+            "undoSection": {}
+          },
+          "showToolbarSwitch": {},
+          "toolbarLineNumbersSwitch": {},
+          "autoCompleteEnabledSwitch": {},
+          "popupPreferBelowSwitch": {},
+          "maxCompletionItemsField": {},
+          "showErrorTooltipsSwitch": {},
+          "showErrorMarkersSwitch": {},
+          "showWarningTooltipsSwitch": {},
+          "showWarningMarkersSwitch": {},
+          "showInfoTooltipsSwitch": {},
+          "showInfoMarkersSwitch": {},
+          "showAutoCompleteToggleSwitch": {},
+          "showErrorTogglesSwitch": {},
+          "showWarningTogglesSwitch": {},
+          "showInfoTogglesSwitch": {},
+          "showPopupPositionToggleSwitch": {},
+          "showOpenReferenceButtonSwitch": {},
+          "fontFamilySelect": {},
+          "fontSizeField": {},
+          "lineHeightField": {},
+          "tabSizeField": {},
+          "insertSpacesSwitch": {},
+          "showLineNumbersSwitch": {},
+          "wordWrapSwitch": {},
+          "highlightCurrentLineSwitch": {},
+          "showWhitespaceSwitch": {},
+          "maxUndoHistoryField": {}
+        }
+      },
+      "editors": {
+        "dartEditor": {}
+      }
+    },
+    "tom_forge_yaml_editor": {
+      "configuration": {
+        "forgeEditorYamlPanel": {
+          "editorSection": {
+            "treeAndStructureSection": {},
+            "schemaSection": {},
+            "layoutSection": {},
+            "fontSection": {},
+            "indentationSection": {},
+            "displaySection": {},
+            "undoSection": {}
+          },
+          "showTreeLinesSwitch": {},
+          "showCollapseTogglesSwitch": {},
+          "showAddButtonsSwitch": {},
+          "showRemoveButtonsSwitch": {},
+          "showInlineValidationSwitch": {},
+          "yamlSchemasPathField": {},
+          "indentWidthField": {},
+          "collapsedPreviewLinesField": {},
+          "fontFamilySelect": {},
+          "fontSizeField": {},
+          "lineHeightField": {},
+          "tabSizeField": {},
+          "insertSpacesSwitch": {},
+          "showLineNumbersSwitch": {},
+          "wordWrapSwitch": {},
+          "highlightCurrentLineSwitch": {},
+          "showWhitespaceSwitch": {},
+          "maxUndoHistoryField": {}
+        }
+      },
+      "editors": {
+        "yamlEditor": {}
+      }
+    },
+    "tom_forge_plain_text_editor": {},
+    "tom_forge_terminal": {
+      "actions": {
+        "clearTerminalAction": {},
+        "killTerminalAction": {
+          "tags": [
+            "destructive"
+          ]
+        }
+      }
+    },
+    "tom_terminal_view": {},
+    "tom_forge_desktop_host": {
+      "workspace": {
+        "folderPickerDialog": {}
+      },
+      "workspaceDialog": {
+        "folderField": {},
+        "browseButton": {},
+        "cancelButton": {},
+        "openButton": {}
+      },
+      "start": {
+        "openFolderTile": {},
+        "resetUiCheckbox": {}
+      },
+      "quickAccess": {
+        "folderTile": {},
+        "removeIconButton": {
+          "tags": [
+            "destructive"
+          ]
+        }
+      }
+    }
+  }
+}

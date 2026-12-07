@@ -1,0 +1,7 @@
+{
+  "tom_forge_single_window_example": {
+    "actions": {
+      "saveAction": { "tags": ["edit"] }
+    }
+  }
+}

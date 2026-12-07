@@ -1,0 +1,28 @@
+{
+  "tom_forge_single_window_example": {
+    "module": {
+      "nameText": {
+        "label": "Single-window YAML tool"
+      }
+    },
+    "actions": {
+      "saveAction": {
+        "label": "Save"
+      },
+      "notPermittedTooltip": {
+        "tooltip": "You are not permitted to do this."
+      }
+    },
+    "window": {
+      "noFileText": {
+        "label": "No file open"
+      },
+      "statusMessage": {
+        "text": "${editor} \u2014 ${path}"
+      },
+      "unsavedStatusMessage": {
+        "text": "${editor} \u2014 ${path} \u2014 unsaved changes"
+      }
+    }
+  }
+}

@@ -1,4 +1,36 @@
 # yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
 # buildkit configuration of tom_forge_single_window_example
+#
+# `tom-resources` assembles the example's text resources
+# (assets/resources/tom_forge_single_window_example_en.json) and its
+# authorization file (assets/resources/tom_forge_single_window_example_auth.json)
+# from the packages mounted below, each under the scope the example makes it
+# in (`forgeInScope`, lib/src/kit_yaml_tool.dart). `buildkit :tom-resources
+# --check` fails when a committed file differs from a fresh assembly; the
+# example's suite runs it (test/resource_assembly_test.dart).
+#
+# The example shows two paths of the workspace guideline i18n.md section 8:
+# - the same package under two scopes, one of them nested: the YAML editor
+#   under its package's name (the files the command line names) and again
+#   under `sample.tom_forge_yaml_editor` (the sample file), whose title
+#   lib/resources/overrides_en.json changes;
+# - a policy (auth_policy.yaml): a `viewer` (`--role=viewer`) may only read
+#   what is tagged `edit`, so Save is shown but cannot be run.
+#
+# The standard editing actions keep the labels tom_editors_shared gives them
+# (no resource file yet, a package of the Webwork rework).
 
 project_id: FRGSIWIE
+tom-resources:
+  languages: [en]
+  mounts:
+    # The example's own texts: its module, its window, its tooltip for an
+    # action the user may not run.
+    - scope: tom_forge_single_window_example
+      package: tom_forge_single_window_example
+    - scope: tom_forge_yaml_editor
+      package: tom_forge_yaml_editor
+    - scope: sample.tom_forge_yaml_editor
+      package: tom_forge_yaml_editor
+  overrides: lib/resources/overrides_{language}.json
+  auth-policy: auth_policy.yaml

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tom_file_system/io.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart'
-    show forgeInstallTextResources;
+    show forgeInstallAuthorization, forgeInstallTextResources;
 
 import 'src/lite_launch.dart';
 import 'src/lite_shell.dart';
@@ -19,6 +19,11 @@ Future<void> main(List<String> arguments) async {
   // :tom-resources, from the mounts in buildkit.yaml).
   await forgeInstallTextResources(
     'assets/resources/tom_forge_lite_example_en.json',
+  );
+  // The grades every component presents, from the same mounts: the
+  // packages' defaults (the example ships no policy).
+  await forgeInstallAuthorization(
+    'assets/resources/tom_forge_lite_example_auth.json',
   );
   final launch = LiteLaunch.parse(arguments)..applyTrails();
   final root = launch.resolveWorkspace();

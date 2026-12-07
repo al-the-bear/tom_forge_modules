@@ -6,15 +6,20 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 /// The window shows [current]; showing another editor replaces it (the one
 /// shown before leaves the kit's state, as an editor the panel shell closes
 /// does). The host
-/// opens a file with the first of [editorTypes] that opens it by default,
-/// through the kit ([DefaultKitApi.openWithEditorType], which reads the file
-/// and hands the new editor back to [showEditor]). Placement hints are not
-/// read: there is one place.
+/// opens a file with the editor type [typeFor] names for it, else with the
+/// first of [editorTypes] that opens it by default, through the kit
+/// ([DefaultKitApi.openWithEditorType], which reads the file and hands the
+/// new editor back to [showEditor]). Placement hints are not read: there is
+/// one place.
 class SingleWindowEditorHost implements ForgeEditorHost {
-  SingleWindowEditorHost({required this.editorTypes});
+  SingleWindowEditorHost({required this.editorTypes, this.typeFor});
 
   /// The editor types the window opens files with, asked in order.
   final List<ForgeKitEditorType> editorTypes;
+
+  /// The editor type a file opens with before [editorTypes] are asked; null
+  /// (or answering null) leaves it to them.
+  final ForgeKitEditorType? Function(Uri uri)? typeFor;
 
   /// The kit this host shows editors for; set once by the application
   /// ([attach]) — the kit is made with its host, so it comes second.
@@ -66,6 +71,9 @@ class SingleWindowEditorHost implements ForgeEditorHost {
     if (shown != null && shown.uri == uri) {
       bringToFront(shown);
       return shown;
+    }
+    if (typeFor?.call(uri) case final type?) {
+      return api.openWithEditorType(uri, type);
     }
     for (final type in editorTypes) {
       if (type.opensByDefault(uri)) {

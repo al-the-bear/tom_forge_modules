@@ -1,0 +1,12 @@
+# The single-window example's authorization policy (the workspace guideline
+# ui_authorization.md section 5): a `viewer` may read but not change what
+# is tagged `edit` (Save is shown greyed out, with the not-permitted
+# tooltip); everybody else, and nobody signed in (`*`), gets the packages'
+# defaults. main.dart signs in a viewer for `--role=viewer`.
+roles:
+  viewer:
+    fallback: default
+    tags:
+      edit: read
+  "*":
+    fallback: default

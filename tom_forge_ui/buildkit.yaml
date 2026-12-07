@@ -1,5 +1,49 @@
 # yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
 # buildkit configuration of tom_forge_ui
+#
+# `tom-resources` assembles the texts and authorization declarations of what
+# the umbrella composes (assets/resources/tom_forge_ui_en.json and
+# tom_forge_ui_auth.json), each package under the scope
+# forgeDesktopComponents and forgeDesktopViewModules construct it in: the
+# list an application composing the umbrella mounts (Tom Forge's
+# buildkit.yaml holds it with the rest). The suites install the assembled
+# texts (test/flutter_test_config.dart); test/resource_assembly_test.dart
+# runs `buildkit :tom-resources --check`. The files are no asset of the
+# library: an application assembles its own.
+#
+# The umbrella has no texts of its own. The views of the Webwork rework it
+# composes (tom_forge_file_explorer, tom_forge_problems_view,
+# tom_forge_output_view) have no resource file yet and no mount, and
+# tom_forge_platform_secrets' files are empty.
 
 project_id: FRGUI
 natures: [tom-forge, tom-flutter]
+tom-resources:
+  languages: [en]
+  mounts:
+    - scope: shell
+      package: tom_forge_shell
+    - scope: search
+      package: tom_forge_search_view
+    - scope: outline
+      package: tom_forge_outline_view
+    - scope: revisions
+      package: tom_forge_revision_view
+    - scope: quickOpen
+      package: tom_forge_quick_open
+    - scope: commandPalette
+      package: tom_forge_command_palette
+    - scope: tom_forge_md_editor
+      package: tom_forge_md_editor
+    - scope: tom_forge_dart_editor
+      package: tom_forge_dart_editor
+    - scope: tom_forge_yaml_editor
+      package: tom_forge_yaml_editor
+    - scope: tom_forge_plain_text_editor
+      package: tom_forge_plain_text_editor
+    - scope: tom_forge_terminal
+      package: tom_forge_terminal
+    - scope: tom_terminal_view
+      package: tom_terminal_view
+    - scope: tom_forge_desktop_host
+      package: tom_forge_desktop_host

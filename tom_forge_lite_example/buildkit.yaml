@@ -7,8 +7,13 @@
 # under the scope the application constructs that package's modules in
 # (`forgeInScope`). `buildkit :build` runs the step first; `buildkit
 # :tom-resources --check` fails when a committed file differs from a fresh
-# assembly. A package gets its mount here when its texts move into its
-# resource file.
+# assembly; the example's suite runs it (test/resource_assembly_test.dart).
+# A package gets its mount here when its texts move into its resource file.
+#
+# The example has no texts of its own (its name is the product's, its
+# sample files are file contents). Its file explorer (tom_forge_file_explorer,
+# a view of the Webwork rework) has no resource file yet and no mount; it
+# still shows the English in its code.
 project_id: FRGLIEXA
 tom-resources:
   languages: [en]

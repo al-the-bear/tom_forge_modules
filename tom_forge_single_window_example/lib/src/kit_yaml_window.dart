@@ -32,8 +32,9 @@ class KitYamlApp extends StatelessWidget {
 /// menus ([ForgeMenuButton] over each [ForgeMenuModel]) and the toolbar
 /// ([ForgeKitActionBar] over [kitToolbarModel]), the one editor
 /// ([ForgeEditorSurface], which routes its keys, undo, redo and the
-/// clipboard through the kit), and a status line with the file and whether
-/// it has unsaved changes.
+/// clipboard through the kit), and a status line with the editor type, the
+/// file and whether it has unsaved changes. Its texts are the example's,
+/// read under the module's scope.
 class KitYamlWindow extends StatelessWidget {
   const KitYamlWindow({super.key, required this.tool});
 
@@ -79,7 +80,13 @@ class KitYamlWindow extends StatelessWidget {
                 child: ValueListenableBuilder<ForgeEditor?>(
                   valueListenable: tool.host.current,
                   builder: (context, editor, _) => editor == null
-                      ? const Center(child: Text('No file open'))
+                      ? Center(
+                          child: Text(
+                            tool.module.textScope.text(
+                              'window.noFileText.label',
+                            ),
+                          ),
+                        )
                       : ForgeEditorSurface(
                           key: ObjectKey(editor),
                           api: api,
@@ -103,6 +110,22 @@ class _StatusLine extends StatelessWidget {
 
   final KitYamlTool tool;
 
+  /// The editor type's title, the file, and whether it has unsaved changes.
+  String _status(ForgeEditor editor, bool dirty) {
+    final texts = tool.module.textScope;
+    final type = tool.editorTypeFor(editor.uri).labelText;
+    final path = editor.uri.toFilePath();
+    return dirty
+        ? texts.text(
+            'window.unsavedStatusMessage.text',
+            params: {'editor': type, 'path': path},
+          )
+        : texts.text(
+            'window.statusMessage.text',
+            params: {'editor': type, 'path': path},
+          );
+  }
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<ForgeEditor?>(
     valueListenable: tool.host.current,
@@ -113,7 +136,7 @@ class _StatusLine extends StatelessWidget {
         builder: (context, dirty, _) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Text(
-            '${editor.uri.toFilePath()}${dirty ? ' — unsaved changes' : ''}',
+            _status(editor, dirty),
             key: kitStatusLineKey,
             style: Theme.of(context).textTheme.bodySmall,
             overflow: TextOverflow.ellipsis,
