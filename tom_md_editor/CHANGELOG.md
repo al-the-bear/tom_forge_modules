@@ -1,5 +1,14 @@
+# Changelog
+
 ## Unreleased
 
+* `MdEditor.readOnlyTooltip` (and `MdEditorToolbar.readOnlyTooltip`,
+  `MdRawTextEditor.readOnlyTooltip`): while read-only, the buttons that change
+  the document are shown greyed out with this tooltip instead of hidden.
+* A read-only editor no longer undoes or redoes: the registered undo and redo
+  actions (and their keys) are disabled, and the source pane's undo and redo
+  buttons are hidden (or greyed out with `readOnlyTooltip`). Its code blocks
+  offer no edit button and a plugin's preview opens no editor.
 * The Markdown editor's own actions are this package's: `MdEditorActions`,
   `MdStandaloneIntegration` and `MdEditorDefaults` moved here from
   `tom_editors_shared` and are exported by `tom_md_editor.dart`.

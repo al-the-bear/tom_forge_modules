@@ -118,12 +118,13 @@ edit while it is set (typing, its own tool bar and context menu, drag and drop, 
 its API), answers `isActionEnabled` false for its own changing actions, and includes the value
 in `capabilities.isReadOnly` when it overrides `capabilities`; selecting, copying, finding and
 scrolling keep working. `ForgePlainTextEditor` does (its source takes `TomTextFileEditor`'s
-`readOnly`). These editors do not do that yet (each has a todo in the quest that owns it), so
+`readOnly`), and so does `ForgeMdEditor` with `ForgeMarkdownFileEditor` (it hands `MdEditor`
+`readOnly` and the not-permitted tooltip as `readOnlyTooltip`, which greys out the formatting
+tool bar and the source pane's undo and redo instead of hiding them). These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `ForgeMdEditor` (`ForgeMarkdownFileEditor`) | `tom_forge_md_editor` |
 | `ForgeDartEditor` | `tom_forge_dart_editor` |
 | `ForgeYamlEditor` (`ForgeYamlFileEditor`, `WebsiteConfigEditor`) | `tom_forge_yaml_editor`, `tom_website_editor` |
 | `ForgeEnvFileEditor`, `ForgeTodoFileEditor` | `tom_forge_file_editors` |

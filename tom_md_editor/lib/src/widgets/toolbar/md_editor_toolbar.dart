@@ -9,6 +9,10 @@ import '../../theme/md_editor_theme.dart';
 ///
 /// Displays buttons for common markdown operations: text formatting,
 /// structural elements, undo/redo, and save.
+///
+/// While the editor is read-only ([MdEditorSettings.readOnly]) the buttons
+/// that change the document are hidden, or, with a [readOnlyTooltip], shown
+/// greyed out with that tooltip; search stays.
 class MdEditorToolbar extends StatelessWidget {
   const MdEditorToolbar({
     super.key,
@@ -18,6 +22,7 @@ class MdEditorToolbar extends StatelessWidget {
     this.onSave,
     this.onToggleSearch,
     this.showSearch = false,
+    this.readOnlyTooltip,
   });
 
   final MdEditorController controller;
@@ -27,6 +32,13 @@ class MdEditorToolbar extends StatelessWidget {
   final VoidCallback? onToggleSearch;
   final bool showSearch;
 
+  /// The tooltip of the buttons that change the document while the editor
+  /// is read-only; they are then shown greyed out instead of hidden.
+  final String? readOnlyTooltip;
+
+  /// Whether the buttons that change the document are shown.
+  bool get _showsEditing => !settings.readOnly || readOnlyTooltip != null;
+
   @override
   Widget build(BuildContext context) {
     final basic = theme.basic;
@@ -34,56 +46,114 @@ class MdEditorToolbar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: basic.surfaceVariant,
-        border: Border(
-          bottom: BorderSide(color: basic.border, width: 0.5),
-        ),
+        border: Border(bottom: BorderSide(color: basic.border, width: 0.5)),
       ),
       child: Row(
         children: [
-          if (!settings.readOnly) ...[
-            _button(basic, Icons.undo, 'Undo',
-                controller.canUndo ? controller.undo : null),
-            _button(basic, Icons.redo, 'Redo',
-                controller.canRedo ? controller.redo : null),
+          if (_showsEditing) ...[
+            _editButton(
+              basic,
+              Icons.undo,
+              'Undo',
+              controller.canUndo ? controller.undo : null,
+            ),
+            _editButton(
+              basic,
+              Icons.redo,
+              'Redo',
+              controller.canRedo ? controller.redo : null,
+            ),
             _divider(basic),
-            _button(basic, Icons.format_bold, 'Bold',
-                () => _wrapSelection('**')),
-            _button(basic, Icons.format_italic, 'Italic',
-                () => _wrapSelection('*')),
-            _button(basic, Icons.format_strikethrough, 'Strikethrough',
-                () => _wrapSelection('~~')),
-            _button(basic, Icons.code, 'Inline Code',
-                () => _wrapSelection('`')),
+            _editButton(
+              basic,
+              Icons.format_bold,
+              'Bold',
+              () => _wrapSelection('**'),
+            ),
+            _editButton(
+              basic,
+              Icons.format_italic,
+              'Italic',
+              () => _wrapSelection('*'),
+            ),
+            _editButton(
+              basic,
+              Icons.format_strikethrough,
+              'Strikethrough',
+              () => _wrapSelection('~~'),
+            ),
+            _editButton(
+              basic,
+              Icons.code,
+              'Inline Code',
+              () => _wrapSelection('`'),
+            ),
             _divider(basic),
-            _button(basic, Icons.link, 'Link', _insertLink),
-            _button(basic, Icons.image, 'Image', _insertImage),
+            _editButton(basic, Icons.link, 'Link', _insertLink),
+            _editButton(basic, Icons.image, 'Image', _insertImage),
             _divider(basic),
             _headingDropdown(context, basic),
             _divider(basic),
-            _button(basic, Icons.format_list_bulleted, 'Bullet List',
-                () => _insertPrefix('- ')),
-            _button(basic, Icons.format_list_numbered, 'Numbered List',
-                () => _insertPrefix('1. ')),
-            _button(basic, Icons.check_box_outlined, 'Task List',
-                () => _insertPrefix('- [ ] ')),
+            _editButton(
+              basic,
+              Icons.format_list_bulleted,
+              'Bullet List',
+              () => _insertPrefix('- '),
+            ),
+            _editButton(
+              basic,
+              Icons.format_list_numbered,
+              'Numbered List',
+              () => _insertPrefix('1. '),
+            ),
+            _editButton(
+              basic,
+              Icons.check_box_outlined,
+              'Task List',
+              () => _insertPrefix('- [ ] '),
+            ),
             _divider(basic),
-            _button(basic, Icons.data_object, 'Code Block',
-                _insertCodeBlock),
-            _button(basic, Icons.table_chart, 'Table', _insertTable),
-            _button(basic, Icons.horizontal_rule, 'Horizontal Rule',
-                _insertHorizontalRule),
+            _editButton(
+              basic,
+              Icons.data_object,
+              'Code Block',
+              _insertCodeBlock,
+            ),
+            _editButton(basic, Icons.table_chart, 'Table', _insertTable),
+            _editButton(
+              basic,
+              Icons.horizontal_rule,
+              'Horizontal Rule',
+              _insertHorizontalRule,
+            ),
             _divider(basic),
-            _button(basic, Icons.add, 'Add Section', _addSection),
+            _editButton(basic, Icons.add, 'Add Section', _addSection),
           ],
-          _button(basic, Icons.search, 'Search', onToggleSearch,
-              active: showSearch),
+          _button(
+            basic,
+            Icons.search,
+            'Search',
+            onToggleSearch,
+            active: showSearch,
+          ),
           const Spacer(),
-          if (onSave != null && !settings.readOnly)
-            _button(basic, Icons.save, 'Save', onSave),
+          if (onSave != null && _showsEditing)
+            _editButton(basic, Icons.save, 'Save', onSave),
         ],
       ),
     );
   }
+
+  /// A button that changes the document: greyed out with
+  /// [readOnlyTooltip] while the editor is read-only.
+  Widget _editButton(
+    MdBasicTheme basic,
+    IconData icon,
+    String tooltip,
+    VoidCallback? onTap,
+  ) => settings.readOnly
+      ? _button(basic, icon, readOnlyTooltip ?? tooltip, null)
+      : _button(basic, icon, tooltip, onTap);
 
   Widget _button(
     MdBasicTheme basic,
@@ -123,13 +193,19 @@ class MdEditorToolbar extends StatelessWidget {
   }
 
   Widget _headingDropdown(BuildContext context, MdBasicTheme basic) {
+    final locked = settings.readOnly;
     return PopupMenuButton<int>(
-      tooltip: 'Heading Level',
+      tooltip: locked ? (readOnlyTooltip ?? 'Heading Level') : 'Heading Level',
+      enabled: !locked,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(),
       child: Container(
         padding: const EdgeInsets.all(6),
-        child: Icon(Icons.title, size: 18, color: basic.text),
+        child: Icon(
+          Icons.title,
+          size: 18,
+          color: locked ? basic.textMuted : basic.text,
+        ),
       ),
       onSelected: (level) => _insertHeading(level),
       itemBuilder: (_) => List.generate(6, (i) {
@@ -200,10 +276,7 @@ class MdEditorToolbar extends StatelessWidget {
     try {
       final section = controller.selectedSection;
       if (section == null) return;
-      controller.updateSectionText(
-        section,
-        '${section.text}\n${prefix}item',
-      );
+      controller.updateSectionText(section, '${section.text}\n${prefix}item');
     } catch (e, st) {
       MdEditorDebug.logger.error('Error inserting prefix', e, st);
     }
@@ -226,7 +299,8 @@ class MdEditorToolbar extends StatelessWidget {
     try {
       final section = controller.selectedSection;
       if (section == null) return;
-      const table = '\n| Header 1 | Header 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |';
+      const table =
+          '\n| Header 1 | Header 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |';
       controller.updateSectionText(section, '${section.text}$table');
     } catch (e, st) {
       MdEditorDebug.logger.error('Error inserting table', e, st);

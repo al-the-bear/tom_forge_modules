@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Read-only by authorization:** while `authorizationReadOnly` is set the
+  editor takes no edit — the source pane is read-only, the formatting tool
+  bar and the source pane's undo and redo are greyed out with
+  `forgeNotPermittedTooltip()`, undo, redo and save are refused
+  (`isActionEnabled` false, `executeAction` false), the text editor API's
+  edits change nothing and `capabilities.isReadOnly` is true; the preview,
+  copy and find keep working.
 - The Markdown file kind's choice is its own element,
   `editors.markdownEditor` (its title and its declaration), graded in the
   scope the kind was made in.

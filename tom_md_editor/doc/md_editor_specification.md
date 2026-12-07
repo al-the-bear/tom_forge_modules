@@ -1747,6 +1747,7 @@ class MdEditor extends StatefulWidget {
     
     // === Behavior ===
     this.readOnly = false,
+    this.readOnlyTooltip,
     this.autofocus = false,
     this.autoSave = false,
     this.autoSaveDebounce = const Duration(seconds: 2),
@@ -1812,6 +1813,10 @@ class MdEditor extends StatefulWidget {
   
   /// Read-only mode (no editing, just viewing)
   final bool readOnly;
+
+  /// While read-only: the tooltip of the buttons that change the document,
+  /// shown greyed out instead of hidden
+  final String? readOnlyTooltip;
   
   /// Auto-focus the editor on mount
   final bool autofocus;
@@ -3031,6 +3036,7 @@ Update `MdEditor` to match the spec's full constructor:
 | `onChanged` | `ValueChanged<String>?` | Called when markdown content changes |
 | `onValidationChanged` | `ValueChanged<List<ValidationError>>?` | Validation error changes |
 | `readOnly` | `bool` | Direct read-only flag (default: `false`) |
+| `readOnlyTooltip` | `String?` | While read-only, the tool bar's buttons and the source pane's undo and redo are shown greyed out with this tooltip instead of hidden (default: `null`, hidden) |
 | `autofocus` | `bool` | Auto-focus on mount (default: `false`) |
 | `autoSave` | `bool` | Auto-save via provider (default: `false`) |
 | `autoSaveDebounce` | `Duration` | Debounce for auto-save (default: 2s) |

@@ -360,12 +360,13 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
             child: MarkdownBody(
               data: processed,
               selectable: false,
-              extensionSet:
-                  md.ExtensionSet(md.ExtensionSet.gitHubWeb.blockSyntaxes, [
-                    for (final plugin in _registry.all)
-                      ...plugin.inlineSyntaxes,
-                    ...md.ExtensionSet.gitHubWeb.inlineSyntaxes,
-                  ]),
+              extensionSet: md.ExtensionSet(
+                md.ExtensionSet.gitHubWeb.blockSyntaxes,
+                [
+                  for (final plugin in _registry.all) ...plugin.inlineSyntaxes,
+                  ...md.ExtensionSet.gitHubWeb.inlineSyntaxes,
+                ],
+              ),
               styleSheet: _buildStyleSheet(basic),
               onTapLink: (text, href, title) {
                 _handleLinkTap(href);
@@ -462,6 +463,9 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
     String rawOriginal,
     String editableContent,
   ) async {
+    // A plugin's preview offers its edit always; a read-only editor opens
+    // no editor for it.
+    if (widget.settings.readOnly) return;
     final newContent = await plugin.openEditor(
       context,
       editableContent,
@@ -670,6 +674,7 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
   }
 
   void _editCodeBlock(String code, String? language) {
+    if (widget.settings.readOnly) return;
     () async {
       try {
         final currentLanguage = MdCodeHighlighting.normalizeLanguage(language);
@@ -1566,7 +1571,7 @@ class _CodeBlockBuilder extends MarkdownElementBuilder {
       enableSyntaxHighlighting: settings.enableSyntaxHighlighting,
       showLanguage: settings.showCodeBlockLanguage,
       showCopy: settings.showCopyCodeButton,
-      showEdit: settings.showCodeEditButton,
+      showEdit: settings.showCodeEditButton && !settings.readOnly,
       onCopy: () => onCopy(code),
       onEdit: () => onDefaultEdit(code, blockLanguage),
     );

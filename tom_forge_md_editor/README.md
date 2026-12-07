@@ -73,6 +73,14 @@ and the editors are made in. An application mounts the package under its
 package name (`buildkit.yaml`, `tom-resources`) and makes the type and the kind there,
 as the package's tests do.
 
+While the user's authorization grades the editor `read` (`authorizationReadOnly`), it takes
+no edit: the source pane is read-only, the formatting tool bar and the source pane's undo and
+redo are greyed out with the not-permitted tooltip, the preview offers no edit, undo, redo and
+save are refused, and `insertText`, `replaceRange`, `deleteRange` and `replaceAll` change
+nothing; `capabilities.isReadOnly` is true. The preview, selecting, copying, finding and
+scrolling keep working, and editing works again once the grade is lifted
+(`test/read_only_test.dart`).
+
 ## Testing
 
 `ForgeMarkdownFileEditor` passes Forge's undo conformance harness with no check skipped

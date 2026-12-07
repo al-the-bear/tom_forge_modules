@@ -28,6 +28,7 @@ class MdRawTextEditor extends StatefulWidget {
     this.onShowFullDocument,
     this.pluginRegistry,
     this.integration,
+    this.readOnlyTooltip,
   });
 
   final MdEditorController controller;
@@ -45,6 +46,10 @@ class MdRawTextEditor extends StatefulWidget {
   /// When provided, actions with [ForgeAction.showInContextMenu] are
   /// appended to the text field context menu.
   final ForgeEditorIntegration? integration;
+
+  /// The tooltip of the header's undo and redo buttons while the editor is
+  /// read-only: they are then shown greyed out with it instead of hidden.
+  final String? readOnlyTooltip;
 
   @override
   State<MdRawTextEditor> createState() => _MdRawTextEditorState();
@@ -959,29 +964,52 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
               ),
             ),
           ],
-          if (widget.controller.canUndo) ...[
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: widget.controller.undo,
-              child: Tooltip(
-                message: 'Undo',
-                child: Icon(Icons.undo, size: 16, color: basic.textMuted),
-              ),
+          if (widget.controller.canUndo)
+            ..._historyButton(
+              basic,
+              Icons.undo,
+              'Undo',
+              widget.controller.undo,
             ),
-          ],
-          if (widget.controller.canRedo) ...[
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: widget.controller.redo,
-              child: Tooltip(
-                message: 'Redo',
-                child: Icon(Icons.redo, size: 16, color: basic.textMuted),
-              ),
+          if (widget.controller.canRedo)
+            ..._historyButton(
+              basic,
+              Icons.redo,
+              'Redo',
+              widget.controller.redo,
             ),
-          ],
         ],
       ),
     );
+  }
+
+  /// The header's undo or redo button: while the editor is read-only it is
+  /// hidden, or, with a [MdRawTextEditor.readOnlyTooltip], shown greyed out
+  /// with that tooltip.
+  List<Widget> _historyButton(
+    MdBasicTheme basic,
+    IconData icon,
+    String tooltip,
+    VoidCallback onTap,
+  ) {
+    final readOnly = widget.settings.readOnly;
+    if (readOnly && widget.readOnlyTooltip == null) return const [];
+    return [
+      const SizedBox(width: 8),
+      InkWell(
+        onTap: readOnly ? null : onTap,
+        child: Tooltip(
+          message: readOnly ? widget.readOnlyTooltip! : tooltip,
+          child: Icon(
+            icon,
+            size: 16,
+            color: readOnly
+                ? basic.textMuted.withValues(alpha: 0.5)
+                : basic.textMuted,
+          ),
+        ),
+      ),
+    ];
   }
 
   Widget _buildEditor(MdBasicTheme basic) {

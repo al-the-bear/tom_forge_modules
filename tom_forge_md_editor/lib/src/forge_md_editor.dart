@@ -13,6 +13,17 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'md_plugins.dart';
 
 /// Adapter that wraps [MdEditorController] as a [ForgeTextEditor].
+///
+/// While the user's authorization grades the editor `read`
+/// ([authorizationReadOnly]) it takes no edit: the source pane is
+/// read-only, the formatting tool bar is greyed out with the not-permitted
+/// tooltip ([forgeNotPermittedTooltip]), the preview offers no edit (no
+/// section, heading, code block, list or task edits, no drag and drop in
+/// the tree), undo, redo and save are refused, and the text editor API's
+/// edits ([insertText], [replaceRange], [deleteRange], [replaceAll]) change
+/// nothing. The preview, selecting, copying, finding, scrolling and
+/// following links keep working; once the value is false again, so does
+/// editing.
 class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
   @override
   String get editorTypeId => 'md';
@@ -91,6 +102,8 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
     controller.visibleRangeNotifier.addListener(_onVisibleRangeChanged);
     // Observe content.
     controller.addListener(_onContentChanged);
+    // Observe the user's grade.
+    authorizationReadOnly.addListener(_onAuthorizationChanged);
 
     // Wire validation changes to the diagnostic manager.
     _wireValidationDiagnostics();
@@ -140,12 +153,19 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
     // Build theme with applied options.
     final theme = _buildThemeFromOptions();
     final settings = _buildSettingsFromConfig();
-    return MdEditor(
-      controller: controller,
-      integration: _integration,
-      theme: theme,
-      settings: settings,
-      plugins: _plugins,
+    return ValueListenableBuilder<bool>(
+      valueListenable: authorizationReadOnly,
+      builder: (context, readOnly, _) => MdEditor(
+        controller: controller,
+        integration: _integration,
+        theme: theme,
+        settings: settings,
+        plugins: _plugins,
+        readOnly: readOnly,
+        // Only the grade says "not permitted"; a read-only setting hides
+        // the editing buttons as the Markdown editor does.
+        readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
+      ),
     );
   }
 
@@ -342,26 +362,40 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
       StandardEditingActions.standardActionIds;
 
   @override
-  EditorCapabilities get capabilities => const EditorCapabilities(
+  EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: true,
     supportsUndoRedo: true,
     supportsClipboard: true,
     supportsLineEditing: true,
     supportsSelection: true,
+    isReadOnly: authorizationReadOnly.value,
   );
 
   @override
-  EditorStateSnapshot get stateSnapshot => EditorStateSnapshot(
-    hasSelection: hasSelection,
-    hasContent: controller.markdown.isNotEmpty,
-    isEditable: true,
-    canUndo: controller.canUndo,
-    canRedo: controller.canRedo,
-    isTextMode: true,
-  );
+  EditorStateSnapshot get stateSnapshot {
+    final mayEdit = !authorizationReadOnly.value;
+    return EditorStateSnapshot(
+      hasSelection: hasSelection,
+      hasContent: controller.markdown.isNotEmpty,
+      isEditable: mayEdit,
+      canUndo: mayEdit && controller.canUndo,
+      canRedo: mayEdit && controller.canRedo,
+      isTextMode: true,
+    );
+  }
+
+  /// Whether [actionId] is refused because the user may only read the
+  /// document: every standard action that changes or saves it.
+  bool _refusedByGrade(String actionId) =>
+      authorizationReadOnly.value && forgeEditorRefuses(this, actionId);
+
+  @override
+  bool isActionEnabled(String actionId) =>
+      !_refusedByGrade(actionId) && super.isActionEnabled(actionId);
 
   @override
   bool executeAction(String actionId) {
+    if (_refusedByGrade(actionId)) return false;
     final integration = _integration;
     if (integration == null) return false;
     return integration.executeAction(actionId);
@@ -375,6 +409,7 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
 
   @override
   void insertText(String text) {
+    if (authorizationReadOnly.value) return;
     final code = controller.markdown;
     final offset = _positionConverter.positionToOffset(_cursorPos.value);
     controller.applyEdit(
@@ -385,6 +420,7 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
 
   @override
   void replaceRange(ForgeTextRange range, String replacement) {
+    if (authorizationReadOnly.value) return;
     final startOffset = _positionConverter.positionToOffset(range.start);
     final endOffset = _positionConverter.positionToOffset(range.end);
     final current = controller.markdown;
@@ -450,6 +486,7 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
 
   @override
   int replaceAll(Pattern pattern, String replacement) {
+    if (authorizationReadOnly.value) return 0;
     final text = controller.markdown;
     final matches = pattern.allMatches(text).toList();
     if (matches.isEmpty) return 0;
@@ -541,6 +578,9 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
       _titleExtension.value = controller.schema!.fullId;
     }
   }
+
+  /// The grade changed: the actions' enablement and the capabilities follow.
+  void _onAuthorizationChanged() => _stateStreamController.add(null);
 
   /// Wires the controller's validation events to the forge diagnostic system.
   void _wireValidationDiagnostics() {
@@ -643,6 +683,7 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
     controller.selectionNotifier.removeListener(_onSelectionChanged);
     controller.visibleRangeNotifier.removeListener(_onVisibleRangeChanged);
     controller.removeListener(_onContentChanged);
+    authorizationReadOnly.removeListener(_onAuthorizationChanged);
     _title.dispose();
     _titleExtension.dispose();
     _cursorPos.dispose();

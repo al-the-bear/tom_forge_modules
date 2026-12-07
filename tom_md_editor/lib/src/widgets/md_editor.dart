@@ -60,6 +60,7 @@ class MdEditor extends StatefulWidget {
     this.onValidationChanged,
     this.documentProvider,
     this.readOnly = false,
+    this.readOnlyTooltip,
     this.autofocus = false,
     this.autoSave = false,
     this.autoSaveDebounce = const Duration(seconds: 2),
@@ -129,6 +130,12 @@ class MdEditor extends StatefulWidget {
   /// Direct read-only flag. Overrides settings if `true`.
   final bool readOnly;
 
+  /// The tooltip of the tool bar's buttons (and the source pane's undo and
+  /// redo) that change the document while the editor is read-only: they are
+  /// then shown greyed out with it instead of hidden (an application says
+  /// why the user may not use them).
+  final String? readOnlyTooltip;
+
   /// Auto-focus the editor on mount.
   final bool autofocus;
 
@@ -196,7 +203,8 @@ class _MdEditorState extends State<MdEditor> {
     _theme = widget.theme ?? MdEditorTheme.dark();
     _settings = _resolveSettings();
     _rawPosition = _settings.rawEditorPosition;
-    _pluginRegistry = widget.pluginRegistry ??
+    _pluginRegistry =
+        widget.pluginRegistry ??
         createDefaultPluginRegistry(
           settings: _settings,
           plugins: widget.plugins,
@@ -214,7 +222,8 @@ class _MdEditorState extends State<MdEditor> {
     if (widget.theme != oldWidget.theme) {
       _theme = widget.theme ?? MdEditorTheme.dark();
     }
-    if (widget.settings != oldWidget.settings || widget.readOnly != oldWidget.readOnly) {
+    if (widget.settings != oldWidget.settings ||
+        widget.readOnly != oldWidget.readOnly) {
       _settings = _resolveSettings();
       if (widget.pluginRegistry == null) {
         _pluginRegistry = createDefaultPluginRegistry(
@@ -353,9 +362,11 @@ class _MdEditorState extends State<MdEditor> {
         (depth) => _controller.maxUndoHistory = depth,
       );
 
-      trailEvent('_setupIntegration complete: '
-          '${_integration.supportedActions.length} actions, '
-          '${_shortcuts.length} shortcuts');
+      trailEvent(
+        '_setupIntegration complete: '
+        '${_integration.supportedActions.length} actions, '
+        '${_shortcuts.length} shortcuts',
+      );
     } catch (e) {
       trailEvent('_setupIntegration error: $e');
       rethrow;
@@ -365,30 +376,23 @@ class _MdEditorState extends State<MdEditor> {
   /// Register standard editing and markdown-specific actions with the
   /// integration.
   void _registerActions() {
-    // Override standard undo/redo to use the controller's undo mechanism
-    _integration.registerAction(
-      StandardEditingActions.undoActionId,
-      () {
-        if (_controller.canUndo) _controller.undo();
-      },
-      isEnabled: () => _controller.canUndo,
-    );
-    _integration.registerAction(
-      StandardEditingActions.redoActionId,
-      () {
-        if (_controller.canRedo) _controller.redo();
-      },
-      isEnabled: () => _controller.canRedo,
-    );
+    // Override standard undo/redo to use the controller's undo mechanism.
+    // A read-only editor neither undoes nor redoes: either changes the
+    // document.
+    bool canUndo() => !_settings.readOnly && _controller.canUndo;
+    bool canRedo() => !_settings.readOnly && _controller.canRedo;
+    _integration.registerAction(StandardEditingActions.undoActionId, () {
+      if (canUndo()) _controller.undo();
+    }, isEnabled: canUndo);
+    _integration.registerAction(StandardEditingActions.redoActionId, () {
+      if (canRedo()) _controller.redo();
+    }, isEnabled: canRedo);
 
     // Save action — only register when the editor can save directly via
     // documentProvider.  When omitted, the parent scaffold's Ctrl+S shortcut
     // takes over and triggers the shell's file.save action instead.
     if (widget.documentProvider != null) {
-      _integration.registerAction(
-        MdEditorActions.saveActionId,
-        _save,
-      );
+      _integration.registerAction(MdEditorActions.saveActionId, _save);
     }
 
     // Search action
@@ -464,10 +468,9 @@ class _MdEditorState extends State<MdEditor> {
       Widget previewArea = _buildPreviewPanel();
 
       if (hasRaw) {
-        final rawDirection =
-            _rawPosition == RawEditorPosition.below
-                ? Axis.vertical
-                : Axis.horizontal;
+        final rawDirection = _rawPosition == RawEditorPosition.below
+            ? Axis.vertical
+            : Axis.horizontal;
         final ratio = _rawPosition == RawEditorPosition.below
             ? _settings.rawEditorHeightRatio
             : _settings.rawEditorWidthRatio;
@@ -573,13 +576,13 @@ class _MdEditorState extends State<MdEditor> {
       rawPosition: _rawPosition,
       pluginRegistry: _pluginRegistry,
       integration: _integration,
+      readOnlyTooltip: widget.readOnlyTooltip,
       onTogglePosition: _settings.allowEditorPositionChange
           ? () {
               setState(() {
-                _rawPosition =
-                    _rawPosition == RawEditorPosition.below
-                        ? RawEditorPosition.right
-                        : RawEditorPosition.below;
+                _rawPosition = _rawPosition == RawEditorPosition.below
+                    ? RawEditorPosition.right
+                    : RawEditorPosition.below;
               });
             }
           : null,
@@ -597,6 +600,7 @@ class _MdEditorState extends State<MdEditor> {
       onSave: widget.documentProvider != null ? _save : null,
       onToggleSearch: () => setState(() => _showSearch = !_showSearch),
       showSearch: _showSearch,
+      readOnlyTooltip: widget.readOnlyTooltip,
     );
   }
 
