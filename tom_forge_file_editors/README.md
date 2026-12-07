@@ -101,6 +101,13 @@ be selected and copied), adding, deleting, commenting out and editing an
 entry are greyed out under the not-permitted tooltip, and undo, redo and save
 are refused; showing and copying values and the raw view keep working.
 
+While it grades the todo-file editor `read`, a todo's title, the file's keys
+and the source take no input (they can still be selected and copied); the
+status checkbox, *Add todo*, the reorder handles, *Scope and references…*
+and the row menu's Archive and Delete are greyed out under the not-permitted
+tooltip; the details open read-only; and undo, redo and save are refused.
+Filtering, the details, *All files* and scrolling keep working.
+
 The todo-file editor is checked before every registered kind, so a
 `*.todo.yaml` is a todo file even with the YAML kind registered. Its *All files* view lists every todo file of
 the shell's file system; choosing a row opens that file — or shows it, when it

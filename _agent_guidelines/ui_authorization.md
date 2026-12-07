@@ -118,26 +118,34 @@ An editor's own body is the editor's to lock: it listens to `authorizationReadOn
 edit while it is set (typing, its own tool bar and context menu, drag and drop, the edits of
 its API), answers `isActionEnabled` false for its own changing actions, and includes the value
 in `capabilities.isReadOnly` when it overrides `capabilities`; selecting, copying, finding and
-scrolling keep working. `ForgePlainTextEditor` does (its source takes `TomTextFileEditor`'s
-`readOnly`), and so does `ForgeMdEditor` with `ForgeMarkdownFileEditor` (it hands `MdEditor`
-`readOnly` and the not-permitted tooltip as `readOnlyTooltip`, which greys out the formatting
-tool bar and the source pane's undo and redo instead of hiding them), and so does
-`ForgeDartEditor` (it hands `DartCodeEditor` `readOnly`, which closes an open completion and
-lets no key change the code; it names completion in `ownEditingActionIds`, so the action bar
-shows it not permitted), and so does `ForgeYamlEditor` with `ForgeYamlFileEditor` and
-`WebsiteConfigEditor` (it hands `YamlSchemaEditor` `readOnly` and the not-permitted tooltip as
-`readOnlyTooltip`: the tree's values and the source take no input, nothing is dragged, undo and
-redo change nothing, and the node actions and context-menu items that add, remove or move nodes
-are greyed out with the tooltip; it names adding and removing keys in `ownEditingActionIds`),
-and so does `ForgeEnvFileEditor` (it hands `TomEnvFileEditor` `readOnly` and the not-permitted
-tooltip as `readOnlyTooltip`: keys and values take no input but stay selectable, and adding,
-deleting, commenting out and editing an entry are greyed out with the tooltip).
+scrolling keep working. These editors do:
+
+- `ForgePlainTextEditor`: its source takes `TomTextFileEditor`'s `readOnly`.
+- `ForgeMdEditor` with `ForgeMarkdownFileEditor`: it hands `MdEditor` `readOnly` and the
+  not-permitted tooltip as `readOnlyTooltip`, which greys out the formatting tool bar and the
+  source pane's undo and redo instead of hiding them.
+- `ForgeDartEditor`: it hands `DartCodeEditor` `readOnly`, which closes an open completion and
+  lets no key change the code; it names completion in `ownEditingActionIds`, so the action bar
+  shows it not permitted.
+- `ForgeYamlEditor` with `ForgeYamlFileEditor` and `WebsiteConfigEditor`: it hands
+  `YamlSchemaEditor` `readOnly` and the not-permitted tooltip as `readOnlyTooltip`. The tree's
+  values and the source take no input, nothing is dragged, undo and redo change nothing, and the
+  node actions and context-menu items that add, remove or move nodes are greyed out with the
+  tooltip; it names adding and removing keys in `ownEditingActionIds`.
+- `ForgeEnvFileEditor`: it hands `TomEnvFileEditor` `readOnly` and the not-permitted tooltip as
+  `readOnlyTooltip`. Keys and values take no input but stay selectable, and adding, deleting,
+  commenting out and editing an entry are greyed out with the tooltip.
+- `ForgeTodoFileEditor`: it hands `TomTodoFileEditor` `readOnly` and the not-permitted tooltip as
+  `readOnlyTooltip`. A todo's title, the file's keys and the source take no input but stay
+  selectable, the details open read-only, and the status checkbox, adding, reordering, the scope
+  and references and the row menu's archive and delete are greyed out with the tooltip; its
+  controller refuses every edit while read-only.
+
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `ForgeTodoFileEditor` | `tom_forge_file_editors` |
 | `ForgeOfficeEditor` | `tom_forge_office_lok` |
 | `ForgeZetaOfficeEditor` | `tom_forge_office_zetaoffice` |
 | `ForgePdfEditor`, `ForgePdfJsEditor` | `tom_forge_pdf_pdfium`, `tom_forge_pdf_pdfjs` |
