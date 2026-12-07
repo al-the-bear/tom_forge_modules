@@ -431,6 +431,40 @@ void main() {
       editor.authorizationReadOnly.value = false;
       expect(api.executeAction(StandardEditingActions.pasteActionId), isTrue);
     });
+
+    test('a changing action of a read-only editor is shown not permitted; '
+        'a reading one, and either once the grade is lifted, as before', () {
+      ForgeAction action(String id) => ForgeAction(
+        id: id,
+        label: id,
+        execute: (_) async => null,
+        isEnabled: () => true,
+        isVisible: () => true,
+      );
+      api.actionRegistry
+        ..registerAction(action(StandardEditingActions.undoActionId))
+        ..registerAction(action(StandardEditingActions.copyActionId));
+      final editor = _Editor(report.uri, 'preview');
+      api.state
+        ..addOpenEditor(editor)
+        ..setActiveEditor(editor);
+      ForgeActionState state(String id) => ForgeActionState.of(api, id)!;
+
+      editor.authorizationReadOnly.value = true;
+      final undo = state(StandardEditingActions.undoActionId);
+      expect(undo.auth, TomAuthState.read);
+      expect(undo.notPermitted, isTrue);
+      expect(undo.enabled, isFalse);
+      expect(undo.visible, isTrue);
+      expect(state(StandardEditingActions.copyActionId).notPermitted, isFalse);
+
+      editor.authorizationReadOnly.value = false;
+      expect(state(StandardEditingActions.undoActionId).notPermitted, isFalse);
+      expect(
+        state(StandardEditingActions.undoActionId).auth,
+        TomAuthState.full,
+      );
+    });
   });
 
   group('notification actions', () {

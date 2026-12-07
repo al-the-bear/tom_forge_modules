@@ -34,6 +34,14 @@ import 'plain_text_highlighter.dart';
 /// ([findAll], [revealRange]) and the undo depth setting bounds the history;
 /// without one the source answers the undo and redo keys and its own find
 /// key itself.
+///
+/// While the user's authorization lets him only read the editor
+/// ([authorizationReadOnly]) it takes no edit: the source is read-only (no
+/// typing, paste or cut), undo, redo and save are refused and shown greyed
+/// out as not permitted, and the text editor API's edits ([insertText],
+/// [replaceRange], [deleteRange], [replaceAll]) change nothing. Selecting,
+/// copying, finding, scrolling and moving the caret keep working; once the
+/// grade is lifted, editing works again.
 class ForgePlainTextEditor extends ForgeTextEditor
     implements ForgeEditorOfType {
   /// Creates an editor over [session] (loading or loaded).
@@ -60,6 +68,7 @@ class ForgePlainTextEditor extends ForgeTextEditor
       markSaved: () {},
     );
     session.addListener(_onSessionChanged);
+    authorizationReadOnly.addListener(_onAuthorizationChanged);
     _isDirty.value = session.dirty;
   }
 
@@ -124,6 +133,7 @@ class ForgePlainTextEditor extends ForgeTextEditor
   final ForgeTextScope textScope;
   final ForgeKitModule _module;
   final ForgeKitApi? _api;
+
   /// The tab's title: the file's name (its path when the URI names none);
   /// a session always has one, so the editor words no title of its own.
   late final _title = ValueNotifier<String>(
@@ -197,33 +207,42 @@ class ForgePlainTextEditor extends ForgeTextEditor
   };
 
   @override
-  EditorCapabilities get capabilities => const EditorCapabilities(
+  EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: true,
     supportsUndoRedo: true,
     supportsClipboard: false,
     supportsLineEditing: false,
     supportsSelection: true,
+    isReadOnly: authorizationReadOnly.value,
   );
 
   @override
-  EditorStateSnapshot get stateSnapshot => EditorStateSnapshot(
-    hasSelection: hasSelection,
-    hasContent: session.text.isNotEmpty,
-    isEditable: session.readOnlyReason == null,
-    canUndo: session.canUndo,
-    canRedo: session.canRedo,
-    isTextMode: true,
-  );
+  EditorStateSnapshot get stateSnapshot {
+    final mayEdit = !authorizationReadOnly.value;
+    return EditorStateSnapshot(
+      hasSelection: hasSelection,
+      hasContent: session.text.isNotEmpty,
+      isEditable: mayEdit && session.readOnlyReason == null,
+      canUndo: mayEdit && session.canUndo,
+      canRedo: mayEdit && session.canRedo,
+      isTextMode: true,
+    );
+  }
 
+  /// Every action the editor supports changes the file (undo, redo, save):
+  /// none is enabled while authorization lets the user only read it.
   @override
-  bool isActionEnabled(String actionId) => switch (actionId) {
-    StandardEditingActions.undoActionId => session.canUndo,
-    StandardEditingActions.redoActionId => session.canRedo,
-    StandardEditingActions.saveActionId =>
-      session.state == ForgeFileSessionState.ready &&
-          session.readOnlyReason == null,
-    _ => false,
-  };
+  bool isActionEnabled(String actionId) {
+    if (authorizationReadOnly.value) return false;
+    return switch (actionId) {
+      StandardEditingActions.undoActionId => session.canUndo,
+      StandardEditingActions.redoActionId => session.canRedo,
+      StandardEditingActions.saveActionId =>
+        session.state == ForgeFileSessionState.ready &&
+            session.readOnlyReason == null,
+      _ => false,
+    };
+  }
 
   @override
   bool executeAction(String actionId) {
@@ -266,12 +285,12 @@ class ForgePlainTextEditor extends ForgeTextEditor
     integration.registerAction(
       StandardEditingActions.undoActionId,
       () => executeAction(StandardEditingActions.undoActionId),
-      isEnabled: () => session.canUndo,
+      isEnabled: () => isActionEnabled(StandardEditingActions.undoActionId),
     );
     integration.registerAction(
       StandardEditingActions.redoActionId,
       () => executeAction(StandardEditingActions.redoActionId),
-      isEnabled: () => session.canRedo,
+      isEnabled: () => isActionEnabled(StandardEditingActions.redoActionId),
     );
     // The one undo depth setting bounds the session's history.
     _stopFollowingDepth = forgeFollowUndoDepth(
@@ -290,7 +309,9 @@ class ForgePlainTextEditor extends ForgeTextEditor
   Widget buildCopy(BuildContext context) => buildMain(context);
 
   /// Content from outside (a revision restore): the session adopts it as the
-  /// saved text and clears the history; every view shows it.
+  /// saved text and clears the history; every view shows it. Also while
+  /// authorization lets the user only read the editor: the file itself
+  /// changed, and the editor shows what it holds.
   @override
   bool replaceContent(String content) {
     session.adoptText(content);
@@ -411,13 +432,12 @@ class ForgePlainTextEditor extends ForgeTextEditor
   @override
   ValueListenable<ForgeTextRange> get visibleRange => _visibleRange;
 
-  /// A programmatic edit: its own history entry.
+  /// A programmatic edit: its own history entry; none while authorization
+  /// lets the user only read the editor.
   void _applyEdit(String text, {int? caret}) {
+    if (authorizationReadOnly.value) return;
     session.endGesture();
-    session.edit(
-      text,
-      textScope.text('history.programmaticEditText.label'),
-    );
+    session.edit(text, textScope.text('history.programmaticEditText.label'));
     session.endGesture();
     if (caret != null) {
       _requestedSelection.value = TextSelection.collapsed(offset: caret);
@@ -427,7 +447,11 @@ class ForgePlainTextEditor extends ForgeTextEditor
   @override
   void insertText(String text) {
     final code = session.text;
-    final offset = _positionConverter.positionToOffset(_cursorPos.value);
+    // Why clamped: an undo or redo can shorten the text after the views
+    // last reported the caret.
+    final offset = _positionConverter
+        .positionToOffset(_cursorPos.value)
+        .clamp(0, code.length);
     _applyEdit(
       code.substring(0, offset) + text + code.substring(offset),
       caret: offset + text.length,
@@ -492,6 +516,7 @@ class ForgePlainTextEditor extends ForgeTextEditor
 
   @override
   int replaceAll(Pattern pattern, String replacement) {
+    if (authorizationReadOnly.value) return 0;
     final text = session.text;
     final matches = pattern.allMatches(text).toList();
     if (matches.isEmpty) return 0;
@@ -561,11 +586,15 @@ class ForgePlainTextEditor extends ForgeTextEditor
     _stateChanged.add(null);
   }
 
+  /// The grade changed: the actions' state and the views follow.
+  void _onAuthorizationChanged() => _stateChanged.add(null);
+
   /// Release listeners.
   void dispose() {
     if (_disposed) return;
     _disposed = true;
     _stopFollowingDepth?.call();
+    authorizationReadOnly.removeListener(_onAuthorizationChanged);
     session.removeListener(_onSessionChanged);
     _file.dispose();
     session.dispose();
@@ -645,11 +674,13 @@ class _PlainTextHost implements TomFileEditorHost {
 
   @override
   Future<void> undo(BuildContext context) async {
+    if (editor.authorizationReadOnly.value) return;
     if (session.canUndo) await session.undo();
   }
 
   @override
   Future<void> redo(BuildContext context) async {
+    if (editor.authorizationReadOnly.value) return;
     if (session.canRedo) await session.redo();
   }
 
@@ -753,20 +784,25 @@ class _PlainTextViewState extends State<_PlainTextView> {
       dot < 0 ? '' : name.substring(dot + 1),
       dark: Theme.of(context).colorScheme.brightness == Brightness.dark,
     );
-    Widget view = TomTextFileEditor(
-      // A source of its own per editor: its find, caret and typing pause.
-      key: ObjectKey(editor),
-      host: _host,
-      highlighter: highlighter,
-      onSelectionChanged: editor._viewSelected,
-      selectionRequest: editor._requestedSelection,
-      // With an application its key map routes the history keys and its
-      // find bar takes the find key; without one the source answers both.
-      handleHistoryKeys: integration == null,
-      handleFindKey: integration == null,
-      // The frame names why the file is read-only.
-      showReadOnlyReason: false,
-      typingPause: forgeTypingPause,
+    Widget view = ValueListenableBuilder<bool>(
+      valueListenable: editor.authorizationReadOnly,
+      builder: (context, readOnly, _) => TomTextFileEditor(
+        // A source of its own per editor: its find, caret and typing pause.
+        key: ObjectKey(editor),
+        host: _host,
+        highlighter: highlighter,
+        onSelectionChanged: editor._viewSelected,
+        selectionRequest: editor._requestedSelection,
+        // With an application its key map routes the history keys and its
+        // find bar takes the find key; without one the source answers both.
+        handleHistoryKeys: integration == null,
+        handleFindKey: integration == null,
+        // The frame names why the file is read-only.
+        showReadOnlyReason: false,
+        typingPause: forgeTypingPause,
+        // The user may only read it: the source takes no edit.
+        readOnly: readOnly,
+      ),
     );
     if (_shortcuts.isNotEmpty) {
       view = Shortcuts(

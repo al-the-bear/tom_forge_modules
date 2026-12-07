@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Read-only by authorization.** While `authorizationReadOnly` is set the
+  source is read-only (`TomTextFileEditor.readOnly`), undo, redo and save
+  answer `isActionEnabled` false (also through the application's actions
+  and the source's own keys), `insertText`, `replaceRange`, `deleteRange`
+  and `replaceAll` change nothing, `capabilities.isReadOnly` and
+  `stateSnapshot` report it; copy, selection, find and navigation keep
+  working. `insertText` no longer fails on a caret an undo left past the
+  end of the text.
 - **Texts in the package's resource file**
   (`lib/resources/tom_forge_plain_text_editor_en.json`): the history label of
   the editor's own edits, read in the scope the editor was constructed in

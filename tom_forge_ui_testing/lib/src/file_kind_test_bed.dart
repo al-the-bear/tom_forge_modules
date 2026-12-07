@@ -60,6 +60,15 @@ class ForgeFileKindTestBed {
     String saved,
   ) => _create(kind, sessionWithText(path, saved)) as T;
 
+  /// Shows [editor] in the shell as the one the user works in: open and
+  /// active, so what the shell draws for the active editor (its action bar,
+  /// the grades of its actions) and what it routes to it follow [editor].
+  void showEditor(ForgeEditor editor) {
+    (shell.state as DefaultSystemState)
+      ..addOpenEditor(editor)
+      ..setActiveEditor(editor);
+  }
+
   ForgeEditor _create(ForgeKitFileKind kind, ForgeFileSession session) =>
       kind.create(
         ForgeFileKindRequest(session: session, module: shellModule, api: shell),

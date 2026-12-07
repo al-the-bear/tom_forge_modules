@@ -3,6 +3,7 @@ import 'package:tom_editors_shared/text_types.dart' show StandardEditingActions;
 
 import '../actions/forge_action.dart';
 import '../actions/forge_action_auth.dart';
+import '../actions/forge_element_auth.dart';
 import '../kit/forge_kit_api.dart';
 
 /// One action as an element shows it now: its label, icon and key, and
@@ -44,7 +45,7 @@ class ForgeActionState {
   /// [auth] is not [TomAuthState.none].
   final bool visible;
 
-  /// The action's authorization grade ([forgeActionAuth]).
+  /// The action's authorization grade in the kit now ([forgeActionAuthIn]).
   final TomAuthState auth;
 
   /// Whether the action is shown but the user may not run it: an element
@@ -61,7 +62,7 @@ class ForgeActionState {
 
   /// The state of [action] in [api] now.
   static ForgeActionState ofAction(ForgeKitApi api, ForgeAction action) {
-    final auth = forgeActionAuth(action);
+    final auth = forgeActionAuthIn(api, action);
     return ForgeActionState(
       id: action.id,
       label: action.label,
@@ -93,6 +94,25 @@ class ForgeActionState {
   @override
   String toString() =>
       'ForgeActionState($id, enabled: $enabled, visible: $visible)';
+}
+
+/// The grade [action] is shown with in [api] now: its own
+/// ([forgeActionAuth]), narrowed to `read` for a standard editing action the
+/// active editor refuses because authorization lets the user only read it
+/// ([ForgeEditor.authorizationReadOnly], [forgeEditorRefuses]), so the action
+/// is drawn greyed out under the not-permitted tooltip. An editor that is
+/// read-only by itself (a file over the size limit) only disables its
+/// changing actions: the user is not refused anything there.
+TomAuthState forgeActionAuthIn(ForgeKitApi api, ForgeAction action) {
+  final grade = forgeActionAuth(action);
+  if (!grade.isInteractive) return grade;
+  final editor = api.state.activeEditor;
+  if (editor != null &&
+      editor.authorizationReadOnly.value &&
+      forgeEditorRefuses(editor, action.id)) {
+    return TomAuthState.read;
+  }
+  return grade;
 }
 
 /// Whether [action] can run now in [api]: a standard editing action

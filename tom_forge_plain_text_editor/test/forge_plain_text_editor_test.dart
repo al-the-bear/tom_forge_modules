@@ -16,6 +16,8 @@ import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_plain_text_editor/tom_forge_plain_text_editor.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeKitActionBar;
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 
@@ -739,6 +741,165 @@ void main() {
       expect(editor.textScope.path, _scope);
       editor.insertText('x');
       expect(editor.session.history.last.label, 'Edit');
+    });
+  });
+
+  group('read-only by authorization', () {
+    testWidgets('FPT-25: while authorization lets the user only read, no '
+        'typing, key, action or edit of the API changes the text and the '
+        'changing actions are shown not permitted; copy, select and find '
+        'work; editing works again once the grade is lifted', (tester) async {
+      String? clipboard;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          switch (call.method) {
+            case 'Clipboard.setData':
+              clipboard = (call.arguments as Map)['text'] as String?;
+            case 'Clipboard.getData':
+              return <String, Object?>{'text': clipboard};
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      const undo = StandardEditingActions.undoActionId;
+      const redo = StandardEditingActions.redoActionId;
+      const save = StandardEditingActions.saveActionId;
+      final editor = inMemory('one two');
+      bed.showEditor(editor);
+      await _mount(
+        tester,
+        editor,
+        wrap: (view) => Column(
+          children: [
+            ForgeKitActionBar(
+              api: bed.shell,
+              model: ForgeActionBarModel.of(const [undo, redo]),
+            ),
+            Expanded(child: view),
+          ],
+        ),
+      );
+      // A history both ways: an undo and a redo would each change the text.
+      for (final typed in ['one two three', 'one two three four']) {
+        await tester.enterText(find.byType(TextField), typed);
+        await tester.pump(forgeTypingPause * 2);
+      }
+      editor.executeAction(undo);
+      await tester.pumpAndSettle();
+      const text = 'one two three';
+      expect(editor.session.text, text);
+      expect(editor.session.canUndo && editor.session.canRedo, isTrue);
+
+      editor.authorizationReadOnly.value = true;
+      await tester.pumpAndSettle();
+      final history = editor.session.history.length;
+      expect(editor.capabilities.isReadOnly, isTrue);
+      expect(editor.stateSnapshot.isEditable, isFalse);
+      expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+
+      // Typing and the source's own keys.
+      await tester.enterText(find.byType(TextField), 'typed');
+      await tester.pump(forgeTypingPause * 2);
+      expect(editor.session.text, text, reason: 'typing');
+      clipboard = 'pasted';
+      await _pressPrimary(tester, LogicalKeyboardKey.keyV);
+      expect(editor.session.text, text, reason: 'paste');
+
+      // The changing actions: refused, through the editor, its keys and the
+      // application, and shown greyed out as not permitted.
+      for (final id in [undo, redo, save]) {
+        expect(editor.isActionEnabled(id), isFalse, reason: id);
+        expect(editor.executeAction(id), isFalse, reason: id);
+        expect(bed.shell.executeAction(id), isFalse, reason: id);
+      }
+      await _pressPrimary(tester, LogicalKeyboardKey.keyZ);
+      await tester.pumpAndSettle();
+      expect(editor.session.text, text, reason: 'the undo key');
+      for (final id in [undo, redo]) {
+        final state = ForgeActionState.of(bed.shell, id)!;
+        expect(state.notPermitted, isTrue, reason: id);
+        expect(state.enabled, isFalse, reason: id);
+      }
+      final tooltips = tester
+          .widgetList<Tooltip>(find.byType(Tooltip))
+          .map((t) => t.message);
+      expect(
+        tooltips.where((m) => m == forgeNotPermittedTooltip()),
+        hasLength(2),
+      );
+
+      // The editor's API edits.
+      editor.insertText('x');
+      editor.replaceRange(
+        const ForgeTextRange(
+          start: ForgeTextPosition(line: 0, column: 0),
+          end: ForgeTextPosition(line: 0, column: 3),
+        ),
+        'six',
+      );
+      editor.deleteRange(
+        const ForgeTextRange(
+          start: ForgeTextPosition(line: 0, column: 0),
+          end: ForgeTextPosition(line: 0, column: 3),
+        ),
+      );
+      expect(editor.replaceAll('two', 'ten'), 0);
+      await tester.pumpAndSettle();
+      expect(editor.session.text, text, reason: 'the API');
+      expect(editor.session.history, hasLength(history));
+
+      // Selecting, copying, cutting nothing, navigating and finding.
+      editor.setSelection(
+        const ForgeTextRange(
+          start: ForgeTextPosition(line: 0, column: 4),
+          end: ForgeTextPosition(line: 0, column: 7),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(editor.selectedText, 'two');
+      await _pressPrimary(tester, LogicalKeyboardKey.keyC);
+      expect(clipboard, 'two', reason: 'copy');
+      await _pressPrimary(tester, LogicalKeyboardKey.keyX);
+      expect(editor.session.text, text, reason: 'cut');
+      editor.setCursorPosition(const ForgeTextPosition(line: 0, column: 2));
+      await tester.pumpAndSettle();
+      expect(
+        editor.cursorPosition.value,
+        const ForgeTextPosition(line: 0, column: 2),
+      );
+      expect(editor.findAll('two'), hasLength(1));
+      await tester.tap(find.byKey(const Key('tom-text-find')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('tom-text-search')), 'two');
+      await tester.pumpAndSettle();
+      expect(find.textContaining(' of 1'), findsOneWidget, reason: 'find');
+      expect(editor.session.text, text);
+
+      // The grade lifted: editing works again.
+      editor.authorizationReadOnly.value = false;
+      await tester.pumpAndSettle();
+      expect(editor.capabilities.isReadOnly, isFalse);
+      expect(editor.stateSnapshot.isEditable, isTrue);
+      expect(ForgeActionState.of(bed.shell, undo)!.notPermitted, isFalse);
+      expect(editor.isActionEnabled(redo), isTrue);
+      expect(editor.executeAction(redo), isTrue);
+      await tester.pumpAndSettle();
+      expect(editor.session.text, 'one two three four');
+      await tester.enterText(
+        find.byKey(const Key('tom-text-source')),
+        'edited',
+      );
+      await tester.pump(forgeTypingPause * 2);
+      expect(editor.session.text, 'edited');
+      editor.insertText('!');
+      expect(editor.session.text, contains('!'));
     });
   });
 }

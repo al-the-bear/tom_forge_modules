@@ -33,6 +33,13 @@ file Forge has no other editor for.
   `insertText`, `replaceRange`, `deleteRange` (each one history entry);
   `saveState` / `restoreState` (caret and selection); text options and
   decorations; the `ForgeDocument` of the session's text.
+- **Read-only by authorization.** While the user's authorization lets him
+  only read the editor (`authorizationReadOnly`), the source takes no
+  typing, paste or cut, undo, redo and save are refused (shown greyed out
+  as not permitted) and the API's edits change nothing;
+  `capabilities.isReadOnly` reports it. Selecting, copying, finding and
+  moving the caret keep working, and editing works again once the grade is
+  lifted.
 - **Highlighting.** `ForgePlainTextHighlighter` gives JSON, XML (HTML, SVG,
   XHTML), CSS and SQL files light highlighting, through the one highlighter
   interface (`SyntaxHighlighter`); other files are plain.

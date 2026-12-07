@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `forgeActionAuthIn(api, action)`: an action's grade in the kit now — its
+  own, narrowed to `read` for a standard editing action the active editor
+  refuses because authorization lets the user only read it.
+  `ForgeActionState.auth` takes it, so the action bar and the menus draw
+  such an action greyed out under the not-permitted tooltip.
 - `ForgeAuthGrade.authorizer(context)`: the owner's grade as the `authorizer`
   of a `tom_flutter_ui` component, which grades itself by its own element;
   it narrows that grade by the owner above, so a field in a read-only view

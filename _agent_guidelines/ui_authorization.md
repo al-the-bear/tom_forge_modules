@@ -107,17 +107,22 @@ class's `capabilities.isReadOnly` reports it. The hosts enforce what they can se
 - `executeAction` and `isActionEnabled` (the kit's and the shell's) refuse every standard
   editing action but copy and select all on such an editor (`forgeEditorRefuses`), so menus,
   tool bars and shortcuts do not change it;
+- the action bar and the menus draw such an action greyed out under the not-permitted tooltip:
+  `ForgeActionState.auth` narrows its grade to `read` while the active editor refuses it this
+  way (`forgeActionAuthIn`). An editor read-only by itself (a file over the size limit) only
+  disables its changing actions;
 - no save loop writes it: the save action, save all and auto-save skip it.
 
 An editor's own body is the editor's to lock: it listens to `authorizationReadOnly`, takes no
-edit while it is set, disables its own changing actions, and includes the value in
-`capabilities.isReadOnly` when it overrides `capabilities`. These editors do not do that yet
-(each has a todo in the quest that owns it), so typing in them changes the open document in
-memory, though it is never saved:
+edit while it is set (typing, its own tool bar and context menu, drag and drop, the edits of
+its API), answers `isActionEnabled` false for its own changing actions, and includes the value
+in `capabilities.isReadOnly` when it overrides `capabilities`; selecting, copying, finding and
+scrolling keep working. `ForgePlainTextEditor` does (its source takes `TomTextFileEditor`'s
+`readOnly`). These editors do not do that yet (each has a todo in the quest that owns it), so
+typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `ForgePlainTextEditor` | `tom_forge_plain_text_editor` |
 | `ForgeMdEditor` (`ForgeMarkdownFileEditor`) | `tom_forge_md_editor` |
 | `ForgeDartEditor` | `tom_forge_dart_editor` |
 | `ForgeYamlEditor` (`ForgeYamlFileEditor`, `WebsiteConfigEditor`) | `tom_forge_yaml_editor`, `tom_website_editor` |
