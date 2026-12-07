@@ -5,7 +5,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_kernel/tom_core_kernel.dart'
-    show TomLogLevel, TomLogOutput, TomScope, tomLog;
+    show TomLogLevel, TomLogOutput, TomScope, TomTexts, tomLog;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart'
     show ForgeConfigurationDescription;
@@ -129,7 +129,10 @@ void main() {
         },
       },
       'forge': {
-        'old': {'label': 'Translated old'},
+        'old': {'label': 'Translated old', 'hint': '@{.label}, hinted'},
+      },
+      'actions': {
+        'rootOnly': {'label': 'At the root'},
       },
     });
   });
@@ -141,6 +144,33 @@ void main() {
       expect(runInScopePath('a.b', () => ForgeTextScope()).path, 'a.b');
       expect(ForgeTextScope.root.path, '');
       expect(ForgeTextScope(TomScope.defaultScope).pathOf('x.y'), 'x.y');
+    });
+
+    test('holds Tom Core\'s TomTexts of its scope, which builds its paths', () {
+      final left = runInScopePath('left', () => ForgeTextScope());
+      expect(left.texts, isA<TomTexts>());
+      expect(left.texts.scope, same(left.scope));
+      expect(left.texts.path('a.b'), left.pathOf('a.b'));
+      expect(left.texts.exists('actions.runAction.label'), isTrue);
+      expect(ForgeTextScope.root.texts.scopePath, '');
+    });
+
+    test('an id is read under its scope only, never at the root', () {
+      final left = runInScopePath('left', () => ForgeTextScope());
+      expect(
+        left.text('actions.rootOnly.label'),
+        'left.actions.rootOnly.label',
+      );
+      expect(ForgeTextScope.root.text('actions.rootOnly.label'), 'At the root');
+    });
+
+    test('a key with a fallback found alone anchors its relative imports at '
+        'its own key', () {
+      final left = runInScopePath('left', () => ForgeTextScope());
+      expect(
+        left.resolve(const ForgeText('forge.old.hint', 'Old hint')),
+        'Translated old, hinted',
+      );
     });
 
     test('reads an id under its scope: two scopes, two wordings', () {

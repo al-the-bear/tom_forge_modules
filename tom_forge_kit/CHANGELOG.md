@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **`ForgeTextScope` is a thin layer over Tom Core's `TomTexts`.** It holds
+  a `TomTexts` of its scope (`texts`), which builds the paths, looks the
+  texts up and renders them; `scope`, `path` and `pathOf` read it, and a
+  count text is read through it (`texts.count(id, n)`). Forge's own parts
+  stay: `ForgeText` parameters, literals, the fallback form, `auth`, and
+  showing the fallback or path while no texts are installed. Two
+  corrections: a `ForgeText.id` is read under its scope only (it no longer
+  falls back to the same id at the root, which hid a component constructed
+  outside its package's scope), and a fallback-form key found alone anchors
+  its relative imports at its own key instead of the scoped path.
 - `forgeInstallAuthorization(asset, {bundle, principal})`: loads an
   application's assembled authorization file (`buildkit :tom-resources`) and
   installs Tom Core's catalogue adapter over it, before the first widget, as
