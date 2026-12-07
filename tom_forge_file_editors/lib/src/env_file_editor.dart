@@ -19,6 +19,12 @@ import 'protected_clipboard.dart';
 /// beside it. The file's session is its one history (typing one entry per
 /// burst); the editor saves its own file, and a file changed on disk is not
 /// written over.
+///
+/// While [authorizationReadOnly] is true (the user's authorization grades the
+/// editor `read`), the keys and values take no input, nothing is added,
+/// deleted, commented out or activated (those controls greyed out under
+/// [forgeNotPermittedTooltip]), and undo, redo and save are refused; showing
+/// and copying values, the raw view and scrolling keep working.
 class ForgeEnvFileEditor extends ForgeEditor {
   ForgeEnvFileEditor({
     required this.session,
@@ -26,6 +32,7 @@ class ForgeEnvFileEditor extends ForgeEditor {
     ForgeProtectedClipboard? clipboard,
   }) : clipboard = clipboard ?? ForgeSystemProtectedClipboard() {
     session.addListener(_onSession);
+    authorizationReadOnly.addListener(_onAuthorization);
     _onSession();
   }
 
@@ -49,6 +56,10 @@ class ForgeEnvFileEditor extends ForgeEditor {
 
   void _onSession() {
     _dirty.value = session.dirty;
+    if (!_states.isClosed) _states.add(null);
+  }
+
+  void _onAuthorization() {
     if (!_states.isClosed) _states.add(null);
   }
 
@@ -91,7 +102,14 @@ class ForgeEnvFileEditor extends ForgeEditor {
   @override
   Widget buildMain(BuildContext context) => ForgeSessionFileFrame(
     file: _file,
-    child: TomEnvFileEditor(host: _host),
+    child: ValueListenableBuilder<bool>(
+      valueListenable: authorizationReadOnly,
+      builder: (context, readOnly, _) => TomEnvFileEditor(
+        host: _host,
+        readOnly: readOnly,
+        readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
+      ),
+    ),
   );
 
   @override
@@ -108,14 +126,16 @@ class ForgeEnvFileEditor extends ForgeEditor {
   EditorStateSnapshot get stateSnapshot => EditorStateSnapshot(
     hasSelection: false,
     hasContent: session.text.isNotEmpty,
-    isEditable: session.readOnlyReason == null,
-    canUndo: session.canUndo,
-    canRedo: session.canRedo,
+    isEditable: session.readOnlyReason == null && !authorizationReadOnly.value,
+    canUndo: !authorizationReadOnly.value && session.canUndo,
+    canRedo: !authorizationReadOnly.value && session.canRedo,
     isTextMode: true,
   );
 
   @override
   bool isActionEnabled(String actionId) => switch (actionId) {
+    // Undo, redo and save all change the file.
+    _ when authorizationReadOnly.value => false,
     StandardEditingActions.undoActionId => session.canUndo,
     StandardEditingActions.redoActionId => session.canRedo,
     StandardEditingActions.saveActionId => _file.canSave,
@@ -141,6 +161,7 @@ class ForgeEnvFileEditor extends ForgeEditor {
 
   void dispose() {
     session.removeListener(_onSession);
+    authorizationReadOnly.removeListener(_onAuthorization);
     _file.dispose();
     unawaited(_states.close());
     _dirty.dispose();
@@ -169,12 +190,16 @@ class _ForgeTomFileEditorHost implements TomFileEditorHost {
 
   @override
   Future<void> undo(BuildContext context) async {
-    if (session.canUndo) await session.undo();
+    if (editor.isActionEnabled(StandardEditingActions.undoActionId)) {
+      await session.undo();
+    }
   }
 
   @override
   Future<void> redo(BuildContext context) async {
-    if (session.canRedo) await session.redo();
+    if (editor.isActionEnabled(StandardEditingActions.redoActionId)) {
+      await session.redo();
+    }
   }
 
   @override

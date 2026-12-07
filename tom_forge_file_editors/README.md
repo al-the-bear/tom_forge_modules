@@ -95,6 +95,12 @@ The `.env` editor copies a value through a `ForgeProtectedClipboard`; the
 default writes it to the system clipboard and clears it after 30 seconds
 unless something else was copied.
 
+While the user's authorization grades the `.env` editor `read`
+(`authorizationReadOnly`), its keys and values take no input (they can still
+be selected and copied), adding, deleting, commenting out and editing an
+entry are greyed out under the not-permitted tooltip, and undo, redo and save
+are refused; showing and copying values and the raw view keep working.
+
 The todo-file editor is checked before every registered kind, so a
 `*.todo.yaml` is a todo file even with the YAML kind registered. Its *All files* view lists every todo file of
 the shell's file system; choosing a row opens that file — or shows it, when it

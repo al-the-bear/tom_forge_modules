@@ -128,13 +128,16 @@ shows it not permitted), and so does `ForgeYamlEditor` with `ForgeYamlFileEditor
 `WebsiteConfigEditor` (it hands `YamlSchemaEditor` `readOnly` and the not-permitted tooltip as
 `readOnlyTooltip`: the tree's values and the source take no input, nothing is dragged, undo and
 redo change nothing, and the node actions and context-menu items that add, remove or move nodes
-are greyed out with the tooltip; it names adding and removing keys in `ownEditingActionIds`).
+are greyed out with the tooltip; it names adding and removing keys in `ownEditingActionIds`),
+and so does `ForgeEnvFileEditor` (it hands `TomEnvFileEditor` `readOnly` and the not-permitted
+tooltip as `readOnlyTooltip`: keys and values take no input but stay selectable, and adding,
+deleting, commenting out and editing an entry are greyed out with the tooltip).
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `ForgeEnvFileEditor`, `ForgeTodoFileEditor` | `tom_forge_file_editors` |
+| `ForgeTodoFileEditor` | `tom_forge_file_editors` |
 | `ForgeOfficeEditor` | `tom_forge_office_lok` |
 | `ForgeZetaOfficeEditor` | `tom_forge_office_zetaoffice` |
 | `ForgePdfEditor`, `ForgePdfJsEditor` | `tom_forge_pdf_pdfium`, `tom_forge_pdf_pdfjs` |
