@@ -1,0 +1,9 @@
+{
+  "tom_md_http": {
+    "save": {
+      "failedMessage": {
+        "text": "HTTP save failed with status ${status}"
+      }
+    }
+  }
+}

@@ -18,8 +18,20 @@ dependencies:
   tom_md_editor:
     path: ../tom_md_editor
   http: ^1.2.0
+  # ForgeText: a failed save carries its user text as a reference to this
+  # package's resource file, which the host resolves.
+  tom_forge_core:
+    path: ../tom_forge_core
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # The text and authorization coverage checks and PackageTexts.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
+  # TomTexts: the tests resolve the failed save's text with Tom Core, as a
+  # host's resolver does (tom_forge_kit, which holds ForgeTextScope, is on
+  # this package's layer and may not be a dependency, PL-2).
+  tom_core_kernel:
+    path: ../../core/tom_core_kernel

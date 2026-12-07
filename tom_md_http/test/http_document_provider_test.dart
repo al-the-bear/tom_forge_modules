@@ -59,12 +59,43 @@ void main() {
       );
     });
 
+    test('HTTP-4b: the failed save carries the user text as a reference with '
+        'the status, and an English developer message for logs', () async {
+      final client = MockClient((_) async => http.Response('no', 503));
+      final provider = HttpDocumentProvider(url: url);
+      late HttpException error;
+      try {
+        await http.runWithClient(() => provider.save('x'), () => client);
+      } on HttpException catch (e) {
+        error = e;
+      }
+      expect(error.text.key, 'save.failedMessage.text');
+      expect(error.text.isLiteral, isFalse);
+      expect(error.text.params, {'status': 503});
+      expect(error.message, contains('503'));
+      expect(error.uri, Uri.parse(url));
+    });
+
     test('HTTP-5: the title is the last path segment; saving is allowed', () {
       final provider = HttpDocumentProvider(url: url);
       expect(provider.metadata.title, 'readme');
       expect(provider.metadata.path, url);
       expect(provider.canSave, isTrue);
       expect(provider.externalChanges, isNull);
+    });
+
+    test('HTTP-6: a URL without a last path segment has no title, so the host '
+        'names the document', () {
+      expect(
+        HttpDocumentProvider(url: 'https://docs.example.com').metadata.title,
+        isNull,
+      );
+      expect(
+        HttpDocumentProvider(
+          url: 'https://docs.example.com/api/',
+        ).metadata.title,
+        'api',
+      );
     });
   });
 }
