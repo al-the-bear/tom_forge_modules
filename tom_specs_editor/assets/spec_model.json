@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-03T12:54:25.240541Z",
+  "generatedAt": "2026-12-07T19:02:57.945337Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.13.9+51.625fd6b2",
-  "classCount": 1275,
-  "rootCount": 14,
-  "modelHash": "d69045a964a480c9cd5770c75d305cedcf015025d607c2a1c8ac580bfdbd5c84",
+  "modelVersionLabel": "1.14.0+52.6d1f01b5",
+  "classCount": 1289,
+  "rootCount": 15,
+  "modelHash": "cdd255cbc3d1f16a126b967e957e87625fb12a4104f063d1fc09c96af7e4e7ce",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -105,6 +105,13 @@
       "sectionId": "CGP",
       "description": "The Phase-4 CodeSpecs generation input — a projection over the Solution Blueprint that reaches only the isolated CodeSpecs subtrees, grouped by the shared/client/server locus of their CE-parts.",
       "doc": "CGP00 CodeSpecs Generation Projection.\n\nThe residual `@CodeSpecKind`-tagged content after the Band-F follow-up\nsplits: the shared registries, the server-side data / framework / access\nmodels, the process-step interactions, and the client-side experience seed."
+    },
+    {
+      "type": "D14ProductReleaseManagement",
+      "title": "Product and Release Management",
+      "sectionId": "PRM",
+      "description": "The release document: one per release of a product — the release, its change set, the providers it depends on, its synchronization points, its impact set and its delivery record.",
+      "doc": "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record."
     }
   ],
   "classes": {
@@ -33475,6 +33482,215 @@
         }
       ]
     },
+    "ChangeItemEntry": {
+      "name": "ChangeItemEntry",
+      "sectionId": "CHI",
+      "doc": "One change item of the release (form); its headline is the item's title.",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "a change item of the release; the sections it changes are routed"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "CHI"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "category",
+              "label": "Category",
+              "hint": "A request, B internal, C feature, D fix, E core idea, F defect.",
+              "type": "ChangeCategory",
+              "required": true,
+              "enumValues": [
+                "aRequest",
+                "bInternal",
+                "cFeature",
+                "dFix",
+                "eCoreIdea",
+                "fDefect"
+              ],
+              "enumValueDocs": {
+                "aRequest": "A. A change another product needs from this one.",
+                "bInternal": "B. A change from inside the product the specification does not hold yet.",
+                "cFeature": "C. A feature of a later stage, or a deferred feature, the specification\nalready holds.",
+                "dFix": "D. A specification defect or a change too small to name.",
+                "eCoreIdea": "E. A core idea of a new major.",
+                "fDefect": "F. A defect: the implementation does not do what the specification\nsays."
+              }
+            },
+            {
+              "name": "todo",
+              "label": "Todo",
+              "hint": "The todo the item is planned as: <quest>/<id>.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "source",
+              "label": "Source",
+              "hint": "request, issue, feature, stage or team.",
+              "type": "ChangeSource",
+              "required": false,
+              "enumValues": [
+                "request",
+                "issue",
+                "feature",
+                "stage",
+                "team"
+              ],
+              "enumValueDocs": {
+                "request": "A request of another product.",
+                "issue": "An accepted issue.",
+                "feature": "A feature of the specification's open scope.",
+                "stage": "A stage of the stage plan.",
+                "team": "The team or the product owner."
+              }
+            },
+            {
+              "name": "features",
+              "label": "Features",
+              "hint": "The Blueprint features it concerns (FPE-…), comma-separated.",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "FPE.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "requirements",
+              "label": "Requirements",
+              "hint": "The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "FRE.@sectionId",
+                "TERQ.@sectionId",
+                "SECRQ.@sectionId",
+                "ORRQ.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "stages",
+              "label": "Stages",
+              "hint": "The Blueprint stages it concerns (STAGE-…), comma-separated.",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "STAGE.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "status",
+              "label": "Status",
+              "hint": "proposed, taken, specified, realized, delivered, dropped or moved.",
+              "type": "ChangeItemStatus",
+              "required": true,
+              "enumValues": [
+                "proposed",
+                "taken",
+                "specified",
+                "realized",
+                "delivered",
+                "dropped",
+                "moved"
+              ],
+              "enumValueDocs": {
+                "proposed": "Proposed for the release, not yet taken.",
+                "taken": "Taken into the change set.",
+                "specified": "Its sections are changed.",
+                "realized": "Implemented and tested.",
+                "delivered": "Part of the released version, with every delivery condition met.",
+                "dropped": "Taken out after it changed sections; its id is never reused.",
+                "moved": "Moved to a later release."
+              }
+            },
+            {
+              "name": "statusReason",
+              "label": "Reason",
+              "hint": "Why the item was dropped or moved.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "replaces",
+              "label": "Replaces",
+              "hint": "For a replay: the replayed release's item, <version>:CHI-ITEM-<n>.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "intendedEffect",
+              "label": "Intended Effect",
+              "hint": "What the item changes in the system.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "exclusions",
+              "label": "Exclusions",
+              "hint": "What it deliberately leaves as it is.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "userVisibleOutcome",
+              "label": "User-Visible Outcome",
+              "hint": "What its users notice.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            }
+          ]
+        },
+        {
+          "name": "defectDetail",
+          "kind": "complex",
+          "doc": "On a category F item: why the defect escaped and how it is closed.",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "type": "DefectDetail"
+        }
+      ]
+    },
     "ChangeNotificationRules": {
       "name": "ChangeNotificationRules",
       "sectionId": "CHNORU",
@@ -64587,6 +64803,293 @@
         }
       ]
     },
+    "D14ProductReleaseManagement": {
+      "name": "D14ProductReleaseManagement",
+      "sectionId": "PRM",
+      "doc": "PRM Product and Release Management.\n\nThe record of one release of a product: the release, its change set, the\nproviders it depends on, its synchronization points, its impact set and its\ndelivery record.",
+      "standardReferences": {
+        "standards": [
+          "ISO/IEC/IEEE 12207:2017 §6.4.13 — release management",
+          "ISO/IEC/IEEE 15288:2023 §6.4.13 — maintenance"
+        ],
+        "connotation": "The plan and record of one release of a product: what it changes, what it needs from other products, and what it delivered."
+      },
+      "annotations": [
+        {
+          "name": "StandardReferences",
+          "arguments": {
+            "standards": [
+              "ISO/IEC/IEEE 12207:2017 §6.4.13 — release management",
+              "ISO/IEC/IEEE 15288:2023 §6.4.13 — maintenance"
+            ],
+            "connotation": "The plan and record of one release of a product: what it changes, what it needs from other products, and what it delivered."
+          }
+        },
+        {
+          "name": "Document",
+          "arguments": {
+            "name": "Product and Release Management",
+            "description": "The release document: one per release of a product — the release, its change set, the providers it depends on, its synchronization points, its impact set and its delivery record.",
+            "checkedWith": [
+              "D00SolutionBlueprint"
+            ]
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "PRM"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "help": "What this release is for, in a few sentences: its kind, its main change items and what it means for its users.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "What this release is for, in a few sentences: its kind, its main change items and what it means for its users."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "text"
+        },
+        {
+          "name": "header",
+          "kind": "complex",
+          "doc": "Standard TomSpecs document header.",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "type": "DocumentHeader"
+        },
+        {
+          "name": "reviewTeam",
+          "kind": "complex",
+          "doc": "This document's own review team; when it has members it replaces the\nSolution Blueprint's team for this document type and its default team.",
+          "serializationOrder": 2,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 2
+              }
+            }
+          ],
+          "type": "ReviewTeam"
+        },
+        {
+          "name": "revisionHistory",
+          "kind": "list",
+          "doc": "Chronological revision history of this document, with the reviewers of\neach revision. At a major it carries the baseline entry.",
+          "help": "Add one entry per revision, newest last: version, date, author, a short summary, the change it records, the review team the round started with and the reviewers who returned a copy.",
+          "sectionId": "RVENT-REVS-LST",
+          "sectionIdPattern": "RVENT-REVS-xxx",
+          "serializationOrder": 3,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "RVENT-REVS-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "RVENT-REVS-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per revision, newest last: version, date, author, a short summary, the change it records, the review team the round started with and the reviewers who returned a copy."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 3
+              }
+            }
+          ],
+          "elementType": "RevisionEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "release",
+          "kind": "complex",
+          "doc": "The release this document records.",
+          "serializationOrder": 4,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 4
+              }
+            }
+          ],
+          "type": "ReleaseDefinition"
+        },
+        {
+          "name": "changeSet",
+          "kind": "list",
+          "doc": "The change set: the change items this release takes, one entry each.\nAn item's id is never reused, even when it is dropped.",
+          "help": "Add one entry per change item the release takes; its headline is the item's title. A dropped item keeps its entry and its id.",
+          "sectionId": "CHI-ITEM-LST",
+          "sectionIdPattern": "CHI-ITEM-xxx",
+          "serializationOrder": 5,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "CHI-ITEM-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "CHI-ITEM-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per change item the release takes; its headline is the item's title. A dropped item keeps its entry and its id."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 5
+              }
+            }
+          ],
+          "elementType": "ChangeItemEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "providers",
+          "kind": "list",
+          "doc": "The products this release depends on.",
+          "help": "Add one entry per product this release depends on; its headline is the provider's name.",
+          "sectionId": "PRV-PROV-LST",
+          "sectionIdPattern": "PRV-PROV-xxx",
+          "serializationOrder": 6,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "PRV-PROV-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "PRV-PROV-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per product this release depends on; its headline is the provider's name."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 6
+              }
+            }
+          ],
+          "elementType": "ProviderEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "synchronizationPoints",
+          "kind": "list",
+          "doc": "The positions at which this release and a partner product must agree on\nthe sections they share.",
+          "help": "Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release.",
+          "sectionId": "SYNPOI-SYNC-LST",
+          "sectionIdPattern": "SYNPOI-SYNC-xxx",
+          "serializationOrder": 7,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "SYNPOI-SYNC-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "SYNPOI-SYNC-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per synchronization point: the partner, its release and the position, before Phase 4 or before the release."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 7
+              }
+            }
+          ],
+          "elementType": "SyncPointEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "impactSet",
+          "kind": "complex",
+          "doc": "The impact set of the change set.",
+          "serializationOrder": 8,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 8
+              }
+            }
+          ],
+          "type": "ImpactSetReference"
+        },
+        {
+          "name": "deliveryRecord",
+          "kind": "complex",
+          "doc": "What the release delivered, written at the release.",
+          "serializationOrder": 9,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 9
+              }
+            }
+          ],
+          "type": "DeliveryRecord"
+        }
+      ]
+    },
     "DashboardEntry": {
       "name": "DashboardEntry",
       "sectionId": "DASENT",
@@ -80148,6 +80651,167 @@
         }
       ]
     },
+    "DefectDetail": {
+      "name": "DefectDetail",
+      "sectionId": "DEFDET",
+      "doc": "DEFDET The defect detail of a category F change item (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "the record of how a defect is closed; the clarifications it names are specification sections and routed there"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DEFDET"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "rootCause",
+              "label": "Root Cause",
+              "hint": "F1 test not derived … F5 provider behaves otherwise.",
+              "type": "DefectRootCause",
+              "required": false,
+              "enumValues": [
+                "f1TestNotDerived",
+                "f2TestWrong",
+                "f3SpecificationImplicit",
+                "f4TestTypeMissing",
+                "f5ProviderBehavesOtherwise"
+              ],
+              "enumValueDocs": {
+                "f1TestNotDerived": "F1. The specification states the behaviour; no test was derived from it.",
+                "f2TestWrong": "F2. A test exists but asserts too little, or the wrong thing.",
+                "f3SpecificationImplicit": "F3. The behaviour follows only by reading between the lines.",
+                "f4TestTypeMissing": "F4. The test strategy has no test of this kind at all.",
+                "f5ProviderBehavesOtherwise": "F5. Another product does not behave as the interface specification says."
+              }
+            },
+            {
+              "name": "clarifications",
+              "label": "Clarifications",
+              "hint": "The criteria or examples added or made precise, by section id, comma-separated.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "regressionTests",
+              "label": "Regression Tests",
+              "hint": "The tests derived from the clarifications, by id, comma-separated.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "escapeNote",
+              "label": "Escape Note",
+              "hint": "Why the derivation missed the defect.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            }
+          ]
+        },
+        {
+          "name": "evidence",
+          "kind": "list",
+          "doc": "The red-green evidence: the run on the base and the run on the release.",
+          "help": "Add the run on the base (it must fail) and the run on the release (it must pass).",
+          "sectionId": "EVIRUN-RUNS-LST",
+          "sectionIdPattern": "EVIRUN-RUNS-xxx",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "EVIRUN-RUNS-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "EVIRUN-RUNS-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add the run on the base (it must fail) and the run on the release (it must pass)."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "elementType": "EvidenceRun",
+          "elementIsComplex": true
+        },
+        {
+          "name": "sameGapElsewhere",
+          "kind": "list",
+          "doc": "Every other place with the same gap, each closed by a change item of\nthis release.",
+          "help": "Add one entry per place with the same gap: its section path and the change item that closes it.",
+          "sectionId": "GAPCLO-GAPS-LST",
+          "sectionIdPattern": "GAPCLO-GAPS-xxx",
+          "serializationOrder": 2,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "GAPCLO-GAPS-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "GAPCLO-GAPS-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per place with the same gap: its section path and the change item that closes it."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 2
+              }
+            }
+          ],
+          "elementType": "GapClosure",
+          "elementIsComplex": true
+        }
+      ]
+    },
     "DefectResolution": {
       "name": "DefectResolution",
       "sectionId": "DERE",
@@ -81369,6 +82033,102 @@
         }
       ]
     },
+    "DeliveredItem": {
+      "name": "DeliveredItem",
+      "sectionId": "DELITE",
+      "doc": "One change item's delivery: delivered or not, and its conditions (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "the delivery of one change item"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DELITE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "changeItem",
+              "label": "Change Item",
+              "hint": "The change item (CHI-ITEM-…).",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "CHI.@sectionId"
+              ]
+            },
+            {
+              "name": "delivered",
+              "label": "Delivered",
+              "hint": "true only when every condition below holds.",
+              "type": "bool",
+              "required": true
+            },
+            {
+              "name": "released",
+              "label": "Released",
+              "hint": "Part of the released version.",
+              "type": "bool",
+              "required": false
+            },
+            {
+              "name": "acceptancePassed",
+              "label": "Acceptance Passed",
+              "hint": "Its acceptance passed in this release.",
+              "type": "bool",
+              "required": false
+            },
+            {
+              "name": "dependenciesInProduction",
+              "label": "Dependencies in Production",
+              "hint": "Every change it needs is in production at its provider.",
+              "type": "bool",
+              "required": false
+            },
+            {
+              "name": "enabledForUsers",
+              "label": "Enabled for Users",
+              "hint": "Not behind a switch that is off.",
+              "type": "bool",
+              "required": false
+            },
+            {
+              "name": "documentationUpdated",
+              "label": "Documentation Updated",
+              "hint": "Its documentation is updated.",
+              "type": "bool",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
     "DeliveryAcceptanceCriterionEntry": {
       "name": "DeliveryAcceptanceCriterionEntry",
       "sectionId": "DACEN",
@@ -81782,6 +82542,142 @@
               "required": false
             }
           ]
+        }
+      ]
+    },
+    "DeliveryRecord": {
+      "name": "DeliveryRecord",
+      "sectionId": "DLR",
+      "doc": "DLR The delivery record, written at the release (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "what the release delivered"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DLR"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "stagesDelivered",
+              "label": "Stages Delivered",
+              "hint": "The Blueprint stages delivered (STAGE-…), comma-separated.",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "STAGE.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "changeReport",
+              "label": "Change Report",
+              "hint": "The exported release change report: change_report/…",
+              "type": "String",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "items",
+          "kind": "list",
+          "doc": "Per change item: delivered or not, and the delivery conditions.",
+          "help": "Add one entry per change item of the change set.",
+          "sectionId": "DELITE-ITEM-LST",
+          "sectionIdPattern": "DELITE-ITEM-xxx",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "DELITE-ITEM-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "DELITE-ITEM-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per change item of the change set."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "elementType": "DeliveredItem",
+          "elementIsComplex": true
+        },
+        {
+          "name": "switchedOff",
+          "kind": "list",
+          "doc": "The features switched off after a late slip.",
+          "help": "Add one entry per feature switched off for this release because a dependency missed its deadline.",
+          "sectionId": "SWOFEA-SWIT-LST",
+          "sectionIdPattern": "SWOFEA-SWIT-xxx",
+          "serializationOrder": 2,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "SWOFEA-SWIT-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "SWOFEA-SWIT-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per feature switched off for this release because a dependency missed its deadline."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 2
+              }
+            }
+          ],
+          "elementType": "SwitchedOffFeature",
+          "elementIsComplex": true
         }
       ]
     },
@@ -92613,7 +93509,7 @@
     },
     "DocSpecsProject": {
       "name": "DocSpecsProject",
-      "doc": "Canonical container root for the whole TomSpecs object model (V2, N9).\n\nA spec is **one document** with fourteen entry points: the\n[D00SolutionBlueprint] master, the twelve Phase 3 projection roots, and the\n[D13CodeSpecsProjection] Phase-4 generation projection. This class gives that\ndocument a **single true root** — every document root hangs off one object,\nso the editor can load, serialize, snapshot, and undo the entire spec by\noperating on a single [DocSpecsProject] instance instead of fourteen\ndisconnected entry points.\n\n**Not a document node (N9).** The container carries **no `@SectionId`** and\n**no `@Document`** annotation: it is the tree root the tooling walks, *not*\na fifteenth sibling document. It never renders in the root navigator as\ncontent — the navigator lists [solutionBlueprint] first, then the twelve\nPhase-3 projection roots, then the [D13CodeSpecsProjection]. Tooling\n(`ModelJsonExporter`, the `tom_specs_model_rules.md` §10.2 validator, the\noutliner) treats it as the canonical root and exempts it from `@SectionId`\ncoverage/uniqueness (T1).\n\n**The D00SolutionBlueprint is the source of truth.** The twelve Phase 3\nroots and the [D13CodeSpecsProjection] are `@Document(basedOn:\n[D00SolutionBlueprint])` *projections* that reference the same SBP sections\nthrough their `@MapsTo` / `@DetailedIn` links (Phase-3) or `@CodeSpecKind`\ntags (D13); they do not own copies. Editing through any projection edits the\nshared underlying Solution Blueprint sections\n(`tom_specs_editor_specification.md` §14).\n\nThe container owns both save paths: [toYaml] is the global\nSolution-Blueprint-only save (`tom_specs_editor_specification.md` §15.1),\nand [toYamlForRoot] is the per-root write that runs the projection connect\npass first (N11).",
+      "doc": "Canonical container root for the whole TomSpecs object model (V2, N9).\n\nA spec is **one document** with fourteen entry points: the\n[D00SolutionBlueprint] master, the twelve Phase 3 projection roots, and the\n[D13CodeSpecsProjection] Phase-4 generation projection. Beside it stands the\n[D14ProductReleaseManagement] release document, a document of its own (one\nper release, not a projection). This class gives them a **single true root**\n— every document root hangs off one object, so the editor can load,\nserialize, snapshot, and undo a release's documents by operating on a single\n[DocSpecsProject] instance instead of fifteen disconnected entry points.\n\n**Not a document node (N9).** The container carries **no `@SectionId`** and\n**no `@Document`** annotation: it is the tree root the tooling walks, *not*\na sibling document. It never renders in the root navigator as\ncontent — the navigator lists [solutionBlueprint] first, then the twelve\nPhase-3 projection roots, then the [D13CodeSpecsProjection], then the\n[D14ProductReleaseManagement]. Tooling\n(`ModelJsonExporter`, the `tom_specs_model_rules.md` §10.2 validator, the\noutliner) treats it as the canonical root and exempts it from `@SectionId`\ncoverage/uniqueness (T1).\n\n**The D00SolutionBlueprint is the source of truth.** The twelve Phase 3\nroots and the [D13CodeSpecsProjection] are `@Document(basedOn:\n[D00SolutionBlueprint])` *projections* that reference the same SBP sections\nthrough their `@MapsTo` / `@DetailedIn` links (Phase-3) or `@CodeSpecKind`\ntags (D13); they do not own copies. Editing through any projection edits the\nshared underlying Solution Blueprint sections\n(`tom_specs_editor_specification.md` §14).\n\nThe container owns both save paths: [toYaml] is the global\nSolution-Blueprint-only save (`tom_specs_editor_specification.md` §15.1),\nand [toYamlForRoot] is the per-root write that runs the projection connect\npass first (N11).",
       "fields": [
         {
           "name": "solutionBlueprint",
@@ -92824,6 +93720,21 @@
             }
           ],
           "type": "D13CodeSpecsProjection"
+        },
+        {
+          "name": "productReleaseManagement",
+          "kind": "complex",
+          "doc": "D14 — Product and Release Management, the release document.\n\nA `@Document` of its own, not based on the Solution Blueprint: one per\nrelease, beside the release's copy of the specification. It owns its\ncontent, so it has no connect binding and is written as itself.",
+          "serializationOrder": 14,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 14
+              }
+            }
+          ],
+          "type": "D14ProductReleaseManagement"
         }
       ]
     },
@@ -104720,6 +105631,101 @@
           ],
           "contentType": "text",
           "sectionType": "TextSection"
+        }
+      ]
+    },
+    "EvidenceRun": {
+      "name": "EvidenceRun",
+      "sectionId": "EVIRUN",
+      "doc": "One red-green run of a defect's regression tests (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "evidence recorded on a change item"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "EVIRUN"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "side",
+              "label": "Side",
+              "hint": "base or release.",
+              "type": "EvidenceSide",
+              "required": true,
+              "enumValues": [
+                "base",
+                "release"
+              ],
+              "enumValueDocs": {
+                "base": "The release's base: the run must fail, reproducing the defect.",
+                "release": "The release: the run must pass."
+              }
+            },
+            {
+              "name": "commit",
+              "label": "Commit",
+              "hint": "The commit run.",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "date",
+              "label": "Date",
+              "hint": "ISO 8601 date of the run.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "result",
+              "label": "Result",
+              "hint": "fail or pass.",
+              "type": "EvidenceResult",
+              "required": true,
+              "enumValues": [
+                "fail",
+                "pass"
+              ],
+              "enumValueDocs": {
+                "fail": "The tests failed.",
+                "pass": "The tests passed."
+              }
+            },
+            {
+              "name": "path",
+              "label": "Path",
+              "hint": "The run's record in the release folder: evidence/<change item>/…",
+              "type": "String",
+              "required": false
+            }
+          ]
         }
       ]
     },
@@ -119960,6 +120966,67 @@
         }
       ]
     },
+    "GapClosure": {
+      "name": "GapClosure",
+      "sectionId": "GAPCLO",
+      "doc": "Another place with the same gap, and the change item that closes it (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "a gap closure recorded on a change item"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "GAPCLO"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "place",
+              "label": "Place",
+              "hint": "The section path with the same gap.",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "closedBy",
+              "label": "Closed By",
+              "hint": "The change item of this release that closes it (CHI-ITEM-…).",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "CHI.@sectionId"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "GapEntry": {
       "name": "GapEntry",
       "sectionId": "GAPE",
@@ -126927,6 +127994,57 @@
               "name": "criticalApproval",
               "label": "Critical Approval",
               "hint": "Who approves critical changes",
+              "type": "String",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    "ImpactSetReference": {
+      "name": "ImpactSetReference",
+      "sectionId": "IMPSET",
+      "doc": "IMPSET The impact set of the change set (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "a pointer to the impact set file of the release folder"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "IMPSET"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "path",
+              "label": "Path",
+              "hint": "The impact set file in the release folder: impact/impact_set.yaml.",
               "type": "String",
               "required": false
             }
@@ -196735,6 +197853,106 @@
         }
       ]
     },
+    "ProviderEntry": {
+      "name": "ProviderEntry",
+      "sectionId": "PRV",
+      "doc": "One product this release depends on (form); its headline is its name.",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "a provider of the release; the interfaces it provides are routed"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "PRV"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "hint": "internalTomSpecs, internalOther, openSource, externalInfluenceable or externalProduct.",
+              "type": "ProviderKind",
+              "required": true,
+              "enumValues": [
+                "internalTomSpecs",
+                "internalOther",
+                "openSource",
+                "externalInfluenceable",
+                "externalProduct"
+              ],
+              "enumValueDocs": {
+                "internalTomSpecs": "A product in reach that is itself specified with `tom_specs`.",
+                "internalOther": "A product in reach worked with a lighter process.",
+                "openSource": "A project outside the organisation, used through a fork.",
+                "externalInfluenceable": "A product of another division or a partner, reached by negotiation.",
+                "externalProduct": "A product its maker keeps for many customers: a constraint."
+              }
+            },
+            {
+              "name": "quest",
+              "label": "Quest",
+              "hint": "Its quest, for an internal provider.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "repository",
+              "label": "Repository",
+              "hint": "Its repository URL.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "forkOrOrganisation",
+              "label": "Fork or Organisation",
+              "hint": "Our fork (open source) or its organisation (external).",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "specRoot",
+              "label": "Product Folder",
+              "hint": "Its product folder, for an internal TomSpecs provider.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "flow",
+              "label": "Flow",
+              "hint": "The process its dependency todos run through, by process id (a process with a flow facet).",
+              "type": "String",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
     "PwaRequirements": {
       "name": "PwaRequirements",
       "sectionId": "PWRE",
@@ -203301,6 +204519,246 @@
         }
       ]
     },
+    "ReleaseDefinition": {
+      "name": "ReleaseDefinition",
+      "sectionId": "REL",
+      "doc": "REL The release (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "the release this document records"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "REL"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "product",
+              "label": "Product",
+              "hint": "The product id, as its quest record names it, e.g. \"tom_uam\".",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "version",
+              "label": "Version",
+              "hint": "Semantic version, unique in the product, e.g. \"1.4.1\".",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "hint": "initial, emergency, patch, minor or major.",
+              "type": "ReleaseKind",
+              "required": true,
+              "enumValues": [
+                "initial",
+                "emergency",
+                "patch",
+                "minor",
+                "major"
+              ],
+              "enumValueDocs": {
+                "initial": "The initial development of the product: the whole specification, no\nchange set and no change marks, in `releases/1.0.0/`.",
+                "emergency": "A defect, security hole or provider failure in production that cannot\nwait for the next patch: urgent D and F items only, the emergency path.",
+                "patch": "Fixes: fix-sized A items, D and F items.",
+                "minor": "Requests, internal changes, features no longer blocked, fixes and\ndefects.",
+                "major": "Every category, the core ideas of a new major included; starts clean."
+              }
+            },
+            {
+              "name": "line",
+              "label": "Line",
+              "hint": "The major the release belongs to, e.g. \"1.x\".",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "path",
+              "label": "Path",
+              "hint": "The path Phase 0 decided: initial, full, short or emergency.",
+              "type": "ReleasePath",
+              "required": false,
+              "enumValues": [
+                "initial",
+                "full",
+                "short",
+                "emergency"
+              ],
+              "enumValueDocs": {
+                "initial": "Phases 1 to 8 of the initial development.",
+                "full": "The Phases 1 to 7 the change set touches.",
+                "short": "Phase S, for a small change set.",
+                "emergency": "Phase E: contain, fix, specify, release, propagate."
+              }
+            },
+            {
+              "name": "status",
+              "label": "Status",
+              "hint": "planned, inWork, released or withdrawn.",
+              "type": "ReleaseStatus",
+              "required": true,
+              "enumValues": [
+                "planned",
+                "inWork",
+                "released",
+                "withdrawn"
+              ],
+              "enumValueDocs": {
+                "planned": "Prepared ahead: its change set is being arranged, its run has not\nstarted.",
+                "inWork": "Its run follows the `tom_specs` process.",
+                "released": "Tagged and handed over; its folder is the release's record.",
+                "withdrawn": "Abandoned; its folder stays, and it is never a base."
+              }
+            },
+            {
+              "name": "base",
+              "label": "Base Release",
+              "hint": "The released version this release starts from; empty for the initial development.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "plannedStart",
+              "label": "Planned Start",
+              "hint": "ISO 8601 date.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "actualStart",
+              "label": "Actual Start",
+              "hint": "ISO 8601 date the release run started.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "plannedRelease",
+              "label": "Planned Release",
+              "hint": "ISO 8601 date.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "actualRelease",
+              "label": "Actual Release",
+              "hint": "ISO 8601 date the release was tagged.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "tag",
+              "label": "Tag",
+              "hint": "The git tag, once released.",
+              "type": "String",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "takenIn",
+          "kind": "list",
+          "doc": "The releases of other lines taken into this one.",
+          "help": "Add one entry per release of another line taken in.",
+          "sectionId": "TAKREL-TAKE-LST",
+          "sectionIdPattern": "TAKREL-TAKE-xxx",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "TAKREL-TAKE-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "TAKREL-TAKE-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per release of another line taken in."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "elementType": "TakenInRelease",
+          "elementIsComplex": true
+        },
+        {
+          "name": "replays",
+          "kind": "list",
+          "doc": "The releases whose change items this release replays.",
+          "help": "Add one entry per release this release replays.",
+          "sectionId": "REPREL-REPL-LST",
+          "sectionIdPattern": "REPREL-REPL-xxx",
+          "serializationOrder": 2,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "REPREL-REPL-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "REPREL-REPL-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per release this release replays."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 2
+              }
+            }
+          ],
+          "elementType": "ReplayedRelease",
+          "elementIsComplex": true
+        }
+      ]
+    },
     "ReleaseStrategy": {
       "name": "ReleaseStrategy",
       "sectionId": "REST",
@@ -205226,6 +206684,57 @@
               "hint": "How the integration will be migrated",
               "type": "String",
               "required": false
+            }
+          ]
+        }
+      ]
+    },
+    "ReplayedRelease": {
+      "name": "ReplayedRelease",
+      "sectionId": "REPREL",
+      "doc": "A release whose change items this release replays (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "a replay recorded on the release"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "REPREL"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "version",
+              "label": "Version",
+              "hint": "The version replayed, e.g. \"1.4.1\".",
+              "type": "String",
+              "required": true
             }
           ]
         }
@@ -261754,6 +263263,177 @@
         }
       ]
     },
+    "SwitchedOffFeature": {
+      "name": "SwitchedOffFeature",
+      "sectionId": "SWOFEA",
+      "doc": "A feature switched off for this release after a late slip (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "a feature not delivered by this release"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SWOFEA"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "feature",
+              "label": "Feature",
+              "hint": "The Blueprint feature (FPE-…).",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "FPE.@sectionId"
+              ]
+            },
+            {
+              "name": "dependency",
+              "label": "Dependency",
+              "hint": "The dependency that missed its deadline.",
+              "type": "String",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    "SyncPointEntry": {
+      "name": "SyncPointEntry",
+      "sectionId": "SYNPOI",
+      "doc": "One synchronization point with a partner product (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "a synchronization point of the release"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SYNPOI"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "partnerProduct",
+              "label": "Partner Product",
+              "hint": "The partner, as a provider of this document names it (PRV-…).",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "PRV.@sectionId"
+              ]
+            },
+            {
+              "name": "partnerRelease",
+              "label": "Partner Release",
+              "hint": "The partner's release the point syncs with, e.g. \"2.3.0\".",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "position",
+              "label": "Position",
+              "hint": "beforePhase4 or beforeRelease.",
+              "type": "SyncPosition",
+              "required": true,
+              "enumValues": [
+                "beforePhase4",
+                "beforeRelease"
+              ],
+              "enumValueDocs": {
+                "beforePhase4": "Before Phase 4: a criterion of the gate before Phase 4.",
+                "beforeRelease": "Before the release: a criterion of the release gate."
+              }
+            },
+            {
+              "name": "state",
+              "label": "State",
+              "hint": "open, differences, agreed or decided.",
+              "type": "SyncPointState",
+              "required": true,
+              "enumValues": [
+                "open",
+                "differences",
+                "agreed",
+                "decided"
+              ],
+              "enumValueDocs": {
+                "open": "Not yet checked, or not yet passed.",
+                "differences": "The check found differences between the two copies.",
+                "agreed": "Both copies agree; the agreed versions are written.",
+                "decided": "A person decided how to go on despite a difference."
+              }
+            },
+            {
+              "name": "agreedDate",
+              "label": "Agreed",
+              "hint": "ISO 8601 date it passed.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "decision",
+              "label": "Decision",
+              "hint": "The decision taken on a difference, and by whom.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            }
+          ]
+        }
+      ]
+    },
     "SystemArchitectureSpec": {
       "name": "SystemArchitectureSpec",
       "sectionId": "SYARSP",
@@ -272041,6 +273721,64 @@
             }
           ],
           "type": "AuthorizationRequirementSpec"
+        }
+      ]
+    },
+    "TakenInRelease": {
+      "name": "TakenInRelease",
+      "sectionId": "TAKREL",
+      "doc": "A release of another line taken into this one (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "a take-in recorded on the release"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "TAKREL"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "version",
+              "label": "Version",
+              "hint": "The version taken in, e.g. \"1.4.1\".",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "date",
+              "label": "Date",
+              "hint": "ISO 8601 date of the take-in.",
+              "type": "String",
+              "required": false
+            }
+          ]
         }
       ]
     },
