@@ -107,6 +107,16 @@ shell
   `isActionEnabled` follows `canUndo` / `canRedo` (`STATE_CHANGED .uno:Undo`
   / `.uno:Redo`); `isDirty` is the controller's (the engine's modified flag).
   History changes fire `onStateChanged`.
+- **Read-only by authorization.** While `authorizationReadOnly` is set (the
+  user's authorization grades the editor `read`) the editor hands it to the
+  controller (`setReadOnly`): the document is loaded read-only, keyboard
+  input, undo, redo, cut, paste and save are refused (`isActionEnabled`
+  false, `executeAction` answers false), the title extension reads
+  `read-only` and `capabilities.isReadOnly` is true. Selecting, copying,
+  finding, scrolling and zooming keep working. When the grade ends the
+  document is loaded for editing again, on the part it showed. A document
+  with unsaved changes when the grade starts stays loaded with its input
+  dropped and is never saved while it lasts.
 - **Clipboard.** Copy, cut and paste (text) are routed to the helper. Find
   is LibreOffice's own (Cmd+F opens its Find & Replace dialog); the
   application's find bar is not offered.
@@ -236,7 +246,9 @@ testkit :test
 `test/office_lok_module_test.dart` (the module in a panel shell over a memory
 file system, scripted helpers: opening, the choice, the file-type default and
 the alternative route, save and undo routing, reopening, focus, the
-missing-LibreOffice panel, kept state), `test/libreoffice_tool_test.dart`
+missing-LibreOffice panel, kept state), `test/read_only_test.dart` (the
+editor while the authorization grades it `read`),
+`test/libreoffice_tool_test.dart`
 (the External Tools descriptor, its extra, its row with the install help, the
 path setting), `test/libreoffice_installer_test.dart` (the install help in the
 panel and the row, each route's elevation, the managed download's hash check,

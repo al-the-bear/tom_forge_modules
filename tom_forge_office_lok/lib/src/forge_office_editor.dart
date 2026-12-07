@@ -80,6 +80,13 @@ class ForgeOfficePanelActions {
 /// *Check again*, *Choose LibreOffice…*, *Open LibreOffice* and the
 /// alternative route the application wired (*Open with ZetaOffice*), and
 /// turns into the editor in place once detection finds one.
+///
+/// While [authorizationReadOnly] is set (the user's authorization grades the
+/// editor `read`), the controller holds the document read-only as the host's
+/// request ([TomOfficeEditorController.setReadOnly]): it takes no edit, save,
+/// undo, redo, cut and paste are refused, the title extension reads
+/// `read-only` and [capabilities] report it. Selecting, copying, finding,
+/// scrolling and zooming keep working.
 class ForgeOfficeEditor extends ForgeEditor {
   /// An editor of [uri] over [host]. It opens the document once [detected]
   /// completes (the module's detection of LibreOffice). [decoder] decodes
@@ -97,6 +104,8 @@ class ForgeOfficeEditor extends ForgeEditor {
     _title = ValueNotifier(host.name);
     host.onHistoryChanged = _changed;
     controller.addListener(_changed);
+    authorizationReadOnly.addListener(_authorizationChanged);
+    _authorizationChanged();
     unawaited(
       (detected ?? Future<void>.value()).then((_) {
         if (_closed) return null;
@@ -137,6 +146,17 @@ class ForgeOfficeEditor extends ForgeEditor {
   /// is unchanged, the installation it shows is not.
   final _panelRevision = ValueNotifier(0);
   late final Listenable _views = Listenable.merge([controller, _panelRevision]);
+
+  /// The grade changed: the document is held read-only, or editable again
+  /// (the controller reloads a document without unsaved changes in that
+  /// mode and notifies [_changed]).
+  void _authorizationChanged() {
+    if (_closed) return;
+    final readOnly = authorizationReadOnly.value;
+    if (readOnly == controller.readOnlyRequested) return;
+    forgeOfficeTrail('lok: authorization read-only $readOnly');
+    controller.setReadOnly(readOnly);
+  }
 
   void _changed() {
     if (_closed) return;
@@ -208,8 +228,10 @@ class ForgeOfficeEditor extends ForgeEditor {
   @override
   bool isActionEnabled(String actionId) => switch (actionId) {
     StandardEditingActions.saveActionId => _open && !controller.isReadOnly,
-    StandardEditingActions.undoActionId => controller.canUndo,
-    StandardEditingActions.redoActionId => controller.canRedo,
+    StandardEditingActions.undoActionId =>
+      !controller.isReadOnly && controller.canUndo,
+    StandardEditingActions.redoActionId =>
+      !controller.isReadOnly && controller.canRedo,
     StandardEditingActions.copyActionId =>
       _open && controller.selection.isNotEmpty,
     StandardEditingActions.cutActionId =>
@@ -221,6 +243,13 @@ class ForgeOfficeEditor extends ForgeEditor {
   @override
   bool executeAction(String actionId) {
     if (!supportedActionIds.contains(actionId)) return false;
+    // Why: a read-only document refuses every action but copy here, before
+    // the controller would answer save with its "Save as copy" notice.
+    if (controller.isReadOnly &&
+        actionId != StandardEditingActions.copyActionId) {
+      forgeOfficeTrail('lok: $actionId refused (read-only)');
+      return false;
+    }
     forgeOfficeTrail('lok: $actionId');
     try {
       switch (actionId) {
@@ -270,12 +299,13 @@ class ForgeOfficeEditor extends ForgeEditor {
   }
 
   @override
-  EditorCapabilities get capabilities => const EditorCapabilities(
+  EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: false,
     supportsUndoRedo: true,
     supportsClipboard: true,
     supportsLineEditing: false,
     supportsSelection: true,
+    isReadOnly: authorizationReadOnly.value || controller.isReadOnly,
   );
 
   @override
@@ -283,8 +313,8 @@ class ForgeOfficeEditor extends ForgeEditor {
     hasSelection: controller.selection.isNotEmpty,
     hasContent: _open,
     isEditable: _open && !controller.isReadOnly,
-    canUndo: controller.canUndo,
-    canRedo: controller.canRedo,
+    canUndo: !controller.isReadOnly && controller.canUndo,
+    canRedo: !controller.isReadOnly && controller.canRedo,
     isTextMode: false,
   );
 
@@ -376,6 +406,7 @@ class ForgeOfficeEditor extends ForgeEditor {
     _closed = true;
     forgeOfficeTrail('lok editor closed');
     controller.removeListener(_changed);
+    authorizationReadOnly.removeListener(_authorizationChanged);
     host.onHistoryChanged = null;
     await controller.close();
     controller.dispose();

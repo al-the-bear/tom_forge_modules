@@ -140,13 +140,18 @@ scrolling keep working. These editors do:
   selectable, the details open read-only, and the status checkbox, adding, reordering, the scope
   and references and the row menu's archive and delete are greyed out with the tooltip; its
   controller refuses every edit while read-only.
+- `ForgeOfficeEditor`: it hands the grade to `TomOfficeEditorController.setReadOnly`, the
+  controller's own read-only state: a document without unsaved changes is loaded read-only in
+  LibreOffice (and loaded for editing again when the grade ends), keyboard input, undo, redo,
+  cut, paste and save are refused, the title extension reads `read-only`. A document with
+  unsaved changes stays loaded with its input dropped; LibreOffice's own dialogs and dragging
+  text could still change it in memory, never saved.
 
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `ForgeOfficeEditor` | `tom_forge_office_lok` |
 | `ForgeZetaOfficeEditor` | `tom_forge_office_zetaoffice` |
 | `ForgePdfEditor`, `ForgePdfJsEditor` | `tom_forge_pdf_pdfium`, `tom_forge_pdf_pdfjs` |
 | `PromptQueueEditor`, `PromptTrailEditor` | `tom_forge_agentic` |
