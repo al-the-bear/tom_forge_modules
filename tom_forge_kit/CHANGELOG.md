@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `ForgeEditor.ownEditingActionIds`: an editor names its own actions that
+  change its document; `forgeEditorRefuses` refuses them like the standard
+  changing actions while the editor is read-only by authorization, so the
+  kit's and the shell's `executeAction` / `isActionEnabled` refuse them and
+  the action bar shows them not permitted.
 - `forgeActionAuthIn(api, action)`: an action's grade in the kit now — its
   own, narrowed to `read` for a standard editing action the active editor
   refuses because authorization lets the user only read it.

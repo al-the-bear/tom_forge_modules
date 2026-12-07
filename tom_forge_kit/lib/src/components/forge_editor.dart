@@ -123,6 +123,12 @@ abstract class ForgeEditor extends ForgeComponent
   /// whether or not the editor does.
   final ValueNotifier<bool> authorizationReadOnly = ValueNotifier<bool>(false);
 
+  /// The editor's own actions, beyond the standard editing actions, that
+  /// change its document (the Dart editor's completion inserts code). While
+  /// [authorizationReadOnly] is true they are refused and shown not
+  /// permitted like the standard changing actions ([forgeEditorRefuses]).
+  Set<String> get ownEditingActionIds => const {};
+
   @override
   EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: false,

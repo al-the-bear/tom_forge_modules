@@ -281,16 +281,18 @@ const Set<String> forgeReadingActionIds = {
   StandardEditingActions.selectAllActionId,
 };
 
-/// Whether [editor] refuses the standard editing action [actionId] because
-/// the user may only read it ([forgeEditorReadOnly]): every standard action
-/// but the reading ones ([forgeReadingActionIds]) changes or saves the
-/// document. The kit's `executeAction` asks this before it hands a standard
-/// action to the active editor, so a read-only editor is not edited through
+/// Whether [editor] refuses the action [actionId] because the user may only
+/// read it ([forgeEditorReadOnly]): every standard editing action but the
+/// reading ones ([forgeReadingActionIds]) changes or saves the document, and
+/// so do the editor's own editing actions
+/// ([ForgeEditor.ownEditingActionIds]). The kit's `executeAction` asks this
+/// before it hands an action on, so a read-only editor is not edited through
 /// the menus, the tool bars or the shortcuts even where its own body does
 /// not honour the grade yet.
 bool forgeEditorRefuses(ForgeEditor editor, String actionId) =>
-    StandardEditingActions.standardActionIds.contains(actionId) &&
-    !forgeReadingActionIds.contains(actionId) &&
+    ((StandardEditingActions.standardActionIds.contains(actionId) &&
+            !forgeReadingActionIds.contains(actionId)) ||
+        editor.ownEditingActionIds.contains(actionId)) &&
     forgeEditorReadOnly(editor);
 
 /// The name of the item at [uri] as a message words it: its last path

@@ -43,6 +43,10 @@ dev_dependencies:
   # application shows it (ForgeEditorSettingsTestBed).
   tom_forge_ui_testing:
     path: ../tom_forge_ui_testing
+  # Test support only: the action bar that shows the actions a read-only
+  # editor refuses as not permitted (ForgeKitActionBar).
+  tom_forge_shared_ui:
+    path: ../tom_forge_shared_ui
 
 flutter:
   uses-material-design: true

@@ -42,6 +42,9 @@ class _Editor extends ForgeEditor implements ForgeEditorOfType {
   final List<String> ran = [];
 
   @override
+  Set<String> ownEditingActionIds = const {};
+
+  @override
   bool executeAction(String actionId) {
     ran.add(actionId);
     return true;
@@ -464,6 +467,40 @@ void main() {
         state(StandardEditingActions.undoActionId).auth,
         TomAuthState.full,
       );
+    });
+
+    test('an editing action of the editor\'s own is refused and shown not '
+        'permitted while the editor is read-only; its other actions run', () {
+      final ran = <String>[];
+      ForgeAction action(String id) => ForgeAction(
+        id: id,
+        label: id,
+        execute: (_) async => ran.add(id),
+        isEnabled: () => true,
+        isVisible: () => true,
+      );
+      api.actionRegistry
+        ..registerAction(action('preview.insert'))
+        ..registerAction(action('preview.show'));
+      final editor = _Editor(report.uri, 'preview')
+        ..ownEditingActionIds = const {'preview.insert'};
+      api.state
+        ..addOpenEditor(editor)
+        ..setActiveEditor(editor);
+
+      editor.authorizationReadOnly.value = true;
+      expect(forgeEditorRefuses(editor, 'preview.insert'), isTrue);
+      expect(forgeEditorRefuses(editor, 'preview.show'), isFalse);
+      expect(api.isActionEnabled('preview.insert'), isFalse);
+      expect(api.executeAction('preview.insert'), isFalse);
+      expect(ForgeActionState.of(api, 'preview.insert')!.notPermitted, isTrue);
+      expect(api.executeAction('preview.show'), isTrue);
+      expect(ForgeActionState.of(api, 'preview.show')!.notPermitted, isFalse);
+
+      editor.authorizationReadOnly.value = false;
+      expect(ForgeActionState.of(api, 'preview.insert')!.notPermitted, isFalse);
+      expect(api.executeAction('preview.insert'), isTrue);
+      expect(ran, ['preview.show', 'preview.insert']);
     });
   });
 

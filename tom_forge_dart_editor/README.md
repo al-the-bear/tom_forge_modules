@@ -50,6 +50,14 @@ and the editors are made in. An application mounts the package under its
 package name (`buildkit.yaml`, `tom-resources`) and makes the type there,
 as the package's tests do.
 
+An editor graded `read` is opened with `authorizationReadOnly` set. While it is
+set the code field takes no typing and no completion is offered or inserted;
+undo, redo, cut, paste, the line actions and completion are refused, and the
+action bar shows them greyed out as not permitted; the API's edits change
+nothing. Diagnostics and their tooltips, selecting, copying, finding,
+scrolling and the API reference keep working. When the value is false again,
+editing works again.
+
 ## Dependencies
 
 `tom_dart_editor` and its plugin `tom_dart_analysis`, `tom_forge_kit`,

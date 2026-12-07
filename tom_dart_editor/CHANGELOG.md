@@ -1,5 +1,8 @@
 # Changelog
 
+<!-- Keep a Changelog repeats the section headings (Added, Changed, Fixed) under every version: duplicate headings are checked among siblings only. -->
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
@@ -9,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `DartCodeEditor.readOnly` holds for every change: the undo and redo
+  actions and keys, cut, paste, the line actions and completion change
+  nothing while it is set (cut copies nothing either), and an open completion
+  closes when the editor is made read-only and inserts nothing.
 - The Dart editor's own actions are this package's: `DartEditorActions`,
   `DartStandaloneIntegration` and `DartEditorDefaults` moved here from
   `tom_editors_shared` and are exported by `tom_dart_editor.dart`.
@@ -42,6 +49,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Completion copies the items `onCompletionRequest` answers before sorting
+  them, so an unmodifiable list no longer fails the completion.
+- The diagnostic tooltip shortens a long diagnostic code instead of
+  overflowing its width.
 - `SummaryBackedDartCodeEditor` no longer re-analyses on every rebuild of its
   host. Without explicit `implicitImports` it compared the old widget's null
   with the new widget's fallback to the controller's imports, so each rebuild

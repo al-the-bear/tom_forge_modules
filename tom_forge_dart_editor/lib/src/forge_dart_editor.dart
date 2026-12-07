@@ -46,6 +46,14 @@ class ForgeDartSummaryAssets {
 
 /// Adapter that wraps [DartCodeController] + [DartCodeEditor] as a
 /// [ForgeTextEditor].
+///
+/// While [authorizationReadOnly] is true the user may only read the code:
+/// the code field takes no typing, no completion is offered or inserted, the
+/// actions that change the code (undo, redo, cut, paste, the line actions,
+/// completion) are refused, and the API's edits change nothing. Diagnostics,
+/// their tooltips, selecting, copying, finding, scrolling and the API
+/// reference keep working. A restored revision ([replaceContent]) is still
+/// shown: the file itself changed.
 class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
   @override
   String get editorTypeId => 'dart';
@@ -116,6 +124,7 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
     );
 
     controller.addListener(_onControllerChanged);
+    authorizationReadOnly.addListener(_onAuthorizationChanged);
 
     if (controller.uri != null) {
       _title.value = controller.uri!.pathSegments.last;
@@ -164,23 +173,28 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
     // Build theme with applied options.
     final theme = _buildThemeFromOptions();
     final settings = _buildSettingsFromConfig();
-    return ValueListenableBuilder<List<CodeError>>(
-      valueListenable: _analysisErrors,
-      builder: (context, analysisErrors, _) {
-        final errors = errorsProvider?.call() ?? analysisErrors;
-        return DartCodeEditor(
-          controller: controller,
-          integration: _integration,
-          theme: theme,
-          settings: settings,
-          errors: errors,
-          onCompletionRequest: _analysisAdapter.completions,
-          highlighter: _highlighter,
-          onCursorChanged: _onCursorOffset,
-          onSelectionChanged: _onSelectionRange,
-          onVisibleRangeChanged: _onVisibleRangeLines,
-        );
-      },
+    return ValueListenableBuilder<bool>(
+      valueListenable: authorizationReadOnly,
+      builder: (context, readOnly, _) =>
+          ValueListenableBuilder<List<CodeError>>(
+            valueListenable: _analysisErrors,
+            builder: (context, analysisErrors, _) {
+              final errors = errorsProvider?.call() ?? analysisErrors;
+              return DartCodeEditor(
+                controller: controller,
+                readOnly: readOnly,
+                integration: _integration,
+                theme: theme,
+                settings: settings,
+                errors: errors,
+                onCompletionRequest: _analysisAdapter.completions,
+                highlighter: _highlighter,
+                onCursorChanged: _onCursorOffset,
+                onSelectionChanged: _onSelectionRange,
+                onVisibleRangeChanged: _onVisibleRangeLines,
+              );
+            },
+          ),
     );
   }
 
@@ -357,28 +371,51 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
   };
 
   @override
-  EditorCapabilities get capabilities => const EditorCapabilities(
+  Set<String> get ownEditingActionIds => const {
+    DartEditorActions.triggerCompletionActionId,
+  };
+
+  @override
+  EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: true,
     supportsUndoRedo: true,
     supportsClipboard: true,
     supportsLineEditing: true,
     supportsSelection: true,
+    isReadOnly: authorizationReadOnly.value,
   );
 
   @override
   EditorStateSnapshot get stateSnapshot {
+    final readOnly = authorizationReadOnly.value;
     return EditorStateSnapshot(
       hasSelection: hasSelection,
       hasContent: controller.userCode.isNotEmpty,
-      isEditable: true,
-      canUndo: controller.canUndo,
-      canRedo: controller.canRedo,
+      isEditable: !readOnly,
+      canUndo: !readOnly && controller.canUndo,
+      canRedo: !readOnly && controller.canRedo,
       isTextMode: true,
     );
   }
 
+  /// Whether the user may not run [actionId] now: it changes the code
+  /// and authorization lets the user only read it.
+  bool _refuses(String actionId) => forgeEditorRefuses(this, actionId);
+
+  @override
+  bool isActionEnabled(String actionId) {
+    if (_refuses(actionId)) return false;
+    // The Dart actions have no standard rule: the code view's own answer.
+    if (actionId == DartEditorActions.triggerCompletionActionId ||
+        actionId == DartEditorActions.openReferenceActionId) {
+      return _integration?.isActionEnabled(actionId) ?? false;
+    }
+    return super.isActionEnabled(actionId);
+  }
+
   @override
   bool executeAction(String actionId) {
+    if (_refuses(actionId)) return false;
     final integration = _integration;
     if (integration == null) return false;
     return integration.executeAction(actionId);
@@ -392,8 +429,12 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
 
   @override
   void insertText(String text) {
+    if (authorizationReadOnly.value) return;
     final code = controller.userCode;
-    final offset = _positionConverter.positionToOffset(_cursorPos.value);
+    // The cursor may name a place an undo took away: insert within the code.
+    final offset = _positionConverter
+        .positionToOffset(_cursorPos.value)
+        .clamp(0, code.length);
     controller.applyEdit(
       code.substring(0, offset) + text + code.substring(offset),
       selection: TextSelection.collapsed(offset: offset + text.length),
@@ -402,6 +443,7 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
 
   @override
   void replaceRange(ForgeTextRange range, String replacement) {
+    if (authorizationReadOnly.value) return;
     final code = controller.userCode;
     final start = _positionConverter.positionToOffset(range.start);
     final end = _positionConverter.positionToOffset(range.end);
@@ -459,6 +501,7 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
 
   @override
   int replaceAll(Pattern pattern, String replacement) {
+    if (authorizationReadOnly.value) return 0;
     final text = controller.userCode;
     final matches = pattern.allMatches(text).toList();
     if (matches.isEmpty) return 0;
@@ -586,8 +629,12 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
     _diagnosticCollection!.set(fileUri, diagnostics);
   }
 
+  /// The grade changed: the action bar asks the actions again.
+  void _onAuthorizationChanged() => _stateStreamController.add(null);
+
   /// Release listeners.
   void dispose() {
+    authorizationReadOnly.removeListener(_onAuthorizationChanged);
     _stateStreamController.close();
     _analysisDebounce?.cancel();
     _analysisErrors.dispose();

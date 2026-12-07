@@ -105,8 +105,9 @@ An editor graded `read` is opened with `ForgeEditor.authorizationReadOnly` set, 
 class's `capabilities.isReadOnly` reports it. The hosts enforce what they can see:
 
 - `executeAction` and `isActionEnabled` (the kit's and the shell's) refuse every standard
-  editing action but copy and select all on such an editor (`forgeEditorRefuses`), so menus,
-  tool bars and shortcuts do not change it;
+  editing action but copy and select all on such an editor, and the editing actions of its own
+  it names in `ForgeEditor.ownEditingActionIds` (`forgeEditorRefuses`), so menus, tool bars and
+  shortcuts do not change it;
 - the action bar and the menus draw such an action greyed out under the not-permitted tooltip:
   `ForgeActionState.auth` narrows its grade to `read` while the active editor refuses it this
   way (`forgeActionAuthIn`). An editor read-only by itself (a file over the size limit) only
@@ -120,12 +121,14 @@ in `capabilities.isReadOnly` when it overrides `capabilities`; selecting, copyin
 scrolling keep working. `ForgePlainTextEditor` does (its source takes `TomTextFileEditor`'s
 `readOnly`), and so does `ForgeMdEditor` with `ForgeMarkdownFileEditor` (it hands `MdEditor`
 `readOnly` and the not-permitted tooltip as `readOnlyTooltip`, which greys out the formatting
-tool bar and the source pane's undo and redo instead of hiding them). These editors do not do that yet (each has a todo in the quest that owns it), so
+tool bar and the source pane's undo and redo instead of hiding them), and so does
+`ForgeDartEditor` (it hands `DartCodeEditor` `readOnly`, which closes an open completion and
+lets no key change the code; it names completion in `ownEditingActionIds`, so the action bar
+shows it not permitted). These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `ForgeDartEditor` | `tom_forge_dart_editor` |
 | `ForgeYamlEditor` (`ForgeYamlFileEditor`, `WebsiteConfigEditor`) | `tom_forge_yaml_editor`, `tom_website_editor` |
 | `ForgeEnvFileEditor`, `ForgeTodoFileEditor` | `tom_forge_file_editors` |
 | `ForgeOfficeEditor` | `tom_forge_office_lok` |

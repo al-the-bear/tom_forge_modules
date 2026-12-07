@@ -468,6 +468,7 @@ class DefaultShellApi
     if (!forgeActionMayRun(action, where: 'executeAction')) {
       return false;
     }
+    if (_activeEditorRefuses(actionId)) return false;
     if (!action.isEnabled()) {
       return false;
     }
@@ -483,7 +484,8 @@ class DefaultShellApi
   /// Resolves a wildcard action ID like '*.deleteLine' by checking the
   /// action registry for actions with a matching suffix.
   /// The shell's own texts, under the scope the shell is mounted with.
-  ForgeTextScope get _shellTextScope => forgeShellTextScopeOf(modules.allModules);
+  ForgeTextScope get _shellTextScope =>
+      forgeShellTextScopeOf(modules.allModules);
 
   bool _executeWildcardAction(String wildcardId) {
     final actionSuffix = wildcardId.substring(2); // Remove '*.'
@@ -600,7 +602,15 @@ class DefaultShellApi
       if (editor == null || forgeEditorRefuses(editor, actionId)) return false;
       return editor.isActionEnabled(actionId);
     }
+    if (_activeEditorRefuses(actionId)) return false;
     return action?.isEnabled() ?? false;
+  }
+
+  /// Whether the active editor refuses its own editing action [actionId]
+  /// because the user may only read it ([forgeEditorRefuses]).
+  bool _activeEditorRefuses(String actionId) {
+    final editor = systemState.activeEditor;
+    return editor != null && forgeEditorRefuses(editor, actionId);
   }
 
   @override

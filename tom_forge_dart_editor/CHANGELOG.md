@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Read-only by authorization:** while `authorizationReadOnly` is set the
+  code field takes no typing, no completion is offered or inserted, undo,
+  redo, cut, paste, the line actions and completion are refused (the action
+  bar shows them not permitted; completion is named in
+  `ownEditingActionIds`), `capabilities.isReadOnly` is true and the API's
+  edits change nothing (`replaceAll` returns 0). Diagnostics and their
+  tooltips, selecting, copying, finding, scrolling and the API reference keep
+  working; when the value is false again, editing works again.
+- `isActionEnabled` answers the Dart actions (completion, the API reference)
+  from the code view instead of always false; `insertText` keeps its insert
+  point inside the code.
+
 - **Texts and authorization in the package's resource files**
   (`lib/resources/tom_forge_dart_editor_en.json`, `tom_forge_dart_editor_auth.json`): the editor's
   name and purpose, its title without a file and the settings page's

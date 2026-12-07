@@ -419,7 +419,8 @@ class _HighlightingTextController extends TextEditingController {
       _tokens = _highlight(text);
       _bracketPairs = bracketPairsOf(text, [
         for (final run in _tokens)
-          if (run.type case final type?) HighlightToken(run.start, run.end, type),
+          if (run.type case final type?)
+            HighlightToken(run.start, run.end, type),
       ]);
       _needsRetokenize = false;
     }
@@ -1106,13 +1107,13 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
     // Override standard undo/redo to use the editor's debounced mechanism
     _integration.registerAction(
       StandardEditingActions.undoActionId,
-      widget.controller.undo,
-      isEnabled: () => widget.controller.canUndo,
+      _undo,
+      isEnabled: () => !widget.readOnly && widget.controller.canUndo,
     );
     _integration.registerAction(
       StandardEditingActions.redoActionId,
-      widget.controller.redo,
-      isEnabled: () => widget.controller.canRedo,
+      _redo,
+      isEnabled: () => !widget.readOnly && widget.controller.canRedo,
     );
 
     // Dart-specific actions
@@ -1182,6 +1183,17 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
     );
   }
 
+  // Why: the integration runs a handler without asking its enablement (the
+  // editor's own keys reach it that way), so every changing handler checks
+  // [DartCodeEditor.readOnly] itself.
+  void _undo() {
+    if (!widget.readOnly) widget.controller.undo();
+  }
+
+  void _redo() {
+    if (!widget.readOnly) widget.controller.redo();
+  }
+
   void _onBindingsChanged() {
     if (mounted) setState(_buildShortcutMap);
   }
@@ -1239,6 +1251,12 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   @override
   void didUpdateWidget(DartCodeEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Made read-only: an open completion would still insert.
+    if (widget.readOnly && !oldWidget.readOnly) {
+      _completionDebounceTimer?.cancel();
+      _hideCompletion();
+      _hideParameterHelp();
+    }
     // Sync settings when the external settings object changes.
     if (widget.settings != oldWidget.settings) {
       setState(() {
@@ -1479,6 +1497,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   /// A programmatic edit made by this view (a paste, a cut, a completion, a
   /// line action): shown at once and recorded as its own history entry.
   void _commit(String code, TextSelection selection) {
+    if (widget.readOnly) return;
     _syncing = true;
     _textController.value = TextEditingValue(text: code, selection: selection);
     _syncing = false;
@@ -1611,6 +1630,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   }
 
   void _triggerCompletion() async {
+    if (widget.readOnly) return;
     final code = _textController.text;
     final cursorOffset = _textController.selection.baseOffset;
 
@@ -1632,13 +1652,18 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
     _completionItems = [];
     if (widget.onCompletionRequest != null) {
       try {
-        _completionItems = await widget.onCompletionRequest!(
-          code,
-          cursorOffset,
-          _completionPrefix,
-        );
-        // Guard: widget may have been disposed during async gap
-        if (!mounted) return;
+        // A copy: the items are sorted here, and the callback may answer
+        // an unmodifiable list.
+        _completionItems = [
+          ...await widget.onCompletionRequest!(
+            code,
+            cursorOffset,
+            _completionPrefix,
+          ),
+        ];
+        // Guard: widget may have been disposed, or made read-only, during
+        // the async gap.
+        if (!mounted || widget.readOnly) return;
         _completionItems.sort((a, b) {
           final orderCompare = (a.sortOrder ?? 99).compareTo(b.sortOrder ?? 99);
           if (orderCompare != 0) return orderCompare;
@@ -1646,7 +1671,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
         });
       } catch (e) {
         debugPrint('Analyzer completion error: $e');
-        if (!mounted) return;
+        if (!mounted || widget.readOnly) return;
       }
     }
 
@@ -1899,6 +1924,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   // ── Clipboard actions ───────────────────────────────────────────────
 
   void _cutSelection() {
+    if (widget.readOnly) return;
     final sel = _textController.selection;
     if (!sel.isValid || sel.isCollapsed) return;
     final selected = sel.textInside(_textController.text);
@@ -2152,6 +2178,11 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   }
 
   void _insertCompletion(CompletionItem item) {
+    if (widget.readOnly) {
+      _hideCompletion();
+      _hideParameterHelp();
+      return;
+    }
     final code = _textController.text;
     final cursorOffset = _textController.selection.baseOffset;
 
@@ -2703,7 +2734,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
                 ),
                 contextMenuBuilder: (context, editableTextState) =>
                     const SizedBox.shrink(),
-                  inputFormatters: [_SmartIndentFormatter()],
+                inputFormatters: [_SmartIndentFormatter()],
               ),
             ),
 
@@ -2996,12 +3027,17 @@ class _ErrorTooltip extends StatelessWidget {
                 children: [
                   Icon(severityIcon, size: 16, color: severityColor),
                   const SizedBox(width: 6),
-                  Text(
-                    error.code,
-                    style: TextStyle(
-                      color: severityColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                  // A long diagnostic code shortens instead of overflowing
+                  // the tooltip's width.
+                  Flexible(
+                    child: Text(
+                      error.code,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: severityColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),

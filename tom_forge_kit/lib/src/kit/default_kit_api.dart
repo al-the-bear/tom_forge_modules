@@ -268,6 +268,7 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
     final action = actionRegistry.getAction(actionId);
     if (action == null) return false;
     if (!forgeActionMayRun(action, where: 'executeAction')) return false;
+    if (_activeEditorRefuses(actionId)) return false;
     if (!action.isEnabled()) return false;
     _executingActions.add(actionId);
     try {
@@ -295,7 +296,15 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
       if (editor == null || forgeEditorRefuses(editor, actionId)) return false;
       return editor.isActionEnabled(actionId);
     }
+    if (_activeEditorRefuses(actionId)) return false;
     return action?.isEnabled() ?? false;
+  }
+
+  /// Whether the active editor refuses its own editing action [actionId]
+  /// because the user may only read it ([forgeEditorRefuses]).
+  bool _activeEditorRefuses(String actionId) {
+    final editor = state.activeEditor;
+    return editor != null && forgeEditorRefuses(editor, actionId);
   }
 
   @override
