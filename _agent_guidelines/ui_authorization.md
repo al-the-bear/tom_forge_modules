@@ -77,7 +77,9 @@ suffix (`forgeElementName`).
   panel shell leaves a `none` view out when it makes the tabs (`forgeContributedPanelTabs`) and
   draws every view body through `forgeViewBody`, which follows the grade on each build. A view
   reads the grade handed to it with `ForgeAuthGrade.of(context)` and narrows its own elements
-  with `ForgeAuthGrade.narrow`. An application that places a view of its own calls
+  with `ForgeAuthGrade.narrow`; a `tom_flutter_ui` component, which grades itself by its own
+  element, takes `authorizer: ForgeAuthGrade.authorizer(context)` to be narrowed the same way
+  (the views' search boxes do). An application that places a view of its own calls
   `forgeBindViewAuth` itself.
 - **Editors.** `ForgeEditorPicker.choicesFor` grades a module's editor choice under the
   module's scope and an editor type under the host's scope (the panel shell: the scope its

@@ -5,6 +5,7 @@
 // the typed-suffix inline-editor routing.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomTextField;
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart'
     show ForgeTextScope, TomAuthState;
@@ -395,6 +396,32 @@ void main() {
     await _pump(tester, WebsiteContentBrowser(controller: controller));
 
     expect(find.textContaining('no "content:" block'), findsOneWidget);
+  });
+
+  testWidgets('TWE-BROWSE-SEARCH: the filter and the two attribute search '
+      'boxes are hint-only TomTextFields: their hints, no label',
+      (tester) async {
+    final (controller, _) = await _loaded();
+    await _pump(tester, WebsiteContentBrowser(controller: controller));
+
+    for (final (tomId, hint) in const [
+      ('content.filterSearchField', 'Filter by name'),
+      ('content.attributeNameSearchField', 'Search attribute names'),
+      ('content.attributeValueSearchField', 'Search attribute values'),
+    ]) {
+      final field = find.byWidgetPredicate(
+        (widget) => widget is TomTextField && widget.tomId == tomId,
+      );
+      expect(field, findsOneWidget, reason: tomId);
+      final decoration = tester
+          .widget<TextField>(
+            find.descendant(of: field, matching: find.byType(TextField)),
+          )
+          .decoration!;
+      expect(decoration.hintText, hint, reason: tomId);
+      expect(decoration.labelText, isNull, reason: tomId);
+      expect(decoration.label, isNull, reason: tomId);
+    }
   });
 
   testWidgets('TWE-BROWSE-02: renders the component tree', (tester) async {
@@ -1324,10 +1351,16 @@ detailedComponents: [button]
       expect(find.byKey(const ValueKey('attr-name-search')), findsNothing);
       expect(find.byKey(const ValueKey('attr-value-search')), findsOneWidget);
 
-      final filter = tester.widget<TextField>(
-        find.byKey(const ValueKey('tree-filter')),
+      // The filter grades itself: shown, but takes no input.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('tree-filter')),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is AbsorbPointer && widget.absorbing,
+          ),
+        ),
+        findsOneWidget,
       );
-      expect(filter.enabled, isFalse);
 
       await tester.tap(find.text('site.yaml'));
       await tester.pumpAndSettle();

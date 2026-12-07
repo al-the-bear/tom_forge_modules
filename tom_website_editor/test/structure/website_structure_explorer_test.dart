@@ -5,6 +5,7 @@
 // selection, and the editor-routing summary (.yaml → YAML, .md → Markdown).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomTextField;
 import 'package:tom_forge_kit/tom_forge_kit.dart' show TomAuthState;
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_website_editor/tom_website_editor.dart';
@@ -126,6 +127,26 @@ void main() {
     await _pump(tester, WebsiteStructureExplorer(controller: controller));
 
     expect(find.textContaining('no "content:" block'), findsOneWidget);
+  });
+
+  testWidgets('TWE-STRUCT-SEARCH: the filter is a hint-only TomTextField: '
+      'its hint, no label', (tester) async {
+    final controller = await _loaded(activeId: 'alpha');
+    await _pump(tester, WebsiteStructureExplorer(controller: controller));
+
+    final field = find.byWidgetPredicate(
+      (widget) =>
+          widget is TomTextField && widget.tomId == 'structure.filterSearchField',
+    );
+    expect(field, findsOneWidget);
+    final decoration = tester
+        .widget<TextField>(
+          find.descendant(of: field, matching: find.byType(TextField)),
+        )
+        .decoration!;
+    expect(decoration.hintText, 'Filter files');
+    expect(decoration.labelText, isNull);
+    expect(decoration.label, isNull);
   });
 
   testWidgets('TWE-STRUCT-02: renders the content/ tree', (tester) async {

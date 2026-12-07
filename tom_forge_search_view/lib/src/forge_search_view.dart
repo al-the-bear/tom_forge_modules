@@ -251,10 +251,6 @@ class _SearchContentState extends State<_SearchContent> {
   @override
   Widget build(BuildContext context) {
     final textScope = widget.textScope;
-    final queryGrade = ForgeAuthGrade.narrow(
-      context,
-      textScope.auth('search.querySearchField'),
-    );
     final theme = Theme.of(context);
     return Column(
       children: [
@@ -266,21 +262,20 @@ class _SearchContentState extends State<_SearchContent> {
               Row(
                 children: [
                   Expanded(
-                    child: !queryGrade.isVisible
-                        ? const SizedBox.shrink()
-                        : TextField(
+                    // A hint-only field that grades itself by its element
+                    // (UI authorization), never wider than the view.
+                    child: TomTextField(
+                      tomId: 'search.querySearchField',
+                      scope: textScope.scope,
+                      authorizer: ForgeAuthGrade.authorizer(context),
                       controller: _queryController,
-                      // The query field is an element of the view: hidden,
-                      // or not editable, by its grade (UI authorization).
-                      enabled: queryGrade.isInteractive,
-                      decoration: InputDecoration(
-                        hintText: textScope.text('search.querySearchField.hint'),
+                      decoration: const InputDecoration(
                         isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
+                        contentPadding: EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 6,
                         ),
-                        border: const OutlineInputBorder(),
+                        border: OutlineInputBorder(),
                       ),
                       style: theme.textTheme.bodySmall,
                       onSubmitted: (_) => _doSearch(),
@@ -295,7 +290,9 @@ class _SearchContentState extends State<_SearchContent> {
                       _doSearch();
                     },
                     key: _caseToggleKey,
-                    tooltip: textScope.text('search.matchCaseIconButton.tooltip'),
+                    tooltip: textScope.text(
+                      'search.matchCaseIconButton.tooltip',
+                    ),
                     grade: textScope.auth('search.matchCaseIconButton'),
                   ),
                   _buildToggle(
@@ -306,7 +303,9 @@ class _SearchContentState extends State<_SearchContent> {
                       _doSearch();
                     },
                     key: _wordToggleKey,
-                    tooltip: textScope.text('search.matchWordIconButton.tooltip'),
+                    tooltip: textScope.text(
+                      'search.matchWordIconButton.tooltip',
+                    ),
                     grade: textScope.auth('search.matchWordIconButton'),
                   ),
                   _buildToggle(
@@ -317,7 +316,9 @@ class _SearchContentState extends State<_SearchContent> {
                       _doSearch();
                     },
                     key: _regexToggleKey,
-                    tooltip: textScope.text('search.useRegexIconButton.tooltip'),
+                    tooltip: textScope.text(
+                      'search.useRegexIconButton.tooltip',
+                    ),
                     grade: textScope.auth('search.useRegexIconButton'),
                   ),
                 ],

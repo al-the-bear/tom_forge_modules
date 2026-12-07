@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_command_palette/tom_forge_command_palette.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomTextField;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 
@@ -207,6 +208,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(ran, ['test.module']);
     expect(dismissed, 1);
+  });
+
+  testWidgets('the search box is a hint-only TomTextField: its hint, no '
+      'label', (tester) async {
+    api.registerModule(_module());
+    final builder = forgeQuickOpenBuilderFor(
+      api.modules,
+      ForgeQuickOpenMode.actions,
+    )!;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: builder(
+            null,
+            ForgeQuickOpenRequest(
+              api: api,
+              mode: ForgeQuickOpenMode.actions,
+              onDismiss: () {},
+              searchController: TextEditingController(),
+              searchFocusNode: FocusNode(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final field = find.byWidgetPredicate(
+      (widget) =>
+          widget is TomTextField &&
+          widget.tomId == 'palette.commandSearchField',
+    );
+    expect(field, findsOneWidget);
+    final decoration = tester
+        .widget<TextField>(
+          find.descendant(of: field, matching: find.byType(TextField)),
+        )
+        .decoration!;
+    expect(decoration.hintText, 'Type a command...');
+    expect(decoration.labelText, isNull);
+    expect(decoration.label, isNull);
+    expect(find.text('Type a command...'), findsOneWidget);
   });
 
   testWidgets('a module\'s action title is read under the scope the module '

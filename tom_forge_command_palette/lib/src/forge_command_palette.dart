@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomTextField;
 import 'package:tom_forge_core/tom_forge_core.dart' show ForgePanelLocation;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
@@ -318,7 +319,12 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
                           ),
                         ),
                       ),
-                      child: TextField(
+                      // A hint-only field: its hint is read from the
+                      // resource, it shows no label.
+                      child: TomTextField(
+                        tomId: 'palette.commandSearchField',
+                        scope: _textScope.scope,
+                        authorizer: ForgeAuthGrade.authorizer(context),
                         controller: _searchController,
                         focusNode: _focusNode,
                         style: TextStyle(
@@ -326,9 +332,6 @@ class _ForgeCommandPaletteState extends State<ForgeCommandPalette> {
                           fontSize: 14,
                         ),
                         decoration: InputDecoration(
-                          hintText: _textScope.text(
-                            'palette.commandSearchField.hint',
-                          ),
                           hintStyle: TextStyle(
                             color: isDark ? Colors.grey[500] : Colors.grey[600],
                           ),

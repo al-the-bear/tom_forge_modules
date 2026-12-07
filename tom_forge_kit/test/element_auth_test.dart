@@ -294,6 +294,44 @@ void main() {
       });
       expect(find.text('outline:read'), findsOneWidget);
     });
+
+    testWidgets('a tom_flutter_ui component narrows its own grade by the '
+        'owner\'s (ForgeAuthGrade.authorizer)', (tester) async {
+      final seen = <String, TomAuthState>{};
+      Widget probe(String name, TomAuthState resource) => Builder(
+        builder: (context) {
+          final authorizer = ForgeAuthGrade.authorizer(context);
+          seen[name] = authorizer.effectiveAuth(resource);
+          return const SizedBox.shrink();
+        },
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(
+            children: [
+              probe('no owner', TomAuthState.full),
+              ForgeAuthGrade(
+                grade: TomAuthState.read,
+                child: Column(
+                  children: [
+                    probe('full under read', TomAuthState.full),
+                    probe('disabled under read', TomAuthState.disabled),
+                    probe('none under read', TomAuthState.none),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(seen, {
+        'no owner': TomAuthState.full,
+        'full under read': TomAuthState.read,
+        'disabled under read': TomAuthState.disabled,
+        'none under read': TomAuthState.none,
+      });
+    });
   });
 
   group('editors', () {

@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomTextField;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_search_view/tom_forge_search_view.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
@@ -215,11 +216,72 @@ void main() {
         expect(find.byTooltip('Match Whole Word'), findsNothing);
         expect(find.byTooltip(forgeNotPermittedTooltip()), findsOneWidget);
         expect(find.byTooltip('Use Regular Expression'), findsOneWidget);
+        // The query field grades itself: shown, but takes no input.
         expect(
-          tester.widget<TextField>(find.byType(TextField)).enabled,
-          isFalse,
+          find.descendant(
+            of: find.byType(TomTextField),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is AbsorbPointer && widget.absorbing,
+            ),
+          ),
+          findsOneWidget,
         );
       },
+    );
+  });
+
+  testWidgets('the query field is a hint-only TomTextField: its hint, no '
+      'label', (tester) async {
+    final api = DefaultKitApi(editorHost: _Host(), fileSystem: _files());
+    addTearDown(api.dispose);
+    final module = _module();
+    api.registerModule(module);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: Builder(builder: module.view!.buildMain)),
+      ),
+    );
+
+    final field = find.byWidgetPredicate(
+      (widget) =>
+          widget is TomTextField && widget.tomId == 'search.querySearchField',
+    );
+    expect(field, findsOneWidget);
+    final decoration = tester
+        .widget<TextField>(
+          find.descendant(of: field, matching: find.byType(TextField)),
+        )
+        .decoration!;
+    expect(decoration.hintText, 'Search');
+    expect(decoration.labelText, isNull);
+    expect(decoration.label, isNull);
+  });
+
+  testWidgets('the query field is never wider than the view: a read-only '
+      'view takes no query', (tester) async {
+    final api = DefaultKitApi(editorHost: _Host(), fileSystem: _files());
+    addTearDown(api.dispose);
+    final module = _module();
+    api.registerModule(module);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ForgeAuthGrade(
+            grade: TomAuthState.read,
+            child: Builder(builder: module.view!.buildMain),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(TomTextField),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is AbsorbPointer && widget.absorbing,
+        ),
+      ),
+      findsOneWidget,
     );
   });
 }

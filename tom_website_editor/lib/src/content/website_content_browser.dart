@@ -8,7 +8,8 @@ import 'package:tom_flutter_ui/tom_flutter_ui.dart'
         TomIconButton,
         TomOutlinedButton,
         TomText,
-        TomTextButton;
+        TomTextButton,
+        TomTextField;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 
@@ -320,16 +321,19 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The field grades itself; its grade is read here too so that a
+        // hidden field leaves no padding behind.
         if (filterGrade.isVisible) Padding(
           padding: const EdgeInsets.all(8),
-          child: TextField(
+          child: TomTextField(
             key: const ValueKey('tree-filter'),
-            enabled: filterGrade.isInteractive,
-            decoration: InputDecoration(
+            tomId: 'content.filterSearchField',
+            scope: textScope.scope,
+            authorizer: ForgeAuthGrade.authorizer(context),
+            decoration: const InputDecoration(
               isDense: true,
-              prefixIcon: const Icon(Icons.search, size: 18),
-              hintText: textScope.text('content.filterSearchField.hint'),
-              border: const OutlineInputBorder(),
+              prefixIcon: Icon(Icons.search, size: 18),
+              border: OutlineInputBorder(),
             ),
             onChanged: (value) => setState(() => _query = value),
           ),
@@ -529,33 +533,37 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
       textScope,
       'content.attributeValueSearchField',
     );
+    // The fields grade themselves; their grades are read here too so that a
+    // hidden field leaves no room behind in the row.
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Row(
         children: [
           if (nameGrade.isVisible) Expanded(
-            child: TextField(
+            child: TomTextField(
               key: const ValueKey('attr-name-search'),
-              enabled: nameGrade.isInteractive,
-              decoration: InputDecoration(
+              tomId: 'content.attributeNameSearchField',
+              scope: textScope.scope,
+              authorizer: ForgeAuthGrade.authorizer(context),
+              decoration: const InputDecoration(
                 isDense: true,
-                prefixIcon: const Icon(Icons.label_outline, size: 18),
-                hintText: textScope.text('content.attributeNameSearchField.hint'),
-                border: const OutlineInputBorder(),
+                prefixIcon: Icon(Icons.label_outline, size: 18),
+                border: OutlineInputBorder(),
               ),
               onChanged: (value) => setState(() => _attrNameQuery = value),
             ),
           ),
           const SizedBox(width: 8),
           if (valueGrade.isVisible) Expanded(
-            child: TextField(
+            child: TomTextField(
               key: const ValueKey('attr-value-search'),
-              enabled: valueGrade.isInteractive,
-              decoration: InputDecoration(
+              tomId: 'content.attributeValueSearchField',
+              scope: textScope.scope,
+              authorizer: ForgeAuthGrade.authorizer(context),
+              decoration: const InputDecoration(
                 isDense: true,
-                prefixIcon: const Icon(Icons.search, size: 18),
-                hintText: textScope.text('content.attributeValueSearchField.hint'),
-                border: const OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search, size: 18),
+                border: OutlineInputBorder(),
               ),
               onChanged: (value) => setState(() => _attrValueQuery = value),
             ),

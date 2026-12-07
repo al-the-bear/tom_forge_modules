@@ -194,15 +194,18 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The field grades itself; its grade is read here too so that a
+        // hidden field leaves no padding behind.
         if (filterGrade.isVisible) Padding(
           padding: const EdgeInsets.all(8),
-          child: TextField(
-            enabled: filterGrade.isInteractive,
-            decoration: InputDecoration(
+          child: TomTextField(
+            tomId: 'structure.filterSearchField',
+            scope: textScope.scope,
+            authorizer: ForgeAuthGrade.authorizer(context),
+            decoration: const InputDecoration(
               isDense: true,
-              prefixIcon: const Icon(Icons.search, size: 18),
-              hintText: textScope.text('structure.filterSearchField.hint'),
-              border: const OutlineInputBorder(),
+              prefixIcon: Icon(Icons.search, size: 18),
+              border: OutlineInputBorder(),
             ),
             onChanged: (value) => setState(() => _query = value),
           ),

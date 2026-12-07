@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:tom_core_kernel/tom_core_kernel.dart' show TomAuthorizer;
 import 'package:tom_editors_shared/text_types.dart' show StandardEditingActions;
 import 'package:tom_forge_core/tom_forge_core.dart'
     show
@@ -148,6 +149,15 @@ class ForgeAuthGrade extends InheritedWidget {
   /// [grade] narrowed by the owner above [context].
   static TomAuthState narrow(BuildContext context, TomAuthState grade) =>
       grade.narrow(of(context));
+
+  /// The owner's grade as the `authorizer` of a `tom_flutter_ui` component
+  /// built at [context]: the component grades itself by its own element
+  /// (`<scope>.<tomId>`), and this narrows that grade by the owner above, so
+  /// a field in a view the user may only read is not editable either.
+  static TomAuthorizer authorizer(BuildContext context) {
+    final owner = of(context);
+    return TomAuthorizer(resolve: (_) => owner);
+  }
 
   @override
   bool updateShouldNotify(ForgeAuthGrade oldWidget) => oldWidget.grade != grade;

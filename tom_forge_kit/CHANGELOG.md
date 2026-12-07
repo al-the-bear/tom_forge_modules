@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `ForgeAuthGrade.authorizer(context)`: the owner's grade as the `authorizer`
+  of a `tom_flutter_ui` component, which grades itself by its own element;
+  it narrows that grade by the owner above, so a field in a read-only view
+  takes no input. The views' hint-only search boxes use it.
 - **`ForgeTextScope` is a thin layer over Tom Core's `TomTexts`.** It holds
   a `TomTexts` of its scope (`texts`), which builds the paths, looks the
   texts up and renders them; `scope`, `path` and `pathOf` read it, and a

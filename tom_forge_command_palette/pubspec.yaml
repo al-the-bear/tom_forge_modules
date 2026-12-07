@@ -21,6 +21,9 @@ dependencies:
   # commands name.
   tom_forge_core:
     path: ../tom_forge_core
+  # The search box: a hint-only TomTextField under the palette's scope.
+  tom_flutter_ui:
+    path: ../../core/tom_flutter_ui
 
 dev_dependencies:
   flutter_test:
