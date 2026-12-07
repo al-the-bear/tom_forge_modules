@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Read-only:** `YamlSchemaEditor.readOnlyTooltip` shows the node actions and
+  context menu items that change the document disabled with that tooltip
+  instead of hiding them. Read-only, undo and redo (their keys and actions,
+  and the value popout's) change nothing, the context menu still opens with
+  expanding, collapsing and the inspector, and the node actions keep the
+  inspector (which is read-only too). Before, the history changed a
+  read-only document and the menu did not open at all.
 - `YamlEditorActions` (the YAML editor's own actions) moved here from
   `tom_editors_shared`; exported by `tom_yaml_editor.dart`.
 - **Breaking:** text mode and the subtree inspector draw through

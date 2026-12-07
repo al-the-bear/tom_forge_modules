@@ -37,6 +37,12 @@ features.
   not parse survives undo and redo, dirty is measured against the saved text
   (the Forge history contract)
 - **Tree view** — collapsible, keyboard-navigable YAML structure tree
+- **Read-only mode** — `readOnly: true`: the values, the source and the
+  inspector take no input, nothing can be dragged, undo and redo change
+  nothing; expanding, collapsing, copying, finding and the inspector's view
+  keep working. The node actions and context menu items that change the
+  document are hidden, or shown disabled with `readOnlyTooltip` (why the
+  user may not change it) when one is given
 
 ## Quick Start
 
@@ -73,7 +79,7 @@ YamlSchemaEditor(
 Keys with a recognised type suffix trigger embedded editors automatically:
 
 | Key Pattern | Editor Type | Example Key |
-|-------------|-------------|-------------|
+| --- | --- | --- |
 | `*-dart` | Dart code editor | `script-dart` |
 | `*-markdown` | Markdown editor | `description-markdown` |
 | `*-regex` | Regex pattern editor | `pattern-regex` |
@@ -117,7 +123,7 @@ Use `YamlEditorTheme.dark()` or `YamlEditorTheme.light()` for presets.
 ## Components
 
 | Export | Purpose |
-|--------|---------|
+| --- | --- |
 | `YamlSchemaEditor` | Main editor widget |
 | `YamlEditorController` | Document state, undo/redo, change callbacks |
 | `YamlEditorTheme` | Full theme configuration |

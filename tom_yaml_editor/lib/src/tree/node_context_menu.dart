@@ -84,7 +84,10 @@ enum ListContextAction {
 
 /// Shows a context menu for a map entry node.
 ///
-/// Returns the selected [MapContextAction], or null if dismissed.
+/// Returns the selected [MapContextAction], or null if dismissed. While
+/// [isReadOnly] the menu keeps expanding, collapsing and the inspector; the
+/// items that change the document are left out, or shown disabled with
+/// [readOnlyTooltip] when one is given.
 /// Integration actions (from [ForgeEditorIntegration.supportedActions])
 /// are executed directly via `onTap` and return null.
 Future<MapContextAction?> showMapContextMenu({
@@ -103,9 +106,27 @@ Future<MapContextAction?> showMapContextMenu({
   bool canMoveDown = false,
   bool canAddKey = false,
   bool isReadOnly = false,
+  String? readOnlyTooltip,
 }) async {
-  if (isReadOnly) return null;
-  trailEvent('mapContextMenu: open canAddKey=$canAddKey');
+  trailEvent(
+    'mapContextMenu: open canAddKey=$canAddKey isReadOnly=$isReadOnly',
+  );
+  final showChanging = !isReadOnly || readOnlyTooltip != null;
+  PopupMenuItem<MapContextAction> changing(
+    MapContextAction value,
+    IconData icon,
+    String label,
+    Color color, {
+    bool enabled = true,
+  }) =>
+      _menuItem(
+        value: value,
+        icon: icon,
+        label: label,
+        color: color,
+        enabled: enabled && !isReadOnly,
+        tooltip: isReadOnly ? readOnlyTooltip : null,
+      );
 
   var items = <PopupMenuEntry<MapContextAction>>[];
 
@@ -145,62 +166,66 @@ Future<MapContextAction?> showMapContextMenu({
     items.add(const PopupMenuDivider(height: 4));
   }
 
-  // Reorder actions (only when the parent map has more than one key)
-  if (canMoveUp || canMoveDown) {
+  if (showChanging) {
+    // Reorder actions (only when the parent map has more than one key)
+    if (canMoveUp || canMoveDown) {
+      items.addAll([
+        changing(
+          MapContextAction.moveUp,
+          Icons.arrow_upward,
+          'Move up',
+          theme.colors.keyColor,
+          enabled: canMoveUp,
+        ),
+        changing(
+          MapContextAction.moveDown,
+          Icons.arrow_downward,
+          'Move down',
+          theme.colors.keyColor,
+          enabled: canMoveDown,
+        ),
+        const PopupMenuDivider(height: 4),
+      ]);
+    }
+
     items.addAll([
-      _menuItem(
-        value: MapContextAction.moveUp,
-        icon: Icons.arrow_upward,
-        label: 'Move up',
-        color: theme.colors.keyColor,
-        enabled: canMoveUp,
+      changing(
+        MapContextAction.insertKeyAbove,
+        Icons.arrow_upward,
+        'Insert key above',
+        theme.structureColors.addButton,
       ),
-      _menuItem(
-        value: MapContextAction.moveDown,
-        icon: Icons.arrow_downward,
-        label: 'Move down',
-        color: theme.colors.keyColor,
-        enabled: canMoveDown,
+      changing(
+        MapContextAction.insertKeyBelow,
+        Icons.arrow_downward,
+        'Insert key below',
+        theme.structureColors.addButton,
       ),
       const PopupMenuDivider(height: 4),
     ]);
-  }
 
-  items.addAll([
-    _menuItem(
-      value: MapContextAction.insertKeyAbove,
-      icon: Icons.arrow_upward,
-      label: 'Insert key above',
-      color: theme.structureColors.addButton,
-    ),
-    _menuItem(
-      value: MapContextAction.insertKeyBelow,
-      icon: Icons.arrow_downward,
-      label: 'Insert key below',
-      color: theme.structureColors.addButton,
-    ),
-    const PopupMenuDivider(height: 4),
-  ]);
+    if (canAddKey) {
+      items.addAll([
+        changing(
+          MapContextAction.addKey,
+          Icons.add,
+          'Add key',
+          theme.structureColors.addButton,
+        ),
+        const PopupMenuDivider(height: 4),
+      ]);
+    }
 
-  if (canAddKey) {
-    items.addAll([
-      _menuItem(
-        value: MapContextAction.addKey,
-        icon: Icons.add,
-        label: 'Add key',
-        color: theme.structureColors.addButton,
-      ),
-      const PopupMenuDivider(height: 4),
-    ]);
-  }
-
-  if (canRemove) {
-    items.add(_menuItem(
-      value: MapContextAction.removeKey,
-      icon: Icons.delete_outline,
-      label: 'Remove',
-      color: theme.structureColors.removeButton,
-    ));
+    if (canRemove) {
+      items.add(
+        changing(
+          MapContextAction.removeKey,
+          Icons.delete_outline,
+          'Remove',
+          theme.structureColors.removeButton,
+        ),
+      );
+    }
   }
 
   if (canInspect) {
@@ -226,6 +251,7 @@ Future<MapContextAction?> showMapContextMenu({
     }
   }
 
+  _dropTrailingDivider(items);
   if (items.isEmpty) return null;
 
   return showMenu<MapContextAction>(
@@ -242,7 +268,10 @@ Future<MapContextAction?> showMapContextMenu({
 
 /// Shows a context menu for a list item node.
 ///
-/// Returns the selected [ListContextAction], or null if dismissed.
+/// Returns the selected [ListContextAction], or null if dismissed. While
+/// [isReadOnly] the menu keeps expanding and collapsing; the items that
+/// change the document are left out, or shown disabled with
+/// [readOnlyTooltip] when one is given.
 /// Integration actions (from [ForgeEditorIntegration.supportedActions])
 /// are executed directly via `onTap` and return null.
 Future<ListContextAction?> showListContextMenu({
@@ -257,12 +286,27 @@ Future<ListContextAction?> showListContextMenu({
   bool canExpandAll = false,
   bool canCollapseAll = false,
   bool isReadOnly = false,
+  String? readOnlyTooltip,
   bool isContainer = false,
 }) async {
-  if (isReadOnly) return null;
-
   var isFirst = currentIndex == 0;
   var isLast = currentIndex == listLength - 1;
+  final showChanging = !isReadOnly || readOnlyTooltip != null;
+  PopupMenuItem<ListContextAction> changing(
+    ListContextAction value,
+    IconData icon,
+    String label,
+    Color color, {
+    bool enabled = true,
+  }) =>
+      _menuItem(
+        value: value,
+        icon: icon,
+        label: label,
+        color: color,
+        enabled: enabled && !isReadOnly,
+        tooltip: isReadOnly ? readOnlyTooltip : null,
+      );
 
   var items = <PopupMenuEntry<ListContextAction>>[
     if (canExpand)
@@ -291,80 +335,80 @@ Future<ListContextAction?> showListContextMenu({
       ),
     if (canExpand || canExpandAll || canCollapseAll)
       const PopupMenuDivider(height: 4),
+    if (showChanging) ...[
+      // Reorder actions
+      changing(
+        ListContextAction.moveUp,
+        Icons.arrow_upward,
+        'Move up',
+        theme.colors.keyColor,
+        enabled: !isFirst,
+      ),
+      changing(
+        ListContextAction.moveDown,
+        Icons.arrow_downward,
+        'Move down',
+        theme.colors.keyColor,
+        enabled: !isLast,
+      ),
+      changing(
+        ListContextAction.moveToTop,
+        Icons.vertical_align_top,
+        'Move to top',
+        theme.colors.keyColor,
+        enabled: !isFirst,
+      ),
+      changing(
+        ListContextAction.moveToBottom,
+        Icons.vertical_align_bottom,
+        'Move to bottom',
+        theme.colors.keyColor,
+        enabled: !isLast,
+      ),
 
-    // Reorder actions
-    _menuItem(
-      value: ListContextAction.moveUp,
-      icon: Icons.arrow_upward,
-      label: 'Move up',
-      color: theme.colors.keyColor,
-      enabled: !isFirst,
-    ),
-    _menuItem(
-      value: ListContextAction.moveDown,
-      icon: Icons.arrow_downward,
-      label: 'Move down',
-      color: theme.colors.keyColor,
-      enabled: !isLast,
-    ),
-    _menuItem(
-      value: ListContextAction.moveToTop,
-      icon: Icons.vertical_align_top,
-      label: 'Move to top',
-      color: theme.colors.keyColor,
-      enabled: !isFirst,
-    ),
-    _menuItem(
-      value: ListContextAction.moveToBottom,
-      icon: Icons.vertical_align_bottom,
-      label: 'Move to bottom',
-      color: theme.colors.keyColor,
-      enabled: !isLast,
-    ),
+      const PopupMenuDivider(height: 4),
 
-    const PopupMenuDivider(height: 4),
+      // Insert actions
+      changing(
+        ListContextAction.insertAbove,
+        Icons.add,
+        'Insert above',
+        theme.structureColors.addButton,
+      ),
+      changing(
+        ListContextAction.insertBelow,
+        Icons.add,
+        'Insert below',
+        theme.structureColors.addButton,
+      ),
+      changing(
+        ListContextAction.duplicate,
+        Icons.copy,
+        'Duplicate',
+        theme.structureColors.addButton,
+      ),
 
-    // Insert actions
-    _menuItem(
-      value: ListContextAction.insertAbove,
-      icon: Icons.add,
-      label: 'Insert above',
-      color: theme.structureColors.addButton,
-    ),
-    _menuItem(
-      value: ListContextAction.insertBelow,
-      icon: Icons.add,
-      label: 'Insert below',
-      color: theme.structureColors.addButton,
-    ),
-    _menuItem(
-      value: ListContextAction.duplicate,
-      icon: Icons.copy,
-      label: 'Duplicate',
-      color: theme.structureColors.addButton,
-    ),
+      const PopupMenuDivider(height: 4),
 
-    const PopupMenuDivider(height: 4),
+      // Remove
+      changing(
+        ListContextAction.remove,
+        Icons.delete_outline,
+        'Remove',
+        theme.structureColors.removeButton,
+      ),
 
-    // Remove
-    _menuItem(
-      value: ListContextAction.remove,
-      icon: Icons.delete_outline,
-      label: 'Remove',
-      color: theme.structureColors.removeButton,
-    ),
-
-    // Add key (only for container map items)
-    if (isContainer) ...
-      [
+      // Add key (only for container map items)
+      if (isContainer) ...[
         const PopupMenuDivider(height: 4),
-        _menuItem(
-          value: ListContextAction.addKey,
-          icon: Icons.add,
-          label: 'Add key',
-          color: theme.structureColors.addButton,
+        changing(
+          ListContextAction.addKey,
+          Icons.add,
+          'Add key',
+          theme.structureColors.addButton,
         ),
       ],
+    ],
   ];
 
   // Integration actions (self-executing, return null when selected)
@@ -380,6 +424,9 @@ Future<ListContextAction?> showListContextMenu({
       ));
     }
   }
+
+  _dropTrailingDivider(items);
+  if (items.isEmpty) return null;
 
   return showMenu<ListContextAction>(
     context: context,
@@ -420,30 +467,39 @@ Future<String?> showKeySelectionMenu({
   );
 }
 
+/// A menu left with nothing after its last divider (the read-only menu
+/// without the items that change the document) ends without it.
+void _dropTrailingDivider<T>(List<PopupMenuEntry<T>> items) {
+  while (items.isNotEmpty && items.last is PopupMenuDivider) {
+    items.removeLast();
+  }
+}
+
+/// A menu item; [tooltip], when given, says why a disabled item may not be
+/// chosen.
 PopupMenuItem<T> _menuItem<T>({
   required T value,
   required IconData icon,
   required String label,
   Color? color,
   bool enabled = true,
+  String? tooltip,
 }) {
+  final row = Row(
+    children: [
+      Icon(icon, size: 16, color: enabled ? color : null),
+      const SizedBox(width: 8),
+      Text(
+        label,
+        style: TextStyle(fontSize: 12, color: enabled ? null : Colors.grey),
+      ),
+    ],
+  );
   return PopupMenuItem<T>(
     value: value,
     height: 32,
     enabled: enabled,
-    child: Row(
-      children: [
-        Icon(icon, size: 16, color: enabled ? color : null),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: enabled ? null : Colors.grey,
-          ),
-        ),
-      ],
-    ),
+    child: tooltip == null ? row : Tooltip(message: tooltip, child: row),
   );
 }
 

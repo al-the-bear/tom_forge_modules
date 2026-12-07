@@ -60,6 +60,10 @@ class ListNodeRow extends StatefulWidget {
   /// Whether the editor is read-only.
   final bool readOnly;
 
+  /// What the actions that change the document say while [readOnly]; null
+  /// hides them ([YamlNodeActions.readOnlyTooltip]).
+  final String? readOnlyTooltip;
+
   /// Callback to open the subtree inspector for this node.
   final VoidCallback? onInspect;
 
@@ -95,6 +99,7 @@ class ListNodeRow extends StatefulWidget {
     this.schemaWalker,
     this.theme = const YamlEditorTheme(),
     this.readOnly = false,
+    this.readOnlyTooltip,
     this.onInspect,
     this.canExpand = false,
     this.isExpanded = false,
@@ -178,9 +183,8 @@ class _ListNodeRowState extends State<ListNodeRow> {
 
     final rowContent = GestureDetector(
       onDoubleTap: widget.canExpand ? widget.onDoubleTapToggle : null,
-      onSecondaryTapUp: widget.readOnly
-          ? null
-          : (details) => _showContextMenu(context, details.globalPosition),
+      onSecondaryTapUp: (details) =>
+          _showContextMenu(context, details.globalPosition),
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
@@ -255,6 +259,7 @@ class _ListNodeRowState extends State<ListNodeRow> {
               YamlNodeActions(
                 visible: _isHovered,
                 readOnly: widget.readOnly,
+                readOnlyTooltip: widget.readOnlyTooltip,
                 // (d) "Add Key" button when this list item IS a map.
                 onAdd: _data.isContainer && _data.yamlNode?.value is Map
                     ? (key) => widget.controller
@@ -353,6 +358,15 @@ class _ListNodeRowState extends State<ListNodeRow> {
     return lines < 1 ? 1 : lines;
   }
 
+  /// The popout's undo keys: the document's history, unless read-only.
+  void _undo() {
+    if (!widget.readOnly) widget.controller.undo();
+  }
+
+  void _redo() {
+    if (!widget.readOnly) widget.controller.redo();
+  }
+
   Future<void> _showContextMenu(
     BuildContext menuContext,
     Offset globalPosition,
@@ -376,6 +390,8 @@ class _ListNodeRowState extends State<ListNodeRow> {
       isExpanded: widget.isExpanded,
       canExpandAll: widget.canExpand,
       canCollapseAll: widget.canExpand,
+      isReadOnly: widget.readOnly,
+      readOnlyTooltip: widget.readOnlyTooltip,
       isContainer: isMapContainer,
     );
     if (action == null) return;
@@ -609,8 +625,8 @@ class _ListNodeRowState extends State<ListNodeRow> {
             // The popout route is outside the editor's key map: the
             // platform's undo keys reach the document's history here.
             child: ForgeEditorOwnsUndo(
-              onUndo: widget.controller.undo,
-              onRedo: widget.controller.redo,
+              onUndo: _undo,
+              onRedo: _redo,
               child: (resolved.popoutFactory ?? resolved.factory)(
                 key: parentKey,
                 value: _data.value,

@@ -65,6 +65,10 @@ class MapNodeRow extends StatefulWidget {
   /// Whether the editor is read-only.
   final bool readOnly;
 
+  /// What the actions that change the document say while [readOnly]; null
+  /// hides them ([YamlNodeActions.readOnlyTooltip]).
+  final String? readOnlyTooltip;
+
   /// Callback to open the subtree inspector for this node.
   final VoidCallback? onInspect;
 
@@ -113,6 +117,7 @@ class MapNodeRow extends StatefulWidget {
     this.schemaWalker,
     this.theme = const YamlEditorTheme(),
     this.readOnly = false,
+    this.readOnlyTooltip,
     this.onInspect,
     this.canExpand = false,
     this.isExpanded = false,
@@ -143,6 +148,15 @@ class _MapNodeRowState extends State<MapNodeRow> {
   List<String> get _parentPath =>
       _data.path.length > 1 ? _data.path.sublist(0, _data.path.length - 1) : [];
 
+  /// The popout's undo keys: the document's history, unless read-only.
+  void _undo() {
+    if (!widget.readOnly) widget.controller.undo();
+  }
+
+  void _redo() {
+    if (!widget.readOnly) widget.controller.redo();
+  }
+
   @override
   Widget build(BuildContext context) {
     var counts = widget.controller.errorCountsAt(_data.path.cast<Object>());
@@ -150,14 +164,17 @@ class _MapNodeRowState extends State<MapNodeRow> {
         widget.theme.keyLabelWidth ?? widget.computedKeyWidth ?? 120.0;
     var useFlexibleKeyLabel = widget.isRoot || widget.isTopLevel;
 
-    // Map key reorder support (skip for root / top-level).
-    final canReorder =
-        !widget.readOnly && !widget.isRoot && _parentPath.isNotEmpty;
+    // Map key reorder support (skip for root / top-level). The context menu
+    // offers the moves read-only too (disabled); dragging needs an editable
+    // document.
+    final hasSiblings = !widget.isRoot && _parentPath.isNotEmpty;
+    final canReorder = !widget.readOnly && hasSiblings;
     final keyIndex =
-        canReorder ? widget.controller.mapKeyIndex(_data.path) : -1;
-    final keyCount = canReorder ? widget.controller.mapKeyCount(_data.path) : 0;
-    final canMoveUp = canReorder && keyIndex > 0;
-    final canMoveDown = canReorder && keyIndex >= 0 && keyIndex < keyCount - 1;
+        hasSiblings ? widget.controller.mapKeyIndex(_data.path) : -1;
+    final keyCount =
+        hasSiblings ? widget.controller.mapKeyCount(_data.path) : 0;
+    final canMoveUp = hasSiblings && keyIndex > 0;
+    final canMoveDown = hasSiblings && keyIndex >= 0 && keyIndex < keyCount - 1;
 
     // Drag handle (only the icon is Draggable — keeps row taps instant)
     Widget? dragHandle;
@@ -207,15 +224,13 @@ class _MapNodeRowState extends State<MapNodeRow> {
 
     final rowContent = GestureDetector(
       onDoubleTap: widget.canExpand ? widget.onDoubleTapToggle : null,
-      onSecondaryTapUp: widget.readOnly
-          ? null
-          : (details) => _showContextMenu(
-                context,
-                details.globalPosition,
-                canMoveUp: canMoveUp,
-                canMoveDown: canMoveDown,
-                keyIndex: keyIndex,
-              ),
+      onSecondaryTapUp: (details) => _showContextMenu(
+        context,
+        details.globalPosition,
+        canMoveUp: canMoveUp,
+        canMoveDown: canMoveDown,
+        keyIndex: keyIndex,
+      ),
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
@@ -286,6 +301,7 @@ class _MapNodeRowState extends State<MapNodeRow> {
               YamlNodeActions(
                 visible: _isHovered,
                 readOnly: widget.readOnly,
+                readOnlyTooltip: widget.readOnlyTooltip,
                 suggestedKeys: _data.isContainer
                     ? widget.controller.suggestedKeys(_data.path)
                     : [],
@@ -399,6 +415,8 @@ class _MapNodeRowState extends State<MapNodeRow> {
       canAddKey: _data.yamlNode is! YamlList,
       canMoveUp: canMoveUp,
       canMoveDown: canMoveDown,
+      isReadOnly: widget.readOnly,
+      readOnlyTooltip: widget.readOnlyTooltip,
     );
     if (action == null) return;
     trailEvent('mapRow: action=$action path=${_data.path}');
@@ -517,8 +535,8 @@ class _MapNodeRowState extends State<MapNodeRow> {
             // The popout route is outside the editor's key map: the
             // platform's undo keys reach the document's history here.
             child: ForgeEditorOwnsUndo(
-              onUndo: widget.controller.undo,
-              onRedo: widget.controller.redo,
+              onUndo: _undo,
+              onRedo: _redo,
               child: (resolved.popoutFactory ?? resolved.factory)(
                 key: _data.key,
                 value: _data.value,

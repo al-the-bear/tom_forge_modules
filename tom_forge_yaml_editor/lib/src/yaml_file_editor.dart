@@ -61,10 +61,12 @@ class ForgeYamlFileEditor extends ForgeYamlEditor {
     StandardEditingActions.saveActionId,
   };
 
+  /// Save is refused while the user may only read the file
+  /// ([authorizationReadOnly]).
   @override
   bool isActionEnabled(String actionId) =>
       actionId == StandardEditingActions.saveActionId
-      ? file.canSave
+      ? !authorizationReadOnly.value && file.canSave
       : super.isActionEnabled(actionId);
 
   @override
@@ -72,7 +74,7 @@ class ForgeYamlFileEditor extends ForgeYamlEditor {
     if (actionId != StandardEditingActions.saveActionId) {
       return super.executeAction(actionId);
     }
-    if (!file.canSave) return false;
+    if (!isActionEnabled(actionId)) return false;
     unawaited(file.save());
     return true;
   }

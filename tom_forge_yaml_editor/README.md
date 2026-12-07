@@ -65,6 +65,18 @@ and the editors are made in. An application mounts the package under its
 package name (`buildkit.yaml`, `tom-resources`) and makes the type and the kind there,
 as the package's tests do.
 
+## Read-only by authorization
+
+While the user's authorization grades the editor `read` (`authorizationReadOnly`), the editor
+takes no edit: `YamlSchemaEditor` runs read-only (the tree's values and the source take no
+input, nothing can be dragged, undo and redo change nothing), the node actions and the context
+menu items that add, remove or move nodes are greyed out with the not-permitted tooltip, every
+action that changes or saves the document is refused (adding and removing keys are its
+`ownEditingActionIds`), and `capabilities.isReadOnly` is true. Expanding, collapsing, the
+inspector's view, selecting, copying, finding and scrolling keep working; editing works again
+once the grade allows it. `ForgeYamlFileEditor` and the website editor's `WebsiteConfigEditor`
+follow (`test/read_only_test.dart`).
+
 ## Testing
 
 `ForgeYamlFileEditor` passes Forge's undo conformance harness with no check skipped

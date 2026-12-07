@@ -61,7 +61,18 @@ class YamlSchemaEditor extends StatefulWidget {
   final EditorRegistry editorRegistry;
 
   /// Whether the editor is read-only.
+  ///
+  /// The tree's values, the source and the inspector take no edit, undo and
+  /// redo are disabled, and nothing can be dragged; expanding, collapsing,
+  /// selecting, copying and the inspector's view keep working. The node
+  /// actions and the context menu items that change the document are hidden,
+  /// or shown disabled with [readOnlyTooltip] when one is given.
   final bool readOnly;
+
+  /// What the node actions and context menu items that change the document
+  /// say while [readOnly] (why the user may not change it), shown on them
+  /// disabled. Null hides them.
+  final String? readOnlyTooltip;
 
   /// Callback when the YAML content changes.
   final ValueChanged<String>? onChanged;
@@ -113,6 +124,7 @@ class YamlSchemaEditor extends StatefulWidget {
     this.theme = const YamlEditorTheme(),
     EditorRegistry? editorRegistry,
     this.readOnly = false,
+    this.readOnlyTooltip,
     this.onChanged,
     this.onValidationChanged,
     this.inspectorMode = SubtreeInspectorMode.bottomSheet,
@@ -165,6 +177,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
   Map<String, double> _computedKeyWidths = {};
 
   bool _textInputFocused = false;
+
   /// Diagnostics of the source text, recomputed when it changes.
   List<TomTextMarker> _textMarkers = const [];
   String? _markersFor;
@@ -260,16 +273,15 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
         _toggleTextMode,
         isEnabled: () => true,
       );
-      _integration.registerAction(
-        StandardEditingActions.undoActionId,
-        () => widget.controller.undo(),
-        isEnabled: () => widget.controller.canUndo,
-      );
-      _integration.registerAction(
-        StandardEditingActions.redoActionId,
-        () => widget.controller.redo(),
-        isEnabled: () => widget.controller.canRedo,
-      );
+      // A read-only document is not changed by its history either.
+      bool canUndo() => !widget.readOnly && widget.controller.canUndo;
+      bool canRedo() => !widget.readOnly && widget.controller.canRedo;
+      _integration.registerAction(StandardEditingActions.undoActionId, () {
+        if (canUndo()) widget.controller.undo();
+      }, isEnabled: canUndo);
+      _integration.registerAction(StandardEditingActions.redoActionId, () {
+        if (canRedo()) widget.controller.redo();
+      }, isEnabled: canRedo);
       // The clipboard and line edits run on the source view while text mode
       // shows it.
       registerYamlSourceActions(
@@ -369,7 +381,8 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
     var focusContext = primary?.context;
     var isTextFocused = focusContext?.widget is EditableText;
     if (isTextFocused != _textInputFocused && mounted) {
-      trailEvent('focusChange: textFocused $isTextFocused (was $_textInputFocused)');
+      trailEvent(
+          'focusChange: textFocused $isTextFocused (was $_textInputFocused)');
       setState(() {
         _textInputFocused = isTextFocused;
       });
@@ -386,7 +399,8 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
     } catch (e, st) {
       trailEvent('onControllerChanged: rebuildTree THREW $e');
       FlutterError.reportError(FlutterErrorDetails(
-        exception: e, stack: st,
+        exception: e,
+        stack: st,
         library: 'yaml_schema_editor',
         context: ErrorDescription('_rebuildTree in _onControllerChanged'),
       ));
@@ -417,7 +431,8 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
     } catch (e, st) {
       trailEvent('onControllerChanged: onChanged callback THREW $e');
       FlutterError.reportError(FlutterErrorDetails(
-        exception: e, stack: st,
+        exception: e,
+        stack: st,
         library: 'yaml_schema_editor',
         context: ErrorDescription('onChanged/onValidationChanged callback'),
       ));
@@ -532,7 +547,8 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
               !node.isLeaf && !_persistedCollapsed.contains(node.id);
         }
       }
-      trailEvent('rebuildTree: expansion applied, setting treeController.roots');
+      trailEvent(
+          'rebuildTree: expansion applied, setting treeController.roots');
       _treeController.roots = roots;
       trailEvent('rebuildTree: calling _computeKeyWidths');
       _computeKeyWidths();
@@ -540,7 +556,8 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
     } catch (e, st) {
       trailEvent('rebuildTree: THREW $e');
       FlutterError.reportError(FlutterErrorDetails(
-        exception: e, stack: st,
+        exception: e,
+        stack: st,
         library: 'yaml_schema_editor',
         context: ErrorDescription('_rebuildTree'),
       ));
@@ -837,7 +854,8 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
     } catch (e, st) {
       trailEvent('_computeKeyWidths: THREW $e');
       FlutterError.reportError(FlutterErrorDetails(
-        exception: e, stack: st,
+        exception: e,
+        stack: st,
         library: 'yaml_schema_editor',
         context: ErrorDescription('_computeKeyWidths'),
       ));
@@ -950,8 +968,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
         shortcuts: _shortcuts,
         child: Actions(
           actions: <Type, Action<Intent>>{
-            _YamlEditorActionIntent:
-                CallbackAction<_YamlEditorActionIntent>(
+            _YamlEditorActionIntent: CallbackAction<_YamlEditorActionIntent>(
               onInvoke: (intent) {
                 _integration.executeAction(intent.actionId);
                 return null;
@@ -1162,6 +1179,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
           schemaWalker: _schemaWalker,
           theme: widget.theme,
           readOnly: widget.readOnly,
+          readOnlyTooltip: widget.readOnlyTooltip,
           integrationActions: contextActions.isNotEmpty ? contextActions : null,
           onInspect: data.isContainer ? () => _openInspector(data.path) : null,
           canExpand: node.children.isNotEmpty,
@@ -1191,6 +1209,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
           schemaWalker: _schemaWalker,
           theme: widget.theme,
           readOnly: widget.readOnly,
+          readOnlyTooltip: widget.readOnlyTooltip,
           isRoot: data.kind == YamlNodeKind.root,
           isTopLevel:
               data.kind == YamlNodeKind.mapEntry && data.path.length == 1,

@@ -124,12 +124,16 @@ scrolling keep working. `ForgePlainTextEditor` does (its source takes `TomTextFi
 tool bar and the source pane's undo and redo instead of hiding them), and so does
 `ForgeDartEditor` (it hands `DartCodeEditor` `readOnly`, which closes an open completion and
 lets no key change the code; it names completion in `ownEditingActionIds`, so the action bar
-shows it not permitted). These editors do not do that yet (each has a todo in the quest that owns it), so
+shows it not permitted), and so does `ForgeYamlEditor` with `ForgeYamlFileEditor` and
+`WebsiteConfigEditor` (it hands `YamlSchemaEditor` `readOnly` and the not-permitted tooltip as
+`readOnlyTooltip`: the tree's values and the source take no input, nothing is dragged, undo and
+redo change nothing, and the node actions and context-menu items that add, remove or move nodes
+are greyed out with the tooltip; it names adding and removing keys in `ownEditingActionIds`).
+These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `ForgeYamlEditor` (`ForgeYamlFileEditor`, `WebsiteConfigEditor`) | `tom_forge_yaml_editor`, `tom_website_editor` |
 | `ForgeEnvFileEditor`, `ForgeTodoFileEditor` | `tom_forge_file_editors` |
 | `ForgeOfficeEditor` | `tom_forge_office_lok` |
 | `ForgeZetaOfficeEditor` | `tom_forge_office_zetaoffice` |

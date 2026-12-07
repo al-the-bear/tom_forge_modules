@@ -17,6 +17,16 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 /// Adapter that wraps [YamlEditorController] + [YamlSchemaEditor] as a
 /// [ForgeSchemaEditor].
+///
+/// While the user's authorization grades the editor `read`
+/// ([authorizationReadOnly]) it takes no edit: the YAML editor runs in its
+/// read-only mode (the tree's values and the source take no input, nothing
+/// is dragged, undo and redo change nothing), its node actions and context
+/// menu items that change the document are greyed out with the
+/// not-permitted tooltip ([forgeNotPermittedTooltip]), every action that
+/// changes the document is refused, and [capabilities] report it
+/// read-only. Expanding, collapsing, selecting, copying, finding and
+/// scrolling keep working; editing works again once the grade allows it.
 class ForgeYamlEditor extends ForgeSchemaEditor
     implements ForgeTextOptionsReceiver, ForgeEditorOfType {
   @override
@@ -74,6 +84,7 @@ class ForgeYamlEditor extends ForgeSchemaEditor
     }
     this.yamlSchemasPath = yamlSchemasPath ?? configPath;
     controller.addListener(_onControllerChanged);
+    authorizationReadOnly.addListener(_onAuthorizationChanged);
 
     if (controller.uri != null) {
       _title.value = controller.uri!.pathSegments.last;
@@ -126,20 +137,43 @@ class ForgeYamlEditor extends ForgeSchemaEditor
           text: controller.yamlText,
           selections: const [TextSelection.collapsed(offset: 0)],
           isDirty: controller.isDirty.value,
-          canUndo: controller.canUndo,
-          canRedo: controller.canRedo,
+          canUndo: _mayEdit && controller.canUndo,
+          canRedo: _mayEdit && controller.canRedo,
         ),
       );
     }
 
-    return YamlSchemaEditor(
-      controller: controller,
-      integration: _integration,
-      theme: _buildThemeFromOptions(),
-      onTextModeSelectionChanged: _onTextModeSelectionChanged,
-      onTextModeChanged: _onTextModeChanged,
+    final theme = _buildThemeFromOptions();
+    return ValueListenableBuilder<bool>(
+      valueListenable: authorizationReadOnly,
+      builder: (context, readOnly, _) => YamlSchemaEditor(
+        controller: controller,
+        integration: _integration,
+        theme: theme,
+        readOnly: readOnly,
+        readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
+        onTextModeSelectionChanged: _onTextModeSelectionChanged,
+        onTextModeChanged: _onTextModeChanged,
+      ),
     );
   }
+
+  /// The grade changed: the action bar asks again what is enabled.
+  void _onAuthorizationChanged() {
+    _integration?.onContextChanged(
+      TextEditingContextImpl.withValues(
+        text: controller.yamlText,
+        selections: [_textModeSelection],
+        isDirty: controller.isDirty.value,
+        canUndo: _mayEdit && controller.canUndo,
+        canRedo: _mayEdit && controller.canRedo,
+      ),
+    );
+    _stateStreamController.add(null);
+  }
+
+  /// Whether the user's grade lets them change the document.
+  bool get _mayEdit => !authorizationReadOnly.value;
 
   void _onTextModeChanged(bool isTextMode) {
     _stateStreamController.add(null);
@@ -155,8 +189,8 @@ class ForgeYamlEditor extends ForgeSchemaEditor
           text: controller.yamlText,
           selections: [selection],
           isDirty: controller.isDirty.value,
-          canUndo: controller.canUndo,
-          canRedo: controller.canRedo,
+          canUndo: _mayEdit && controller.canUndo,
+          canRedo: _mayEdit && controller.canRedo,
         ),
       );
     }
@@ -246,6 +280,13 @@ class ForgeYamlEditor extends ForgeSchemaEditor
           StandardEditingActions.redoActionId,
         };
 
+  /// Adding and removing keys change the document.
+  @override
+  Set<String> get ownEditingActionIds => const {
+    YamlEditorActions.addKeyActionId,
+    YamlEditorActions.removeKeyActionId,
+  };
+
   @override
   EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: _isTextMode,
@@ -253,6 +294,7 @@ class ForgeYamlEditor extends ForgeSchemaEditor
     supportsClipboard: _isTextMode,
     supportsLineEditing: _isTextMode,
     supportsSelection: _isTextMode,
+    isReadOnly: authorizationReadOnly.value,
   );
 
   @override
@@ -262,14 +304,24 @@ class ForgeYamlEditor extends ForgeSchemaEditor
         _textModeSelection.isValid &&
         !_textModeSelection.isCollapsed,
     hasContent: controller.yamlText.isNotEmpty,
-    isEditable: true,
-    canUndo: controller.canUndo,
-    canRedo: controller.canRedo,
+    isEditable: _mayEdit,
+    canUndo: _mayEdit && controller.canUndo,
+    canRedo: _mayEdit && controller.canRedo,
     isTextMode: _isTextMode,
   );
 
+  /// Whether [actionId] is refused because the user may only read the
+  /// document: every action that changes or saves it.
+  bool _refusedByGrade(String actionId) =>
+      authorizationReadOnly.value && forgeEditorRefuses(this, actionId);
+
+  @override
+  bool isActionEnabled(String actionId) =>
+      !_refusedByGrade(actionId) && super.isActionEnabled(actionId);
+
   @override
   bool executeAction(String actionId) {
+    if (_refusedByGrade(actionId)) return false;
     final integration = _integration;
     if (integration == null) return false;
     return integration.executeAction(actionId);
@@ -318,8 +370,8 @@ class ForgeYamlEditor extends ForgeSchemaEditor
           text: controller.yamlText,
           selections: const [TextSelection.collapsed(offset: 0)],
           isDirty: controller.isDirty.value,
-          canUndo: controller.canUndo,
-          canRedo: controller.canRedo,
+          canUndo: _mayEdit && controller.canUndo,
+          canRedo: _mayEdit && controller.canRedo,
         ),
       );
     }
@@ -420,6 +472,7 @@ class ForgeYamlEditor extends ForgeSchemaEditor
     _stateStreamController.close();
     _integration?.dispose();
     controller.removeListener(_onControllerChanged);
+    authorizationReadOnly.removeListener(_onAuthorizationChanged);
     // Clear diagnostics for this editor's file.
     final fileUri = controller.uri;
     if (fileUri != null) {

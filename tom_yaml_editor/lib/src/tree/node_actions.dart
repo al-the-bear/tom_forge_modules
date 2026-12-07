@@ -65,8 +65,8 @@ Future<({String key, Object? value})?> showAddKeyDialog(
 
   // Suggested keys: all schema properties, optionally filtered to allowedKeys.
   final suggestedKeys = parentSchema?.properties.entries
-      .where((e) => allowedKeys == null || allowedKeys.contains(e.key))
-      .toList() ??
+          .where((e) => allowedKeys == null || allowedKeys.contains(e.key))
+          .toList() ??
       [];
 
   final result = await showDialog<({String key, Object? value})>(
@@ -84,8 +84,7 @@ Future<({String key, Object? value})?> showAddKeyDialog(
         Object? computeValue() => switch (selectedType) {
               AddKeyType.string => valCtrl.text,
               AddKeyType.integer => int.tryParse(valCtrl.text) ?? 0,
-              AddKeyType.float =>
-                double.tryParse(valCtrl.text) ?? 0.0,
+              AddKeyType.float => double.tryParse(valCtrl.text) ?? 0.0,
               AddKeyType.boolean => boolValue,
               AddKeyType.map => <String, Object>{},
               AddKeyType.list => <Object>[],
@@ -149,8 +148,7 @@ Future<({String key, Object? value})?> showAddKeyDialog(
                     spacing: 6,
                     runSpacing: 4,
                     children: suggestedKeys.map((e) {
-                      final chipType =
-                          _schemaTypeToAddKeyType(e.value.type);
+                      final chipType = _schemaTypeToAddKeyType(e.value.type);
                       return ActionChip(
                         label: Text(
                           e.key,
@@ -238,8 +236,7 @@ Future<({String key, Object? value})?> showAddKeyDialog(
                           ),
                     inputFormatters: switch (selectedType) {
                       AddKeyType.integer => [
-                          FilteringTextInputFormatter.allow(
-                              RegExp(r'[0-9\-]'))
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9\-]'))
                         ],
                       AddKeyType.float => [
                           FilteringTextInputFormatter.allow(
@@ -397,7 +394,14 @@ class YamlNodeActions extends StatelessWidget {
   final bool visible;
 
   /// Whether the editor is read-only.
+  ///
+  /// The actions that change the document are then hidden, or shown
+  /// disabled with [readOnlyTooltip] when one is given; the inspector stays.
   final bool readOnly;
+
+  /// What a disabled action says while [readOnly] (why the user may not
+  /// change the document). Null hides those actions.
+  final String? readOnlyTooltip;
 
   /// Theme for styling.
   final YamlEditorTheme theme;
@@ -423,61 +427,90 @@ class YamlNodeActions extends StatelessWidget {
     this.onInspect,
     this.visible = true,
     this.readOnly = false,
+    this.readOnlyTooltip,
     this.theme = const YamlEditorTheme(),
   });
 
   @override
   Widget build(BuildContext context) {
-    if (readOnly) return const SizedBox.shrink();
+    if (readOnly && readOnlyTooltip == null) {
+      return canInspect && onInspect != null
+          ? NodeActionRow(visible: visible, actions: [_inspectAction])
+          : const SizedBox.shrink();
+    }
 
     var actions = <NodeAction>[];
     NodeAction? pinnedRemoveAction;
 
+    // An action that changes the document: disabled, saying why, while
+    // read-only.
+    NodeAction changing({
+      required IconData icon,
+      required String tooltip,
+      required Color color,
+      required VoidCallback? onPressed,
+    }) =>
+        NodeAction(
+          icon: icon,
+          tooltip: readOnly ? readOnlyTooltip : tooltip,
+          color: color,
+          onPressed: readOnly ? null : onPressed,
+        );
+
     // Add key button (schema suggestions and/or manual key entry fallback)
     if (theme.showAddButtons && (onAdd != null || onAddWithType != null)) {
-      actions.add(NodeAction(
-        icon: Icons.add,
-        tooltip: 'Add key',
-        color: theme.structureColors.addButton,
-        onPressed: () => _showAddMenu(context),
-      ));
+      actions.add(
+        changing(
+          icon: Icons.add,
+          tooltip: 'Add key',
+          color: theme.structureColors.addButton,
+          onPressed: () => _showAddMenu(context),
+        ),
+      );
     }
 
     // Add list-item button (direct or type-picker)
-    if (theme.showAddButtons && (onAddItem != null || onAddItemWithType != null)) {
-      actions.add(NodeAction(
-        icon: Icons.playlist_add,
-        tooltip: addItemTooltip,
-        color: theme.structureColors.addButton,
-        onPressed: onAddItemWithType != null
-            ? () => _showAddItemTypeMenu(context)
-            : onAddItem,
-      ));
+    if (theme.showAddButtons &&
+        (onAddItem != null || onAddItemWithType != null)) {
+      actions.add(
+        changing(
+          icon: Icons.playlist_add,
+          tooltip: addItemTooltip,
+          color: theme.structureColors.addButton,
+          onPressed: onAddItemWithType != null
+              ? () => _showAddItemTypeMenu(context)
+              : onAddItem,
+        ),
+      );
     }
 
     // Move-up button
     if (canMoveUp && onMoveUp != null) {
-      actions.add(NodeAction(
-        icon: Icons.arrow_upward,
-        tooltip: 'Move up',
-        color: theme.colors.hintColor,
-        onPressed: onMoveUp,
-      ));
+      actions.add(
+        changing(
+          icon: Icons.arrow_upward,
+          tooltip: 'Move up',
+          color: theme.colors.hintColor,
+          onPressed: onMoveUp,
+        ),
+      );
     }
 
     // Move-down button
     if (canMoveDown && onMoveDown != null) {
-      actions.add(NodeAction(
-        icon: Icons.arrow_downward,
-        tooltip: 'Move down',
-        color: theme.colors.hintColor,
-        onPressed: onMoveDown,
-      ));
+      actions.add(
+        changing(
+          icon: Icons.arrow_downward,
+          tooltip: 'Move down',
+          color: theme.colors.hintColor,
+          onPressed: onMoveDown,
+        ),
+      );
     }
 
     // Remove button
     if (theme.showRemoveButtons && canRemove && onRemove != null) {
-      final removeAction = NodeAction(
+      final removeAction = changing(
         icon: Icons.close,
         tooltip: 'Remove',
         color: theme.structureColors.removeButton,
@@ -490,15 +523,8 @@ class YamlNodeActions extends StatelessWidget {
       }
     }
 
-    // Inspect button
-    if (canInspect && onInspect != null) {
-      actions.add(NodeAction(
-        icon: Icons.code,
-        tooltip: 'Edit as YAML',
-        color: theme.colors.hintColor,
-        onPressed: onInspect,
-      ));
-    }
+    // Inspect button (the inspector is read-only while the editor is)
+    if (canInspect && onInspect != null) actions.add(_inspectAction);
 
     if (actions.isEmpty && pinnedRemoveAction == null) {
       return const SizedBox.shrink();
@@ -525,6 +551,13 @@ class YamlNodeActions extends StatelessWidget {
       ],
     );
   }
+
+  NodeAction get _inspectAction => NodeAction(
+        icon: Icons.code,
+        tooltip: 'Edit as YAML',
+        color: theme.colors.hintColor,
+        onPressed: onInspect,
+      );
 
   // Always open the full add-key dialog (which shows schema-suggested keys as
   // chips alongside the free-text key field). The intermediate showMenu picker

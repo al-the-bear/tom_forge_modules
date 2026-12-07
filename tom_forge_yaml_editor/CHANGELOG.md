@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Read-only by authorization:** while `authorizationReadOnly` is set the
+  editor hands `YamlSchemaEditor` `readOnly` and the not-permitted tooltip,
+  refuses every action that changes or saves the document (adding and
+  removing keys are its `ownEditingActionIds`), reports
+  `capabilities.isReadOnly` and a state that is not editable and has no
+  undo or redo; `ForgeYamlFileEditor` does not save. Expanding, collapsing,
+  copying and finding keep working.
 - **Texts and authorization in the package's resource files**
   (`lib/resources/tom_forge_yaml_editor_en.json`, `tom_forge_yaml_editor_auth.json`): the editor's
   name and purpose, its title without a file and the settings page's
