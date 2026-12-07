@@ -23,45 +23,41 @@ void main() {
     });
 
     // ── 01 ──────────────────────────────────────────────────────────────
-    testWidgets(
-      '01: Ctrl+F opens find bar with query field focused',
-      (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
-        await prepareLargeSurface(tester);
-        final harness = _PhaseBCHarness.create();
-        final layout = harness.shell.layout as DefaultLayoutController;
+    testWidgets('01: Ctrl+F opens find bar with query field focused', (
+      WidgetTester tester,
+    ) async {
+      suppressOverflowErrorsForTest();
+      await prepareLargeSurface(tester);
+      final harness = _PhaseBCHarness.create();
+      final layout = harness.shell.layout as DefaultLayoutController;
 
-        await tester.pumpWidget(harness.buildShellApp());
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(harness.buildShellApp());
+      await tester.pumpAndSettle();
 
-        // Open a text editor so the find bar has a target.
-        layout.openEditor(
-          harness.module.mainEditor,
-          harness.module.mainEditor.uri,
-        );
-        await tester.pump();
+      // Open a text editor so the find bar has a target.
+      layout.openEditor(
+        harness.module.mainEditor,
+        harness.module.mainEditor.uri,
+      );
+      await tester.pump();
 
-        // Find bar should NOT be visible yet.
-        expect(find.byKey(const Key('find-bar-query-field')), findsNothing);
+      // Find bar should NOT be visible yet.
+      expect(find.byKey(const Key('find-bar-query-field')), findsNothing);
 
-        // Press Ctrl+F to open find bar.
-        await sendPrimaryShortcut(tester, LogicalKeyboardKey.keyF);
-        await tester.pumpAndSettle();
+      // Press Ctrl+F to open find bar.
+      await sendPrimaryShortcut(tester, LogicalKeyboardKey.keyF);
+      await tester.pumpAndSettle();
 
-        // Find bar query field should now be visible.
-        expect(
-          find.byKey(const Key('find-bar-query-field')),
-          findsOneWidget,
-        );
+      // Find bar query field should now be visible.
+      expect(find.byKey(const Key('find-bar-query-field')), findsOneWidget);
 
-        // Match counter should show 0/0 initially.
-        expect(find.byKey(const Key('find-match-counter')), findsOneWidget);
-        final counterWidget = tester.widget<Text>(
-          find.byKey(const Key('find-match-counter')),
-        );
-        expect(counterWidget.data, '0/0');
-      },
-    );
+      // Match counter should show 0/0 initially.
+      expect(find.byKey(const Key('find-match-counter')), findsOneWidget);
+      final counterWidget = tester.widget<Text>(
+        find.byKey(const Key('find-match-counter')),
+      );
+      expect(counterWidget.data, '0/0');
+    });
 
     // ── 02 ──────────────────────────────────────────────────────────────
     testWidgets(
@@ -121,94 +117,107 @@ void main() {
     );
 
     // ── 03 ──────────────────────────────────────────────────────────────
-    testWidgets(
-      '03: find bar Replace button replaces only the current match',
-      (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
-        await prepareLargeSurface(tester);
-        final harness = _PhaseBCHarness.create();
-        final layout = harness.shell.layout as DefaultLayoutController;
+    testWidgets('03: find bar Replace button replaces only the current match', (
+      WidgetTester tester,
+    ) async {
+      suppressOverflowErrorsForTest();
+      await prepareLargeSurface(tester);
+      final harness = _PhaseBCHarness.create();
+      final layout = harness.shell.layout as DefaultLayoutController;
 
-        await tester.pumpWidget(harness.buildShellApp());
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(harness.buildShellApp());
+      await tester.pumpAndSettle();
 
-        layout.openEditor(
-          harness.module.mainEditor,
-          harness.module.mainEditor.uri,
-        );
-        await tester.pump();
+      layout.openEditor(
+        harness.module.mainEditor,
+        harness.module.mainEditor.uri,
+      );
+      await tester.pump();
 
-        // Open find bar.
-        await sendPrimaryShortcut(tester, LogicalKeyboardKey.keyF);
-        await tester.pumpAndSettle();
+      // Open find bar.
+      await sendPrimaryShortcut(tester, LogicalKeyboardKey.keyF);
+      await tester.pumpAndSettle();
 
-        // Enter find query.
-        await tester.enterText(
-          find.byKey(const Key('find-bar-query-field')),
-          'hello',
-        );
-        await tester.pumpAndSettle();
+      // Enter find query.
+      await tester.enterText(
+        find.byKey(const Key('find-bar-query-field')),
+        'hello',
+      );
+      await tester.pumpAndSettle();
 
-        // Expand replace fields.
-        await tester.tap(find.byKey(const Key('find-toggle-replace-button')));
-        await tester.pumpAndSettle();
+      // Expand replace fields.
+      await tester.tap(find.byKey(const Key('find-toggle-replace-button')));
+      await tester.pumpAndSettle();
 
-        // Enter replacement text.
-        await tester.enterText(
-          find.byKey(const Key('find-bar-replace-field')),
-          'REPLACED',
-        );
-        await tester.pumpAndSettle();
+      // Enter replacement text.
+      await tester.enterText(
+        find.byKey(const Key('find-bar-replace-field')),
+        'REPLACED',
+      );
+      await tester.pumpAndSettle();
 
-        // Click Replace (single match).
-        await tester.tap(find.byKey(const Key('find-replace-button')));
-        await tester.pumpAndSettle();
+      // Both boxes are search boxes (tomIds ending in SearchField): the
+      // hint from the shell's resource file, no label.
+      InputDecoration? decorationOf(String key) => tester
+          .widget<TextField>(
+            find.descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byType(TextField),
+            ),
+          )
+          .decoration;
+      for (final (key, hint) in const [
+        ('find-bar-query-field', 'Find'),
+        ('find-bar-replace-field', 'Replace with'),
+      ]) {
+        expect(decorationOf(key)?.hintText, hint, reason: key);
+        expect(decorationOf(key)?.labelText, isNull, reason: key);
+      }
 
-        // After replacing one match, the editor's document should have 2
-        // remaining 'hello' strings.
-        final text = harness.module.mainEditor.document.text;
-        expect('hello'.allMatches(text).length, equals(2));
-        expect(text, contains('REPLACED'));
-        // Editor should be dirty from the replacement.
-        expect(harness.module.mainEditor.isDirty.value, isTrue);
-      },
-    );
+      // Click Replace (single match).
+      await tester.tap(find.byKey(const Key('find-replace-button')));
+      await tester.pumpAndSettle();
+
+      // After replacing one match, the editor's document should have 2
+      // remaining 'hello' strings.
+      final text = harness.module.mainEditor.document.text;
+      expect('hello'.allMatches(text).length, equals(2));
+      expect(text, contains('REPLACED'));
+      // Editor should be dirty from the replacement.
+      expect(harness.module.mainEditor.isDirty.value, isTrue);
+    });
 
     // ── 04 ──────────────────────────────────────────────────────────────
-    testWidgets(
-      '04: find bar close button dismisses bar',
-      (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
-        await prepareLargeSurface(tester);
-        final harness = _PhaseBCHarness.create();
-        final layout = harness.shell.layout as DefaultLayoutController;
+    testWidgets('04: find bar close button dismisses bar', (
+      WidgetTester tester,
+    ) async {
+      suppressOverflowErrorsForTest();
+      await prepareLargeSurface(tester);
+      final harness = _PhaseBCHarness.create();
+      final layout = harness.shell.layout as DefaultLayoutController;
 
-        await tester.pumpWidget(harness.buildShellApp());
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(harness.buildShellApp());
+      await tester.pumpAndSettle();
 
-        layout.openEditor(
-          harness.module.mainEditor,
-          harness.module.mainEditor.uri,
-        );
-        await tester.pump();
+      layout.openEditor(
+        harness.module.mainEditor,
+        harness.module.mainEditor.uri,
+      );
+      await tester.pump();
 
-        // Open find bar.
-        await sendPrimaryShortcut(tester, LogicalKeyboardKey.keyF);
-        await tester.pumpAndSettle();
-        expect(
-          find.byKey(const Key('find-bar-query-field')),
-          findsOneWidget,
-        );
+      // Open find bar.
+      await sendPrimaryShortcut(tester, LogicalKeyboardKey.keyF);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('find-bar-query-field')), findsOneWidget);
 
-        // Click close button.
-        await tester.tap(find.byKey(const Key('find-close-button')));
-        await tester.pumpAndSettle();
+      // Click close button.
+      await tester.tap(find.byKey(const Key('find-close-button')));
+      await tester.pumpAndSettle();
 
-        // Find bar should be gone.
-        expect(find.byKey(const Key('find-bar-query-field')), findsNothing);
-        expect(find.byKey(const Key('find-close-button')), findsNothing);
-      },
-    );
+      // Find bar should be gone.
+      expect(find.byKey(const Key('find-bar-query-field')), findsNothing);
+      expect(find.byKey(const Key('find-close-button')), findsNothing);
+    });
 
     // ── 05 ──────────────────────────────────────────────────────────────
     testWidgets(
@@ -317,8 +326,7 @@ void main() {
         suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBCHarness.create();
-        final dialogMgr =
-            harness.shell.dialogs as DefaultDialogManager;
+        final dialogMgr = harness.shell.dialogs as DefaultDialogManager;
 
         await tester.pumpWidget(harness.buildShellApp());
         await tester.pumpAndSettle();
@@ -365,8 +373,7 @@ void main() {
         suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBCHarness.create();
-        final dialogMgr =
-            harness.shell.dialogs as DefaultDialogManager;
+        final dialogMgr = harness.shell.dialogs as DefaultDialogManager;
 
         await tester.pumpWidget(harness.buildShellApp());
         await tester.pumpAndSettle();
@@ -740,11 +747,11 @@ class _PhaseBCEditor extends ForgeTestTextEditor {
     required Uri uri,
     required String title,
     required String content,
-  })  : _uri = uri,
-        _titleNotifier = ValueNotifier(title),
-        super(
-          document: ForgeTestDocument(uri: uri, content: content),
-        );
+  }) : _uri = uri,
+       _titleNotifier = ValueNotifier(title),
+       super(
+         document: ForgeTestDocument(uri: uri, content: content),
+       );
 
   final Uri _uri;
   final ValueNotifier<String> _titleNotifier;

@@ -218,10 +218,12 @@
       },
       "toolsMenuItem": {},
       "helpMenuItem": {},
+      "applicationMenuItem": {},
       "help": {
         "welcomeMenuItem": {},
         "documentationMenuItem": {},
-        "aboutMenuItem": {}
+        "aboutMenuItem": {},
+        "aboutApplicationMenuItem": {}
       },
       "tools": {
         "noToolsMenuItem": {}
@@ -229,6 +231,11 @@
       "about": {
         "aboutDialog": {}
       }
+    },
+    "files": {
+      "openFileDialog": {},
+      "saveFileDialog": {},
+      "openFolderDialog": {}
     },
     "common": {
       "okButton": {},
@@ -311,15 +318,24 @@
       "goBackIconButton": {},
       "goForwardIconButton": {},
       "commandPaletteIconButton": {},
+      "actionsSearchField": {},
+      "shortcutsSearchField": {},
+      "quickOpenSearchField": {},
       "applicationSelect": {},
       "resetPanelLocationsIconButton": {},
       "resetPanelSizesIconButton": {}
     },
     "find": {
+      "querySearchField": {},
       "previousMatchIconButton": {},
       "nextMatchIconButton": {},
       "hideReplaceButton": {},
       "showReplaceButton": {},
+      "replaceSearchField": {
+        "tags": [
+          "edit"
+        ]
+      },
       "replaceButton": {
         "tags": [
           "edit"

@@ -1,5 +1,8 @@
 {
   "tom_forge_command_palette": {
+    "palette": {
+      "commandSearchField": {}
+    },
     "commands": {
       "closePaletteAction": {},
       "toggleLeftPanelAction": {},

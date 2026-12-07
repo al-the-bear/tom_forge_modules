@@ -12,7 +12,7 @@ void main() {
       'tom_configuration_ui',
       carriers: const [
         TextIdCarrier.call(r'\bForgeText\.id', includesKey: true),
-        TextIdCarrier.call(r'\b[tT]extScope\.text', includesKey: true),
+        TextIdCarrier.call(r'[tT]extScope\.text', includesKey: true),
         TextIdCarrier.call(r'[tT]extScope\.auth'),
         TextIdCarrier.namedArgument('authId'),
       ],

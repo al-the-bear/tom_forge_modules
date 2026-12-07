@@ -7,8 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:tom_configuration_ui/tom_configuration_ui.dart'
     show ForgeConfigurationLabels;
 import 'package:tom_forge_core/tom_forge_core.dart';
-import 'package:tom_editors_shared/text_types.dart'
-    show StandardEditingActions;
+import 'package:tom_editors_shared/text_types.dart' show StandardEditingActions;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
@@ -120,10 +119,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   /// Key event handler for the search field focus node.
   /// Intercepts palette shortcuts (F1, Ctrl+Shift+P) and Escape so they
   /// work even when the text field has focus.
-  KeyEventResult _handleSearchFieldKeyEvent(
-    FocusNode node,
-    KeyEvent event,
-  ) {
+  KeyEventResult _handleSearchFieldKeyEvent(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
 
@@ -141,14 +137,14 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
     // Ctrl+Shift+P (or Cmd+Shift+P) toggles the command palette.
     final pressed = HardwareKeyboard.instance.logicalKeysPressed;
-    final useMeta =
-        !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+    final useMeta = !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
     final hasPrimary = useMeta
         ? pressed.contains(LogicalKeyboardKey.metaLeft) ||
               pressed.contains(LogicalKeyboardKey.metaRight)
         : pressed.contains(LogicalKeyboardKey.controlLeft) ||
               pressed.contains(LogicalKeyboardKey.controlRight);
-    final hasShift = pressed.contains(LogicalKeyboardKey.shiftLeft) ||
+    final hasShift =
+        pressed.contains(LogicalKeyboardKey.shiftLeft) ||
         pressed.contains(LogicalKeyboardKey.shiftRight);
     if (hasPrimary && hasShift && key == LogicalKeyboardKey.keyP) {
       _toggleCommandPalette();
@@ -167,6 +163,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
     return KeyEventResult.ignored;
   }
+
   final GlobalKey _searchBoxKey = GlobalKey();
   final GlobalKey _quickOpenWidgetKey = GlobalKey();
   ForgeShortcutKey? _chordFirstKeyForQuickOpen;
@@ -277,9 +274,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
   /// The focus scope of the panel area, so focus returns to where it was when
   /// a panel application is shown again.
-  final FocusScopeNode _panelScope = FocusScopeNode(
-    debugLabel: 'forge.panels',
-  );
+  final FocusScopeNode _panelScope = FocusScopeNode(debugLabel: 'forge.panels');
 
   /// The panels the panel area renders.
   PanelLayout get _panels =>
@@ -388,7 +383,10 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
   /// Asks whether to close [application] although its lifecycle vetoed with
   /// [reason] — the registry's [ForgeApplicationRegistry.confirmClose].
-  Future<bool> _confirmClose(ForgeApplication application, String reason) async {
+  Future<bool> _confirmClose(
+    ForgeApplication application,
+    String reason,
+  ) async {
     if (!mounted) return false;
     final close = await showDialog<bool>(
       context: context,
@@ -727,6 +725,31 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   /// The `TomScope` the shell's `tom_flutter_ui` components are given.
   TomScope get _scope => _shellTextScope.scope;
 
+  /// The header's quick-open box as the element [tomId] (a `SearchField`:
+  /// its hint from the resource, no label). Every mode builds the same
+  /// widget type at the same place, so the field keeps its state, controller
+  /// and focus when the mode, and with it the element, changes.
+  Widget _buildQuickOpenSearchField(ThemeData theme, {required String tomId}) {
+    return TomTextField(
+      tomId: tomId,
+      scope: _scope,
+      controller: _quickOpenSearchController,
+      focusNode: _quickOpenFocusNode,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurface,
+      ),
+      decoration: InputDecoration(
+        // The theme's muted text colour: a hint is text, held to 4.5:1.
+        hintStyle: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        border: InputBorder.none,
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        isDense: true,
+      ),
+    );
+  }
+
   ForgeTextScope get _shellTextScope =>
       forgeShellTextScopeOf(widget.shell.modules.allModules);
 
@@ -924,18 +947,16 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
     // Add views for newly opened terminals.
     for (final t in terminals.terminals) {
-      _terminalSectionViews.putIfAbsent(
-        t,
-        () => _terminalView(t),
-      );
+      _terminalSectionViews.putIfAbsent(t, () => _terminalView(t));
     }
 
     // Update the sections list preserving terminal manager order.
     // Some layouts declare tabs/sections with const constructors, making
     // `tab.sections` unmodifiable at runtime. In that case we replace the
     // terminal tab entry with a new mutable sections list.
-    final nextSections =
-        terminals.terminals.map((t) => _terminalSectionViews[t]!).toList();
+    final nextSections = terminals.terminals
+        .map((t) => _terminalSectionViews[t]!)
+        .toList();
     try {
       tab.sections
         ..clear()
@@ -1160,8 +1181,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     for (final application in widget.shell.applications.all) {
       if (application.isFullScreen) continue;
       try {
-        final layout =
-            (await wsState.loadApplicationState(application.id))?['layout'];
+        final layout = (await wsState.loadApplicationState(
+          application.id,
+        ))?['layout'];
         if (layout is Map<String, dynamic> && _isLayoutSnapshot(layout)) {
           layouts[application.id] = layout;
         }
@@ -1213,7 +1235,6 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
         ),
       );
     }
-
   }
 
   /// Persists the device-wide layout to the preferences: panel sizes,
@@ -1370,7 +1391,10 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   /// Schedules auto-save after the given delay.
   void _scheduleAutoSave(Duration delay) {
     _autoSaveTimer?.cancel();
-    _autoSaveTimer = Timer(delay, () => _performAutoSave(TomSaveReason.autoSave));
+    _autoSaveTimer = Timer(
+      delay,
+      () => _performAutoSave(TomSaveReason.autoSave),
+    );
   }
 
   /// Performs auto-save on all dirty editors.
@@ -1380,7 +1404,8 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       // A document the user may only read is never written, whatever its
       // editor did with it (UI authorization).
       if (editor.authorizationReadOnly.value) continue;
-      if (saveOwnedEditor(editor, trigger: ForgeSaveTrigger.automatic) != null) {
+      if (saveOwnedEditor(editor, trigger: ForgeSaveTrigger.automatic) !=
+          null) {
         continue;
       }
       try {
@@ -1413,18 +1438,24 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     if (saveOwnedEditor(editor) != null) return;
     final content = editor.getContent();
     if (content == null) return;
-    widget.shell.fileSystem.writeText(editor.uri, content).then((_) {
-      return widget.shell.fileSystem.save(editor.uri);
-    }).then((_) {
-      editor.markClean();
-      if (debugEnabled) {
-        debugPrint('[ForgeShellScaffold] saved: ${editor.uri}');
-      }
-    }).catchError((Object e) {
-      if (debugEnabled) {
-        debugPrint('[ForgeShellScaffold] save failed for ${editor.uri}: $e');
-      }
-    });
+    widget.shell.fileSystem
+        .writeText(editor.uri, content)
+        .then((_) {
+          return widget.shell.fileSystem.save(editor.uri);
+        })
+        .then((_) {
+          editor.markClean();
+          if (debugEnabled) {
+            debugPrint('[ForgeShellScaffold] saved: ${editor.uri}');
+          }
+        })
+        .catchError((Object e) {
+          if (debugEnabled) {
+            debugPrint(
+              '[ForgeShellScaffold] save failed for ${editor.uri}: $e',
+            );
+          }
+        });
   }
 
   /// Saves all dirty editors' content to the file system and marks them clean.
@@ -1435,20 +1466,24 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       if (saveOwnedEditor(editor) != null) continue;
       final content = editor.getContent();
       if (content == null) continue;
-      widget.shell.fileSystem.writeText(editor.uri, content).then((_) {
-        return widget.shell.fileSystem.save(editor.uri);
-      }).then((_) {
-        editor.markClean();
-        if (debugEnabled) {
-          debugPrint('[ForgeShellScaffold] saved all: ${editor.uri}');
-        }
-      }).catchError((Object e) {
-        if (debugEnabled) {
-          debugPrint(
-            '[ForgeShellScaffold] save all failed for ${editor.uri}: $e',
-          );
-        }
-      });
+      widget.shell.fileSystem
+          .writeText(editor.uri, content)
+          .then((_) {
+            return widget.shell.fileSystem.save(editor.uri);
+          })
+          .then((_) {
+            editor.markClean();
+            if (debugEnabled) {
+              debugPrint('[ForgeShellScaffold] saved all: ${editor.uri}');
+            }
+          })
+          .catchError((Object e) {
+            if (debugEnabled) {
+              debugPrint(
+                '[ForgeShellScaffold] save all failed for ${editor.uri}: $e',
+              );
+            }
+          });
     }
   }
 
@@ -1554,11 +1589,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     final layout = _panels;
 
     // Collect editors wrapped as views in side/bottom panels and move back.
-    for (final panel in [layout.leftPanel, layout.rightPanel, layout.bottomPanel]) {
+    for (final panel in [
+      layout.leftPanel,
+      layout.rightPanel,
+      layout.bottomPanel,
+    ]) {
       for (final tab in panel.tabs) {
-        final adapters = tab.sections
-            .whereType<_EditorViewAdapter>()
-            .toList();
+        final adapters = tab.sections.whereType<_EditorViewAdapter>().toList();
         for (final adapter in adapters) {
           tab.sections.remove(adapter);
           // Re-open the wrapped editor in the middle panel.
@@ -1570,9 +1607,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     // Close view-wrapping adapters from the middle panel.
     final middlePanels = _layout.middlePanels.value;
     for (final panel in middlePanels) {
-      final viewAdapters = panel
-          .whereType<_ViewEditorAdapter>()
-          .toList();
+      final viewAdapters = panel.whereType<_ViewEditorAdapter>().toList();
       for (final adapter in viewAdapters) {
         _layout.closeEditor(adapter);
       }
@@ -2189,8 +2224,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     ForgeEditor editor,
   ) async {
     if (editor is ForgeContextTargetProvider) {
-      final target =
-          (editor as ForgeContextTargetProvider).contextTargetAt(globalPosition);
+      final target = (editor as ForgeContextTargetProvider).contextTargetAt(
+        globalPosition,
+      );
       if (target != null &&
           widget.shell.contextMenus.entriesFor(target).isNotEmpty) {
         widget.systemState.setActiveEditor(editor);
@@ -2398,7 +2434,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     // (Shift+PrimaryModifier+key), close the current menu first and
     // attempt to open a new one instead of routing into handleMenuKey.
     if (widget.shell.shortcuts.activeMenu != null) {
-      if (shortcutKey.shift && shortcutKey.primaryModifier && !shortcutKey.alt) {
+      if (shortcutKey.shift &&
+          shortcutKey.primaryModifier &&
+          !shortcutKey.alt) {
         widget.shell.shortcuts.closeMenu();
         // Fall through to the openMenu check below.
       } else {
@@ -2458,8 +2496,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     if (context.findAncestorWidgetOfExactType<EditableText>() == null) {
       return false;
     }
-    return context.getInheritedWidgetOfExactType<_ForgeEditorRegion>() ==
-        null;
+    return context.getInheritedWidgetOfExactType<_ForgeEditorRegion>() == null;
   }
 
   // ── The platform menu and the keystroke it may echo ──
@@ -2601,7 +2638,6 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     );
   }
 
-
   /// Whether to use the native platform menu bar (macOS desktop).
   bool get _usePlatformMenu =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
@@ -2613,94 +2649,98 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     Widget body = ForgeShellScope(
       textScope: _shellTextScope,
       child: Shortcuts(
-      shortcuts: _buildShortcuts(),
-      child: Actions(
-        actions: _buildActions(),
-        child: Focus(
-          onKeyEvent: _handleChordKeyEvent,
+        shortcuts: _buildShortcuts(),
+        child: Actions(
+          actions: _buildActions(),
           child: Focus(
-            autofocus: true,
-            child: Material(
-              child: Stack(
-                children: [
-                  // The kit's notifications over the shell: the toasts, and
-                  // the history above the status bar while it is open.
-                  ForgeNotificationLayer(
-                    manager: widget.notificationManager,
-                    child: Column(
-                      children: [
-                        _buildTitleBar(context),
-                        // On macOS desktop, the menu is in the native menu bar;
-                        // a full-screen application shows none in the window.
-                        if (!_usePlatformMenu &&
-                            !(_application?.isFullScreen ?? false))
-                          // The shell's own optional parts are elements of
-                          // the shell's package, graded like any other.
+            onKeyEvent: _handleChordKeyEvent,
+            child: Focus(
+              autofocus: true,
+              child: Material(
+                child: Stack(
+                  children: [
+                    // The kit's notifications over the shell: the toasts, and
+                    // the history above the status bar while it is open.
+                    ForgeNotificationLayer(
+                      manager: widget.notificationManager,
+                      child: Column(
+                        children: [
+                          _buildTitleBar(context),
+                          // On macOS desktop, the menu is in the native menu bar;
+                          // a full-screen application shows none in the window.
+                          if (!_usePlatformMenu &&
+                              !(_application?.isFullScreen ?? false))
+                            // The shell's own optional parts are elements of
+                            // the shell's package, graded like any other.
+                            ForgeGraded(
+                              grade: _shellTextScope.auth(
+                                'chrome.menuBarPanel',
+                              ),
+                              child: ForgeMenuBar(
+                                shellApi: widget.shell,
+                                onCommandPalette: _toggleCommandPalette,
+                                onSettings: _openSettings,
+                                currentThemeMode: _preferences.themeMode,
+                                onThemeModeChanged: (mode) {
+                                  _preferences.themeMode = mode;
+                                },
+                                highContrast: _preferences.highContrast,
+                                onHighContrastChanged: (value) {
+                                  _preferences.highContrast = value;
+                                },
+                              ),
+                            ),
+                          Expanded(child: _buildContentArea(context)),
                           ForgeGraded(
-                            grade: _shellTextScope.auth('chrome.menuBarPanel'),
-                            child: ForgeMenuBar(
-                              shellApi: widget.shell,
-                              onCommandPalette: _toggleCommandPalette,
-                              onSettings: _openSettings,
-                              currentThemeMode: _preferences.themeMode,
-                              onThemeModeChanged: (mode) {
-                                _preferences.themeMode = mode;
-                              },
-                              highContrast: _preferences.highContrast,
-                              onHighContrastChanged: (value) {
-                                _preferences.highContrast = value;
-                              },
+                            grade: _shellTextScope.auth(
+                              'chrome.statusBarPanel',
+                            ),
+                            child: ForgeStatusBarWidget(
+                              controller: widget.statusBarController,
+                              systemState: widget.systemState,
+                              progressManager: widget.shell.progress,
                             ),
                           ),
-                        Expanded(child: _buildContentArea(context)),
-                        ForgeGraded(
-                          grade: _shellTextScope.auth('chrome.statusBarPanel'),
-                          child: ForgeStatusBarWidget(
-                            controller: widget.statusBarController,
-                            systemState: widget.systemState,
-                            progressManager: widget.shell.progress,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  // Shortcut menu overlay (concept §11.4).
-                  ForgeShortcutMenuPopup(
-                    shortcutManager: widget.shell.shortcuts,
-                  ),
-                  // Chord completions are shown via the quick-open dropdown
-                  // in chord mode (_openQuickOpenChord). The standalone
-                  // ForgeChordOverlay was removed to avoid duplicate display.
-                  // Open With dialog when multiple editors can handle a file.
-                  ValueListenableBuilder<(Uri, List<ForgeEditorChoice>)?>(
-                    valueListenable: _layout.pendingEditorChoice,
-                    builder: (context, pending, _) {
-                      if (pending == null) return const SizedBox.shrink();
-                      final (uri, choices) = pending;
-                      return FocusScope(
-                        autofocus: true,
-                        child: ForgeOpenWithDialog(
-                          uri: uri,
-                          choices: choices,
-                          onChoiceSelected: (choice) {
-                            _layout.resolveEditorChoice(choice, uri);
-                          },
-                          onCancel: () {
-                            _layout.pendingEditorChoice.value = null;
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                  if (_showCommandPalette && _quickOpenMode != null)
-                    _buildQuickOpenOverlay(),
-                  if (_dialogOverlay != null) ...[_dialogOverlay!],
-                ],
+                    // Shortcut menu overlay (concept §11.4).
+                    ForgeShortcutMenuPopup(
+                      shortcutManager: widget.shell.shortcuts,
+                    ),
+                    // Chord completions are shown via the quick-open dropdown
+                    // in chord mode (_openQuickOpenChord). The standalone
+                    // ForgeChordOverlay was removed to avoid duplicate display.
+                    // Open With dialog when multiple editors can handle a file.
+                    ValueListenableBuilder<(Uri, List<ForgeEditorChoice>)?>(
+                      valueListenable: _layout.pendingEditorChoice,
+                      builder: (context, pending, _) {
+                        if (pending == null) return const SizedBox.shrink();
+                        final (uri, choices) = pending;
+                        return FocusScope(
+                          autofocus: true,
+                          child: ForgeOpenWithDialog(
+                            uri: uri,
+                            choices: choices,
+                            onChoiceSelected: (choice) {
+                              _layout.resolveEditorChoice(choice, uri);
+                            },
+                            onCancel: () {
+                              _layout.pendingEditorChoice.value = null;
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                    if (_showCommandPalette && _quickOpenMode != null)
+                      _buildQuickOpenOverlay(),
+                    if (_dialogOverlay != null) ...[_dialogOverlay!],
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ),
       ),
     );
 
@@ -2728,41 +2768,63 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
             _application?.title ??
             _shellTextScope.text('menu.applicationMenuItem.label'),
         menus: [
-          PlatformMenuItemGroup(members: [
-            const PlatformProvidedMenuItem(
-              type: PlatformProvidedMenuItemType.about,
-            ),
-          ]),
-          PlatformMenuItemGroup(members: [
-            const PlatformProvidedMenuItem(
-              type: PlatformProvidedMenuItemType.quit,
-            ),
-          ]),
+          PlatformMenuItemGroup(
+            members: [
+              const PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.about,
+              ),
+            ],
+          ),
+          PlatformMenuItemGroup(
+            members: [
+              const PlatformProvidedMenuItem(
+                type: PlatformProvidedMenuItemType.quit,
+              ),
+            ],
+          ),
         ],
       ),
       PlatformMenu(
         label: _shellTextScope.text('menu.fileMenuItem.label'),
         menus: [
-          PlatformMenuItemGroup(members: [
-            _actionPlatformMenuItem(_shellTextScope.text('menu.file.newFileMenuItem.label'), 'file.new'),
-            _actionPlatformMenuItem(_shellTextScope.text('menu.file.openFolderMenuItem.label'), 'file.openFolder'),
-          ]),
-          // Concept §11.3: Cmd+S = "Save all dirty editors".
-          PlatformMenuItemGroup(members: [
-            _guardedPlatformMenuItem(
-              label: _shellTextScope.text('menu.file.saveAllMenuItem.label'),
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyS,
-                meta: true,
+          PlatformMenuItemGroup(
+            members: [
+              _actionPlatformMenuItem(
+                _shellTextScope.text('menu.file.newFileMenuItem.label'),
+                'file.new',
               ),
-              actionId: 'file.saveAll',
-              run: () => widget.shell.executeAction('file.saveAll'),
-            ),
-            _actionPlatformMenuItem(_shellTextScope.text('menu.file.closeEditorMenuItem.label'), 'file.close'),
-          ]),
-          PlatformMenuItemGroup(members: [
-            PlatformMenuItem(label: _shellTextScope.text('menu.file.settingsMenuItem.label'), onSelected: _openSettings),
-          ]),
+              _actionPlatformMenuItem(
+                _shellTextScope.text('menu.file.openFolderMenuItem.label'),
+                'file.openFolder',
+              ),
+            ],
+          ),
+          // Concept §11.3: Cmd+S = "Save all dirty editors".
+          PlatformMenuItemGroup(
+            members: [
+              _guardedPlatformMenuItem(
+                label: _shellTextScope.text('menu.file.saveAllMenuItem.label'),
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyS,
+                  meta: true,
+                ),
+                actionId: 'file.saveAll',
+                run: () => widget.shell.executeAction('file.saveAll'),
+              ),
+              _actionPlatformMenuItem(
+                _shellTextScope.text('menu.file.closeEditorMenuItem.label'),
+                'file.close',
+              ),
+            ],
+          ),
+          PlatformMenuItemGroup(
+            members: [
+              PlatformMenuItem(
+                label: _shellTextScope.text('menu.file.settingsMenuItem.label'),
+                onSelected: _openSettings,
+              ),
+            ],
+          ),
         ],
       ),
       PlatformMenu(
@@ -2770,128 +2832,161 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
         menus: [
           // The accelerators are the binding table's (concept §11.3), so a
           // rebound key shows here too.
-          PlatformMenuItemGroup(members: [
-            _platformMenuItem(
-              _shellTextScope.text('menu.edit.undoMenuItem.label'),
-              'edit.undo',
-              bindingId: StandardEditingActions.undoActionId,
-            ),
-            _platformMenuItem(
-              _shellTextScope.text('menu.edit.redoMenuItem.label'),
-              'edit.redo',
-              bindingId: StandardEditingActions.redoActionId,
-            ),
-          ]),
-          PlatformMenuItemGroup(members: [
-            _guardedPlatformMenuItem(
-              label: _shellTextScope.text('menu.edit.cutMenuItem.label'),
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyX,
-                meta: true,
+          PlatformMenuItemGroup(
+            members: [
+              _platformMenuItem(
+                _shellTextScope.text('menu.edit.undoMenuItem.label'),
+                'edit.undo',
+                bindingId: StandardEditingActions.undoActionId,
               ),
-              actionId: 'edit.cut',
-              run: () => widget.shell.executeAction('edit.cut'),
-            ),
-            _guardedPlatformMenuItem(
-              label: _shellTextScope.text('menu.edit.copyMenuItem.label'),
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyC,
-                meta: true,
+              _platformMenuItem(
+                _shellTextScope.text('menu.edit.redoMenuItem.label'),
+                'edit.redo',
+                bindingId: StandardEditingActions.redoActionId,
               ),
-              actionId: 'edit.copy',
-              run: () => widget.shell.executeAction('edit.copy'),
-            ),
-            _guardedPlatformMenuItem(
-              label: _shellTextScope.text('menu.edit.pasteMenuItem.label'),
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyV,
-                meta: true,
+            ],
+          ),
+          PlatformMenuItemGroup(
+            members: [
+              _guardedPlatformMenuItem(
+                label: _shellTextScope.text('menu.edit.cutMenuItem.label'),
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyX,
+                  meta: true,
+                ),
+                actionId: 'edit.cut',
+                run: () => widget.shell.executeAction('edit.cut'),
               ),
-              actionId: 'edit.paste',
-              run: () => widget.shell.executeAction('edit.paste'),
-            ),
-          ]),
+              _guardedPlatformMenuItem(
+                label: _shellTextScope.text('menu.edit.copyMenuItem.label'),
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyC,
+                  meta: true,
+                ),
+                actionId: 'edit.copy',
+                run: () => widget.shell.executeAction('edit.copy'),
+              ),
+              _guardedPlatformMenuItem(
+                label: _shellTextScope.text('menu.edit.pasteMenuItem.label'),
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyV,
+                  meta: true,
+                ),
+                actionId: 'edit.paste',
+                run: () => widget.shell.executeAction('edit.paste'),
+              ),
+            ],
+          ),
           // Concept §11.3: Cmd+F = Find in focused component.
-          PlatformMenuItemGroup(members: [
-            _guardedPlatformMenuItem(
-              label: _shellTextScope.text('menu.edit.findMenuItem.label'),
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyF,
-                meta: true,
+          PlatformMenuItemGroup(
+            members: [
+              _guardedPlatformMenuItem(
+                label: _shellTextScope.text('menu.edit.findMenuItem.label'),
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyF,
+                  meta: true,
+                ),
+                actionId: 'editor.find',
+                run: () => widget.shell.executeAction('editor.find'),
               ),
-              actionId: 'editor.find',
-              run: () => widget.shell.executeAction('editor.find'),
-            ),
-            _actionPlatformMenuItem(_shellTextScope.text('menu.edit.replaceMenuItem.label'), 'edit.replace'),
-          ]),
+              _actionPlatformMenuItem(
+                _shellTextScope.text('menu.edit.replaceMenuItem.label'),
+                'edit.replace',
+              ),
+            ],
+          ),
         ],
       ),
       PlatformMenu(
         label: _shellTextScope.text('menu.viewMenuItem.label'),
         menus: [
-          PlatformMenuItemGroup(members: [
-            _guardedPlatformMenuItem(
-              label: _shellTextScope.text('menu.view.commandPaletteMenuItem.label'),
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyP,
-                meta: true,
-                shift: true,
+          PlatformMenuItemGroup(
+            members: [
+              _guardedPlatformMenuItem(
+                label: _shellTextScope.text(
+                  'menu.view.commandPaletteMenuItem.label',
+                ),
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyP,
+                  meta: true,
+                  shift: true,
+                ),
+                run: _toggleCommandPalette,
               ),
-              run: _toggleCommandPalette,
-            ),
-          ]),
-          PlatformMenuItemGroup(members: [
-            _guardedPlatformMenuItem(
-              label: _shellTextScope.text('menu.view.toggleLeftPanelMenuItem.label'),
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyL,
-                meta: true,
+            ],
+          ),
+          PlatformMenuItemGroup(
+            members: [
+              _guardedPlatformMenuItem(
+                label: _shellTextScope.text(
+                  'menu.view.toggleLeftPanelMenuItem.label',
+                ),
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyL,
+                  meta: true,
+                ),
+                run: () =>
+                    widget.shell.layout.togglePanel(ForgePanelLocation.left),
               ),
-              run: () =>
-                  widget.shell.layout.togglePanel(ForgePanelLocation.left),
-            ),
-            _guardedPlatformMenuItem(
-              label: _shellTextScope.text('menu.view.toggleRightPanelMenuItem.label'),
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyR,
-                meta: true,
+              _guardedPlatformMenuItem(
+                label: _shellTextScope.text(
+                  'menu.view.toggleRightPanelMenuItem.label',
+                ),
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyR,
+                  meta: true,
+                ),
+                run: () =>
+                    widget.shell.layout.togglePanel(ForgePanelLocation.right),
               ),
-              run: () =>
-                  widget.shell.layout.togglePanel(ForgePanelLocation.right),
-            ),
-          ]),
+            ],
+          ),
         ],
       ),
       PlatformMenu(
         label: _shellTextScope.text('menu.goMenuItem.label'),
         menus: [
-          PlatformMenuItemGroup(members: [
-            _platformMenuItem(
-              _shellTextScope.text('menu.go.backMenuItem.label'),
-              TomForgeShellModule.navigateBackActionId,
-            ),
-            _platformMenuItem(
-              _shellTextScope.text('menu.go.forwardMenuItem.label'),
-              TomForgeShellModule.navigateForwardActionId,
-            ),
-          ]),
-          PlatformMenuItemGroup(members: [
-            _guardedPlatformMenuItem(
-              label: _shellTextScope.text('menu.go.goToFileMenuItem.label'),
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyP,
-                meta: true,
-                shift: true,
+          PlatformMenuItemGroup(
+            members: [
+              _platformMenuItem(
+                _shellTextScope.text('menu.go.backMenuItem.label'),
+                TomForgeShellModule.navigateBackActionId,
               ),
-              run: _toggleCommandPalette,
-            ),
-          ]),
+              _platformMenuItem(
+                _shellTextScope.text('menu.go.forwardMenuItem.label'),
+                TomForgeShellModule.navigateForwardActionId,
+              ),
+            ],
+          ),
+          PlatformMenuItemGroup(
+            members: [
+              _guardedPlatformMenuItem(
+                label: _shellTextScope.text('menu.go.goToFileMenuItem.label'),
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyP,
+                  meta: true,
+                  shift: true,
+                ),
+                run: _toggleCommandPalette,
+              ),
+            ],
+          ),
         ],
       ),
-      PlatformMenu(label: _shellTextScope.text('menu.toolsMenuItem.label'), menus: _buildToolsPlatformMenuItems()),
+      PlatformMenu(
+        label: _shellTextScope.text('menu.toolsMenuItem.label'),
+        menus: _buildToolsPlatformMenuItems(),
+      ),
       PlatformMenu(
         label: _shellTextScope.text('menu.helpMenuItem.label'),
-        menus: [PlatformMenuItem(label: _shellTextScope.text('menu.help.aboutApplicationMenuItem.label'), onSelected: () {})],
+        menus: [
+          PlatformMenuItem(
+            label: _shellTextScope.text(
+              'menu.help.aboutApplicationMenuItem.label',
+            ),
+            onSelected: () {},
+          ),
+        ],
       ),
     ];
   }
@@ -2902,9 +2997,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     for (final module in widget.shell.modules.allKitModules) {
       final actions =
           forgeModuleActions(module)
-              .where(
-                (action) => action.menu == ForgeMenuLocation.tools,
-              )
+              .where((action) => action.menu == ForgeMenuLocation.tools)
               .where(forgeActionListed)
               .toList(growable: false)
             ..sort((a, b) {
@@ -2923,16 +3016,19 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   List<PlatformMenuItem> _buildToolsPlatformMenuItems() {
     final grouped = _toolActionsByModule();
     if (grouped.isEmpty) {
-      return [PlatformMenuItem(label: _shellTextScope.text('menu.tools.noToolsMenuItem.label'), onSelected: () {})];
+      return [
+        PlatformMenuItem(
+          label: _shellTextScope.text('menu.tools.noToolsMenuItem.label'),
+          onSelected: () {},
+        ),
+      ];
     }
 
     final hasMultipleModules = grouped.length > 1;
     final items = <PlatformMenuItem>[];
     for (final entry in grouped.entries) {
       final moduleItems = entry.value
-          .map(
-            (action) => _actionPlatformMenuItem(action.label, action.id),
-          )
+          .map((action) => _actionPlatformMenuItem(action.label, action.id))
           .toList(growable: false);
 
       if (hasMultipleModules) {
@@ -2962,8 +3058,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       }
 
       final shortcuts = <ShortcutActivator, Intent>{
-        primaryActivator(LogicalKeyboardKey.keyP):
-          const _ActionPaletteIntent(),
+        primaryActivator(LogicalKeyboardKey.keyP): const _ActionPaletteIntent(),
         primaryActivator(LogicalKeyboardKey.keyP, shift: true):
             const _CommandPaletteIntent(),
         const SingleActivator(LogicalKeyboardKey.f1):
@@ -2974,8 +3069,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
             const _ToggleRightPanelIntent(),
         primaryActivator(LogicalKeyboardKey.keyB):
             const _ToggleBottomPanelIntent(),
-        primaryActivator(LogicalKeyboardKey.keyF):
-            const _FocusSearchIntent(),
+        primaryActivator(LogicalKeyboardKey.keyF): const _FocusSearchIntent(),
         primaryActivator(LogicalKeyboardKey.digit1):
             const _FocusMiddlePanelIntent(0),
         primaryActivator(LogicalKeyboardKey.digit2):
@@ -3053,8 +3147,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       _FocusMiddlePanelIntent: CallbackAction<_FocusMiddlePanelIntent>(
         onInvoke: (intent) {
           final panelIndex = intent.panelIndex;
-          final panelCount =
-              (_layout.middlePanels.value).length;
+          final panelCount = (_layout.middlePanels.value).length;
           if (panelIndex < panelCount) {
             _layout.setActiveMiddlePanelIndex(panelIndex);
           }
@@ -3279,12 +3372,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                   // min-sized row never overflows.
                   const navButtonsWidth = 96.0;
                   const rowSpacing = 8.0 + 12.0;
-                  final searchWidth = (availableWidth -
-                          navButtonsWidth -
-                          switcherMaxWidth -
-                          rowSpacing)
-                      .clamp(180.0, 400.0)
-                      .toDouble();
+                  final searchWidth =
+                      (availableWidth -
+                              navButtonsWidth -
+                              switcherMaxWidth -
+                              rowSpacing)
+                          .clamp(180.0, 400.0)
+                          .toDouble();
 
                   return Row(
                     mainAxisSize: MainAxisSize.min,
@@ -3308,8 +3402,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                         height: 32,
                         child: Container(
                           decoration: BoxDecoration(
-                            color:
-                                theme.colorScheme.surfaceContainerHighest,
+                            color: theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Row(
@@ -3338,38 +3431,24 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                               Expanded(
                                 child: Focus(
                                   onKeyEvent: _handleSearchFieldKeyEvent,
-                                  child: TextField(
-                                    controller: _quickOpenSearchController,
-                                    focusNode: _quickOpenFocusNode,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurface,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: switch (_quickOpenMode) {
-                                      ForgeQuickOpenMode.actions =>
-                                        _shellTextScope.text(
-                                          'header.actionsSearchField.hint',
-                                        ),
-                                      ForgeQuickOpenMode.chord =>
-                                        _shellTextScope.text(
-                                          'header.shortcutsSearchField.hint',
-                                        ),
-                                      _ => _shellTextScope.text(
-                                        'header.quickOpenSearchField.hint',
+                                  // One search box whose element, and so
+                                  // its hint, switches with the mode.
+                                  child: switch (_quickOpenMode) {
+                                    ForgeQuickOpenMode.actions =>
+                                      _buildQuickOpenSearchField(
+                                        theme,
+                                        tomId: 'header.actionsSearchField',
                                       ),
-                                    },
-                                    // The theme's muted text colour: a
-                                    // hint is text, held to 4.5:1.
-                                    hintStyle:
-                                        theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ForgeQuickOpenMode.chord =>
+                                      _buildQuickOpenSearchField(
+                                        theme,
+                                        tomId: 'header.shortcutsSearchField',
+                                      ),
+                                    _ => _buildQuickOpenSearchField(
+                                      theme,
+                                      tomId: 'header.quickOpenSearchField',
                                     ),
-                                    border: InputBorder.none,
-                                    contentPadding:
-                                        const EdgeInsets.symmetric(vertical: 8),
-                                    isDense: true,
-                                  ),
-                                  ),
+                                  },
                                 ),
                               ),
                             ],
@@ -3433,10 +3512,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                               if (_application?.icon != null)
                                 Padding(
                                   padding: const EdgeInsets.only(right: 4),
-                                  child: Icon(
-                                    _application!.icon,
-                                    size: 14,
-                                  ),
+                                  child: Icon(_application!.icon, size: 14),
                                 ),
                               Flexible(
                                 child: Text(
@@ -3473,10 +3549,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           TomIconButton(
             tomId: 'header.resetPanelLocationsIconButton',
             scope: _scope,
-            icon: Icon(
-              Icons.flip_to_front,
-              size: ForgeDimensions.iconToolbar,
-            ),
+            icon: Icon(Icons.flip_to_front, size: ForgeDimensions.iconToolbar),
             onPressed: _resetPanelLocations,
           ),
           TomIconButton(
@@ -3524,7 +3597,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
   Widget _buildActionBar(BuildContext context) {
     final activeEditor = widget.systemState.activeEditor;
-    final editorTypeId = activeEditor != null ? _editorTypeId(activeEditor) : null;
+    final editorTypeId = activeEditor != null
+        ? _editorTypeId(activeEditor)
+        : null;
 
     // Get configured actions for current editor type, or fall back to defaults.
     List<String> actionIds;
@@ -3777,8 +3852,11 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   /// Reset all middle panel flex factors to equal distribution.
   void _resetMiddlePanelFlex() {
     setState(() {
-      _middlePanelFlex =
-          List<double>.filled(_middlePanelFlex.length, 1.0, growable: true);
+      _middlePanelFlex = List<double>.filled(
+        _middlePanelFlex.length,
+        1.0,
+        growable: true,
+      );
     });
     _scheduleLayoutPersistence();
   }
@@ -3847,18 +3925,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     // Restore user-created tabs that are not part of the application layout.
     final panelTabs = snapshot['panelTabs'];
     if (panelTabs is Map<String, dynamic>) {
-      _restoreCustomTabs(
-        panelTabs['left'],
-        panels.leftPanel.tabs,
-      );
-      _restoreCustomTabs(
-        panelTabs['right'],
-        panels.rightPanel.tabs,
-      );
-      _restoreCustomTabs(
-        panelTabs['bottom'],
-        panels.bottomPanel.tabs,
-      );
+      _restoreCustomTabs(panelTabs['left'], panels.leftPanel.tabs);
+      _restoreCustomTabs(panelTabs['right'], panels.rightPanel.tabs);
+      _restoreCustomTabs(panelTabs['bottom'], panels.bottomPanel.tabs);
     }
 
     // Restore editors in side/bottom panels.
@@ -3917,10 +3986,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   }
 
   /// Restores user-created tabs that are not already in the application layout.
-  void _restoreCustomTabs(
-    dynamic tabsData,
-    List<PanelTabConfig> targetTabs,
-  ) {
+  void _restoreCustomTabs(dynamic tabsData, List<PanelTabConfig> targetTabs) {
     if (tabsData is! List) return;
     final existingTitles = targetTabs.map((t) => t.title).toSet();
     for (final tabData in tabsData) {
@@ -3930,11 +3996,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       final codePoint = tabData['iconCodePoint'];
       if (codePoint is! int) continue;
       try {
-        targetTabs.add(PanelTabConfig(
-          title: title,
-          icon: forgeUserTabIcon(codePoint),
-          sections: [], // mutable list for later editor drops
-        ));
+        targetTabs.add(
+          PanelTabConfig(
+            title: title,
+            icon: forgeUserTabIcon(codePoint),
+            sections: [], // mutable list for later editor drops
+          ),
+        );
       } on UnsupportedError {
         // Tabs list is unmodifiable (const default). Skip restoration.
         return;
@@ -3980,11 +4048,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
         // Legacy fallback: create a new tab from the first editor's metadata.
         final firstEditor = sections.first;
         try {
-          targetTabs.add(PanelTabConfig(
-            title: firstEditor.title.value,
-            icon: firstEditor.icon,
-            sections: sections,
-          ));
+          targetTabs.add(
+            PanelTabConfig(
+              title: firstEditor.title.value,
+              icon: firstEditor.icon,
+              sections: sections,
+            ),
+          );
         } on UnsupportedError {
           // Tabs list is unmodifiable (const default). Skip restoration.
           return;
@@ -4007,7 +4077,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     if (snapshot == null) return null;
     final shown = identical(application, _panelApplication);
     final kept = _sidePanelStates[application.id];
-    if (shown) snapshot['middlePanelFlex'] = List<double>.from(_middlePanelFlex);
+    if (shown) {
+      snapshot['middlePanelFlex'] = List<double>.from(_middlePanelFlex);
+    }
 
     // Serialize side/bottom panel editor tabs.
     List<List<String>> extractEditorUris(List<PanelTabConfig> tabs) {
@@ -4155,45 +4227,48 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
             child: ForgePanelVisibleWidth(
               width: visibleWidth < 0 ? 0 : visibleWidth,
               child: ForgeSidePanelWidget(
-        tabs: tabs,
-        iconStripPosition: iconStripPosition,
-        showConfigTab: showConfigTab,
-        onConfigTap: onConfigTap,
-        configurationPanelBuilder: configurationPanelBuilder,
-        configPanelVisible: configPanelVisible,
-        panelArea: panelArea,
-        initialActiveTabIndex: initialActiveTabIndex,
-        initialShowConfig: initialShowConfig,
-        onTabChanged: onTabChanged,
-        onTabDropped: (data) => _handlePanelTabDrop(data, panelArea),
-        onEditorDropped: (data) => _handleEditorDropOnPanel(data, panelArea),
-        onEditorDroppedAsSection: (data, tabIndex) =>
-            _handleEditorDropAsSection(data, panelArea, tabIndex),
-        onSectionDroppedFromPanel: (data, tabIndex) =>
-            _handleSectionDropOnPanel(data, panelArea, tabIndex),
-        onReorder: (tabIndex, from, to) =>
-            _handleSectionReorder(panelArea, tabIndex, from, to),
-        onTabDelete: (tabIndex) => _handleTabDelete(panelArea, tabIndex),
-        onSectionDroppedOnTabBar: (data) =>
-            _handleSectionDropOnTabBar(data, panelArea),
-        initialAccordionState: _accordionStates[panelArea.name],
-        onAccordionStateChanged: (tabIndex, state) {
-          _accordionStates[panelArea.name]![tabIndex] = state;
-          _scheduleLayoutPersistence();
-        },
-      ),
+                tabs: tabs,
+                iconStripPosition: iconStripPosition,
+                showConfigTab: showConfigTab,
+                onConfigTap: onConfigTap,
+                configurationPanelBuilder: configurationPanelBuilder,
+                configPanelVisible: configPanelVisible,
+                panelArea: panelArea,
+                initialActiveTabIndex: initialActiveTabIndex,
+                initialShowConfig: initialShowConfig,
+                onTabChanged: onTabChanged,
+                onTabDropped: (data) => _handlePanelTabDrop(data, panelArea),
+                onEditorDropped: (data) =>
+                    _handleEditorDropOnPanel(data, panelArea),
+                onEditorDroppedAsSection: (data, tabIndex) =>
+                    _handleEditorDropAsSection(data, panelArea, tabIndex),
+                onSectionDroppedFromPanel: (data, tabIndex) =>
+                    _handleSectionDropOnPanel(data, panelArea, tabIndex),
+                onReorder: (tabIndex, from, to) =>
+                    _handleSectionReorder(panelArea, tabIndex, from, to),
+                onTabDelete: (tabIndex) =>
+                    _handleTabDelete(panelArea, tabIndex),
+                onSectionDroppedOnTabBar: (data) =>
+                    _handleSectionDropOnTabBar(data, panelArea),
+                initialAccordionState: _accordionStates[panelArea.name],
+                onAccordionStateChanged: (tabIndex, state) {
+                  _accordionStates[panelArea.name]![tabIndex] = state;
+                  _scheduleLayoutPersistence();
+                },
+              ),
             ),
-      ),
-      ),
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildConfigurationPanel(BuildContext context) {
-    final modulePanels = widget.shell.modules.allKitModules
-        .expand(forgeModuleSettingsSections)
-        .toList()
-      ..sort((a, b) => a.priority.compareTo(b.priority));
+    final modulePanels =
+        widget.shell.modules.allKitModules
+            .expand(forgeModuleSettingsSections)
+            .toList()
+          ..sort((a, b) => a.priority.compareTo(b.priority));
     return ForgeConfigurationPanel(
       preferencesService: _preferences,
       shellApi: widget.shell,
@@ -4279,7 +4354,9 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   }
 
   /// The external tools the modules registered now.
-  List<ForgeExternalTool> get _externalTools => widget.shell.modules
+  List<ForgeExternalTool> get _externalTools => widget
+      .shell
+      .modules
       .allKitModules
       .expand(forgeModuleExternalTools)
       .toList();
@@ -4336,43 +4413,43 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
               builder: (context, outerConstraints) {
                 _middleAreaWidth = outerConstraints.maxWidth;
                 return Row(
-              children: [
-                for (var i = 0; i < panels.length; i++) ...[
-                  if (i > 0)
-                    _ResizeHandle(
-                      axis: Axis.horizontal,
-                      onDragDelta: (delta) =>
-                          _resizeMiddlePanelDivider(i - 1, i, delta),
-                      onDoubleTap: () => _resetMiddlePanelFlex(),
-                      hitTarget: _preferences.dividerHitTarget,
-                    ),
-                  Flexible(
-                    flex: (_middlePanelFlex[i] * 1000).round(),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final minW = _preferences.panelContentMinWidth;
-                        final actualW = constraints.maxWidth;
-                        final child = _buildEditorPanel(
-                          context,
-                          editors: panels[i],
-                          isActive: i == activeIdx,
-                          panelIndex: i,
-                        );
-                        if (actualW >= minW) return child;
-                        return ClipRect(
-                          child: OverflowBox(
-                            alignment: Alignment.topLeft,
-                            minWidth: minW,
-                            maxWidth: minW,
-                            child: child,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ],
-            );
+                  children: [
+                    for (var i = 0; i < panels.length; i++) ...[
+                      if (i > 0)
+                        _ResizeHandle(
+                          axis: Axis.horizontal,
+                          onDragDelta: (delta) =>
+                              _resizeMiddlePanelDivider(i - 1, i, delta),
+                          onDoubleTap: () => _resetMiddlePanelFlex(),
+                          hitTarget: _preferences.dividerHitTarget,
+                        ),
+                      Flexible(
+                        flex: (_middlePanelFlex[i] * 1000).round(),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final minW = _preferences.panelContentMinWidth;
+                            final actualW = constraints.maxWidth;
+                            final child = _buildEditorPanel(
+                              context,
+                              editors: panels[i],
+                              isActive: i == activeIdx,
+                              panelIndex: i,
+                            );
+                            if (actualW >= minW) return child;
+                            return ClipRect(
+                              child: OverflowBox(
+                                alignment: Alignment.topLeft,
+                                minWidth: minW,
+                                maxWidth: minW,
+                                child: child,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ],
+                );
               },
             );
           },
@@ -4430,7 +4507,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                   });
                 },
                 onClose: (editor) =>
-                  _handleCloseEditor(editor, panelIndex: panelIndex),
+                    _handleCloseEditor(editor, panelIndex: panelIndex),
                 onEditorDropped: (editor, {bool isCopy = false}) {
                   if (isCopy) {
                     _layout.copyComponent(editor, panelIndex);
@@ -4514,14 +4591,15 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           children: [
             SizedBox(
               width: 220,
-              child: TextField(
+              child: TomTextField(
                 key: const Key('find-bar-query-field'),
+                tomId: 'find.querySearchField',
+                scope: _scope,
                 controller: _findQueryController,
                 focusNode: _findFieldFocusNode,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   isDense: true,
-                  hintText: _shellTextScope.text('find.querySearchField.hint'),
-                  prefixIcon: const Icon(Icons.search, size: 18),
+                  prefixIcon: Icon(Icons.search, size: 18),
                 ),
                 onSubmitted: (_) => _selectFindMatch(next: true),
               ),
@@ -4550,34 +4628,33 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
             ),
             const SizedBox(width: 8),
             if (target == null)
-            if (_showReplaceFields)
-              TomTextButton(
-                key: const Key('find-toggle-replace-button'),
-                tomId: 'find.hideReplaceButton',
-                scope: _scope,
-                onPressed: _toggleReplaceFields,
-              )
-            else
-              TomTextButton(
-                key: const Key('find-toggle-replace-button'),
-                tomId: 'find.showReplaceButton',
-                scope: _scope,
-                onPressed: _toggleReplaceFields,
-              ),
+              if (_showReplaceFields)
+                TomTextButton(
+                  key: const Key('find-toggle-replace-button'),
+                  tomId: 'find.hideReplaceButton',
+                  scope: _scope,
+                  onPressed: _toggleReplaceFields,
+                )
+              else
+                TomTextButton(
+                  key: const Key('find-toggle-replace-button'),
+                  tomId: 'find.showReplaceButton',
+                  scope: _scope,
+                  onPressed: _toggleReplaceFields,
+                ),
             if (_showReplaceFields && target == null) ...[
               const SizedBox(width: 8),
               SizedBox(
                 width: 220,
-                child: TextField(
+                child: TomTextField(
                   key: const Key('find-bar-replace-field'),
+                  tomId: 'find.replaceSearchField',
+                  scope: _scope,
                   controller: _replaceValueController,
                   focusNode: _replaceFieldFocusNode,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     isDense: true,
-                    hintText: _shellTextScope.text(
-                      'find.replaceSearchField.hint',
-                    ),
-                    prefixIcon: const Icon(Icons.find_replace, size: 18),
+                    prefixIcon: Icon(Icons.find_replace, size: 18),
                   ),
                   onSubmitted: (_) => _replaceCurrentMatch(),
                 ),
@@ -4745,11 +4822,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     };
 
     // Always create a new tab with the editor as its content.
-    targetTabs.add(PanelTabConfig(
-      title: data.editor.title.value,
-      icon: data.editor.icon,
-      sections: [_EditorViewAdapter(data.editor)],
-    ));
+    targetTabs.add(
+      PanelTabConfig(
+        title: data.editor.title.value,
+        icon: data.editor.icon,
+        sections: [_EditorViewAdapter(data.editor)],
+      ),
+    );
 
     // Remove from middle panel.
     _layout.closeEditor(data.editor);
@@ -4814,10 +4893,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   }
 
   /// Handles a section being dropped on the tab bar to create a new tab.
-  void _handleSectionDropOnTabBar(
-    SectionDragData data,
-    PanelArea targetArea,
-  ) {
+  void _handleSectionDropOnTabBar(SectionDragData data, PanelArea targetArea) {
     final layout = _panels;
 
     final targetTabs = switch (targetArea) {
@@ -4827,11 +4903,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     };
 
     // Create a new tab with the section.
-    targetTabs.add(PanelTabConfig(
-      title: data.section.title.value,
-      icon: data.section.icon,
-      sections: [data.section],
-    ));
+    targetTabs.add(
+      PanelTabConfig(
+        title: data.section.title.value,
+        icon: data.section.icon,
+        sections: [data.section],
+      ),
+    );
 
     // Remove from the source panel.
     _removeSectionFromPanel(data);
@@ -4939,10 +5017,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
   ///
   /// If the editor has unsaved changes, prompts the user to save, discard,
   /// or cancel before closing.
-  Future<void> _handleCloseEditor(
-    ForgeEditor editor, {
-    int? panelIndex,
-  }) async {
+  Future<void> _handleCloseEditor(ForgeEditor editor, {int? panelIndex}) async {
     void closeRequestedEditor() {
       if (panelIndex != null) {
         _layout.closeEditorInPanel(editor, panelIndex);
@@ -5040,41 +5115,50 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
     // Terminal tabs have create action.
     if (tab.terminalSections) {
-      items.add(TomPopupMenuItem(
-        tomId: 'panels.newTerminalMenuItem',
-        scope: _scope,
-        value: 'new_terminal',
-        child: Row(
-          children: [
-            const Icon(Icons.add, size: 16),
-            const SizedBox(width: 8),
-            TomText(tomId: 'panels.newTerminalMenuItem', scope: _scope),
-          ],
+      items.add(
+        TomPopupMenuItem(
+          tomId: 'panels.newTerminalMenuItem',
+          scope: _scope,
+          value: 'new_terminal',
+          child: Row(
+            children: [
+              const Icon(Icons.add, size: 16),
+              const SizedBox(width: 8),
+              TomText(tomId: 'panels.newTerminalMenuItem', scope: _scope),
+            ],
+          ),
         ),
-      ));
+      );
     }
 
     // Empty tabs can be deleted.
     if (tab.sections.isEmpty) {
-      items.add(TomPopupMenuItem(
-        tomId: 'panels.deleteTabMenuItem',
-        scope: _scope,
-        value: 'delete_tab',
-        child: Row(
-          children: [
-            const Icon(Icons.delete_outline, size: 16),
-            const SizedBox(width: 8),
-            TomText(tomId: 'panels.deleteTabMenuItem', scope: _scope),
-          ],
+      items.add(
+        TomPopupMenuItem(
+          tomId: 'panels.deleteTabMenuItem',
+          scope: _scope,
+          value: 'delete_tab',
+          child: Row(
+            children: [
+              const Icon(Icons.delete_outline, size: 16),
+              const SizedBox(width: 8),
+              TomText(tomId: 'panels.deleteTabMenuItem', scope: _scope),
+            ],
+          ),
         ),
-      ));
+      );
     }
 
     if (items.isEmpty) return;
 
     showMenu<String>(
       context: context,
-      position: RelativeRect.fromLTRB(position.dx, position.dy, position.dx, position.dy),
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        position.dy,
+        position.dx,
+        position.dy,
+      ),
       items: items,
     ).then((value) {
       if (value == 'new_terminal') {
@@ -5164,8 +5248,9 @@ class _ViewEditorAdapter extends ForgeSurfaceEditor {
   final Uri _syntheticUri;
 
   _ViewEditorAdapter(this.view)
-      : _syntheticUri = Uri.parse(
-            'forge-view://${view.title.value.replaceAll(' ', '-').toLowerCase()}');
+    : _syntheticUri = Uri.parse(
+        'forge-view://${view.title.value.replaceAll(' ', '-').toLowerCase()}',
+      );
 
   @override
   ValueListenable<String> get title => view.title;
@@ -5275,8 +5360,7 @@ class _ResizeHandleState extends State<_ResizeHandle> {
             duration: ForgeAnimations.panelTransition,
             curve: ForgeAnimations.panelCurve,
             margin: EdgeInsets.symmetric(
-              horizontal:
-                  (widget.hitTarget - gripThickness) / 2,
+              horizontal: (widget.hitTarget - gripThickness) / 2,
             ),
             decoration: BoxDecoration(
               color: gripColor,
