@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Read-only by authorization: while `authorizationReadOnly` is true
+  `ForgeZetaOfficeEditor` holds the document read-only in ZetaOffice
+  (`TomZetaOfficeController.setReadOnly`), refuses save, undo and redo,
+  reports `capabilities.isReadOnly` and the title extension
+  `ZetaOffice, read-only`; a document with unsaved changes keeps them and
+  saves them once the grade ends. Tests `FZO-RO-1`, `FZO-RO-2`.
+
 ## 0.1.0
 
 - The ZetaOffice office adapter, moved out of `tom_forge_office_editors`

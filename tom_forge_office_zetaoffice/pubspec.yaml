@@ -7,7 +7,7 @@ description: >-
   opens an office file itself when the file-type default names it, with its
   host over the kit's files and notices. License: BSD-3-Clause.
 publish_to: none
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:

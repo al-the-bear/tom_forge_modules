@@ -161,13 +161,21 @@ scrolling keep working. These editors do:
   clicking keeps working fully (`OE-RO-12` keeps the plain click going through). The case needs a
   grade that starts while the document has unsaved changes (or a password or an unwritable file)
   and a document with form check boxes.
+- `ForgeZetaOfficeEditor`: it hands the grade to `TomZetaOfficeController.setReadOnly`. The
+  document is loaded read-only in ZetaOffice (an open one is loaded again in the page's memory,
+  its unsaved changes kept, and loaded for editing again when the grade ends; they are saved
+  then): LibreOffice refuses every edit and greys out its editing commands, *Edit Document* is
+  taken away (`LockEditDoc`), and the frame's dispatch interceptor refuses Replace and Replace
+  All, macros and LibreOffice's own save, so their menu entries are greyed out. Save, undo and
+  redo are refused, the title extension reads `ZetaOffice, read-only`. Copying, finding,
+  scrolling and zooming keep working. Checked against ZetaOffice 24.2.8 for Writer, Calc and
+  Impress by `tom_office_zetaoffice`'s integration test `ZO-IT-3`.
 
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `ForgeZetaOfficeEditor` | `tom_forge_office_zetaoffice` |
 | `ForgePdfEditor`, `ForgePdfJsEditor` | `tom_forge_pdf_pdfium`, `tom_forge_pdf_pdfjs` |
 | `PromptQueueEditor`, `PromptTrailEditor` | `tom_forge_agentic` |
 | a view shown in an editor tab (`_ViewEditorAdapter`) | `tom_forge_shell` |

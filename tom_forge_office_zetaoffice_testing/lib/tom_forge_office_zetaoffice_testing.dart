@@ -67,7 +67,10 @@ final forgeZetaOfficeTestUri = Uri.file(_testPath);
 /// ZetaOffice's history (a new edit ends the redo); `undo`, `redo` and
 /// `save` work as the bridge does, the save posting [text] through
 /// [serving]. The modified flag is false whenever undo or redo reaches the
-/// saved state, as ZetaOffice's own flag is.
+/// saved state, as ZetaOffice's own flag is. A page loaded read-only (the
+/// page address's `readOnly=1`, or `setReadOnly`) refuses typed text as
+/// LibreOffice does; switching loads the document again with its unsaved
+/// changes and without history.
 class ScriptedZetaOfficePage extends FakeZetaOfficeChannel {
   /// A page whose document holds [text].
   ScriptedZetaOfficePage(this.text, this.serving);
@@ -86,20 +89,34 @@ class ScriptedZetaOfficePage extends FakeZetaOfficeChannel {
   int? _savedDepth = 0;
 
   /// Whether the document differs from its saved state.
-  bool get modified => _savedDepth != _undo.length;
+  bool get modified => _carried || _savedDepth != _undo.length;
+
+  /// Whether the document is loaded read-only.
+  bool get readOnly => _readOnly;
+  bool _readOnly = false;
+
+  /// Unsaved changes carried into a document loaded again.
+  bool _carried = false;
 
   @override
   Future<void> load(Uri page) async {
     await super.load(page);
+    _readOnly = page.queryParameters['readOnly'] == '1';
     scheduleMicrotask(() {
       emit({'type': 'ready'});
-      emit({
-        'type': 'loaded',
-        'kind': 'text',
-        'product': 'ZetaOffice (scripted)',
-      });
-      _history();
+      _loaded(unsaved: false);
     });
+  }
+
+  void _loaded({required bool unsaved}) {
+    emit({
+      'type': 'loaded',
+      'kind': 'text',
+      'product': 'ZetaOffice (scripted)',
+      'readOnly': _readOnly,
+      'unsaved': unsaved,
+    });
+    _history();
   }
 
   @override
@@ -116,8 +133,17 @@ class ScriptedZetaOfficePage extends FakeZetaOfficeChannel {
         _undo.add(text);
         text = _redo.removeLast();
         _history();
+      case 'setReadOnly':
+        final unsaved = modified;
+        _readOnly = args.first == true;
+        _undo.clear();
+        _redo.clear();
+        _savedDepth = 0;
+        _carried = unsaved;
+        scheduleMicrotask(() => _loaded(unsaved: unsaved));
       case 'save':
         await serving.postSave(utf8.encode(text));
+        _carried = false;
         _savedDepth = _undo.length;
         emit({'type': 'saved', 'ok': true, 'copy': false});
         emit({'type': 'modified', 'value': false});
@@ -126,6 +152,7 @@ class ScriptedZetaOfficePage extends FakeZetaOfficeChannel {
 
   /// The user types [typed] into the page.
   void edit(String typed) {
+    if (_readOnly) return;
     // A new edit ends the redo; a saved state in it is gone for good.
     final saved = _savedDepth;
     if (saved != null && saved > _undo.length) _savedDepth = null;

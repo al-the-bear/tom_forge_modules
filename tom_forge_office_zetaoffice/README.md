@@ -51,6 +51,17 @@ the user confirms and kept in `~/Library/Caches/tom_office_editor/zetaoffice/`
   back (a failed save leaves the document dirty); an automatic save leaves
   it alone. Undo and redo go to the controller; `isActionEnabled` follows
   ZetaOffice's undo manager; `isDirty` is ZetaOffice's modified flag.
+- **Read-only by authorization.** While `authorizationReadOnly` is true (the
+  user's authorization grades the editor `read`) the editor hands it to
+  `TomZetaOfficeController.setReadOnly`: the document is loaded read-only in
+  ZetaOffice (LibreOffice refuses every edit and greys out its editing
+  commands, without *Edit Document*, Replace, macros or its own save), and
+  switched back when the grade ends. A document with unsaved changes keeps
+  them and saves them then. Save, undo and redo are refused and disabled
+  (the host greys them out under the not-permitted tooltip),
+  `capabilities.isReadOnly` is true and the title extension reads
+  `ZetaOffice, read-only`. Copying, finding, scrolling and zooming keep
+  working.
 - **One tab at a time.** ZetaOffice runs in one tab at a time (a second tab
   says so); a closed editor closes its page and content site and frees the
   slot.
@@ -101,6 +112,8 @@ testkit :test
 `test/zetaoffice_module_test.dart` (the module in a panel shell over a memory
 file system, scripted pages: the choice, the file-type default, save and
 undo routing, the split copy, reopening, availability),
+`test/read_only_test.dart` (the editor while `authorizationReadOnly` is set:
+loaded read-only, save refused, editable again; unsaved changes kept),
 `test/office_routes_together_test.dart` (both adapters in one shell as Forge
 wires them: Open With offers both, LibreOfficeKit first and the default; a
 default naming ZetaOffice; the missing-LibreOffice panel opening ZetaOffice,

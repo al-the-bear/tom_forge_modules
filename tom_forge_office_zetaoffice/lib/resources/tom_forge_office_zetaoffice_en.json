@@ -23,6 +23,11 @@
       "showDocumentButton": {
         "label": "Show the document"
       }
+    },
+    "title": {
+      "readOnlyText": {
+        "label": "ZetaOffice, read-only"
+      }
     }
   }
 }

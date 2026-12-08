@@ -181,7 +181,9 @@ class ForgeOfficeEditor extends ForgeEditor {
         }
       }
     }
-    _titleExtension.value = controller.isReadOnly ? 'read-only' : null;
+    _titleExtension.value = controller.isReadOnly
+        ? textScope.text('title.readOnlyText.label')
+        : null;
     if (!_states.isClosed) _states.add(null);
   }
 

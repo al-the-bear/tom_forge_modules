@@ -19,6 +19,15 @@ import 'forge_zetaoffice_trail.dart';
 /// Save, undo, redo and dirty go through the office editor's host contract
 /// (`TomOfficeEditorHost`), as the LibreOfficeKit adapter's do; ZetaOffice
 /// runs in one tab at a time.
+///
+/// While [authorizationReadOnly] is true (the user's authorization grades
+/// the editor `read`) the document is shown read-only in ZetaOffice
+/// ([TomZetaOfficeController.setReadOnly]): LibreOffice refuses every edit
+/// and greys out its editing commands, without *Edit Document*; save, undo
+/// and redo are refused here too, and the host greys them out under the
+/// not-permitted tooltip. Selecting, copying, finding, scrolling and zooming
+/// keep working. A document with unsaved changes is loaded read-only with
+/// them and saved once the grade ends.
 class ForgeZetaOfficeEditor extends ForgeEditor {
   /// An editor of [uri] over [host], with ZetaOffice's cached [files],
   /// served by [serving]. [channelForTesting] replaces the webview.
@@ -40,6 +49,8 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
     _title = ValueNotifier(host.name);
     host.onHistoryChanged = _changed;
     controller.addListener(_changed);
+    authorizationReadOnly.addListener(_authorizationChanged);
+    _authorizationChanged();
     unawaited(controller.prepare());
     forgeZetaOfficeTrail('zetaoffice editor for ${host.name} (${kind.name})');
   }
@@ -75,8 +86,23 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
   void _changed() {
     if (_closed) return;
     _dirty.value = controller.isDirty;
+    _titleExtension.value = controller.isReadOnly
+        ? textScope.text('title.readOnlyText.label')
+        : 'ZetaOffice';
     if (!_states.isClosed) _states.add(null);
   }
+
+  /// The grade changed: the document is held read-only or editable again.
+  void _authorizationChanged() {
+    if (_closed) return;
+    forgeZetaOfficeTrail(
+      'zetaoffice: authorization read-only ${authorizationReadOnly.value}',
+    );
+    controller.setReadOnly(authorizationReadOnly.value);
+    _changed();
+  }
+
+  bool get _readOnly => controller.isReadOnly;
 
   @override
   ValueListenable<String> get title => _title;
@@ -121,15 +147,22 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
 
   @override
   bool isActionEnabled(String actionId) => switch (actionId) {
-    StandardEditingActions.saveActionId => _open,
-    StandardEditingActions.undoActionId => _open && controller.canUndo,
-    StandardEditingActions.redoActionId => _open && controller.canRedo,
+    StandardEditingActions.saveActionId => _open && !_readOnly,
+    StandardEditingActions.undoActionId =>
+      _open && !_readOnly && controller.canUndo,
+    StandardEditingActions.redoActionId =>
+      _open && !_readOnly && controller.canRedo,
     _ => false,
   };
 
   @override
   bool executeAction(String actionId) {
     if (!supportedActionIds.contains(actionId)) return false;
+    // Every action of this editor changes or saves the document.
+    if (_readOnly) {
+      forgeZetaOfficeTrail('zetaoffice: $actionId refused (read-only)');
+      return false;
+    }
     forgeZetaOfficeTrail('zetaoffice: $actionId');
     try {
       switch (actionId) {
@@ -153,21 +186,22 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
   }
 
   @override
-  EditorCapabilities get capabilities => const EditorCapabilities(
+  EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: false,
     supportsUndoRedo: true,
     supportsClipboard: false,
     supportsLineEditing: false,
     supportsSelection: false,
+    isReadOnly: authorizationReadOnly.value || _readOnly,
   );
 
   @override
   EditorStateSnapshot get stateSnapshot => EditorStateSnapshot(
     hasSelection: false,
     hasContent: _open,
-    isEditable: _open,
-    canUndo: controller.canUndo,
-    canRedo: controller.canRedo,
+    isEditable: _open && !_readOnly,
+    canUndo: !_readOnly && controller.canUndo,
+    canRedo: !_readOnly && controller.canRedo,
     isTextMode: false,
   );
 
@@ -212,6 +246,7 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
     if (_closed) return;
     _closed = true;
     forgeZetaOfficeTrail('zetaoffice editor closed');
+    authorizationReadOnly.removeListener(_authorizationChanged);
     controller.removeListener(_changed);
     host.onHistoryChanged = null;
     await controller.close();

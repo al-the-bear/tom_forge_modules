@@ -79,6 +79,11 @@
       "packagesMessage": {
         "text": "@{..packageCountMessage.${count|plural}} to install"
       }
+    },
+    "title": {
+      "readOnlyText": {
+        "label": "read-only"
+      }
     }
   }
 }

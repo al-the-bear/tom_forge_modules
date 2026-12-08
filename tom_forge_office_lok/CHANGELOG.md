@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The title extension's `read-only` is read from the package's texts
+  (`title.readOnlyText.label`) instead of a literal in the code.
 - The editor honours `authorizationReadOnly`: while the user's authorization
   grades it `read` the document is held read-only through the controller's
   `setReadOnly` (loaded read-only in LibreOffice), keyboard input, undo,
