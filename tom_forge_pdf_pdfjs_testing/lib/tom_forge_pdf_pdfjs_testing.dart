@@ -118,9 +118,11 @@ ForgePdfJsHost forgePdfJsTestHost() => ForgePdfJsHost(
 );
 
 /// pdf.js's page as the fake webview channel plays it: it answers `open`
-/// with `loaded`, keeps a list of annotations with pdf.js's history (a new
-/// annotation ends the redo), and reports `history` and `modified` the way
-/// the bridge does.
+/// with `loaded`, keeps a list of annotations and form field values with
+/// pdf.js's history (a new edit ends the redo), reports `history` and
+/// `modified` the way the bridge does, and refuses annotation and form edits
+/// while the bridge's `setReadOnly` is on (a page loaded with `readonly=1`
+/// takes no annotation edit until it is loaded again).
 class ScriptedPdfJsPage extends FakePdfJsChannel {
   /// A page whose document holds [annotations].
   ScriptedPdfJsPage([List<String> annotations = const []])
@@ -128,6 +130,17 @@ class ScriptedPdfJsPage extends FakePdfJsChannel {
 
   /// The annotations, as their texts.
   final List<String> annotations;
+
+  /// The form fields' values by name.
+  final fields = <String, String>{};
+
+  /// Whether the bridge refuses edits (`setReadOnly`).
+  bool get readOnly => _readOnly;
+  bool _readOnly = false;
+
+  /// Whether the page was loaded with `readonly=1`: pdf.js's annotation
+  /// editor is off.
+  bool _editorOff = false;
 
   final _undo = <String>[];
   final _redo = <String>[];
@@ -141,6 +154,8 @@ class ScriptedPdfJsPage extends FakePdfJsChannel {
   @override
   Future<void> load(Uri page) async {
     await super.load(page);
+    _readOnly = false;
+    _editorOff = page.queryParameters['readonly'] == '1';
     scheduleMicrotask(() => send({'type': 'ready', 'mode': 'components'}));
   }
 
@@ -156,15 +171,17 @@ class ScriptedPdfJsPage extends FakePdfJsChannel {
         _redo.clear();
         send({'type': 'loaded', 'pageCount': 1, 'ms': 1});
         send({'type': 'textLayer', 'value': true});
+      case 'setReadOnly':
+        _readOnly = args.isNotEmpty && args.first == true;
       case 'undo':
-        if (_undo.isEmpty) return;
+        if (_readOnly || _undo.isEmpty) return;
         final a = annotations.removeLast();
         _redo.add(a);
         _undo.removeLast();
         _storage.remove(a);
         _history();
       case 'redo':
-        if (_redo.isEmpty) return;
+        if (_readOnly || _redo.isEmpty) return;
         final a = _redo.removeLast();
         annotations.add(a);
         _undo.add(a);
@@ -173,13 +190,28 @@ class ScriptedPdfJsPage extends FakePdfJsChannel {
     }
   }
 
-  /// The user adds an annotation with [text] in the page.
-  void add(String text) {
+  /// The user adds an annotation with [text] in the page; answers whether
+  /// the page took it (not while read-only).
+  bool add(String text) {
+    if (_readOnly || _editorOff) return false;
     annotations.add(text);
     _undo.add(text);
     _redo.clear();
     _storage.add(text);
     _history();
+    return true;
+  }
+
+  /// The user fills the form field [name] with [value] in the page;
+  /// answers whether the page took it (not while read-only: the bridge
+  /// refuses the click, key or text).
+  bool fill(String name, String value) {
+    if (_readOnly) return false;
+    fields[name] = value;
+    final edit = 'field:$name=$value';
+    _storage.add(edit);
+    _history();
+    return true;
   }
 
   /// The document was saved and reopened from the new file, as Forge does

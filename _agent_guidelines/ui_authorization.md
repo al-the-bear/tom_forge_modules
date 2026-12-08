@@ -170,13 +170,26 @@ scrolling keep working. These editors do:
   redo are refused, the title extension reads `ZetaOffice, read-only`. Copying, finding,
   scrolling and zooming keep working. Checked against ZetaOffice 24.2.8 for Writer, Calc and
   Impress by `tom_office_zetaoffice`'s integration test `ZO-IT-3`.
+- `ForgePdfEditor` and `ForgePdfJsEditor`: they hand the grade to their controllers'
+  `setReadOnly` (`TomPdfEditorController`, `TomPdfJsController`) with the not-permitted tooltip.
+  Annotations and form fields take no edit, save, undo and redo are refused, and the tool bar's
+  buttons that change the document are greyed out under the tooltip (PDFium: the tools, colours,
+  note editing, delete, undo and redo; pdf.js: the components toolbar's tools, undo and redo, and
+  pdf.js's own annotation tools in the `integrated` and `full` modes). Unsaved edits stay and are
+  saved once the grade ends; paging, zooming, finding, selecting and copying text keep working,
+  and *Save as copy* on the read-only bar stays (it writes a new file and changes nothing in the
+  document). pdf.js has no read-only state for an open document and leaves form fields editable
+  even when started read-only, so its bridge refuses the input itself (editors and tool buttons
+  take no pointer, form fields no click, key or inserted text, pdf.js's own undo, redo and delete
+  keys are dropped); checked against pdf.js 6.5.438 in each mode by `tom_pdf_pdfjs`'s integration
+  tests `PDFJS-MAC-RO-<mode>` (made read-only with an unsaved field value) and
+  `PDFJS-MAC-RO2-<mode>` (opened read-only).
 
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `ForgePdfEditor`, `ForgePdfJsEditor` | `tom_forge_pdf_pdfium`, `tom_forge_pdf_pdfjs` |
 | `PromptQueueEditor`, `PromptTrailEditor` | `tom_forge_agentic` |
 | a view shown in an editor tab (`_ViewEditorAdapter`) | `tom_forge_shell` |
 | `SpecDocumentEditor`, `PhaseOverviewEditor`, `PhaseSurfaceEditor`, `ConfigListEditor`, `ConfigObjectEditor` | `tom_specs_editor` |

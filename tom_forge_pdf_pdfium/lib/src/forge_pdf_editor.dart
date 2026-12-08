@@ -18,6 +18,15 @@ import 'forge_pdf_trail.dart';
 /// controller's (the annotation history's saved marker). It is written
 /// against the kit alone: any application that shows a [ForgeEditor] can
 /// host it.
+///
+/// While [authorizationReadOnly] is true (the user's authorization grades
+/// the editor `read`) the controller holds the document read-only as the
+/// host's request ([TomPdfEditorController.setReadOnly]): annotations and
+/// form fields take no edit, save, undo and redo are refused, the tool bar's
+/// tools, colours, note editing, delete, undo and redo are greyed out with
+/// the not-permitted tooltip ([forgeNotPermittedTooltip]) and [capabilities]
+/// report it. Paging, zooming, finding, selecting and copying text go on;
+/// unsaved edits stay and are saved once the grade ends.
 class ForgePdfEditor extends ForgeEditor implements ForgeFindTarget {
   /// An editor of [uri] over [host]; it opens the document at once.
   ForgePdfEditor({
@@ -28,8 +37,24 @@ class ForgePdfEditor extends ForgeEditor implements ForgeFindTarget {
     _title = ValueNotifier(host.name);
     host.onHistoryChanged = _changed;
     controller.addListener(_changed);
+    authorizationReadOnly.addListener(_authorizationChanged);
+    _authorizationChanged();
     unawaited(controller.open());
     forgePdfiumTrail('pdfium editor for ${host.name}');
+  }
+
+  /// The grade changed: the document is held read-only or editable again.
+  void _authorizationChanged() {
+    if (_closed) return;
+    final readOnly = authorizationReadOnly.value;
+    if (readOnly == controller.hostReadOnly) return;
+    forgePdfiumTrail('pdfium: authorization read-only $readOnly');
+    unawaited(
+      controller.setReadOnly(
+        readOnly,
+        tooltip: readOnly ? forgeNotPermittedTooltip() : null,
+      ),
+    );
   }
 
   @override
@@ -145,12 +170,13 @@ class ForgePdfEditor extends ForgeEditor implements ForgeFindTarget {
   }
 
   @override
-  EditorCapabilities get capabilities => const EditorCapabilities(
+  EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: false,
     supportsUndoRedo: true,
     supportsClipboard: true,
     supportsLineEditing: false,
     supportsSelection: true,
+    isReadOnly: authorizationReadOnly.value || controller.isReadOnly,
   );
 
   @override
@@ -243,6 +269,7 @@ class ForgePdfEditor extends ForgeEditor implements ForgeFindTarget {
     _closed = true;
     forgePdfiumTrail('pdfium editor closed');
     controller.removeListener(_changed);
+    authorizationReadOnly.removeListener(_authorizationChanged);
     host.onHistoryChanged = null;
     controller.dispose();
     await _states.close();

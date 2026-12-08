@@ -18,6 +18,16 @@ import 'forge_pdfjs_trail.dart';
 /// switched to `components` or `integrated` from the tab's actions (*pdf.js
 /// view: components / integrated / full*). Save, undo, redo and find go to
 /// the view's controller; history and dirty are pdf.js's own.
+///
+/// While [authorizationReadOnly] is true (the user's authorization grades
+/// the editor `read`) the controller holds the document read-only as the
+/// host's request ([TomPdfJsController.setReadOnly]): the page takes no
+/// annotation or form edit, save, undo and redo are refused, the tool bar's
+/// tools, undo and redo (and pdf.js's own annotation tools in the full and
+/// integrated modes) are greyed out with the not-permitted tooltip
+/// ([forgeNotPermittedTooltip]) and [capabilities] report it. Paging,
+/// zooming, finding, selecting and copying text go on; unsaved changes stay
+/// and are saved once the grade ends.
 class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
   /// An editor of [uri] over [host] in [mode]. [channelForTesting] replaces
   /// the webview; [testBaseUri] keeps the controller offline (widget tests
@@ -35,7 +45,28 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
     _title = ValueNotifier(host.name);
     host.onHistoryChanged = _changed;
     _controller = ValueNotifier(_make(mode));
+    authorizationReadOnly.addListener(_authorizationChanged);
     forgePdfJsTrail('pdf.js editor for ${host.name} (${mode.name})');
+  }
+
+  /// The grade changed: the document is held read-only or editable again.
+  void _authorizationChanged() {
+    if (_closed) return;
+    forgePdfJsTrail(
+      'pdf.js: authorization read-only ${authorizationReadOnly.value}',
+    );
+    _applyAuthorization(controller);
+  }
+
+  void _applyAuthorization(TomPdfJsController c) {
+    final readOnly = authorizationReadOnly.value;
+    if (readOnly == c.hostReadOnly) return;
+    unawaited(
+      c.setReadOnly(
+        readOnly,
+        tooltip: readOnly ? forgeNotPermittedTooltip() : null,
+      ),
+    );
   }
 
   /// The mode a new tab opens in: `full`, pdf.js's own viewer, with the
@@ -85,6 +116,8 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
       server: server,
       testBaseUri: testBaseUri,
     );
+    // A new mode's controller starts under the grade as it stands.
+    _applyAuthorization(c);
     c.addListener(_changed);
     return c;
   }
@@ -236,12 +269,13 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
   }
 
   @override
-  EditorCapabilities get capabilities => const EditorCapabilities(
+  EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: false,
     supportsUndoRedo: true,
     supportsClipboard: false,
     supportsLineEditing: false,
     supportsSelection: false,
+    isReadOnly: authorizationReadOnly.value || controller.isReadOnly,
   );
 
   @override
@@ -378,6 +412,7 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
     forgePdfJsTrail('pdf.js editor closed');
     final c = controller;
     c.removeListener(_changed);
+    authorizationReadOnly.removeListener(_authorizationChanged);
     host.onHistoryChanged = null;
     await c.close();
     c.dispose();

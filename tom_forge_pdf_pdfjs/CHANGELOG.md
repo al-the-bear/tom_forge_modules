@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `ForgePdfJsEditor` follows `authorizationReadOnly`, across a mode switch
+  too: the page takes no annotation or form edit, save, undo and redo are
+  refused, the toolbar's buttons that change the document (and pdf.js's own
+  annotation tools) are greyed out with `forgeNotPermittedTooltip()`,
+  `capabilities.isReadOnly` is true; finding and copying go on, unsaved
+  changes stay. Tests FPDFJS-RO-1, FPDFJS-RO-2.
+
 ## 0.1.0
 
 - `ForgePdfJsEditor` (the pdf.js view as a Forge editor), its host

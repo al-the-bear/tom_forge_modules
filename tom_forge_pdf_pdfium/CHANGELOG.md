@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `ForgePdfEditor` follows `authorizationReadOnly`: annotations and form
+  fields take no edit, save, undo and redo are refused, the tool bar's
+  buttons that change the document are greyed out with
+  `forgeNotPermittedTooltip()`, `capabilities.isReadOnly` is true; finding
+  and copying go on, unsaved edits stay. Tests FPDF-RO-1, FPDF-RO-2.
+
 ## 0.1.0
 
 - `ForgePdfEditor` (the PDFium editor as a Forge editor), its host

@@ -61,6 +61,17 @@ With* for PDFs with `pdf.handles(uri)`.
   `isActionEnabled` follows `canUndo` / `canRedo`; `isDirty` is the
   controller's (the annotation and form history's saved marker). History
   changes fire `onStateChanged`.
+- **Read-only by authorization.** While `authorizationReadOnly` is true
+  (the user's authorization grades the editor `read`) the controller holds
+  the document read-only as the host's request (`setReadOnly`): annotations
+  and form fields take no edit (a field being typed into is committed
+  first), save, undo and redo are refused, the tool bar's tools, colours,
+  note editing, delete, undo and redo are greyed out with
+  `forgeNotPermittedTooltip()`, and `capabilities.isReadOnly` is true. It
+  follows a change of the value while the document is open; paging,
+  zooming, finding, selecting and copying text go on, and unsaved edits stay,
+  saved once the grade ends. *Save as copy* on the read-only bar stays: it
+  writes a new file beside the document and changes nothing in it.
 - **Find and copy.** The editor is a `ForgeFindTarget`: Cmd+F inside the
   editor runs the application's Find action (`forgeFindActionId`), whose bar
   searches the document (match case, whole word, previous / next, the
@@ -119,6 +130,7 @@ The suites run in a bare kit (`ForgePdfTestKit`: a `DefaultKitApi` with an
 editor host that reports to the kit state), no shell:
 `test/pdfium_module_test.dart` (the module over a memory file system and the
 fake engine), `test/find_state_remote_test.dart` (find, kept view state, a
-file system without local paths), `test/narrow_test.dart` and
+file system without local paths), `test/narrow_test.dart`,
+`test/read_only_test.dart` (the authorization grade `read`) and
 `test/undo_conformance_test.dart`. The suite that runs the PDFium and pdf.js
 modules together is `tom_forge_pdf_pdfjs`'s.
