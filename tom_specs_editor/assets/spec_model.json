@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-08T07:41:14.748197Z",
+  "generatedAt": "2026-12-08T08:59:20.523173Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.15.0+53.440e9b23",
-  "classCount": 1290,
+  "modelVersionLabel": "1.16.0+53.440e9b23",
+  "classCount": 1294,
   "rootCount": 15,
-  "modelHash": "6736d2014eb39a54e44727c0518f787900df8d96305c8da5ea4f3c183da47c2c",
+  "modelHash": "648090d2d031ff7a009739eb4305bd460d43fe062a1fe210a0526e9cfdba7549",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -538,6 +538,9 @@
             ],
             "note": "CE-VA — given/when/then acceptance criteria realised as verification rules"
           }
+        },
+        {
+          "name": "TestFacet"
         }
       ],
       "fields": [
@@ -626,6 +629,13 @@
               "name": "status",
               "label": "Status (Draft, Ready, Passed, Failed, Blocked)",
               "hint": "Draft, Ready, Passed, Failed, or Blocked",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "origin",
+              "label": "Origin",
+              "hint": "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.",
               "type": "String",
               "required": false
             }
@@ -1962,6 +1972,9 @@
             ],
             "note": "the access-control chapter as a whole: users, identification, resource protection, authorization and the role matrix"
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -2061,6 +2074,21 @@
             }
           ],
           "type": "RoleMatrix"
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "doc": "The criteria and examples of what the call matrix cannot express.",
+          "serializationOrder": 6,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 6
+              }
+            }
+          ],
+          "type": "ExamplesAndCriteria"
         }
       ]
     },
@@ -29814,6 +29842,9 @@
             "heldHere": [],
             "relations": []
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -103465,6 +103496,9 @@
             ],
             "note": "CE-ER — the shared error-code vocabulary the Result envelope error arm carries. Also cross-referenced by CE-VA rule error codes and CE-TX error copy (one code, three consumers)."
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -103534,6 +103568,80 @@
               ]
             }
           ]
+        },
+        {
+          "name": "raisedBy",
+          "kind": "list",
+          "doc": "The operations that raise this code, each with the condition under\nwhich it does.",
+          "help": "Add one entry per operation that raises the code, with the condition.",
+          "sectionId": "ERRAIS-RAIS-LST",
+          "sectionIdPattern": "ERRAIS-RAIS-xxx",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "ERRAIS-RAIS-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "ERRAIS-RAIS-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per operation that raises the code, with the condition."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "elementType": "ErrorRaisedByEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "codeExamples",
+          "kind": "list",
+          "doc": "Worked examples of the code: the input and situation that produce it.",
+          "help": "Add one example per situation that produces the code.",
+          "sectionId": "FAEXM-CODE-LST",
+          "sectionIdPattern": "FAEXM-CODE-xxx",
+          "serializationOrder": 2,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "FAEXM-CODE-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "FAEXM-CODE-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one example per situation that produces the code."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 2
+              }
+            }
+          ],
+          "elementType": "FacetExampleEntry",
+          "elementIsComplex": true
         }
       ]
     },
@@ -104549,6 +104657,84 @@
               "hint": "Additional error handling notes",
               "type": "String",
               "required": false
+            }
+          ]
+        }
+      ]
+    },
+    "ErrorRaisedByEntry": {
+      "name": "ErrorRaisedByEntry",
+      "sectionId": "ERRAIS",
+      "doc": "ERRAIS An operation that raises an error code, and when (form).",
+      "standardReferences": {
+        "standards": [
+          "ISO/IEC 11179 — metadata registries / data element definitions"
+        ],
+        "connotation": "An operation that raises an error code, and the condition under which it does."
+      },
+      "annotations": [
+        {
+          "name": "StandardReferences",
+          "arguments": {
+            "standards": [
+              "ISO/IEC 11179 — metadata registries / data element definitions"
+            ],
+            "connotation": "An operation that raises an error code, and the condition under which it does."
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "ERRAIS"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.errorResult"
+            ],
+            "note": "CE-ER — which operation raises the code under which condition; the error arm of that operation's Result"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "operation",
+              "label": "Operation",
+              "hint": "Section id of the server operation (`SVOPE`) that raises the code",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "SVOPE.@sectionId"
+              ]
+            },
+            {
+              "name": "condition",
+              "label": "Condition",
+              "hint": "When the operation raises the code",
+              "type": "String",
+              "required": true
             }
           ]
         }
@@ -105795,6 +105981,183 @@
               "required": false
             }
           ]
+        }
+      ]
+    },
+    "ExamplesAndCriteria": {
+      "name": "ExamplesAndCriteria",
+      "sectionId": "EXACR",
+      "doc": "EXACR The examples and criteria of an item.\n\nTwo lists: the **criteria** (given, when, then) and the **examples**\n(scenario, input, expected outcome, kind). Together they state the item's\nbehaviour so a test can be derived from it without asking.",
+      "help": "State the behaviour as criteria (given, when, then) and examples (input, expected outcome). Write one criterion per testable condition and one example per case worth a test: the normal case, the refusals, the edge cases, the limits and the failures.",
+      "standardReferences": {
+        "standards": [
+          "ISO/IEC/IEEE 29148 §9 — acceptance criteria",
+          "ISO/IEC/IEEE 29119 — software testing",
+          "Specification by Example — key examples"
+        ],
+        "connotation": "The acceptance criteria and worked examples of one item, precise enough to derive its tests."
+      },
+      "annotations": [
+        {
+          "name": "StandardReferences",
+          "arguments": {
+            "standards": [
+              "ISO/IEC/IEEE 29148 §9 — acceptance criteria",
+              "ISO/IEC/IEEE 29119 — software testing",
+              "Specification by Example — key examples"
+            ],
+            "connotation": "The acceptance criteria and worked examples of one item, precise enough to derive its tests."
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "EXACR"
+          }
+        },
+        {
+          "name": "TestFacet"
+        },
+        {
+          "name": "ContentHelp",
+          "arguments": {
+            "guidance": "State the behaviour as criteria (given, when, then) and examples (input, expected outcome). Write one criterion per testable condition and one example per case worth a test: the normal case, the refusals, the edge cases, the limits and the failures."
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.container",
+            "note": "grouping node over the criteria and examples of one item; the entries below carry the routing"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "description",
+                "description": "What the criteria and examples cover, and what they leave to other items."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "description"
+        },
+        {
+          "name": "criteria",
+          "kind": "list",
+          "doc": "The criteria, one per testable condition.",
+          "help": "Add one criterion per testable condition.",
+          "sectionId": "FACRIT-CRIT-LST",
+          "sectionIdPattern": "FACRIT-CRIT-xxx",
+          "standardReferences": {
+            "standards": [
+              "ISO/IEC/IEEE 29148 §9 — acceptance criteria"
+            ],
+            "connotation": "The list of acceptance criteria of one item."
+          },
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "StandardReferences",
+              "arguments": {
+                "standards": [
+                  "ISO/IEC/IEEE 29148 §9 — acceptance criteria"
+                ],
+                "connotation": "The list of acceptance criteria of one item."
+              }
+            },
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "FACRIT-CRIT-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "FACRIT-CRIT-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one criterion per testable condition."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "elementType": "FacetCriterionEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "examples",
+          "kind": "list",
+          "doc": "The examples, one per case worth a test.",
+          "help": "Add one example per case worth a test: positive, negative, edge case, boundary, error.",
+          "sectionId": "FAEXM-EXAM-LST",
+          "sectionIdPattern": "FAEXM-EXAM-xxx",
+          "standardReferences": {
+            "standards": [
+              "Specification by Example — key examples"
+            ],
+            "connotation": "The list of worked examples of one item."
+          },
+          "serializationOrder": 2,
+          "annotations": [
+            {
+              "name": "StandardReferences",
+              "arguments": {
+                "standards": [
+                  "Specification by Example — key examples"
+                ],
+                "connotation": "The list of worked examples of one item."
+              }
+            },
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "FAEXM-EXAM-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "FAEXM-EXAM-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one example per case worth a test: positive, negative, edge case, boundary, error."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 2
+              }
+            }
+          ],
+          "elementType": "FacetExampleEntry",
+          "elementIsComplex": true
         }
       ]
     },
@@ -110481,6 +110844,9 @@
             ],
             "note": "One external interface = the integration boundary to a single external system: a cohesive grouping of operations to/from that system (CE-SU, codespecs_mapping.md §5.1/§8). Its individual operations carry serverApi/serverCall; the interface itself is the service-unit grouping."
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -112718,6 +113084,269 @@
           ],
           "elementType": "ExternalSystemContextEntry",
           "elementIsComplex": true
+        }
+      ]
+    },
+    "FacetCriterionEntry": {
+      "name": "FacetCriterionEntry",
+      "sectionId": "FACRIT",
+      "doc": "FACRIT An acceptance criterion of the facet (form).\n\nShaped like a requirement's acceptance criterion (`AcceptanceCriterionEntry`):\ngiven, when, then, with its verification method, test type, priority and\nstatus.",
+      "standardReferences": {
+        "standards": [
+          "ISO/IEC/IEEE 29148 §9 — acceptance criteria",
+          "Agile — acceptance criteria"
+        ],
+        "connotation": "A single acceptance criterion in Given-When-Then form, with its verification method, test type, priority, and status."
+      },
+      "annotations": [
+        {
+          "name": "StandardReferences",
+          "arguments": {
+            "standards": [
+              "ISO/IEC/IEEE 29148 §9 — acceptance criteria",
+              "Agile — acceptance criteria"
+            ],
+            "connotation": "A single acceptance criterion in Given-When-Then form, with its verification method, test type, priority, and status."
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FACRIT"
+          }
+        },
+        {
+          "name": "TestFacet"
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.validation"
+            ],
+            "note": "CE-VA — given/when/then acceptance criteria realised as verification rules"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "given",
+              "label": "Given (precondition/context)",
+              "hint": "Precondition or context that holds before the action",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "when",
+              "label": "When (action/trigger)",
+              "hint": "Action or trigger that occurs",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "then",
+              "label": "Then (expected outcome)",
+              "hint": "Expected outcome after the action",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "and",
+              "label": "And (additional outcomes)",
+              "hint": "Any additional expected outcomes",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "verificationMethod",
+              "label": "Verification Method (Manual, Automated, Inspection, Demo)",
+              "hint": "Manual, Automated, Inspection, or Demo",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "testType",
+              "label": "Test Type (Unit, Integration, System, Acceptance, UAT)",
+              "hint": "Unit, Integration, System, Acceptance, or UAT",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "priority",
+              "label": "Priority",
+              "hint": "Qualitative priority band.",
+              "type": "ImportanceBand",
+              "required": false,
+              "enumValues": [
+                "critical",
+                "high",
+                "medium",
+                "low"
+              ],
+              "enumValueDocs": {
+                "critical": "The top band: whatever this rates cannot be traded away, deferred or\nabsorbed. On a priority it blocks the release; on a severity it stops\nwork; on a criticality its loss stops the business function. If\neverything on a list is critical, the list has not been rated.",
+                "high": "Below [critical] but ahead of the ordinary queue: it is expected to be\ndealt with in the current cycle, and letting it slip is a decision\nsomebody has to make rather than a routine outcome.",
+                "medium": "The ordinary band, and the default when nobody has actually assessed the\nitem. A medium with no reasoning behind it is worth challenging — it is\nas often \"not looked at\" as it is \"genuinely middling\".",
+                "low": "The bottom band: worth recording, not worth planning around. Items here\nare done when they are cheap, and their omission needs no explanation."
+              }
+            },
+            {
+              "name": "status",
+              "label": "Status (Draft, Ready, Passed, Failed, Blocked)",
+              "hint": "Draft, Ready, Passed, Failed, or Blocked",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "concerns",
+              "label": "Concerns",
+              "hint": "On a screen: the section id of the screen state (`SCRST`) or action (`SCRAC`) the criterion is about; empty elsewhere.",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "origin",
+              "label": "Origin",
+              "hint": "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.",
+              "type": "String",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    "FacetExampleEntry": {
+      "name": "FacetExampleEntry",
+      "sectionId": "FAEXM",
+      "doc": "FAEXM A worked example of the facet (form).\n\nShaped like a business rule's example (`RuleExampleEntry`), generalised to\nevery item kind: the scenario, the input, the expected outcome and what the\nexample shows.",
+      "standardReferences": {
+        "standards": [
+          "Specification by Example — key examples",
+          "ISO/IEC/IEEE 29119-4 — test design techniques (equivalence partitions, boundary values)"
+        ],
+        "connotation": "A worked example: a scenario, its input and the expected outcome, and whether it shows the normal case, a refusal, an edge case, a boundary or an error."
+      },
+      "annotations": [
+        {
+          "name": "StandardReferences",
+          "arguments": {
+            "standards": [
+              "Specification by Example — key examples",
+              "ISO/IEC/IEEE 29119-4 — test design techniques (equivalence partitions, boundary values)"
+            ],
+            "connotation": "A worked example: a scenario, its input and the expected outcome, and whether it shows the normal case, a refusal, an edge case, a boundary or an error."
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FAEXM"
+          }
+        },
+        {
+          "name": "TestFacet"
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.validation"
+            ],
+            "note": "Example → validation test case (Phase 5 derivation)."
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "scenario",
+              "label": "Scenario",
+              "hint": "Description of the example scenario",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "input",
+              "label": "Input",
+              "hint": "Example input values",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "expectedOutcome",
+              "label": "Expected Outcome",
+              "hint": "Expected result",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "hint": "positive, negative, edgeCase, boundary or error",
+              "type": "ExampleKind",
+              "required": false,
+              "enumValues": [
+                "positive",
+                "negative",
+                "edgeCase",
+                "boundary",
+                "error"
+              ],
+              "enumValueDocs": {
+                "positive": "The intended behaviour for a valid input.",
+                "negative": "The behaviour for an input the item refuses.",
+                "edgeCase": "A rare but valid situation.",
+                "boundary": "A value at a limit, on either side.",
+                "error": "The behaviour when something fails."
+              }
+            },
+            {
+              "name": "origin",
+              "label": "Origin",
+              "hint": "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.",
+              "type": "String",
+              "required": false
+            }
+          ]
         }
       ]
     },
@@ -119795,6 +120424,9 @@
             "reason": "NoArtifactReason.container",
             "note": "grouping node over the facets of one functional requirement; the entries below carry the routing"
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -134726,6 +135358,9 @@
             ],
             "note": "CE-AC — a use case / interaction is a user-triggered action"
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -135626,6 +136261,21 @@
               "multiple": true
             }
           ]
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "doc": "The criteria of the main, alternative and exception flows, and their\nexamples.",
+          "serializationOrder": 14,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 14
+              }
+            }
+          ],
+          "type": "ExamplesAndCriteria"
         }
       ]
     },
@@ -138934,6 +139584,9 @@
           "arguments": {
             "id": "INTESC"
           }
+        },
+        {
+          "name": "TestFacet"
         }
       ],
       "fields": [
@@ -138991,6 +139644,13 @@
               "hint": "Whether the scenario is automated",
               "type": "bool",
               "required": false
+            },
+            {
+              "name": "origin",
+              "label": "Origin",
+              "hint": "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.",
+              "type": "String",
+              "required": false
             }
           ]
         }
@@ -139030,6 +139690,9 @@
             ],
             "note": "follow-up material under IntroductionAndScope in the SBP; reached here directly by a detail-document path"
           }
+        },
+        {
+          "name": "TestFacet"
         }
       ],
       "fields": [
@@ -174525,6 +175188,9 @@
             "reason": "NoArtifactReason.container",
             "note": "grouping node over the facets of one organizational requirement; the entries below carry the routing"
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -174918,6 +175584,21 @@
             }
           ],
           "type": "RequirementDependencies"
+        },
+        {
+          "name": "testCases",
+          "kind": "complex",
+          "doc": "The test cases that verify this requirement.",
+          "serializationOrder": 7,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 7
+              }
+            }
+          ],
+          "type": "RequirementTestCases"
         }
       ]
     },
@@ -211873,6 +212554,9 @@
             "reason": "NoArtifactReason.container",
             "note": "grouping node over the acceptance criteria of one requirement; the entries below carry the routing"
           }
+        },
+        {
+          "name": "TestFacet"
         }
       ],
       "fields": [
@@ -213065,6 +213749,9 @@
             ],
             "note": "follow-up material under QualityAndAcceptanceModel in the SBP; reached here directly by a detail-document path"
           }
+        },
+        {
+          "name": "TestFacet"
         }
       ],
       "fields": [
@@ -213106,6 +213793,13 @@
               "name": "preconditions",
               "label": "Preconditions",
               "hint": "Conditions that must hold before the test runs",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "origin",
+              "label": "Origin",
+              "hint": "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.",
               "type": "String",
               "required": false
             }
@@ -213345,6 +214039,9 @@
             "reason": "NoArtifactReason.container",
             "note": "grouping node over the test cases of one requirement; the entries below carry the routing"
           }
+        },
+        {
+          "name": "TestFacet"
         }
       ],
       "fields": [
@@ -222820,6 +223517,9 @@
               "CodeSpecPart.authorization"
             ]
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -222920,6 +223620,21 @@
               "required": false
             }
           ]
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "doc": "The criteria and examples of what the call matrix cannot express.",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "type": "ExamplesAndCriteria"
         }
       ]
     },
@@ -223047,6 +223762,9 @@
               "CodeSpecPart.authorization"
             ]
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -223099,6 +223817,21 @@
               "required": false
             }
           ]
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "doc": "The criteria and examples of what the call matrix cannot express.",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "type": "ExamplesAndCriteria"
         }
       ]
     },
@@ -223768,6 +224501,9 @@
               "CodeSpecPart.authorization"
             ]
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -223840,6 +224576,21 @@
               "required": false
             }
           ]
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "doc": "The criteria and examples of what the call matrix cannot express.",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "type": "ExamplesAndCriteria"
         }
       ]
     },
@@ -225164,6 +225915,9 @@
             ],
             "note": "Rule example → validation test case (Phase 5 derivation)."
           }
+        },
+        {
+          "name": "TestFacet"
         }
       ],
       "fields": [
@@ -225212,6 +225966,13 @@
               "name": "exampleType",
               "label": "Example Type",
               "hint": "Positive | Negative | EdgeCase | BoundaryCondition",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "origin",
+              "label": "Origin",
+              "hint": "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.",
               "type": "String",
               "required": false
             }
@@ -227443,6 +228204,9 @@
             ],
             "note": "CE-AC — an end-to-end scenario is a goal-directed sequence of actions"
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -228050,6 +228814,21 @@
               "required": false
             }
           ]
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "doc": "The criteria and examples of the scenario as structured lists; the\nvalidation section (`SCVA`) keeps the narrative.",
+          "serializationOrder": 8,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 8
+              }
+            }
+          ],
+          "type": "ExamplesAndCriteria"
         }
       ]
     },
@@ -232981,6 +233760,9 @@
             ],
             "note": "CE-LO + CE-NV — a screen is a routable, laid-out page."
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -233519,6 +234301,21 @@
           ],
           "elementType": "ScreenResponsiveRuleEntry",
           "elementIsComplex": true
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "doc": "The criteria and examples of the screen; a criterion may name one of\nthe screen's states or actions (`concerns`).",
+          "serializationOrder": 12,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 12
+              }
+            }
+          ],
+          "type": "ExamplesAndCriteria"
         }
       ]
     },
@@ -239201,6 +239998,9 @@
             "reason": "NoArtifactReason.container",
             "note": "grouping node over the facets of one security requirement; the entries below carry the routing"
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -239634,6 +240434,21 @@
             }
           ],
           "type": "RequirementTraceability"
+        },
+        {
+          "name": "testCases",
+          "kind": "complex",
+          "doc": "The test cases that verify this requirement.",
+          "serializationOrder": 9,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 9
+              }
+            }
+          ],
+          "type": "RequirementTestCases"
         }
       ]
     },
@@ -242355,6 +243170,9 @@
             ],
             "note": "CE-API — the application's own operation surface. Under the codespecs_mapping.md §7 contract the operation name is the sole identifier (no method, no path) and the response is always the CE-ER Result envelope, so only the name, the two typed shapes, the primary written entity, the CE-AZ requirement and the returnable error codes are authored. The request/response member shapes generate into the shared project; the operation itself into the server project (§4.2)."
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -242702,6 +243520,79 @@
               "required": false
             }
           ]
+        },
+        {
+          "name": "preconditions",
+          "kind": "content",
+          "doc": "What must hold before the operation is called: the caller's state, the\ndata that must exist, the conditions on the request.",
+          "help": "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request.",
+          "sectionId": "SVOPRE",
+          "serializationOrder": 6,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "SVOPRE"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "State what must hold before the operation is called: the caller's state, the data that must exist, the conditions on the request."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 6
+              }
+            }
+          ],
+          "contentType": "text"
+        },
+        {
+          "name": "postconditions",
+          "kind": "content",
+          "doc": "What holds after the operation succeeded: the data changed, the state\nreached, what the caller may rely on.",
+          "help": "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on.",
+          "sectionId": "SVOPOS",
+          "serializationOrder": 7,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "SVOPOS"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "State what holds after the operation succeeded: the data changed, the state reached, what the caller may rely on."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 7
+              }
+            }
+          ],
+          "contentType": "text"
+        },
+        {
+          "name": "examplesAndCriteria",
+          "kind": "complex",
+          "doc": "The examples and criteria that state this item's behaviour precisely\nenough to derive its tests.",
+          "serializationOrder": 8,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 8
+              }
+            }
+          ],
+          "type": "ExamplesAndCriteria"
         }
       ]
     },
@@ -277954,6 +278845,9 @@
             "reason": "NoArtifactReason.container",
             "note": "grouping node over the facets of one technical requirement; the entries below carry the routing"
           }
+        },
+        {
+          "name": "TestBasis"
         }
       ],
       "fields": [
@@ -278449,6 +279343,21 @@
             }
           ],
           "type": "RequirementTraceability"
+        },
+        {
+          "name": "testCases",
+          "kind": "complex",
+          "doc": "The test cases that verify this requirement.",
+          "serializationOrder": 9,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 9
+              }
+            }
+          ],
+          "type": "RequirementTestCases"
         }
       ]
     },
