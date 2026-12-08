@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-08T08:59:20.523173Z",
+  "generatedAt": "2026-12-08T10:00:20.399642Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.16.0+53.440e9b23",
-  "classCount": 1294,
+  "modelVersionLabel": "1.17.0+53.440e9b23",
+  "classCount": 1295,
   "rootCount": 15,
-  "modelHash": "648090d2d031ff7a009739eb4305bd460d43fe062a1fe210a0526e9cfdba7549",
+  "modelHash": "5e851ed42570100c2e71db0da9db737c97d0ad84ae0dee49850385a895e1e96a",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -62716,6 +62716,36 @@
             }
           ],
           "type": "CrossBoundaryErrorHandling"
+        },
+        {
+          "name": "sharedSections",
+          "kind": "list",
+          "doc": "The sections shared with other TomSpecs products.",
+          "sectionId": "SHSEC-SHAR-LST",
+          "sectionIdPattern": "SHSEC-SHAR-xxx",
+          "serializationOrder": 14,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "SHSEC-SHAR-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "SHSEC-SHAR-xxx"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 14
+              }
+            }
+          ],
+          "elementType": "SharedSectionEntry",
+          "elementIsComplex": true
         }
       ]
     },
@@ -249169,6 +249199,139 @@
         }
       ]
     },
+    "SharedSectionEntry": {
+      "name": "SharedSectionEntry",
+      "sectionId": "SHSEC",
+      "doc": "SHSEC One section shared with another TomSpecs product (form).\n\nTwo products that share an interface each hold it in their own\nspecification; the entry declares the two copies one interface. Values are\ncompared by stored section id (`tom_specs_model_rules.md` §9.7, shared\nsections between products). The register belongs to the specification and\nis copied with the documents into every new release folder.",
+      "detailedIn": "D07IntegrationInterfaceSpecification",
+      "standardReferences": {
+        "standards": [
+          "ISO/IEC/IEEE 42010 — architecture description: interfaces between systems"
+        ],
+        "connotation": "One interface section held in two products' specifications and declared one interface: our section, the partner's section, the relation, our role and the last agreed version."
+      },
+      "annotations": [
+        {
+          "name": "StandardReferences",
+          "arguments": {
+            "standards": [
+              "ISO/IEC/IEEE 42010 — architecture description: interfaces between systems"
+            ],
+            "connotation": "One interface section held in two products' specifications and declared one interface: our section, the partner's section, the relation, our role and the last agreed version."
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SHSEC"
+          }
+        },
+        {
+          "name": "DetailedIn",
+          "arguments": {
+            "documentClass": "D07IntegrationInterfaceSpecification"
+          }
+        },
+        {
+          "name": "SyncedWith",
+          "arguments": {
+            "document": "D07IntegrationInterfaceSpecification",
+            "detailOnly": [],
+            "heldHere": [],
+            "relations": []
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "the cross-product link the release tooling checks at a synchronization point; generates nothing"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "localSection",
+              "label": "Local Section",
+              "hint": "The document path of our section, usually an IIS interface entry or the Blueprint's external interface entry (`EIE`).",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "partnerProduct",
+              "label": "Partner Product",
+              "hint": "The partner product's id, as the PRM's providers name it.",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "partnerSection",
+              "label": "Partner Section",
+              "hint": "The document path of the section in the partner's specification.",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "relation",
+              "label": "Relation",
+              "hint": "equal (the default) or subset (our copy holds only the part we use).",
+              "type": "SharedSectionRelation",
+              "required": false,
+              "enumValues": [
+                "equal",
+                "subset"
+              ],
+              "enumValueDocs": {
+                "equal": "The two copies hold the same section.",
+                "subset": "Our copy holds only the part we use; an element only on our side is a\nfinding."
+              }
+            },
+            {
+              "name": "role",
+              "label": "Role",
+              "hint": "provider (we hold the interface) or consumer.",
+              "type": "SharedSectionRole",
+              "required": true,
+              "enumValues": [
+                "provider",
+                "consumer"
+              ],
+              "enumValueDocs": {
+                "provider": "We hold the interface; consumers declare a share with it.",
+                "consumer": "We use the partner's interface and declare the share with it."
+              }
+            },
+            {
+              "name": "agreedVersion",
+              "label": "Agreed Version",
+              "hint": "The release whose sync/<partner>/<section id>.agreed.tomspecs.yaml holds the last agreed state; empty before the first agreement.",
+              "type": "String",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
     "SignOffProcess": {
       "name": "SignOffProcess",
       "sectionId": "SIOFPR",
@@ -264391,6 +264554,52 @@
               "multiParagraph": true
             }
           ]
+        },
+        {
+          "name": "sharedSections",
+          "kind": "form",
+          "doc": "The shared sections the point covers: entries of the specification's\nshared sections register (`SHSEC`, in the integration interface\nspecification and its Blueprint).",
+          "sectionId": "SYNPOI-SHAR-REF",
+          "serializationOrder": 1,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "SYNPOI-SHAR-REF"
+              }
+            },
+            {
+              "name": "Reference",
+              "arguments": {
+                "description": "Shared Sections"
+              }
+            },
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 1
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "refs",
+              "label": "Shared Sections",
+              "hint": "Section ids of the shared section entries (`SHSEC`), comma-separated",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "SHSEC.@sectionId"
+              ],
+              "multiple": true
+            }
+          ]
         }
       ]
     },
@@ -264877,6 +265086,43 @@
             }
           ],
           "type": "CrossBoundaryErrorHandling"
+        },
+        {
+          "name": "sharedSections",
+          "kind": "list",
+          "doc": "The sections this specification shares with another TomSpecs product:\none interface held in both specifications, declared one interface\n(`tom_specs_model_rules.md` §9.7, shared sections between products).",
+          "help": "Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state.",
+          "sectionId": "SHSEC-SHAR-LST",
+          "sectionIdPattern": "SHSEC-SHAR-xxx",
+          "serializationOrder": 12,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "SHSEC-SHAR-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "SHSEC-SHAR-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per section shared with another TomSpecs product: our section, the partner product and its section, the relation, our role and the release whose agreed copy holds the last agreed state."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 12
+              }
+            }
+          ],
+          "elementType": "SharedSectionEntry",
+          "elementIsComplex": true
         }
       ]
     },
