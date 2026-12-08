@@ -131,11 +131,10 @@ void main() {
   });
 
   testWidgets('FOFF-RO-2: a document with unsaved changes when the grade '
-      'starts stays loaded, held by the guards: LibreOffice\'s dialogs are '
-      'closed, dragging the selected text is dropped, find opens the find '
-      'bar; afterwards dialogs and drags reach LibreOffice again', (
-    tester,
-  ) async {
+      'starts stays loaded, held by the guards and LibreOffice\'s view set '
+      'read-only: LibreOffice\'s dialogs are closed, dragging the selected '
+      'text is dropped, find opens the find bar; afterwards the view is '
+      'editable and dialogs and drags reach LibreOffice again', (tester) async {
     const down = OfficeMouseEventType.down;
     const move = OfficeMouseEventType.move;
     const up = OfficeMouseEventType.up;
@@ -154,6 +153,9 @@ void main() {
     await w.show(tester, editor);
     final helper = w.helpers.single;
     final c = editor.controller;
+    List<bool> viewReadOnly() => [
+      for (final m in helper.sentOf<OfficeViewReadOnly>()) m.readOnly,
+    ];
     void dragSelection() {
       c.mouse(down, 700, 150);
       c.mouse(move, 700, 3000);
@@ -170,6 +172,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(w.helpers, hasLength(1), reason: 'not reloaded: changes kept');
     expect(c.isGuardedReadOnly, isTrue);
+    expect(viewReadOnly(), [true]);
     expect(editor.titleExtension.value, 'read-only');
     expect(helper.sentOf<OfficeWindowClose>().single.windowId, 1);
     expect(c.windows, isEmpty);
@@ -197,6 +200,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(w.helpers, hasLength(1));
     expect(c.isGuardedReadOnly, isFalse);
+    expect(viewReadOnly(), [true, false]);
     expect(editor.titleExtension.value, isNull);
     dragSelection();
     expect(helper.sentOf<OfficeMouse>(), hasLength(mice + 3));

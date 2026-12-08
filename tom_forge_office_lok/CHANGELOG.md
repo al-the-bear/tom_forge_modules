@@ -10,7 +10,9 @@
   document is loaded for editing again (`test/read_only_test.dart`). A
   document with unsaved changes when the grade starts stays loaded, held by
   the controller's guards: LibreOffice's dialogs are closed, drags that could
-  move content are dropped, find opens the editor's find bar (FOFF-RO-2).
+  move content are dropped, find opens the editor's find bar, and
+  LibreOffice's view is set read-only (`viewReadOnly`) until the grade ends
+  (FOFF-RO-2).
 - The helper is named as looked for: the application's bundle, then
   `$TOM_BINARY_PATH` (`findHelper`), in the module's documentation and in the
   error when neither has it.

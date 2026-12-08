@@ -150,9 +150,13 @@ scrolling keep working. These editors do:
   drag that starts on the selection, a selected shape, a cell's fill handle or where LibreOffice's
   pointer is no text pointer is dropped (released in place it goes on as a click), and the
   context-menu entries and ribbon buttons that would change the document or open a dialog are
-  greyed out. What remains: a click on a form field or a content control's check box can still
-  toggle it, since a click cannot be told apart from the outside; such a change is never saved
-  while the grade lasts.
+  greyed out, and LibreOffice's view is set read-only too (`viewReadOnly`, LibreOfficeKit's
+  `setViewReadOnly`). What remains: a click on a form field or a content control's check box can
+  still toggle it. The guards let a plain click through (placing the cursor, following a link
+  and selecting a shape need it), and LibreOffice 26.8.3.1's read-only view refuses typed text
+  but not that click (`tom_office_host/_agent_guidelines/build.md`, "What setViewReadOnly
+  covers"). Such a change is never saved while the grade lasts; the tom_forge todo
+  `forgero7d_alhi-office-guarded-click-gap-after-view-read-only` decides how to close it.
 
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:

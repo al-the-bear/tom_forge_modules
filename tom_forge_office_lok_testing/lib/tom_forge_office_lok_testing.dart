@@ -45,7 +45,8 @@ export 'src/external_tools.dart';
 export 'src/install_fakes.dart';
 export 'src/office_lok_workspace.dart';
 // What the suites check the scripted helper was sent (opening, keys, mouse,
-// paste, save, commands, closing windows and the document) and what they
+// paste, save, commands, the view read-only, closing windows and the
+// document) and what they
 // make it send (a window opening).
 export 'package:tom_office_protocol/tom_office_protocol.dart'
     show
@@ -57,6 +58,7 @@ export 'package:tom_office_protocol/tom_office_protocol.dart'
         OfficePaste,
         OfficeSave,
         OfficeUno,
+        OfficeViewReadOnly,
         OfficeWindowClose,
         OfficeWindowOpened;
 

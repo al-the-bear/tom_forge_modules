@@ -119,8 +119,10 @@ shell
   kept) and is held by the controller's guards: its input is dropped,
   LibreOffice's dialogs are closed, a drag that could move content is
   dropped, the context menu and ribbon grey out what would change it, find
-  runs in the editor's own find bar, and it is never saved while the grade
-  lasts (`tom_office_editor`'s `isGuardedReadOnly`).
+  runs in the editor's own find bar, LibreOffice's view is set read-only
+  too (`setViewReadOnly`), and it is never saved while the grade lasts
+  (`tom_office_editor`'s `isGuardedReadOnly`). A click on a form field or a
+  content control's check box can still toggle it in memory.
 - **Clipboard.** Copy, cut and paste (text) are routed to the helper. Find
   is LibreOffice's own (Cmd+F opens its Find & Replace dialog; in a document
   held read-only with unsaved changes the editor's find bar instead); the
