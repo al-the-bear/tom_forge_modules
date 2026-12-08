@@ -44,10 +44,21 @@ import 'package:tom_office_protocol/tom_office_protocol.dart';
 export 'src/external_tools.dart';
 export 'src/install_fakes.dart';
 export 'src/office_lok_workspace.dart';
-// What the suites check the scripted helper was sent (opening, keys, paste,
-// save, commands, closing).
+// What the suites check the scripted helper was sent (opening, keys, mouse,
+// paste, save, commands, closing windows and the document) and what they
+// make it send (a window opening).
 export 'package:tom_office_protocol/tom_office_protocol.dart'
-    show OfficeClose, OfficeKey, OfficeOpen, OfficePaste, OfficeSave, OfficeUno;
+    show
+        OfficeClose,
+        OfficeKey,
+        OfficeMouse,
+        OfficeMouseEventType,
+        OfficeOpen,
+        OfficePaste,
+        OfficeSave,
+        OfficeUno,
+        OfficeWindowClose,
+        OfficeWindowOpened;
 
 /// The todo that decides the office routes' full conformance after the
 /// comparison.

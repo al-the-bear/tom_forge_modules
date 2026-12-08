@@ -86,7 +86,11 @@ class ForgeOfficePanelActions {
 /// request ([TomOfficeEditorController.setReadOnly]): it takes no edit, save,
 /// undo, redo, cut and paste are refused, the title extension reads
 /// `read-only` and [capabilities] report it. Selecting, copying, finding,
-/// scrolling and zooming keep working.
+/// scrolling and zooming keep working. A document with unsaved changes when
+/// the grade starts stays loaded and is held by the controller's guards
+/// ([TomOfficeEditorController.isGuardedReadOnly]: LibreOffice's dialogs
+/// closed, drags that could move content dropped, find in the editor's find
+/// bar).
 class ForgeOfficeEditor extends ForgeEditor {
   /// An editor of [uri] over [host]. It opens the document once [detected]
   /// completes (the module's detection of LibreOffice). [decoder] decodes

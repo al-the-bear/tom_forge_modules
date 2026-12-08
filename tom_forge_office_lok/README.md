@@ -115,10 +115,15 @@ shell
   `read-only` and `capabilities.isReadOnly` is true. Selecting, copying,
   finding, scrolling and zooming keep working. When the grade ends the
   document is loaded for editing again, on the part it showed. A document
-  with unsaved changes when the grade starts stays loaded with its input
-  dropped and is never saved while it lasts.
+  with unsaved changes when the grade starts stays loaded (its changes are
+  kept) and is held by the controller's guards: its input is dropped,
+  LibreOffice's dialogs are closed, a drag that could move content is
+  dropped, the context menu and ribbon grey out what would change it, find
+  runs in the editor's own find bar, and it is never saved while the grade
+  lasts (`tom_office_editor`'s `isGuardedReadOnly`).
 - **Clipboard.** Copy, cut and paste (text) are routed to the helper. Find
-  is LibreOffice's own (Cmd+F opens its Find & Replace dialog); the
+  is LibreOffice's own (Cmd+F opens its Find & Replace dialog; in a document
+  held read-only with unsaved changes the editor's find bar instead); the
   application's find bar is not offered.
 - **Kept view state.** `saveState` keeps the part shown (sheet or slide;
   `{route: lok, part}`) and `restoreState` returns a reopened tab there once

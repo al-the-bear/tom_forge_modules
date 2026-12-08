@@ -6,6 +6,7 @@
 /// grade ends the document is loaded for editing again.
 library;
 
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
@@ -126,6 +127,85 @@ void main() {
     await tester.pumpAndSettle();
     expect(editable.saves, 1);
     expect(await w.text('/docs/a.docx'), 'doc typed');
+    await w.close(tester);
+  });
+
+  testWidgets('FOFF-RO-2: a document with unsaved changes when the grade '
+      'starts stays loaded, held by the guards: LibreOffice\'s dialogs are '
+      'closed, dragging the selected text is dropped, find opens the find '
+      'bar; afterwards dialogs and drags reach LibreOffice again', (
+    tester,
+  ) async {
+    const down = OfficeMouseEventType.down;
+    const move = OfficeMouseEventType.move;
+    const up = OfficeMouseEventType.up;
+    OfficeWindowOpened dialog(int id) => OfficeWindowOpened(
+      windowId: id,
+      kind: 'dialog',
+      title: 'Find and Replace',
+      width: 400,
+      height: 200,
+    );
+
+    final w = ForgeOfficeLokWorkspace();
+    final a = await w.add('/docs/a.docx', 'original');
+    w.module.openUri(a);
+    final editor = w.editorOf(a)! as ForgeOfficeEditor;
+    await w.show(tester, editor);
+    final helper = w.helpers.single;
+    final c = editor.controller;
+    void dragSelection() {
+      c.mouse(down, 700, 150);
+      c.mouse(move, 700, 3000);
+      c.mouse(up, 700, 3000);
+    }
+
+    c.commitText(' typed');
+    helper.emit(dialog(1));
+    await tester.pumpAndSettle();
+    expect(c.isDirty, isTrue);
+    expect(c.windows, hasLength(1));
+
+    editor.authorizationReadOnly.value = true;
+    await tester.pumpAndSettle();
+    expect(w.helpers, hasLength(1), reason: 'not reloaded: changes kept');
+    expect(c.isGuardedReadOnly, isTrue);
+    expect(editor.titleExtension.value, 'read-only');
+    expect(helper.sentOf<OfficeWindowClose>().single.windowId, 1);
+    expect(c.windows, isEmpty);
+
+    // Dragging the selected text would move it: dropped.
+    helper.callback('TEXT_SELECTION', '0, 0, 1440, 300');
+    await tester.pump();
+    final mice = helper.sentOf<OfficeMouse>().length;
+    dragSelection();
+    expect(helper.sentOf<OfficeMouse>(), hasLength(mice));
+
+    // Find opens the editor's find bar, not Find & Replace.
+    c.find();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('office-find-bar')), findsOneWidget);
+    expect(
+      helper.sentOf<OfficeUno>().map((u) => u.command),
+      isNot(contains('.uno:SearchDialog')),
+    );
+    c.closeFindBar();
+    expect(helper.text, 'doc typed', reason: 'the document is as it was');
+
+    // The grade ends: the same document, dialogs and drags reach it again.
+    editor.authorizationReadOnly.value = false;
+    await tester.pumpAndSettle();
+    expect(w.helpers, hasLength(1));
+    expect(c.isGuardedReadOnly, isFalse);
+    expect(editor.titleExtension.value, isNull);
+    dragSelection();
+    expect(helper.sentOf<OfficeMouse>(), hasLength(mice + 3));
+    helper.emit(dialog(2));
+    await tester.pumpAndSettle();
+    expect(helper.sentOf<OfficeWindowClose>(), hasLength(1));
+    expect(c.windows.single.id, 2);
+    // The notice that the dialogs were closed times out.
+    await tester.pump(const Duration(seconds: 5));
     await w.close(tester);
   });
 }

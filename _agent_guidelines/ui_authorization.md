@@ -144,8 +144,15 @@ scrolling keep working. These editors do:
   controller's own read-only state: a document without unsaved changes is loaded read-only in
   LibreOffice (and loaded for editing again when the grade ends), keyboard input, undo, redo,
   cut, paste and save are refused, the title extension reads `read-only`. A document with
-  unsaved changes stays loaded with its input dropped; LibreOffice's own dialogs and dragging
-  text could still change it in memory, never saved.
+  unsaved changes stays loaded writable in LibreOffice and is held by the controller's guards
+  (`isGuardedReadOnly`): besides its input, LibreOffice's dialogs and lists are closed and take
+  no input, the commands that open one are refused, find runs in the editor's own find bar, a
+  drag that starts on the selection, a selected shape, a cell's fill handle or where LibreOffice's
+  pointer is no text pointer is dropped (released in place it goes on as a click), and the
+  context-menu entries and ribbon buttons that would change the document or open a dialog are
+  greyed out. What remains: a click on a form field or a content control's check box can still
+  toggle it, since a click cannot be told apart from the outside; such a change is never saved
+  while the grade lasts.
 
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
