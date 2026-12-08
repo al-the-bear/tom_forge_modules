@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-08T10:00:20.399642Z",
+  "generatedAt": "2026-12-08T11:46:02.028144Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.17.0+53.440e9b23",
-  "classCount": 1295,
+  "modelVersionLabel": "1.18.0+53.440e9b23",
+  "classCount": 1296,
   "rootCount": 15,
-  "modelHash": "5e851ed42570100c2e71db0da9db737c97d0ad84ae0dee49850385a895e1e96a",
+  "modelHash": "cb11d292231948abf34ba46f194edd571c03d7e6baf3bd13ec7c9c594cb27e5b",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -81393,7 +81393,14 @@
             {
               "name": "dependencies",
               "label": "Dependencies (what must be done before this can be addressed)",
-              "hint": "What must be done before this can be addressed",
+              "hint": "What must be done before this can be addressed that is no dependency change of a release; those go in dependencyChanges",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "dependencyChanges",
+              "label": "Dependency Changes",
+              "hint": "The dependency changes of a release document this item waits for, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)",
               "type": "String",
               "required": false
             },
@@ -82753,6 +82760,43 @@
             }
           ],
           "elementType": "SwitchedOffFeature",
+          "elementIsComplex": true
+        },
+        {
+          "name": "featureStatus",
+          "kind": "list",
+          "doc": "Where each feature of the release stands in its delivery.",
+          "help": "Add one entry per Blueprint feature this release works on: the feature and its delivery status.",
+          "sectionId": "FEDLST-FEAT-LST",
+          "sectionIdPattern": "FEDLST-FEAT-xxx",
+          "serializationOrder": 3,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "FEDLST-FEAT-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "FEDLST-FEAT-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per Blueprint feature this release works on: the feature and its delivery status."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 3
+              }
+            }
+          ],
+          "elementType": "FeatureDeliveryStatus",
           "elementIsComplex": true
         }
       ]
@@ -113467,6 +113511,67 @@
         }
       ]
     },
+    "FeatureDeliveryStatus": {
+      "name": "FeatureDeliveryStatus",
+      "sectionId": "FEDLST",
+      "doc": "A feature's delivery status in this release (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "where one feature stands in this release's delivery"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "FEDLST"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "feature",
+              "label": "Feature",
+              "hint": "The Blueprint feature (FPE-…).",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "FPE.@sectionId"
+              ]
+            },
+            {
+              "name": "status",
+              "label": "Delivery Status",
+              "hint": "Backlog / Planned / InDevelopment / InTest / Delivered",
+              "type": "String",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
     "FeatureDependencies": {
       "name": "FeatureDependencies",
       "sectionId": "FEDE",
@@ -115622,7 +115727,14 @@
             {
               "name": "externalDependencies",
               "label": "External Dependencies",
-              "hint": "External systems, APIs, vendors, or approvals",
+              "hint": "External systems, APIs, vendors, or approvals that are no dependency change of a release; those go in dependencyChanges",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "dependencyChanges",
+              "label": "Dependency Changes",
+              "hint": "The dependency changes of a release document this feature needs, comma-separated, each `<prm path>#DEP-<n>` (the release document's path and the entry's key in its dependency changes)",
               "type": "String",
               "required": false
             },
@@ -115845,7 +115957,8 @@
               "label": "Delivery Status",
               "hint": "Backlog / Planned / InDevelopment / InTest / Delivered",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "what a release delivers belongs to its release document: the feature's status is in the PRM's delivery record (DLR, featureStatus); tomspecs :spec-prm-migrate moves it"
             },
             {
               "name": "confidenceLevel",
@@ -115878,7 +115991,8 @@
               "label": "Change History",
               "hint": "Brief log of priority/stage changes",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "history is not kept in the specification: it is in the release change reports and git; tomspecs :spec-prm-migrate lists the value and clears it"
             }
           ]
         }
@@ -205460,6 +205574,13 @@
               "hint": "The git tag, once released.",
               "type": "String",
               "required": false
+            },
+            {
+              "name": "nextReview",
+              "label": "Next Plan Review",
+              "hint": "ISO 8601 date of the next formal review of the release plan.",
+              "type": "String",
+              "required": false
             }
           ]
         },
@@ -253787,13 +253908,13 @@
           "name": "featureScope",
           "kind": "section",
           "doc": "Feature Scope narrative.",
-          "help": "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness.",
+          "help": "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness. What a particular release delivers belongs in that release's document (PRM), not here.",
           "serializationOrder": 11,
           "annotations": [
             {
               "name": "ContentHelp",
               "arguments": {
-                "guidance": "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness."
+                "guidance": "Detailed feature scope for this stage: what is included and explicitly excluded, minimum viable scope, dependencies on prior stages, features deferred to future stages, acceptance criteria for scope completeness. What a particular release delivers belongs in that release's document (PRM), not here."
               }
             },
             {
@@ -255782,56 +255903,64 @@
               "label": "Baseline Version",
               "hint": "Version identifier of the current baseline plan, e.g. v2.1",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"
             },
             {
               "name": "baselineApprovalDate",
               "label": "Baseline Approval Date",
               "hint": "Date the current baseline was formally approved, e.g. 2026-03-15",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"
             },
             {
               "name": "baselineApprovedBy",
               "label": "Baseline Approved By",
               "hint": "Name or role of the person/board who approved the baseline",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"
             },
             {
               "name": "plannedStartDate",
               "label": "Planned Start Date",
               "hint": "Overall programme start date from baseline, e.g. 2026-04-01",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "the planned start belongs to the release it plans: the release document's release part (PRM, REL plannedStart); tomspecs :spec-prm-migrate moves it"
             },
             {
               "name": "plannedEndDate",
               "label": "Planned End Date",
               "hint": "Overall programme end date from baseline, e.g. 2027-09-30",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "the planned end belongs to the release it plans: the release document's release part (PRM, REL plannedRelease); tomspecs :spec-prm-migrate moves it"
             },
             {
               "name": "lastPlanRevisionDate",
               "label": "Last Plan Revision Date",
               "hint": "Date the staging plan was last revised, e.g. 2026-06-01",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"
             },
             {
               "name": "revisionCount",
               "label": "Revision Count",
               "hint": "Number of baseline revisions since initial approval",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "a plan baseline belongs to the release it plans: it is a revision entry of the release document (PRM, revisionHistory); tomspecs :spec-prm-migrate moves it"
             },
             {
               "name": "nextScheduledReview",
               "label": "Next Scheduled Review",
               "hint": "Date of the next formal plan review, e.g. 2026-07-15",
               "type": "String",
-              "required": false
+              "required": false,
+              "deprecated": "the next plan review belongs to the release it plans: the release document's release part (PRM, REL nextReview); tomspecs :spec-prm-migrate moves it"
             }
           ]
         },
