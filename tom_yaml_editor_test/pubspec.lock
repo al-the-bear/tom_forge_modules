@@ -403,10 +403,10 @@ packages:
     dependency: transitive
     description:
       name: tom_todo_model
-      sha256: "7c4f72631e1f915c4dd3f1baac970cb440d24a92b18575e0bc7cc4820c4eaa7c"
+      sha256: f13c583e619e7ce40e55fdcd5446b6615241c379197e5785f1ababc8f29dc0f9
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.0"
+    version: "7.0.0"
   tom_ui_controls:
     dependency: transitive
     description:
