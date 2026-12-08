@@ -584,7 +584,7 @@ packages:
       path: "../../core/tom_resource_testing"
       relative: true
     source: path
-    version: "0.7.0"
+    version: "0.7.1"
   tom_text_highlight:
     dependency: transitive
     description:
