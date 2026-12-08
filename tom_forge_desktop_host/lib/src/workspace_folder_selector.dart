@@ -68,7 +68,7 @@ class _WorkspaceFolderSelectorState extends State<WorkspaceFolderSelector> {
 
     try {
       final result = await FilePicker.getDirectoryPath(
-        dialogTitle: textScope.text('workspace.folderPickerDialog.title'),
+        dialogTitle: textScope.text('workspace.folderSelectionDialog.title'),
         initialDirectory: _pathController.text.isNotEmpty
             ? _pathController.text
             : null,
@@ -268,7 +268,7 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
 
     try {
       final result = await FilePicker.getDirectoryPath(
-        dialogTitle: textScope.text('workspace.folderPickerDialog.title'),
+        dialogTitle: textScope.text('workspace.folderSelectionDialog.title'),
       );
 
       if (result != null && mounted) {

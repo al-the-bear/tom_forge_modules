@@ -1489,7 +1489,7 @@
   },
   "tom_forge_desktop_host": {
     "workspace": {
-      "folderPickerDialog": {
+      "folderSelectionDialog": {
         "title": "Select Workspace Folder"
       }
     },

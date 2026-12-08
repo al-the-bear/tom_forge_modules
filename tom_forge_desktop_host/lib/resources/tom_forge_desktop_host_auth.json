@@ -1,7 +1,7 @@
 {
   "tom_forge_desktop_host": {
     "workspace": {
-      "folderPickerDialog": {}
+      "folderSelectionDialog": {}
     },
     "workspaceDialog": {
       "folderField": {},

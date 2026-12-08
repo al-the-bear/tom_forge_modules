@@ -606,7 +606,7 @@
     "tom_terminal_view": {},
     "tom_forge_desktop_host": {
       "workspace": {
-        "folderPickerDialog": {}
+        "folderSelectionDialog": {}
       },
       "workspaceDialog": {
         "folderField": {},
