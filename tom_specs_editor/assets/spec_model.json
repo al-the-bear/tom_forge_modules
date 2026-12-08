@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-08T12:48:53.349931Z",
+  "generatedAt": "2026-12-08T19:41:16.046181Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.18.0+54.16cac8ef",
+  "modelVersionLabel": "1.19.0+55.c7d46405",
   "classCount": 1296,
   "rootCount": 15,
-  "modelHash": "cb11d292231948abf34ba46f194edd571c03d7e6baf3bd13ec7c9c594cb27e5b",
+  "modelHash": "234e523ec93e12731a700859751c61ac0be164db99ea36ebff91e1858ddff36a",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -83351,7 +83351,7 @@
                 "type": "Embedded",
                 "description": "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.",
                 "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
-                "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+                "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json",
                 "shape": "list",
                 "itemKey": "id"
               }
@@ -83366,7 +83366,7 @@
           "contentType": "Embedded",
           "embedded": {
             "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
-            "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+            "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.1/dependency-change.schema.json",
             "shape": "list",
             "itemKey": "id"
           }
