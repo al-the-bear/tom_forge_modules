@@ -563,7 +563,7 @@ packages:
       path: "../../core/tom_flutter_ui"
       relative: true
     source: path
-    version: "1.13.0"
+    version: "1.14.0"
   tom_forge_core:
     dependency: "direct main"
     description:
