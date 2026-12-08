@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-07T19:02:57.945337Z",
+  "generatedAt": "2026-12-08T07:41:14.748197Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.14.0+52.6d1f01b5",
-  "classCount": 1289,
+  "modelVersionLabel": "1.15.0+53.440e9b23",
+  "classCount": 1290,
   "rootCount": 15,
-  "modelHash": "cdd255cbc3d1f16a126b967e957e87625fb12a4104f063d1fc09c96af7e4e7ce",
+  "modelHash": "6736d2014eb39a54e44727c0518f787900df8d96305c8da5ea4f3c183da47c2c",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -65059,9 +65059,9 @@
           "elementIsComplex": true
         },
         {
-          "name": "impactSet",
+          "name": "dependencyChanges",
           "kind": "complex",
-          "doc": "The impact set of the change set.",
+          "doc": "The changes this release needs from its providers, as todos.",
           "serializationOrder": 8,
           "annotations": [
             {
@@ -65071,18 +65071,33 @@
               }
             }
           ],
-          "type": "ImpactSetReference"
+          "type": "DependencyChanges"
         },
         {
-          "name": "deliveryRecord",
+          "name": "impactSet",
           "kind": "complex",
-          "doc": "What the release delivered, written at the release.",
+          "doc": "The impact set of the change set.",
           "serializationOrder": 9,
           "annotations": [
             {
               "name": "SerializationOrder",
               "arguments": {
                 "order": 9
+              }
+            }
+          ],
+          "type": "ImpactSetReference"
+        },
+        {
+          "name": "deliveryRecord",
+          "kind": "complex",
+          "doc": "What the release delivered, written at the release.",
+          "serializationOrder": 10,
+          "annotations": [
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 10
               }
             }
           ],
@@ -83196,6 +83211,60 @@
             }
           ],
           "type": "IntegrationHealthSummary"
+        }
+      ]
+    },
+    "DependencyChanges": {
+      "name": "DependencyChanges",
+      "sectionId": "DEPCH",
+      "doc": "DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by, change items, the generated\ntodos). One entry is addressed `DEPCH#DEP-<n>`. The value is written\ncanonically through the runtimes' `setEmbedded` (SOM §11.3).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "what the release needs from its providers, filed as their todos"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DEPCH"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "content",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "ContentType",
+              "arguments": {
+                "type": "Embedded",
+                "description": "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.",
+                "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+                "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+                "shape": "list",
+                "itemKey": "id"
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "contentType": "Embedded",
+          "embedded": {
+            "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
+            "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.0/dependency-change.schema.json",
+            "shape": "list",
+            "itemKey": "id"
+          }
         }
       ]
     },
