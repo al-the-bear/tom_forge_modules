@@ -122,7 +122,9 @@ shell
   runs in the editor's own find bar, LibreOffice's view is set read-only
   too (`setViewReadOnly`), and it is never saved while the grade lasts
   (`tom_office_editor`'s `isGuardedReadOnly`). A click on a form field or a
-  content control's check box can still toggle it in memory.
+  content control's check box can still toggle it in memory (accepted, so
+  that clicking keeps working fully; such a change is saved once the grade
+  ends).
 - **Clipboard.** Copy, cut and paste (text) are routed to the helper. Find
   is LibreOffice's own (Cmd+F opens its Find & Replace dialog; in a document
   held read-only with unsaved changes the editor's find bar instead); the

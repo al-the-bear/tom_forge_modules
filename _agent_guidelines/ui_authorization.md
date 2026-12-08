@@ -155,8 +155,12 @@ scrolling keep working. These editors do:
   still toggle it. The guards let a plain click through (placing the cursor, following a link
   and selecting a shape need it), and LibreOffice 26.8.3.1's read-only view refuses typed text
   but not that click (`tom_office_host/_agent_guidelines/build.md`, "What setViewReadOnly
-  covers"). Such a change is never saved while the grade lasts; the tom_forge todo
-  `forgero7d_alhi-office-guarded-click-gap-after-view-read-only` decides how to close it.
+  covers"). Such a change is never saved while the grade lasts, but it is saved once the grade
+  ends. This gap is accepted: the tom_forge todo
+  `forgero7d_alhi-office-guarded-click-gap-after-view-read-only` decided to leave it, so that
+  clicking keeps working fully (`OE-RO-12` keeps the plain click going through). The case needs a
+  grade that starts while the document has unsaved changes (or a password or an unwritable file)
+  and a document with form check boxes.
 
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
