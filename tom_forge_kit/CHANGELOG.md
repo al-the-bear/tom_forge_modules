@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `forgeEditorBody(editor, build, grade:)`: a surface editor's body as
+  `forgeGradedBody` of its grade, narrowed to `read` while the editor's
+  `authorizationReadOnly` is set and rebuilt when that changes.
 - `ForgeEditor.ownEditingActionIds`: an editor names its own actions that
   change its document; `forgeEditorRefuses` refuses them like the standard
   changing actions while the editor is read-only by authorization, so the

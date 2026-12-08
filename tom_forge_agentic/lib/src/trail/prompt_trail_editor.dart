@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_agentic_ui/tom_agentic_ui.dart';
 
-
 /// Hosts the [PromptTrailView] as a Forge **middle-panel** editor (§5 Col 3).
 ///
 /// Like [PromptQueueEditor], the trail is a persistent tool surface rather than
@@ -16,8 +15,8 @@ class PromptTrailEditor extends ForgeSurfaceEditor {
   /// Its texts are read and it is graded (`editors.promptTrailEditor`) in [textScope]:
   /// its module's, else the scope it is constructed in.
   PromptTrailEditor({required this.controller, ForgeTextScope? textScope})
-      : textScope = textScope ?? ForgeTextScope(),
-        _titleExtension = ValueNotifier<String?>(null) {
+    : textScope = textScope ?? ForgeTextScope(),
+      _titleExtension = ValueNotifier<String?>(null) {
     _title = ValueNotifier<String>(
       this.textScope.text('editors.promptTrailEditor.title'),
     );
@@ -45,19 +44,16 @@ class PromptTrailEditor extends ForgeSurfaceEditor {
   ValueListenable<String?> get titleExtension => _titleExtension;
 
   @override
-  Widget buildMain(BuildContext context) => forgeGradedBody(
-        context,
-        textScope.auth('editors.promptTrailEditor'),
-        // The hosted view does not narrow by a grade itself: an editor the
-        // user may only read takes no input.
-        (context) => IgnorePointer(
-          ignoring: !ForgeAuthGrade.narrow(
-            context,
-            TomAuthState.full,
-          ).isInteractive,
-          child: PromptTrailView(controller: controller),
-        ),
-      );
+  Widget buildMain(BuildContext context) => forgeEditorBody(
+    this,
+    grade: textScope.auth('editors.promptTrailEditor'),
+    // The trail view has no control that changes the trail (its pairs
+    // are written by the send coordinator only): below a grade the user
+    // may only read (his grade of the editor, or authorizationReadOnly)
+    // it stays as it is, so the pairs scroll and an exchange still opens
+    // with its selectable request and answer.
+    (context) => PromptTrailView(controller: controller),
+  );
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);

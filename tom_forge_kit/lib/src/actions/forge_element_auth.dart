@@ -228,6 +228,26 @@ Widget forgeGradedBody(
   );
 }
 
+/// The body of [editor] as the user may see it: [forgeGradedBody] of
+/// [grade] (the editor's own, when it grades itself), narrowed to `read`
+/// while [ForgeEditor.authorizationReadOnly] is set and rebuilt when that
+/// changes. A surface editor, which has no document of text for the host's
+/// refusal of the standard editing actions to protect, draws through it;
+/// what its body draws narrows its own grade by the [ForgeAuthGrade] above
+/// it ([ForgeAuthGrade.narrow]).
+Widget forgeEditorBody(
+  ForgeEditor editor,
+  Widget Function(BuildContext context) build, {
+  TomAuthState grade = TomAuthState.full,
+}) => ValueListenableBuilder<bool>(
+  valueListenable: editor.authorizationReadOnly,
+  builder: (context, readOnly, _) => forgeGradedBody(
+    context,
+    readOnly ? grade.narrow(TomAuthState.read) : grade,
+    build,
+  ),
+);
+
 // ---------------------------------------------------------------------------
 // Editors
 // ---------------------------------------------------------------------------

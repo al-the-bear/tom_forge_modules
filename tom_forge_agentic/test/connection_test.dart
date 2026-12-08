@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
@@ -76,7 +75,7 @@ void main() {
     });
 
     testWidgets('none hides the chat view, disabled shows an editor '
-        'inactive, read shows an editor without input', (tester) async {
+        'inactive, read shows an editor below read', (tester) async {
       await withAuthGrades(
         const {
           '$_scope.views.chatView': TomAuthState.none,
@@ -101,19 +100,12 @@ void main() {
           expect(find.byType(PromptQueueView), findsNothing);
 
           await pump(module.trailEditor.buildMain);
+          // Read: the trail is shown and still opens an exchange to read
+          // (read_only_test.dart); what it draws narrows by `read`.
           expect(find.byType(PromptTrailView), findsOneWidget);
           expect(
-            tester
-                .widget<IgnorePointer>(
-                  find
-                      .ancestor(
-                        of: find.byType(PromptTrailView),
-                        matching: find.byType(IgnorePointer),
-                      )
-                      .first,
-                )
-                .ignoring,
-            isTrue,
+            ForgeAuthGrade.of(tester.element(find.byType(PromptTrailView))),
+            TomAuthState.read,
           );
         },
       );

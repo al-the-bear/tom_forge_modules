@@ -184,14 +184,28 @@ scrolling keep working. These editors do:
   keys are dropped); checked against pdf.js 6.5.438 in each mode by `tom_pdf_pdfjs`'s integration
   tests `PDFJS-MAC-RO-<mode>` (made read-only with an unsaved field value) and
   `PDFJS-MAC-RO2-<mode>` (opened read-only).
+- The surface editors, which have no document of text for the host's refusal to protect, draw
+  their body through `forgeEditorBody` (`tom_forge_kit`): below
+  `ForgeAuthGrade(grade: TomAuthState.read)` while `authorizationReadOnly` is set (narrowing
+  their own grade, when they grade themselves), rebuilt when it changes, and what they draw
+  narrows its own grade by it (`ForgeAuthGrade.narrow`).
+  - `PromptQueueEditor` (`tom_forge_agentic`): the queue's items stay shown and scroll; Send
+    next, Retry, Move up, Move down and Remove are greyed out under the not-permitted tooltip
+    and do nothing (`PromptQueueView`'s `readOnly` and `readOnlyTooltip`). The queue view has
+    no control that adds or edits an item; prompts are added from the chat view's composer,
+    which is graded as a view.
+  - `PromptTrailEditor` (`tom_forge_agentic`): the trail has no control that changes it (its
+    pairs are written by the send coordinator), so it stays as it is: the pairs are shown and
+    scroll, and a pair still opens its exchange with selectable request and answer.
+  - A view shown in an editor tab (`ForgeViewEditorAdapter`, `tom_forge_shell`): the view is
+    drawn through `forgeViewBody`, so its own grade applies as in a panel, and below `read`
+    while the tab is read-only by authorization.
 
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `PromptQueueEditor`, `PromptTrailEditor` | `tom_forge_agentic` |
-| a view shown in an editor tab (`_ViewEditorAdapter`) | `tom_forge_shell` |
 | `SpecDocumentEditor`, `PhaseOverviewEditor`, `PhaseSurfaceEditor`, `ConfigListEditor`, `ConfigObjectEditor` | `tom_specs_editor` |
 | `ForgeWebworkEditor` (`ForgeWebworkSectionEditor`) | `tom_webwork_forge` (Webwork) |
 

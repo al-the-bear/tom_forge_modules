@@ -38,7 +38,11 @@ package under, its package name: `forgeInScope('tom_forge_agentic', ...)`).
 (`views.chatView`, graded wherever a host draws it through `forgeViewBody`)
 and the two editors (`editors.promptQueueEditor`,
 `editors.promptTrailEditor`, which grade their own body through
-`forgeGradedBody`); under a read grade they take no input. Everything else
+`forgeEditorBody`, which narrows that grade to read while the editor's
+`authorizationReadOnly` is set). Under a read grade the queue's items stay
+shown while sending, retrying, reordering and removing are greyed out under
+the not-permitted tooltip; the trail, which has no control that changes it,
+still opens an exchange to read and copy. Everything else
 on screen is drawn by `tom_agentic_ui`, whose texts are its own; agent
 answers are runtime content.
 

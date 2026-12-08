@@ -38,6 +38,7 @@ import 'forge_panel_visible_width.dart';
 import 'forge_panel_widget.dart';
 import 'forge_shortcut_menu_popup.dart';
 import 'forge_status_bar_widget.dart';
+import 'forge_view_editor_adapter.dart';
 
 /// Root shell layout widget.
 ///
@@ -1607,7 +1608,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     // Close view-wrapping adapters from the middle panel.
     final middlePanels = _layout.middlePanels.value;
     for (final panel in middlePanels) {
-      final viewAdapters = panel.whereType<_ViewEditorAdapter>().toList();
+      final viewAdapters = panel.whereType<ForgeViewEditorAdapter>().toList();
       for (final adapter in viewAdapters) {
         _layout.closeEditor(adapter);
       }
@@ -4721,7 +4722,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
 
       case SectionDragData sectionData:
         // Wrap the view as an editor for the middle panel.
-        final adapter = _ViewEditorAdapter(sectionData.section);
+        final adapter = ForgeViewEditorAdapter(sectionData.section);
         switch (position) {
           case DropPosition.center:
             _layout.moveComponent(adapter, panelIndex);
@@ -4737,7 +4738,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       case PanelTabDragData panelTabData:
         // Wrap each section as an editor adapter for the middle panel.
         for (final section in panelTabData.sections) {
-          final adapter = _ViewEditorAdapter(section);
+          final adapter = ForgeViewEditorAdapter(section);
           switch (position) {
             case DropPosition.center:
               _layout.moveComponent(adapter, panelIndex);
@@ -4854,10 +4855,10 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     if (tabIndex < 0 || tabIndex >= targetTabs.length) return;
 
     // Convert the editor to a ForgeView for the accordion section.
-    // If it's a _ViewEditorAdapter wrapping a ForgeView, unwrap it.
+    // If it's a ForgeViewEditorAdapter wrapping a ForgeView, unwrap it.
     final ForgeView section;
-    if (data.editor is _ViewEditorAdapter) {
-      section = (data.editor as _ViewEditorAdapter).view;
+    if (data.editor is ForgeViewEditorAdapter) {
+      section = (data.editor as ForgeViewEditorAdapter).view;
     } else {
       section = _EditorViewAdapter(data.editor);
     }
@@ -4971,7 +4972,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     if (section is _EditorViewAdapter) {
       editor = section.editor;
     } else {
-      editor = _ViewEditorAdapter(section);
+      editor = ForgeViewEditorAdapter(section);
     }
     _layout.moveComponent(editor, panelIndex);
     // Remove the section from its source side/bottom panel.
@@ -5239,37 +5240,6 @@ class _EditorViewAdapter extends ForgeView {
   List<ForgeAction> get actions => editor.actions;
   @override
   List<ForgeAction> get headerActions => editor.headerActions;
-}
-
-/// Wraps a [ForgeView] as a surface so it can appear as a tab in the middle
-/// (editor) panel: it holds no document.
-class _ViewEditorAdapter extends ForgeSurfaceEditor {
-  final ForgeView view;
-  final Uri _syntheticUri;
-
-  _ViewEditorAdapter(this.view)
-    : _syntheticUri = Uri.parse(
-        'forge-view://${view.title.value.replaceAll(' ', '-').toLowerCase()}',
-      );
-
-  @override
-  ValueListenable<String> get title => view.title;
-  @override
-  ValueListenable<String?> get titleExtension => view.titleExtension;
-  @override
-  IconData get icon => view.icon;
-  @override
-  ForgeComponentSizeHints get sizeHints => view.sizeHints;
-  @override
-  Widget buildMain(BuildContext context) => view.buildMain(context);
-  @override
-  Widget buildCopy(BuildContext context) => view.buildCopy(context);
-  @override
-  List<ForgeAction> get actions => view.actions;
-  @override
-  List<ForgeAction> get headerActions => view.headerActions;
-  @override
-  Uri get uri => _syntheticUri;
 }
 
 class _CommandPaletteIntent extends Intent {

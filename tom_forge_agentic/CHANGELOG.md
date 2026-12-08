@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Read-only by authorization**: `PromptQueueEditor` and
+  `PromptTrailEditor` draw their body through `forgeEditorBody`, so they
+  follow `authorizationReadOnly` too. A read grade no longer blocks every
+  pointer: the queue's items stay shown while Send next, Retry, Move up,
+  Move down and Remove are greyed out under the not-permitted tooltip and do
+  nothing; the trail still scrolls and opens an exchange to read and copy.
 - **Texts and authorization in the package's resource files**
   (`lib/resources/tom_forge_agentic_en.json`, `_auth.json`): the module's
   name and the view's and editors' titles, read in the module's scope

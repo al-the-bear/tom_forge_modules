@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_agentic_ui/tom_agentic_ui.dart';
 
-
 /// Hosts the [PromptQueueView] as a Forge **middle-panel** editor (§5 Col 2).
 ///
 /// The shell's layout only places [ForgeEditor]s in the middle splits (side and
@@ -17,8 +16,8 @@ class PromptQueueEditor extends ForgeSurfaceEditor {
   /// Its texts are read and it is graded (`editors.promptQueueEditor`) in [textScope]:
   /// its module's, else the scope it is constructed in.
   PromptQueueEditor({required this.controller, ForgeTextScope? textScope})
-      : textScope = textScope ?? ForgeTextScope(),
-        _titleExtension = ValueNotifier<String?>(null) {
+    : textScope = textScope ?? ForgeTextScope(),
+      _titleExtension = ValueNotifier<String?>(null) {
     _title = ValueNotifier<String>(
       this.textScope.text('editors.promptQueueEditor.title'),
     );
@@ -46,19 +45,25 @@ class PromptQueueEditor extends ForgeSurfaceEditor {
   ValueListenable<String?> get titleExtension => _titleExtension;
 
   @override
-  Widget buildMain(BuildContext context) => forgeGradedBody(
+  Widget buildMain(BuildContext context) => forgeEditorBody(
+    this,
+    grade: textScope.auth('editors.promptQueueEditor'),
+    // Below a grade the user may only read (his grade of the editor, or
+    // authorizationReadOnly), the queue's items stay shown and scroll;
+    // sending, retrying, reordering and removing are greyed out under
+    // the not-permitted tooltip and do nothing.
+    (context) {
+      final readOnly = !ForgeAuthGrade.narrow(
         context,
-        textScope.auth('editors.promptQueueEditor'),
-        // The hosted view does not narrow by a grade itself: an editor the
-        // user may only read takes no input.
-        (context) => IgnorePointer(
-          ignoring: !ForgeAuthGrade.narrow(
-            context,
-            TomAuthState.full,
-          ).isInteractive,
-          child: PromptQueueView(controller: controller),
-        ),
+        TomAuthState.full,
+      ).isInteractive;
+      return PromptQueueView(
+        controller: controller,
+        readOnly: readOnly,
+        readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
       );
+    },
+  );
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);
