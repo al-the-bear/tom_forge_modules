@@ -463,8 +463,8 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
     String rawOriginal,
     String editableContent,
   ) async {
-    // A plugin's preview offers its edit always; a read-only editor opens
-    // no editor for it.
+    // A read-only editor hands plugins no edit callback; this guards a
+    // callback taken before the editor became read-only.
     if (widget.settings.readOnly) return;
     final newContent = await plugin.openEditor(
       context,
@@ -1537,27 +1537,34 @@ class _CodeBlockBuilder extends MarkdownElementBuilder {
         final preview = plugin.buildPreview(
           code,
           theme,
-          onEdit: () {
-            // Determine the raw original content for replacement.
-            String rawOriginal;
-            final preprocessor = plugin.preprocessor;
-            if (preprocessor != null) {
-              final prefix = preprocessor.tagPrefix;
-              final expectedStart = '$prefix-';
-              final indexStr = blockLanguage.startsWith(expectedStart)
-                  ? blockLanguage.substring(expectedStart.length)
-                  : null;
-              final idx = indexStr != null ? int.tryParse(indexStr) : null;
-              final list = contentMap[prefix];
-              rawOriginal = (idx != null && list != null && idx < list.length)
-                  ? list[idx]
-                  : code;
-            } else {
-              // Native fenced block — construct the search string.
-              rawOriginal = '```$blockLanguage\n$code\n```';
-            }
-            onPluginEdit(plugin, rawOriginal, code);
-          },
+          // A read-only editor offers no edit through a plugin: the preview
+          // draws no edit affordance without a callback.
+          onEdit: settings.readOnly
+              ? null
+              : () {
+                  // Determine the raw original content for replacement.
+                  String rawOriginal;
+                  final preprocessor = plugin.preprocessor;
+                  if (preprocessor != null) {
+                    final prefix = preprocessor.tagPrefix;
+                    final expectedStart = '$prefix-';
+                    final indexStr = blockLanguage.startsWith(expectedStart)
+                        ? blockLanguage.substring(expectedStart.length)
+                        : null;
+                    final idx = indexStr != null
+                        ? int.tryParse(indexStr)
+                        : null;
+                    final list = contentMap[prefix];
+                    rawOriginal =
+                        (idx != null && list != null && idx < list.length)
+                        ? list[idx]
+                        : code;
+                  } else {
+                    // Native fenced block — construct the search string.
+                    rawOriginal = '```$blockLanguage\n$code\n```';
+                  }
+                  onPluginEdit(plugin, rawOriginal, code);
+                },
         );
         if (preview != null) return preview;
       }

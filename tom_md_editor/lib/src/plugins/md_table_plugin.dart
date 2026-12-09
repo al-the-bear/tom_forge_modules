@@ -45,7 +45,7 @@ class MdTablePlugin extends MdContentPlugin {
   Widget? buildPreview(
     String content,
     MdBasicTheme theme, {
-    required VoidCallback onEdit,
+    VoidCallback? onEdit,
   }) {
     return _TablePreviewWidget(
       tableMarkdown: content,
@@ -82,12 +82,14 @@ class _TablePreviewWidget extends StatefulWidget {
   const _TablePreviewWidget({
     required this.tableMarkdown,
     required this.theme,
-    required this.onEdit,
+    this.onEdit,
   });
 
   final String tableMarkdown;
   final MdBasicTheme theme;
-  final VoidCallback onEdit;
+  /// Opens the editor; `null` while the editor is read-only, when no edit
+  /// button is drawn.
+  final VoidCallback? onEdit;
 
   @override
   State<_TablePreviewWidget> createState() => _TablePreviewWidgetState();
@@ -150,7 +152,7 @@ class _TablePreviewWidgetState extends State<_TablePreviewWidget> {
               }),
             ),
           ),
-          if (_hovering)
+          if (_hovering && widget.onEdit != null)
             Positioned(
               top: 4,
               right: 4,

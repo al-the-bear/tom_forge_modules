@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+* **Breaking:** `MdContentPlugin.buildPreview` takes `VoidCallback? onEdit` (was
+  `required VoidCallback onEdit`). The preview panel passes `null` while the
+  editor is read-only (`MdEditorSettings.readOnly`, also read-only by
+  authorization), and a plugin then draws no edit affordance: the table
+  preview shows no edit button.
 * `MdEditor.readOnlyTooltip` (and `MdEditorToolbar.readOnlyTooltip`,
   `MdRawTextEditor.readOnlyTooltip`): while read-only, the buttons that change
   the document are shown greyed out with this tooltip instead of hidden.

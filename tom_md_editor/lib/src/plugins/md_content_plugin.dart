@@ -65,7 +65,8 @@ class MdPreprocessor {
 ///
 ///   @override
 ///   Widget? buildPreview(String content, MdBasicTheme theme,
-///       {required VoidCallback onEdit}) {
+///       {VoidCallback? onEdit}) {
+///     // No edit affordance while the editor is read-only (onEdit null).
 ///     return MyDiagramWidget(source: content, onEdit: onEdit);
 ///   }
 ///
@@ -116,11 +117,14 @@ abstract class MdContentPlugin {
   /// Build the preview widget for this content.
   ///
   /// Return `null` to fall through to the default code block rendering.
-  /// The [onEdit] callback should be wired to trigger [openEditor].
+  /// The [onEdit] callback triggers [openEditor]; it is `null` while the
+  /// editor is read-only (`MdEditorSettings.readOnly`, also an editor made
+  /// read-only by authorization), and the preview then draws no edit
+  /// affordance at all.
   Widget? buildPreview(
     String content,
     MdBasicTheme theme, {
-    required VoidCallback onEdit,
+    VoidCallback? onEdit,
   });
 
   /// Open the editor dialog.

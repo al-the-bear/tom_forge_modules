@@ -34,7 +34,7 @@ class MdCodePlugin extends MdContentPlugin {
   Widget? buildPreview(
     String content,
     MdBasicTheme theme, {
-    required VoidCallback onEdit,
+    VoidCallback? onEdit,
   }) {
     return null;
   }

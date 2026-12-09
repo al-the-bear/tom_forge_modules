@@ -759,7 +759,7 @@ abstract class MdContentPlugin {
   bool matchesLanguage(String language);
 
   /// Build the preview widget. Return null to fall through to default rendering.
-  Widget? buildPreview(String content, MdBasicTheme theme, {required VoidCallback onEdit});
+  Widget? buildPreview(String content, MdBasicTheme theme, {VoidCallback? onEdit});
 
   /// Open the editor dialog. Returns edited content, or null if cancelled.
   Future<String?> openEditor(BuildContext context, String currentContent, MdEditorTheme theme);
@@ -774,7 +774,7 @@ abstract class MdContentPlugin {
 | Step | Method | Description |
 |------|--------|-------------|
 | 1. Detection | `preprocessor` or `matchesLanguage()` | Find the right plugin for content |
-| 2. Rendering | `buildPreview()` | Render preview widget with hover edit button |
+| 2. Rendering | `buildPreview()` | Render preview widget with hover edit button; `onEdit` is `null` while the editor is read-only (`MdEditorSettings.readOnly`), and the preview then draws no edit affordance |
 | 3. Editing | `openEditor()` | Open overlay editor, return edited content |
 | 4. Wrapping | `wrapForMarkdown()` | Convert back to markdown syntax |
 | 5. Insertion | `insertTemplate` | Template for inserting new content via context menu |
@@ -890,7 +890,7 @@ class PlantUmlPlugin extends MdContentPlugin {
   @override String get insertTemplate => '```plantuml\n@startuml\nAlice -> Bob\n@enduml\n```';
 
   @override
-  Widget? buildPreview(String content, MdBasicTheme theme, {required VoidCallback onEdit}) {
+  Widget? buildPreview(String content, MdBasicTheme theme, {VoidCallback? onEdit}) {
     return PlantUmlPreview(source: content, onEdit: onEdit);
   }
 
@@ -937,7 +937,7 @@ class AlertBoxPlugin extends MdContentPlugin {
   );
 
   @override
-  Widget? buildPreview(String content, MdBasicTheme theme, {required VoidCallback onEdit}) {
+  Widget? buildPreview(String content, MdBasicTheme theme, {VoidCallback? onEdit}) {
     final lines = content.split('\n');
     final type = lines.first;
     final text = lines.skip(1).join('\n');
@@ -1181,7 +1181,7 @@ abstract class MdContentPlugin {
   List<String> get languages;
   MdPreprocessor? get preprocessor;
   bool matchesLanguage(String language);
-  Widget? buildPreview(String content, MdBasicTheme theme, {required VoidCallback onEdit});
+  Widget? buildPreview(String content, MdBasicTheme theme, {VoidCallback? onEdit});
   Future<String?> openEditor(BuildContext context, String currentContent, MdEditorTheme theme);
   String wrapForMarkdown(String content);
 }

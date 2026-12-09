@@ -95,7 +95,7 @@ class MdMermaidPlugin extends MdContentPlugin {
   Widget? buildPreview(
     String content,
     MdBasicTheme theme, {
-    required VoidCallback onEdit,
+    VoidCallback? onEdit,
   }) {
     return _MermaidPreviewWidget(
       code: content,
@@ -168,12 +168,14 @@ class _MermaidPreviewWidget extends StatefulWidget {
   const _MermaidPreviewWidget({
     required this.code,
     required this.theme,
-    required this.onEdit,
+    this.onEdit,
   });
 
   final String code;
   final MdBasicTheme theme;
-  final VoidCallback onEdit;
+  /// Opens the editor; `null` while the editor is read-only, when no edit
+  /// button is drawn.
+  final VoidCallback? onEdit;
 
   @override
   State<_MermaidPreviewWidget> createState() => _MermaidPreviewWidgetState();
@@ -222,7 +224,7 @@ class _MermaidPreviewWidgetState extends State<_MermaidPreviewWidget> {
               ],
             ),
           ),
-          if (_hovering)
+          if (_hovering && widget.onEdit != null)
             Positioned(
               top: 4,
               right: 4,
