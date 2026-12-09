@@ -1,5 +1,13 @@
 {
   "tom_md_http": {
+    "load": {
+      "failedMessage": {
+        "text": "HTTP load failed with status ${status}"
+      },
+      "unreachableMessage": {
+        "text": "HTTP load failed: the server could not be reached"
+      }
+    },
     "save": {
       "failedMessage": {
         "text": "HTTP save failed with status ${status}"

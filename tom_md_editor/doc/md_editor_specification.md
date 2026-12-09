@@ -2094,6 +2094,11 @@ class MdEditorEventHandlers {
   
   /// When document is loaded/reloaded.
   final MdEventCallback<DocumentLoadedEvent>? onLoaded;
+
+  /// When the provider's load failed: the content stays as it was and
+  /// nothing is saved to that provider until a load from it succeeds.
+  /// Without it, `loadFromProvider` rethrows the failure.
+  final MdEventCallback<DocumentLoadFailedEvent>? onLoadFailed;
 }
 ```
 

@@ -15,11 +15,15 @@ MdEditor(
 );
 ```
 
-- **Open** sends `GET <url>` and shows the body; on a status other than 200,
-  or a network error, it logs the reason and shows an empty document.
+- **Open** sends `GET <url>` and shows the body. A 404 opens an empty
+  document, which the first save creates. Any other status, or a server
+  that cannot be reached, throws `HttpException`: `MdEditor` keeps what it
+  showed, reports the failure through `onLoadFailed` and saves nothing to
+  the provider until a load succeeds, so a failed load never overwrites the
+  server's document.
 - **Save** sends `PUT <url>` with the Markdown as the body
-  (`Content-Type: text/markdown`); a failed save throws `HttpException`,
-  which carries the text the user is shown (`text`, a `ForgeText` of this
+  (`Content-Type: text/markdown`); a failed save throws `HttpException`.
+- An `HttpException` carries the text the user is shown (`text`, a `ForgeText` of this
   package's `lib/resources/tom_md_http_en.json`, resolved by the host under
   the scope it mounts the package in) and an English `message` for logs.
 - The title is the URL's last non-empty path segment (none for a URL

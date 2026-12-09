@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* A provider's failed load is no longer only logged: `loadFromProvider`
+  keeps the content, reports the failure through the new
+  `MdEditorEventHandlers.onLoadFailed` (`DocumentLoadFailedEvent` with
+  `error` and `stackTrace`) or, without that handler, rethrows it, and
+  `saveToProvider` saves nothing to that provider until a load from it
+  succeeds (`loadFailedFor`), so auto-save never writes over a document that
+  could not be read.
 * **Breaking:** `MdContentPlugin.buildPreview` takes `VoidCallback? onEdit` (was
   `required VoidCallback onEdit`). The preview panel passes `null` while the
   editor is read-only (`MdEditorSettings.readOnly`, also read-only by

@@ -1,5 +1,5 @@
 /// The provider's user text comes from lib/resources/tom_md_http_en.json:
-/// a failed save's message is resolved by whoever shows it, under the scope
+/// a failed load's or save's message is resolved by whoever shows it, under the scope
 /// the package is mounted in, here and in a nested scope.
 library;
 
@@ -26,6 +26,19 @@ Future<HttpException> _failedSave() async {
 String _resolve(HttpException error) =>
     TomTexts().text(error.text.key, params: error.text.params);
 
+Future<HttpException> _failedLoad(http.Response? response) async {
+  final client = MockClient(
+    (_) async => response ?? (throw http.ClientException('refused')),
+  );
+  final provider = HttpDocumentProvider(url: 'https://docs.example.com/a');
+  try {
+    await http.runWithClient(provider.load, () => client);
+  } on HttpException catch (e) {
+    return e;
+  }
+  throw StateError('the load did not fail');
+}
+
 void main() {
   tearDown(clearTexts);
 
@@ -46,6 +59,21 @@ void main() {
     expect(
       texts.run(() => _resolve(error), 'a.b'),
       'HTTP save failed with status 500',
+    );
+  });
+
+  test('MDHTTP-TEXT-3: a failed load reads its message with the status, '
+      'an unreachable server its own message', () async {
+    final failed = await _failedLoad(http.Response('no', 500));
+    final unreachable = await _failedLoad(null);
+    final texts = PackageTexts.load('tom_md_http')..install();
+    expect(
+      texts.run(() => _resolve(failed)),
+      'HTTP load failed with status 500',
+    );
+    expect(
+      texts.run(() => _resolve(unreachable)),
+      'HTTP load failed: the server could not be reached',
     );
   });
 }

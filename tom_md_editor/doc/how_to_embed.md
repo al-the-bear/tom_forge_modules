@@ -109,5 +109,20 @@ MdEditor(
 );
 ```
 
+A 404 opens an empty document, which the first save creates. Any other
+failed load throws `HttpException`; the editor keeps what it showed, saves
+nothing to the provider until a load succeeds, and reports the failure
+through `MdEditorEventHandlers.onLoadFailed`, whose `error.text` is the
+message to show:
+
+```dart
+MdEditor(
+  documentProvider: provider,
+  eventHandlers: MdEditorEventHandlers(
+    onLoadFailed: (event) => showError(event.error),
+  ),
+);
+```
+
 There is no conflict detection (the last `PUT` wins), no retry and no live
 reload.

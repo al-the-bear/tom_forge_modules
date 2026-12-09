@@ -156,6 +156,19 @@ class DocumentLoadedEvent extends MdEvent {
   final MdDocument document;
 }
 
+/// Fired when a provider's load fails: the editor keeps what it showed and
+/// saves nothing to that provider until a load from it succeeds.
+class DocumentLoadFailedEvent extends MdEvent {
+  const DocumentLoadFailedEvent({required this.error, this.stackTrace});
+
+  /// What the provider threw; a provider's exception may carry the text the
+  /// user is shown (e.g. tom_md_http's `HttpException.text`).
+  final Object error;
+
+  /// Where it was thrown.
+  final StackTrace? stackTrace;
+}
+
 /// Fired before a save operation — handlers can inspect/modify the markdown.
 class DocumentSaveEvent extends MdEvent {
   DocumentSaveEvent({required this.markdown});
@@ -193,6 +206,7 @@ class MdEditorEventHandlers {
     this.onSaved,
     this.onValidationChanged,
     this.onLoaded,
+    this.onLoadFailed,
   });
 
   final MdEventHandler<SectionCreateEvent>? onBeforeSectionCreate;
@@ -210,4 +224,8 @@ class MdEditorEventHandlers {
   final MdEventCallback<DocumentSavedEvent>? onSaved;
   final MdEventCallback<ValidationChangedEvent>? onValidationChanged;
   final MdEventCallback<DocumentLoadedEvent>? onLoaded;
+
+  /// A provider's load failed; without it, the failure is rethrown to the
+  /// caller of `loadFromProvider`.
+  final MdEventCallback<DocumentLoadFailedEvent>? onLoadFailed;
 }

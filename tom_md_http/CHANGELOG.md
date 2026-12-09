@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* A load that fails for any reason but 404 throws `HttpException` (texts
+  `load.failedMessage.text` with `${status}`, `load.unreachableMessage.text`)
+  instead of opening an empty document a save would write over the
+  server's; a 404 still opens an empty new document.
 * A failed save's `HttpException` carries its user text as a `ForgeText`
   (`text`) of `lib/resources/tom_md_http_en.json`; `message` is the
   developer message. The package has an empty authorization file (it shows

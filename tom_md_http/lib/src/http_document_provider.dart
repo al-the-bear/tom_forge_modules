@@ -38,21 +38,38 @@ class HttpDocumentProvider implements MdDocumentProvider {
   @override
   Stream<String>? get externalChanges => null;
 
+  /// Loads the document with GET.
+  ///
+  /// A 200 answers its body. A 404 answers an empty document: the document
+  /// does not exist yet, and the first save creates it. Any other status, or
+  /// a server that cannot be reached, throws an [HttpException]: the shown
+  /// document would not be the server's, and a save would replace it.
   @override
   Future<String> load() async {
+    final uri = Uri.parse(url);
+    final http.Response response;
     try {
-      final response = await http.get(Uri.parse(url), headers: headers);
-      if (response.statusCode == 200) {
-        return response.body;
-      }
-      MdEditorDebug.logger.info(
-        'HTTP load returned status ${response.statusCode}',
-      );
-      return '';
+      response = await http.get(uri, headers: headers);
     } catch (e, st) {
       MdEditorDebug.logger.error('Error loading from HTTP: $url', e, st);
+      throw HttpException(
+        'HTTP load failed: $e',
+        text: ForgeText.id('load.unreachableMessage.text'),
+        uri: uri,
+      );
+    }
+    final status = response.statusCode;
+    if (status == 200) return response.body;
+    if (status == 404) {
+      MdEditorDebug.logger.info('HTTP load found no document: a new one');
       return '';
     }
+    MdEditorDebug.logger.info('HTTP load returned status $status');
+    throw HttpException(
+      'HTTP load failed with status $status',
+      text: ForgeText.id('load.failedMessage.text', params: {'status': status}),
+      uri: uri,
+    );
   }
 
   @override
@@ -80,7 +97,8 @@ class HttpDocumentProvider implements MdDocumentProvider {
   }
 }
 
-/// A save the server refused.
+/// A load or save that failed: the server refused it or could not be
+/// reached.
 ///
 /// It carries the [text] the user is shown and, separately, the developer
 /// [message] for logs.

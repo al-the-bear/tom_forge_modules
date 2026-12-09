@@ -27,10 +27,47 @@ void main() {
       },
     );
 
-    test('HTTP-2: a status other than 200 shows an empty document', () async {
+    test('HTTP-2: a 404 opens an empty new document', () async {
       final client = MockClient((_) async => http.Response('missing', 404));
       final provider = HttpDocumentProvider(url: url);
       expect(await http.runWithClient(provider.load, () => client), '');
+    });
+
+    for (final status in [401, 403, 500, 503, 204]) {
+      test('HTTP-2b: a load answered $status throws an HttpException with '
+          'the user text and the status', () async {
+        final client = MockClient((_) async => http.Response('no', status));
+        final provider = HttpDocumentProvider(url: url);
+        late HttpException error;
+        try {
+          await http.runWithClient(provider.load, () => client);
+          fail('the load did not fail');
+        } on HttpException catch (e) {
+          error = e;
+        }
+        expect(error.text.key, 'load.failedMessage.text');
+        expect(error.text.params, {'status': status});
+        expect(error.message, contains('$status'));
+        expect(error.uri, Uri.parse(url));
+      });
+    }
+
+    test('HTTP-2c: a server that cannot be reached throws an HttpException '
+        'with the unreachable text', () async {
+      final client = MockClient(
+        (_) async => throw http.ClientException('connection refused'),
+      );
+      final provider = HttpDocumentProvider(url: url);
+      late HttpException error;
+      try {
+        await http.runWithClient(provider.load, () => client);
+        fail('the load did not fail');
+      } on HttpException catch (e) {
+        error = e;
+      }
+      expect(error.text.key, 'load.unreachableMessage.text');
+      expect(error.message, contains('connection refused'));
+      expect(error.uri, Uri.parse(url));
     });
 
     test('HTTP-3: save sends PUT with the Markdown as the body', () async {

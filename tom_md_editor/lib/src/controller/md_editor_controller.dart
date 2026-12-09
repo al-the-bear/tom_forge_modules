@@ -306,36 +306,65 @@ class MdEditorController extends ChangeNotifier {
   int get maxUndoHistory => _history.maxEntries;
   set maxUndoHistory(int value) => _history.maxEntries = value;
 
+  /// The provider whose last load failed, while no load from it succeeded
+  /// since. Nothing is saved to it: the document shown is not its document,
+  /// and a save would replace that.
+  MdDocumentProvider? _failedLoadProvider;
+
+  /// Whether the last load from [provider] failed, so saving to it is
+  /// refused until a load from it succeeds.
+  bool loadFailedFor(MdDocumentProvider provider) =>
+      identical(_failedLoadProvider, provider);
+
   /// Load content from a provider.
+  ///
+  /// When the provider throws, the content stays as it was, saving to the
+  /// provider is refused until a load from it succeeds, and the failure is
+  /// reported through [MdEditorEventHandlers.onLoadFailed] — or, without
+  /// that handler, rethrown.
   Future<void> loadFromProvider(MdDocumentProvider provider) async {
+    MdEditorDebug.logger.info('Loading from provider');
+    final String content;
     try {
-      MdEditorDebug.logger.info('Loading from provider');
-      final content = await provider.load();
-      // A load is content from outside: saved, and nothing to undo.
-      _setMarkdownInternal(content);
-      _cursorOffset = 0;
-      _history.replace(
-        ForgeTextState(content, const TextSelection.collapsed(offset: 0)),
-      );
-      _saved.markSaved(content);
-      final meta = provider.metadata;
-      if (meta != null) {
-        _document.path = meta.path;
-        _document.lastModified = meta.lastModified;
-      }
-      eventHandlers?.onLoaded?.call(
-        DocumentLoadedEvent(document: _document),
-      );
-      notifyListeners();
+      content = await provider.load();
     } catch (e, st) {
       MdEditorDebug.logger.error('Error loading from provider', e, st);
+      _failedLoadProvider = provider;
+      final onLoadFailed = eventHandlers?.onLoadFailed;
+      if (onLoadFailed == null) rethrow;
+      onLoadFailed(DocumentLoadFailedEvent(error: e, stackTrace: st));
+      return;
     }
+    if (identical(_failedLoadProvider, provider)) _failedLoadProvider = null;
+    // A load is content from outside: saved, and nothing to undo.
+    _setMarkdownInternal(content);
+    _cursorOffset = 0;
+    _history.replace(
+      ForgeTextState(content, const TextSelection.collapsed(offset: 0)),
+    );
+    _saved.markSaved(content);
+    final meta = provider.metadata;
+    if (meta != null) {
+      _document.path = meta.path;
+      _document.lastModified = meta.lastModified;
+    }
+    eventHandlers?.onLoaded?.call(DocumentLoadedEvent(document: _document));
+    notifyListeners();
   }
 
   /// Save content to a provider.
+  ///
+  /// Nothing is saved to a provider whose last load failed
+  /// ([loadFailedFor]).
   Future<void> saveToProvider(MdDocumentProvider provider) async {
     try {
       if (!provider.canSave) return;
+      if (loadFailedFor(provider)) {
+        MdEditorDebug.logger.info(
+          'Not saving: the last load from this provider failed',
+        );
+        return;
+      }
       MdEditorDebug.logger.info('Saving to provider');
 
       flush();
