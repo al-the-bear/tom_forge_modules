@@ -320,7 +320,7 @@ Verification results (latest strict pass):
 Run on every integration milestone:
 
 ```bash
-cd tom_ai/forge_modules/tom_forge_ui
+cd tom_ai/modules_forge/tom_forge_ui
 dart analyze
 flutter test
 

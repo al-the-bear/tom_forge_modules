@@ -38,7 +38,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FORGE = HERE.parents[2]                       # tom_ai/forge_modules/
+FORGE = HERE.parents[2]                       # tom_ai/modules_forge/
 WS = FORGE.parents[1]                         # the workspace folder
 IDEA = WS / "_ai/quests/tom_forge/ideas/office_and_pdf_integration_prototype"
 SAMPLES = IDEA / "samples/files"

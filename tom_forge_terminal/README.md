@@ -39,7 +39,7 @@ scope the components and the module are made in; the actions are declared in
 (`actions.clearTerminalAction`, `actions.killTerminalAction`). A PTY terminal
 makes its session in the scope `tom_terminal_view`.
 
-Part of Tom Forge; the layers are in `tom_ai/forge_modules/_agent_guidelines/platform_architecture.md`.
+Part of Tom Forge; the layers are in `tom_ai/modules_forge/_agent_guidelines/platform_architecture.md`.
 
 ## License
 

@@ -170,7 +170,7 @@ An editor tells the shell its type by implementing `ForgeEditorOfType`
 by it. An editor that takes the shell's text options implements
 `ForgeTextOptionsReceiver`.
 
-Part of Tom Forge; the layers are in `tom_ai/forge_modules/_agent_guidelines/platform_architecture.md`.
+Part of Tom Forge; the layers are in `tom_ai/modules_forge/_agent_guidelines/platform_architecture.md`.
 
 ## License
 
