@@ -19,17 +19,6 @@ import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_ui/tom_forge_ui.dart';
 
 void main() {
-  setUp(() {
-    final oldOnError = FlutterError.onError;
-    // The default test surface is too small for the full scaffold; overflow
-    // is irrelevant here.
-    FlutterError.onError = (details) {
-      if (details.toString().contains('overflowed')) return;
-      oldOnError?.call(details);
-    };
-    addTearDown(() => FlutterError.onError = oldOnError);
-  });
-
   group('the registry', () {
     test(
       'DA-1: the first application added becomes active; ids are unique',

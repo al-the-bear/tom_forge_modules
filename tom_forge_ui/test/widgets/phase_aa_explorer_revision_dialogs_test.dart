@@ -22,7 +22,6 @@ void main() {
     testWidgets('01: explorer renders root directory entries', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseAAHarness.create();
 
@@ -44,7 +43,6 @@ void main() {
     testWidgets('02: explorer double-click opens file in editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseAAHarness.create();
       final systemState = harness.shell.systemState as DefaultSystemState;
@@ -71,7 +69,6 @@ void main() {
     testWidgets('03: explorer reveal expands parent directories from system state selection', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseAAHarness.create();
       final systemState = harness.shell.systemState as DefaultSystemState;
@@ -93,7 +90,6 @@ void main() {
     testWidgets('04: explorer displays decoration badge from provider', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseAAHarness.create();
       final decorationManager =
@@ -121,7 +117,6 @@ void main() {
     testWidgets('05: explorer context menu New File creates and opens file', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseAAHarness.create();
       final systemState = harness.shell.systemState as DefaultSystemState;
@@ -167,7 +162,6 @@ void main() {
     testWidgets('06: explorer context menu Rename renames file on disk', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseAAHarness.create();
 
@@ -204,7 +198,6 @@ void main() {
     testWidgets('07: revision view refreshes when save event arrives', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseAAHarness.create();
       final workspaceState = harness.shell.workspaceState;
@@ -235,7 +228,6 @@ void main() {
     testWidgets('08: tapping revision opens revision URI editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseAAHarness.create();
       final workspaceState = harness.shell.workspaceState;
@@ -267,7 +259,6 @@ void main() {
     testWidgets('09: revision restore button replaces file content', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseAAHarness.create();
       final workspaceState = harness.shell.workspaceState;
@@ -299,7 +290,6 @@ void main() {
     testWidgets('10: quick-pick and input-box keyboard flows work end-to-end', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
 
       final quickPickCompleter = Completer<String?>();

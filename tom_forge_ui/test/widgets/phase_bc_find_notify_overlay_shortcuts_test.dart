@@ -26,7 +26,6 @@ void main() {
     testWidgets('01: Ctrl+F opens find bar with query field focused', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseBCHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -63,7 +62,6 @@ void main() {
     testWidgets(
       '02: find bar match counter updates and prev/next navigate matches',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBCHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -120,7 +118,6 @@ void main() {
     testWidgets('03: find bar Replace button replaces only the current match', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseBCHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -191,7 +188,6 @@ void main() {
     testWidgets('04: find bar close button dismisses bar', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseBCHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -223,7 +219,6 @@ void main() {
     testWidgets(
       '05: notification overlay shows toast cards for info/warning/error',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBCHarness.create();
         final notifMgr =
@@ -271,7 +266,6 @@ void main() {
     testWidgets(
       '06: notification popup shows history and clear-all removes items',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBCHarness.create();
         final notifMgr =
@@ -323,7 +317,6 @@ void main() {
     testWidgets(
       '07: quick pick overlay arrow keys navigate and Enter selects',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBCHarness.create();
         final dialogMgr = harness.shell.dialogs as DefaultDialogManager;
@@ -370,7 +363,6 @@ void main() {
     testWidgets(
       '08: input box Enter submits value and Escape cancels with null',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBCHarness.create();
         final dialogMgr = harness.shell.dialogs as DefaultDialogManager;
@@ -439,7 +431,6 @@ void main() {
     testWidgets(
       '09: Edit menu Undo and Redo dispatch edit.undo and edit.redo actions',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBCHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -484,7 +475,6 @@ void main() {
     testWidgets(
       '10: Ctrl+L and Ctrl+R toggle left and right panels via keyboard',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBCHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;

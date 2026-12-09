@@ -4,13 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_ui/tom_forge_ui.dart';
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
 
-import 'support/shell_test_utils.dart';
-
 void main() {
   testWidgets('editor area context menu shows base and editor actions', (
     WidgetTester tester,
   ) async {
-    suppressOverflowErrorsForTest();
     final harness = _Step5Harness.create();
 
     await tester.pumpWidget(harness.buildShellApp());
@@ -49,7 +46,6 @@ void main() {
   testWidgets('find/replace bar replaces all matches in active text editor', (
     WidgetTester tester,
   ) async {
-    suppressOverflowErrorsForTest();
     await tester.binding.setSurfaceSize(const Size(1400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final harness = _Step5Harness.create();

@@ -409,13 +409,17 @@ class _ForgeDynamicChoiceFieldState extends State<ForgeDynamicChoiceField>
             children: [
               const ForgeStatusLevelIcon(ForgeStatusLevel.busy, size: 14),
               const SizedBox(width: 8),
-              Text(
-                ForgeConfigurationLabels.resolveIn(
-                  context,
-                  ForgeConfigurationUiTexts.loading,
-                ),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.hintColor,
+              Flexible(
+                child: Text(
+                  ForgeConfigurationLabels.resolveIn(
+                    context,
+                    ForgeConfigurationUiTexts.loading,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.hintColor,
+                  ),
                 ),
               ),
             ],

@@ -15,7 +15,6 @@ void main() {
     testWidgets('01: primary+] cycles focus across visible panels', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 
@@ -38,7 +37,6 @@ void main() {
     testWidgets('02: primary+[ cycles focus in reverse order', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 
@@ -58,7 +56,6 @@ void main() {
     testWidgets('03: focus cycle skips hidden right panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 
@@ -79,7 +76,6 @@ void main() {
     testWidgets('04: reset panel sizes button restores defaults', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 
@@ -109,7 +105,6 @@ void main() {
     testWidgets('05: creating terminal auto-opens hidden bottom panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 
@@ -130,7 +125,6 @@ void main() {
     testWidgets('06: fallback terminal sends command and renders output', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 
@@ -153,7 +147,6 @@ void main() {
     testWidgets('07: kill terminal action removes a terminal section', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 
@@ -182,7 +175,6 @@ void main() {
     testWidgets('08: closing active terminal promotes previous terminal', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 
@@ -208,7 +200,6 @@ void main() {
     testWidgets('09: wildcard default YAML opens unknown extension as YAML', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 
@@ -232,7 +223,6 @@ void main() {
     testWidgets('10: primary+3/4 keep panel index when only two panels', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseHHarness.create();
 

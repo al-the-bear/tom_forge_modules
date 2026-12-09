@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Narrow panels no longer overflow**: in a configuration panel narrower
+  than a key binding row needs, the row puts its label on its own line and
+  the capture field shrinks beside its buttons; the table's Reset all button
+  goes below the search field; a run-time choice's loading text ends in an
+  ellipsis.
 - **Sections and groups are graded too**: a tile is narrowed by the grade
   of its section (`configuration.<description>Panel.<section>Section`), a
   group by its own (`...<section>Section.<group>Section`): a section of

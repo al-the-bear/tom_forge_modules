@@ -14,7 +14,6 @@ void main() {
     testWidgets('01: primary+shift+P opens quick open, Escape closes it', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());
@@ -34,7 +33,6 @@ void main() {
     testWidgets('02: File > Settings opens configuration panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());
@@ -53,7 +51,6 @@ void main() {
     testWidgets('03: Terminal settings section shows default shell input', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());
@@ -73,7 +70,6 @@ void main() {
     testWidgets('04: Dart Editor settings section exposes core controls', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());
@@ -93,7 +89,6 @@ void main() {
     testWidgets('05: primary+L toggles left panel visibility', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());
@@ -114,7 +109,6 @@ void main() {
     testWidgets('06: primary+R toggles right panel visibility', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());
@@ -135,7 +129,6 @@ void main() {
     testWidgets('07: primary+B toggles bottom panel visibility', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());
@@ -156,7 +149,6 @@ void main() {
     testWidgets('08: primary+2 focuses middle panel 2', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());
@@ -176,7 +168,6 @@ void main() {
     testWidgets('09: Tools menu executes module-contributed tool action', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());
@@ -193,7 +184,6 @@ void main() {
     testWidgets('10: terminal creation updates terminal tab sections', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       final harness = _PhaseFHarness.create();
 
       await tester.pumpWidget(harness.buildShellApp());

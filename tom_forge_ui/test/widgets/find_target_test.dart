@@ -10,8 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_ui/tom_forge_ui.dart';
 
-import 'support/shell_test_utils.dart';
-
 /// A document without a text buffer that searches itself.
 class _FindableEditor extends ForgeEditor implements ForgeFindTarget {
   _FindableEditor(this.text);
@@ -109,7 +107,6 @@ class _FindableEditor extends ForgeEditor implements ForgeFindTarget {
 void main() {
   testWidgets('FIND-TARGET-1: the shell\'s find bar searches a non-text '
       'editor through ForgeFindTarget', (tester) async {
-    suppressOverflowErrorsForTest();
     await tester.binding.setSurfaceSize(const Size(1400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final shell = DefaultShellApi.withDefaults(

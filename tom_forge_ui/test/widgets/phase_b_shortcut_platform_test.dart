@@ -8,15 +8,6 @@ void main() {
   testWidgets('save shortcut uses platform primary modifier', (
     WidgetTester tester,
   ) async {
-    // Suppress layout overflow errors – the default test surface is too
-    // small for the full scaffold, but that's irrelevant for shortcut logic.
-    final oldOnError = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.toString().contains('overflowed')) return;
-      oldOnError?.call(details);
-    };
-    addTearDown(() => FlutterError.onError = oldOnError);
-
     final harness = _ShortcutHarness.create();
 
     await tester.pumpWidget(harness.buildShellApp());

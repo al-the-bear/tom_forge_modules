@@ -22,7 +22,6 @@ void main() {
     testWidgets(
       '01: excluded directories remove matching quick-open file hits',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseOHarness.create();
 
@@ -54,7 +53,6 @@ void main() {
     testWidgets(
       '02: disabling hide-hidden-dirs reveals hidden directory files',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseOHarness.create();
 
@@ -86,7 +84,6 @@ void main() {
     testWidgets(
       '03: enabled gitignore hides ignored files in quick-open search',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseOHarness.create();
 
@@ -102,7 +99,6 @@ void main() {
     testWidgets('04: disabling gitignore reveals previously ignored files', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseOHarness.create();
 
@@ -124,7 +120,6 @@ void main() {
     testWidgets('05: Dart editor show-toolbar toggle updates runtime config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseOHarness.create();
 
@@ -148,7 +143,6 @@ void main() {
     testWidgets('06: YAML inline-validation toggle updates runtime config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseOHarness.create();
 
@@ -172,7 +166,6 @@ void main() {
     testWidgets('07: Markdown show-tree toggle updates runtime config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseOHarness.create();
 
@@ -192,7 +185,6 @@ void main() {
     testWidgets('08: added extension uses current default editor mapping', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseOHarness.create();
 
@@ -217,7 +209,6 @@ void main() {
     testWidgets('09: default editor handles unmapped extension fallback', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseOHarness.create();
 
@@ -244,7 +235,6 @@ void main() {
     testWidgets(
       '10: View menu Middle Panel 3 keeps index when only two panels',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseOHarness.create();
 

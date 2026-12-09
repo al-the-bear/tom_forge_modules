@@ -23,7 +23,6 @@ void main() {
     testWidgets('01: tab shows asterisk when editor becomes dirty', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseUHarness.create();
 
@@ -46,7 +45,6 @@ void main() {
     testWidgets('02: status bar item click triggers onTap callback', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       var tapCount = 0;
       final harness = _PhaseUHarness.create(onStatusBarTap: () => tapCount++);
@@ -66,7 +64,6 @@ void main() {
     testWidgets('03: primary+Z triggers undo on active editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseUHarness.create();
 
@@ -94,7 +91,6 @@ void main() {
     testWidgets('04: clicking tab makes it active', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseUHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -146,7 +142,6 @@ void main() {
     testWidgets('05: context menu Close removes tab', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseUHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -185,7 +180,6 @@ void main() {
     testWidgets('06: File > Settings... opens configuration panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseUHarness.create();
 
@@ -207,7 +201,6 @@ void main() {
     testWidgets('07: splitMiddlePanel creates split view with two panels', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseUHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -241,7 +234,6 @@ void main() {
     testWidgets('08: activeMiddlePanelIndex changes with user selection', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseUHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -274,7 +266,6 @@ void main() {
     testWidgets('09: dirty indicator shows asterisk in tab title', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseUHarness.create();
 
@@ -299,7 +290,6 @@ void main() {
     testWidgets('10: status bar updates when editor text changes', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseUHarness.create();
 

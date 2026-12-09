@@ -23,7 +23,6 @@ void main() {
       testWidgets('01: explorer context menu Open opens selected file', (
         WidgetTester tester,
       ) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseABExplorerHarness.create();
         final systemState = harness.shell.systemState as DefaultSystemState;
@@ -43,7 +42,6 @@ void main() {
       testWidgets('02: explorer Delete confirms and removes file from tree', (
         WidgetTester tester,
       ) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseABExplorerHarness.create();
 
@@ -64,7 +62,6 @@ void main() {
       testWidgets('03: explorer Delete cancel keeps file unchanged', (
         WidgetTester tester,
       ) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseABExplorerHarness.create();
 
@@ -85,7 +82,6 @@ void main() {
       testWidgets('04: New Folder from directory creates child folder', (
         WidgetTester tester,
       ) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseABExplorerHarness.create();
 
@@ -118,7 +114,6 @@ void main() {
       testWidgets('05: New Folder from file path targets parent directory', (
         WidgetTester tester,
       ) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseABExplorerHarness.create();
 
@@ -148,7 +143,6 @@ void main() {
       testWidgets('06: New File Enter submit creates and opens file', (
         WidgetTester tester,
       ) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseABExplorerHarness.create();
         final systemState = harness.shell.systemState as DefaultSystemState;
@@ -183,7 +177,6 @@ void main() {
       testWidgets('07: Rename Enter submit renames file on disk and in tree', (
         WidgetTester tester,
       ) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseABExplorerHarness.create();
 
@@ -218,7 +211,6 @@ void main() {
       testWidgets('08: Rename cancel keeps original file untouched', (
         WidgetTester tester,
       ) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseABExplorerHarness.create();
 
@@ -247,7 +239,6 @@ void main() {
       testWidgets(
         '09: side config tab toggles visibility and state callbacks',
         (WidgetTester tester) async {
-          suppressOverflowErrorsForTest();
           await prepareLargeSurface(tester);
           final configVisible = ValueNotifier<bool>(false);
           bool? lastConfigState;
@@ -291,7 +282,6 @@ void main() {
       testWidgets('10: added empty side tab can be deleted via context menu', (
         WidgetTester tester,
       ) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
 
         await tester.pumpWidget(

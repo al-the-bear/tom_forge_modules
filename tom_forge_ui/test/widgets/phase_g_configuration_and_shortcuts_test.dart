@@ -14,7 +14,6 @@ void main() {
     testWidgets('01: settings menu path opens all built-in sections', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 
@@ -39,7 +38,6 @@ void main() {
     testWidgets('02: YAML settings toggle persists to shell config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 
@@ -63,7 +61,6 @@ void main() {
     testWidgets('03: Markdown settings toggle persists to shell config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 
@@ -89,7 +86,6 @@ void main() {
     testWidgets('04: file-type default editor updates wildcard mapping', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 
@@ -110,7 +106,6 @@ void main() {
     testWidgets('05: new extension mapping controls opened editor type', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 
@@ -139,7 +134,6 @@ void main() {
     testWidgets('06: shortcuts search filters to no-matches and back', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 
@@ -168,7 +162,6 @@ void main() {
     testWidgets('07: reset restores default from a custom rebind', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 
@@ -233,7 +226,6 @@ void main() {
     testWidgets('08: chord shortcuts section lists contributed chord action', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 
@@ -252,7 +244,6 @@ void main() {
     testWidgets('09: shortcut menu trigger and follow-up key execute action', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 
@@ -274,7 +265,6 @@ void main() {
     testWidgets('10: primary+3 and primary+4 focus middle panels', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseGHarness.create();
 

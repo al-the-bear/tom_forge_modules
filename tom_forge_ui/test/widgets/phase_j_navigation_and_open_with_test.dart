@@ -20,7 +20,6 @@ void main() {
     testWidgets('01: title-bar command palette button opens and closes', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 
@@ -42,7 +41,6 @@ void main() {
         'enabled exactly when the navigation history has somewhere to go, '
         'and they and their keys move through it '
         '(integrated_ux_patterns.md P11)', (WidgetTester tester) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 
@@ -95,7 +93,6 @@ void main() {
     testWidgets('03: application switcher activates the selected application', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 
@@ -113,7 +110,6 @@ void main() {
     testWidgets('04: settings open with shell section expanded by default', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 
@@ -129,7 +125,6 @@ void main() {
     testWidgets('05: tapping terminal section reveals terminal settings', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 
@@ -146,7 +141,6 @@ void main() {
     testWidgets('06: switching sections toggles shell and terminal content', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 
@@ -169,7 +163,6 @@ void main() {
     testWidgets('07: openFileWith shows chooser when multiple editors match', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 
@@ -190,7 +183,6 @@ void main() {
     testWidgets('08: open-with cancel clears pending selection', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 
@@ -216,7 +208,6 @@ void main() {
     testWidgets('09: selecting YAML candidate opens YAML-based choice editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 
@@ -241,7 +232,6 @@ void main() {
     testWidgets('10: reset panel locations keeps middle index in bounds', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseJHarness.create();
 

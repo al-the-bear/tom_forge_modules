@@ -20,7 +20,6 @@ void main() {
     testWidgets('01: opening settings re-opens hidden side panels', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 
@@ -44,7 +43,6 @@ void main() {
     testWidgets('02: shell auto-save enabled toggle updates runtime config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 
@@ -69,7 +67,6 @@ void main() {
     testWidgets('03: shell focus-loss toggle updates runtime config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 
@@ -90,7 +87,6 @@ void main() {
     testWidgets('04: shell idle delay field updates runtime config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 
@@ -113,7 +109,6 @@ void main() {
     testWidgets('05: shell layout defaults feed reset panel sizes action', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 
@@ -142,7 +137,6 @@ void main() {
     testWidgets('06: terminal default shell updates preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 
@@ -166,7 +160,6 @@ void main() {
     testWidgets('07: terminal start folder dropdown updates preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 
@@ -187,7 +180,6 @@ void main() {
     testWidgets('08: YAML tree lines toggle updates YAML editor config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 
@@ -208,7 +200,6 @@ void main() {
     testWidgets('09: Markdown mermaid toggle updates Markdown config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 
@@ -231,7 +222,6 @@ void main() {
     testWidgets('10: shortcuts reset restores a custom one-key rebind', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseIHarness.create();
 

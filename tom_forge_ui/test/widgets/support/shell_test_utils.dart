@@ -42,15 +42,6 @@ Future<void> sendPrimaryShortcut(
   await tester.sendKeyUpEvent(primary);
 }
 
-void suppressOverflowErrorsForTest() {
-  final oldOnError = FlutterError.onError;
-  addTearDown(() => FlutterError.onError = oldOnError);
-  FlutterError.onError = (details) {
-    if (details.toString().contains('overflowed')) return;
-    oldOnError?.call(details);
-  };
-}
-
 // ── The configuration side panel's described settings ──
 // The Shell and Terminal sections are configuration descriptions
 // (ForgeShellConfiguration) drawn as tiles: every setting is an entry keyed

@@ -23,7 +23,6 @@ void main() {
     testWidgets('01: primary+K opens chord quick-open mode', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 
@@ -42,7 +41,6 @@ void main() {
     testWidgets('02: chord second key executes bound action and closes quick-open', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 
@@ -62,7 +60,6 @@ void main() {
     testWidgets('03: Escape cancels chord so second key no longer executes', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 
@@ -87,7 +84,6 @@ void main() {
     testWidgets('04: chord search filter with Enter executes filtered completion', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 
@@ -116,7 +112,6 @@ void main() {
     testWidgets('05: shell excluded extensions hides note files from quick-open search', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 
@@ -143,7 +138,6 @@ void main() {
     testWidgets('06: shell max file results limits quick-open file section count', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 
@@ -172,7 +166,6 @@ void main() {
     testWidgets('07: terminal font size field updates terminal preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 
@@ -194,7 +187,6 @@ void main() {
     testWidgets('08: terminal scrollback field updates terminal preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 
@@ -216,7 +208,6 @@ void main() {
     testWidgets('09: View menu toggle left panel hides and reopens left panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 
@@ -236,7 +227,6 @@ void main() {
     testWidgets('10: View menu Middle Panel 2 sets active panel and focus', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseNHarness.create();
 

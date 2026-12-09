@@ -19,7 +19,6 @@ void main() {
     testWidgets('01: F1 opens quick-open all mode and Escape closes it', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 
@@ -41,7 +40,6 @@ void main() {
     testWidgets('02: primary+P toggles actions-only quick-open open and close', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 
@@ -64,7 +62,6 @@ void main() {
     testWidgets('03: actions mode arrow navigation executes second fixture action', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 
@@ -92,7 +89,6 @@ void main() {
     testWidgets('04: Match Case toggle filters case-mismatched results', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 
@@ -113,7 +109,6 @@ void main() {
     testWidgets('05: Match Whole Word hides partial query matches', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 
@@ -134,7 +129,6 @@ void main() {
     testWidgets('06: Enter on open-editor result focuses that editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 
@@ -165,7 +159,6 @@ void main() {
     testWidgets('07: quick-open File Type Defaults opens file-types section', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 
@@ -182,7 +175,6 @@ void main() {
     testWidgets('08: primary+S save-all clears dirty state in active editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 
@@ -202,7 +194,6 @@ void main() {
     testWidgets('09: moveComponent moves editor into target middle panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 
@@ -234,7 +225,6 @@ void main() {
     testWidgets('10: closeAllEditors resets layout to single empty middle panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseLHarness.create();
 

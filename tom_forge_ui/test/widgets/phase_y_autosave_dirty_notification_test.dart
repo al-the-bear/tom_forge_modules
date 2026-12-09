@@ -28,7 +28,6 @@ void main() {
     testWidgets(
       '01: notification auto-dismisses after timeout',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseYHarness.create();
         final notificationManager =
@@ -58,7 +57,6 @@ void main() {
     testWidgets(
       '02: notification manual dismiss via close button',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseYHarness.create();
         final notificationManager =
@@ -95,7 +93,6 @@ void main() {
     testWidgets(
       '03: error recovery dialog shows retry and cancel actions',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseYHarness.create();
 
@@ -133,7 +130,6 @@ void main() {
     testWidgets(
       '04: error recovery dialog with overwrite option',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseYHarness.create();
 
@@ -169,7 +165,6 @@ void main() {
     testWidgets(
       '05: dirty editor shows asterisk in tab title',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseYHarness.create();
 
@@ -201,7 +196,6 @@ void main() {
     testWidgets(
       '06: dirty-close dialog Don\'t Save discards and closes tab',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         // Disable autosave so it doesn't clear dirty state.
         final harness = _PhaseYHarness.create(disableAutoSave: true);
@@ -252,7 +246,6 @@ void main() {
       '06b: the dirty-close question renders the editor\'s name, and a '
       'renamed editor\'s new name after the dialog rebuilds',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseYHarness.create(disableAutoSave: true);
 
@@ -313,7 +306,6 @@ void main() {
     testWidgets(
       '07: dirty-close dialog Cancel keeps editor open',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         // Disable autosave so it doesn't clear dirty state.
         final harness = _PhaseYHarness.create(disableAutoSave: true);
@@ -356,7 +348,6 @@ void main() {
     testWidgets(
       '08: dirty-close dialog Save triggers file.save action',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         // Disable autosave so it doesn't clear dirty state.
         final harness = _PhaseYHarness.create(disableAutoSave: true);
@@ -405,7 +396,6 @@ void main() {
     testWidgets(
       '09: scaffold autosave writes dirty editor after idle delay',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         // Use the default harness which has autosave ENABLED.
         final harness = _PhaseYHarness.create();
@@ -453,7 +443,6 @@ void main() {
     testWidgets(
       '10: clipboard write and read round-trip via DefaultClipboard',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseYHarness.create();
 

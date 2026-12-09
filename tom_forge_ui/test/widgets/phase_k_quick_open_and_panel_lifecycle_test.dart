@@ -19,7 +19,6 @@ void main() {
     testWidgets(
       '01: typing in search opens quick-open and shows dirty bullet',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseKHarness.create();
 
@@ -47,7 +46,6 @@ void main() {
     testWidgets('02: primary+P opens actions-only quick-open mode', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseKHarness.create();
 
@@ -72,7 +70,6 @@ void main() {
     testWidgets('03: actions mode Enter executes highlighted action', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseKHarness.create();
 
@@ -98,7 +95,6 @@ void main() {
     testWidgets('04: quick-open Terminal setting opens terminal section', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseKHarness.create();
 
@@ -120,7 +116,6 @@ void main() {
     testWidgets('05: quick-open Shortcuts setting opens shortcuts section', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseKHarness.create();
 
@@ -142,7 +137,6 @@ void main() {
     testWidgets('06: invalid regex query surfaces quick-open regex error', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseKHarness.create();
 
@@ -164,7 +158,6 @@ void main() {
     testWidgets('07: whole-word toggle clears regex error state', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseKHarness.create();
 
@@ -189,7 +182,6 @@ void main() {
     testWidgets('08: primary+4 focuses fourth middle panel when present', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseKHarness.create();
 
@@ -213,7 +205,6 @@ void main() {
     testWidgets('09: splitMiddlePanel remains capped at four panels', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseKHarness.create();
 
@@ -234,7 +225,6 @@ void main() {
     testWidgets('10: closing last editor in panel collapses panel count', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseKHarness.create();
 

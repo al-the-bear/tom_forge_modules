@@ -27,7 +27,6 @@ void main() {
     testWidgets('01: Problems view hides system diagnostics in empty state', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseZHarness.create(includeProblems: true);
       final diagnostics = harness.shell.diagnostics as DefaultDiagnosticManager;
@@ -70,7 +69,6 @@ void main() {
     testWidgets('02: Problems severity chips filter diagnostics and counts', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseZHarness.create(includeProblems: true);
       final diagnostics = harness.shell.diagnostics as DefaultDiagnosticManager;
@@ -139,7 +137,6 @@ void main() {
     testWidgets('03: Problems search toggles and row click focus editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseZHarness.create(includeProblems: true);
       final diagnostics = harness.shell.diagnostics as DefaultDiagnosticManager;
@@ -221,7 +218,6 @@ void main() {
     testWidgets('04: Outline view shows empty state with no provider', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseZHarness.create(includeOutline: true);
 
@@ -234,7 +230,6 @@ void main() {
     testWidgets('05: Outline updates on active editor and provider changes', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseZHarness.create(includeOutline: true);
       final outlineManager = harness.shell.outline as DefaultOutlineManager;
@@ -313,7 +308,6 @@ void main() {
     testWidgets('06: Search streams results and match click focuses editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseZHarness.create(includeSearch: true);
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -350,7 +344,6 @@ void main() {
     testWidgets('07: Search toggles case, word, and regex behaviors', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseZHarness.create(includeSearch: true);
 
@@ -393,7 +386,6 @@ void main() {
     testWidgets('08: Search stop button cancels in-progress stream', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final slowManager = _SlowCancelableSearchManager();
       addTearDown(slowManager.dispose);
@@ -434,7 +426,6 @@ void main() {
     testWidgets('09: LRU eviction keeps dirty and active editors', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseZHarness.create(maxOpenEditors: 3);
       final layout = harness.shell.layout as DefaultLayoutController;

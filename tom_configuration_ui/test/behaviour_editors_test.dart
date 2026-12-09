@@ -36,6 +36,7 @@ void main() {
     Map<String, Object?> initial = const {},
     ForgeHelpPanelBuilder? buildHelpPanel,
     ForgePathPicker? pickPath,
+    double tileWidth = 640,
   }) async {
     tester.view.physicalSize = const Size(1400, 2400);
     tester.view.devicePixelRatio = 1;
@@ -55,7 +56,7 @@ void main() {
           buildHelpPanel: buildHelpPanel,
           pickPath: pickPath,
         ),
-        tileWidth: 640,
+        tileWidth: tileWidth,
       ),
     );
     await tester.pump();
@@ -298,6 +299,39 @@ void main() {
         find.byKey(ValueKey('forge.configuration.keyTable.row.$id'));
     Finder inRow(String id, Finder finder) =>
         find.descendant(of: row(id), matching: finder);
+
+    testWidgets('in a narrow panel the rows and the header stack instead of '
+        'overflowing', (tester) async {
+      // Overflow errors are not suppressed: one fails the test.
+      await start(tester, tileWidth: 240);
+      expect(tester.takeException(), isNull);
+      for (final id in ['md.bold', 'app.find']) {
+        expect(row(id), findsOneWidget, reason: id);
+        expect(
+          find.byKey(ValueKey('forge.configuration.keyTable.reset.$id')),
+          findsOneWidget,
+        );
+      }
+      expect(
+        find.byKey(
+          const ValueKey('forge.configuration.keyTable.resetAll.shortcuts'),
+        ),
+        findsOneWidget,
+      );
+      // The capture field still takes a binding.
+      await tester.tap(inRow('app.find', find.text('Ctrl+F')));
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyG);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await flush(tester);
+      expect(
+        (store.snapshot()['demo.shortcuts'] as Map)['app.find'],
+        isNotNull,
+      );
+      expect(tester.takeException(), isNull);
+      await finish(tester);
+    });
 
     testWidgets('rows, a conflict, search, per-row reset and reset all', (
       tester,
@@ -635,6 +669,34 @@ void main() {
       await tester.pumpAndSettle();
       await tester.runAsync(values.flushed);
       expect(store.snapshot()['demo.opener'], '');
+      await finish(tester);
+    });
+
+    testWidgets('run-time choices loading in a narrow panel do not overflow', (
+      tester,
+    ) async {
+      // Overflow errors are not suppressed: one fails the test.
+      final gate = Completer<void>();
+      tester.view.physicalSize = const Size(1400, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      store = ForgeMemoryStateStore();
+      hooks = BehaviourHooks()..editorsAnswer = gate;
+      values = ForgeConfigurationValues(
+        store,
+        descriptions: [behaviourDescription],
+        hooks: hooks.hooks,
+      );
+      await tester.runAsync(values.load);
+      await tester.pumpWidget(
+        demoPage(forgeConfigurationTiles(values), tileWidth: 240),
+      );
+      await tester.pump();
+      expect(_in(openerSetting, find.text('Loading…')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      gate.complete();
+      await tester.pump();
+      await tester.pump();
       await finish(tester);
     });
 

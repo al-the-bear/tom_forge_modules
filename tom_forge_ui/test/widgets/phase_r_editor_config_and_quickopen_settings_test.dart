@@ -22,7 +22,6 @@ void main() {
     testWidgets('01: Dart font size field updates text settings', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseRHarness.create();
 
@@ -40,7 +39,6 @@ void main() {
     testWidgets('02: Dart tab size field updates text settings', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseRHarness.create();
 
@@ -58,7 +56,6 @@ void main() {
     testWidgets('03: Dart max completion items field updates config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseRHarness.create();
 
@@ -83,7 +80,6 @@ void main() {
     testWidgets('04: Dart info toggles checkbox updates config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseRHarness.create();
 
@@ -108,7 +104,6 @@ void main() {
     testWidgets('05: YAML indent width field updates config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseRHarness.create();
 
@@ -129,7 +124,6 @@ void main() {
     testWidgets('06: YAML preview lines accepts zero', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseRHarness.create();
 
@@ -154,7 +148,6 @@ void main() {
     testWidgets('07: Markdown regex toggle updates config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseRHarness.create();
 
@@ -179,7 +172,6 @@ void main() {
     testWidgets('08: Markdown read-only toggle updates config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseRHarness.create();
 
@@ -203,7 +195,6 @@ void main() {
     testWidgets('09: quick-open setting opens Dart editor section', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseRHarness.create();
 
@@ -234,7 +225,6 @@ void main() {
     testWidgets(
       '10: primary+shift+P then Enter opens Markdown math setting section',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseRHarness.create();
 

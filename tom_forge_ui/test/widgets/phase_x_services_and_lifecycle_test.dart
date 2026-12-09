@@ -32,7 +32,6 @@ void main() {
     testWidgets('01: setActiveApplication switches app and emits event', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final systemState = harness.shell.systemState as DefaultSystemState;
@@ -72,7 +71,6 @@ void main() {
     testWidgets('02: execution monitor start and complete lifecycle', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final executions = harness.shell.executions as DefaultExecutionMonitor;
@@ -126,7 +124,6 @@ void main() {
     testWidgets('03: file decoration manager registers provider and provides decorations', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final decorationManager =
@@ -160,7 +157,6 @@ void main() {
     testWidgets('04: virtual document provider resolves content', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final virtualDocs =
@@ -190,7 +186,6 @@ void main() {
     testWidgets('05: outline manager provides outline for editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final outlineManager = harness.shell.outline as DefaultOutlineManager;
@@ -219,7 +214,6 @@ void main() {
     testWidgets('06: module storage persists key-value data', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final storage = harness.shell.storage;
@@ -245,7 +239,6 @@ void main() {
     testWidgets('07: config manager emits change events on update', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final config = harness.shell.config as DefaultConfigManager;
@@ -276,7 +269,6 @@ void main() {
     testWidgets('08: workspace state creates and lists revisions', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final workspaceState = harness.shell.workspaceState;
@@ -317,7 +309,6 @@ void main() {
     testWidgets('09: execution monitor tracks failed executions', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final executions = harness.shell.executions as DefaultExecutionMonitor;
@@ -356,7 +347,6 @@ void main() {
     testWidgets('10: application switch preserves previous app state', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseXHarness.create();
       final systemState = harness.shell.systemState as DefaultSystemState;

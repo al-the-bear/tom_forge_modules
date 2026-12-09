@@ -65,7 +65,6 @@ void main() {
   testWidgets('OPENWITH-1: the explorer row menu offers Open With for a file '
       'with two editors only; a click opens it once, Set default moves the '
       'checkmark and stores it', (tester) async {
-    suppressOverflowErrorsForTest();
     await prepareLargeSurface(tester);
     final harness = _Harness.create(ForgeMemoryStateStore());
     await tester.pumpWidget(harness.app());
@@ -130,7 +129,6 @@ void main() {
       'the file once in that panel, Set default moves the checkmark', (
     tester,
   ) async {
-    suppressOverflowErrorsForTest();
     await prepareLargeSurface(tester);
     final harness = _Harness.create(ForgeMemoryStateStore());
     await tester.pumpWidget(harness.app());
@@ -179,7 +177,6 @@ void main() {
   testWidgets('OPENWITH-3: the default is kept for a new shell over the same '
       'state, listed in the configuration\'s file-type defaults and reset '
       'there', (tester) async {
-    suppressOverflowErrorsForTest();
     await prepareLargeSurface(tester);
     final first = _Harness.create(ForgeMemoryStateStore());
     await tester.pumpWidget(first.app());
@@ -261,7 +258,6 @@ void main() {
 
   testWidgets('OPENWITH-4: a File Types choice offers a module\'s editor '
       'for the extension; choosing it sets the default', (tester) async {
-    suppressOverflowErrorsForTest();
     await prepareLargeSurface(tester);
     final harness = _Harness.create(
       ForgeMemoryStateStore(),

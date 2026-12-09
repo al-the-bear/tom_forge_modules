@@ -44,13 +44,6 @@ void main() {
   setUp(() {
     // The scaffold loads its preferences before it restores the layout.
     SharedPreferences.setMockInitialValues({});
-    final oldOnError = FlutterError.onError;
-    // The full scaffold overflows the default surface; irrelevant here.
-    FlutterError.onError = (details) {
-      if (details.toString().contains('overflowed')) return;
-      oldOnError?.call(details);
-    };
-    addTearDown(() => FlutterError.onError = oldOnError);
   });
 
   group('the quests', () {

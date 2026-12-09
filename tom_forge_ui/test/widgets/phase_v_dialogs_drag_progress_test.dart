@@ -23,7 +23,6 @@ void main() {
     testWidgets('01: showInputBox displays overlay with prompt and placeholder', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
 
@@ -64,7 +63,6 @@ void main() {
     testWidgets('02: showInputBox validation error prevents submission', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
 
@@ -99,7 +97,6 @@ void main() {
     testWidgets('03: showQuickPick displays list and returns selection', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
 
@@ -135,7 +132,6 @@ void main() {
     testWidgets('04: quick pick keyboard navigation and Enter selection', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
 
@@ -168,7 +164,6 @@ void main() {
     testWidgets('05: progress manager events appear in status bar', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
 
@@ -202,7 +197,6 @@ void main() {
     testWidgets('06: drag tab to second panel moves editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -244,7 +238,6 @@ void main() {
     testWidgets('07: setPanelSize changes panel dimension', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -269,7 +262,6 @@ void main() {
     testWidgets('08: Help menu exists and shows help actions', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
 
@@ -293,7 +285,6 @@ void main() {
     testWidgets('09: Edit menu shows Undo and Redo actions', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
 
@@ -312,7 +303,6 @@ void main() {
     testWidgets('10: Go menu shows navigation actions', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseVHarness.create();
 

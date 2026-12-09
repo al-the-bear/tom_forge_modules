@@ -15,7 +15,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_ui/tom_forge_ui.dart';
 
-import 'support/shell_test_utils.dart';
 
 const _workspace = '/workspace';
 const _notes = '$_workspace/notes.txt';
@@ -25,7 +24,6 @@ void main() {
       'WONEQRB13-F1: a right-click on an editor unit draws the contribution '
       'for its kind, labelled for the target, and runs the action with it',
       (tester) async {
-    suppressOverflowErrorsForTest();
     final harness = _Harness.create();
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
@@ -60,7 +58,6 @@ void main() {
   testWidgets(
       'WONEQRB13-F2: a disabled entry carries its reason as a tooltip, and '
       'the target\'s own items follow the contributions', (tester) async {
-    suppressOverflowErrorsForTest();
     final harness = _Harness.create();
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
@@ -93,7 +90,6 @@ void main() {
   testWidgets(
       'WONEQRB13-F3: the shell\'s explorer appends the file-row contributions '
       'to its own entries and runs the action with the file', (tester) async {
-    suppressOverflowErrorsForTest();
     final harness = _Harness.create();
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
@@ -122,7 +118,6 @@ void main() {
       'WONEQRB13-F4: a surface reports a target through shell.contextMenus.show '
       'and the scaffold draws it; nothing applicable draws nothing',
       (tester) async {
-    suppressOverflowErrorsForTest();
     final harness = _Harness.create();
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();

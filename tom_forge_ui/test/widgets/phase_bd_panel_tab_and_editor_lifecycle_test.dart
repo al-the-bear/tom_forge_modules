@@ -24,7 +24,6 @@ void main() {
     testWidgets(
       '01: Ctrl+B toggles bottom panel visibility on and off',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -51,7 +50,6 @@ void main() {
     testWidgets(
       '02: splitMiddlePanel adds a second middle panel; middlePanelCount == 2',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -85,7 +83,6 @@ void main() {
     testWidgets(
       '03: moveComponent transfers editor from panel 0 to panel 1',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -130,7 +127,6 @@ void main() {
     testWidgets(
       '04: copyComponent places same editor instance in both panels',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -163,7 +159,6 @@ void main() {
     testWidgets(
       '05: Ctrl+1 / Ctrl+2 set active middle panel index when split',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -199,7 +194,6 @@ void main() {
     testWidgets(
       '06: systemState.hasUnsavedChanges and dirtyEditors reflect editor state',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -254,7 +248,6 @@ void main() {
     testWidgets(
       '07: focusNextPanel cycles focus through visible panels',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final systemState = harness.shell.systemState as DefaultSystemState;
@@ -293,7 +286,6 @@ void main() {
     testWidgets(
       '08: File > Close removes the active editor from the open editor list',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -338,7 +330,6 @@ void main() {
     testWidgets(
       '09: splitAndInsertPanel up to 4 panels does not exceed maximum',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -389,7 +380,6 @@ void main() {
     testWidgets(
       '10: fixture scenario — open 3 editors, dirty all, save-all, verify clean',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBDHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;

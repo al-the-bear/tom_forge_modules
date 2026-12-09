@@ -24,7 +24,6 @@ void main() {
     testWidgets('01: File menu Save executes save action on active editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseBBHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -71,7 +70,6 @@ void main() {
     testWidgets('02: View menu toggles left and right panels via menu items', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseBBHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -119,7 +117,6 @@ void main() {
     testWidgets(
       '03: Help > About shows dialog with version info and OK dismisses',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBBHarness.create();
 
@@ -152,7 +149,6 @@ void main() {
     testWidgets(
       '04: tab bar shows dirty indicator and close button removes editor',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBBHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -212,7 +208,6 @@ void main() {
     testWidgets('05: tab bar keyboard navigation with arrow keys and delete', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseBBHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -282,7 +277,6 @@ void main() {
     testWidgets(
       '06: splitting editor into second middle panel via layout controller',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBBHarness.create();
         final layout = harness.shell.layout as DefaultLayoutController;
@@ -332,7 +326,6 @@ void main() {
     testWidgets(
       '07: status bar shows registered items and reacts to diagnostic changes',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBBHarness.create(withStatusBarItems: true);
         final diagnostics =
@@ -378,7 +371,6 @@ void main() {
     testWidgets(
       '08: configuration panel accordion expands, collapses, and pins sections',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final preferences = ForgePreferencesService();
         final expandSection = ValueNotifier<int?>(null);
@@ -453,7 +445,6 @@ void main() {
     testWidgets('09: Ctrl+S keyboard shortcut triggers save on active editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseBBHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -496,7 +487,6 @@ void main() {
     testWidgets(
       '10: application switcher displays apps and switching preserves editors',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseBBHarness.create(multipleApps: true);
         final layout = harness.shell.layout as DefaultLayoutController;

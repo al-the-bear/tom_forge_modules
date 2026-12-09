@@ -20,7 +20,6 @@ void main() {
     testWidgets('01: primary+shift+P toggles quick-open open and closed', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 
@@ -39,7 +38,6 @@ void main() {
     testWidgets('02: one-character query does not trigger workspace file search', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 
@@ -54,7 +52,6 @@ void main() {
     testWidgets('03: two-character query includes unopened workspace file result', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 
@@ -78,7 +75,6 @@ void main() {
     testWidgets('04: selecting file-search result opens notes editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 
@@ -99,7 +95,6 @@ void main() {
     testWidgets('05: openFileWith with two .multi editors shows chooser dialog', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 
@@ -120,7 +115,6 @@ void main() {
     testWidgets('06: selecting YAML candidate opens yaml multi editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 
@@ -142,7 +136,6 @@ void main() {
     testWidgets('07: canceling open-with clears pending choice without opening', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 
@@ -167,7 +160,6 @@ void main() {
     testWidgets('08: copyComponent creates second panel copy without duplicating open editor list', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 
@@ -192,7 +184,6 @@ void main() {
     testWidgets('09: closing copied tab keeps original editor tab open', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 
@@ -219,7 +210,6 @@ void main() {
     testWidgets('10: closeAllEditors clears all copies and leaves one empty panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseMHarness.create();
 

@@ -28,7 +28,6 @@ void main() {
     testWidgets('01: output channel view displays channel content', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
 
@@ -61,7 +60,6 @@ void main() {
     testWidgets('02: output channel clear removes all content', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
 
@@ -87,7 +85,6 @@ void main() {
     testWidgets('03: focusNextPanel cycles through visible panels', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
       final systemState = harness.shell.systemState as DefaultSystemState;
@@ -116,7 +113,6 @@ void main() {
     testWidgets('04: togglePanel changes panel visibility', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -143,7 +139,6 @@ void main() {
     testWidgets('05: diagnostics summary updates when diagnostics added', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
       final diagnosticsManager =
@@ -191,7 +186,6 @@ void main() {
     testWidgets('06: splitMiddlePanel adds a new editor panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -218,7 +212,6 @@ void main() {
     testWidgets('07: active middle panel index updates on setActiveMiddlePanelIndex', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -253,7 +246,6 @@ void main() {
     testWidgets('08: theme mode persists to preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
 
@@ -278,7 +270,6 @@ void main() {
     testWidgets('09: copyComponent creates editor copy in another panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -307,7 +298,6 @@ void main() {
     testWidgets('10: closeAllEditors removes all open editors', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseWHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;

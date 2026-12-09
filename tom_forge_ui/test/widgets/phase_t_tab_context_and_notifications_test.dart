@@ -23,7 +23,6 @@ void main() {
     testWidgets('01: tab context menu Close closes the targeted editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -65,7 +64,6 @@ void main() {
     testWidgets('02: tab context menu Close Others closes all except target', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -114,7 +112,6 @@ void main() {
     testWidgets('03: tab context menu Close to Right closes tabs after target', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -157,7 +154,6 @@ void main() {
     testWidgets('04: tab context menu Close All closes all editors', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -194,7 +190,6 @@ void main() {
     testWidgets('05: clicking tab activates that editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;
@@ -241,7 +236,6 @@ void main() {
     testWidgets('06: notification toast appears on showInformation call', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
 
@@ -265,7 +259,6 @@ void main() {
     testWidgets('07: notification toast shows warning icon for warnings', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
 
@@ -287,7 +280,6 @@ void main() {
     testWidgets('08: notification toast shows error icon for errors', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
 
@@ -309,7 +301,6 @@ void main() {
     testWidgets('09: notification dismiss button removes the toast', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
 
@@ -341,7 +332,6 @@ void main() {
     testWidgets('10: revealInExplorer selects file in explorer panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseTHarness.create();
       final layout = harness.shell.layout as DefaultLayoutController;

@@ -22,7 +22,6 @@ void main() {
     testWidgets('01: shell theme segmented button updates preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 
@@ -43,7 +42,6 @@ void main() {
     testWidgets('02: shell max recent field updates preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 
@@ -63,7 +61,6 @@ void main() {
     testWidgets('03: shell reduce motion toggle updates preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 
@@ -85,7 +82,6 @@ void main() {
     testWidgets('04: shell left panel width field updates preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 
@@ -105,7 +101,6 @@ void main() {
     testWidgets('05: terminal default shell empty value persists as null', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 
@@ -130,7 +125,6 @@ void main() {
     testWidgets('06: terminal start folder dropdown updates preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 
@@ -153,7 +147,6 @@ void main() {
     testWidgets('07: terminal font family field updates preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 
@@ -175,7 +168,6 @@ void main() {
     testWidgets('08: View menu Toggle Right Panel hides and reopens panel', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 
@@ -195,7 +187,6 @@ void main() {
     testWidgets('09: View menu theme item updates shell theme preference', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 
@@ -212,7 +203,6 @@ void main() {
     testWidgets('10: View menu Middle Panel 4 keeps index when only three panels', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhasePHarness.create();
 

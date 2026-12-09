@@ -23,7 +23,6 @@ void main() {
     testWidgets('01: opening Terminal collapses unpinned Shell section', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 
@@ -44,7 +43,6 @@ void main() {
     testWidgets('02: reopening Shell collapses Terminal section again', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 
@@ -65,7 +63,6 @@ void main() {
     testWidgets('03: auto-save Enabled toggle updates shell config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 
@@ -83,7 +80,6 @@ void main() {
     testWidgets('04: auto-save focus-loss toggle updates shell config', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 
@@ -107,7 +103,6 @@ void main() {
     testWidgets('05: idle delay value 0 is refused and the delay kept', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 
@@ -135,7 +130,6 @@ void main() {
     testWidgets('06: search max results below 1 is refused', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 
@@ -156,7 +150,6 @@ void main() {
     testWidgets('07: search max results above 1000 is refused', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 
@@ -177,7 +170,6 @@ void main() {
     testWidgets('08: shell layout dimension fields persist to preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 
@@ -216,7 +208,6 @@ void main() {
     testWidgets('09: terminal size and scrollback fields update preferences', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 
@@ -244,7 +235,6 @@ void main() {
     testWidgets('10: primary+R toggles right panel while settings are open', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseQHarness.create();
 

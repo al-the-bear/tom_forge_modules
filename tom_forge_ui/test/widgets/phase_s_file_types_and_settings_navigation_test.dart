@@ -22,7 +22,6 @@ void main() {
     testWidgets('01: quick-open File Type Defaults opens file-types section', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseSHarness.create();
 
@@ -45,7 +44,6 @@ void main() {
     testWidgets('02: quick-open Chord Shortcuts opens chord search view', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseSHarness.create();
 
@@ -67,7 +65,6 @@ void main() {
     testWidgets(
       '03: keyboard quick-open Enter opens Markdown Mermaid setting',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseSHarness.create();
 
@@ -95,7 +92,6 @@ void main() {
     testWidgets(
       '04: wildcard default Dart opens unknown extension as Dart editor',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseSHarness.create();
 
@@ -120,7 +116,6 @@ void main() {
     testWidgets('05: add extension without dot normalizes and maps', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseSHarness.create();
 
@@ -143,7 +138,6 @@ void main() {
     testWidgets('06: changing .json mapping updates opened editor type', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseSHarness.create();
 
@@ -168,7 +162,6 @@ void main() {
     testWidgets('07: removing custom extension mapping deletes it', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseSHarness.create();
 
@@ -195,7 +188,6 @@ void main() {
     testWidgets('08: removing mapping falls back to wildcard editor', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseSHarness.create();
 
@@ -220,7 +212,6 @@ void main() {
     testWidgets('09: duplicate extension add is ignored', (
       WidgetTester tester,
     ) async {
-      suppressOverflowErrorsForTest();
       await prepareLargeSurface(tester);
       final harness = _PhaseSHarness.create();
 
@@ -247,7 +238,6 @@ void main() {
     testWidgets(
       '10: existing extension mapping remains after wildcard change',
       (WidgetTester tester) async {
-        suppressOverflowErrorsForTest();
         await prepareLargeSurface(tester);
         final harness = _PhaseSHarness.create();
 

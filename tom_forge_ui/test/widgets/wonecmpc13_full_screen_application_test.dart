@@ -15,17 +15,6 @@ import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_ui/tom_forge_ui.dart';
 
 void main() {
-  setUp(() {
-    final oldOnError = FlutterError.onError;
-    // The default test surface is too small for the full scaffold; overflow
-    // is irrelevant here.
-    FlutterError.onError = (details) {
-      if (details.toString().contains('overflowed')) return;
-      oldOnError?.call(details);
-    };
-    addTearDown(() => FlutterError.onError = oldOnError);
-  });
-
   group('a full-screen application', () {
     testWidgets('FS-1: renders its one view with the switcher and the status '
         'bar, and no panels or menu bar', (tester) async {
