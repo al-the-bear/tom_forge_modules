@@ -2099,6 +2099,11 @@ class MdEditorEventHandlers {
   /// nothing is saved to that provider until a load from it succeeds.
   /// Without it, `loadFromProvider` rethrows the failure.
   final MdEventCallback<DocumentLoadFailedEvent>? onLoadFailed;
+
+  /// When the provider's save failed: the document stays dirty and
+  /// onSaved is not called. Without it, `saveToProvider` rethrows the
+  /// failure.
+  final MdEventCallback<DocumentSaveFailedEvent>? onSaveFailed;
 }
 ```
 

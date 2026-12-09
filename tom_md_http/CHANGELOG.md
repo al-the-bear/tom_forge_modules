@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* A save to a server that cannot be reached throws `HttpException` with
+  `save.unreachableMessage.text` (it let the client's exception through,
+  with no text for the user); `MdEditor` reports a failed save through
+  `onSaveFailed`.
 * A load that fails for any reason but 404 throws `HttpException` (texts
   `load.failedMessage.text` with `${status}`, `load.unreachableMessage.text`)
   instead of opening an empty document a save would write over the

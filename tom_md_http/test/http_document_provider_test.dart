@@ -113,6 +113,24 @@ void main() {
       expect(error.uri, Uri.parse(url));
     });
 
+    test('HTTP-4c: a save to a server that cannot be reached throws an '
+        'HttpException with the unreachable text', () async {
+      final client = MockClient(
+        (_) async => throw http.ClientException('connection refused'),
+      );
+      final provider = HttpDocumentProvider(url: url);
+      late HttpException error;
+      try {
+        await http.runWithClient(() => provider.save('x'), () => client);
+        fail('the save did not fail');
+      } on HttpException catch (e) {
+        error = e;
+      }
+      expect(error.text.key, 'save.unreachableMessage.text');
+      expect(error.message, contains('connection refused'));
+      expect(error.uri, Uri.parse(url));
+    });
+
     test('HTTP-5: the title is the last path segment; saving is allowed', () {
       final provider = HttpDocumentProvider(url: url);
       expect(provider.metadata.title, 'readme');

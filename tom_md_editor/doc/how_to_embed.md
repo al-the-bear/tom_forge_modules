@@ -115,14 +115,23 @@ nothing to the provider until a load succeeds, and reports the failure
 through `MdEditorEventHandlers.onLoadFailed`, whose `error.text` is the
 message to show:
 
+A failed save (a status other than 2xx, or a server that cannot be reached)
+throws `HttpException` too; the document stays dirty, `onSaved` is not called, and
+`MdEditorEventHandlers.onSaveFailed` reports it, auto-save included:
+
 ```dart
 MdEditor(
   documentProvider: provider,
   eventHandlers: MdEditorEventHandlers(
     onLoadFailed: (event) => showError(event.error),
+    onSaveFailed: (event) => showError(event.error),
   ),
 );
 ```
+
+Without these handlers `loadFromProvider` and `saveToProvider` rethrow the
+failure to their caller; the editor's own save and auto-save then only log
+it.
 
 There is no conflict detection (the last `PUT` wins), no retry and no live
 reload.

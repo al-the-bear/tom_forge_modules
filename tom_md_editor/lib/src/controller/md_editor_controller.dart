@@ -355,7 +355,11 @@ class MdEditorController extends ChangeNotifier {
   /// Save content to a provider.
   ///
   /// Nothing is saved to a provider whose last load failed
-  /// ([loadFailedFor]).
+  /// ([loadFailedFor]). When the save throws, the document stays dirty, no
+  /// [DocumentSavedEvent] is fired and the failure is reported through
+  /// [MdEditorEventHandlers.onSaveFailed] — or, without that handler,
+  /// rethrown. A save refused by `onBeforeSave`
+  /// ([MdOperationBlockedException]) is always rethrown.
   Future<void> saveToProvider(MdDocumentProvider provider) async {
     try {
       if (!provider.canSave) return;
@@ -384,6 +388,9 @@ class MdEditorController extends ChangeNotifier {
     } catch (e, st) {
       if (e is MdOperationBlockedException) rethrow;
       MdEditorDebug.logger.error('Error saving to provider', e, st);
+      final onSaveFailed = eventHandlers?.onSaveFailed;
+      if (onSaveFailed == null) rethrow;
+      onSaveFailed(DocumentSaveFailedEvent(error: e, stackTrace: st));
     }
   }
 

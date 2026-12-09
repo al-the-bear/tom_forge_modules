@@ -22,6 +22,11 @@ depend on.
 - **Extension points** — content plugins (`MdContentPlugin`: a fenced or
   preprocessed block, inline syntax), document providers
   (`MdDocumentProvider`) and a document schema (`MdSchemaSupport`).
+- **Provider failures reach the host** — a load or save that fails is
+  reported through `MdEditorEventHandlers.onLoadFailed` /
+  `onSaveFailed` (or rethrown without the handler): the content is kept,
+  a failed save leaves the document dirty, and nothing is saved to a
+  provider whose last load failed.
 
 ## Plugins
 

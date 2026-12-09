@@ -76,4 +76,23 @@ void main() {
       'HTTP load failed: the server could not be reached',
     );
   });
+
+  test('MDHTTP-TEXT-4: a save to an unreachable server reads its own '
+      'message', () async {
+    final client = MockClient(
+      (_) async => throw http.ClientException('refused'),
+    );
+    final provider = HttpDocumentProvider(url: 'https://docs.example.com/a');
+    HttpException? error;
+    try {
+      await http.runWithClient(() => provider.save('x'), () => client);
+    } on HttpException catch (e) {
+      error = e;
+    }
+    final texts = PackageTexts.load('tom_md_http')..install();
+    expect(
+      texts.run(() => _resolve(error!)),
+      'HTTP save failed: the server could not be reached',
+    );
+  });
 }

@@ -11,6 +11,9 @@
     "save": {
       "failedMessage": {
         "text": "HTTP save failed with status ${status}"
+      },
+      "unreachableMessage": {
+        "text": "HTTP save failed: the server could not be reached"
       }
     }
   }

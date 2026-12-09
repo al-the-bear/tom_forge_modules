@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+* A provider's failed save is no longer only logged: `saveToProvider`
+  reports it through the new `MdEditorEventHandlers.onSaveFailed`
+  (`DocumentSaveFailedEvent` with `error` and `stackTrace`) or, without that
+  handler, rethrows it; the document stays dirty and `onSaved` is not
+  fired. Auto-save catches the rethrow, so a failed auto-save raises no
+  unhandled error. A save refused by `onBeforeSave`
+  (`MdOperationBlockedException`) is rethrown as before.
 * A provider's failed load is no longer only logged: `loadFromProvider`
   keeps the content, reports the failure through the new
   `MdEditorEventHandlers.onLoadFailed` (`DocumentLoadFailedEvent` with

@@ -74,25 +74,33 @@ class HttpDocumentProvider implements MdDocumentProvider {
 
   @override
   Future<void> save(String markdown) async {
+    final uri = Uri.parse(url);
+    final http.Response response;
     try {
-      final response = await http.put(
-        Uri.parse(url),
+      response = await http.put(
+        uri,
         headers: {'Content-Type': 'text/markdown; charset=utf-8', ...?headers},
         body: markdown,
       );
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException(
-          'HTTP save failed with status ${response.statusCode}',
-          text: ForgeText.id(
-            'save.failedMessage.text',
-            params: {'status': response.statusCode},
-          ),
-          uri: Uri.parse(url),
-        );
-      }
     } catch (e, st) {
       MdEditorDebug.logger.error('Error saving to HTTP: $url', e, st);
-      rethrow;
+      throw HttpException(
+        'HTTP save failed: $e',
+        text: ForgeText.id('save.unreachableMessage.text'),
+        uri: uri,
+      );
+    }
+    final status = response.statusCode;
+    if (status < 200 || status >= 300) {
+      MdEditorDebug.logger.info('HTTP save returned status $status');
+      throw HttpException(
+        'HTTP save failed with status $status',
+        text: ForgeText.id(
+          'save.failedMessage.text',
+          params: {'status': status},
+        ),
+        uri: uri,
+      );
     }
   }
 }

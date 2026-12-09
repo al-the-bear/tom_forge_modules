@@ -309,8 +309,14 @@ class _MdEditorState extends State<MdEditor> {
   void _scheduleAutoSave() {
     if (!widget.autoSave || widget.documentProvider == null) return;
     _autoSaveTimer?.cancel();
-    _autoSaveTimer = Timer(widget.autoSaveDebounce, () {
-      _controller.saveToProvider(widget.documentProvider!);
+    _autoSaveTimer = Timer(widget.autoSaveDebounce, () async {
+      try {
+        await _controller.saveToProvider(widget.documentProvider!);
+      } catch (e, st) {
+        // Reported through onSaveFailed when the host set it; without it
+        // the failure ends here, the document still dirty.
+        MdEditorDebug.logger.error('Error auto-saving document', e, st);
+      }
     });
   }
 
