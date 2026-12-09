@@ -1,7 +1,9 @@
 /// ForgeDartEditor while authorization lets the user only read it
 /// (`authorizationReadOnly`): nothing changes the code, the changing actions
-/// are shown not permitted, reading keeps working, and editing works again
-/// once the grade is lifted.
+/// carry the kit's not-permitted marker (`ForgeActionState.notPermitted`,
+/// which an action bar draws greyed out with the not-permitted tooltip; that
+/// drawing is tom_forge_shared_ui's to test), reading keeps working, and
+/// editing works again once the grade is lifted.
 library;
 
 import 'package:flutter/gestures.dart';
@@ -13,8 +15,6 @@ import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_dart_editor/tom_forge_dart_editor.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
-import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
-    show ForgeKitActionBar;
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
 
 const _undo = StandardEditingActions.undoActionId;
@@ -110,21 +110,7 @@ void main() {
     bed.showEditor(editor);
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: Column(
-            children: [
-              ForgeKitActionBar(
-                api: bed.shell,
-                model: ForgeActionBarModel.of(const [
-                  _undo,
-                  _redo,
-                  _completion,
-                ]),
-              ),
-              Expanded(child: Builder(builder: editor.buildMain)),
-            ],
-          ),
-        ),
+        home: Scaffold(body: Builder(builder: editor.buildMain)),
       ),
     );
     await tester.pumpAndSettle();
@@ -187,17 +173,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.userCode, code);
 
-    // Shown greyed out as not permitted.
-    for (final id in const [_undo, _redo, _completion]) {
-      expect(ForgeActionState.of(bed.shell, id)!.notPermitted, isTrue);
+    // Marked not permitted (not merely disabled) for the application's
+    // action bars and menus.
+    for (final id in _changingActions) {
+      expect(
+        ForgeActionState.of(bed.shell, id)!.notPermitted,
+        isTrue,
+        reason: id,
+      );
     }
-    final tooltips = tester
-        .widgetList<Tooltip>(find.byType(Tooltip))
-        .map((t) => t.message);
-    expect(
-      tooltips.where((m) => m == forgeNotPermittedTooltip()),
-      hasLength(3),
-    );
 
     // The API's edits.
     editor.insertText('x');
@@ -248,8 +232,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(editor.capabilities.isReadOnly, isFalse);
     expect(tester.widget<TextField>(field).readOnly, isFalse);
-    for (final id in const [_undo, _redo, _completion]) {
-      expect(ForgeActionState.of(bed.shell, id)!.notPermitted, isFalse);
+    for (final id in _changingActions) {
+      expect(
+        ForgeActionState.of(bed.shell, id)!.notPermitted,
+        isFalse,
+        reason: id,
+      );
     }
     expect(bed.shell.isActionEnabled(_completion), isTrue);
     expect(editor.isActionEnabled(_redo), isTrue);
