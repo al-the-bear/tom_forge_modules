@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-08T19:41:16.046181Z",
+  "generatedAt": "2026-12-09T14:24:23.813041Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.19.0+55.c7d46405",
-  "classCount": 1296,
+  "modelVersionLabel": "1.23.0+56.619ae0f1",
+  "classCount": 1297,
   "rootCount": 15,
-  "modelHash": "234e523ec93e12731a700859751c61ac0be164db99ea36ebff91e1858ddff36a",
+  "modelHash": "487c134681cdcb06f444ed1e1c3a21dbea7715fdb68bc46adb2b81afda9294a8",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -177211,6 +177211,64 @@
         }
       ]
     },
+    "OwedReplay": {
+      "name": "OwedReplay",
+      "sectionId": "OWEREP",
+      "doc": "A release of another line this release owes a replay of (form).",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.release",
+            "note": "an owed replay recorded on the release"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "OWEREP"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "version",
+              "label": "Version",
+              "hint": "The version whose change items are owed a replay, e.g. \"1.4.1\".",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "date",
+              "label": "Date",
+              "hint": "ISO 8601 date the owed replay was recorded.",
+              "type": "String",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
     "PackageOrganization": {
       "name": "PackageOrganization",
       "sectionId": "PAOR",
@@ -205656,6 +205714,43 @@
             }
           ],
           "elementType": "ReplayedRelease",
+          "elementIsComplex": true
+        },
+        {
+          "name": "owedReplays",
+          "kind": "list",
+          "doc": "The releases of other lines this release owes a replay of: tagged once\nthis release had passed Phase 3, so not taken in but replayed as a new\npatch release on it when it is released. An owed replay is settled once\na release document of the product names the version in its `replays`.",
+          "help": "Add one entry per release of another line whose change items this release owes a replay of.",
+          "sectionId": "OWEREP-OWED-LST",
+          "sectionIdPattern": "OWEREP-OWED-xxx",
+          "serializationOrder": 3,
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "OWEREP-OWED-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "OWEREP-OWED-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per release of another line whose change items this release owes a replay of."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 3
+              }
+            }
+          ],
+          "elementType": "OwedReplay",
           "elementIsComplex": true
         }
       ]
