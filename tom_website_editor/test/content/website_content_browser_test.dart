@@ -1171,6 +1171,12 @@ home:
     // It surfaces as a warning row, not the green "valid" line.
     expect(find.byKey(const ValueKey('site-validation-issues')), findsOneWidget);
     expect(find.byKey(const ValueKey('site-validation-ok')), findsNothing);
+    // The issue row renders its own text, the path and the core's message
+    // (read below the editor's scope) as its parameters.
+    expect(
+      find.text('home.featured: featured references unknown component "ghost"'),
+      findsOneWidget,
+    );
   });
 
   // TWE-BROWSE-37: clearing the featured back to "(none)" leaves a blank key on

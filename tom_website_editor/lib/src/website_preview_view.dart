@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomIconButton;
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomIconButton, TomText;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import 'website_preview_controller.dart';
@@ -246,11 +246,16 @@ class _PreviewContentState extends State<_PreviewContent> {
     if (error != null) {
       return _PreviewMessage(
         icon: Icons.error_outline,
-        title: textScope.text('preview.unresolvedText.label'),
-        detail: textScope.text(
-          'preview.unresolvedDetailText.label',
+        title: TomText(
+          tomId: 'preview.unresolvedText',
+          scope: textScope.scope,
+        ),
+        detail: TomText(
+          tomId: 'preview.unresolvedDetailText',
+          scope: textScope.scope,
           params: {
-            'reason': websiteCoreForgeText(error.text),
+            // The core's message, read below the editor's scope.
+            'reason': textScope.resolve(websiteCoreForgeText(error.text)),
             'location': error.location,
           },
         ),
@@ -260,12 +265,13 @@ class _PreviewContentState extends State<_PreviewContent> {
 
     final url = controller.previewUrl;
     if (url == null) {
+      final scope = textScope.scope;
       return _PreviewMessage(
         icon: Icons.public_off,
-        title: textScope.text('preview.noPreviewText.label'),
+        title: TomText(tomId: 'preview.noPreviewText', scope: scope),
         detail: controller.source == WebsitePreviewSource.devUrl
-            ? textScope.text('preview.noDevUrlText.label')
-            : textScope.text('preview.noBuiltIndexText.label'),
+            ? TomText(tomId: 'preview.noDevUrlText', scope: scope)
+            : TomText(tomId: 'preview.noBuiltIndexText', scope: scope),
       );
     }
 
@@ -277,6 +283,9 @@ class _PreviewContentState extends State<_PreviewContent> {
 }
 
 /// Centered icon + message used for the error and empty states.
+///
+/// The title and the detail are the caller's texts (a `TomText` that renders
+/// its own words, or a runtime text); the message gives them their style.
 class _PreviewMessage extends StatelessWidget {
   const _PreviewMessage({
     required this.icon,
@@ -286,8 +295,8 @@ class _PreviewMessage extends StatelessWidget {
   });
 
   final IconData icon;
-  final String title;
-  final String detail;
+  final Widget title;
+  final Widget detail;
   final bool isError;
 
   @override
@@ -303,12 +312,15 @@ class _PreviewMessage extends StatelessWidget {
           children: [
             Icon(icon, size: 40, color: color),
             const SizedBox(height: 12),
-            Text(title, style: theme.textTheme.titleMedium),
+            DefaultTextStyle.merge(
+              style: theme.textTheme.titleMedium,
+              child: title,
+            ),
             const SizedBox(height: 6),
-            Text(
-              detail,
+            DefaultTextStyle.merge(
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: color),
+              child: detail,
             ),
           ],
         ),
@@ -347,8 +359,11 @@ class _PreviewWebView extends StatelessWidget {
       final textScope = ForgeTextScopeWidget.of(context);
       return _PreviewMessage(
         icon: Icons.public_off,
-        title: textScope.text('preview.unsupportedText.label'),
-        detail: url,
+        title: TomText(
+          tomId: 'preview.unsupportedText',
+          scope: textScope.scope,
+        ),
+        detail: Text(url),
       );
     }
     return InAppWebView(

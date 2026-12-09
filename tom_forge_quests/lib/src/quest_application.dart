@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomText;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart'
     show
@@ -74,29 +75,43 @@ TomAuthState forgeQuestContainerGrade(
   ForgeQuestContainer.workspace => textScope.auth('areas.workspaceTab'),
 };
 
-/// What [container] shows of [quest], read in [textScope].
-String forgeQuestContainerPlaceholder(
+/// What [container] shows of [quest]: the text renders its own words from
+/// [textScope]'s scope, with the quest as its parameter.
+TomText forgeQuestContainerPlaceholder(
   ForgeTextScope textScope,
   ForgeQuestContainer container,
-  String quest,
-) => switch (container) {
-  ForgeQuestContainer.tom => textScope.text(
-    'areas.tomPlaceholderText.label',
-    params: {'quest': quest},
-  ),
-  ForgeQuestContainer.tomWorkspace => textScope.text(
-    'areas.tomWorkspacePlaceholderText.label',
-    params: {'quest': quest},
-  ),
-  ForgeQuestContainer.chat => textScope.text(
-    'areas.chatPlaceholderText.label',
-    params: {'quest': quest},
-  ),
-  ForgeQuestContainer.workspace => textScope.text(
-    'areas.workspacePlaceholderText.label',
-    params: {'quest': quest},
-  ),
-};
+  String quest, {
+  TextStyle? style,
+}) {
+  final scope = textScope.scope;
+  final params = {'quest': quest};
+  return switch (container) {
+    ForgeQuestContainer.tom => TomText(
+      tomId: 'areas.tomPlaceholderText',
+      scope: scope,
+      params: params,
+      style: style,
+    ),
+    ForgeQuestContainer.tomWorkspace => TomText(
+      tomId: 'areas.tomWorkspacePlaceholderText',
+      scope: scope,
+      params: params,
+      style: style,
+    ),
+    ForgeQuestContainer.chat => TomText(
+      tomId: 'areas.chatPlaceholderText',
+      scope: scope,
+      params: params,
+      style: style,
+    ),
+    ForgeQuestContainer.workspace => TomText(
+      tomId: 'areas.workspacePlaceholderText',
+      scope: scope,
+      params: params,
+      style: style,
+    ),
+  };
+}
 
 /// Makes the quest applications: one [ForgeApplication] of kind
 /// [questApplicationKind] per quest, its payload `{'quest': <id>}`, titled by
@@ -262,8 +277,10 @@ class ForgeQuestPlaceholderView extends ForgeView {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            forgeQuestContainerPlaceholder(textScope, container, quest),
+          forgeQuestContainerPlaceholder(
+            textScope,
+            container,
+            quest,
             style: theme.textTheme.titleSmall,
           ),
           const SizedBox(height: 4),

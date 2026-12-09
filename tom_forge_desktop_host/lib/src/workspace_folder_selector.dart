@@ -397,10 +397,7 @@ class _WorkspaceWelcomePageState extends State<WorkspaceWelcomePage> {
                       TomText(
                         tomId: 'quickAccess.maxText',
                         scope: scope,
-                        text: textScope.text(
-                          'quickAccess.maxText.label',
-                          params: {'max': _prefs.maxRecentWorkspaces},
-                        ),
+                        params: {'max': _prefs.maxRecentWorkspaces},
                         style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                       ),
                   ],

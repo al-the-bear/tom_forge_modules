@@ -260,10 +260,7 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
               tomId: 'structure.newFileIconButton',
               scope: textScope.scope,
               icon: const Icon(Icons.add, size: 16),
-              tooltip: textScope.text(
-                'structure.newFileIconButton.tooltip',
-                params: {'folder': node.label},
-              ),
+              params: {'folder': node.label},
               visualDensity: VisualDensity.compact,
               onPressed: () => _createIn(context, node),
             ),
@@ -421,10 +418,7 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
         content: TomText(
           tomId: 'structure.deleteFileDialog.questionText',
           scope: scope,
-          text: textScope.text(
-            'structure.deleteFileDialog.questionText.label',
-            params: {'file': label},
-          ),
+          params: {'file': label},
         ),
         actions: [
           TomTextButton(

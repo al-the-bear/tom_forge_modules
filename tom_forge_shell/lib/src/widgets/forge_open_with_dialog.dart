@@ -67,10 +67,7 @@ class ForgeOpenWithDialog extends StatelessWidget {
                   TomText(
                     tomId: 'openWith.chooseText',
                     scope: context.shellScope,
-                    text: context.shellTextScope.text(
-                      'openWith.chooseText.label',
-                      params: {'name': fileName},
-                    ),
+                    params: {'name': fileName},
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

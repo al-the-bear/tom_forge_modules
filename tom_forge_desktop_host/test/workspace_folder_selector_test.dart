@@ -92,6 +92,15 @@ void main() {
       expect(find.textContaining('(max '), findsOneWidget);
     });
 
+    testWidgets('the quick access limit is the text\'s parameter, rendered '
+        'by the text itself', (tester) async {
+      await pump(tester);
+      final max = ForgePreferencesService(
+        stateStore: ForgeMemoryStateStore(),
+      ).maxRecentWorkspaces;
+      expect(find.text('(max $max)'), findsOneWidget);
+    });
+
     testWidgets('none hides an element, disabled shows it inactive, read '
         'shows it without changing it', (tester) async {
       await withAuthGrades(

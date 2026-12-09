@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Widgets render their own parameterised texts.** `forgeQuestContainerPlaceholder` answers the placeholder's `TomText` (its `tomId` and the quest as `params`) instead of a string; the quest log's truncated-file line is a `TomText` with its parameters.
 - **Texts and authorization in the package's resource files**
   (`lib/resources/tom_forge_quests_en.json`, `_auth.json`), read and graded
   in the scope the modules are made in; the factory, lifecycle and

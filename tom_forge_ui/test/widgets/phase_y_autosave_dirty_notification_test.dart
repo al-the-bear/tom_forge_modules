@@ -247,6 +247,68 @@ void main() {
       },
     );
 
+    // ── 06b ─────────────────────────────────────────────────────────────
+    testWidgets(
+      '06b: the dirty-close question renders the editor\'s name, and a '
+      'renamed editor\'s new name after the dialog rebuilds',
+      (WidgetTester tester) async {
+        suppressOverflowErrorsForTest();
+        await prepareLargeSurface(tester);
+        final harness = _PhaseYHarness.create(disableAutoSave: true);
+
+        await tester.pumpWidget(harness.buildShellApp());
+        await tester.pumpAndSettle();
+
+        final editor = harness.module.mainEditor;
+        editor.insertText('unsaved changes');
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(ForgeEditorTabBar),
+                matching: find.byTooltip('Close'),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+
+        // The question is a TomText rendering its own text with the
+        // editor's name as a parameter.
+        final name = editor.title.value;
+        expect(
+          find.text('Do you want to save the changes to "$name"?'),
+          findsOneWidget,
+        );
+
+        // The name is passed as a function: renamed while the dialog is
+        // shown, the dialog's next build reads the new one.
+        editor._customTitle.value = 'renamed.md';
+        // The dialog's builder runs again when the element above the
+        // shell's TomAlertDialog rebuilds.
+        tester
+            .element(
+              find.byWidgetPredicate(
+                (widget) => widget.runtimeType.toString() == 'TomAlertDialog',
+              ),
+            )
+            .visitAncestorElements((element) {
+              element.markNeedsBuild();
+              return false;
+            });
+        await tester.pump();
+        expect(
+          find.text('Do you want to save the changes to "renamed.md"?'),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+      },
+    );
+
     // ── 07 ──────────────────────────────────────────────────────────────
     testWidgets(
       '07: dirty-close dialog Cancel keeps editor open',

@@ -9,7 +9,8 @@ import 'package:tom_flutter_ui/tom_flutter_ui.dart'
         TomOutlinedButton,
         TomText,
         TomTextButton,
-        TomTextField;
+        TomTextField,
+        TomTooltip;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 
@@ -408,7 +409,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
           key: ValueKey('copy-$name'),
           leading: Icon(_copyKindIcon(parsed), size: 18),
           title: Text(name),
-          subtitle: Text(_copyKindLabel(parsed)),
+          subtitle: _copyKindLabel(parsed),
           selected: _selection?.copy == doc.uri,
           onTap: () {
             setState(() => _selection = _Selection.copy(doc.uri));
@@ -751,7 +752,9 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
     return hits;
   }
 
-  Widget _buildFilePane(BuildContext context, Uri uri, String note) {
+  /// The read-only pane of a file: its name and path, [note] (a text that
+  /// renders its own words) and the button that opens it.
+  Widget _buildFilePane(BuildContext context, Uri uri, Widget note) {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -762,7 +765,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
           const SizedBox(height: 4),
           SelectableText(uri.path, style: theme.textTheme.bodySmall),
           const SizedBox(height: 4),
-          Text(note, style: theme.textTheme.bodySmall),
+          DefaultTextStyle.merge(style: theme.textTheme.bodySmall, child: note),
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerLeft,
@@ -795,7 +798,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
       return _buildFilePane(
         context,
         uri,
-        textScope.text('content.site.unparsedText.label'),
+        TomText(tomId: 'content.site.unparsedText', scope: textScope.scope),
       );
     }
 
@@ -880,7 +883,8 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
                 for (final id in ids)
                   DropdownMenuItem<String?>(
                     value: id,
-                    child: Text(knownIds.contains(id) ? id : _unknownId(id)),
+                    child:
+                        knownIds.contains(id) ? Text(id) : _unknownId(id),
                   ),
               ],
             ),
@@ -985,14 +989,13 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
             for (final id in chipIds)
               FilterChip(
                 key: ValueKey('site-detailed-chip-$id'),
-                label: Text(
-                  knownIds.contains(id)
-                      ? textScope.text(
-                          'content.site.detailedChip.label',
-                          params: {'id': id},
-                        )
-                      : _unknownId(id),
-                ),
+                label: knownIds.contains(id)
+                    ? TomText(
+                        tomId: 'content.site.detailedChip',
+                        scope: textScope.scope,
+                        params: {'id': id},
+                      )
+                    : _unknownId(id),
                 selected: selected.contains(id),
                 onSelected: detailedGrade.isInteractive
                     ? (value) => _toggleDetailedComponent(config, id, value)
@@ -1076,14 +1079,15 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                      textScope.text(
-                        'content.site.issueText.label',
-                        params: {
-                          'path': issue.path,
-                          'message': websiteCoreForgeText(issue.text),
-                        },
-                      ),
+                  child: TomText(
+                      tomId: 'content.site.issueText',
+                      scope: textScope.scope,
+                      params: {
+                        'path': issue.path,
+                        // The core's message, read below the editor's scope.
+                        'message':
+                            textScope.resolve(websiteCoreForgeText(issue.text)),
+                      },
                       style: theme.textTheme.bodySmall),
                 ),
               ],
@@ -1114,7 +1118,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
       return _buildFilePane(
         context,
         uri,
-        textScope.text('content.page.standaloneText.label'),
+        TomText(tomId: 'content.page.standaloneText', scope: textScope.scope),
       );
     }
 
@@ -1206,13 +1210,20 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
   /// the file is copy for (e.g. "Module copy · auth › login") so its target is
   /// visible without opening the pane. A non-convention name is labelled so it
   /// is clearly surfaced rather than silently dropped (§16).
-  String _copyKindLabel(CopyName? name) {
-    if (name == null) return textScope.text('content.copy.nonStandardText.label');
+  TomText _copyKindLabel(CopyName? name) {
+    final scope = textScope.scope;
+    if (name == null) {
+      return TomText(tomId: 'content.copy.nonStandardText', scope: scope);
+    }
     final kind = _copyKind(name.kind);
-    if (kind == null) return textScope.text('content.siteCopyText.label');
-    return textScope.text(
-      'content.copy.targetText.label',
-      params: {'kind': kind, 'target': name.parts.join(' › ')},
+    if (kind == null) return TomText(tomId: 'content.siteCopyText', scope: scope);
+    return TomText(
+      tomId: 'content.copy.targetText',
+      scope: scope,
+      params: {
+        'kind': textScope.resolve(kind),
+        'target': name.parts.join(' › '),
+      },
     );
   }
 
@@ -1239,21 +1250,31 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
       };
 
   /// A component id listed in site.yaml that is no known component.
-  String _unknownId(String id) =>
-      textScope.text('content.site.unknownIdText.label', params: {'id': id});
+  TomText _unknownId(String id) => TomText(
+        tomId: 'content.site.unknownIdText',
+        scope: textScope.scope,
+        params: {'id': id},
+      );
 
   /// The detail-pane routing description for a selected copy file, by its parsed
   /// [name]. Site-level copy names the home/news routing; per-entity copy names
   /// the entity it documents. Both edit the Markdown body in tom_md_editor.
-  String _copyDetailDescription(CopyName? name) {
+  TomText _copyDetailDescription(CopyName? name) {
+    final scope = textScope.scope;
     if (name == null) {
-      return textScope.text('content.copy.nonStandardDetailText.label');
+      return TomText(tomId: 'content.copy.nonStandardDetailText', scope: scope);
     }
     final kind = _copyKind(name.kind);
-    if (kind == null) return textScope.text('content.copy.siteDetailText.label');
-    return textScope.text(
-      'content.copy.entityDetailText.label',
-      params: {'kind': kind, 'target': name.parts.join(' › ')},
+    if (kind == null) {
+      return TomText(tomId: 'content.copy.siteDetailText', scope: scope);
+    }
+    return TomText(
+      tomId: 'content.copy.entityDetailText',
+      scope: scope,
+      params: {
+        'kind': textScope.resolve(kind),
+        'target': name.parts.join(' › '),
+      },
     );
   }
 }
@@ -1339,11 +1360,10 @@ class _RepoDocsSection extends StatelessWidget {
               ],
             ),
           ),
-          Tooltip(
-            message: textScope.text(
-              'content.repoDocs.sourcedTooltip.tooltip',
-              params: {'file': doc.fileName},
-            ),
+          TomTooltip(
+            tomId: 'content.repoDocs.sourcedTooltip',
+            scope: textScope.scope,
+            params: {'file': doc.fileName},
             child: Container(
               key: ValueKey('repo-doc-badge-$recordId-${doc.kind.name}'),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1499,11 +1519,10 @@ class _FieldRow extends StatelessWidget {
   Widget _provenanceBadge(BuildContext context, String detail) {
     final theme = Theme.of(context);
     final color = theme.colorScheme.secondary;
-    return Tooltip(
-      message: textScope.text(
-        'content.field.generatedTooltip.tooltip',
-        params: {'provenance': detail},
-      ),
+    return TomTooltip(
+      tomId: 'content.field.generatedTooltip',
+      scope: textScope.scope,
+      params: {'provenance': detail},
       child: Container(
         key: ValueKey('provenance-${field.name}'),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1950,11 +1969,10 @@ class _GroupsEditor extends StatelessWidget {
               size: 16, color: theme.colorScheme.onErrorContainer),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              textScope.text(
-                'content.groups.unknownMembersText.label',
-                params: {'ids': unknown.join(', ')},
-              ),
+            child: TomText(
+              tomId: 'content.groups.unknownMembersText',
+              scope: textScope.scope,
+              params: {'ids': unknown.join(', ')},
               style: TextStyle(color: theme.colorScheme.onErrorContainer),
             ),
           ),

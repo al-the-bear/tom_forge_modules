@@ -19,7 +19,7 @@ import 'package:path/path.dart' as p;
 import 'package:tom_file_editors/tom_file_editors.dart'
     show TomMarkdownRendered, tomMarkdownHighlight;
 import 'package:tom_file_system/tom_file_system.dart';
-import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomTextButton;
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomText, TomTextButton;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart' show TomTodoAggregateView;
 
@@ -629,23 +629,34 @@ class _Toolbar extends StatelessWidget {
           ],
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              file == null
-                  ? textScope.text('questLog.allTodoFilesText.label')
-                  : c.truncated
-                  ? textScope.text(
-                      'questLog.truncatedText.label',
-                      params: {
-                        'name': file.name,
-                        'shown': forgeQuestLogMaxBytes ~/ 1024,
-                        'size': (c.size! / 1024).ceil(),
-                      },
-                    )
-                  : file.name,
-              key: const Key('forge-quest-file'),
-              style: style,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: file == null
+                ? TomText(
+                    key: const Key('forge-quest-file'),
+                    tomId: 'questLog.allTodoFilesText',
+                    scope: textScope.scope,
+                    style: style,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : c.truncated
+                ? TomText(
+                    key: const Key('forge-quest-file'),
+                    tomId: 'questLog.truncatedText',
+                    scope: textScope.scope,
+                    params: {
+                      'name': file.name,
+                      'shown': forgeQuestLogMaxBytes ~/ 1024,
+                      'size': (c.size! / 1024).ceil(),
+                    },
+                    style: style,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                // The file's name, a runtime text.
+                : Text(
+                    file.name,
+                    key: const Key('forge-quest-file'),
+                    style: style,
+                    overflow: TextOverflow.ellipsis,
+                  ),
           ),
           if (file != null)
             TomTextButton(

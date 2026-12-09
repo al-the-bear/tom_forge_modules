@@ -394,10 +394,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       builder: (context) => TomAlertDialog(
         tomId: 'applications.close.closeDialog',
         scope: _scope,
-        titleText: _shellTextScope.text(
-          'applications.close.closeDialog.title',
-          params: {'name': application.title},
-        ),
+        params: {'name': application.title},
         // The application's own words for why it objects.
         content: Text(reason),
         actions: [
@@ -450,14 +447,11 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
                         TomText(
                           tomId: 'applications.quit.unsavedText',
                           scope: _scope,
-                          text: _shellTextScope.text(
-                            'applications.quit.unsavedText.label',
-                            params: {
-                              'editors': objection.unsavedEditors
-                                  .map((e) => e.title.value)
-                                  .join(', '),
-                            },
-                          ),
+                          params: {
+                            'editors': () => objection.unsavedEditors
+                                .map((e) => e.title.value)
+                                .join(', '),
+                          },
                         ),
                     ],
                   ),
@@ -5037,10 +5031,7 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
           content: TomText(
             tomId: 'unsaved.questionText',
             scope: _scope,
-            text: _shellTextScope.text(
-              'unsaved.questionText.label',
-              params: {'name': editor.title.value},
-            ),
+            params: {'name': () => editor.title.value},
           ),
           actions: [
             TomTextButton(
@@ -5442,10 +5433,9 @@ class _EditActionBarDialogState extends State<_EditActionBarDialog> {
     return TomAlertDialog(
       tomId: 'toolbar.editDialog',
       scope: _scope,
-      titleText: widget.textScope.text(
-        'toolbar.editDialog.title',
-        params: {'editor': _editorTitle},
-      ),
+      // The dialog renders its own title; the editor's name is a text of
+      // the shell, read here.
+      params: {'editor': widget.textScope.resolve(_editorTitle)},
       content: SizedBox(
         width: 400,
         height: 500,

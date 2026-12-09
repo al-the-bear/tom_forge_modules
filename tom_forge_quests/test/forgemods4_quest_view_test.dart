@@ -642,7 +642,17 @@ void main() {
       expect(text, startsWith('- deferred step number '));
       expect(text, isNot(contains('number 0,')));
       expect(
-        tester.widget<Text>(find.byKey(const Key('forge-quest-file'))).data,
+        // The line is a TomText rendering its own text with its parameters;
+        // the Text it draws holds the words.
+        tester
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(const Key('forge-quest-file')),
+                matching: find.byType(Text),
+                matchRoot: true,
+              ),
+            )
+            .data,
         startsWith('deferred.demo.md — the newest 256 KiB of '),
       );
 
