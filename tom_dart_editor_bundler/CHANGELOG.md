@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Takes tom_analyzer_shared ^0.15.0 (was ^0.13.0), the current release; the
+  grouped-bundle build it uses is unchanged.
 - The generated scope-init helper imports
   `package:tom_dart_analysis/tom_dart_analysis.dart`, where the summary-scope
   registry now is (the Dart editor's analysis plugin); a consumer app takes

@@ -513,7 +513,7 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.15.0"
+    version: "1.15.1"
   tom_core_kernel_base:
     dependency: transitive
     description:
@@ -570,14 +570,14 @@ packages:
       path: "../../core/tom_flutter_ui"
       relative: true
     source: path
-    version: "1.17.0"
+    version: "1.18.0"
   tom_flutter_ui_forms:
     dependency: transitive
     description:
       path: "../../core/tom_flutter_ui_forms"
       relative: true
     source: path
-    version: "1.0.0"
+    version: "1.0.1"
   tom_forge_core:
     dependency: "direct main"
     description:
@@ -631,10 +631,10 @@ packages:
     dependency: transitive
     description:
       name: tom_reflection
-      sha256: e62855bfd80dcac1e6b6236231fb50b513aafd3385ba0e503aa8342103075818
+      sha256: f589b4852ac7c9485f788178a3d34949b9fc57fa8bfa3354d39756d5a385037b
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.2"
+    version: "1.2.0"
   tom_text_highlight:
     dependency: transitive
     description:
@@ -646,10 +646,10 @@ packages:
     dependency: transitive
     description:
       name: tom_todo_model
-      sha256: f13c583e619e7ce40e55fdcd5446b6615241c379197e5785f1ababc8f29dc0f9
+      sha256: "737a5eba72d587554ddf34689c8e8f6cf15ac3659d05c5abdf890d815c2482a3"
       url: "https://pub.dev"
     source: hosted
-    version: "7.0.0"
+    version: "7.1.0"
   tom_ui_controls:
     dependency: transitive
     description:
