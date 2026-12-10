@@ -134,7 +134,7 @@ Future<(WebsiteContentController, _FakeContentFs)> _loaded(
 }
 
 void main() {
-  group('TWE-CTRL-01: catalog build', () {
+  group('TWE-CCTL-01: catalog build', () {
     test('builds component → module → submodule from components/*.yaml',
         () async {
       final (controller, _) = await _loaded(_config);
@@ -160,7 +160,7 @@ void main() {
     });
   });
 
-  group('TWE-CTRL-02: pin a managed field', () {
+  group('TWE-CCTL-02: pin a managed field', () {
     test('writes the pin to disk and re-parses the document', () async {
       final (controller, fs) = await _loaded(_config);
       final document = controller.components.first;
@@ -195,7 +195,7 @@ void main() {
     });
   });
 
-  group('TWE-CTRL-08: unpin a pinned field', () {
+  group('TWE-CCTL-08: unpin a pinned field', () {
     test('removes the pin from disk and re-parses as managed', () async {
       final (controller, fs) = await _loaded(_config);
       final document = controller.components.first;
@@ -233,7 +233,7 @@ void main() {
     });
   });
 
-  group('TWE-CTRL-03: disabled without a content block', () {
+  group('TWE-CCTL-03: disabled without a content block', () {
     test('isEnabled is false and the catalog is empty', () async {
       final editor =
           WebsiteEditorController(configReader: () async => _config);
@@ -250,7 +250,7 @@ void main() {
     });
   });
 
-  group('TWE-CTRL-04: refresh reloads from disk', () {
+  group('TWE-CCTL-04: refresh reloads from disk', () {
     test('picks up a newly added component', () async {
       final (controller, fs) = await _loaded(_config);
       expect(controller.components, hasLength(2));
@@ -263,7 +263,7 @@ void main() {
     });
   });
 
-  group('TWE-CTRL-06: edit an editable field', () {
+  group('TWE-CCTL-06: edit an editable field', () {
     test('writes the new value to disk and re-parses', () async {
       final (controller, fs) = await _loaded(_config);
       final document = controller.components.first;
@@ -329,7 +329,7 @@ void main() {
     });
   });
 
-  group('TWE-CTRL-07: copy files (§16 front-matter + body)', () {
+  group('TWE-CCTL-07: copy files (§16 front-matter + body)', () {
     // A live-shaped §16 copy file: unsuffixed `tagline` / `summary` / `enables`
     // front-matter (the canonical editableFields) + the overview as the body.
     const copySource = '''
@@ -447,7 +447,7 @@ Generated rollup.
     });
   });
 
-  group('TWE-CTRL-10: standalone pages (§9 item 3: front-matter + body)', () {
+  group('TWE-CCTL-10: standalone pages (§9 item 3: front-matter + body)', () {
     // A live-shaped standalone page: `title` / `route` front-matter scalars
     // above a region-aware Markdown body (override + managed regions).
     const pageSource = '''
@@ -541,7 +541,7 @@ Generated footer.
     });
   });
 
-  group('TWE-CTRL-09: edit module groups (§9 item 1)', () {
+  group('TWE-CCTL-09: edit module groups (§9 item 1)', () {
     const grouped = '''
 id: button
 name: Button
@@ -622,7 +622,7 @@ modules:
     });
   });
 
-  group('TWE-CTRL-11: site.yaml home.featured (§9 item 4)', () {
+  group('TWE-CCTL-11: site.yaml home.featured (§9 item 4)', () {
     // A live-shaped site.yaml whose home page ships with no featured component:
     // `home.featured:` is present but blank, so the components page renders the
     // flat grid. The blank value must load + validate green and the editor must
@@ -724,7 +724,7 @@ home:
     });
   });
 
-  group('TWE-CTRL-13: site.yaml detailedComponents (§9 item 7)', () {
+  group('TWE-CCTL-13: site.yaml detailedComponents (§9 item 7)', () {
     // A site.yaml that already scopes its detailed docs/API to one component.
     const withDetailed = '''
 title: My Site
@@ -790,7 +790,7 @@ detailedComponents: [button]
     });
   });
 
-  group('TWE-CTRL-12: repo-sourced docs (§9 item 5)', () {
+  group('TWE-CCTL-12: repo-sourced docs (§9 item 5)', () {
     // A config whose website declares a `sourceRoot` path — the base the
     // repo-sourced README/LICENSE/release are resolved against. A component
     // carries `_generated.source` (its repo root) and modules carry `path:`.
@@ -867,7 +867,7 @@ modules:
     });
   });
 
-  group('TWE-CTRL-05: placeholder failure', () {
+  group('TWE-CCTL-05: placeholder failure', () {
     test('surfaces an error and leaves the catalog empty', () async {
       final (controller, _) = await _loaded(_badConfig);
       expect(controller.error, isNotNull);

@@ -49,24 +49,24 @@ void main() {
     await state.saveConfig({'theme': 'dark'});
   }
 
-  test('FS-1: what was saved loads back', () async {
+  test('FSF-1: what was saved loads back', () async {
     await saveAll();
     expect(await loadAll(), everyElement(isNotNull));
   });
 
-  test('FS-2: a damaged state file counts as absent', () async {
+  test('FSF-2: a damaged state file counts as absent', () async {
     await saveAll();
     await overwriteEvery('{not json');
     expect(await loadAll(), everyElement(isNull));
   });
 
-  test('FS-3: a state file of another shape counts as absent', () async {
+  test('FSF-3: a state file of another shape counts as absent', () async {
     await saveAll();
     await overwriteEvery('[1, 2, 3]');
     expect(await loadAll(), everyElement(isNull));
   });
 
-  test('FS-4: two writes of one state file in flight land in the order they '
+  test('FSF-4: two writes of one state file in flight land in the order they '
       'were started; a load and flushed wait for them', () async {
     // The first write of a file is held until released, so it would finish
     // after the second one without the order (forgeinv7: an older layout

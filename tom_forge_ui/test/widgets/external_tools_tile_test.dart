@@ -419,7 +419,7 @@ void main() {
   });
 
   test(
-    'FT-7: modules register no tools unless they override externalTools',
+    'FT-8: modules register no tools unless they override externalTools',
     () {
       expect(ForgeTestModule().externalTools, isEmpty);
     },
