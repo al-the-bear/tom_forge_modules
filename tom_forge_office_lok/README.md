@@ -178,34 +178,37 @@ the row's check.
 
 ## Installing LibreOffice (DPLD-3)
 
-The panel and the row show `tom_office_editor`'s `TomLibreOfficeInstallHelp`
+The panel and the row show `tom_tool_installer_ui`'s `TomLibreOfficeInstallHelp`
 (`ForgeOfficeLokModule.buildInstallHelp`): what is wrong, the platform's
-install routes (`TomLibreOfficeTool.standard`) with their availability, the
-download page (through `openExternal`) and *Check again*. The help asks for
-confirmation; the module's `install(route)` then runs the route with
-`ForgeLibreOfficeInstaller`:
+install routes (`TomLibreOfficeTool.standard`, from `tom_tool_installer`) with
+their availability, the download page (through `openExternal`) and *Check
+again*. Before a route runs, the help shows the publisher, the terms with their
+link and what the route installs where, and asks for confirmation; the
+module's `install(route)` then runs the route with `tom_tool_installer`'s
+`TomRouteInstaller`, built by `forgeLibreOfficeInstaller` (its trail and its
+messages from this package's texts):
 
 | Route | How it runs |
 | --- | --- |
 | macOS Homebrew | `brew install --cask libreoffice` as the user |
 | Windows winget | `winget install --id TheDocumentFoundation.LibreOffice -e` as the user; the MSI raises UAC |
-| Windows Chocolatey | `choco install libreoffice-fresh -y` in an elevated PowerShell: `powershell -Command "$p = Start-Process -FilePath powershell.exe -ArgumentList '... -EncodedCommand <cmd>' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"` (`forgeElevatedPowerShellArguments`); the elevated window's output is redirected into a log read back when it exits |
+| Windows Chocolatey | `choco install libreoffice-fresh -y` in an elevated PowerShell: `powershell -Command "$p = Start-Process -FilePath powershell.exe -ArgumentList '... -EncodedCommand <cmd>' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"` (`elevatedPowerShellArguments`); the elevated window's output is redirected into a log read back when it exits |
 | Linux apt (PPA) | its three commands through `pkexec`, in order |
 | Linux TDF `.deb` / `.rpm` (managed download) | the archive downloaded (`dart:io` `HttpClient`) into a scratch folder under the system's temporary folder, its SHA-256 (`package:crypto`) compared with the published `<url>.sha256` — a mismatch stops it, nothing is unpacked or run — unpacked with `tar -xzf`, its packages (`packageGlob`) installed with `pkexec dpkg -i` / `pkexec rpm -Uvh`; the scratch folder is removed |
 
 - **PATH.** Every command runs with `PATH` extended by
-  `forgeInstallSearchPath`: on macOS `/opt/homebrew/bin` and `/usr/local/bin`
+  `installSearchPath`: on macOS `/opt/homebrew/bin` and `/usr/local/bin`
   are added (an app started from Finder gets launchd's short `PATH`), and its
   executable is looked up on it. The routes' availability
   (`installRouteAvailability`) looks on the same `PATH`.
 - **Output and Stop.** stdout and stderr stream into the help as they come
-  (`TomLibreOfficeInstallRunController`); *Stop* kills the running process
+  (`TomInstallRunController`); *Stop* kills the running process
   (an elevated Chocolatey window is the system's and is not stopped).
 - **Afterwards.** When the run has ended the module runs detection again
   (`checkAgain`): a waiting tab turns into the editor once LibreOffice is
   found, else the help shows the new state.
-- **Tests.** `ForgeLibreOfficeInstaller` takes its process starter
-  (`ForgeInstallProcessStarter`), its HTTP (`ForgeInstallHttp`), the
+- **Tests.** `forgeLibreOfficeInstaller` takes its process starter
+  (`TomInstallProcessStarter`), its HTTP (`TomInstallHttp`), the
   environment, the platform and the file check; the test support's
   `FakeInstallStarter`, `FakeInstallHttp` and `forgeOfficeTestInstaller` run
   nothing real.

@@ -5,6 +5,8 @@ import 'package:tom_forge_kit/tom_forge_kit.dart'
     show ForgeExternalTool, ForgeToolCopy, ForgeToolState;
 import 'package:tom_office_editor/io.dart';
 import 'package:tom_office_editor/tom_office_editor.dart';
+import 'package:tom_tool_installer_ui/tom_tool_installer_ui.dart'
+    show TomLibreOfficeInstallHelp, TomLibreOfficeProblem;
 
 import 'forge_office_trail.dart';
 

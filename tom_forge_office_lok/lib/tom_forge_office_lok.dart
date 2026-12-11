@@ -4,7 +4,8 @@
 /// With and contributes [ForgeLibreOfficeTool], LibreOffice's row in External
 /// Tools. The missing-LibreOffice panel and the row show LibreOffice's install
 /// help while it is missing, too old or unusable, and
-/// [ForgeLibreOfficeInstaller] runs the route the user confirms. Another route
+/// [forgeLibreOfficeInstaller] (tom_tool_installer's `TomRouteInstaller`)
+/// runs the route the user confirms. Another route
 /// (ZetaOffice) joins it as a [ForgeOfficeAlternativeRoute]. Desktop only (a
 /// helper process). No webview, no shell.
 library;
@@ -13,7 +14,7 @@ export 'src/forge_office_editor.dart';
 export 'src/forge_office_host.dart';
 export 'src/forge_office_kind.dart';
 export 'src/forge_office_trail.dart' show kForgeOfficeDebug;
-export 'src/libreoffice_installer.dart';
+export 'src/libreoffice_install_runner.dart';
 export 'src/libreoffice_tool.dart';
 export 'src/office_lok_module.dart';
 // What the module's `detect` answers, for a host or test giving its own.

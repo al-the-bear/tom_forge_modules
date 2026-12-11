@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The LibreOffice installer moved to `tom_tool_installer`
+  (`TomRouteInstaller`) and the install help to `tom_tool_installer_ui`;
+  `forgeLibreOfficeInstaller` builds the installer with this package's trail and
+  texts, and every install asks for confirmation after showing the publisher,
+  the terms and what goes where.
 - The title extension's `read-only` is read from the package's texts
   (`title.readOnlyText.label`) instead of a literal in the code.
 - The editor honours `authorizationReadOnly`: while the user's authorization

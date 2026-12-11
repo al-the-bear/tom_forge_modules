@@ -6,12 +6,15 @@ import 'package:tom_file_session/tom_file_session.dart' show TomBinaryFiles;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_office_editor/io.dart';
 import 'package:tom_office_editor/tom_office_editor.dart';
+import 'package:tom_tool_installer/io.dart' show TomRouteInstaller;
+import 'package:tom_tool_installer_ui/tom_tool_installer_ui.dart'
+    show TomLibreOfficeInstallHelp;
 
 import 'forge_office_editor.dart';
 import 'forge_office_host.dart';
 import 'forge_office_kind.dart';
 import 'forge_office_trail.dart';
-import 'libreoffice_installer.dart';
+import 'libreoffice_install_runner.dart';
 import 'libreoffice_tool.dart';
 
 /// Another office route the LibreOfficeKit module defers to, as the
@@ -114,7 +117,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
     this.alternative,
     ForgeLibreOfficeTool? libreOfficeTool,
     this.tileDecoder,
-    ForgeLibreOfficeInstaller? installer,
+    TomRouteInstaller? installer,
   }) : files = files ?? const TomBinaryFileAccess(),
        detect =
            detect ??
@@ -125,7 +128,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
        _pickLibreOffice = pickLibreOffice,
        cleanUpHelpers = cleanUpHelpers ?? _cleanUpHelpers,
        libreOfficeTool = libreOfficeTool ?? ForgeLibreOfficeTool(),
-       installer = installer ?? ForgeLibreOfficeInstaller() {
+       installer = installer ?? forgeLibreOfficeInstaller() {
     this.libreOfficeTool.helpBuilder ??= (context, installation, check) =>
         buildInstallHelp(installation, alsoCheck: check);
   }
@@ -185,7 +188,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
   /// the route's commands as processes, elevated its way, a managed download
   /// fetched and checked first (default: the desktop's; tests give a fake
   /// process starter).
-  final ForgeLibreOfficeInstaller installer;
+  final TomRouteInstaller installer;
 
   /// Decodes the LibreOfficeKit editor's tiles (default:
   /// `decodeImageFromPixels`; tests give one that needs no real time).
@@ -370,7 +373,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
   /// Runs [route] (the user confirmed it in the install help); when it has
   /// ended detection runs again ([checkAgain]: the waiting tabs open), then
   /// [alsoCheck] (the External Tools row's check).
-  TomLibreOfficeInstallRun install(
+  TomInstallRun install(
     TomInstallRoute route, {
     Future<void> Function()? alsoCheck,
   }) {
@@ -394,7 +397,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
   }) => TomLibreOfficeInstallHelp(
     installation: installation,
     platform: installer.platform,
-    tool: installer.tool,
+    tool: TomLibreOfficeTool.standard,
     routeAvailability: installer.routeAvailability,
     // The help's install buttons run commands as the administrator: they
     // stay inactive unless the user may run them (the help has no way to

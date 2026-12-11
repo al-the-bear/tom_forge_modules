@@ -9,6 +9,7 @@ import 'package:tom_forge_office_lok/tom_forge_office_lok.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart' show DefaultShellApi;
 import 'package:tom_office_editor/testing.dart';
 import 'package:tom_office_editor/tom_office_editor.dart';
+import 'package:tom_tool_installer/io.dart' show TomRouteInstaller;
 
 import '../tom_forge_office_lok_testing.dart';
 
@@ -34,7 +35,7 @@ class ForgeOfficeLokWorkspace {
     this.userPath,
     ForgeOfficeAlternativeRoute? Function(ForgeOfficeLokWorkspace w)?
     alternative,
-    ForgeLibreOfficeInstaller? installer,
+    TomRouteInstaller? installer,
   }) : fs = TomMemoryFileSystem() {
     shell = DefaultShellApi.withDefaultsAndFileSystem(
       fileSystem: fs,

@@ -39,9 +39,12 @@ dependencies:
   # buttons).
   tom_forge_shared_ui:
     path: ../tom_forge_shared_ui
-  # The install runner's SHA-256 check of a managed download (TDF's Linux
-  # archive against its published <file>.sha256).
-  crypto: ^3.0.0
+  # LibreOffice's route runner (TomRouteInstaller), descriptor and detection.
+  tom_tool_installer:
+    path: ../../basics/tom_tool_installer
+  # LibreOffice's install help and the confirmation every install needs.
+  tom_tool_installer_ui:
+    path: ../../modules/tom_tool_installer_ui
 
 dev_dependencies:
   flutter_lints: ^6.0.0

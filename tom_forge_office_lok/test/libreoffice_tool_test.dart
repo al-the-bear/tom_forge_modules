@@ -188,7 +188,7 @@ void main() {
     );
     for (final route in TomLibreOfficeTool.standard.routes(platform)) {
       expect(
-        find.byKey(ValueKey('office-install-route-${route.id}')),
+        find.byKey(ValueKey('tool-install-route-${route.id}')),
         findsOneWidget,
       );
     }

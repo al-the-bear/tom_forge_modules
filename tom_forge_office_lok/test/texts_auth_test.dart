@@ -119,13 +119,13 @@ void main() {
         expect(w.userPath, isNull, reason: 'the inert button chose nothing');
 
         final install = find.byKey(
-          const ValueKey('office-install-run-macos-brew-cask'),
+          const ValueKey('tool-install-run-macos-brew-cask'),
         );
         await tester.ensureVisible(install);
         await tester.tap(install, warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const ValueKey('office-install-confirm-dialog')),
+          find.byKey(const ValueKey('tool-install-confirm-dialog')),
           findsNothing,
           reason: 'the install button is inactive',
         );

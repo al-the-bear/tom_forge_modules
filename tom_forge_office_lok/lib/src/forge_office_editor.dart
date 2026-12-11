@@ -9,6 +9,8 @@ import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
 import 'package:tom_office_editor/tom_office_editor.dart';
+import 'package:tom_tool_installer_ui/tom_tool_installer_ui.dart'
+    show TomLibreOfficeProblem;
 
 import 'forge_office_host.dart';
 import 'forge_office_kind.dart';

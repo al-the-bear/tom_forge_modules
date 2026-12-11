@@ -237,13 +237,13 @@ void main() {
     // The install help: the platform's routes, the download page through
     // the module's openExternal, Check again; Choose LibreOffice… below it.
     expect(
-      find.byKey(const ValueKey('office-install-route-macos-brew-cask')),
+      find.byKey(const ValueKey('tool-install-route-macos-brew-cask')),
       findsOneWidget,
     );
     expect(find.text('Open the download page'), findsOneWidget);
     expect(find.text('Choose LibreOffice…'), findsOneWidget);
     expect(
-      find.byKey(const ValueKey('office-install-check-again')),
+      find.byKey(const ValueKey('tool-install-check-again')),
       findsOneWidget,
     );
     expect(find.text('Open with ZetaOffice'), findsOneWidget);
@@ -263,7 +263,7 @@ void main() {
     expect(route.opened, [a]);
 
     w.installation = forgeOfficeFoundLibreOffice;
-    final checkAgain = find.byKey(const ValueKey('office-install-check-again'));
+    final checkAgain = find.byKey(const ValueKey('tool-install-check-again'));
     await tester.ensureVisible(checkAgain);
     await tester.tap(checkAgain);
     await tester.pumpAndSettle();
@@ -317,13 +317,13 @@ void main() {
       bundlePath: '/Users/me/Downloads/LibreOffice.app',
       version: kLibreOfficeMinimumVersion,
     );
-    final checkAgain = find.byKey(const ValueKey('office-install-check-again'));
+    final checkAgain = find.byKey(const ValueKey('tool-install-check-again'));
     await tester.ensureVisible(checkAgain);
     await tester.tap(checkAgain);
     await tester.pumpAndSettle();
     // A quarantined copy: detection's own view (Open LibreOffice), no
     // install help.
-    expect(find.byKey(const ValueKey('office-install-title')), findsNothing);
+    expect(find.byKey(const ValueKey('tool-install-title')), findsNothing);
     expect(find.text('Open LibreOffice'), findsOneWidget);
     await tester.tap(find.text('Open LibreOffice'));
     await tester.pump();

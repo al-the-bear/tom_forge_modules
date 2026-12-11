@@ -23,6 +23,9 @@ dependencies:
   # The adapter whose editor and module the test bed drives.
   tom_forge_office_lok:
     path: ../tom_forge_office_lok
+  # The route runner the test installer is, and its process and HTTP fakes.
+  tom_tool_installer:
+    path: ../../basics/tom_tool_installer
   # The kit types the test bed names (ForgeEditor, ForgeExternalTool).
   tom_forge_kit:
     path: ../tom_forge_kit
