@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09T14:24:23.813041Z",
+  "generatedAt": "2026-12-11T19:07:49.327846Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.23.0+56.619ae0f1",
+  "modelVersionLabel": "1.23.1+59.a0348a58",
   "classCount": 1297,
   "rootCount": 15,
-  "modelHash": "487c134681cdcb06f444ed1e1c3a21dbea7715fdb68bc46adb2b81afda9294a8",
+  "modelHash": "6b5c56a7aa0da55f3b51d60976c198b387958f2fa1a5b19c44175b831c24d8e5",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -111025,6 +111025,20 @@
               "label": "Status (Existing, New, To be replaced)",
               "hint": "Lifecycle status of the interface",
               "type": "String",
+              "required": false
+            },
+            {
+              "name": "provider",
+              "label": "Provider (PRV-PROV-…)",
+              "hint": "The provider of the release document (PRM) that offers this interface, as its provider list names it (PRV-PROV-<n>); empty when no provider of the release is involved. The dependency check reports an interface naming a provider with no dependency change for it (depMissing).",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "providerOffersAsIs",
+              "label": "Provider offers it as is",
+              "hint": "Yes when the provider already offers this interface as specified, so it needs no dependency change: recorded by a person who knows, or has found out, what the provider offers.",
+              "type": "bool",
               "required": false
             }
           ]
