@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The module passes Forge's file system through as the editor's storage
+  hook: a file of a file system without local paths opens on a working copy
+  (the module's `deviceFiles`, default `TomOfficeDeviceFolder.temporary()`)
+  and is saved back through the file system; `passwords` reaches the editor.
+  `ForgeOfficeEditor` takes `storage`, `deviceFiles` and `passwords`.
 - The LibreOffice installer moved to `tom_tool_installer`
   (`TomRouteInstaller`) and the install help to `tom_tool_installer_ui`;
   `forgeLibreOfficeInstaller` builds the installer with this package's trail and

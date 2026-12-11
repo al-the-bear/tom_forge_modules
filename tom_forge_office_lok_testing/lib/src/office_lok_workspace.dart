@@ -28,7 +28,9 @@ const forgeOfficeFoundLibreOffice = LibreOfficeInstallation(
 /// [alternative] is the route the module defers to (none by default), and
 /// the install help's routes run through [installer] (default:
 /// [forgeOfficeTestInstaller] over a [FakeInstallStarter]: never a real
-/// install).
+/// install). [root] is the file system's root (default `file:///`: files
+/// with a local path; another scheme: files the editor opens on a working
+/// copy in [deviceFiles]).
 class ForgeOfficeLokWorkspace {
   ForgeOfficeLokWorkspace({
     this.installation = forgeOfficeFoundLibreOffice,
@@ -36,7 +38,8 @@ class ForgeOfficeLokWorkspace {
     ForgeOfficeAlternativeRoute? Function(ForgeOfficeLokWorkspace w)?
     alternative,
     TomRouteInstaller? installer,
-  }) : fs = TomMemoryFileSystem() {
+    Uri? root,
+  }) : fs = TomMemoryFileSystem(root: root) {
     shell = DefaultShellApi.withDefaultsAndFileSystem(
       fileSystem: fs,
       appName: 'Office editor',
@@ -57,7 +60,11 @@ class ForgeOfficeLokWorkspace {
         launcherFor: (found) => launcher = FakeOfficeHelperLauncher(
           installation: found,
           channelFor: () {
-            final helper = ScriptedOfficeHelper('doc', fileSystem: fs);
+            final helper = ScriptedOfficeHelper(
+              'doc',
+              fileSystem: fs,
+              device: deviceFiles,
+            );
             helpers.add(helper);
             return helper;
           },
@@ -70,12 +77,16 @@ class ForgeOfficeLokWorkspace {
         alternative: alternative?.call(this),
         tileDecoder: forgeOfficeTestDecoder,
         installer: installer ?? forgeOfficeTestInstaller(),
+        deviceFiles: deviceFiles,
       ),
     );
     shell.registerModule(module);
   }
 
   final TomMemoryFileSystem fs;
+
+  /// The editors' working and recovery copies.
+  final deviceFiles = FakeOfficeDeviceFiles();
   late final TomBinaryFiles files;
 
   /// The shell (a `ForgeKitApi`).

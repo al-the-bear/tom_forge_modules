@@ -41,8 +41,8 @@ class _Route {
 
 void main() {
   testWidgets('FOFF-OPEN-1: the office kinds (any case) open in the '
-      'LibreOfficeKit editor, once; .csv, other files and files without a '
-      'local path are not opened', (tester) async {
+      'LibreOfficeKit editor, once; .csv, other files and files outside the '
+      'file system are not opened', (tester) async {
     final w = ForgeOfficeLokWorkspace();
     final kinds = {
       '/docs/a.docx': ForgeOfficeKind.document,
@@ -88,6 +88,30 @@ void main() {
     expect(editor.icon, Icons.description_outlined);
     expect(w.launcher!.documents, contains('/docs/a.docx'));
     await w.close(tester);
+  });
+
+  testWidgets('FOFF-STORE-1: a file of a file system without local paths '
+      'opens on a working copy and is saved back through the file system', (
+    tester,
+  ) async {
+    final w = ForgeOfficeLokWorkspace(root: Uri.parse('memory:/'));
+    final uri = await w.add('/docs/a.docx');
+    expect(w.module.openUri(uri), isTrue);
+    expect(w.module.editorChoicesFor(uri), isNotEmpty);
+    final editor = w.editorOf(uri)! as ForgeOfficeEditor;
+    await w.show(tester, editor);
+    final c = editor.controller;
+    expect(c.state, TomOfficeEditorState.open);
+    expect(c.usesWorkingCopy, isTrue);
+    final working = w.deviceFiles.workingCopy(c.documentId)!;
+    expect(w.launcher!.documents.single, working);
+    w.helpers.last.edit(' typed');
+    await tester.pump();
+    expect(await c.save(), TomOfficeSaveOutcome.saved);
+    await tester.pumpAndSettle();
+    expect(await w.text('/docs/a.docx'), 'doc typed');
+    await w.close(tester);
+    expect(w.deviceFiles.workingCopy(c.documentId), isNull);
   });
 
   testWidgets('FOFF-CHOICE-1: Open With offers the LibreOfficeKit editor; '

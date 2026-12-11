@@ -93,7 +93,8 @@ class ForgeOfficeAlternativeRoute {
 class ForgeOfficeLokModule extends ForgeKitModule
     implements ForgeModuleExtrasProvider {
   /// The module. Every parameter defaults to the desktop's: local files
-  /// through `TomBinaryFileAccess`, `TomLibreOfficeDetector` with the path
+  /// through `TomBinaryFileAccess`, working and recovery copies in a folder
+  /// under the system's temporary folder (`TomOfficeDeviceFolder`), `TomLibreOfficeDetector` with the path
   /// setting from [preferences] (else the application's state store),
   /// `TomOfficeProcessLauncher` with `tom_office_host` from the
   /// application's bundle, else `$TOM_BINARY_PATH` (`findHelper`),
@@ -118,7 +119,10 @@ class ForgeOfficeLokModule extends ForgeKitModule
     ForgeLibreOfficeTool? libreOfficeTool,
     this.tileDecoder,
     TomRouteInstaller? installer,
+    TomOfficeDeviceFiles? deviceFiles,
+    this.passwords,
   }) : files = files ?? const TomBinaryFileAccess(),
+       deviceFiles = deviceFiles ?? TomOfficeDeviceFolder.temporary(),
        detect =
            detect ??
            ((userPath) => TomLibreOfficeDetector(userPath: userPath).detect()),
@@ -138,6 +142,14 @@ class ForgeOfficeLokModule extends ForgeKitModule
 
   /// The file access for local files.
   final TomBinaryFiles files;
+
+  /// The editors' working copies of files without a local path and their
+  /// recovery copies.
+  final TomOfficeDeviceFiles deviceFiles;
+
+  /// The application's passwords of protected files, or null: the user is
+  /// asked.
+  final TomOfficePasswords? passwords;
 
   /// Detects LibreOffice for a user path (empty: search).
   final Future<LibreOfficeInstallation> Function(String userPath) detect;
@@ -486,13 +498,18 @@ class ForgeOfficeLokModule extends ForgeKitModule
   /// Whether this module offers its editor for [uri] under *Open With*.
   bool offers(Uri uri) => ForgeOfficeKind.of(uri) != null;
 
-  /// The local path of [uri]: the helper needs one, so a file of a file
-  /// system without local paths is not opened here.
-  String? _localPath(Uri uri) {
+  /// Where [uri] is stored: a file of the application's file system, with
+  /// its local path when it is a `file:` URI (no working copy), else
+  /// without (the editor works on a working copy); null outside the file
+  /// system.
+  TomOfficeStorage? _storage(Uri uri) {
     final api = _api;
-    if (api == null || !uri.isScheme('file')) return null;
-    if (api.fileSystem.pathOf(uri) == null) return null;
-    return uri.toFilePath();
+    if (api == null || api.fileSystem.pathOf(uri) == null) return null;
+    return TomOfficeStorage(
+      fileSystem: api.fileSystem,
+      uri: uri,
+      localPath: uri.isScheme('file') ? uri.toFilePath() : null,
+    );
   }
 
   @override
@@ -500,8 +517,8 @@ class ForgeOfficeLokModule extends ForgeKitModule
     try {
       final api = _api;
       if (api == null || !handles(uri)) return false;
-      if (_localPath(uri) == null) {
-        forgeOfficeTrail('openUri declined: no local path');
+      if (_storage(uri) == null) {
+        forgeOfficeTrail('openUri declined: outside the file system');
         return false;
       }
       final route = alternative;
@@ -533,7 +550,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
   @override
   List<ForgeKitEditorChoice> editorChoicesFor(Uri uri) {
     final kind = ForgeOfficeKind.of(uri);
-    if (_api == null || kind == null || _localPath(uri) == null) {
+    if (_api == null || kind == null || _storage(uri) == null) {
       return const [];
     }
     // Without a usable LibreOffice the choice is left out (unknown before
@@ -558,9 +575,9 @@ class ForgeOfficeLokModule extends ForgeKitModule
   void _open(Uri uri) {
     try {
       final api = _api;
-      final path = _localPath(uri);
+      final storage = _storage(uri);
       final kind = ForgeOfficeKind.of(uri);
-      if (api == null || path == null || kind == null) return;
+      if (api == null || storage == null || kind == null) return;
       final existing = _editors[uri];
       if (existing != null && api.state.openEditors.contains(existing)) {
         forgeOfficeTrail('$lokChoiceId: existing editor shown');
@@ -568,7 +585,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
         return;
       }
       final host = ForgeOfficeHost(
-        filePath: path,
+        filePath: storage.localPath ?? storage.path,
         api: api,
         files: files,
         launcher: _currentLauncher,
@@ -584,6 +601,9 @@ class ForgeOfficeLokModule extends ForgeKitModule
         kind: kind,
         detected: _detection,
         decoder: tileDecoder,
+        storage: storage,
+        deviceFiles: deviceFiles,
+        passwords: passwords,
         panelActions: ForgeOfficePanelActions(
           checkAgain: checkAgain,
           chooseLibreOffice: chooseLibreOffice,

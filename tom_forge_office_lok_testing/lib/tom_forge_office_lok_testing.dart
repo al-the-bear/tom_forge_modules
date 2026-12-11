@@ -117,12 +117,21 @@ final forgeOfficeTestUri = Uri.file(_testPath);
 /// opened one until a save), so undoing back to it clears the flag, as
 /// LibreOffice 26.8.3.1 does (`STATE_CHANGED .uno:ModifiedStatus`,
 /// `.uno:Undo`, `.uno:Redo`, as LibreOfficeKit reports them). A save writes [text] to the temporary
-/// target through [fileSystem].
+/// target through [fileSystem], or to [device] for a target on the fake
+/// device (`/device/...`: a working copy's save target, a recovery copy); a
+/// copy (`takeOwnership: false`) leaves the modified flag as it is.
 class ScriptedOfficeHelper extends FakeOfficeHelperChannel {
-  /// A helper whose document holds [text]; saves go to [fileSystem].
-  ScriptedOfficeHelper(this.text, {required TomFileSystem fileSystem})
-    : _fs = fileSystem,
-      super();
+  /// A helper whose document holds [text]; saves go to [fileSystem], or to
+  /// [device].
+  ScriptedOfficeHelper(
+    this.text, {
+    required TomFileSystem fileSystem,
+    this.device,
+  }) : _fs = fileSystem,
+       super();
+
+  /// The fake device the editor's working and recovery copies live on.
+  final FakeOfficeDeviceFiles? device;
 
   /// The document's text.
   String text;
@@ -172,13 +181,20 @@ class ScriptedOfficeHelper extends FakeOfficeHelperChannel {
         _undo.add(text);
         text = _redo.removeLast();
         _report();
-      case OfficeSave(:final id, :final targetPath):
+      case OfficeSave(:final id, :final targetPath, :final takeOwnership):
         sent.add(command);
         unawaited(() async {
-          await _fs.write(
-            _fs.uriOf(targetPath),
-            Uint8List.fromList(utf8.encode(text)),
-          );
+          final bytes = utf8.encode(text);
+          final device = this.device;
+          if (device != null && targetPath.startsWith('/device/')) {
+            device.write(targetPath, bytes);
+          } else {
+            await _fs.write(_fs.uriOf(targetPath), Uint8List.fromList(bytes));
+          }
+          if (!takeOwnership) {
+            emit(OfficeSaved(id: id, ok: true));
+            return;
+          }
           saves++;
           _savedDepth = _undo.length;
           emit(OfficeSaved(id: id, ok: true));

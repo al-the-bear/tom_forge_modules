@@ -79,9 +79,14 @@ shell
 
 ## How it fits the application
 
-- **Opening.** `openUri` takes an office file with a local (`file:`) path in
-  the application's file system — the helper needs a path, so a file of a
-  file system without local paths is declined. It shows an editor already
+- **Opening.** `openUri` takes an office file of the application's file
+  system and passes the file system through as the editor's storage hook
+  (`TomOfficeStorage`): a `file:` URI with its local path (no copy), any
+  other with none, so the editor works on a working copy in the module's
+  `deviceFiles` (default `TomOfficeDeviceFolder.temporary()`, which also
+  keeps the recovery copies) and saves back through the file system. A URI
+  outside the file system is declined. The application's `passwords`
+  (optional) are tried before the user is asked. It shows an editor already
   open on the file (its own, or the alternative route's), leaves the file to
   the alternative route when the file-type default names its choice
   (`ForgeKitApi.editorPicker`), else opens `ForgeOfficeEditor` through the

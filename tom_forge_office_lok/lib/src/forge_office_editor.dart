@@ -97,6 +97,10 @@ class ForgeOfficeEditor extends ForgeEditor {
   /// An editor of [uri] over [host]. It opens the document once [detected]
   /// completes (the module's detection of LibreOffice). [decoder] decodes
   /// tiles (default: `decodeImageFromPixels`; a test gives its own).
+  /// [storage], [deviceFiles] and [passwords] are the controller's: the
+  /// file of the application's file system (a working copy when it has no
+  /// local path), the working and recovery copies, the application's
+  /// passwords.
   ForgeOfficeEditor({
     required this.uri,
     required this.host,
@@ -104,9 +108,18 @@ class ForgeOfficeEditor extends ForgeEditor {
     Future<void>? detected,
     this.panelActions = const ForgeOfficePanelActions(),
     TomOfficeImageDecoder? decoder,
+    TomOfficeStorage? storage,
+    TomOfficeDeviceFiles? deviceFiles,
+    TomOfficePasswords? passwords,
     ForgeTextScope? textScope,
   }) : textScope = textScope ?? ForgeTextScope(),
-       controller = TomOfficeEditorController(host: host, decoder: decoder) {
+       controller = TomOfficeEditorController(
+         host: host,
+         decoder: decoder,
+         storage: storage,
+         deviceFiles: deviceFiles,
+         passwords: passwords,
+       ) {
     _title = ValueNotifier(host.name);
     host.onHistoryChanged = _changed;
     controller.addListener(_changed);
