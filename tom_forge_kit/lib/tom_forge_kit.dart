@@ -121,6 +121,7 @@ export 'src/model/forge_action_state.dart';
 export 'src/model/forge_command_list_model.dart';
 export 'src/model/forge_kit_status_item.dart';
 export 'src/model/forge_menu_model.dart';
+export 'src/model/forge_right_panel_model.dart';
 
 // ── Module ──
 export 'src/module/forge_configuration_contributions.dart';

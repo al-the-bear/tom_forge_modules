@@ -64,6 +64,7 @@ export 'src/overlays/forge_notification_overlay.dart';
 export 'src/overlays/forge_notification_popup.dart';
 export 'src/overlays/forge_quick_pick_item.dart';
 export 'src/overlays/forge_quick_pick_overlay.dart';
+export 'src/right_panel/forge_right_panel.dart';
 export 'src/status_bar/forge_kit_status_bar.dart';
 export 'src/status_bar/forge_status_bar.dart';
 export 'src/status_bar/forge_status_item.dart';

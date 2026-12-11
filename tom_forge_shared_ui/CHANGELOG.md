@@ -2,6 +2,10 @@
 
 ## 0.2.0 (unreleased)
 
+- `ForgeRightPanel(model:)` draws the kit's `ForgeRightPanelModel`: the tab
+  strip (global tabs with their badges, then the active area's tabs) above
+  the front tab's subpanels as accordion sections, opened, closed and
+  resized through the model.
 - **UI authorization**: `ForgeGraded` draws an optional part of a host as
   its grade says: not built for none, greyed out and inert under the
   not-permitted tooltip for disabled and read, below a `ForgeAuthGrade`.

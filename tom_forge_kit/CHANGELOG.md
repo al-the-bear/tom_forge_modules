@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `ForgeRightPanelModel`: a right panel shared by an application's areas —
+  global tabs, tabs an area adds while it is active, badges on the global
+  tabs for what arrives while an area's tab is in front, the tab in front,
+  open subpanels and sizes kept per area (an area's tabs and subpanels start
+  collapsed the first time it opens), persisted through a `ForgeStateStore`
+  (`ForgeRightPanelTab`, `ForgeRightPanelSubpanel`, `ForgeRightPanelLayout`).
+  The example app shows it.
 - `forgeEditorBody(editor, build, grade:)`: a surface editor's body as
   `forgeGradedBody` of its grade, narrowed to `read` while the editor's
   `authorizationReadOnly` is set and rebuilt when that changes.

@@ -12,6 +12,9 @@ dependencies:
     sdk: flutter
   tom_forge_kit:
     path: ..
+  # Draws the kit's right-panel model (ForgeRightPanel).
+  tom_forge_shared_ui:
+    path: ../../tom_forge_shared_ui
   tom_forge_core:
     path: ../../tom_forge_core
   tom_file_system:

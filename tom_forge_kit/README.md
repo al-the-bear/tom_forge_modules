@@ -246,6 +246,34 @@ changes and hook runs.
 How the sections are shown is the application's decision;
 `tom_configuration_ui` draws each as a tile.
 
+## A right panel shared by areas
+
+An application with **areas** (its own sections, each with its own left and
+middle content) may keep one right panel across them: `ForgeRightPanelModel`
+holds the **global tabs** that are always there (notifications, results,
+messaging) and the tabs an area adds (`setAreaTabs(areaId, tabs)`), shown
+after the global ones only while that area is active (`activateArea(areaId)`,
+null for none). A tab (`ForgeRightPanelTab`: id, title, icon) holds
+subpanels (`ForgeRightPanelSubpanel`: an id and a `ForgeView`) that open and
+close as accordion sections.
+
+- **Badges.** `notifyArrival(tabId)` on a global tab while an area's tab is
+  in front counts on that tab's `badge(tabId)` until it is brought to front
+  (`bringToFront`), so nothing arriving there is missed.
+- **The layout per area.** The tab in front, the open subpanels and their
+  sizes are kept per area (and once for no area). The first time an area is
+  activated its tabs stay behind and their subpanels are closed, while the
+  global tabs keep what they showed; after that the area gets its own layout
+  back.
+- **Persistence.** With a `ForgeStateStore` the layouts are written under
+  `forge.rightPanel.layouts` (or the `storeKey` given) through a
+  `ForgeCoalescedStateWriter`, once `restore()` has read them back. Which
+  area is active is the application's to keep.
+
+The model names no application. `ForgeRightPanel` (tom_forge_shared_ui)
+draws it; the kit's `example/` shows a global Notifications tab and a Review
+tab added by a Review area.
+
 ## Contributed views
 
 A module lists its views in `ForgeKitModule.views` and gives each a
