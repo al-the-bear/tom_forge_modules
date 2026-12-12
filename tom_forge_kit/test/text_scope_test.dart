@@ -4,7 +4,7 @@
 // notifications worded by text references.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tom_core_kernel/tom_core_kernel.dart'
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomLogLevel, TomLogOutput, TomScope, TomTexts, tomLog;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart'

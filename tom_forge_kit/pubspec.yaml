@@ -30,9 +30,11 @@ dependencies:
     path: ../../modules/tom_file_session_ui
   shared_preferences: ^2.2.0
   # The scopes (TomScope) and text resources (TomTextResourceProvider)
-  # ForgeTextScope reads a module's texts under; pure Dart.
-  tom_core_kernel:
-    path: ../../core/tom_core_kernel
+  # ForgeTextScope reads a module's texts under, and the authorization catalogue
+  # (TomCatalogueAuthorization) the actions and elements are graded by: the
+  # kernel's base, pure Dart, without the kernel's crypto.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
 
 dev_dependencies:
   # The texts of the test fixtures, mounted under scopes (PackageTexts).

@@ -525,10 +525,10 @@ packages:
     dependency: transitive
     description:
       name: tom_crypto
-      sha256: c9f2a6682bc28cfd38d5aea95e7e6d8ee8fc5a666777263e417d39b3f08c2cef
+      sha256: ef96ccefb641bc64a0cd767b641c34aae156bee92fedc058ca970d7bd575a0e2
       url: "https://pub.dev"
     source: hosted
-    version: "1.6.1"
+    version: "1.6.2"
   tom_editors_shared:
     dependency: "direct dev"
     description:

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
-import 'package:tom_core_kernel/tom_core_kernel.dart'
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show
         TomAuthorization,
         TomCatalogueAuthorization,

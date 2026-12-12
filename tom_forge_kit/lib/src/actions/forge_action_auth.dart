@@ -1,11 +1,11 @@
 import 'package:flutter/widgets.dart';
-import 'package:tom_core_kernel/tom_core_kernel.dart'
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState, TomAuthorization;
 
 import '../text/forge_text_scope.dart';
 import 'forge_action.dart';
 
-export 'package:tom_core_kernel/tom_core_kernel.dart'
+export 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState, TomAuthorization;
 
 /// Whether the trail of refused actions is written (`[FA] ...` lines on

@@ -1,4 +1,4 @@
-import 'package:tom_core_kernel/tom_core_kernel.dart'
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show
         TomAuthState,
         TomAuthorization,
@@ -17,7 +17,7 @@ import 'package:tom_forge_core/tom_forge_core.dart'
 /// [TomTexts] ([texts]): it captures `TomScope.current` when it is
 /// constructed, and [texts] builds the paths, looks the texts up in the
 /// application's `TomTextResourceProvider` and renders them in Tom Core's
-/// text language (`TomTextTemplate`, `tom_core_kernel`'s
+/// text language (`TomTextTemplate`, described in `tom_core_kernel`'s
 /// `doc/resources/text_language.md`: a parameter is `${name}`, braces
 /// without a prefix are plain text). A module, a service or a controller
 /// holds one (a module has its own: `ForgeKitModule.textScope`), and an

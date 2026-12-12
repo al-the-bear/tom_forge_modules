@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:tom_core_kernel/tom_core_kernel.dart' show TomAuthorizer;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthorizer;
 import 'package:tom_editors_shared/text_types.dart' show StandardEditingActions;
 import 'package:tom_forge_core/tom_forge_core.dart'
     show

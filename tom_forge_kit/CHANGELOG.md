@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **On the kernel's base**: the kit takes `tom_core_kernel_base` (1.2.0)
+  instead of `tom_core_kernel`; the authorization catalogue
+  (`TomCatalogueAuthorization`, its adapter and exception) is in the base
+  now, with the scopes, text resources and authorization types the kit
+  already used. The full kernel's crypto (`tom_crypto`, `pointycastle`,
+  `asn1lib`, `dart_jsonwebtoken`) is no longer in the closure of the kit or
+  of what is built on it alone (`tom_configuration_ui`).
 - `ForgeRightPanelModel`: a right panel shared by an application's areas —
   global tabs, tabs an area adds while it is active, badges on the global
   tabs for what arrives while an area's tab is in front, the tab in front,
