@@ -7,8 +7,9 @@
   `tom_flutter_ui` and `tom_core_kernel`, the same names (`TomField`,
   `TomFormFieldFamily`, `TomFormStyleScope`, `TomFormLabels`,
   `TomSelectableItem`, `TomTextResourceProvider`, the observables) from the
-  packages that hold them. The full kernel's crypto stays in the closure
-  through `tom_forge_kit` until the kit moves to the base too.
+  packages that hold them. With `tom_forge_kit` on the base as well, the
+  full kernel's crypto (`tom_crypto`, `pointycastle`, `asn1lib`,
+  `dart_jsonwebtoken`) is gone from the closure.
 - **Narrow panels no longer overflow**: in a configuration panel narrower
   than a key binding row needs, the row puts its label on its own line and
   the capture field shrinks beside its buttons; the table's Reset all button

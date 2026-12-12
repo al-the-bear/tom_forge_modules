@@ -13,10 +13,9 @@ It depends on the kit, the shared look (`tom_forge_shared_ui`),
 `tom_flutter_ui_forms` (the form fields and their style: the forms part of
 `tom_flutter_ui`, on Flutter and `tom_core_kernel_base` alone) and
 `tom_core_kernel_base` (the text resources and the observables: the kernel
-without its crypto), never on the panel shell. The crypto packages of the
-full kernel (`tom_crypto`, `pointycastle`, `asn1lib`, `dart_jsonwebtoken`)
-are still in its closure through the kit, which takes `tom_core_kernel` for
-its catalogue authorization.
+without its crypto), never on the panel shell. The kit takes the kernel's
+base too, so the full kernel's crypto packages (`tom_crypto`,
+`pointycastle`, `asn1lib`, `dart_jsonwebtoken`) are not in its closure.
 
 ## Using it
 
