@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- The editor gets its file through the storage hook (`TomDocumentStorage`,
+  shared with the other office and PDF editors): `ForgeZetaOfficeModule(
+  storageOf:)`, default `tomDocumentStorageOf`, so a file of a file system
+  without local paths opens too (its bytes, saved back through the file
+  system). `ForgeZetaOfficeEditor(storage:)`.
+- `zetaServing` takes no arguments (`TomZetaOfficeServer` reads the document
+  through the access the controller gives it).
+
 ## 0.2.0
 
 - Read-only by authorization: while `authorizationReadOnly` is true

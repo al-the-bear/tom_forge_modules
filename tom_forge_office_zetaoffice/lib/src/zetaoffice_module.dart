@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
-import 'package:tom_file_session/io.dart' show TomBinaryFileAccess;
-import 'package:tom_file_session/tom_file_session.dart' show TomBinaryFiles;
+import 'package:tom_file_session/io.dart'
+    show TomBinaryFileAccess, tomDocumentStorageOf;
+import 'package:tom_file_session/tom_file_session.dart'
+    show TomBinaryFiles, TomDocumentStorage;
+import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_office_zetaoffice/tom_office_zetaoffice.dart';
 
@@ -29,20 +32,21 @@ import 'forge_zetaoffice_trail.dart';
 /// ZetaOffice slot. Written against the kit (R9): no shell.
 class ForgeZetaOfficeModule extends ForgeKitModule {
   /// The module. Every parameter defaults to the desktop's: local files
-  /// through `TomBinaryFileAccess`, ZetaOffice's cache and local server, the
-  /// application's lifecycle for [windowFocus]. Tests give fakes.
+  /// through `TomBinaryFileAccess`, the storage hook of a local file system
+  /// ([storageOf]), ZetaOffice's cache and local server, the application's
+  /// lifecycle for [windowFocus]. Tests give fakes.
   ForgeZetaOfficeModule({
     TomBinaryFiles? files,
+    this.storageOf = tomDocumentStorageOf,
     TomZetaOfficeFiles? zetaFiles,
-    TomZetaOfficeServing Function(TomBinaryFiles files)? zetaServing,
+    TomZetaOfficeServing Function()? zetaServing,
     this.zetaChannelForTesting,
     this.openExternal,
     this.windowFocus,
     this.opensByDefault = false,
   }) : files = files ?? const TomBinaryFileAccess(),
        zetaFiles = zetaFiles ?? TomZetaOfficeCache(),
-       zetaServing =
-           zetaServing ?? ((files) => TomZetaOfficeServer(files: files));
+       zetaServing = zetaServing ?? TomZetaOfficeServer.new;
 
   /// ZetaOffice's choice id.
   static const choiceId = 'office.zetaoffice';
@@ -57,14 +61,20 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
   TomAuthState get openGrade =>
       textScope.auth('routes.openWithZetaOfficeButton');
 
-  /// The file access for local files.
+  /// The file access for files with a local path.
   final TomBinaryFiles files;
+
+  /// The storage hook of a file of the application's file system, or
+  /// `null` outside it: a file with a local path is served from disk, any
+  /// other file's bytes are read and saved through the file system.
+  final TomDocumentStorage? Function(TomFileSystem fileSystem, Uri uri)
+  storageOf;
 
   /// ZetaOffice's cached files.
   final TomZetaOfficeFiles zetaFiles;
 
-  /// A ZetaOffice tab's local server, over the file's access.
-  final TomZetaOfficeServing Function(TomBinaryFiles files) zetaServing;
+  /// A ZetaOffice tab's local server.
+  final TomZetaOfficeServing Function() zetaServing;
 
   /// Makes an editor's channel instead of a webview (tests).
   final TomZetaOfficeChannel Function()? zetaChannelForTesting;
@@ -190,18 +200,16 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
   bool offers(Uri uri) => ForgeZetaOfficeKind.of(uri) != null;
 
   /// The local path of [uri]: the content server reads the file there.
-  String? _localPath(Uri uri) {
+  TomDocumentStorage? _storage(Uri uri) {
     final api = _api;
-    if (api == null || !uri.isScheme('file')) return null;
-    if (api.fileSystem.pathOf(uri) == null) return null;
-    return uri.toFilePath();
+    return api == null ? null : storageOf(api.fileSystem, uri);
   }
 
   @override
   bool openUri(Uri uri) {
     try {
       final api = _api;
-      if (api == null || !handles(uri) || _localPath(uri) == null) {
+      if (api == null || !handles(uri) || _storage(uri) == null) {
         return false;
       }
       final existing = _editors[uri];
@@ -227,7 +235,7 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
 
   @override
   List<ForgeKitEditorChoice> editorChoicesFor(Uri uri) {
-    if (_api == null || !offers(uri) || _localPath(uri) == null) {
+    if (_api == null || !offers(uri) || _storage(uri) == null) {
       return const [];
     }
     return [
@@ -248,9 +256,9 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
   void open(Uri uri) {
     try {
       final api = _api;
-      final path = _localPath(uri);
+      final storage = _storage(uri);
       final kind = ForgeZetaOfficeKind.of(uri);
-      if (api == null || path == null || kind == null) return;
+      if (api == null || storage == null || kind == null) return;
       final existing = _editors[uri];
       if (existing != null && api.state.openEditors.contains(existing)) {
         forgeZetaOfficeTrail('$choiceId: existing editor shown');
@@ -258,9 +266,9 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
         return;
       }
       final host = ForgeZetaOfficeHost(
-        filePath: path,
+        filePath: storage.filePath,
         api: api,
-        files: files,
+        files: storage.binaryFiles(files),
         openExternal: openExternal,
       );
       late final ForgeZetaOfficeEditor editor;
@@ -268,8 +276,9 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
         uri: uri,
         host: host,
         kind: kind,
+        storage: storage,
         files: zetaFiles,
-        serving: zetaServing(files),
+        serving: zetaServing(),
         channelForTesting: zetaChannelForTesting?.call(),
         onShowMain: () => unawaited(api.editorHost.showEditor(editor)),
         textScope: textScope,

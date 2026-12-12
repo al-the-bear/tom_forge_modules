@@ -39,8 +39,15 @@ class ForgeZetaOfficeWorkspace {
       'tom_forge_office_zetaoffice',
       () => ForgeZetaOfficeModule(
         files: files,
+        // The in-memory file system under file: URIs stands in for a local
+        // disk, whose files are `files` at the same paths.
+        storageOf: (fs, uri) => TomDocumentStorage.inFileSystem(
+          fs,
+          uri,
+          localPath: uri.isScheme('file') ? uri.toFilePath() : null,
+        ),
         zetaFiles: this.zetaFiles,
-        zetaServing: (_) {
+        zetaServing: () {
           final serving = FakeZetaOfficeServing();
           servings.add(serving);
           return serving;

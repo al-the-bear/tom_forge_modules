@@ -1352,7 +1352,7 @@ class _ZetaRoute {
     final c = _c = TomZetaOfficeController(
       host: EvalOfficeHost(path, launcher),
       files: files,
-      serving: TomZetaOfficeServer(files: const TomBinaryFileAccess()),
+      serving: TomZetaOfficeServer(),
     );
     _sub = c.pageMessagesForTest.listen((m) {
       if (m['type'] == 'measure') _pageAnswers.add(m);

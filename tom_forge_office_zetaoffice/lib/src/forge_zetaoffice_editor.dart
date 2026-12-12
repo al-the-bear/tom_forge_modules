@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
+import 'package:tom_file_session/tom_file_session.dart' show TomDocumentStorage;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
@@ -30,19 +31,23 @@ import 'forge_zetaoffice_trail.dart';
 /// them and saved once the grade ends.
 class ForgeZetaOfficeEditor extends ForgeEditor {
   /// An editor of [uri] over [host], with ZetaOffice's cached [files],
-  /// served by [serving]. [channelForTesting] replaces the webview.
+  /// served by [serving]; [storage] is the storage hook
+  /// ([TomZetaOfficeController.storage]). [channelForTesting] replaces the
+  /// webview.
   ForgeZetaOfficeEditor({
     required this.uri,
     required this.host,
     required this.kind,
     required TomZetaOfficeFiles files,
     required TomZetaOfficeServing serving,
+    TomDocumentStorage? storage,
     this.channelForTesting,
     this.onShowMain,
     ForgeTextScope? textScope,
   }) : textScope = textScope ?? ForgeTextScope(),
        controller = TomZetaOfficeController(
          host: host,
+         storage: storage,
          files: files,
          serving: serving,
        ) {

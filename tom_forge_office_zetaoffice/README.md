@@ -9,8 +9,8 @@ as a Forge editor over the kit, without the shell (R9). One kit module,
 | --- | --- | --- |
 | `office.zetaoffice` | `ForgeZetaOfficeEditor` | ZetaOffice in a webview, the comparison route |
 
-for `.docx .odt .doc .rtf .xlsx .ods .xls .csv .pptx .odp .ppt` with a local
-path (any case; `ForgeZetaOfficeKind` picks the tab icon). In Forge the
+for `.docx .odt .doc .rtf .xlsx .ods .xls .csv .pptx .odp .ppt` of the
+application's file system (any case; `ForgeZetaOfficeKind` picks the tab icon). In Forge the
 LibreOfficeKit adapter (`tom_forge_office_lok`) is the default office editor
 and ZetaOffice is offered beside it; this module opens an office file itself
 (`openUri`) only when the file-type default names `office.zetaoffice` — or,
@@ -42,7 +42,10 @@ the user confirms and kept in `~/Library/Caches/tom_office_editor/zetaoffice/`
 
 - **Host.** `ForgeZetaOfficeHost` implements `TomOfficeEditorHost` (the office
   editor's host interface, which the ZetaOffice route runs on): the file's
-  path and `TomBinaryFiles` (`TomBinaryFileAccess` on local files), the kit's
+  path and `TomBinaryFiles` (`TomBinaryFileAccess` on local files, the file
+  system's for any other: the editor gets the storage hook,
+  `tom_file_session`'s `TomDocumentStorage`, from the module's `storageOf`,
+  default `tomDocumentStorageOf`), the kit's
   notifications for notices, `openExternal` for links. ZetaOffice starts no
   LibreOffice helper (`helper` refuses) and inserts images in its own
   interface (`pickImage` answers null).
