@@ -1,0 +1,49 @@
+{
+  "headings": [
+    [
+      1,
+      "Review notation"
+    ],
+    [
+      2,
+      "Inline marks"
+    ],
+    [
+      2,
+      "Comments"
+    ],
+    [
+      2,
+      "Questions"
+    ]
+  ],
+  "headingIds": [],
+  "marks": [
+    "insertion",
+    "deletion",
+    "substitution",
+    "highlight",
+    "comment"
+  ],
+  "questions": 2,
+  "openQuestions": 1,
+  "comments": [
+    "C-1",
+    "C-2"
+  ],
+  "conflicts": 0,
+  "proposals": 1,
+  "chips": [
+    "alice",
+    "alice",
+    "alice",
+    "bob",
+    "bob",
+    "bob"
+  ],
+  "mermaid": 0,
+  "code": 0,
+  "tables": 0,
+  "links": [],
+  "tasks": 0
+}

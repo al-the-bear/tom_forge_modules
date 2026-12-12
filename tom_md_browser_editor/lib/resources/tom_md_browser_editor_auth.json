@@ -1,0 +1,20 @@
+{
+  "tom_md_browser_editor": {
+    "navigation": {
+      "backIconButton": {},
+      "forwardIconButton": {},
+      "followIconButton": {}
+    },
+    "diagrams": {
+      "sourceIconButton": {},
+      "diagramIconButton": {}
+    },
+    "code": {
+      "copyIconButton": {
+        "tags": [
+          "export"
+        ]
+      }
+    }
+  }
+}

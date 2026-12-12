@@ -33,7 +33,7 @@ flag lets the compiler eliminate all dead code.
 ## Flag Location and Naming
 
 | Component | File | Flag |
-|-----------|------|------|
+| ----------- | ------ | ------ |
 | YAML Editor (`tom_yaml_editor`) | `lib/src/tree/editor_trail.dart` | `kYamlEditorDebug` (switchable at run time) |
 | Markdown Editor (`tom_md_editor`) | `lib/src/integration/editor_trail.dart` | `kMdEditorIntegrationDebug` (switchable at run time) |
 | Dart Editor (`tom_dart_editor`) | `lib/src/editor_trail.dart` | `kDartEditorDebug` |
@@ -46,6 +46,7 @@ flag lets the compiler eliminate all dead code.
 | LibreOfficeKit editor in Forge (`tom_forge_office_lok`) | `lib/src/forge_office_trail.dart` | `kForgeOfficeDebug` (switchable at run time), prefix `[FO]` |
 | ZetaOffice editor in Forge (`tom_forge_office_zetaoffice`) | `lib/src/forge_zetaoffice_trail.dart` | `kForgeZetaOfficeDebug` (switchable at run time), prefix `[FZO]` |
 | File explorer (`tom_forge_file_explorer`) | `lib/src/forge_file_explorer_trail.dart` | `kForgeFileExplorerDebug` (switchable at run time), prefix `[FX]`: the walks, root and filter changes, the restore |
+| MD Browser (`tom_md_browser_editor`) | `lib/src/md_browser_trail.dart` | `kMdBrowserDebug` (switchable at run time), prefix `[MB`: documents shown, links followed, back and forward, reveals, the reading position, live mode, errors |
 | Configuration tiles (`tom_configuration_ui`) | `lib/src/configuration_ui_trail.dart` | `kConfigurationUiDebug` (switchable at run time), prefix `[CU`: edits, commits and refusals, resets, tiles mounted and disposed |
 | Refused actions (`tom_forge_kit`) | `lib/src/actions/forge_action_auth.dart` | `kForgeActionAuthDebug` (switchable at run time), prefix `[FA]`: an action the user may not run, refused where it was about to run (`executeAction`, a shortcut, a context menu, a header button, the palette), with its element and grade |
 
@@ -132,7 +133,7 @@ Add `trailEvent(...)` calls at every point that is useful for reproducing a
 problem. Standard events to cover:
 
 | Category | Events to log |
-|----------|--------------|
+| ---------- | -------------- |
 | User gestures | Right-click opens (with key path), action selected |
 | Controller mutations | `applyEdit` (kind + path), `undo`, `redo` |
 | Async pipeline | Start + each major step inside `_rebuildTree`, `_computeKeyWidths` |
@@ -147,18 +148,20 @@ problem. Standard events to cover:
 Each component uses a two-letter prefix inside `[XX …]`. Current components:
 
 | Prefix | Component |
-|--------|-----------|
-| `YE`   | YAML Editor |
-| `DE`   | Dart Editor *(reserved, not yet implemented)* |
-| `PE`   | PDF Editor (`tom_pdf_editor`; `PE:js` its pdf.js view) |
-| `OE`   | Office Editor (`tom_office_editor`) |
-| `ZO`   | ZetaOffice view (`tom_office_zetaoffice`) |
-| `FP`   | PDFium editor in Forge (`tom_forge_pdf_pdfium`) |
-| `FPJ`  | pdf.js editor in Forge (`tom_forge_pdf_pdfjs`) |
-| `FO`   | LibreOfficeKit editor in Forge (`tom_forge_office_lok`) |
-| `FZO`  | ZetaOffice editor in Forge (`tom_forge_office_zetaoffice`) |
+| --- | --- |
+| `YE` | YAML Editor |
+| `DE` | Dart Editor *(reserved, not yet implemented)* |
+| `PE` | PDF Editor (`tom_pdf_editor`; `PE:js` its pdf.js view) |
+| `OE` | Office Editor (`tom_office_editor`) |
+| `ZO` | ZetaOffice view (`tom_office_zetaoffice`) |
+| `FP` | PDFium editor in Forge (`tom_forge_pdf_pdfium`) |
+| `FPJ` | pdf.js editor in Forge (`tom_forge_pdf_pdfjs`) |
+| `FO` | LibreOfficeKit editor in Forge (`tom_forge_office_lok`) |
+| `FZO` | ZetaOffice editor in Forge (`tom_forge_office_zetaoffice`) |
+| `MB` | MD Browser (`tom_md_browser_editor`) |
 
 Filter in terminal:
+
 ```bash
 flutter run 2>&1 | grep '\[YE\]'
 ```

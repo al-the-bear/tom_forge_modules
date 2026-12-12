@@ -1,0 +1,46 @@
+{
+  "headings": [
+    [
+      1,
+      "CommonMark and GitHub Markdown"
+    ],
+    [
+      2,
+      "Lists and tasks"
+    ],
+    [
+      2,
+      "Table"
+    ],
+    [
+      2,
+      "Code and quotes"
+    ],
+    [
+      3,
+      "Deeper heading"
+    ],
+    [
+      4,
+      "Deepest heading kept"
+    ]
+  ],
+  "headingIds": [],
+  "marks": [],
+  "questions": 0,
+  "openQuestions": 0,
+  "comments": [],
+  "conflicts": 0,
+  "proposals": 0,
+  "chips": [],
+  "mermaid": 0,
+  "code": 1,
+  "tables": 1,
+  "links": [
+    "other.md",
+    "#lists-and-tasks",
+    "other.md#second-part",
+    "https://example.com/page"
+  ],
+  "tasks": 2
+}

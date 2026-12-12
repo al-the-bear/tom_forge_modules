@@ -1,0 +1,25 @@
+// Copyright (c) 2026 Peter Nicolai Alexis Kyaw
+// SPDX-License-Identifier: BSD-3-Clause
+
+/// The MD Browser as a Flutter component: [MdBrowserView] shows the document
+/// of a [MdBrowserController] — Markdown with mermaid and math, and the
+/// review notation, rendered natively — and the controller is the
+/// navigation API (reveal, reading position, changed, back and forward,
+/// live mode).
+library;
+
+export 'src/md_browser_controller.dart' hide MdBrowserControllerView;
+export 'src/md_browser_texts.dart';
+export 'src/md_browser_trail.dart';
+export 'src/mermaid/mermaid_model.dart';
+export 'src/mermaid/mermaid_parser.dart' show parseMermaid;
+export 'src/mermaid/mermaid_view.dart';
+export 'src/model/md_browser_document.dart';
+export 'src/model/md_browser_syntaxes.dart' show MdAttribution;
+export 'src/model/md_browser_target.dart';
+export 'src/navigation/md_browser_links.dart';
+export 'src/view/md_block_renderer.dart'
+    show MdBrowserImageBuilder, MdRenderLog;
+export 'src/view/md_browser_style.dart';
+export 'src/view/md_browser_toolbar.dart';
+export 'src/view/md_browser_view.dart';

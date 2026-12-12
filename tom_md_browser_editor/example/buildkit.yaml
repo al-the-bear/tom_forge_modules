@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The example of tom_md_browser_editor.
+#
+# `tom-resources` assembles the example's text resources
+# (assets/resources/tom_md_browser_editor_example_en.json) and authorization
+# file from the component's, mounted under the scope the example constructs
+# its controller in (`tom_md_browser_editor`).
+project_id: MDBROWSEREX
+tom-resources:
+  languages: [en]
+  mounts:
+    - scope: tom_md_browser_editor
+      package: tom_md_browser_editor

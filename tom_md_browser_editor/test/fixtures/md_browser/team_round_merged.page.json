@@ -1,0 +1,35 @@
+{
+  "headings": [
+    [
+      1,
+      "Limits"
+    ]
+  ],
+  "headingIds": [],
+  "marks": [
+    "insertion",
+    "substitution"
+  ],
+  "questions": 2,
+  "openQuestions": 2,
+  "comments": [
+    "C-1"
+  ],
+  "conflicts": 1,
+  "proposals": 0,
+  "chips": [
+    "Alice Owner",
+    "Alice Owner",
+    "Bob Dev",
+    "Bob Dev",
+    "Bob Dev",
+    "Erin Ops (guest)",
+    "Erin Ops (guest)",
+    "✓ Alice Owner"
+  ],
+  "mermaid": 0,
+  "code": 0,
+  "tables": 0,
+  "links": [],
+  "tasks": 0
+}

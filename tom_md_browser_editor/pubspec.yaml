@@ -1,0 +1,44 @@
+name: tom_md_browser_editor
+description: >-
+  The MD Browser as a Flutter component: Markdown (CommonMark with the GitHub
+  extensions) with mermaid diagrams and math, and the review notation (question
+  blocks, comment paragraphs, inline marks, proposed answers, team-review
+  chips, conflict blocks) rendered natively, with link navigation, back and
+  forward to the reading position, live mode and a navigation API for an
+  outline and a review-item list. No webview. License: BSD-3-Clause.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/al-the-bear/tom_forge_modules
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The Markdown parser (CommonMark, GitHub extensions); the widgets are this
+  # package's own.
+  markdown: ^7.3.1
+  # Display and inline math, drawn in Dart (no webview).
+  flutter_math_fork: ^0.7.4
+  # Relative links resolved against the document's folder.
+  path: ^1.9.0
+  # The review annotations (questions, comments, marks, conflicts) and the
+  # positions the navigation API addresses them by.
+  tom_som_dart_runtime: ^1.29.1
+  # The texts (Tom Core text resources) and the authorization grades; by
+  # path like every Forge package, as the resource tests (tom_resource_testing)
+  # take Tom Core from the workspace.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
+
+flutter:
+  uses-material-design: true

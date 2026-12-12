@@ -1,0 +1,45 @@
+{
+  "headings": [
+    [
+      1,
+      "Diagrams and math"
+    ],
+    [
+      2,
+      "Flowchart"
+    ],
+    [
+      2,
+      "Sequence"
+    ],
+    [
+      2,
+      "State"
+    ],
+    [
+      2,
+      "Pie"
+    ],
+    [
+      2,
+      "Other types"
+    ],
+    [
+      2,
+      "Math"
+    ]
+  ],
+  "headingIds": [],
+  "marks": [],
+  "questions": 0,
+  "openQuestions": 0,
+  "comments": [],
+  "conflicts": 0,
+  "proposals": 0,
+  "chips": [],
+  "mermaid": 5,
+  "code": 0,
+  "tables": 0,
+  "links": [],
+  "tasks": 0
+}

@@ -1,0 +1,70 @@
+{
+  "tom_md_browser_editor": {
+    "navigation": {
+      "backIconButton": {
+        "tooltip": "Back"
+      },
+      "forwardIconButton": {
+        "tooltip": "Forward"
+      },
+      "followIconButton": {
+        "tooltip": "Follow the end of the file as it grows"
+      }
+    },
+    "diagrams": {
+      "sourceIconButton": {
+        "tooltip": "Show the diagram's source"
+      },
+      "diagramIconButton": {
+        "tooltip": "Show the diagram"
+      },
+      "unsupportedMessage": {
+        "text": "Mermaid ${type} diagrams are shown as their source."
+      },
+      "emptyMessage": {
+        "text": "The diagram is empty."
+      },
+      "nodeExpectedMessage": {
+        "text": "The diagram could not be read (line ${line}): a node is expected in \"${detail}\"."
+      },
+      "unreadableMessage": {
+        "text": "The diagram could not be read (line ${line}): \"${detail}\" is not understood."
+      }
+    },
+    "math": {
+      "invalidMessage": {
+        "text": "The formula could not be read: ${problem}"
+      }
+    },
+    "code": {
+      "copyIconButton": {
+        "tooltip": "Copy the code"
+      }
+    },
+    "images": {
+      "missingMessage": {
+        "text": "Image not shown: ${alt}"
+      }
+    },
+    "review": {
+      "answerText": {
+        "label": "Answer"
+      },
+      "openQuestionText": {
+        "label": "Not answered yet"
+      },
+      "proposedAnswerText": {
+        "label": "Proposed answer (${source}, ${date}):"
+      },
+      "decisionText": {
+        "label": "Decision: ${decision}"
+      },
+      "undecidedText": {
+        "label": "Not decided yet"
+      },
+      "guestText": {
+        "label": "${name} (guest)"
+      }
+    }
+  }
+}

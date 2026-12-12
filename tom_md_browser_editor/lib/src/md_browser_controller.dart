@@ -1,0 +1,301 @@
+// Copyright (c) 2026 Peter Nicolai Alexis Kyaw
+// SPDX-License-Identifier: BSD-3-Clause
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import 'md_browser_texts.dart';
+import 'md_browser_trail.dart';
+import 'model/md_browser_document.dart';
+import 'model/md_browser_target.dart';
+import 'navigation/md_browser_links.dart';
+import 'view/md_browser_style.dart';
+
+/// Reads the text of the document at a path (the host's file system).
+typedef MdBrowserLoader = Future<String> Function(String path);
+
+/// A link the browser does not follow itself: a URL, a file for an editor,
+/// a typed reference, or one that leads nowhere.
+typedef MdBrowserLinkHandler = void Function(MdBrowserLink link);
+
+/// The MD Browser's state, and the navigation API a host drives an outline
+/// and a review-item list with:
+///
+/// - [reveal] scrolls to an item (a heading, question, comment, mark or
+///   conflict block, addressed by the runtime's position of it,
+///   [MdBrowserTarget]) and highlights it;
+/// - [readingPosition] is the heading in view, updated as the reader scrolls;
+/// - [changed] fires when the document's text changes (another document
+///   shown, the file grown or reloaded), so the host lists its items again.
+///
+/// Links are followed with back and forward ([open], [follow], [back],
+/// [forward]), each document shown again where the reader left it; [liveMode]
+/// follows a growing file.
+class MdBrowserController extends ChangeNotifier {
+  /// A browser showing [text] (of the document at [path]); [loader] reads
+  /// the documents links lead to; [onLink] gets the links it does not follow.
+  MdBrowserController({
+    String text = '',
+    String? path,
+    this.loader,
+    this.onLink,
+    MdBrowserLinkResolver? resolver,
+    MdBrowserReviewTeam? team,
+    bool liveMode = false,
+    MdBrowserTexts? texts,
+  }) : resolver = resolver ?? MdBrowserLinkResolver(),
+       texts = texts ?? MdBrowserTexts(),
+       _team = team,
+       _liveMode = liveMode,
+       _toEnd = liveMode,
+       _document = MdBrowserDocument.parse(text) {
+    if (path != null) history.push(MdBrowserHistoryEntry(path));
+  }
+
+  /// The texts and grades of the browser's views, read under the scope the
+  /// controller was constructed in (the scope the host mounts the package
+  /// under).
+  final MdBrowserTexts texts;
+
+  /// Reads linked documents; null: links to documents go to [onLink].
+  final MdBrowserLoader? loader;
+
+  /// Gets the links the browser does not follow.
+  final MdBrowserLinkHandler? onLink;
+
+  /// Resolves links.
+  final MdBrowserLinkResolver resolver;
+
+  /// The documents visited.
+  final history = MdBrowserHistory();
+
+  MdBrowserDocument _document;
+  MdBrowserReviewTeam? _team;
+  bool _liveMode;
+  final _changed = StreamController<MdBrowserDocument>.broadcast();
+  final _reading = ValueNotifier<MdBrowserHeading?>(null);
+  final _revealed = ValueNotifier<MdBrowserTarget?>(null);
+  _Reveal? _pendingReveal;
+  MdBrowserReadingPosition? _pendingRestore;
+  String? _pendingAnchor;
+  bool _toEnd;
+  var _attached = 0;
+
+  /// The document shown.
+  MdBrowserDocument get document => _document;
+
+  /// Its text.
+  String get text => _document.text;
+
+  /// Its path, or null.
+  String? get path => history.current?.path;
+
+  /// The review team chips are named and coloured by.
+  MdBrowserReviewTeam? get team => _team;
+
+  set team(MdBrowserReviewTeam? value) {
+    _team = value;
+    notifyListeners();
+  }
+
+  /// Whether the view follows the end of a growing file: it stays at the
+  /// end while the file grows, until the reader scrolls up.
+  bool get liveMode => _liveMode;
+
+  set liveMode(bool value) {
+    if (value == _liveMode) return;
+    _liveMode = value;
+    mdBrowserTrail('live mode ${value ? 'on' : 'off'}');
+    if (value) _toEnd = true;
+    notifyListeners();
+  }
+
+  /// Fires with the document whenever its text changes.
+  Stream<MdBrowserDocument> get changed => _changed.stream;
+
+  /// The heading in view (the section being read), or null above the first.
+  ValueListenable<MdBrowserHeading?> get readingPosition => _reading;
+
+  /// The item last revealed, while it is highlighted.
+  ValueListenable<MdBrowserTarget?> get revealed => _revealed;
+
+  /// Whether there is a document to go back to.
+  bool get canGoBack => history.canGoBack;
+
+  /// Whether there is one to go forward to.
+  bool get canGoForward => history.canGoForward;
+
+  /// Shows [text] as the document's text (the file changed: grown, edited
+  /// outside, reloaded). In live mode the view stays at the end.
+  void setText(String text) {
+    final normalized = text.replaceAll('\r\n', '\n');
+    if (normalized == _document.text) return;
+    _show(normalized);
+    if (_liveMode) _toEnd = true;
+    notifyListeners();
+  }
+
+  /// Shows the document at [path] (at [anchor]) as a new history entry.
+  Future<void> open(String path, {String? anchor}) async {
+    final read = loader;
+    if (read == null) throw StateError('no loader to read $path with');
+    final text = await read(path);
+    history.push(MdBrowserHistoryEntry(path));
+    mdBrowserTrail('open $path${anchor == null ? '' : '#$anchor'}');
+    _show(text);
+    _pendingAnchor = anchor;
+    notifyListeners();
+  }
+
+  /// Reads the document shown again.
+  Future<void> reload() async {
+    final p = path, read = loader;
+    if (p == null || read == null) return;
+    setText(await read(p));
+  }
+
+  /// Follows [href] from the document shown: an anchor or a Markdown
+  /// document is shown here; every other link goes to [onLink]. A document
+  /// that cannot be read goes to [onLink] as an error.
+  Future<MdBrowserLink> follow(String href) async {
+    var link = resolver.resolve(href, from: path);
+    mdBrowserTrail('follow $href → ${link.action.name}');
+    switch (link.action) {
+      case MdLinkAction.scrollToAnchor:
+        _pendingAnchor = link.anchor;
+        notifyListeners();
+      case MdLinkAction.openDocument when loader != null:
+        try {
+          await open(link.path!, anchor: link.anchor);
+        } on Object catch (e) {
+          link = MdBrowserLink(
+            MdLinkAction.error,
+            link.href,
+            path: link.path,
+            problem: MdLinkProblem.unreadable,
+            detail: '$e',
+          );
+          onLink?.call(link);
+        }
+      default:
+        onLink?.call(link);
+    }
+    return link;
+  }
+
+  /// The previous document, where the reader was in it.
+  Future<bool> back() => _step(-1);
+
+  /// The next document, where the reader was in it.
+  Future<bool> forward() => _step(1);
+
+  Future<bool> _step(int step) async {
+    final read = loader;
+    if (read == null) return false;
+    final entry = step < 0 ? history.goBack() : history.goForward();
+    if (entry == null) return false;
+    try {
+      final text = await read(entry.path);
+      mdBrowserTrail(
+        '${step < 0 ? 'back' : 'forward'} to ${entry.path} at ${entry.position}',
+      );
+      _show(text);
+      _pendingRestore = entry.position;
+      notifyListeners();
+      return true;
+    } on Object {
+      history.undo(step);
+      rethrow;
+    }
+  }
+
+  void _show(String text) {
+    _document = MdBrowserDocument.parse(text);
+    _revealed.value = null;
+    _changed.add(_document);
+  }
+
+  /// Scrolls to [target] and highlights it. Completes with whether the
+  /// document has such an item (false also when no view shows the browser).
+  Future<bool> reveal(MdBrowserTarget target) {
+    mdBrowserTrail('reveal $target');
+    if (_attached == 0) return Future.value(false);
+    _pendingReveal?.done.complete(false);
+    final r = _Reveal(target);
+    _pendingReveal = r;
+    notifyListeners();
+    return r.done.future;
+  }
+
+  @override
+  void dispose() {
+    _pendingReveal?.done.complete(false);
+    _pendingReveal = null;
+    unawaited(_changed.close());
+    _reading.dispose();
+    _revealed.dispose();
+    super.dispose();
+  }
+}
+
+class _Reveal {
+  _Reveal(this.target);
+  final MdBrowserTarget target;
+  final done = Completer<bool>();
+}
+
+/// What the view takes from the controller; not part of the package's API.
+extension MdBrowserControllerView on MdBrowserController {
+  /// A view starts showing the controller.
+  void attachView() => _attached++;
+
+  /// A view stops showing it.
+  void detachView() => _attached--;
+
+  /// The reveal to carry out, once: its target and how to answer it.
+  (MdBrowserTarget, void Function(bool found))? takeReveal() {
+    final r = _pendingReveal;
+    _pendingReveal = null;
+    if (r == null) return null;
+    return (
+      r.target,
+      (found) {
+        if (!r.done.isCompleted) r.done.complete(found);
+      },
+    );
+  }
+
+  /// The reading position to restore, once (going back or forward).
+  MdBrowserReadingPosition? takeRestore() {
+    final p = _pendingRestore;
+    _pendingRestore = null;
+    return p;
+  }
+
+  /// The anchor to scroll to, once.
+  String? takeAnchor() {
+    final a = _pendingAnchor;
+    _pendingAnchor = null;
+    return a;
+  }
+
+  /// Whether the view is to go to the end, once (live mode).
+  bool takeToEnd() {
+    final e = _toEnd;
+    _toEnd = false;
+    return e;
+  }
+
+  /// The view reports where the reader is.
+  void reportReading(MdBrowserHeading? heading, MdBrowserReadingPosition at) {
+    if (_reading.value != heading) {
+      mdBrowserTrail('reading ${heading?.text ?? '(top)'}');
+      _reading.value = heading;
+    }
+    history.current?.position = at;
+  }
+
+  /// The view highlights [target] (null: the highlight is over).
+  void reportRevealed(MdBrowserTarget? target) => _revealed.value = target;
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "memberId": "alice",
+    "displayName": "Alice Owner",
+    "role": "Product owner"
+  },
+  {
+    "memberId": "bob",
+    "displayName": "Bob Dev",
+    "role": "Developer"
+  },
+  {
+    "memberId": "erin",
+    "displayName": "Erin Ops",
+    "role": "Operations",
+    "guest": true
+  }
+]
