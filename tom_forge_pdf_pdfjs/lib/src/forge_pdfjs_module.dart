@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:tom_file_session/io.dart'
-    show TomBinaryFileAccess, TomLocalContentServer;
+    show TomBinaryFileAccess, TomLocalContentServer, tomDocumentStorageOf;
 import 'package:tom_file_session/tom_file_session.dart'
-    show TomBinaryFiles, TomFileSystemBinaryFiles;
+    show TomBinaryFiles, TomDocumentStorage;
 import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_pdf_pdfjs/tom_pdf_pdfjs.dart';
@@ -36,25 +36,25 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
   /// or a server.
   ForgePdfJsModule({
     TomBinaryFiles? files,
-    TomBinaryFiles Function(TomFileSystem fileSystem)? fileSystemFiles,
+    this.storageOf = tomDocumentStorageOf,
     this.server,
     this.authorName,
     this.openExternal,
     this.windowFocusRegained,
     this.channelForTesting,
     this.testBaseUri,
-  }) : files = files ?? const TomBinaryFileAccess(),
-       fileSystemFiles =
-           fileSystemFiles ?? ((fs) => TomFileSystemBinaryFiles(fs));
+  }) : files = files ?? const TomBinaryFileAccess();
 
   /// The pdf.js view's choice id.
   static const pdfJsChoiceId = 'pdf.pdfjs';
 
-  /// The file access for local (`file:`) files.
+  /// The file access for files with a local path.
   final TomBinaryFiles files;
 
-  /// The file access for the files of a file system without local paths.
-  final TomBinaryFiles Function(TomFileSystem fileSystem) fileSystemFiles;
+  /// The storage hook of a file of the application's file system, or
+  /// `null` outside it.
+  final TomDocumentStorage? Function(TomFileSystem fileSystem, Uri uri)
+  storageOf;
 
   /// The view's content server (default: the process's shared one).
   final TomLocalContentServer? server;
@@ -134,22 +134,15 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
   /// Whether [uri] is a PDF (`.pdf`, any case) this module opens.
   bool handles(Uri uri) => forgeExtensionOf(uri) == '.pdf';
 
-  /// Where the editor reads and writes [uri]: a `file:` URI by its local
-  /// path through [files]; any other file of the application's file system
-  /// by its path in that file system through `TomFileSystemBinaryFiles` (its
-  /// bytes go to pdf.js through the content site). `null` for a URI outside
-  /// the application's file system.
-  (String, TomBinaryFiles)? _accessOf(Uri uri) {
+  /// Where the editor reads and writes [uri] (the storage hook): a file
+  /// with a local path is served from disk through [files]; any other file
+  /// of the application's file system has its bytes read through the file
+  /// system and each save written back with the revision read. `null` for a
+  /// URI outside the application's file system.
+  TomDocumentStorage? _storageOf(Uri uri) {
     final api = _api;
-    if (api == null) return null;
-    final fsPath = api.fileSystem.pathOf(uri);
-    if (fsPath == null) return null;
-    if (uri.isScheme('file')) return (uri.toFilePath(), files);
-    final remote = _remoteFiles ??= fileSystemFiles(api.fileSystem);
-    return (fsPath, remote);
+    return api == null ? null : storageOf(api.fileSystem, uri);
   }
-
-  TomBinaryFiles? _remoteFiles;
 
   /// Opens [uri] itself only when the file-type default for `.pdf` names
   /// this module's choice (`pdf.pdfjs`); every other `.pdf` is left to the
@@ -158,7 +151,7 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
   bool openUri(Uri uri) {
     try {
       final api = _api;
-      if (api == null || !handles(uri) || _accessOf(uri) == null) {
+      if (api == null || !handles(uri) || _storageOf(uri) == null) {
         return false;
       }
       if (api.getFileTypeDefaults()['.pdf'] != pdfJsChoiceId) return false;
@@ -173,7 +166,7 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
 
   @override
   List<ForgeKitEditorChoice> editorChoicesFor(Uri uri) {
-    if (_api == null || !handles(uri) || _accessOf(uri) == null) {
+    if (_api == null || !handles(uri) || _storageOf(uri) == null) {
       return const [];
     }
     return [
@@ -198,10 +191,9 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
       unawaited(api.editorHost.showEditor(existing));
       return;
     }
-    final access = _accessOf(uri);
-    if (access == null) return;
-    final (path, binaryFiles) = access;
-    if (!identical(binaryFiles, files)) {
+    final storage = _storageOf(uri);
+    if (storage == null) return;
+    if (storage.needsWorkingCopy) {
       forgePdfJsTrail(
         '$pdfJsChoiceId: no local path, the file system\'s bytes',
       );
@@ -209,10 +201,11 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
     late final ForgePdfJsEditor editor;
     editor = ForgePdfJsEditor(
       uri: uri,
+      storage: storage,
       host: ForgePdfJsHost(
-        filePath: path,
+        filePath: storage.filePath,
         api: api,
-        files: binaryFiles,
+        files: storage.binaryFiles(files),
         openExternal: openExternal,
         authorName: authorName,
       ),

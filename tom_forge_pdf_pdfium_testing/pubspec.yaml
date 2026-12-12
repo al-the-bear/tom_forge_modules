@@ -36,6 +36,9 @@ dependencies:
   # The bare kit's in-memory file system.
   tom_file_system:
     path: ../../basics/tom_file_system
+  # The storage hook (TomDocumentStorage) the test modules are given.
+  tom_file_session:
+    path: ../../modules/tom_file_session
 
 dev_dependencies:
   flutter_lints: ^6.0.0

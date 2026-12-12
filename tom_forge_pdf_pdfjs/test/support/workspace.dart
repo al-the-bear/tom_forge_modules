@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_pdf_pdfium_testing/tom_forge_pdf_pdfium_testing.dart'
-    show forgePdfiumTestModule;
+    show forgePdfTestStorageOf, forgePdfiumTestModule;
 import 'package:tom_forge_pdf_pdfjs/tom_forge_pdf_pdfjs.dart';
 import 'package:tom_forge_pdf_pdfjs_testing/tom_forge_pdf_pdfjs_testing.dart';
 import 'package:tom_pdf_editor/testing.dart';
@@ -34,6 +34,7 @@ class Workspace {
       'tom_forge_pdf_pdfjs',
       () => ForgePdfJsModule(
         files: files,
+        storageOf: forgePdfTestStorageOf,
         authorName: 'Tester',
         openExternal: (uri) async => links.add(uri),
         windowFocusRegained: focus.stream,

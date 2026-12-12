@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The editor gets its file through the storage hook (`TomDocumentStorage`):
+  `ForgePdfJsModule(storageOf:)` replaces `fileSystemFiles`;
+  `ForgePdfJsEditor(storage:)`. Its controller takes a
+  `TomPdfJsServedContent` (or `TomPdfJsOfflineContent` with
+  `testBaseUri`), `tom_pdf_pdfjs`'s content.
 - `ForgePdfJsEditor` follows `authorizationReadOnly`, across a mode switch
   too: the page takes no annotation or form edit, save, undo and redo are
   refused, the toolbar's buttons that change the document (and pdf.js's own

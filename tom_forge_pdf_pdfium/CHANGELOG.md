@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The editor gets its file through the storage hook (`TomDocumentStorage`,
+  shared with the office editor): `ForgePdfiumModule(storageOf:)` replaces
+  `fileSystemFiles`; a file has a local path when the application's file
+  system is a local one (`tomDocumentStorageOf`), not by its URI's scheme.
+  `ForgePdfEditor(storage:)`. `forgePdfTestStorageOf` (testing package)
+  stands a test's in-memory file system in for a local disk.
 - `ForgePdfEditor` follows `authorizationReadOnly`: annotations and form
   fields take no edit, save, undo and redo are refused, the tool bar's
   buttons that change the document are greyed out with

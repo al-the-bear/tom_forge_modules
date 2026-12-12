@@ -26,6 +26,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_file_session/tom_file_session.dart' show TomDocumentStorage;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_pdf_pdfium/tom_forge_pdf_pdfium.dart';
@@ -139,6 +140,16 @@ const forgePdfTestLibrary = TomPdfiumLibrary.found(
   kPdfiumBindingsTag,
 );
 
+/// The storage of a test workspace: its in-memory file system under
+/// `file:` URIs stands in for a local disk, whose files are the in-memory
+/// binary files at the same paths.
+TomDocumentStorage? forgePdfTestStorageOf(TomFileSystem fileSystem, Uri uri) =>
+    TomDocumentStorage.inFileSystem(
+      fileSystem,
+      uri,
+      localPath: uri.isScheme('file') ? uri.toFilePath() : null,
+    );
+
 /// The PDFium module on a fake engine serving [docs] (by path) over the
 /// in-memory [files], for a suite that composes it with other modules;
 /// [windowFocusRegained] as the module's.
@@ -148,6 +159,7 @@ ForgePdfiumModule forgePdfiumTestModule({
   Stream<Object?>? windowFocusRegained,
 }) => ForgePdfiumModule(
   files: files,
+  storageOf: forgePdfTestStorageOf,
   locatePdfium: () => forgePdfTestLibrary,
   startEngine: (_) async => FakePdfEngine(docs, files: files),
   decoder: forgePdfTestDecoder,

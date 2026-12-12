@@ -23,6 +23,7 @@ class Workspace {
       'tom_forge_pdf_pdfium',
       () => ForgePdfiumModule(
         files: files,
+        storageOf: forgePdfTestStorageOf,
         locatePdfium: () => forgePdfTestLibrary,
         startEngine: (_) async => engine,
         decoder: forgePdfTestDecoder,

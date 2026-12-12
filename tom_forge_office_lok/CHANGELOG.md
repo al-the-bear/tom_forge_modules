@@ -6,7 +6,10 @@
   hook: a file of a file system without local paths opens on a working copy
   (the module's `deviceFiles`, default `TomOfficeDeviceFolder.temporary()`)
   and is saved back through the file system; `passwords` reaches the editor.
-  `ForgeOfficeEditor` takes `storage`, `deviceFiles` and `passwords`.
+  `ForgeOfficeEditor` takes `storage` (`tom_file_session`'s
+  `TomDocumentStorage`), `deviceFiles` and `passwords`. A file has a local
+  path when the application's file system is a local one
+  (`tomDocumentStorageOf`), not by its URI's scheme.
 - The LibreOffice installer moved to `tom_tool_installer`
   (`TomRouteInstaller`) and the install help to `tom_tool_installer_ui`;
   `forgeLibreOfficeInstaller` builds the installer with this package's trail and

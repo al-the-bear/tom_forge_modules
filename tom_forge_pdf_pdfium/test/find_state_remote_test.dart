@@ -146,6 +146,9 @@ void main() {
     final editor = w.editorOf(uri)! as ForgePdfEditor;
     expect(editor.host.files, isA<TomFileSystemBinaryFiles>());
     expect(editor.host.filePath, 'docs/r.pdf');
+    expect(editor.controller.storage?.uri, uri);
+    expect(editor.controller.files, isA<TomFileSystemBinaryFiles>());
+    expect(editor.controller.filePath, 'docs/r.pdf');
     await w.show(tester, editor);
     await tester.runAsync(() async {
       for (

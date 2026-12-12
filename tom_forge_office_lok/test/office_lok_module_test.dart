@@ -86,7 +86,9 @@ void main() {
     expect(find.byType(TomOfficeEditor), findsOneWidget);
     expect(editor.controller.state, TomOfficeEditorState.open);
     expect(editor.icon, Icons.description_outlined);
-    expect(w.launcher!.documents, contains('/docs/a.docx'));
+    // An in-memory file has no path on this machine: the helper opens its
+    // working copy.
+    expect(w.launcher!.documents, contains(endsWith('/working/a.docx')));
     await w.close(tester);
   });
 

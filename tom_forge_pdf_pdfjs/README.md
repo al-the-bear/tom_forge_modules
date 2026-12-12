@@ -40,10 +40,12 @@ for PDFs with `pdfJs.handles(uri)`.
 - **Opening.** `editorChoicesFor` gives the `pdf.pdfjs` choice for a `.pdf`
   (any case) of the application's file system; it opens one editor per file,
   where the application places it (`api.editorHost.showEditor`), so a file
-  may be open in both routes. A file with a local (`file:`) path is read and
-  saved through the module's `TomBinaryFiles` on that path; a file of a file
-  system without local paths through `TomFileSystemBinaryFiles` over the
-  application's file system: pdf.js gets the bytes through its content site.
+  may be open in both routes. The editor gets the file through the storage
+  hook (`tom_file_session`'s `TomDocumentStorage`, from the constructor's
+  `storageOf`, default `tomDocumentStorageOf`): a file of a local file system
+  is read and saved through the module's `TomBinaryFiles` on its path; a
+  file of any other file system through `TomFileSystemBinaryFiles` over the
+  application's file system: pdf.js gets the bytes through its content.
 - **Host.** `ForgePdfJsHost` implements `TomPdfViewHost` (no engine: pdf.js
   renders in the page): the file's `TomBinaryFiles` and path, the kit's
   notifications for notices, the module's `openExternal` for links (none

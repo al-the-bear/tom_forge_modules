@@ -81,7 +81,7 @@ shell
 
 - **Opening.** `openUri` takes an office file of the application's file
   system and passes the file system through as the editor's storage hook
-  (`TomOfficeStorage`): a `file:` URI with its local path (no copy), any
+  (`tom_file_session`'s `TomDocumentStorage`): a file of a local file system with its local path (no copy), any
   other with none, so the editor works on a working copy in the module's
   `deviceFiles` (default `TomOfficeDeviceFolder.temporary()`, which also
   keeps the recovery copies) and saves back through the file system. A URI

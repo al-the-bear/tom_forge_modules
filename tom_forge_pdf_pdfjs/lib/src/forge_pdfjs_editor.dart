@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
 import 'package:tom_file_session/io.dart' show TomLocalContentServer;
+import 'package:tom_file_session/tom_file_session.dart' show TomDocumentStorage;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
+import 'package:tom_pdf_pdfjs/io.dart';
 import 'package:tom_pdf_pdfjs/tom_pdf_pdfjs.dart';
 
 import 'forge_pdfjs_host.dart';
@@ -29,12 +31,14 @@ import 'forge_pdfjs_trail.dart';
 /// zooming, finding, selecting and copying text go on; unsaved changes stay
 /// and are saved once the grade ends.
 class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
-  /// An editor of [uri] over [host] in [mode]. [channelForTesting] replaces
-  /// the webview; [testBaseUri] keeps the controller offline (widget tests
+  /// An editor of [uri] over [host] in [mode]. [storage] is the storage
+  /// hook ([TomPdfJsController.storage]). [channelForTesting] replaces the
+  /// webview; [testBaseUri] keeps the controller offline (widget tests
   /// under a fake clock).
   ForgePdfJsEditor({
     required this.uri,
     required this.host,
+    this.storage,
     TomPdfJsMode mode = defaultMode,
     this.server,
     this.channelForTesting,
@@ -79,6 +83,9 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
   /// The host.
   final ForgePdfJsHost host;
 
+  /// The storage hook, or `null`: the host's file path.
+  final TomDocumentStorage? storage;
+
   /// The scope the editor's texts and parts are read under: its module's
   /// (default: the scope it is constructed in).
   final ForgeTextScope textScope;
@@ -110,11 +117,14 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
   TomPdfJsMode get mode => controller.mode;
 
   TomPdfJsController _make(TomPdfJsMode mode) {
+    final base = testBaseUri;
     final c = TomPdfJsController(
       host,
       mode: mode,
-      server: server,
-      testBaseUri: testBaseUri,
+      storage: storage,
+      content: base != null
+          ? TomPdfJsOfflineContent(base)
+          : TomPdfJsServedContent(server: server),
     );
     // A new mode's controller starts under the grade as it stands.
     _applyAuthorization(c);

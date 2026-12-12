@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:tom_file_session/io.dart' show TomBinaryFileAccess;
+import 'package:tom_file_session/io.dart'
+    show TomBinaryFileAccess, tomDocumentStorageOf;
 import 'package:tom_file_session/tom_file_session.dart'
-    show TomBinaryFiles, TomFileSystemBinaryFiles;
+    show TomBinaryFiles, TomDocumentStorage;
 import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_pdf_editor/tom_pdf_editor.dart';
@@ -42,19 +43,20 @@ class ForgePdfiumModule extends ForgeKitModule implements ForgeKitApiProvider {
   /// `shell.environment.openExternal`); without it links are not opened.
   /// [windowFocusRegained] fires each time the window regains focus (the
   /// panel shell's `systemState.onWindowFocusChanged` where focused); by
-  /// default the app lifecycle's resume.
+  /// default the app lifecycle's resume. [storageOf] says where a file of
+  /// the application's file system is stored (default
+  /// `tomDocumentStorageOf`: with its local path when the file system is a
+  /// local one).
   ForgePdfiumModule({
     TomBinaryFiles? files,
     TomPdfiumLibrary Function()? locatePdfium,
     Future<TomPdfEngine> Function(TomPdfiumLibrary library)? startEngine,
     this.decoder = decodeBgra,
-    TomBinaryFiles Function(TomFileSystem fileSystem)? fileSystemFiles,
+    this.storageOf = tomDocumentStorageOf,
     this.authorName,
     this.openExternal,
     this.windowFocusRegained,
   }) : files = files ?? const TomBinaryFileAccess(),
-       fileSystemFiles =
-           fileSystemFiles ?? ((fs) => TomFileSystemBinaryFiles(fs)),
        locatePdfium = locatePdfium ?? (() => const TomPdfiumLocator().locate()),
        startEngine =
            startEngine ?? ((library) => PdfiumEngine.acquire(library.path!));
@@ -67,11 +69,13 @@ class ForgePdfiumModule extends ForgeKitModule implements ForgeKitApiProvider {
   /// editor of that file.
   static const pdfChoicePrefix = 'pdf.';
 
-  /// The file access for local (`file:`) files.
+  /// The file access for files with a local path.
   final TomBinaryFiles files;
 
-  /// The file access for the files of a file system without local paths.
-  final TomBinaryFiles Function(TomFileSystem fileSystem) fileSystemFiles;
+  /// The storage hook of a file of the application's file system, or
+  /// `null` outside it.
+  final TomDocumentStorage? Function(TomFileSystem fileSystem, Uri uri)
+  storageOf;
 
   /// Where PDFium is.
   final TomPdfiumLibrary Function() locatePdfium;
@@ -151,23 +155,16 @@ class ForgePdfiumModule extends ForgeKitModule implements ForgeKitApiProvider {
   /// Whether [uri] is a PDF (`.pdf`, any case) this module opens.
   bool handles(Uri uri) => forgeExtensionOf(uri) == '.pdf';
 
-  /// Where the editor reads and writes [uri]: a `file:` URI by its local
-  /// path through [files]; any other file of the application's file system
-  /// (a remote or virtual one) by its path in that file system through
-  /// `TomFileSystemBinaryFiles` — its bytes go to PDFium, the saved bytes
-  /// back through the file system. `null` for a URI outside the
-  /// application's file system.
-  (String, TomBinaryFiles)? _accessOf(Uri uri) {
+  /// Where the editor reads and writes [uri] (the storage hook): a file
+  /// with a local path is opened by PDFium from disk through [files]; any
+  /// other file of the application's file system (a remote or virtual one)
+  /// has its bytes read through the file system and each save written back
+  /// with the revision read. `null` for a URI outside the application's file
+  /// system.
+  TomDocumentStorage? _storageOf(Uri uri) {
     final api = _api;
-    if (api == null) return null;
-    final fsPath = api.fileSystem.pathOf(uri);
-    if (fsPath == null) return null;
-    if (uri.isScheme('file')) return (uri.toFilePath(), files);
-    final remote = _remoteFiles ??= fileSystemFiles(api.fileSystem);
-    return (fsPath, remote);
+    return api == null ? null : storageOf(api.fileSystem, uri);
   }
-
-  TomBinaryFiles? _remoteFiles;
 
   /// The other modules registered with the application, when it tells them.
   Iterable<ForgeKitModule> _otherModules(ForgeKitApi api) => [
@@ -186,7 +183,7 @@ class ForgePdfiumModule extends ForgeKitModule implements ForgeKitApiProvider {
     try {
       final api = _api;
       if (api == null || !handles(uri)) return false;
-      if (_accessOf(uri) == null) {
+      if (_storageOf(uri) == null) {
         forgePdfiumTrail('openUri declined: not in the file system');
         return false;
       }
@@ -230,7 +227,7 @@ class ForgePdfiumModule extends ForgeKitModule implements ForgeKitApiProvider {
 
   @override
   List<ForgeKitEditorChoice> editorChoicesFor(Uri uri) {
-    if (_api == null || !handles(uri) || _accessOf(uri) == null) {
+    if (_api == null || !handles(uri) || _storageOf(uri) == null) {
       return const [];
     }
     return [
@@ -255,20 +252,20 @@ class ForgePdfiumModule extends ForgeKitModule implements ForgeKitApiProvider {
       unawaited(api.editorHost.showEditor(existing));
       return;
     }
-    final access = _accessOf(uri);
-    if (access == null) return;
-    final (path, binaryFiles) = access;
-    if (!identical(binaryFiles, files)) {
+    final storage = _storageOf(uri);
+    if (storage == null) return;
+    if (storage.needsWorkingCopy) {
       forgePdfiumTrail(
         '$pdfiumChoiceId: no local path, the file system\'s bytes',
       );
     }
     final editor = ForgePdfEditor(
       uri: uri,
+      storage: storage,
       host: ForgePdfHost(
-        filePath: path,
+        filePath: storage.filePath,
         api: api,
-        files: binaryFiles,
+        files: storage.binaryFiles(files),
         locatePdfium: locatePdfium,
         startEngine: startEngine,
         openExternal: openExternal,

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
+import 'package:tom_file_session/tom_file_session.dart' show TomDocumentStorage;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
 import 'package:tom_office_editor/tom_office_editor.dart';
@@ -108,7 +109,7 @@ class ForgeOfficeEditor extends ForgeEditor {
     Future<void>? detected,
     this.panelActions = const ForgeOfficePanelActions(),
     TomOfficeImageDecoder? decoder,
-    TomOfficeStorage? storage,
+    TomDocumentStorage? storage,
     TomOfficeDeviceFiles? deviceFiles,
     TomOfficePasswords? passwords,
     ForgeTextScope? textScope,

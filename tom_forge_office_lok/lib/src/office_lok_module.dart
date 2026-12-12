@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
-import 'package:tom_file_session/tom_file_session.dart' show TomBinaryFiles;
+import 'package:tom_file_session/tom_file_session.dart'
+    show TomBinaryFiles, TomDocumentStorage;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_office_editor/io.dart';
 import 'package:tom_office_editor/tom_office_editor.dart';
@@ -499,17 +500,12 @@ class ForgeOfficeLokModule extends ForgeKitModule
   bool offers(Uri uri) => ForgeOfficeKind.of(uri) != null;
 
   /// Where [uri] is stored: a file of the application's file system, with
-  /// its local path when it is a `file:` URI (no working copy), else
-  /// without (the editor works on a working copy); null outside the file
-  /// system.
-  TomOfficeStorage? _storage(Uri uri) {
+  /// its local path when the file system has one for it (no working copy),
+  /// else without (the editor works on a working copy); null outside the
+  /// file system.
+  TomDocumentStorage? _storage(Uri uri) {
     final api = _api;
-    if (api == null || api.fileSystem.pathOf(uri) == null) return null;
-    return TomOfficeStorage(
-      fileSystem: api.fileSystem,
-      uri: uri,
-      localPath: uri.isScheme('file') ? uri.toFilePath() : null,
-    );
+    return api == null ? null : tomDocumentStorageOf(api.fileSystem, uri);
   }
 
   @override

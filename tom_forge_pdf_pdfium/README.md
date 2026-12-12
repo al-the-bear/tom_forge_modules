@@ -43,11 +43,14 @@ With* for PDFs with `pdf.handles(uri)`.
   the file in that choice; else in the PDFium editor. `editorChoicesFor`
   gives the `pdf.pdfium` choice, which opens one editor per file. Editors go
   where the application places them (`api.editorHost.showEditor`).
-  A file with a local (`file:`) path is read and saved through the module's
-  `TomBinaryFiles` on that path; a file of a file system without local paths
-  through `TomFileSystemBinaryFiles` over the application's file system (the
-  constructor's `fileSystemFiles` gives another): PDFium opens it from its
-  bytes and saves into bytes.
+  The editor gets the file through the storage hook (`tom_file_session`'s
+  `TomDocumentStorage`, from the constructor's `storageOf`, default
+  `tomDocumentStorageOf`): a file of a local file system is read and saved
+  through the module's `TomBinaryFiles` on its path; a file of any other
+  file system (remote, virtual, in memory) through
+  `TomFileSystemBinaryFiles` over the application's file system — PDFium
+  opens it from its bytes and saves into bytes, written back over the
+  revision read.
 - **Host.** `ForgePdfHost` implements `TomPdfEditorHost`: the file's
   `TomBinaryFiles` and path, the engine status (`engineStatus`: PDFium as
   `TomPdfiumLocator` finds it in the binaries layer, a `TomPdfiumLibrary`)

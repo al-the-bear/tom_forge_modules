@@ -7,6 +7,7 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_file_session/tom_file_session.dart' show TomDocumentStorage;
 import 'package:tom_pdf_editor/tom_pdf_editor.dart';
 
 import 'forge_pdf_host.dart';
@@ -29,11 +30,13 @@ import 'forge_pdf_trail.dart';
 /// unsaved edits stay and are saved once the grade ends.
 class ForgePdfEditor extends ForgeEditor implements ForgeFindTarget {
   /// An editor of [uri] over [host]; it opens the document at once.
+  /// [storage] is the storage hook ([TomPdfEditorController.storage]).
   ForgePdfEditor({
     required this.uri,
     required this.host,
+    TomDocumentStorage? storage,
     this.decoder = decodeBgra,
-  }) : controller = TomPdfEditorController(host) {
+  }) : controller = TomPdfEditorController(host, storage: storage) {
     _title = ValueNotifier(host.name);
     host.onHistoryChanged = _changed;
     controller.addListener(_changed);
