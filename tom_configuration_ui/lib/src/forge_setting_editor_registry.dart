@@ -111,7 +111,7 @@ class ForgeSettingEditor {
 
   /// The width an [inline] editor is given; null: the width it takes itself
   /// (it must then size itself, as a `Row` with `MainAxisSize.min` does).
-  /// `tom_flutter_ui`'s fields fill the width they are given, so an inline
+  /// `tom_flutter_ui_forms`'s fields fill the width they are given, so an inline
   /// editor built on one names its width.
   final double? width;
 }

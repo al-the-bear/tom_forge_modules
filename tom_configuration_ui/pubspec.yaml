@@ -1,6 +1,6 @@
 name: tom_configuration_ui
 description: >-
-  The configuration tiles of the Forge kit: one tile per section of a component's configuration description, always drawn the same, with an editor per kind of setting (a registry an application extends) on tom_flutter_ui's form fields, labels through Tom Core's text resources; the application arranges the tiles.
+  The configuration tiles of the Forge kit: one tile per section of a component's configuration description, always drawn the same, with an editor per kind of setting (a registry an application extends) on tom_flutter_ui_forms' form fields, labels through Tom Core's text resources; the application arranges the tiles.
   License: BSD-3-Clause.
 publish_to: none
 version: 0.2.0
@@ -25,13 +25,15 @@ dependencies:
   tom_forge_shared_ui:
     path: ../tom_forge_shared_ui
   # The declarative form system's field widgets (TomFormFieldFamily) the
-  # editors are built on, and its label resolution (TomFormLabels).
-  tom_flutter_ui:
-    path: ../../core/tom_flutter_ui
+  # editors are built on, and its label resolution (TomFormLabels): the forms
+  # part of tom_flutter_ui, on Flutter and tom_core_kernel_base alone.
+  tom_flutter_ui_forms:
+    path: ../../core/tom_flutter_ui_forms
   # Tom Core's text resources (TomTextResourceProvider), which the labels are
-  # resolved through.
-  tom_core_kernel:
-    path: ../../core/tom_core_kernel
+  # resolved through, and the observables the tiles follow: the kernel's base,
+  # without its crypto.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
 
 dev_dependencies:
   # Texts installed under scopes (installTexts, runInScopePath).

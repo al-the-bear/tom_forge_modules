@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:tom_flutter_ui/tom_flutter_ui.dart'
+import 'package:tom_flutter_ui_forms/tom_flutter_ui_forms.dart'
     show
         TomDescriptionPlacement,
         TomFieldStyle,
@@ -25,7 +25,7 @@ class ForgeConfigurationTileStyle {
     this.stackedBelowWidth = 280,
   });
 
-  /// The form style the tiles give `tom_flutter_ui`'s fields: no reserved
+  /// The form style the tiles give `tom_flutter_ui_forms`'s fields: no reserved
   /// description line under a field (the tile shows help and messages
   /// itself), and hints in the theme's full hint colour, so they stay
   /// readable (WCAG AA) on the tile's surface.
@@ -81,11 +81,11 @@ class ForgeConfigurationTileStyle {
   /// Whether the header shows the section's icon.
   final bool showIcons;
 
-  /// The family of `tom_flutter_ui` fields the editors use (Material or
+  /// The family of `tom_flutter_ui_forms` fields the editors use (Material or
   /// Cupertino).
   final TomFormFieldFamily fieldFamily;
 
-  /// The `tom_flutter_ui` form style the fields are drawn with (a
+  /// The `tom_flutter_ui_forms` form style the fields are drawn with (a
   /// `TomFormStyleScope` around each tile's settings).
   final TomFormStyle formStyle;
 

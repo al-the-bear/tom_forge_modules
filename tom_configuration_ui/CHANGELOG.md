@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **On the forms package and the kernel's base**: the tiles take
+  `tom_flutter_ui_forms` and `tom_core_kernel_base` instead of
+  `tom_flutter_ui` and `tom_core_kernel`, the same names (`TomField`,
+  `TomFormFieldFamily`, `TomFormStyleScope`, `TomFormLabels`,
+  `TomSelectableItem`, `TomTextResourceProvider`, the observables) from the
+  packages that hold them. The full kernel's crypto stays in the closure
+  through `tom_forge_kit` until the kit moves to the base too.
 - **Narrow panels no longer overflow**: in a configuration panel narrower
   than a key binding row needs, the row puts its label on its own line and
   the capture field shrinks beside its buttons; the table's Reset all button

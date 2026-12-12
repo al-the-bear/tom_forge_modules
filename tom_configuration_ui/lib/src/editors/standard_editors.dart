@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:tom_flutter_ui/tom_flutter_ui.dart'
+import 'package:tom_flutter_ui_forms/tom_flutter_ui_forms.dart'
     show TomSelectableItem, TomStaticSelectableSource;
 import 'package:tom_forge_core/tom_forge_core.dart';
 
@@ -314,7 +314,7 @@ Widget _stringMap(BuildContext context, ForgeSettingEditorRequest r) =>
     ForgeSettingStringMapField(request: r);
 
 /// A text field over a string value, for the editors that are not a
-/// `tom_flutter_ui` field (multiline text, paths): what is typed goes to
+/// `tom_flutter_ui_forms` field (multiline text, paths): what is typed goes to
 /// `onChanged`; a value changed from outside replaces the text.
 class ForgeSettingTextField extends StatefulWidget {
   const ForgeSettingTextField({

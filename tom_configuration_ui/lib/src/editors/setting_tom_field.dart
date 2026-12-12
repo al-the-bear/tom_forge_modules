@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
-import 'package:tom_core_kernel/tom_core_kernel.dart'
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomFunctionObserver, TomObservable, TomObservableObservation;
-import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomField;
+import 'package:tom_flutter_ui_forms/tom_flutter_ui_forms.dart' show TomField;
 
 import '../configuration_ui_trail.dart';
 import '../forge_setting_editor_registry.dart';
 
-/// An editor drawn by one of `tom_flutter_ui`'s form fields (a
+/// An editor drawn by one of `tom_flutter_ui_forms`'s form fields (a
 /// `TomFormFieldFamily` field, no `TomForm` around it): [create] makes the
 /// field with the value in effect; what the user makes in it goes to the
 /// request's `onChanged`, and a value changed from outside (a reset, another

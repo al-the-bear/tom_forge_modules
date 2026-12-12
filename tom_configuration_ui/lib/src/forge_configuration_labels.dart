@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart' show BuildContext;
-import 'package:tom_core_kernel/tom_core_kernel.dart'
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomTextResourceProvider;
 import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
 import 'package:tom_forge_kit/tom_forge_kit.dart'
@@ -59,7 +59,7 @@ abstract final class ForgeConfigurationLabels {
 
   /// Installs an empty text bundle when the application has installed none.
   ///
-  /// `tom_flutter_ui`'s fields, which the editors are built on, read the
+  /// `tom_flutter_ui_forms`'s fields, which the editors are built on, read the
   /// bundle while they build and cannot be built without one, so the first
   /// tile calls this before it builds an editor (an empty bundle makes every
   /// label show its fallback — Tom Core's intended degradation). An

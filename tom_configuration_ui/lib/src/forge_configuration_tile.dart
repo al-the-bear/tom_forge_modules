@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:tom_core_kernel/tom_core_kernel.dart'
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show
         TomFunctionObserver,
         TomObservable,
         TomObservableObservation,
         TomTextResourceProvider;
-import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomFormStyleScope;
+import 'package:tom_flutter_ui_forms/tom_flutter_ui_forms.dart'
+    show TomFormStyleScope;
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart'
     show

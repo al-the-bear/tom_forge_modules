@@ -14,7 +14,7 @@
 ///   picker with the tiles below it.
 /// - **Editors:** one per kind of setting, kept in a
 ///   [ForgeSettingEditorRegistry] ([ForgeSettingEditorRegistry.standard]: the
-///   kinds `tom_forge_core` defines, on `tom_flutter_ui`'s form fields where
+///   kinds `tom_forge_core` defines, on `tom_flutter_ui_forms`'s form fields where
 ///   one fits — [ForgeSettingTomField] — and small native widgets else); a
 ///   new kind of setting registers its editor.
 /// - **Labels:** every label and message is a `ForgeText`, resolved through

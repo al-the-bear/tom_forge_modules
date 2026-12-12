@@ -10,8 +10,13 @@ application's decision** — a side panel's list, a page of tiles in a `Wrap`
 or a grid, a layout of its own.
 
 It depends on the kit, the shared look (`tom_forge_shared_ui`),
-`tom_flutter_ui` (the form fields and their style) and `tom_core_kernel`
-(the text resources), never on the panel shell.
+`tom_flutter_ui_forms` (the form fields and their style: the forms part of
+`tom_flutter_ui`, on Flutter and `tom_core_kernel_base` alone) and
+`tom_core_kernel_base` (the text resources and the observables: the kernel
+without its crypto), never on the panel shell. The crypto packages of the
+full kernel (`tom_crypto`, `pointycastle`, `asn1lib`, `dart_jsonwebtoken`)
+are still in its closure through the kit, which takes `tom_core_kernel` for
+its catalogue authorization.
 
 ## Using it
 
@@ -76,7 +81,7 @@ reset) is shown.
 `spacing` (between settings), `headerSpacing`, `dense`, `borderRadius`,
 `borderWidth`, `showHeader` (off where the application shows the title
 itself), `showIcons`, `fieldFamily` (Material or Cupertino fields) and
-`formStyle` (the `tom_flutter_ui` form style of the fields);
+`formStyle` (the `tom_flutter_ui_forms` form style of the fields);
 `ForgeConfigurationTileStyle.compact` is the dense preset. Colours come from
 the theme: `ForgeShellTheme`'s panel surface and divider when installed, else
 the colour scheme.
@@ -114,7 +119,7 @@ editor gets a `ForgeSettingEditorRequest` (the setting, the value in effect,
 `onChanged`, the resolved label, a field id, the style, whether it is
 enabled, the error text, the path picker, the values service, the refresh
 signal and the help panels); `ForgeSettingTomField` makes an editor of any
-`tom_flutter_ui` field, and the behaviour widgets below make the rest. A
+`tom_flutter_ui_forms` field, and the behaviour widgets below make the rest. A
 setting whose kind has no editor is shown with a message saying so.
 
 ## Behaviour: hooks, actions and flows
@@ -153,7 +158,7 @@ are `ForgeConfigurationUiTexts` (`forge.configuration.ui.*`); the validation
 messages are `tom_forge_core`'s `ForgeConfigurationTexts`
 (`forge.configuration.validation.*`).
 
-An application installs its bundle at start. `tom_flutter_ui`'s fields
+An application installs its bundle at start. `tom_flutter_ui_forms`' fields
 cannot be built without one, so a tile shown before any bundle is installed
 installs an empty one (every label then shows its fallback).
 

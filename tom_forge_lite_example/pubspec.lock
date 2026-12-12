@@ -549,7 +549,7 @@ packages:
       path: "../../modules/tom_file_session"
       relative: true
     source: path
-    version: "1.10.0"
+    version: "1.11.0"
   tom_file_session_ui:
     dependency: transitive
     description:
