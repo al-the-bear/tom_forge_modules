@@ -1665,7 +1665,7 @@ packages:
       path: "../../ai_build/tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.29.1"
+    version: "1.30.0"
   tom_som_dart_v0:
     dependency: transitive
     description:
