@@ -69,7 +69,8 @@ class SpecsEditorApp extends StatefulWidget {
 
   /// The process environment: `TOM_SPECS_REVIEW_FILE` and
   /// `TOM_SPECS_PREFS_FILE` move the review file and the editor preferences
-  /// (a path relative to the workspace, or absolute).
+  /// (a path relative to the workspace, or absolute), and a prompt's
+  /// `${env:NAME}` reads it.
   final Map<String, String> environment;
 
   /// The agent chat module hosting the bottom-panel connection picker. The
@@ -399,6 +400,7 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
       ),
       fileSystem: widget.fileSystem,
       variables: variables,
+      environment: widget.environment,
       // OE-12 host context: `${chat}` = the live trail transcript, `${file}` =
       // the active document rendered as markdown. Both are read at compose-time
       // and stay lenient-empty before the model loads / the trail has content.

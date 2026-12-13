@@ -51,6 +51,7 @@ class SpecPromptComposer {
     this.strict = false,
     String Function()? chatTranscript,
     String Function()? activeDocument,
+    this.environment = const <String, String>{},
   }) : _variables = List<ChatVariable>.unmodifiable(variables),
        _clock = clock ?? DateTime.now,
        _chatTranscript = chatTranscript ?? _empty,
@@ -71,6 +72,11 @@ class SpecPromptComposer {
   /// When true an unbound `${name}` / `${env:NAME}` throws; the editor's
   /// preview/compose path is lenient (empty) by default.
   final bool strict;
+
+  /// What `${env:NAME}` reads: the host passes the process environment
+  /// (`main.dart` hands `Platform.environment` to the app). Empty by default,
+  /// so the composer itself needs no `dart:io`.
+  final Map<String, String> environment;
 
   final List<ChatVariable> _variables;
   final DateTime Function() _clock;
@@ -112,6 +118,7 @@ class SpecPromptComposer {
     return EditorPlaceholderBindings(
       bindings: bindings,
       strict: strict,
+      environment: environment,
     ).resolve(template);
   }
 

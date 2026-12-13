@@ -22,6 +22,7 @@ void main() {
     bool strict = false,
     String Function()? chatTranscript,
     String Function()? activeDocument,
+    Map<String, String> environment = const <String, String>{},
   }) => SpecPromptComposer(
     workspaceName: 'tom_agent_container',
     fileSystem: workspace,
@@ -31,6 +32,7 @@ void main() {
     strict: strict,
     chatTranscript: chatTranscript,
     activeDocument: activeDocument,
+    environment: environment,
   );
 
   setUp(() => workspace = TomMemoryFileSystem());
@@ -96,6 +98,19 @@ void main() {
           builtIns.firstWhere((v) => v.name == name).value;
       expect(valueOf('chat'), 'T');
       expect(valueOf('file'), 'D');
+    });
+  });
+
+  group(r'${env:NAME} (tom_specs_editor_specification.md §11.5)', () {
+    test('reads the environment the host hands the composer', () async {
+      final composer = make(
+        environment: const <String, String>{'WORKSPACE': 'al_the_bear'},
+      );
+      expect(await composer.compose(r'in ${env:WORKSPACE}'), 'in al_the_bear');
+    });
+
+    test('an unknown name renders empty in the lenient default', () async {
+      expect(await make().compose(r'[${env:MISSING}]'), '[]');
     });
   });
 
