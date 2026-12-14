@@ -16,7 +16,7 @@ dependencies:
   # The agent tool framework (agent_tools.dart): tools, scope, invocation,
   # audit, presentations.
   tom_core_agentic:
-    path: ../../tom_ai/core_extension/tom_core_agentic
+    path: ../../core_extension/tom_core_agentic
   # The structured diagnostics port (package:tom_basics/diagnostics.dart) and,
   # in an io build, its rolling file sink.
   tom_basics: ">=3.3.0"
@@ -50,15 +50,15 @@ dependencies:
   # program cache and output capture. Webwork keeps its bridges, the DOM and
   # the permission resolution, and sends its writes on the worker's channel.
   tom_d4rt_host:
-    path: ../../tom_ai/d4rt/tom_d4rt_host
+    path: ../../d4rt/tom_d4rt_host
   tom_webwork_core:
     path: ../tom_webwork_core
   # The formula engine: grammar, function library, recalculation, lowering.
   tom_formula:
-    path: ../../tom_ai/modules/tom_formula
+    path: ../../modules/tom_formula
   # Calendar values: appointments, recurrence, occurrence edits, iCalendar.
   tom_calendar_model:
-    path: ../../tom_ai/modules/tom_calendar_model
+    path: ../../modules/tom_calendar_model
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
   # latest version: every reader of todo files takes the newest fields.
   tom_todo_model: ^7.0.0
@@ -70,7 +70,7 @@ dev_dependencies:
   test: ^1.25.6
   # The roots and the Dart CLI its suites use.
   tom_test_support:
-    path: ../../tom_ai/basics/tom_test_support
+    path: ../../basics/tom_test_support
   # Reading this package's own pubspec, to assert what it does NOT depend on:
   # a run happens in a plain-Dart worker isolate, so a Flutter edge here would
   # compile and then fail on every machine without Flutter.

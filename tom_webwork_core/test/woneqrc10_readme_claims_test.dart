@@ -57,7 +57,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:tom_build_base/seams.dart';
-import 'package:tom_test_support/roots.dart';
+
+import 'support/webwork_roots.dart';
 
 // ---------------------------------------------------------------------------
 // The name rule
@@ -290,16 +291,14 @@ Set<String> stillToBeBuilt(String readme) {
 }
 
 void main() {
-  final repoRoot = tomFindRepositoryRoot();
-
+  // Webwork's packages of both repositories: the libraries here and the
+  // applications in app_webwork. Forge's packages beside the libraries are
+  // not Webwork's and are not read.
   final packageDirs = [
-    for (final entity in repoRoot.listSync().whereType<Directory>())
-      if (!p.basename(entity.path).startsWith('.') &&
-          File(p.join(entity.path, 'pubspec.yaml')).existsSync() &&
-          // A probe (`buildkit_skip.yaml`) is no package of the product.
-          !File(p.join(entity.path, 'buildkit_skip.yaml')).existsSync())
-        entity.path,
-  ]..sort();
+    for (final dir in webworkPackageDirs().values)
+      // A probe (`buildkit_skip.yaml`) is no package of the product.
+      if (!File(p.join(dir.path, 'buildkit_skip.yaml')).existsSync()) dir.path,
+  ]..sort((a, b) => p.basename(a).compareTo(p.basename(b)));
 
   group('WONEQRC10 the name rule itself', () {
     test('WONEQRC10-1: only API-shaped spans yield names', () {
@@ -444,8 +443,12 @@ void main() {
     );
   });
 
+  // The README with the packages table is the applications' repository's,
+  // `app_webwork/README.md`: it lists both repositories' packages, the
+  // libraries linked into `tom_forge_modules`.
   group('WONEQRC10 the repository README', () {
-    final readme = File(p.join(repoRoot.path, 'README.md')).readAsStringSync();
+    final apps = webworkApplicationsRoot()!;
+    final readme = File(p.join(apps.path, 'README.md')).readAsStringSync();
     final directories = packageDirs.map(p.basename).toSet();
 
     test('WONEQRC10-9: the packages table lists exactly the package '
@@ -466,7 +469,12 @@ void main() {
             'listed but not there: ${listed.toSet().difference(directories)}',
       );
       for (final (name, link) in rows) {
-        expect(link, '$name/', reason: 'the $name row links elsewhere');
+        final inApps = Directory(p.join(apps.path, name)).existsSync();
+        expect(
+          link,
+          inApps ? '$name/' : '../tom_ai/modules_forge/$name/',
+          reason: 'the $name row links elsewhere',
+        );
       }
     });
 

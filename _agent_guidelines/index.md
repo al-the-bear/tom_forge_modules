@@ -21,6 +21,15 @@ Three layers, each depending only on itself and the layers below:
   depends only on libraries, never on another top-level project.
 - A component with no Forge dependency in itself (a model, a plain widget)
   belongs in layer 1 (`tom_modules`); its Forge adapter sits here.
+- **Webwork's libraries** are the `tom_webwork_*` packages here
+  (`tom_webwork_core`, `_ui`, `_views`, `_documents`, `_spreadsheets`,
+  `_calendars`, `_todos`, `_passwords`, `_scripts`, `_workspace`, `_desktop`,
+  `_ai`, `_forge`); Webwork's applications (`tom_webwork_app`, `_web`,
+  `_webforge`) and their tooling are in `app_webwork`. Their boundaries are
+  Webwork's own seam audit's (`tom_webwork_core/tool/package_seams.dart`), not
+  the Forge layer table's: Forge's guards leave the `tom_webwork_*` packages
+  out, and the arrow runs Webwork → Forge, never back (no Forge package
+  depends on a `tom_webwork_*` one).
 - Within this repository the kit never names a component, and the layer table
   of [platform_architecture.md](platform_architecture.md) decides what may
   depend on what; the guard is the Tom Forge application's

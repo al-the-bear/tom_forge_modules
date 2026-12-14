@@ -21,6 +21,8 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:tom_test_support/roots.dart';
 
+import 'support/webwork_roots.dart';
+
 /// The non-literal `operation:` arguments, each resolved through one of the
 /// recognised shapes: a helper's parameter, or a named constant.
 const _indirections = {
@@ -58,14 +60,16 @@ void main() {
     final shared = sharedPaths.keys.toSet();
     final sharedDirs = [
       for (final path in sharedPaths.values)
-        Directory('${repo.parent.path}/$path'),
+        Directory('${tomFindWorkspaceRoot()!.path}/$path'),
     ];
     for (final dir in sharedDirs) {
       expect(dir.existsSync(), isTrue,
           reason: '${dir.path} is a producer this catalogue reads');
     }
     for (final package in [
-      ...repo.listSync().whereType<Directory>(),
+      // Webwork's packages of both repositories: the libraries here and the
+      // applications in app_webwork, which log too.
+      ...webworkPackageDirs().values,
       ...sharedDirs,
     ]) {
       final name = package.uri.pathSegments.reversed.firstWhere(

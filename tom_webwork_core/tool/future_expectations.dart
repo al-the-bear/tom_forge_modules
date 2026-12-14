@@ -32,6 +32,8 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:path/path.dart' as p;
 
+import 'package_seams.dart' show webworkRootsOf;
+
 /// The matchers built to receive a Future, by the name a test calls them by.
 const asyncMatchers = {
   'completion',
@@ -193,11 +195,14 @@ class _ExpectVisitor extends RecursiveAstVisitor<void> {
   };
 }
 
-/// The `tom_webwork_*` package directories under [webworkRoot].
+/// The `tom_webwork_*` package directories under [webworkRoot] and under the
+/// applications' repository beside it (`webworkRootsOf`): Webwork's libraries
+/// and its applications.
 List<String> webworkPackageRoots(String webworkRoot) => [
-  for (final entity in Directory(
-    webworkRoot,
-  ).listSync()..sort((a, b) => a.path.compareTo(b.path)))
+  for (final entity in [
+    for (final root in webworkRootsOf(webworkRoot))
+      ...Directory(root).listSync(),
+  ]..sort((a, b) => p.basename(a.path).compareTo(p.basename(b.path))))
     if (entity is Directory &&
         p.basename(entity.path).startsWith('tom_webwork_') &&
         File(p.join(entity.path, 'pubspec.yaml')).existsSync() &&

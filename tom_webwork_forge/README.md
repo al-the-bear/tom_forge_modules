@@ -297,7 +297,7 @@ every document it opened, its editor and its state; it saves nothing. Embedded,
 activity bar, which are Forge's to provide.
 
 **The application that hosts this module is Webforge,
-[`tom_webwork_webforge`](../tom_webwork_webforge/)**: Tom Forge whole, from
+[`tom_webwork_webforge`](../../../app_webwork/tom_webwork_webforge/)**: Tom Forge whole, from
 `tom_forge_app`'s suite library, with this module added as an extension —
 documents named on the command line opened through `openUri`, and Webwork's
 settings container in the application's own app-support directory. It is a

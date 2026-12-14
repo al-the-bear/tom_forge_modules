@@ -8,8 +8,11 @@
 /// of every package in the repository, and the Node payload's `package.json`.
 ///
 /// **What is checked is the direct set.** Every non-dev dependency of every
-/// `tom_webwork_*` package, which is the union of what the three shipped roots
-/// link. Dev dependencies are not conveyed with the product and are not
+/// `tom_webwork_*` package of this repository — Webwork's libraries; Forge's
+/// packages beside them are not Webwork's, and the applications in
+/// `app_webwork` are held to that repository's own file by
+/// `tom_webwork_build/test/third_party_test.dart`, which also checks the AI
+/// server payload the desktop roots carry. Dev dependencies are not conveyed with the product and are not
 /// listed. Transitive packages are not listed either: their notices travel in
 /// the built application, and a list of them is resolved per platform and per
 /// machine.
@@ -22,7 +25,6 @@
 /// to the pubspecs in both directions.
 library;
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -33,17 +35,6 @@ import 'package:tom_test_support/roots.dart';
 
 final Directory _repoRoot = tomFindRepositoryRoot();
 
-/// The AI server's tracked source, `tom_core_agentic/node`, found through the
-/// `path:` dependency `tom_webwork_ai` declares on its package.
-String _serverNodeDir() {
-  final wiring = p.join(_repoRoot.path, 'tom_webwork_ai');
-  final yaml =
-      loadYaml(File(p.join(wiring, 'pubspec.yaml')).readAsStringSync())
-          as YamlMap;
-  final spec = (yaml['dependencies'] as YamlMap)['tom_core_agentic'] as YamlMap;
-  return p.normalize(p.join(wiring, spec['path'] as String, 'node'));
-}
-
 /// The pubspec of `tom_kdbx_store`, the one package that takes the KDBX
 /// library (`tom_kpasslib`, the workspace's fork of `kpasslib`), found through the `path:` dependency `tom_webwork_core`
 /// declares on it.
@@ -53,10 +44,16 @@ String _kdbxStorePubspec() {
   return p.normalize(p.join(core, spec['path'] as String, 'pubspec.yaml'));
 }
 
-/// `name -> packages that declare it`, over every package in the repository.
+/// Webwork's packages in this repository: the `tom_webwork_*` directories.
+Iterable<Directory> _webworkPackageDirs() => _repoRoot
+    .listSync()
+    .whereType<Directory>()
+    .where((d) => p.basename(d.path).startsWith('tom_webwork_'));
+
+/// `name -> packages that declare it`, over Webwork's packages here.
 Map<String, List<String>> _directDependencies() {
   final found = <String, List<String>>{};
-  for (final entity in _repoRoot.listSync().whereType<Directory>()) {
+  for (final entity in _webworkPackageDirs()) {
     final pubspec = File(p.join(entity.path, 'pubspec.yaml'));
     if (!pubspec.existsSync()) continue;
     // A probe (`buildkit_skip.yaml`) is never shipped: no part of the work.
@@ -85,7 +82,7 @@ YamlMap _dependenciesAt(String directory) {
 /// `tom_webwork_*` package declares it.
 Map<String, String> _editorPathPackages() {
   String? editor;
-  for (final entity in _repoRoot.listSync().whereType<Directory>()) {
+  for (final entity in _webworkPackageDirs()) {
     if (!File(p.join(entity.path, 'pubspec.yaml')).existsSync()) continue;
     final spec = _dependenciesAt(entity.path)['tom_dart_editor'];
     if (spec is YamlMap && spec['path'] is String) {
@@ -132,8 +129,8 @@ void main() {
         file.existsSync(),
         isTrue,
         reason:
-            'app_webwork has no THIRD_PARTY.md. The product ships '
-            'other people\'s work and must say whose.',
+            'Webwork\'s libraries\' repository has no THIRD_PARTY.md. The '
+            'product ships other people\'s work and must say whose.',
       );
     });
 
@@ -268,63 +265,6 @@ void main() {
         reason: 'what a release carries for the MPL: the source form',
       );
       expect(section, contains('https://mozilla.org/MPL/2.0/'));
-    });
-
-    test('WONECODEPRPD10-5: every dependency of the AI server payload has '
-        'an entry', () {
-      final text = file.readAsStringSync();
-      final manifest =
-          jsonDecode(
-                File(
-                  p.join(_serverNodeDir(), 'package.json'),
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>;
-      final dependencies =
-          (manifest['dependencies'] as Map<String, dynamic>).keys;
-      expect(dependencies, isNotEmpty);
-      for (final name in dependencies) {
-        expect(
-          text,
-          contains('| `$name` |'),
-          reason: 'the AI server payload ships $name',
-        );
-      }
-
-      // And what the SDK itself brings in that the server loads beside it:
-      // its declared peers, and its per-platform native CLI. Read from the
-      // tracked lockfile, so this holds with no `npm install`.
-      final lock =
-          jsonDecode(
-                File(
-                  p.join(_serverNodeDir(), 'package-lock.json'),
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>;
-      final sdk =
-          (lock['packages']
-                  as Map<
-                    String,
-                    dynamic
-                  >)['node_modules/@anthropic-ai/claude-agent-sdk']
-              as Map<String, dynamic>;
-      final peers = (sdk['peerDependencies'] as Map<String, dynamic>).keys;
-      expect(peers, isNotEmpty);
-      for (final name in peers) {
-        expect(
-          text,
-          contains('| `$name` |'),
-          reason: 'the Agent SDK requires its peer $name in the payload',
-        );
-      }
-      if ((sdk['optionalDependencies'] as Map<String, dynamic>?)?.isNotEmpty ??
-          false) {
-        expect(
-          text,
-          contains('| `@anthropic-ai/claude-agent-sdk-<platform>` |'),
-          reason: 'the payload ships the SDK\'s native CLI package',
-        );
-      }
     });
 
     test('WONEQR49-2c: the script editor\'s path packages that no '

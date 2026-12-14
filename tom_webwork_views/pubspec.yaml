@@ -13,14 +13,14 @@ environment:
 dependencies:
   # The date, time and repeat fields and the appointment editor.
   tom_calendar_ui:
-    path: ../../tom_ai/modules/tom_calendar_ui
+    path: ../../modules/tom_calendar_ui
   # Calendar values: appointments, recurrence, occurrence edits, iCalendar.
   tom_calendar_model:
-    path: ../../tom_ai/modules/tom_calendar_model
+    path: ../../modules/tom_calendar_model
   # Settings and secrets (settings.dart): the key port, the secret-store port,
   # device settings, identity and storage locations.
   tom_core_storage:
-    path: ../../tom_ai/core/tom_core_storage
+    path: ../../core/tom_core_storage
   flutter:
     sdk: flutter
   tom_webwork_core:
@@ -49,12 +49,12 @@ dependencies:
   # The analysis the editor takes (summary scopes, the summary-backed
   # analyzer and editor), a plugin of tom_dart_editor.
   tom_dart_analysis:
-    path: ../../tom_ai/modules_forge/tom_dart_analysis
+    path: ../tom_dart_analysis
   tom_dart_editor:
-    path: ../../tom_ai/modules_forge/tom_dart_editor
+    path: ../tom_dart_editor
   # Where the caret goes when the document's history changes the source.
   tom_editors_shared:
-    path: ../../tom_ai/modules_forge/tom_editors_shared
+    path: ../tom_editors_shared
   # D33 §3.6: the editor reaches `package:analyzer/src/…`, which carries no
   # compatibility promise, so the analyzer is pinned to an exact version and
   # moved only as a deliberate, tested change.
@@ -63,7 +63,7 @@ dependencies:
 dev_dependencies:
   # The todo row, the details editor and the todo-file editor.
   tom_todo_ui:
-    path: ../../tom_ai/modules/tom_todo_ui
+    path: ../../modules/tom_todo_ui
   # The protected-clipboard type a test host names.
   tom_basics: ">=3.3.0"
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
@@ -71,11 +71,11 @@ dev_dependencies:
   tom_todo_model: ^7.0.0
   # The formula engine: grammar, function library, recalculation, lowering.
   tom_formula:
-    path: ../../tom_ai/modules/tom_formula
+    path: ../../modules/tom_formula
   # KDBX storage: the record store, the settings container and its groups,
   # the KDBX key binding.
   tom_kdbx_store:
-    path: ../../tom_ai/core_extension/tom_kdbx_store
+    path: ../../core_extension/tom_kdbx_store
   # The protected value a password is held in.
   tom_crypto: ^1.6.1
   flutter_test:

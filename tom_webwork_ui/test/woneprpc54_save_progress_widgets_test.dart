@@ -282,7 +282,7 @@ void main() {
       // construction changed nothing and the mutation did not fire. The
       // invariant is about the *parameter list*, so this reads the parameter
       // list.
-      final declaration = File('${tomFindRepositoryRoot().parent.path}'
+      final declaration = File('${tomFindWorkspaceRoot()!.path}'
           '/tom_ai/core_extension/tom_core_sync/lib/src/sync_state.dart');
       final controller = File('lib/src/sync/sync_controller.dart');
       expect(declaration.existsSync(), isTrue,

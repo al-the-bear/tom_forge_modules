@@ -79,6 +79,8 @@ their runs is in the contract test (EC-1, EC-2):
 | `ForgePdfJsEditor` | `tom_forge_pdf_pdfjs` | `tom_forge_pdf_pdfjs/test/undo_conformance_test.dart` (skips with reasons in its README) |
 | `ForgeOfficeEditor` | `tom_forge_office_lok` | `tom_forge_office_lok/test/undo_conformance_test.dart` (skips with reasons in its README) |
 | `ForgeZetaOfficeEditor` | `tom_forge_office_zetaoffice` | `tom_forge_office_zetaoffice/test/undo_conformance_test.dart` (skips with reasons in its README) |
+| `ForgeWebworkSectionEditor` | `tom_webwork_forge` | `tom_webwork_forge/test/wonecmpc31_section_editor_conformance_test.dart` |
+| `ForgeWebworkEditor` | `tom_webwork_forge` | covered by `ForgeWebworkSectionEditor`'s run: the section editor extends it and adds only the one section it renders |
 
 Test doubles in `tom_forge_ui_testing` (`ForgeTestTextEditor`) are
 not part of the register.

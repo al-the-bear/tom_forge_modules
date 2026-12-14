@@ -14,7 +14,11 @@ The layers:
    shell `tom_forge_shell`), the editors and their plugins, the adapters, the
    views, the terminal, the quest workbench, the agentic views, the hosts, the
    full-desktop umbrella `tom_forge_ui`, the kit's examples, and every
-   component that follows the kit's contracts.
+   component that follows the kit's contracts — Webwork's libraries among
+   them (the `tom_webwork_*` packages: the document model `tom_webwork_core`,
+   the shell `tom_webwork_ui`, the content types, the script host, the AI
+   wiring, the Workspace browser, the desktop capabilities and the Forge
+   adapter), whose applications live in `app_webwork`.
 3. Applications on top.
 
 The packages, their layers within this repository and the contracts between
@@ -24,4 +28,10 @@ the placement rule: [`_agent_guidelines/index.md`](_agent_guidelines/index.md).
 ## License
 
 Every package in this repository is licensed BSD-3-Clause — see
-[LICENSE](LICENSE), which each package carries byte-identically.
+[LICENSE](LICENSE), which each package carries byte-identically. The work of
+others Webwork's libraries are built on, the forks they modify among it, is
+listed with its terms in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Webwork's libraries are checked by Webwork's own guards, run from
+`tom_webwork_core`: the package-seam audit (`tool/check_package_seams.dart`)
+and the manual CI in `app_webwork/tom_webwork_build`, which finds them here.

@@ -143,19 +143,20 @@ void main() {
   test('WONEQR50-7b: the difference is one composition-root argument, and '
       'the Forge side neither chooses the backend nor declares settings code '
       'of its own [1004] [1104]', () {
-    final repo = tomFindRepositoryRoot().path;
+    // The standalone root is an application, in app_webwork.
+    final apps = '${tomFindWorkspaceRoot()!.path}/app_webwork';
     final standaloneRoot =
-        File('$repo/tom_webwork_app/lib/main.dart').readAsStringSync();
+        File('$apps/tom_webwork_app/lib/main.dart').readAsStringSync();
     expect(standaloneRoot, contains('formulaBackend: widget.formulaBackend'),
         reason: 'the standalone root is where the capability is switched on');
     final webforgeRoot =
-        File('$repo/tom_webwork_webforge/lib/main.dart').readAsStringSync();
+        File('$apps/tom_webwork_webforge/lib/main.dart').readAsStringSync();
     expect(webforgeRoot, contains('selectWebworkFormulaBackend(device)'),
         reason: 'Webforge owns its process, so Webforge chooses the backend');
 
     final forgeSources = [
       for (final root in [
-        '$repo/tom_webwork_forge/lib',
+        '${tomFindRepositoryRoot().path}/tom_webwork_forge/lib',
       ])
         if (Directory(root).existsSync())
           for (final file in Directory(root)

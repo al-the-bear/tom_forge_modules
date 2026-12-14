@@ -10,4 +10,4 @@
 # carry. Nothing here reaches for an unpublished API.
 dependency_overrides:
   tom_doc_scanner:
-    path: ../../tom_ai/ai_build/tom_doc_scanner
+    path: ../../ai_build/tom_doc_scanner

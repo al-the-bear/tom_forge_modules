@@ -37,15 +37,8 @@ import 'dart:isolate';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
-import 'package:tom_test_support/roots.dart';
 
-/// The repo root, found by marker file so the test is invocation-independent.
-///
-/// The walk itself is shared (`support/workspace_roots.dart`): this file had
-/// the only correct one for a while, and three other suites were counting `..`
-/// instead — which is the arrangement where the right answer exists and does
-/// not spread.
-final Directory _repoRoot = tomFindRepositoryRoot();
+import 'support/webwork_roots.dart';
 
 /// The workspace's one BSD-3 text, as `tom_core_storage` carries it — read
 /// through this package's own resolution of that dependency, so the test needs
@@ -59,23 +52,17 @@ final String _bsdText = () {
   ).readAsStringSync();
 }();
 
-/// Every directory under the repo root that declares a Dart/Flutter package.
-///
-/// Build output is skipped: `build/` and `.dart_tool/` hold vendored pubspecs
-/// that are neither ours nor documentable.
+/// Every Webwork package: the `tom_webwork_*` directories with a pubspec of
+/// both repositories — the libraries here, in `tom_forge_modules`, and the
+/// applications in `app_webwork`. Forge's packages beside the libraries are
+/// not Webwork's.
 List<Directory> _packageDirectories() {
-  final found = <Directory>[];
-  for (final entity in _repoRoot.listSync()) {
-    if (entity is! Directory) continue;
-    final name = p.basename(entity.path);
-    if (name.startsWith('.')) continue;
-    // A probe (`buildkit_skip.yaml`) is no package of the product.
-    if (File(p.join(entity.path, 'buildkit_skip.yaml')).existsSync()) continue;
-    if (File(p.join(entity.path, 'pubspec.yaml')).existsSync()) {
-      found.add(entity);
-    }
-  }
-  found.sort((a, b) => a.path.compareTo(b.path));
+  final found = [
+    for (final dir in webworkPackageDirs().values)
+      // A probe (`buildkit_skip.yaml`) is no package of the product.
+      if (!File(p.join(dir.path, 'buildkit_skip.yaml')).existsSync()) dir,
+  ];
+  found.sort((a, b) => p.basename(a.path).compareTo(p.basename(b.path)));
   return found;
 }
 
@@ -511,47 +498,51 @@ void main() {
       );
     });
 
-    test('the repository root carries the same licence text', () {
+    test('each repository root carries the same licence text', () {
       // A repository is conveyed as a repository: a clone or a tarball whose
       // top level states no terms sends the reader into a subdirectory to
       // find any. The per-package files cover a package extracted on its own;
-      // this covers the tree as a whole, and holds it to the same bytes.
-      final root = File(p.join(_repoRoot.path, 'LICENSE'));
-      expect(
-        root.existsSync(),
-        isTrue,
-        reason:
-            'the repository root has no LICENSE. Copy the text every '
-            'package carries.',
-      );
-      final differing = [
-        for (final package in packages)
-          if (File(p.join(package.path, 'LICENSE')).readAsStringSync() !=
-              root.readAsStringSync())
-            p.basename(package.path),
-      ];
-      expect(
-        differing,
-        isEmpty,
-        reason:
-            'the root LICENSE differs from the text in: '
-            '${differing.join(", ")}',
-      );
+      // this covers each tree as a whole, and holds it to the same bytes.
+      for (final repository in webworkRepositoryRoots()) {
+        final root = File(p.join(repository.path, 'LICENSE'));
+        expect(
+          root.existsSync(),
+          isTrue,
+          reason:
+              'the repository root has no LICENSE. Copy the text every '
+              'package carries.',
+        );
+        final differing = [
+          for (final package in packages)
+            if (File(p.join(package.path, 'LICENSE')).readAsStringSync() !=
+                root.readAsStringSync())
+              p.basename(package.path),
+        ];
+        expect(
+          differing,
+          isEmpty,
+          reason:
+              'the root LICENSE of ${repository.path} differs from the text '
+              'in: ${differing.join(", ")}',
+        );
+      }
     });
 
-    test('the repository README names the licence file it relies on', () {
-      final readme = File(
-        p.join(_repoRoot.path, 'README.md'),
-      ).readAsStringSync();
-      expect(readme, contains('BSD-3-Clause'));
-      expect(readme, isNot(contains('GPL-3.0-or-later')));
-      expect(
-        readme,
-        contains('[`LICENSE`](LICENSE)'),
-        reason:
-            'the root README states the licence and should point at '
-            'the text that grants it',
-      );
+    test('each repository README names the licence file it relies on', () {
+      for (final repository in webworkRepositoryRoots()) {
+        final readme = File(
+          p.join(repository.path, 'README.md'),
+        ).readAsStringSync();
+        expect(readme, contains('BSD-3-Clause'), reason: repository.path);
+        expect(readme, isNot(contains('GPL-3.0-or-later')));
+        expect(
+          readme,
+          contains('](LICENSE)'),
+          reason:
+              'the root README of ${repository.path} states the licence and '
+              'should point at the text that grants it',
+        );
+      }
     });
   });
 }

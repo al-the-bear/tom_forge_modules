@@ -26,18 +26,18 @@ dependencies:
   uuid: ^4.0.0
   # The index contract, the property-query evaluator and the backlink index.
   tom_query:
-    path: ../../tom_ai/basics/tom_query
+    path: ../../basics/tom_query
   # Calendar values: appointments, recurrence, occurrence edits, iCalendar.
   tom_calendar_model:
-    path: ../../tom_ai/modules/tom_calendar_model
+    path: ../../modules/tom_calendar_model
   # The date, time and repeat fields and the appointment editor.
   tom_calendar_ui:
-    path: ../../tom_ai/modules/tom_calendar_ui
+    path: ../../modules/tom_calendar_ui
 
 dev_dependencies:
   # The storage port, media, cache and offline journal.
   tom_core_storage:
-    path: ../../tom_ai/core/tom_core_storage
+    path: ../../core/tom_core_storage
   tom_basics: ">=3.3.0"
   flutter_test:
     sdk: flutter

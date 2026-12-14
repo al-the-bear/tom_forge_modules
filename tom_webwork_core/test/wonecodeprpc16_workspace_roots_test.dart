@@ -152,8 +152,9 @@ void main() {
 
     expect(repo.path, isNot(workspace!.path));
     expect(p.isWithin(workspace.path, repo.path), isTrue,
-        reason: 'app_webwork is a repository inside the workspace, and the two '
-            'landmarks must not be resolving to the same place');
-    expect(p.basename(repo.path), 'app_webwork');
+        reason: 'tom_forge_modules, where this package is, is a repository '
+            'inside the workspace, and the two landmarks must not be '
+            'resolving to the same place');
+    expect(p.basename(repo.path), 'modules_forge');
   });
 }

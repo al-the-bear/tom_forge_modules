@@ -8,7 +8,8 @@
 /// is no longer BSD-3 alone. The LGPL counts here as the GPL does: an
 /// ahead-of-time build cannot honour its relinking requirement (LGPL-3.0 §4).
 ///
-/// Two checks, over every package of the repository that has been resolved:
+/// Two checks, over every Webwork package that has been resolved — the
+/// libraries of this repository and the applications of `app_webwork`:
 ///
 /// - **L1, the locks.** Every package in every `pubspec.lock`, dev
 ///   dependencies included — a lock is what a checkout resolves, and a GPL
@@ -33,8 +34,9 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:tom_test_support/licence_audit.dart';
-import 'package:tom_test_support/roots.dart';
 import 'package:yaml/yaml.dart';
+
+import 'support/webwork_roots.dart';
 
 /// GNU-family packages that are in a Webwork lock today: the todo that removes
 /// each, and the only locks it may be found in. THIRD_PARTY.md states each one.
@@ -45,11 +47,18 @@ const statedExceptions = <String, ({String todo, Set<String> locks})>{};
 /// Packages that are tooling, not product: their dependencies ship nowhere.
 const _tooling = {'tom_webwork_build', 'tom_webwork_testkit'};
 
-final Directory _repoRoot = tomFindRepositoryRoot();
 
-/// The repository's packages that carry a lock, by directory name.
+/// Webwork's packages of both repositories — the libraries here and the
+/// applications in `app_webwork`, whose locks the shipped roots resolve — by
+/// directory name.
+final Map<String, String> _packageDirs = {
+  for (final entry in webworkPackageDirs().entries)
+    entry.key: entry.value.path,
+};
+
+/// Webwork's packages that carry a lock, by directory name.
 List<String> _lockedPackages() => [
-  for (final entity in _repoRoot.listSync().whereType<Directory>())
+  for (final entity in _packageDirs.values.map(Directory.new))
     // A probe (`buildkit_skip.yaml`) is never shipped. A lock without a
     // pubspec is no package: an ignored leftover of a retired one, which a
     // clone can hold (bigbeast held `webwork_app/pubspec.lock`).
@@ -63,7 +72,7 @@ List<String> _lockedPackages() => [
 /// package configuration.
 Map<String, Directory> _resolved(String package) {
   final config = File(
-    p.join(_repoRoot.path, package, '.dart_tool', 'package_config.json'),
+    p.join(_packageDirs[package]!, '.dart_tool', 'package_config.json'),
   );
   if (!config.existsSync()) {
     throw StateError(
@@ -86,7 +95,7 @@ Set<String> _lockNames(String package) {
   final lock =
       loadYaml(
             File(
-              p.join(_repoRoot.path, package, 'pubspec.lock'),
+              p.join(_packageDirs[package]!, 'pubspec.lock'),
             ).readAsStringSync(),
           )
           as YamlMap;
@@ -99,9 +108,13 @@ Set<String> _lockNames(String package) {
 
 void main() {
   final locked = _lockedPackages();
-  final thirdParty = File(
-    p.join(_repoRoot.path, 'THIRD_PARTY.md'),
-  ).readAsStringSync();
+  // Each repository's THIRD_PARTY.md states the third-party code of its own
+  // packages; a stated MPL package may be in either.
+  final thirdParty = [
+    for (final root in webworkRepositoryRoots())
+      if (File(p.join(root.path, 'THIRD_PARTY.md')).existsSync())
+        File(p.join(root.path, 'THIRD_PARTY.md')).readAsStringSync(),
+  ].join('\n');
 
   test('KPASS3-L1: no GPL, AGPL or LGPL package in any lock beyond the '
       'stated exceptions [1113]', () {

@@ -13,17 +13,17 @@ environment:
 
 dependencies:
   tom_file_system:
-    path: ../../tom_ai/basics/tom_file_system
+    path: ../../basics/tom_file_system
   # KDBX storage: the record store, the settings container and its groups,
   # the KDBX key binding.
   tom_kdbx_store:
-    path: ../../tom_ai/core_extension/tom_kdbx_store
+    path: ../../core_extension/tom_kdbx_store
   # The storage port, media, cache and offline journal.
   tom_core_storage:
-    path: ../../tom_ai/core/tom_core_storage
+    path: ../../core/tom_core_storage
   # The sync engine, scheduler and conflict vocabulary.
   tom_core_sync:
-    path: ../../tom_ai/core_extension/tom_core_sync
+    path: ../../core_extension/tom_core_sync
   # The structured diagnostics port (package:tom_basics/diagnostics.dart) and,
   # in an io build, its rolling file sink.
   tom_basics: ">=3.3.0"
@@ -31,32 +31,32 @@ dependencies:
     sdk: flutter
   # The host contract: ForgeSchemaEditor, ForgeEditor, ForgeComponent.
   tom_forge_ui:
-    path: ../../tom_ai/modules_forge/tom_forge_ui
+    path: ../tom_forge_ui
   # The standard editing actions and the editor-state snapshot the shell reads
   # for enablement. Declared rather than reached through tom_forge_ui, which
   # does not re-export it.
   tom_editors_shared:
-    path: ../../tom_ai/modules_forge/tom_editors_shared
+    path: ../tom_editors_shared
   # `FileHandlingResult` and the component contracts. A transitive path
   # dependency already, declared because this package names the types.
   tom_forge_core:
-    path: ../../tom_ai/modules_forge/tom_forge_core
+    path: ../tom_forge_core
   # The hosted shell: this adapter renders the same widget tree the standalone
   # app renders, and drives the same WebworkAppState.
   tom_webwork_ui:
     path: ../tom_webwork_ui
   # The AI trail view.
   tom_ai_trail_ui:
-    path: ../../tom_ai/modules/tom_ai_trail_ui
+    path: ../../modules/tom_ai_trail_ui
   # The key and token prompts, the sign-in item, the platform keychain.
   tom_credentials_ui:
-    path: ../../tom_ai/modules/tom_credentials_ui
+    path: ../../modules/tom_credentials_ui
   # Copy with formatting, the protected-clipboard binding, printing.
   tom_host_ui:
-    path: ../../tom_ai/modules/tom_host_ui
+    path: ../../modules/tom_host_ui
   # Readable colours, the editing-surface marker, the notice queue.
   tom_ui_support:
-    path: ../../tom_ai/modules/tom_ui_support
+    path: ../../modules/tom_ui_support
   tom_webwork_core:
     path: ../tom_webwork_core
   # D12 §5: the desktop host capabilities the standalone root binds too — the
@@ -80,9 +80,9 @@ dependencies:
   tom_webwork_workspace:
     path: ../tom_webwork_workspace
   tom_core_agentic:
-    path: ../../tom_ai/core_extension/tom_core_agentic
+    path: ../../core_extension/tom_core_agentic
   tom_llm:
-    path: ../../tom_ai/basics/tom_llm
+    path: ../../basics/tom_llm
   # The open-document actions' pickers; the version Forge itself uses.
   file_picker: ^12.0.0
   # Where a new document or a Save-as copy goes: the native save panel, which
@@ -94,29 +94,29 @@ dependencies:
 dev_dependencies:
   # The golden harness and the network wait.
   tom_ui_testing:
-    path: ../../tom_ai/modules/tom_ui_testing
+    path: ../../modules/tom_ui_testing
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
   # latest version: every reader of todo files takes the newest fields.
   tom_todo_model: ^7.0.0
   # Calendar values: appointments, recurrence, occurrence edits, iCalendar.
   tom_calendar_model:
-    path: ../../tom_ai/modules/tom_calendar_model
+    path: ../../modules/tom_calendar_model
   # The formula engine: grammar, function library, recalculation, lowering.
   tom_formula:
-    path: ../../tom_ai/modules/tom_formula
+    path: ../../modules/tom_formula
   flutter_test:
     sdk: flutter
   # Forge's undo conformance harness.
   tom_forge_ui_testing:
-    path: ../../tom_ai/modules_forge/tom_forge_ui_testing
+    path: ../tom_forge_ui_testing
   # The repository root and the workspace scratch folder its suites use.
   tom_test_support:
-    path: ../../tom_ai/basics/tom_test_support
+    path: ../../basics/tom_test_support
   # The offline-queue test builds the Issues store over the fake server and
   # takes the transport down mid-run by lending the client a switchable
   # `http.Client`; both are named by the test and nowhere in `lib/`.
   tom_github_api:
-    path: ../../tom_ai/basics/tom_github_api
+    path: ../../basics/tom_github_api
   http: ^1.2.0
   flutter_lints: ^6.0.0
 

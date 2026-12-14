@@ -15,7 +15,7 @@ dependencies:
   # Storage, and settings and secrets (settings.dart): the key port, the
   # secret-store port, device settings, identity and storage locations.
   tom_core_storage:
-    path: ../../tom_ai/core/tom_core_storage
+    path: ../../core/tom_core_storage
   flutter:
     sdk: flutter
   tom_webwork_core:
@@ -34,10 +34,10 @@ dependencies:
   tom_todo_model: ^7.0.0
   # The todo row, the details editor and the todo-file editor.
   tom_todo_ui:
-    path: ../../tom_ai/modules/tom_todo_ui
+    path: ../../modules/tom_todo_ui
   # Readable colours, the editing-surface marker, the notice queue.
   tom_ui_support:
-    path: ../../tom_ai/modules/tom_ui_support
+    path: ../../modules/tom_ui_support
 
 dev_dependencies:
   flutter_test:

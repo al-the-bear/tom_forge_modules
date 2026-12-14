@@ -123,8 +123,12 @@ class X {}
   });
 
   group('WONECODEPRPD7 what a build links', () {
+    // The libraries' root: an application in app_webwork imports only
+    // libraries, so a walk that starts at an application's file and follows
+    // `package:tom_webwork_*` into this root reaches everything it links.
     final root = resolveWebworkRoot(Directory.current.path);
-    String at(String package, String path) => p.join(root, package, path);
+    String at(String package, String path) =>
+        webworkJoin(root, package, path);
 
     /// The files of [closure] that are the KDBX side of core, and the leaves
     /// that name `package:tom_kdbx_store`, the one package Webwork reaches KDBX

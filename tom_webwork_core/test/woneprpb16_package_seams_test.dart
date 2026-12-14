@@ -167,7 +167,9 @@ void main() {
   group('woneprpb16 package boundaries — the real tree', () {
     test('WONEB4-SKIP: a probe (buildkit_skip.yaml) is no package the audits '
         'walk', () {
-      final probe = p.join(webworkRoot, 'tom_webwork_md_probe');
+      // The probe is in the applications' repository, app_webwork.
+      final probe = webworkJoin(webworkRoot, 'tom_webwork_md_probe');
+      expect(Directory(probe).existsSync(), isTrue, reason: probe);
       expect(
         isSkipped(probe),
         isTrue,
@@ -179,7 +181,13 @@ void main() {
       );
       expect(
         auditedPackagesIn(webworkRoot).map((x) => x.name),
-        contains('tom_webwork_core'),
+        containsAll(['tom_webwork_core', 'tom_webwork_app', 'tom_webwork_web']),
+        reason: 'the libraries and the applications are both walked',
+      );
+      expect(
+        auditedPackagesIn(webworkRoot).map((x) => x.name),
+        isNot(contains('tom_forge_core')),
+        reason: 'Forge\'s packages beside the libraries are not Webwork\'s',
       );
     });
 

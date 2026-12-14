@@ -20,9 +20,10 @@ void main() {
     // MissingPluginException at run time, on a platform nobody is looking at.
     test('WONEPRPD23-16: one channel name and one method, in all three',
         () {
-      // The runners are the standalone application's; the Dart half that
-      // calls them lives here, so the check reads across the package line.
-      final app = '${tomFindRepositoryRoot().path}/tom_webwork_app';
+      // The runners are the standalone application's, in app_webwork; the
+      // Dart half that calls them lives here, in tom_forge_modules, so the
+      // check reads across the repository line.
+      final app = '${tomFindWorkspaceRoot()!.path}/app_webwork/tom_webwork_app';
       String read(String path) => File('$app/$path').readAsStringSync();
       final linux = read('linux/runner/my_application.cc');
       final windows = read('windows/runner/flutter_window.cpp');

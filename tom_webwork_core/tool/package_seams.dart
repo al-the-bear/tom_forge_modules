@@ -343,7 +343,7 @@ List<SeamViolation> auditContentTypeIndependence(String webworkRoot) {
   final violations = <SeamViolation>[];
   var checked = 0;
   for (final name in contentTypePackages) {
-    final dir = p.join(webworkRoot, name);
+    final dir = webworkJoin(webworkRoot, name);
     final pubspec = Pubspec.read(dir);
     if (pubspec == null) continue; // Not built yet — later waves add these.
     checked++;
@@ -415,7 +415,7 @@ List<SeamViolation> auditInterpreterConfinement(String webworkRoot) {
   // The port declarer is held to the stricter, source-level form of the rule:
   // core must not so much as import the interpreter from a file no one exports.
   final coreImports = packageImportsUnder(
-    p.join(webworkRoot, 'tom_webwork_core', 'lib'),
+    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib'),
   );
   for (final banned in interpreterPackages) {
     final importers = coreImports[banned];
@@ -550,7 +550,7 @@ List<SeamViolation> auditAgentSdkConfinement(String webworkRoot) {
   const permitted = {agentSdkWiringPackage, ...compositionRootPackages};
   var wiringImports = false;
   for (final pubspec in auditedPackagesIn(webworkRoot)) {
-    final lib = Directory(p.join(webworkRoot, pubspec.name, 'lib'));
+    final lib = Directory(webworkJoin(webworkRoot, pubspec.name, 'lib'));
     if (!lib.existsSync()) continue;
     final importers = <String>{};
     for (final file in lib.listSync(recursive: true).whereType<File>()) {
@@ -679,12 +679,92 @@ const skipMarker = 'buildkit_skip.yaml';
 bool isSkipped(String directory) =>
     File(p.join(directory, skipMarker)).existsSync();
 
-/// The packages directly under [webworkRoot], those holding the
-/// [skipMarker] left out.
+/// Webwork's packages: those directly under [webworkRoot] and, beside it,
+/// under its [webworkApplicationsRoot], those holding the [skipMarker] left
+/// out.
 List<Pubspec> auditedPackagesIn(String webworkRoot) => [
-  for (final pubspec in packagesIn(webworkRoot))
+  for (final pubspec in webworkOwnPackages(webworkRoot))
     if (!isSkipped(pubspec.directory)) pubspec,
 ];
+
+/// The applications' repository. Webwork's packages live in two: the
+/// libraries in `tom_forge_modules` (`tom_ai/modules_forge`, the
+/// [webworkRoot] the audit is given, which holds `tom_webwork_core`) beside
+/// Forge's own packages, and the applications and their tooling in
+/// `app_webwork`, two levels above it in the container. Null when there is
+/// none (a fixture tree, or the libraries checked out on their own): then
+/// every package is under [webworkRoot].
+///
+/// It is found, never assumed: the `app_webwork` two levels up counts only
+/// when one of its `tom_webwork_*` packages takes **this** root's
+/// `tom_webwork_core` by path — a fixture tree in the workspace's scratch
+/// folder sits two levels below the real `app_webwork` too, and is not its
+/// libraries' repository.
+String? webworkApplicationsRoot(String webworkRoot) {
+  final root = p.normalize(p.absolute(webworkRoot));
+  final apps = p.normalize(p.join(root, '..', '..', 'app_webwork'));
+  if (p.equals(apps, root) || !Directory(apps).existsSync()) return null;
+  final core = p.join(root, 'tom_webwork_core');
+  final pathLine = RegExp(r'^\s+path:\s*(\S+)\s*$', multiLine: true);
+  for (final package in Directory(apps).listSync().whereType<Directory>()) {
+    if (!p.basename(package.path).startsWith('tom_webwork_')) continue;
+    final pubspec = File(p.join(package.path, 'pubspec.yaml'));
+    if (!pubspec.existsSync()) continue;
+    for (final m in pathLine.allMatches(pubspec.readAsStringSync())) {
+      final target = p.normalize(p.join(package.path, m.group(1)!));
+      if (p.equals(target, core)) return apps;
+    }
+  }
+  return null;
+}
+
+/// The container both repositories are in: above the libraries' root when
+/// the applications' repository is beside it, else (a fixture tree) the
+/// [webworkRoot]'s parent.
+String webworkContainerOf(String webworkRoot) {
+  final apps = webworkApplicationsRoot(webworkRoot);
+  return apps != null
+      ? p.dirname(apps)
+      : p.normalize(p.join(webworkRoot, '..'));
+}
+
+/// The roots Webwork's packages are found under: [webworkRoot], then the
+/// [webworkApplicationsRoot] when there is one.
+List<String> webworkRootsOf(String webworkRoot) => [
+  webworkRoot,
+  ?webworkApplicationsRoot(webworkRoot),
+];
+
+/// Every `tom_webwork_*` package directly under one of [webworkRootsOf]:
+/// Forge's packages beside the libraries are not Webwork's.
+List<Pubspec> webworkOwnPackages(String webworkRoot) => [
+  for (final root in webworkRootsOf(webworkRoot))
+    for (final pubspec in packagesIn(root))
+      if (p.basename(pubspec.directory).startsWith('tom_webwork_')) pubspec,
+]..sort((a, b) => a.name.compareTo(b.name));
+
+/// The path [part1]… names, relative to a Webwork package root: its first
+/// segment is a package, looked up in each of [webworkRootsOf] in turn. A
+/// package found in neither is placed under [webworkRoot], so a check of a
+/// missing file names where it was looked for.
+String webworkJoin(
+  String webworkRoot,
+  String part1, [
+  String? part2,
+  String? part3,
+  String? part4,
+  String? part5,
+  String? part6,
+]) {
+  final relative = p.join(part1, part2, part3, part4, part5, part6);
+  final package = p.split(relative).first;
+  for (final root in webworkRootsOf(webworkRoot)) {
+    if (Directory(p.join(root, package)).existsSync()) {
+      return p.join(root, relative);
+    }
+  }
+  return p.join(webworkRoot, relative);
+}
 
 /// Folders a package walk never enters: generated output, tool scratch and
 /// dependency caches hold no source of the package's own.
@@ -759,7 +839,12 @@ List<File> _dartFilesOf(String directory) {
 List<SeamViolation> auditKdbxThroughStore(String webworkRoot) {
   final violations = <SeamViolation>[];
   var coreTakesStore = false;
-  for (final pubspec in _packagesUnder(webworkRoot)) {
+  // Every package of both roots at any depth: Forge's packages beside the
+  // libraries name no KDBX library either, and a fixture may put a package
+  // in a folder of its own.
+  for (final pubspec in [
+    for (final root in webworkRootsOf(webworkRoot)) ..._packagesUnder(root),
+  ]) {
     final where = _relative(pubspec.directory, from: webworkRoot);
     if (pubspec.name == 'tom_webwork_core' &&
         pubspec.runtimeDependencies.contains(kdbxStorePackage)) {
@@ -828,7 +913,10 @@ List<Pubspec> forgeRootPackagesIn(String workspaceRoot) {
   };
   final byDirectory = <String, Pubspec>{
     for (final repository in repositories)
-      for (final pubspec in packagesIn(repository)) pubspec.directory: pubspec,
+      for (final pubspec in packagesIn(repository))
+        // Webwork's libraries live in the same repository, and are Webwork's.
+        if (!p.basename(pubspec.directory).startsWith('tom_webwork_'))
+          pubspec.directory: pubspec,
   };
   return byDirectory.values.toList()..sort((a, b) => a.name.compareTo(b.name));
 }
@@ -1071,7 +1159,7 @@ List<SeamViolation> auditWritePath(String webworkRoot) {
   final use = RegExp(r'\.(' + sectionApplySetters.join('|') + r')\b');
   final allowed = {
     for (final relative in sectionApplyAllowList)
-      p.normalize(p.join(webworkRoot, 'tom_webwork_core', relative)),
+      p.normalize(webworkJoin(webworkRoot, 'tom_webwork_core', relative)),
   };
 
   for (final pubspec in auditedPackagesIn(webworkRoot)) {
@@ -1115,7 +1203,7 @@ List<SeamViolation> auditWritePath(String webworkRoot) {
   // a method and the rest are setters, so both forms are accepted — the fact
   // being checked is "this name still exists here", not how it is spelled.
   final declarer = File(
-    p.join(webworkRoot, 'tom_webwork_core', 'lib/src/model/section.dart'),
+    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib/src/model/section.dart'),
   );
   final source = declarer.existsSync() ? declarer.readAsStringSync() : '';
   for (final setter in sectionApplySetters) {
@@ -1139,7 +1227,7 @@ List<SeamViolation> auditWritePath(String webworkRoot) {
 /// seam (`lib/src/content/`), the script body and its panel — all in
 /// `tom_webwork_ui` — and every content-type package's `lib/`.
 List<File> _sectionDrawingFiles(String webworkRoot) {
-  final ui = p.join(webworkRoot, 'tom_webwork_ui', 'lib', 'src');
+  final ui = webworkJoin(webworkRoot, 'tom_webwork_ui', 'lib', 'src');
   final files = <File>[
     File(p.join(ui, 'shell', 'section_editor.dart')),
     File(p.join(ui, 'shell', 'section_source_view.dart')),
@@ -1158,7 +1246,7 @@ List<File> _sectionDrawingFiles(String webworkRoot) {
     'tom_webwork_passwords',
     'tom_webwork_views',
   ]) {
-    final lib = Directory(p.join(webworkRoot, package, 'lib'));
+    final lib = Directory(webworkJoin(webworkRoot, package, 'lib'));
     if (lib.existsSync()) {
       files.addAll(lib.listSync(recursive: true).whereType<File>());
     }
@@ -1262,7 +1350,7 @@ List<SeamViolation> auditReversalPath(String webworkRoot) {
   // three until wonecmpc27.
   final concrete = RegExp(r'\b(is|as)\s+WebworkUndoStack\b');
   final exempt = p.normalize(
-    p.join(webworkRoot, 'tom_webwork_core', 'lib', 'src', 'model'),
+    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib', 'src', 'model'),
   );
 
   for (final pubspec in auditedPackagesIn(webworkRoot)) {
@@ -1312,7 +1400,7 @@ List<SeamViolation> auditReversalPath(String webworkRoot) {
   // mutation. Without this, deleting the recorder would make the ban above
   // pass over a tree in which nothing records at all.
   final declarer = File(
-    p.join(webworkRoot, 'tom_webwork_core', 'lib/src/model/mutation.dart'),
+    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib/src/model/mutation.dart'),
   );
   final source = declarer.existsSync()
       ? stripDartComments(declarer.readAsStringSync())
@@ -1355,7 +1443,7 @@ List<SeamViolation> auditReversalPath(String webworkRoot) {
 ///   rename cannot leave the ban passing over nothing.
 List<SeamViolation> _auditNonRecordingWrites(String webworkRoot) {
   final violations = <SeamViolation>[];
-  final core = p.join(webworkRoot, 'tom_webwork_core');
+  final core = webworkJoin(webworkRoot, 'tom_webwork_core');
   // A reference, not only a call: a tear-off (`final adopt = doc.adopt…;`)
   // hands the same write out without a parenthesis in sight.
   final use = RegExp(
@@ -1469,10 +1557,10 @@ List<SeamViolation> _auditInverseConstruction(String webworkRoot) {
     r'ChildrenEdit|PreferencesEdit|ConflictEdit|MutationGroup)\s*(?:\.\w+\s*)?\(',
   );
   final declarer = p.normalize(
-    p.join(webworkRoot, 'tom_webwork_core', 'lib/src/model/mutation.dart'),
+    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib/src/model/mutation.dart'),
   );
   final api = p.normalize(
-    p.join(webworkRoot, 'tom_webwork_core', 'lib/src/model/document.dart'),
+    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib/src/model/document.dart'),
   );
 
   for (final pubspec in auditedPackagesIn(webworkRoot)) {
@@ -1612,12 +1700,12 @@ List<SeamViolation> auditFramingVocabulary(String webworkRoot) {
     }
   }
   for (final extra in framingScopeExtras) {
-    final file = p.normalize(p.join(webworkRoot, extra));
+    final file = p.normalize(webworkJoin(webworkRoot, extra));
     if (File(file).existsSync()) files.add(file);
   }
   files.sort();
 
-  final holder = p.normalize(p.join(webworkRoot, residualRiskHolder));
+  final holder = p.normalize(webworkJoin(webworkRoot, residualRiskHolder));
   for (final path in files) {
     if (path == holder) continue;
     final stripped = stripDartComments(File(path).readAsStringSync());
@@ -1759,7 +1847,9 @@ List<SeamViolation> auditAnnotationBackendChoice(String webworkRoot) {
   final codecDeclaration = RegExp(
     r'class\s+(\w+)\s+implements\s+WebworkCollaborationContainerCodec\b',
   );
-  final coreLib = Directory(p.join(webworkRoot, 'tom_webwork_core', 'lib'));
+  final coreLib = Directory(
+    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib'),
+  );
   final stores = <String>{};
   final codecs = <String>{};
   if (coreLib.existsSync()) {
@@ -1870,7 +1960,7 @@ List<SeamViolation> auditSingleWalk(String webworkRoot) {
   final violations = <SeamViolation>[];
   const walker = 'WebworkSerializeVisitor';
   final home = p.normalize(
-    p.join(webworkRoot, 'tom_webwork_core', 'lib/src/serialize'),
+    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib/src/serialize'),
   );
 
   var homeNames = false;
@@ -1981,7 +2071,7 @@ List<SeamViolation> auditPasswordExclusion(String webworkRoot) {
   var walked = 0;
   var asked = false;
   for (final tree in passwordProjectingTrees) {
-    final directory = Directory(p.join(webworkRoot, tree));
+    final directory = Directory(webworkJoin(webworkRoot, tree));
     if (!directory.existsSync()) continue;
     for (final file in directory.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
@@ -2017,7 +2107,7 @@ List<SeamViolation> auditPasswordExclusion(String webworkRoot) {
       ),
     );
   }
-  final home = File(p.join(webworkRoot, passwordExclusionHome));
+  final home = File(webworkJoin(webworkRoot, passwordExclusionHome));
   if (!home.existsSync() ||
       !stripDartComments(
         home.readAsStringSync(),
@@ -2105,7 +2195,7 @@ Set<String> declaredWireNames(String source, String enumName) {
 /// produces, so a member with no arm does not compile.
 List<SeamViolation> auditClosedBlockSet(String webworkRoot) {
   final violations = <SeamViolation>[];
-  final home = File(p.join(webworkRoot, closedSetsHome));
+  final home = File(webworkJoin(webworkRoot, closedSetsHome));
   final homeSource = home.existsSync()
       ? stripDartComments(home.readAsStringSync())
       : '';
@@ -2350,7 +2440,7 @@ List<SeamViolation> auditTestSupportSharing(
     return violations;
   }
   for (final home in [
-    p.join(webworkRoot, testkitPackage),
+    webworkJoin(webworkRoot, testkitPackage),
     p.join(workspaceRoot, testSupportHome),
   ]) {
     if (!File(p.join(home, 'pubspec.yaml')).existsSync()) {
@@ -4307,7 +4397,7 @@ final _collaborationFunctionDeclaration = RegExp(
 ///
 /// Comments are stripped, so a doc comment may still explain the rule.
 List<SeamViolation> auditAgentCollaborationReach(String webworkRoot) {
-  final core = p.join(webworkRoot, 'tom_webwork_core');
+  final core = webworkJoin(webworkRoot, 'tom_webwork_core');
   return agentCollaborationViolations(
     agentsDirectory: p.join(core, agentsTree),
     collaborationDirectory: p.join(core, collaborationTree),
@@ -4929,8 +5019,8 @@ List<SeamViolation> auditSpawnDeadlines(String webworkRoot) {
       constantsByPackage.putIfAbsent(package, () {
         final sources = <String>[];
         for (final sub in [
-          p.join(webworkRoot, package, 'test'),
-          p.join(webworkRoot, package, 'lib'),
+          webworkJoin(webworkRoot, package, 'test'),
+          webworkJoin(webworkRoot, package, 'lib'),
           ...externalPathLibraries(webworkRoot),
         ]) {
           final dir = Directory(sub);
@@ -4947,7 +5037,7 @@ List<SeamViolation> auditSpawnDeadlines(String webworkRoot) {
   String seconds(Duration d) => '${d.inMilliseconds / 1000}s';
 
   for (final file in spawning) {
-    final source = File(p.join(webworkRoot, file.path)).readAsStringSync();
+    final source = File(webworkJoin(webworkRoot, file.path)).readAsStringSync();
     final stripped = stripDartComments(source);
     final constants = constantsFor(file.path.split('/').first);
     final how = file.direct
@@ -5119,8 +5209,20 @@ List<SeamViolation> auditAiStateIndependence(String webworkRoot) {
     }
   }
 
-  final root = Directory(webworkRoot);
-  if (root.existsSync()) walk(root);
+  // The libraries' repository holds Forge's packages too, which this rule
+  // does not bind: there it walks Webwork's packages; the applications'
+  // repository (or a tree with none beside it) it walks whole.
+  final apps = webworkApplicationsRoot(webworkRoot);
+  if (apps == null) {
+    final root = Directory(webworkRoot);
+    if (root.existsSync()) walk(root);
+  } else {
+    for (final package in webworkOwnPackages(webworkRoot)) {
+      if (p.isWithin(apps, package.directory)) continue;
+      walk(Directory(package.directory));
+    }
+    walk(Directory(apps));
+  }
   if (scanned == 0) {
     violations.add(
       SeamViolation(
@@ -5187,7 +5289,7 @@ const prefixExemptions = <PrefixExemption>[
 /// it excused is gone.
 List<SeamViolation> auditPublicPrefix(String webworkRoot) {
   final violations = <SeamViolation>[];
-  final core = p.join(webworkRoot, 'tom_webwork_core');
+  final core = webworkJoin(webworkRoot, 'tom_webwork_core');
   final declared = <String, PublicDeclaration>{};
   for (final entryPoint in prefixedEntryPoints) {
     final file = p.join(core, entryPoint);
@@ -5317,7 +5419,7 @@ List<String> internalMemberNames(String source) {
 /// Comments are stripped first, so a doc comment may still explain the rule.
 List<SeamViolation> auditDomReach(String webworkRoot) {
   final violations = <SeamViolation>[];
-  final core = p.join(webworkRoot, 'tom_webwork_core');
+  final core = webworkJoin(webworkRoot, 'tom_webwork_core');
   final tree = Directory(p.join(core, scriptingTree));
 
   final internals = <String>{};
@@ -5450,7 +5552,7 @@ List<SeamViolation> auditToolRegistryClosure(String webworkRoot) {
   final violations = <SeamViolation>[];
   // The registry is closed: one construction, in [toolRegistryHome].
   final construction = RegExp(r'\bAgentToolRegistry\s*(?:<[^>]*>)?\s*\(');
-  final home = p.normalize(p.join(webworkRoot, toolRegistryHome));
+  final home = p.normalize(webworkJoin(webworkRoot, toolRegistryHome));
   var homeConstructs = false;
   for (final pubspec in auditedPackagesIn(webworkRoot)) {
     if (!pubspec.name.startsWith('tom_webwork_')) continue;
@@ -5514,9 +5616,9 @@ List<SeamViolation> auditToolRegistryClosure(String webworkRoot) {
 /// document facet would otherwise be a new hole until someone listed it.
 List<SeamViolation> auditScriptConsent(String webworkRoot) {
   final violations = <SeamViolation>[];
-  final home = p.normalize(p.join(webworkRoot, consentHome));
-  final grantSite = p.normalize(p.join(webworkRoot, consentGrantSite));
-  final spelling = p.normalize(p.join(webworkRoot, consentKeySpelling));
+  final home = p.normalize(webworkJoin(webworkRoot, consentHome));
+  final grantSite = p.normalize(webworkJoin(webworkRoot, consentGrantSite));
+  final spelling = p.normalize(webworkJoin(webworkRoot, consentKeySpelling));
 
   final memberRead = RegExp('([\\w)\\]]*)\\s*\\??\\.\\s*$consentFlag\\b');
   final keyedRead = RegExp(
@@ -5862,7 +5964,7 @@ List<SeamViolation> auditReusablePackages(
   final packages = <Pubspec>[];
   final treeOf = <String, String>{};
   for (final tree in trees) {
-    final found = packagesIn(p.normalize(p.join(webworkRoot, '..', tree)));
+    final found = packagesIn(p.join(webworkContainerOf(webworkRoot), tree));
     if (found.isEmpty) {
       violations.add(
         SeamViolation(
@@ -5911,9 +6013,10 @@ List<SeamViolation> auditReusablePackages(
       // `<platform>/flutter/ephemeral/.plugin_symlinks` points at plugin
       // sources outside the module (and on Windows, links that need not
       // resolve), which are no part of it.
-      for (final file in dir
-          .listSync(recursive: true, followLinks: false)
-          .whereType<File>()) {
+      for (final file
+          in dir
+              .listSync(recursive: true, followLinks: false)
+              .whereType<File>()) {
         if (!file.path.endsWith('.dart')) continue;
         final relative = _relative(file.path, from: pubspec.directory);
         for (final uri in directiveUris(file.readAsStringSync())) {
@@ -6201,6 +6304,22 @@ String resolveWebworkRoot(String fromDirectory) {
 
 /// [path] relative to [from], with `/` as the separator on every host: the
 /// audit's findings name files the same way on Windows as elsewhere, and its
-/// checks compare such paths against `/`-separated literals.
-String _relative(String path, {String? from}) =>
-    p.relative(path, from: from).replaceAll(r'\', '/');
+/// checks compare such paths against `/`-separated literals. A file of the
+/// applications' repository beside a libraries' root [from] is named relative
+/// to that repository, as every Webwork file is named from its own repository
+/// (`tom_webwork_app/lib/main.dart`, never `../../../app_webwork/…`).
+String _relative(String path, {String? from}) {
+  var base = from;
+  if (from != null && !p.isWithin(from, path)) {
+    final apps = _applicationsRootCache.putIfAbsent(
+      from,
+      () => webworkApplicationsRoot(from),
+    );
+    if (apps != null && p.isWithin(apps, path)) base = apps;
+  }
+  return p.relative(path, from: base).replaceAll(r'\', '/');
+}
+
+/// [webworkApplicationsRoot] by root, read once per run: [_relative] is called
+/// for every finding.
+final Map<String, String?> _applicationsRootCache = {};

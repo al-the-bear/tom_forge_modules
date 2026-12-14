@@ -12,6 +12,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:tom_test_support/process_tree.dart';
 
+import 'package_seams.dart' show webworkRootsOf;
+
 /// The live suites, by convention: `test/**/*live*_test.dart`, the name
 /// deciding and not the folder.
 ///
@@ -78,6 +80,13 @@ class LiveSuiteGroup {
 /// [workspaceRoot], and every package they reach through `path:`
 /// dependencies.
 ///
+/// Webwork's packages live in two repositories: the libraries in
+/// `tom_forge_modules`, beside Forge's packages, and the applications in
+/// `app_webwork`. When [workspaceRoot] is the libraries' root with the
+/// applications' repository beside it (`webworkRootsOf`), the walk starts
+/// from the `tom_webwork_*` packages of both; Forge's packages are not
+/// Webwork's and their live suites are not Webwork's bar.
+///
 /// The path closure is what keeps the bar whole when code moves: the shared
 /// packages this repository's code moved into took their live suites with
 /// them, and a walk of this repository alone dropped those suites with
@@ -88,9 +97,17 @@ class LiveSuiteGroup {
 /// would print as a package that ran nothing, which reads like a skip.
 List<LiveSuiteGroup> discoverLiveSuiteGroups(Directory workspaceRoot) {
   if (!workspaceRoot.existsSync()) return const [];
+  final roots = webworkRootsOf(workspaceRoot.path);
+  final twoRepositories = roots.length > 1;
   final pending = [
-    for (final dir in workspaceRoot.listSync().whereType<Directory>())
-      if (File('${dir.path}/pubspec.yaml').existsSync()) dir.absolute,
+    for (final root in roots)
+      for (final dir in Directory(root).listSync().whereType<Directory>())
+        if (File('${dir.path}/pubspec.yaml').existsSync() &&
+            (!twoRepositories ||
+                dir.uri.pathSegments
+                    .lastWhere((s) => s.isNotEmpty)
+                    .startsWith('tom_webwork_')))
+          dir.absolute,
   ];
   final packages = <String, Directory>{};
   while (pending.isNotEmpty) {

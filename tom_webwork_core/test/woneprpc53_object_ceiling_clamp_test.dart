@@ -306,7 +306,7 @@ void main() {
       // local filesystem backend; the GitHub backend is still this package's.
       // So the walk covers both trees.
       final storageLib = p.join(
-        tomFindRepositoryRoot().parent.path,
+        tomFindWorkspaceRoot()!.path,
         'tom_ai',
         'core',
         'tom_core_storage',

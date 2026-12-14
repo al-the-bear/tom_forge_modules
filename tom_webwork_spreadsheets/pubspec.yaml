@@ -33,10 +33,10 @@ dependencies:
     path: ../tom_webwork_ui
   # Readable colours, the editing-surface marker, the notice queue.
   tom_ui_support:
-    path: ../../tom_ai/modules/tom_ui_support
+    path: ../../modules/tom_ui_support
   # The formula engine: grammar, function library, recalculation, lowering.
   tom_formula:
-    path: ../../tom_ai/modules/tom_formula
+    path: ../../modules/tom_formula
 
 dev_dependencies:
   # The tests read the stored body back as YAML.

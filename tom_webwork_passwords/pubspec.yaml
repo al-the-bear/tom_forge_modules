@@ -14,7 +14,7 @@ environment:
 dependencies:
   # Readable colours, the editing-surface marker, the notice queue.
   tom_ui_support:
-    path: ../../tom_ai/modules/tom_ui_support
+    path: ../../modules/tom_ui_support
   # The protected value a password is held in.
   tom_crypto: ^1.6.1
   flutter:
@@ -36,7 +36,7 @@ dependencies:
 dev_dependencies:
   # Copy with formatting, the protected-clipboard binding, printing.
   tom_host_ui:
-    path: ../../tom_ai/modules/tom_host_ui
+    path: ../../modules/tom_host_ui
   # The Flutter clipboard binding the example and tests wire in.
   flutter_test:
     sdk: flutter

@@ -362,7 +362,7 @@ packages:
       path: "../../../../modules/tom_file_session"
       relative: true
     source: path
-    version: "1.10.0"
+    version: "1.11.0"
   tom_file_system:
     dependency: transitive
     description:
@@ -390,14 +390,14 @@ packages:
       path: "../../../../modules/tom_office_protocol"
       relative: true
     source: path
-    version: "0.6.0"
+    version: "0.8.0"
   tom_office_zetaoffice:
     dependency: "direct main"
     description:
       path: "../../../../modules/tom_office_zetaoffice"
       relative: true
     source: path
-    version: "0.2.0"
+    version: "0.3.0"
   tom_todo_model:
     dependency: transitive
     description:

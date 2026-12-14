@@ -24,6 +24,8 @@ import 'package:tom_basics/utilities.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:yaml/yaml.dart' as yaml;
 
+import 'webwork_roots.dart';
+
 /// The published section-fragment schema (`webwork-section.schema.json`).
 final JsonSchema sectionSchema = _load('webwork-section.schema.json');
 
@@ -45,24 +47,24 @@ JsonSchema _load(String fileName) {
   );
 }
 
-/// Walks up from the test's working directory to `app_webwork/.tom/json-schema`.
-///
-/// Resolved rather than hard-coded relative, because `dart test` and the IDE
-/// runner disagree about the working directory and a `../../` literal silently
-/// works in one and not the other.
+/// The published schemas' folder, `app_webwork/.tom/json-schema`: the
+/// format's machine-readable form is published beside the applications that
+/// ship it, so it is found in the workspace's applications' repository, by
+/// landmark rather than by a relative literal (`dart test` and the IDE runner
+/// disagree about the working directory).
 String get _schemaDir {
-  var dir = Directory.current.absolute;
-  while (true) {
-    final candidate = Directory(p.join(dir.path, '.tom', 'json-schema'));
-    if (candidate.existsSync()) return candidate.path;
-    final parent = dir.parent;
-    if (parent.path == dir.path) {
-      throw StateError(
-        'No .tom/json-schema directory above ${Directory.current.path}',
-      );
-    }
-    dir = parent;
+  final apps = webworkApplicationsRoot();
+  final candidate = apps == null
+      ? null
+      : Directory(p.join(apps.path, '.tom', 'json-schema'));
+  if (candidate == null || !candidate.existsSync()) {
+    throw StateError(
+      'No app_webwork/.tom/json-schema in the workspace above '
+      '${Directory.current.path}: the published schemas are where the '
+      'applications are.',
+    );
   }
+  return candidate.path;
 }
 
 /// Fails the enclosing test if [yamlText] violates [schema], naming every

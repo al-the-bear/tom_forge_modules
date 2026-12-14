@@ -1,11 +1,12 @@
-# yaml-language-server: $schema=../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
 # buildkit configuration for tom_webwork_core.
 #
 # `unreferenced:` configures `buildkit -p . :unreferenced`, the audit of every
 # public symbol a tom_webwork_* package exports that no lib/ or bin/ file
 # names (the CI's :seams stage runs it). The packages it audits are every
-# tom_webwork_* package of this repository except the testkit, which exists
-# for the suites; the Forge repository's packages are consumers too.
+# tom_webwork_* library of this repository (tom_forge_modules); the
+# applications in app_webwork, the Forge applications in tom_forge and this
+# repository's other packages are consumers.
 #
 # The allowlist is the one list of symbols unreferenced by design. Three kinds
 # of reason, and only three: release tooling a packaging command calls; a
@@ -19,7 +20,7 @@ unreferenced:
   root: ..
   package-prefix: tom_webwork_
   exclude: [tom_webwork_testkit]
-  consumer-repositories: [../../tom_forge, ../../tom_ai/modules_forge]
+  consumer-repositories: [../../../app_webwork, ../../../tom_forge, ..]
   allow:
     - package: tom_webwork_ai
       symbol: webworkPackageDesktopApp
