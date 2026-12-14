@@ -152,8 +152,10 @@ class PhaseSurfaceEditor extends ForgeSurfaceEditor {
   ValueListenable<String?> get titleExtension => _titleExtension;
 
   @override
-  Widget buildMain(BuildContext context) =>
-      PhaseSurfaceBody(phase: phase, surface: surface);
+  Widget buildMain(BuildContext context) => forgeEditorBody(
+    this,
+    (_) => PhaseSurfaceBody(phase: phase, surface: surface),
+  );
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);

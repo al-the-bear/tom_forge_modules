@@ -100,6 +100,35 @@ class SpecDocumentController extends ChangeNotifier {
        _undo = DefaultUndoManager(maxEntries: maxSnapshots) {
     _savedState = this.document.captureState();
     _savedFingerprint = _savedState.fingerprint;
+    readOnly.addListener(_onReadOnlyChanged);
+  }
+
+  /// Whether the document takes no edit: set by the host while the user may
+  /// only read it (Forge's authorization grade `read`,
+  /// `tom_specs_editor_specification.md` §4.5). While it is true every
+  /// mutator of this controller refuses with a [SpecDocumentReadOnlyError] —
+  /// content, form fields, headlines, item ids, list items, children, review
+  /// entries, typing, the Markdown import, undo and redo do nothing — whoever
+  /// calls it, the UI or an agent's tool; the tree shows its fields read-only
+  /// and its changing controls disabled. Reading, navigating, searching,
+  /// validating, exporting, selecting and copying keep working, and so does
+  /// loading a document from outside (a reload is no edit).
+  final ValueNotifier<bool> readOnly = ValueNotifier<bool>(false);
+
+  /// Whether [readOnly] is set.
+  bool get isReadOnly => readOnly.value;
+
+  void _onReadOnlyChanged() {
+    // A typing gesture in progress ends as it stands: what was typed before
+    // the switch stays one undo entry.
+    if (readOnly.value) endTyping();
+    notifyListeners();
+  }
+
+  /// Throws a [SpecDocumentReadOnlyError] naming [what] while [readOnly] is
+  /// set.
+  void _refuseWhileReadOnly(String what) {
+    if (readOnly.value) throw SpecDocumentReadOnlyError(what);
   }
 
   final Future<SpecModel> _modelFuture;
@@ -707,6 +736,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// through the undo/dirty machinery (no change-log entry — headlines are not
   /// part of the agent change log).
   void setHeadline(String path, String value) {
+    _refuseWhileReadOnly('set the headline of $path');
     final effective = value.trim() == effectiveDefaultHeadline(path).trim()
         ? ''
         : value;
@@ -727,6 +757,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// empty, unchanged, or collides with another id in the same list — the
   /// editor re-seeds its field to the stored value on a rejected edit.
   bool setItemSectionId(String itemPath, String id) {
+    _refuseWhileReadOnly('set the section id of $itemPath');
     if (id.isEmpty || document.itemSectionId(itemPath) == id) return false;
     final before = _beforeEdit();
     try {
@@ -748,6 +779,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// (`tom_specs_editor_specification.md` §14) — and the `baseAtLastSave`
   /// lookup hits the raw snapshot map with the right key.
   void setContent(String path, String value) {
+    _refuseWhileReadOnly('set the content of $path');
     final key = storagePathFor(path);
     final before = _beforeEdit();
     final beforeVal = document.content(path);
@@ -770,6 +802,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// Sets the form [field] at [path]. Snapshots + records the change unless it
   /// is a no-op.
   void setFormField(String path, String field, String value) {
+    _refuseWhileReadOnly('set the form field $field of $path');
     final key = storagePathFor(path);
     final before = _beforeEdit();
     final beforeVal = document.formField(path, field);
@@ -798,6 +831,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// but editable per the editor mode; generation is skipped for lists without
   /// a pattern (they keep their positional id).
   String addListItem(String listPath) {
+    _refuseWhileReadOnly('add an item to $listPath');
     final before = _beforeEdit();
     final generatedId = _generatedItemSectionId(listPath);
     final itemPath = document.addListItem(listPath, sectionId: generatedId);
@@ -817,6 +851,7 @@ class SpecDocumentController extends ChangeNotifier {
 
   /// Removes the list item at [itemPath]; returns whether one was removed.
   bool removeListItem(String itemPath) {
+    _refuseWhileReadOnly('remove the item $itemPath');
     final before = _beforeEdit();
     final removed = document.removeListItem(itemPath);
     if (removed) {
@@ -847,6 +882,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// rule of [_commit]. This is the mutation the engine's `spec` scope binds to
   /// (plan step 18), so a script add and a tool add land in the one change log.
   String addChild(String parentPath, String childSegment, {String? itemId}) {
+    _refuseWhileReadOnly('add $childSegment under $parentPath');
     final before = _beforeEdit();
     final childPath = SpecNodeCreator(
       model,
@@ -875,6 +911,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// snapshot/undo stack (`tom_specs_editor_specification.md` §10) — undoing a
   /// review is a separate concern owned by the review store.
   void setReview(String path, void Function(ReviewEntry) mutate) {
+    _refuseWhileReadOnly('review $path');
     review.update(path, mutate);
     changeLog.record(
       SpecChange(
@@ -943,6 +980,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// Undoes the most recent edit (or agent turn); typing in progress is
   /// ended first, so it is what is undone.
   Future<void> undo() {
+    if (readOnly.value) return Future<void>.value();
     specsDocumentEditorTrail('undo (canUndo $canUndo)');
     endTyping();
     _restoredCaret = null;
@@ -951,6 +989,7 @@ class SpecDocumentController extends ChangeNotifier {
 
   /// Redoes the most recently undone edit (or agent turn).
   Future<void> redo() {
+    if (readOnly.value) return Future<void>.value();
     specsDocumentEditorTrail('redo (canRedo $canRedo)');
     endTyping();
     _restoredCaret = null;
@@ -1046,6 +1085,7 @@ class SpecDocumentController extends ChangeNotifier {
     int? caretBefore,
     int? caret,
   }) {
+    _refuseWhileReadOnly('type in ${target.path}');
     if (_typing != null && _typing != target) endTyping();
     if (_typing == null) {
       if (_valueAt(target) == value) return;
@@ -1281,6 +1321,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// undoable step. Returns the parse report — unmapped or malformed blocks are
   /// listed in [MarkdownImportResult.rejections], never silently dropped.
   MarkdownImportResult importMarkdown(String text) {
+    _refuseWhileReadOnly('import Markdown');
     final result = MarkdownDocument(this).parse(text);
     specsDocumentEditorTrail(
       'import markdown: ${result.rejections.length} rejection(s)',
@@ -1394,12 +1435,23 @@ class SpecDocumentController extends ChangeNotifier {
   @override
   void dispose() {
     _discardTyping();
+    readOnly
+      ..removeListener(_onReadOnlyChanged)
+      ..dispose();
     strictHeadlineEditing.dispose();
     strictValidation.dispose();
     _undo.dispose();
     changeLog.dispose();
     super.dispose();
   }
+}
+
+/// An edit refused because the document is read-only
+/// ([SpecDocumentController.readOnly]): nothing changed.
+class SpecDocumentReadOnlyError extends StateError {
+  /// The refusal of [what] (for example `set the content of SBP/…`).
+  SpecDocumentReadOnlyError(String what)
+    : super('The document is read-only: cannot $what.');
 }
 
 enum _TypingKind { content, formField, headline }

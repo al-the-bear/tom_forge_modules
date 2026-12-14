@@ -40,7 +40,12 @@ import '../specs_document_editor_trail.dart';
 class SpecDocumentPane extends StatelessWidget {
   /// The pane of [controller], rendering [rootType] (null: the root the
   /// controller's navigator selects).
-  const SpecDocumentPane({super.key, required this.controller, this.rootType});
+  const SpecDocumentPane({
+    super.key,
+    required this.controller,
+    this.rootType,
+    this.readOnlyTooltip = kSpecDocumentReadOnlyTooltip,
+  });
 
   /// The shared document controller (also driven by a host's agent tools).
   final SpecDocumentController controller;
@@ -48,24 +53,42 @@ class SpecDocumentPane extends StatelessWidget {
   /// The root type/section id to render; null selects the model's first root.
   final String? rootType;
 
+  /// The tooltip of a changing control while the document is read-only
+  /// ([SpecDocumentController.readOnly]): the host's wording (Forge passes its
+  /// not-permitted tooltip).
+  final String readOnlyTooltip;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _MarkdownIoBar(controller: controller),
+      _MarkdownIoBar(controller: controller, readOnlyTooltip: readOnlyTooltip),
       Expanded(
-        child: SpecDocumentTreeView(controller: controller, rootType: rootType),
+        child: SpecDocumentTreeView(
+          controller: controller,
+          rootType: rootType,
+          readOnlyTooltip: readOnlyTooltip,
+        ),
       ),
     ],
   );
 }
 
+/// The tooltip of a changing control while the document is read-only, when
+/// the host names none.
+const String kSpecDocumentReadOnlyTooltip = 'Not permitted';
+
 /// The `tom_specs_editor_specification.md` §15.2 markdown import/export action
-/// bar above the document tree.
+/// bar above the document tree. Export only reads the document; import is
+/// disabled while the document is read-only.
 class _MarkdownIoBar extends StatelessWidget {
-  const _MarkdownIoBar({required this.controller});
+  const _MarkdownIoBar({
+    required this.controller,
+    required this.readOnlyTooltip,
+  });
 
   final SpecDocumentController controller;
+  final String readOnlyTooltip;
 
   Future<void> _export(BuildContext context) async {
     await controller.ensureLoaded();
@@ -102,10 +125,19 @@ class _MarkdownIoBar extends StatelessWidget {
                   label: const Text('Export md'),
                 ),
                 const SizedBox(width: 4),
-                TextButton.icon(
-                  onPressed: () => _import(context),
-                  icon: const Icon(Icons.download_outlined, size: 16),
-                  label: const Text('Import md'),
+                ValueListenableBuilder<bool>(
+                  valueListenable: controller.readOnly,
+                  builder: (context, readOnly, _) {
+                    final button = TextButton.icon(
+                      key: const ValueKey('spec-import-md'),
+                      onPressed: readOnly ? null : () => _import(context),
+                      icon: const Icon(Icons.download_outlined, size: 16),
+                      label: const Text('Import md'),
+                    );
+                    return readOnly
+                        ? Tooltip(message: readOnlyTooltip, child: button)
+                        : button;
+                  },
                 ),
               ],
             ),
@@ -184,10 +216,14 @@ class SpecDocumentTreeView extends StatelessWidget {
     super.key,
     required this.controller,
     this.rootType,
+    this.readOnlyTooltip = kSpecDocumentReadOnlyTooltip,
   });
 
   final SpecDocumentController controller;
   final String? rootType;
+
+  /// The tooltip of a changing control while the document is read-only.
+  final String readOnlyTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -214,6 +250,7 @@ class SpecDocumentTreeView extends StatelessWidget {
           controller: controller,
           model: model,
           rootType: rootType,
+          readOnlyTooltip: readOnlyTooltip,
         );
       },
     );
@@ -228,11 +265,15 @@ class SpecDocumentTree extends StatefulWidget {
     required this.controller,
     required this.model,
     this.rootType,
+    this.readOnlyTooltip = kSpecDocumentReadOnlyTooltip,
   });
 
   final SpecDocumentController controller;
   final SpecModel model;
   final String? rootType;
+
+  /// The tooltip of a changing control while the document is read-only.
+  final String readOnlyTooltip;
 
   @override
   State<SpecDocumentTree> createState() => _SpecDocumentTreeState();
@@ -281,6 +322,19 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   /// Editor strict mode (YRD9): headline editing is offered only on list-entry
   /// sections; fixed sections show their default headline read-only.
   bool get _strict => _controller.strictHeadlineEditing.value;
+
+  /// Whether the document takes no edit ([SpecDocumentController.readOnly]):
+  /// every field is read-only (still selectable and copyable) and every
+  /// changing control is disabled under [_notPermitted].
+  bool get _readOnly => _controller.isReadOnly;
+
+  /// The tooltip of a disabled changing control, while [_readOnly].
+  String? get _notPermitted => _readOnly ? widget.readOnlyTooltip : null;
+
+  /// [control] under the not-permitted tooltip while [_readOnly].
+  Widget _gated(Widget control) => _readOnly
+      ? Tooltip(message: widget.readOnlyTooltip, child: control)
+      : control;
 
   /// The current per-section validation diagnostics (csmc9). Empty unless
   /// strict-mode validation is on; recomputed in [build] on every controller
@@ -336,6 +390,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
         _store,
         _controller.strictHeadlineEditing,
         _controller.strictValidation,
+        _controller.readOnly,
       ]),
       builder: (context, _) {
         // csmc9: recompute the validation overlay for this frame. Only when
@@ -375,6 +430,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
               headlineCaret: () =>
                   _controller.restoredCaretFor(_rootSeg(root), headline: true),
               document: _controller,
+              notPermitted: _notPermitted,
             ),
             if (cls != null)
               _classBody(cls, _rootSeg(root), {root.type})
@@ -465,6 +521,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
         _controller.typeHeadline(path, v, caretBefore: before, caret: caret),
     headlineCaret: () => _controller.restoredCaretFor(path, headline: true),
     document: _controller,
+    notPermitted: _notPermitted,
   );
 
   Widget _contentField(SpecField field, String path) {
@@ -484,6 +541,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
           scope: codeScope,
           value: _controller.content(path) ?? '',
           history: SpecDocumentFieldHistory(_controller, path),
+          readOnly: _readOnly,
         ),
       );
     }
@@ -512,6 +570,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
         value: _controller.content(path) ?? '',
         minLines: prose ? 3 : 1,
         maxLines: prose ? 8 : null,
+        readOnly: _readOnly,
         document: _controller,
         onTyped: (v, before, caret) =>
             _controller.typeContent(path, v, caretBefore: before, caret: caret),
@@ -524,17 +583,23 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     final current = _controller.content(path);
     return _FieldBlock(
       header: _fieldHeader(field, path),
-      child: DropdownButton<String>(
-        value: field.enumValues.contains(current) ? current : null,
-        isExpanded: true,
-        hint: const Text('Select a value'),
-        items: [
-          for (final v in field.enumValues)
-            DropdownMenuItem<String>(value: v, child: Text(v)),
-        ],
-        onChanged: (v) {
-          if (v != null) _controller.setContent(path, v);
-        },
+      child: _gated(
+        DropdownButton<String>(
+          value: field.enumValues.contains(current) ? current : null,
+          isExpanded: true,
+          hint: const Text('Select a value'),
+          // A disabled dropdown still shows its value.
+          disabledHint: current == null ? null : Text(current),
+          items: [
+            for (final v in field.enumValues)
+              DropdownMenuItem<String>(value: v, child: Text(v)),
+          ],
+          onChanged: _readOnly
+              ? null
+              : (v) {
+                  if (v != null) _controller.setContent(path, v);
+                },
+        ),
       ),
     );
   }
@@ -584,6 +649,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
                       value: _controller.formField(path, ff.name) ?? '',
                       hint: ff.hint,
                       maxLines: null,
+                      readOnly: _readOnly,
                       document: _controller,
                       onTyped: (v, before, caret) => _controller.typeFormField(
                         path,
@@ -640,16 +706,22 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
                   _controller.restoredCaretFor(itemPath, headline: true),
               onIdChanged: (v) => _controller.setItemSectionId(itemPath, v),
               document: _controller,
+              notPermitted: _notPermitted,
               child: (elem == null || recursive)
                   ? _recursiveNote(field.elementType)
                   : _classBody(elem, itemPath, nextSeen),
             ),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => _controller.addListItem(path),
-              icon: const Icon(Icons.add, size: 16),
-              label: const Text('Add item'),
+            child: _gated(
+              TextButton.icon(
+                key: ValueKey('add-item:$path'),
+                onPressed: _readOnly
+                    ? null
+                    : () => _controller.addListItem(path),
+                icon: const Icon(Icons.add, size: 16),
+                label: const Text('Add item'),
+              ),
             ),
           ),
         ],
@@ -732,11 +804,16 @@ class _NodeHeader extends StatelessWidget {
     this.headlineCaret,
     this.document,
     this.diagnostics = const [],
+    this.notPermitted,
   });
 
   final String label;
   final String path;
   final ReviewStore store;
+
+  /// Set while the document is read-only: the headline field takes no input
+  /// and the review controls are inert under this tooltip.
+  final String? notPermitted;
 
   /// The document an editable headline types into (its history).
   final SpecDocumentController? document;
@@ -787,6 +864,7 @@ class _NodeHeader extends StatelessWidget {
                       typing: true,
                       onTyped: onHeadlineChanged,
                       restoredCaret: headlineCaret,
+                      readOnly: notPermitted != null,
                     )
                   : SpecMarkdown(isHeading ? '## $label' : '**$label**'),
             ),
@@ -809,7 +887,12 @@ class _NodeHeader extends StatelessWidget {
               _DiagnosticsBadge(diagnostics: diagnostics),
             ],
             const SizedBox(width: 6),
-            ReviewControls(store: store, path: path, nodeLabel: label),
+            ReviewControls(
+              store: store,
+              path: path,
+              nodeLabel: label,
+              notPermittedTooltip: notPermitted,
+            ),
           ],
         ),
         if (help != null && help!.trim().isNotEmpty)
@@ -893,7 +976,12 @@ class _HeaderEditField extends StatefulWidget {
     this.restoredCaret,
     this.hint,
     this.bold = false,
+    this.readOnly = false,
   }) : assert(typing ? onTyped != null : onCommitted != null);
+
+  /// Whether the field takes no input (the document is read-only); its text
+  /// stays selectable and copyable.
+  final bool readOnly;
 
   final String value;
 
@@ -955,6 +1043,7 @@ class _HeaderEditFieldState extends State<_HeaderEditField> {
   }
 
   void _commit() {
+    if (widget.readOnly) return;
     if (widget.typing) {
       widget.document.endTyping();
       return;
@@ -1017,6 +1106,7 @@ class _HeaderEditFieldState extends State<_HeaderEditField> {
       child: TextField(
         controller: _ctrl,
         focusNode: _focus,
+        readOnly: widget.readOnly,
         style: TextStyle(
           fontSize: 13,
           fontWeight: widget.bold ? FontWeight.w600 : FontWeight.normal,
@@ -1071,7 +1161,12 @@ class _ListItem extends StatelessWidget {
     required this.document,
     required this.child,
     this.diagnostics = const [],
+    this.notPermitted,
   });
+
+  /// Set while the document is read-only: the headline and id take no input
+  /// and removing the item is disabled under this tooltip.
+  final String? notPermitted;
 
   /// The item's structural path (`…/§item`), used to key the edit fields so
   /// they keep their identity across rebuilds.
@@ -1125,6 +1220,7 @@ class _ListItem extends StatelessWidget {
                   typing: true,
                   onTyped: onHeadlineChanged,
                   restoredCaret: headlineCaret,
+                  readOnly: notPermitted != null,
                 ),
               ),
               const SizedBox(width: 6),
@@ -1137,6 +1233,7 @@ class _ListItem extends StatelessWidget {
                   document: document,
                   typing: false,
                   onCommitted: onIdChanged,
+                  readOnly: notPermitted != null,
                 ),
               ),
               if (diagnostics.isNotEmpty) ...[
@@ -1144,10 +1241,11 @@ class _ListItem extends StatelessWidget {
                 _DiagnosticsBadge(diagnostics: diagnostics),
               ],
               IconButton(
-                tooltip: 'Remove item',
+                key: ValueKey('remove-item:$itemPath'),
+                tooltip: notPermitted ?? 'Remove item',
                 visualDensity: VisualDensity.compact,
                 iconSize: 16,
-                onPressed: onRemove,
+                onPressed: notPermitted != null ? null : onRemove,
                 icon: const Icon(Icons.delete_outline),
               ),
             ],
@@ -1225,7 +1323,12 @@ class _CodeField extends StatelessWidget {
     required this.scope,
     required this.value,
     required this.history,
+    this.readOnly = false,
   });
+
+  /// Whether the field takes no input: the code shows in a read-only text
+  /// field (the summary-backed editor has no read-only mode).
+  final bool readOnly;
 
   /// Summary scope (bundle) name this code field analyses against.
   final String scope;
@@ -1242,7 +1345,7 @@ class _CodeField extends StatelessWidget {
     // `SummaryScopes.initialize()` ran in `main()` before `runApp`). The check is
     // synchronous because registration completes before the first frame; in
     // dev/test/CI without the assets the scope stays absent and we fall back.
-    if (SummaryScopeRegistry.instance.isRegistered(scope)) {
+    if (!readOnly && SummaryScopeRegistry.instance.isRegistered(scope)) {
       return SizedBox(
         height: 240,
         child: SimpleSummaryBackedDartCodeEditor(
@@ -1256,6 +1359,7 @@ class _CodeField extends StatelessWidget {
       value: value,
       minLines: 3,
       maxLines: 12,
+      readOnly: readOnly,
       document: history.controller,
       onTyped: (code, before, caret) => history.controller.typeContent(
         history.path,
@@ -1411,9 +1515,14 @@ class _ValueField extends StatefulWidget {
     this.minLines = 1,
     this.maxLines,
     this.hint,
+    this.readOnly = false,
   });
 
   final String value;
+
+  /// Whether the field takes no input (the document is read-only); its text
+  /// stays selectable and copyable.
+  final bool readOnly;
 
   /// A keystroke: the new value, and the caret before and after it.
   final _TypedValue onTyped;
@@ -1514,6 +1623,7 @@ class _ValueFieldState extends State<_ValueField> {
       child: TextField(
         controller: _ctrl,
         focusNode: _focus,
+        readOnly: widget.readOnly,
         minLines: widget.minLines,
         maxLines: widget.maxLines,
         style: const TextStyle(fontSize: 13),

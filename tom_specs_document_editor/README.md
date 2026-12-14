@@ -48,6 +48,13 @@ final page = await SpecDocumentSearch(controller).search(
 - **The model** is bundled (`assets/spec_model.json`, written by
   `tomspecs :model-json --target editor` or `tomspecs :editor-build`);
   `loadSpecModelFromAsset` reads it under the same key in every app.
+- **Read-only** is the host's switch, `controller.readOnly`: while it is set
+  the controller refuses every edit (`SpecDocumentReadOnlyError`), from the
+  tree and from an agent's tools alike, the fields stay selectable and
+  copyable, and the changing controls are disabled under the tooltip the host
+  passes to `SpecDocumentPane` (`readOnlyTooltip`); reading, searching,
+  validating and exporting keep working. Forge sets it from the user's
+  authorization grade.
 - **The change log** (`controller.changeLog`, `SpecChange`) records every edit
   with its turn and tool call, for a host's three-way review; the package
   names no agent.

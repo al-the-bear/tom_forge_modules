@@ -35,6 +35,19 @@ class SpecDocumentEditor extends ForgeEditor {
        _isDirty = ValueNotifier<bool>(controller.isDirty),
        uri = uri ?? Uri(scheme: 'specs', host: 'docspecs', path: '/document') {
     controller.addListener(_onControllerChanged);
+    authorizationReadOnly.addListener(_syncReadOnly);
+    _syncReadOnly();
+  }
+
+  /// The user's authorization grade reaches the document: while
+  /// [authorizationReadOnly] is true the shared controller takes no edit —
+  /// from the tree, its own changing actions or an agent's tools — and the
+  /// tree shows its fields read-only and its changing controls under the
+  /// not-permitted tooltip (`ui_authorization.md` section 3; Forge's page,
+  /// "Read-only editors").
+  void _syncReadOnly() {
+    controller.readOnly.value = authorizationReadOnly.value;
+    if (!_stateChanges.isClosed) _stateChanges.add(null);
   }
 
   /// The shared document controller (also driven by the agent tools).
@@ -85,8 +98,11 @@ class SpecDocumentEditor extends ForgeEditor {
   FileHandlingResult canHandle(Uri uri) => FileHandlingResult.reject;
 
   @override
-  Widget buildMain(BuildContext context) =>
-      SpecDocumentPane(controller: controller, rootType: rootType);
+  Widget buildMain(BuildContext context) => SpecDocumentPane(
+    controller: controller,
+    rootType: rootType,
+    readOnlyTooltip: forgeNotPermittedTooltip(),
+  );
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);
@@ -108,13 +124,22 @@ class SpecDocumentEditor extends ForgeEditor {
   };
 
   @override
-  EditorCapabilities get capabilities => const EditorCapabilities(
+  EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: false,
     supportsUndoRedo: true,
     supportsClipboard: false,
     supportsLineEditing: false,
     supportsSelection: false,
+    isReadOnly: authorizationReadOnly.value,
   );
+
+  /// Undo and redo change the document: refused while
+  /// [authorizationReadOnly] is set, as the host refuses them too.
+  @override
+  bool isActionEnabled(String actionId) {
+    if (authorizationReadOnly.value) return false;
+    return super.isActionEnabled(actionId);
+  }
 
   @override
   EditorStateSnapshot get stateSnapshot => EditorStateSnapshot(
@@ -127,6 +152,7 @@ class SpecDocumentEditor extends ForgeEditor {
 
   @override
   bool executeAction(String actionId) {
+    if (authorizationReadOnly.value) return false;
     switch (actionId) {
       case StandardEditingActions.undoActionId:
         unawaited(controller.undo());

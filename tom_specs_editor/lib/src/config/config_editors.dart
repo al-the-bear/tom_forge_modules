@@ -137,22 +137,30 @@ class ConfigListEditor<T> extends ForgeSurfaceEditor {
 
   /// Persists the current state, then opens the backing file once it has
   /// landed.
+  /// Read-only by authorization, nothing is written first: the raw-file
+  /// editor opens on the file as it is.
   Future<void> _openRaw() async {
-    await spec.save(_items);
+    if (!authorizationReadOnly.value) await spec.save(_items);
     return onOpenRawFile(spec.backingUri);
   }
 
   @override
   Widget buildMain(BuildContext context) => _AfterLoad(
     loaded: _loaded,
-    builder: (_) => _ConfigListBody<T>(
-      spec: spec,
-      initialItems: _items,
-      onItemsChanged: (items) {
-        _items = items;
-        unawaited(spec.save(items));
-      },
-      onOpenRaw: _openRaw,
+    // Below the read grade while read-only by authorization, which the body
+    // takes as its own read-only (`ui_authorization.md` section 3).
+    builder: (_) => forgeEditorBody(
+      this,
+      (_) => _ConfigListBody<T>(
+        spec: spec,
+        initialItems: _items,
+        readOnly: authorizationReadOnly.value,
+        onItemsChanged: (items) {
+          _items = items;
+          unawaited(spec.save(items));
+        },
+        onOpenRaw: _openRaw,
+      ),
     ),
   );
 
@@ -166,10 +174,15 @@ class _ConfigListBody<T> extends StatefulWidget {
     required this.initialItems,
     required this.onItemsChanged,
     required this.onOpenRaw,
+    this.readOnly = false,
   });
 
   final ConfigListSpec<T> spec;
   final List<T> initialItems;
+
+  /// Read-only by authorization: every entry is read-only, and adding and
+  /// removing are disabled under the not-permitted tooltip.
+  final bool readOnly;
   final ValueChanged<List<T>> onItemsChanged;
   final Future<void> Function() onOpenRaw;
 
@@ -183,7 +196,8 @@ class _ConfigListBodyState<T> extends State<_ConfigListBody<T>> {
 
   ConfigListSpec<T> get spec => widget.spec;
 
-  bool _isReadOnly(T item) => spec.isReadOnly?.call(item) ?? false;
+  bool _isReadOnly(T item) =>
+      widget.readOnly || (spec.isReadOnly?.call(item) ?? false);
 
   void _commit() => widget.onItemsChanged(List<T>.unmodifiable(_items));
 
@@ -301,13 +315,13 @@ class _ConfigListBodyState<T> extends State<_ConfigListBody<T>> {
           children: [
             IconButton(
               key: const Key('config-add'),
-              tooltip: 'Add',
+              tooltip: widget.readOnly ? forgeNotPermittedTooltip() : 'Add',
               icon: const Icon(Icons.add),
-              onPressed: _add,
+              onPressed: widget.readOnly ? null : _add,
             ),
             IconButton(
               key: const Key('config-remove'),
-              tooltip: 'Remove',
+              tooltip: widget.readOnly ? forgeNotPermittedTooltip() : 'Remove',
               icon: const Icon(Icons.remove),
               onPressed: (_selected != null && !_isReadOnly(_items[_selected!]))
                   ? () => _remove(_selected!)
@@ -391,22 +405,30 @@ class ConfigObjectEditor<T> extends ForgeSurfaceEditor {
 
   /// Persists the current value, then opens the backing file once it has
   /// landed.
+  /// Read-only by authorization, nothing is written first: the raw-file
+  /// editor opens on the file as it is.
   Future<void> _openRaw() async {
-    await spec.save(_value);
+    if (!authorizationReadOnly.value) await spec.save(_value);
     return onOpenRawFile(spec.backingUri);
   }
 
   @override
   Widget buildMain(BuildContext context) => _AfterLoad(
     loaded: _loaded,
-    builder: (_) => _ConfigObjectBody<T>(
-      spec: spec,
-      initialValue: _value,
-      onValueChanged: (value) {
-        _value = value;
-        unawaited(spec.save(value));
-      },
-      onOpenRaw: _openRaw,
+    // Below the read grade while read-only by authorization, which the body
+    // takes as its own read-only (`ui_authorization.md` section 3).
+    builder: (_) => forgeEditorBody(
+      this,
+      (_) => _ConfigObjectBody<T>(
+        spec: spec,
+        initialValue: _value,
+        readOnly: authorizationReadOnly.value,
+        onValueChanged: (value) {
+          _value = value;
+          unawaited(spec.save(value));
+        },
+        onOpenRaw: _openRaw,
+      ),
     ),
   );
 
@@ -420,10 +442,14 @@ class _ConfigObjectBody<T> extends StatefulWidget {
     required this.initialValue,
     required this.onValueChanged,
     required this.onOpenRaw,
+    this.readOnly = false,
   });
 
   final ConfigObjectSpec<T> spec;
   final T initialValue;
+
+  /// Read-only by authorization: the fields take no input.
+  final bool readOnly;
   final ValueChanged<T> onValueChanged;
   final Future<void> Function() onOpenRaw;
 
@@ -483,8 +509,20 @@ class _ConfigObjectBodyState<T> extends State<_ConfigObjectBody<T>> {
                     ),
                   ),
                 ),
-              for (final field in spec.fields)
-                field.buildField(_value, _replace),
+              AbsorbPointer(
+                key: const Key('config-object-fields'),
+                absorbing: widget.readOnly,
+                child: Opacity(
+                  opacity: widget.readOnly ? 0.6 : 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final field in spec.fields)
+                        field.buildField(_value, _replace),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),

@@ -184,6 +184,16 @@ scrolling keep working. These editors do:
   keys are dropped); checked against pdf.js 6.5.438 in each mode by `tom_pdf_pdfjs`'s integration
   tests `PDFJS-MAC-RO-<mode>` (made read-only with an unsaved field value) and
   `PDFJS-MAC-RO2-<mode>` (opened read-only).
+- `SpecDocumentEditor` (`tom_specs_editor`): it hands the grade to the shared
+  `SpecDocumentController`'s `readOnly` (`tom_specs_document_editor`) and the not-permitted
+  tooltip to `SpecDocumentPane`. While it is set the controller refuses every edit, whoever
+  makes it — the tree or an agent's tool (`SpecDocumentReadOnlyError`): content values (a
+  question's answer included), form fields, headlines, item ids, list items, review entries,
+  the Markdown import, undo and redo. Every value, headline and id field takes no input but
+  stays selectable and copyable, a code field shows its code read-only, and adding and removing
+  items, an enum's dropdown, the structural review controls and *Import md* are greyed out with
+  the tooltip. Navigating, searching, validating, exporting and the root navigator keep
+  working; its `isActionEnabled` and `executeAction` refuse undo and redo.
 - The surface editors, which have no document of text for the host's refusal to protect, draw
   their body through `forgeEditorBody` (`tom_forge_kit`): below
   `ForgeAuthGrade(grade: TomAuthState.read)` while `authorizationReadOnly` is set (narrowing
@@ -200,13 +210,19 @@ scrolling keep working. These editors do:
   - A view shown in an editor tab (`ForgeViewEditorAdapter`, `tom_forge_shell`): the view is
     drawn through `forgeViewBody`, so its own grade applies as in a panel, and below `read`
     while the tab is read-only by authorization.
+  - `PhaseOverviewEditor` and `PhaseSurfaceEditor` (`tom_specs_editor`): their bodies have no
+    control that changes anything; they are drawn below `read`.
+  - `ConfigListEditor` and `ConfigObjectEditor` (`tom_specs_editor`): the grade is their own
+    read-only, which they have for configuration that may not be changed. A list's entries
+    stay shown and selectable, their fields take no input, adding and removing are greyed out
+    under the not-permitted tooltip; an object's fields take no input; *Open raw file* opens
+    the file without writing it first.
 
 These editors do not do that yet (each has a todo in the quest that owns it), so
 typing in them changes the open document in memory, though it is never saved:
 
 | Editor | Package |
 | --- | --- |
-| `SpecDocumentEditor`, `PhaseOverviewEditor`, `PhaseSurfaceEditor`, `ConfigListEditor`, `ConfigObjectEditor` | `tom_specs_editor` |
 | `ForgeWebworkEditor` (`ForgeWebworkSectionEditor`) | `tom_webwork_forge` (Webwork) |
 
 ### Parts of an owner

@@ -32,11 +32,17 @@ class ReviewControls extends StatelessWidget {
   final String path;
   final String nodeLabel;
 
+  /// Set while the user may only read the document: both controls are
+  /// inert and show this text as their tooltip (Forge's not-permitted
+  /// tooltip); the scope dot and the summary still show the review state.
+  final String? notPermittedTooltip;
+
   const ReviewControls({
     super.key,
     required this.store,
     required this.path,
     required this.nodeLabel,
+    this.notPermittedTooltip,
   });
 
   @override
@@ -54,10 +60,12 @@ class ReviewControls extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Tooltip(
-              message: _tooltip(entry),
+              message: notPermittedTooltip ?? _tooltip(entry),
               child: InkWell(
                 borderRadius: BorderRadius.circular(4),
-                onTap: () => _openDialog(context),
+                onTap: notPermittedTooltip != null
+                    ? null
+                    : () => _openDialog(context),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 3,
@@ -75,13 +83,14 @@ class ReviewControls extends StatelessWidget {
               ),
             ),
             Tooltip(
-              message: reviewed
-                  ? 'Reviewed — click to clear'
-                  : 'Mark as reviewed',
+              message:
+                  notPermittedTooltip ??
+                  (reviewed ? 'Reviewed — click to clear' : 'Mark as reviewed'),
               child: InkWell(
                 borderRadius: BorderRadius.circular(4),
-                onTap: () =>
-                    store.update(path, (e) => e.reviewed = !e.reviewed),
+                onTap: notPermittedTooltip != null
+                    ? null
+                    : () => store.update(path, (e) => e.reviewed = !e.reviewed),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 2,

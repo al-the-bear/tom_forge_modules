@@ -43,8 +43,10 @@ Implemented across `lib/src/`:
 
 - **`document/`** — the hosts of the document editor package
   `tom_specs_document_editor` (`tom_specs_editor_specification.md` §4.5):
-  `SpecDocumentEditor` wraps its `SpecDocumentPane` in a `ForgeEditor` and
-  bridges its undo to the shell's actions; `RootNavigator` wraps its root
+  `SpecDocumentEditor` wraps its `SpecDocumentPane` in a `ForgeEditor`,
+  bridges its undo to the shell's actions and its `authorizationReadOnly` to
+  the controller's read-only switch (Forge's page `ui_authorization.md`,
+  "Read-only editors"); `RootNavigator` wraps its root
   navigator in a `ForgeView`; `SpecFileEditor` opens a `*.tomspecs.yaml` file
   of the shell. The controller, the compact tree, the root navigator with its
   model-version footer, the bundled `spec_model.json` and the **DocSpecs +
