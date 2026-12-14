@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show FlutterExceptionHandler;
 import 'package:flutter/material.dart';
 import 'package:tom_dart_analysis/tom_dart_analysis.dart';
 import 'package:tom_dart_editor/tom_dart_editor.dart';
+import 'package:tom_md_browser_editor/tom_md_browser_editor.dart'
+    show MdBrowserLoader;
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show ForgeEditorOwnsUndo;
 
@@ -14,6 +16,12 @@ import 'markdown_io_dialog.dart';
 import 'root_navigator.dart';
 import 'spec_document_controller.dart';
 import 'spec_markdown.dart';
+import 'spec_document_collapse.dart';
+import '../review/spec_editor_session.dart';
+import '../review/spec_markdown_window.dart';
+import '../review/spec_reading_view.dart';
+import '../review/spec_review_items.dart';
+import '../review/spec_search_bar.dart';
 import '../specs_document_editor_trail.dart';
 
 /// The model-driven document editor (`tom_specs_editor_specification.md` §13).
@@ -37,14 +45,18 @@ import '../specs_document_editor_trail.dart';
 /// (`SpecDocumentEditor`), Webwork in its own document area
 /// (`tom_specs_editor_specification.md` §4.5). It holds the Markdown
 /// import/export bar and the strict-validation toggle above the tree.
-class SpecDocumentPane extends StatelessWidget {
+class SpecDocumentPane extends StatefulWidget {
   /// The pane of [controller], rendering [rootType] (null: the root the
-  /// controller's navigator selects).
+  /// controller's navigator selects); over [session] when the host keeps one
+  /// (its reviewer, memories and link handlers), else over its own.
   const SpecDocumentPane({
     super.key,
     required this.controller,
     this.rootType,
     this.readOnlyTooltip = kSpecDocumentReadOnlyTooltip,
+    this.session,
+    this.markdownLoader,
+    this.documentFolder,
   });
 
   /// The shared document controller (also driven by a host's agent tools).
@@ -58,20 +70,216 @@ class SpecDocumentPane extends StatelessWidget {
   /// not-permitted tooltip).
   final String readOnlyTooltip;
 
+  /// The editor session (mode, reading view, review, search), or null for
+  /// one of the pane's own.
+  final SpecEditorSession? session;
+
+  /// Reads an external Markdown document a link of the specification names:
+  /// with it, the pane's own session opens such a link in the MD Browser
+  /// component in a window of its own ([showSpecMarkdownWindow]).
+  final MdBrowserLoader? markdownLoader;
+
+  /// The folder of the document's file, for the pane's own session.
+  final String? documentFolder;
+
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _MarkdownIoBar(controller: controller, readOnlyTooltip: readOnlyTooltip),
-      Expanded(
-        child: SpecDocumentTreeView(
-          controller: controller,
-          rootType: rootType,
-          readOnlyTooltip: readOnlyTooltip,
-        ),
-      ),
-    ],
+  State<SpecDocumentPane> createState() => _SpecDocumentPaneState();
+}
+
+class _SpecDocumentPaneState extends State<SpecDocumentPane> {
+  SpecEditorSession? _own;
+  var _searching = false;
+
+  SpecEditorSession get _session =>
+      widget.session ??
+      (_own ??= SpecEditorSession(
+        controller: widget.controller,
+        documentFolder: widget.documentFolder,
+        onExternalMarkdown: widget.markdownLoader == null
+            ? null
+            : (path, anchor) {
+                if (!mounted) return;
+                unawaited(
+                  showSpecMarkdownWindow(
+                    context,
+                    path: path,
+                    anchor: anchor,
+                    loader: widget.markdownLoader!,
+                  ),
+                );
+              },
+      ));
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  String? get _rootSeg {
+    final c = widget.controller;
+    if (!c.isModelLoaded || c.model.roots.isEmpty) return null;
+    final selector = c.activeRootType ?? widget.rootType;
+    for (final r in c.model.roots) {
+      if (r.type == selector || r.sectionId == selector) {
+        return r.sectionId ?? r.type;
+      }
+    }
+    final first = c.model.roots.first;
+    return first.sectionId ?? first.type;
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _session,
+    builder: (context, _) {
+      final session = _session;
+      final review = session.mode == SpecEditorMode.review;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ModeBar(
+            session: session,
+            rootSeg: _rootSeg,
+            searching: _searching,
+            onSearch: () => setState(() => _searching = !_searching),
+          ),
+          if (_searching) SpecSearchBar(session: session),
+          if (!review)
+            _MarkdownIoBar(
+              controller: widget.controller,
+              readOnlyTooltip: widget.readOnlyTooltip,
+            ),
+          Expanded(
+            child: review
+                ? SpecReadingView(reading: session.reading)
+                : SpecDocumentTreeView(
+                    controller: widget.controller,
+                    rootType: widget.rootType,
+                    readOnlyTooltip: widget.readOnlyTooltip,
+                  ),
+          ),
+        ],
+      );
+    },
   );
+}
+
+/// The pane's bar: the mode, search, collapsing (authoring) and the review
+/// items' *previous* / *next* (§23.1, §23.2, §23.4).
+class _ModeBar extends StatelessWidget {
+  const _ModeBar({
+    required this.session,
+    required this.rootSeg,
+    required this.searching,
+    required this.onSearch,
+  });
+
+  final SpecEditorSession session;
+  final String? rootSeg;
+  final bool searching;
+  final VoidCallback onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final controller = session.controller;
+    final root = rootSeg;
+    return ListenableBuilder(
+      listenable: Listenable.merge([controller, controller.review]),
+      builder: (context, _) {
+        final open = session.items.items.length;
+        return Material(
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            child: Wrap(
+              spacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SegmentedButton<SpecEditorMode>(
+                  key: const ValueKey('editor-mode'),
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  segments: const [
+                    ButtonSegment(
+                      value: SpecEditorMode.authoring,
+                      label: Text('Authoring'),
+                      icon: Icon(Icons.edit_note, size: 16),
+                    ),
+                    ButtonSegment(
+                      value: SpecEditorMode.review,
+                      label: Text('Review'),
+                      icon: Icon(Icons.rate_review_outlined, size: 16),
+                    ),
+                  ],
+                  selected: {session.mode},
+                  onSelectionChanged: (m) => session.mode = m.first,
+                ),
+                IconButton(
+                  key: const ValueKey('editor-search'),
+                  tooltip: 'Search',
+                  isSelected: searching,
+                  icon: const Icon(Icons.search),
+                  onPressed: onSearch,
+                ),
+                if (session.mode == SpecEditorMode.authoring && root != null)
+                  PopupMenuButton<int?>(
+                    key: const ValueKey('editor-collapse'),
+                    tooltip: 'Collapse',
+                    icon: const Icon(Icons.unfold_less),
+                    onSelected: (level) => level == -1
+                        ? controller.expandAll(root)
+                        : controller.collapseToLevel(root, level),
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
+                        key: ValueKey('collapse-all'),
+                        value: 0,
+                        child: Text('Collapse all'),
+                      ),
+                      for (final n in const [1, 2, 3, 4])
+                        PopupMenuItem(
+                          key: ValueKey('collapse-level-$n'),
+                          value: n,
+                          child: Text('Collapse to level $n'),
+                        ),
+                      const PopupMenuItem(
+                        key: ValueKey('expand-all'),
+                        value: -1,
+                        child: Text('Expand all'),
+                      ),
+                    ],
+                  ),
+                IconButton(
+                  key: const ValueKey('review-previous'),
+                  tooltip: 'Previous review item',
+                  icon: const Icon(Icons.keyboard_arrow_up),
+                  onPressed: open == 0
+                      ? null
+                      : () => unawaited(session.previousItem()),
+                ),
+                Text(
+                  '$open open',
+                  key: const ValueKey('review-open-count'),
+                  style: theme.textTheme.bodySmall,
+                ),
+                IconButton(
+                  key: const ValueKey('review-next'),
+                  tooltip: 'Next review item',
+                  icon: const Icon(Icons.keyboard_arrow_down),
+                  onPressed: open == 0
+                      ? null
+                      : () => unawaited(session.nextItem()),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// The tooltip of a changing control while the document is read-only, when
@@ -288,6 +496,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   @override
   void initState() {
     super.initState();
+    _controller.revealRequests.addListener(_onReveal);
     specsDocumentEditorTrail('tree mounted (root ${widget.rootType})');
     if (kSpecsDocumentEditorDebug) {
       _previousOnError = FlutterError.onError;
@@ -306,6 +515,8 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
 
   @override
   void dispose() {
+    _controller.revealRequests.removeListener(_onReveal);
+    _flashTimer?.cancel();
     _heartbeat?.cancel();
     if (kSpecsDocumentEditorDebug) FlutterError.onError = _previousOnError;
     specsDocumentEditorTrail('tree disposed');
@@ -314,6 +525,149 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
 
   /// Paths the user clicked open even though they are still empty (D2).
   final Set<String> _manuallyExpanded = {};
+
+  // ── Reveal, collapsing and the review badges (§23.2, §23.4) ─────────────
+
+  final _sectionKeys = <String, GlobalKey>{};
+  String? _flashPath;
+  Timer? _flashTimer;
+  SpecReviewItems? _items;
+  var _itemsVersion = -1;
+
+  GlobalKey _keyFor(String path) => _sectionKeys.putIfAbsent(
+    path,
+    () => GlobalKey(debugLabel: 'section:$path'),
+  );
+
+  /// The open review items, read again when the document changed.
+  SpecReviewItems get _reviewItems {
+    if (_items == null || _itemsVersion != _controller.version) {
+      _items = SpecReviewItems.of(_controller.document);
+      _itemsVersion = _controller.version;
+    }
+    return _items!;
+  }
+
+  /// A reveal (a search hit, a review item, a host's request): what hides
+  /// the section opens, it scrolls into view and is emphasised.
+  void _onReveal() {
+    final request = _controller.revealRequests.value;
+    if (request == null || !mounted) return;
+    final segs = request.path.split('/');
+    _controller.expandTo(request.path);
+    setState(() {
+      for (var n = 2; n <= segs.length; n++) {
+        _manuallyExpanded.add(segs.take(n).join('/'));
+      }
+      _flashPath = request.path;
+    });
+    _flashTimer?.cancel();
+    _flashTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _flashPath = null);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (var n = segs.length; n >= 1; n--) {
+        final at = _sectionKeys[segs.take(n).join('/')]?.currentContext;
+        if (at != null && at.mounted) {
+          unawaited(
+            Scrollable.ensureVisible(
+              at,
+              duration: const Duration(milliseconds: 250),
+              alignment: 0.1,
+            ),
+          );
+          break;
+        }
+      }
+    });
+  }
+
+  Widget _chevron(String path, {required bool collapsed}) => IconButton(
+    key: ValueKey('collapse:$path'),
+    tooltip: collapsed ? 'Expand' : 'Collapse',
+    iconSize: 16,
+    visualDensity: VisualDensity.compact,
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints.tightFor(width: 20, height: 20),
+    icon: Icon(collapsed ? Icons.chevron_right : Icons.expand_more),
+    onPressed: () => _controller.setCollapsed(path, !collapsed),
+  );
+
+  /// A section as it is shown open: its chevron, its review badge, the
+  /// emphasis of a reveal.
+  Widget _sectionFrame(String path, Widget body) {
+    final tally = _reviewItems.tallyUnder(path);
+    final flash = _flashPath == path;
+    return KeyedSubtree(
+      key: _keyFor(path),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        decoration: BoxDecoration(
+          color: flash
+              ? Theme.of(context).colorScheme.primaryContainer
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Stack(
+          children: [
+            Padding(padding: const EdgeInsets.only(left: 18), child: body),
+            Positioned(
+              left: 0,
+              top: 8,
+              child: _chevron(path, collapsed: false),
+            ),
+            if (tally.total > 0)
+              Positioned(
+                right: 0,
+                top: 6,
+                child: SpecReviewTallyBadge(tally: tally, path: path),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// A collapsed section: its headline, its review badge and how many filled
+  /// children it hides.
+  Widget _collapsedSection(String path) {
+    final theme = Theme.of(context);
+    final tally = _reviewItems.tallyUnder(path);
+    final hidden = _controller.filledChildren(path);
+    return KeyedSubtree(
+      key: _keyFor(path),
+      child: Padding(
+        key: ValueKey('collapsed:$path'),
+        padding: const EdgeInsets.only(top: 6, bottom: 2),
+        child: Row(
+          children: [
+            _chevron(path, collapsed: true),
+            Flexible(
+              child: Text(
+                _titleFor(path),
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            if (tally.total > 0) ...[
+              const SizedBox(width: 6),
+              SpecReviewTallyBadge(tally: tally, path: path),
+            ],
+            if (hidden > 0) ...[
+              const SizedBox(width: 6),
+              Text(
+                '· $hidden filled hidden',
+                key: ValueKey('hidden:$path'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
   SpecDocumentController get _controller => widget.controller;
   SpecModel get _model => widget.model;
@@ -406,31 +760,37 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
         return ListView(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           children: [
-            _NodeHeader(
-              label: _titleFor(_rootSeg(root)),
-              sectionId: _rootSeg(root),
-              path: _rootSeg(root),
-              store: _store,
-              help: root.description,
-              diagnostics: _diagnosticsFor(_rootSeg(root)),
-              isHeading: true,
-              // The root is a fixed section: headline editing only in
-              // non-strict mode (YRD9 item 2/3).
-              headlineEditable: !_strict,
-              headlineValue: _controller.headline(_rootSeg(root)),
-              headlineDefault: _controller.effectiveDefaultHeadline(
-                _rootSeg(root),
+            KeyedSubtree(
+              key: _keyFor(_rootSeg(root)),
+              child: _NodeHeader(
+                label: _titleFor(_rootSeg(root)),
+                sectionId: _rootSeg(root),
+                path: _rootSeg(root),
+                store: _store,
+                help: root.description,
+                diagnostics: _diagnosticsFor(_rootSeg(root)),
+                isHeading: true,
+                // The root is a fixed section: headline editing only in
+                // non-strict mode (YRD9 item 2/3).
+                headlineEditable: !_strict,
+                headlineValue: _controller.headline(_rootSeg(root)),
+                headlineDefault: _controller.effectiveDefaultHeadline(
+                  _rootSeg(root),
+                ),
+                onHeadlineChanged: (v, before, caret) =>
+                    _controller.typeHeadline(
+                      _rootSeg(root),
+                      v,
+                      caretBefore: before,
+                      caret: caret,
+                    ),
+                headlineCaret: () => _controller.restoredCaretFor(
+                  _rootSeg(root),
+                  headline: true,
+                ),
+                document: _controller,
+                notPermitted: _notPermitted,
               ),
-              onHeadlineChanged: (v, before, caret) => _controller.typeHeadline(
-                _rootSeg(root),
-                v,
-                caretBefore: before,
-                caret: caret,
-              ),
-              headlineCaret: () =>
-                  _controller.restoredCaretFor(_rootSeg(root), headline: true),
-              document: _controller,
-              notPermitted: _notPermitted,
             ),
             if (cls != null)
               _classBody(cls, _rootSeg(root), {root.type})
@@ -488,20 +848,16 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   }
 
   Widget _expandedField(SpecField field, String path, Set<String> seenTypes) {
-    switch (field.kind) {
-      case SpecFieldKind.content:
-      case SpecFieldKind.scalar:
-        return _contentField(field, path);
-      case SpecFieldKind.enumValue:
-        return _enumField(field, path);
-      case SpecFieldKind.form:
-        return _formField(field, path);
-      case SpecFieldKind.list:
-        return _listField(field, path, seenTypes);
-      case SpecFieldKind.complex:
-      case SpecFieldKind.section:
-        return _complexField(field, path, seenTypes);
-    }
+    if (_controller.isCollapsed(path)) return _collapsedSection(path);
+    return _sectionFrame(path, switch (field.kind) {
+      SpecFieldKind.content ||
+      SpecFieldKind.scalar => _contentField(field, path),
+      SpecFieldKind.enumValue => _enumField(field, path),
+      SpecFieldKind.form => _formField(field, path),
+      SpecFieldKind.list => _listField(field, path, seenTypes),
+      SpecFieldKind.complex ||
+      SpecFieldKind.section => _complexField(field, path, seenTypes),
+    });
   }
 
   Widget _fieldHeader(SpecField field, String path) => _NodeHeader(
@@ -1637,6 +1993,48 @@ class _ValueFieldState extends State<_ValueField> {
           ),
         ),
         onChanged: (value) => widget.onTyped(value, _caretBeforeChange, _caret),
+      ),
+    );
+  }
+}
+
+/// The review-state badge of a section (`tom_specs_editor_specification.md`
+/// §23.2, D5): its open questions, comments, marks and conflicts.
+class SpecReviewTallyBadge extends StatelessWidget {
+  /// The badge of [tally] at [path].
+  const SpecReviewTallyBadge({
+    super.key,
+    required this.tally,
+    required this.path,
+  });
+
+  /// The counts.
+  final SpecReviewTally tally;
+
+  /// The section.
+  final String path;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final parts = [
+      if (tally.questions > 0) '❓${tally.questions}',
+      if (tally.comments > 0) '💬${tally.comments}',
+      if (tally.marks > 0) '±${tally.marks}',
+      if (tally.conflicts > 0) '⚖${tally.conflicts}',
+    ];
+    return Container(
+      key: ValueKey('review-badge:$path'),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        parts.join(' '),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onTertiaryContainer,
+        ),
       ),
     );
   }

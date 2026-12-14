@@ -70,7 +70,7 @@ class MdBrowserController extends ChangeNotifier {
     this.onLink,
     this.author,
     String Function()? clock,
-    this.readOnly = false,
+    bool readOnly = false,
     this.nextCommentNumber,
     this.reviewing = false,
     this.trackingMemory,
@@ -80,6 +80,7 @@ class MdBrowserController extends ChangeNotifier {
     MdBrowserTexts? texts,
   }) : loader = loader ?? store?.read,
        clock = clock ?? systemReviewTime,
+       _readOnly = readOnly,
        resolver = resolver ?? MdBrowserLinkResolver(),
        texts = texts ?? MdBrowserTexts(),
        _team = team,
@@ -109,9 +110,20 @@ class MdBrowserController extends ChangeNotifier {
   /// by default the system clock in its offset, as the MD Browser page.
   final String Function() clock;
 
-  /// Whether nothing may be typed into the document (answers, comments,
-  /// proposals): marks are still decided, as in the MD Browser page.
-  final bool readOnly;
+  bool _readOnly;
+
+  /// Whether nothing is typed into the document (answers, comments, edits);
+  /// marks are still decided.
+  bool get readOnly => _readOnly;
+
+  /// Switches [readOnly] (a host's read-only document, a reading view that
+  /// hides what a write would lose).
+  void setReadOnly(bool value) {
+    if (value == _readOnly) return;
+    _readOnly = value;
+    mdBrowserTrail('read only ${value ? 'on' : 'off'}');
+    notifyListeners();
+  }
 
   /// The TomSpecs runtime's next comment number of a SOM document (its
   /// comments are numbered document-wide), or null for plain Markdown.

@@ -685,6 +685,33 @@ class SpecDocumentController extends ChangeNotifier {
   /// empty and renders as a clickable chip.
   bool hasValuesUnder(String path) => document.hasValuesUnder(path);
 
+  /// The child sections of [path] that hold no value, each with its path and
+  /// its title, in model order: what a reading view shows as chips
+  /// (`tom_specs_editor_specification.md` §23.5). Empty for a path that is no
+  /// section or has no class.
+  List<(String, String)> emptyChildSections(String path) => [
+    for (final c in childSections(path))
+      if (!hasValuesUnder(c.$1)) c,
+  ];
+
+  /// The child sections of [path], each with its path and title, in model
+  /// order; empty for a path that is no section or has no class.
+  List<(String, String)> childSections(String path) {
+    if (!isModelLoaded) return const [];
+    final node = resolve(path);
+    // A section field carries its class by type only.
+    final cls = node?.cls ?? model.classNamed(node?.type);
+    if (cls == null) return const [];
+    return [
+      for (final f in cls.fields)
+        (
+          '$path/${_segOf(f)}',
+          headline('$path/${_segOf(f)}') ??
+              effectiveDefaultHeadline('$path/${_segOf(f)}'),
+        ),
+    ];
+  }
+
   /// The ordered item paths of the list at [listPath] (empty when none).
   List<String> listItems(String listPath) => document.listItems(listPath);
 
@@ -1315,6 +1342,47 @@ class SpecDocumentController extends ChangeNotifier {
     return MarkdownDocument(this).exportRoot(root);
   }
 
+  /// The last section a reveal asked the authoring tree to show
+  /// (`tom_specs_editor_specification.md` §23.4, DE10): the tree expands what
+  /// hides it, scrolls to it and emphasises it.
+  final revealRequests = ValueNotifier<SpecRevealRequest?>(null);
+  var _revealSerial = 0;
+
+  /// Asks the authoring tree to reveal the section at [path].
+  void requestReveal(String path) {
+    specsDocumentEditorTrail('reveal $path');
+    revealRequests.value = SpecRevealRequest(path, ++_revealSerial);
+  }
+
+  /// Runs [edit] on the document as one review step
+  /// (`tom_specs_editor_specification.md` §23.2): an answer, a comment, a mark
+  /// decision, a tracked change, a conflict decision — whatever
+  /// `SpecReviewAnnotations` writes. The step is undoable and recorded in the
+  /// change log at [sectionId] (the value's path); an edit that changes nothing
+  /// records nothing. Answers what [edit] answers; when it throws, the document
+  /// is left as it was.
+  T reviewEdit<T>(String sectionId, T Function(SpecDocument document) edit) {
+    final before = _beforeEdit();
+    final T result;
+    try {
+      result = edit(document);
+    } catch (_) {
+      document.restoreState(before);
+      rethrow;
+    }
+    _commit(
+      before,
+      () => SpecChange(
+        id: _nextEntryId(),
+        sectionId: sectionId,
+        kind: SpecChangeKind.review,
+        turnId: _turnIdForEdit(),
+        toolCallId: activeToolCallId,
+      ),
+    );
+    return result;
+  }
+
   /// Imports [text] as a **full overwrite** of the covered root scope
   /// (`tom_specs_editor_specification.md` §15.2, IO1): the parsed values
   /// replace everything under the imported root(s), applied as a single
@@ -1432,6 +1500,18 @@ class SpecDocumentController extends ChangeNotifier {
     notifyListeners();
   }
 
+  var _version = 0;
+
+  /// Counts every change of the controller (an edit, a load, a root switch):
+  /// a cheap key for what is computed from the document.
+  int get version => _version;
+
+  @override
+  void notifyListeners() {
+    _version++;
+    super.notifyListeners();
+  }
+
   @override
   void dispose() {
     _discardTyping();
@@ -1442,6 +1522,7 @@ class SpecDocumentController extends ChangeNotifier {
     strictValidation.dispose();
     _undo.dispose();
     changeLog.dispose();
+    revealRequests.dispose();
     super.dispose();
   }
 }
@@ -1490,4 +1571,25 @@ class _TypingTarget {
 
   @override
   int get hashCode => Object.hash(kind, path, field);
+}
+
+/// A request to reveal the section at [path]; [serial] tells two requests of
+/// one path apart.
+@immutable
+class SpecRevealRequest {
+  /// The request.
+  const SpecRevealRequest(this.path, this.serial);
+
+  /// The section to show.
+  final String path;
+
+  /// Its number.
+  final int serial;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SpecRevealRequest && other.serial == serial;
+
+  @override
+  int get hashCode => serial;
 }

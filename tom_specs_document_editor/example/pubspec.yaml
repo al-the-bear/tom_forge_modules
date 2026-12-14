@@ -14,6 +14,11 @@ dependencies:
     sdk: flutter
   tom_specs_document_editor:
     path: ..
+  # The MD Browser component's texts, installed for the reading view.
+  tom_md_browser_editor:
+    path: ../../tom_md_browser_editor
+  tom_core_kernel_base:
+    path: ../../../core/tom_core_kernel_base
 
 dev_dependencies:
   flutter_test:
@@ -22,3 +27,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # The assembled text resources (buildkit :tom-resources).
+    - assets/resources/

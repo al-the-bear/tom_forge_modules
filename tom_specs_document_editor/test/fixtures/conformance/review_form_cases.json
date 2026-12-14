@@ -1,0 +1,861 @@
+{
+  "description": "Review annotations in the YAML form behave exactly as in the Markdown rendition (SOM §11.9, §12; webwork D39 §14). Each case runs its ops once on the document read from the YAML form of `state` and once on the document read from its Markdown rendition; `expect` is the YAML side: the op results, the YAML form and the rendition of the result, and `sameAsMarkdown` (the Markdown side gave the same results and a rendition equal byte for byte). A team-round case builds each copy by applying its ops to the base in either form, merges the copies (the runtime's review merge, SOM §11.9.9; the demo model, date 2026-11-07, author alice) and compares the merged documents' renditions and the merge reports. The clock of every write is 2026-11-07T14:05+01:00.",
+  "cases": [
+    {
+      "name": "a question answered",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.",
+          "DEMO/MIX/tail": "Tail text."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob {++ Smith ++}",
+            "contact": "bob@example.com"
+          }
+        }
+      },
+      "ops": [
+        {
+          "op": "setAnswer",
+          "id": "BQ-90",
+          "answer": "(a) only the kiosks"
+        },
+        {
+          "op": "counts"
+        }
+      ],
+      "expect": {
+        "results": [
+          null,
+          {
+            "questions": 1,
+            "openQuestions": 0,
+            "answeredQuestions": 1,
+            "comments": 1,
+            "marks": 6
+          }
+        ],
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  DEMO Demo:\n    SUM summary: |2-\n      Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\n      A {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n      > ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n      > **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n      > - (a) kiosk only\n      > - (b) every device\n      >\n      > *Recommendation:* (a).\n      >\n      > **Answer (2026-11-07T14:05+01:00):** (a) only the kiosks\n\n      Last paragraph.\n    DET details:\n      owner: |2-\n        Bob {++ Smith ++}\n      contact: |2-\n        bob@example.com\n    MIX mixed:\n      tail: |2-\n        Tail text.\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer (2026-11-07T14:05+01:00):** (a) only the kiosks\n\nLast paragraph.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob {++ Smith ++} |\n| Contact | bob@example.com |\n\n## <!--[MIX]--> <a id=\"MIX\"></a> Mixed\n\n<!-- slot: tail -->\n\nTail text.\n\n",
+        "sameAsMarkdown": true
+      }
+    },
+    {
+      "name": "a comment added",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.",
+          "DEMO/MIX/tail": "Tail text."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob {++ Smith ++}",
+            "contact": "bob@example.com"
+          }
+        }
+      },
+      "ops": [
+        {
+          "op": "insertComment",
+          "path": "DEMO/SUM",
+          "afterParagraph": 0,
+          "text": "Why 15?",
+          "author": "Bea"
+        },
+        {
+          "op": "list"
+        }
+      ],
+      "expect": {
+        "results": [
+          "C-4",
+          [
+            {
+              "kind": "mark",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "substitution",
+              "text": "30",
+              "newText": "15",
+              "comment": null
+            },
+            {
+              "kind": "mark",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "insertion",
+              "text": "on kiosks",
+              "newText": null,
+              "comment": null,
+              "changedAt": "2026-11-03T08:02+01:00"
+            },
+            {
+              "kind": "mark",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "deletion",
+              "text": "very",
+              "newText": null,
+              "comment": null
+            },
+            {
+              "kind": "mark",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "highlight",
+              "text": "this",
+              "newText": null,
+              "comment": "unclear",
+              "changedAt": "2026-11-03T08:03+01:00"
+            },
+            {
+              "kind": "mark",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "comment",
+              "text": "",
+              "newText": null,
+              "comment": "a note"
+            },
+            {
+              "kind": "comment",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 3,
+              "id": "C-4",
+              "qualifiedId": null,
+              "author": "Bea",
+              "text": "Why 15?",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-07T14:05+01:00"
+            },
+            {
+              "kind": "comment",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 5,
+              "id": "C-3",
+              "qualifiedId": null,
+              "author": "Alexis",
+              "text": "Too long for kiosks.",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-01T09:30+01:00"
+            },
+            {
+              "kind": "question",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 7,
+              "id": "BQ-90",
+              "topic": "C-3 kiosk timeout",
+              "starred": false,
+              "combined": false,
+              "text": "kiosk devices only?\n- (a) kiosk only\n- (b) every device\n\n*Recommendation:* (a).",
+              "answer": "",
+              "open": true,
+              "options": [
+                {
+                  "letter": "a",
+                  "text": "kiosk only",
+                  "bold": false
+                },
+                {
+                  "letter": "b",
+                  "text": "every device",
+                  "bold": false
+                }
+              ],
+              "recommended": "a",
+              "answerLetter": null
+            },
+            {
+              "kind": "mark",
+              "path": "DEMO/DET",
+              "field": "owner",
+              "line": 0,
+              "markKind": "insertion",
+              "text": "Smith",
+              "newText": null,
+              "comment": null
+            }
+          ]
+        ],
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  DEMO Demo:\n    SUM summary: |2-\n      Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\n      A {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n      > ⬆️ **C-4** (Bea, 2026-11-07T14:05+01:00): Why 15?\n\n      > ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n      > **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n      > - (a) kiosk only\n      > - (b) every device\n      >\n      > *Recommendation:* (a).\n      >\n      > **Answer:**\n\n      Last paragraph.\n    DET details:\n      owner: |2-\n        Bob {++ Smith ++}\n      contact: |2-\n        bob@example.com\n    MIX mixed:\n      tail: |2-\n        Tail text.\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-4** (Bea, 2026-11-07T14:05+01:00): Why 15?\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob {++ Smith ++} |\n| Contact | bob@example.com |\n\n## <!--[MIX]--> <a id=\"MIX\"></a> Mixed\n\n<!-- slot: tail -->\n\nTail text.\n\n",
+        "sameAsMarkdown": true
+      }
+    },
+    {
+      "name": "an inline mark accepted",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.",
+          "DEMO/MIX/tail": "Tail text."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob {++ Smith ++}",
+            "contact": "bob@example.com"
+          }
+        }
+      },
+      "ops": [
+        {
+          "op": "applyMark",
+          "path": "DEMO/SUM",
+          "index": 0,
+          "accept": true
+        },
+        {
+          "op": "listMarks"
+        }
+      ],
+      "expect": {
+        "results": [
+          null,
+          [
+            {
+              "id": "M-1",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "insertion",
+              "oldText": "",
+              "newText": "on kiosks",
+              "comment": null,
+              "markup": "{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}",
+              "context": "Sessions expire after 15 minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-03T08:02+01:00"
+            },
+            {
+              "id": "M-2",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "deletion",
+              "oldText": "very",
+              "newText": "",
+              "comment": null,
+              "markup": "{-- very --}",
+              "context": "Sessions expire after 15 minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            },
+            {
+              "id": "M-3",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "highlight",
+              "oldText": "this",
+              "newText": "this",
+              "comment": "unclear",
+              "markup": "{== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00}",
+              "context": "Sessions expire after 15 minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-03T08:03+01:00"
+            },
+            {
+              "id": "M-4",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "comment",
+              "oldText": "",
+              "newText": "",
+              "comment": "a note",
+              "markup": "{>> a note <<}",
+              "context": "Sessions expire after 15 minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            },
+            {
+              "id": "M-5",
+              "path": "DEMO/DET",
+              "field": "owner",
+              "line": 0,
+              "markKind": "insertion",
+              "oldText": "",
+              "newText": "Smith",
+              "comment": null,
+              "markup": "{++ Smith ++}",
+              "context": "Bob {++ Smith ++}"
+            }
+          ]
+        ],
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  DEMO Demo:\n    SUM summary: |2-\n      Sessions expire after 15 minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\n      A {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n      > ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n      > **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n      > - (a) kiosk only\n      > - (b) every device\n      >\n      > *Recommendation:* (a).\n      >\n      > **Answer:**\n\n      Last paragraph.\n    DET details:\n      owner: |2-\n        Bob {++ Smith ++}\n      contact: |2-\n        bob@example.com\n    MIX mixed:\n      tail: |2-\n        Tail text.\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSessions expire after 15 minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob {++ Smith ++} |\n| Contact | bob@example.com |\n\n## <!--[MIX]--> <a id=\"MIX\"></a> Mixed\n\n<!-- slot: tail -->\n\nTail text.\n\n",
+        "sameAsMarkdown": true
+      }
+    },
+    {
+      "name": "an inline mark rejected",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.",
+          "DEMO/MIX/tail": "Tail text."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob {++ Smith ++}",
+            "contact": "bob@example.com"
+          }
+        }
+      },
+      "ops": [
+        {
+          "op": "applyMark",
+          "path": "DEMO/SUM",
+          "index": 2,
+          "accept": false
+        },
+        {
+          "op": "listMarks"
+        }
+      ],
+      "expect": {
+        "results": [
+          null,
+          [
+            {
+              "id": "M-1",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "substitution",
+              "oldText": "30",
+              "newText": "15",
+              "comment": null,
+              "markup": "{~~ 30 ~> 15 ~~}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA very long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            },
+            {
+              "id": "M-2",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "insertion",
+              "oldText": "",
+              "newText": "on kiosks",
+              "comment": null,
+              "markup": "{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA very long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-03T08:02+01:00"
+            },
+            {
+              "id": "M-3",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "highlight",
+              "oldText": "this",
+              "newText": "this",
+              "comment": "unclear",
+              "markup": "{== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA very long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-03T08:03+01:00"
+            },
+            {
+              "id": "M-4",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "comment",
+              "oldText": "",
+              "newText": "",
+              "comment": "a note",
+              "markup": "{>> a note <<}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA very long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            },
+            {
+              "id": "M-5",
+              "path": "DEMO/DET",
+              "field": "owner",
+              "line": 0,
+              "markKind": "insertion",
+              "oldText": "",
+              "newText": "Smith",
+              "comment": null,
+              "markup": "{++ Smith ++}",
+              "context": "Bob {++ Smith ++}"
+            }
+          ]
+        ],
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  DEMO Demo:\n    SUM summary: |2-\n      Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\n      A very long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n      > ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n      > **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n      > - (a) kiosk only\n      > - (b) every device\n      >\n      > *Recommendation:* (a).\n      >\n      > **Answer:**\n\n      Last paragraph.\n    DET details:\n      owner: |2-\n        Bob {++ Smith ++}\n      contact: |2-\n        bob@example.com\n    MIX mixed:\n      tail: |2-\n        Tail text.\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA very long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob {++ Smith ++} |\n| Contact | bob@example.com |\n\n## <!--[MIX]--> <a id=\"MIX\"></a> Mixed\n\n<!-- slot: tail -->\n\nTail text.\n\n",
+        "sameAsMarkdown": true
+      }
+    },
+    {
+      "name": "a mark in a form field accepted",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.",
+          "DEMO/MIX/tail": "Tail text."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob {++ Smith ++}",
+            "contact": "bob@example.com"
+          }
+        }
+      },
+      "ops": [
+        {
+          "op": "applyMark",
+          "path": "DEMO/DET",
+          "field": "owner",
+          "index": 0,
+          "accept": true
+        }
+      ],
+      "expect": {
+        "results": [
+          null
+        ],
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  DEMO Demo:\n    SUM summary: |2-\n      Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\n      A {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n      > ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n      > **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n      > - (a) kiosk only\n      > - (b) every device\n      >\n      > *Recommendation:* (a).\n      >\n      > **Answer:**\n\n      Last paragraph.\n    DET details:\n      owner: |2-\n        Bob Smith\n      contact: |2-\n        bob@example.com\n    MIX mixed:\n      tail: |2-\n        Tail text.\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob Smith |\n| Contact | bob@example.com |\n\n## <!--[MIX]--> <a id=\"MIX\"></a> Mixed\n\n<!-- slot: tail -->\n\nTail text.\n\n",
+        "sameAsMarkdown": true
+      }
+    },
+    {
+      "name": "a commented highlight with its attribution token",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.",
+          "DEMO/MIX/tail": "Tail text."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob {++ Smith ++}",
+            "contact": "bob@example.com"
+          }
+        }
+      },
+      "ops": [
+        {
+          "op": "listMarks",
+          "path": "DEMO/SUM"
+        },
+        {
+          "op": "applyMark",
+          "path": "DEMO/SUM",
+          "index": 3,
+          "accept": true
+        },
+        {
+          "op": "listMarks",
+          "path": "DEMO/SUM"
+        }
+      ],
+      "expect": {
+        "results": [
+          [
+            {
+              "id": "M-1",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "substitution",
+              "oldText": "30",
+              "newText": "15",
+              "comment": null,
+              "markup": "{~~ 30 ~> 15 ~~}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            },
+            {
+              "id": "M-2",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "insertion",
+              "oldText": "",
+              "newText": "on kiosks",
+              "comment": null,
+              "markup": "{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-03T08:02+01:00"
+            },
+            {
+              "id": "M-3",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "deletion",
+              "oldText": "very",
+              "newText": "",
+              "comment": null,
+              "markup": "{-- very --}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            },
+            {
+              "id": "M-4",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "highlight",
+              "oldText": "this",
+              "newText": "this",
+              "comment": "unclear",
+              "markup": "{== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-03T08:03+01:00"
+            },
+            {
+              "id": "M-5",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "comment",
+              "oldText": "",
+              "newText": "",
+              "comment": "a note",
+              "markup": "{>> a note <<}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            }
+          ],
+          null,
+          [
+            {
+              "id": "M-1",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "substitution",
+              "oldText": "30",
+              "newText": "15",
+              "comment": null,
+              "markup": "{~~ 30 ~> 15 ~~}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, this and {>> a note <<} too."
+            },
+            {
+              "id": "M-2",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "insertion",
+              "oldText": "",
+              "newText": "on kiosks",
+              "comment": null,
+              "markup": "{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, this and {>> a note <<} too.",
+              "changedAt": "2026-11-03T08:02+01:00"
+            },
+            {
+              "id": "M-3",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "deletion",
+              "oldText": "very",
+              "newText": "",
+              "comment": null,
+              "markup": "{-- very --}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, this and {>> a note <<} too."
+            },
+            {
+              "id": "M-4",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "comment",
+              "oldText": "",
+              "newText": "",
+              "comment": "a note",
+              "markup": "{>> a note <<}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, this and {>> a note <<} too."
+            }
+          ]
+        ],
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  DEMO Demo:\n    SUM summary: |2-\n      Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\n      A {-- very --} long line, this and {>> a note <<} too.\n\n      > ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n      > **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n      > - (a) kiosk only\n      > - (b) every device\n      >\n      > *Recommendation:* (a).\n      >\n      > **Answer:**\n\n      Last paragraph.\n    DET details:\n      owner: |2-\n        Bob {++ Smith ++}\n      contact: |2-\n        bob@example.com\n    MIX mixed:\n      tail: |2-\n        Tail text.\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, this and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob {++ Smith ++} |\n| Contact | bob@example.com |\n\n## <!--[MIX]--> <a id=\"MIX\"></a> Mixed\n\n<!-- slot: tail -->\n\nTail text.\n\n",
+        "sameAsMarkdown": true
+      }
+    },
+    {
+      "name": "a tracked change written with setMarked",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.",
+          "DEMO/MIX/tail": "Tail text."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob {++ Smith ++}",
+            "contact": "bob@example.com"
+          }
+        }
+      },
+      "ops": [
+        {
+          "op": "setMarked",
+          "path": "DEMO/MIX/tail",
+          "text": "Tail text, shortened.",
+          "author": "carol"
+        },
+        {
+          "op": "setMarked",
+          "path": "DEMO/DET",
+          "field": "contact",
+          "text": "bob.smith@example.com",
+          "author": "carol"
+        },
+        {
+          "op": "listMarks"
+        }
+      ],
+      "expect": {
+        "results": [
+          {
+            "text": "Tail {~~ text. ~> text, shortened. ~~}{@carol 2026-11-07T14:05+01:00}",
+            "exact": true
+          },
+          {
+            "text": "{~~ bob@example.com ~> bob.smith@example.com ~~}{@carol 2026-11-07T14:05+01:00}",
+            "exact": true
+          },
+          [
+            {
+              "id": "M-1",
+              "path": "DEMO/MIX/tail",
+              "field": null,
+              "line": 0,
+              "markKind": "substitution",
+              "oldText": "text.",
+              "newText": "text, shortened.",
+              "comment": null,
+              "markup": "{~~ text. ~> text, shortened. ~~}{@carol 2026-11-07T14:05+01:00}",
+              "context": "Tail {~~ text. ~> text, shortened. ~~}{@carol 2026-11-07T14:05+01:00}",
+              "changedAt": "2026-11-07T14:05+01:00"
+            },
+            {
+              "id": "M-2",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "substitution",
+              "oldText": "30",
+              "newText": "15",
+              "comment": null,
+              "markup": "{~~ 30 ~> 15 ~~}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            },
+            {
+              "id": "M-3",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 0,
+              "markKind": "insertion",
+              "oldText": "",
+              "newText": "on kiosks",
+              "comment": null,
+              "markup": "{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-03T08:02+01:00"
+            },
+            {
+              "id": "M-4",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "deletion",
+              "oldText": "very",
+              "newText": "",
+              "comment": null,
+              "markup": "{-- very --}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            },
+            {
+              "id": "M-5",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "highlight",
+              "oldText": "this",
+              "newText": "this",
+              "comment": "unclear",
+              "markup": "{== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.",
+              "changedAt": "2026-11-03T08:03+01:00"
+            },
+            {
+              "id": "M-6",
+              "path": "DEMO/SUM",
+              "field": null,
+              "line": 1,
+              "markKind": "comment",
+              "oldText": "",
+              "newText": "",
+              "comment": "a note",
+              "markup": "{>> a note <<}",
+              "context": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too."
+            },
+            {
+              "id": "M-7",
+              "path": "DEMO/DET",
+              "field": "contact",
+              "line": 0,
+              "markKind": "substitution",
+              "oldText": "bob@example.com",
+              "newText": "bob.smith@example.com",
+              "comment": null,
+              "markup": "{~~ bob@example.com ~> bob.smith@example.com ~~}{@carol 2026-11-07T14:05+01:00}",
+              "context": "{~~ bob@example.com ~> bob.smith@example.com ~~}{@carol 2026-11-07T14:05+01:00}",
+              "changedAt": "2026-11-07T14:05+01:00"
+            },
+            {
+              "id": "M-8",
+              "path": "DEMO/DET",
+              "field": "owner",
+              "line": 0,
+              "markKind": "insertion",
+              "oldText": "",
+              "newText": "Smith",
+              "comment": null,
+              "markup": "{++ Smith ++}",
+              "context": "Bob {++ Smith ++}"
+            }
+          ]
+        ],
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  DEMO Demo:\n    SUM summary: |2-\n      Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\n      A {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n      > ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n      > **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n      > - (a) kiosk only\n      > - (b) every device\n      >\n      > *Recommendation:* (a).\n      >\n      > **Answer:**\n\n      Last paragraph.\n    DET details:\n      owner: |2-\n        Bob {++ Smith ++}\n      contact: |2-\n        {~~ bob@example.com ~> bob.smith@example.com ~~}{@carol 2026-11-07T14:05+01:00}\n    MIX mixed:\n      tail: |2-\n        Tail {~~ text. ~> text, shortened. ~~}{@carol 2026-11-07T14:05+01:00}\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob {++ Smith ++} |\n| Contact | {~~ bob@example.com ~> bob.smith@example.com ~~}{@carol 2026-11-07T14:05+01:00} |\n\n## <!--[MIX]--> <a id=\"MIX\"></a> Mixed\n\n<!-- slot: tail -->\n\nTail {~~ text. ~> text, shortened. ~~}{@carol 2026-11-07T14:05+01:00}\n\n",
+        "sameAsMarkdown": true
+      }
+    },
+    {
+      "name": "a team round of two members and a guest",
+      "state": {
+        "content": {
+          "DEMO/SUM": "Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer:**\n\nLast paragraph.",
+          "DEMO/MIX/tail": "Tail text."
+        },
+        "forms": {
+          "DEMO/DET": {
+            "owner": "Bob {++ Smith ++}",
+            "contact": "bob@example.com"
+          }
+        }
+      },
+      "team": [
+        {
+          "memberId": "alice",
+          "displayName": "Alice",
+          "role": "owner"
+        },
+        {
+          "memberId": "bob",
+          "displayName": "Bob",
+          "role": "reviewer"
+        }
+      ],
+      "copies": [
+        {
+          "memberId": "alice",
+          "displayName": "Alice",
+          "role": "owner",
+          "ops": [
+            {
+              "op": "setContent",
+              "path": "DEMO/MIX/tail",
+              "text": "Tail text, shortened."
+            },
+            {
+              "op": "setAnswer",
+              "id": "BQ-90",
+              "answer": "(a)"
+            }
+          ]
+        },
+        {
+          "memberId": "bob",
+          "displayName": "Bob",
+          "role": "reviewer",
+          "ops": [
+            {
+              "op": "setAnswer",
+              "id": "BQ-90",
+              "answer": "(b)"
+            },
+            {
+              "op": "insertComment",
+              "path": "DEMO/SUM",
+              "afterParagraph": 0,
+              "text": "Kiosks need longer.",
+              "author": "Bob"
+            }
+          ]
+        },
+        {
+          "memberId": "gus",
+          "displayName": "Gus",
+          "role": "guest reviewer",
+          "ops": [
+            {
+              "op": "setFormField",
+              "path": "DEMO/DET",
+              "field": "contact",
+              "text": "b.smith@example.com"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "yaml": "# TomSpecs document (*.tomspecs.yaml). Hierarchical format v2.\nversion: 2\nmodelVersion: \"1.0\"\ndocument:\n  DEMO Demo:\n    SUM summary: |2-\n      Sessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\n      A {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n      > ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n      > **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n      > - (a) kiosk only\n      > - (b) every device\n      >\n      > *Recommendation:* (a).\n      >\n      > **Answer (alice, 2026-11-07T14:05+01:00):** (a)\n      > **Answer (bob, 2026-11-07T14:05+01:00):** (b)\n      >\n      > **Answer:**\n\n      > ⬆️ **C-4** (Bob, 2026-11-07T14:05+01:00): Kiosks need longer.\n\n      Last paragraph.\n    DET details:\n      owner: |2-\n        Bob {++ Smith ++}\n      contact: |2-\n        {~~ bob@example.com ~> b.smith@example.com ~~}{@gus}\n    MIX mixed:\n      tail: |2-\n        Tail {~~ text. ~> text, shortened. ~~}{@alice}\n",
+        "rendition": "<!-- docspec: demo-document/1.0 -->\n# <!--[DEMO]--> <a id=\"DEMO\"></a> Demo Document\n\n## <!--[SUM]--> <a id=\"SUM\"></a> Summary\n\nSessions expire after {~~ 30 ~> 15 ~~} minutes of inactivity{++ on kiosks ++}{@alice 2026-11-03T08:02+01:00}.\nA {-- very --} long line, {== this ==}{>> unclear <<}{@bob 2026-11-03T08:03+01:00} and {>> a note <<} too.\n\n> ⬆️ **C-3** (Alexis, 2026-11-01T09:30+01:00): Too long for kiosks.\n\n> **❓ BQ-90 — C-3 kiosk timeout:** kiosk devices only?\n> - (a) kiosk only\n> - (b) every device\n>\n> *Recommendation:* (a).\n>\n> **Answer (alice, 2026-11-07T14:05+01:00):** (a)\n> **Answer (bob, 2026-11-07T14:05+01:00):** (b)\n>\n> **Answer:**\n\n> ⬆️ **C-4** (Bob, 2026-11-07T14:05+01:00): Kiosks need longer.\n\nLast paragraph.\n\n## <!--[DET]--> <a id=\"DET\"></a> Details\n\n| TomSpecField | Value |\n| --- | --- |\n| Owner | Bob {++ Smith ++} |\n| Contact | {~~ bob@example.com ~> b.smith@example.com ~~}{@gus} |\n\n## <!--[MIX]--> <a id=\"MIX\"></a> Mixed\n\n<!-- slot: tail -->\n\nTail {~~ text. ~> text, shortened. ~~}{@alice}\n\n",
+        "report": {
+          "reviewers": [
+            {
+              "memberId": "alice",
+              "displayName": "Alice",
+              "role": "owner",
+              "guest": false
+            },
+            {
+              "memberId": "bob",
+              "displayName": "Bob",
+              "role": "reviewer",
+              "guest": false
+            },
+            {
+              "memberId": "gus",
+              "displayName": "Gus",
+              "role": "guest reviewer",
+              "guest": true
+            }
+          ],
+          "conflicts": [],
+          "votes": [],
+          "unanimous": [],
+          "answers": [
+            {
+              "questionId": "BQ-90",
+              "members": [
+                "alice",
+                "bob"
+              ]
+            }
+          ],
+          "comments": [
+            {
+              "id": "C-4",
+              "author": "Bob",
+              "path": "DEMO/SUM",
+              "field": null
+            }
+          ],
+          "additions": [],
+          "guestQuestions": [
+            {
+              "id": "RQ-1",
+              "memberId": "gus",
+              "path": null
+            }
+          ],
+          "revision": null
+        },
+        "sameAsMarkdown": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,1170 @@
+{
+  "metaSchemaVersion": 1,
+  "modelVersion": 1,
+  "modelVersionLabel": "demo-1.0",
+  "generatedAt": "2026-07-20T08:00:00.000000Z",
+  "classCount": 20,
+  "rootCount": 2,
+  "roots": [
+    {
+      "type": "Demo",
+      "title": "Demo Document",
+      "sectionId": "DEMO",
+      "description": "A compact conformance fixture. SYNTHETIC codec-exerciser covering the full field-kind matrix (incl. an int scalar, id-less content leaves, and a dual-content class) — NOT a tom_specs_model convention reference."
+    },
+    {
+      "type": "Sidecar",
+      "title": "Sidecar Document",
+      "sectionId": "SIDE",
+      "description": "A second root reaching no registry — the fixture's cross-document reference scope (csrf3)."
+    }
+  ],
+  "classes": {
+    "Demo": {
+      "name": "Demo",
+      "sectionId": "DEMO",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Demo Document"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DEMO"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.form",
+              "CodeSpecPart.viewState"
+            ],
+            "note": "the demo capture screen and its view state"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "kind": "content",
+          "sectionId": "TTL",
+          "contentType": "text",
+          "headline": "Document Title"
+        },
+        {
+          "name": "summary",
+          "kind": "content",
+          "sectionId": "SUM",
+          "contentType": "markdown",
+          "headline": "Summary"
+        },
+        {
+          "name": "priority",
+          "kind": "enum",
+          "sectionId": "PRI",
+          "enumType": "Priority",
+          "enumValues": [
+            "low",
+            "high"
+          ],
+          "annotations": [
+            {
+              "name": "CodeSpecKind",
+              "arguments": {
+                "kinds": [
+                  "CodeSpecPart.navigation"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "count",
+          "kind": "scalar",
+          "sectionId": "CNT",
+          "type": "int",
+          "doc": "How many items are tracked."
+        },
+        {
+          "name": "ratio",
+          "kind": "scalar",
+          "sectionId": "RTO",
+          "type": "double"
+        },
+        {
+          "name": "score",
+          "kind": "scalar",
+          "sectionId": "SCR",
+          "type": "num"
+        },
+        {
+          "name": "details",
+          "kind": "form",
+          "sectionId": "DET",
+          "formFields": [
+            {
+              "name": "owner",
+              "label": "Owner",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "contact",
+              "label": "Contact",
+              "type": "String"
+            },
+            {
+              "name": "estimate",
+              "label": "Estimate",
+              "type": "int"
+            },
+            {
+              "name": "weight",
+              "label": "Weight",
+              "type": "double"
+            },
+            {
+              "name": "tally",
+              "label": "Tally",
+              "type": "num"
+            },
+            {
+              "name": "active",
+              "label": "Active",
+              "type": "bool"
+            },
+            {
+              "name": "priority",
+              "label": "Priority",
+              "type": "Priority",
+              "enumValues": [
+                "low",
+                "high"
+              ]
+            },
+            {
+              "name": "pattern",
+              "label": "Pattern",
+              "type": "String",
+              "code": true
+            }
+          ]
+        },
+        {
+          "name": "items",
+          "kind": "list",
+          "elementType": "Item",
+          "elementIsComplex": true,
+          "min": 2,
+          "annotations": [
+            {
+              "name": "Min",
+              "arguments": {
+                "value": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "refs",
+          "kind": "list",
+          "sectionId": "REF-LST",
+          "sectionIdPattern": "REF-xxx",
+          "elementType": "String",
+          "elementIsComplex": false
+        },
+        {
+          "name": "cards",
+          "kind": "list",
+          "sectionId": "CARD-LST",
+          "sectionIdPattern": "CARD-xxx",
+          "elementType": "Card",
+          "elementIsComplex": true
+        },
+        {
+          "name": "meta",
+          "kind": "complex",
+          "sectionId": "META",
+          "type": "Meta"
+        },
+        {
+          "name": "control",
+          "kind": "complex",
+          "type": "Control"
+        },
+        {
+          "name": "notes",
+          "kind": "section",
+          "type": "Notes"
+        },
+        {
+          "name": "mixed",
+          "kind": "section",
+          "type": "Mixed",
+          "sectionId": "MIX"
+        },
+        {
+          "name": "registry",
+          "kind": "complex",
+          "sectionId": "REG",
+          "type": "Registry"
+        },
+        {
+          "name": "deliverables",
+          "kind": "list",
+          "sectionId": "DLV-LST",
+          "sectionIdPattern": "DLV-xxx",
+          "elementType": "Deliverable",
+          "elementIsComplex": true
+        }
+      ]
+    },
+    "Registry": {
+      "name": "Registry",
+      "sectionId": "REG",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "REG"
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.container"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "entries",
+          "kind": "list",
+          "sectionId": "RGE-LST",
+          "sectionIdPattern": "RGE-xxx",
+          "elementType": "RegistryEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "requirements",
+          "kind": "list",
+          "sectionId": "RQE-LST",
+          "sectionIdPattern": "RQE-xxx",
+          "elementType": "RequiredEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "links",
+          "kind": "list",
+          "sectionId": "RGL-LST",
+          "sectionIdPattern": "RGL-xxx",
+          "elementType": "RegistryLink",
+          "elementIsComplex": true
+        },
+        {
+          "name": "archived",
+          "kind": "list",
+          "sectionId": "RGA-LST",
+          "sectionIdPattern": "RGA-xxx",
+          "elementType": "RegistryEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "choice",
+          "kind": "complex",
+          "sectionId": "CHO",
+          "type": "Choice"
+        },
+        {
+          "name": "refs",
+          "kind": "list",
+          "sectionId": "RGR-LST",
+          "sectionIdPattern": "RGR-xxx",
+          "elementType": "RegistryRef",
+          "elementIsComplex": true
+        }
+      ]
+    },
+    "RegistryEntry": {
+      "name": "RegistryEntry",
+      "sectionId": "RGE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RGE"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.dataAccess"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "details",
+          "kind": "form",
+          "sectionId": "RGE-DET",
+          "formFields": [
+            {
+              "name": "code",
+              "label": "Code",
+              "type": "String"
+            },
+            {
+              "name": "label",
+              "label": "Label",
+              "type": "String"
+            },
+            {
+              "name": "level",
+              "label": "Level",
+              "type": "Level",
+              "enumValues": [
+                "low",
+                "mid",
+                "high"
+              ]
+            },
+            {
+              "name": "factor",
+              "label": "Factor",
+              "type": "double"
+            },
+            {
+              "name": "decided",
+              "label": "Decided",
+              "type": "DecisionState",
+              "enumValues": [
+                "yes",
+                "no",
+                "depends",
+                "undecided"
+              ]
+            },
+            {
+              "name": "score",
+              "label": "Score",
+              "type": "double",
+              "productOf": [
+                "level",
+                "factor",
+                "RGE-EXT.boost"
+              ]
+            },
+            {
+              "name": "rank",
+              "label": "Rank",
+              "type": "int",
+              "rankOf": "score"
+            },
+            {
+              "name": "noteCount",
+              "label": "Note Count",
+              "type": "int",
+              "countOf": [
+                "./RGN"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "extra",
+          "kind": "form",
+          "sectionId": "RGE-EXT",
+          "formFields": [
+            {
+              "name": "boost",
+              "label": "Boost",
+              "type": "int"
+            }
+          ]
+        },
+        {
+          "name": "summary",
+          "kind": "section",
+          "type": "EntrySummary",
+          "sectionId": "RGS"
+        },
+        {
+          "name": "notes",
+          "kind": "list",
+          "sectionId": "RGN-LST",
+          "sectionIdPattern": "RGN-xxx",
+          "elementType": "EntryNote",
+          "elementIsComplex": true
+        }
+      ]
+    },
+    "RequiredEntry": {
+      "name": "RequiredEntry",
+      "sectionId": "RQE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RQE"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.dataAccess"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "label",
+              "label": "Label",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "remark",
+              "label": "Remark",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "details",
+          "kind": "form",
+          "sectionId": "RQE-DET",
+          "formFields": [
+            {
+              "name": "title",
+              "label": "Title",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "note",
+              "label": "Note",
+              "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    "EntrySummary": {
+      "name": "EntrySummary",
+      "sectionId": "RGS",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RGS"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.dataAccess"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "noteTotal",
+              "label": "Note Total",
+              "type": "int",
+              "countOf": [
+                "../RGN"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "EntryNote": {
+      "name": "EntryNote",
+      "sectionId": "RGN",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RGN"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.dataAccess"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "details",
+          "kind": "form",
+          "sectionId": "RGN-DET",
+          "formFields": [
+            {
+              "name": "text",
+              "label": "Text",
+              "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    "RegistryLink": {
+      "name": "RegistryLink",
+      "sectionId": "RGL",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RGL"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.dataAccess"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "details",
+          "kind": "form",
+          "sectionId": "RGL-DET",
+          "formFields": [
+            {
+              "name": "entryCode",
+              "label": "Entry Code",
+              "type": "String",
+              "refersTo": [
+                "RGE.code"
+              ]
+            },
+            {
+              "name": "entryId",
+              "label": "Entry Id",
+              "type": "String",
+              "refersTo": [
+                "RGE.@sectionId"
+              ]
+            },
+            {
+              "name": "anyRefs",
+              "label": "Any Refs",
+              "type": "String",
+              "refersTo": [
+                "RGE.code",
+                "RGE.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "crossRefs",
+              "label": "Cross Refs",
+              "type": "String",
+              "refersTo": [
+                "RGE.@sectionId",
+                "RGL.@sectionId"
+              ],
+              "multiple": true
+            },
+            {
+              "name": "entryCount",
+              "label": "Entry Count",
+              "type": "int",
+              "countOf": [
+                "RGE"
+              ]
+            },
+            {
+              "name": "alphaCount",
+              "label": "Alpha Count",
+              "type": "int",
+              "countOf": [
+                "RGE.code=ALPHA"
+              ]
+            },
+            {
+              "name": "eitherCount",
+              "label": "Either Count",
+              "type": "int",
+              "countOf": [
+                "RGE.code=ALPHA|BETA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Choice": {
+      "name": "Choice",
+      "sectionId": "CHO",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "CHO"
+          }
+        },
+        {
+          "name": "OneOf",
+          "arguments": {
+            "discriminator": "kind"
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.container"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "selector",
+          "kind": "form",
+          "sectionId": "CHO-SEL",
+          "formFields": [
+            {
+              "name": "kind",
+              "label": "Kind",
+              "type": "ChoiceKind",
+              "enumValues": [
+                "alpha",
+                "beta"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "alphaPart",
+          "kind": "complex",
+          "sectionId": "CHO-ALP",
+          "type": "ChoicePart",
+          "annotations": [
+            {
+              "name": "Case",
+              "arguments": {
+                "value": "ChoiceKind.alpha"
+              }
+            }
+          ]
+        },
+        {
+          "name": "alphaExtra",
+          "kind": "complex",
+          "sectionId": "CHO-AL2",
+          "type": "ChoicePart",
+          "annotations": [
+            {
+              "name": "Case",
+              "arguments": {
+                "value": "ChoiceKind.alpha"
+              }
+            }
+          ]
+        },
+        {
+          "name": "betaPart",
+          "kind": "complex",
+          "sectionId": "CHO-BET",
+          "type": "ChoicePart",
+          "annotations": [
+            {
+              "name": "Case",
+              "arguments": {
+                "value": "ChoiceKind.beta"
+              }
+            }
+          ]
+        },
+        {
+          "name": "commonPart",
+          "kind": "complex",
+          "sectionId": "CHO-COM",
+          "type": "ChoicePart"
+        }
+      ]
+    },
+    "ChoicePart": {
+      "name": "ChoicePart",
+      "annotations": [
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.text"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "note",
+          "kind": "content"
+        }
+      ]
+    },
+    "Sidecar": {
+      "name": "Sidecar",
+      "sectionId": "SIDE",
+      "annotations": [
+        {
+          "name": "Document",
+          "arguments": {
+            "title": "Sidecar Document"
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "SIDE"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "details",
+          "kind": "form",
+          "sectionId": "SIDE-DET",
+          "formFields": [
+            {
+              "name": "entryCode",
+              "label": "Entry Code",
+              "type": "String",
+              "refersTo": [
+                "RGE.code"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Control": {
+      "name": "Control",
+      "sectionId": "CTRL",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "CTRL"
+          }
+        },
+        {
+          "name": "FollowUpKind",
+          "arguments": {
+            "processes": [
+              "FollowUpProcess.doc"
+            ],
+            "note": "delivered as operator documentation, not as code"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "summary",
+          "kind": "content",
+          "sectionId": "CTRL-SUM"
+        },
+        {
+          "name": "owner",
+          "kind": "content"
+        }
+      ]
+    },
+    "Notes": {
+      "name": "Notes",
+      "sectionId": "NOTE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "NOTE"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.text"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "body",
+          "kind": "content",
+          "sectionId": "NOTE-BDY"
+        },
+        {
+          "name": "remarks",
+          "kind": "section",
+          "contentType": "text",
+          "sectionType": "TextSection"
+        }
+      ]
+    },
+    "Mixed": {
+      "name": "Mixed",
+      "annotations": [
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.text"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "lead",
+              "label": "Lead",
+              "type": "String"
+            },
+            {
+              "name": "risk",
+              "label": "Risk",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "narrative",
+          "kind": "content"
+        },
+        {
+          "name": "tail",
+          "kind": "content"
+        },
+        {
+          "name": "alt",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "lead",
+              "label": "Lead",
+              "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    "Item": {
+      "name": "Item",
+      "headline": "Task",
+      "annotations": [
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.form"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "label",
+          "kind": "content"
+        },
+        {
+          "name": "status",
+          "kind": "enum",
+          "sectionId": "STS",
+          "enumType": "Status",
+          "enumValues": [
+            "open",
+            "done"
+          ]
+        }
+      ]
+    },
+    "Card": {
+      "name": "Card",
+      "mapsTo": "CS00-CARD",
+      "detailedIn": "BP00-CARDS",
+      "doc": "A card entry.",
+      "annotations": [
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.viewState"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "note",
+              "label": "Note",
+              "type": "String"
+            },
+            {
+              "name": "selector",
+              "label": "Selector",
+              "type": "String",
+              "code": true
+            }
+          ]
+        }
+      ]
+    },
+    "Deliverable": {
+      "name": "Deliverable",
+      "sectionId": "DLV",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DLV"
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.generation"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "unitId",
+              "label": "Unit Id",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "kind",
+              "label": "Kind",
+              "type": "DeliverableKind",
+              "enumValues": [
+                "client",
+                "server",
+                "shared",
+                "other"
+              ]
+            },
+            {
+              "name": "deploymentTarget",
+              "label": "Deployment Target",
+              "type": "String"
+            },
+            {
+              "name": "component",
+              "label": "Component",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "routes",
+          "kind": "list",
+          "sectionId": "DLR-LST",
+          "sectionIdPattern": "DLR-xxx",
+          "elementType": "DeliverableRoute",
+          "elementIsComplex": true
+        },
+        {
+          "name": "emitters",
+          "kind": "list",
+          "sectionId": "DLE-LST",
+          "sectionIdPattern": "DLE-xxx",
+          "elementType": "DeliverableEmitter",
+          "elementIsComplex": true
+        }
+      ]
+    },
+    "DeliverableEmitter": {
+      "name": "DeliverableEmitter",
+      "sectionId": "DLE",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DLE"
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.generation"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "emitter",
+              "label": "Emitter",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "note",
+              "label": "Note",
+              "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    "DeliverableRoute": {
+      "name": "DeliverableRoute",
+      "sectionId": "DLR",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "DLR"
+          }
+        },
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.generation"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "formFields": [
+            {
+              "name": "area",
+              "label": "Area",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "mapping",
+              "label": "Mapping",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "note",
+              "label": "Note",
+              "type": "String"
+            }
+          ]
+        }
+      ]
+    },
+    "Meta": {
+      "name": "Meta",
+      "annotations": [
+        {
+          "name": "NoArtifact",
+          "arguments": {
+            "reason": "NoArtifactReason.overview"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "owner",
+          "kind": "content",
+          "sectionId": "OWNR"
+        },
+        {
+          "name": "tags",
+          "kind": "list",
+          "elementType": "String",
+          "elementIsComplex": false
+        }
+      ]
+    },
+    "RegistryRef": {
+      "name": "RegistryRef",
+      "sectionId": "RGR",
+      "annotations": [
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RGR"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.dataAccess"
+            ]
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "entryRef",
+          "kind": "form",
+          "sectionId": "RGR-REF",
+          "annotations": [
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "RGR-REF"
+              }
+            },
+            {
+              "name": "Reference",
+              "arguments": {}
+            }
+          ],
+          "formFields": [
+            {
+              "name": "ref",
+              "label": "Ref",
+              "type": "String",
+              "refersTo": [
+                "RGE.@sectionId"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

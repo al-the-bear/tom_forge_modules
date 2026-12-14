@@ -5,7 +5,7 @@ description: >-
   field editors, root navigator, YAML codec, Markdown import and export, search
   through tom_spec_engine), free of Forge's panel shell, for desktop, web, iOS
   and Android. Hosted by tom_specs_editor and Webwork. License: BSD-3-Clause.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
 
@@ -63,6 +63,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # The MD Browser component's texts installed in the tests
+  # (test/flutter_test_config.dart).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   # The web build check (test/web_build_test.dart), shared by the editors.
   tom_web_build_probe:
     path: ../tom_web_build_probe

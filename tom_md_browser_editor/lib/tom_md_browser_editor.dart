@@ -21,7 +21,10 @@ export 'src/editing/md_team_review_text.dart'
         MdConflictAlternative,
         MdConflictChoice,
         MdIndividualAnswer,
+        MdConflictEdit,
         mdbConflictAt,
+        mdbConflictEdit,
+        mdbDecisionLineEdit,
         mdbIndividualAnswers,
         mdbMostChosen,
         mdbOpenSummary;

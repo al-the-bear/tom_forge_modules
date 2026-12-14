@@ -89,6 +89,7 @@ class MdBrowserViewState extends State<MdBrowserView> {
   Brightness? _brightness;
   bool _editModeShown = false;
   String? _teamFilterShown;
+  bool _readOnlyShown = false;
   (int, int?)? _flash;
   MdBrowserTarget? _flashTarget;
   Timer? _flashTimer;
@@ -491,10 +492,12 @@ class MdBrowserViewState extends State<MdBrowserView> {
         team == _team &&
         brightness == _brightness &&
         editMode == _editModeShown &&
-        widget.controller.teamFilter == _teamFilterShown) {
+        widget.controller.teamFilter == _teamFilterShown &&
+        widget.controller.readOnly == _readOnlyShown) {
       return;
     }
     _teamFilterShown = widget.controller.teamFilter;
+    _readOnlyShown = widget.controller.readOnly;
     if (!editMode && _editor?.inPlace == true) _editor = null;
     _editModeShown = editMode;
     if (changed) {

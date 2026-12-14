@@ -69,6 +69,52 @@ final page = await SpecDocumentSearch(controller).search(
 The example (`example/`) shows the navigator and the pane over a new document
 on every platform; `test/web_build_test.dart` builds it with dart2js.
 
+## The full editor: review, search, reading
+
+`SpecEditorSession` is one open document (`tom_specs_editor_specification.md`
+§23); `SpecDocumentPane(controller:, session:)` shows it.
+
+- **Two modes** over one controller and one undo stack: *authoring* (the
+  compact tree) and *review*, the document read in a **reading view**
+  (`SpecReadingController`, `SpecReadingView`): the active root's rendition
+  in the MD Browser component, which renders the review notation natively
+  and takes answers and options, proposed answers, comment paragraphs,
+  inline comments, mark decisions (one, by author, all), tracked edits (on
+  while reviewing, the per-document switch in its toolbar) and conflict
+  decisions with the team bar. Every write lands in the document on its YAML
+  form: the edited rendition is read back by the runtime and applied to the
+  root's values as one review step. No rendition is written to disk.
+- **The review API** on the YAML form, `SpecDocumentReview`: the runtime's
+  `SpecReviewAnnotations` operations (answers, comments, mark decisions,
+  `setMarked`, conflict decisions on their line, `removeAllAnnotations` to
+  end a round) as undoable review steps; a host's quick actions use it. A
+  read-only document takes nothing typed; its marks stay decidable.
+- **Reading options** (`SpecReadingOptions`, remembered per document by a
+  `SpecReadingOptionsMemory`): empty sections as chips, review annotations
+  shown or read as accepted, secondary prose shown, unmarked or hidden
+  (the runtime's strip), the reading column and the font size. While
+  annotations or secondary prose are hidden the view is read only.
+- **Search** (`SpecSearchBar` over `SpecDocumentSearch`): text (substring or
+  pattern, case-insensitive), section id (exact or prefix), model class,
+  kind and empty state, combined; the hits are stepped through and revealed.
+- **Collapsing** per section, to a level, all and none; kept with the
+  review state in the document's `review:` pass and restored on open.
+- **Review badges** beside a section's headline (open questions, comments,
+  marks, conflicts) and *previous* / *next* through the open items
+  (`SpecReviewItems`).
+- **Links**: inside the specification they open in the reading view with
+  back and forward; an external Markdown document goes to
+  `onExternalMarkdown` — `SpecDocumentPane(markdownLoader:)` opens it in the
+  MD Browser component in a window of its own (`showSpecMarkdownWindow`);
+  any other link goes to `onLink`.
+- **Navigation contract** (DE10): `session.reveal(path)`,
+  `session.readingPosition`, `session.changed`.
+
+`test/review/review_form_equivalence_test.dart` runs the SOM conformance
+cases of review annotations in the YAML form (`review_form_cases.json`, with
+the demo model, in `test/fixtures/conformance/`) through the review API and
+through the reading view, and both leave the YAML the corpus records.
+
 ## Dependencies
 
 `tom_som_dart_runtime`, `tom_spec_engine` (its memory-free `scripting.dart`

@@ -1,15 +1,34 @@
 // Copyright (c) 2026 Peter Nicolai Alexis Kyaw
 // SPDX-License-Identifier: BSD-3-Clause
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomTextResourceProvider;
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 /// The TomSpecs document editor on its own, no Forge shell: the root
 /// navigator beside the document pane over an empty document of the bundled
-/// spec model. Runs on desktop, web, iOS and Android.
-void main(List<String> args) {
+/// spec model, in authoring and review. Runs on desktop, web, iOS and
+/// Android.
+Future<void> main(List<String> args) async {
+  WidgetsFlutterBinding.ensureInitialized();
   kSpecsDocumentEditorDebug = args.contains('--trail=specs');
+  await installExampleTexts();
   runApp(const SpecsDocumentEditorExample());
+}
+
+/// Installs the texts `buildkit :tom-resources` assembled for the example
+/// (the MD Browser component's, which the reading view shows).
+Future<void> installExampleTexts() async {
+  final json = await rootBundle.loadString(
+    'assets/resources/tom_specs_document_editor_example_en.json',
+  );
+  TomTextResourceProvider.setAppResourceProvider(
+    TomTextResourceProvider.from(jsonDecode(json) as Map<String, dynamic>),
+  );
 }
 
 /// The example app.
@@ -35,8 +54,16 @@ class _SpecsDocumentEditorExampleState
         review: ReviewStore.inDocument(),
       );
 
+  /// Authoring and review over the document, reviewing as `reviewer`.
+  late final SpecEditorSession _session = SpecEditorSession(
+    controller: _controller,
+    author: 'reviewer',
+    readingMemory: SpecReadingOptionsMap(),
+  );
+
   @override
   void dispose() {
+    _session.dispose();
     if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
@@ -48,7 +75,10 @@ class _SpecsDocumentEditorExampleState
       builder: (context, size) {
         final wide = size.maxWidth >= 900;
         final navigator = RootNavigatorList(controller: _controller);
-        final pane = SpecDocumentPane(controller: _controller);
+        final pane = SpecDocumentPane(
+          controller: _controller,
+          session: _session,
+        );
         return Scaffold(
           appBar: AppBar(
             title: const Text('TomSpecs document editor'),

@@ -90,6 +90,16 @@ class ReviewEntry {
 
   String comment;
 
+  /// Whether the section is collapsed (true) or held open (false) in the
+  /// document editor, against the root's [collapseLevel]; null follows the
+  /// level (`tom_specs_editor_specification.md` §23.4, DE7). UI state, kept
+  /// with the review state (Q10).
+  bool? collapsed;
+
+  /// On a root's entry: every section deeper than this level shows its
+  /// headline only; null shows every level.
+  int? collapseLevel;
+
   ReviewEntry({
     this.scope = ReviewScope.none,
     this.stopHere = false,
@@ -100,6 +110,8 @@ class ReviewEntry {
     this.convertFormToContent = false,
     this.reviewed = false,
     this.comment = '',
+    this.collapsed,
+    this.collapseLevel,
   });
 
   /// Whether this entry carries any information worth persisting.
@@ -112,7 +124,9 @@ class ReviewEntry {
       !mustBeContentString &&
       !convertFormToContent &&
       !reviewed &&
-      comment.trim().isEmpty;
+      comment.trim().isEmpty &&
+      collapsed == null &&
+      collapseLevel == null;
 
   Map<String, Object?> toMap() => {
     'scope': scope.token,
@@ -124,6 +138,8 @@ class ReviewEntry {
     if (convertFormToContent) 'convert_form_to_content': true,
     if (reviewed) 'reviewed': true,
     if (comment.trim().isNotEmpty) 'comment': comment.trim(),
+    if (collapsed != null) 'collapsed': collapsed,
+    if (collapseLevel != null) 'collapse_level': collapseLevel,
   };
 
   factory ReviewEntry.fromMap(Map map) => ReviewEntry(
@@ -136,6 +152,10 @@ class ReviewEntry {
     convertFormToContent: map['convert_form_to_content'] == true,
     reviewed: map['reviewed'] == true,
     comment: (map['comment'] as String?) ?? '',
+    collapsed: map['collapsed'] is bool ? map['collapsed'] as bool : null,
+    collapseLevel: map['collapse_level'] is int
+        ? map['collapse_level'] as int
+        : null,
   );
 }
 

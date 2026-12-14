@@ -30,6 +30,8 @@ class SpecDocumentEditor extends ForgeEditor {
     this.rootType,
     String title = 'Document',
     Uri? uri,
+    this.markdownLoader,
+    this.documentFolder,
   }) : _title = ValueNotifier<String>(title),
        _titleExtension = ValueNotifier<String?>(null),
        _isDirty = ValueNotifier<bool>(controller.isDirty),
@@ -102,7 +104,18 @@ class SpecDocumentEditor extends ForgeEditor {
     controller: controller,
     rootType: rootType,
     readOnlyTooltip: forgeNotPermittedTooltip(),
+    markdownLoader: markdownLoader,
+    documentFolder: documentFolder,
   );
+
+  /// Reads an external Markdown document a link of the specification names,
+  /// shown in the MD Browser component in a window of its own
+  /// (`tom_specs_editor_specification.md` §23.6); null leaves such links.
+  final Future<String> Function(String path)? markdownLoader;
+
+  /// The folder of the document's file, external links are resolved
+  /// against.
+  final String? documentFolder;
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);

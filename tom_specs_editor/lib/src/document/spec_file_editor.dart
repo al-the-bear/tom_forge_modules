@@ -41,6 +41,10 @@ class SpecFileEditor extends SpecDocumentEditor {
         controller: c,
         uri: uri,
         title: uri.pathSegments.isEmpty ? 'Spec' : uri.pathSegments.last,
+        // A link to a Markdown document beside the specification opens in
+        // the MD Browser component, read through the shell's file system.
+        markdownLoader: (path) => fileSystem.readText(uri.replace(path: path)),
+        documentFolder: uri.resolve('.').path.replaceFirst(RegExp(r'/$'), ''),
       ) {
     loaded = () async {
       await controller.loadDocSpecsText(await fileSystem.readText(uri));

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- `MdBrowserController.setReadOnly` (a host switches read-only at run time;
+  the view follows); `mdbConflictEdit`, `mdbDecisionLineEdit` and
+  `MdConflictEdit` exported.
+
 ## 0.5.0
 
 - Team review consolidation: `MdTeamReviewBar` (the round's state and merge
