@@ -1,0 +1,12 @@
+{
+  "document": "review_edits.md",
+  "author": "alice",
+  "steps": [
+    { "mark": "why shorter?", "do": "edit", "text": "shorter is safer" },
+    { "mark": "see the appendix", "do": "edit", "text": "see appendix B" },
+    { "mark": "why flagged?", "do": "remove" },
+    { "mark": "by the old rule", "do": "reject" },
+    { "mark": "30 ~> 15", "do": "accept" },
+    { "mark": "also on weekends", "do": "comment", "text": "weekends too" }
+  ]
+}

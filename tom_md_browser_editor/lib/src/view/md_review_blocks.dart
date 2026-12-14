@@ -6,6 +6,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
 import '../model/md_browser_document.dart';
 import 'md_block_renderer.dart';
+import 'md_review_actions.dart';
 
 /// The lines of a quote block with one level of `>` removed.
 List<String> _unquote(String text) => [
@@ -159,6 +160,7 @@ Widget _question(
     proposal == null ? null : 'proposed',
   ]);
   final body = r.body;
+  final actions = r.ctx.actions;
   final answerLabel = r.ctx.texts.text('review.answerText.label');
   final proposalLabel = proposal == null
       ? null
@@ -195,38 +197,44 @@ Widget _question(
             child: r.paragraphOf(r.parseInline(text.join('\n').trim()), body),
           ),
         for (final (letter, bold, optionText) in options)
-          Padding(
-            key: ValueKey('md-option-${a.id}-$letter'),
-            padding: const EdgeInsets.only(top: 3, left: 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  letter == chosen
-                      ? Icons.check_circle
-                      : (bold || a.recommended == letter)
-                      ? Icons.star
-                      : Icons.radio_button_unchecked,
-                  size: 16,
-                  color: letter == chosen
-                      ? style.answered
-                      : (bold || a.recommended == letter)
-                      ? style.open
-                      : theme.colorScheme.outline,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: r.paragraphOf(
-                    [
-                      ...r.parseInline('($letter) '),
-                      ...r.parseInline(optionText),
-                    ],
-                    bold || a.recommended == letter
-                        ? body.copyWith(fontWeight: FontWeight.w600)
-                        : body,
+          _tappable(
+            'review.answerIconButton',
+            actions,
+            actions?.texts.text('review.optionTooltip.tooltip'),
+            () => actions!.onOption(a.line, letter),
+            Padding(
+              key: ValueKey('md-option-${a.id}-$letter'),
+              padding: const EdgeInsets.only(top: 3, left: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    letter == chosen
+                        ? Icons.check_circle
+                        : (bold || a.recommended == letter)
+                        ? Icons.star
+                        : Icons.radio_button_unchecked,
+                    size: 16,
+                    color: letter == chosen
+                        ? style.answered
+                        : (bold || a.recommended == letter)
+                        ? style.open
+                        : theme.colorScheme.outline,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: r.paragraphOf(
+                      [
+                        ...r.parseInline('($letter) '),
+                        ...r.parseInline(optionText),
+                      ],
+                      bold || a.recommended == letter
+                          ? body.copyWith(fontWeight: FontWeight.w600)
+                          : body,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         if (extras.isNotEmpty) r.column(r.parse(extras)),
@@ -241,29 +249,35 @@ Widget _question(
               ],
             ),
           ),
-        Container(
-          key: ValueKey('md-answer-${a.id}'),
-          margin: const EdgeInsets.only(top: 6),
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: a.open ? style.open : style.answered,
-              width: 1,
+        _tappable(
+          'review.answerIconButton',
+          actions,
+          actions?.texts.text('review.answerIconButton.tooltip'),
+          () => actions!.onAnswer(r.blockIndex, a.line),
+          Container(
+            key: ValueKey('md-answer-${a.id}'),
+            margin: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: a.open ? style.open : style.answered,
+                width: 1,
+              ),
+              borderRadius: BorderRadius.circular(4),
             ),
-            borderRadius: BorderRadius.circular(4),
+            child: (team ?? '').trim().isEmpty
+                ? Text(
+                    r.ctx.texts.text('review.openQuestionText.label'),
+                    style: body.copyWith(
+                      fontStyle: FontStyle.italic,
+                      color: theme.colorScheme.outline,
+                    ),
+                  )
+                : r.paragraphOf([
+                    ...r.parseInline('**$answerLabel:** '),
+                    ...r.parseInline(team!.trim()),
+                  ], body),
           ),
-          child: (team ?? '').trim().isEmpty
-              ? Text(
-                  r.ctx.texts.text('review.openQuestionText.label'),
-                  style: body.copyWith(
-                    fontStyle: FontStyle.italic,
-                    color: theme.colorScheme.outline,
-                  ),
-                )
-              : r.paragraphOf([
-                  ...r.parseInline('**$answerLabel:** '),
-                  ...r.parseInline(team!.trim()),
-                ], body),
         ),
         if (proposal != null)
           Container(
@@ -275,12 +289,69 @@ Widget _question(
               border: Border.all(color: style.comment),
               borderRadius: BorderRadius.circular(4),
             ),
-            child: r.paragraphOf([
-              ...r.parseInline('**$proposalLabel** '),
-              ...r.parseInline(proposal.$3),
-            ], body),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: r.paragraphOf([
+                    ...r.parseInline('**$proposalLabel** '),
+                    ...r.parseInline(proposal.$3),
+                  ], body),
+                ),
+                if (actions != null) ...[
+                  actions.iconButton(
+                    'review.acceptProposalIconButton',
+                    actions.texts.text(
+                      'review.acceptProposalIconButton.tooltip',
+                    ),
+                    Icons.check,
+                    () => actions.onProposal(r.blockIndex, a.line, 'accept'),
+                    typed: true,
+                  ),
+                  actions.iconButton(
+                    'review.editProposalIconButton',
+                    actions.texts.text('review.editProposalIconButton.tooltip'),
+                    Icons.edit_outlined,
+                    () => actions.onProposal(r.blockIndex, a.line, 'edit'),
+                    typed: true,
+                  ),
+                  actions.iconButton(
+                    'review.discardProposalIconButton',
+                    actions.texts.text(
+                      'review.discardProposalIconButton.tooltip',
+                    ),
+                    Icons.delete_outline,
+                    () => actions.onProposal(r.blockIndex, a.line, 'discard'),
+                    typed: true,
+                  ),
+                ],
+              ],
+            ),
           ),
       ],
+    ),
+  );
+}
+
+/// [child], answering a tap with [onTap] when [actions] are given and the
+/// element [id] may be used ([tooltip] says what a tap does).
+Widget _tappable(
+  String id,
+  MdReviewActions? actions,
+  String? tooltip,
+  VoidCallback onTap,
+  Widget child,
+) {
+  if (actions == null) return child;
+  final grade = actions.grade(id, typed: true);
+  if (!grade.isInteractive) return child;
+  return Tooltip(
+    message: tooltip ?? '',
+    waitDuration: const Duration(milliseconds: 600),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(4),
+      child: child,
     ),
   );
 }
@@ -306,6 +377,22 @@ Widget mdCommentBlock(MdBlockRenderer r, MdBrowserBlock block) {
             r.chip(a.author!),
           if (a.changedAt != null)
             Text(a.changedAt!, style: Theme.of(context).textTheme.labelSmall),
+          if (r.ctx.actions case final actions?) ...[
+            actions.iconButton(
+              'review.editCommentIconButton',
+              actions.texts.text('review.editCommentIconButton.tooltip'),
+              Icons.edit_outlined,
+              () => actions.onEditComment(r.blockIndex, a.line),
+              typed: true,
+            ),
+            actions.iconButton(
+              'review.removeCommentIconButton',
+              actions.texts.text('review.removeCommentIconButton.tooltip'),
+              Icons.delete_outline,
+              () => actions.onRemoveComment(a.line),
+              typed: true,
+            ),
+          ],
         ],
       ),
       Padding(

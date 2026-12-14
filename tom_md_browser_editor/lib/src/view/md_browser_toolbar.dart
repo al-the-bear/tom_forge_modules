@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../editing/md_browser_editing.dart';
 import '../md_browser_controller.dart';
 
 /// Back, forward and live mode of a [MdBrowserController] as icon buttons,
@@ -60,6 +61,20 @@ class _MdBrowserToolbarState extends State<MdBrowserToolbar> {
             Icons.arrow_forward,
             c.canGoForward ? () => unawaited(c.forward()) : null,
           ),
+          if (c.canEdit && c.changeCount() > 0) ...[
+            _button(
+              'review.acceptAllIconButton',
+              texts.text('review.acceptAllIconButton.tooltip'),
+              Icons.done_all,
+              () => unawaited(c.decideAllChanges(accept: true)),
+            ),
+            _button(
+              'review.rejectAllIconButton',
+              texts.text('review.rejectAllIconButton.tooltip'),
+              Icons.remove_done,
+              () => unawaited(c.decideAllChanges(accept: false)),
+            ),
+          ],
           _button(
             'navigation.followIconButton',
             texts.text('navigation.followIconButton.tooltip'),

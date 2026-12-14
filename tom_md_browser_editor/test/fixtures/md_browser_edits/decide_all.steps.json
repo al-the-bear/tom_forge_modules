@@ -1,0 +1,8 @@
+{
+  "document": "review_edits.md",
+  "author": "alice",
+  "steps": [
+    { "all": "reject" },
+    { "all": "accept" }
+  ]
+}

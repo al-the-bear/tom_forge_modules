@@ -1,0 +1,13 @@
+{
+  "document": "review_edits.md",
+  "author": "alice",
+  "steps": [
+    { "addComment": "Limits apply per order", "text": "Per order or per day?" },
+    { "addComment": "The limit for a new customer", "text": "A second line\n\nand a third paragraph" },
+    { "editComment": "C-1", "replace": ["still right?", "still right for 2027?"] },
+    { "editComment": "C-2", "replace": ["The second comment,", "The second comment, edited,"] },
+    { "removeComment": "C-3" },
+    { "addComment": "Is 100 EUR still right", "text": "After a comment." },
+    { "editComment": "C-5", "replace": ["After a comment.", ""] }
+  ]
+}

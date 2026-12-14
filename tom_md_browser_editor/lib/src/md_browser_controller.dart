@@ -4,7 +4,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    show systemReviewTime;
 
+import 'editing/md_browser_store.dart';
+import 'editing/md_review_text.dart';
 import 'md_browser_texts.dart';
 import 'md_browser_trail.dart';
 import 'model/md_browser_document.dart';
@@ -38,13 +42,20 @@ class MdBrowserController extends ChangeNotifier {
   MdBrowserController({
     String text = '',
     String? path,
-    this.loader,
+    MdBrowserLoader? loader,
+    this.store,
     this.onLink,
+    this.author,
+    String Function()? clock,
+    this.readOnly = false,
+    this.nextCommentNumber,
     MdBrowserLinkResolver? resolver,
     MdBrowserReviewTeam? team,
     bool liveMode = false,
     MdBrowserTexts? texts,
-  }) : resolver = resolver ?? MdBrowserLinkResolver(),
+  }) : loader = loader ?? store?.read,
+       clock = clock ?? systemReviewTime,
+       resolver = resolver ?? MdBrowserLinkResolver(),
        texts = texts ?? MdBrowserTexts(),
        _team = team,
        _liveMode = liveMode,
@@ -58,8 +69,50 @@ class MdBrowserController extends ChangeNotifier {
   /// under).
   final MdBrowserTexts texts;
 
-  /// Reads linked documents; null: links to documents go to [onLink].
+  /// Reads linked documents (default: the [store]'s read); null: links to
+  /// documents go to [onLink].
   final MdBrowserLoader? loader;
+
+  /// Where the document's edits are written (the host's store); null: the
+  /// browser only reads.
+  final MdBrowserStore? store;
+
+  /// The member id or name comments are signed with, or null.
+  final String? author;
+
+  /// The change time an edit records (SOM §11.9.10), `2026-11-07T14:05+01:00`:
+  /// by default the system clock in its offset, as the MD Browser page.
+  final String Function() clock;
+
+  /// Whether nothing may be typed into the document (answers, comments,
+  /// proposals): marks are still decided, as in the MD Browser page.
+  final bool readOnly;
+
+  /// The TomSpecs runtime's next comment number of a SOM document (its
+  /// comments are numbered document-wide), or null for plain Markdown.
+  final int? nextCommentNumber;
+
+  /// Whether the browser can change the document: a store and a path.
+  bool get canEdit => store != null && path != null;
+
+  /// Writes [edit] through the [store]: the document shows the new text.
+  /// Refused (the file changed since it was shown, or the lines are gone),
+  /// the document is read again and shown as it is now.
+  Future<MdBrowserWrite> applyEdit(MdLineEdit edit) async {
+    final s = store, p = path;
+    if (s == null || p == null) {
+      throw StateError('the browser has no store to write to');
+    }
+    mdBrowserTrail('edit $edit');
+    final result = await s.applyLineEdit(p, edit);
+    if (result.ok) {
+      setText(result.text!);
+    } else {
+      mdBrowserTrail('edit refused: ${result.refusal}; reloading');
+      setText(await s.read(p));
+    }
+    return result;
+  }
 
   /// Gets the links the browser does not follow.
   final MdBrowserLinkHandler? onLink;

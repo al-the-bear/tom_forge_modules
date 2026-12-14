@@ -59,6 +59,44 @@ An item is addressed by the runtime's position of it (`MdBrowserTarget`): its
 line in the text, and for an inline mark its index among the marks starting
 on that line.
 
+## Editing, as the MD Browser edits
+
+With a store the browser changes the document as the VS Code extension's
+MD Browser does, and writes the same bytes:
+
+- **answers** typed into a question's answer field or picked from its
+  options (`**Answer (<time>):**` records the change time);
+- **proposed answers** accepted, edited or discarded;
+- **comment paragraphs** added after any block (its button on hover, a long
+  press), edited, removed — ids `C-<n>` from the document's highest, signed
+  with the controller's `author`;
+- **inline marks** accepted, rejected or (comments, highlights) removed,
+  commented, their comments edited — through `tom_som_dart_runtime` on the
+  block's text, as the extension's host decides them; every change of one
+  member (from the member's chip) or of the document (Accept all, Reject
+  all) at once; release change marks are never decided;
+- the **review team** and its colours from a review's `review.yaml` (the
+  reviews folder of webwork D39 §11.2), an earlier round folder's
+  `round.yaml` (`MdBrowserReviewTeam.fromReview`; `teamFiles` names where to
+  look for a document) or a SOM document (`MdBrowserReviewTeam.fromDocument`).
+
+Every change is one guarded line edit (`MdLineEdit`) written through the
+host's `MdBrowserStore`: refused when the lines no longer hold what was shown
+(the file changed elsewhere), and the document is then read again.
+`MdBrowserTextStore` puts the guard over a plain read and write;
+`MdBrowserMemoryStore` holds documents in memory. A `readOnly` controller
+takes no typed edit and still decides marks.
+
+```dart
+final controller = MdBrowserController(
+  path: '/docs/review.md',
+  store: MdBrowserTextStore(reader: session.readText, writer: session.writeText),
+  author: 'alice',
+);
+await controller.answer(question, '(b) also CHF');      // the API behind the view
+await controller.decideAllChanges(accept: true, author: 'bob');
+```
+
 ## Texts, authorization, debug mode
 
 Texts come from Tom Core's text resources
@@ -75,6 +113,12 @@ in `lib/resources/tom_md_browser_editor_auth.json`. Debug mode:
 own scripts in a JSDOM, after the host's heading rewrite) and writes what it
 shows; `test/fixtures_page_equivalence_test.dart` holds the component's
 rendering to it. The goldens in `test/goldens/` pin the look.
+
+`tool/md_browser_edit_replay.cjs` replays the review rounds of
+`test/fixtures/md_browser_edits/` through the page: each step done there as a
+user does it, its message applied with the extension host's own functions,
+the file after every step recorded; `test/edits_replay_equivalence_test.dart`
+replays them through the component and compares the files byte for byte.
 
 ## Example
 

@@ -7,13 +7,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    show SpecMarkKind, SpecReviewAnnotationKind;
+
+import '../editing/md_browser_editing.dart';
+import '../editing/md_review_text.dart' show mdbWriteComment;
 import '../md_browser_controller.dart';
+import '../md_browser_texts.dart';
 import '../md_browser_trail.dart';
 import '../model/md_browser_document.dart';
 import '../model/md_browser_target.dart';
 import '../navigation/md_browser_links.dart';
 import 'md_block_renderer.dart';
 import 'md_browser_style.dart';
+import 'md_review_actions.dart';
 import 'md_review_blocks.dart';
 
 /// The MD Browser: the document of [controller] rendered natively — Markdown
@@ -448,6 +455,7 @@ class MdBrowserViewState extends State<MdBrowserView> {
     final flash = _flash?.$1 == i ? _flash : null;
     return _cache[i] = _BlockWidget(
       key: _keys[i],
+      index: i,
       block: _shown!.blocks[i],
       ctx: flash == null ? ctx : ctx.flashing(flash.$2),
       flashed: flash != null && flash.$2 == null,
@@ -467,6 +475,8 @@ class MdBrowserViewState extends State<MdBrowserView> {
       ];
       _built.clear();
       _revealedHeading = null;
+      // Its blocks moved: an editor open in the old text goes.
+      _editor = null;
       _flash = null;
       _flashTarget = null;
       widget.debugRenderLog?.entries.clear();
@@ -489,7 +499,337 @@ class MdBrowserViewState extends State<MdBrowserView> {
       imageBuilder: widget.imageBuilder,
       team: team,
       log: widget.debugRenderLog,
+      actions: _actions(),
     );
+  }
+
+  // -------------------------------------------------------------------------
+  // Edits.
+  // -------------------------------------------------------------------------
+
+  MdOpenEditor? _editor;
+  var _removeArmed = false;
+
+  /// The component's texts.
+  MdBrowserTexts get texts => widget.controller.texts;
+
+  /// The actions of the review notation, or null when the browser only reads.
+  MdReviewActions? _actions() {
+    final c = widget.controller;
+    if (!c.canEdit) return null;
+    return MdReviewActions(
+      texts: c.texts,
+      readOnly: c.readOnly,
+      editor: _editor,
+      onMark: (b, m, at) => unawaited(_onMark(b, m, at)),
+      onAnswer: _onAnswer,
+      onOption: (line, letter) => unawaited(
+        _run(
+          c.pickOption(
+            MdBrowserTarget(MdBrowserItemKind.question, line),
+            letter,
+          ),
+        ),
+      ),
+      onProposal: _onProposal,
+      onAddComment: (b) => _open(
+        MdOpenEditor(
+          block: b,
+          key: 'add',
+          initial: c.commentHead(),
+          save: (v) => _saved(c.addComment(_shown!.blocks[b].startLine, v)),
+        ),
+      ),
+      onEditComment: _onEditComment,
+      onRemoveComment: (line) => unawaited(
+        _run(c.removeComment(MdBrowserTarget(MdBrowserItemKind.comment, line))),
+      ),
+      onChip: (id, at) => unawaited(_onChip(id, at)),
+      onCloseEditor: _close,
+    );
+  }
+
+  /// What to tell the reader about [o], or null.
+  String? _message(MdEditOutcome o) => switch (o.problem) {
+    null || MdEditProblem.unchanged => null,
+    MdEditProblem.fileChanged => texts.text('review.fileChangedMessage.text'),
+    MdEditProblem.readOnly ||
+    MdEditProblem.notEditable => texts.text('review.readOnlyMessage.text'),
+    MdEditProblem.notFound => texts.text('review.notFoundMessage.text'),
+    MdEditProblem.releaseChange => texts.text(
+      'review.releaseChangeMessage.text',
+    ),
+    MdEditProblem.refusedByRuntime => texts.text(
+      'review.refusedMessage.text',
+      params: {'reason': o.detail ?? ''},
+    ),
+  };
+
+  Future<void> _run(Future<MdEditOutcome> edit) async {
+    final message = _message(await edit);
+    if (message != null && mounted) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  /// Save of an editor: closes it once written (or nothing changed),
+  /// answers the reason otherwise.
+  Future<String?> _saved(Future<MdEditOutcome> edit) async {
+    final outcome = await edit;
+    if (!mounted) return null;
+    if (outcome.ok || outcome.problem == MdEditProblem.unchanged) {
+      _close();
+      return null;
+    }
+    final message = _message(outcome);
+    // Refused because the file changed: it is shown again, and the editor
+    // goes with the old text; the reason is shown on its own.
+    if (outcome.problem == MdEditProblem.fileChanged) {
+      if (message != null) {
+        ScaffoldMessenger.maybeOf(
+          context,
+        )?.showSnackBar(SnackBar(content: Text(message)));
+      }
+      _close();
+      return null;
+    }
+    return message;
+  }
+
+  void _open(MdOpenEditor editor) {
+    mdBrowserTrail('editor ${editor.key} in block ${editor.block}');
+    setState(() {
+      _editor = editor;
+      _removeArmed = false;
+      _refreshActions();
+    });
+  }
+
+  void _close() {
+    if (_editor == null) return;
+    setState(() {
+      _editor = null;
+      _refreshActions();
+    });
+  }
+
+  void _refreshActions() {
+    final doc = _shown;
+    if (doc == null) return;
+    _ctx = _ctx?.withActions(_actions());
+    _cache = List.filled(doc.blocks.length, null);
+  }
+
+  void _onAnswer(int block, int line) {
+    final c = widget.controller;
+    final question = MdBrowserTarget(MdBrowserItemKind.question, line);
+    var initial = c.answerOf(line);
+    if (initial.isEmpty) {
+      final recommended = _shown!.annotations
+          .where(
+            (a) =>
+                a.line == line && a.kind == SpecReviewAnnotationKind.question,
+          )
+          .firstOrNull
+          ?.recommended;
+      if (recommended != null) initial = '($recommended)';
+    }
+    _open(
+      MdOpenEditor(
+        block: block,
+        key: 'answer:$line',
+        initial: initial,
+        save: (v) => _saved(c.answer(question, v)),
+      ),
+    );
+  }
+
+  void _onProposal(int block, int line, String action) {
+    final c = widget.controller;
+    final question = MdBrowserTarget(MdBrowserItemKind.question, line);
+    if (action != 'edit') {
+      unawaited(_run(c.settleProposal(question, accept: action == 'accept')));
+      return;
+    }
+    _open(
+      MdOpenEditor(
+        block: block,
+        key: 'proposal:$line',
+        initial: c.proposalOf(line) ?? '',
+        save: (v) =>
+            _saved(c.settleProposal(question, accept: true, edited: v)),
+      ),
+    );
+  }
+
+  void _onEditComment(int block, int line) {
+    final c = widget.controller;
+    final comment = MdBrowserTarget(MdBrowserItemKind.comment, line);
+    _open(
+      MdOpenEditor(
+        block: block,
+        key: 'comment:$line',
+        initial: c.commentText(comment) ?? '',
+        save: (v) async {
+          // An empty comment is removed after a second Save, as in the page.
+          if (mdbWriteComment(v, c.nextCommentId()).isEmpty && !_removeArmed) {
+            _removeArmed = true;
+            return texts.text('review.removeAgainMessage.text');
+          }
+          return _saved(c.editComment(comment, v));
+        },
+      ),
+    );
+  }
+
+  Future<void> _onMark(int block, int mark, Offset at) async {
+    final doc = _shown;
+    if (doc == null || mark >= doc.blocks[block].marks.length) return;
+    final c = widget.controller;
+    final target = doc.blocks[block].marks[mark];
+    final marks = MdBrowserTarget.forAnnotations(doc.annotations);
+    final k = marks.indexOf(target);
+    if (k < 0) return;
+    final a = doc.annotations[k];
+    if (a.releaseChange) {
+      await _run(
+        Future.value(const MdEditOutcome.notMade(MdEditProblem.releaseChange)),
+      );
+      return;
+    }
+    final kind = a.markKind;
+    final change =
+        kind == SpecMarkKind.insertion ||
+        kind == SpecMarkKind.deletion ||
+        kind == SpecMarkKind.substitution;
+    final comment = a.comment ?? '';
+    PopupMenuEntry<String>? menuItem(
+      String id,
+      String value,
+      String label, {
+      bool typed = false,
+    }) {
+      final g = c.texts.auth(id);
+      if (!g.isVisible) return null;
+      return PopupMenuItem(
+        key: ValueKey('md-mark-menu-$value'),
+        value: value,
+        enabled: g.isInteractive && !(typed && c.readOnly),
+        child: Text(label),
+      );
+    }
+
+    final items = [
+      if (change) ...[
+        menuItem(
+          'marks.acceptMenuItem',
+          'accept',
+          texts.text('marks.acceptMenuItem.label'),
+        ),
+        menuItem(
+          'marks.rejectMenuItem',
+          'reject',
+          texts.text('marks.rejectMenuItem.label'),
+        ),
+        menuItem(
+          'marks.commentMenuItem',
+          'comment',
+          texts.text('marks.commentMenuItem.label'),
+          typed: true,
+        ),
+      ] else
+        menuItem(
+          'marks.removeMenuItem',
+          'remove',
+          texts.text('marks.removeMenuItem.label'),
+        ),
+      if (!change && comment.isNotEmpty)
+        menuItem(
+          'marks.editCommentMenuItem',
+          'edit',
+          texts.text('marks.editCommentMenuItem.label'),
+          typed: true,
+        ),
+    ].whereType<PopupMenuEntry<String>>().toList();
+    if (items.isEmpty) return;
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(at.dx, at.dy, at.dx, at.dy),
+      items: items,
+    );
+    switch (choice) {
+      case 'accept':
+        await _run(c.decideMark(target, MdMarkAction.accept));
+      case 'reject':
+        await _run(c.decideMark(target, MdMarkAction.reject));
+      case 'remove':
+        await _run(c.decideMark(target, MdMarkAction.remove));
+      case 'comment':
+        _open(
+          MdOpenEditor(
+            block: block,
+            key: 'mark:$mark',
+            initial: '',
+            save: (v) => _saved(c.commentOnMark(target, v)),
+          ),
+        );
+      case 'edit':
+        _open(
+          MdOpenEditor(
+            block: block,
+            key: 'mark:$mark',
+            // A change comment shows its text, not the change it quotes.
+            initial: comment.replaceFirst(RegExp(r'^\[[^\]]*\]\s*'), ''),
+            save: (v) => _saved(c.editMarkComment(target, v)),
+          ),
+        );
+    }
+  }
+
+  Future<void> _onChip(String id, Offset at) async {
+    final c = widget.controller;
+    final count = c.changeCount(author: id);
+    if (count == 0) return;
+    final name = c.team?.member(id)?.displayName ?? id;
+    PopupMenuEntry<String>? menuItem(String id, String value, String label) {
+      final g = c.texts.auth(id);
+      if (!g.isVisible) return null;
+      return PopupMenuItem(
+        key: ValueKey('md-chip-menu-$value'),
+        value: value,
+        enabled: g.isInteractive,
+        child: Text(label),
+      );
+    }
+
+    final items = [
+      menuItem(
+        'review.acceptAuthorMenuItem',
+        'accept',
+        texts.text(
+          'review.acceptAuthorMenuItem.label',
+          params: {'name': name, 'count': count},
+        ),
+      ),
+      menuItem(
+        'review.rejectAuthorMenuItem',
+        'reject',
+        texts.text(
+          'review.rejectAuthorMenuItem.label',
+          params: {'name': name, 'count': count},
+        ),
+      ),
+    ].whereType<PopupMenuEntry<String>>().toList();
+    if (items.isEmpty) return;
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(at.dx, at.dy, at.dx, at.dy),
+      items: items,
+    );
+    if (choice == null) return;
+    await _run(c.decideAllChanges(accept: choice == 'accept', author: id));
   }
 
   @override
@@ -522,12 +862,14 @@ class MdBrowserViewState extends State<MdBrowserView> {
 class _BlockWidget extends StatefulWidget {
   const _BlockWidget({
     super.key,
+    required this.index,
     required this.block,
     required this.ctx,
     required this.flashed,
     required this.onBuilt,
   });
 
+  final int index;
   final MdBrowserBlock block;
   final MdRenderContext ctx;
   final bool flashed;
@@ -539,6 +881,7 @@ class _BlockWidget extends StatefulWidget {
 
 class _BlockWidgetState extends State<_BlockWidget> {
   MdBlockRenderer? _renderer;
+  var _hover = false;
 
   @override
   void initState() {
@@ -556,7 +899,11 @@ class _BlockWidgetState extends State<_BlockWidget> {
   @override
   Widget build(BuildContext context) {
     _renderer?.dispose();
-    final r = _renderer = MdBlockRenderer(context, widget.ctx);
+    final r = _renderer = MdBlockRenderer(
+      context,
+      widget.ctx,
+      blockIndex: widget.index,
+    );
     Widget child;
     try {
       child = mdReviewOrMarkdown(r, widget.block);
@@ -569,6 +916,8 @@ class _BlockWidgetState extends State<_BlockWidget> {
       );
       child = Text(widget.block.text);
     }
+    final actions = widget.ctx.actions;
+    if (actions != null) child = _withActions(actions, child);
     return RepaintBoundary(
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -578,6 +927,55 @@ class _BlockWidgetState extends State<_BlockWidget> {
         ),
         child: child,
       ),
+    );
+  }
+
+  /// [child] with its add-comment button (on hover, or a long press) and the
+  /// editor open in it.
+  Widget _withActions(MdReviewActions actions, Widget child) {
+    final editor = actions.editor;
+    final add = actions.grade('review.addCommentIconButton', typed: true);
+    Widget out = child;
+    if (add.isVisible) {
+      out = MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          onLongPress: add.isInteractive
+              ? () => actions.onAddComment(widget.index)
+              : null,
+          child: Stack(
+            children: [
+              out,
+              if (_hover)
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: actions.iconButton(
+                    'review.addCommentIconButton',
+                    actions.texts.text('review.addCommentIconButton.tooltip'),
+                    Icons.add_comment_outlined,
+                    () => actions.onAddComment(widget.index),
+                    typed: true,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (editor == null || editor.block != widget.index) return out;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        out,
+        MdInlineEditor(
+          key: ValueKey('md-editor-${editor.key}'),
+          editor: editor,
+          texts: actions.texts,
+          onClose: actions.onCloseEditor,
+        ),
+      ],
     );
   }
 }

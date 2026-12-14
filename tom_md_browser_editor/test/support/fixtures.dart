@@ -61,6 +61,10 @@ MdBrowserController browserController({
   MdBrowserLinkHandler? onLink,
   MdBrowserReviewTeam? team,
   bool liveMode = false,
+  MdBrowserStore? store,
+  String? author,
+  String Function()? clock,
+  bool readOnly = false,
 }) => TomScope.withScope(
   'tom_md_browser_editor',
   () => MdBrowserController(
@@ -70,6 +74,10 @@ MdBrowserController browserController({
     onLink: onLink,
     team: team,
     liveMode: liveMode,
+    store: store,
+    author: author,
+    clock: clock,
+    readOnly: readOnly,
   ),
 );
 

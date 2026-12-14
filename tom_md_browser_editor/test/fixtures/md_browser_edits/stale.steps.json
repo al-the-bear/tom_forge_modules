@@ -1,0 +1,14 @@
+{
+  "document": "review_edits.md",
+  "author": "bob",
+  "steps": [
+    { "external": ["Credit notes do not count.", "Credit notes count from 2027."] },
+    { "answer": "Q-1", "text": "(a)" },
+    { "external": ["Limits apply per order.", "Limits apply per order and day."] },
+    { "addComment": "Credit notes count from 2027", "text": "Shown again, refused." },
+    { "addComment": "Credit notes count from 2027", "text": "Shown again, written now." },
+    { "external": ["The end.", "The end, changed outside."] },
+    { "mark": "by the old rule", "do": "reject" },
+    { "answer": "Q-1", "text": "(a)" }
+  ]
+}

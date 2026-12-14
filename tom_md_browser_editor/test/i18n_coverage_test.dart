@@ -50,6 +50,11 @@ void main() {
           reason: 'toString, for developers',
         ),
         AllowedLiteral(
+          file: 'lib/src/editing/md_browser_editing.dart',
+          text: 'not made: {}',
+          reason: 'toString, for developers',
+        ),
+        AllowedLiteral(
           file: 'lib/src/model/md_browser_target.dart',
           text: 'MdBrowserTarget({}, line {}',
           reason: 'toString, for developers',

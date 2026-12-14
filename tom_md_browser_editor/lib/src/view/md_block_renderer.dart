@@ -12,6 +12,7 @@ import '../mermaid/mermaid_view.dart';
 import '../model/md_browser_document.dart';
 import '../model/md_browser_syntaxes.dart';
 import 'md_browser_style.dart';
+import 'md_review_actions.dart';
 
 /// Builds the widget for an image of the document ([src] as written, [alt]
 /// its text); null: the component shows the alt text.
@@ -48,6 +49,7 @@ class MdRenderContext {
     this.team,
     this.flashMark,
     this.log,
+    this.actions,
   });
 
   /// The component's texts.
@@ -80,6 +82,25 @@ class MdRenderContext {
   /// Where rendered items are recorded, or null.
   final MdRenderLog? log;
 
+  /// What the rendered review notation can ask for (answers, comments,
+  /// marks), or null when the browser cannot change the document.
+  final MdReviewActions? actions;
+
+  /// This context with [actions].
+  MdRenderContext withActions(MdReviewActions? actions) => MdRenderContext(
+    texts: texts,
+    style: style,
+    references: references,
+    onLink: onLink,
+    onSection: onSection,
+    document: document,
+    imageBuilder: imageBuilder,
+    team: team,
+    flashMark: flashMark,
+    log: log,
+    actions: actions,
+  );
+
   /// This context emphasising [mark].
   MdRenderContext flashing(int? mark) => MdRenderContext(
     texts: texts,
@@ -92,6 +113,7 @@ class MdRenderContext {
     team: team,
     flashMark: mark,
     log: log,
+    actions: actions,
   );
 }
 
@@ -99,7 +121,10 @@ class MdRenderContext {
 /// recognizers of its links: [dispose] them with the widget that built it.
 class MdBlockRenderer {
   /// A renderer in [context] with [ctx].
-  MdBlockRenderer(this.context, this.ctx);
+  MdBlockRenderer(this.context, this.ctx, {this.blockIndex = 0});
+
+  /// The index of the block rendered.
+  final int blockIndex;
 
   /// The build context.
   final BuildContext context;
@@ -579,7 +604,7 @@ class MdBlockRenderer {
             .replaceAll(_inlineHtml, '');
         if (text.isEmpty) continue;
         out.addAll(
-          linked
+          linked || _tap != null
               ? [
                   TextSpan(
                     text: text,
@@ -798,6 +823,45 @@ class MdBlockRenderer {
         );
     final kids = e.children ?? const <md.Node>[];
     final out = <InlineSpan>[];
+    final actions = ctx.actions;
+    final outer = _tap;
+    if (actions != null) {
+      final tap = TapGestureRecognizer()
+        ..onTapUp = (d) => actions.onMark(blockIndex, index, d.globalPosition);
+      _recognizers.add(tap);
+      _tap = tap;
+    }
+    try {
+      _markSpans(out, kind, kids, e, style, look, flash);
+    } finally {
+      _tap = outer;
+    }
+    for (final a in authors) {
+      out.add(
+        WidgetSpan(alignment: PlaceholderAlignment.middle, child: chip(a)),
+      );
+    }
+    for (final v in votes) {
+      out.add(
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: chip(v.substring(1), prefix: v.startsWith('+') ? '✓ ' : '✗ '),
+        ),
+      );
+    }
+    return out;
+  }
+
+  void _markSpans(
+    List<InlineSpan> out,
+    String kind,
+    List<md.Node> kids,
+    md.Element e,
+    TextStyle style,
+    TextStyle Function(Color?, Color?, TextDecoration?) look,
+    bool flash,
+  ) {
+    final s = ctx.style;
     switch (kind) {
       case 'insertion':
         out.addAll(
@@ -847,6 +911,7 @@ class MdBlockRenderer {
               alignment: PlaceholderAlignment.middle,
               child: Icon(Icons.comment_outlined, size: 14, color: s.comment),
             ),
+            // The comment's text carries the mark's recognizer.
             TextSpan(text: ' '),
             ...spans(
               kind == 'comment' ? kids : parseInline(comment),
@@ -860,20 +925,6 @@ class MdBlockRenderer {
         ),
       );
     }
-    for (final a in authors) {
-      out.add(
-        WidgetSpan(alignment: PlaceholderAlignment.middle, child: chip(a)),
-      );
-    }
-    for (final v in votes) {
-      out.add(
-        WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: chip(v.substring(1), prefix: v.startsWith('+') ? '✓ ' : '✗ '),
-        ),
-      );
-    }
-    return out;
   }
 
   /// A team-review chip of member [id] (named and coloured by the team).
@@ -889,7 +940,8 @@ class MdBlockRenderer {
         : member.displayName;
     final color = ctx.style.memberColor(id, ctx.team);
     ctx.log?.add(['chip', '$prefix$name']);
-    return Container(
+    final actions = ctx.actions;
+    final box = Container(
       key: ValueKey('md-chip-$id'),
       margin: const EdgeInsets.symmetric(horizontal: 3),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -902,6 +954,11 @@ class MdBlockRenderer {
         '$prefix$name',
         style: _theme.textTheme.labelSmall?.copyWith(color: color),
       ),
+    );
+    if (actions == null || prefix.isNotEmpty) return box;
+    return GestureDetector(
+      onTapUp: (d) => actions.onChip(id, d.globalPosition),
+      child: box,
     );
   }
 }

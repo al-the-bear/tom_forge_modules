@@ -38,17 +38,34 @@ Future<void> installExampleTexts() async {
   );
 }
 
-/// A controller over the example's documents, at `index.md`, made in the
-/// scope the example mounts the component's texts at.
+/// The example's documents, copied from its assets into a memory store, so
+/// they can be edited (the copy lives as long as the app).
+const kExampleFiles = [
+  'index.md',
+  'review_notation.md',
+  'review_edits.md',
+  'team_round_merged.md',
+  'diagrams_math.md',
+  'commonmark_gfm.md',
+];
+
+/// A controller over the example's documents, at `index.md`, editable,
+/// signing as `alice`, made in the scope the example mounts the component's
+/// texts at.
 Future<MdBrowserController> openExample() async {
   final team = await rootBundle.loadString(
     '$kExampleDocs/team_round_merged.team.json',
   );
+  final store = MdBrowserMemoryStore({
+    for (final f in kExampleFiles)
+      '/$kExampleDocs/$f': await rootBundle.loadString('$kExampleDocs/$f'),
+  });
   return TomScope.withScope(
     'tom_md_browser_editor',
     () => MdBrowserController(
       path: '/$kExampleDocs/index.md',
-      loader: (path) => rootBundle.loadString(path.substring(1)),
+      store: store,
+      author: 'alice',
       team: MdBrowserReviewTeam([
         for (final m in jsonDecode(team) as List)
           MdBrowserMember(

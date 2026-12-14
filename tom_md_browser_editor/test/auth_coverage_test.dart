@@ -12,6 +12,12 @@ void main() {
       carriers: const [
         TextIdCarrier.call(r'\btexts\.text', includesKey: true),
         TextIdCarrier.call(r'\btexts\.auth'),
+        // The view's helpers: a menu item, an action button, a grade, a tap.
+        TextIdCarrier.call(r'\bmenuItem'),
+        TextIdCarrier.call(r'\.iconButton'),
+        TextIdCarrier.call(r'\.grade'),
+        TextIdCarrier.call(r'\b_tappable'),
+        TextIdCarrier.call(r'\b_button'),
       ],
     );
   });

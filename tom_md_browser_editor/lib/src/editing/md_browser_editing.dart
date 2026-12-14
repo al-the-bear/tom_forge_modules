@@ -1,0 +1,469 @@
+// Copyright (c) 2026 Peter Nicolai Alexis Kyaw
+// SPDX-License-Identifier: BSD-3-Clause
+
+/// Every edit the MD Browser makes, as the VS Code extension's MD Browser
+/// page makes it: the page's own text functions for answers, proposed
+/// answers and comment blocks ([md_review_text.dart]), and the TomSpecs
+/// runtime for inline marks, deciding on the block's text as the extension's
+/// host does (`src/services/review-marks.ts`). Each is one guarded line edit
+/// written through the controller's store.
+library;
+
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
+
+import '../md_browser_controller.dart';
+import '../md_browser_trail.dart';
+import '../model/md_browser_document.dart';
+import '../model/md_browser_target.dart';
+import 'md_review_text.dart';
+
+/// What deciding one inline mark does.
+enum MdMarkAction {
+  /// Take a change; remove a highlight or comment, its text staying.
+  accept,
+
+  /// Undo a change.
+  reject,
+
+  /// Take a comment (or a highlight's comment) out, its text staying.
+  remove,
+}
+
+/// Why an edit was not made.
+enum MdEditProblem {
+  /// The browser has no store, or shows no file.
+  notEditable,
+
+  /// The document is read-only: nothing is typed into it.
+  readOnly,
+
+  /// The item is not in the document (any more).
+  notFound,
+
+  /// Nothing would change (the same text, no change marks).
+  unchanged,
+
+  /// The runtime refused it (its reason in [MdEditOutcome.detail]).
+  refusedByRuntime,
+
+  /// A release change mark: it records what a release changed and is never
+  /// decided here.
+  releaseChange,
+
+  /// The store refused it: the file changed since it was shown (it is shown
+  /// again as it is now).
+  fileChanged,
+}
+
+/// What an edit did.
+class MdEditOutcome {
+  const MdEditOutcome._(this.problem, this.detail);
+
+  /// The edit was written.
+  static const written = MdEditOutcome._(null, null);
+
+  /// The edit was not made, for [problem].
+  const MdEditOutcome.notMade(MdEditProblem this.problem, [this.detail]);
+
+  /// Why it was not made, or null when written.
+  final MdEditProblem? problem;
+
+  /// The runtime's or the store's words, or null.
+  final String? detail;
+
+  /// Whether it was written.
+  bool get ok => problem == null;
+
+  @override
+  String toString() => ok ? 'written' : 'not made: ${problem!.name}';
+}
+
+/// The edits of the MD Browser on its controller.
+extension MdBrowserEditing on MdBrowserController {
+  List<String> get _lines => document.lines;
+
+  Future<MdEditOutcome> _write(MdLineEdit? edit, {bool typed = false}) async {
+    if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
+    if (typed && readOnly) {
+      return const MdEditOutcome.notMade(MdEditProblem.readOnly);
+    }
+    if (edit == null) {
+      return const MdEditOutcome.notMade(MdEditProblem.unchanged);
+    }
+    final result = await applyEdit(edit);
+    return result.ok
+        ? MdEditOutcome.written
+        : MdEditOutcome.notMade(MdEditProblem.fileChanged, result.detail);
+  }
+
+  /// The block (start line, end line exclusive) holding [line], or null.
+  (int, int)? _blockOf(int line) {
+    final b = document.blockAt(line);
+    if (b < 0) return null;
+    final block = document.blocks[b];
+    return (block.startLine, block.endLine + 1);
+  }
+
+  // -------------------------------------------------------------------------
+  // Answers and proposed answers.
+  // -------------------------------------------------------------------------
+
+  /// The team answer's marker of the question whose header is on
+  /// [questionLine]: its line and the column after it.
+  ({int line, int column})? answerMarkerOf(int questionLine) {
+    final block = _blockOf(questionLine);
+    if (block == null) return null;
+    for (final m in mdbAnswerMarkers(text)) {
+      if (m.line >= questionLine && m.line < block.$2) return m;
+    }
+    return null;
+  }
+
+  /// The answer written for the question on [questionLine] ('' when open),
+  /// as its answer field shows it.
+  String answerOf(int questionLine) {
+    final m = answerMarkerOf(questionLine);
+    return m == null ? '' : mdbAnswerAt(_lines, m.line, m.column).text;
+  }
+
+  /// Writes [answer] as the answer of the question [question] (its target),
+  /// recording the change time: what Save of the page's answer field does.
+  /// The same answer again changes nothing.
+  Future<MdEditOutcome> answer(MdBrowserTarget question, String answer) {
+    final m = answerMarkerOf(question.line);
+    if (m == null) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.notFound));
+    }
+    final current = mdbAnswerAt(_lines, m.line, m.column);
+    if (answer.trim() == current.text.trim()) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.unchanged));
+    }
+    return _write(_answerEdit(m, current.endLine, answer), typed: true);
+  }
+
+  /// Answers the question [question] with its option [letter]: what a click
+  /// on an option of the page's option list does.
+  Future<MdEditOutcome> pickOption(MdBrowserTarget question, String letter) {
+    final m = answerMarkerOf(question.line);
+    if (m == null) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.notFound));
+    }
+    final current = mdbAnswerAt(_lines, m.line, m.column);
+    return _write(
+      _answerEdit(m, current.endLine, mdbOptionAnswer(letter)),
+      typed: true,
+    );
+  }
+
+  MdLineEdit _answerEdit(({int line, int column}) m, int end, String value) =>
+      MdLineEdit(
+        startLine: m.line,
+        endLine: end,
+        expected: _lines.sublist(m.line, end).join('\n'),
+        replacement: mdbWriteAnswer(_lines, m.line, m.column, value, clock()),
+      );
+
+  /// The line of the proposed answer of the question on [questionLine], or
+  /// null when it has none.
+  int? proposalLineOf(int questionLine) {
+    final block = _blockOf(questionLine);
+    if (block == null) return null;
+    for (var i = questionLine; i < block.$2; i++) {
+      if (mdbProposedAnswer.hasMatch(_lines[i])) return i;
+    }
+    return null;
+  }
+
+  /// The proposed answer of the question on [questionLine], or null.
+  String? proposalOf(int questionLine) {
+    final line = proposalLineOf(questionLine);
+    return line == null ? null : mdbProposedAnswerAt(_lines, line)?.text;
+  }
+
+  /// Settles the proposed answer of [question]: [accept] writes it (or
+  /// [edited], the proposal as the user changed it) into the answer, with the
+  /// change time; otherwise it is discarded. The proposal goes either way.
+  Future<MdEditOutcome> settleProposal(
+    MdBrowserTarget question, {
+    required bool accept,
+    String? edited,
+  }) {
+    final line = proposalLineOf(question.line);
+    if (line == null) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.notFound));
+    }
+    if (edited != null && edited.trim().isEmpty) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.unchanged));
+    }
+    return _write(
+      mdbProposalEdit(
+        _lines,
+        line,
+        accept,
+        text: edited,
+        at: accept ? clock() : null,
+      ),
+      typed: true,
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Comment paragraphs.
+  // -------------------------------------------------------------------------
+
+  /// The next comment's id.
+  String nextCommentId() => mdbNextCommentId(text, nextCommentNumber);
+
+  /// What the editor of a new comment starts with: the arrow, the next id
+  /// and the author, as in the page.
+  String commentHead() =>
+      '⬆️ **${nextCommentId()}** '
+      '${author != null && author!.isNotEmpty ? '($author): ' : ''}';
+
+  /// Adds a comment paragraph after the block holding [line]; [value] is the
+  /// editor's text (starting with [commentHead]). Nothing but the head adds
+  /// nothing.
+  Future<MdEditOutcome> addComment(int line, String value) {
+    final block = _blockOf(line);
+    if (block == null) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.notFound));
+    }
+    final written = mdbWriteComment(value, nextCommentId(), author, clock());
+    if (written.isEmpty) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.unchanged));
+    }
+    final (start, end) = block;
+    final source = _lines.sublist(start, end).join('\n');
+    // A blank line before the comment, and one after it when the next block
+    // starts right away — else that block would continue the quote.
+    final next = end < _lines.length ? _lines[end] : null;
+    final after = next != null && next.trim().isNotEmpty ? '\n' : '';
+    return _write(
+      MdLineEdit(
+        startLine: start,
+        endLine: end,
+        expected: source,
+        replacement: '$source\n\n$written$after',
+      ),
+      typed: true,
+    );
+  }
+
+  /// The text the editor of the comment [comment] (its target) opens with:
+  /// its lines without the `> `.
+  String? commentText(MdBrowserTarget comment) =>
+      mdbCommentAt(_lines, comment.line)?.text;
+
+  /// Writes [value] (the editor's text) as the comment [comment]; an empty
+  /// comment removes it.
+  Future<MdEditOutcome> editComment(MdBrowserTarget comment, String value) {
+    final c = mdbCommentAt(_lines, comment.line);
+    if (c == null) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.notFound));
+    }
+    if (value == c.text) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.unchanged));
+    }
+    final written = mdbWriteComment(value, nextCommentId(), author, clock());
+    if (written.isEmpty) return removeComment(comment);
+    return _write(
+      MdLineEdit(
+        startLine: c.startLine,
+        endLine: c.endLine,
+        expected: _lines.sublist(c.startLine, c.endLine).join('\n'),
+        replacement: written,
+      ),
+      typed: true,
+    );
+  }
+
+  /// Removes the comment [comment] with the blank line around it.
+  Future<MdEditOutcome> removeComment(MdBrowserTarget comment) {
+    final lines = _lines;
+    final c = mdbCommentAt(lines, comment.line);
+    if (c == null) {
+      return Future.value(const MdEditOutcome.notMade(MdEditProblem.notFound));
+    }
+    final start = c.startLine > 0 && lines[c.startLine - 1].trim().isEmpty
+        ? c.startLine - 1
+        : c.startLine;
+    final end = c.endLine < lines.length && lines[c.endLine].trim().isEmpty
+        ? c.endLine + 1
+        : c.endLine;
+    return _write(
+      MdLineEdit(
+        startLine: start,
+        endLine: end,
+        expected: lines.sublist(start, end).join('\n'),
+        replacement: '',
+      ),
+      typed: true,
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Inline marks, through the runtime.
+  // -------------------------------------------------------------------------
+
+  /// The runtime's entry of the mark [mark], and its block's lines and the
+  /// entry's occurrence among the block's marks of the same markup.
+  ({SpecMarkEntry entry, int start, int end, int occurrence})? _markAt(
+    MdBrowserTarget mark,
+  ) {
+    final targets = MdBrowserTarget.forAnnotations(
+      document.annotations,
+    ).where((t) => t.kind == MdBrowserItemKind.mark).toList();
+    final k = targets.indexOf(mark);
+    if (k < 0) return null;
+    final entries = _notes(text).listMarks();
+    if (k >= entries.length) return null;
+    final entry = entries[k];
+    final block = _blockOf(mark.line);
+    if (block == null) return null;
+    var occurrence = 0;
+    for (var i = 0; i < k; i++) {
+      if (entries[i].markup == entry.markup && targets[i].line >= block.$1) {
+        occurrence++;
+      }
+    }
+    return (
+      entry: entry,
+      start: block.$1,
+      end: block.$2,
+      occurrence: occurrence,
+    );
+  }
+
+  static SpecReviewAnnotations _notes(
+    String value, [
+    String Function()? clock,
+  ]) => SpecReviewAnnotations(
+    SpecDocument()..setContent(kMdBrowserValuePath, value),
+    clock: clock,
+  );
+
+  /// Decides the mark [mark]: accepted, rejected or (a comment) removed, by
+  /// the runtime on its block's text.
+  Future<MdEditOutcome> decideMark(MdBrowserTarget mark, MdMarkAction action) =>
+      _onMark(mark, (notes, id) {
+        notes.decideMarks({
+          id: action == MdMarkAction.reject
+              ? SpecMarkDecision.reject
+              : SpecMarkDecision.accept,
+        }, revision: notes.revision());
+      });
+
+  /// Writes [comment] as the change comment of the change mark [mark]
+  /// (quoting the change, SOM §11.9.3).
+  Future<MdEditOutcome> commentOnMark(MdBrowserTarget mark, String comment) =>
+      _onMark(
+        mark,
+        (notes, id) =>
+            notes.commentChange(id, comment.trim(), revision: notes.revision()),
+        typed: true,
+      );
+
+  /// Replaces the comment of the mark [mark] (a comment mark, a change
+  /// comment, a commented highlight) with [comment].
+  Future<MdEditOutcome> editMarkComment(MdBrowserTarget mark, String comment) =>
+      _onMark(
+        mark,
+        (notes, id) => notes.editMarkComment(
+          id,
+          comment.trim(),
+          revision: notes.revision(),
+        ),
+        typed: true,
+      );
+
+  Future<MdEditOutcome> _onMark(
+    MdBrowserTarget mark,
+    void Function(SpecReviewAnnotations notes, String id) change, {
+    bool typed = false,
+  }) async {
+    if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
+    if (typed && readOnly) {
+      return const MdEditOutcome.notMade(MdEditProblem.readOnly);
+    }
+    final at = _markAt(mark);
+    if (at == null) return const MdEditOutcome.notMade(MdEditProblem.notFound);
+    if (at.entry.releaseChange) {
+      return const MdEditOutcome.notMade(MdEditProblem.releaseChange);
+    }
+    final block = _lines.sublist(at.start, at.end).join('\n');
+    final notes = _notes(block, clock);
+    final same = notes
+        .listMarks()
+        .where((m) => m.markup == at.entry.markup)
+        .toList();
+    if (at.occurrence >= same.length) {
+      return const MdEditOutcome.notMade(MdEditProblem.notFound);
+    }
+    try {
+      change(notes, same[at.occurrence].id);
+    } on SpecReviewAnnotationError catch (e) {
+      mdBrowserTrail('mark refused by the runtime: ${e.message}');
+      return MdEditOutcome.notMade(MdEditProblem.refusedByRuntime, e.message);
+    }
+    return _write(
+      MdLineEdit(
+        startLine: at.start,
+        endLine: at.end,
+        expected: block,
+        replacement: notes.doc.content(kMdBrowserValuePath) ?? '',
+      ),
+    );
+  }
+
+  /// Accepts or rejects every change mark of the document ([author]: only
+  /// the changes that member made); highlights, comments and release change
+  /// marks stay.
+  Future<MdEditOutcome> decideAllChanges({
+    required bool accept,
+    String? author,
+  }) async {
+    if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
+    final value = text;
+    final notes = _notes(value, clock);
+    final ids = [
+      for (final m in notes.listMarks())
+        if (_isReviewChange(m) &&
+            (author == null || m.authors.contains(author)))
+          m.id,
+    ];
+    if (ids.isEmpty) {
+      return const MdEditOutcome.notMade(MdEditProblem.unchanged);
+    }
+    notes.decideMarks({
+      for (final id in ids)
+        id: accept ? SpecMarkDecision.accept : SpecMarkDecision.reject,
+    }, revision: notes.revision());
+    return _write(
+      MdLineEdit(
+        startLine: 0,
+        endLine: _lines.length,
+        expected: value,
+        replacement: notes.doc.content(kMdBrowserValuePath) ?? '',
+      ),
+    );
+  }
+
+  static bool _isReviewChange(SpecMarkEntry m) =>
+      !m.releaseChange &&
+      (m.markKind == SpecMarkKind.insertion ||
+          m.markKind == SpecMarkKind.deletion ||
+          m.markKind == SpecMarkKind.substitution);
+
+  /// The change marks a decide-all takes ([author]: only that member's).
+  int changeCount({String? author}) => [
+    for (final m in _notes(text).listMarks())
+      if (_isReviewChange(m) && (author == null || m.authors.contains(author)))
+        m,
+  ].length;
+
+  /// The members who made change marks the document still holds, in order.
+  List<String> changeAuthors() => {
+    for (final m in _notes(text).listMarks())
+      if (_isReviewChange(m)) ...m.authors,
+  }.toList();
+}

@@ -1,0 +1,9 @@
+{
+  "document": "round_limits/merged/limits.md",
+  "author": "alice",
+  "steps": [
+    { "author": "erin", "do": "reject" },
+    { "answer": "Q-1", "text": "(b) and CHF" },
+    { "all": "accept" }
+  ]
+}

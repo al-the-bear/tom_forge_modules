@@ -1,0 +1,13 @@
+{
+  "document": "review_edits.md",
+  "author": "alice",
+  "steps": [
+    { "answer": "Q-1", "text": "(b) also CHF,\nfrom next year" },
+    { "answer": "Q-1", "text": "(b) also CHF,\nfrom next year" },
+    { "option": "Q-1", "letter": "a" },
+    { "answer": "Q-3", "text": "the risk desk" },
+    { "proposal": "Q-2", "action": "accept" },
+    { "proposal": "Q-3", "action": "discard" },
+    { "proposal": "Q-4", "action": "edit", "text": "two weeks, in writing" }
+  ]
+}

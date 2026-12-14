@@ -1,0 +1,35 @@
+{
+  "clock": "2026-11-20T09:30+01:00",
+  "team": [
+    {
+      "memberId": "alice",
+      "displayName": "Alice Owner",
+      "role": "Product owner"
+    },
+    {
+      "memberId": "bob",
+      "displayName": "Bob Dev",
+      "role": "Developer"
+    },
+    {
+      "memberId": "erin",
+      "displayName": "Erin Ops",
+      "role": "Operations",
+      "guest": true
+    }
+  ],
+  "steps": [
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 100 EUR.\n\n> ⚖️ **X-1 — Conflicting changes:** Limits, paragraph 1\n> - (base) The limit is 100 EUR.\n> - (a) **alice:** The limit is 200 EUR.\n> - (b) **bob:** The limit is 300 EUR.\n>\n> **Decision:**\n\nMore text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer:**\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer:**\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 100 EUR.\n\n> ⚖️ **X-1 — Conflicting changes:** Limits, paragraph 1\n> - (base) The limit is 100 EUR.\n> - (a) **alice:** The limit is 200 EUR.\n> - (b) **bob:** The limit is 300 EUR.\n>\n> **Decision:**\n\nMore text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer (2026-11-20T09:30+01:00):** (b) and CHF\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer:**\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro fast text.\n\nThe limit is 100 EUR.\n\n> ⚖️ **X-1 — Conflicting changes:** Limits, paragraph 1\n> - (base) The limit is 100 EUR.\n> - (a) **alice:** The limit is 200 EUR.\n> - (b) **bob:** The limit is 300 EUR.\n>\n> **Decision:**\n\nMore text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer (2026-11-20T09:30+01:00):** (b) and CHF\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer:**\n"
+    }
+  ]
+}

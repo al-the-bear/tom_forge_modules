@@ -4,3 +4,4 @@ pubspec.lock
 testlog/
 .flutter-plugins
 .flutter-plugins-dependencies
+test/failures/

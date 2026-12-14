@@ -64,6 +64,88 @@
       },
       "guestText": {
         "label": "${name} (guest)"
+      },
+      "answerIconButton": {
+        "tooltip": "Write or edit the answer"
+      },
+      "optionTooltip": {
+        "tooltip": "Answer with this option"
+      },
+      "acceptProposalIconButton": {
+        "tooltip": "Accept — write the proposed answer into the answer"
+      },
+      "editProposalIconButton": {
+        "tooltip": "Edit the proposed answer, then write it into the answer"
+      },
+      "discardProposalIconButton": {
+        "tooltip": "Discard the proposed answer"
+      },
+      "addCommentIconButton": {
+        "tooltip": "Add a review comment after this"
+      },
+      "editCommentIconButton": {
+        "tooltip": "Edit this comment"
+      },
+      "removeCommentIconButton": {
+        "tooltip": "Remove this comment"
+      },
+      "acceptAllIconButton": {
+        "tooltip": "Accept all changes"
+      },
+      "rejectAllIconButton": {
+        "tooltip": "Reject all changes"
+      },
+      "acceptAuthorMenuItem": {
+        "label": "Accept all of ${name}'s changes (${count})"
+      },
+      "rejectAuthorMenuItem": {
+        "label": "Reject all of ${name}'s changes (${count})"
+      },
+      "fileChangedMessage": {
+        "text": "The file changed since it was shown here; it is shown again as it is now. Nothing was written."
+      },
+      "readOnlyMessage": {
+        "text": "This document is read-only: nothing is written into it."
+      },
+      "notFoundMessage": {
+        "text": "That is not in the document any more."
+      },
+      "releaseChangeMessage": {
+        "text": "This is a release change mark: it records what the release changed and is not accepted or rejected."
+      },
+      "refusedMessage": {
+        "text": "Not written: ${reason}"
+      },
+      "removeAgainMessage": {
+        "text": "The comment is empty — Save again to remove it."
+      }
+    },
+    "editor": {
+      "textField": {
+        "label": "Text"
+      },
+      "saveButton": {
+        "label": "Save"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      }
+    },
+    "marks": {
+      "acceptMenuItem": {
+        "label": "Accept this change"
+      },
+      "rejectMenuItem": {
+        "label": "Reject this change"
+      },
+      "removeMenuItem": {
+        "label": "Remove (the text stays)"
+      },
+      "commentMenuItem": {
+        "label": "Comment on this change…"
+      },
+      "editCommentMenuItem": {
+        "label": "Edit the comment…"
       }
     }
   }

@@ -73,4 +73,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('md-mermaid-flowchart')), findsWidgets);
   });
+
+  testWidgets('MBX-2: an answer typed, a comment added and a mark decided '
+      'are written into the document', (tester) async {
+    tester.view.physicalSize = const Size(1400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await installExampleTexts();
+    final c = await openExample();
+    await tester.pumpWidget(MdBrowserExampleApp(controller: c));
+    await tester.pumpAndSettle();
+    await c.follow('review_edits.md');
+    await tester.pumpAndSettle();
+    final store = c.store! as MdBrowserMemoryStore;
+    String file() => store.files['/assets/docs/review_edits.md']!;
+    // The answer field.
+    await tester.tap(find.byKey(const ValueKey('md-answer-Q-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('md-inline-editor-text')),
+      '(b) also CHF',
+    );
+    await tester.tap(find.byKey(const ValueKey('md-inline-editor-save')));
+    await tester.pumpAndSettle();
+    expect(file(), contains('(b) also CHF'));
+    // A comment after a block, by a long press.
+    await tester.longPress(
+      find.descendant(
+        of: find.byType(MdBrowserView),
+        matching: find.textContaining(
+          'Limits apply per order',
+          findRichText: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('md-inline-editor-text'));
+    await tester.enterText(
+      field,
+      '${tester.widget<TextField>(field).controller!.text}Per day?',
+    );
+    await tester.tap(find.byKey(const ValueKey('md-inline-editor-save')));
+    await tester.pumpAndSettle();
+    expect(file(), contains('> ⬆️ **C-3** (alice, '));
+    // A mark's menu.
+    await tester.tapOnText(
+      find.textRange.ofSubstring(
+        'by the old rule',
+        descendentOf: find.byType(MdBrowserView),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('md-mark-menu-accept')));
+    await tester.pumpAndSettle();
+    expect(file(), isNot(contains('by the old rule')));
+    expect(c.text, file());
+  });
 }

@@ -8,6 +8,10 @@
 /// live mode).
 library;
 
+export 'src/editing/md_browser_editing.dart';
+export 'src/editing/md_browser_store.dart';
+export 'src/editing/md_review_text.dart'
+    show MdLineEdit, MdEditRefusal, applyMdLineEdit;
 export 'src/md_browser_controller.dart' hide MdBrowserControllerView;
 export 'src/md_browser_texts.dart';
 export 'src/md_browser_trail.dart';

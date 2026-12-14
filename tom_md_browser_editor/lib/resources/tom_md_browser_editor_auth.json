@@ -15,6 +15,103 @@
           "export"
         ]
       }
+    },
+    "review": {
+      "answerIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "acceptProposalIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "editProposalIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "discardProposalIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "addCommentIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "editCommentIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "removeCommentIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "acceptAllIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "rejectAllIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "acceptAuthorMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "rejectAuthorMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "marks": {
+      "acceptMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "rejectMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "removeMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "commentMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "editCommentMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "editor": {
+      "saveButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "cancelButton": {},
+      "textField": {
+        "tags": [
+          "edit"
+        ]
+      }
     }
   }
 }
