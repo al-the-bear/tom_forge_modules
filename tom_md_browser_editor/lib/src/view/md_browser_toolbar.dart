@@ -8,7 +8,8 @@ import 'package:flutter/material.dart';
 import '../editing/md_browser_editing.dart';
 import '../md_browser_controller.dart';
 
-/// Back, forward and live mode of a [MdBrowserController] as icon buttons,
+/// Back, forward, edit mode, track changes, accept and reject all, and live
+/// mode of a [MdBrowserController] as icon buttons,
 /// for a host that has no bar of its own to put them in.
 class MdBrowserToolbar extends StatefulWidget {
   /// The buttons of [controller].
@@ -61,6 +62,22 @@ class _MdBrowserToolbarState extends State<MdBrowserToolbar> {
             Icons.arrow_forward,
             c.canGoForward ? () => unawaited(c.forward()) : null,
           ),
+          if (c.canEdit && !c.readOnly) ...[
+            _button(
+              'editing.editModeIconButton',
+              texts.text('editing.editModeIconButton.tooltip'),
+              Icons.edit_note,
+              () => c.editMode = !c.editMode,
+              selected: c.editMode,
+            ),
+            _button(
+              'editing.trackChangesIconButton',
+              texts.text('editing.trackChangesIconButton.tooltip'),
+              Icons.track_changes,
+              () => c.tracking = !c.tracking,
+              selected: c.tracking,
+            ),
+          ],
           if (c.canEdit && c.changeCount() > 0) ...[
             _button(
               'review.acceptAllIconButton',

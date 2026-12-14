@@ -23,6 +23,28 @@ typedef MdBrowserLoader = Future<String> Function(String path);
 /// a typed reference, or one that leads nowhere.
 typedef MdBrowserLinkHandler = void Function(MdBrowserLink link);
 
+/// Where the host remembers, per document, whether track changes is on.
+abstract interface class MdBrowserTrackingMemory {
+  /// Whether track changes was switched on (true) or off (false) for the
+  /// document at [path]; null when it was never switched.
+  bool? trackingOf(String path);
+
+  /// Remembers the switch for the document at [path].
+  void rememberTracking(String path, bool on);
+}
+
+/// A [MdBrowserTrackingMemory] in memory, for a host without its own.
+class MdBrowserTrackingMap implements MdBrowserTrackingMemory {
+  /// The switches remembered, by path.
+  final switches = <String, bool>{};
+
+  @override
+  bool? trackingOf(String path) => switches[path];
+
+  @override
+  void rememberTracking(String path, bool on) => switches[path] = on;
+}
+
 /// The MD Browser's state, and the navigation API a host drives an outline
 /// and a review-item list with:
 ///
@@ -49,6 +71,8 @@ class MdBrowserController extends ChangeNotifier {
     String Function()? clock,
     this.readOnly = false,
     this.nextCommentNumber,
+    this.reviewing = false,
+    this.trackingMemory,
     MdBrowserLinkResolver? resolver,
     MdBrowserReviewTeam? team,
     bool liveMode = false,
@@ -94,6 +118,45 @@ class MdBrowserController extends ChangeNotifier {
 
   /// Whether the browser can change the document: a store and a path.
   bool get canEdit => store != null && path != null;
+
+  /// Whether the document was opened from a review set: track changes is
+  /// then on by default.
+  final bool reviewing;
+
+  /// Where the host remembers track changes per document, or null.
+  final MdBrowserTrackingMemory? trackingMemory;
+
+  bool _editMode = false;
+  bool? _tracking;
+
+  /// Whether blocks are edited in place (the toolbar's edit mode).
+  bool get editMode => _editMode;
+
+  set editMode(bool value) {
+    if (value == _editMode) return;
+    _editMode = value;
+    mdBrowserTrail('edit mode ${value ? 'on' : 'off'}');
+    notifyListeners();
+  }
+
+  /// Whether a typed edit of a block is written as marked changes (track
+  /// changes): as the user switched it for this document, else as the host
+  /// remembers it, else on when reviewing — a document opened from a review
+  /// set, or one holding review marks — and off for ordinary text.
+  bool get tracking {
+    final p = path;
+    return _tracking ??
+        (p == null ? null : trackingMemory?.trackingOf(p)) ??
+        (reviewing || _document.holdsReviewMarks);
+  }
+
+  set tracking(bool value) {
+    _tracking = value;
+    final p = path;
+    if (p != null) trackingMemory?.rememberTracking(p, value);
+    mdBrowserTrail('track changes ${value ? 'on' : 'off'}');
+    notifyListeners();
+  }
 
   /// Writes [edit] through the [store]: the document shows the new text.
   /// Refused (the file changed since it was shown, or the lines are gone),
@@ -195,6 +258,7 @@ class MdBrowserController extends ChangeNotifier {
     if (read == null) throw StateError('no loader to read $path with');
     final text = await read(path);
     history.push(MdBrowserHistoryEntry(path));
+    _tracking = null;
     mdBrowserTrail('open $path${anchor == null ? '' : '#$anchor'}');
     _show(text);
     _pendingAnchor = anchor;
@@ -253,6 +317,7 @@ class MdBrowserController extends ChangeNotifier {
       mdBrowserTrail(
         '${step < 0 ? 'back' : 'forward'} to ${entry.path} at ${entry.position}',
       );
+      _tracking = null;
       _show(text);
       _pendingRestore = entry.position;
       notifyListeners();

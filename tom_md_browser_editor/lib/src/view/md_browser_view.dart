@@ -26,6 +26,7 @@ import 'md_browser_style.dart';
 import 'md_inline_comment_card.dart';
 import 'md_review_actions.dart';
 import 'md_review_blocks.dart';
+import 'md_tracked_field.dart';
 
 /// The MD Browser: the document of [controller] rendered natively — Markdown
 /// with mermaid and math, and the review notation — with native selection,
@@ -83,6 +84,7 @@ class MdBrowserViewState extends State<MdBrowserView> {
   MdRenderContext? _ctx;
   MdBrowserReviewTeam? _team;
   Brightness? _brightness;
+  bool _editModeShown = false;
   (int, int?)? _flash;
   MdBrowserTarget? _flashTarget;
   Timer? _flashTimer;
@@ -471,7 +473,15 @@ class MdBrowserViewState extends State<MdBrowserView> {
     final team = widget.controller.team;
     final brightness = Theme.of(context).brightness;
     final changed = !identical(doc, _shown);
-    if (!changed && team == _team && brightness == _brightness) return;
+    final editMode = widget.controller.editMode;
+    if (!changed &&
+        team == _team &&
+        brightness == _brightness &&
+        editMode == _editModeShown) {
+      return;
+    }
+    if (!editMode && _editor?.inPlace == true) _editor = null;
+    _editModeShown = editMode;
     if (changed) {
       _keys = [
         for (var i = 0; i < doc.blocks.length; i++)
@@ -551,6 +561,47 @@ class MdBrowserViewState extends State<MdBrowserView> {
       onChip: (id, at) => unawaited(_onChip(id, at)),
       onThread: _onThread,
       onCloseEditor: _close,
+      editMode: c.editMode,
+      onEditBlock: c.editMode ? _onEditBlock : null,
+      isEditable: c.blockEditable,
+    );
+  }
+
+  /// Block [b] edited in place: with track changes on, every typed change
+  /// shown as typed and written as a marked change; else made.
+  void _onEditBlock(int b) {
+    final c = widget.controller;
+    if (!c.blockEditable(b)) return;
+    final source = _shown!.blocks[b].text;
+    if (!c.tracking) {
+      _open(
+        MdOpenEditor(
+          block: b,
+          key: 'edit',
+          initial: source,
+          inPlace: true,
+          save: (v) => _saved(c.editBlock(b, source, v)),
+        ),
+      );
+      return;
+    }
+    final tracked = c.trackedBlock(b);
+    final style = _ctx!.style;
+    final team = c.team;
+    _open(
+      MdOpenEditor(
+        block: b,
+        key: 'edit',
+        initial: tracked.display,
+        inPlace: true,
+        label: texts.text('editing.trackedTextField.label'),
+        controller: () => MdTrackedTextController(
+          tracked,
+          colorOf: (a) =>
+              a == null ? style.comment : style.memberColor(a, team),
+        ),
+        save: (_) => _saved(c.editBlockTracked(b, source, tracked)),
+      ),
     );
   }
 
@@ -1218,18 +1269,38 @@ class _BlockWidgetState extends State<_BlockWidget> {
         ),
       );
     }
+    final edit = actions.onEditBlock;
+    if (edit != null &&
+        (actions.isEditable?.call(widget.index) ?? false) &&
+        actions.grade('editing.editBlockIconButton').isVisible) {
+      out = Stack(
+        children: [
+          out,
+          Positioned(
+            top: 0,
+            right: _hover ? 36 : 0,
+            child: actions.iconButton(
+              'editing.editBlockIconButton',
+              actions.texts.text('editing.editBlockIconButton.tooltip'),
+              Icons.edit_outlined,
+              () => edit(widget.index),
+              typed: true,
+            ),
+          ),
+        ],
+      );
+    }
     if (editor == null || editor.block != widget.index) return out;
+    final field = MdInlineEditor(
+      key: ValueKey('md-editor-${editor.key}'),
+      editor: editor,
+      texts: actions.texts,
+      onClose: actions.onCloseEditor,
+    );
+    if (editor.inPlace) return field;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        out,
-        MdInlineEditor(
-          key: ValueKey('md-editor-${editor.key}'),
-          editor: editor,
-          texts: actions.texts,
-          onClose: actions.onCloseEditor,
-        ),
-      ],
+      children: [out, field],
     );
   }
 }

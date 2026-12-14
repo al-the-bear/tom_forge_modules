@@ -144,6 +144,28 @@
           "edit"
         ]
       }
+    },
+    "editing": {
+      "editModeIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "trackChangesIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "editBlockIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "trackedTextField": {
+        "tags": [
+          "edit"
+        ]
+      }
     }
   }
 }

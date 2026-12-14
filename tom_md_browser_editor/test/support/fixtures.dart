@@ -65,6 +65,8 @@ MdBrowserController browserController({
   String? author,
   String Function()? clock,
   bool readOnly = false,
+  bool reviewing = false,
+  MdBrowserTrackingMemory? trackingMemory,
 }) => TomScope.withScope(
   'tom_md_browser_editor',
   () => MdBrowserController(
@@ -78,6 +80,8 @@ MdBrowserController browserController({
     author: author,
     clock: clock,
     readOnly: readOnly,
+    reviewing: reviewing,
+    trackingMemory: trackingMemory,
   ),
 );
 

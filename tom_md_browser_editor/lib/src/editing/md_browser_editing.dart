@@ -17,6 +17,7 @@ import '../model/md_browser_document.dart';
 import '../model/md_browser_target.dart';
 import 'md_inline_comments.dart';
 import 'md_review_text.dart';
+import 'md_tracked_text.dart';
 
 /// What deciding one inline mark does.
 enum MdMarkAction {
@@ -676,4 +677,53 @@ extension MdBrowserEditing on MdBrowserController {
     for (final m in _notes(text).listMarks())
       if (_isReviewChange(m)) ...m.authors,
   }.toList();
+
+  // -------------------------------------------------------------------------
+  // Edit mode: a block edited in place, its changes tracked or made.
+  // -------------------------------------------------------------------------
+
+  /// Whether block [b] is edited in place in edit mode: text and display
+  /// math; questions, comments and conflicts have their own editors.
+  bool blockEditable(int b) {
+    if (!canEdit || readOnly || b < 0 || b >= document.blocks.length) {
+      return false;
+    }
+    final kind = document.blocks[b].kind;
+    return kind == MdBlockKind.markdown || kind == MdBlockKind.math;
+  }
+
+  /// Block [b]'s text to be edited with track changes, the typed changes
+  /// attributed to [author].
+  MdTrackedText trackedBlock(int b) =>
+      MdTrackedText.parse(document.blocks[b].text, author: author);
+
+  /// Writes block [b] as [value] (track changes off): the change is made.
+  /// [source] is the block's text the editor opened with.
+  Future<MdEditOutcome> editBlock(int b, String source, String value) =>
+      _write(_blockEdit(b, source, value), typed: true);
+
+  /// Writes block [b] with the changes typed in [edited] (track changes on):
+  /// each marked against the text before it by the runtime and signed with
+  /// [author] and the time. [source] is the block's text the editor opened
+  /// with.
+  Future<MdEditOutcome> editBlockTracked(
+    int b,
+    String source,
+    MdTrackedText edited,
+  ) {
+    final value = edited.marked(mdInlineToken(author, clock()));
+    mdBrowserTrail('tracked edit of block $b');
+    return _write(_blockEdit(b, source, value), typed: true);
+  }
+
+  MdLineEdit? _blockEdit(int b, String source, String value) {
+    if (b < 0 || b >= document.blocks.length || value == source) return null;
+    final block = document.blocks[b];
+    return MdLineEdit(
+      startLine: block.startLine,
+      endLine: block.endLine + 1,
+      expected: source,
+      replacement: value,
+    );
+  }
 }

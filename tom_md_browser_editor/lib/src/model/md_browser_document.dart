@@ -260,6 +260,11 @@ class MdBrowserDocument {
   /// Its review annotations, as [mdBrowserAnnotations] lists them.
   final List<SpecReviewAnnotation> annotations;
 
+  /// Whether it holds review marks: an inline mark, or a question, comment
+  /// or conflict block.
+  bool get holdsReviewMarks =>
+      annotations.isNotEmpty || blocks.any((b) => b.marks.isNotEmpty);
+
   /// The link reference definitions of the whole document, so a block finds
   /// a definition written in another.
   final Map<String, md.LinkReference> linkReferences;

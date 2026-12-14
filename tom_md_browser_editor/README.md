@@ -111,6 +111,32 @@ the threads of a text; the controller's `addInlineComment`,
 the TypeScript runtime (`tool/md_inline_comments_readback.cjs`) and the
 page's `mdbSelectionMark` output for the same selections.
 
+## Edit mode and track changes
+
+The toolbar's edit mode (`controller.editMode`) gives every text block an
+edit button; the block is edited in place. With **track changes** on
+(`controller.tracking`, the toolbar's switch) every typed change is kept as
+the user's change:
+
+- **shown as typed**: added text underlined, removed text struck through and
+  left where it was, each in its author's review colour
+  (`MdTrackedTextController` over `MdTrackedText`);
+- **written** as marks against the text before them, through the runtime's
+  `markChangeText` — whole words, changes at most two words apart in one
+  mark, nothing in code — each signed with the user's attribution token
+  (`{@bob <time>}`): `The {-- order --}{@bob …}limit applies`. Typing on in
+  one's own mark updates it; a change typed inside another author's mark
+  becomes a mark of its own beside it, the other mark split around it;
+  comments and highlights are not edited there;
+- **decided** like every change: singly from the mark's menu, by author from
+  the member's chip, or all from the toolbar.
+
+Track changes is on by default when reviewing — a controller made with
+`reviewing: true` (a document opened from a review set), or a document
+holding review marks — and off for ordinary text. The switch is remembered
+per document by the host's `MdBrowserTrackingMemory` (`MdBrowserTrackingMap`
+keeps it in memory). With track changes off, the edit is made.
+
 ## Guarded writes
 
 Every change is one guarded line edit (`MdLineEdit`) written through the

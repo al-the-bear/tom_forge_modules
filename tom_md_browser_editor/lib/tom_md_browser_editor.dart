@@ -14,6 +14,8 @@ export 'src/editing/md_inline_comments.dart'
     show MdInlineThread, MdInlineReply, MdInlineRefusal, mdInlineThreads;
 export 'src/editing/md_review_text.dart'
     show MdLineEdit, MdEditRefusal, applyMdLineEdit;
+export 'src/editing/md_tracked_text.dart'
+    show MdTrackedText, MdTrackKind, MdTrackRun;
 export 'src/md_browser_controller.dart' hide MdBrowserControllerView;
 export 'src/md_browser_texts.dart';
 export 'src/md_browser_trail.dart';
@@ -29,3 +31,4 @@ export 'src/view/md_block_renderer.dart'
 export 'src/view/md_browser_style.dart';
 export 'src/view/md_browser_toolbar.dart';
 export 'src/view/md_browser_view.dart';
+export 'src/view/md_tracked_field.dart';

@@ -194,6 +194,20 @@
       "cutMessage": {
         "text": "The selection crossed into another paragraph: the comment takes the part in this one."
       }
+    },
+    "editing": {
+      "editModeIconButton": {
+        "tooltip": "Edit mode: edit paragraphs in place"
+      },
+      "trackChangesIconButton": {
+        "tooltip": "Track changes: while on, a typed edit is written as changes (added, removed, replaced) to accept or reject"
+      },
+      "editBlockIconButton": {
+        "tooltip": "Edit this paragraph"
+      },
+      "trackedTextField": {
+        "label": "Text — your changes are tracked"
+      }
     }
   }
 }

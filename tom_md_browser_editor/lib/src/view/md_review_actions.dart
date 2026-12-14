@@ -18,7 +18,21 @@ class MdOpenEditor {
     required this.initial,
     required this.save,
     this.notice,
+    this.controller,
+    this.inPlace = false,
+    this.label,
   });
+
+  /// Makes the field's controller (a block edited with track changes shows
+  /// its changes as typed); null: a plain one over [initial].
+  final TextEditingController Function()? controller;
+
+  /// Whether the editor takes the block's place (a block edited in edit
+  /// mode) instead of standing below it.
+  final bool inPlace;
+
+  /// The field's label, or null for the plain one.
+  final String? label;
 
   /// What the editor says when it opens (a selection cut to one block), or
   /// null.
@@ -55,7 +69,19 @@ class MdReviewActions {
     required this.onChip,
     required this.onThread,
     required this.onCloseEditor,
+    this.editMode = false,
+    this.onEditBlock,
+    this.isEditable,
   });
+
+  /// Whether block [block] is edited in place in edit mode.
+  final bool Function(int block)? isEditable;
+
+  /// Whether blocks are edited in place (edit mode).
+  final bool editMode;
+
+  /// Block [block] is to be edited in place, or null when it cannot be.
+  final void Function(int block)? onEditBlock;
 
   /// An action on inline comment [thread] of block [block]: `answer`,
   /// `resolve`, `reopen`, `remove`.
@@ -152,7 +178,9 @@ class MdInlineEditor extends StatefulWidget {
 }
 
 class _MdInlineEditorState extends State<MdInlineEditor> {
-  late final _text = TextEditingController(text: widget.editor.initial);
+  late final _text =
+      widget.editor.controller?.call() ??
+      TextEditingController(text: widget.editor.initial);
   late String? _status = widget.editor.notice;
   var _busy = false;
 
@@ -192,9 +220,10 @@ class _MdInlineEditorState extends State<MdInlineEditor> {
             controller: _text,
             autofocus: true,
             minLines: 2,
-            maxLines: 12,
+            maxLines: widget.editor.inPlace ? 30 : 12,
             decoration: InputDecoration(
-              labelText: texts.text('editor.textField.label'),
+              labelText:
+                  widget.editor.label ?? texts.text('editor.textField.label'),
               border: const OutlineInputBorder(),
               isDense: true,
             ),
