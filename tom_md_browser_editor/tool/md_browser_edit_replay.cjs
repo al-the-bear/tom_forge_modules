@@ -6,7 +6,8 @@
 // scripts) runs in a JSDOM, each step of `<name>.steps.json` is done there as
 // a user does it (the answer button and its editor, an option, the proposal
 // buttons, a block's comment button, a comment's own buttons, a mark's
-// buttons, the Team popup, Accept all / Reject all), and the message the page
+// buttons, the Team popup, Accept all / Reject all, a conflict's choices,
+// Rewrite… and Keep open…, a team answer as prefilled), and the message the page
 // posts is applied with the extension host's own functions
 // (applyMdLineEdit, reviewMarkEdit, decideAuthorChanges, decideAllChanges
 // from its compiled `out/`); the file is then sent to the page again, as the
@@ -138,6 +139,27 @@ function act(window, step) {
     } else if (step.author) {
         doc.getElementById('teamBtn').click();
         doc.querySelector(`#teamPop button[data-team-author="${step.author}"][data-team-decide="${step.do}"]`).click();
+    } else if (step.conflict) {
+        // A conflict block's bar: a choice, then Decide; Rewrite… and Keep open… open an editor.
+        const box = [...doc.querySelectorAll('.mdb-conflict')].find((b) => b.textContent.includes(`${step.conflict} —`));
+        if (step.choose) { box.querySelector(`.mdb-conflict-choice[data-choice="${step.choose}"]`).click(); }
+        if (typeof step.rewrite === 'string') {
+            box.querySelector('.mdb-conflict-rewrite').click();
+            saveEditor(window, step.rewrite);
+        } else if (step.keepOpen) {
+            box.querySelector('.mdb-conflict-open').click();
+            saveEditor(window, null, (v) => v);
+        } else {
+            box.querySelector('.mdb-conflict-decide').click();
+        }
+    } else if (step.teamAnswer) {
+        // The team answer's editor, opened with what it is prefilled with, saved as it is.
+        answerButton(window, step.teamAnswer).click();
+        saveEditor(window, null, (v) => v);
+    } else if (step.keepOpen) {
+        const block = [...doc.querySelectorAll('.mdb-block')].find((b) => b.textContent.includes(`❓ ${step.keepOpen}`));
+        block.querySelector('.mdb-keep-open-btn').click();
+        saveEditor(window, null, (v) => v);
     } else if (step.all) {
         doc.getElementById(step.all === 'reject' ? 'rejectAllBtn' : 'acceptAllBtn').click();
     } else {

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
 import '../model/md_browser_document.dart';
+import '../model/md_browser_syntaxes.dart' show mdIsAgentAuthor;
 import 'md_block_renderer.dart';
 import 'md_review_actions.dart';
 
@@ -239,14 +240,29 @@ Widget _question(
           ),
         if (extras.isNotEmpty) r.column(r.parse(extras)),
         for (final (members, answer) in individual)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (final m in members) r.chip(m),
-                r.paragraphOf(r.parseInline(answer), body),
-              ],
+          _dimmed(
+            r,
+            members,
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  for (final m in members) r.chip(m),
+                  r.paragraphOf(r.parseInline(answer), body),
+                ],
+              ),
+            ),
+          ),
+        if (individual.isNotEmpty && actions?.onKeepOpen != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: actions!.iconButton(
+              'team.keepOpenIconButton',
+              actions.texts.text('team.keepOpenIconButton.tooltip'),
+              Icons.radio_button_unchecked,
+              () => actions.onKeepOpen!(r.blockIndex, a.line),
+              typed: true,
             ),
           ),
         _tappable(
@@ -364,42 +380,46 @@ Widget mdCommentBlock(MdBlockRenderer r, MdBrowserBlock block) {
   r.ctx.log?.add(['comment', a.id, a.author]);
   final context = r.context;
   final style = r.ctx.style;
-  return _card(
-    context,
-    style.comment,
-    ValueKey('md-comment-${a.id ?? block.startLine}'),
-    [
-      Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          _badge(context, '⬆️ ${a.id ?? ''}', style.comment),
-          if (a.author != null && !mdIsAgentAuthor(a.author!))
-            r.chip(a.author!),
-          if (a.changedAt != null)
-            Text(a.changedAt!, style: Theme.of(context).textTheme.labelSmall),
-          if (r.ctx.actions case final actions?) ...[
-            actions.iconButton(
-              'review.editCommentIconButton',
-              actions.texts.text('review.editCommentIconButton.tooltip'),
-              Icons.edit_outlined,
-              () => actions.onEditComment(r.blockIndex, a.line),
-              typed: true,
-            ),
-            actions.iconButton(
-              'review.removeCommentIconButton',
-              actions.texts.text('review.removeCommentIconButton.tooltip'),
-              Icons.delete_outline,
-              () => actions.onRemoveComment(a.line),
-              typed: true,
-            ),
+  return _dimmed(
+    r,
+    [?a.author],
+    _card(
+      context,
+      style.comment,
+      ValueKey('md-comment-${a.id ?? block.startLine}'),
+      [
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _badge(context, '⬆️ ${a.id ?? ''}', style.comment),
+            if (a.author != null && !mdIsAgentAuthor(a.author!))
+              r.chip(a.author!),
+            if (a.changedAt != null)
+              Text(a.changedAt!, style: Theme.of(context).textTheme.labelSmall),
+            if (r.ctx.actions case final actions?) ...[
+              actions.iconButton(
+                'review.editCommentIconButton',
+                actions.texts.text('review.editCommentIconButton.tooltip'),
+                Icons.edit_outlined,
+                () => actions.onEditComment(r.blockIndex, a.line),
+                typed: true,
+              ),
+              actions.iconButton(
+                'review.removeCommentIconButton',
+                actions.texts.text('review.removeCommentIconButton.tooltip'),
+                Icons.delete_outline,
+                () => actions.onRemoveComment(a.line),
+                typed: true,
+              ),
+            ],
           ],
-        ],
-      ),
-      Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: r.column(r.parse(a.text.split('\n'))),
-      ),
-    ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: r.column(r.parse(a.text.split('\n'))),
+        ),
+      ],
+    ),
   );
 }
 
@@ -418,15 +438,19 @@ Widget mdConflictBlock(MdBlockRenderer r, MdBrowserBlock block) {
   final context = r.context;
   final style = r.ctx.style;
   final body = r.body;
-  Widget row(String label, List<String> members, String text) => Padding(
-    padding: const EdgeInsets.only(top: 4),
-    child: Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text('$label ', style: body.copyWith(fontWeight: FontWeight.w600)),
-        for (final m in members) r.chip(m),
-        r.paragraphOf(r.parseInline(text), body),
-      ],
+  Widget row(String label, List<String> members, String text) => _dimmed(
+    r,
+    members,
+    Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text('$label ', style: body.copyWith(fontWeight: FontWeight.w600)),
+          for (final m in members) r.chip(m),
+          r.paragraphOf(r.parseInline(text), body),
+        ],
+      ),
     ),
   );
   return _card(
@@ -456,6 +480,8 @@ Widget mdConflictBlock(MdBlockRenderer r, MdBrowserBlock block) {
       row('(base)', const [], a.base),
       for (final alt in a.alternatives)
         row('(${alt.letter})', alt.members, alt.text),
+      if (r.ctx.actions?.onConflict != null && (a.open || a.unresolved))
+        _ConflictBar(r: r, conflict: a),
       Padding(
         padding: const EdgeInsets.only(top: 6),
         child: Text(
@@ -488,3 +514,107 @@ Widget mdReviewOrMarkdown(MdBlockRenderer r, MdBrowserBlock block) =>
               ..blockStart = block.startLine)
             .column(r.parse(block.markdown.split('\n'))),
     };
+
+/// [child], dimmed when the team filter shows another member than
+/// [members] (what names no member never is).
+Widget _dimmed(MdBlockRenderer r, List<String> members, Widget child) =>
+    r.ctx.dims(members) ? Opacity(opacity: 0.35, child: child) : child;
+
+/// A conflict's choices (SOM §11.9.8), as the MD Browser page offers them:
+/// one per alternative with its members, Keep base, Rewrite…, Decide (the
+/// choice written into the text, the block removed) and Keep open… (handed
+/// back `open:` with the positions).
+class _ConflictBar extends StatefulWidget {
+  const _ConflictBar({required this.r, required this.conflict});
+
+  final MdBlockRenderer r;
+  final SpecReviewAnnotation conflict;
+
+  @override
+  State<_ConflictBar> createState() => _ConflictBarState();
+}
+
+class _ConflictBarState extends State<_ConflictBar> {
+  String? _chosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.r;
+    final a = widget.conflict;
+    final actions = r.ctx.actions!;
+    final on = actions.onConflict!;
+    final texts = actions.texts;
+    Widget choice(String letter, String label, List<String> members) {
+      final grade = actions.grade('team.conflictChoiceButton');
+      if (!grade.isVisible) return const SizedBox.shrink();
+      return ChoiceChip(
+        key: ValueKey('md-conflict-choice-${a.id}-$letter'),
+        tooltip: texts.text('team.conflictChoiceButton.tooltip'),
+        selected: _chosen == letter,
+        onSelected: grade.isInteractive
+            ? (_) => setState(() => _chosen = letter)
+            : null,
+        label: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text('$label '),
+            for (final m in members) r.chip(m, tappable: false),
+          ],
+        ),
+      );
+    }
+
+    Widget button(String id, String label, IconData icon, VoidCallback? go) {
+      final grade = actions.grade(id, typed: id != 'team.decideButton');
+      if (!grade.isVisible) return const SizedBox.shrink();
+      return TextButton.icon(
+        key: ValueKey('md-$id-${a.id}'),
+        onPressed: grade.isInteractive ? go : null,
+        icon: Icon(icon, size: 16),
+        label: Text(label),
+      );
+    }
+
+    return Padding(
+      key: ValueKey('md-conflict-bar-${a.id}'),
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (final alt in a.alternatives)
+            choice(
+              alt.letter,
+              texts.text(
+                'team.conflictChoiceButton.label',
+                params: {'letter': alt.letter},
+              ),
+              alt.members,
+            ),
+          choice('base', texts.text('team.keepBaseText.label'), const []),
+          button(
+            'team.rewriteButton',
+            texts.text('team.rewriteButton.label'),
+            Icons.edit_outlined,
+            () => on(r.blockIndex, a.line, 'rewrite', _chosen),
+          ),
+          button(
+            'team.decideButton',
+            texts.text('team.decideButton.label'),
+            Icons.check,
+            _chosen == null
+                ? null
+                : () => on(r.blockIndex, a.line, 'decide', _chosen),
+          ),
+          button(
+            'team.keepOpenButton',
+            texts.text('team.keepOpenButton.label'),
+            Icons.radio_button_unchecked,
+            () => on(r.blockIndex, a.line, 'open', null),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -4,7 +4,10 @@
 /// The component edits as the VS Code extension's MD Browser does (D39
 /// §2.3): every review round of test/fixtures/md_browser_edits/ — answers,
 /// options, proposed answers, comment paragraphs, inline marks one by one,
-/// by author and all, a file changed elsewhere — replayed through the
+/// by author and all, a file changed elsewhere, a merged team round
+/// consolidated (its conflicts decided — an alternative, the base, a
+/// rewrite, kept open —, a team answer as prefilled, a question kept
+/// open) — replayed through the
 /// component writes the same bytes, step by step, as the page and its host
 /// wrote (`<name>.replay.json`, written by tool/md_browser_edit_replay.cjs
 /// from the page's own scripts and the host's own functions), and reads the
@@ -101,6 +104,38 @@ Future<MdEditOutcome> _act(
       _ => c.editMarkComment(target, step['text'] as String),
     };
   }
+  if (step['conflict'] != null) {
+    final a = c.document.annotations.firstWhere(
+      (a) =>
+          a.kind == SpecReviewAnnotationKind.conflict &&
+          a.id == step['conflict'],
+    );
+    final target = MdBrowserTarget(MdBrowserItemKind.conflict, a.line);
+    if (step['rewrite'] != null) {
+      return c.decideConflict(
+        target,
+        MdConflictChoice.rewrite(step['rewrite'] as String),
+      );
+    }
+    if (step['keepOpen'] == true) {
+      return c.decideConflict(
+        target,
+        MdConflictChoice.open(c.conflictOpenSummary(target)),
+      );
+    }
+    return c.decideConflict(
+      target,
+      MdConflictChoice.letter(step['choose'] as String),
+    );
+  }
+  if (step['teamAnswer'] != null) {
+    final q = _question(c, step['teamAnswer'] as String);
+    return c.answer(q, c.teamAnswerInitial(q.line));
+  }
+  if (step['keepOpen'] != null) {
+    final q = _question(c, step['keepOpen'] as String);
+    return c.keepQuestionOpen(q, c.questionOpenSummary(q.line));
+  }
   if (step['author'] != null) {
     return c.decideAllChanges(
       accept: step['do'] == 'accept',
@@ -122,7 +157,7 @@ void main() {
         ..sort();
 
   test('MDB-ED-0: every scenario has its replay', () {
-    expect(scenarios, hasLength(6));
+    expect(scenarios, hasLength(7));
     for (final name in scenarios) {
       expect(
         File('$_dir/$name.replay.json').existsSync(),

@@ -1,0 +1,59 @@
+{
+  "clock": "2026-11-20T09:30+01:00",
+  "team": [
+    {
+      "memberId": "alice",
+      "displayName": "Alice Owner",
+      "role": "Product owner"
+    },
+    {
+      "memberId": "bob",
+      "displayName": "Bob Dev",
+      "role": "Developer"
+    },
+    {
+      "memberId": "erin",
+      "displayName": "Erin Ops",
+      "role": "Operations",
+      "guest": true
+    }
+  ],
+  "steps": [
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 200 EUR.\n\nOrders ship within 5 days.\n\n> ⚖️ **X-2 — Conflicting changes:** Limits, paragraph 2\n> - (base) Orders ship within 5 days.\n> - (a) **alice:** Orders ship within 3 days.\n> - (b) **bob:** Orders ship within 7 days.\n>\n> **Decision:**\n\nReturns are accepted for 30 days.\n\n> ⚖️ **X-3 — Conflicting changes:** Limits, paragraph 3\n> - (base) Returns are accepted for 30 days.\n> - (a) **alice:** Returns are accepted for 60 days.\n> - (b) **bob:** Returns are accepted for 45 days.\n>\n> **Decision:**\n\nPayments are due in 14 days.\n\n> ⚖️ **X-4 — Conflicting changes:** Limits, paragraph 4\n> - (base) Payments are due in 14 days.\n> - (a) **alice:** Payments are due in 10 days.\n> - (b) **bob:** Payments are due in 20 days.\n>\n> **Decision:**\n\n{~~ More ~> More, revised, ~~}{@erin} text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer:**\n\n> **❓ Q-2 — Channel:** Which channel?\n> - **(a)** email\n> - (b) portal\n>\n> **Answer (alice):** (a)\n> **Answer (bob):** (b) the portal is newer\n>\n> **Answer:**\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer:**\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 200 EUR.\n\nOrders ship within 5 days.\n\nReturns are accepted for 30 days.\n\n> ⚖️ **X-3 — Conflicting changes:** Limits, paragraph 3\n> - (base) Returns are accepted for 30 days.\n> - (a) **alice:** Returns are accepted for 60 days.\n> - (b) **bob:** Returns are accepted for 45 days.\n>\n> **Decision:**\n\nPayments are due in 14 days.\n\n> ⚖️ **X-4 — Conflicting changes:** Limits, paragraph 4\n> - (base) Payments are due in 14 days.\n> - (a) **alice:** Payments are due in 10 days.\n> - (b) **bob:** Payments are due in 20 days.\n>\n> **Decision:**\n\n{~~ More ~> More, revised, ~~}{@erin} text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer:**\n\n> **❓ Q-2 — Channel:** Which channel?\n> - **(a)** email\n> - (b) portal\n>\n> **Answer (alice):** (a)\n> **Answer (bob):** (b) the portal is newer\n>\n> **Answer:**\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer:**\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 200 EUR.\n\nOrders ship within 5 days.\n\nReturns are accepted for 40 days.\n\nPayments are due in 14 days.\n\n> ⚖️ **X-4 — Conflicting changes:** Limits, paragraph 4\n> - (base) Payments are due in 14 days.\n> - (a) **alice:** Payments are due in 10 days.\n> - (b) **bob:** Payments are due in 20 days.\n>\n> **Decision:**\n\n{~~ More ~> More, revised, ~~}{@erin} text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer:**\n\n> **❓ Q-2 — Channel:** Which channel?\n> - **(a)** email\n> - (b) portal\n>\n> **Answer (alice):** (a)\n> **Answer (bob):** (b) the portal is newer\n>\n> **Answer:**\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer:**\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 200 EUR.\n\nOrders ship within 5 days.\n\nReturns are accepted for 40 days.\n\nPayments are due in 14 days.\n\n> ⚖️ **X-4 — Conflicting changes:** Limits, paragraph 4\n> - (base) Payments are due in 14 days.\n> - (a) **alice:** Payments are due in 10 days.\n> - (b) **bob:** Payments are due in 20 days.\n>\n> **Decision:** open: Alice Owner (a) Payments are due in 10 days.; Bob Dev (b) Payments are due in 20 days.\n\n{~~ More ~> More, revised, ~~}{@erin} text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer:**\n\n> **❓ Q-2 — Channel:** Which channel?\n> - **(a)** email\n> - (b) portal\n>\n> **Answer (alice):** (a)\n> **Answer (bob):** (b) the portal is newer\n>\n> **Answer:**\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer:**\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 200 EUR.\n\nOrders ship within 5 days.\n\nReturns are accepted for 40 days.\n\nPayments are due in 14 days.\n\n> ⚖️ **X-4 — Conflicting changes:** Limits, paragraph 4\n> - (base) Payments are due in 14 days.\n> - (a) **alice:** Payments are due in 10 days.\n> - (b) **bob:** Payments are due in 20 days.\n>\n> **Decision:** open: Alice Owner (a) Payments are due in 10 days.; Bob Dev (b) Payments are due in 20 days.\n\n{~~ More ~> More, revised, ~~}{@erin} text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer (2026-11-20T09:30+01:00):** (b)\n\n> **❓ Q-2 — Channel:** Which channel?\n> - **(a)** email\n> - (b) portal\n>\n> **Answer (alice):** (a)\n> **Answer (bob):** (b) the portal is newer\n>\n> **Answer:**\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer:**\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 200 EUR.\n\nOrders ship within 5 days.\n\nReturns are accepted for 40 days.\n\nPayments are due in 14 days.\n\n> ⚖️ **X-4 — Conflicting changes:** Limits, paragraph 4\n> - (base) Payments are due in 14 days.\n> - (a) **alice:** Payments are due in 10 days.\n> - (b) **bob:** Payments are due in 20 days.\n>\n> **Decision:** open: Alice Owner (a) Payments are due in 10 days.; Bob Dev (b) Payments are due in 20 days.\n\n{~~ More ~> More, revised, ~~}{@erin} text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer (2026-11-20T09:30+01:00):** (b)\n\n> **❓ Q-2 — Channel:** Which channel?\n> - **(a)** email\n> - (b) portal\n>\n> **Answer (alice):** (a)\n> **Answer (bob):** (b) the portal is newer\n>\n> **Answer (2026-11-20T09:30+01:00):** open: Alice Owner (a); Bob Dev (b) the portal is newer\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer:**\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 200 EUR.\n\nOrders ship within 5 days.\n\nReturns are accepted for 40 days.\n\nPayments are due in 14 days.\n\n> ⚖️ **X-4 — Conflicting changes:** Limits, paragraph 4\n> - (base) Payments are due in 14 days.\n> - (a) **alice:** Payments are due in 10 days.\n> - (b) **bob:** Payments are due in 20 days.\n>\n> **Decision:** open: Alice Owner (a) Payments are due in 10 days.; Bob Dev (b) Payments are due in 20 days.\n\n{~~ More ~> More, revised, ~~}{@erin} text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer (2026-11-20T09:30+01:00):** (b)\n\n> **❓ Q-2 — Channel:** Which channel?\n> - **(a)** email\n> - (b) portal\n>\n> **Answer (alice):** (a)\n> **Answer (bob):** (b) the portal is newer\n>\n> **Answer (2026-11-20T09:30+01:00):** open: Alice Owner (a); Bob Dev (b) the portal is newer\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer (2026-11-20T09:30+01:00):** (b)\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro {++ fast ++}{@agent +alice} text.\n\nThe limit is 200 EUR.\n\nOrders ship within 5 days.\n\nReturns are accepted for 40 days.\n\nPayments are due in 14 days.\n\n> ⚖️ **X-4 — Conflicting changes:** Limits, paragraph 4\n> - (base) Payments are due in 14 days.\n> - (a) **alice:** Payments are due in 10 days.\n> - (b) **bob:** Payments are due in 20 days.\n>\n> **Decision:** open: Alice Owner (a) Payments are due in 10 days.; Bob Dev (b) Payments are due in 20 days.\n\nMore, revised, text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer (2026-11-20T09:30+01:00):** (b)\n\n> **❓ Q-2 — Channel:** Which channel?\n> - **(a)** email\n> - (b) portal\n>\n> **Answer (alice):** (a)\n> **Answer (bob):** (b) the portal is newer\n>\n> **Answer (2026-11-20T09:30+01:00):** open: Alice Owner (a); Bob Dev (b) the portal is newer\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer (2026-11-20T09:30+01:00):** (b)\n"
+    },
+    {
+      "outcome": "written",
+      "text": "# Limits\n\nIntro fast text.\n\nThe limit is 200 EUR.\n\nOrders ship within 5 days.\n\nReturns are accepted for 40 days.\n\nPayments are due in 14 days.\n\n> ⚖️ **X-4 — Conflicting changes:** Limits, paragraph 4\n> - (base) Payments are due in 14 days.\n> - (a) **alice:** Payments are due in 10 days.\n> - (b) **bob:** Payments are due in 20 days.\n>\n> **Decision:** open: Alice Owner (a) Payments are due in 10 days.; Bob Dev (b) Payments are due in 20 days.\n\nMore, revised, text here.\n\n> **❓ Q-1 — Currency:** EUR only?\n> - **(a)** yes\n> - (b) also CHF\n>\n> **Answer (alice, bob):** (b)\n> **Answer (erin):** (a) Swiss\n>\n> **Answer (2026-11-20T09:30+01:00):** (b)\n\n> **❓ Q-2 — Channel:** Which channel?\n> - **(a)** email\n> - (b) portal\n>\n> **Answer (alice):** (a)\n> **Answer (bob):** (b) the portal is newer\n>\n> **Answer (2026-11-20T09:30+01:00):** open: Alice Owner (a); Bob Dev (b) the portal is newer\n\n> ⬆️ **C-1** (bob): check the limit\n\n> **❓ RQ-1 — Guest erin:** add erin (Erin Ops, Operations) to the review team?\n> - **(a)** yes, from now on\n> - (b) yes, the next round only\n> - (c) no\n>\n> **Answer (2026-11-20T09:30+01:00):** (b)\n"
+    }
+  ]
+}

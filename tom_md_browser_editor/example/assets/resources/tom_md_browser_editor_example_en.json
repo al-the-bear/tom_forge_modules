@@ -64,6 +64,211 @@
       },
       "guestText": {
         "label": "${name} (guest)"
+      },
+      "answerIconButton": {
+        "tooltip": "Write or edit the answer"
+      },
+      "optionTooltip": {
+        "tooltip": "Answer with this option"
+      },
+      "acceptProposalIconButton": {
+        "tooltip": "Accept — write the proposed answer into the answer"
+      },
+      "editProposalIconButton": {
+        "tooltip": "Edit the proposed answer, then write it into the answer"
+      },
+      "discardProposalIconButton": {
+        "tooltip": "Discard the proposed answer"
+      },
+      "addCommentIconButton": {
+        "tooltip": "Add a review comment after this"
+      },
+      "editCommentIconButton": {
+        "tooltip": "Edit this comment"
+      },
+      "removeCommentIconButton": {
+        "tooltip": "Remove this comment"
+      },
+      "acceptAllIconButton": {
+        "tooltip": "Accept all changes"
+      },
+      "rejectAllIconButton": {
+        "tooltip": "Reject all changes"
+      },
+      "acceptAuthorMenuItem": {
+        "label": "Accept all of ${name}'s changes (${count})"
+      },
+      "rejectAuthorMenuItem": {
+        "label": "Reject all of ${name}'s changes (${count})"
+      },
+      "fileChangedMessage": {
+        "text": "The file changed since it was shown here; it is shown again as it is now. Nothing was written."
+      },
+      "readOnlyMessage": {
+        "text": "This document is read-only: nothing is written into it."
+      },
+      "notFoundMessage": {
+        "text": "That is not in the document any more."
+      },
+      "releaseChangeMessage": {
+        "text": "This is a release change mark: it records what the release changed and is not accepted or rejected."
+      },
+      "refusedMessage": {
+        "text": "Not written: ${reason}"
+      },
+      "removeAgainMessage": {
+        "text": "The comment is empty — Save again to remove it."
+      }
+    },
+    "editor": {
+      "textField": {
+        "label": "Text"
+      },
+      "saveButton": {
+        "label": "Save"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      }
+    },
+    "marks": {
+      "acceptMenuItem": {
+        "label": "Accept this change"
+      },
+      "rejectMenuItem": {
+        "label": "Reject this change"
+      },
+      "removeMenuItem": {
+        "label": "Remove (the text stays)"
+      },
+      "commentMenuItem": {
+        "label": "Comment on this change…"
+      },
+      "editCommentMenuItem": {
+        "label": "Edit the comment…"
+      }
+    },
+    "inline": {
+      "commentMenuItem": {
+        "label": "Comment"
+      },
+      "commentAfterMenuItem": {
+        "label": "Comment after this paragraph"
+      },
+      "answerIconButton": {
+        "tooltip": "Answer this comment"
+      },
+      "resolveIconButton": {
+        "tooltip": "Resolve this comment"
+      },
+      "reopenIconButton": {
+        "tooltip": "Open this comment again"
+      },
+      "removeIconButton": {
+        "tooltip": "Remove this comment (the text stays)"
+      },
+      "resolvedText": {
+        "label": "Resolved"
+      },
+      "emptySelectionMessage": {
+        "text": "Select the passage to comment on first."
+      },
+      "emptyCommentMessage": {
+        "text": "Write the comment first."
+      },
+      "delimiterMessage": {
+        "text": "The text cannot hold a mark delimiter ({>> {== {++ {-- {~~ ~> <<} {@)."
+      },
+      "blankLineMessage": {
+        "text": "A passage or a comment cannot span a blank line: select within one paragraph."
+      },
+      "insideMarkMessage": {
+        "text": "This is inside another mark: marks do not nest."
+      },
+      "inCodeMessage": {
+        "text": "Code takes no comment: comment on the paragraph instead."
+      },
+      "notFoundMessage": {
+        "text": "The passage could not be found in the paragraph's text — it crosses formatting, or is there more than once: select it again, or more of it."
+      },
+      "cutMessage": {
+        "text": "The selection crossed into another paragraph: the comment takes the part in this one."
+      }
+    },
+    "editing": {
+      "editModeIconButton": {
+        "tooltip": "Edit mode: edit paragraphs in place"
+      },
+      "trackChangesIconButton": {
+        "tooltip": "Track changes: while on, a typed edit is written as changes (added, removed, replaced) to accept or reject"
+      },
+      "editBlockIconButton": {
+        "tooltip": "Edit this paragraph"
+      },
+      "trackedTextField": {
+        "label": "Text — your changes are tracked"
+      }
+    },
+    "team": {
+      "everyoneButton": {
+        "label": "Everyone"
+      },
+      "memberButton": {
+        "label": "${name}",
+        "tooltip": "Only ${name}'s marks, comments and answers"
+      },
+      "acceptAuthorIconButton": {
+        "tooltip": "Accept all of ${name}'s changes (${count})"
+      },
+      "rejectAuthorIconButton": {
+        "tooltip": "Reject all of ${name}'s changes (${count})"
+      },
+      "unresolvedText": {
+        "label": "${conflicts} ⚖ · ${questions} ? · ${changes} ±",
+        "tooltip": "Left to decide: conflicts ${conflicts}, open questions ${questions}, undecided changes ${changes}"
+      },
+      "nextUnresolvedIconButton": {
+        "tooltip": "Next unresolved: a conflict, a question without a team answer, or a change"
+      },
+      "roundText": {
+        "label": "Round ${round} — copies returned: ${returned} of ${members} — ${state}"
+      },
+      "earlierRoundText": {
+        "label": "Merged round — copies returned: ${returned} of ${members} — ${state}"
+      },
+      "sentStateText": {
+        "label": "sent"
+      },
+      "consolidatingStateText": {
+        "label": "consolidating"
+      },
+      "consolidatedStateText": {
+        "label": "consolidated"
+      },
+      "reportText": {
+        "label": "Merge report — conflicts ${conflicts} · votes ${votes} · unanimous ${unanimous} · answers ${answers} · comments ${comments} · additions ${additions} · guest questions ${guestQuestions}"
+      },
+      "keepOpenIconButton": {
+        "tooltip": "Keep open: answer `open:` with a summary of the positions"
+      },
+      "conflictChoiceButton": {
+        "label": "(${letter})",
+        "tooltip": "Choose this text"
+      },
+      "keepBaseText": {
+        "label": "Keep base"
+      },
+      "rewriteButton": {
+        "label": "Rewrite…"
+      },
+      "decideButton": {
+        "label": "Decide"
+      },
+      "keepOpenButton": {
+        "label": "Keep open…"
+      },
+      "writeFirstMessage": {
+        "text": "Write the text first."
       }
     }
   }

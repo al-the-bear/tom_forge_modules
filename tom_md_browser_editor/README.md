@@ -137,6 +137,38 @@ holding review marks — and off for ordinary text. The switch is remembered
 per document by the host's `MdBrowserTrackingMemory` (`MdBrowserTrackingMap`
 keeps it in memory). With track changes off, the edit is made.
 
+## Team review consolidation
+
+A merged team round (SOM §11.9.8) is consolidated in the browser, as the
+extension's MD Browser consolidates it:
+
+- **`MdTeamReviewBar`** (placed by the host, like the toolbar): the round's
+  state and merge report, read by `controller.loadReviewRound()` from the
+  review's `review.yaml` and `round-<n>/consolidated/merge-report.json`
+  (webwork D39 §11.2; an earlier round folder's `round.yaml` and
+  `merged/merge-report.json` too, `MdReviewRound`); the members' legend in
+  their colours — a member's chip shows only that member's marks, comments
+  and answers (`controller.teamFilter`), the others dimmed — with Accept and
+  Reject of all of a member's changes; the counter of what is left
+  (`4 ⚖ · 3 ? · 2 ±`: conflicts, questions without a team answer, changes)
+  and Next unresolved.
+- **Conflict blocks** offer a choice per alternative (its members' chips),
+  Keep base, Rewrite… (starting from the chosen text), Decide and Keep
+  open… (`open:` with every member's position by name).
+  `controller.decideConflict` writes the page's edit — the chosen text into
+  the paragraph and the block removed, or the decision line — after the
+  runtime has read the result as decided.
+- **Team answers** open prefilled with the option most members chose
+  (`teamAnswerInitial`); a question the members answered differently can be
+  kept open with their positions (`keepQuestionOpen`).
+
+`tool/make_consolidation_round_fixture.dart` merges a round of two members
+and a guest with the runtime's `mergeReviews` into both layouts
+(`test/fixtures/md_team_review/`, `test/fixtures/md_browser_edits/
+round_consolidation/`); the round is consolidated through the page by
+`tool/md_browser_edit_replay.cjs` and through the component by
+`test/edits_replay_equivalence_test.dart`, byte for byte.
+
 ## Guarded writes
 
 Every change is one guarded line edit (`MdLineEdit`) written through the

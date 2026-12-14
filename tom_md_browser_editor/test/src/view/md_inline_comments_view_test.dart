@@ -241,6 +241,18 @@ void main() {
     );
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
+  testWidgets('INL-6: after the document changed, a right click still '
+      'offers a comment after the paragraph (the view knows its blocks)', (
+    tester,
+  ) async {
+    final (c, store) = await _pump(tester);
+    // An edit elsewhere: the view builds the document again.
+    c.setText('${store.files[_path]!}\nA new last paragraph.\n');
+    await tester.pumpAndSettle();
+    await _menu(tester, 'applies', 'Comment after this paragraph');
+    expect(find.byKey(const ValueKey('md-inline-editor-text')), findsOneWidget);
+  }, variant: mac);
+
   const goldenText =
       '# Margin\n\nThe limit {== applies per customer ==}{>> Per customer or '
       'per account? <<}{@alice $_clock}{>> Per account. <<}{@bob $_clock} and '

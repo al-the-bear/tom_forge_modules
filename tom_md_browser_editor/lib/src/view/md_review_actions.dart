@@ -72,7 +72,18 @@ class MdReviewActions {
     this.editMode = false,
     this.onEditBlock,
     this.isEditable,
+    this.onKeepOpen,
+    this.onConflict,
   });
+
+  /// The question on [line] is to be answered `open:` with the members'
+  /// positions (Keep open…).
+  final void Function(int block, int line)? onKeepOpen;
+
+  /// The conflict on [line]: `decide` with alternative [letter] (`base`),
+  /// `rewrite` (the editor starting from [letter]'s text) or `open`.
+  final void Function(int block, int line, String action, String? letter)?
+  onConflict;
 
   /// Whether block [block] is edited in place in edit mode.
   final bool Function(int block)? isEditable;

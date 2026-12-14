@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0
+
+- Team review consolidation: `MdTeamReviewBar` (the round's state and merge
+  report from `review.yaml` / `merge-report.json`, earlier round folders
+  too; the members' legend and filter; Accept / Reject per member; the
+  counter and Next unresolved); conflict blocks decided from their bar (a
+  choice per alternative, Keep base, Rewrite…, Keep open…) with the page's
+  edits, checked through the runtime; team answers prefilled with the most
+  chosen option, questions kept open with the members' positions.
+- Fixed: after the document changed, the view forgot which blocks it had
+  built, so the selection's menu offered no comment after a paragraph and
+  revealing estimated positions; the context menu now reads the click's
+  position once.
+
 ## 0.4.0
 
 - Edit mode and track changes: a text block edited in place; with track

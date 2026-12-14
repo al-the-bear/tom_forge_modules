@@ -1,0 +1,15 @@
+{
+  "document": "round_consolidation/merged/limits.md",
+  "author": "alice",
+  "steps": [
+    { "conflict": "X-1", "choose": "a" },
+    { "conflict": "X-2", "choose": "base" },
+    { "conflict": "X-3", "choose": "b", "rewrite": "Returns are accepted for 40 days." },
+    { "conflict": "X-4", "keepOpen": true },
+    { "teamAnswer": "Q-1" },
+    { "keepOpen": "Q-2" },
+    { "answer": "RQ-1", "text": "(b)" },
+    { "author": "erin", "do": "accept" },
+    { "all": "accept" }
+  ]
+}

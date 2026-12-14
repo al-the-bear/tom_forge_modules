@@ -13,6 +13,7 @@ import 'md_browser_texts.dart';
 import 'md_browser_trail.dart';
 import 'model/md_browser_document.dart';
 import 'model/md_browser_target.dart';
+import 'model/md_review_round.dart';
 import 'navigation/md_browser_links.dart';
 import 'view/md_browser_style.dart';
 
@@ -128,6 +129,43 @@ class MdBrowserController extends ChangeNotifier {
 
   bool _editMode = false;
   bool? _tracking;
+  String? _teamFilter;
+  MdReviewRound? _reviewRound;
+
+  /// The one member whose marks, comments and answers are shown ("only
+  /// Alice's"); the others' are dimmed. Null shows everyone.
+  String? get teamFilter => _teamFilter;
+
+  set teamFilter(String? id) {
+    if (id == _teamFilter) return;
+    _teamFilter = id;
+    mdBrowserTrail('team filter ${id ?? 'everyone'}');
+    notifyListeners();
+  }
+
+  /// The review round of the document, once [loadReviewRound] read it.
+  MdReviewRound? get reviewRound => _reviewRound;
+
+  /// Reads the review round the document is in (webwork D39 §11.2: its
+  /// review's `review.yaml` and the round's `consolidated/merge-report.json`;
+  /// an earlier round folder's `round.yaml` and `merged/merge-report.json`)
+  /// with the [loader]; its team becomes the document's when none is set.
+  /// Null when the document is in no round.
+  Future<MdReviewRound?> loadReviewRound() async {
+    final p = path, read = loader;
+    if (p == null || read == null) return null;
+    final round = await MdReviewRound.read(p, read);
+    _reviewRound = round;
+    if (round != null) {
+      _team ??= round.team;
+      mdBrowserTrail(
+        'review round ${round.round ?? '(earlier layout)'}: '
+        '${round.returned.length} returned',
+      );
+    }
+    notifyListeners();
+    return round;
+  }
 
   /// Whether blocks are edited in place (the toolbar's edit mode).
   bool get editMode => _editMode;
@@ -259,6 +297,8 @@ class MdBrowserController extends ChangeNotifier {
     final text = await read(path);
     history.push(MdBrowserHistoryEntry(path));
     _tracking = null;
+    _reviewRound = null;
+    _teamFilter = null;
     mdBrowserTrail('open $path${anchor == null ? '' : '#$anchor'}');
     _show(text);
     _pendingAnchor = anchor;
@@ -318,6 +358,8 @@ class MdBrowserController extends ChangeNotifier {
         '${step < 0 ? 'back' : 'forward'} to ${entry.path} at ${entry.position}',
       );
       _tracking = null;
+      _reviewRound = null;
+      _teamFilter = null;
       _show(text);
       _pendingRestore = entry.position;
       notifyListeners();

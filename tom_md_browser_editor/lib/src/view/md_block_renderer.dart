@@ -19,11 +19,6 @@ import 'md_review_actions.dart';
 typedef MdBrowserImageBuilder =
     Widget? Function(BuildContext context, String src, String? alt);
 
-/// Whether [author] is an agent (`agent`, `agent_<role>`, `agent:<x>`): its
-/// marks and comments carry no member chip.
-bool mdIsAgentAuthor(String author) =>
-    RegExp(r'^agent(?:[_:].+)?$', caseSensitive: false).hasMatch(author.trim());
-
 /// What was rendered, entry by entry, in document order: the component's
 /// own account of what it shows, compared with the MD Browser page's
 /// rendering of the same document by the tests.
@@ -50,7 +45,17 @@ class MdRenderContext {
     this.flashMark,
     this.log,
     this.actions,
+    this.teamFilter,
   });
+
+  /// The one member shown ("only Alice's"): the other members' marks,
+  /// comments and answers are dimmed. Null shows everyone.
+  final String? teamFilter;
+
+  /// Whether what [members] wrote is dimmed by the [teamFilter]; what
+  /// names no member never is.
+  bool dims(Iterable<String> members) =>
+      teamFilter != null && members.isNotEmpty && !members.contains(teamFilter);
 
   /// The component's texts.
   final MdBrowserTexts texts;
@@ -112,6 +117,7 @@ class MdRenderContext {
     flashMark: flashMark,
     log: log,
     actions: actions,
+    teamFilter: teamFilter,
   );
 
   /// This context emphasising [mark].
@@ -127,6 +133,7 @@ class MdRenderContext {
     flashMark: mark,
     log: log,
     actions: actions,
+    teamFilter: teamFilter,
   );
 }
 
@@ -828,12 +835,15 @@ class MdBlockRenderer {
         .toList();
     ctx.log?.add(['mark', kind, authors.join(','), votes.join(',')]);
     final flash = ctx.flashMark == index;
+    // Another member's mark under the team filter: dimmed.
+    final dim = ctx.dims(authors);
+    Color? faded(Color? c) => dim ? c?.withValues(alpha: c.a * 0.35) : c;
     TextStyle look(Color? color, Color? background, TextDecoration? deco) =>
         style.copyWith(
-          color: color,
-          backgroundColor: flash ? s.flash : background,
+          color: faded(color ?? (dim ? style.color : null)),
+          backgroundColor: flash ? s.flash : faded(background),
           decoration: deco,
-          decorationColor: color,
+          decorationColor: faded(color),
         );
     final kids = e.children ?? const <md.Node>[];
     final out = <InlineSpan>[];
@@ -1033,7 +1043,7 @@ class MdBlockRenderer {
   void _logChip(String id) => ctx.log?.add(['chip', ctx.memberName(id)]);
 
   /// A team-review chip of member [id] (named and coloured by the team).
-  Widget chip(String id, {String prefix = ''}) {
+  Widget chip(String id, {String prefix = '', bool tappable = true}) {
     final name = ctx.memberName(id);
     final color = ctx.style.memberColor(id, ctx.team);
     ctx.log?.add(['chip', '$prefix$name']);
@@ -1052,7 +1062,7 @@ class MdBlockRenderer {
         style: _theme.textTheme.labelSmall?.copyWith(color: color),
       ),
     );
-    if (actions == null || prefix.isNotEmpty) return box;
+    if (actions == null || prefix.isNotEmpty || !tappable) return box;
     return GestureDetector(
       onTapUp: (d) => actions.onChip(id, d.globalPosition),
       child: box,

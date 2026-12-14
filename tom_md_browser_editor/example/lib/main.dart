@@ -209,7 +209,14 @@ class _MdBrowserExamplePageState extends State<MdBrowserExamplePage> {
     builder: (context, _) => LayoutBuilder(
       builder: (context, size) {
         final wide = size.maxWidth >= 1000;
-        final browser = MdBrowserView(controller: _c);
+        // The team review's legend, filter, counter and Next unresolved
+        // above the document.
+        final browser = Column(
+          children: [
+            MdTeamReviewBar(controller: _c),
+            Expanded(child: MdBrowserView(controller: _c)),
+          ],
+        );
         return Scaffold(
           appBar: AppBar(
             title: Text(_c.document.headings.firstOrNull?.text ?? ''),

@@ -166,6 +166,46 @@
           "edit"
         ]
       }
+    },
+    "team": {
+      "everyoneButton": {},
+      "memberButton": {},
+      "acceptAuthorIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "rejectAuthorIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "nextUnresolvedIconButton": {},
+      "keepOpenIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "conflictChoiceButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "rewriteButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "decideButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "keepOpenButton": {
+        "tags": [
+          "edit"
+        ]
+      }
     }
   }
 }

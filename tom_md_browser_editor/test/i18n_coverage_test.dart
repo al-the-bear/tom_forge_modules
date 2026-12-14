@@ -50,6 +50,21 @@ void main() {
           reason: 'toString, for developers',
         ),
         AllowedLiteral(
+          file: 'lib/src/editing/md_team_review_text.dart',
+          text: 'Item removed',
+          reason: 'a conflict topic the runtime writes, read from the document',
+        ),
+        AllowedLiteral(
+          file: 'lib/src/editing/md_team_review_text.dart',
+          text: 'Item moved',
+          reason: 'a conflict topic the runtime writes, read from the document',
+        ),
+        AllowedLiteral(
+          file: 'lib/src/editing/md_team_review_text.dart',
+          text: 'Headline changed',
+          reason: 'a conflict topic the runtime writes, read from the document',
+        ),
+        AllowedLiteral(
           file: 'lib/src/editing/md_browser_editing.dart',
           text: 'not made: {}',
           reason: 'toString, for developers',

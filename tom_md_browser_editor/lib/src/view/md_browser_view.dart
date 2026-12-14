@@ -15,6 +15,9 @@ import '../editing/md_browser_editing.dart';
 import '../editing/md_inline_comments.dart';
 import '../model/md_browser_syntaxes.dart' show mdPlainText;
 import '../editing/md_review_text.dart' show mdbWriteComment;
+import '../editing/md_team_review.dart';
+import '../editing/md_team_review_text.dart'
+    show MdConflictChoice, mdbConflictChosenText;
 import '../md_browser_controller.dart';
 import '../md_browser_texts.dart';
 import '../md_browser_trail.dart';
@@ -85,6 +88,7 @@ class MdBrowserViewState extends State<MdBrowserView> {
   MdBrowserReviewTeam? _team;
   Brightness? _brightness;
   bool _editModeShown = false;
+  String? _teamFilterShown;
   (int, int?)? _flash;
   MdBrowserTarget? _flashTarget;
   Timer? _flashTimer;
@@ -459,13 +463,22 @@ class MdBrowserViewState extends State<MdBrowserView> {
     if (cached != null) return cached;
     final ctx = _ctx!;
     final flash = _flash?.$1 == i ? _flash : null;
+    final key = _keys[i];
     return _cache[i] = _BlockWidget(
-      key: _keys[i],
+      key: key,
       index: i,
       block: _shown!.blocks[i],
       ctx: flash == null ? ctx : ctx.flashing(flash.$2),
       flashed: flash != null && flash.$2 == null,
-      onBuilt: (built) => built ? _built.add(i) : _built.remove(i),
+      // A block of an earlier document is disposed after the new one with
+      // its index was built: it forgets the index only while it is current.
+      onBuilt: (built) {
+        if (built) {
+          _built.add(i);
+        } else if (i < _keys.length && identical(_keys[i], key)) {
+          _built.remove(i);
+        }
+      },
     );
   }
 
@@ -477,9 +490,11 @@ class MdBrowserViewState extends State<MdBrowserView> {
     if (!changed &&
         team == _team &&
         brightness == _brightness &&
-        editMode == _editModeShown) {
+        editMode == _editModeShown &&
+        widget.controller.teamFilter == _teamFilterShown) {
       return;
     }
+    _teamFilterShown = widget.controller.teamFilter;
     if (!editMode && _editor?.inPlace == true) _editor = null;
     _editModeShown = editMode;
     if (changed) {
@@ -514,6 +529,7 @@ class MdBrowserViewState extends State<MdBrowserView> {
       team: team,
       log: widget.debugRenderLog,
       actions: _actions(),
+      teamFilter: widget.controller.teamFilter,
     );
   }
 
@@ -564,7 +580,75 @@ class MdBrowserViewState extends State<MdBrowserView> {
       editMode: c.editMode,
       onEditBlock: c.editMode ? _onEditBlock : null,
       isEditable: c.blockEditable,
+      onKeepOpen: (b, line) => _open(
+        MdOpenEditor(
+          block: b,
+          key: 'open:$line',
+          initial: c.questionOpenSummary(line),
+          save: (v) => _saved(
+            c.keepQuestionOpen(
+              MdBrowserTarget(MdBrowserItemKind.question, line),
+              v,
+            ),
+          ),
+        ),
+      ),
+      onConflict: _onConflict,
     );
+  }
+
+  /// A conflict's choice: decided with an alternative or the base; the
+  /// editor of a rewrite (from the choice's text) or of Keep open.
+  void _onConflict(int b, int line, String action, String? letter) {
+    final c = widget.controller;
+    final target = MdBrowserTarget(MdBrowserItemKind.conflict, line);
+    switch (action) {
+      case 'decide' when letter != null:
+        unawaited(
+          _run(c.decideConflict(target, MdConflictChoice.letter(letter))),
+        );
+      case 'rewrite':
+        final conflict = c.conflictAt(target);
+        final initial = conflict == null
+            ? ''
+            : mdbConflictChosenText(
+                    conflict,
+                    MdConflictChoice.letter(letter ?? 'base'),
+                  ) ??
+                  '';
+        _open(
+          MdOpenEditor(
+            block: b,
+            key: 'rewrite:$line',
+            initial: initial,
+            save: (v) => v.trim().isEmpty
+                ? Future.value(texts.text('team.writeFirstMessage.text'))
+                : _saved(
+                    c.decideConflict(
+                      target,
+                      MdConflictChoice.rewrite(v.trim()),
+                    ),
+                  ),
+          ),
+        );
+      case 'open':
+        _open(
+          MdOpenEditor(
+            block: b,
+            key: 'open:$line',
+            initial: c.conflictOpenSummary(target),
+            save: (v) {
+              var text = v.trim();
+              if (!RegExp(r'^open:', caseSensitive: false).hasMatch(text)) {
+                text = 'open: $text';
+              }
+              return _saved(
+                c.decideConflict(target, MdConflictChoice.open(text)),
+              );
+            },
+          ),
+        );
+    }
   }
 
   /// Block [b] edited in place: with track changes on, every typed change
@@ -744,7 +828,10 @@ class MdBrowserViewState extends State<MdBrowserView> {
   Widget _contextMenu(BuildContext context, SelectableRegionState region) {
     final actions = _ctx?.actions;
     final items = [...region.contextMenuButtonItems];
-    final y = region.contextMenuAnchors.primaryAnchor.dy;
+    // Read once: the region forgets the click's position after the first
+    // read, and later reads anchor above (and below) the selection.
+    final anchors = region.contextMenuAnchors;
+    final y = anchors.primaryAnchor.dy;
     if (actions != null) {
       final comment = actions.grade('inline.commentMenuItem', typed: true);
       if (comment.isInteractive && _flat(_selected).isNotEmpty) {
@@ -759,7 +846,9 @@ class MdBrowserViewState extends State<MdBrowserView> {
         );
       }
       final after = actions.grade('inline.commentAfterMenuItem', typed: true);
-      final block = _blockAtGlobal(y);
+      final below = anchors.secondaryAnchor?.dy;
+      final block =
+          _blockAtGlobal(y) ?? (below == null ? null : _blockAtGlobal(below));
       if (after.isInteractive && block != null) {
         items.add(
           ContextMenuButtonItem(
@@ -773,7 +862,7 @@ class MdBrowserViewState extends State<MdBrowserView> {
       }
     }
     return AdaptiveTextSelectionToolbar.buttonItems(
-      anchors: region.contextMenuAnchors,
+      anchors: anchors,
       buttonItems: items,
     );
   }
@@ -865,17 +954,18 @@ class MdBrowserViewState extends State<MdBrowserView> {
   void _onAnswer(int block, int line) {
     final c = widget.controller;
     final question = MdBrowserTarget(MdBrowserItemKind.question, line);
-    var initial = c.answerOf(line);
-    if (initial.isEmpty) {
-      final recommended = _shown!.annotations
+    // After a team review: the option most members chose (SOM §11.9.8),
+    // else the recommended one.
+    final initial = c.teamAnswerInitial(
+      line,
+      recommended: _shown!.annotations
           .where(
             (a) =>
                 a.line == line && a.kind == SpecReviewAnnotationKind.question,
           )
           .firstOrNull
-          ?.recommended;
-      if (recommended != null) initial = '($recommended)';
-    }
+          ?.recommended,
+    );
     _open(
       MdOpenEditor(
         block: block,

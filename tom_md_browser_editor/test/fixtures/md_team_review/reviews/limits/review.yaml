@@ -1,0 +1,23 @@
+name: limits
+documents:
+  - limits.md
+coordinator: alice
+members:
+  - id: alice
+    name: Alice Owner
+    role: Product owner
+    address: alice@example.com
+  - id: bob
+    name: Bob Dev
+    role: Developer
+    address: bob@example.com
+guests:
+  - id: erin
+    name: Erin Ops
+    role: Operations
+rounds:
+  - round: 1
+    sent:
+      alice: 2026-11-05
+      bob: 2026-11-05
+      erin: 2026-11-05

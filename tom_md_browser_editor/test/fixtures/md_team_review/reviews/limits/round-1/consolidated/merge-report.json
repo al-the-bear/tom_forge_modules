@@ -1,0 +1,112 @@
+{
+  "reviewers": [
+    {
+      "memberId": "alice",
+      "displayName": "Alice Owner",
+      "role": "Product owner",
+      "guest": false
+    },
+    {
+      "memberId": "bob",
+      "displayName": "Bob Dev",
+      "role": "Developer",
+      "guest": false
+    },
+    {
+      "memberId": "erin",
+      "displayName": "Erin Ops",
+      "role": "Operations",
+      "guest": true
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X-1",
+      "path": "Limits",
+      "field": null,
+      "paragraph": 1,
+      "members": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "id": "X-2",
+      "path": "Limits",
+      "field": null,
+      "paragraph": 2,
+      "members": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "id": "X-3",
+      "path": "Limits",
+      "field": null,
+      "paragraph": 3,
+      "members": [
+        "alice",
+        "bob"
+      ]
+    },
+    {
+      "id": "X-4",
+      "path": "Limits",
+      "field": null,
+      "paragraph": 4,
+      "members": [
+        "alice",
+        "bob"
+      ]
+    }
+  ],
+  "votes": [
+    {
+      "path": "Limits",
+      "field": null,
+      "markup": "{++ fast ++}{@agent +alice}",
+      "votes": [
+        {
+          "member": "alice",
+          "vote": "accept"
+        }
+      ]
+    }
+  ],
+  "unanimous": [],
+  "answers": [
+    {
+      "questionId": "Q-1",
+      "members": [
+        "alice",
+        "bob",
+        "erin"
+      ]
+    },
+    {
+      "questionId": "Q-2",
+      "members": [
+        "alice",
+        "bob"
+      ]
+    }
+  ],
+  "comments": [
+    {
+      "id": "C-1",
+      "author": "bob",
+      "path": "Limits",
+      "field": null
+    }
+  ],
+  "additions": [],
+  "guestQuestions": [
+    {
+      "id": "RQ-1",
+      "memberId": "erin",
+      "path": "Limits"
+    }
+  ],
+  "revision": null
+}

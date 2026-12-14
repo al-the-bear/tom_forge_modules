@@ -96,6 +96,11 @@ class MdCriticMarkSyntax extends md.InlineSyntax {
   }
 }
 
+/// Whether [author] is an agent (`agent`, `agent_<role>`, `agent:<x>`): its
+/// marks and comments carry no member chip.
+bool mdIsAgentAuthor(String author) =>
+    RegExp(r'^agent(?:[_:].+)?$', caseSensitive: false).hasMatch(author.trim());
+
 /// An attribution token's parts: `{@alice,bob +carol -dave <time>}`.
 class MdAttribution {
   const MdAttribution._(this.authors, this.votes, this.time);

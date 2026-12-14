@@ -12,6 +12,8 @@
 /// --browser-name=chrome --headless` with chromedriver on port 4444.
 library;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -97,16 +99,31 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('md-inline-editor-save')));
     await tester.pumpAndSettle();
     expect(file(), contains('(b) also CHF'));
-    // A comment after a block, by a long press.
-    await tester.longPress(
-      find.descendant(
-        of: find.byType(MdBrowserView),
-        matching: find.textContaining(
-          'Limits apply per order',
-          findRichText: true,
-        ),
+    // A comment after a block, from the selection's menu: a right click on
+    // the desktop, a long press on a touch screen.
+    final paragraph = find.descendant(
+      of: find.byType(MdBrowserView),
+      matching: find.textContaining(
+        'Limits apply per order',
+        findRichText: true,
       ),
     );
+    final desktop = {
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    }.contains(defaultTargetPlatform);
+    if (desktop) {
+      await tester.tapAt(
+        tester.getCenter(paragraph.first),
+        buttons: kSecondaryMouseButton,
+        kind: PointerDeviceKind.mouse,
+      );
+    } else {
+      await tester.longPress(paragraph.first);
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Comment after this paragraph'));
     await tester.pumpAndSettle();
     final field = find.byKey(const ValueKey('md-inline-editor-text'));
     await tester.enterText(

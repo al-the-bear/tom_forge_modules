@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../editing/md_inline_comments.dart';
+import '../model/md_browser_syntaxes.dart' show mdIsAgentAuthor;
 import 'md_block_renderer.dart';
 
 /// An inline comment in the margin, as office applications show one: its
