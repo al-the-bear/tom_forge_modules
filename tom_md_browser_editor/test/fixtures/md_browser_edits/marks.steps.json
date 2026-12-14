@@ -7,6 +7,13 @@
     { "mark": "why flagged?", "do": "remove" },
     { "mark": "by the old rule", "do": "reject" },
     { "mark": "30 ~> 15", "do": "accept" },
-    { "mark": "also on weekends", "do": "comment", "text": "weekends too" }
+    { "mark": "also on weekends", "do": "comment", "text": "weekends too" },
+    { "mark": "matches the billing run", "do": "edit", "text": "matches the invoice run" },
+    { "mark": "source?", "do": "edit", "text": "which source?" },
+    { "mark": "reviewed by hand", "do": "comment", "text": "nobody does this any more" },
+    { "mark": "checked daily", "do": "reject" },
+    { "mark": "reviewed by hand", "do": "accept" },
+    { "mark": "quarterly ~> monthly", "do": "accept" },
+    { "mark": "which source?", "do": "remove" }
   ]
 }
