@@ -1,14 +1,11 @@
 import 'dart:convert';
 
-import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
-    show SpecQuery, SpecQueryEngine;
 import 'package:tom_spec_engine/memory.dart' show MemRecallMode, MemoryTools;
 import 'package:tom_spec_engine/scripting.dart'
     show DocTools, FileTools, ScriptTools, SpecFileFacade, specQueryFromArgs;
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 
-import '../document/spec_document_controller.dart';
-import 'engine_spec_controller.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 /// Builds the in-process MCP server exposing the **engine's**
 /// `llm_and_d4rt_tools.md` §8.2 / §8.1 tool classes (plan step 5 of
@@ -72,9 +69,10 @@ class SpecEngineTools {
 
   late final FileTools _fileTools = FileTools(facade);
 
-  /// Lazily built once the model is loaded; cached so the `doc_search` /
-  /// `doc_search_iterate` cursor state survives across calls.
-  DocTools? _docTools;
+  /// The document's search through the engine (built once the model is
+  /// loaded; kept, so the `doc_search` / `doc_search_iterate` cursors survive
+  /// across calls).
+  late final SpecDocumentSearch _search = SpecDocumentSearch(controller);
 
   /// Assembles the `McpSdkServerConfig` registered alongside [SpecAgentTools]'s
   /// server into `Options.mcpServers`.
@@ -149,16 +147,7 @@ class SpecEngineTools {
     return List<Object?>.from(v);
   }
 
-  Future<DocTools> _docs() async {
-    await controller.ensureLoaded();
-    return _docTools ??= DocTools(
-      engine: SpecQueryEngine(
-        model: controller.model,
-        document: controller.document,
-      ),
-      controller: EngineSpecController(controller),
-    );
-  }
+  Future<DocTools> _docs() => _search.tools();
 
   // --- doc_* (`llm_and_d4rt_tools.md` §6 query + reflection + add) -------
 

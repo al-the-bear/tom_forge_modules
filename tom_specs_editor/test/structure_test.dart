@@ -13,8 +13,7 @@ import 'package:tom_forge_shell/tom_forge_shell.dart' show DefaultShellApi;
 
 import 'package:tom_specs_editor/src/spec_structure_module.dart';
 import 'package:tom_specs_editor/src/specs_shell_module.dart';
-import 'package:tom_specs_editor/src/structure/review_store.dart';
-import 'package:tom_specs_editor/src/structure/spec_model.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'package:tom_specs_editor/src/structure/spec_structure_view.dart';
 import 'package:tom_specs_editor/src/structure/spec_tree.dart';
 import 'support/review_store_support.dart';

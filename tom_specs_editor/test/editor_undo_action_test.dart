@@ -8,9 +8,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show StandardEditingActions;
-import 'package:tom_specs_editor/src/document/spec_document_controller.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'package:tom_specs_editor/src/document/spec_document_editor.dart';
-import 'package:tom_specs_editor/src/structure/spec_model.dart';
 import 'support/review_store_support.dart';
 
 /// A trivial single-content-field model; the undo seam operates purely on

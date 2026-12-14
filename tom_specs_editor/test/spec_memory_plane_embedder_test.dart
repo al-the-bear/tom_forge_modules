@@ -17,8 +17,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tom_specs_editor/src/agent/spec_memory_plane.dart';
-import 'package:tom_specs_editor/src/document/spec_document_controller.dart';
-import 'package:tom_specs_editor/src/structure/spec_model.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 import 'package:tom_spec_engine/memory.dart'
     show

@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import 'review_controls.dart';
-import 'review_store.dart';
-import 'spec_model.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 /// The structural-path segments (`kListItemSegment`, `kSectionContentSegment`,
 /// `kOneOfSegment`), the marker descriptors and the `kRenderedAnnotations`

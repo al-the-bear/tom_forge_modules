@@ -14,8 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_agentic/tom_forge_agentic.dart';
-import 'package:tom_specs_editor/src/document/spec_document_controller.dart';
-import 'package:tom_specs_editor/src/structure/spec_model.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 // The agent SDK transport/client types live in the scripting API; hide the
 // duplicate QueuedPromptStatus this test never references.
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart'

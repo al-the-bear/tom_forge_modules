@@ -8,9 +8,7 @@ import 'package:tom_spec_engine/agent_runtime.dart' show ConversationalDriver;
 import 'package:tom_spec_engine/scripting.dart' show SpecFileFacade;
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 
-import '../document/spec_document_controller.dart';
-import '../structure/review_store.dart';
-import '../structure/spec_model.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'spec_agent_tools.dart';
 import 'spec_brain_runtime.dart';
 import 'spec_brain_tools.dart';

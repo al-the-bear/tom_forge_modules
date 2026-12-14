@@ -2,9 +2,7 @@ import 'dart:convert';
 
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 
-import '../document/spec_document_controller.dart';
-import '../structure/review_store.dart';
-import '../structure/spec_model.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 /// Builds the in-process MCP server exposing the
 /// `tom_specs_editor_specification.md` §8 navigation & mutation tools.

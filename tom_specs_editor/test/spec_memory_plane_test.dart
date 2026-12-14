@@ -14,7 +14,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tom_specs_editor/src/agent/agent_tools_module.dart';
-import 'package:tom_specs_editor/src/structure/spec_model.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
 
 /// A minimal class graph with one content section to recall.

@@ -6,7 +6,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
 import 'package:tom_spec_engine/memory.dart';
 import 'package:tom_spec_engine/scripting.dart' show ScriptScope;
 
-import '../document/spec_document_controller.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 /// The editor's **embeddable memory plane** (followup item 6, plan 20 / D102).
 ///

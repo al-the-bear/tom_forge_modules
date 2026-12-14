@@ -1,0 +1,7 @@
+# Local-development override, as tom_specs_editor's: tom_spec_engine →
+# tom_som_dart_v0 and tom_md_browser_editor declare the hosted
+# tom_som_dart_runtime; the package works against the co-developed checkout
+# it depends on by path, so version solving takes that one.
+dependency_overrides:
+  tom_som_dart_runtime:
+    path: ../../ai_build/tom_som_dart_runtime

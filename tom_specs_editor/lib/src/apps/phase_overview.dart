@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
-import '../document/spec_markdown.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'spec_phase.dart';
 
 /// The middle "document" region for a phase-2 application (CodeSpecs /

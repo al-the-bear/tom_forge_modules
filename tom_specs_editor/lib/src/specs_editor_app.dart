@@ -29,12 +29,10 @@ import 'config/editor_preferences.dart';
 import 'config/raw_file_module.dart';
 import 'config/specs_config_module.dart';
 import 'document/root_navigator.dart';
-import 'document/spec_document_controller.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'document/spec_document_editor.dart';
 import 'spec_structure_module.dart';
 import 'specs_shell_module.dart';
-import 'structure/review_store.dart';
-import 'structure/spec_structure_view.dart';
 
 /// Root widget for the TomSpecs Editor.
 ///

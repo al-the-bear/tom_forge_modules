@@ -4,8 +4,7 @@ import 'package:tom_spec_engine/agent_runtime.dart';
 import 'package:tom_spec_engine/scripting.dart'
     show DocTools, FileTools, SpecFileFacade;
 
-import '../document/spec_document_controller.dart';
-import 'engine_spec_controller.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'spec_memory_plane.dart';
 
 /// The editor's **live mode-(a) conversational runtime** (followup item 9,

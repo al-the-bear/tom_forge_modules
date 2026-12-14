@@ -1,36 +1,9 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
-import 'review_store.dart';
-import 'spec_model.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'spec_tree.dart';
-
-/// Loads the bundled class-graph model (`assets/spec_model.json`, produced by
-/// `tom_specs_clitool/bin/model_json.dart`) and parses it into a [SpecModel].
-///
-/// Exposed as a free function so the [SpecStructureModule] can hand the future
-/// to its view at construction, while tests can inject a synthetic model
-/// instead of touching the asset bundle.
-/// The spec model's asset key in the TomSpecs editor app itself.
-const specModelAssetKey = 'assets/spec_model.json';
-
-/// The spec model's asset key in an app that depends on this package (Flutter
-/// gives a dependency's assets its package prefix) — Webforge.
-const specModelPackageAssetKey =
-    'packages/tom_specs_editor/assets/spec_model.json';
-
-/// Loads the spec model from the asset at [key]: [specModelAssetKey] in the
-/// TomSpecs editor, [specModelPackageAssetKey] in an app built on it.
-Future<SpecModel> loadSpecModelFromAsset({
-  String key = specModelAssetKey,
-}) async {
-  final raw = await rootBundle.loadString(key);
-  return SpecModel.fromJson(json.decode(raw) as Map<String, dynamic>);
-}
 
 /// The structure browser + structural review, surfaced as a Forge panel view
 /// (`tom_specs_editor_specification.md` §4.2 — `SpecStructureModule`).

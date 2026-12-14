@@ -10,8 +10,7 @@ import 'package:tom_spec_engine/scripting.dart'
         ScriptValidation,
         specScope;
 
-import '../document/spec_document_controller.dart';
-import 'engine_spec_controller.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 /// The in-process scripting capability the agent drives over the live document
 /// (`llm_and_d4rt_tools.md` §3, §8.1, plan step 18).

@@ -1,0 +1,24 @@
+name: tom_specs_document_editor_example
+description: >-
+  The TomSpecs document editor (tom_specs_document_editor) on desktop, web, iOS
+  and Android: the root navigator beside the document pane over an empty
+  document of the bundled spec model.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tom_specs_document_editor:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

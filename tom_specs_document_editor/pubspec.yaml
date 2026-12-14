@@ -1,0 +1,77 @@
+name: tom_specs_document_editor
+description: >-
+  The TomSpecs document editor: the model-driven editor of a *.tomspecs.yaml
+  specification (document controller with undo and change log, compact tree and
+  field editors, root navigator, YAML codec, Markdown import and export, search
+  through tom_spec_engine), free of Forge's panel shell, for desktop, web, iOS
+  and Android. Hosted by tom_specs_editor and Webwork. License: BSD-3-Clause.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/al-the-bear/tom_forge_modules
+
+environment:
+  sdk: ^3.11.4
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The TomSpecs Specification Object Model runtime: the path-keyed document,
+  # the model ("reflection") classes, the validator, the query engine.
+  tom_som_dart_runtime:
+    path: ../../ai_build/tom_som_dart_runtime
+  # Search and the engine bridge, through the memory-free `scripting.dart`
+  # door only (the RAG memory plane is never imported).
+  tom_spec_engine:
+    path: ../../ai_build/tom_spec_engine
+  # Rich Markdown (tables, math, mermaid, images) in labels and values
+  # (`tom_specs_editor_specification.md` §4.5: the MD Browser component, not
+  # tom_md_editor, which brings Forge's shell).
+  tom_md_browser_editor:
+    path: ../tom_md_browser_editor
+  # The text scope the MD Browser component is constructed under.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
+  # The code editor of code-typed fields (`@ContentType('code*')`) and its
+  # summary-backed analysis; a field falls back to plain text while its host
+  # has registered no summary scope.
+  tom_dart_editor:
+    path: ../tom_dart_editor
+  tom_dart_analysis:
+    path: ../tom_dart_analysis
+  # The typing pause of the undo stack and the undo-ownership marker of
+  # in-field editors (`tom_specs_editor_specification.md` §10).
+  tom_editors_shared:
+    path: ../tom_editors_shared
+  # The undo stack of the document controller (`tom_specs_editor_specification.md`
+  # §10), through tom_forge_core's narrow, platform-neutral `tom_forge_undo.dart`
+  # door only — never the barrel with the shell parts.
+  tom_forge_core:
+    path: ../tom_forge_core
+  # The file system a document and its review state are read and written
+  # through (its barrel reaches no dart:io: a browser build links it).
+  tom_file_system:
+    path: ../../basics/tom_file_system
+  # The structural-review state (YAML).
+  yaml: ^3.1.2
+  path: ^1.9.0
+  # The Markdown import and export dialogs' file IO, behind the
+  # `MarkdownFileIo` seam.
+  file_picker: ^12.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # The web build check (test/web_build_test.dart), shared by the editors.
+  tom_web_build_probe:
+    path: ../tom_web_build_probe
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # The bundled spec model graph (`tomspecs :model-json`, target `editor`),
+    # stamped with the tom_specs_model version (`tom_specs_editor_specification.md`
+    # §17, B2); loaded with [loadSpecModelFromAsset].
+    - assets/spec_model.json
