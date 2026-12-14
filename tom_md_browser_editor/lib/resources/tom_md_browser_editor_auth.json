@@ -112,6 +112,38 @@
           "edit"
         ]
       }
+    },
+    "inline": {
+      "commentMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "answerIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "resolveIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "reopenIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "removeIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "commentAfterMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      }
     }
   }
 }

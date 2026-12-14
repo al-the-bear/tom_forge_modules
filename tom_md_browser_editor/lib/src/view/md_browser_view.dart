@@ -6,11 +6,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show SpecMarkKind, SpecReviewAnnotationKind;
 
 import '../editing/md_browser_editing.dart';
+import '../editing/md_inline_comments.dart';
+import '../model/md_browser_syntaxes.dart' show mdPlainText;
 import '../editing/md_review_text.dart' show mdbWriteComment;
 import '../md_browser_controller.dart';
 import '../md_browser_texts.dart';
@@ -20,6 +23,7 @@ import '../model/md_browser_target.dart';
 import '../navigation/md_browser_links.dart';
 import 'md_block_renderer.dart';
 import 'md_browser_style.dart';
+import 'md_inline_comment_card.dart';
 import 'md_review_actions.dart';
 import 'md_review_blocks.dart';
 
@@ -545,7 +549,181 @@ class MdBrowserViewState extends State<MdBrowserView> {
         _run(c.removeComment(MdBrowserTarget(MdBrowserItemKind.comment, line))),
       ),
       onChip: (id, at) => unawaited(_onChip(id, at)),
+      onThread: _onThread,
       onCloseEditor: _close,
+    );
+  }
+
+  /// An action on an inline comment in the margin.
+  void _onThread(int block, MdInlineThread t, String action) {
+    final c = widget.controller;
+    final target = c.threadTarget(block, t);
+    if (target == null) return;
+    switch (action) {
+      case 'answer':
+        _open(
+          MdOpenEditor(
+            block: block,
+            key: 'answer-inline:${t.markIndex}',
+            initial: '',
+            save: (v) => _saved(c.answerInlineComment(target, v)),
+          ),
+        );
+      case 'resolve':
+        unawaited(_run(c.resolveInlineComment(target)));
+      case 'reopen':
+        unawaited(_run(c.reopenInlineComment(target)));
+      case 'remove':
+        unawaited(_run(c.removeInlineComment(target)));
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // The selection: comment on a passage.
+  // -------------------------------------------------------------------------
+
+  String _selected = '';
+
+  /// The block at the global vertical position [y], or null.
+  int? _blockAtGlobal(double y) {
+    for (final i in _built) {
+      final box = _keys[i].currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.attached || !box.hasSize) continue;
+      final top = box.localToGlobal(Offset.zero).dy;
+      if (y >= top && y <= top + box.size.height) return i;
+    }
+    return null;
+  }
+
+  static String _flat(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  /// What block [b] shows as text (white space collapsed).
+  String _shownText(int b) {
+    final doc = _shown!;
+    final block = doc.blocks[b];
+    final nodes = MdBrowserDocument.parser(
+      doc.linkReferences,
+    ).parseLines(block.markdown.split('\n'));
+    return _flat(nodes.map(mdPlainText).join(' '));
+  }
+
+  /// Opens the editor of a comment on the selection: in the block at [y]
+  /// (where the selection starts), else the first block showing it. A
+  /// selection crossing into another block is cut to the part in this one,
+  /// with a notice.
+  void _commentSelection({double? y}) {
+    final doc = _shown;
+    final selected = _flat(_selected);
+    if (doc == null || selected.isEmpty) {
+      _notify(texts.text('inline.emptySelectionMessage.text'));
+      return;
+    }
+    // The block at [y], else the one showing the most of the selection (all
+    // of it, else its longest start, else its longest end).
+    int? block = y == null ? null : _blockAtGlobal(y);
+    String? passage = block == null ? null : _passageIn(block, selected);
+    if (passage == null) {
+      block = null;
+      for (final b in _built.toList()..sort()) {
+        final p = _passageIn(b, selected);
+        if (p != null && (passage == null || p.length > passage.length)) {
+          (block, passage) = (b, p);
+        }
+      }
+    }
+    if (block == null || passage == null) {
+      _notify(texts.text('inline.notFoundMessage.text'));
+      return;
+    }
+    final passageText = passage;
+    final shown = _shownText(block);
+    final notice = passage == selected
+        ? null
+        : texts.text('inline.cutMessage.text');
+    final count = RegExp(RegExp.escape(passageText)).allMatches(shown).length;
+    final c = widget.controller;
+    final line = doc.blocks[block].startLine;
+    mdBrowserTrail('comment on "$passageText" in block $block');
+    _open(
+      MdOpenEditor(
+        block: block,
+        key: 'inline',
+        initial: '',
+        notice: notice,
+        save: (v) => _saved(
+          c.addInlineComment(line, passageText, v, renderedCount: count),
+        ),
+      ),
+    );
+  }
+
+  /// The part of [selected] block [b] shows: all of it, else its longest
+  /// start, else its longest end — cut between words, or where the block's
+  /// text ends (the selection's text joins blocks without a space).
+  String? _passageIn(int b, String selected) {
+    final shown = _shownText(b);
+    if (shown.contains(selected)) return selected;
+    for (var n = selected.length - 1; n > 0; n--) {
+      final head = selected.substring(0, n).trimRight();
+      if (head.isNotEmpty &&
+          (selected[n] == ' ' || shown.endsWith(head)) &&
+          shown.contains(head)) {
+        return head;
+      }
+      final tail = selected.substring(selected.length - n).trimLeft();
+      if (tail.isNotEmpty &&
+          (selected[selected.length - n - 1] == ' ' ||
+              shown.startsWith(tail)) &&
+          shown.contains(tail)) {
+        return tail;
+      }
+    }
+    return null;
+  }
+
+  void _notify(String message) {
+    if (mounted) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  /// The selection's context menu: the platform's items, and Comment.
+  Widget _contextMenu(BuildContext context, SelectableRegionState region) {
+    final actions = _ctx?.actions;
+    final items = [...region.contextMenuButtonItems];
+    final y = region.contextMenuAnchors.primaryAnchor.dy;
+    if (actions != null) {
+      final comment = actions.grade('inline.commentMenuItem', typed: true);
+      if (comment.isInteractive && _flat(_selected).isNotEmpty) {
+        items.add(
+          ContextMenuButtonItem(
+            label: texts.text('inline.commentMenuItem.label'),
+            onPressed: () {
+              ContextMenuController.removeAny();
+              _commentSelection(y: y);
+            },
+          ),
+        );
+      }
+      final after = actions.grade('inline.commentAfterMenuItem', typed: true);
+      final block = _blockAtGlobal(y);
+      if (after.isInteractive && block != null) {
+        items.add(
+          ContextMenuButtonItem(
+            label: texts.text('inline.commentAfterMenuItem.label'),
+            onPressed: () {
+              ContextMenuController.removeAny();
+              actions.onAddComment(block);
+            },
+          ),
+        );
+      }
+    }
+    return AdaptiveTextSelectionToolbar.buttonItems(
+      anchors: region.contextMenuAnchors,
+      buttonItems: items,
     );
   }
 
@@ -563,6 +741,17 @@ class MdBrowserViewState extends State<MdBrowserView> {
       'review.refusedMessage.text',
       params: {'reason': o.detail ?? ''},
     ),
+    MdEditProblem.passageRefused => _passageMessage(o.detail),
+  };
+
+  String _passageMessage(String? refusal) => switch (refusal) {
+    'emptySelection' => texts.text('inline.emptySelectionMessage.text'),
+    'emptyComment' => texts.text('inline.emptyCommentMessage.text'),
+    'delimiter' => texts.text('inline.delimiterMessage.text'),
+    'blankLine' => texts.text('inline.blankLineMessage.text'),
+    'insideMark' => texts.text('inline.insideMarkMessage.text'),
+    'inCode' => texts.text('inline.inCodeMessage.text'),
+    _ => texts.text('inline.notFoundMessage.text'),
   };
 
   Future<void> _run(Future<MdEditOutcome> edit) async {
@@ -853,10 +1042,39 @@ class MdBrowserViewState extends State<MdBrowserView> {
       controller: _scroll,
       slivers: [SliverPadding(padding: widget.padding, sliver: list)],
     );
-    if (widget.selectable) view = SelectionArea(child: view);
+    if (widget.selectable) {
+      view = SelectionArea(
+        onSelectionChanged: (content) => _selected = content?.plainText ?? '',
+        contextMenuBuilder: _contextMenu,
+        child: view,
+      );
+    }
+    // Comment on the selection from the keyboard: Ctrl+Alt+M (Cmd+Alt+M),
+    // as office applications add a comment.
+    if (widget.controller.canEdit) {
+      view = CallbackShortcuts(
+        bindings: {
+          const SingleActivator(
+            LogicalKeyboardKey.keyM,
+            control: true,
+            alt: true,
+          ): _commentSelection,
+          const SingleActivator(LogicalKeyboardKey.keyM, meta: true, alt: true):
+              _commentSelection,
+        },
+        child: view,
+      );
+    }
     return Scrollbar(controller: _scroll, child: view);
   }
 }
+
+/// The narrowest view the inline comments stand beside the text in; in a
+/// narrower one they stand below their paragraph.
+const kMdMarginMinWidth = 640.0;
+
+/// The width of the margin of inline comments.
+const kMdMarginWidth = 240.0;
 
 /// One block, built once per document (and again when it is highlighted).
 class _BlockWidget extends StatefulWidget {
@@ -916,6 +1134,7 @@ class _BlockWidgetState extends State<_BlockWidget> {
       );
       child = Text(widget.block.text);
     }
+    child = _withMargin(child);
     final actions = widget.ctx.actions;
     if (actions != null) child = _withActions(actions, child);
     return RepaintBoundary(
@@ -930,8 +1149,48 @@ class _BlockWidgetState extends State<_BlockWidget> {
     );
   }
 
-  /// [child] with its add-comment button (on hover, or a long press) and the
-  /// editor open in it.
+  /// [child] with its inline comments in the margin beside it (below it in
+  /// a narrow view).
+  Widget _withMargin(Widget child) {
+    final block = widget.block;
+    if (block.kind != MdBlockKind.markdown || !block.text.contains('{')) {
+      return child;
+    }
+    final threads = mdInlineThreads(block.text);
+    if (threads.isEmpty) return child;
+    final cards = [
+      for (var k = 0; k < threads.length; k++)
+        MdInlineCommentCard(
+          thread: threads[k],
+          number: k + 1,
+          block: widget.index,
+          ctx: widget.ctx,
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, size) => size.maxWidth >= kMdMarginMinWidth
+          ? Row(
+              key: const ValueKey('md-inline-margin'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: child),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: kMdMarginWidth,
+                  child: Column(children: cards),
+                ),
+              ],
+            )
+          : Column(
+              key: const ValueKey('md-inline-below'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [child, ...cards],
+            ),
+    );
+  }
+
+  /// [child] with its add-comment button (on hover) and the editor open in
+  /// it.
   Widget _withActions(MdReviewActions actions, Widget child) {
     final editor = actions.editor;
     final add = actions.grade('review.addCommentIconButton', typed: true);
@@ -940,27 +1199,22 @@ class _BlockWidgetState extends State<_BlockWidget> {
       out = MouseRegion(
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onLongPress: add.isInteractive
-              ? () => actions.onAddComment(widget.index)
-              : null,
-          child: Stack(
-            children: [
-              out,
-              if (_hover)
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: actions.iconButton(
-                    'review.addCommentIconButton',
-                    actions.texts.text('review.addCommentIconButton.tooltip'),
-                    Icons.add_comment_outlined,
-                    () => actions.onAddComment(widget.index),
-                    typed: true,
-                  ),
+        child: Stack(
+          children: [
+            out,
+            if (_hover)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: actions.iconButton(
+                  'review.addCommentIconButton',
+                  actions.texts.text('review.addCommentIconButton.tooltip'),
+                  Icons.add_comment_outlined,
+                  () => actions.onAddComment(widget.index),
+                  typed: true,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       );
     }

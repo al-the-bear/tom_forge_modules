@@ -147,6 +147,53 @@
       "editCommentMenuItem": {
         "label": "Edit the comment…"
       }
+    },
+    "inline": {
+      "commentMenuItem": {
+        "label": "Comment"
+      },
+      "commentAfterMenuItem": {
+        "label": "Comment after this paragraph"
+      },
+      "answerIconButton": {
+        "tooltip": "Answer this comment"
+      },
+      "resolveIconButton": {
+        "tooltip": "Resolve this comment"
+      },
+      "reopenIconButton": {
+        "tooltip": "Open this comment again"
+      },
+      "removeIconButton": {
+        "tooltip": "Remove this comment (the text stays)"
+      },
+      "resolvedText": {
+        "label": "Resolved"
+      },
+      "emptySelectionMessage": {
+        "text": "Select the passage to comment on first."
+      },
+      "emptyCommentMessage": {
+        "text": "Write the comment first."
+      },
+      "delimiterMessage": {
+        "text": "The text cannot hold a mark delimiter ({>> {== {++ {-- {~~ ~> <<} {@)."
+      },
+      "blankLineMessage": {
+        "text": "A passage or a comment cannot span a blank line: select within one paragraph."
+      },
+      "insideMarkMessage": {
+        "text": "This is inside another mark: marks do not nest."
+      },
+      "inCodeMessage": {
+        "text": "Code takes no comment: comment on the paragraph instead."
+      },
+      "notFoundMessage": {
+        "text": "The passage could not be found in the paragraph's text — it crosses formatting, or is there more than once: select it again, or more of it."
+      },
+      "cutMessage": {
+        "text": "The selection crossed into another paragraph: the comment takes the part in this one."
+      }
     }
   }
 }

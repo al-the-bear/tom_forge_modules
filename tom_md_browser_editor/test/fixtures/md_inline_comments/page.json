@@ -1,0 +1,12 @@
+{
+  "adds": [
+    {
+      "step": 1,
+      "text": "# Inline comments\n\nThe order limit {== applies per customer ==}{>> Per customer or per account? <<}{@alice 2026-11-20T09:30+01:00} and is\nchecked every night by the ledger.\n\nA second paragraph with `code span text` and a {++ marked ++} word.\n\n```text\nfenced code is never commented\n```\n\n- Credit notes do not count.\n"
+    },
+    {
+      "step": 4,
+      "text": "# Inline comments\n\nThe order limit {== applies per customer ==}{>> Per customer or per account? <<}{@alice 2026-11-20T09:30+01:00}{>> Per account, since 2026. <<}{@bob 2026-11-20T09:30+01:00}{>> Thanks — keeping it. <<}{@alice 2026-11-20T09:30+01:00} and is\n{== checked every night ==}{>> Nightly is late. <<}{@bob 2026-11-20T09:30+01:00} by the ledger.\n\nA second paragraph with `code span text` and a {++ marked ++} word.\n\n```text\nfenced code is never commented\n```\n\n- Credit notes do not count.\n"
+    }
+  ]
+}

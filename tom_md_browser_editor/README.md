@@ -67,8 +67,8 @@ MD Browser does, and writes the same bytes:
 - **answers** typed into a question's answer field or picked from its
   options (`**Answer (<time>):**` records the change time);
 - **proposed answers** accepted, edited or discarded;
-- **comment paragraphs** added after any block (its button on hover, a long
-  press), edited, removed — ids `C-<n>` from the document's highest, signed
+- **comment paragraphs** added after any block (its button on hover, or
+  *Comment after this paragraph* in the selection's menu), edited, removed — ids `C-<n>` from the document's highest, signed
   with the controller's `author`;
 - **inline marks** accepted, rejected or (comments, highlights) removed,
   commented, their comments edited — through `tom_som_dart_runtime` on the
@@ -79,6 +79,39 @@ MD Browser does, and writes the same bytes:
   reviews folder of webwork D39 §11.2), an earlier round folder's
   `round.yaml` (`MdBrowserReviewTeam.fromReview`; `teamFiles` names where to
   look for a document) or a SOM document (`MdBrowserReviewTeam.fromDocument`).
+
+## Inline comments
+
+A passage selected with the mouse, the keyboard or a touch gets a comment
+from the selection's menu (*Comment*) or with Ctrl+Alt+M (Cmd+Alt+M). It is
+written as a commented highlight with the author's attribution token
+(SOM §11.9.3, §11.9.8, §11.9.10) and checked by reading it back through
+`tom_som_dart_runtime`:
+
+```text
+The limit {== applies per customer ==}{>> Per customer? <<}{@alice 2026-11-20T09:30+01:00}
+```
+
+- **Answers** are comment marks right after it, each with its own token:
+  `…{@alice …}{>> Per account. <<}{@bob …}`.
+- **Resolved**, the highlight goes and the comment stays, quoting its
+  passage: `applies per customer{>> [== applies per customer ==| resolved] Per customer? <<}{@alice …}`;
+  opened again, the passage is highlighted again.
+- **Removed**, the thread's marks are accepted away, its answers with it.
+
+On screen the passage is highlighted with a numbered badge, and the comment
+stands beside the paragraph in the margin (below it in a view narrower than
+`kMdMarginMinWidth`), with Answer, Resolve or Reopen, and Remove. A
+selection crossing into another paragraph is cut to the part in one
+paragraph, with a notice; code refuses a comment. `mdInlineThreads` reads
+the threads of a text; the controller's `addInlineComment`,
+`answerInlineComment`, `resolveInlineComment`, `reopenInlineComment` and
+`removeInlineComment` are the API behind the view.
+`test/fixtures/md_inline_comments/` holds the written form, its read-back by
+the TypeScript runtime (`tool/md_inline_comments_readback.cjs`) and the
+page's `mdbSelectionMark` output for the same selections.
+
+## Guarded writes
 
 Every change is one guarded line edit (`MdLineEdit`) written through the
 host's `MdBrowserStore`: refused when the lines no longer hold what was shown

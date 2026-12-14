@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Inline comments: a selected passage (mouse, keyboard, touch; Ctrl+Alt+M)
+  is commented as a commented highlight with its attribution token,
+  answered with comment marks after it, resolved by quoting its passage
+  (`| resolved`), opened again and removed; shown with a numbered badge and
+  a card in the margin (below the paragraph when narrow). A selection
+  crossing paragraphs is cut to one with a notice; code refuses a comment.
+
 ## 0.2.0
 
 - Editing as the MD Browser page edits, through a host store

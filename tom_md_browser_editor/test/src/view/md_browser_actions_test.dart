@@ -127,77 +127,81 @@ void main() {
     expect(store.files[_path], isNot(contains('Proposed answer')));
   });
 
-  testWidgets('ACT-3: comments are added after a block (its button, a long '
-      'press), edited, and removed — an emptied one after a second Save', (
-    tester,
-  ) async {
-    final (c, store) = await _pump(tester);
-    await tester.longPress(
-      find.textContaining('Limits apply per order', findRichText: true),
-    );
-    await tester.pumpAndSettle();
-    final field = tester.widget<TextField>(
-      find.byKey(const ValueKey('md-inline-editor-text')),
-    );
-    expect(field.controller!.text, '⬆️ **C-3** (alice): ');
-    await _type(tester, '${field.controller!.text}Per order or per day?');
-    expect(
-      store.files[_path],
-      contains(
-        '- Credit notes do not count.\n\n> ⬆️ **C-3** (alice, $_clock): Per order or per day?\n\n',
-      ),
-    );
-    // Edit C-1 with its button.
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('md-comment-C-1')),
-        matching: find.byKey(
-          const ValueKey('md-action-review.editCommentIconButton'),
+  testWidgets(
+    'ACT-3: comments are added after a block (its button, the selection\'s '
+    'menu), edited, and removed — an emptied one after a second Save',
+    (tester) async {
+      final (c, store) = await _pump(tester);
+      // A long press selects a word and opens the selection's menu.
+      await tester.longPress(
+        find.textContaining('Limits apply per order', findRichText: true),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Comment after this paragraph'));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('md-inline-editor-text')),
+      );
+      expect(field.controller!.text, '⬆️ **C-3** (alice): ');
+      await _type(tester, '${field.controller!.text}Per order or per day?');
+      expect(
+        store.files[_path],
+        contains(
+          '- Credit notes do not count.\n\n> ⬆️ **C-3** (alice, $_clock): Per order or per day?\n\n',
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await _type(
-      tester,
-      c
-          .commentText(_comment(c, 'C-1'))!
-          .replaceFirst('still right?', 'right for 2027?'),
-    );
-    expect(
-      store.files[_path],
-      contains('> ⬆️ **C-1** (alice, $_clock): Is 100 EUR right for 2027?'),
-    );
-    // Emptied: the first Save asks, the second removes.
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('md-comment-C-3')),
-        matching: find.byKey(
-          const ValueKey('md-action-review.editCommentIconButton'),
+      );
+      // Edit C-1 with its button.
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('md-comment-C-1')),
+          matching: find.byKey(
+            const ValueKey('md-action-review.editCommentIconButton'),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await _type(tester, '');
-    expect(
-      find.byKey(const ValueKey('md-inline-editor-status')),
-      findsOneWidget,
-    );
-    expect(store.files[_path], contains('C-3'));
-    await tester.tap(find.byKey(const ValueKey('md-inline-editor-save')));
-    await tester.pumpAndSettle();
-    expect(store.files[_path], isNot(contains('C-3')));
-    // Removed with its button.
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('md-comment-C-2')),
-        matching: find.byKey(
-          const ValueKey('md-action-review.removeCommentIconButton'),
+      );
+      await tester.pumpAndSettle();
+      await _type(
+        tester,
+        c
+            .commentText(_comment(c, 'C-1'))!
+            .replaceFirst('still right?', 'right for 2027?'),
+      );
+      expect(
+        store.files[_path],
+        contains('> ⬆️ **C-1** (alice, $_clock): Is 100 EUR right for 2027?'),
+      );
+      // Emptied: the first Save asks, the second removes.
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('md-comment-C-3')),
+          matching: find.byKey(
+            const ValueKey('md-action-review.editCommentIconButton'),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(store.files[_path], isNot(contains('C-2')));
-  });
+      );
+      await tester.pumpAndSettle();
+      await _type(tester, '');
+      expect(
+        find.byKey(const ValueKey('md-inline-editor-status')),
+        findsOneWidget,
+      );
+      expect(store.files[_path], contains('C-3'));
+      await tester.tap(find.byKey(const ValueKey('md-inline-editor-save')));
+      await tester.pumpAndSettle();
+      expect(store.files[_path], isNot(contains('C-3')));
+      // Removed with its button.
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('md-comment-C-2')),
+          matching: find.byKey(
+            const ValueKey('md-action-review.removeCommentIconButton'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(store.files[_path], isNot(contains('C-2')));
+    },
+  );
 
   testWidgets('ACT-4: a mark\'s menu accepts, rejects, removes and comments; '
       'a member\'s chip and Accept all decide that member\'s or every change', (
@@ -205,7 +209,7 @@ void main() {
   ) async {
     final (c, store) = await _pump(tester);
     Future<void> menu(String text, String item) async {
-      await tester.tapOnText(find.textRange.ofSubstring(text));
+      await tester.tapOnText(find.textRange.ofSubstring(text).first);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(ValueKey('md-mark-menu-$item')));
       await tester.pumpAndSettle();
@@ -225,7 +229,7 @@ void main() {
         '{++ also on weekends ++}{>> [++ also on weekends ++] weekends too <<}{@$_clock}',
       ),
     );
-    await menu('why flagged?', 'remove');
+    await menu('flagged passage', 'remove');
     expect(store.files[_path], contains('a flagged passage here.'));
     // An attributed mark (the VS Code host refuses these: vscode_extension
     // todo filed) is decided by the runtime.

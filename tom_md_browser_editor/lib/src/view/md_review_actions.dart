@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState;
 
+import '../editing/md_inline_comments.dart';
 import '../md_browser_texts.dart';
 
 /// An editor open in a block: where it is ([key]), what it starts with, and
@@ -16,7 +17,12 @@ class MdOpenEditor {
     required this.key,
     required this.initial,
     required this.save,
+    this.notice,
   });
+
+  /// What the editor says when it opens (a selection cut to one block), or
+  /// null.
+  final String? notice;
 
   /// The block's index.
   final int block;
@@ -47,8 +53,13 @@ class MdReviewActions {
     required this.onEditComment,
     required this.onRemoveComment,
     required this.onChip,
+    required this.onThread,
     required this.onCloseEditor,
   });
+
+  /// An action on inline comment [thread] of block [block]: `answer`,
+  /// `resolve`, `reopen`, `remove`.
+  final void Function(int block, MdInlineThread thread, String action) onThread;
 
   /// The component's texts and grades.
   final MdBrowserTexts texts;
@@ -142,7 +153,7 @@ class MdInlineEditor extends StatefulWidget {
 
 class _MdInlineEditorState extends State<MdInlineEditor> {
   late final _text = TextEditingController(text: widget.editor.initial);
-  String? _status;
+  late String? _status = widget.editor.notice;
   var _busy = false;
 
   @override

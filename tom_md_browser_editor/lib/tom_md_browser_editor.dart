@@ -10,6 +10,8 @@ library;
 
 export 'src/editing/md_browser_editing.dart';
 export 'src/editing/md_browser_store.dart';
+export 'src/editing/md_inline_comments.dart'
+    show MdInlineThread, MdInlineReply, MdInlineRefusal, mdInlineThreads;
 export 'src/editing/md_review_text.dart'
     show MdLineEdit, MdEditRefusal, applyMdLineEdit;
 export 'src/md_browser_controller.dart' hide MdBrowserControllerView;

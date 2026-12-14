@@ -63,9 +63,32 @@ class MdCriticMarkSyntax extends md.InlineSyntax {
     }
     final items = match.group(9);
     if (items != null) element.attributes['changes'] = items;
+    // An inline comment (a commented highlight, or a resolved comment
+    // quoting its passage) takes the answers right after it along.
+    final resolved = kind == 'comment' && _resolved.hasMatch(body);
+    if ((kind == 'highlight' && match.group(6) != null) || resolved) {
+      element.attributes['thread'] = resolved ? 'resolved' : 'open';
+      final answers = <String>[];
+      var at = parser.pos + match.group(0)!.length;
+      while (true) {
+        final r = _answer.matchAsPrefix(parser.source, at);
+        if (r == null || RegExp(r'^\s*\[').hasMatch(r.group(1)!)) break;
+        final t = r.group(2) == null ? null : MdAttribution.parse(r.group(2)!);
+        answers.add((t?.authors ?? const []).join(','));
+        at = r.end;
+      }
+      if (answers.isNotEmpty) {
+        element.attributes['answers'] = '${answers.length}';
+        element.attributes['answerAuthors'] = answers.join('|');
+        parser.consume(at - parser.pos - match.group(0)!.length);
+      }
+    }
     parser.addNode(element);
     return true;
   }
+
+  static final _resolved = RegExp(r'^\s*\[==[\s\S]*?==\|\s*resolved\]');
+  static final _answer = RegExp(r'\{>>([\s\S]*?)<<\}(?:\{@([^}\n]*)\})?');
 
   List<md.Node> _inline(md.InlineParser parser, String text) {
     if (text.trim().isEmpty) return [md.Text(text)];

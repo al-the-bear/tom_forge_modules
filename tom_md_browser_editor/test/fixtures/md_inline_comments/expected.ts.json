@@ -1,0 +1,40 @@
+{
+  "marks": [
+    [
+      "comment",
+      "[== applies per customer ==| resolved] Per customer or per account?",
+      [
+        "alice"
+      ],
+      "2026-11-20T09:30+01:00"
+    ],
+    [
+      "comment",
+      "Per account, since 2026.",
+      [
+        "bob"
+      ],
+      "2026-11-20T09:30+01:00"
+    ],
+    [
+      "comment",
+      "Thanks — keeping it.",
+      [
+        "alice"
+      ],
+      "2026-11-20T09:30+01:00"
+    ],
+    [
+      "insertion",
+      null,
+      [],
+      null
+    ],
+    [
+      "highlight",
+      "Which notes?",
+      [],
+      "2026-11-20T09:30+01:00"
+    ]
+  ]
+}

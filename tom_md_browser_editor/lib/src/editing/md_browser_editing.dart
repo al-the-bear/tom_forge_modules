@@ -15,6 +15,7 @@ import '../md_browser_controller.dart';
 import '../md_browser_trail.dart';
 import '../model/md_browser_document.dart';
 import '../model/md_browser_target.dart';
+import 'md_inline_comments.dart';
 import 'md_review_text.dart';
 
 /// What deciding one inline mark does.
@@ -53,6 +54,10 @@ enum MdEditProblem {
   /// The store refused it: the file changed since it was shown (it is shown
   /// again as it is now).
   fileChanged,
+
+  /// An inline comment refused: [MdEditOutcome.detail] is the
+  /// [MdInlineRefusal]'s name.
+  passageRefused,
 }
 
 /// What an edit did.
@@ -453,6 +458,211 @@ extension MdBrowserEditing on MdBrowserController {
       (m.markKind == SpecMarkKind.insertion ||
           m.markKind == SpecMarkKind.deletion ||
           m.markKind == SpecMarkKind.substitution);
+
+  // -------------------------------------------------------------------------
+  // Inline comments (md_inline_comments.dart), each read back through the
+  // runtime before it is written.
+  // -------------------------------------------------------------------------
+
+  /// The inline comments of block [block] (its index), in order.
+  List<MdInlineThread> inlineThreadsOf(int block) =>
+      document.blocks[block].kind == MdBlockKind.markdown
+      ? mdInlineThreads(document.blocks[block].text)
+      : const [];
+
+  /// The block and thread the inline comment [thread] (its first mark's
+  /// target) is.
+  (int, MdInlineThread)? _threadAt(MdBrowserTarget thread) {
+    final b = document.blockAt(thread.line);
+    if (b < 0) return null;
+    final k = document.blocks[b].marks.indexOf(thread);
+    for (final t in inlineThreadsOf(b)) {
+      if (t.markIndex == k) return (b, t);
+    }
+    return null;
+  }
+
+  /// The target of the inline comment [t] of block [block].
+  MdBrowserTarget? threadTarget(int block, MdInlineThread t) {
+    final marks = document.blocks[block].marks;
+    return t.markIndex < marks.length ? marks[t.markIndex] : null;
+  }
+
+  static MdEditOutcome _refused(MdInlineRefusal r) =>
+      MdEditOutcome.notMade(MdEditProblem.passageRefused, r.name);
+
+  /// Writes block [b]'s text as [next] when the runtime reads [check] in it.
+  Future<MdEditOutcome> _writeBlock(
+    int b,
+    String next,
+    bool Function(List<SpecMarkEntry> before, List<SpecMarkEntry> after) check,
+  ) {
+    final block = document.blocks[b];
+    final before = _notes(block.text).listMarks();
+    final after = _notes(next).listMarks();
+    if (!check(before, after)) {
+      // The runtime does not read the new mark: it is in code.
+      return Future.value(_refused(MdInlineRefusal.inCode));
+    }
+    return _write(
+      MdLineEdit(
+        startLine: block.startLine,
+        endLine: block.endLine + 1,
+        expected: block.text,
+        replacement: next,
+      ),
+      typed: true,
+    );
+  }
+
+  /// Comments on the passage [selected] (the text selected in the rendered
+  /// block holding [line]) with [comment], signed with [author] and the time:
+  /// `{== passage ==}{>> comment <<}{@author time}`. Refused in code, across
+  /// a blank line or another mark, or when the passage is not found once in
+  /// the block's text ([occurrence] of [renderedCount] when the rendered
+  /// block holds it more than once).
+  Future<MdEditOutcome> addInlineComment(
+    int line,
+    String selected,
+    String comment, {
+    int occurrence = 0,
+    int renderedCount = 1,
+  }) async {
+    if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
+    if (readOnly) return const MdEditOutcome.notMade(MdEditProblem.readOnly);
+    final b = document.blockAt(line);
+    if (b < 0) return const MdEditOutcome.notMade(MdEditProblem.notFound);
+    final block = document.blocks[b];
+    if (block.kind != MdBlockKind.markdown) {
+      return _refused(MdInlineRefusal.inCode);
+    }
+    if (selected.trim().isEmpty) {
+      return _refused(MdInlineRefusal.emptySelection);
+    }
+    final at = mdLocateSelection(
+      block.text,
+      selected,
+      occurrence: occurrence,
+      renderedCount: renderedCount,
+    );
+    if (at == null) return _refused(MdInlineRefusal.notFound);
+    final written = mdCommentPassage(
+      block.text,
+      at.start,
+      at.end,
+      comment,
+      mdInlineToken(author, clock()),
+    );
+    if (written.text == null) return _refused(written.refusal!);
+    final note = comment.trim();
+    return _writeBlock(
+      b,
+      written.text!,
+      (before, after) =>
+          after.length == before.length + 1 &&
+          after.any(
+            (m) => m.markKind == SpecMarkKind.highlight && m.comment == note,
+          ),
+    );
+  }
+
+  /// Answers the inline comment [thread] with [reply], signed with [author]
+  /// and the time: a comment mark right after the thread.
+  Future<MdEditOutcome> answerInlineComment(
+    MdBrowserTarget thread,
+    String reply,
+  ) async {
+    if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
+    if (readOnly) return const MdEditOutcome.notMade(MdEditProblem.readOnly);
+    final at = _threadAt(thread);
+    if (at == null) return const MdEditOutcome.notMade(MdEditProblem.notFound);
+    final text = reply.trim();
+    if (text.isEmpty) return _refused(MdInlineRefusal.emptyComment);
+    if (mdbMarkDelimiter.hasMatch(text)) {
+      return _refused(MdInlineRefusal.delimiter);
+    }
+    if (RegExp(r'\n[ \t]*\n').hasMatch(text)) {
+      return _refused(MdInlineRefusal.blankLine);
+    }
+    final (b, t) = at;
+    final next = mdAnswerThread(
+      document.blocks[b].text,
+      t,
+      text,
+      mdInlineToken(author, clock()),
+    );
+    return _writeBlock(
+      b,
+      next,
+      (before, after) =>
+          after.length == before.length + 1 &&
+          after.any(
+            (m) => m.markKind == SpecMarkKind.comment && m.comment == text,
+          ),
+    );
+  }
+
+  /// Resolves the inline comment [thread]: the highlight goes, the comment
+  /// stays quoting its passage with `| resolved`, its answers after it.
+  Future<MdEditOutcome> resolveInlineComment(MdBrowserTarget thread) =>
+      _changeThread(thread, resolve: true);
+
+  /// Opens the resolved inline comment [thread] again: its passage
+  /// highlighted, the comment on it.
+  Future<MdEditOutcome> reopenInlineComment(MdBrowserTarget thread) =>
+      _changeThread(thread, resolve: false);
+
+  Future<MdEditOutcome> _changeThread(
+    MdBrowserTarget thread, {
+    required bool resolve,
+  }) async {
+    if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
+    final at = _threadAt(thread);
+    if (at == null) return const MdEditOutcome.notMade(MdEditProblem.notFound);
+    final (b, t) = at;
+    if (t.resolved == resolve) {
+      return const MdEditOutcome.notMade(MdEditProblem.unchanged);
+    }
+    final text = document.blocks[b].text;
+    final next = resolve ? mdResolveThread(text, t) : mdReopenThread(text, t);
+    return _writeBlock(
+      b,
+      next,
+      (before, after) =>
+          after.length == before.length &&
+          after.any(
+            (m) => resolve
+                ? m.markKind == SpecMarkKind.comment &&
+                      mdResolvedQuote.hasMatch(m.comment ?? '')
+                : m.markKind == SpecMarkKind.highlight &&
+                      m.comment == t.comment,
+          ),
+    );
+  }
+
+  /// Removes the inline comment [thread] with its answers, its passage
+  /// staying: the runtime takes its marks out.
+  Future<MdEditOutcome> removeInlineComment(MdBrowserTarget thread) async {
+    if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
+    final at = _threadAt(thread);
+    if (at == null) return const MdEditOutcome.notMade(MdEditProblem.notFound);
+    final (b, t) = at;
+    final block = document.blocks[b];
+    final notes = _notes(block.text, clock);
+    final marks = notes.listMarks();
+    notes.decideMarks({
+      for (var k = t.markIndex; k <= t.markIndex + t.replies.length; k++)
+        marks[k].id: SpecMarkDecision.accept,
+    }, revision: notes.revision());
+    return _write(
+      MdLineEdit(
+        startLine: block.startLine,
+        endLine: block.endLine + 1,
+        expected: block.text,
+        replacement: notes.doc.content(kMdBrowserValuePath) ?? '',
+      ),
+    );
+  }
 
   /// The change marks a decide-all takes ([author]: only that member's).
   int changeCount({String? author}) => [

@@ -86,6 +86,19 @@ class MdRenderContext {
   /// marks), or null when the browser cannot change the document.
   final MdReviewActions? actions;
 
+  /// The name a chip of member [id] shows: the team's display name (a guest
+  /// marked), else the id.
+  String memberName(String id) {
+    final member = team?.member(id);
+    if (member == null) return id;
+    return member.guest
+        ? texts.text(
+            'review.guestText.label',
+            params: {'name': member.displayName},
+          )
+        : member.displayName;
+  }
+
   /// This context with [actions].
   MdRenderContext withActions(MdReviewActions? actions) => MdRenderContext(
     texts: texts,
@@ -801,6 +814,7 @@ class MdBlockRenderer {
 
   /// An inline mark: its text styled by kind, its comment, its chips.
   List<InlineSpan> _mark(md.Element e, TextStyle style) {
+    if (e.attributes['thread'] != null) return _thread(e, style);
     final index = _marks++;
     final s = ctx.style;
     final kind = e.attributes['kind']!;
@@ -927,17 +941,100 @@ class MdBlockRenderer {
     }
   }
 
+  /// The number of the next inline comment of the block (its badge).
+  var _threads = 0;
+
+  /// An inline comment in the text: the passage highlighted (resolved: left
+  /// plain), with the comment's numbered badge; the comment, its answers
+  /// and its actions are in the margin ([MdInlineCommentCard]).
+  List<InlineSpan> _thread(md.Element e, TextStyle style) {
+    final index = _marks;
+    final answers = int.tryParse(e.attributes['answers'] ?? '') ?? 0;
+    _marks += 1 + answers;
+    final number = ++_threads;
+    final resolved = e.attributes['thread'] == 'resolved';
+    final s = ctx.style;
+    final authors = (e.attributes['authors'] ?? '')
+        .split(',')
+        .where((a) => a.isNotEmpty && !mdIsAgentAuthor(a))
+        .toList();
+    // The MD Browser page shows each answer as a mark of its own.
+    ctx.log?.add([
+      'mark',
+      resolved ? 'comment' : 'highlight',
+      authors.join(','),
+      e.attributes['votes'] ?? '',
+    ]);
+    for (final a in authors) {
+      _logChip(a);
+    }
+    for (final group
+        in (e.attributes['answerAuthors'] ?? '').split('|').take(answers)) {
+      final members = group
+          .split(',')
+          .where((a) => a.isNotEmpty && !mdIsAgentAuthor(a))
+          .toList();
+      ctx.log?.add(['mark', 'comment', members.join(','), '']);
+      members.forEach(_logChip);
+    }
+    final flash =
+        ctx.flashMark != null &&
+        ctx.flashMark! >= index &&
+        ctx.flashMark! <= index + answers;
+    final out = <InlineSpan>[];
+    final actions = ctx.actions;
+    final outer = _tap;
+    if (actions != null && !resolved) {
+      final tap = TapGestureRecognizer()
+        ..onTapUp = (d) => actions.onMark(blockIndex, index, d.globalPosition);
+      _recognizers.add(tap);
+      _tap = tap;
+    }
+    try {
+      if (!resolved) {
+        out.addAll(
+          spans(
+            e.children ?? const [],
+            style.copyWith(
+              backgroundColor: flash ? s.flash : s.highlightBackground,
+            ),
+          ),
+        );
+      }
+    } finally {
+      _tap = outer;
+    }
+    out.add(
+      WidgetSpan(
+        alignment: PlaceholderAlignment.top,
+        child: Container(
+          key: ValueKey('md-inline-badge-$number'),
+          margin: const EdgeInsets.only(left: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: (resolved ? _theme.disabledColor : s.comment).withValues(
+              alpha: flash ? 0.5 : 0.2,
+            ),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            '$number',
+            style: _theme.textTheme.labelSmall?.copyWith(
+              color: resolved ? _theme.disabledColor : s.comment,
+            ),
+          ),
+        ),
+      ),
+    );
+    return out;
+  }
+
+  /// Records a chip of member [id] as the page would show it, drawing none.
+  void _logChip(String id) => ctx.log?.add(['chip', ctx.memberName(id)]);
+
   /// A team-review chip of member [id] (named and coloured by the team).
   Widget chip(String id, {String prefix = ''}) {
-    final member = ctx.team?.member(id);
-    final name = member == null
-        ? id
-        : member.guest
-        ? ctx.texts.text(
-            'review.guestText.label',
-            params: {'name': member.displayName},
-          )
-        : member.displayName;
+    final name = ctx.memberName(id);
     final color = ctx.style.memberColor(id, ctx.team);
     ctx.log?.add(['chip', '$prefix$name']);
     final actions = ctx.actions;
