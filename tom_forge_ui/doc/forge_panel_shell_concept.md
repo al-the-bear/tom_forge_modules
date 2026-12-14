@@ -797,6 +797,14 @@ class PanelLayout extends ApplicationLayout {
 /// shell's global shortcuts and command palette.
 class FullScreenLayout extends ApplicationLayout {
   final ForgeView view;
+
+  /// The application draws its own action bar under the title bar; the
+  /// title bar then shows no action cluster while it is shown.
+  final bool drawsOwnActionBar; // default false
+
+  /// The scope the view is built under (a ForgeTextScopeWidget above it):
+  /// by default the scope the layout is made in.
+  final ForgeTextScope textScope;
 }
 
 class PanelConfig {
@@ -849,6 +857,7 @@ class MiddleTabConfig {
 
 - Switching applications does **not** close the previous application. All applications remain alive in memory with their full layout state preserved.
 - A full-screen application's view stays in the widget tree offstage while another application is shown, with its tickers off and out of focus traversal; the panel area does the same while a full-screen application is shown. Switching back finds both as they were, and the focus returns to where it was in each.
+- A full-screen application of another package (the Webwork application in Webforge) is hosted in Forge's frame with its own look: its module constructs it inside `forgeInScope('<its package>', ...)`, so its view reads and is graded under that scope; its `statusBarItems` join Forge's one status bar while it is shown, each following its own `visible`; with `drawsOwnActionBar` its own action bar sits directly under the title bar and the title bar leaves out its action cluster; its notifications go to the shell's `ForgeNotificationManager` when it hands them over.
 - The system state keeps each application's open editor instances while another application is active and puts them back on the switch back; a switch neither opens nor closes an editor.
 - The dropdown shows all applications; the active one is highlighted.
 - Applications can optionally share components. A component instance opened in Application A can also appear in Application B if both reference the same URI/type. The data state is shared; each application holds its own UI copy.

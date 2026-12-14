@@ -83,11 +83,40 @@ class PanelLayout extends ApplicationLayout {
 /// so the shell's global shortcuts and command palette stay reachable. The
 /// shell keeps the view in the widget tree while another application is
 /// shown, so switching away and back keeps its state.
+///
+/// An application hosted this way keeps its own look inside Forge's frame:
+///
+/// - **Its scope.** The view is built below a [ForgeTextScopeWidget] of
+///   [textScope], the text and authorization scope the layout was made in.
+///   An application constructs its module — and with it this layout —
+///   inside `forgeInScope('<its package>', ...)`, so what its widgets read
+///   from the context resolves and is graded under its package's scope, not
+///   the shell's.
+/// - **Its action bar.** With [drawsOwnActionBar] the application draws its
+///   own action bar at the top of its view, directly under the title bar;
+///   the title bar then leaves out its action cluster while the application
+///   is shown, so no command row is shown twice.
+/// - **Its status items** are its [ForgeApplicationContributions
+///   .statusBarItems], shown in Forge's one status bar while it is shown.
+/// - **Its notifications** go to the shell's `ForgeNotificationManager`
+///   (`ForgeKitApi.notifications`), when it hands them over.
 class FullScreenLayout extends ApplicationLayout {
   /// The view filling the content area.
   final ForgeView view;
 
-  const FullScreenLayout({required this.view});
+  /// Whether the application draws its own action bar, so the title bar
+  /// shows none while it is shown.
+  final bool drawsOwnActionBar;
+
+  /// The scope the view is built under: by default the scope the layout is
+  /// made in (`TomScope.current`).
+  final ForgeTextScope textScope;
+
+  FullScreenLayout({
+    required this.view,
+    this.drawsOwnActionBar = false,
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
 }
 
 /// An application within the shell: a title, an icon and a layout, switched

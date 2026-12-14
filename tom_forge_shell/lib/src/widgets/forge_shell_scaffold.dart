@@ -3347,12 +3347,16 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
-          // Left cluster: action bar, an optional part of the shell.
-          ForgeGraded(
-            grade: _shellTextScope.auth('chrome.actionBarPanel'),
-            child: _buildActionBar(context),
-          ),
-          const SizedBox(width: 8),
+          // Left cluster: action bar, an optional part of the shell — left
+          // out while a full-screen application draws its own under the
+          // title bar, so no command row is shown twice.
+          if (!_applicationDrawsOwnActionBar) ...[
+            ForgeGraded(
+              grade: _shellTextScope.auth('chrome.actionBarPanel'),
+              child: _buildActionBar(context),
+            ),
+            const SizedBox(width: 8),
+          ],
           // Center cluster: nav buttons + search field + application switcher.
           Expanded(
             child: Align(
@@ -3590,6 +3594,13 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
     ),
   );
 
+  /// Whether the shown application is a full-screen one drawing its own
+  /// action bar ([FullScreenLayout.drawsOwnActionBar]).
+  bool get _applicationDrawsOwnActionBar => switch (_application?.layout) {
+    FullScreenLayout(drawsOwnActionBar: true) => true,
+    _ => false,
+  };
+
   Widget _buildActionBar(BuildContext context) {
     final activeEditor = widget.systemState.activeEditor;
     final editorTypeId = activeEditor != null
@@ -3644,10 +3655,16 @@ class _ForgeShellScaffoldState extends State<ForgeShellScaffold> {
             child: FocusScope(
               node: entry.value,
               autofocus: entry.key == active,
+              // The view reads and is graded under the scope its
+              // application was made in, not the shell's.
               child: Builder(
-                builder: (context) => (entry.key.layout as FullScreenLayout)
-                    .view
-                    .buildMain(context),
+                builder: (context) {
+                  final layout = entry.key.layout as FullScreenLayout;
+                  return ForgeTextScopeWidget(
+                    textScope: layout.textScope,
+                    child: Builder(builder: layout.view.buildMain),
+                  );
+                },
               ),
             ),
           ),
