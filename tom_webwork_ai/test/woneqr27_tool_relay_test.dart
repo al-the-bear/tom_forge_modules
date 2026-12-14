@@ -25,6 +25,8 @@ import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_core_agentic/agent_sdk_testing.dart';
 import 'support/stand_in.dart';
 import 'support/sessions.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 const _idRoot = '00000000-0000-4000-8000-0000000027a0';
 const _idText = '00000000-0000-4000-8000-0000000027a1';

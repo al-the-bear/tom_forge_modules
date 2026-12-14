@@ -22,6 +22,7 @@
 /// | [auditFramingVocabulary] | No scripting message claims containment | D32 §4.3.2 |
 /// | [auditAnnotationBackendChoice] | Only a composition root builds a store or a container codec | D11 §5, §4.2, §2 |
 /// | [auditSingleWalk] | Only the §7 visitor's own directory starts a serialize walk | S10, D5 §7 |
+/// | [auditExportReach] | W2 depends on W1, the basics and `meta` only | W2 |
 /// | [auditFormulaCatalogDispatch] | No second dispatch on a catalog name | S28, D34 §5 |
 /// | [auditScriptToolSet] | A script's tool set is derived, not listed | D35 §2, D32 §4.3.1 |
 /// | [auditToolRegistryClosure] | The D35 registry is constructed once and only narrowed | D35 §3.1, §7.1 |
@@ -101,6 +102,24 @@ const storeBuildingPackages = <String>{
   'tom_webwork_desktop',
 };
 
+/// The interpreter side of W4: `tom_webwork_scripts`' entry point that holds
+/// the D4rt host, its worker, the bridges and the formula backend. Its default
+/// entry point is interpreter-free.
+const interpreterSideEntryPoint = 'package:tom_webwork_scripts/d4rt.dart';
+
+/// The packages that may import [interpreterSideEntryPoint]: the composition
+/// roots, which choose the script host and the formula backend, and
+/// `tom_webwork_desktop`, which builds the formula backend both desktop roots
+/// bind — the same set that may build a store ([storeBuildingPackages]).
+const interpreterSideImporters = storeBuildingPackages;
+
+/// W2 of the Webwork modules: reading and export over the document model.
+const exportPackage = 'tom_webwork_export';
+
+/// What W2 may depend on besides W1 and the packages of `tom_ai/basics/`: the
+/// pure-Dart language annotations.
+const exportReachExtras = <String>{'meta'};
+
 /// The one package permitted to depend on an interpreter (arc §5 rule 4).
 const interpreterHostPackage = 'tom_webwork_scripts';
 
@@ -127,7 +146,8 @@ const scriptToolSetSymbol = 'webworkScriptAgentTools';
 /// set — relative to the Webwork root. `tom_core_agentic`'s `agent_tools.dart` lets anyone
 /// construct a registry; Webwork's surface is closed because nothing but this
 /// file does, and every other set is derived from it with `where`.
-const toolRegistryHome = 'tom_webwork_core/lib/src/agents/agent_tool_set.dart';
+const toolRegistryHome =
+    'tom_webwork_scripts/lib/src/agents/agent_tool_set.dart';
 
 /// The copyleft packages no Forge package and no shared package may reach
 /// (D12 §8 check CI-3): `kdbx` and its retired fork `tom_kdbx` (GPL-3.0), kept
@@ -316,6 +336,35 @@ const entryPointRules = <EntryPointRule>[
     banned: {'tom_kpasslib', 'tom_kdbx_store'},
     required: {'tom_github_api'},
   ),
+  // W4's default entry point is the interpreter-free half (the DOM and the
+  // D35 agent document tools), which the shell may name; the interpreter is
+  // behind `d4rt.dart`, which only the packages of [interpreterSideImporters]
+  // import (ARC5-R4).
+  EntryPointRule(
+    package: 'tom_webwork_scripts',
+    entryPoint: 'lib/tom_webwork_scripts.dart',
+    banned: interpreterPackages,
+  ),
+  // W2 reads documents and writes them out: plain Dart over the model, so
+  // every platform links it, a browser included.
+  EntryPointRule(
+    package: exportPackage,
+    entryPoint: 'lib/tom_webwork_export.dart',
+    banned: {
+      'tom_kpasslib',
+      'tom_kdbx_store',
+      'tom_github_api',
+      'http',
+      'flutter',
+      'dart:io',
+      ...interpreterPackages,
+    },
+    bannedUris: {
+      'package:tom_webwork_core/tom_webwork_kdbx.dart',
+      'package:tom_webwork_core/tom_webwork_github.dart',
+      'package:tom_webwork_core/tom_webwork_io.dart',
+    },
+  ),
   EntryPointRule(
     package: 'tom_webwork_core',
     entryPoint: 'lib/tom_webwork_io.dart',
@@ -411,6 +460,34 @@ List<SeamViolation> auditInterpreterConfinement(String webworkRoot) {
             'else names the ScriptHost / FormulaEvaluationBackend port.',
       ),
     );
+  }
+  // W4's interpreter side is imported by a root (or the desktop capabilities)
+  // only; everyone else, the shell included, names W4's interpreter-free
+  // default entry point.
+  for (final pubspec in auditedPackagesIn(webworkRoot)) {
+    if (pubspec.name == interpreterHostPackage ||
+        interpreterSideImporters.contains(pubspec.name)) {
+      continue;
+    }
+    final lib = Directory(p.join(pubspec.directory, 'lib'));
+    if (!lib.existsSync()) continue;
+    for (final file in lib.listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      if (!directiveUris(file.readAsStringSync())
+          .contains(interpreterSideEntryPoint)) {
+        continue;
+      }
+      violations.add(
+        SeamViolation(
+          'ARC5-R4',
+          '${pubspec.name}/${_relative(file.path, from: pubspec.directory)} '
+              'imports $interpreterSideEntryPoint; only a composition root '
+              '(or tom_webwork_desktop) chooses the interpreter. Name the '
+              'ScriptHost port, or tom_webwork_scripts\' default entry point '
+              'for the DOM and the agent tools.',
+        ),
+      );
+    }
   }
   // The port declarer is held to the stricter, source-level form of the rule:
   // core must not so much as import the interpreter from a file no one exports.
@@ -1656,7 +1733,7 @@ const containmentVocabulary = <String>{
 /// ([residualRiskPhrases]) — a softened statement fails as surely as a
 /// boastful one elsewhere.
 const residualRiskHolder =
-    'tom_webwork_core/lib/src/agents/agent_invocation.dart';
+    'tom_webwork_scripts/lib/src/agents/agent_invocation.dart';
 
 /// What the §5.4 statement must go on saying.
 const residualRiskPhrases = <String>[
@@ -1938,8 +2015,8 @@ List<SeamViolation> auditAnnotationBackendChoice(String webworkRoot) {
 /// An unconsumed visitor is one whose contract is only tested against itself.
 ///
 /// The checkable form is the narrowest one that means it: no `lib/` file in any
-/// `tom_webwork_*` package outside `tom_webwork_core/lib/src/serialize/` may
-/// name [WebworkSerializeVisitor]. Not "may not construct one" — *may not
+/// `tom_webwork_*` package outside `tom_webwork_export/lib/src/serialize/` (W2)
+/// may name [WebworkSerializeVisitor]. Not "may not construct one" — *may not
 /// name* one — because a backend that held a visitor would be one edit away
 /// from serializing with a profile of its own, and two walks with two profiles
 /// is exactly how print output comes to differ from copy-paste output.
@@ -1950,7 +2027,8 @@ List<SeamViolation> auditAnnotationBackendChoice(String webworkRoot) {
 /// makes this rule right rather than merely strict. An emitter consumes the
 /// published IR; consuming it is the whole design, and the type projections in
 /// `lib/src/model/` legitimately run the plain-text emitter over their own
-/// blocks to answer §3.1 search extraction. A ban that caught them would be a
+/// blocks to answer §3.1 search extraction (the plain-text emitter and the
+/// block IR stay in W1 for them). A ban that caught them would be a
 /// ban on the architecture.
 ///
 /// `lib/` only, like the S8 inverse ban and for the same reason: the visitor's
@@ -1960,7 +2038,7 @@ List<SeamViolation> auditSingleWalk(String webworkRoot) {
   final violations = <SeamViolation>[];
   const walker = 'WebworkSerializeVisitor';
   final home = p.normalize(
-    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib/src/serialize'),
+    webworkJoin(webworkRoot, 'tom_webwork_export', 'lib/src/serialize'),
   );
 
   var homeNames = false;
@@ -1997,9 +2075,63 @@ List<SeamViolation> auditSingleWalk(String webworkRoot) {
     violations.add(
       SeamViolation(
         'S10',
-        'No file under tom_webwork_core/lib/src/serialize/ names $walker; the '
+        'No file under tom_webwork_export/lib/src/serialize/ names $walker; the '
             'visitor has been renamed or moved, so the ban above now passes '
             'vacuously.',
+      ),
+    );
+  }
+  return violations;
+}
+
+/// **W2-REACH** — W2 reaches W1, `tom_query` and the basics, nothing else.
+///
+/// `tom_webwork_export` is the reading-and-export module: a walk over the
+/// document model and the emitters that write its stream out. What it may
+/// build on is the model (`tom_webwork_core`), the packages of
+/// `tom_ai/basics/` (`tom_query` for the search index's conditions, `tom_llm`
+/// for the AI request it assembles) and [exportReachExtras]. A dependency on
+/// another Webwork module, a core or module package, Flutter or the KDBX and
+/// GitHub layers would make every reader of a document link it. The
+/// entry-point rule keeps the imports to that set; this rule keeps the
+/// pubspec's runtime dependencies to it, so a declared edge nobody imports
+/// yet is caught too.
+List<SeamViolation> auditExportReach(String webworkRoot) {
+  final directory = webworkJoin(webworkRoot, exportPackage);
+  final pubspec = Pubspec.read(directory);
+  if (pubspec == null) {
+    return [
+      SeamViolation(
+        'W2-REACH',
+        '$exportPackage has no pubspec under $webworkRoot; the rule has '
+            'nothing to check.',
+      ),
+    ];
+  }
+  final basics = p.normalize(p.join(p.dirname(webworkRoot), 'basics'));
+  final violations = <SeamViolation>[];
+  for (final name in pubspec.runtimeDependencies) {
+    if (name == 'tom_webwork_core' || exportReachExtras.contains(name)) {
+      continue;
+    }
+    final path = pubspec.pathDependencies[name];
+    if (path != null && p.isWithin(basics, p.normalize(path))) continue;
+    violations.add(
+      SeamViolation(
+        'W2-REACH',
+        '$exportPackage depends on $name. W2 builds on W1 '
+            '(tom_webwork_core), the packages of tom_ai/basics/ and '
+            '${exportReachExtras.join(', ')} only; what needs more belongs '
+            'in a module above it.',
+      ),
+    );
+  }
+  if (!pubspec.runtimeDependencies.contains('tom_webwork_core')) {
+    violations.add(
+      SeamViolation(
+        'W2-REACH',
+        '$exportPackage does not depend on tom_webwork_core; the reach rule '
+            'no longer describes the package it was written for.',
       ),
     );
   }
@@ -2012,9 +2144,10 @@ List<SeamViolation> auditSingleWalk(String webworkRoot) {
 
 /// The `lib/` trees that **project**: that produce content from a section.
 ///
-/// Relative to the `app_webwork` directory. Seven directories of core and the
-/// two packages whose whole business is to hand a document's content to
-/// something outside it. `ops` is among them because the structure
+/// Relative to the libraries' directory. Five directories of core, the whole
+/// of W2 (`tom_webwork_export`: search, the table of contents, the serialize
+/// visitor and its emitters, the AI context), and the two packages whose whole
+/// business is to hand a document's content to something outside it. `ops` is among them because the structure
 /// operations copy, inline, extract and integrate section content: a
 /// template instantiation that deep-copies a password section would be a
 /// projection by another name.
@@ -2023,9 +2156,8 @@ const List<String> passwordProjectingTrees = [
   'tom_webwork_core/lib/src/search',
   'tom_webwork_core/lib/src/yaml',
   'tom_webwork_core/lib/src/ai',
-  'tom_webwork_core/lib/src/scripting',
-  'tom_webwork_core/lib/src/agents',
   'tom_webwork_core/lib/src/ops',
+  'tom_webwork_export/lib',
   'tom_webwork_scripts/lib',
   'tom_webwork_ai/lib',
 ];
@@ -4290,10 +4422,13 @@ List<SeamViolation> auditFormulaCatalogDispatch(
 ///
 /// The guard is expressed once, as `needsExecution` on a tool, and
 /// consumed once, as the filter that builds [scriptToolSetSymbol]. This audit
-/// keeps the consumption single: the package that registers the script bridges
-/// — the one place a script's tool set is chosen — may not name the **full**
-/// registry. `tom_webwork_ai`, whose agent presentation legitimately renders
-/// the whole of it, is untouched.
+/// keeps the consumption single: the interpreter side of the package that
+/// registers the script bridges — the one place a script's tool set is
+/// chosen — may not name the **full** registry. The registry itself is W4's
+/// too, in the same package (`lib/src/agents/`, [toolRegistryHome]), and the
+/// DOM beside it (`lib/src/dom/`); both are outside the rule, which binds
+/// everything else in the package. `tom_webwork_ai`, whose agent presentation
+/// legitimately renders the whole of it, is untouched.
 ///
 /// **Why an audit and not a test.** A test can only detect it afterwards, and
 /// this one nearly did not: a bridge that rendered the full registry still
@@ -4315,8 +4450,13 @@ List<SeamViolation> auditScriptToolSet(String webworkRoot) {
     if (pubspec.name != interpreterHostPackage) continue;
     final lib = Directory(p.join(pubspec.directory, 'lib'));
     if (!lib.existsSync()) continue;
+    final registrySide = [
+      p.join(lib.path, 'src', 'agents'),
+      p.join(lib.path, 'src', 'dom'),
+    ];
     for (final file in lib.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
+      if (registrySide.any((dir) => p.isWithin(dir, file.path))) continue;
       scanned++;
       final relative = _relative(file.path, from: pubspec.directory);
       final source = stripDartComments(file.readAsStringSync());
@@ -4360,7 +4500,7 @@ List<SeamViolation> auditScriptToolSet(String webworkRoot) {
 // Seam 25 — an agent never reaches the collaboration store (D31-16)
 // ---------------------------------------------------------------------------
 
-/// Where the agent surface lives, relative to `tom_webwork_core`.
+/// Where the agent surface lives, relative to `tom_webwork_scripts` (W4).
 const agentsTree = 'lib/src/agents';
 
 /// Where the D11 collaboration store lives, relative to `tom_webwork_core`.
@@ -4399,7 +4539,10 @@ final _collaborationFunctionDeclaration = RegExp(
 List<SeamViolation> auditAgentCollaborationReach(String webworkRoot) {
   final core = webworkJoin(webworkRoot, 'tom_webwork_core');
   return agentCollaborationViolations(
-    agentsDirectory: p.join(core, agentsTree),
+    agentsDirectory: p.join(
+      webworkJoin(webworkRoot, 'tom_webwork_scripts'),
+      agentsTree,
+    ),
     collaborationDirectory: p.join(core, collaborationTree),
   );
 }
@@ -4451,11 +4594,13 @@ List<SeamViolation> agentCollaborationViolations({
       final name = p.basename(file.path);
       final text = file.readAsStringSync();
       for (final uri in directiveUris(text)) {
-        // Core by package URI: a barrel re-exports the store, a `src/` path
-        // reaches it when it names it. Any other package is not core.
+        // Core by package URI: a `src/` path reaches the store when it names
+        // its files. Core's barrel is how a package outside core (the agents
+        // live in tom_webwork_scripts) reaches the model at all, so it is
+        // allowed, and the names check below is what keeps the store out.
         // Relative: exactly the store's own files.
         final reaches = uri.startsWith('package:tom_webwork_core/')
-            ? !uri.startsWith('package:tom_webwork_core/src/') ||
+            ? uri.startsWith('package:tom_webwork_core/src/') &&
                   uri.contains('/collaboration/')
             : !uri.contains(':') &&
                   storeFiles.contains(
@@ -5358,8 +5503,8 @@ List<SeamViolation> auditPublicPrefix(String webworkRoot) {
 // (S27)
 // ---------------------------------------------------------------------------
 
-/// The scripting tree, relative to `tom_webwork_core`.
-const scriptingTree = 'lib/src/scripting';
+/// The DOM's tree, relative to `tom_webwork_scripts` (W4).
+const scriptingTree = 'lib/src/dom';
 
 /// The trees the scripting tree may not import, relative to `tom_webwork_core`:
 /// the D3 bundle store and the YAML codec.
@@ -5404,11 +5549,15 @@ List<String> internalMemberNames(String source) {
 /// section's private state". The first half is [auditWritePath], product-wide.
 /// This is the second half, on the tree the DOM lives in:
 ///
-/// * **No import from `lib/src/store/` or `lib/src/yaml/`.** A DOM that could
-///   reach the bundle store could persist around the D2 save path, and one
-///   that could reach the section codec could decode a section into existence
-///   — a write that never passed the mutation API and has no inverse. Core's
-///   own barrel is refused for the same reason, because it re-exports both.
+/// * **Nothing of core's `lib/src/store/` or `lib/src/yaml/`.** A DOM that
+///   could reach the bundle store could persist around the D2 save path, and
+///   one that could reach the section codec could decode a section into
+///   existence — a write that never passed the mutation API and has no
+///   inverse. The DOM lives in `tom_webwork_scripts` and reaches the model
+///   through core's barrel, which re-exports both trees, so the rule is
+///   stated on what it can do with them: no import of their files, and no
+///   **name** they declare (discovered from their sources, as D31-16
+///   discovers the store's).
 /// * **No model-internal member.** The `@internal` setters on a section
 ///   (`applyContent`, …) and the adopt / restore entries on a document are how
 ///   the mutation API, the loader and the undo stack change state *without*
@@ -5420,7 +5569,37 @@ List<String> internalMemberNames(String source) {
 List<SeamViolation> auditDomReach(String webworkRoot) {
   final violations = <SeamViolation>[];
   final core = webworkJoin(webworkRoot, 'tom_webwork_core');
-  final tree = Directory(p.join(core, scriptingTree));
+  final scripts = webworkJoin(webworkRoot, 'tom_webwork_scripts');
+  final tree = Directory(p.join(scripts, scriptingTree));
+
+  // What the store and the codec declare: a DOM file naming one has reached
+  // them, whatever import brought the name in.
+  final forbiddenNames = <String, String>{};
+  for (final forbiddenTree in domForbiddenTrees) {
+    final dir = Directory(p.join(core, forbiddenTree));
+    if (!dir.existsSync()) continue;
+    for (final file in dir.listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      final source = stripDartComments(file.readAsStringSync());
+      for (final pattern in [
+        _collaborationTypeDeclaration,
+        _collaborationFunctionDeclaration,
+      ]) {
+        for (final match in pattern.allMatches(source)) {
+          forbiddenNames[match.group(1)!] = '$forbiddenTree/';
+        }
+      }
+    }
+  }
+  if (forbiddenNames.isEmpty) {
+    violations.add(
+      SeamViolation(
+        'S27',
+        'no declaration was found under ${domForbiddenTrees.join(', ')} — '
+            'the trees moved, so the name half guards nothing.',
+      ),
+    );
+  }
 
   final internals = <String>{};
   for (final home in modelInternalHomes) {
@@ -5438,27 +5617,19 @@ List<SeamViolation> auditDomReach(String webworkRoot) {
     for (final file in tree.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       scanned++;
-      final relative = _relative(file.path, from: core);
+      final relative = _relative(file.path, from: scripts);
       final source = stripDartComments(file.readAsStringSync());
       for (final match in directive.allMatches(source)) {
         final uri = match.group(1)!;
-        String? reached;
-        if (uri.startsWith('package:tom_webwork_core/')) {
-          final rest = uri.substring('package:tom_webwork_core/'.length);
-          reached = rest.startsWith('src/') ? p.join('lib', rest) : 'barrel';
-        } else if (!uri.contains(':')) {
-          reached = _relative(
-            p.normalize(p.join(p.dirname(file.path), uri)),
-            from: core,
-          );
-        }
-        if (reached == null) continue;
-        final forbidden = reached == 'barrel'
-            ? 'core\'s barrel, which re-exports both'
-            : domForbiddenTrees
-                  .where((t) => p.isWithin(t, reached!))
-                  .map((t) => '$t/')
-                  .firstOrNull;
+        if (!uri.startsWith('package:tom_webwork_core/src/')) continue;
+        final reached = p.join(
+          'lib',
+          uri.substring('package:tom_webwork_core/'.length),
+        );
+        final forbidden = domForbiddenTrees
+            .where((t) => p.isWithin(t, reached))
+            .map((t) => '$t/')
+            .firstOrNull;
         if (forbidden == null) continue;
         violations.add(
           SeamViolation(
@@ -5467,6 +5638,20 @@ List<SeamViolation> auditDomReach(String webworkRoot) {
                 'façade over the D2 mutation API: a store would let it persist '
                 'around the save path, a codec would let it decode a section '
                 'into existence (S27).',
+          ),
+        );
+      }
+      for (final entry in forbiddenNames.entries) {
+        if (!RegExp('\\b${RegExp.escape(entry.key)}\\b').hasMatch(source)) {
+          continue;
+        }
+        violations.add(
+          SeamViolation(
+            'S27',
+            '$relative names ${entry.key}, which ${entry.value} declares. The '
+                'DOM is a façade over the D2 mutation API: a store would let it '
+                'persist around the save path, a codec would let it decode a '
+                'section into existence (S27).',
           ),
         );
       }
@@ -5484,7 +5669,7 @@ List<SeamViolation> auditDomReach(String webworkRoot) {
     }
   }
 
-  if (scanned < 5) {
+  if (scanned < 4) {
     violations.add(
       SeamViolation(
         'S27',
@@ -5527,7 +5712,8 @@ const consentFactory = 'webworkAgentInvocationWithScriptExecution';
 const consentConstructor = 'withExecution';
 
 /// The file that declares the invocation record, relative to [webworkRoot].
-const consentHome = 'tom_webwork_core/lib/src/agents/agent_invocation.dart';
+const consentHome =
+    'tom_webwork_scripts/lib/src/agents/agent_invocation.dart';
 
 /// The one affordance that may mint a grant, relative to [webworkRoot].
 const consentGrantSite = 'tom_webwork_ui/lib/src/ai/agent_grant_dialog.dart';
@@ -6137,6 +6323,10 @@ final List<SeamAudit> seamAudits = [
   (
     label: 'S10      one walk — only the §7 visitor serializes',
     run: (w, _) => auditSingleWalk(w),
+  ),
+  (
+    label: 'W2-REACH W2 reaches W1, tom_query and the basics',
+    run: (w, _) => auditExportReach(w),
   ),
   (
     label: 'S7       the formula engine lives in tom_formula',

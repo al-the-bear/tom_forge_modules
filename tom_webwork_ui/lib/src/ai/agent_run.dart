@@ -16,7 +16,6 @@ import 'package:flutter/material.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_llm/tom_llm.dart';
 
 import '../shell/app_state.dart';
@@ -25,6 +24,8 @@ import 'ai_actions.dart';
 import 'ai_controller.dart';
 import 'encrypted_runs.dart';
 import 'run_dock.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// The binding for one agent request over the documents [app] has open.
 ///

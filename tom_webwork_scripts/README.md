@@ -40,6 +40,30 @@ level rather than at the pubspec, if that ever stops being true.
 A script's own failure is a **value**, never a throw (§3.3 rule 4). `run`
 throwing means the *host* failed, which is a different thing.
 
+## Where W4 sits among the Webwork modules
+
+This package is W4: the script DOM and the D35 agent document tools, and the
+D4rt host that runs a script over them. W1 `tom_webwork_core` holds the
+document model and the script host contract (`WebworkScriptHost`,
+`ScriptPermissions`, `ScriptRunRecord`); W2 `tom_webwork_export` the reading
+and export walks the DOM's text view and the agents' read tools go through; W5
+`tom_webwork_documents` the section frame and the editors. The structural
+operations (W3) are still in `tom_webwork_core`.
+
+The package has two halves, one entry point each, and the split is what lets
+the shell name the DOM without linking an interpreter:
+
+- **`tom_webwork_scripts.dart`** is interpreter-free: the DOM
+  (`WebworkDom`, its commands, the typed content views, `webworkSpliceScript`,
+  `WebworkScriptContext`) and the agent document tools (the closed registry,
+  the invocation, the scope-bound proxy, the audit). `tom_webwork_ui` and
+  `tom_webwork_ai` depend on it.
+- **`d4rt.dart`** is the interpreter side: `WebworkD4rtScriptHost`, the worker
+  delegate, the bridges and the D34 formula backend. Only the composition
+  roots, the Webforge module and `tom_webwork_desktop` import it; the seam
+  audit fails any other importer (ARC5-R4) and any interpreter reached from the
+  default entry point (S26).
+
 ## It is not a sandbox
 
 D-D32-5, and it is load-bearing: a resolved `ScriptPermissions` is a
@@ -241,15 +265,326 @@ which also names a D21 asset). The shell, this host and an agent tool therefore
 cannot name the same program two ways, and the §6.1 cache key and the §7.6
 record's `sourceHash` are the same string by construction.
 
-## Entry point
+## The scripting DOM's typed content views
 
-`package:tom_webwork_scripts/tom_webwork_scripts.dart` — the only one.
+`WebworkDom` gives a script the structural handles — document, section, child
+list, child slot. The D32 §2.4 **content views** give it the body: one per
+section type, reached as `section.view`.
+
+A view is a *typed projection of the same `content` map*, not a second model. It
+parses through the type's registered codec and every write re-serializes through
+that same codec and lands as one `updateContent` — the command the structural
+DOM already has. No view adds a command kind, reaches a store, or touches a
+section field, so seam S27 holds by construction rather than by review. The
+inverse of any view operation is the previous body, which the mutation API
+already computes, so a script's tenth todo tick reverses exactly like its first.
+
+The dispatch is **total over `WebworkSectionType.values`** and asserted on every
+run, for the reason the §5.2 search extractors and the §7 print projections are:
+a type absent from the table answers with *nothing*, which reads exactly like a
+body that has nothing in it.
+
+Three of the surfaces are deliberately narrower than D32 §2.4's table, and each
+says why at its declaration:
+
+- **`WebworkTextContentView` carries no `EditorState`.** §2.5 specifies one;
+  `appflowy_editor` is Flutter-only and a run executes in a plain-Dart worker
+  isolate, so there is no arrangement in which a script holds a live editor.
+  What it gets instead is the stored block list — `serialized`, `lines`, `text`
+  and `blocks` for reading; `appendParagraph`, `insertBlock`, `setBlockText`,
+  `removeBlock` and `embedSection` for writing. `setBlockText` is there because
+  a block id is the D2 §4.1 annotation anchor: retexting a paragraph by
+  removing and re-inserting it mints a new id and orphans every comment on it,
+  silently.
+
+  Reads go through **one walk of the body** — `WebworkRichTextCodec.project` —
+  with two emitters over its IR: the reader's (`plainTextLines`, keeping `#`
+  and `**`, which print and export render from) and the words'
+  (`textLines`, which the D2 §5.2 index and a script read). There were three
+  hand-written flatteners before this and they disagreed; the search one joined
+  delta *runs* with a space, so the two runs of one sentence were indexed with a
+  double space inside.
+  `text` is the section's **own** words — an embed block has none, which is
+  also how the index counts them. `expandedLines` / `expandedText` are the
+  section as a reader sees it, embeds expanded in place, read through
+  `webworkRenderText` (a fourth §8 entry point, so the DOM never walks); a
+  reference that cannot be expanded is a marker line naming it, not a gap.
+- **`WebworkSheetContentView`'s row and column members are one command each.**
+  `insertRow`/`deleteRow`/`insertColumn`/`deleteColumn` emit a single
+  `restructureSheet` command, whose replay runs `webworkRestructureSheet` — the
+  whole D7 §6 rewrite of the run's document — on the replica and on the owner
+  alike. What a run cannot reach (sheets in other open documents, the
+  annotation anchors) it reports in `WebworkScriptResult.sheetShifts`, for the
+  owner to follow inside the same Undo.
+- **`WebworkPasswordContentView` reports names, never values** — and inside a
+  run reports none, because the snapshot withholds a password body entirely.
+  Its `plainText` is the Title (D32 §2.4). The section handle's own `content`
+  and `rawSection` withhold the body too, on every DOM, scoped or not, so a
+  host-side DOM over a loaded document shows no more than a run does.
+- **`WebworkTextContentView.insertBlock` takes only the closed D6 §2.2 set**
+  (S20). A name outside `WebworkBlockType`, or a block D6 reserves for a later
+  wave, is refused and the run fails.
+
+The family is named `Webwork<Type>ContentView` because the short form is the
+natural name for a *widget* and the content-type packages own that space.
+
+## The scripting DOM's structural surface (D32 §2.1–§2.3)
+
+**`WebworkDom` is the entry point.** `currentDocument` is the document the DOM
+was built over; `documents`, `document(locator, {openIfNeeded})` and `parseRef`
+reach past it. Everything past it is **lent by the DOM's owner** through a
+`WebworkDomContext` — where the document is open, which others are, a route to
+an open one (`documentAt`), an opener for one that is not (`open`), a save, and
+the resolved `allowSave`. Every member defaults to "this owner lends nothing",
+and the refusals are deliberate rather than nulls: a document the owner lists
+as open and lends no route to, or an `openIfNeeded` with no opener bound, is a
+`WebworkDomException`, because null means "does not resolve" and nobody checked
+that. A script run's context lends no other document at all (the owner is
+across the isolate boundary and the DOM is synchronous), so a run reaches its
+own document only.
+
+**`save()` goes through the owner.** `WebworkDocumentHandle.save()` refuses
+unless the context says `allowSave` *and* a save is bound, and otherwise calls
+the owner's save with the document's locator. Inside a run that save is a
+`WebworkDomCommandKind.save` command: not a mutation (its replay is a no-op, no
+sink counts it against the budget), recorded by the owner's
+`WebworkLocalDomSink.saveRequested`, and performed by the host **after** the
+run has kept its writes. The scope-bound proxy's sink refuses it outright.
+
+**A section handle is an address.** It holds the document, the section id and
+the `path` (a `WebworkTreePath`) it was reached by, and resolves the section on
+every access — so it is live, it caches nothing, and once the section is
+deleted every accessor, read or write, throws `StateError`; an undo that
+restores the section makes the handle good again. `parent`, `path` and
+`effectiveCategories` belong to the handle, not the section: a section held by
+two parents answers `effectiveCategories` per path, through
+`WebworkCategoryResolver.effectiveForPath`. `section(uuid)`, `sections` and
+`find` hand out handles on the **primary path** — the first one a depth-first,
+pre-order walk from the root reaches, the choice D2 §5.1 makes. `contentAs<T>()`
+is the typed view as `T`, or an `ArgumentError`.
+
+**`find(match, {sort})` is in D8 §5.3 order.** No sort is source order — tree
+order, orphans after by id. `sort` is a list of §5.3 keys applied in turn, with
+unset last whatever the direction and ties by UUID ascending; `due` and
+`priority` are item facets and are unset on a section, exactly as on a board's
+section cards. The sorter is the S6 `TomPropertySorter`, not a second one.
+
+**A category list is validated where every write passes**
+(`webworkApplyDomCommand`): `setCategories` and `createSection` refuse an entry
+whose name breaks D2 §3.2 (`webworkValidateCategoryEntry`), on the worker's
+replica at the script's call and again on the owner.
+
+**A failed run leaves the document as it found it, `dirty` included.**
+`WebworkDocument.runGroupAsync` counts the writes its own context made; when
+the rollback finds that every write the document saw while the group was open
+was the group's, it restores `dirty` and `unsavedSectionIds`, so a failed or
+cancelled run on a clean document is clean again and serializes byte-identically.
+When something else wrote meanwhile the flag stays as the rollback set it.
+
+**`WebworkScriptContext`** is D32 §4.2's `ScriptContext`: the run's DOM, the
+invoking section, the sheet a sheet-scoped run is bound to (`currentSheet`),
+the arguments, the profile and the resolved permissions. The worker builds it
+per run; the interpreter binds `document`, `dom`, `section`, `currentSheet` and
+`args` to it.
+
+## The D35 agent tool registry
+
+`lib/src/agents/` holds the D35 §3 surface: the error set, the argument schema,
+a tool, the **closed registry of ten** (four read, six write), and the context a
+call runs against. It is here and not in `tom_webwork_ai` because none of it is
+a network surface — it is logic over D2 and D32 (D35 §1.3, seam S26).
+
+Three properties carry the design.
+
+**One registry, several presentations.** A presentation renders the registry; it
+never extends it (§7.1). Two exist: the script-facing bridge corpus
+`tom_webwork_scripts` registers under `agentsApi`, and the agent-facing one §7
+describes. Both call the same `AgentTool<WebworkAgentToolContext>` objects with the same
+`WebworkAgentToolContext` shape, which is what makes "not two definitions"
+structural. The registry is **closed by type**: `AgentToolRegistry<WebworkAgentToolContext>` has
+no public constructor, so the only values are `webworkAgentTools` and the
+subsets `where` filters out of it, and a presentation cannot be handed a tool
+the closed set does not hold.
+
+**The recursion guard is derived, not listed.** §2 forbids a script from
+reaching the execution half of the surface, because a script that could call
+`webwork_run_script` would make the agent → script → agent call graph unbounded.
+That is expressed once, as `needsExecution` on a tool, and consumed once,
+as `webworkScriptAgentTools` — the registry filtered by it. An eleventh tool
+that runs a program is excluded from scripts by the declaration §5 already
+requires it to carry, and seam **D35-2** fails the build if a presentation
+reaches for the unfiltered set instead. Authoring stays offered: creating a
+`script` section is not running one, which is §3.4's whole point.
+
+**A tool is not a second write path.** Every write goes through the DOM (seam
+S8). In a worker isolate that is not a preference — the model there is a
+replica, and a write that bypassed the sink would change it and never reach the
+document the user is editing. The raw document is held privately and surfaces
+only as the two *read* walks the read tools reuse rather than reimplement: the
+D2 §5 index and the D2 §6 table of contents (seams S9, S10). The index is
+rebuilt per query, because a call may follow a write the same run made and an
+index built once would answer about the document as it was when the run started.
+
+**Every tool reads and writes through the D35 §4 scope-bound proxy**
+(`WebworkScopedDom`, seam S31), and `WebworkAgentDocument.dom` is typed as it,
+so an ordinary handle cannot be passed by mistake. A password section is
+structurally absent from it — not enumerated, not addressable (answered exactly
+as an unknown id), never found, not counted, not in the table of contents — and
+a parent's child slot holding one is `isOpaque`: it keeps its index, because
+child-slot operations are index-based, and carries nothing else. The proxy asks
+the one S9 predicate and holds no type test of its own. Its writes go through
+`WebworkScopedDomSink`, which refuses a command naming an absent section as an
+unknown id and one whose effect reaches an absent section — deleting, moving or
+unlinking a subtree that holds one — as a `WebworkDomVisibilityException`, which
+a tool reports as `E_SUBTREE_NOT_FULLY_VISIBLE` and which never says why. The
+user's own handle (`WebworkDom`) is untouched.
+
+**Every call carries a D35 §5.1 invocation record** (`AgentInvocation`),
+which the context takes as a required argument and reads its two grants from —
+the D31 §2.1 `scope` and `allowScriptExecution` — so neither can be set any
+other way. The record is immutable, and its `origin` is a closed enum whose one
+value is `local-agent`. The scope is a `AgentScope {allowedIds?,
+allowedTypes, allowWrite}`, immutable, with `password` inexpressible in it;
+unless the minting action passes one, it is `agentTools.defaultScope`'s write
+and type grants with any id (`webworkDefaultScopeOf`).
+
+**One guard, five gates, one order** (D31 §2.2). `agentGuard(scope, target,
+write:)` answers the gate that refuses a target, or null: **1** structural
+password exclusion — asked of the proxy's own predicate, before any grant, so a
+password section is refused under every scope, one naming its id included; **2**
+the write gate; **3** the type gate; **4** the id gate; otherwise allow. Every
+target every tool names passes it through `WebworkAgentToolContext.admit`, reads
+and writes alike, and whether a target is written is the tool's `isWrite`
+declaration, carried with the call — so a write is no longer refused as
+read-only before anyone has asked whether its target is a password section. A
+section being created is a target too (gate 4 admits it through its parent); a
+move guards the section and both child lists. Gate 1 answers `E_NOT_FOUND`
+exactly as an unknown id does, gate 2 `E_READ_ONLY`, gates 3 and 4
+`E_OUT_OF_SCOPE` with a message naming the gate and never the type. The reads
+that enumerate — `webwork_find_sections`, `webwork_get_toc` — leave out what
+the guard refuses (`shows`). A script run reaches the whole proxy, so
+`webwork_run_script` and a create with `run: true` are admitted only under a
+scope that covers every type and any id, refused at gate 3 or 4 otherwise,
+before consent is asked. The audit entry's `gate` names the refusing gate (1–4)
+beside the reason (`password-excluded`, `read-only`, `type-out-of-scope`,
+`id-out-of-scope`).
+
+**Each write call is one D2 group** (D35 §3.1 step 4): `WebworkAgentDocument.runCallGroup`
+wraps the call's writes, so a call is one Undo outside a run and one step of
+the run's group inside one, and a call whose step fails rolls back what it had
+written. `E_TRANSACTION_FAILED` names that step — one past the mutations the
+call applied, on the handle's meter — in the message and as `step`. A document
+over a replica (`replica: true`, a script's agents corpus in the worker) opens
+no group: its writes are forwarded as they are made, and the run's group on
+the owner is what rolls them back. `AgentInvocation.mint` cannot grant script execution;
+`withScriptExecution` grants it only when handed the §5.4 residual-risk
+statement verbatim, as proof it was shown. That statement is written once, as
+`webworkAgentResidualRiskStatement`, and the framing audit fails if it is
+softened or removed. The invocation also carries the §10 run budgets, which
+come from the `agentTools` settings group (`WebworkAgentToolSettings`). That
+group refuses a fragment claiming `allowScriptExecution`, because consent is
+never a setting. Nor is it anything else that arrives:
+`test/woneqr58_consent_test.dart` (§6.7) feeds the record every settings layer
+carrying the flag at any depth (each refuses it), every accepted settings value
+(each mints without it), credentials as the §5.4 proof (refused), and every
+remote origin spelling (refused), and checks that neither factory takes a
+credential, an origin or the flag; the D35-5.2 seam holds the call sites. The group also carries the agent surface's master switch,
+`agentTools.enabled` (default on), and its default scope,
+`agentTools.defaultScope` (`WebworkAgentDefaultScope`: `allowWrite`, and
+`allowedTypes` — null for every type, otherwise a list of format types in the
+format's order, `password` refused by the decoder).
+`webworkAiSwitchFor(agentTools: …)` conjoins the switch to the D13 §4.2 AND
+(`WebworkAiSwitch.offByAgentTools`). `WebworkHostedAgentToolContext` is the
+context over a real `WebworkScriptHost`: its `webwork_run_script` runs the
+section under `ScriptProfile.agent` with those budgets, so exceeding either
+rolls the run back. A failed run is `E_SCRIPT_FAILED` naming its 1-based step —
+one past the mutations it applied — in the message and as `step` on the
+refusal. `webwork_create_script_section` with `run: true` runs the create and
+the run as one D2 group: one undo entry, or nothing left if the run fails.
+
+**Every call is recorded in the D35 §6 audit trail** (`AgentAuditLog`, which
+every context requires). The entry is D31 §4's shape (`AgentAuditEntry`), and
+it is made inside `AgentTool<WebworkAgentToolContext>.call` around validation, the gates and the
+body. The body is private to the tool, so no presentation can run a tool
+without recording it. `AgentToolRegistry<WebworkAgentToolContext>.invoke` records a call naming a
+tool that does not exist as well. The entry's `entry` field is stamped by the
+presentation (`agentAuditEntering`): a native call records `agent`, and
+`AgentInProcessMcpServer` stamps `mcp` on its own calls whatever context the
+binding was built with.
+
+Writes are seen where every DOM write happens, `webworkApplyDomCommand`, through
+an observer the recording installs as a zone value for the length of its call.
+So each D2 operation is one entry. An agent's script run is framed as the run,
+its mutations and a terminal entry, and a run that rolled back keeps its entries
+as `rolled-back`. A denial records the true reason — `password-excluded` behind
+an `E_NOT_FOUND` — through an audit-only field of the exception that the
+caller's refusal never renders. An entry holds operations, ids, digests and
+sizes, and has no field that could hold content.
+
+`AgentFileAuditLog` persists the trail on the device: one file per batch
+under the UTC day it was written, never rewritten, with whole days deleted
+after `agentTools.auditRetentionDays` (default 90).
+
+**The agent-facing presentations (D35 §7)** are generated from the same
+registry, so no presentation holds a tool list of its own:
+
+- `AgentToolBinding` is the per-request `{invocation, registry}` a
+  tool-capable provider receives on `LlmRequest.toolBinding`. It renders
+  native declarations (`{name, description, input_schema}`) and dispatches the
+  model's calls back through `AgentToolRegistry<WebworkAgentToolContext>.invoke`. A refusal is
+  answered to the model rather than thrown, each call is a numbered step, and a
+  call after a failed one is refused rather than performed.
+- `AgentInProcessMcpServer` is the MCP presentation. It is a JSON-RPC handler
+  called directly (`initialize`, `ping`, `tools/list`, `tools/call`) and binds
+  nothing.
+- `AgentRun.execute` is the §7.4 multi-call run, a proposal under
+  `AgentPreviewThenApply` (below). The model runs inside one D2 group per
+  offered document (`runAtomically`), so a failed call or an unreachable model
+  rolls everything back and names the 1-based step. A successful run is
+  previewed in place while the groups are open, and keeping it leaves one undo
+  entry per document written; the audit is staged and committed once the run's
+  fate is known.
+- `AgentRun.dryRun` performs planned steps on clones. A run's preview
+  carries the same dry run of its own calls (`AgentRunOutcome.dryRun`),
+  replayed from clones taken before the first call, with every id the run
+  minted followed to the id its replay minted — so the preview can say which
+  calls the guard would refuse, and which depended on a script step a dry run
+  does not perform.
+
+**Preview-then-apply is one mechanism** (D13 §7, seam S16).
+`AgentPreviewThenApply.run` takes a proposal through propose → refuse →
+confirm → apply inside a `AgentAtomicScope` — one D2 group per document it may
+write (`webworkAtomicOver`, or the agent context's `runAtomically`). A proposal
+that writes while it is made (an agent run) writes into those groups; one that
+is text until accepted (a §5 completion) writes in `apply`, inside the same
+groups. Rejecting, a refusal and any failure are the groups' newest-first
+rollback with nothing recorded; acceptance is one undo entry per document. The
+outcome (`AgentProposalOutcome`: accepted, rejected or failed, with the
+proposal, the refusal or the error) is returned, never thrown. The shell's §5
+actions and `AgentRun` both go through it; neither keeps a second one.
+
+A document whose effective AI state is off (D13 §4 rule 2) is decided by the
+context's `withholding` resolver — the same `WebworkWithholdingResolver` the
+shell assembles prompts through, asked per call by locator. Such a document is
+not listed by `webwork_list_documents` and not searched by
+`webwork_find_sections` without a `scope`; a call that names it, a `scope`
+included, is `E_AI_DISABLED`. A script run's result is bounded to the
+provider's budget (`webworkBoundScriptResult`). The context leaves `resolve`
+overridable, because the D31 §2 scope gates are per-document verdicts and that
+is the one place a document is named.
+
+## Entry points
+
+| Library | Pulls in | For |
+| --- | --- | --- |
+| `package:tom_webwork_scripts/tom_webwork_scripts.dart` | W1, W2 and the agent tool framework; no interpreter | the DOM and the agent document tools |
+| `package:tom_webwork_scripts/d4rt.dart` | `tom_d4rt`, `tom_d4rt_host`, the dcli corpus | the script host, its worker and bridges, the D4rt formula backend; for the composition roots only |
 
 ## Example
 
 ```dart
 import 'package:tom_webwork_core/tom_webwork_core.dart';
-import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 
 Future<void> main(List<String> args) async {
   final WebworkDocument document = openTheDocument();

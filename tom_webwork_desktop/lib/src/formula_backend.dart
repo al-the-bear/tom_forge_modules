@@ -2,8 +2,8 @@ import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
-import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 
 /// The backend [id] names: the interpreter for `d4rt`, native for anything
 /// else — absent, unknown or misspelt alike, since native is the D34 §4.2

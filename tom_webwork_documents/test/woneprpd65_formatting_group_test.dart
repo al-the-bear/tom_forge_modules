@@ -16,6 +16,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_documents/tom_webwork_documents.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 const locator = 'd65.webwork';
 const idRoot = 'd6500000-0000-4000-8000-000000000001';

@@ -7,6 +7,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'script_result_presentation.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 /// The shell's half of D32/D33 §5: the one object every run affordance reads
 /// its gate from, and the one place a script is asked to run.

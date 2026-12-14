@@ -18,7 +18,7 @@ import 'package:tom_basics/utilities.dart';
 import 'package:yaml/yaml.dart' as yaml;
 
 import '../model/errors.dart';
-import '../toc/toc.dart';
+import '../model/toc_generator_kind.dart';
 
 /// Which theme the shell renders in.
 ///

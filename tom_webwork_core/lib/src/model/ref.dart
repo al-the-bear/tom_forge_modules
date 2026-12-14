@@ -45,6 +45,13 @@ class WebworkRef {
   /// added here reaches every one of them without touching a line.
   const WebworkRef.section(this.sectionId) : documentLocator = null;
 
+  /// A reference to [sectionId] in the document at [documentLocator], or in
+  /// the same document when the locator is null — the factory a caller
+  /// outside this package uses when the locator is a value it holds (the
+  /// script DOM's `insertChild` command, which carries both), for the reason
+  /// [WebworkRef.section] exists.
+  const WebworkRef.located(this.documentLocator, this.sectionId);
+
   /// Whether this reference points into the same document.
   bool get isInternal => documentLocator == null;
 

@@ -19,6 +19,8 @@ import 'package:tom_llm/tom_llm.dart';
 import 'support/ai_run_host.dart';
 
 import 'woneprpc108_script_controller_test.dart' show FakeScriptHost;
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000014c0';
 const idText = '00000000-0000-4000-8000-0000000014c1';

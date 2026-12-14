@@ -50,6 +50,7 @@ import 'shell_actions.dart';
 import '../actions/sheet_shift_flow.dart';
 import '../structure/section_picker.dart';
 import 'panels/settings_navigator.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// The composition root the shell widgets read from: the workspace state, the
 /// document lifecycle, the key flow, the content-view registry, and the derived

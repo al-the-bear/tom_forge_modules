@@ -17,6 +17,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_d4rt/d4rt.dart';
 import 'package:tom_d4rt_dcli/d4rt_bridges.b.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 /// The import URI a script uses to reach the DOM.

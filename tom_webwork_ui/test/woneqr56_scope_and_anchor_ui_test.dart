@@ -16,6 +16,7 @@ import 'package:tom_llm/testing.dart';
 import 'package:tom_llm/tom_llm.dart';
 
 import 'support/ai_run_host.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000056d0';
 const idText = '00000000-0000-4000-8000-0000000056d1';

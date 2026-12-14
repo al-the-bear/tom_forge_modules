@@ -278,18 +278,25 @@ class WebworkDocument {
   ) => null;
 }
 ''';
+    // The DOM is W4's (`tom_webwork_scripts/lib/src/dom/`) and reaches W1
+    // through core's barrel; the store and the codec are W1's.
     Map<String, String> tree(Map<String, String> scripting) => {
       'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
       'tom_webwork_core/lib/src/model/section.dart': section,
       'tom_webwork_core/lib/src/model/document.dart': document,
+      'tom_webwork_core/lib/src/store/bundle_store.dart':
+          'class WebworkBundleStore {}\n',
+      'tom_webwork_core/lib/src/yaml/section_codec.dart':
+          'class WebworkSectionCodec {}\n',
+      'tom_webwork_scripts/pubspec.yaml': pubspec('tom_webwork_scripts'),
       for (var i = 0; i < 5; i++)
-        'tom_webwork_core/lib/src/scripting/clean_$i.dart':
-            "import '../model/document.dart';\n"
-            "import '../storage/document_store.dart';\n"
+        'tom_webwork_scripts/lib/src/dom/clean_$i.dart':
+            "import 'package:tom_webwork_core/tom_webwork_core.dart';\n"
+            "import 'package:tom_webwork_core/src/storage/document_store.dart';\n"
             '// section.${hand}Content is what a DOM must not call\n'
             'int f$i() => $i;\n',
       for (final entry in scripting.entries)
-        'tom_webwork_core/lib/src/scripting/${entry.key}': entry.value,
+        'tom_webwork_scripts/lib/src/dom/${entry.key}': entry.value,
     };
 
     test('WONEQR58-4a: the real tree holds', () {
@@ -320,15 +327,17 @@ class WebworkDocument {
       expect(auditDomReach(fixture(tree({}))), isEmpty);
     });
 
-    test('WONEQR58-4d: a codec import, a store import, the core barrel and an '
-        'internal setter each fire', () {
+    test('WONEQR58-4d: a codec import, a store import, a store name reached '
+        'through the barrel and an internal setter each fire', () {
       final root = fixture(
         tree({
-          'snapshot.dart': "import '../yaml/section_codec.dart';\n",
+          'snapshot.dart':
+              "import 'package:tom_webwork_core/src/yaml/section_codec.dart';\n",
           'persist.dart':
               "import 'package:tom_webwork_core/src/store/bundle_store.dart';\n",
           'barrel.dart':
-              "import 'package:tom_webwork_core/tom_webwork_core.dart';\n",
+              "import 'package:tom_webwork_core/tom_webwork_core.dart';\n"
+              'Object s() => WebworkBundleStore();\n',
           'poke.dart': 'void poke(s) { s.${hand}Content = {}; }\n',
         }),
       );
@@ -336,9 +345,9 @@ class WebworkDocument {
       expect(violations.map((v) => v.seam).toSet(), {'S27'});
       final messages = violations.map((v) => v.message).join('\n');
       expect(violations, hasLength(4), reason: messages);
-      expect(messages, contains('snapshot.dart imports ../yaml/'));
+      expect(messages, contains('snapshot.dart imports package:'));
       expect(messages, contains('persist.dart imports package:'));
-      expect(messages, contains('barrel.dart'));
+      expect(messages, contains('barrel.dart names WebworkBundleStore'));
       expect(messages, contains('poke.dart uses applyContent'));
     });
 
@@ -527,8 +536,11 @@ bool c(settings) => settings.agentTools().allowExecution;
       final cli = File(
         p.join(webworkRoot, 'tom_webwork_core/tool/check_package_seams.dart'),
       ).readAsStringSync();
-      expect(cli, contains('audits: seamAudits'),
-          reason: 'the command hands the shared list to the engine runner');
+      expect(
+        cli,
+        contains('audits: seamAudits'),
+        reason: 'the command hands the shared list to the engine runner',
+      );
       expect(
         cli,
         isNot(contains(RegExp(r'audit[A-Z]\w*\('))),
@@ -554,6 +566,7 @@ bool c(settings) => settings.agentTools().allowExecution;
         41: 'forty-one',
         42: 'forty-two',
         43: 'forty-three',
+        44: 'forty-four',
       };
       expect(
         cli,

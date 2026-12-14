@@ -1,0 +1,52 @@
+name: tom_webwork_export
+description: >-
+  W2 of the Webwork modules: reading and export over documents of sections —
+  the D2 §5 search index, the D2 §6 table of contents, and the D5 §7 serialize
+  visitor with its entry points and emitters (print, copy with formatting,
+  plain text, HTML and the HTML document, the slide list, the export backends'
+  stream), and the D13 §3 AI context drawn from the same walk. Plain Dart,
+  over the document model of tom_webwork_core (W1). License: BSD-3-Clause.
+publish_to: none
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_forge_modules
+
+environment:
+  sdk: ^3.10.8
+
+# Workspace packages are taken by relative path: the workspace is one tree,
+# always cloned whole, and its packages are developed together. A package
+# reaches pub.dev through the staged copy (`_bin/publishing/`), which writes
+# these paths as version constraints in the published pubspec.
+dependencies:
+  # W1: the document model every walk here reads.
+  tom_webwork_core:
+    path: ../tom_webwork_core
+  # The D2 §5 search index queries through the D8 §5.2 condition evaluator.
+  tom_query:
+    path: ../../basics/tom_query
+  # The D13 provider port the AI request is built for.
+  tom_llm:
+    path: ../../basics/tom_llm
+  meta: ^1.15.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
+  # What the tests build documents from: password values, sheet formulas,
+  # calendar values and todos.
+  tom_crypto: ^1.6.1
+  tom_formula:
+    path: ../../modules/tom_formula
+  tom_calendar_model:
+    path: ../../modules/tom_calendar_model
+  tom_todo_model: ^7.0.0
+  # The stores the tests open documents in, and the sync contract some of
+  # them exercise.
+  tom_core_storage:
+    path: ../../core/tom_core_storage
+  tom_kdbx_store:
+    path: ../../core_extension/tom_kdbx_store
+  tom_core_sync:
+    path: ../../core_extension/tom_core_sync
+  tom_basics: ">=3.3.0"
+  yaml: ^3.1.0

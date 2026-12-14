@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:tom_query/tom_query.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../app_state.dart';
 import 'search_panel.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// The Categories activity area (D4 §2.1): the category hierarchy of the open
 /// documents, each category with the sections it holds and a filter toggle.

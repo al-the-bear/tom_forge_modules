@@ -15,6 +15,10 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # W2: search, the table of contents, the serialize visitor and its emitters,
+  # the AI context assembly and request.
+  tom_webwork_export:
+    path: ../tom_webwork_export
   # The text test a file kind is decided by.
   tom_file_system:
     path: ../../basics/tom_file_system
@@ -60,6 +64,11 @@ dependencies:
   uuid: ^4.5.1
   tom_webwork_core:
     path: ../tom_webwork_core
+  # the script DOM, the splice and the D35 agent document tools (W4), through the
+  # interpreter-free default entry point only: the shell names no interpreter
+  # (`package:tom_webwork_scripts/d4rt.dart` is a composition root's).
+  tom_webwork_scripts:
+    path: ../tom_webwork_scripts
   # The index contract, the property-query evaluator and the backlink index.
   tom_query:
     path: ../../basics/tom_query

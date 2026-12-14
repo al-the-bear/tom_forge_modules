@@ -430,60 +430,17 @@ void main() {
     );
   });
 
-  group('WONEPRPD133 — the D32 §2.4 script view', () {
-    test('WONEPRPD133-13: SheetView.insertRow performs the whole rewrite as '
-        'one command, and the owner learns what moved', () {
-      const readerBody = {
-        'columns': [
-          {'key': 'A'},
-        ],
-        'cells': {
-          'A1': {'formula': "='#$idHost'!A1"},
-        },
-      };
-      final document = documentWith(reader: readerBody);
-      final sink = WebworkLocalDomSink(document);
-      final dom = WebworkDom(document, sink);
-      final view = dom.currentDocument.require(idHost).view as WebworkSheetContentView;
-
-      view.insertRow(0);
-      view.deleteColumn(2);
-
-      expect(sink.mutationCount, 2);
-      expect(sink.sheetShifts, [
-        WebworkSheetShiftRecord(idHost, WebworkSheetShift.insertRows(0)),
-        WebworkSheetShiftRecord(idHost, WebworkSheetShift.deleteColumns(2)),
-      ]);
-      expect(formulaAt(host(document), 'B2'), '=A2+A3');
-      expect(formulaAt(document.sections[idReader]!, 'A1'), "='#$idHost'!A2");
-      expect(view.columnCount, 2);
-    });
-
-    test(
-      'WONEPRPD133-14: the command refuses a section that is not a sheet',
-      () {
-        final document = documentWith();
-        final sink = WebworkLocalDomSink(document);
-        final dom = WebworkDom(document, sink);
-        expect(
-          () => dom.currentDocument
-              .require(idRoot)
-              .applySheetShift(WebworkSheetShift.insertRows(0)),
-          throwsStateError,
-        );
-      },
-    );
-  });
-
   group('WONEPRPD133 — the #REF! literal (D7 §2.2)', () {
     test('WONEPRPD133-15: parses, prints and evaluates as the error', () {
       final node = FormulaParser.parse('=#REF!+1');
       expect(formulaSource(node), '=#REF!+1');
       expect(
-        FormulaEvaluator(FormulaEvaluationContext(
-          currentSheet: FormulaLookupSheet((_) => FormulaBlank.instance),
-          sheet: (_) => const FormulaUnresolvedSheet(),
-        )).evaluate(node),
+        FormulaEvaluator(
+          FormulaEvaluationContext(
+            currentSheet: FormulaLookupSheet((_) => FormulaBlank.instance),
+            sheet: (_) => const FormulaUnresolvedSheet(),
+          ),
+        ).evaluate(node),
         FormulaError.ref,
       );
       expect(() => FormulaParser.parse('=#NOPE!'), throwsFormatException);

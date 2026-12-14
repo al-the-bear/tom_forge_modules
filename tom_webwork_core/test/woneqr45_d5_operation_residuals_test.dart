@@ -32,58 +32,65 @@ const idLibA = '45000000-0000-4000-8000-0000000000a1';
 final t0 = DateTime.utc(2026, 10, 4, 9);
 
 Map<String, Object?> paragraph(String id, String text) => {
-      'id': id,
-      'type': 'paragraph',
-      'data': {
-        'delta': [
-          {'insert': text},
-        ],
-      },
-    };
+  'id': id,
+  'type': 'paragraph',
+  'data': {
+    'delta': [
+      {'insert': text},
+    ],
+  },
+};
 
-Map<String, Object?> listItem(String id, String text,
-        {List<Map<String, Object?>> children = const []}) =>
-    {
-      'id': id,
-      'type': 'bulleted_list',
-      'data': {
-        'delta': [
-          {'insert': text},
-        ],
-      },
-      if (children.isNotEmpty) 'children': children,
-    };
+Map<String, Object?> listItem(
+  String id,
+  String text, {
+  List<Map<String, Object?>> children = const [],
+}) => {
+  'id': id,
+  'type': 'bulleted_list',
+  'data': {
+    'delta': [
+      {'insert': text},
+    ],
+  },
+  if (children.isNotEmpty) 'children': children,
+};
 
 Map<String, Object?> embed(String id, String ref) => {
-      'id': id,
-      'type': webworkEmbedBlockType,
-      'data': {webworkEmbedRefKey: ref},
-    };
+  'id': id,
+  'type': webworkEmbedBlockType,
+  'data': {webworkEmbedRefKey: ref},
+};
 
-WebworkSection text(String id, String headline, List<Map<String, Object?>> b,
-        {List<WebworkChild>? children}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.text,
-      created: t0,
-      modified: t0,
-      content: {'format': webworkDocFormat, 'blocks': b},
-      children: children,
-    );
+WebworkSection text(
+  String id,
+  String headline,
+  List<Map<String, Object?>> b, {
+  List<WebworkChild>? children,
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.text,
+  created: t0,
+  modified: t0,
+  content: {'format': webworkDocFormat, 'blocks': b},
+  children: children,
+);
 
 WebworkDocument documentWith(List<WebworkSection> sections) {
   final document = WebworkDocument(rootId: idRoot)
-    ..attachSection(WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-      created: t0,
-      modified: t0,
-      children: [
-        for (final s in sections) WebworkChild(ref: WebworkRef.section(s.id)),
-      ],
-    ));
+    ..attachSection(
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+        created: t0,
+        modified: t0,
+        children: [
+          for (final s in sections) WebworkChild(ref: WebworkRef.section(s.id)),
+        ],
+      ),
+    );
   for (final section in sections) {
     document.attachSection(section);
   }
@@ -169,40 +176,48 @@ class _Row {
 
 WebworkDocument _hostWithPart() {
   final part = text(idPart, 'Part', [paragraph('p1', 'Moved back')]);
-  final host = text(idHost, 'Host', [
-    paragraph('h1', 'Before'),
-    embed('e1', '#$idPart'),
-  ], children: [
-    const WebworkChild(ref: WebworkRef.section(idPart), embedded: true),
-  ]);
+  final host = text(
+    idHost,
+    'Host',
+    [paragraph('h1', 'Before'), embed('e1', '#$idPart')],
+    children: [
+      const WebworkChild(ref: WebworkRef.section(idPart), embedded: true),
+    ],
+  );
   return documentWith([host])..attachSection(part);
 }
 
-WebworkSection _versionOf(WebworkDocument d,
-        {String? headline, String? body, List<String>? categories}) =>
-    WebworkSection(
-      id: idHost,
-      headline: headline ?? d.sections[idHost]!.headline,
-      type: WebworkSectionType.text,
-      created: t0,
-      modified: t0,
-      categories: categories ?? d.sections[idHost]!.categories,
-      content: body == null
-          ? d.sections[idHost]!.content
-          : {
-              'format': webworkDocFormat,
-              'blocks': [paragraph('h1', body)],
-            },
-      children: d.sections[idHost]!.children,
-    );
+WebworkSection _versionOf(
+  WebworkDocument d, {
+  String? headline,
+  String? body,
+  List<String>? categories,
+}) => WebworkSection(
+  id: idHost,
+  headline: headline ?? d.sections[idHost]!.headline,
+  type: WebworkSectionType.text,
+  created: t0,
+  modified: t0,
+  categories: categories ?? d.sections[idHost]!.categories,
+  content: body == null
+      ? d.sections[idHost]!.content
+      : {
+          'format': webworkDocFormat,
+          'blocks': [paragraph('h1', body)],
+        },
+  children: d.sections[idHost]!.children,
+);
 
 WebworkDocument _conflicted() {
-  final d = documentWith(
-      [text(idHost, 'Host', [paragraph('h1', 'ours')])]);
-  d.recordConflict(TomConflictRecord<WebworkSection>(
-    key: idHost,
-    retained: _versionOf(d, body: 'theirs'),
-  ));
+  final d = documentWith([
+    text(idHost, 'Host', [paragraph('h1', 'ours')]),
+  ]);
+  d.recordConflict(
+    TomConflictRecord<WebworkSection>(
+      key: idHost,
+      retained: _versionOf(d, body: 'theirs'),
+    ),
+  );
   return d;
 }
 
@@ -292,33 +307,42 @@ final _rows = <_Row>[
   _Row(
     'Integrate (§4)',
     () => documentWith([
-      text(idHost, 'Host', [
-        paragraph('h1', 'Here'),
-        embed('e1', 'lib.webwork#$idLibA'),
-      ], children: [
-        WebworkChild(
-            ref: WebworkRef.parse('lib.webwork#$idLibA'), embedded: true),
-      ]),
+      text(
+        idHost,
+        'Host',
+        [paragraph('h1', 'Here'), embed('e1', 'lib.webwork#$idLibA')],
+        children: [
+          WebworkChild(
+            ref: WebworkRef.parse('lib.webwork#$idLibA'),
+            embedded: true,
+          ),
+        ],
+      ),
     ]),
     (d) => webworkIntegrateReferences(
       host: d,
       integrations: const [
         WebworkIntegration(
-            sourceLocator: libLoc, mode: WebworkIntegrationMode.shallow),
+          sourceLocator: libLoc,
+          mode: WebworkIntegrationMode.shallow,
+        ),
       ],
       resolver: WebworkOpenDocuments({
         hostLoc: d,
-        libLoc: WebworkDocument.of(rootId: idLibRoot, sections: [
-          WebworkSection(
-            id: idLibRoot,
-            headline: 'Library',
-            type: WebworkSectionType.container,
-            created: t0,
-            modified: t0,
-            children: [const WebworkChild(ref: WebworkRef.section(idLibA))],
-          ),
-          text(idLibA, 'Chapter', [paragraph('a1', 'From the library')]),
-        ]),
+        libLoc: WebworkDocument.of(
+          rootId: idLibRoot,
+          sections: [
+            WebworkSection(
+              id: idLibRoot,
+              headline: 'Library',
+              type: WebworkSectionType.container,
+              created: t0,
+              modified: t0,
+              children: [const WebworkChild(ref: WebworkRef.section(idLibA))],
+            ),
+            text(idLibA, 'Chapter', [paragraph('a1', 'From the library')]),
+          ],
+        ),
       }),
       hostEncrypted: false,
     ),
@@ -330,8 +354,12 @@ final _rows = <_Row>[
     (d) => webworkResolveSectionConflict(
       d,
       idHost,
-      _versionOf(d,
-          headline: 'Host, theirs', body: 'theirs', categories: ['+review']),
+      _versionOf(
+        d,
+        headline: 'Host, theirs',
+        body: 'theirs',
+        categories: ['+review'],
+      ),
     ),
     {'updateContent', 'updateHeadline', 'updateCategories', 'resolveConflict'},
   ),
@@ -363,7 +391,9 @@ void main() {
           },
           children: [
             const WebworkChild(
-                ref: WebworkRef.section(idEmbedded), embedded: true),
+              ref: WebworkRef.section(idEmbedded),
+              embedded: true,
+            ),
           ],
         ),
       ]);
@@ -388,10 +418,12 @@ void main() {
           newSectionId: idNew,
           newId: counter(),
         ),
-        throwsA(isA<WebworkExtractionRefused>()
-            .having((e) => e.itemIds, 'itemIds', ['A2'])
-            .having((e) => e.reason, 'reason', contains('already a part'))
-            .having((e) => e.reason, 'reason', contains('A2'))),
+        throwsA(
+          isA<WebworkExtractionRefused>()
+              .having((e) => e.itemIds, 'itemIds', ['A2'])
+              .having((e) => e.reason, 'reason', contains('already a part'))
+              .having((e) => e.reason, 'reason', contains('A2')),
+        ),
       );
       expect(host.content, before);
       expect(host.children.single.ref, const WebworkRef.section(idEmbedded));
@@ -399,23 +431,26 @@ void main() {
       expect(recorder.entries, isEmpty);
     });
 
-    test('WONEQR45-1b: is refused for every target, not only a sheet [1004]',
-        () {
-      for (final target in webworkExtractionTargets(
-          WebworkSectionType.spreadsheet)) {
-        expect(
-          () => webworkExtractSelection(
-            host: sheetDocument().sections[idHost]!,
-            selection: WebworkCellRange(CellRect.parse('A2:B2')),
-            target: target,
-            newSectionId: idNew,
-            newId: counter(),
-          ),
-          throwsA(isA<WebworkExtractionRefused>()),
-          reason: target.name,
-        );
-      }
-    });
+    test(
+      'WONEQR45-1b: is refused for every target, not only a sheet [1004]',
+      () {
+        for (final target in webworkExtractionTargets(
+          WebworkSectionType.spreadsheet,
+        )) {
+          expect(
+            () => webworkExtractSelection(
+              host: sheetDocument().sections[idHost]!,
+              selection: WebworkCellRange(CellRect.parse('A2:B2')),
+              target: target,
+              newSectionId: idNew,
+              newId: counter(),
+            ),
+            throwsA(isA<WebworkExtractionRefused>()),
+            reason: target.name,
+          );
+        }
+      },
+    );
 
     test('WONEQR45-1c: a range beside the section cell still extracts, and '
         'the cell keeps its place [1004]', () {
@@ -429,104 +464,131 @@ void main() {
         newId: counter(),
       );
       final left = const WebworkSheetCodec().sheetFromSection(host);
-      expect(left.cells[CellAddress.parse('A2')]!.ref,
-          const WebworkRef.section(idEmbedded));
-      expect(left.cells[CellAddress.parse('B1')]!.ref,
-          const WebworkRef.section(idNew));
+      expect(
+        left.cells[CellAddress.parse('A2')]!.ref,
+        const WebworkRef.section(idEmbedded),
+      );
+      expect(
+        left.cells[CellAddress.parse('B1')]!.ref,
+        const WebworkRef.section(idNew),
+      );
     });
   });
 
-  group('WONEQR45-2 D5 §9 — merge resolution through the update operations',
-      () {
-    test('WONEQR45-2a: the chosen version is written into the same section '
-        'object, and no section is removed or added [1004]', () {
-      final d = _conflicted();
-      final live = d.sections[idHost]!;
-      final recorder = _Recorder();
-      d.recorder = recorder;
+  group(
+    'WONEQR45-2 D5 §9 — merge resolution through the update operations',
+    () {
+      test('WONEQR45-2a: the chosen version is written into the same section '
+          'object, and no section is removed or added [1004]', () {
+        final d = _conflicted();
+        final live = d.sections[idHost]!;
+        final recorder = _Recorder();
+        d.recorder = recorder;
 
-      webworkResolveSectionConflict(d, idHost, _versionOf(d, body: 'theirs'));
+        webworkResolveSectionConflict(d, idHost, _versionOf(d, body: 'theirs'));
 
-      expect(identical(d.sections[idHost], live), isTrue,
-          reason: 'an edit of the section, not a replacement of it');
-      expect(const WebworkRichTextCodec().textLines(live.content), ['theirs']);
-      expect(d.conflictFor(idHost), isNull);
-      expect(recorder.entries, hasLength(1), reason: 'one group (D2 §7)');
-      final steps = (recorder.entries.single as WebworkMutationGroup).steps;
-      expect(steps.whereType<WebworkSectionAdded>(), isEmpty);
-      expect(steps.whereType<WebworkSectionRemoved>(), isEmpty);
-      expect(steps.last, isA<WebworkConflictEdit>(),
-          reason: 'the record retires after the write (§8.4)');
-    });
+        expect(
+          identical(d.sections[idHost], live),
+          isTrue,
+          reason: 'an edit of the section, not a replacement of it',
+        );
+        expect(const WebworkRichTextCodec().textLines(live.content), [
+          'theirs',
+        ]);
+        expect(d.conflictFor(idHost), isNull);
+        expect(recorder.entries, hasLength(1), reason: 'one group (D2 §7)');
+        final steps = (recorder.entries.single as WebworkMutationGroup).steps;
+        expect(steps.whereType<WebworkSectionAdded>(), isEmpty);
+        expect(steps.whereType<WebworkSectionRemoved>(), isEmpty);
+        expect(
+          steps.last,
+          isA<WebworkConflictEdit>(),
+          reason: 'the record retires after the write (§8.4)',
+        );
+      });
 
-    test('WONEQR45-2b: undo restores the version and the record; redo '
-        'settles both again [1004]', () async {
-      final d = _conflicted();
-      final stack = WebworkUndoStack(d);
-      addTearDown(stack.dispose);
-      webworkResolveSectionConflict(d, idHost, _versionOf(d, body: 'theirs'));
-      expect(stack.undoCount, 1);
+      test('WONEQR45-2b: undo restores the version and the record; redo '
+          'settles both again [1004]', () async {
+        final d = _conflicted();
+        final stack = WebworkUndoStack(d);
+        addTearDown(stack.dispose);
+        webworkResolveSectionConflict(d, idHost, _versionOf(d, body: 'theirs'));
+        expect(stack.undoCount, 1);
 
-      await stack.undo();
-      expect(const WebworkRichTextCodec().textLines(d.sections[idHost]!.content),
-          ['ours']);
-      expect(d.conflictFor(idHost), isNotNull);
+        await stack.undo();
+        expect(
+          const WebworkRichTextCodec().textLines(d.sections[idHost]!.content),
+          ['ours'],
+        );
+        expect(d.conflictFor(idHost), isNotNull);
 
-      await stack.redo();
-      expect(const WebworkRichTextCodec().textLines(d.sections[idHost]!.content),
-          ['theirs']);
-      expect(d.conflictFor(idHost), isNull);
-    });
+        await stack.redo();
+        expect(
+          const WebworkRichTextCodec().textLines(d.sections[idHost]!.content),
+          ['theirs'],
+        );
+        expect(d.conflictFor(idHost), isNull);
+      });
 
-    test('WONEQR45-2c: confirming the version already live writes only the '
-        'retirement [1004]', () {
-      final d = _conflicted();
-      final recorder = _Recorder();
-      d.recorder = recorder;
-      webworkResolveSectionConflict(d, idHost, d.sections[idHost]!.clone());
-      expect(d2Calls(recorder.entries.single, d), {'resolveConflict'});
-    });
+      test('WONEQR45-2c: confirming the version already live writes only the '
+          'retirement [1004]', () {
+        final d = _conflicted();
+        final recorder = _Recorder();
+        d.recorder = recorder;
+        webworkResolveSectionConflict(d, idHost, d.sections[idHost]!.clone());
+        expect(d2Calls(recorder.entries.single, d), {'resolveConflict'});
+      });
 
-    test('WONEQR45-2d: a version the document no longer holds is attached '
-        'again [1004]', () {
-      final d = _conflicted();
-      final chosen = _versionOf(d, body: 'theirs');
-      d.deleteSection(idHost);
-      webworkResolveSectionConflict(d, idHost, chosen);
-      expect(d.sections[idHost], isNotNull);
-      expect(d.conflictFor(idHost), isNull);
-    });
+      test('WONEQR45-2d: a version the document no longer holds is attached '
+          'again [1004]', () {
+        final d = _conflicted();
+        final chosen = _versionOf(d, body: 'theirs');
+        d.deleteSection(idHost);
+        webworkResolveSectionConflict(d, idHost, chosen);
+        expect(d.sections[idHost], isNotNull);
+        expect(d.conflictFor(idHost), isNull);
+      });
 
-    test('WONEQR45-2e: a triple from any caller is a conflict, with the '
-        'merge\'s own choice of winner [1004]', () {
-      final d = _conflicted();
-      final older = _versionOf(d, body: 'older');
-      final newer = WebworkSection(
-        id: idHost,
-        headline: 'Host',
-        type: WebworkSectionType.text,
-        created: t0,
-        modified: t0.add(const Duration(hours: 1)),
-        content: _versionOf(d, body: 'newer').content,
-      );
-      expect(
+      test('WONEQR45-2e: a triple from any caller is a conflict, with the '
+          'merge\'s own choice of winner [1004]', () {
+        final d = _conflicted();
+        final older = _versionOf(d, body: 'older');
+        final newer = WebworkSection(
+          id: idHost,
+          headline: 'Host',
+          type: WebworkSectionType.text,
+          created: t0,
+          modified: t0.add(const Duration(hours: 1)),
+          content: _versionOf(d, body: 'newer').content,
+        );
+        expect(
           webworkSectionConflict(
-                  sectionId: idHost, ours: older, theirs: newer)
-              .chosen,
-          same(newer));
-      expect(
+            sectionId: idHost,
+            ours: older,
+            theirs: newer,
+          ).chosen,
+          same(newer),
+        );
+        expect(
           webworkSectionConflict(
-                  sectionId: idHost, ours: null, theirs: older)
-              .chosen,
+            sectionId: idHost,
+            ours: null,
+            theirs: older,
+          ).chosen,
           same(older),
-          reason: 'an edit beats a deletion');
-      expect(
-        () => webworkSectionConflict(
-            sectionId: idHost, ours: null, theirs: null),
-        throwsArgumentError,
-      );
-    });
-  });
+          reason: 'an edit beats a deletion',
+        );
+        expect(
+          () => webworkSectionConflict(
+            sectionId: idHost,
+            ours: null,
+            theirs: null,
+          ),
+          throwsArgumentError,
+        );
+      });
+    },
+  );
 
   group('WONEQR45-2 D5 §9 — the operation ↔ model mapping', () {
     for (final row in _rows) {
@@ -536,8 +598,11 @@ void main() {
         final recorder = _Recorder();
         d.recorder = recorder;
         row.run(d);
-        expect(recorder.entries, hasLength(1),
-            reason: 'one composite undo group');
+        expect(
+          recorder.entries,
+          hasLength(1),
+          reason: 'one composite undo group',
+        );
         expect(d2Calls(recorder.entries.single, d), row.calls);
       });
     }
@@ -545,8 +610,16 @@ void main() {
     test('WONEQR45-2z: the table covers every structural operation D5 §9 '
         'lists [1004]', () {
       final named = {for (final r in _rows) r.operation.split(' (').first};
-      expect(named, containsAll(
-          ['Extract', 'Inline', 'Reference', 'Integrate', 'Merge resolve']));
+      expect(
+        named,
+        containsAll([
+          'Extract',
+          'Inline',
+          'Reference',
+          'Integrate',
+          'Merge resolve',
+        ]),
+      );
     });
   });
 
@@ -558,78 +631,58 @@ void main() {
     const idC = '45000000-0000-4000-8000-0000000000c0';
     const idD = '45000000-0000-4000-8000-0000000000d0';
 
-    WebworkDocument nested() => documentWith([
-          text(idHost, 'Host', [
-            listItem('h0', 'h0', children: [embed('eb', '#$idB')]),
-          ], children: [
-            const WebworkChild(ref: WebworkRef.section(idB), embedded: true),
-          ]),
-        ])
-          ..attachSection(text(idB, 'B', [
-            listItem('b0', 'b0', children: [listItem('b1', 'b1')]),
-            embed('ec', '#$idC'),
-          ], children: [
-            const WebworkChild(ref: WebworkRef.section(idC), embedded: true),
-          ]))
-          ..attachSection(text(idC, 'C', [
-            listItem('c0', 'c0'),
-            embed('ed', '#$idD'),
-          ], children: [
-            const WebworkChild(ref: WebworkRef.section(idD), embedded: true),
-          ]))
+    WebworkDocument nested() =>
+        documentWith([
+            text(
+              idHost,
+              'Host',
+              [
+                listItem('h0', 'h0', children: [embed('eb', '#$idB')]),
+              ],
+              children: [
+                const WebworkChild(
+                  ref: WebworkRef.section(idB),
+                  embedded: true,
+                ),
+              ],
+            ),
+          ])
+          ..attachSection(
+            text(
+              idB,
+              'B',
+              [
+                listItem('b0', 'b0', children: [listItem('b1', 'b1')]),
+                embed('ec', '#$idC'),
+              ],
+              children: [
+                const WebworkChild(
+                  ref: WebworkRef.section(idC),
+                  embedded: true,
+                ),
+              ],
+            ),
+          )
+          ..attachSection(
+            text(
+              idC,
+              'C',
+              [listItem('c0', 'c0'), embed('ed', '#$idD')],
+              children: [
+                const WebworkChild(
+                  ref: WebworkRef.section(idD),
+                  embedded: true,
+                ),
+              ],
+            ),
+          )
           ..attachSection(text(idD, 'D', [listItem('d0', 'd0')]));
-
-    Map<String, int> indents(List<WebworkSerializedBlock> blocks) => {
-          for (final block in blocks)
-            ...switch (block) {
-              WebworkListItemBlock(:final text, :final indent) => {
-                  text: indent
-                },
-              WebworkEmbedBlock(:final blocks) => indents(blocks),
-              _ => const <String, int>{},
-            },
-        };
-
-    List<WebworkSerializedBlock> hostBlocks() => WebworkSerializeVisitor()
-        .serialize(nested(), idHost)
-        .blocks;
-
-    test('WONEQR45-3a: what an embed holds is indented from where the embed '
-        'stands, once per level [1004]', () {
-      expect(indents(hostBlocks()), {
-        'h0': 0,
-        // B stands under h0, at 1: its own 0 and 1 are 1 and 2.
-        'b0': 1,
-        'b1': 2,
-        // C stands at B's 0, which is 1; D at C's 0, which is 1.
-        'c0': 1,
-        'd0': 1,
-      });
-    });
-
-    test('WONEQR45-3b: the embed block records where it stands, and the '
-        'plain text emitter draws each line at its own indent [1004]', () {
-      final blocks = hostBlocks();
-      final b = blocks.whereType<WebworkEmbedBlock>().single;
-      expect(b.indent, 1);
-      final c = b.blocks.whereType<WebworkEmbedBlock>().single;
-      expect(c.indent, 1,
-          reason: 'C is at 0 in B, and B stands at 1: composed, not 1 + 1');
-
-      final lines = const WebworkPlainTextEmitter().emit(blocks);
-      expect(lines, containsAllInOrder([
-        '- h0',
-        '  - b0',
-        '    - b1',
-        '  - c0',
-        '  - d0',
-      ]));
-    });
 
     test('WONEQR45-3c: the projection carries the list depth an embed sits '
         'at [1004]', () {
-      final projected = const WebworkRichTextCodec()
-          .project(nested().sections[idHost]!.content);
+      final projected = const WebworkRichTextCodec().project(
+        nested().sections[idHost]!.content,
+      );
       expect(projected.whereType<WebworkEmbedBlock>().single.indent, 1);
     });
   });

@@ -28,15 +28,16 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 const _ical = WebworkICalendarCodec();
 const _calendars = WebworkCalendarCodec();
-const _plain = WebworkPlainTextEmitter();
 
 const _idRoot = '00000000-0000-4000-8000-000000004701';
 const _idCal = '11111111-4747-4111-8111-111111111111';
 
 final _uuid = RegExp(
-    r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+);
 
-String _ics(String body) => 'BEGIN:VCALENDAR\r\n'
+String _ics(String body) =>
+    'BEGIN:VCALENDAR\r\n'
     'VERSION:2.0\r\n'
     'PRODID:-//Test//EN\r\n'
     '$body\r\n'
@@ -45,12 +46,14 @@ String _ics(String body) => 'BEGIN:VCALENDAR\r\n'
 /// A calendar section inside a document, holding [appointments].
 WebworkSection _calendarIn(List<CalendarAppointment> appointments) {
   final document = WebworkDocument(rootId: _idRoot);
-  document.attachSection(WebworkSection(
-    id: _idRoot,
-    headline: 'Root',
-    type: WebworkSectionType.container,
-    children: [WebworkChild(ref: const WebworkRef(sectionId: _idCal))],
-  ));
+  document.attachSection(
+    WebworkSection(
+      id: _idRoot,
+      headline: 'Root',
+      type: WebworkSectionType.container,
+      children: [WebworkChild(ref: const WebworkRef(sectionId: _idCal))],
+    ),
+  );
   final section = WebworkSection(
     id: _idCal,
     headline: 'Team',
@@ -62,12 +65,12 @@ WebworkSection _calendarIn(List<CalendarAppointment> appointments) {
 }
 
 void main() {
-
   // -------------------------------------------------------------------------
   // (3) §6.2 — an import never aborts
   // -------------------------------------------------------------------------
   group('WONEQR47-3 the import never aborts', () {
-    const good = 'BEGIN:VEVENT\r\n'
+    const good =
+        'BEGIN:VEVENT\r\n'
         'UID:good\r\n'
         'DTSTART:20260722T090000Z\r\n'
         'DTEND:20260722T100000Z\r\n'
@@ -76,10 +79,13 @@ void main() {
 
     void expectSkipped(String component, String uid, String names) {
       late WebworkICalImport result;
-      expect(() => result = _ical.decode(_ics('$component\r\n$good')),
-          returnsNormally);
-      expect(result.events.map((e) => e.appointment.id), ['good'],
-          reason: 'the rest of the file is imported');
+      expect(
+        () => result = _ical.decode(_ics('$component\r\n$good')),
+        returnsNormally,
+      );
+      expect(result.events.map((e) => e.appointment.id), [
+        'good',
+      ], reason: 'the rest of the file is imported');
       final skipped = result.warnings
           .where((w) => w.kind == ICalendarWarningKind.skippedComponent)
           .toList();
@@ -131,12 +137,16 @@ void main() {
 
     test('WONEQR47-3d: an all-day DURATION is exclusive like DTEND', () {
       CalendarAppointment decode(String duration) => _ical
-          .decode(_ics('BEGIN:VEVENT\r\n'
+          .decode(
+            _ics(
+              'BEGIN:VEVENT\r\n'
               'UID:d\r\n'
               'DTSTART;VALUE=DATE:20260706\r\n'
               'DURATION:$duration\r\n'
               'SUMMARY:Days\r\n'
-              'END:VEVENT'))
+              'END:VEVENT',
+            ),
+          )
           .events
           .single
           .appointment;
@@ -147,44 +157,58 @@ void main() {
       expect(decode('P1W').end, DateTime.utc(2026, 7, 12));
       // And it agrees with the DTEND spelling of the same event.
       final viaDtEnd = _ical
-          .decode(_ics('BEGIN:VEVENT\r\n'
+          .decode(
+            _ics(
+              'BEGIN:VEVENT\r\n'
               'UID:d\r\n'
               'DTSTART;VALUE=DATE:20260706\r\n'
               'DTEND;VALUE=DATE:20260709\r\n'
               'SUMMARY:Days\r\n'
-              'END:VEVENT'))
+              'END:VEVENT',
+            ),
+          )
           .events
           .single
           .appointment;
       expect(decode('P3D'), viaDtEnd);
     });
 
-    test('WONEQR47-3e: a multi-value all-day EXDATE without VALUE=DATE stays',
-        () {
-      final result = _ical.decode(_ics('BEGIN:VEVENT\r\n'
-          'UID:ad\r\n'
-          'DTSTART;VALUE=DATE:20260706\r\n'
-          'RRULE:FREQ=WEEKLY\r\n'
-          'EXDATE:20260713,20260720\r\n'
-          'SUMMARY:All-day series\r\n'
-          'END:VEVENT'));
-      expect(result.events.single.appointment.exceptions,
-          [DateTime.utc(2026, 7, 13), DateTime.utc(2026, 7, 20)]);
-    });
+    test(
+      'WONEQR47-3e: a multi-value all-day EXDATE without VALUE=DATE stays',
+      () {
+        final result = _ical.decode(
+          _ics(
+            'BEGIN:VEVENT\r\n'
+            'UID:ad\r\n'
+            'DTSTART;VALUE=DATE:20260706\r\n'
+            'RRULE:FREQ=WEEKLY\r\n'
+            'EXDATE:20260713,20260720\r\n'
+            'SUMMARY:All-day series\r\n'
+            'END:VEVENT',
+          ),
+        );
+        expect(result.events.single.appointment.exceptions, [
+          DateTime.utc(2026, 7, 13),
+          DateTime.utc(2026, 7, 20),
+        ]);
+      },
+    );
   });
 
   // -------------------------------------------------------------------------
   // (4) §6.2 — RECURRENCE-ID overrides, the §4.4 way
   // -------------------------------------------------------------------------
   group('WONEQR47-4 a RECURRENCE-ID override is a detached occurrence', () {
-    const series = 'BEGIN:VEVENT\r\n'
+    const series =
+        'BEGIN:VEVENT\r\n'
         'UID:standup\r\n'
         'DTSTART:20260706T090000Z\r\n'
         'DTEND:20260706T091500Z\r\n'
         'RRULE:FREQ=WEEKLY;COUNT=4\r\n'
         'SUMMARY:Standup\r\n'
         'END:VEVENT';
-    const override = 'BEGIN:VEVENT\r\n'
+    const override =
+        'BEGIN:VEVENT\r\n'
         'UID:standup\r\n'
         'RECURRENCE-ID:20260713T090000Z\r\n'
         'DTSTART:20260713T110000Z\r\n'
@@ -231,42 +255,47 @@ void main() {
       expect(b.toSet(), a.toSet());
     });
 
-    test('WONEQR47-4c: applied, the day shows the override, not the series',
-        () {
-      final section = _calendarIn([
-        CalendarAppointment(
-          id: 'standup',
-          title: 'Standup (kept title)',
-          start: DateTime.utc(2026, 7, 6, 9),
-          end: DateTime.utc(2026, 7, 6, 9, 15),
-          recurrence: 'FREQ=WEEKLY;COUNT=4',
-        ),
-      ]);
-      final plan = WebworkICalImportPlan.compute(
-        import: _ical.decode(_ics('$series\r\n$override')),
-        target: section,
-      );
-      expect(plan.updated.map((a) => a.id), ['standup']);
-      expect(plan.added, hasLength(1));
-      expect(plan.warningsByKind.keys,
-          contains(ICalendarWarningKind.detachedOccurrence));
-      plan.applyTo(section);
+    test(
+      'WONEQR47-4c: applied, the day shows the override, not the series',
+      () {
+        final section = _calendarIn([
+          CalendarAppointment(
+            id: 'standup',
+            title: 'Standup (kept title)',
+            start: DateTime.utc(2026, 7, 6, 9),
+            end: DateTime.utc(2026, 7, 6, 9, 15),
+            recurrence: 'FREQ=WEEKLY;COUNT=4',
+          ),
+        ]);
+        final plan = WebworkICalImportPlan.compute(
+          import: _ical.decode(_ics('$series\r\n$override')),
+          target: section,
+        );
+        expect(plan.updated.map((a) => a.id), ['standup']);
+        expect(plan.added, hasLength(1));
+        expect(
+          plan.warningsByKind.keys,
+          contains(ICalendarWarningKind.detachedOccurrence),
+        );
+        plan.applyTo(section);
 
-      final stored = _calendars.appointmentsFromSection(section);
-      expect(stored, hasLength(2), reason: 'series + detached, nothing lost');
-      final index =
-          WebworkEventIndex.build(sections: [section]);
-      final onThirteenth = index.eventsOn(DateTime.utc(2026, 7, 13));
-      expect(onThirteenth.map((e) => e.payload.title), ['Standup (moved)']);
-      final onTwentieth = index.eventsOn(DateTime.utc(2026, 7, 20));
-      expect(onTwentieth.map((e) => e.payload.title), ['Standup']);
-    });
+        final stored = _calendars.appointmentsFromSection(section);
+        expect(stored, hasLength(2), reason: 'series + detached, nothing lost');
+        final index = WebworkEventIndex.build(sections: [section]);
+        final onThirteenth = index.eventsOn(DateTime.utc(2026, 7, 13));
+        expect(onThirteenth.map((e) => e.payload.title), ['Standup (moved)']);
+        final onTwentieth = index.eventsOn(DateTime.utc(2026, 7, 20));
+        expect(onTwentieth.map((e) => e.payload.title), ['Standup']);
+      },
+    );
 
     test('WONEQR47-4d: importing the same file twice adds nothing', () {
       final section = _calendarIn(const []);
       final decoded = _ical.decode(_ics('$series\r\n$override'));
-      WebworkICalImportPlan.compute(import: decoded, target: section)
-          .applyTo(section);
+      WebworkICalImportPlan.compute(
+        import: decoded,
+        target: section,
+      ).applyTo(section);
       final first = _calendars.appointmentsFromSection(section);
       WebworkICalImportPlan.compute(
         import: _ical.decode(_ics('$series\r\n$override')),
@@ -288,19 +317,24 @@ void main() {
       ]);
       final decoded = _ical.decode(_ics(override));
       expect(decoded.detachedOccurrences.single.seriesId, 'standup');
-      final plan =
-          WebworkICalImportPlan.compute(import: decoded, target: section);
+      final plan = WebworkICalImportPlan.compute(
+        import: decoded,
+        target: section,
+      );
       plan.applyTo(section);
       final stored = _calendars.appointmentsFromSection(section);
       final kept = stored.singleWhere((a) => a.id == 'standup');
       expect(kept.title, 'Standup');
       expect(kept.recurrence, 'FREQ=WEEKLY;COUNT=4');
       expect(kept.exceptions, [DateTime.utc(2026, 7, 13, 9)]);
-      expect(stored.where((a) => a.id != 'standup').single.title,
-          'Standup (moved)');
       expect(
-        plan.warnings
-            .where((w) => w.kind == ICalendarWarningKind.detachedOccurrence),
+        stored.where((a) => a.id != 'standup').single.title,
+        'Standup (moved)',
+      );
+      expect(
+        plan.warnings.where(
+          (w) => w.kind == ICalendarWarningKind.detachedOccurrence,
+        ),
         isNotEmpty,
       );
     });
@@ -309,19 +343,25 @@ void main() {
         'own and reported', () {
       final section = _calendarIn(const []);
       final plan = WebworkICalImportPlan.compute(
-          import: _ical.decode(_ics(override)), target: section);
+        import: _ical.decode(_ics(override)),
+        target: section,
+      );
       expect(plan.added.single.title, 'Standup (moved)');
       expect(
-        plan.warnings.where((w) =>
-            w.kind == ICalendarWarningKind.detachedOccurrence &&
-            w.message.contains('not in this calendar')),
+        plan.warnings.where(
+          (w) =>
+              w.kind == ICalendarWarningKind.detachedOccurrence &&
+              w.message.contains('not in this calendar'),
+        ),
         hasLength(1),
       );
     });
 
     test('WONEQR47-4g: an override in the other form than its series is '
         'skipped and reported', () {
-      final result = _ical.decode(_ics('BEGIN:VEVENT\r\n'
+      final result = _ical.decode(
+        _ics(
+          'BEGIN:VEVENT\r\n'
           'UID:days\r\n'
           'DTSTART;VALUE=DATE:20260706\r\n'
           'RRULE:FREQ=WEEKLY;COUNT=3\r\n'
@@ -332,7 +372,9 @@ void main() {
           'RECURRENCE-ID:20260713T000000Z\r\n'
           'DTSTART:20260713T100000Z\r\n'
           'SUMMARY:Timed override\r\n'
-          'END:VEVENT'));
+          'END:VEVENT',
+        ),
+      );
       expect(result.events.map((e) => e.appointment.id), ['days']);
       expect(result.events.single.appointment.exceptions, isEmpty);
       expect(
@@ -346,20 +388,6 @@ void main() {
   // (7) §8.3 — no TOC entries, no per-appointment categories
   // -------------------------------------------------------------------------
   group('WONEQR47-7 TOC and categories', () {
-    test('WONEQR47-7a: a calendar adds no TOC entry per appointment', () {
-      final section = _calendarIn([
-        for (var i = 0; i < 3; i++)
-          CalendarAppointment(
-            id: 'a$i',
-            title: 'Appointment $i',
-            start: DateTime.utc(2026, 7, 22 + i, 9),
-            end: DateTime.utc(2026, 7, 22 + i, 10),
-          ),
-      ]);
-      final toc = const WebworkTocVisitor().headlines(section.document!);
-      expect(toc.map((e) => e.headline), ['Root', 'Team']);
-    });
-
     test('WONEQR47-7b: categories on an appointment are refused', () {
       final bad = {
         'id': 'a',
@@ -474,36 +502,6 @@ void main() {
         hasLength(WebworkCalendarCodec.maxPrintedOccurrences),
       );
       expect(lines.last, '  … and 100 more occurrences');
-    });
-
-    test('WONEQR47-8e: print is headless — it names no device frame', () {
-      final section = _calendarIn([
-        CalendarAppointment(
-          id: 'a',
-          title: 'A',
-          start: DateTime.utc(2026, 7, 22, 9),
-          end: DateTime.utc(2026, 7, 22, 10),
-          createdIn: '-05:00',
-          recurrence: 'FREQ=DAILY;COUNT=2',
-          description: 'Line one\nLine two',
-        ),
-      ]);
-      final lines = _plain.emit(WebworkSerializeVisitor()
-          .serialize(section.document!, _idCal)
-          .blocks);
-      expect(lines, [
-        '# Team',
-        '- 2026-07-22 09:00–10:00 UTC · 2026-07-22 04:00–05:00 where created '
-            '(UTC-05:00) — A',
-        '  Line one',
-        '  Line two',
-        '  Repeats every day, 2 times',
-        '- 2026-07-23 09:00–10:00 UTC · 2026-07-23 04:00–05:00 where created '
-            '(UTC-05:00) — A',
-        '  Line one',
-        '  Line two',
-      ]);
-      expect(lines.join('\n'), isNot(contains('local')));
     });
   });
 }

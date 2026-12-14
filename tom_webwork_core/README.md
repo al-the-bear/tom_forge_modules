@@ -14,6 +14,15 @@ document format ("second brain") — with **dual serialization** over one model:
   sections (KDBX-only; stripped with a listed warning when exporting to a
   plaintext bundle), and per-file keys via `TomKdbxKeyProvider`.
 
+**This package is W1 of the Webwork modules: the document model.** Reading
+and export — the search index, the table of contents, the serialize visitor
+with its emitters, the AI context — are W2, `tom_webwork_export`; the script
+DOM and the D35 agent document tools are W4, `tom_webwork_scripts`; the
+section frame and the editors W5, `tom_webwork_documents`. The structural
+operations (W3) are still here. What a section type contributes to a reading
+stays in W1: its projection into blocks, the block set and the plain-text
+emitter. W1 depends on none of the others.
+
 **Merging is one contract, not one per format.** `webworkMergeDocuments` (D1 §8.3) is
 the only document merge: both serializations read into the shared model,
 classify per section UUID against the common ancestor, and write the result
@@ -339,7 +348,7 @@ write — a section that would make the sheet embed itself;
 `WebworkSheet.heightOf` is D7 §6's row height: the override, else 4× base for
 a row holding a section cell, else base.
 
-`webworkSpliceScript` is D33 §6.3: a script's source with the script sections
+`webworkSpliceScript` (in `tom_webwork_scripts`, W4) is D33 §6.3: a script's source with the script sections
 extracted out of it put back in place, and a line map from every spliced line
 to the section it was written in. Extraction therefore does not change what a
 script does. It splices to the depth a frame draws (D5 §6): the sections a
@@ -518,271 +527,6 @@ where the issue's `updated_at` could not. The tag and the cached thread live
 per section, apart from the merge ancestor, and are dropped by the store's own
 comment writes; a thread past one page is not tagged.
 
-## Serialize / flatten (D5 §7–§8)
-
-`WebworkSerializeVisitor` is the **one** thing in Webwork that turns a section
-subtree into a single formatted stream. Copy-with-formatting, print, PDF/HTML
-export and the D23 office backends all consume it; none of them walks the tree
-itself, because none of them is handed a tree — they are handed the visitor's
-sealed block list, and the plain-text (Markdown-structured) and HTML flavors are
-**emitters over that list**, not second walks.
-
-The visitor owns the traversal, the §6 heading/indent rebasing, the §8 tree cut
-(subtree vs this-page) and the assembly. It owns **no per-type formatting at
-all**: how a todo line, a sheet row or a fenced script region looks belongs to
-the type, next to the type, bound through a registry that is total over the
-section types. So adding a section type adds a projection beside that type and
-changes nothing here — and print output cannot drift from clipboard output,
-because there is only one rendering of each.
-
-That negative claim is enforced rather than documented:
-`test/woneprpb7_serialize_visitor_test.dart` asserts line-for-line equality
-against each type's own projection, substitutes a sentinel projection to prove
-there is no second path, and guards the visitor's **source text** against any
-mention of `WebworkSectionType` — so a `switch (section.type)` fails the suite.
-
-**The IR carries inline runs, not just block structure.** §7 says "text → rich
-text verbatim"; it was verbatim in structure only, because the projection
-concatenated each block's delta runs into one string and the formatting was gone
-before the IR existed. `WebworkInlineSpan` carries the D6 §2.3 attribute set —
-closed by seam S20, with unknown attributes preserved verbatim — and one nesting
-order serves both flavors, so the HTML and the Markdown cannot disagree about
-which mark wraps which. Code is innermost and nothing goes inside it; underline
-and colours have no CommonMark spelling, so the plain flavor renders their text
-unmarked rather than emitting HTML into the flavor whose purpose is not to be
-HTML.
-
-The reason this cost the other eight content types nothing is one property:
-**`text` is still the plain concatenation and `spans` defaults to empty.** A
-projection that hands over a string gets one unstyled run, and the §5.2
-extractors, the D11 quote projection and the woneprpb7 equality assertions see
-exactly what they always saw.
-
-**Adjacent identical runs merge in one place** (seam S20).
-`webworkMergeAdjacentRuns` is the one merge: the projection uses it for its
-spans (`webworkMergeSpans`), and the write path uses it for the stored delta
-(`webworkNormalizeDelta`, via `webworkNormalizeTextBlocks`, which the editor
-package's codec applies to every body it writes). The stored form compares a
-run's attributes whole, unknown ones included, so normalizing never loses or
-invents one; a non-text insert is kept and never merged across.
-
-**An embed has no children** (D6 §3.1). Nesting comes from the referenced
-section's own content: the projection does not walk nodes stored under a
-`webwork_embed` block, `webworkBodyRefs` does not read them, and
-`webworkNormalizeTextBlocks` drops them on write. A `ref` that is missing or
-not a §4.1 reference projects as a marker naming what was stored
-(`webworkEmbedRef`, `webworkInvalidEmbedLabel`) — never an exception.
-
-**An embed contributes its headline only** to the D6 §5 plain-text projection
-and to search: `plainTextLines` / `textLines` take a `resolve` callback, and an
-embed whose reference resolves contributes the section's headline as one line.
-The search extractor resolves through the section's own document, so a body is
-found under its own section and not a second time under every host. The §7
-visitor still expands an embed in place for print, export and the clipboard.
-The TOC is section headlines only; heading blocks in a body never reach it.
-
-**Deleting an embed deletes its slot** (D6 §3.3). `webworkWriteTextBody` writes
-a text body and, in the same undo group, removes one `embedded` child slot per
-`webwork_embed` block the write took out — only the reference; the section
-stays. It is the editor package's write path.
-
-**Where an embedded section expands is the D5 §1.1 placement rule**, and the
-visitor takes it from `webworkUnplacedEmbeds` — the function the frame asks —
-so a print and the page put each embed in one place. A body that marks the
-place of a reference projects an unexpanded `WebworkEmbedBlock` there and the
-visitor expands it there: a text body at its `webwork_embed` block; a sheet at
-its **section cell**, in the one form a table allows — the cell shows the
-reference label, `↳` and a space, and the section's headline (the reference as written when
-it does not resolve), and the section follows **immediately after the table**,
-before anything else of the host, in row-major cell order (D7 §7); a script at
-its `// webwork:embed` **marker**, which splits the fence — the code before is
-one region, the section stands where the line stood, the code after is the next
-region (D33 §7); a region a first- or last-line marker leaves empty is not
-emitted, and the marker's indentation is code, not list depth. Only the slots no
-body places — all of a checklist's, a calendar's, a container's or a board's —
-expand after the body, in slot order, less any the body drew as a placeholder:
-a script's marker with no slot is the D5 §3.3 placeholder at its line and is
-never resolved (the slot is the authority), and its slot with no marker is the
-placeholder after the source (`webworkScriptUnmatchedMarkerLabel`,
-`webworkScriptUnmarkedSlotLabel`, the sentences the script body draws). The
-emitters change nothing for any of this: the stream already carries two code
-regions and an embed between them. Cycles, the depth-8 limit, a withheld
-document and an unresolved reference are decided in the one `_expand`, so a
-section cell's cycle is the same `[cycle: …]` marker a text embed's is.
-
-A **table** carries runs per cell on the same terms. `WebworkTableBlock(rows)`
-takes a grid of strings and stays `const`, which is what the sheet and dataset
-projections build — their cells are values. `WebworkTableBlock.rich(cells)`
-takes a grid of runs, which is what a D6 §2.2 `table` block projects to, so a
-bold word or a link in a cell reaches both flavors. `rows` is always the words
-and `runsAt(row, column)` always the runs, one unstyled run for a plain cell.
-
-A Markdown table row is one line and a `|` ends a cell, so the plain-text flavor
-makes every cell safe to sit in one, whichever projection built the table
-(`WebworkPlainTextEmitter` escapes each cell privately): a pipe is written `\|`, including inside
-a code span or a link target, and a line break becomes a space. The HTML flavor
-renders the pipe as it is and the break as `<br>`.
-
-**A cross-document reference resolves through a port, not a map.** §7 requires
-the visitor to be pure and synchronous *and* calls for lazy ref resolution;
-those fit together only if loading happens outside the walk. The map that used
-to carry it asked the caller for the transitive closure of the ref graph before
-the walk that computes it — a question nobody can answer, whose wrong answer
-produced a rendering that looked finished with a marker where content should
-have been. `WebworkDocumentResolver` asks one synchronous question instead, and
-the run **reports what it reached for** (`unloadedDocuments`), so a caller
-converges on the closure by rendering, loading what was named, and rendering
-again — no second walk. "Not loaded" and "not there" stay distinct: the first is
-fixable by loading something and is recorded, the second is a broken reference
-that stays broken and is not, because retrying it would loop forever.
-
-**The port is base-aware.** A reference records its document relative to the
-document that holds it (`../handbook.webwork#<uuid>`, format spec §4.1), and a
-resolver keys documents by the locator each is loaded under — so a locator as
-written is not a key. The port answers both directions (`documentAt` for a key,
-`locatorOf` for the base), and every walk resolves through
-`WebworkDocument.resolveRef`, which joins the reference to its **holder's**
-locator with `webworkAbsoluteLocator` (`resolver.documentFrom(holder, …)`). As
-a walk crosses into another document the holder changes with it: the serialize
-visitor, the TOC, the script splice and a cross-document sheet's formulas all
-read a referenced section's own references from that section's document, so a
-nested `#<uuid>` and `appendix/x.webwork` mean what they mean *there*. The
-locator recorded in `unloadedDocuments` is the joined one — exactly what the
-next pass will look up. A holder the resolver cannot place has no base, and its
-locators are taken as written.
-
-**A reference stays on one storage backend** (D3 §2.2). A locator's backend is
-its scheme — `github`, `mem`, or the local filesystem for a path
-(`webworkLocatorBackend`) — and a reference whose locator, joined to its
-holder's, names another backend than the holder's
-(`webworkCrossBackendReference`) is refused at every authoring path
-(`webworkCheckReferenceBackend`: insert-reference, the section picker, a
-script's DOM insert, whose sinks carry the run's document locator) and never
-resolves on load, whatever is open. Another GitHub repository is the same
-backend. `WebworkReferenceResolution.unresolvedFrom` says why any reference
-does not resolve — `crossBackend`, `notLoaded`, `missingSection` or
-`unreadablePart` (the section is bound to a part that could not be read,
-D33 §2.5, with the `WebworkPartLoadError` attached) — and is what the
-serialize visitor's markers and warnings, and the shell's frame and Explorer,
-render from. A crossing is not reported in `unloadedDocuments`:
-loading cannot resolve it.
-
-**Totality is not enough on its own**, which is the one thing that registry
-taught. The `dataset` entry was registered, total and returned an empty block
-list, so the assertion passed while a dataset section printed as nothing — the
-exact silent outcome totality exists to prevent, with the guard satisfied. A
-projection that has something to report now has somewhere to report it:
-`WebworkProjectionContext` carries a `warn` sink wired to the same `warnings`
-list the visitor's own exclusions use, so a §8 flow has one list to surface. It
-defaults to a const no-op rather than being nullable, for the reason
-`TomNullDiagnostics` does.
-
-The dataset projection is what that sink is for, and the line it reports across
-is **stored vs computed** — D25 §3.1's own line, not a wave boundary. A body
-carrying `records` holds its whole table in the section and prints without an
-index; `formula`/`rollup` columns are **omitted and named in a warning** rather
-than shown blank, because a declared column with empty cells reads as "no
-values", which is false; and a §2.3 section-backed dataset renders a marker,
-because an empty table would assert "no rows" about a dataset that has them.
-
-A record's id is a UUID (D25 §2.2): a row without one is refused by the reader
-into `refusedRecords`, left out of the table with a warning, and preserved in
-the body on save. `WebworkDocument.resolveRecordRef` resolves a `#<uuid>`
-naming a stored record to a `WebworkRecordRef` — the dataset section and the
-record — beside `resolveRef`, which stays the section path every walk takes and
-answers null for a record id. Saved view descriptors read as
-`WebworkDatasetView` (`id, name, renderer, filter, sort, groupBy`, unknown keys
-kept in `extra`); wave 1 reads and writes them and does nothing else with one.
-The codec writes a dataset body in D25 §10.2's order — schema in listed order
-with each definition's keys in `WebworkDatasetProperty.keyOrder`, records and
-views **by `id`** — through the same ordering functions the models' `toMap`
-use, so the two cannot write different bytes for one body.
-
-The §5.2 **search extractors** carry the same totality guard for the same
-reason. D2 §5.2's table predated D25 and D33, so `dataset` and `script` were
-absent from the map and indexed as the empty string — indistinguishable from a
-body with no text. Contributing nothing stays a legitimate answer (`container`,
-`password`); it is now spelled `_extractNone` rather than omitted. The D2 §4.1
-**anchor** path gained the dataset too: a record's id is minted in the one UUID
-space (D25 §2.2), so a D11 annotation quotes `#<section>!<record>` exactly as it
-quotes a checklist row — through the same codec the §7 table uses, so a quote
-and a printed row show the same cells in the same order.
-
-The map has **one consumer**, `WebworkSearch`, which runs it twice — once on
-the bulk index and again on every §8.2 `contentChanged` event, so an extractor
-registered for one path only would leave a typing user unable to find what
-they just wrote. It spreads the defaults before any caller-supplied overrides,
-so a partial override map narrows nothing.
-
-**What a model is given is not this map.** `WebworkAiContextAssembler` (D13 §3)
-holds no walk and no per-type table: its text is the D5 §7 rendering, through
-`webworkRenderContext`, the third entrance to the one walk beside
-`webworkRenderPrint` and `webworkRenderClipboard`. So a model is told what a
-reader is shown — a sheet's computed values rather than its formula sources, a
-task's status, priority and due date rather than its bare title, a script as a
-fenced region — where search indexes what a search is for. The assembler adds
-what only a context needs: a budget, under which whole sections are dropped
-from the end of the walk and named, and the D13 §4 check that a password
-section's page is its title and nothing else — a check that runs in every
-build over every page, including pages reached through a `$ref` into another
-document (each page carries the section it renders), and throws
-`WebworkAiPasswordContextError`, never an `assert` a release build would
-strip. A reference that does not resolve, and a cycle, are marker
-lines: a model is told that something is not there. The `context` target
-differs from the others in one place only — a password section reached by the
-walk contributes its title, which D13 §4 permits, where print and copy leave it
-out.
-
-**A document that opted out of AI contributes nothing** (D13 §4.2 rule 2,
-§5.5). `WebworkWithholdingResolver` wraps any resolver and withholds the
-documents its `admits` predicate refuses; to a projection or a formula such a
-document is simply not loaded, and the visitor renders a reference into it as
-nothing at all — no page, no marker — listing the section it left out in
-`excludedSectionIds`. Every other resolver withholds nothing, so print and copy
-keep their markers. The assembler reports both kinds of absence in
-`WebworkAiContextMetadata`: `elidedSectionIds` (dropped for the budget) and
-`excludedSectionIds` (withheld), and a focus whose own document is withheld
-assembles to no text with the focus excluded. `webworkAiRequest` — the one
-place an integration point builds a request — puts the assembled text in the
-model's system channel and `webworkAiElisionNote` after it, the one sentence
-that tells the model what the context leaves out, by section id only, since an
-excluded section's headline is content too. The metadata also lists
-`includedSectionIds`, the sections whose pages the text carries, and the
-request summarises all of it for the trail as `tom_llm`'s
-`LlmContextSummary`: the ids included, counts of what was elided and excluded,
-the length — never the text.
-
-**The provider port is `tom_llm`'s.** A provider is an `LlmProvider`, a
-request an `LlmRequest`, and a run a stream of the `LlmEvent` union — the same
-contract the brain's providers and the Agent SDK provider in
-`tom_core_agentic` implement, so Webwork declares no provider interface of its
-own. What Webwork adds is what a request is *for*: `WebworkAiTask`, which
-`webworkAiRequest` carries as the request's purpose (the prompt's role), so the
-provider and the session registry route on it without naming Webwork. The
-instruction is the user channel; the model and session the request names are
-its options; a request that draws on an encrypted document keeps its trail in
-memory. `AgentToolBinding` is an `LlmToolBinding` — the declarations
-and the call a tool-capable provider relays — and `WebworkBundleTrailMedium` and
-`webworkTrailLog` give `tom_llm`'s trail file writer Webwork's storage
-medium and its D3 §7 log.
-
-The run events, the sessions, the trails, the trail view's fold and the trail
-files are `tom_llm`'s too, documented in its README: `LlmTrails` keeps
-every session's records on the main isolate, `llmSessionFor` puts the agent
-run in `chat` and every other purpose in `default`, `LlmSessionRegistry` holds
-the sessions a user makes (stored under the device key `aiSessions`),
-`llmTrailEntries` folds records into what the trail view shows, and
-`LlmTrailFileWriter` keeps one `live-trail.<session>.md` per session in the VS
-Code extension's format, with a quest session's history entries in its quest
-folder. Every completed run carries the `LlmCallReport` it is attributed by,
-kept from the run's own events by an `LlmRunAccount`.
-
-This is also why the **sheet model and the formula engine live here** rather
-than in `tom_webwork_spreadsheets`: §7 requires a sheet to project computed
-values, not formulas, and the visitor runs headless in export backends, print
-jobs and D35 agent tools, none of which can reach an evaluator parked behind a
-Flutter widget package.
-
 ## Which section types have an anchorable unit (D2 §4.1)
 
 `webworkSectionHasBlock` is the predicate an editor asks before reporting a
@@ -813,8 +557,8 @@ agrees with the breadcrumb.
 Where ancestry matters, a place in the tree is a `WebworkTreePath`: a start
 section and the `(parent, index)` hops below it (D2 §2.2). A path names
 **slots**, not sections, so a section held by two parents — or by one parent
-twice — has a path per slot. The TOC gives each entry one
-(`WebworkTocEntry.path`), and `WebworkCategoryResolver.effectiveForPath`
+twice — has a path per slot. The TOC (`tom_webwork_export`) gives each entry
+one (`WebworkTocEntry.path`), and `WebworkCategoryResolver.effectiveForPath`
 resolves effective categories along one, refusing a hop that names no slot or
 does not start where the path is with an `ArgumentError`.
 
@@ -880,7 +624,8 @@ to. Past the bound the oldest entry is dropped silently, because every
 further write drops another and a notice would be permanently on.
 
 **A script creates no password section.** Wave 1 ships the password type
-read-only (D10, woneqrc14 amendment), so the DOM's `createSection` refuses
+read-only (D10, woneqrc14 amendment), so the DOM's `createSection` (in
+`tom_webwork_scripts`) refuses
 `type: password` with a `WebworkDomException` in every document and under every
 profile, before a command exists — the worker's replica and the owner's
 document never hold it. Core's own `WebworkDocument.createSection` is not
@@ -965,7 +710,7 @@ encrypted form). The encrypted container keeps each bucket's newest
 `tomHistoryDepth` versions, recycled buckets included.
 
 `tool/check_package_seams.dart` is the command that runs the audit; it reports
-**forty-three** boundaries. Webwork's packages live in two repositories — the
+**forty-four** boundaries. Webwork's packages live in two repositories — the
 libraries here, in `tom_forge_modules`, beside Forge's, and the applications
 and their tooling in `app_webwork` — and the audit reads both: its root is
 this repository, its packages are the `tom_webwork_*` ones here and in the
@@ -1104,7 +849,7 @@ README's packages table to the package directories
 (`_agent_guidelines/readme_claims.md`).
 
 ```bash
-dart run tool/check_package_seams.dart           # the forty-three boundaries
+dart run tool/check_package_seams.dart           # the forty-four boundaries
 dart run tom_build_kit:buildkit -p . :unreferenced   # every export has a consumer
 ```
 
@@ -1117,7 +862,8 @@ subsystem over. §7 ends with "backends MUST NOT re-implement the walk", and
 until `woneprpc20` that sentence was enforced only *inside* the visitor's own
 file — which kept the visitor honest and said nothing about the four backends
 `WebworkSerializeTarget` enumerates. The rule is now that no `lib/` file outside
-`lib/src/serialize/` may **name** `WebworkSerializeVisitor`: not merely
+`tom_webwork_export/lib/src/serialize/` (W2) may **name**
+`WebworkSerializeVisitor`: not merely
 construct one, because a backend holding the walker is one edit away from a
 second walk with a second profile, and two profiles is how print output comes
 to differ from copy-paste output. The emitters are pointedly *not* banned —
@@ -1254,36 +1000,7 @@ edits, undo and merge are one path. It is the third instance of the D2 §6a
 index contract: an entry is one edge, and `query` filters edges by their
 source section's type and categories.
 
-## Decks (D22 §3, §8.1)
-
-`webworkSlideList` builds the slide-list IR — the `(sectionUuid, slideIndex)`
-sequence a presentation view and every exporter consume. It is a filter over
-the serialize visitor's own page stream, not a walk of its own: the root's own
-page is slide 0, child sections follow depth-first, an embedded section stays
-inside its host's slide. Under `filter: slides` only sections marked
-`presentation.slide: true` become slides. A broken ordinary reference keeps its
-slot as a placeholder under `all` and is skipped with a warning under
-`slides`. A password section is never a slide, and a password **root** is an
-empty deck — stricter than print, which shows its Title.
-
-`webworkRenderPresentation` is the D5 §8 presentation profile over that IR: a
-self-contained HTML deck, one `<section>` per slide and one slide per printed
-page in the 16:9 or 4:3 box, speaker notes never on the face. It takes the IR
-and no document, so an exporter cannot walk the tree. A `#RRGGBB` background is
-drawn; a template id or an asset id travels as `data-background`.
-
-## Later-wave backends (D5 S21/S22)
-
-The page stream is a published IR. `webworkRenderBackendStream` returns the
-`WebworkSerializedStream` for a `WebworkBackendTarget` — `office` (D23) or
-`htmlSite` (D29) — under the same visitor, projections and password exclusion
-as every other entrance, so a backend this build does not have consumes the
-page IR (and the slide-list IR through `webworkSlideList`) without naming the
-visitor (S10). `WebworkExportBackendAvailability` is the S22 report a caller
-decides link-vs-warning from: total over its target enum, each line available
-or unavailable with a reason. `forPrint` reports the §8 destinations from what
-the host can do, and the shell's print flow reads it; `forBackends` reports the
-office and site writers, which wave 1 does not have.
+## Boards and the todo status set (D8, D19)
 
 The board grammar carries D19's two positions: `tag` as the last `match:`
 facet (an item facet over the todo's `tags`) and the `milestone: { target }`
@@ -1310,23 +1027,6 @@ fields (`repeat`, `next_repeat`, `repeat_count`) with the rest of the shared
 model; nothing in Webwork computes the next repetition. The workspace script `_bin/check_todo_model.py` holds both
 enums and the field names to `_ai/schemas/yaml/todo.schema.json`, which this
 package may not read.
-
-## The table of contents (D2 §6)
-
-`WebworkTocVisitor` walks the rendered tree depth-first, pre-order, following
-child slots in list order and driving a pluggable `WebworkTocGenerator`; each
-call is handed a `WebworkTocPlace` — depth, `WebworkTreePath`, the rebased
-heading and whether the slot is `embedded`. Every entry's heading comes from
-`WebworkRebasedHeading` (below), so the TOC and print name the same level and
-clamp at the same place. An **embedded** slot is part of its host's page: it
-carries its body and its own embeds, not its child sections, so below an
-embedded slot the walk follows embedded slots only — what the serialize visitor
-and the embed frame draw. A reference resolves in the document that holds it,
-so the children of a section reached through an external reference resolve in
-that section's own document. `WebworkTocGeneratorKind` declares the generators
-the roaming `tocGenerators` preference can name — `headlines` (shipped),
-`figures` and `citations` (declared, deferred) — and `generate` runs the
-shipped ones over one walk.
 
 ## Where a heading lands, and where an indent does (D5 §6)
 
@@ -1679,7 +1379,7 @@ rule.
   **on render** (the projection sanitizes again and warns on the stream when
   that removed anything). `WebworkWebEmbedBlock` has a private constructor;
   `WebworkWebEmbedBlock.sanitize` is the only way to make one.
-- **Per target.** The visitor decides once, through
+- **Per target.** The visitor (in `tom_webwork_export`, W2) decides once, through
   `WebworkSerializeTarget.rendersLiveEmbeds`: print, presentation and
   htmlSite keep the sanitized embed (a `<figure class="webwork-web-embed">`
   in the HTML flavor); clipboard, office and the model context get its
@@ -2439,7 +2139,8 @@ sections:
   does; the shell owns one and feeds it its open documents.
 - **Scripts.** A script's `formula.sheet(ref)` resolves through a
   `FormulaNamespace` whose references are `WebworkSheetReferences` over the
-  run's document and the run's resolver (`WebworkDom.resolver`: the document
+  run's document and the run's resolver (`WebworkDom.resolver`, in
+  `tom_webwork_scripts`: the document
   under its own locator plus what the owner lends). A document the resolver does
   not hold is `#REF!` throughout — inside a worker that is every other open
   document, since the owner lends none across the isolate.
@@ -2474,314 +2175,6 @@ gesture was made in, so a reading document gains no entry of its own.
 shell's `runWebworkSheetShift` puts all three into one Undo. Sheets that are
 not loaded are not rewritten — the documented D7 §6 limitation.
 
-## The scripting DOM's typed content views
-
-`WebworkDom` gives a script the structural handles — document, section, child
-list, child slot. The D32 §2.4 **content views** give it the body: one per
-section type, reached as `section.view`.
-
-A view is a *typed projection of the same `content` map*, not a second model. It
-parses through the type's registered codec and every write re-serializes through
-that same codec and lands as one `updateContent` — the command the structural
-DOM already has. No view adds a command kind, reaches a store, or touches a
-section field, so seam S27 holds by construction rather than by review. The
-inverse of any view operation is the previous body, which the mutation API
-already computes, so a script's tenth todo tick reverses exactly like its first.
-
-The dispatch is **total over `WebworkSectionType.values`** and asserted on every
-run, for the reason the §5.2 search extractors and the §7 print projections are:
-a type absent from the table answers with *nothing*, which reads exactly like a
-body that has nothing in it.
-
-Three of the surfaces are deliberately narrower than D32 §2.4's table, and each
-says why at its declaration:
-
-- **`WebworkTextContentView` carries no `EditorState`.** §2.5 specifies one;
-  `appflowy_editor` is Flutter-only and a run executes in a plain-Dart worker
-  isolate, so there is no arrangement in which a script holds a live editor.
-  What it gets instead is the stored block list — `serialized`, `lines`, `text`
-  and `blocks` for reading; `appendParagraph`, `insertBlock`, `setBlockText`,
-  `removeBlock` and `embedSection` for writing. `setBlockText` is there because
-  a block id is the D2 §4.1 annotation anchor: retexting a paragraph by
-  removing and re-inserting it mints a new id and orphans every comment on it,
-  silently.
-
-  Reads go through **one walk of the body** — `WebworkRichTextCodec.project` —
-  with two emitters over its IR: the reader's (`plainTextLines`, keeping `#`
-  and `**`, which print and export render from) and the words'
-  (`textLines`, which the D2 §5.2 index and a script read). There were three
-  hand-written flatteners before this and they disagreed; the search one joined
-  delta *runs* with a space, so the two runs of one sentence were indexed with a
-  double space inside.
-  `text` is the section's **own** words — an embed block has none, which is
-  also how the index counts them. `expandedLines` / `expandedText` are the
-  section as a reader sees it, embeds expanded in place, read through
-  `webworkRenderText` (a fourth §8 entry point, so the DOM never walks); a
-  reference that cannot be expanded is a marker line naming it, not a gap.
-- **`WebworkSheetContentView`'s row and column members are one command each.**
-  `insertRow`/`deleteRow`/`insertColumn`/`deleteColumn` emit a single
-  `restructureSheet` command, whose replay runs `webworkRestructureSheet` — the
-  whole D7 §6 rewrite of the run's document — on the replica and on the owner
-  alike. What a run cannot reach (sheets in other open documents, the
-  annotation anchors) it reports in `WebworkScriptResult.sheetShifts`, for the
-  owner to follow inside the same Undo.
-- **`WebworkPasswordContentView` reports names, never values** — and inside a
-  run reports none, because the snapshot withholds a password body entirely.
-  Its `plainText` is the Title (D32 §2.4). The section handle's own `content`
-  and `rawSection` withhold the body too, on every DOM, scoped or not, so a
-  host-side DOM over a loaded document shows no more than a run does.
-- **`WebworkTextContentView.insertBlock` takes only the closed D6 §2.2 set**
-  (S20). A name outside `WebworkBlockType`, or a block D6 reserves for a later
-  wave, is refused and the run fails.
-
-The family is named `Webwork<Type>ContentView` because the short form is the
-natural name for a *widget* and the content-type packages own that space.
-
-## The scripting DOM's structural surface (D32 §2.1–§2.3)
-
-**`WebworkDom` is the entry point.** `currentDocument` is the document the DOM
-was built over; `documents`, `document(locator, {openIfNeeded})` and `parseRef`
-reach past it. Everything past it is **lent by the DOM's owner** through a
-`WebworkDomContext` — where the document is open, which others are, a route to
-an open one (`documentAt`), an opener for one that is not (`open`), a save, and
-the resolved `allowSave`. Every member defaults to "this owner lends nothing",
-and the refusals are deliberate rather than nulls: a document the owner lists
-as open and lends no route to, or an `openIfNeeded` with no opener bound, is a
-`WebworkDomException`, because null means "does not resolve" and nobody checked
-that. A script run's context lends no other document at all (the owner is
-across the isolate boundary and the DOM is synchronous), so a run reaches its
-own document only.
-
-**`save()` goes through the owner.** `WebworkDocumentHandle.save()` refuses
-unless the context says `allowSave` *and* a save is bound, and otherwise calls
-the owner's save with the document's locator. Inside a run that save is a
-`WebworkDomCommandKind.save` command: not a mutation (its replay is a no-op, no
-sink counts it against the budget), recorded by the owner's
-`WebworkLocalDomSink.saveRequested`, and performed by the host **after** the
-run has kept its writes. The scope-bound proxy's sink refuses it outright.
-
-**A section handle is an address.** It holds the document, the section id and
-the `path` (a `WebworkTreePath`) it was reached by, and resolves the section on
-every access — so it is live, it caches nothing, and once the section is
-deleted every accessor, read or write, throws `StateError`; an undo that
-restores the section makes the handle good again. `parent`, `path` and
-`effectiveCategories` belong to the handle, not the section: a section held by
-two parents answers `effectiveCategories` per path, through
-`WebworkCategoryResolver.effectiveForPath`. `section(uuid)`, `sections` and
-`find` hand out handles on the **primary path** — the first one a depth-first,
-pre-order walk from the root reaches, the choice D2 §5.1 makes. `contentAs<T>()`
-is the typed view as `T`, or an `ArgumentError`.
-
-**`find(match, {sort})` is in D8 §5.3 order.** No sort is source order — tree
-order, orphans after by id. `sort` is a list of §5.3 keys applied in turn, with
-unset last whatever the direction and ties by UUID ascending; `due` and
-`priority` are item facets and are unset on a section, exactly as on a board's
-section cards. The sorter is the S6 `TomPropertySorter`, not a second one.
-
-**A category list is validated where every write passes**
-(`webworkApplyDomCommand`): `setCategories` and `createSection` refuse an entry
-whose name breaks D2 §3.2 (`webworkValidateCategoryEntry`), on the worker's
-replica at the script's call and again on the owner.
-
-**A failed run leaves the document as it found it, `dirty` included.**
-`WebworkDocument.runGroupAsync` counts the writes its own context made; when
-the rollback finds that every write the document saw while the group was open
-was the group's, it restores `dirty` and `unsavedSectionIds`, so a failed or
-cancelled run on a clean document is clean again and serializes byte-identically.
-When something else wrote meanwhile the flag stays as the rollback set it.
-
-**`WebworkScriptContext`** is D32 §4.2's `ScriptContext`: the run's DOM, the
-invoking section, the sheet a sheet-scoped run is bound to (`currentSheet`),
-the arguments, the profile and the resolved permissions. The worker builds it
-per run; the interpreter binds `document`, `dom`, `section`, `currentSheet` and
-`args` to it.
-
-## The D35 agent tool registry
-
-`lib/src/agents/` holds the D35 §3 surface: the error set, the argument schema,
-a tool, the **closed registry of ten** (four read, six write), and the context a
-call runs against. It is here and not in `tom_webwork_ai` because none of it is
-a network surface — it is logic over D2 and D32 (D35 §1.3, seam S26).
-
-Three properties carry the design.
-
-**One registry, several presentations.** A presentation renders the registry; it
-never extends it (§7.1). Two exist: the script-facing bridge corpus
-`tom_webwork_scripts` registers under `agentsApi`, and the agent-facing one §7
-describes. Both call the same `AgentTool<WebworkAgentToolContext>` objects with the same
-`WebworkAgentToolContext` shape, which is what makes "not two definitions"
-structural. The registry is **closed by type**: `AgentToolRegistry<WebworkAgentToolContext>` has
-no public constructor, so the only values are `webworkAgentTools` and the
-subsets `where` filters out of it, and a presentation cannot be handed a tool
-the closed set does not hold.
-
-**The recursion guard is derived, not listed.** §2 forbids a script from
-reaching the execution half of the surface, because a script that could call
-`webwork_run_script` would make the agent → script → agent call graph unbounded.
-That is expressed once, as `needsExecution` on a tool, and consumed once,
-as `webworkScriptAgentTools` — the registry filtered by it. An eleventh tool
-that runs a program is excluded from scripts by the declaration §5 already
-requires it to carry, and seam **D35-2** fails the build if a presentation
-reaches for the unfiltered set instead. Authoring stays offered: creating a
-`script` section is not running one, which is §3.4's whole point.
-
-**A tool is not a second write path.** Every write goes through the DOM (seam
-S8). In a worker isolate that is not a preference — the model there is a
-replica, and a write that bypassed the sink would change it and never reach the
-document the user is editing. The raw document is held privately and surfaces
-only as the two *read* walks the read tools reuse rather than reimplement: the
-D2 §5 index and the D2 §6 table of contents (seams S9, S10). The index is
-rebuilt per query, because a call may follow a write the same run made and an
-index built once would answer about the document as it was when the run started.
-
-**Every tool reads and writes through the D35 §4 scope-bound proxy**
-(`WebworkScopedDom`, seam S31), and `WebworkAgentDocument.dom` is typed as it,
-so an ordinary handle cannot be passed by mistake. A password section is
-structurally absent from it — not enumerated, not addressable (answered exactly
-as an unknown id), never found, not counted, not in the table of contents — and
-a parent's child slot holding one is `isOpaque`: it keeps its index, because
-child-slot operations are index-based, and carries nothing else. The proxy asks
-the one S9 predicate and holds no type test of its own. Its writes go through
-`WebworkScopedDomSink`, which refuses a command naming an absent section as an
-unknown id and one whose effect reaches an absent section — deleting, moving or
-unlinking a subtree that holds one — as a `WebworkDomVisibilityException`, which
-a tool reports as `E_SUBTREE_NOT_FULLY_VISIBLE` and which never says why. The
-user's own handle (`WebworkDom`) is untouched.
-
-**Every call carries a D35 §5.1 invocation record** (`AgentInvocation`),
-which the context takes as a required argument and reads its two grants from —
-the D31 §2.1 `scope` and `allowScriptExecution` — so neither can be set any
-other way. The record is immutable, and its `origin` is a closed enum whose one
-value is `local-agent`. The scope is a `AgentScope {allowedIds?,
-allowedTypes, allowWrite}`, immutable, with `password` inexpressible in it;
-unless the minting action passes one, it is `agentTools.defaultScope`'s write
-and type grants with any id (`webworkDefaultScopeOf`).
-
-**One guard, five gates, one order** (D31 §2.2). `agentGuard(scope, target,
-write:)` answers the gate that refuses a target, or null: **1** structural
-password exclusion — asked of the proxy's own predicate, before any grant, so a
-password section is refused under every scope, one naming its id included; **2**
-the write gate; **3** the type gate; **4** the id gate; otherwise allow. Every
-target every tool names passes it through `WebworkAgentToolContext.admit`, reads
-and writes alike, and whether a target is written is the tool's `isWrite`
-declaration, carried with the call — so a write is no longer refused as
-read-only before anyone has asked whether its target is a password section. A
-section being created is a target too (gate 4 admits it through its parent); a
-move guards the section and both child lists. Gate 1 answers `E_NOT_FOUND`
-exactly as an unknown id does, gate 2 `E_READ_ONLY`, gates 3 and 4
-`E_OUT_OF_SCOPE` with a message naming the gate and never the type. The reads
-that enumerate — `webwork_find_sections`, `webwork_get_toc` — leave out what
-the guard refuses (`shows`). A script run reaches the whole proxy, so
-`webwork_run_script` and a create with `run: true` are admitted only under a
-scope that covers every type and any id, refused at gate 3 or 4 otherwise,
-before consent is asked. The audit entry's `gate` names the refusing gate (1–4)
-beside the reason (`password-excluded`, `read-only`, `type-out-of-scope`,
-`id-out-of-scope`).
-
-**Each write call is one D2 group** (D35 §3.1 step 4): `WebworkAgentDocument.runCallGroup`
-wraps the call's writes, so a call is one Undo outside a run and one step of
-the run's group inside one, and a call whose step fails rolls back what it had
-written. `E_TRANSACTION_FAILED` names that step — one past the mutations the
-call applied, on the handle's meter — in the message and as `step`. A document
-over a replica (`replica: true`, a script's agents corpus in the worker) opens
-no group: its writes are forwarded as they are made, and the run's group on
-the owner is what rolls them back. `AgentInvocation.mint` cannot grant script execution;
-`withScriptExecution` grants it only when handed the §5.4 residual-risk
-statement verbatim, as proof it was shown. That statement is written once, as
-`webworkAgentResidualRiskStatement`, and the framing audit fails if it is
-softened or removed. The invocation also carries the §10 run budgets, which
-come from the `agentTools` settings group (`WebworkAgentToolSettings`). That
-group refuses a fragment claiming `allowScriptExecution`, because consent is
-never a setting. Nor is it anything else that arrives:
-`test/woneqr58_consent_test.dart` (§6.7) feeds the record every settings layer
-carrying the flag at any depth (each refuses it), every accepted settings value
-(each mints without it), credentials as the §5.4 proof (refused), and every
-remote origin spelling (refused), and checks that neither factory takes a
-credential, an origin or the flag; the D35-5.2 seam holds the call sites. The group also carries the agent surface's master switch,
-`agentTools.enabled` (default on), and its default scope,
-`agentTools.defaultScope` (`WebworkAgentDefaultScope`: `allowWrite`, and
-`allowedTypes` — null for every type, otherwise a list of format types in the
-format's order, `password` refused by the decoder).
-`webworkAiSwitchFor(agentTools: …)` conjoins the switch to the D13 §4.2 AND
-(`WebworkAiSwitch.offByAgentTools`). `WebworkHostedAgentToolContext` is the
-context over a real `WebworkScriptHost`: its `webwork_run_script` runs the
-section under `ScriptProfile.agent` with those budgets, so exceeding either
-rolls the run back. A failed run is `E_SCRIPT_FAILED` naming its 1-based step —
-one past the mutations it applied — in the message and as `step` on the
-refusal. `webwork_create_script_section` with `run: true` runs the create and
-the run as one D2 group: one undo entry, or nothing left if the run fails.
-
-**Every call is recorded in the D35 §6 audit trail** (`AgentAuditLog`, which
-every context requires). The entry is D31 §4's shape (`AgentAuditEntry`), and
-it is made inside `AgentTool<WebworkAgentToolContext>.call` around validation, the gates and the
-body. The body is private to the tool, so no presentation can run a tool
-without recording it. `AgentToolRegistry<WebworkAgentToolContext>.invoke` records a call naming a
-tool that does not exist as well. The entry's `entry` field is stamped by the
-presentation (`agentAuditEntering`): a native call records `agent`, and
-`AgentInProcessMcpServer` stamps `mcp` on its own calls whatever context the
-binding was built with.
-
-Writes are seen where every DOM write happens, `webworkApplyDomCommand`, through
-an observer the recording installs as a zone value for the length of its call.
-So each D2 operation is one entry. An agent's script run is framed as the run,
-its mutations and a terminal entry, and a run that rolled back keeps its entries
-as `rolled-back`. A denial records the true reason — `password-excluded` behind
-an `E_NOT_FOUND` — through an audit-only field of the exception that the
-caller's refusal never renders. An entry holds operations, ids, digests and
-sizes, and has no field that could hold content.
-
-`AgentFileAuditLog` persists the trail on the device: one file per batch
-under the UTC day it was written, never rewritten, with whole days deleted
-after `agentTools.auditRetentionDays` (default 90).
-
-**The agent-facing presentations (D35 §7)** are generated from the same
-registry, so no presentation holds a tool list of its own:
-
-- `AgentToolBinding` is the per-request `{invocation, registry}` a
-  tool-capable provider receives on `LlmRequest.toolBinding`. It renders
-  native declarations (`{name, description, input_schema}`) and dispatches the
-  model's calls back through `AgentToolRegistry<WebworkAgentToolContext>.invoke`. A refusal is
-  answered to the model rather than thrown, each call is a numbered step, and a
-  call after a failed one is refused rather than performed.
-- `AgentInProcessMcpServer` is the MCP presentation. It is a JSON-RPC handler
-  called directly (`initialize`, `ping`, `tools/list`, `tools/call`) and binds
-  nothing.
-- `AgentRun.execute` is the §7.4 multi-call run, a proposal under
-  `AgentPreviewThenApply` (below). The model runs inside one D2 group per
-  offered document (`runAtomically`), so a failed call or an unreachable model
-  rolls everything back and names the 1-based step. A successful run is
-  previewed in place while the groups are open, and keeping it leaves one undo
-  entry per document written; the audit is staged and committed once the run's
-  fate is known.
-- `AgentRun.dryRun` performs planned steps on clones. A run's preview
-  carries the same dry run of its own calls (`AgentRunOutcome.dryRun`),
-  replayed from clones taken before the first call, with every id the run
-  minted followed to the id its replay minted — so the preview can say which
-  calls the guard would refuse, and which depended on a script step a dry run
-  does not perform.
-
-**Preview-then-apply is one mechanism** (D13 §7, seam S16).
-`AgentPreviewThenApply.run` takes a proposal through propose → refuse →
-confirm → apply inside a `AgentAtomicScope` — one D2 group per document it may
-write (`webworkAtomicOver`, or the agent context's `runAtomically`). A proposal
-that writes while it is made (an agent run) writes into those groups; one that
-is text until accepted (a §5 completion) writes in `apply`, inside the same
-groups. Rejecting, a refusal and any failure are the groups' newest-first
-rollback with nothing recorded; acceptance is one undo entry per document. The
-outcome (`AgentProposalOutcome`: accepted, rejected or failed, with the
-proposal, the refusal or the error) is returned, never thrown. The shell's §5
-actions and `AgentRun` both go through it; neither keeps a second one.
-
-A document whose effective AI state is off (D13 §4 rule 2) is decided by the
-context's `withholding` resolver — the same `WebworkWithholdingResolver` the
-shell assembles prompts through, asked per call by locator. Such a document is
-not listed by `webwork_list_documents` and not searched by
-`webwork_find_sections` without a `scope`; a call that names it, a `scope`
-included, is `E_AI_DISABLED`. A script run's result is bounded to the
-provider's budget (`webworkBoundScriptResult`). The context leaves `resolve`
-overridable, because the D31 §2 scope gates are per-document verdicts and that
-is the one place a document is named.
-
 ## Entry points
 
 Four libraries, split by what they force a consumer to link. The storage port,
@@ -2791,7 +2184,7 @@ library may reach and whose `io.dart`, `web.dart` and `cipher.dart` it may not:
 
 | Library | Pulls in | For |
 | --- | --- | --- |
-| `package:tom_webwork_core/tom_webwork_core.dart` | nothing beyond `yaml` / `archive` / `crypto` (pure Dart: the one SHA-256) | the model, the bundle store, search/TOC/merge — the plaintext path, **KDBX-free, network-free and `dart:io`-free** |
+| `package:tom_webwork_core/tom_webwork_core.dart` | nothing beyond `yaml` / `archive` / `crypto` (pure Dart: the one SHA-256) | the model, the bundle store, the merge — the plaintext path, **KDBX-free, network-free and `dart:io`-free**; search, the TOC and the serialize walk are `tom_webwork_export`'s (W2) |
 | `package:tom_webwork_core/tom_webwork_kdbx.dart` | `tom_kdbx_store` (its own KDBX types over `tom_kpasslib`) | the KDBX container: `WebworkKdbxStore`, `TomKdbxKeyProvider` (the KDBX binding of the key port), the settings store |
 | `package:tom_webwork_core/tom_webwork_github.dart` | `tom_github_api` + an HTTP stack | issue-thread annotations (D11 §6); GitHub-backed storage is `tom_core_storage`'s `github.dart` |
 | `package:tom_webwork_core/tom_webwork_io.dart` | `dart:io` | the local filesystem over `tom_core_storage`'s `io.dart`: the directory save/load pair, the directory ↔ ZIP repackaging pair (`webworkZipFromDirectory`, `webworkDirectoryFromZip`) |

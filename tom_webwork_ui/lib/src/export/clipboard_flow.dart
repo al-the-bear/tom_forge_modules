@@ -14,10 +14,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:tom_host_ui/tom_host_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../shell/app_state.dart';
 import 'reference_loading.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// Copies [sectionId] (default: the active tab's section) as rich text.
 ///

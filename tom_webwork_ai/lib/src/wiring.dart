@@ -5,6 +5,7 @@ library;
 import 'package:tom_core_agentic/agent_sdk.dart';
 import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 /// The in-process MCP server Webwork's agent tools are declared on; the model
 /// sees each as `mcp__webwork__<tool>`.

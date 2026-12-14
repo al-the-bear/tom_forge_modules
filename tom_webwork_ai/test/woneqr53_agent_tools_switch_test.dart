@@ -17,6 +17,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ai/tom_webwork_ai.dart';
 import 'package:tom_llm/tom_llm.dart';
 import 'support/sessions.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// Stands in for a real transport: its capabilities are the real one's, and it
 /// records what it was handed instead of putting it on a wire.

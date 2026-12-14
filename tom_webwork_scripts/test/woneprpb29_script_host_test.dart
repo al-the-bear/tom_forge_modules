@@ -24,6 +24,7 @@ import 'package:test/test.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 import 'package:tom_test_support/roots.dart';

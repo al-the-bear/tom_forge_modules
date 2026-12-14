@@ -10,6 +10,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_core_storage/testing.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 const _plainRoot = '00000000-0000-4000-8000-0000000019a1';
 const _vaultRoot = '00000000-0000-4000-8000-0000000019b1';

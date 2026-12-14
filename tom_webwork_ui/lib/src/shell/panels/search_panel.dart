@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../app_state.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// The Search activity area (D4 §6.4, W16): full-text search with a category
 /// filter (`/`-descendant matching, core's [WebworkSearchQuery.category]) and a

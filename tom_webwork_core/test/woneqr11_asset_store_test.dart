@@ -27,9 +27,7 @@ const idRoot = '0a000000-0000-4000-8000-000000000001';
 const idText = '0a000000-0000-4000-8000-000000000002';
 const idOther = '0a000000-0000-4000-8000-000000000003';
 final t0 = DateTime.utc(2026, 10, 1, 9);
-const ceiling = TomObjectCeiling(
-  configured: tomDefaultObjectCeilingBytes,
-);
+const ceiling = TomObjectCeiling(configured: tomDefaultObjectCeilingBytes);
 
 Uint8List pngBytes([int seed = 1]) =>
     Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, seed, seed + 1]);
@@ -317,10 +315,7 @@ void main() {
         medium,
       )).assets.resolve(asset.id);
       expect(resolved, isA<TomAssetHistorical>());
-      expect(
-        await (resolved as TomAssetHistorical).asset.bytes(),
-        pngBytes(),
-      );
+      expect(await (resolved as TomAssetHistorical).asset.bytes(), pngBytes());
     });
 
     test('WONEQR11-10: an undo across a save brings the asset back from the '
@@ -382,10 +377,7 @@ void main() {
       expect(back.assets.assets, isEmpty);
       final resolved = await back.assets.resolve(asset.id);
       expect(resolved, isA<TomAssetHistorical>());
-      expect(
-        await (resolved as TomAssetHistorical).asset.bytes(),
-        pngBytes(),
-      );
+      expect(await (resolved as TomAssetHistorical).asset.bytes(), pngBytes());
     });
 
     test('WONEQR11-12b: through the document store, an undo across a KDBX save '
@@ -471,10 +463,7 @@ void main() {
         name: asset.id,
         bytes: pngBytes(99),
       );
-      expect(
-        () => kdbx.read(file),
-        throwsA(isA<TomAssetCorruptException>()),
-      );
+      expect(() => kdbx.read(file), throwsA(isA<TomAssetCorruptException>()));
     });
   });
 
@@ -499,23 +488,6 @@ void main() {
         expect(block.text, contains(problem));
         expect(block.text, contains('alt: diagram'), reason: 'raw kept');
       }
-    });
-
-    test('WONEQR11-17: the IR names the asset and never carries bytes; the '
-        'HTML export fetches nothing [1001]', () {
-      final id = tomSha256Hex(pngBytes());
-      final block = project(imageBody(asset: id)).single as WebworkImageBlock;
-      expect(block.assetId, id);
-      expect(block.kind, WebworkAssetKind.bitmap);
-
-      final html = const WebworkHtmlEmitter().emit([
-        block,
-        project(imageBody(url: 'https://example.com/a.png')).single,
-      ]);
-      expect(html, isNot(contains('<img')));
-      expect(html, isNot(contains('src=')));
-      expect(html, contains('data-asset="$id"'));
-      expect(html, contains('[image: diagram]'));
     });
   });
 

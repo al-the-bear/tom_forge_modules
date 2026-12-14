@@ -5,6 +5,7 @@ import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_d4rt_host/tom_d4rt_host.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import 'package:uuid/uuid.dart';
 
 import 'script_worker.dart';

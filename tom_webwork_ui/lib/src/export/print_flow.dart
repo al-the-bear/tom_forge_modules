@@ -15,11 +15,11 @@ library;
 import 'package:flutter/material.dart';
 import 'package:tom_host_ui/tom_host_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../shell/app_state.dart';
 import '../shell/host_io.dart';
 import 'reference_loading.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// The human-readable label for a §8 cut, and the one definition of it.
 String webworkPrintScopeLabel(WebworkSerializeScope scope) => switch (scope) {

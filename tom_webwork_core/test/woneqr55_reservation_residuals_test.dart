@@ -36,64 +36,69 @@ final t0 = DateTime.utc(2026, 10, 5, 9);
 const codec = WebworkSectionCodec();
 
 Map<String, Object?> prose(String words) => {
-      'format': webworkDocFormat,
-      'blocks': [
-        {
-          'type': WebworkBlockType.paragraph.wire,
-          'data': {
-            'delta': [
-              {'insert': words},
-            ],
-          },
-        },
-      ],
-    };
+  'format': webworkDocFormat,
+  'blocks': [
+    {
+      'type': WebworkBlockType.paragraph.wire,
+      'data': {
+        'delta': [
+          {'insert': words},
+        ],
+      },
+    },
+  ],
+};
 
 /// A dataset body written in deliberately scrambled order everywhere the
 /// canonical form fixes one.
 Map<String, Object?> scrambledBody() => {
-      'views': [
-        {
-          'sort': [
-            {'asc': false, 'key': 'name'},
-          ],
-          'groupBy': 'tier',
-          'renderer': 'board',
-          'zeta': 1,
-          'name': 'Pipeline',
-          'id': idViewB,
-        },
-        {
-          'filter': {'tier': 'gold', 'category': 'work'},
-          'renderer': 'list',
-          'name': 'Gold',
-          'id': idViewA,
-        },
+  'views': [
+    {
+      'sort': [
+        {'asc': false, 'key': 'name'},
       ],
-      'records': [
-        {'tier': 'silver', 'name': 'Globex', 'id': idRecC},
-        {'name': 'Acme', 'id': idRecA, 'tier': 'gold'},
-        {'id': idRecB.toUpperCase(), 'name': 'Initech'},
-      ],
-      'schema': [
-        {'options': ['gold', 'silver'], 'type': 'select', 'name': 'tier'},
-        {'type': 'text', 'name': 'name'},
-      ],
-    };
+      'groupBy': 'tier',
+      'renderer': 'board',
+      'zeta': 1,
+      'name': 'Pipeline',
+      'id': idViewB,
+    },
+    {
+      'filter': {'tier': 'gold', 'category': 'work'},
+      'renderer': 'list',
+      'name': 'Gold',
+      'id': idViewA,
+    },
+  ],
+  'records': [
+    {'tier': 'silver', 'name': 'Globex', 'id': idRecC},
+    {'name': 'Acme', 'id': idRecA, 'tier': 'gold'},
+    {'id': idRecB.toUpperCase(), 'name': 'Initech'},
+  ],
+  'schema': [
+    {
+      'options': ['gold', 'silver'],
+      'type': 'select',
+      'name': 'tier',
+    },
+    {'type': 'text', 'name': 'name'},
+  ],
+};
 
 WebworkSection datasetSection(Map<String, Object?> content) => WebworkSection(
-      id: idData,
-      headline: 'Clients',
-      type: WebworkSectionType.dataset,
-      created: t0,
-      modified: t0,
-      content: content,
-    );
+  id: idData,
+  headline: 'Clients',
+  type: WebworkSectionType.dataset,
+  created: t0,
+  modified: t0,
+  content: content,
+);
 
 /// The decoded `content` of [section]'s fragment, keys in emitted order.
 Map<String, Object?> emittedContent(WebworkSection section) =>
     (tomYamlToPlain(yaml.loadYaml(codec.encode(section)))
-        as Map<String, Object?>)['content']! as Map<String, Object?>;
+            as Map<String, Object?>)['content']!
+        as Map<String, Object?>;
 
 /// Root (text) → dataset, a text page with a slide marker, a password.
 WebworkDocument handbook() {
@@ -105,56 +110,43 @@ WebworkDocument handbook() {
     Map<String, Object?>? content,
     List<WebworkChild> children = const [],
     WebworkPresentation? presentation,
-  }) =>
-      document.attachSection(WebworkSection(
-        id: id,
-        headline: headline,
-        type: type,
-        created: t0,
-        modified: t0,
-        content: content,
-        children: children,
-        presentation: presentation,
-      ));
-  add(idRoot, 'Handbook', WebworkSectionType.text,
-      content: prose('Welcome.'),
-      children: [
-        for (final id in [idData, idText, idLogin])
-          WebworkChild(ref: WebworkRef.section(id)),
-      ]);
+  }) => document.attachSection(
+    WebworkSection(
+      id: id,
+      headline: headline,
+      type: type,
+      created: t0,
+      modified: t0,
+      content: content,
+      children: children,
+      presentation: presentation,
+    ),
+  );
+  add(
+    idRoot,
+    'Handbook',
+    WebworkSectionType.text,
+    content: prose('Welcome.'),
+    children: [
+      for (final id in [idData, idText, idLogin])
+        WebworkChild(ref: WebworkRef.section(id)),
+    ],
+  );
   add(idData, 'Clients', WebworkSectionType.dataset, content: scrambledBody());
-  add(idText, 'Roadmap', WebworkSectionType.text,
-      content: prose('Ship it.'),
-      presentation: const WebworkPresentation(slide: true));
-  add(idLogin, 'Bank login', WebworkSectionType.password,
-      content: const {'secret': 'hunter2-never-exported'});
+  add(
+    idText,
+    'Roadmap',
+    WebworkSectionType.text,
+    content: prose('Ship it.'),
+    presentation: const WebworkPresentation(slide: true),
+  );
+  add(
+    idLogin,
+    'Bank login',
+    WebworkSectionType.password,
+    content: const {'secret': 'hunter2-never-exported'},
+  );
   return document;
-}
-
-/// A backend this build does not have — written against the public barrel
-/// only, and never naming the visitor (S10). It renders the page IR as an
-/// outline and the slide-list IR as a deck summary.
-class OutlineBackend {
-  String renderPages(WebworkSerializedStream stream) => [
-        for (final page in stream.pages)
-          for (final block in page.blocks) _line(block),
-      ].join('\n');
-
-  String renderDeck(WebworkSlideList deck) => [
-        for (final slide in deck.slides)
-          '[${slide.slideIndex}] ${slide.sectionUuid}: '
-              '${slide.page.blocks.whereType<WebworkHeadingBlock>().first.text}',
-      ].join('\n');
-
-  String _line(WebworkSerializedBlock block) => switch (block) {
-        WebworkHeadingBlock(:final level, :final text) =>
-          '${'#' * level} $text',
-        WebworkParagraphBlock(:final text) => text,
-        WebworkTableBlock(:final rows) =>
-          rows.map((row) => row.join(' | ')).join('\n'),
-        WebworkMarkerBlock(:final kind) => '<${kind.name}>',
-        _ => '<${block.runtimeType}>',
-      };
 }
 
 void main() {
@@ -170,21 +162,35 @@ void main() {
       expect(schema.first.keys, ['name', 'type', 'options']);
       expect(schema.last.keys, ['name', 'type']);
 
-      final records =
-          (content['records']! as List).cast<Map<String, Object?>>();
-      expect([for (final r in records) r['id']], [idRecA, idRecB, idRecC],
-          reason: 'by id, the upper-case UUID canonicalized first');
-      expect(records.first.keys, ['id', 'tier', 'name'],
-          reason: 'record keys: id, then the schema order');
+      final records = (content['records']! as List)
+          .cast<Map<String, Object?>>();
+      expect(
+        [for (final r in records) r['id']],
+        [idRecA, idRecB, idRecC],
+        reason: 'by id, the upper-case UUID canonicalized first',
+      );
+      expect(records.first.keys, [
+        'id',
+        'tier',
+        'name',
+      ], reason: 'record keys: id, then the schema order');
 
       final views = (content['views']! as List).cast<Map<String, Object?>>();
       expect([for (final v in views) v['id']], [idViewA, idViewB]);
       expect(views.first.keys, ['id', 'name', 'renderer', 'filter']);
       expect((views.first['filter']! as Map).keys, ['category', 'tier']);
-      expect(views.last.keys,
-          ['id', 'name', 'renderer', 'sort', 'groupBy', 'zeta']);
-      expect(((views.last['sort']! as List).single as Map).keys,
-          ['key', 'asc']);
+      expect(views.last.keys, [
+        'id',
+        'name',
+        'renderer',
+        'sort',
+        'groupBy',
+        'zeta',
+      ]);
+      expect(((views.last['sort']! as List).single as Map).keys, [
+        'key',
+        'asc',
+      ]);
     });
 
     test('WONEQR55-1b: the canonical fragment round-trips byte for byte '
@@ -204,8 +210,11 @@ void main() {
     test('WONEQR55-1c: the view-descriptor model reads and writes the codec\'s '
         'bytes [1005]', () {
       final dataset = WebworkDataset.fromContent(scrambledBody());
-      expect([for (final v in dataset.views) v.id], [idViewB, idViewA],
-          reason: 'the reader keeps stored order; the writer sorts');
+      expect(
+        [for (final v in dataset.views) v.id],
+        [idViewB, idViewA],
+        reason: 'the reader keeps stored order; the writer sorts',
+      );
       final pipeline = dataset.views.first;
       expect(pipeline.renderer, 'board');
       expect(pipeline.groupBy, 'tier');
@@ -214,9 +223,9 @@ void main() {
       ]);
       expect(pipeline.extra, {'zeta': 1});
 
-      final emitted = (emittedContent(datasetSection(scrambledBody()))['views']!
-              as List)
-          .cast<Map<String, Object?>>();
+      final emitted =
+          (emittedContent(datasetSection(scrambledBody()))['views']! as List)
+              .cast<Map<String, Object?>>();
       for (final view in dataset.views) {
         final written = emitted.singleWhere((v) => v['id'] == view.id);
         expect(view.toMap(), written);
@@ -235,12 +244,17 @@ void main() {
       expect(built.toMap().keys, ['id', 'name', 'renderer', 'groupBy']);
       // A descriptor missing a required key is not one.
       expect(
-          WebworkDatasetView.fromMap({'id': idViewA, 'renderer': 'list'}),
-          isNull);
+        WebworkDatasetView.fromMap({'id': idViewA, 'renderer': 'list'}),
+        isNull,
+      );
       expect(
-          WebworkDatasetView.fromMap(
-              {'id': 'v1', 'name': 'x', 'renderer': 'list'}),
-          isNull);
+        WebworkDatasetView.fromMap({
+          'id': 'v1',
+          'name': 'x',
+          'renderer': 'list',
+        }),
+        isNull,
+      );
     });
 
     test('WONEQR55-1d: a property definition writes its keys in the declared '
@@ -273,14 +287,19 @@ void main() {
         ],
       });
       expect([for (final r in dataset.records) r.id], [idRecA]);
-      expect([for (final r in dataset.refusedRecords) r.raw['name']],
-          ['Globex', 'Nameless']);
+      expect(
+        [for (final r in dataset.refusedRecords) r.raw['name']],
+        ['Globex', 'Nameless'],
+      );
       expect(dataset.refusedRecords.first.reason, contains('"r2"'));
 
       // The projection reports the refusal; the body is preserved on save.
       final warnings = <String>[];
-      final blocks = const WebworkDatasetCodec()
-          .project(dataset, headline: 'Clients', warn: warnings.add);
+      final blocks = const WebworkDatasetCodec().project(
+        dataset,
+        headline: 'Clients',
+        warn: warnings.add,
+      );
       expect((blocks.single as WebworkTableBlock).rows.length, 2);
       expect(warnings.single, contains('2 rows without a UUID id'));
     });
@@ -299,24 +318,42 @@ void main() {
       // The section path neither sees records nor changes for sections.
       expect(document.resolveRef(ref), isNull);
       expect(document.resolveRef(const WebworkRef.section(idData))!.id, idData);
-      expect(document.resolveRecordRef(const WebworkRef.section(idData)),
-          isNull, reason: 'a section id is resolveRef\'s answer');
-      expect(document.resolveRecordRef(const WebworkRef.section(idViewA)),
-          isNull);
+      expect(
+        document.resolveRecordRef(const WebworkRef.section(idData)),
+        isNull,
+        reason: 'a section id is resolveRef\'s answer',
+      );
+      expect(
+        document.resolveRecordRef(const WebworkRef.section(idViewA)),
+        isNull,
+      );
 
       // Cross-document, through the same resolver resolveRef uses.
       final holder = WebworkDocument(rootId: idRoot)
-        ..attachSection(WebworkSection(
-            id: idRoot, headline: 'Notes', type: WebworkSectionType.text));
-      final resolver =
-          WebworkOpenDocuments({'clients.webwork': document, 'n': holder});
-      final external =
-          const WebworkRef(documentLocator: 'clients.webwork', sectionId: idRecC);
+        ..attachSection(
+          WebworkSection(
+            id: idRoot,
+            headline: 'Notes',
+            type: WebworkSectionType.text,
+          ),
+        );
+      final resolver = WebworkOpenDocuments({
+        'clients.webwork': document,
+        'n': holder,
+      });
+      final external = const WebworkRef(
+        documentLocator: 'clients.webwork',
+        sectionId: idRecC,
+      );
       expect(
-          holder.resolveRecordRef(external, resolver: resolver)!.record.id,
-          idRecC);
-      expect(holder.resolveRecordRef(external), isNull,
-          reason: 'not loaded without a resolver');
+        holder.resolveRecordRef(external, resolver: resolver)!.record.id,
+        idRecC,
+      );
+      expect(
+        holder.resolveRecordRef(external),
+        isNull,
+        reason: 'not loaded without a resolver',
+      );
     });
   });
 
@@ -350,134 +387,18 @@ void main() {
         ..attachSection(password);
       final index = WebworkBacklinkIndex.build(documents: {'d': document});
       expect(index.entries.map((e) => e.ownerId).toSet(), {idText, idLogin});
-      final byCategory = index.query(WebworkMatchCondition.fromMap({
+      final byCategory = index.query(
+        WebworkMatchCondition.fromMap({
           'category': ['finance'],
-        }).lower(today: t0));
+        }).lower(today: t0),
+      );
       expect([for (final e in byCategory) e.ownerId], [idText]);
-      final byType = index.query(WebworkMatchCondition.fromMap({
+      final byType = index.query(
+        WebworkMatchCondition.fromMap({
           'type': ['password'],
-        }).lower(today: t0));
+        }).lower(today: t0),
+      );
       expect(byType, isEmpty);
-    });
-  });
-
-  group('4 — S21 the IR, consumable by an unanticipated backend', () {
-    test('WONEQR55-4a: the stream for office and htmlSite is the page IR '
-        '[1005]', () {
-      final document = handbook();
-      for (final target in WebworkBackendTarget.values) {
-        final stream = webworkRenderBackendStream(
-          document: document,
-          rootId: idRoot,
-          target: target,
-        );
-        expect([for (final p in stream.pages) p.sectionId],
-            [idRoot, idData, idText, idLogin]);
-        expect(stream.pages.first.blocks.first, isA<WebworkHeadingBlock>());
-      }
-      expect(WebworkBackendTarget.office.serializeTarget,
-          WebworkSerializeTarget.office);
-      expect(WebworkBackendTarget.htmlSite.serializeTarget,
-          WebworkSerializeTarget.htmlSite);
-
-      final shallow = webworkRenderBackendStream(
-        document: document,
-        rootId: idRoot,
-        target: WebworkBackendTarget.htmlSite,
-        scope: WebworkSerializeScope.thisPage,
-      );
-      expect([for (final p in shallow.pages) p.sectionId], [idRoot]);
-    });
-
-    test('WONEQR55-4b: a test-local backend renders the page IR and the '
-        'slide-list IR [1005]', () {
-      final document = handbook();
-      final backend = OutlineBackend();
-
-      final outline = backend.renderPages(webworkRenderBackendStream(
-        document: document,
-        rootId: idRoot,
-        target: WebworkBackendTarget.office,
-      ));
-      expect(
-        outline.split('\n'),
-        [
-          '# Handbook',
-          'Welcome.',
-          '## Clients',
-          'tier | name',
-          // Stored order: canonical order is the file's, not the reading's.
-          'silver | Globex',
-          'gold | Acme',
-          ' | Initech',
-          '## Roadmap',
-          'Ship it.',
-          '<passwordExcluded>',
-        ],
-      );
-
-      final deck = backend.renderDeck(webworkSlideList(
-        document: document,
-        rootId: idRoot,
-        filter: WebworkDeckFilter.slides,
-      ));
-      expect(deck, '[0] $idText: Roadmap');
-    });
-  });
-
-  group('5 — S22 programmatic availability', () {
-    test('WONEQR55-5: the report is total over its targets and names the '
-        'reasons [1005]', () {
-      final both = WebworkExportBackendAvailability.forPrint(
-          canPrint: true, canWriteFiles: true);
-      expect(both.available, WebworkPrintTarget.values.toSet());
-      expect(both.of(WebworkPrintTarget.printer).reason, isNull);
-
-      final printOnly = WebworkExportBackendAvailability.forPrint(
-          canPrint: true, canWriteFiles: false);
-      expect(printOnly.available, {WebworkPrintTarget.printer});
-      expect(printOnly.isAvailable(WebworkPrintTarget.htmlFile), isFalse);
-      expect(printOnly.of(WebworkPrintTarget.htmlFile).reason,
-          contains('cannot write files'));
-
-      final none = WebworkExportBackendAvailability.forPrint(
-          canPrint: false, canWriteFiles: false);
-      expect(none.anyAvailable, isFalse);
-      expect(none.targets.keys, WebworkPrintTarget.values);
-
-      final later = WebworkExportBackendAvailability.forBackends();
-      expect(later.anyAvailable, isFalse);
-      expect(later.of(WebworkBackendTarget.office).reason, contains('D23'));
-      expect(later.of(WebworkBackendTarget.htmlSite).reason, contains('D29'));
-
-      expect(
-        () => WebworkExportBackendAvailability(WebworkPrintTarget.values, {
-          WebworkPrintTarget.printer:
-              const WebworkExportAvailability.available(),
-        }),
-        throwsArgumentError,
-        reason: 'a report with a missing line is refused, not partial',
-      );
-    });
-  });
-
-  group('6 — D23 passwords excluded from office export', () {
-    test('WONEQR55-6: a password section is excluded under the office target '
-        '[1005]', () {
-      final stream = webworkRenderBackendStream(
-        document: handbook(),
-        rootId: idRoot,
-        target: WebworkBackendTarget.office,
-      );
-      final login = stream.pages.singleWhere((p) => p.sectionId == idLogin);
-      expect(login.blocks, hasLength(1));
-      expect((login.blocks.single as WebworkMarkerBlock).kind,
-          WebworkMarkerKind.passwordExcluded);
-      final text = webworkSerializedTextLines(stream.blocks).join('\n');
-      expect(text, isNot(contains('hunter2')));
-      expect(text, isNot(contains('Bank login')),
-          reason: 'not even the title, outside the context target');
-      expect(stream.warnings.single, contains('excluded'));
     });
   });
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../app_state.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// The TOC panel (spec_app_shell §5.3): the auto-generated headline
 /// table-of-contents of the *active* document, over [WebworkTocVisitor].

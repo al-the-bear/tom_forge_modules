@@ -32,6 +32,8 @@ import 'package:tom_llm/tom_llm.dart';
 
 import 'package:tom_core_agentic/agent_sdk_testing.dart';
 import 'support/sessions.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 const _liveVar = 'AGENT_SDK_LIVE';
 const _liveHostedVar = 'AGENT_SDK_LIVE_HOSTED';

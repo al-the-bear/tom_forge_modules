@@ -151,7 +151,8 @@ void main() {
         '$codecBase {}\n',
   };
 
-  /// The five core entry points, each importing nothing. The baseline every
+  /// The five core entry points and W2's and W4's default ones, each
+  /// importing nothing. The baseline every
   /// entry-point fixture starts from, so a test only has to state its own
   /// deviation.
   Map<String, String> coreEntryPoints() => {
@@ -162,6 +163,11 @@ void main() {
     'tom_webwork_core/lib/tom_webwork_github.dart':
         "library;\nimport 'package:tom_github_api/tom_github_api.dart';\n",
     'tom_webwork_core/lib/tom_webwork_io.dart': "library;\nimport 'dart:io';\n",
+    // W2's and W4's default entry points, ruled beside core's.
+    'tom_webwork_export/pubspec.yaml': pubspec('tom_webwork_export'),
+    'tom_webwork_export/lib/tom_webwork_export.dart': 'library;\n',
+    'tom_webwork_scripts/pubspec.yaml': pubspec('tom_webwork_scripts'),
+    'tom_webwork_scripts/lib/tom_webwork_scripts.dart': 'library;\n',
   };
 
   group('woneprpb16 package boundaries — the real tree', () {
@@ -829,7 +835,8 @@ void main() {
         // The two spellings of the comparison, and the string form.
         'tom_webwork_core/lib/src/serialize/by_enum.dart':
             'bool a(s) => s.type == WebworkSectionType.password;\n',
-        'tom_webwork_core/lib/src/agents/by_enum_reversed.dart':
+        'tom_webwork_export/pubspec.yaml': pubspec('tom_webwork_export'),
+        'tom_webwork_export/lib/src/search/by_enum_reversed.dart':
             'bool b(s) => WebworkSectionType.password != s.type;\n',
         'tom_webwork_core/lib/src/search/by_name.dart':
             "bool c(s) => s.type.name == 'password';\n",
@@ -1404,10 +1411,15 @@ void main() {
       //    line; `lib/` only, like the S8 inverse ban.
       final offending = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
-        'tom_webwork_core/lib/src/serialize/serialize_visitor.dart':
+        'tom_webwork_export/pubspec.yaml': pubspec('tom_webwork_export'),
+        'tom_webwork_export/lib/src/serialize/serialize_visitor.dart':
             'class WebworkSerializeVisitor {}',
-        'tom_webwork_core/lib/src/serialize/print_job.dart':
+        'tom_webwork_export/lib/src/serialize/print_job.dart':
             'Object r() => WebworkSerializeVisitor().serialize();',
+        // W1's own serialize directory (the block IR, the plain-text emitter)
+        // is not the walk's home.
+        'tom_webwork_core/lib/src/serialize/section_projection.dart':
+            'Object w() => WebworkSerializeVisitor();',
         // Core is not exempt outside that directory.
         'tom_webwork_core/lib/src/model/todo_list.dart':
             'Object p() => const WebworkPlainTextEmitter().emit(const []);',
@@ -1423,8 +1435,9 @@ void main() {
       final violations = auditSingleWalk(offending);
       final messages = violations.map((v) => v.message).join('\n');
       expect(violations.every((v) => v.seam == 'S10'), isTrue);
-      expect(violations, hasLength(1));
+      expect(violations, hasLength(2));
       expect(messages, contains('print_flow.dart'));
+      expect(messages, contains('section_projection.dart'));
       expect(
         messages,
         isNot(contains('clipboard_flow.dart')),
@@ -1447,8 +1460,8 @@ void main() {
       // Same shape as -13/-13b/-18: rename the guarded thing and every ban is
       // satisfied by a tree in which nothing is guarded at all.
       final renamed = fixture({
-        'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
-        'tom_webwork_core/lib/src/serialize/serialize_visitor.dart':
+        'tom_webwork_export/pubspec.yaml': pubspec('tom_webwork_export'),
+        'tom_webwork_export/lib/src/serialize/serialize_visitor.dart':
             'class WebworkStreamWalker {}',
       });
       final violations = auditSingleWalk(renamed);
@@ -1458,6 +1471,79 @@ void main() {
         violations.single.message,
         allOf(contains('WebworkSerializeVisitor'), contains('vacuously')),
       );
+    });
+
+    test('WONEB2-R1: W2 depending on anything but W1, the basics and meta is '
+        'caught; the allowed set is not', () {
+      // `fixture` puts every package under one directory, which plays the
+      // modules tree; its sibling `basics/` plays `tom_ai/basics/`.
+      final ok = fixture({
+        'tree/tom_webwork_export/pubspec.yaml': pubspec(
+          'tom_webwork_export',
+          hosted: {'meta': '^1.15.0'},
+          paths: {
+            'tom_webwork_core': '../tom_webwork_core',
+            'tom_query': '../../basics/tom_query',
+          },
+        ),
+      });
+      expect(auditExportReach(p.join(ok, 'tree')), isEmpty);
+
+      final reaching = fixture({
+        'tree/tom_webwork_export/pubspec.yaml': pubspec(
+          'tom_webwork_export',
+          hosted: {'flutter_quill': '^1.0.0'},
+          paths: {
+            'tom_webwork_core': '../tom_webwork_core',
+            'tom_webwork_documents': '../tom_webwork_documents',
+            'tom_core_storage': '../../core/tom_core_storage',
+          },
+        ),
+      });
+      final messages = auditExportReach(
+        p.join(reaching, 'tree'),
+      ).map((v) => v.message).join('\n');
+      expect(messages, contains('flutter_quill'));
+      expect(messages, contains('tom_webwork_documents'));
+      expect(messages, contains('tom_core_storage'));
+      expect(messages, isNot(contains('depends on tom_webwork_core')));
+    });
+
+    test('WONEB2-R2: a W2 without its pubspec, or without W1, fails rather '
+        'than passing vacuously', () {
+      final missing = fixture({'tree/other/pubspec.yaml': pubspec('other')});
+      expect(
+        auditExportReach(p.join(missing, 'tree')).single.message,
+        contains('no pubspec'),
+      );
+      final detached = fixture({
+        'tree/tom_webwork_export/pubspec.yaml': pubspec('tom_webwork_export'),
+      });
+      expect(
+        auditExportReach(p.join(detached, 'tree')).single.message,
+        contains('does not depend on tom_webwork_core'),
+      );
+    });
+
+    test('WONEB2-R3: W2 and W4\'s default entry points reaching an '
+        'interpreter, Flutter or dart:io are caught', () {
+      final offending = fixture({
+        ...coreEntryPoints(),
+        'tom_webwork_export/pubspec.yaml': pubspec('tom_webwork_export'),
+        'tom_webwork_export/lib/tom_webwork_export.dart':
+            "library;\nimport 'dart:io';\n"
+            "import 'package:flutter/widgets.dart';\n",
+        'tom_webwork_scripts/pubspec.yaml': pubspec('tom_webwork_scripts'),
+        'tom_webwork_scripts/lib/tom_webwork_scripts.dart':
+            "library;\nimport 'package:tom_d4rt/tom_d4rt.dart';\n",
+      });
+      final messages = auditEntryPoints(
+        offending,
+      ).map((v) => v.message).join('\n');
+      expect(messages, contains('tom_webwork_export'));
+      expect(messages, contains('dart:io'));
+      expect(messages, contains('flutter'));
+      expect(messages, contains('tom_d4rt'));
     });
 
     test(

@@ -2,6 +2,14 @@
 
 ## 0.1.0
 
+- W1 of the Webwork modules (webwork 04d_woneb2): the search index, the
+  table of contents, the serialize visitor with its emitters, the slide list,
+  the export backends' stream and the AI context moved to
+  `tom_webwork_export` (W2); the script DOM, its content views, the splice
+  and the D35 agent document tools to `tom_webwork_scripts` (W4). The block
+  IR, each type's projection, the plain-text emitter, the TOC generator kinds
+  and the script host contract stay here. `webworkAtomicOver` and
+  `WebworkRef.located` are new.
 - Licensed under the BSD 3-Clause License, like the rest of the Tom
   workspace (kpass3). Webwork was GPL-3.0-or-later only because it used
   `tom_kdbx_store`, which used AuthPass's `kdbx`; the store is BSD-3 over

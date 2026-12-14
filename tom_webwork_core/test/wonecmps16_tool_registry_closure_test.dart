@@ -46,7 +46,7 @@ final webworkScriptAgentTools = webworkAgentTools.where((t) => true);
   test('WONECMPS16-S2: the home constructing it, and a derived set elsewhere, '
       'are allowed', () {
     final root = fixture({
-      'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
+      'tom_webwork_scripts/pubspec.yaml': 'name: tom_webwork_scripts\n',
       toolRegistryHome: home,
       'tom_webwork_ui/pubspec.yaml': 'name: tom_webwork_ui\n',
       'tom_webwork_ui/lib/run.dart':
@@ -58,7 +58,6 @@ final webworkScriptAgentTools = webworkAgentTools.where((t) => true);
   test('WONECMPS16-S3: a registry constructed anywhere else is reported, '
       'typed or not', () {
     final root = fixture({
-      'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
       toolRegistryHome: home,
       'tom_webwork_ui/pubspec.yaml': 'name: tom_webwork_ui\n',
       'tom_webwork_ui/lib/extra.dart':
@@ -79,7 +78,7 @@ final webworkScriptAgentTools = webworkAgentTools.where((t) => true);
   test('WONECMPS16-S4: a home that constructs nothing fails rather than '
       'passing empty', () {
     final root = fixture({
-      'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
+      'tom_webwork_scripts/pubspec.yaml': 'name: tom_webwork_scripts\n',
       toolRegistryHome: 'final tools = <Object>[];\n',
     });
     expect(

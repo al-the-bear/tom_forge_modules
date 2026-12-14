@@ -6,9 +6,9 @@
 /// know what the request draws on.
 library;
 
-import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../shell/app_state.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// Whether a request about [locator] draws on an encrypted document: the
 /// focus document is one, a section of its context ([metadata]) lies in one,

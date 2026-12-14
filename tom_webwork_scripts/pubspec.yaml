@@ -13,10 +13,21 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # W2: search, the table of contents, the serialize visitor and its emitters,
+  # the AI context assembly and request.
+  tom_webwork_export:
+    path: ../tom_webwork_export
   # The agent tool framework (agent_tools.dart): tools, scope, invocation,
   # audit, presentations.
   tom_core_agentic:
     path: ../../core_extension/tom_core_agentic
+  # The agent audit trail's medium (tom_core_storage) and the DOM's `find`
+  # over the D8 condition grammar (tom_query): W4's DOM and agent tools came
+  # from tom_webwork_core with these dependencies.
+  tom_core_storage:
+    path: ../../core/tom_core_storage
+  tom_query:
+    path: ../../basics/tom_query
   # The structured diagnostics port (package:tom_basics/diagnostics.dart) and,
   # in an io build, its rolling file sink.
   tom_basics: ">=3.3.0"
@@ -75,3 +86,9 @@ dev_dependencies:
   # a run happens in a plain-Dart worker isolate, so a Flutter edge here would
   # compile and then fail on every machine without Flutter.
   yaml: ^3.1.0
+  # The provider port (tom_llm) and the KDBX container (tom_kdbx_store) the
+  # agent and DOM suites that came from tom_webwork_core run against.
+  tom_llm:
+    path: ../../basics/tom_llm
+  tom_kdbx_store:
+    path: ../../core_extension/tom_kdbx_store

@@ -39,51 +39,54 @@ const handbookRef = '../handbook.webwork';
 /// As the handbook writes it: the appendix in a folder beside it.
 const appendixRef = 'appendix/app.webwork';
 
-WebworkSection text(String id, String headline, String body,
-        {List<WebworkChild>? children}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.text,
-      children: children,
-      content: {
-        'format': webworkDocFormat,
-        'blocks': [
-          {
-            'type': 'paragraph',
-            'data': {
-              'delta': [
-                {'insert': body},
-              ],
-            },
-          },
-        ],
+WebworkSection text(
+  String id,
+  String headline,
+  String body, {
+  List<WebworkChild>? children,
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.text,
+  children: children,
+  content: {
+    'format': webworkDocFormat,
+    'blocks': [
+      {
+        'type': 'paragraph',
+        'data': {
+          'delta': [
+            {'insert': body},
+          ],
+        },
       },
-    );
+    ],
+  },
+);
 
 WebworkSection sheet(String id, Map<String, Object?> a1) => WebworkSection(
-      id: id,
-      headline: 'Sheet $id',
-      type: WebworkSectionType.spreadsheet,
-      content: {
-        'columns': [
-          {'key': 'A'},
-        ],
-        'cells': {'A1': a1},
-      },
-    );
+  id: id,
+  headline: 'Sheet $id',
+  type: WebworkSectionType.spreadsheet,
+  content: {
+    'columns': [
+      {'key': 'A'},
+    ],
+    'cells': {'A1': a1},
+  },
+);
 
 WebworkSection script(String id, String source) => WebworkSection(
-      id: id,
-      headline: 'Script $id',
-      type: WebworkSectionType.script,
-      content: {'source': source},
-    );
+  id: id,
+  headline: 'Script $id',
+  type: WebworkSectionType.script,
+  content: {'source': source},
+);
 
 WebworkChild embed(String? locator, String id) => WebworkChild(
-      ref: WebworkRef(documentLocator: locator, sectionId: id),
-      embedded: true,
-    );
+  ref: WebworkRef(documentLocator: locator, sectionId: id),
+  embedded: true,
+);
 
 /// `<root>/docs/main.webwork`: a chapter embedding the handbook part, a sheet
 /// reading the handbook's sheet, a script splicing the handbook's script — and
@@ -92,22 +95,38 @@ WebworkChild embed(String? locator, String id) => WebworkChild(
 WebworkDocument mainDocument() {
   final d = WebworkDocument(rootId: idMain);
   d
-    ..attachSection(WebworkSection(
-      id: idMain,
-      headline: 'Main',
-      type: WebworkSectionType.container,
-      children: const [
-        WebworkChild(ref: WebworkRef(sectionId: idChapter)),
-        WebworkChild(ref: WebworkRef(sectionId: idSheet)),
-        WebworkChild(ref: WebworkRef(sectionId: idScript)),
-      ],
-    ))
-    ..attachSection(text(idChapter, 'Chapter', 'main body',
-        children: [embed(handbookRef, idHb)]))
-    ..attachSection(sheet(idSheet, {'formula': "='$handbookRef#$idHbSheet'!A1+1"}))
-    ..attachSection(script(idScript,
-        "print('main');\n// webwork:embed $handbookRef#$idHbScript"))
-    ..attachSection(text(idHbInner, 'Decoy', 'WRONG: main holds no inner part'));
+    ..attachSection(
+      WebworkSection(
+        id: idMain,
+        headline: 'Main',
+        type: WebworkSectionType.container,
+        children: const [
+          WebworkChild(ref: WebworkRef(sectionId: idChapter)),
+          WebworkChild(ref: WebworkRef(sectionId: idSheet)),
+          WebworkChild(ref: WebworkRef(sectionId: idScript)),
+        ],
+      ),
+    )
+    ..attachSection(
+      text(
+        idChapter,
+        'Chapter',
+        'main body',
+        children: [embed(handbookRef, idHb)],
+      ),
+    )
+    ..attachSection(
+      sheet(idSheet, {'formula': "='$handbookRef#$idHbSheet'!A1+1"}),
+    )
+    ..attachSection(
+      script(
+        idScript,
+        "print('main');\n// webwork:embed $handbookRef#$idHbScript",
+      ),
+    )
+    ..attachSection(
+      text(idHbInner, 'Decoy', 'WRONG: main holds no inner part'),
+    );
   return d;
 }
 
@@ -116,23 +135,36 @@ WebworkDocument mainDocument() {
 WebworkDocument handbook(String place) {
   final d = WebworkDocument(rootId: idHbRoot);
   d
-    ..attachSection(WebworkSection(
-      id: idHbRoot,
-      headline: 'Handbook',
-      type: WebworkSectionType.container,
-      children: const [
-        WebworkChild(ref: WebworkRef(sectionId: idHb)),
-        WebworkChild(ref: WebworkRef(sectionId: idHbSheet)),
-        WebworkChild(ref: WebworkRef(sectionId: idHbScript)),
-      ],
-    ))
-    ..attachSection(text(idHb, 'Handbook part', 'handbook body $place',
-        children: [embed(appendixRef, idApp), embed(null, idHbInner)]))
+    ..attachSection(
+      WebworkSection(
+        id: idHbRoot,
+        headline: 'Handbook',
+        type: WebworkSectionType.container,
+        children: const [
+          WebworkChild(ref: WebworkRef(sectionId: idHb)),
+          WebworkChild(ref: WebworkRef(sectionId: idHbSheet)),
+          WebworkChild(ref: WebworkRef(sectionId: idHbScript)),
+        ],
+      ),
+    )
+    ..attachSection(
+      text(
+        idHb,
+        'Handbook part',
+        'handbook body $place',
+        children: [embed(appendixRef, idApp), embed(null, idHbInner)],
+      ),
+    )
     ..attachSection(text(idHbInner, 'Inner part', 'inner body $place'))
     ..attachSection(
-        sheet(idHbSheet, {'formula': "='$appendixRef#$idAppSheet'!A1*10"}))
-    ..attachSection(script(idHbScript,
-        "print('handbook $place');\n// webwork:embed $appendixRef#$idAppScript"));
+      sheet(idHbSheet, {'formula': "='$appendixRef#$idAppSheet'!A1*10"}),
+    )
+    ..attachSection(
+      script(
+        idHbScript,
+        "print('handbook $place');\n// webwork:embed $appendixRef#$idAppScript",
+      ),
+    );
   return d;
 }
 
@@ -170,133 +202,63 @@ class Location {
   WebworkDocumentResolver get resolver => WebworkOpenDocuments(open);
 }
 
-final locations = [
-  Location('/a/x', 'at-a', 2),
-  Location('/b/y', 'at-b', 3),
-];
-
-String printed(Location at) {
-  final stream = WebworkSerializeVisitor().serialize(at.main, idChapter,
-      resolver: at.resolver);
-  return const WebworkPlainTextEmitter().emit(stream.blocks).join('\n');
-}
+final locations = [Location('/a/x', 'at-a', 2), Location('/b/y', 'at-b', 3)];
 
 void main() {
   group('WONEQR24-L — a relative locator resolves from its holder', () {
-    test(
-        'WONEQR24-L1: resolveRef joins the locator to the holding document\'s '
+    test('WONEQR24-L1: resolveRef joins the locator to the holding document\'s '
         'own [1002]', () {
       for (final at in locations) {
         final ref = WebworkRef.parse('$handbookRef#$idHb');
-        expect(at.main.resolveRef(ref, resolver: at.resolver),
-            same(at.handbookDoc.sections[idHb]),
-            reason: 'from ${at.root}/docs/main.webwork');
+        expect(
+          at.main.resolveRef(ref, resolver: at.resolver),
+          same(at.handbookDoc.sections[idHb]),
+          reason: 'from ${at.root}/docs/main.webwork',
+        );
         // The handbook's own relative reference, from the handbook.
         expect(
-            at.handbookDoc.resolveRef(WebworkRef.parse('$appendixRef#$idApp'),
-                resolver: at.resolver),
-            same(at.appendixDoc.sections[idApp]),
-            reason: 'from ${at.root}/handbook.webwork');
+          at.handbookDoc.resolveRef(
+            WebworkRef.parse('$appendixRef#$idApp'),
+            resolver: at.resolver,
+          ),
+          same(at.appendixDoc.sections[idApp]),
+          reason: 'from ${at.root}/handbook.webwork',
+        );
       }
     });
 
-    test(
-        'WONEQR24-L2: the base follows the walk across documents in '
-        'print/serialize [1002]', () {
-      for (final at in locations) {
-        final out = printed(at);
-        expect(out, contains('main body'));
-        expect(out, contains('handbook body ${at.place}'));
-        // A nested relative reference, relative to the handbook's folder.
-        expect(out, contains('appendix body ${at.place}'));
-        // A nested bare `#<uuid>`, resolved inside the handbook.
-        expect(out, contains('inner body ${at.place}'));
-        expect(out, isNot(contains('WRONG')));
-        expect(out, isNot(contains('unresolved')));
-        expect(out, isNot(contains('unopened')));
-      }
-    });
-
-    test(
-        'WONEQR24-L3: an unloaded document is reported by the locator the '
-        'resolver keys it under [1002]', () {
-      final mainOnly = WebworkSerializeVisitor().serialize(
-        locations.first.main,
-        idChapter,
-        resolver: WebworkOpenDocuments(
-            {'/a/x/docs/main.webwork': locations.first.main}),
-      );
-      expect(mainOnly.unloadedDocuments, {'/a/x/handbook.webwork'});
-
-      final noAppendix = WebworkSerializeVisitor().serialize(
-        locations.first.main,
-        idChapter,
-        resolver: WebworkOpenDocuments({
-          '/a/x/docs/main.webwork': locations.first.main,
-          '/a/x/handbook.webwork': locations.first.handbookDoc,
-        }),
-      );
-      // Joined to the handbook's folder, which holds the reference — not to
-      // main's, where the walk started.
-      expect(noAppendix.unloadedDocuments, {'/a/x/appendix/app.webwork'});
-    });
-
-    test('WONEQR24-L4: the TOC crosses with the right base [1002]', () {
-      for (final at in locations) {
-        final toc = const WebworkTocVisitor()
-            .headlines(at.main, resolver: at.resolver);
-        final headlines = [for (final e in toc) e.headline];
-        expect(headlines,
-            containsAll(['Handbook part', 'Appendix', 'Inner part']));
-        expect(toc.where((e) => e.unresolved), isEmpty);
-        expect(headlines, isNot(contains('Decoy')));
-      }
-    });
-
-    test('WONEQR24-L5: the AI context follows the same references [1002]',
-        () {
-      for (final at in locations) {
-        final context = const WebworkAiContextAssembler()
-            .assemble(at.main, idChapter, resolver: at.resolver);
-        expect(context.text, contains('handbook body ${at.place}'));
-        expect(context.text, contains('appendix body ${at.place}'));
-        expect(context.text, isNot(contains('WRONG')));
-      }
-    });
-
-    test('WONEQR24-L6: the script splice resolves each marker from its own '
-        'document [1002]', () {
-      for (final at in locations) {
-        final spliced = webworkSpliceScript(at.main.sections[idScript]!,
-            resolver: at.resolver);
-        expect(spliced.source, contains("print('handbook ${at.place}');"));
-        expect(spliced.source, contains("print('appendix ${at.place}');"));
-        expect(spliced.source, isNot(contains('WRONG')));
-      }
-    });
-
-    test(
-        'WONEQR24-L7: a cross-document sheet reads its own references from '
+    test('WONEQR24-L7: a cross-document sheet reads its own references from '
         'its own document [1002]', () {
       for (final at in locations) {
-        final engine = webworkSheetEngine(at.main.sections[idSheet]!,
-            resolver: at.resolver);
+        final engine = webworkSheetEngine(
+          at.main.sections[idSheet]!,
+          resolver: at.resolver,
+        );
         // appendix A1 × 10 + 1, through the handbook's own relative reference.
-        expect(engine.valueOf(CellAddress.parse('A1')),
-            isA<FormulaNumber>().having((n) => n.value, 'value', at.value * 10 + 1));
+        expect(
+          engine.valueOf(CellAddress.parse('A1')),
+          isA<FormulaNumber>().having(
+            (n) => n.value,
+            'value',
+            at.value * 10 + 1,
+          ),
+        );
       }
     });
 
-    test(
-        'WONEQR24-L8: a holder the resolver cannot place reads its locator as '
+    test('WONEQR24-L8: a holder the resolver cannot place reads its locator as '
         'written [1002]', () {
       final stranger = mainDocument();
       expect(
-          stranger.resolveRef(WebworkRef.parse('$handbookRef#$idHb'),
-                  resolver: locations.first.resolver)!
-              .content
-              .toString(),
-          contains('WRONG-literal'));
+        stranger
+            .resolveRef(
+              WebworkRef.parse('$handbookRef#$idHb'),
+              resolver: locations.first.resolver,
+            )!
+            .content
+            .toString(),
+        contains('WRONG-literal'),
+      );
     });
   });
 }

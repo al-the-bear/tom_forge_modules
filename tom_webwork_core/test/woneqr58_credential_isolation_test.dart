@@ -43,16 +43,19 @@ const shellExposedTrees = <String, String>{
   'tom_webwork_ui/lib/src/shell': 'the shell, its settings panel and notices',
   'tom_webwork_ui/lib/src/ai': 'the AI panel',
   'tom_webwork_ai/lib': 'the AI provider and what it sends',
-  'tom_webwork_core/lib/src/ai': 'the AI context assembler',
-  'tom_webwork_core/lib/src/agents': 'the agent tools',
+  'tom_webwork_core/lib/src/ai': 'the AI text a section accepts',
+  'tom_webwork_export/lib/src/ai': 'the AI context assembler',
+  'tom_webwork_scripts/lib/src/agents': 'the agent tools',
   'tom_webwork_core/lib/src/diagnostics': 'diagnostics and notices',
 };
 
 const documentWriterTrees = <String, String>{
   'tom_webwork_core/lib/src/model': 'the document model',
   'tom_webwork_core/lib/src/yaml': 'the document codec',
-  'tom_webwork_core/lib/src/serialize': 'the serialize visitor',
-  'tom_webwork_core/lib/src/scripting': 'the DOM',
+  'tom_webwork_core/lib/src/serialize': 'the block IR and plain-text emitter',
+  'tom_webwork_export/lib/src/serialize': 'the serialize visitor',
+  'tom_webwork_core/lib/src/scripting': 'the script host contract',
+  'tom_webwork_scripts/lib/src/dom': 'the DOM',
   'tom_webwork_core/lib/src/ops': 'the document operations',
 };
 
@@ -80,8 +83,11 @@ void main() {
   /// A settings container holding a sentinel secret in every credential
   /// group, and an ordinary location that points at the token's host.
   Future<TomKdbxSettingsStore> populated() async {
-    final settings = TomKdbxSettingsStore.create(KdbxFormat(), credentials,
-      namespace: webworkSettingsNamespace);
+    final settings = TomKdbxSettingsStore.create(
+      KdbxFormat(),
+      credentials,
+      namespace: webworkSettingsNamespace,
+    );
     TomKdbxTokenStore(settings).put(
       const TomToken(
         host: 'github.com',
@@ -115,9 +121,7 @@ void main() {
         final settings = await populated();
         // The secret is there to be found: the test is not vacuous.
         expect(
-          (await TomKdbxTokenStore(
-            settings,
-          ).tokenFor('github.com'))!.secret,
+          (await TomKdbxTokenStore(settings).tokenFor('github.com'))!.secret,
           sentinel,
         );
 
@@ -142,9 +146,7 @@ void main() {
         }
         // A location carries no Password of its own: its credential is the
         // host's token, so the secret has one home (D3 §1.3).
-        for (final entry in settings.entries(
-          TomStorageLocation.groupName,
-        )) {
+        for (final entry in settings.entries(TomStorageLocation.groupName)) {
           expect(
             entry.getString(KdbxKeyCommon.PASSWORD)?.getText() ?? '',
             isEmpty,
@@ -229,24 +231,6 @@ void main() {
           );
         }
       });
-
-      test('WONEQR58-3d: the agent tools name no credential — no tool, and no '
-          'argument of one, asks for or returns a secret', () {
-        final words = RegExp(
-          r'token|secret|passphrase|password|credential|apikey|api_key',
-          caseSensitive: false,
-        );
-        for (final tool in webworkAgentTools.tools) {
-          expect(words.hasMatch(tool.name), isFalse, reason: tool.name);
-          for (final argument in tool.arguments.arguments) {
-            expect(
-              words.hasMatch(argument.name),
-              isFalse,
-              reason: '${tool.name}.${argument.name}',
-            );
-          }
-        }
-      });
     },
   );
 
@@ -307,7 +291,8 @@ void main() {
           ];
           final everywhere = [
             for (final lib in sharedLibs)
-              for (final file in lib.listSync(recursive: true).whereType<File>())
+              for (final file
+                  in lib.listSync(recursive: true).whereType<File>())
                 if (file.path.endsWith('.dart'))
                   stripDartComments(file.readAsStringSync()),
             for (final pubspec in packagesIn(webworkRoot))

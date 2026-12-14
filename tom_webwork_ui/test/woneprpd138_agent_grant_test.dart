@@ -12,6 +12,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 import 'woneprpc108_script_controller_test.dart' show FakeScriptHost;
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 WebworkAppState _state({
   WebworkScriptHost? host,

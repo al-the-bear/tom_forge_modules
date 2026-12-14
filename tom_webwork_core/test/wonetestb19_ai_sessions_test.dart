@@ -45,7 +45,11 @@ void _run(
   for (final text in answer) {
     trails.record(session, LlmTextDelta(text), runId: run);
   }
-  trails.record(session, LlmRunEnded(outcome, report: _report, failure: _failure), runId: run);
+  trails.record(
+    session,
+    LlmRunEnded(outcome, report: _report, failure: _failure),
+    runId: run,
+  );
 }
 
 void main() {
@@ -62,61 +66,6 @@ void main() {
       for (final id in ['research-notes', 's-42-things', long]) {
         expect(llmIsSessionId(id), isTrue, reason: id);
       }
-    });
-
-    test('WONETESTB19-R2: create, rename, choose and remove [1019]', () async {
-      final registry = LlmSessionRegistry();
-      final written = <List<Object?>>[];
-      registry.persist = (s) async {
-        written.add(s);
-        return true;
-      };
-      expect(registry.sessions.map((s) => s.id), ['default', 'chat']);
-
-      final notes = await registry.create('Notes');
-      final quest = await registry.create('Garden', questFolder: '/w/garden');
-      expect(notes.kind, LlmSessionKind.internal);
-      expect(quest.kind, LlmSessionKind.quest);
-      expect(quest.questFolder, '/w/garden');
-      expect(registry.sessions.map((s) => s.id), [
-        'default',
-        'chat',
-        'notes',
-        'garden',
-      ]);
-      expect(
-        () => registry.create('Again', questFolder: '/w/garden'),
-        throwsA(isA<LlmSessionException>()),
-      );
-      expect(() => registry.create('  '), throwsA(isA<LlmSessionException>()));
-
-      registry
-        ..useForActions('notes')
-        ..useForAgent('garden');
-      expect(registry.sessionFor(WebworkAiTask.summarize.name), 'notes');
-      expect(registry.sessionFor(WebworkAiTask.agent.name), 'garden');
-
-      await registry.rename('notes', 'Reading notes');
-      expect(registry.byId('notes')!.name, 'Reading notes');
-
-      await registry.remove('notes');
-      await registry.remove('default');
-      expect(registry.byId('notes'), isNull);
-      expect(
-        registry.byId('default'),
-        isNotNull,
-        reason: 'a built-in session cannot be removed',
-      );
-      expect(registry.actionSession, 'default');
-      expect(registry.agentSession, 'garden');
-      expect(written.last, [
-        {
-          'id': 'garden',
-          'name': 'Garden',
-          'kind': 'quest',
-          'folder': '/w/garden',
-        },
-      ]);
     });
 
     test('WONETESTB19-R3: the stored form is adopted without a write; what is '
@@ -230,8 +179,10 @@ void main() {
       _run(trails, 'notes', 'r1', instruction: 'Elsewhere.');
       await writer.flush();
 
-      expect(writer.fileFor('garden'),
-          p.join('/w/quests/garden', 'live-trail.garden.md'));
+      expect(
+        writer.fileFor('garden'),
+        p.join('/w/quests/garden', 'live-trail.garden.md'),
+      );
       expect(writer.fileFor('notes'), p.join('/trails', 'live-trail.notes.md'));
       expect(
         await quest.readString('live-trail.garden.md'),

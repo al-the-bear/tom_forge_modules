@@ -8,6 +8,7 @@ import 'package:test/test.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000053c0';

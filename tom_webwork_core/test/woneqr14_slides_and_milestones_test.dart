@@ -197,121 +197,6 @@ void main() {
     });
   });
 
-  group('D22 the slide-list IR', () {
-    test('WONEQR14-3: filter all — the root\'s own page is slide 0, child '
-        'sections follow depth-first, an embedded section stays inside its '
-        'host, a password section is not a slide [1001]', () {
-      final slides = webworkSlideList(document: deck(), rootId: idDeck);
-      expect(slides.filter, WebworkDeckFilter.all);
-      expect(
-        [for (final s in slides.slides) s.sectionUuid],
-        [idDeck, idIntro, idBody, idDetail, idGone],
-      );
-      expect([for (final s in slides.slides) s.slideIndex], [0, 1, 2, 3, 4]);
-
-      final intro = slides.slides[1];
-      expect(intro.notes, 'Say the number slowly.');
-      final embeds = intro.page.blocks.whereType<WebworkEmbedBlock>();
-      expect(embeds.single.sectionId, idChart, reason: 'inside its host');
-      expect(
-        slides.slides.last.placeholder,
-        isTrue,
-        reason: 'a broken ordinary reference keeps its slot',
-      );
-      expect(slides.slides.any((s) => s.sectionUuid == idLogin), isFalse);
-      expect(slides.background, '#112233');
-    });
-
-    test('WONEQR14-4: filter slides — only slide-marked sections, the walk '
-        'still descending through prose; a placeholder is skipped with a '
-        'warning [1001]', () {
-      final slides = webworkSlideList(
-        document: deck(),
-        rootId: idDeck,
-        filter: WebworkDeckFilter.slides,
-      );
-      expect(
-        [for (final s in slides.slides) s.sectionUuid],
-        [idIntro, idDetail],
-        reason: 'the unmarked root and the prose emit no slide',
-      );
-      expect([for (final s in slides.slides) s.slideIndex], [0, 1]);
-      expect(slides.warnings.any((w) => w.contains('skipped')), isTrue);
-
-      final fromMarker = webworkSlideList(
-        document: deck(
-          rootMarker: const WebworkPresentation(
-            deck: true,
-            filter: WebworkDeckFilter.slides,
-          ),
-        ),
-        rootId: idDeck,
-      );
-      expect(
-        fromMarker.slides,
-        hasLength(2),
-        reason: 'the root\'s own filter applies when none is passed',
-      );
-    });
-
-    test('WONEQR14-5: a password root is an empty deck, not a Title page '
-        '[1001]', () {
-      final slides = webworkSlideList(document: deck(), rootId: idLogin);
-      expect(slides.isEmpty, isTrue);
-      expect(slides.warnings.single, contains('never presented'));
-      expect(webworkRenderPresentation(slides, deckTitle: 'x').slideCount, 0);
-    });
-
-    test('WONEQR14-6: the IR is deterministic [1001]', () {
-      List<(String, int)> run() => [
-        for (final s in webworkSlideList(
-          document: deck(),
-          rootId: idDeck,
-        ).slides)
-          (s.sectionUuid, s.slideIndex),
-      ];
-      expect(run(), run());
-    });
-  });
-
-  group('D22 the presentation profile', () {
-    test('WONEQR14-7: one section per slide in the aspect box; notes never on '
-        'the face; a colour drawn, a template id carried [1001]', () {
-      final slides = webworkSlideList(document: deck(), rootId: idDeck);
-      final html = webworkRenderPresentation(
-        slides,
-        deckTitle: 'Quarterly',
-      ).html;
-      expect(
-        RegExp('<section class="webwork-slide"').allMatches(html).length,
-        slides.slides.length,
-      );
-      expect(html, contains('@page { size: 16in 9in; margin: 0; }'));
-      expect(html, isNot(contains('Say the number slowly.')));
-      expect(html, contains('background-color: #112233'));
-      expect(html, contains('data-background="gradient-dusk"'));
-      expect(html, contains('data-layout="bullets"'));
-      expect(html, isNot(contains('<div class="webwork-slide-number">')));
-      expect(html, isNot(contains('src=')), reason: 'self-contained');
-
-      final numbered = webworkRenderPresentation(
-        webworkSlideList(
-          document: deck(
-            rootMarker: const WebworkPresentation(
-              deck: true,
-              aspect: WebworkDeckAspect.fourThree,
-            ),
-          ),
-          rootId: idDeck,
-        ),
-        deckTitle: 'Q',
-        slideNumbers: true,
-      ).html;
-      expect(numbered, contains('size: 4in 3in'));
-      expect(numbered, contains('<div class="webwork-slide-number">1</div>'));
-    });
-  });
-
   group('D19 the tag facet and the milestone block', () {
     test('WONEQR14-8: tag is the last facet, collapses a single value, and '
         'makes an item-card column [1001]', () {
@@ -381,7 +266,9 @@ void main() {
       ], unorderedEquals(['i1', 'i3']));
 
       final index = WebworkTodoIndex.build(sections: [todos]);
-      final hits = index.query(WebworkMatchCondition.fromMap({'tag': 'ga'}).lower(today: t0));
+      final hits = index.query(
+        WebworkMatchCondition.fromMap({'tag': 'ga'}).lower(today: t0),
+      );
       expect([for (final e in hits) e.id], unorderedEquals(['i2', 'i3']));
     });
 

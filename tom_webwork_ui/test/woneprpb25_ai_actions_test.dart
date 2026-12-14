@@ -45,6 +45,7 @@ import 'package:tom_llm/testing.dart';
 import 'package:tom_llm/tom_llm.dart';
 
 import 'support/ai_run_host.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idText = '00000000-0000-4000-8000-000000000002';

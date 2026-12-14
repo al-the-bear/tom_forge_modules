@@ -14,7 +14,7 @@ library;
 import 'package:test/test.dart';
 import 'package:tom_formula/testing.dart';
 import 'package:tom_formula/tom_formula.dart';
-import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 
 void main() {
   final corpus = FormulaCorpus.load();

@@ -17,7 +17,7 @@ import 'dart:io';
 
 import 'package:tom_formula/testing.dart';
 import 'package:tom_formula/tom_formula.dart';
-import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 
 Future<void> main(List<String> args) async {
   final strict = args.contains('--strict');

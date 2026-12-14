@@ -15,7 +15,6 @@ import 'dart:convert';
 
 import 'package:test/test.dart';
 import 'package:tom_basics/utilities.dart';
-import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -338,75 +337,6 @@ void main() {
         '${webworkScriptEmbedMarkerLine(const WebworkRef.section(idNew), indent: '  ')}\n'
         '}\n',
       );
-    });
-
-    test('WONEQR32-10: the D32 ScriptView and setContent normalize [1002]', () {
-      final doc = docWith('a();\n');
-      final dom = WebworkDom(doc, WebworkLocalDomSink(doc));
-      final handle = dom.currentDocument.require(idScript);
-      (handle.view as WebworkScriptContentView).source = 'b();  \r\n\r\n';
-      expect(doc.sections[idScript]!.content['source'], 'b();\n');
-
-      handle.setContent({'language': 'dart', 'source': '\tc();\r\n'});
-      expect(doc.sections[idScript]!.content['source'], '  c();\n');
-
-      dom.currentDocument.createSection(
-        id: idNew,
-        type: WebworkSectionType.script,
-        content: {'language': 'dart', 'source': 'd();\t\n\n'},
-        parentId: idRoot,
-      );
-      expect(doc.sections[idNew]!.content['source'], 'd();\n');
-
-      // A non-script body is never touched.
-      dom.currentDocument.require(idOther).setContent({'text': 'x  \r\n'});
-      expect(doc.sections[idOther]!.content['text'], 'x  \r\n');
-    });
-
-    test('WONEQR32-11: the D35 agent tools normalize [1002]', () async {
-      final doc = docWith('a();\n');
-      final context = WebworkAgentToolContext(
-        audit: AgentMemoryAuditLog(),
-        documents: [
-          WebworkAgentDocument(
-            locator: 'doc.webwork',
-            dom: WebworkScopedDom(doc, WebworkLocalDomSink(doc)),
-            document: doc,
-          ),
-        ],
-        invocation: webworkAgentInvocation(),
-      );
-      final created =
-          await webworkAgentTools.require('webwork_create_script_section').call(
-                context,
-                const {'headline': 'S', 'source': '\tmain();  \r\n\r\n'},
-              )
-              as Map;
-      expect(
-        doc.sections[created['sectionId']]!.content['source'],
-        '  main();\n',
-      );
-
-      final viaGeneric =
-          await webworkAgentTools.require('webwork_create_section').call(
-                context,
-                {
-                  'type': 'script',
-                  'headline': 'T',
-                  'content': {'language': 'dart', 'source': 'x();\r\n'},
-                },
-              )
-              as Map;
-      expect(
-        doc.sections[viaGeneric['sectionId']]!.content['source'],
-        'x();\n',
-      );
-
-      await webworkAgentTools.require('webwork_update_section').call(context, {
-        'sectionId': idScript,
-        'content': {'language': 'dart', 'source': 'y();\t\t\n\n\n'},
-      });
-      expect(doc.sections[idScript]!.content['source'], 'y();\n');
     });
 
     test('WONEQR32-12: applying generated text normalizes [1002]', () {

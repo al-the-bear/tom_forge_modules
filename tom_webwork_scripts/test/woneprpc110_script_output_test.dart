@@ -23,7 +23,7 @@ import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_d4rt/d4rt.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
-import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 
 const idRoot = '7f3c9e21-1111-4a5b-8c6d-000000000601';
 const idNote = '7f3c9e21-2222-4a5b-8c6d-000000000602';

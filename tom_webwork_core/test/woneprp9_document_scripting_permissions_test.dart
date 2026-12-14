@@ -31,20 +31,24 @@ final t0 = DateTime.utc(2026, 7, 28, 9, 0, 0);
 
 WebworkDocument sampleDoc() {
   final doc = WebworkDocument(rootId: idRoot);
-  doc.attachSection(WebworkSection(
-    id: idRoot,
-    headline: 'Programmable Handbook',
-    type: WebworkSectionType.container,
-    created: t0,
-    children: [WebworkChild(ref: WebworkRef(sectionId: idNote))],
-  ));
-  doc.attachSection(WebworkSection(
-    id: idNote,
-    headline: 'Note',
-    type: WebworkSectionType.text,
-    created: t0,
-    content: {'text': 'A note.'},
-  ));
+  doc.attachSection(
+    WebworkSection(
+      id: idRoot,
+      headline: 'Programmable Handbook',
+      type: WebworkSectionType.container,
+      created: t0,
+      children: [WebworkChild(ref: WebworkRef(sectionId: idNote))],
+    ),
+  );
+  doc.attachSection(
+    WebworkSection(
+      id: idNote,
+      headline: 'Note',
+      type: WebworkSectionType.text,
+      created: t0,
+      content: {'text': 'A note.'},
+    ),
+  );
   return doc;
 }
 
@@ -68,15 +72,18 @@ void main() async {
     test('W9-1: the bundle manifest carries a preferences: block', () async {
       final dir = tempDir('bundle');
       addTearDown(() => dir.deleteSync(recursive: true));
-      await const WebworkBundleStore().save(docWithPreferences(), TomDirectoryBundleMedium(dir));
+      await const WebworkBundleStore().save(
+        docWithPreferences(),
+        TomDirectoryBundleMedium(dir),
+      );
 
-      final manifest =
-          File('${dir.path}/webwork.yaml').readAsStringSync();
+      final manifest = File('${dir.path}/webwork.yaml').readAsStringSync();
       expect(manifest, contains('preferences:'));
       expect(manifest, contains('dcliBridges: false'));
 
-      final reloaded =
-          await const WebworkBundleStore().load(TomDirectoryBundleMedium(dir));
+      final reloaded = await const WebworkBundleStore().load(
+        TomDirectoryBundleMedium(dir),
+      );
       expect(reloaded.preferences['scripting'], {
         'full': {'dcliBridges': false},
       });
@@ -85,14 +92,17 @@ void main() async {
     test('W9-2: an empty mapping writes no preferences: key at all', () async {
       final dir = tempDir('bundle_empty');
       addTearDown(() => dir.deleteSync(recursive: true));
-      await const WebworkBundleStore().save(sampleDoc(), TomDirectoryBundleMedium(dir));
+      await const WebworkBundleStore().save(
+        sampleDoc(),
+        TomDirectoryBundleMedium(dir),
+      );
 
       final manifest = File('${dir.path}/webwork.yaml').readAsStringSync();
       expect(manifest, isNot(contains('preferences')));
       expect(
-        (await const WebworkBundleStore().load(TomDirectoryBundleMedium(dir)))
-            .preferences
-            .isEmpty,
+        (await const WebworkBundleStore().load(
+          TomDirectoryBundleMedium(dir),
+        )).preferences.isEmpty,
         isTrue,
       );
     });
@@ -122,15 +132,16 @@ void main() async {
         'full': {'dcliBridges': false},
       });
       // And the reserved entry never became a section.
-      expect(reloaded.sections.keys,
-          unorderedEquals([idRoot, idNote]));
+      expect(reloaded.sections.keys, unorderedEquals([idRoot, idNote]));
     });
 
     test('W9-4: an empty mapping writes no reserved entry', () {
       final store = WebworkKdbxStore();
       final file = store.create(sampleDoc(), credentials);
       expect(
-        file.body.rootGroup.entries.map((e) => tomCanonicalFromKdbxUuid(e.uuid)),
+        file.body.rootGroup.entries.map(
+          (e) => tomCanonicalFromKdbxUuid(e.uuid),
+        ),
         isNot(contains(WebworkKdbxStore.preferencesEntryUuid)),
       );
     });
@@ -147,9 +158,11 @@ void main() async {
       // Mode (b): the reserved entry's webwork.content *is* the fragment.
       final file = WebworkKdbxStore().create(doc, credentials);
       final entryValue = file.body.rootGroup.entries
-          .firstWhere((e) =>
-              tomCanonicalFromKdbxUuid(e.uuid) ==
-              WebworkKdbxStore.preferencesEntryUuid)
+          .firstWhere(
+            (e) =>
+                tomCanonicalFromKdbxUuid(e.uuid) ==
+                WebworkKdbxStore.preferencesEntryUuid,
+          )
           .getString(KdbxKey('webwork.content'))!
           .getText();
       expect(entryValue, fragment);
@@ -179,61 +192,73 @@ void main() async {
       final dir = tempDir('cross');
       addTearDown(() => dir.deleteSync(recursive: true));
       await const WebworkBundleStore().save(doc, TomDirectoryBundleMedium(dir));
-      final viaBundle =
-          await const WebworkBundleStore().load(TomDirectoryBundleMedium(dir));
+      final viaBundle = await const WebworkBundleStore().load(
+        TomDirectoryBundleMedium(dir),
+      );
 
       final store = WebworkKdbxStore();
-      final viaKdbx = store.read(await store.load(
-        await store.saveBytes(store.create(doc, credentials)),
-        credentials,
-      ));
+      final viaKdbx = store.read(
+        await store.load(
+          await store.saveBytes(store.create(doc, credentials)),
+          credentials,
+        ),
+      );
 
       expect(viaBundle.preferences, doc.preferences);
       expect(viaKdbx.preferences, doc.preferences);
       expect(viaBundle.preferences.encode(), viaKdbx.preferences.encode());
     });
 
-    test('W9-7: an unknown reserved entry is preserved, never a section',
-        () async {
-      final store = WebworkKdbxStore();
-      final file = store.create(docWithPreferences(), credentials);
+    test(
+      'W9-7: an unknown reserved entry is preserved, never a section',
+      () async {
+        final store = WebworkKdbxStore();
+        final file = store.create(docWithPreferences(), credentials);
 
-      // Two entries this build cannot interpret: a reserved type a later
-      // specification might add, and a foreign entry with no type at all.
-      for (final (uuid, type) in [
-        ('00000000-0000-4000-8000-0000000000fe', 'laterReserved'),
-        ('00000000-0000-4000-8000-0000000000ff', 'futureThing'),
-      ]) {
-        final entry = TomKdbxRecordStore(file).createWithId(uuid);
-        entry.setString(KdbxKey('webwork.type'), PlainValue(type));
-        entry.setString(KdbxKey('webwork.content'), PlainValue('opaque: $type'));
-      }
+        // Two entries this build cannot interpret: a reserved type a later
+        // specification might add, and a foreign entry with no type at all.
+        for (final (uuid, type) in [
+          ('00000000-0000-4000-8000-0000000000fe', 'laterReserved'),
+          ('00000000-0000-4000-8000-0000000000ff', 'futureThing'),
+        ]) {
+          final entry = TomKdbxRecordStore(file).createWithId(uuid);
+          entry.setString(KdbxKey('webwork.type'), PlainValue(type));
+          entry.setString(
+            KdbxKey('webwork.content'),
+            PlainValue('opaque: $type'),
+          );
+        }
 
-      final bytes = await store.saveBytes(file);
-      final reopened = await store.load(bytes, credentials);
-      final doc = store.read(reopened);
+        final bytes = await store.saveBytes(file);
+        final reopened = await store.load(bytes, credentials);
+        final doc = store.read(reopened);
 
-      // Never grew a bogus section …
-      expect(doc.sections.keys, unorderedEquals([idRoot, idNote]));
+        // Never grew a bogus section …
+        expect(doc.sections.keys, unorderedEquals([idRoot, idNote]));
 
-      // … and a save from that document does not sweep them away.
-      store.writeInto(doc, reopened);
-      final after = store.read(await store.load(
-        await store.saveBytes(reopened),
-        credentials,
-      ));
-      expect(after.sections.keys, unorderedEquals([idRoot, idNote]));
+        // … and a save from that document does not sweep them away.
+        store.writeInto(doc, reopened);
+        final after = store.read(
+          await store.load(await store.saveBytes(reopened), credentials),
+        );
+        expect(after.sections.keys, unorderedEquals([idRoot, idNote]));
 
-      final survivors = {
-        for (final e in reopened.body.rootGroup.entries)
-          tomCanonicalFromKdbxUuid(e.uuid):
-              e.getString(KdbxKey('webwork.content'))?.getText(),
-      };
-      expect(survivors['00000000-0000-4000-8000-0000000000fe'],
-          'opaque: laterReserved');
-      expect(survivors['00000000-0000-4000-8000-0000000000ff'],
-          'opaque: futureThing');
-    });
+        final survivors = {
+          for (final e in reopened.body.rootGroup.entries)
+            tomCanonicalFromKdbxUuid(e.uuid): e
+                .getString(KdbxKey('webwork.content'))
+                ?.getText(),
+        };
+        expect(
+          survivors['00000000-0000-4000-8000-0000000000fe'],
+          'opaque: laterReserved',
+        );
+        expect(
+          survivors['00000000-0000-4000-8000-0000000000ff'],
+          'opaque: futureThing',
+        );
+      },
+    );
   });
 
   // ───────────────────────────────────────────────────────────────────────
@@ -241,8 +266,10 @@ void main() async {
     KdbxFile newSettings() => KdbxFormat().create(credentials, 'settings');
 
     test('W9-8: the scripting group is a caller, not an engine case', () {
-      final settings = TomKdbxSettingsStore(newSettings(),
-        namespace: webworkSettingsNamespace)..markAsSettings();
+      final settings = TomKdbxSettingsStore(
+        newSettings(),
+        namespace: webworkSettingsNamespace,
+      )..markAsSettings();
       expect(settings.isSettingsContainer, isTrue);
 
       final set = ScriptingPermissionSet.fromMap({
@@ -251,9 +278,9 @@ void main() async {
       settings.writeFragment('scripting', set.encode());
 
       expect(
-        ScriptingPermissionSet.decode(settings.readFragment('scripting'))
-            .forProfile(ScriptProfile.agent)
-            .timeout,
+        ScriptingPermissionSet.decode(
+          settings.readFragment('scripting'),
+        ).forProfile(ScriptProfile.agent).timeout,
         const Duration(milliseconds: 5000),
       );
     });
@@ -262,40 +289,50 @@ void main() async {
       // The openness claim, exercised: a group with no code anywhere in the
       // package reads and writes through the same two methods. If the registry
       // were closed, this would need an engine edit — that is the finding.
-      final settings = TomKdbxSettingsStore(newSettings(),
-        namespace: webworkSettingsNamespace);
+      final settings = TomKdbxSettingsStore(
+        newSettings(),
+        namespace: webworkSettingsNamespace,
+      );
       settings.writeFragment('some-future-group', 'a: 1\n');
       expect(settings.readFragment('some-future-group'), 'a: 1\n');
       expect(settings.groupNames, contains('some-future-group'));
     });
 
     test('W9-10: a blank fragment removes the entry', () {
-      final settings = TomKdbxSettingsStore(newSettings(),
-        namespace: webworkSettingsNamespace);
+      final settings = TomKdbxSettingsStore(
+        newSettings(),
+        namespace: webworkSettingsNamespace,
+      );
       settings.writeFragment('scripting', 'full:\n  allowSave: false\n');
       expect(settings.entries('scripting'), hasLength(1));
       settings.writeFragment('scripting', null);
       expect(settings.readFragment('scripting'), isNull);
     });
 
-    test('W9-11: tokens still work, now as a consumer of the registry',
-        () async {
-      final settings = TomKdbxSettingsStore(newSettings(),
-        namespace: webworkSettingsNamespace);
-      final tokens = TomKdbxTokenStore(settings)
-        ..put(const TomToken(
-          host: 'github.com',
-          secret: 'ghp_x',
-          account: 'al-the-bear',
-        ));
-      expect((await tokens.tokenFor('github.com'))!.secret, 'ghp_x');
-      expect(tokens.listings, const [
-        TomTokenListing(host: 'github.com', account: 'al-the-bear'),
-      ]);
-      expect(settings.groupNames, contains('tokens'));
-      tokens.remove('github.com');
-      expect(await tokens.tokenFor('github.com'), isNull);
-    });
+    test(
+      'W9-11: tokens still work, now as a consumer of the registry',
+      () async {
+        final settings = TomKdbxSettingsStore(
+          newSettings(),
+          namespace: webworkSettingsNamespace,
+        );
+        final tokens = TomKdbxTokenStore(settings)
+          ..put(
+            const TomToken(
+              host: 'github.com',
+              secret: 'ghp_x',
+              account: 'al-the-bear',
+            ),
+          );
+        expect((await tokens.tokenFor('github.com'))!.secret, 'ghp_x');
+        expect(tokens.listings, const [
+          TomTokenListing(host: 'github.com', account: 'al-the-bear'),
+        ]);
+        expect(settings.groupNames, contains('tokens'));
+        tokens.remove('github.com');
+        expect(await tokens.tokenFor('github.com'), isNull);
+      },
+    );
   });
 
   // ───────────────────────────────────────────────────────────────────────
@@ -346,8 +383,10 @@ void main() async {
       expect(resolution.resolved.agentsApi, isFalse);
       expect(resolution.resolved.allowSave, isFalse);
       // A larger requested timeout is not a grant either.
-      expect(resolution.resolved.timeout,
-          ScriptPermissions.defaultsFor(ScriptProfile.agent).timeout);
+      expect(
+        resolution.resolved.timeout,
+        ScriptPermissions.defaultsFor(ScriptProfile.agent).timeout,
+      );
       // Nothing was withheld *by the document* — it withheld nothing, it asked.
       expect(resolution.documentNarrowed, isFalse);
     });
@@ -385,10 +424,12 @@ void main() async {
           for (final documentShape in shapes()) {
             final r = webworkResolveScriptPermissions(
               profile: profile,
-              settings:
-                  ScriptingPermissionSet.fromMap({profile.name: settingsShape}),
-              document:
-                  ScriptingPermissionSet.fromMap({profile.name: documentShape}),
+              settings: ScriptingPermissionSet.fromMap({
+                profile.name: settingsShape,
+              }),
+              document: ScriptingPermissionSet.fromMap({
+                profile.name: documentShape,
+              }),
             );
             for (final name in names) {
               expect(
@@ -420,15 +461,17 @@ void main() async {
         profile: ScriptProfile.full,
         document: ScriptingPermissionSet.fromMap({'full': <String, Object?>{}}),
       );
-      expect(resolution.resolved,
-          ScriptPermissions.defaultsFor(ScriptProfile.full));
+      expect(
+        resolution.resolved,
+        ScriptPermissions.defaultsFor(ScriptProfile.full),
+      );
       expect(resolution.documentNarrowed, isFalse);
     });
 
-    test('W9-18: STATIC — the resolver has no widening path in its source',
-        () {
-      final source =
-          File('lib/src/scripting/script_permissions.dart').readAsStringSync();
+    test('W9-18: STATIC — the resolver has no widening path in its source', () {
+      final source = File(
+        'lib/src/scripting/script_permissions.dart',
+      ).readAsStringSync();
 
       // 1. The narrowing combinator is a conjunction. A disjunction anywhere in
       //    it would be a grant, whatever the surrounding prose says.
@@ -436,11 +479,17 @@ void main() async {
         source.indexOf('ScriptPermissions narrowedBy('),
         source.indexOf('List<String> withheldIn('),
       );
-      expect(body, isNot(contains('||')),
-          reason: 'narrowedBy must be a conjunction');
+      expect(
+        body,
+        isNot(contains('||')),
+        reason: 'narrowedBy must be a conjunction',
+      );
       for (final name in ScriptPermissions.capabilityNames) {
-        expect(body, contains('$name: $name &&'),
-            reason: '$name must be combined with &&');
+        expect(
+          body,
+          contains('$name: $name &&'),
+          reason: '$name must be combined with &&',
+        );
       }
       // The timeout takes the smaller value; there is no branch that prefers
       // the larger one.
@@ -469,24 +518,31 @@ void main() async {
         'allowAll',
         'unrestricted',
       ]) {
-        expect(code, isNot(contains(banned)),
-            reason: 'no widening escape hatch may exist: "$banned"');
+        expect(
+          code,
+          isNot(contains(banned)),
+          reason: 'no widening escape hatch may exist: "$banned"',
+        );
       }
 
       // 3. The resolver takes no third opinion. Two layers, both narrowing.
       final signature = source.substring(
-        source.indexOf('WebworkScriptPermissionsResolution webworkResolveScriptPermissions('),
+        source.indexOf(
+          'WebworkScriptPermissionsResolution webworkResolveScriptPermissions(',
+        ),
         source.indexOf('final defaults = ScriptPermissions.defaultsFor'),
       );
       expect(signature, contains('required ScriptProfile profile'));
       expect(signature, contains('ScriptingPermissionSet settings'));
       expect(signature, contains('ScriptingPermissionSet document'));
-      expect(RegExp(r'\bbool\b').hasMatch(signature), isFalse,
-          reason: 'no boolean flag may steer resolution');
+      expect(
+        RegExp(r'\bbool\b').hasMatch(signature),
+        isFalse,
+        reason: 'no boolean flag may steer resolution',
+      );
     });
 
-    test('W9-19: STATIC — no message describes a preference as containment',
-        () {
+    test('W9-19: STATIC — no message describes a preference as containment', () {
       // D-D32-5: preferences are not a sandbox, and no message may say
       // otherwise. The check itself lives in `tool/package_seams.dart` rather
       // than here, because woneprpb30 put the sentence on a UI panel and the
@@ -543,70 +599,60 @@ void main() async {
       );
     });
 
-    test('W9-24: an unknown group loaded from a bundle is preserved verbatim',
-        () async {
-      final dir = tempDir('unknown_group');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      await const WebworkBundleStore().save(sampleDoc(), TomDirectoryBundleMedium(dir));
+    test(
+      'W9-24: an unknown group loaded from a bundle is preserved verbatim',
+      () async {
+        final dir = tempDir('unknown_group');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        await const WebworkBundleStore().save(
+          sampleDoc(),
+          TomDirectoryBundleMedium(dir),
+        );
 
-      final manifest = File('${dir.path}/webwork.yaml');
-      manifest.writeAsStringSync(
-        '${manifest.readAsStringSync().trimRight()}\n'
-        '  preferences:\n'
-        '    some-future-group:\n'
-        '      a: 1\n',
-      );
+        final manifest = File('${dir.path}/webwork.yaml');
+        manifest.writeAsStringSync(
+          '${manifest.readAsStringSync().trimRight()}\n'
+          '  preferences:\n'
+          '    some-future-group:\n'
+          '      a: 1\n',
+        );
 
-      final doc = await const WebworkBundleStore().load(TomDirectoryBundleMedium(dir));
-      expect(doc.preferences['some-future-group'], {'a': 1});
+        final doc = await const WebworkBundleStore().load(
+          TomDirectoryBundleMedium(dir),
+        );
+        expect(doc.preferences['some-future-group'], {'a': 1});
 
-      final out = tempDir('unknown_group_out');
-      addTearDown(() => out.deleteSync(recursive: true));
-      await const WebworkBundleStore().save(doc, TomDirectoryBundleMedium(out));
-      expect(
-        (await const WebworkBundleStore().load(TomDirectoryBundleMedium(out)))
-            .preferences['some-future-group'],
-        {'a': 1},
-      );
-    });
-
-    test('W9-25: the section indexes ignore the event', () {
-      final doc = sampleDoc();
-      final beforeToc = const WebworkTocVisitor().headlines(doc).length;
-      final search = WebworkSearch()..addDocument('doc', doc);
-      final beforeHits =
-          search.query(const WebworkSearchQuery(text: 'note')).length;
-
-      final events = <WebworkChangeEvent>[];
-      doc.changes.listen((e) {
-        events.add(e);
-        // An incremental index reacts only to section-scoped events; this is
-        // the guard every such consumer applies.
-        if (!e.isSectionScoped) return;
-        fail('a preferences change reached a section index');
-      });
-      doc.updatePreferences('scripting', {
-        'full': {'allowSave': false},
-      });
-
-      expect(events, hasLength(1));
-      expect(const WebworkTocVisitor().headlines(doc).length, beforeToc);
-      expect(search.query(const WebworkSearchQuery(text: 'note')).length,
-          beforeHits);
-    });
+        final out = tempDir('unknown_group_out');
+        addTearDown(() => out.deleteSync(recursive: true));
+        await const WebworkBundleStore().save(
+          doc,
+          TomDirectoryBundleMedium(out),
+        );
+        expect(
+          (await const WebworkBundleStore().load(
+            TomDirectoryBundleMedium(out),
+          )).preferences['some-future-group'],
+          {'a': 1},
+        );
+      },
+    );
 
     test('W9-26: the extension writes through the same mutation', () {
       final doc = sampleDoc();
       final events = <WebworkChangeEvent>[];
       doc.changes.listen(events.add);
 
-      doc.setScriptingPermissions(ScriptingPermissionSet.fromMap({
-        'full': {'dcliBridges': false},
-      }));
+      doc.setScriptingPermissions(
+        ScriptingPermissionSet.fromMap({
+          'full': {'dcliBridges': false},
+        }),
+      );
 
       expect(events.single.kind, WebworkChangeKind.preferencesChanged);
-      expect(doc.scriptingPermissions.forProfile(ScriptProfile.full).dcliBridges,
-          isFalse);
+      expect(
+        doc.scriptingPermissions.forProfile(ScriptProfile.full).dcliBridges,
+        isFalse,
+      );
     });
   });
 
@@ -645,7 +691,10 @@ void main() async {
     test('W9-29: rejected when a bundle carries it', () async {
       final dir = tempDir('excluded_bundle');
       addTearDown(() => dir.deleteSync(recursive: true));
-      await const WebworkBundleStore().save(sampleDoc(), TomDirectoryBundleMedium(dir));
+      await const WebworkBundleStore().save(
+        sampleDoc(),
+        TomDirectoryBundleMedium(dir),
+      );
 
       final manifest = File('${dir.path}/webwork.yaml');
       manifest.writeAsStringSync(
@@ -665,16 +714,19 @@ void main() async {
     test('W9-30: rejected when a KDBX container carries it', () async {
       final store = WebworkKdbxStore();
       final file = store.create(sampleDoc(), credentials);
-      final entry = TomKdbxRecordStore(file)
-          .createWithId(WebworkKdbxStore.preferencesEntryUuid);
+      final entry = TomKdbxRecordStore(
+        file,
+      ).createWithId(WebworkKdbxStore.preferencesEntryUuid);
       entry.setString(KdbxKey('webwork.type'), PlainValue('preferences'));
       entry.setString(
         KdbxKey('webwork.content'),
         PlainValue('scripting:\n  full:\n    allowScriptExecution: true\n'),
       );
 
-      final reopened =
-          await store.load(await store.saveBytes(file), credentials);
+      final reopened = await store.load(
+        await store.saveBytes(file),
+        credentials,
+      );
       expect(() => store.read(reopened), rejects);
     });
 
@@ -759,8 +811,9 @@ void main() async {
 
     test('W9-35: a run with no narrowing says so', () {
       expect(
-        webworkResolveScriptPermissions(profile: ScriptProfile.full)
-            .documentNarrowingSummary,
+        webworkResolveScriptPermissions(
+          profile: ScriptProfile.full,
+        ).documentNarrowingSummary,
         isNull,
       );
     });

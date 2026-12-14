@@ -27,7 +27,6 @@ import 'package:tom_webwork_desktop/tom_webwork_desktop.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_views/tom_webwork_views.dart';
 import 'package:tom_webwork_ai/tom_webwork_ai.dart';
-import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import 'package:tom_webwork_workspace/tom_webwork_workspace.dart';
 import 'package:tom_core_agentic/agent_sdk.dart'
     show agentSdkInstallExplanationUrl;
@@ -41,6 +40,7 @@ import 'forge_shell_actions.dart';
 import 'forge_status_items.dart';
 import 'forge_webwork_editor.dart';
 import 'webwork_application.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 
 /// Opens the D3 §1.1 device settings container a hosted Webwork keeps its
 /// settings and remembered keys in (D12 §5).

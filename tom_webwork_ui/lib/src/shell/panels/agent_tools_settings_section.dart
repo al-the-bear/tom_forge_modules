@@ -22,6 +22,7 @@ import '../../ai/ai_controller.dart';
 import '../../ai/audit_viewer.dart';
 import '../app_state.dart';
 import 'settings_scope.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 class WebworkAgentToolsSettingsSection extends StatelessWidget {
   const WebworkAgentToolsSettingsSection({super.key});

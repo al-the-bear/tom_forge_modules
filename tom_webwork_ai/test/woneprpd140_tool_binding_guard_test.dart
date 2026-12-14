@@ -13,6 +13,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ai/tom_webwork_ai.dart';
 import 'package:tom_llm/tom_llm.dart';
 import 'support/sessions.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 class _Transport implements AgentSdkServerTransport {
   /// Lives only where it was made: its state is the test's.

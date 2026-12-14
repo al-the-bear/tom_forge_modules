@@ -13,7 +13,7 @@ library;
 import 'package:tom_formula/tom_formula.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
-import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 
 const idRoot = '7f3c9e21-1111-4a5b-8c6d-000000000201';
 const idSheet = '7f3c9e21-2222-4a5b-8c6d-000000000202';

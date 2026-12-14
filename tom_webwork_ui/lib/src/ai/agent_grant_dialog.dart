@@ -4,9 +4,9 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'ai_controller.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 /// Asks the user whether an agent may run scripts **for this action**, showing
 /// the D35 §5.4 residual-risk statement, and answers the invocation to use:

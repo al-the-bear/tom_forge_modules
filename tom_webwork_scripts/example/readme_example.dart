@@ -14,7 +14,7 @@ library;
 // ignore_for_file: avoid_print
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
-import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_scripts/d4rt.dart';
 
 Future<void> main(List<String> args) async {
   final WebworkDocument document = openTheDocument();

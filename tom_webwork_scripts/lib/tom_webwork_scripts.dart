@@ -1,38 +1,31 @@
-/// The D32 §4.1 `ScriptHost`, implemented over the D4rt interpreter.
+/// W4, the Webwork module for scripting and agent tools over documents: the
+/// script DOM (D32 §2: `WebworkDom`, the document and section handles, the
+/// typed content views, the command stream that carries a run's writes to the
+/// owner, the splice that puts extracted script sections back in place) and
+/// the D35 agent document tools (the closed registry of ten tools, the
+/// scope-bound proxy, the invocation record, the audit trail).
 ///
-/// This package is **the one place in the product that may name an
-/// interpreter** (arc §5 rule 4). `tom_webwork_core` declares the port and
-/// depends on neither `tom_d4rt` nor `dcli`; `tool/package_seams.dart` fails the
-/// build, at source level rather than at the pubspec, if that ever stops being
-/// true.
+/// This default entry point is **interpreter-free**: it reaches no
+/// interpreter package, so the shell may name it (`tool/package_seams.dart`
+/// holds that). The D4rt host, its worker, the bridges and the formula
+/// backend are behind `package:tom_webwork_scripts/d4rt.dart`, which only a
+/// composition root imports.
 ///
-/// What a run gets is a [ScriptPermissions] resolved once per run from three
-/// layers (built-in defaults ∧ D3 §1.2 settings ∧ D1 §5.7 document
-/// preferences), and **it is not a sandbox** (D-D32-5): the resolved set is a
-/// bridge-registration set plus two behavioural flags and a deadline. A script
-/// under any set still reaches `dart:io`, which the host grants to every
-/// interpreter (`webworkGrantScriptPermissions`). Withholding `dcliBridges` removes an
-/// ergonomic path, not a capability — nothing here, and no message derived from
-/// it, may describe a preference as containing a script.
+/// The Webwork modules: W1 `tom_webwork_core` (the document model), W2
+/// `tom_webwork_export` (search index, table of contents, serialize and its
+/// emitters), W3 `tom_webwork_structure` (structural operations), W4 this
+/// package, W5 `tom_webwork_documents` (the section frame and editors).
 ///
 /// License: BSD-3-Clause.
 library;
 
-export 'src/d4rt_formula_backend.dart';
-export 'src/d4rt_script_host.dart';
-export 'src/script_bridges.dart'
-    show
-        WebworkScriptAgentToolbox,
-        WebworkScriptRunScope,
-        registerWebworkScriptBridges,
-        webworkAgentBridges,
-        webworkAgentsLibrary,
-        webworkDcliLibrary,
-        webworkDomBridges,
-        webworkScriptLibrary;
-export 'src/script_worker.dart'
-    show
-        WebworkScriptChannel,
-        WebworkScriptPayload,
-        WebworkScriptWorkerDelegate,
-        webworkScriptWorkerDelegate;
+export 'src/agents/agent_audit.dart';
+export 'src/agents/agent_invocation.dart';
+export 'src/agents/agent_scope.dart';
+export 'src/agents/agent_tool.dart';
+export 'src/agents/agent_tool_set.dart';
+export 'src/dom/content_views.dart';
+export 'src/dom/dom.dart';
+export 'src/dom/dom_command.dart';
+export 'src/dom/script_context.dart';
+export 'src/dom/script_splice.dart';

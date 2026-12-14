@@ -13,6 +13,10 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # W2: search, the table of contents, the serialize visitor and its emitters,
+  # the AI context assembly and request.
+  tom_webwork_export:
+    path: ../tom_webwork_export
   # The Agent SDK provider, its transports, sessions and server install
   # (agent_sdk.dart), and the agent tool framework (agent_tools.dart).
   tom_core_agentic:
@@ -24,6 +28,10 @@ dependencies:
   # The session-token variable the standalone child must not inherit.
   tom_webwork_core:
     path: ../tom_webwork_core
+  # the D35 agent document tools (W4) the AI wiring declares to a transport,
+  # through the interpreter-free default entry point.
+  tom_webwork_scripts:
+    path: ../tom_webwork_scripts
 
 dev_dependencies:
   # The protected value a password is held in.

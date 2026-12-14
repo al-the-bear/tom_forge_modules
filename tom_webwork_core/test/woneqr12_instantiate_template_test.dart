@@ -215,11 +215,10 @@ void main() {
       expect(broken.ref, WebworkRef.section(idMissing), reason: 'a value');
       expect(login.ref, WebworkRef.section(idLogin), reason: 'never copied');
 
-      expect(
-        webworkBodyRefs(doc.sections[notesId]!),
-        [WebworkRef.section(sheetId), WebworkRef.section(idShared)],
-        reason: 'the embed of a section outside the subtree is verbatim',
-      );
+      expect(webworkBodyRefs(doc.sections[notesId]!), [
+        WebworkRef.section(sheetId),
+        WebworkRef.section(idShared),
+      ], reason: 'the embed of a section outside the subtree is verbatim');
       final cells = doc.sections[sheetId]!.content['cells'] as Map;
       expect((cells['A1'] as Map)[r'$ref'], '#$notesId');
       expect((cells['B1'] as Map)['formula'], contains(sheetId));
@@ -387,31 +386,6 @@ void main() {
         ),
       );
       expect(host.assets.assets, contains(asset.id));
-    });
-
-    test('WONEQR12-8: a script stamps through the DOM, and the ids it read '
-        'back are the ids the owner got [1001]', () {
-      final doc = fixture();
-      final dom = WebworkDom(doc, WebworkLocalDomSink(doc));
-      final root = dom.currentDocument.instantiateTemplate(
-        idTemplate,
-        parentId: idTarget,
-      );
-      expect(doc.sections, contains(root.id));
-      expect(
-        doc.sections[idTarget]!.children.last.ref,
-        WebworkRef.section(root.id),
-      );
-    });
-
-    test('WONEQR12-9: an agent cannot stamp a subtree that reaches a section '
-        'hidden from it (D35 §4) [1001]', () {
-      final doc = fixture();
-      final dom = WebworkScopedDom(doc, WebworkLocalDomSink(doc));
-      expect(
-        () => dom.currentDocument.instantiateTemplate(idTemplate, parentId: idTarget),
-        throwsA(isA<WebworkDomException>()),
-      );
     });
   });
 }

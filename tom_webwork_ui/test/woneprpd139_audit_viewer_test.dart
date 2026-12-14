@@ -13,6 +13,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 import 'woneprpc108_script_controller_test.dart' show FakeScriptHost;
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000013b0';
 const idScript = '00000000-0000-4000-8000-0000000013b1';

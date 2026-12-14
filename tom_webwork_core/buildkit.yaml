@@ -49,19 +49,19 @@ unreferenced:
     - package: tom_webwork_core
       symbol: webworkSectionConflict
       reason: "D5 seam S13: the merge view takes a conflict any caller holds, not only one the merge produced; no wave-1 caller has one of its own"
-    - package: tom_webwork_core
+    - package: tom_webwork_export
       symbol: webworkRenderBackendStream
       reason: "D29 seam S21: the published IR for the office and HTML-site backends, whose writers are a later wave"
-    - package: tom_webwork_core
+    - package: tom_webwork_export
       symbol: webworkPublishRootRefusal
       reason: "D29 rule 19: the check the wave-4 publish flow asks before it starts"
-    - package: tom_webwork_core
+    - package: tom_webwork_export
       symbol: WebworkExportBackendAvailability.forBackends
       reason: "D29 seam S22: programmatic availability of the later-wave backends; the print flow reads `forPrint`, this half has no surface until they ship"
-    - package: tom_webwork_core
+    - package: tom_webwork_export
       symbol: webworkSlideList
       reason: "D22 (D5 §8.1, \"built in wave 1\"): the slide-list IR; the presentation surface that shows it is wave 2"
-    - package: tom_webwork_core
+    - package: tom_webwork_export
       symbol: webworkRenderPresentation
       reason: "D22 (D5 §8.1, \"built in wave 1\"): the presentation rendering of the slide list; the surface that shows it is wave 2"
     - package: tom_webwork_core

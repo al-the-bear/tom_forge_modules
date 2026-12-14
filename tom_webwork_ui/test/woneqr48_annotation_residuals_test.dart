@@ -31,6 +31,7 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'support/durable_annotation_store.dart';
+import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 // ── the section annotation panel ─────────────────────────────────────────────
 

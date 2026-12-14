@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_core_storage/io.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 /// Opens the audit stream under [dataDirectory]'s `audit/` folder.
 ///

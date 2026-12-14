@@ -38,6 +38,9 @@ dependencies:
     path: ../../modules/tom_ui_support
 
 dev_dependencies:
+  # The clipboard render a formatting test checks.
+  tom_webwork_export:
+    path: ../tom_webwork_export
   # The tests read the stored body back as YAML.
   yaml: ^3.1.0
   # KDBX storage: the record store, the settings container and its groups,
