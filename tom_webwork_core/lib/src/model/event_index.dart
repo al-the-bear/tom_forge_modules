@@ -22,7 +22,7 @@ import 'section_index_target.dart';
 /// aggregate could only have got it by computing it a second time.
 ///
 /// The one thing that stayed behind is the widget key for an occurrence
-/// (`webworkCalendarEventKey`), which is exactly the part that needs a widget
+/// (`tomCalendarEventKey`), which is exactly the part that needs a widget
 /// tree.
 class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   static const _codec = WebworkCalendarCodec();

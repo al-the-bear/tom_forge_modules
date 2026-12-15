@@ -10,6 +10,7 @@
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
+import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -151,7 +152,7 @@ Widget host(WebworkSection section,
     DateTime? focusedDay}) {
   return MaterialApp(
     home: Scaffold(
-      body: WebworkCalendarView(
+      body: WebworkCalendarSectionView(
         section: section,
         annotations: annotations,
         readOnly: true,
@@ -166,7 +167,7 @@ Widget host(WebworkSection section,
 /// The day-list row key for one *occurrence* — a recurring series can put
 /// two rows on one day, so a row is named by (appointment, start).
 Finder row(String appointmentId, DateTime occurrenceStart) =>
-    find.byKey(webworkCalendarEventKey(appointmentId, occurrenceStart));
+    find.byKey(tomCalendarEventKey(appointmentId, occurrenceStart));
 
 final a1Start = at(2026, 7, 22, 9);
 final a2Start = at(2026, 7, 23, 8);
@@ -311,8 +312,8 @@ void main() {
     testWidgets('CAL-2.3: month / two-week / week format navigation',
         (tester) async {
       await tester.pumpWidget(host(calendarSection()));
-      final state = tester.state<WebworkCalendarViewState>(
-          find.byType(WebworkCalendarView));
+      final state = tester.state<TomCalendarViewState>(
+          find.byType(TomCalendarView));
       expect(state.calendarFormat, CalendarFormat.month);
 
       await tester.tap(find.byKey(const ValueKey('format-week')));
@@ -330,8 +331,8 @@ void main() {
 
     testWidgets('CAL-2.4: page (month) and day navigation', (tester) async {
       await tester.pumpWidget(host(calendarSection()));
-      final state = tester.state<WebworkCalendarViewState>(
-          find.byType(WebworkCalendarView));
+      final state = tester.state<TomCalendarViewState>(
+          find.byType(TomCalendarView));
 
       // Month paging via the header chevron.
       expect(state.focusedDay.month, 7);

@@ -13,6 +13,7 @@
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
+import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_webwork_calendars/tom_webwork_calendars.dart';
@@ -100,7 +101,7 @@ Widget host(
 }) =>
     MaterialApp(
       home: Scaffold(
-        body: WebworkCalendarView(
+        body: WebworkCalendarSectionView(
           scope: testScope(section),
           section: section,
           readOnly: readOnly,
@@ -119,7 +120,7 @@ Future<void> pump(WidgetTester tester, Widget widget) async {
 }
 
 Finder row(String appointmentId, DateTime start) =>
-    find.byKey(webworkCalendarEventKey(appointmentId, start));
+    find.byKey(tomCalendarEventKey(appointmentId, start));
 
 /// The grid square of a date.
 Finder square(int year, int month, int day) =>
@@ -142,7 +143,7 @@ void main() {
           (tester) async {
         final section = customSection(rule);
         await pump(tester, host(section, focusedDay: day(2026, 7, 14)));
-        final key = webworkCalendarEventKey('x1', at(2026, 7, 14, 9)).value;
+        final key = tomCalendarEventKey('x1', at(2026, 7, 14, 9)).value;
 
         expect(find.byKey(ValueKey('custom-recurrence-$key')), findsOneWidget,
             reason: 'the day list shows the badge');

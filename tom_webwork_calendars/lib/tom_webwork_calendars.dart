@@ -1,38 +1,21 @@
-/// Webwork's **calendar content type** — `table_calendar` over Webwork's own
-/// appointment model (strategy §2.3 C5):
+/// Webwork's **calendar content type** (strategy §2.3 C5): the calendar
+/// section's editor.
 ///
-/// - [webworkCalendarEventKey] — the widget key one occurrence of a series
-///   carries. The index that produces the events (`WebworkEventIndex` /
-///   its entries, aggregating §5.3 calendar sections and §6.1
-///   sidecar-collaboration appointments keyed by section UUID) is in
-///   `tom_webwork_core`: the D9 §6.2 export reads it from the shell, which may
-///   not name this package. Only the key needs a widget tree.
-/// - [WebworkCalendarView] — the `table_calendar` wiring: month / two-week /
-///   week formats plus a selected-day event list, the C4/o overlay pattern
-///   (selecting an event opens its section over the calendar), and the D9 §7
-///   editing surface: an "add" action on the selected day and a per-row
-///   occurrence menu carrying the §4.4 actions.
-/// - The §7 overlay is `tom_calendar_ui`'s [TomAppointmentEditor] /
-///   [showTomAppointmentEditor]: title, all-day toggle, start/end fields
-///   with `end >= start`, location, description, and the repeat control.
-/// - [TomRecurrenceField] — the §4.1 repeat control. It emits only rules
-///   the expander can read back, and shows a rule outside the subset
-///   read-only with a custom-recurrence badge (§4.3, degrade never delete).
-/// - [TomDateField] / [TomTimeField] — the canonical-form instant
-///   fields the overlay is built from.
-/// - iCalendar (RFC 5545) export/import lives in `tom_webwork_core`
-///   (`WebworkICalendarCodec`); `WebworkEventIndex.toICalEvents` bridges to
-///   it with the section anchors preserved.
+/// - [WebworkCalendarSectionView] — `tom_calendar_ui`'s `TomCalendarView`
+///   bound to a calendar section: the occurrences come from the section's
+///   followed event index (its §5.3 body plus the folder's §6.1 sidecar),
+///   the section's own are written through the §2.3 mutation API, a sidecar
+///   event opens the section it is anchored on in an overlay, and the view
+///   reports the D2 §4.1 block anchor and the D12 §3.3 action focus.
 ///
-/// The **model** half of editing is in `tom_webwork_core`, not here:
-/// `CalendarRecurrenceRule.format`, `CalendarOccurrenceEdit` and
-/// `CalendarAppointmentEditing.setAllDay` are string and list transforms that
-/// the plain-Dart D16 sync and D35 agent tools need without a widget binding
-/// (D8 §3.3, D-WONEPRP2-1). This package is scoped to what needs a widget
-/// tree.
+/// The calendar view itself — month, two-week and week grid, the day list,
+/// the §4.4 occurrence actions, the §4.3 custom-recurrence badge — and the
+/// appointment editor and fields are `tom_calendar_ui`'s; the appointment
+/// model, recurrence, occurrence edits and iCalendar are `tom_calendar_model`'s;
+/// the event index (`WebworkEventIndex`), the section codec and Webwork's
+/// iCalendar dialect are `tom_webwork_core`'s.
 ///
 /// License: BSD-3-Clause.
 library;
 
-export 'src/calendar_view.dart';
-export 'src/event_key.dart';
+export 'src/calendar_section_view.dart';

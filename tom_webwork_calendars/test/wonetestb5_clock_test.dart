@@ -32,7 +32,7 @@ Future<void> pump(WidgetTester t, WebworkSection section, CalendarClock clock)
   addTearDown(t.view.reset);
   await t.pumpWidget(MaterialApp(
     home: Scaffold(
-      body: WebworkCalendarView(
+      body: WebworkCalendarSectionView(
         scope: WebworkRenderScope(
           document: section.document!,
           registry: WebworkContentViewRegistry(),

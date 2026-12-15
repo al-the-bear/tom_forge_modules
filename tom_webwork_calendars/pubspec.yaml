@@ -5,7 +5,7 @@ description: >-
   appointments aggregated on one calendar, with iCalendar export.
   License: BSD-3-Clause.
 publish_to: none
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_app_webwork
 
 environment:
@@ -14,7 +14,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  table_calendar: ^3.2.0
   tom_webwork_core:
     path: ../tom_webwork_core
   # Reused for the overlay-editor pattern: a selected event opens its section
@@ -22,19 +21,28 @@ dependencies:
   # (strategy §3: one uniform embed/section rendering).
   tom_webwork_ui:
     path: ../tom_webwork_ui
-  # Mints the UUID of a created or detached appointment (D9 §4.4).
-  uuid: ^4.0.0
   # The index contract, the property-query evaluator and the backlink index.
   tom_query:
     path: ../../basics/tom_query
   # Calendar values: appointments, recurrence, occurrence edits, iCalendar.
   tom_calendar_model:
     path: ../../modules/tom_calendar_model
-  # The date, time and repeat fields and the appointment editor.
+  # The calendar view, the appointment editor and the fields.
   tom_calendar_ui:
     path: ../../modules/tom_calendar_ui
+  # TomScope: the scope the calendar view is constructed in.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
 
 dev_dependencies:
+  # The calendar formats the navigation tests switch between.
+  table_calendar: ^3.2.0
+  # The calendar view's texts, installed for the tests, found through the
+  # package configuration.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
+  tom_test_support:
+    path: ../../basics/tom_test_support
   # The storage port, media, cache and offline journal.
   tom_core_storage:
     path: ../../core/tom_core_storage

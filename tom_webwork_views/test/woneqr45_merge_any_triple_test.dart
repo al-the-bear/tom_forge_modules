@@ -183,7 +183,7 @@ List<WebworkSection> expectPanesIn(
   for (final other in {
     WebworkTodoSectionView,
     WebworkSheetGrid,
-    WebworkCalendarView,
+    WebworkCalendarSectionView,
   }..remove(type)) {
     expect(find.byType(other), findsNothing, reason: '$other');
   }
@@ -241,8 +241,8 @@ void main() {
       '[1004]', (tester) async {
     await open(tester);
     await select(tester, 'Dates');
-    final shown = expectPanesIn(tester, WebworkCalendarView,
-        (body) => (body as WebworkCalendarView).section);
+    final shown = expectPanesIn(tester, WebworkCalendarSectionView,
+        (body) => (body as WebworkCalendarSectionView).section);
     expect([
       for (final section in shown)
         const WebworkCalendarCodec()

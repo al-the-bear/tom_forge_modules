@@ -15,6 +15,7 @@
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
+import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_webwork_calendars/tom_webwork_calendars.dart';
@@ -111,7 +112,7 @@ Widget host(
 }) =>
     MaterialApp(
       home: Scaffold(
-        body: WebworkCalendarView(
+        body: WebworkCalendarSectionView(
           scope: testScope((ref) => ref.sectionId == section.id ? section : null),
           section: section,
           readOnly: readOnly,
@@ -124,7 +125,7 @@ Widget host(
 
 Finder rowMenu(String appointmentId, DateTime occurrenceStart) => find.byKey(
     ValueKey('occurrence-menu-'
-        '${webworkCalendarEventKey(appointmentId, occurrenceStart).value}'));
+        '${tomCalendarEventKey(appointmentId, occurrenceStart).value}'));
 
 /// Opens the row menu and picks [itemKey].
 Future<void> pickMenu(
@@ -272,14 +273,14 @@ void main() {
       await tester.pumpWidget(host(section, focusedDay: day(2026, 7, 29)));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(webworkCalendarEventKey(
+      expect(find.byKey(tomCalendarEventKey(
               'r1', at(2026, 7, 29, 9))),
           findsOneWidget);
 
       await pickMenu(tester, 'r1', at(2026, 7, 29, 9),
           'occurrence-delete-one');
 
-      expect(find.byKey(webworkCalendarEventKey(
+      expect(find.byKey(tomCalendarEventKey(
               'r1', at(2026, 7, 29, 9))),
           findsNothing);
       // COUNT is spent by the rule before exceptions are applied (RFC 5545),
@@ -581,7 +582,7 @@ void main() {
       // The event itself still renders and still opens (CAL-3.1's contract).
       expect(
           find.byKey(
-              webworkCalendarEventKey('r1', at(2026, 7, 22, 9))),
+              tomCalendarEventKey('r1', at(2026, 7, 22, 9))),
           findsOneWidget);
     });
 

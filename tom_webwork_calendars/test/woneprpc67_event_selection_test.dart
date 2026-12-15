@@ -15,6 +15,7 @@
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
+import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
@@ -108,7 +109,7 @@ WebworkRenderScope testScope() => WebworkRenderScope(
 );
 
 Finder row(String appointmentId, DateTime start) =>
-    find.byKey(webworkCalendarEventKey(appointmentId, start));
+    find.byKey(tomCalendarEventKey(appointmentId, start));
 
 void main() {
   group('woneprpc67 the calendar reports the tapped appointment', () {
@@ -131,7 +132,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: WebworkCalendarView(
+            body: WebworkCalendarSectionView(
               annotations: await annotationStore(),
               section: section,
               scope: testScope(),
@@ -239,7 +240,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: SingleChildScrollView(
-              child: WebworkCalendarView(
+              child: WebworkCalendarSectionView(
                 section: calendarSection(),
                 scope: testScope(),
                 clock: deviceClockOn(day(2026, 7, 22)),

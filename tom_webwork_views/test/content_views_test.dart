@@ -185,7 +185,7 @@ void main() {
     state.workspace.openSection(locator: 'a.webwork', sectionId: idCalendar);
     await tester.pump();
 
-    expect(find.byType(WebworkCalendarView), findsOneWidget);
+    expect(find.byType(WebworkCalendarSectionView), findsOneWidget);
     expect(find.byType(WebworkFallbackSectionBody), findsNothing);
   });
 

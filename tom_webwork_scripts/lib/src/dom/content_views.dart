@@ -45,7 +45,7 @@ import 'package:tom_board/tom_board.dart';
 /// The family is named `Webwork<Type>ContentView` rather than
 /// `Webwork<Type>View`, because the short form is the natural name for a
 /// **widget** and the content-type packages own that space: `tom_webwork_calendars`
-/// already declares a `WebworkCalendarView`, the D9 §7 editor. Two unrelated
+/// already declares a `WebworkCalendarSectionView`, the D9 §7 editor. Two unrelated
 /// things under one name is an ambiguous-import error for whoever consumes both,
 /// which is exactly what happened. The script-facing names are unaffected — the
 /// bridge registers these as `CalendarView`, `TodoView` and so on, which is the

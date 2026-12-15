@@ -32,7 +32,7 @@ WebworkSection sectionWith(List<CalendarAppointment> appointments) {
 
 Widget host(WebworkSection section) => MaterialApp(
       home: Scaffold(
-        body: WebworkCalendarView(
+        body: WebworkCalendarSectionView(
           scope: WebworkRenderScope(
             document: section.document!,
             registry: WebworkContentViewRegistry(),

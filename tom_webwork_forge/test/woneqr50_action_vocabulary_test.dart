@@ -560,11 +560,14 @@ void main() {
         reason: "the calendar's appointment editor, headed for a new one",
       );
       expect(
-        tester
-            .widget<IconButton>(find.byKey(const ValueKey('calendar-add')))
-            .tooltip,
-        webworkAction(webworkCalendarAddAppointmentId).label,
-        reason: "the calendar's own button is drawn from the same entry",
+        find.descendant(
+          of: find.byKey(const ValueKey('calendar-add')),
+          matching: find.byTooltip(
+            webworkAction(webworkCalendarAddAppointmentId).label,
+          ),
+        ),
+        findsOneWidget,
+        reason: "the calendar's own button says what the frame's menu says",
       );
     });
 

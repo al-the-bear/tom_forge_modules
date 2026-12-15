@@ -1,6 +1,7 @@
 // `flutter test` runs `testExecutable` before every suite of this package.
 //
-// The board (tom_board_ui) and the checklist (tom_todo_ui) read their texts
+// The board (tom_board_ui), the calendar (tom_calendar_ui) and the
+// checklist (tom_todo_ui) read their texts
 // by id under the scope they are constructed in, their package names, where
 // the roots mount them. Their texts are installed before each test, as an
 // application installs its assembled file before the first widget (the
@@ -12,7 +13,7 @@ import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_test_support/licence_audit.dart' show tomResolvedPackages;
 
 /// The modules whose components this package's tests construct.
-const _modules = ['tom_board_ui', 'tom_todo_ui'];
+const _modules = ['tom_board_ui', 'tom_calendar_ui', 'tom_todo_ui'];
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final packages = tomResolvedPackages('tom_webwork_views');

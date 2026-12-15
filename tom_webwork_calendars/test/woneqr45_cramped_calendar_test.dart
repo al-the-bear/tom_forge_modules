@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 import 'package:tom_webwork_calendars/tom_webwork_calendars.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
@@ -42,7 +43,7 @@ Future<void> pumpIn(WidgetTester tester, Size box) async {
         alignment: Alignment.topLeft,
         child: SizedBox.fromSize(
           size: box,
-          child: WebworkCalendarView(
+          child: WebworkCalendarSectionView(
             section: section,
             scope: WebworkRenderScope(
               document: WebworkDocument(rootId: 'host'),
@@ -66,7 +67,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(
       find.descendant(
-        of: find.byType(WebworkCalendarView),
+        of: find.byType(WebworkCalendarSectionView),
         matching: find.byType(SingleChildScrollView),
       ),
       findsOneWidget,
@@ -82,16 +83,16 @@ void main() {
   testWidgets('WONEQR45-4h: with room to fill it fills, and does not scroll '
       '[1004]', (tester) async {
     await pumpIn(
-        tester, const Size(700, WebworkCalendarView.minimumFillHeight + 20));
+        tester, const Size(700, TomCalendarView.minimumFillHeight + 20));
     expect(tester.takeException(), isNull);
     expect(
       find.descendant(
-        of: find.byType(WebworkCalendarView),
+        of: find.byType(WebworkCalendarSectionView),
         matching: find.byType(SingleChildScrollView),
       ),
       findsNothing,
     );
-    expect(tester.getSize(find.byType(WebworkCalendarView)).height,
-        WebworkCalendarView.minimumFillHeight + 20);
+    expect(tester.getSize(find.byType(WebworkCalendarSectionView)).height,
+        TomCalendarView.minimumFillHeight + 20);
   });
 }

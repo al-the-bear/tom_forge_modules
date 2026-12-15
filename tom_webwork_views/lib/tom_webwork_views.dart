@@ -38,7 +38,7 @@ import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 ///   by the context's §3.7 depth — which an `AppFlowyEditor` cannot do;
 /// * `spreadsheet` → [WebworkSheetGrid], the editing PlutoGrid (edits recalc
 ///   and write back through the section body);
-/// * `calendar` → [WebworkCalendarView], which builds and follows its own
+/// * `calendar` → [WebworkCalendarSectionView], which builds and follows its own
 ///   [WebworkEventIndex] over the section's §5.3 appointments **and** the
 ///   folder's D11 §6.1 sidecar appointments, with the D9 §7 editing surface;
 /// * `todo` → [WebworkTodoSectionView], the D8 §4 checklist editor;
@@ -186,7 +186,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
         scope: data.scope,
         // The grid is the one registered body with an editing mode, so it is
         // the one that has to honour the flag. `WebworkSectionView` and
-        // `WebworkCalendarView` render only.
+        // `WebworkCalendarSectionView` render only.
         readOnly: data.readOnly,
         onChanged: data.onChanged,
         // D7 §5.3: *Embed section in cell…* through the shell's flow, and the
@@ -226,7 +226,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
     )
     ..register(
       WebworkSectionType.calendar,
-      (context, data) => WebworkCalendarView(
+      (context, data) => WebworkCalendarSectionView(
         key: ValueKey(data.section.id),
         onBlockSelected: data.onBlockSelected,
         // The calendar section's own §5.3 appointments *and* the folder's

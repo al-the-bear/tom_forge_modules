@@ -18,6 +18,7 @@
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
+import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_webwork_calendars/tom_webwork_calendars.dart';
@@ -48,7 +49,7 @@ void main() {
     // the second half of each case would assert against the first day again.
     Widget calendarHost(WebworkSection section, DateTime focused) => MaterialApp(
           home: Scaffold(
-            body: WebworkCalendarView(
+            body: WebworkCalendarSectionView(
               key: ValueKey(focused),
               scope: testScope((ref) => ref.sectionId == section.id ? section : null),
               section: section,
@@ -129,7 +130,7 @@ void main() {
 
       await t.tap(find.byKey(
           ValueKey('occurrence-menu-'
-              '${webworkCalendarEventKey('holiday', DateTime.utc(2026, 7, 22)).value}')));
+              '${tomCalendarEventKey('holiday', DateTime.utc(2026, 7, 22)).value}')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('occurrence-edit-series')));
       await t.pumpAndSettle();

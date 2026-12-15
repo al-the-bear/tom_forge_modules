@@ -1,10 +1,21 @@
 # tom_webwork_calendars
 
-Webwork's **calendar content type** — `table_calendar` over the
-`tom_calendar_model` appointment model (D9, strategy §2.3 C5):
+Webwork's **calendar content type** (D9, strategy §2.3 C5): the binding of a
+`calendar` section to `tom_calendar_ui`'s calendar view. The view itself —
+the month, two-week and week grids, the day list, the appointment overlay and
+the occurrence actions — is `tom_calendar_ui`'s `TomCalendarView`, over
+`tom_calendar_model` appointments; this package keeps only what ties it to a
+Webwork document.
+
+**Kept as its own package, not folded into W5.** What is left is the section
+binding `WebworkCalendarSectionView`, and it stays here rather than in
+`tom_webwork_documents` because it follows the D11 collaboration store and
+the D2 §8.2 change stream of one section — a content type's concern, beside
+the other type packages (`tom_webwork_spreadsheets`, `tom_webwork_todos`),
+which the content-view registration (`tom_webwork_views`) names one by one.
 
 - **The timezone boundary (D9 §3.2)** — every surface reads "now" and the
-  reader's frame from one `CalendarClock`: `WebworkCalendarView.clock`, which
+  reader's frame from one `CalendarClock`: `WebworkCalendarSectionView.clock`, which
   the content-view registration sets to the app state's clock — the device's
   clock and zone (`CalendarClock.system`) unless a host or a test supplies
   another. `tom_calendar_ui`'s `TomDateField` and `TomTimeField` are where UTC storage
@@ -15,7 +26,7 @@ Webwork's **calendar content type** — `table_calendar` over the
   deterministic. The exception is §3.3: an all-day value is timezone-free, so
   `TomDateField` is given `CalendarTimeFrame.utc` for it, because putting a
   date-only instant through an offset moves the day itself. The grid follows:
-  `WebworkCalendarView` opens on the clock's today, holds its focused and
+  `WebworkCalendarSectionView` opens on the clock's today, holds its focused and
   selected days as dates in the clock's frame and asks
   `WebworkEventIndex.eventsOnDayIn(date, frame)`, since a month cell asking
   the UTC question paints a 23:00 event one square to the left. A square is a
@@ -45,11 +56,11 @@ Webwork's **calendar content type** — `table_calendar` over the
   literal strings. `tool/test_in_zones.sh` runs the suite once per zone from
   UTC-11 to UTC+14; a machine has one zone, and a day read in the wrong frame
   shows only in the others.
-- **`webworkCalendarEventKey`** — the widget key one *occurrence* carries.
-  Per-occurrence rather than per-appointment, because a weekly series paints
-  several rows in a month and they cannot share a key. It is the only part of
-  the event index that needs a widget tree, which is why it is the only part
-  that lives here.
+- **`occurrence.key`** — the extension `WebworkCalendarEventKey` on an
+  index entry gives the widget key one *occurrence* carries, through
+  `tom_calendar_ui`'s `tomCalendarEventKey`. Per-occurrence rather than
+  per-appointment, because a weekly series paints several rows in a month and
+  they cannot share a key.
 - **`WebworkEventIndex` and its entries are in `tom_webwork_core`** —
   the aggregation of the two places an appointment can live (a calendar
   section's §5.3 body, and the §6.1 sidecar collaboration file keyed by section
@@ -58,37 +69,28 @@ Webwork's **calendar content type** — `table_calendar` over the
   which may not name a content-type package, so a shell that needed the
   aggregate could only have computed it a second time. In both cases "open the
   event" means "open that section".
-- **`WebworkCalendarView`** — the `table_calendar` wiring: month / two-week /
-  week formats plus a selected-day event list. A tap does what D9 §7 says:
-  on an **empty day** it creates an appointment there (the editor opens on
-  that day at 09:00 local, with a fresh UUID); on a **standalone** appointment
-  it opens the appointment editor (`tom_calendar_ui`'s `showTomAppointmentEditor`); on an **occurrence of a series** it opens
-  the §4.4 four-action menu at the row — edit or delete this occurrence, edit
-  or delete the series — because which of the two the user means is theirs to
-  say. The same menu is the row's trailing button. The add button is the
-  D12 §3.3 table's `webwork.calendar.addAppointment` (its label and icon), and
-  the view hands that action to the table through `onActionFocus`, performed
-  on the selected day — so the frame's overflow menu and Forge's command
-  reach the same editor. An event the view cannot
-  write — a §6.1 sidecar appointment, or anything in a `readOnly` view — opens
-  its section over the calendar instead (the overlay pattern), rendered by
-  Webwork's own scope-aware renderer. A series whose rule is outside the §4.1
-  subset carries the **custom-recurrence badge** on its day-list row and its
-  grid marker, as in the editor, where the rule is shown read-only and saved
-  back byte-for-byte (§4.3). It is given the calendar `section` and
-  the folder's D11 store, and **owns** its index: built once per section and
-  store, then followed from the document's change stream (filtered to this
-  section) and the store's, so an edit, an undo or a sidecar appointment
-  reaches the day list with no rebuild and a parent rebuild keeps it.
-  It fills a height it is given when there is room for the format row, the
-  grid and a line of the day list (`WebworkCalendarView.minimumFillHeight`);
-  below that, and where nothing bounds it, it takes its natural height and
-  scrolls — a D5 §5 merge pane bounds a body far shorter than a month grid —
-  and its format controls wrap rather than run off a narrow pane.
-  The grid's header, weekday row, day numbers, today, the selection and the
-  markers take their colours from the theme's colour scheme rather than
-  `table_calendar`'s fixed light-theme palette, so the grid reads in both
-  themes.
+- **`WebworkCalendarSectionView`** — the section binding. It is given the
+  calendar `section` and the folder's D11 store, and **owns** its index:
+  built once per section and store, then followed from the document's change
+  stream (filtered to this section) and the store's, so an edit, an undo or a
+  sidecar appointment reaches the day list with no rebuild and a parent
+  rebuild keeps it. It hands `TomCalendarView` the day's occurrences —
+  editable when the appointment is in this section's own body and the view is
+  not `readOnly`, shared when it comes from the §6.1 sidecar — and stores each
+  labelled edit in the section's body through the codec, as one D2 §2.3
+  write with its own inverse. What the view does not edit opens its section
+  over the calendar (the overlay pattern), rendered by Webwork's own
+  scope-aware renderer. A tapped row is reported as the D2 §4.1 block anchor
+  when the event is this section's and resolves in its body. The add button
+  is the D12 §3.3 table's `webwork.calendar.addAppointment`, which the
+  binding hands to the table through `onActionFocus` and performs through the
+  view's `TomCalendarController`, on the selected day. The view is
+  constructed in the `tom_calendar_ui` scope, which the composition roots
+  mount; its texts and grades are that package's.
+  What the view does on a tap — create on an empty day at 09:00, edit a
+  standalone appointment, the §4.4 four-action menu on a series, the
+  custom-recurrence badge, filling a bounded height and scrolling otherwise
+  — is described in `tom_calendar_ui`'s README.
 - **iCalendar (RFC 5545)** export/import is `tom_calendar_model`'s
   `ICalendarCodec`, with Webwork's dialect (`WebworkICalendarCodec`) in
   `tom_webwork_core`, because the codec is needed with no Flutter in scope; `WebworkEventIndex.toICalEvents` (also core) bridges to it with the
@@ -97,7 +99,7 @@ Webwork's **calendar content type** — `table_calendar` over the
 ## Entry point
 
 `package:tom_webwork_calendars/tom_webwork_calendars.dart` — the only one. It
-pulls in `table_calendar` and Flutter; the appointment model, the codec and the
+pulls in `tom_calendar_ui` and Flutter; the appointment model, the codec and the
 iCalendar codec are all in `tom_webwork_core` and need neither.
 
 ## Example
@@ -152,5 +154,5 @@ License: BSD-3-Clause (see `LICENSE`).
 
 Quest context: `_ai/quests/webwork/` (D9; strategy §2.3 C5, §5.3, §6.1).
 
-Status: 0.1.0 — green under `flutter test`, with no network, credential or
+Status: 0.2.0 — green under `flutter test`, with no network, credential or
 device needed.

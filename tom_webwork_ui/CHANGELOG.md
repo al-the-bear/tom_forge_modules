@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- `webworkAction` is a declared test seam (`@visibleForTesting`): the hosts read the table through `webworkActions` and `webworkActionsIn`, and the calendar draws its own add button since its view moved to `tom_calendar_ui`.
 - `webworkInstallTextResources`: a root installs its assembled texts before
   the first widget (webwork 04e_woneb2).
 - Licensed under the BSD 3-Clause License, like the rest of the Tom

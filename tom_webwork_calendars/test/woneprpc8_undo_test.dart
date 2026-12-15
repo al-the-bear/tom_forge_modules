@@ -1,7 +1,7 @@
 /// woneprpc8 — the calendar's two DONE WHEN scenarios, reached through the
 /// D2 §7 history rather than through a handle the test collected itself.
 ///
-/// `WebworkCalendarView` used to hand its inverse to an `onEdit` sink that no
+/// `WebworkCalendarSectionView` used to hand its inverse to an `onEdit` sink that no
 /// production host bound, so "this is undoable" was asserted against a value
 /// only the test could see. The sink is gone: every write goes through the §2.3
 /// API and the owning document's recorder keeps it, which is the same place the
@@ -9,6 +9,7 @@
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
+import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_webwork_calendars/tom_webwork_calendars.dart';
@@ -48,7 +49,7 @@ List<CalendarAppointment> stored(WebworkSection s) =>
 
 Widget host(WebworkSection section) => MaterialApp(
       home: Scaffold(
-        body: WebworkCalendarView(
+        body: WebworkCalendarSectionView(
           scope: testScope((ref) => ref.sectionId == section.id ? section : null),
           section: section,
           newAppointmentId: () => mintedId,
@@ -72,7 +73,7 @@ Future<void> pickMenu(
   String itemKey,
 ) async {
   await tester.tap(find.byKey(ValueKey(
-      'occurrence-menu-${webworkCalendarEventKey(id, start).value}')));
+      'occurrence-menu-${tomCalendarEventKey(id, start).value}')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(ValueKey(itemKey)));
   await tester.pumpAndSettle();

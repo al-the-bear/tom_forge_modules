@@ -67,7 +67,7 @@ Future<WebworkAnnotationStore> _store() async {
 Widget _host(WebworkSection section, {WebworkAnnotationStore? store}) =>
     MaterialApp(
       home: Scaffold(
-        body: WebworkCalendarView(
+        body: WebworkCalendarSectionView(
           section: section,
           annotations: store,
           scope: WebworkRenderScope(
@@ -80,8 +80,8 @@ Widget _host(WebworkSection section, {WebworkAnnotationStore? store}) =>
       ),
     );
 
-WebworkCalendarViewState _state(WidgetTester tester) =>
-    tester.state<WebworkCalendarViewState>(find.byType(WebworkCalendarView));
+WebworkCalendarSectionViewState _state(WidgetTester tester) =>
+    tester.state<WebworkCalendarSectionViewState>(find.byType(WebworkCalendarSectionView));
 
 void main() {
   const codec = WebworkCalendarCodec();

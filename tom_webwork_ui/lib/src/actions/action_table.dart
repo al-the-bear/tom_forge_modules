@@ -551,7 +551,9 @@ const List<WebworkHostAction> webworkHostActions = [
   ),
 ];
 
-/// The shared action [id].
+/// The shared action [id]. A test reaches an action by its id; the hosts
+/// read the table through [webworkActions] and [webworkActionsIn].
+@visibleForTesting
 WebworkAction webworkAction(String id) =>
     webworkActions.firstWhere((a) => a.id == id);
 
