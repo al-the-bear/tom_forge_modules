@@ -2,6 +2,11 @@
 
 ## 0.1.0
 
+- The document as an item store's backing (webwork 05a_woneb3):
+  `WebworkItemOperations.itemIds` (every item, in document order),
+  `containerOf(id)` (a section's parent, a light item's holder) and
+  `writeItem(record, {holderId})` — an item held is replaced in place, a new
+  one put into the container named, one undo step either way.
 - The D2 §2.3 item operations (webwork 05a_woneb2): `WebworkItemOperations`
   on `WebworkDocument` — `item`, `holderOf`, `createItem`, `deleteItem`,
   `updateItem`, `addItemType` / `removeItemType`, `addExtension` /

@@ -74,6 +74,25 @@ section type through the one `WebworkContentViewRegistry`, so it lives in
 declared once, in `tom_webwork_core`, because the D5 §7 serialize visitor runs
 headless and has to recognise an embed to expand it.
 
+## Item stores
+
+Two Webwork stores implement `tom_todo_model`'s `TomItemStore` (D2 §2.4),
+beside the generic ones of that package:
+
+- **`WebworkDocumentItemStore`** — an open document, bundle, ZIP or KDBX. It
+  holds every field; an item's home container is its holder (a light item's
+  list, a section's parent slot). A write goes through
+  `WebworkDocument.writeItem`, so it is one undoable step and reaches the
+  container on the user's Save; `watch` compares the items after each event
+  of the document's change stream, so a change made anywhere is reported once.
+- **`WebworkSidecarItemStore`** — a folder's collaboration todos over its
+  `TomAnnotationStore`, each at home in the section it is anchored on. It
+  holds the base fields; an item read here carries the envelope's author,
+  editor and dates as its provenance; every write is a
+  `TomTodoAnnotationEdit` handed to `onEdit` for the host's history. The
+  annotation backend (a sidecar file or GitHub Issues) is the annotation
+  store's.
+
 ## Texts
 
 The embed entry's name is in `lib/resources/tom_webwork_documents_en.json`,

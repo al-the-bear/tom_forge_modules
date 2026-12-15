@@ -26,6 +26,8 @@ dependencies:
     path: ../../core/tom_core_kernel_base
   tom_webwork_core:
     path: ../tom_webwork_core
+  # The item store interface the document and sidecar stores implement.
+  tom_todo_model: ^7.0.0
   tom_webwork_ui:
     path: ../tom_webwork_ui
 

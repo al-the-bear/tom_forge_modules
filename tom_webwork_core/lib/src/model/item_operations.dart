@@ -575,38 +575,10 @@ extension WebworkItemOperations on WebworkDocument {
     }
     final incoming = stored.item;
     await _inHistoryGroup(label, () async {
-      final inverse = captureInverses(label, () {
-        final bodyType = incoming.bodyType;
-        if (bodyType == null) {
-          _insertInline(
-            holderId,
-            index,
-            webworkLightItem(incoming),
-            label,
-            origin,
-          );
-          return;
-        }
-        final kind = WebworkBodyKind.ofBodyType(bodyType);
-        final body = incoming.body;
-        attachSection(
-          WebworkSection(
-            id: id,
-            headline: incoming.headline,
-            type: kind,
-            categories: incoming.categories,
-            record: incoming,
-            content: body is Map
-                ? Map<String, Object?>.from(body)
-                : body is String
-                ? WebworkTextBody.of(body)
-                : null,
-          ),
-          label: label,
-          origin: origin,
-        );
-        _insertSlot(holderId, index, id, label, origin);
-      });
+      final inverse = captureInverses(
+        label,
+        () => _insertRecord(incoming, holderId, index, label, origin),
+      );
       try {
         await source.delete(id);
       } catch (_) {
@@ -624,6 +596,104 @@ extension WebworkItemOperations on WebworkDocument {
         ),
       );
     });
+  }
+
+  // ── whole records ───────────────────────────────────────────────────────
+
+  /// Every item id of the document: each section, then its light items at
+  /// every depth, in section-map order.
+  Iterable<String> get itemIds => _allItemIds();
+
+  /// The container the item [id] is in: the holder of a light item (its
+  /// section, or the light item whose `children` hold it), the parent of a
+  /// section's slot (D2 §2.3 `slotOf`), null for the root or an unknown id.
+  String? containerOf(String id) {
+    final place = _placeOf(id);
+    if (place == null) return null;
+    if (place.isSection) return slotOf(id)?.parentId;
+    if (place.path.length == 1) return place.sectionId;
+    final section = sections[place.sectionId]!;
+    return _inlineAt(
+      section.children,
+      place.path.sublist(0, place.path.length - 1),
+    ).id;
+  }
+
+  /// Writes the whole record [record] (D2 §2.4, the document as an item
+  /// store): an item the document holds is replaced in place — a section's
+  /// headline, categories and record, a light item's inline entry — and a
+  /// new one is put into [holderId] at [index], inline, or as a section in a
+  /// slot when it has a body. One undo step either way.
+  void writeItem(
+    TomItem record, {
+    String? holderId,
+    int? index,
+    String label = 'Write item',
+    WebworkChangeOrigin origin = WebworkChangeOrigin.user,
+  }) {
+    final place = _placeOf(record.id);
+    if (place == null) {
+      runGroup(
+        label,
+        () => _insertRecord(record, holderId ?? rootId, index, label, origin),
+      );
+      return;
+    }
+    if (place.isSection) {
+      runGroup(label, () {
+        updateHeadline(
+          record.id,
+          record.headline,
+          label: label,
+          origin: origin,
+        );
+        updateCategories(
+          record.id,
+          record.categories,
+          label: label,
+          origin: origin,
+        );
+        updateRecord(record.id, record, label: label, origin: origin);
+      });
+      return;
+    }
+    _editInline(place, label, origin, (current) {
+      final light = webworkLightItem(record);
+      light.container = record.container ?? current.container;
+      return light;
+    });
+  }
+
+  void _insertRecord(
+    TomItem incoming,
+    String holderId,
+    int? index,
+    String label,
+    WebworkChangeOrigin origin,
+  ) {
+    final bodyType = incoming.bodyType;
+    if (bodyType == null) {
+      _insertInline(holderId, index, webworkLightItem(incoming), label, origin);
+      return;
+    }
+    final body = incoming.body;
+    attachSection(
+      WebworkSection(
+        id: incoming.id,
+        headline: incoming.headline,
+        type: WebworkBodyKind.ofBodyType(bodyType),
+        categories: incoming.categories,
+        record: incoming,
+        content: body is Map
+            ? Map<String, Object?>.from(body)
+            : body is String
+            ? WebworkTextBody.of(body)
+            : null,
+      ),
+      label: label,
+      origin: origin,
+    );
+    _insertSlot(holderId, index, incoming.id, label, origin);
   }
 
   // ── dependency cycles ───────────────────────────────────────────────────
