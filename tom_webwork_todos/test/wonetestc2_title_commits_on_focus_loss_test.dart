@@ -56,7 +56,7 @@ Future<(WebworkSection, WebworkUndoStack)> _pump(WidgetTester tester) async {
         SizedBox(
           width: 1200,
           height: 700,
-          child: WebworkTodoChecklist(section: section),
+          child: WebworkTodoSectionView(section: section),
         ),
       ]),
     ),

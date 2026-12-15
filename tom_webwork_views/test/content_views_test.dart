@@ -198,7 +198,7 @@ void main() {
     state.workspace.openSection(locator: 'a.webwork', sectionId: idTodo);
     await tester.pump();
 
-    expect(find.byType(WebworkTodoChecklist), findsOneWidget);
+    expect(find.byType(WebworkTodoSectionView), findsOneWidget);
     // `todo` used to share the read-only document renderer; it no longer does.
     expect(find.byType(WebworkSectionView), findsNothing);
     expect(find.byType(WebworkFallbackSectionBody), findsNothing);

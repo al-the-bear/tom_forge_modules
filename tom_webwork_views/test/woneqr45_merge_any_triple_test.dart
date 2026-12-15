@@ -181,7 +181,7 @@ List<WebworkSection> expectPanesIn(
     shown.add(sectionOf(tester.widget(body)));
   }
   for (final other in {
-    WebworkTodoChecklist,
+    WebworkTodoSectionView,
     WebworkSheetGrid,
     WebworkCalendarView,
   }..remove(type)) {
@@ -214,8 +214,8 @@ void main() {
       '[1004]', (tester) async {
     await open(tester);
     await select(tester, 'Tasks');
-    final shown = expectPanesIn(tester, WebworkTodoChecklist,
-        (body) => (body as WebworkTodoChecklist).section);
+    final shown = expectPanesIn(tester, WebworkTodoSectionView,
+        (body) => (body as WebworkTodoSectionView).section);
     expect([
       for (final section in shown)
         const WebworkTodoCodec().listFromSection(section).items.single.headline,

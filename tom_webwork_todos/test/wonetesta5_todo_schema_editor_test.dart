@@ -58,7 +58,7 @@ Future<void> pump(WidgetTester tester, WebworkDocument document) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
     home: Scaffold(
-      body: WebworkTodoChecklist(section: document.sections[idTodos]!),
+      body: WebworkTodoSectionView(section: document.sections[idTodos]!),
     ),
   ));
   await tester.pumpAndSettle();

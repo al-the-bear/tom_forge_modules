@@ -82,7 +82,7 @@ Future<void> pumpChecklist(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
     home: Scaffold(
-      body: WebworkTodoChecklist(section: document.sections[idTodos]!),
+      body: WebworkTodoSectionView(section: document.sections[idTodos]!),
     ),
   ));
   await tester.pumpAndSettle();
@@ -270,7 +270,7 @@ void main() {
       registry: WebworkContentViewRegistry()
         ..register(
           WebworkSectionType.todo,
-          (context, data) => WebworkTodoChecklist(section: data.section),
+          (context, data) => WebworkTodoSectionView(section: data.section),
         ),
       resolver: (ref) => document.resolveRef(ref),
     );

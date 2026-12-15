@@ -25,7 +25,7 @@ place both can depend on.
   | `text` | `WebworkDocumentEditor` at depth 0; `WebworkTextSectionBody` inside a host | `tom_webwork_documents` |
   | `spreadsheet` | `WebworkSheetGrid` | `tom_webwork_spreadsheets` |
   | `calendar` | `WebworkCalendarView` over a `WebworkEventIndex` | `tom_webwork_calendars` |
-  | `todo` | `WebworkTodoChecklist` | `tom_webwork_todos` |
+  | `todo` | `WebworkTodoSectionView` | `tom_webwork_todos` |
   | `kanban` | `WebworkBoardView` | `tom_webwork_todos` |
   | `script` | `WebworkScriptSectionBody` | `tom_webwork_ui` — C9 has no Flutter package of its own |
   | `password` | `WebworkPasswordSectionBody`, read-only in wave 1, over the shell's protected clipboard | `tom_webwork_passwords` |

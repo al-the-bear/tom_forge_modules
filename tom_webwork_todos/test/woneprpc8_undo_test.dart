@@ -116,7 +116,7 @@ void main() {
       addTearDown(stack.dispose);
       final before = Map<String, Object?>.of(section.content);
 
-      await t.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await t.pumpWidget(host(WebworkTodoSectionView(section: section)));
       await t.tap(find.byType(Checkbox).first);
       await t.pump();
 
@@ -141,7 +141,7 @@ void main() {
       addTearDown(stack.dispose);
       final before = itemsOf(section).map((i) => i.id).toList();
 
-      await t.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await t.pumpWidget(host(WebworkTodoSectionView(section: section)));
       final handles = find.byIcon(Icons.drag_handle);
       expect(handles, findsWidgets);
       final gesture = await t.startGesture(t.getCenter(handles.at(0)));

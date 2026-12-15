@@ -17,17 +17,8 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
 import 'package:tom_board/tom_board.dart';
 
-
-/// One place that names the item.
-class TomTodoReference {
-  const TomTodoReference(this.description);
-
-  /// What a person reads in the confirmation: which todo or board, and how.
-  final String description;
-}
-
 /// Everything in [host]'s document that names the item [itemId] of [host].
-List<TomTodoReference> webworkTodoItemReferences(
+List<TomTodoReferrer> webworkTodoItemReferences(
   WebworkSection host,
   String itemId,
 ) {
@@ -35,7 +26,7 @@ List<TomTodoReference> webworkTodoItemReferences(
   if (document == null) return const [];
   const todoCodec = WebworkTodoCodec();
   const boardCodec = WebworkBoardCodec();
-  final found = <TomTodoReference>[];
+  final found = <TomTodoReferrer>[];
   for (final section in document.sections.values) {
     switch (section.type) {
       case WebworkSectionType.todo:
@@ -48,9 +39,11 @@ List<TomTodoReference> webworkTodoItemReferences(
         for (final todo in list.items) {
           if (section.id == host.id && todo.id == itemId) continue;
           if (todo.dependencies.contains(itemId)) {
-            found.add(TomTodoReference(
-              '"${todo.headline}" in "${section.headline}" depends on it',
-            ));
+            found.add(
+              TomTodoReferrer(
+                '"${todo.headline}" in "${section.headline}" depends on it',
+              ),
+            );
           }
         }
       case WebworkSectionType.kanban:
@@ -65,9 +58,11 @@ List<TomTodoReference> webworkTodoItemReferences(
             (anchor) => anchor.recordId == host.id && anchor.itemId == itemId,
           );
           if (pinned) {
-            found.add(TomTodoReference(
-              'the board "${section.headline}" pins it in "${column.name}"',
-            ));
+            found.add(
+              TomTodoReferrer(
+                'the board "${section.headline}" pins it in "${column.name}"',
+              ),
+            );
           }
         }
       default:

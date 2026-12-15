@@ -99,10 +99,10 @@ void main() {
     expect(
       find.descendant(
           of: overlay,
-          matching: find.byKey(const Key('webwork-todo-focused-t2'))),
+          matching: find.byKey(const Key('tom-todo-focused-t2'))),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('webwork-todo-focused-t1')), findsNothing);
+    expect(find.byKey(const Key('tom-todo-focused-t1')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

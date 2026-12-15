@@ -1,24 +1,26 @@
 // `flutter test` runs `testExecutable` before every suite of this package.
 //
-// The board is tom_board_ui's widget, which reads its texts by id under the
-// scope it is constructed in (`tom_board_ui`, where the roots mount it). Its
-// texts are installed before each test, as an application installs its
-// assembled file before the first widget (the workspace guideline i18n.md,
-// sections 7 and 8).
+// The board (tom_board_ui) and the checklist (tom_todo_ui) read their texts
+// by id under the scope they are constructed in, their package names, where
+// the roots mount them. Their texts are installed before each test, as an
+// application installs its assembled file before the first widget (the
+// workspace guideline i18n.md, sections 7 and 8).
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_test_support/licence_audit.dart' show tomResolvedPackages;
 
+/// The modules whose components this package's tests construct.
+const _modules = ['tom_board_ui', 'tom_todo_ui'];
+
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
-  final board = PackageTexts.load(
-    'tom_board_ui',
-    packageRoot: tomResolvedPackages(
-      'tom_webwork_workspace',
-    )['tom_board_ui']!.path,
-  );
-  setUp(board.install);
+  final packages = tomResolvedPackages('tom_webwork_workspace');
+  final texts = [
+    for (final module in _modules)
+      PackageTexts.load(module, packageRoot: packages[module]!.path),
+  ];
+  setUp(() => installTexts({for (final t in texts) ...t.mountedAt()}));
   tearDown(clearTexts);
   await testMain();
 }

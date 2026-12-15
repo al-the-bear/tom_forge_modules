@@ -110,7 +110,7 @@ void main() {
       var changes = 0;
       await t.pumpWidget(
         wrap(
-          WebworkTodoChecklist(
+          WebworkTodoSectionView(
             section: host,
             onChanged: () => changes++,
             newSectionId: () => idNew,
@@ -140,7 +140,7 @@ void main() {
       final host = document.sections[idTodos]!;
       await t.pumpWidget(
         wrap(
-          WebworkTodoChecklist(
+          WebworkTodoSectionView(
             section: host,
             onChanged: () {},
             newSectionId: () => idNew,
@@ -176,7 +176,7 @@ void main() {
       final stack = WebworkUndoStack(document);
       addTearDown(stack.dispose);
       await t.pumpWidget(
-        wrap(WebworkTodoChecklist(section: host, newSectionId: () => idNew)),
+        wrap(WebworkTodoSectionView(section: host, newSectionId: () => idNew)),
       );
 
       await openPromote(t);
@@ -200,7 +200,7 @@ void main() {
       addTearDown(stack.dispose);
       await t.pumpWidget(
         wrap(
-          WebworkTodoChecklist(
+          WebworkTodoSectionView(
             section: host,
             onChanged: () => changes++,
             newSectionId: () => idNew,
@@ -227,7 +227,7 @@ void main() {
       final host = document.sections[idTodos]!;
       final before = Map<String, Object?>.of(host.content);
       await t.pumpWidget(
-        wrap(WebworkTodoChecklist(section: host, newSectionId: () => idNew)),
+        wrap(WebworkTodoSectionView(section: host, newSectionId: () => idNew)),
       );
 
       // Row one is 'Write the spec', which has no due date.
@@ -250,7 +250,7 @@ void main() {
       final document = documentWith();
       await t.pumpWidget(
         wrap(
-          WebworkTodoChecklist(
+          WebworkTodoSectionView(
             section: document.sections[idTodos]!,
             readOnly: true,
           ),

@@ -107,7 +107,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        host(WebworkTodoChecklist(section: owned(todoSection()))),
+        host(WebworkTodoSectionView(section: owned(todoSection()))),
       );
 
       expect(find.byType(Checkbox), findsNWidgets(3));
@@ -127,7 +127,7 @@ void main() {
         var changes = 0;
         await tester.pumpWidget(
           host(
-            WebworkTodoChecklist(section: section, onChanged: () => changes++),
+            WebworkTodoSectionView(section: section, onChanged: () => changes++),
           ),
         );
 
@@ -154,7 +154,7 @@ void main() {
       tester,
     ) async {
       final section = owned(todoSection());
-      await tester.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await tester.pumpWidget(host(WebworkTodoSectionView(section: section)));
 
       await tester.tap(find.byIcon(Icons.more_horiz).first);
       await tester.pumpAndSettle();
@@ -173,7 +173,7 @@ void main() {
     testWidgets('Enter commits the row and opens a new row below, written '
         'only when it gets a title [0803]', (tester) async {
       final section = owned(todoSection());
-      await tester.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await tester.pumpWidget(host(WebworkTodoSectionView(section: section)));
 
       await tester.enterText(find.byType(TextField).first, 'Write the plan');
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -202,7 +202,7 @@ void main() {
       tester,
     ) async {
       final section = owned(todoSection());
-      await tester.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await tester.pumpWidget(host(WebworkTodoSectionView(section: section)));
 
       await tester.enterText(find.byType(TextField).first, '   ');
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -219,7 +219,7 @@ void main() {
     ) async {
       final section = owned(todoSection());
       final before = Map<String, Object?>.of(section.content);
-      await tester.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await tester.pumpWidget(host(WebworkTodoSectionView(section: section)));
 
       expect(find.text('Celebrate'), findsOneWidget);
       await tester.tap(find.text('Hide done'));
@@ -235,7 +235,7 @@ void main() {
       tester,
     ) async {
       final section = owned(todoSection());
-      await tester.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await tester.pumpWidget(host(WebworkTodoSectionView(section: section)));
 
       await tester.drag(
         find.byIcon(Icons.drag_handle).first,
@@ -258,7 +258,7 @@ void main() {
       final section = owned(todoSection());
       await tester.pumpWidget(
         host(
-          WebworkTodoChecklist(
+          WebworkTodoSectionView(
             section: section,
             readOnly: true,
             onChanged: () => fail('a read-only editor must not report changes'),
@@ -282,7 +282,7 @@ void main() {
       final section = owned(todoSection());
       final stack = stackFor(section);
       addTearDown(stack.dispose);
-      await tester.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await tester.pumpWidget(host(WebworkTodoSectionView(section: section)));
 
       await tester.tap(find.byType(Checkbox).first);
       await tester.pump();
@@ -304,7 +304,7 @@ void main() {
       final section = owned(todoSection());
       final stack = stackFor(section);
       addTearDown(stack.dispose);
-      await tester.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await tester.pumpWidget(host(WebworkTodoSectionView(section: section)));
 
       await tester.enterText(find.byType(TextField).first, 'Write the plan');
       await tester.testTextInput.receiveAction(TextInputAction.done);

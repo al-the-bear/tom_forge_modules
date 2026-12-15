@@ -29,7 +29,7 @@ void main() {
       // No undo wiring here, and none is needed: every write goes through the
       // D2 §2.3 mutation API, so a `WebworkUndoStack` installed on the owning
       // document records each one. The editor hands nothing out.
-      body: WebworkTodoChecklist(section: tasks),
+      body: WebworkTodoSectionView(section: tasks),
     ),
   ));
 

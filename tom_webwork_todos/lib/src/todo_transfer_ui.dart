@@ -104,13 +104,18 @@ class WebworkTodoDragHandle extends StatelessWidget {
         ),
       ),
       child: Tooltip(
-        message: 'Drag to another todo list or todo file '
+        message:
+            'Drag to another todo list or todo file '
             '(hold Option or Ctrl to copy)',
         child: MouseRegion(
           cursor: SystemMouseCursors.grab,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Icon(Icons.open_with, size: 16, color: theme.colorScheme.outline),
+            child: Icon(
+              Icons.open_with,
+              size: 16,
+              color: theme.colorScheme.outline,
+            ),
           ),
         ),
       ),
@@ -137,23 +142,22 @@ class WebworkTodoDropZone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DragTarget<WebworkTodoTransfer>(
-        onWillAcceptWithDetails: (details) =>
-            details.data.todos.isNotEmpty &&
-            (accepts?.call(details.data) ?? true),
-        onAcceptWithDetails: (details) =>
-            onDrop(details.data, webworkTodoDropIsCopy()),
-        builder: (context, candidates, _) => DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(
-              width: 2,
-              color: candidates.isEmpty
-                  ? Colors.transparent
-                  : Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          child: child,
+    onWillAcceptWithDetails: (details) =>
+        details.data.todos.isNotEmpty && (accepts?.call(details.data) ?? true),
+    onAcceptWithDetails: (details) =>
+        onDrop(details.data, webworkTodoDropIsCopy()),
+    builder: (context, candidates, _) => DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(
+          width: 2,
+          color: candidates.isEmpty
+              ? Colors.transparent
+              : Theme.of(context).colorScheme.primary,
         ),
-      );
+      ),
+      child: child,
+    ),
+  );
 }
 
 /// What the user chose in the confirmation.
@@ -183,18 +187,17 @@ Future<WebworkTodoTransferChoice?> showWebworkTodoTransferDialog(
   required List<String> Function(String? base, String? sectionId) ids,
   String? base,
   List<(String id, String headline)>? sections,
-}) =>
-    showDialog<WebworkTodoTransferChoice>(
-      context: context,
-      builder: (context) => _TransferDialog(
-        transfer: transfer,
-        move: move,
-        target: target,
-        ids: ids,
-        base: base,
-        sections: sections,
-      ),
-    );
+}) => showDialog<WebworkTodoTransferChoice>(
+  context: context,
+  builder: (context) => _TransferDialog(
+    transfer: transfer,
+    move: move,
+    target: target,
+    ids: ids,
+    base: base,
+    sections: sections,
+  ),
+);
 
 class _TransferDialog extends StatefulWidget {
   const _TransferDialog({
@@ -218,8 +221,9 @@ class _TransferDialog extends StatefulWidget {
 }
 
 class _TransferDialogState extends State<_TransferDialog> {
-  late final TextEditingController _base =
-      TextEditingController(text: widget.base ?? '');
+  late final TextEditingController _base = TextEditingController(
+    text: widget.base ?? '',
+  );
   String? _section;
 
   @override
@@ -239,7 +243,7 @@ class _TransferDialogState extends State<_TransferDialog> {
     return RegExp(r'^[a-z][a-z0-9]*$').hasMatch(_base.text.trim())
         ? null
         : 'A base id is a lower-case letter, then letters and digits, '
-            'such as todo1';
+              'such as todo1';
   }
 
   @override
@@ -253,7 +257,9 @@ class _TransferDialogState extends State<_TransferDialog> {
         : const <String>[];
     return AlertDialog(
       key: const Key('webwork-todo-transfer-dialog'),
-      title: Text('${widget.move ? 'Move' : 'Copy'} $noun to ${widget.target}?'),
+      title: Text(
+        '${widget.move ? 'Move' : 'Copy'} $noun to ${widget.target}?',
+      ),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
@@ -269,7 +275,8 @@ class _TransferDialogState extends State<_TransferDialog> {
                   controller: _base,
                   decoration: InputDecoration(
                     labelText: 'Base id',
-                    helperText: 'Each todo gets a new id in this file, by the '
+                    helperText:
+                        'Each todo gets a new id in this file, by the '
                         'date-code convention.',
                     errorText: _baseError,
                   ),
@@ -306,8 +313,9 @@ class _TransferDialogState extends State<_TransferDialog> {
                 Text(
                   'Links that now point across, kept as they are:',
                   key: const Key('webwork-todo-transfer-links'),
-                  style: theme.textTheme.labelMedium
-                      ?.copyWith(color: theme.colorScheme.tertiary),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.tertiary,
+                  ),
                 ),
                 for (final link in t.links)
                   Text('• $link', style: theme.textTheme.bodySmall),
@@ -337,82 +345,15 @@ class _TransferDialogState extends State<_TransferDialog> {
           onPressed: _baseError != null
               ? null
               : () => Navigator.pop(
-                    context,
-                    WebworkTodoTransferChoice(
-                      base: widget.base == null ? null : _base.text.trim(),
-                      sectionId: _section,
-                    ),
+                  context,
+                  WebworkTodoTransferChoice(
+                    base: widget.base == null ? null : _base.text.trim(),
+                    sectionId: _section,
                   ),
+                ),
           child: Text(widget.move ? 'Move' : 'Copy'),
         ),
       ],
     );
   }
-}
-
-/// The selection actions above a todo list: select, cut, copy, paste.
-class WebworkTodoTransferBar extends StatelessWidget {
-  const WebworkTodoTransferBar({
-    super.key,
-    required this.selecting,
-    required this.selectedCount,
-    required this.onToggleSelecting,
-    required this.onCut,
-    required this.onCopy,
-    required this.onPaste,
-  });
-
-  final bool selecting;
-  final int selectedCount;
-  final VoidCallback onToggleSelecting;
-  final VoidCallback? onCut;
-  final VoidCallback? onCopy;
-  final VoidCallback? onPaste;
-
-  /// Small buttons: the bar sits in a list's header beside its own
-  /// controls, and has to fit a phone's width.
-  static const _dense = BoxConstraints.tightFor(width: 30, height: 30);
-
-  @override
-  Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            constraints: _dense,
-            padding: EdgeInsets.zero,
-            key: const Key('webwork-todo-select-mode'),
-            tooltip: selecting ? 'Stop selecting' : 'Select todos',
-            isSelected: selecting,
-            icon: const Icon(Icons.checklist, size: 18),
-            onPressed: onToggleSelecting,
-          ),
-          if (selecting)
-            Text('$selectedCount selected',
-                style: Theme.of(context).textTheme.labelSmall),
-          IconButton(
-            constraints: _dense,
-            padding: EdgeInsets.zero,
-            key: const Key('webwork-todo-cut'),
-            tooltip: 'Cut the selected todos',
-            icon: const Icon(Icons.content_cut, size: 18),
-            onPressed: onCut,
-          ),
-          IconButton(
-            constraints: _dense,
-            padding: EdgeInsets.zero,
-            key: const Key('webwork-todo-copy'),
-            tooltip: 'Copy the selected todos',
-            icon: const Icon(Icons.content_copy, size: 18),
-            onPressed: onCopy,
-          ),
-          IconButton(
-            constraints: _dense,
-            padding: EdgeInsets.zero,
-            key: const Key('webwork-todo-paste'),
-            tooltip: 'Paste todos',
-            icon: const Icon(Icons.content_paste, size: 18),
-            onPressed: onPaste,
-          ),
-        ],
-      );
 }

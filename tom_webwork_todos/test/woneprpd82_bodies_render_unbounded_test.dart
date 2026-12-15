@@ -65,7 +65,7 @@ void main() {
       '[0930]', (tester) async {
     final d = doc();
     await tester.pumpWidget(
-      unbounded(WebworkTodoChecklist(section: d.sections[idTodo]!)),
+      unbounded(WebworkTodoSectionView(section: d.sections[idTodo]!)),
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

@@ -2,6 +2,14 @@
 
 ## 0.1.0
 
+- The checklist is `tom_todo_ui`'s `TomTodoChecklist` (webwork 04e_woneb3):
+  `WebworkTodoChecklist` is now `WebworkTodoSectionView`
+  (`todo_section_view.dart`), the binding that reads the list from a todo
+  section and writes each `TomChecklistEdit` through the codec, keeping
+  promotion, the places a delete lists, dependency candidates and moving and
+  copying (as a `TomTodoChecklistTransfer`). `WebworkAnnotationTodoRow` wraps
+  `TomTodoCopyRow`; `WebworkTodoTransferBar` is gone (`TomTodoTransferBar`);
+  `webworkTodoItemReferences` answers `TomTodoReferrer`s.
 - The board widget is `tom_board_ui`'s `TomBoardView` (webwork 04e_woneb2):
   `WebworkBoardView` hosts it over a `kanban` section, constructed under the
   scope `tom_board_ui`, and keeps the projection, the body writes, the D8

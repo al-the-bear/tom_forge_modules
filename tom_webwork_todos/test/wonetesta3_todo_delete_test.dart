@@ -86,7 +86,7 @@ Future<void> pump(WidgetTester tester, WebworkDocument document) async {
       body: SizedBox(
         width: 900,
         height: 600,
-        child: WebworkTodoChecklist(section: document.sections[idTodos]!),
+        child: WebworkTodoSectionView(section: document.sections[idTodos]!),
       ),
     ),
   ));
@@ -220,7 +220,7 @@ void main() {
 
     await openMenuOf(tester, 'Write the spec');
     await tapDelete(tester);
-    await tester.tap(find.byKey(const Key('webwork-todo-delete-confirm')));
+    await tester.tap(find.byKey(const Key('tom-todo-delete-confirm')));
     await tester.pumpAndSettle();
 
     expect(titles(document), ['Ship it', 'Celebrate']);

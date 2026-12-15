@@ -9,10 +9,10 @@
 /// planners that consume the board grammar are plain-Dart (D8 §3.3,
 /// D-WONEPRP2-1). This package is scoped to exactly what needs a widget tree:
 ///
-/// - [WebworkTodoChecklist] — the D8 §4 checklist editor: one row per item,
-///   checkbox (`not-started` ↔ `completed` only), inline title, facet badges,
-///   Enter-inserts-below, drag reorder, and a collapsible done group whose
-///   collapse state is device-local rather than stored in the body.
+/// - [WebworkTodoSectionView] — the D8 §4 checklist editor of a todo
+///   section: `tom_todo_ui`'s `TomTodoChecklist` bound to the section body,
+///   with promotion, the places a delete lists, dependency candidates and
+///   moving and copying (D36 §10).
 /// - [WebworkBoardView] — the D8 §7 board: `tom_board_ui`'s board widget
 ///   hosted over a `kanban` section — the projection over the document, the
 ///   body written through the mutation API, a condition-directed drop applied
@@ -22,10 +22,9 @@
 ///   line draws, extracted from the checklist when the D11 §8 annotation panel
 ///   needed the same row rather than a second todo form.
 /// - [WebworkAnnotationTodoRow] — the thin adapter that satisfies the shell's
-///   `WebworkAnnotationTodoBuilder` slot. It differs from a checklist row in
-///   exactly one respect, and only because its host differs: it reports an
-///   edited *copy* for `WebworkAnnotationStore.updateTodo` to write, instead of
-///   editing a section body in place.
+///   `WebworkAnnotationTodoBuilder` slot with `tom_todo_ui`'s `TomTodoCopyRow`,
+///   which reports an edited *copy* for `WebworkAnnotationStore.updateTodo` to
+///   write.
 /// - [TomTodoBadges] — the priority/due/estimate/tag badges both surfaces
 ///   show, defined once.
 /// - [showTomTodoDetails] — the details editor every host opens (D8 §4):
@@ -47,5 +46,5 @@ import 'package:tom_todo_ui/tom_todo_ui.dart';
 export 'src/annotation_todo_row.dart';
 export 'src/board_view.dart';
 export 'src/promote_flow.dart';
-export 'src/todo_checklist_view.dart';
+export 'src/todo_section_view.dart';
 export 'src/todo_transfer_ui.dart';

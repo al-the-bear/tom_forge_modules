@@ -138,7 +138,7 @@ void main() {
       final document = documentWith([section]);
       final history = WebworkUndoStack(document);
       addTearDown(history.dispose);
-      await tester.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await tester.pumpWidget(host(WebworkTodoSectionView(section: section)));
 
       await tester.tap(find.byIcon(Icons.more_horiz).first);
       await tester.pumpAndSettle();
@@ -277,13 +277,13 @@ void main() {
       final section = todoSection();
       documentWith([section]);
       await tester.pumpWidget(
-          host(WebworkTodoChecklist(section: section, focusItemId: 'i2')));
+          host(WebworkTodoSectionView(section: section, focusItemId: 'i2')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('webwork-todo-focused-i2')), findsOneWidget);
-      expect(find.byKey(const Key('webwork-todo-focused-i1')), findsNothing);
+      expect(find.byKey(const Key('tom-todo-focused-i2')), findsOneWidget);
+      expect(find.byKey(const Key('tom-todo-focused-i1')), findsNothing);
       final field = tester.widget<TextField>(find.descendant(
-        of: find.byKey(const Key('webwork-todo-focused-i2')),
+        of: find.byKey(const Key('tom-todo-focused-i2')),
         matching: find.byType(TextField),
       ));
       expect(field.focusNode!.hasFocus, isTrue);
@@ -293,17 +293,17 @@ void main() {
         'focus; an id the list lacks marks nothing [1004]', (tester) async {
       final section = todoSection();
       documentWith([section]);
-      await tester.pumpWidget(host(WebworkTodoChecklist(
+      await tester.pumpWidget(host(WebworkTodoSectionView(
           section: section, readOnly: true, focusItemId: 'i3')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-todo-focused-i3')), findsOneWidget);
+      expect(find.byKey(const Key('tom-todo-focused-i3')), findsOneWidget);
 
-      await tester.pumpWidget(host(WebworkTodoChecklist(
+      await tester.pumpWidget(host(WebworkTodoSectionView(
           key: const ValueKey('other'),
           section: section,
           focusItemId: 'gone')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-todo-focused-gone')), findsNothing);
+      expect(find.byKey(const Key('tom-todo-focused-gone')), findsNothing);
     });
   });
 

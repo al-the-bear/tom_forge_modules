@@ -114,7 +114,7 @@ Future<void> _pump(WidgetTester tester, WebworkDocument document) async {
           ),
           SizedBox(
             width: 420,
-            child: WebworkTodoChecklist(section: document.sections[_listB]!),
+            child: WebworkTodoSectionView(section: document.sections[_listB]!),
           ),
         ],
       ),

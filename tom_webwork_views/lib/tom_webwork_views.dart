@@ -41,7 +41,7 @@ import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 /// * `calendar` → [WebworkCalendarView], which builds and follows its own
 ///   [WebworkEventIndex] over the section's §5.3 appointments **and** the
 ///   folder's D11 §6.1 sidecar appointments, with the D9 §7 editing surface;
-/// * `todo` → [WebworkTodoChecklist], the D8 §4 checklist editor;
+/// * `todo` → [WebworkTodoSectionView], the D8 §4 checklist editor;
 /// * `kanban` → [WebworkBoardView], the D8 §7 board, projecting body items and
 ///   anchored D11 todos alike;
 /// * `script` → [WebworkScriptSectionBody], the D33 §3.7 editor, which comes
@@ -139,7 +139,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
     )
     ..register(
       WebworkSectionType.todo,
-      (context, data) => WebworkTodoChecklist(
+      (context, data) => WebworkTodoSectionView(
         key: ValueKey(data.section.id),
         onBlockSelected: data.onBlockSelected,
         section: data.section,

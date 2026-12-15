@@ -56,7 +56,7 @@ void main() {
             body: SizedBox(
               width: 1200,
               height: 800,
-              child: WebworkTodoChecklist(
+              child: WebworkTodoSectionView(
                 section: document.sections[idTodos]!,
                 onBlockSelected: reports.add,
               ),
@@ -130,7 +130,7 @@ void main() {
             body: SizedBox(
               width: 1200,
               height: 800,
-              child: WebworkTodoChecklist(
+              child: WebworkTodoSectionView(
                 section: document.sections[idTodos]!,
                 onBlockSelected: reports.add,
               ),

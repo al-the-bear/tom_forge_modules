@@ -15,7 +15,7 @@ import 'package:tom_webwork_views/tom_webwork_views.dart';
 const idRoot = 'b6200000-0000-4000-8000-000000000001';
 const idTodo = 'b6200000-0000-4000-8000-000000000002';
 
-Future<WebworkTodoChecklist> checklistFor(
+Future<WebworkTodoSectionView> checklistFor(
     WidgetTester tester, String author) async {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
@@ -58,7 +58,7 @@ Future<WebworkTodoChecklist> checklistFor(
       ),
     ),
   ));
-  return tester.widget<WebworkTodoChecklist>(find.byType(WebworkTodoChecklist));
+  return tester.widget<WebworkTodoSectionView>(find.byType(WebworkTodoSectionView));
 }
 
 void main() {

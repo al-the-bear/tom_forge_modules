@@ -3148,6 +3148,7 @@ const todoModelHomes = <String>[
   'tom_ai/modules/tom_todo_model/lib/src',
   'tom_ai/modules/tom_todo_ui/lib/src/todo',
   'tom_ai/modules/tom_todo_ui/lib/src/todo_file',
+  'tom_ai/modules/tom_todo_ui/lib/src/checklist',
 ];
 
 /// The `Tom`-prefixed type names and `tom`-prefixed function names
@@ -3182,7 +3183,7 @@ const todoModelHomes = <String>[
 /// TODO-HOME: the shared todo model — the schema's field set and enums, the
 /// `*.todo.yaml` file codec, the date-code ids, the decisions journal, the
 /// relocation plan and the todo file names — lives in `tom_todo_model`,
-/// and the todo row, badges and details editor in `tom_todo_ui`; no
+/// and the todo row, badges, details editor and checklist in `tom_todo_ui`; no
 /// `tom_webwork_*` library declares one of them again.
 ///
 /// The model and the codec moved there with their tests and Webwork's copies

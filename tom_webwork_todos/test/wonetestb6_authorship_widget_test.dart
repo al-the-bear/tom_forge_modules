@@ -92,7 +92,7 @@ void main() {
       final stack = WebworkUndoStack(documentWith([section]));
       addTearDown(stack.dispose);
       await t.pumpWidget(
-          host(WebworkTodoChecklist(section: section, author: 'alexis')));
+          host(WebworkTodoSectionView(section: section, author: 'alexis')));
 
       await t.tap(find.byType(Checkbox).first);
       await t.pump();
@@ -113,7 +113,7 @@ void main() {
       final section = todoSection();
       documentWith([section]);
       await t.pumpWidget(
-          host(WebworkTodoChecklist(section: section, author: 'alexis')));
+          host(WebworkTodoSectionView(section: section, author: 'alexis')));
       await t.tap(find.byType(Checkbox).last);
       await t.pump();
 
@@ -128,7 +128,7 @@ void main() {
       final section = todoSection();
       documentWith([section]);
       await t.pumpWidget(
-          host(WebworkTodoChecklist(section: section, author: 'alexis')));
+          host(WebworkTodoSectionView(section: section, author: 'alexis')));
 
       await t.tap(find.byTooltip('Add todo'));
       await t.pump();
@@ -148,7 +148,7 @@ void main() {
       final section = todoSection();
       documentWith([section]);
       await t.pumpWidget(
-          host(WebworkTodoChecklist(section: section, author: 'alexis')));
+          host(WebworkTodoSectionView(section: section, author: 'alexis')));
 
       await t.tap(find.widgetWithText(TextField, 'Write the spec'));
       await t.pump();
@@ -171,7 +171,7 @@ void main() {
         '[1013]', (t) async {
       final section = todoSection();
       documentWith([section]);
-      await t.pumpWidget(host(WebworkTodoChecklist(section: section)));
+      await t.pumpWidget(host(WebworkTodoSectionView(section: section)));
 
       await t.tap(find.byType(Checkbox).first);
       await t.pump();

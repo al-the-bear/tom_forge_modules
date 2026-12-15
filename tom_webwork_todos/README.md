@@ -15,61 +15,44 @@ is scoped to exactly what needs a widget tree.
 
 ## What is here
 
-- **`WebworkTodoChecklist`** — the §4 checklist editor. One row per item:
-  checkbox, inline title field, facet badges, row menu, drag handle. The
-  checkbox is the `not-started` ↔ `completed` control *only*; the other five
-  statuses (`in-progress`, `blocked`, `decision-needed`, `waiting-for-repeat`,
-  `cancelled`) come from
-  the details editor and render as badges, so a blocked item's box is
-  unchecked and stays that way. **The details editor** (`Details…` in the row
-  menu, `Details` on a board card's overlay, the same in the D11 annotation
-  panel) edits every field of the workspace todo schema — title, status,
-  priority, due date, estimate, tags, description, dependencies, blockers
-  (todos and release conditions), decisions, notes, scope and references, with
-  author and dates shown read-only — and writes it as one edit through the
-  host's own write path. Saving applies the decision rule (an open decision
-  makes the todo decision-needed, answering the last moves it back to
-  not-started, in the same undo entry) and stamps `updated`. **Who** is
-  recorded too: the checklist, the details editor, the board and the
-  annotation row are each given the author id of the D3 §1.2 identity
-  (`author`, null when none is set). A row added or inserted here is created
-  today by that author, and a todo moved to `completed` — by the checkbox, the
-  details editor or a board drop — records `completed_date` and
-  `completed_by`; reopening clears both. Each in the same undo entry as its
-  edit. The row menu is
-  otherwise only *Promote* and *Delete* — and *Archive*, where the host has an
-  archive to move a todo to (a `*.todo.yaml` file, D36 §7.4; `onArchive` is
-  null in every D8 host). The row, its badges and the details editor are
-  `tom_todo_ui`'s (`TomTodoRow`, `TomTodoBadges`, `showTomTodoDetails`),
-  so a host outside this package — the D36 todo-file editor — opens the same
-  dialog rather than a second form. Rows and cards badge a description or
-  notes, dependencies, blockers and open decisions. **Enter** commits a row and opens a fresh
-  one below it; leaving the title any other way — a tap outside, Tab,
-  Shift+Tab, another control taking the focus — commits it in place, and one
-  stay in the field writes at most once; an emptied row is removed. The row *Add* or Enter opens is
-  not written until it has a title — leaving it empty closes it with no
-  write — so adding one todo is one undo entry. An item is **deleted** from the row
-  menu's *Delete todo*, with Backspace in an emptied title, or with
-  Cmd/Ctrl+Shift+Backspace — one undo entry each; an item another todo depends
-  on or a board pins is deleted only after a confirmation that lists those
-  places, which are left untouched (`webworkTodoItemReferences`). The done group renders
-  struck-through behind a collapse toggle that is **device-local state, never
-  written to the body** (§4).
+- **`WebworkTodoSectionView`** — the §4 checklist editor of a todo section:
+  `tom_todo_ui`'s `TomTodoChecklist`, constructed under the scope
+  `tom_todo_ui` (where the roots mount its texts), bound to the section. The
+  checklist — one row per item with checkbox, title, badges, row menu and
+  drag handle; **Enter** commits a row and opens the next; an open row is not
+  written until it has a title; an emptied row is removed; Backspace in an
+  empty title or Cmd/Ctrl+Shift+Backspace deletes; the done group behind a
+  device-local collapse toggle; selecting, cut, copy and paste — is the
+  module's, documented in its README. It edits a plain list of items and
+  reports one `TomChecklistEdit` per act. This binding reads the list from
+  the section and writes each edit through
+  `WebworkTodoCodec.storeListInSection` under the edit's label, so each act is
+  one undo entry and the open document, the `WebworkTodoIndex`, search and
+  print all see the body the editor sees; there is no second model of the
+  list. What is Webwork's stays here: *Promote* (D8 §3.4), the places a
+  delete lists before it goes (another todo's dependency, a board's pin:
+  `webworkTodoItemReferences`), the todos a dependency may name
+  (`webworkTodoCandidates`), and moving and copying (D36 §10, below) as the
+  checklist's `TomTodoChecklistTransfer`.
 
-  The widget keeps no second model of the list: it re-reads the section on
-  every build and writes through `WebworkTodoCodec.storeListInSection`, so the
-  open document, the `WebworkTodoIndex`, search and print all see the same body
-  the editor sees.
+  The checkbox is the `not-started` ↔ `completed` control *only*; the other
+  statuses come from the details editor and render as badges. **The details
+  editor** (`Details…` in the row menu, `Details` on a board card's overlay,
+  the same in the D11 annotation panel) edits every field of the workspace
+  todo schema and is written as one edit. **Who** is recorded too: the
+  checklist, the details editor, the board and the annotation row are each
+  given the author id of the D3 §1.2 identity (`author`, null when none is
+  set). A row added here is created today by that author, and a todo moved
+  to `completed` records `completed_date` and `completed_by`; reopening
+  clears both.
 
   Given `focusItemId` — the §7.2 overlay passes it for an item card — the
   checklist opens **on that item**: the row is marked, scrolled into view and,
-  where the list is editable, its title takes the cursor. An id the list does
-  not hold marks nothing.
+  where the list is editable, its title takes the cursor.
 
   Where nothing bounds its height — an embedded todo section, or the card's
-  section in the board's §7.2 overlay, both drawn through the §3.7 frame — it
-  **shrink-wraps** and lets the host scroll (D6 §1): the items are the body, so
-  all of them are laid out. It fills the height where there is one.
+  section in the board's §7.2 overlay — it **shrink-wraps** and lets the host
+  scroll (D6 §1). It fills the height where there is one.
 
 - **`TomTodoRow`** (`tom_todo_ui`) — one todo, as the checklist renders
   it, with exactly one implementation. It is deliberately **controlled**: it
@@ -77,8 +60,9 @@ is scoped to exactly what needs a widget tree.
   serve a C3 section body (where a write is a body mutation) and a D11
   collaboration bucket (where it is a store call).
 
-- **`WebworkAnnotationTodoRow`** — the adapter that puts that row into the D11
-  §8.1 annotation panel's todo slot. The panel lives in `tom_webwork_ui`, which
+- **`WebworkAnnotationTodoRow`** — the adapter that puts `tom_todo_ui`'s
+  `TomTodoCopyRow` (that row, reporting edited copies) into the D11 §8.1
+  annotation panel's todo slot. The panel lives in `tom_webwork_ui`, which
   seam S26 forbids from naming this package, so the arrow runs the other way:
   the content package fills a slot the shell declared, and the composition root
   registers it. The one behavioural difference from the checklist host is that
@@ -218,7 +202,8 @@ D36 todo-file editor share, over core's `WebworkTodoTransfer`.
   clipboard as schema-shaped YAML and keeps the full transfer for as long as
   the clipboard holds that text. Other text pastes when it parses as todos.
   A cut removes at once; its first paste is a move and later ones are copies.
-- **Selection.** `WebworkTodoTransferBar` toggles a selection mode in which
+- **Selection.** `tom_todo_ui`'s `TomTodoTransferBar` toggles a selection
+  mode in which
   rows show a selection control. It also offers Cut, Copy and Paste. The row
   menu offers Cut and Copy of the row, or of the selection when the row is in
   it.
@@ -275,7 +260,7 @@ void main() {
       // No undo wiring here, and none is needed: every write goes through the
       // D2 §2.3 mutation API, so a `WebworkUndoStack` installed on the owning
       // document records each one. The editor hands nothing out.
-      body: WebworkTodoChecklist(section: tasks),
+      body: WebworkTodoSectionView(section: tasks),
     ),
   ));
 

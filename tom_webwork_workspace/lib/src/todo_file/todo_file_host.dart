@@ -8,6 +8,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_file_session/tom_file_session.dart';
 import 'package:tom_file_system/tom_file_system.dart';
@@ -147,13 +148,18 @@ class WebworkTodoFileTransfer implements TomTodoFileTransfer {
     required VoidCallback? onCut,
     required VoidCallback? onCopy,
     required VoidCallback? onPaste,
-  }) => WebworkTodoTransferBar(
-    selecting: selecting,
-    selectedCount: selectedCount,
-    onToggleSelecting: onToggleSelecting,
-    onCut: onCut,
-    onCopy: onCopy,
-    onPaste: onPaste,
+  }) => TomScope.withScope(
+    // tom_todo_ui's bar, constructed under its package name, where the roots
+    // mount its texts.
+    'tom_todo_ui',
+    () => TomTodoTransferBar(
+      selecting: selecting,
+      selectedCount: selectedCount,
+      onToggleSelecting: onToggleSelecting,
+      onCut: onCut,
+      onCopy: onCopy,
+      onPaste: onPaste,
+    ),
   );
 
   @override

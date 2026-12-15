@@ -179,7 +179,7 @@ class WebworkBoardView extends StatefulWidget {
   final VoidCallback? onChanged;
 
   /// Mints the UUID for a §3.4 promotion's new section — injected for the
-  /// reason `WebworkTodoChecklist.newSectionId` is.
+  /// reason `WebworkTodoSectionView.newSectionId` is.
   final String Function()? newSectionId;
 
   /// Reports the card the user is on to the D12 §3.3 action table, with the

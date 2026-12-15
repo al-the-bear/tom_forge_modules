@@ -115,7 +115,7 @@ Future<(WebworkAppState, WebworkDocument, WebworkLocalWorkspaceHost)> _open(
   );
   state.registry.register(
     WebworkSectionType.todo,
-    (context, data) => WebworkTodoChecklist(
+    (context, data) => WebworkTodoSectionView(
       key: ValueKey(data.section.id),
       section: data.section,
       onChanged: data.onChanged,
@@ -235,7 +235,7 @@ void main() {
     await _rowMenu(tester, _b, 'tom-todo-row-copy');
     expect(webworkParseTodoTransferText(_clipboard!)!.single.id, _b);
 
-    await tester.tap(find.byKey(const Key('webwork-todo-paste')).first);
+    await tester.tap(find.byKey(const Key('tom-todo-paste')).first);
     await _real(tester);
     // The base is the file's next one; the ids follow from it.
     expect(
@@ -269,12 +269,12 @@ void main() {
     final fileHistory = host.openSessionFor(tab)!.history.length;
 
     // Select two file todos, cut them.
-    await tester.tap(find.byKey(const Key('webwork-todo-select-mode')).first);
+    await tester.tap(find.byKey(const Key('tom-todo-select-mode')).first);
     await tester.pump();
     await tester.tap(find.byKey(const Key('todo-select-gx1_ajka-plant')));
     await tester.tap(find.byKey(const Key('todo-select-gx2_ajka-water')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('webwork-todo-cut')).first);
+    await tester.tap(find.byKey(const Key('tom-todo-cut')).first);
     await _real(tester);
     expect(_fileNow(host).entryFor('gx1_ajka-plant'), isNull);
     expect(_fileNow(host).entryFor('gx2_ajka-water'), isNull);
@@ -282,7 +282,7 @@ void main() {
 
     // Paste into the section (its paste is the last bar's).
     final undoBefore = state.undoFor(_locator)!.undoCount;
-    await tester.tap(find.byKey(const Key('webwork-todo-paste')).last);
+    await tester.tap(find.byKey(const Key('tom-todo-paste')).last);
     await _real(tester);
     await _confirm(tester);
     final items = _sectionItems(document);
@@ -295,7 +295,7 @@ void main() {
     expect(state.undoFor(_locator)!.undoCount, undoBefore + 1);
 
     // A second paste of the same cut is a copy: fresh ids.
-    await tester.tap(find.byKey(const Key('webwork-todo-paste')).last);
+    await tester.tap(find.byKey(const Key('tom-todo-paste')).last);
     await _real(tester);
     await _confirm(tester);
     expect(_sectionItems(document).where((t) => t.headline == 'Plant the beds'),
@@ -352,7 +352,7 @@ void main() {
     final (_, document, _) = await _open(tester);
     _clipboard = '- id: tx1_ajlv-from-text\n  title: From a text editor\n'
         '  description: d\n  status: not-started\n';
-    await tester.tap(find.byKey(const Key('webwork-todo-paste')).last);
+    await tester.tap(find.byKey(const Key('tom-todo-paste')).last);
     await _real(tester);
     expect(find.textContaining('From the clipboard.'), findsOneWidget);
     await _confirm(tester);
@@ -364,7 +364,7 @@ void main() {
         'copied from the clipboard, item tx1_ajlv-from-text');
 
     _clipboard = 'just words';
-    await tester.tap(find.byKey(const Key('webwork-todo-paste')).last);
+    await tester.tap(find.byKey(const Key('tom-todo-paste')).last);
     await _real(tester);
     expect(find.text('The clipboard holds no todos.'), findsOneWidget);
   });

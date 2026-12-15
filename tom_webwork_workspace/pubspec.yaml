@@ -50,6 +50,9 @@ dependencies:
   # The todo row, the details editor and the todo-file editor.
   tom_todo_ui:
     path: ../../modules/tom_todo_ui
+  # TomScope: the scope tom_todo_ui's transfer bar is constructed in.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
   # Readable colours, the editing-surface marker, the notice queue.
   tom_ui_support:
     path: ../../modules/tom_ui_support
