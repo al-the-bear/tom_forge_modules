@@ -1,8 +1,8 @@
 /// Loads the **published** JSON schemas and validates real serializer output
 /// against them.
 ///
-/// `app_webwork/.tom/json-schema/` is the machine-readable form of the D1
-/// format. Publishing it and never executing it is worse than not publishing
+/// `.tom/json-schema/` of the libraries' repository (`tom_forge_modules`) is
+/// the machine-readable form of the D1 format. Publishing it and never executing it is worse than not publishing
 /// it at all: the schema and the codecs then drift silently, and a D1
 /// amendment can land on one side while every test still passes. So these
 /// helpers read the *same files that ship*, never a copy — a fixture would
@@ -47,21 +47,20 @@ JsonSchema _load(String fileName) {
   );
 }
 
-/// The published schemas' folder, `app_webwork/.tom/json-schema`: the
-/// format's machine-readable form is published beside the applications that
-/// ship it, so it is found in the workspace's applications' repository, by
-/// landmark rather than by a relative literal (`dart test` and the IDE runner
-/// disagree about the working directory).
+/// The published schemas' folder, `.tom/json-schema` of the libraries'
+/// repository: the format's machine-readable form is published beside the
+/// library that implements it, so a checkout of `tom_forge_modules` alone runs
+/// these assertions. Found by landmark rather than by a relative literal
+/// (`dart test` and the IDE runner disagree about the working directory).
 String get _schemaDir {
-  final apps = webworkApplicationsRoot();
-  final candidate = apps == null
-      ? null
-      : Directory(p.join(apps.path, '.tom', 'json-schema'));
-  if (candidate == null || !candidate.existsSync()) {
+  final candidate = Directory(
+    p.join(webworkLibrariesRoot().path, '.tom', 'json-schema'),
+  );
+  if (!candidate.existsSync()) {
     throw StateError(
-      'No app_webwork/.tom/json-schema in the workspace above '
-      '${Directory.current.path}: the published schemas are where the '
-      'applications are.',
+      'No .tom/json-schema in the libraries\' repository '
+      '${webworkLibrariesRoot().path}: the published schemas are beside the '
+      'library that implements the format.',
     );
   }
   return candidate.path;

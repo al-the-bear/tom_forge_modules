@@ -1051,7 +1051,7 @@ mutation API makes refuses it with a `StateError` and leaves the document as
 it was. It can be shown, moved (its slots belong to other sections), deleted
 and saved. It prints as `[unsupported section type "<name>"]`, contributes its
 headline and nothing else to search, and the published section schema
-(`.tom/json-schema/webwork-section.schema.json`) accepts any non-empty `type`,
+(`.tom/json-schema/webwork-section.schema.json` of this repository) accepts any non-empty `type`,
 constraining the nine it knows.
 
 **The root is a section.** A bundle manifest whose `root` is not a key of
@@ -2017,6 +2017,20 @@ sections:
 The D34 §4.4 conformance corpus and the §4.5 benchmark are `tom_formula`'s
 (`package:tom_formula/testing.dart`); `tom_webwork_scripts` runs the corpus
 through both backends.
+
+## The published schemas (D1)
+
+The machine-readable form of the D1 format is published in this repository,
+beside the library that implements it:
+`.tom/json-schema/webwork-section.schema.json` (a section fragment: a section
+file or a KDBX `webwork.content`) and
+`.tom/json-schema/webwork-manifest.schema.json` (a bundle's root manifest).
+They are no package and ship with none. The suite reads the same files
+(`test/support/published_schemas.dart`, found from the repository root by
+landmark) and validates the real codecs' output against them
+(`test/wonecodeprp3_published_schema_test.dart`), so a D1 amendment that lands
+in the schema and not in a codec, or the other way round, fails here. A
+checkout of this repository alone runs those assertions.
 
 ## Entry points
 

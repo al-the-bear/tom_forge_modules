@@ -55,8 +55,8 @@ String webworkSectionSourceText(WebworkSection section) {
 ///   writer applies before persisting a part.
 ///
 /// Validation is the codec's decode and round trip, not the published JSON
-/// schema: the schema is a test-time artefact of `app_webwork/.tom/`, the
-/// codec is what every store reads a part with, and the core suite already
+/// schema: the schema is a test-time artefact of the libraries' repository
+/// (`.tom/json-schema/`), outside every package; the codec is what every store reads a part with, and the core suite already
 /// validates codec output against that schema (WONECODEPRP3). A fragment the
 /// stores would refuse to read is refused here; one they would read is not.
 void webworkApplySectionSource(

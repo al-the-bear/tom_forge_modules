@@ -1,7 +1,7 @@
 /// The published D1 JSON schemas, executed against real serializer output.
 ///
-/// `app_webwork/.tom/json-schema/` publishes the machine-readable form of the
-/// D1 format. Before this suite, **no test referenced either file** — so the
+/// `.tom/json-schema/` of the libraries' repository publishes the
+/// machine-readable form of the D1 format. Before this suite, **no test referenced either file** — so the
 /// schema and the Dart codecs were free to drift apart silently: a D1
 /// amendment could land on one side and not the other, and every test would
 /// still pass. Wiring them together is the point.
