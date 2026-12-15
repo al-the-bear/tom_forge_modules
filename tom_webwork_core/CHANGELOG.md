@@ -2,6 +2,18 @@
 
 ## 0.1.0
 
+- The D2 §2.3 item operations (webwork 05a_woneb2): `WebworkItemOperations`
+  on `WebworkDocument` — `item`, `holderOf`, `createItem`, `deleteItem`,
+  `updateItem`, `addItemType` / `removeItemType`, `addExtension` /
+  `removeExtension`, `addMembership` / `removeMembership` /
+  `updateMembershipOrder`, `growItem` / `shrinkItem`, `moveItem` /
+  `moveItemFrom` / `fieldsLostMovingTo` (between the document and a
+  `TomItemStore`), `dependencyCycles`. Each is one undo step built on
+  `updateRecord` or `setChildren`; a move's store half is a
+  `WebworkStoreEdit`, recorded through the new
+  `WebworkMutationRecorder.recordStoreEdit` (logged as `store.reverse` when a
+  reversal is refused). `insertChild` and `moveChild` refuse a containment
+  cycle, naming it (`webworkRefuseContainmentCycle`).
 - Format 2.0 (webwork 05a_woneb1): a section is a `TomItem`
   (`WebworkSection extends TomItem`), written only through the mutation API
   (`WebworkDocument.updateRecord` for the record). Its kind is the enum

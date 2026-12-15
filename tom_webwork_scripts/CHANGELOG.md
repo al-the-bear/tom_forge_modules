@@ -2,6 +2,14 @@
 
 ## 0.1.0
 
+- The D2 §2.3 item operations in the DOM (webwork 05a_woneb2): `Document`
+  answers `item(id)` and takes `createItem`, `deleteItem`, `addItemType`,
+  `removeItemType`, `addExtension`, `removeExtension`, `addMembership`,
+  `removeMembership`, `updateMembershipOrder`, `growItem` and `shrinkItem`,
+  each one DOM command; a scoped handle answers an item in a hidden section
+  as an unknown id. `ChildSlot` answers `isInline` and `item` for a list's
+  light item; `TodoItem` answers `headline`, `itemTypes` and `memberships`.
+  The agent audit names `createItem`'s holder. `script_api` regenerated.
 - Format 2.0 (webwork 05a_woneb1): section kinds are `WebworkBodyKind`
   (`richtext`, `list`, … — what `webwork_create_section` and the DOM's
   `createSection` take); the section handle has `inlineItems` and

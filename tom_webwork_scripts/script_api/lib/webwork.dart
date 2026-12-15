@@ -26,18 +26,30 @@ abstract final class Dom {
 }
 
 abstract final class Document {
+  dynamic get addExtension;
+  dynamic get addItemType;
+  dynamic get addMembership;
+  dynamic get createItem;
   dynamic get createSection;
+  dynamic get deleteItem;
   dynamic get deleteSection;
   dynamic get find;
+  dynamic get growItem;
   dynamic get instantiateTemplate;
+  dynamic get item;
   dynamic get locator;
   dynamic get metadata;
+  dynamic get removeExtension;
+  dynamic get removeItemType;
+  dynamic get removeMembership;
   dynamic get require;
   dynamic get root;
   dynamic get rootId;
   dynamic get save;
   dynamic get section;
   dynamic get sections;
+  dynamic get shrinkItem;
+  dynamic get updateMembershipOrder;
   dynamic get version;
 }
 
@@ -96,7 +108,9 @@ abstract final class ChildSlot {
   dynamic get documentLocator;
   dynamic get embedded;
   dynamic get index;
+  dynamic get isInline;
   dynamic get isOpaque;
+  dynamic get item;
   dynamic get ref;
   dynamic get remove;
   dynamic get sectionId;
@@ -193,8 +207,11 @@ abstract final class TodoItem {
   dynamic get description;
   dynamic get due;
   dynamic get estimate;
+  dynamic get headline;
   dynamic get id;
   dynamic get isDone;
+  dynamic get itemTypes;
+  dynamic get memberships;
   dynamic get priority;
   dynamic get status;
   dynamic get tags;

@@ -17,56 +17,91 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 /// the tree reads A first.
 WebworkDocument _twoPlaces() {
   final doc = WebworkDocument(rootId: 'root');
-  doc.attachSection(WebworkSection(
-      id: 'root', headline: 'Root', type: WebworkBodyKind.container));
+  doc.attachSection(
+    WebworkSection(
+      id: 'root',
+      headline: 'Root',
+      type: WebworkBodyKind.container,
+    ),
+  );
   doc.createSection(
-      id: 'B', type: WebworkBodyKind.container, parentId: 'root', index: 0);
+    id: 'B',
+    type: WebworkBodyKind.container,
+    parentId: 'root',
+    index: 0,
+  );
   doc.createSection(
-      id: 'S', type: WebworkBodyKind.richtext, parentId: 'B', index: 0);
+    id: 'S',
+    type: WebworkBodyKind.richtext,
+    parentId: 'B',
+    index: 0,
+  );
   doc.createSection(
-      id: 'A', type: WebworkBodyKind.container, parentId: 'root', index: 0);
+    id: 'A',
+    type: WebworkBodyKind.container,
+    parentId: 'root',
+    index: 0,
+  );
   doc.insertChild('A', null, const WebworkRef(sectionId: 'S'));
   return doc;
 }
 
 void main() {
   group('woneprpd108 slotOf reads in reading order', () {
-    test('D108-01: the fixture is the ambiguous case it claims to be [0930]',
-        () {
-      final doc = _twoPlaces();
-      expect(doc.sections['root']!.children.map((c) => c.ref.sectionId),
-          ['A', 'B'],
-          reason: 'A reads before B');
-      final holders = [
-        for (final s in doc.sections.values)
-          if (s.children.any((c) => c.ref.sectionId == 'S')) s.id,
-      ];
-      expect(holders, ['B', 'A'],
-          reason: 'and the map meets B first — so the two orders disagree');
-    });
+    test(
+      'D108-01: the fixture is the ambiguous case it claims to be [0930]',
+      () {
+        final doc = _twoPlaces();
+        expect(doc.sections['root']!.children.map((c) => c.ref.sectionId), [
+          'A',
+          'B',
+        ], reason: 'A reads before B');
+        final holders = [
+          for (final s in doc.sections.values)
+            if (s.children.any((c) => c.ref.sectionId == 'S')) s.id,
+        ];
+        expect(holders, [
+          'B',
+          'A',
+        ], reason: 'and the map meets B first — so the two orders disagree');
+      },
+    );
 
-    test('D108-02: the slot is under the parent the tree reads first [0930]',
-        () {
-      final slot = _twoPlaces().slotOf('S');
-      expect(slot, (parentId: 'A', index: 0));
-    });
+    test(
+      'D108-02: the slot is under the parent the tree reads first [0930]',
+      () {
+        final slot = _twoPlaces().slotOf('S');
+        expect(slot, (parentId: 'A', index: 0));
+      },
+    );
 
     test('D108-03: a section only an unreachable parent holds still answers '
         '[0930]', () {
       final doc = _twoPlaces();
       doc.createSection(id: 'Loose', type: WebworkBodyKind.container);
       doc.createSection(
-          id: 'T', type: WebworkBodyKind.richtext, parentId: 'Loose', index: 0);
+        id: 'T',
+        type: WebworkBodyKind.richtext,
+        parentId: 'Loose',
+        index: 0,
+      );
       expect(doc.slotOf('T'), (parentId: 'Loose', index: 0));
       expect(doc.slotOf('root'), isNull);
     });
 
-    test('D108-04: a cycle through references does not hang the walk [0930]',
-        () {
-      final doc = _twoPlaces();
-      doc.insertChild('S', null, const WebworkRef(sectionId: 'A'));
-      expect(doc.slotOf('B'), (parentId: 'root', index: 1));
-      expect(doc.slotOf('nowhere'), isNull);
-    });
+    test(
+      'D108-04: a cycle through references does not hang the walk [0930]',
+      () {
+        final doc = _twoPlaces();
+        // A cycle: built with setChildren, since insertChild refuses one
+        // (D2 §2.3) while a merge or a load can still bring it.
+        doc.setChildren('S', [
+          ...doc.sections['S']!.children,
+          const WebworkChild(ref: WebworkRef(sectionId: 'A')),
+        ]);
+        expect(doc.slotOf('B'), (parentId: 'root', index: 1));
+        expect(doc.slotOf('nowhere'), isNull);
+      },
+    );
   });
 }

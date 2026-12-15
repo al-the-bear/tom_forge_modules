@@ -707,6 +707,140 @@ class WebworkDocumentHandle {
     WebworkDomCommand(WebworkDomCommandKind.deleteSection, {'id': id}),
   );
 
+  // ── D2 §2.3 item operations (format 2.0) ─────────────────────────────
+
+  /// The item [id] — a section's record or a copy of a light item — or null.
+  /// An item inside a section the scope hides answers as an unknown id.
+  TomItem? item(String id) {
+    final holder = _document.holderOf(id);
+    if (holder == null || !_present(holder)) return null;
+    return _document.item(id)?.copy();
+  }
+
+  /// A new light item in [holderId] (a section or a light item) at [index];
+  /// answers its id, a new UUID unless [id] names one.
+  String createItem(
+    String holderId, {
+    int? index,
+    String? id,
+    String headline = '',
+    List<String> itemTypes = const [],
+  }) {
+    final newId = id ?? const Uuid().v4();
+    _sink.apply(
+      WebworkDomCommand(WebworkDomCommandKind.createItem, {
+        'holderId': holderId,
+        'index': index,
+        'id': newId,
+        'headline': headline,
+        'itemTypes': itemTypes,
+      }),
+    );
+    return newId;
+  }
+
+  /// Deletes the item [id] — a light item, or a section as [deleteSection]
+  /// does — and its memberships with it.
+  void deleteItem(String id) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.deleteItem, {'id': id}),
+  );
+
+  /// Adds the stored type [type] (`todo`, `reminder`, …); a computed type is
+  /// refused.
+  void addItemType(String id, String type) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.addItemType, {
+      'id': id,
+      'type': type,
+    }),
+  );
+
+  /// Removes the stored type [type].
+  void removeItemType(String id, String type) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.removeItemType, {
+      'id': id,
+      'type': type,
+    }),
+  );
+
+  /// Adds the facet [extension] (`container`, `people`, `mail`, `workflow`)
+  /// in place, its id kept, with [fields] — the item's keys as a todo file
+  /// writes them (`people:`, `mail:`, …).
+  void addExtension(
+    String id,
+    String extension, [
+    Map<String, Object?>? fields,
+  ]) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.addExtension, {
+      'id': id,
+      'extension': extension,
+      'fields': fields,
+    }),
+  );
+
+  /// Removes the facet [extension]; a container with children is refused.
+  void removeExtension(String id, String extension) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.removeExtension, {
+      'id': id,
+      'extension': extension,
+    }),
+  );
+
+  /// Makes the item [id] a member of the list, journal or mindmap
+  /// [containerId] (in [documentLocator] when another document's) with the
+  /// order key [order].
+  void addMembership(
+    String id,
+    String containerId, {
+    String? order,
+    String? documentLocator,
+  }) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.addMembership, {
+      'id': id,
+      'containerId': containerId,
+      'order': order,
+      'documentLocator': documentLocator,
+    }),
+  );
+
+  /// The item [id] leaves the container [containerId].
+  void removeMembership(
+    String id,
+    String containerId, {
+    String? documentLocator,
+  }) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.removeMembership, {
+      'id': id,
+      'containerId': containerId,
+      'documentLocator': documentLocator,
+    }),
+  );
+
+  /// The item [id]'s order key in [containerId].
+  void updateMembershipOrder(
+    String id,
+    String containerId,
+    String? order, {
+    String? documentLocator,
+  }) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.updateMembershipOrder, {
+      'id': id,
+      'containerId': containerId,
+      'order': order,
+      'documentLocator': documentLocator,
+    }),
+  );
+
+  /// Grows the light item [id] into a section of its own (`md` or
+  /// `richtext`), its id and place kept, its description the body.
+  void growItem(String id, {String type = 'md'}) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.growItem, {'id': id, 'type': type}),
+  );
+
+  /// Shrinks the section [id] back into a light item in its one slot.
+  void shrinkItem(String id) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.shrinkItem, {'id': id}),
+  );
+
   /// §2.2 `save()` — the owner's D3 save path, the shell's own.
   ///
   /// Refused with a [WebworkDomException] unless the resolved permissions say
@@ -1084,6 +1218,14 @@ class WebworkChildSlot {
     return _child;
   }
 
+  /// Whether this child is a light item held inline (format spec §3.7) —
+  /// a list's item — rather than a reference slot. Its [ref] then names
+  /// the item's own id, its [target] is null, and [item] is the record.
+  bool get isInline => _visibleChild.isInline;
+
+  /// The light item this child holds, a copy; null for a reference slot.
+  TomItem? get item => _visibleChild.item;
+
   /// The slot's reference, intact even when it resolves to nothing (S3).
   WebworkRef get ref => _visibleChild.ref;
   bool get embedded => _visibleChild.embedded;
@@ -1176,6 +1318,16 @@ class WebworkScopedDomSink implements WebworkDomSink {
     return ref.isInternal ? document.sections[ref.sectionId] : null;
   }
 
+  /// The section holding the item [id], visible under the scope; an item in
+  /// a hidden section answers as an unknown id (D35 §4.3).
+  WebworkSection _itemHolder(Object? id) {
+    final holder = id is String ? document.holderOf(id) : null;
+    if (holder == null || scope.hides(holder)) {
+      throw WebworkDomException('No item with id "$id" in this document.');
+    }
+    return holder;
+  }
+
   void _reachable(WebworkSection? section) {
     if (section != null && !scope.subtreeVisible(section)) {
       throw const WebworkDomVisibilityException();
@@ -1219,6 +1371,25 @@ class WebworkScopedDomSink implements WebworkDomSink {
         final from = _present(args['fromParentId']);
         _present(args['toParentId']);
         _reachable(_slotTarget(from, args['fromIndex']));
+      case WebworkDomCommandKind.createItem:
+        _itemHolder(args['holderId']);
+      case WebworkDomCommandKind.deleteItem:
+        final holder = _itemHolder(args['id']);
+        // Deleting a section takes its subtree, which must be visible — the
+        // rule `deleteSection` obeys.
+        if (holder.id == args['id']) _reachable(holder);
+      case WebworkDomCommandKind.addMembership:
+        _itemHolder(args['id']);
+        if (args['documentLocator'] == null) _present(args['containerId']);
+      case WebworkDomCommandKind.addItemType ||
+          WebworkDomCommandKind.removeItemType ||
+          WebworkDomCommandKind.addExtension ||
+          WebworkDomCommandKind.removeExtension ||
+          WebworkDomCommandKind.removeMembership ||
+          WebworkDomCommandKind.updateMembershipOrder ||
+          WebworkDomCommandKind.growItem ||
+          WebworkDomCommandKind.shrinkItem:
+        _itemHolder(args['id']);
     }
   }
 

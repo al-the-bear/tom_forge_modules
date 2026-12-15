@@ -63,6 +63,9 @@ List<TomItem> itemsOf(WebworkSection s) => codec.listFromSection(s).items;
 
 /// The seam this operation exists to reuse (D5 §2), reduced to a counter.
 class _Recorder implements WebworkMutationRecorder {
+  @override
+  void recordStoreEdit(WebworkStoreEdit edit) {}
+
   final List<WebworkMutation> recorded = [];
 
   @override

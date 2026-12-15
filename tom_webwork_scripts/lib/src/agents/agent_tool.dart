@@ -215,7 +215,13 @@ class WebworkAgentToolContext extends AgentToolContext {
 
   static String? _mutationTarget(WebworkDomCommand command) {
     final args = command.args;
-    for (final key in const ['id', 'sectionId', 'parentId', 'fromParentId']) {
+    for (final key in const [
+      'id',
+      'sectionId',
+      'parentId',
+      'fromParentId',
+      'holderId',
+    ]) {
       if (args[key] is String) return args[key]! as String;
     }
     return null;
@@ -603,4 +609,3 @@ Map<String, Object?> webworkBoundScriptResult(
   if (kept.length < log.length) out['logElided'] = log.length - kept.length;
   return out;
 }
-

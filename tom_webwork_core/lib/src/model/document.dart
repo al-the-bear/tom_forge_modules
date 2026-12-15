@@ -10,6 +10,7 @@ import 'asset.dart';
 import 'change_event.dart';
 import 'dataset.dart';
 import 'errors.dart';
+import 'item_operations.dart';
 import 'mutation.dart';
 import 'new_section_content.dart';
 import 'password_exclusion.dart';
@@ -878,6 +879,9 @@ class WebworkDocument {
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final parent = _requireSection(parentId);
+    if (ref.isInternal) {
+      webworkRefuseContainmentCycle(this, parentId, ref.sectionId);
+    }
     final next = [...parent.children];
     final at = index == null || index > next.length
         ? next.length
@@ -925,6 +929,10 @@ class WebworkDocument {
       return;
     }
     _requireSection(toParentId);
+    final slot = from.children[fromIndex];
+    if (slot.ref.isInternal) {
+      webworkRefuseContainmentCycle(this, toParentId, slot.ref.sectionId);
+    }
     runGroup(label, () {
       final moved = from.children[fromIndex];
       removeChild(fromParentId, fromIndex, label: label, origin: origin);

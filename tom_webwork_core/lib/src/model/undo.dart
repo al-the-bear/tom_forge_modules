@@ -6,6 +6,7 @@ import 'package:tom_forge_core/tom_forge_undo.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'document.dart';
 import 'mutation.dart';
+import 'store_edit.dart';
 
 /// How many entries the D2 §7 history keeps, oldest dropped past it.
 ///
@@ -259,6 +260,21 @@ class WebworkUndoStack implements WebworkMutationRecorder {
     );
   }
 
+  /// Records the store half of a move between stores (D2 §2.3 `moveItem`),
+  /// on the same terms as [recordAnnotation]: one entry, both directions one
+  /// call.
+  @override
+  void recordStoreEdit(WebworkStoreEdit edit) {
+    final reversible = _ReversibleStoreEdit(edit);
+    _push(
+      UndoEntry(
+        label: edit.label,
+        undo: reversible.flip,
+        redo: reversible.flip,
+      ),
+    );
+  }
+
   /// Receives the reversal of a write to **another** document that this
   /// document's gesture caused — the D7 §6 rewrite of sheets elsewhere that
   /// read a sheet here.
@@ -437,6 +453,25 @@ class _ReversibleAnnotation {
           label: _current.label,
           error: error,
         ),
+      );
+    }
+  }
+}
+
+/// [_ReversibleAnnotation] for a store write: the edit carries both sides.
+class _ReversibleStoreEdit {
+  WebworkStoreEdit _current;
+
+  _ReversibleStoreEdit(this._current);
+
+  Future<void> flip() async {
+    try {
+      _current = await _current.undo();
+    } catch (error) {
+      // As for an annotation: refused, typed, so the manager keeps the entry
+      // and a composite puts the document's half back.
+      throw WebworkReversalRefused(
+        webworkStoreReversalNotice(edit: _current, error: error),
       );
     }
   }

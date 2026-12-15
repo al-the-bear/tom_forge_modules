@@ -85,7 +85,12 @@ WebworkDocument document() {
     ..insertChild(idChapter, null, const WebworkRef(sectionId: idEmbedded),
         embedded: true)
     ..insertChild(idChapter, null, const WebworkRef(sectionId: idInner))
-    ..insertChild(idInner, null, const WebworkRef(sectionId: idChapter));
+    // The back-reference is a cycle: built with setChildren, since
+    // insertChild refuses one (D2 §2.3) while a merge or a load can still
+    // bring it.
+    ..setChildren(idInner, const [
+      WebworkChild(ref: WebworkRef(sectionId: idChapter)),
+    ]);
   d.insertChild(idHost, null, const WebworkRef(sectionId: idChapter),
       embedded: true);
   d.markClean();

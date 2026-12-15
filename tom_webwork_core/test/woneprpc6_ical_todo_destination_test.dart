@@ -356,6 +356,9 @@ void main() {
 
 /// The seam the shell's undo stack occupies (D2 §7), reduced to a counter.
 class _Recorder implements WebworkMutationRecorder {
+  @override
+  void recordStoreEdit(WebworkStoreEdit edit) {}
+
   final List<WebworkMutation> recorded = [];
 
   @override

@@ -88,6 +88,9 @@ WebworkDocument tree() => WebworkDocument.of(
 );
 
 class Recorder implements WebworkMutationRecorder {
+  @override
+  void recordStoreEdit(WebworkStoreEdit edit) {}
+
   final recorded = <WebworkMutation>[];
   @override
   void record(WebworkMutation mutation) => recorded.add(mutation);

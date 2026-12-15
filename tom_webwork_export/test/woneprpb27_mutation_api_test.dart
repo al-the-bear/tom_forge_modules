@@ -27,6 +27,9 @@ import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// Collects every event a document emits, in order.
 class _Recorder implements WebworkMutationRecorder {
+  @override
+  void recordStoreEdit(WebworkStoreEdit edit) {}
+
   final List<WebworkMutation> recorded = [];
 
   @override

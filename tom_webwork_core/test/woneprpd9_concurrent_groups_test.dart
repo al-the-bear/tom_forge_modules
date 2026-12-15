@@ -21,6 +21,9 @@ const idB = 'b0000000-0000-4000-8000-00000000000b';
 const idC = 'b0000000-0000-4000-8000-00000000000c';
 
 class _Recorder implements WebworkMutationRecorder {
+  @override
+  void recordStoreEdit(WebworkStoreEdit edit) {}
+
   final List<WebworkMutation> entries = [];
 
   @override

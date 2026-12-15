@@ -107,6 +107,9 @@ String Function() counter([String prefix = 'n']) {
 
 /// Collects the one top-level inverse each operation records.
 class _Recorder implements WebworkMutationRecorder {
+  @override
+  void recordStoreEdit(WebworkStoreEdit edit) {}
+
   final List<WebworkMutation> entries = [];
 
   @override

@@ -162,7 +162,12 @@ void main() {
       var announced = 0;
       index.changes.listen((_) => announced++);
 
-      a.insertChild(idNote, null, WebworkRef.section(idPlan), label: 'Link');
+      // A cycle: built with setChildren, since insertChild refuses one
+      // (D2 §2.3) while a merge or a load can still bring it.
+      a.setChildren(idNote, [
+        ...a.sections[idNote]!.children,
+        WebworkChild(ref: WebworkRef.section(idPlan)),
+      ], label: 'Link');
       expect(
         index.backrefsOf(locA, idPlan).map((e) => e.sourceId),
         unorderedEquals([idRootA, idNote]),
@@ -241,7 +246,12 @@ void main() {
         'edits [1001]', () {
       final a = docA();
       final index = followed({locA: a});
-      a.insertChild(idNote, 0, WebworkRef.section(idRootA), label: 'Link');
+      // A cycle: built with setChildren, since insertChild refuses one
+      // (D2 §2.3) while a merge or a load can still bring it.
+      a.setChildren(idNote, [
+        WebworkChild(ref: WebworkRef.section(idRootA)),
+        ...a.sections[idNote]!.children,
+      ], label: 'Link');
       a.removeChild(idRootA, 1, label: 'Unlink');
       final fresh = WebworkBacklinkIndex.build(documents: {locA: a});
       expect(

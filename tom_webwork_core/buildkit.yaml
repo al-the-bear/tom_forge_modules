@@ -22,6 +22,21 @@ unreferenced:
   exclude: [tom_webwork_testkit]
   consumer-repositories: [../../../app_webwork, ../../../tom_forge, ..]
   allow:
+    - package: tom_webwork_core
+      symbol: WebworkItemOperations.updateItem
+      reason: "D2 §2.3 `updateItem`: any base or group field of an item by id; the item editors of the views write through it, and the woneb1b views ship later"
+    - package: tom_webwork_core
+      symbol: WebworkItemOperations.fieldsLostMovingTo
+      reason: "D2 §2.3/§2.4 `moveItem`: the fields a target store cannot hold, shown before a move; its dialog comes with the stores (05a_woneb3) and the views"
+    - package: tom_webwork_core
+      symbol: WebworkItemOperations.moveItem
+      reason: "D2 §2.3/§2.4 `moveItem`: an item out of a document into another store; its caller, the move dialog, comes with the stores (05a_woneb3) and the views"
+    - package: tom_webwork_core
+      symbol: WebworkItemOperations.moveItemFrom
+      reason: "D2 §2.3/§2.4 `moveItem`, the other direction: an item from a store into a document; its caller comes with the stores (05a_woneb3) and the views"
+    - package: tom_webwork_core
+      symbol: WebworkItemOperations.dependencyCycles
+      reason: "D2 §2.3: dependency cycles are accepted and reported; their reader, the D4 problems view, is not built"
     - package: tom_webwork_ai
       symbol: webworkPackageDesktopApp
       reason: "release tooling: the packaging each desktop root's tool/package_app.dart runs with `dart run`"

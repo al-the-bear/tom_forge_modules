@@ -862,6 +862,38 @@ run's rollback. Measured at a script run's mutation budget, one entry had held
 +451 MB (a rewrite loop) and +1.8 GB (an append loop); both now hold one body.
 `tool/measure_group_retention.dart` repeats the measurement.
 
+## The item operations (D2 §2.3, format 2.0)
+
+An item is a section or a light item inline in a holder, and
+`WebworkItemOperations` reaches either by id: `item(id)`, `holderOf(id)`,
+`createItem`, `deleteItem` (its memberships go with it; a container's
+`members` entry for it stays and shows as missing), `updateItem`,
+`addItemType` / `removeItemType` (stored types only — a computed one is
+refused, naming what it is computed from), `addExtension` /
+`removeExtension` (in place, the id kept; a container with children is not
+removed), `addMembership` / `removeMembership` / `updateMembershipOrder`
+(in a list, journal or mindmap), `growItem` / `shrinkItem` (format spec
+§3.7: the description becomes a Markdown or rich-text body, the slot keeps
+the place) and `moveItem` / `moveItemFrom` (between the document and a
+`TomItemStore`, the fields the target cannot hold confirmed by the caller).
+
+They add **no mutation kind**: a section's record is written by
+`updateRecord`, a light item by `setChildren` on its holder, so each is one
+undo step with the event of the write it is made of, and a script, an agent
+and the shell reach them through the one write path (the DOM commands of
+`tom_webwork_scripts`). A move between stores is one step too: the store's
+half is a `WebworkStoreEdit`, recorded with `recordStoreEdit` in the same
+group as the document's half, and reversed with it.
+
+**Containment is acyclic, dependencies need not be.** `insertChild`,
+`moveChild` and `addMembership` refuse a change that would make an item
+contain itself through `children` or memberships, with a `StateError`
+naming the chain of headlines (`webworkRefuseContainmentCycle`);
+`setChildren`, the primitive a merge and the structural operations write
+through, does not check, so a cycle a load or a merge brings is still read
+by walkers that guard against one. `dependencyCycles()` reports the cycles of
+`dependencies`, `blockedBy` and `comprisedOf` without refusing them.
+
 ## Who points at a section (D26 §2)
 
 `WebworkBacklinkIndex` answers which child slots, across the **open**
@@ -1826,6 +1858,7 @@ map is **data**: nothing is interpolated into a sentence on the way in.
 | `sync.journal.unreadable` | warn | `TomSyncScheduler` | The D3 §4 journal could not be read before a cycle: `locator`, `error` |
 | `annotation.deliver` | error | the annotation panel | An annotation write applied here and not delivered: `scope`, `section`, `error` |
 | `annotation.reverse` | error | the undo stack | An annotation reversal the store refused: `scope`, `section`, `error` |
+| `store.reverse` | error | the undo stack | The store half of a move between stores could not be reversed: `store`, `item`, `error` |
 | `annotation.follow` | error | the extract and inline flows | A store write refused while annotations followed moved content (D5 §1.1); the operation stands: `scope`, `section`, `error` |
 | `annotation.paused` | warn | the GitHub Issues store | GitHub refused an annotation write with a rate limit, and the store holds its writes until `until`: `repository`, `scope`, `section`, `kind` (`quota`, `throttle`, `blocked`), `until` |
 | `annotation.marker-index.incomplete` | warn | the GitHub Issues store | The marker enumeration could not vouch for completeness: `repository`, `scope`, `cause`, `reportedTotal`, `known` |

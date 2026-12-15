@@ -1,6 +1,7 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_sheet/tom_sheet.dart';
 import 'dart:async';
+import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'dom.dart' show WebworkDomException;
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
@@ -46,6 +47,23 @@ enum WebworkDomCommandKind {
   /// the whole rewrite through the one implementation, and so that the owner
   /// can tell which section moved and move what a script cannot reach.
   restructureSheet,
+
+  /// The D2 §2.3 item operations (format 2.0), by item id — a section or a
+  /// light item inline in a holder: creating and deleting a light item, its
+  /// stored types, its extensions, its memberships, and its form. Each is
+  /// one operation of `WebworkItemOperations`, so its replay is that
+  /// operation's, on both sides of the isolate boundary.
+  createItem,
+  deleteItem,
+  addItemType,
+  removeItemType,
+  addExtension,
+  removeExtension,
+  addMembership,
+  removeMembership,
+  updateMembershipOrder,
+  growItem,
+  shrinkItem,
 
   /// D32 §2.2 `save()` — **not a mutation**. It changes nothing in the model,
   /// so its replay is a no-op on either side of the isolate boundary; it is a
@@ -324,5 +342,120 @@ void _applyCommand(
         label: 'Script: move child',
         origin: origin,
       );
+    case WebworkDomCommandKind.createItem:
+      document.createItem(
+        str('holderId'),
+        index: intOrNull('index'),
+        id: str('id'),
+        headline: strOrNull('headline') ?? '',
+        itemTypes: stringList('itemTypes') ?? const [],
+        label: 'Script: create item',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.deleteItem:
+      document.deleteItem(
+        str('id'),
+        label: 'Script: delete item',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.addItemType:
+      document.addItemType(
+        str('id'),
+        str('type'),
+        label: 'Script: add type',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.removeItemType:
+      document.removeItemType(
+        str('id'),
+        str('type'),
+        label: 'Script: remove type',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.addExtension:
+      final extension = webworkItemExtension(str('extension'));
+      document.addExtension(
+        str('id'),
+        extension,
+        value: webworkItemExtensionValue(extension, mapOf('fields')),
+        label: 'Script: add extension',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.removeExtension:
+      document.removeExtension(
+        str('id'),
+        webworkItemExtension(str('extension')),
+        label: 'Script: remove extension',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.addMembership:
+      document.addMembership(
+        str('id'),
+        WebworkRef.located(strOrNull('documentLocator'), str('containerId')),
+        order: strOrNull('order'),
+        label: 'Script: add to container',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.removeMembership:
+      document.removeMembership(
+        str('id'),
+        WebworkRef.located(strOrNull('documentLocator'), str('containerId')),
+        label: 'Script: remove from container',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.updateMembershipOrder:
+      document.updateMembershipOrder(
+        str('id'),
+        WebworkRef.located(strOrNull('documentLocator'), str('containerId')),
+        strOrNull('order'),
+        label: 'Script: reorder',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.growItem:
+      document.growItem(
+        str('id'),
+        kind: WebworkBodyKind.parse(strOrNull('type') ?? 'md'),
+        label: 'Script: grow item',
+        origin: origin,
+      );
+    case WebworkDomCommandKind.shrinkItem:
+      document.shrinkItem(
+        str('id'),
+        label: 'Script: shrink item',
+        origin: origin,
+      );
   }
+}
+
+/// The item extension named [name] (`container`, `people`, `mail`,
+/// `workflow`); another name is a [WebworkDomException].
+TomItemExtension webworkItemExtension(String name) =>
+    TomItemExtension.values.firstWhere(
+      (e) => e.name == name,
+      orElse: () => throw WebworkDomException(
+        'Unknown item extension "$name"; one of '
+        '${TomItemExtension.values.map((e) => e.name).join(', ')}.',
+      ),
+    );
+
+/// The value of [extension] read from [fields], the item's flat keys as a
+/// todo file writes them (`people:`, `mail:`, `children:`, the workflow
+/// keys); null — an empty extension — when there are none.
+Object? webworkItemExtensionValue(
+  TomItemExtension extension,
+  Map<String, Object?>? fields,
+) {
+  if (fields == null || fields.isEmpty) return null;
+  final TomItem probe;
+  try {
+    probe = TomItem.fromMap({'id': 'x', 'title': '', ...fields});
+  } on FormatException catch (e) {
+    throw WebworkDomException('Not a valid ${extension.name}: ${e.message}');
+  }
+  return switch (extension) {
+    TomItemExtension.container => probe.container,
+    TomItemExtension.people => probe.people,
+    TomItemExtension.mail => probe.mail,
+    TomItemExtension.workflow => probe.workflow,
+  };
 }

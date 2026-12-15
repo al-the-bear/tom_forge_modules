@@ -27,6 +27,9 @@ import 'package:test/test.dart';
 
 /// Collects every event a document emits, in order.
 class _Recorder implements WebworkMutationRecorder {
+  @override
+  void recordStoreEdit(WebworkStoreEdit edit) {}
+
   final List<WebworkMutation> recorded = [];
 
   @override

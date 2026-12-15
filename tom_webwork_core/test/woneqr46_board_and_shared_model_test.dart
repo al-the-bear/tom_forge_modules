@@ -84,10 +84,10 @@ WebworkDocument _document({required WebworkSection board, String? external}) {
       'Tasks',
       WebworkBodyKind.list,
       children: webworkInlineItems([
-          {'id': 'open', 'title': 'Open item', 'status': 'not-started'},
-          {'id': 'ask', 'title': 'Ask the user', 'status': 'decision-needed'},
-          {'id': 'done', 'title': 'Done item', 'status': 'completed'},
-        ]),
+        {'id': 'open', 'title': 'Open item', 'status': 'not-started'},
+        {'id': 'ask', 'title': 'Ask the user', 'status': 'decision-needed'},
+        {'id': 'done', 'title': 'Done item', 'status': 'completed'},
+      ]),
     ),
     _section(
       _idText,
@@ -132,8 +132,8 @@ WebworkDocument _externalDocument() {
       'Shared checklist',
       WebworkBodyKind.list,
       children: webworkInlineItems([
-          {'id': 'ext', 'title': 'External item', 'status': 'blocked'},
-        ]),
+        {'id': 'ext', 'title': 'External item', 'status': 'blocked'},
+      ]),
     ),
     _section(_idExtUnreached, 'Handbook appendix', WebworkBodyKind.richtext),
   ]) {
@@ -367,10 +367,7 @@ void main() {
         _idText,
         _idTodos,
       ]);
-      expect(
-        after.manualColumnOf(const BoardAnchor(recordId: _idText)),
-        1,
-      );
+      expect(after.manualColumnOf(const BoardAnchor(recordId: _idText)), 1);
       expect(history.undoCount, 1);
 
       await history.undo();
@@ -466,10 +463,7 @@ void main() {
         {'name': 'All', 'match': _everyType},
       ]);
       final document = _document(board: board);
-      final scope = webworkBoardScope(
-        document: document,
-        boardSection: board,
-      );
+      final scope = webworkBoardScope(document: document, boardSection: board);
       expect(scope.keys, [_idRoot, _idTodos, _idText, _idChild]);
 
       final projection = webworkBoardProjection(
@@ -526,10 +520,7 @@ void main() {
         {'name': 'All', 'match': _everyType},
       ]);
       final document = _document(board: board, external: 'handbook.webwork');
-      final scope = webworkBoardScope(
-        document: document,
-        boardSection: board,
-      );
+      final scope = webworkBoardScope(document: document, boardSection: board);
       expect(scope.keys, isNot(contains(_idExtShared)));
     });
 
@@ -564,12 +555,13 @@ void main() {
         {'name': 'All', 'match': _everyType},
       ]);
       final document = _document(board: board)
-        // The sub-chapter embeds the chapter that holds it.
-        ..insertChild(_idChild, null, const WebworkRef(sectionId: _idText));
-      final scope = webworkBoardScope(
-        document: document,
-        boardSection: board,
-      );
+        // The sub-chapter embeds the chapter that holds it — built with
+        // setChildren, since insertChild refuses a cycle (D2 §2.3) while a
+        // merge or a load can still bring one.
+        ..setChildren(_idChild, const [
+          WebworkChild(ref: WebworkRef(sectionId: _idText)),
+        ]);
+      final scope = webworkBoardScope(document: document, boardSection: board);
       expect(scope.keys, [_idRoot, _idTodos, _idText, _idChild]);
     });
   });

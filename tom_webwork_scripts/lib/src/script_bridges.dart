@@ -505,6 +505,67 @@ BridgedClass _documentBridge() => BridgedClass(
           index: named['index'] as int?,
           clearTemplateFlag: named['clearTemplateFlag'] as bool? ?? true,
         ),
+    // D2 §2.3 item operations (format 2.0), by item id.
+    'item': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).item(positional[0]! as String),
+    'createItem': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).createItem(
+          _requiredString(named, positional, 'holderId', 0),
+          index: named['index'] as int?,
+          id: named['id'] as String?,
+          headline: named['headline'] as String? ?? '',
+          itemTypes: _plainStringList(named['itemTypes']) ?? const [],
+        ),
+    'deleteItem': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).deleteItem(positional[0]! as String),
+    'addItemType': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).addItemType(
+          positional[0]! as String,
+          positional[1]! as String,
+        ),
+    'removeItemType': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).removeItemType(
+          positional[0]! as String,
+          positional[1]! as String,
+        ),
+    'addExtension': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).addExtension(
+          positional[0]! as String,
+          positional[1]! as String,
+          positional.length > 2 ? _plainMap(positional[2]) : null,
+        ),
+    'removeExtension': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).removeExtension(
+          positional[0]! as String,
+          positional[1]! as String,
+        ),
+    'addMembership': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).addMembership(
+          positional[0]! as String,
+          positional[1]! as String,
+          order: named['order'] as String?,
+          documentLocator: named['documentLocator'] as String?,
+        ),
+    'removeMembership': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).removeMembership(
+          positional[0]! as String,
+          positional[1]! as String,
+          documentLocator: named['documentLocator'] as String?,
+        ),
+    'updateMembershipOrder': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).updateMembershipOrder(
+          positional[0]! as String,
+          positional[1]! as String,
+          positional.length > 2 ? positional[2] as String? : null,
+          documentLocator: named['documentLocator'] as String?,
+        ),
+    'growItem': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).growItem(
+          positional[0]! as String,
+          type: named['type'] as String? ?? 'md',
+        ),
+    'shrinkItem': (_, target, positional, named, typeArgs) =>
+        (target as WebworkDocumentHandle).shrinkItem(positional[0]! as String),
   },
 );
 
@@ -699,6 +760,10 @@ BridgedClass _childSlotBridge() => BridgedClass(
   name: 'ChildSlot',
   getters: {
     'index': (_, target) => (target as WebworkChildSlot).index,
+    // Format spec §3.7: a list's children hold its light items beside its
+    // reference slots; such a child is inline and carries its item.
+    'isInline': (_, target) => (target as WebworkChildSlot).isInline,
+    'item': (_, target) => (target as WebworkChildSlot).item,
     // D35 §4.2: a slot holding what the handle does not carry. Its other
     // members refuse; its index is true.
     'isOpaque': (_, target) => (target as WebworkChildSlot).isOpaque,
@@ -955,6 +1020,14 @@ BridgedClass _todoItemBridge() => BridgedClass(
   getters: {
     'id': (_, target) => (target as TomItem).id,
     'title': (_, target) => (target as TomItem).headline,
+    'headline': (_, target) => (target as TomItem).headline,
+    // The stored item types, by their wire names (format spec §3.1).
+    'itemTypes': (_, target) => List<String>.of((target as TomItem).itemTypes),
+    // Each as `{ref, order}`, the format's names (format spec §3.8).
+    'memberships': (_, target) => [
+      for (final m in (target as TomItem).memberships)
+        {'ref': m.ref, 'order': m.order},
+    ],
     'description': (_, target) => (target as TomItem).description,
     // The wire string the document stores, for the reason `Section.type` is
     // one: bridging the enum would add a second name for every status.

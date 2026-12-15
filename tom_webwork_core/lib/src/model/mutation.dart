@@ -6,6 +6,7 @@ import 'document.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'section.dart';
+import 'store_edit.dart';
 
 /// The inverse of one applied step of the D2 §2.3 mutation API.
 ///
@@ -99,31 +100,30 @@ class WebworkSectionEdit extends WebworkMutation {
     this.previousSource,
     required DateTime previousUpdated,
     TomItem? previousRecord,
-  })  : previousRecord = previousRecord?.copy(),
-        previousCategories = webworkFreezeList(previousCategories),
-        previousContent = webworkFreezeMap(previousContent),
-        previousUpdated = previousUpdated.toUtc();
+  }) : previousRecord = previousRecord?.copy(),
+       previousCategories = webworkFreezeList(previousCategories),
+       previousContent = webworkFreezeMap(previousContent),
+       previousUpdated = previousUpdated.toUtc();
 
   /// Captures [section]'s current field state, to be taken *before* a write.
   factory WebworkSectionEdit.capture({
     required WebworkSection section,
     required String label,
-  }) =>
-      WebworkSectionEdit(
-        sectionId: section.id,
-        label: label,
-        previousHeadline: section.headline,
-        previousType: section.type,
-        // Already frozen — the freeze in the constructor is a no-op copy of an
-        // unmodifiable view, not a second deep walk.
-        previousCategories: section.categories,
-        previousContent: section.content,
-        previousPresentation: section.presentationView,
-        previousTemplate: section.template,
-        previousSource: section.source,
-        previousUpdated: section.updated,
-        previousRecord: section,
-      );
+  }) => WebworkSectionEdit(
+    sectionId: section.id,
+    label: label,
+    previousHeadline: section.headline,
+    previousType: section.type,
+    // Already frozen — the freeze in the constructor is a no-op copy of an
+    // unmodifiable view, not a second deep walk.
+    previousCategories: section.categories,
+    previousContent: section.content,
+    previousPresentation: section.presentationView,
+    previousTemplate: section.template,
+    previousSource: section.source,
+    previousUpdated: section.updated,
+    previousRecord: section,
+  );
 
   /// True when nothing actually differs — the mutation API drops these rather
   /// than pushing an undo entry that would undo nothing.
@@ -139,7 +139,8 @@ class WebworkSectionEdit extends WebworkMutation {
       section.presentationView == previousPresentation &&
       section.template == previousTemplate &&
       section.source == previousSource &&
-      (previousRecord == null || webworkSameItemFields(section, previousRecord!));
+      (previousRecord == null ||
+          webworkSameItemFields(section, previousRecord!));
 
   /// True when the body a `contentChanged` event reports does not differ.
   bool contentMatches(WebworkSection section) =>
@@ -172,19 +173,18 @@ class WebworkChildrenEdit extends WebworkMutation {
     required this.label,
     required List<WebworkChild> previousChildren,
     required DateTime previousUpdated,
-  })  : previousChildren = List.unmodifiable(previousChildren),
-        previousUpdated = previousUpdated.toUtc();
+  }) : previousChildren = List.unmodifiable(previousChildren),
+       previousUpdated = previousUpdated.toUtc();
 
   factory WebworkChildrenEdit.capture({
     required WebworkSection parent,
     required String label,
-  }) =>
-      WebworkChildrenEdit(
-        parentId: parent.id,
-        label: label,
-        previousChildren: parent.children,
-        previousUpdated: parent.updated,
-      );
+  }) => WebworkChildrenEdit(
+    parentId: parent.id,
+    label: label,
+    previousChildren: parent.children,
+    previousUpdated: parent.updated,
+  );
 
   /// True when nothing actually differs — see [WebworkSectionEdit.matches].
   bool matches(WebworkSection parent) {
@@ -264,8 +264,9 @@ class WebworkPreferencesEdit extends WebworkMutation {
     required this.group,
     required this.label,
     required Map<String, Object?>? previousMapping,
-  }) : previousMapping =
-            previousMapping == null ? null : webworkFreezeMap(previousMapping);
+  }) : previousMapping = previousMapping == null
+           ? null
+           : webworkFreezeMap(previousMapping);
 
   /// Through the restore path rather than `updatePreferences`: the group
   /// being put back may be one this build does not know, which a merge may
@@ -318,7 +319,10 @@ class WebworkConflictEdit extends WebworkMutation {
     if (record == null) {
       document.resolveConflict(sectionId, origin: WebworkChangeOrigin.undo);
     } else {
-      document.recordConflict(record.copyWith((s) => s.clone()), origin: WebworkChangeOrigin.undo);
+      document.recordConflict(
+        record.copyWith((s) => s.clone()),
+        origin: WebworkChangeOrigin.undo,
+      );
     }
   }
 
@@ -412,6 +416,11 @@ abstract interface class WebworkMutationRecorder {
   /// which the document does not see on its own, so that it is undone with
   /// the document's other edits (D2 §7, D11 §3.5).
   void recordAnnotation(TomAnnotationEdit edit);
+
+  /// Records a write to another item store that a document operation made
+  /// (D2 §2.3 `moveItem`), so that it is undone with the document's other
+  /// edits.
+  void recordStoreEdit(WebworkStoreEdit edit);
 
   /// Runs [body] so that everything it records — mutations and annotation
   /// writes — is one entry labelled [label].
