@@ -10,6 +10,7 @@ library;
 
 // Controller (workspace state, panes, tabs).
 export 'src/controller/workspace_controller.dart';
+export 'src/texts/text_resources.dart';
 export 'src/files/file_kind.dart';
 export 'src/files/workspace_seam.dart';
 

@@ -3,12 +3,14 @@
 Webwork's **todo (C3) and kanban (C4) content types** — the Flutter half of D8.
 
 The model half is not here, and that is the point. The todo itself,
-`TomItem`, is the shared model of `tom_todo_model`; `WebworkTodoCodec`,
-`WebworkTodoIndex`, `WebworkBoard`, `WebworkBoardProjection` and
-`WebworkBoardDrop` live in `tom_webwork_core`,
-because core's own collaboration codec and search extractor read them and
-cannot depend on Flutter, and because the D19/D20 planners that consume the
-board grammar are plain Dart (D8 §3.3, decision `D-WONEPRP2-1`). This package
+`TomItem`, is the shared model of `tom_todo_model`; the board — `Board`,
+`BoardProjection`, `BoardDrop` — is `tom_board`'s, over any item store; and
+`WebworkTodoCodec`, `WebworkTodoIndex`, the board's body codec and
+`webworkBoardProjection`, which projects a board over a document's sections,
+live in `tom_webwork_core`, because core's own collaboration codec and search
+extractor read them and cannot depend on Flutter, and because the D19/D20
+planners that consume the board grammar are plain Dart (D8 §3.3, decision
+`D-WONEPRP2-1`). This package
 is scoped to exactly what needs a widget tree.
 
 ## What is here
@@ -84,66 +86,61 @@ is scoped to exactly what needs a widget tree.
   an anchored todo is one annotation with its own envelope, and D11 §7.2 keeps
   deletion an explicit act that the panel owns.
 
-- **`WebworkBoardView`** — the §7 board. Columns render a
-  `WebworkBoardProjection` recomputed on every build, which is what makes a
+- **`WebworkBoardView`** — the §7 board: `tom_board_ui`'s `TomBoardView`
+  hosted over a `kanban` section, constructed under the scope `tom_board_ui`,
+  where the roots mount the widget's texts. The widget — columns, cards, drag
+  and menu moves, column management and its dialogs — is the module's; this
+  host supplies what is Webwork's. Its projection is
+  `webworkBoardProjection`, recomputed on every build, which is what makes a
   relative `due` window and a condition-directed drop both correct with no
   refresh step (§6). Where nothing bounds its height the columns take a fixed
-  band, `WebworkBoardView.embeddedHeight` (D6 §1): a horizontal list of
-  vertical lists has no intrinsic height. It reports **no D2 §4.1 block
-  selection** and takes no reporter, by decision: a card is a todo that lives
-  in another section or in the D11 store, already anchored there by §5.4's
-  `#<section>!<item>`, and a report from a tab can only name the tab's own
-  section — so a comment about a card is written from the todo's own editor.
-  The column list scrolls sideways; a **read-only** board (an embed, a merge
-  pane) always draws that scrollbar, so a column cut off at the frame's edge
-  is discoverable.
+  band, `WebworkBoardView.embeddedHeight` (D6 §1). It reports **no D2 §4.1
+  block selection** and takes no reporter, by decision: a card is a todo that
+  lives in another section or in the D11 store, already anchored there by
+  §5.4's `#<section>!<item>`, and a report from a tab can only name the tab's
+  own section — so a comment about a card is written from the todo's own
+  editor. A **read-only** board (an embed, a merge pane) always draws its
+  column scrollbar, so a column cut off at the frame's edge is discoverable.
 
-  Dragging a card onto a **condition** column goes through
-  `WebworkBoardDrop.plan` first: single-valued `status:`/`priority:` facets
-  become the derived edit, every other facet is a precondition, and a drop that
-  would still not match is **refused before anything is written** — the user
-  gets the reason and the item is untouched. A plan that *is* applicable is
-  applied through the **D8 §3.3 write-through**: the board asks
-  `WebworkTodoIndex` to change the todo by id and never touches a section body
-  itself, which is what lets the same gesture reach a **D11-anchored** todo:
-  the projection carries both origins, so a card is a card and the index routes
-  the write to whichever store the todo came from. That makes the drop
-  asynchronous — the card is unpinned and the board repainted only after the
-  write lands. Dragging onto a **manual** column
-  pins the card by inserting its `#<uuid>[!<item-uuid>]` anchor, and un-pins it
-  from every condition column of the same board (§6.4). A card already pinned
-  in another manual column **moves** (`WebworkBoard.pin`): an anchor sits in at
-  most one manual column (§5.4), and the move is one body write, so one undo
-  entry. Unresolvable anchors render as placeholder cards and are never
-  silently removed (§5.4). Every refused drop says why — including a drop
-  *inside* a condition column, which its sort orders, and a drop onto a column
-  with no condition yet.
+  The widget plans a drop onto a **condition** column with `BoardDrop.plan`
+  (single-valued `status:`/`priority:` facets become the derived edit, every
+  other facet is a precondition) and refuses one that would still not match
+  before anything is written. This host first refuses what it cannot write
+  here — a card whose section is gone, or a transcluded one, whose write
+  belongs to its own document's history — and applies an accepted plan
+  through the **D8 §3.3 write-through**: it asks `WebworkTodoIndex` to change
+  the todo by id and never touches a section body itself, which is what lets
+  the same gesture reach a **D11-anchored** todo. The facet edit and the
+  un-pin run in one document group, joined with an annotation write on the
+  undo stack, so the drop is one undo entry; the board repaints after the
+  write lands. Dragging onto a **manual** column pins the card's
+  `#<uuid>[!<item-uuid>]` anchor (one body write through the D2 §2.3
+  mutation API), and a card already pinned elsewhere **moves** (`Board.pin`):
+  an anchor sits in at most one manual column (§5.4). Unresolvable anchors
+  render as placeholder cards and are never silently removed.
 
   The board projects the §6.1 scope: what the document's tree reaches from the
   root, transcluded sections of other documents included (resolved through the
-  render scope's `documents`), orphans excluded. A transcluded item can be
-  pinned and opened; a condition-directed drop on it is refused, since its
-  write belongs to its own document's history.
+  render scope's `documents`), orphans excluded.
 
   A board created with no content starts with *To do*, *In progress* and
   *Done* condition columns (core's `webworkDefaultBoard`), so a new board
   shows the document's todos at once.
 
-  Column headers carry the reorder gesture and the §7.3 menu — rename, delete,
-  per-column sort, the manual↔condition conversion with its warning, **Edit
-  condition…** on a condition column (the §5.2 facets as chips, with the scope's
-  categories and tags offered) and **Pin section…** on a manual one (a filtered
-  list of the board's scope that says when a pick will move a section from
-  another column). An empty condition shows no cards, so a converted column
-  starts empty. Tapping a card opens its section over the board in the §7.2
-  overlay — for an item card, on that item.
+  The column menu's **Edit condition…** gets the §5.2 facets as rows (section
+  type, category, status, priority, due, tag), with the scope's effective
+  categories (each with its ancestors) and its items' tags offered; **Pin…**
+  on a manual column lists the board's scope without password sections.
+  Tapping a card opens its section over the board in the §7.2 overlay — for an
+  item card, on that item — with **Promote to section** (a body item only) and
+  **Details**.
 
   A tapped or right-clicked card is the D12 §3.3 **card focus**: the board
   reports it through `onActionFocus` with the `webwork.board.moveCard` it
-  performs — pick a column, then the same drop a drag makes, with the same
-  refusals and one undo entry. A right-click or long press opens the card's
-  menu (`webwork-card-<id>`), drawn from the shared action table's board
-  group, which is also what Forge's card context menu offers.
+  performs (`TomBoardController.moveCard`: pick a column, then the same drop a
+  drag makes). A host that draws the card menu (`onContextMenu`) is asked
+  first; otherwise the widget's menu offers **Move to…** and, for a body item,
+  **Cut todo** / **Copy todo** (D36 §10).
 
 - **`TomTodoBadges`** (`tom_todo_ui`) — the priority / due / estimate /
   tag badges, defined

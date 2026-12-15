@@ -373,10 +373,11 @@ void main() {
         tasks,
       ], rootId: idRoot);
 
-      final own = WebworkBoardProjection.build(
-        document: document,
-        boardSection: board,
-      ).plainTextLines();
+      final own = const WebworkPlainTextEmitter().emit(
+        webworkBoardBlocks(
+          webworkBoardProjection(document: document, boardSection: board),
+        ),
+      );
       expect(own, contains('## Open'));
 
       final lines = serializeLines(

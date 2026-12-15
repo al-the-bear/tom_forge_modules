@@ -647,7 +647,7 @@ encrypted form). The encrypted container keeps each bucket's newest
 `tomHistoryDepth` versions, recycled buckets included.
 
 `tool/check_package_seams.dart` is the command that runs the audit; it reports
-**forty-five** boundaries. Webwork's packages live in two repositories — the
+**forty-six** boundaries. Webwork's packages live in two repositories — the
 libraries here, in `tom_forge_modules`, beside Forge's, and the applications
 and their tooling in `app_webwork` — and the audit reads both: its root is
 this repository, its packages are the `tom_webwork_*` ones here and in the
@@ -788,7 +788,7 @@ README's packages table to the package directories
 (`_agent_guidelines/readme_claims.md`).
 
 ```bash
-dart run tool/check_package_seams.dart           # the forty-five boundaries
+dart run tool/check_package_seams.dart           # the forty-six boundaries
 dart run tom_build_kit:buildkit -p . :unreferenced   # every export has a consumer
 ```
 
@@ -891,10 +891,10 @@ sort, order`. Only their shape is wave 1.
 Three board rules live in the model rather than in the widget. A facet value is
 a scalar or a flat list — a mapping or nested list (`{not: x}`) is refused,
 never stringified. An anchor sits in **at most one** manual column: the codec
-refuses a duplicate on read and on write, and `WebworkBoard.pin` moves an
+refuses a duplicate on read and on write, and `Board.pin` (`tom_board`) moves an
 anchor out of the column it was in, so a pin is one body write. And an empty
 `match: {}` shows **nothing** on a board, while the index query keeps reading an
-empty condition as "no filter". `WebworkBoardProjection.scopeOf` is the D8 §6.1
+empty condition as "no filter". `webworkBoardScope` is the D8 §6.1
 scope: what the tree reaches from the root through every child slot, other
 documents' sections included through a `WebworkDocumentResolver`, in tree
 order; a section the map holds and no slot reaches is not projected, and a pin

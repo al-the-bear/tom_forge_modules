@@ -300,7 +300,7 @@ void main() {
     test('WONEPRPD11-12: the board and the index agree about a todo\'s '
         'properties', () {
       final one = todos.entries.first;
-      final lookup = WebworkBoardProjection.itemLookup(
+      final lookup = webworkItemLookup(
         doc.sections[idTodos]!,
         one.payload,
         const {'x'},

@@ -15,6 +15,7 @@ library;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
+import 'package:tom_board/tom_board.dart';
 
 
 /// One place that names the item.
@@ -53,7 +54,7 @@ List<TomTodoReference> webworkTodoItemReferences(
           }
         }
       case WebworkSectionType.kanban:
-        final WebworkBoard board;
+        final Board board;
         try {
           board = boardCodec.boardFromSection(section);
         } on FormatException {
@@ -61,7 +62,7 @@ List<TomTodoReference> webworkTodoItemReferences(
         }
         for (final column in board.columns) {
           final pinned = column.order.any(
-            (anchor) => anchor.sectionId == host.id && anchor.itemId == itemId,
+            (anchor) => anchor.recordId == host.id && anchor.itemId == itemId,
           );
           if (pinned) {
             found.add(TomTodoReference(

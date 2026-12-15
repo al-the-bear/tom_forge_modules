@@ -61,6 +61,12 @@ dependencies:
     path: ../tom_yaml_editor
 
 dev_dependencies:
+  # The board widget's texts, installed for the tests that render a board,
+  # found through the package configuration.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
+  tom_test_support:
+    path: ../../basics/tom_test_support
   tom_llm:
     path: ../../basics/tom_llm
   # KDBX storage: the record store, the settings container and its groups,

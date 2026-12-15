@@ -15,6 +15,10 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # The text resources a root installs before its first widget
+  # (webworkInstallTextResources).
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
   # W3: the structural operations — extraction, inlining, references,
   # integration, templates, relocation, ingestion, sections in cells.
   tom_webwork_structure:

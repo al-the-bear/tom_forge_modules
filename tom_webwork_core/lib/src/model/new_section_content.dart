@@ -11,6 +11,7 @@ library;
 import 'board.dart';
 import 'section.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_board/tom_board.dart';
 
 /// The content [createSection] gives a section of [type] when none is stated,
 /// or null for an empty body.
@@ -34,14 +35,14 @@ Map<String, Object?>? webworkNewSectionContent(WebworkSectionType type) =>
 /// condition column per status a todo moves through, so every todo the board
 /// reaches that is not blocked, cancelled or waiting on a decision shows at
 /// once. They are ordinary columns, renamed and deleted like any other.
-WebworkBoard webworkDefaultBoard() => WebworkBoard(
+Board webworkDefaultBoard() => Board(
   columns: [
     for (final (name, status) in const [
       ('To do', TomTodoStatus.notStarted),
       ('In progress', TomTodoStatus.inProgress),
       ('Done', TomTodoStatus.completed),
     ])
-      WebworkBoardColumn.condition(
+      BoardColumn.condition(
         name: name,
         match: webworkMatchGrammar.parse({'status': status.wire}),
       ),

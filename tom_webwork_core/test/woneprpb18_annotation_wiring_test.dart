@@ -20,6 +20,7 @@ import 'package:test/test.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_board/tom_board.dart';
 
 const _sectionA = '11111111-1111-4111-8111-111111111111';
 const _boardId = '33333333-3333-4333-8333-333333333333';
@@ -254,7 +255,7 @@ void main() {
     tearDown(() => store.dispose());
 
     test('an anchored todo on a TEXT section still becomes a card', () {
-      final projection = WebworkBoardProjection.build(
+      final projection = webworkBoardProjection(
         document: document,
         boardSection: document.sections[_boardId]!,
         annotations: store,
@@ -262,13 +263,13 @@ void main() {
       final cards = projection.columns.single.cards;
       expect(cards.map((c) => c.title), contains('Review the intro'));
       final card = cards.firstWhere((c) => c.title == 'Review the intro');
-      expect(card.kind, WebworkCardKind.item);
+      expect(card.kind, BoardCardKind.item);
       expect(card.sectionId, _sectionA);
       expect(card.itemId, 'a1');
     });
 
     test('without the store the same board shows nothing', () {
-      final projection = WebworkBoardProjection.build(
+      final projection = webworkBoardProjection(
         document: document,
         boardSection: document.sections[_boardId]!,
       );
@@ -280,17 +281,17 @@ void main() {
       final board = document.sections[_boardId]!;
       const codec = WebworkBoardCodec();
       final model = codec.boardFromSection(board);
-      model.columns.add(WebworkBoardColumn.manual(name: 'Pinned')
-        ..order.add(const WebworkCardAnchor(sectionId: _sectionA, itemId: 'a1')));
+      model.columns.add(BoardColumn.manual(name: 'Pinned')
+        ..order.add(const BoardAnchor(recordId: _sectionA, itemId: 'a1')));
       codec.storeBoardInSection(board, model);
 
-      final projection = WebworkBoardProjection.build(
+      final projection = webworkBoardProjection(
         document: document,
         boardSection: board,
         annotations: store,
       );
       final pinned = projection.columns.last.cards.single;
-      expect(pinned.kind, WebworkCardKind.item);
+      expect(pinned.kind, BoardCardKind.item);
       expect(pinned.title, 'Review the intro');
       // §6.4: pinning removes it from every condition column of the same board.
       expect(projection.columns.first.cards, isEmpty);

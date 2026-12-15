@@ -23,6 +23,7 @@ import 'package:test/test.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_board/tom_board.dart';
 
 const idRoot = 'd1000000-0000-4a5b-8c6d-000000000001';
 const idBoard = 'd1000000-0000-4a5b-8c6d-000000000002';
@@ -239,14 +240,14 @@ void main() {
 
   group('§5.4 anchor references', () {
     test('parses and re-encodes both forms', () {
-      final section = WebworkCardAnchor.parse('#$idNotes');
-      expect(section.sectionId, idNotes);
+      final section = BoardAnchor.parse('#$idNotes');
+      expect(section.recordId, idNotes);
       expect(section.itemId, isNull);
       expect(section.isItem, isFalse);
       expect(section.encode(), '#$idNotes');
 
-      final item = WebworkCardAnchor.parse('#$idTasks!$idItemA');
-      expect(item.sectionId, idTasks);
+      final item = BoardAnchor.parse('#$idTasks!$idItemA');
+      expect(item.recordId, idTasks);
       expect(item.itemId, idItemA);
       expect(item.isItem, isTrue);
       expect(item.encode(), '#$idTasks!$idItemA');
@@ -254,16 +255,13 @@ void main() {
 
     test('rejects a document locator — entries are fragment-only', () {
       expect(
-        () => WebworkCardAnchor.parse('../other.webwork#$idNotes'),
+        () => BoardAnchor.parse('../other.webwork#$idNotes'),
         throwsA(isA<FormatException>()),
       );
     });
 
     test('rejects a missing leading #', () {
-      expect(
-        () => WebworkCardAnchor.parse(idNotes),
-        throwsA(isA<FormatException>()),
-      );
+      expect(() => BoardAnchor.parse(idNotes), throwsA(isA<FormatException>()));
     });
   });
 
@@ -616,14 +614,14 @@ void main() {
       );
     }
 
-    WebworkBoardProjection project(Map<String, Object?> content) {
+    BoardProjection project(Map<String, Object?> content) {
       final document = buildDocument();
       final section = document.sections[idBoard]!;
       boardCodec.storeBoardInSection(
         section,
         boardCodec.boardFromContent(content),
       );
-      return WebworkBoardProjection.build(
+      return webworkBoardProjection(
         document: document,
         boardSection: section,
         today: today,
@@ -643,7 +641,7 @@ void main() {
         });
         final cards = projection.columns.single.cards;
         expect(cards.map((c) => c.sectionId), [idNotes, idOther]);
-        expect(cards.every((c) => c.kind == WebworkCardKind.section), isTrue);
+        expect(cards.every((c) => c.kind == BoardCardKind.record), isTrue);
         expect(cards.map((c) => c.title), ['Notes', 'Archive']);
       },
     );
@@ -682,9 +680,9 @@ void main() {
       });
       final cards = projection.columns.single.cards;
       expect(cards.map((c) => c.itemId), [idItemA, idItemB]);
-      expect(cards.every((c) => c.kind == WebworkCardKind.item), isTrue);
+      expect(cards.every((c) => c.kind == BoardCardKind.item), isTrue);
       expect(cards.first.title, 'Beta task');
-      expect(cards.first.originHeadline, 'Tasks');
+      expect(cards.first.originTitle, 'Tasks');
     });
 
     test('item facets on a non-todo section facet match nothing', () {
@@ -774,7 +772,7 @@ void main() {
       });
       final cards = projection.columns.single.cards;
       expect(cards.map((c) => c.title), ['Archive', 'Beta task', 'Notes']);
-      expect(cards[1].kind, WebworkCardKind.item);
+      expect(cards[1].kind, BoardCardKind.item);
     });
 
     test('an unresolvable anchor renders a placeholder, never a removal', () {
@@ -790,7 +788,7 @@ void main() {
       });
       final cards = projection.columns.single.cards;
       expect(cards.length, 2);
-      expect(cards.every((c) => c.kind == WebworkCardKind.placeholder), isTrue);
+      expect(cards.every((c) => c.kind == BoardCardKind.placeholder), isTrue);
       expect(cards[0].rawReference, '#$missing');
       expect(cards[1].rawReference, '#$idTasks!$missing');
     });
@@ -841,19 +839,17 @@ void main() {
       type: WebworkSectionType.todo,
     );
 
-    WebworkBoardColumn column(Map<String, Object?> match) =>
-        WebworkBoardColumn.condition(
-          name: 'Target',
-          match: webworkMatchGrammar.parse(match),
-        );
+    BoardColumn column(Map<String, Object?> match) => BoardColumn.condition(
+      name: 'Target',
+      match: webworkMatchGrammar.parse(match),
+    );
 
     test('a single-valued status is applied as an edit', () {
       final item = TomItem(id: idItemA, headline: 'A');
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: column({'type': 'todo', 'status': 'in-progress'}),
         item: item,
-        section: tasks,
-        categories: const {},
+        record: webworkBoardRecord(tasks, const {}),
         today: today,
       );
       expect(plan.accepted, isTrue);
@@ -863,11 +859,10 @@ void main() {
 
     test('single-valued status and priority are both applied', () {
       final item = TomItem(id: idItemA, headline: 'A');
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: column({'status': 'blocked', 'priority': 'critical'}),
         item: item,
-        section: tasks,
-        categories: const {},
+        record: webworkBoardRecord(tasks, const {}),
         today: today,
       );
       expect(plan.accepted, isTrue);
@@ -880,13 +875,12 @@ void main() {
       // edits", and a multi-valued facet derives no edit. The item is left
       // untouched: the plan is computed, not applied-and-rolled-back.
       final item = TomItem(id: idItemA, headline: 'A');
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: column({
           'status': ['blocked', 'in-progress'],
         }),
         item: item,
-        section: tasks,
-        categories: const {},
+        record: webworkBoardRecord(tasks, const {}),
         today: today,
       );
       expect(plan.accepted, isFalse);
@@ -902,13 +896,12 @@ void main() {
         headline: 'A',
         status: TomTodoStatus.blocked,
       );
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: column({
           'status': ['blocked', 'in-progress'],
         }),
         item: item,
-        section: tasks,
-        categories: const {},
+        record: webworkBoardRecord(tasks, const {}),
         today: today,
       );
       expect(plan.accepted, isTrue);
@@ -918,11 +911,10 @@ void main() {
 
     test('an accepted plan applies exactly the derived edits', () {
       final item = TomItem(id: idItemA, headline: 'A');
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: column({'status': 'in-progress'}),
         item: item,
-        section: tasks,
-        categories: const {},
+        record: webworkBoardRecord(tasks, const {}),
         today: today,
       );
       expect(plan.changes(item), isTrue);
@@ -932,11 +924,10 @@ void main() {
     });
 
     test('a refused plan cannot be applied', () {
-      final plan = WebworkBoardDrop.plan(
-        column: WebworkBoardColumn.manual(name: 'Waiting'),
+      final plan = BoardDrop.plan(
+        column: BoardColumn.manual(name: 'Waiting'),
         item: TomItem(id: idItemA, headline: 'A'),
-        section: tasks,
-        categories: const {},
+        record: webworkBoardRecord(tasks, const {}),
         today: today,
       );
       expect(
@@ -950,11 +941,10 @@ void main() {
 
     test('a due window the item does not satisfy refuses the drop', () {
       final item = TomItem(id: idItemA, headline: 'A');
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: column({'status': 'in-progress', 'due': 'today'}),
         item: item,
-        section: tasks,
-        categories: const {},
+        record: webworkBoardRecord(tasks, const {}),
         today: today,
       );
       expect(plan.accepted, isFalse);
@@ -962,11 +952,10 @@ void main() {
 
     test('a due window the item already satisfies is accepted', () {
       final item = TomItem(id: idItemA, headline: 'A', due: today);
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: column({'status': 'in-progress', 'due': 'today'}),
         item: item,
-        section: tasks,
-        categories: const {},
+        record: webworkBoardRecord(tasks, const {}),
         today: today,
       );
       expect(plan.accepted, isTrue);
@@ -975,22 +964,20 @@ void main() {
 
     test('a section facet the item does not satisfy refuses the drop', () {
       final item = TomItem(id: idItemA, headline: 'A');
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: column({'category': 'docs', 'status': 'in-progress'}),
         item: item,
-        section: tasks,
-        categories: const {'code'},
+        record: webworkBoardRecord(tasks, const {'code'}),
         today: today,
       );
       expect(plan.accepted, isFalse);
     });
 
     test('a manual column has no derivable mutation', () {
-      final plan = WebworkBoardDrop.plan(
-        column: WebworkBoardColumn.manual(name: 'Waiting'),
+      final plan = BoardDrop.plan(
+        column: BoardColumn.manual(name: 'Waiting'),
         item: TomItem(id: idItemA, headline: 'A'),
-        section: tasks,
-        categories: const {},
+        record: webworkBoardRecord(tasks, const {}),
         today: today,
       );
       expect(plan.accepted, isFalse);
@@ -1054,11 +1041,15 @@ void main() {
           }),
         );
 
-        final lines = WebworkBoardProjection.build(
-          document: document,
-          boardSection: board,
-          today: today,
-        ).plainTextLines();
+        final lines = const WebworkPlainTextEmitter().emit(
+          webworkBoardBlocks(
+            webworkBoardProjection(
+              document: document,
+              boardSection: board,
+              today: today,
+            ),
+          ),
+        );
 
         // §7: "kanban → one heading per column with card lists". The column name
         // is a *heading*, not a bare line — so the plain-text flavor is Markdown

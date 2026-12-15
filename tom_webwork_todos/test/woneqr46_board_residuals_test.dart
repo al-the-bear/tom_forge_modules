@@ -212,28 +212,28 @@ void main() {
       await tester.pumpWidget(boardHost(document, board));
 
       await openColumnMenu(tester, 1);
-      expect(find.byKey(const Key('webwork-board-edit-condition')), findsNothing);
-      await tester.tap(find.byKey(const Key('webwork-board-pin-section')));
+      expect(find.byKey(const Key('tom-board-edit-condition')), findsNothing);
+      await tester.tap(find.byKey(const Key('tom-board-pin')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('webwork-board-pin-picker')), findsOneWidget);
+      expect(find.byKey(const Key('tom-board-pin-picker')), findsOneWidget);
       // The scope, the board itself excluded.
-      expect(find.byKey(const Key('webwork-board-pin-$idBoard')), findsNothing);
-      expect(find.byKey(const Key('webwork-board-pin-$idRoot')), findsOneWidget);
+      expect(find.byKey(const Key('tom-board-pin-$idBoard')), findsNothing);
+      expect(find.byKey(const Key('tom-board-pin-$idRoot')), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byKey(const Key('webwork-board-pin-$idText')),
+          of: find.byKey(const Key('tom-board-pin-$idText')),
           matching: find.textContaining('pinned in “A” — moves here'),
         ),
         findsOneWidget,
       );
 
       await tester.enterText(
-          find.byKey(const Key('webwork-board-pin-filter')), 'chap');
+          find.byKey(const Key('tom-board-pin-filter')), 'chap');
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-board-pin-$idNotes')), findsNothing);
+      expect(find.byKey(const Key('tom-board-pin-$idNotes')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('webwork-board-pin-$idText')));
+      await tester.tap(find.byKey(const Key('tom-board-pin-$idText')));
       await tester.pumpAndSettle();
 
       expect(orderOf(board, 0), ['#$idTodos!i1']);
@@ -323,29 +323,29 @@ void main() {
       expect(find.text('Ship it'), findsNothing);
 
       await openColumnMenu(tester, 0);
-      expect(find.byKey(const Key('webwork-board-pin-section')), findsNothing);
-      await tester.tap(find.byKey(const Key('webwork-board-edit-condition')));
+      expect(find.byKey(const Key('tom-board-pin')), findsNothing);
+      await tester.tap(find.byKey(const Key('tom-board-edit-condition')));
       await tester.pumpAndSettle();
 
-      final editor = find.byKey(const Key('webwork-condition-editor'));
+      final editor = find.byKey(const Key('tom-board-condition-editor'));
       expect(editor, findsOneWidget);
       // The six statuses, decision-needed among them, and the item's tag.
       for (final status in TomTodoStatus.values) {
-        expect(find.byKey(Key('webwork-condition-status-${status.wire}')),
+        expect(find.byKey(Key('tom-board-condition-status-${status.wire}')),
             findsOneWidget);
       }
-      expect(find.byKey(const Key('webwork-condition-tag-release')),
+      expect(find.byKey(const Key('tom-board-condition-tag-release')),
           findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('webwork-condition-status-blocked')));
+      await tester.tap(find.byKey(const Key('tom-board-condition-status-blocked')));
       await tester.pump();
       await tester.ensureVisible(
-          find.byKey(const Key('webwork-condition-category-field')));
+          find.byKey(const Key('tom-board-condition-category-field')));
       await tester.enterText(
-          find.byKey(const Key('webwork-condition-category-field')), 'ops');
+          find.byKey(const Key('tom-board-condition-category-field')), 'ops');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
-      await tester.tap(find.byKey(const Key('webwork-condition-save')));
+      await tester.tap(find.byKey(const Key('tom-board-condition-save')));
       await tester.pumpAndSettle();
 
       final match = boardCodec.boardFromSection(board).columns.single.match!;
@@ -357,11 +357,11 @@ void main() {
 
       // And a chip taken away again: the category goes, both statuses stay.
       await openColumnMenu(tester, 0);
-      await tester.tap(find.byKey(const Key('webwork-board-edit-condition')));
+      await tester.tap(find.byKey(const Key('tom-board-edit-condition')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('webwork-condition-category-ops')));
+      await tester.tap(find.byKey(const Key('tom-board-condition-category-ops')));
       await tester.pump();
-      await tester.tap(find.byKey(const Key('webwork-condition-save')));
+      await tester.tap(find.byKey(const Key('tom-board-condition-save')));
       await tester.pumpAndSettle();
       expect(find.text('Write the spec'), findsOneWidget);
       expect(find.text('Ship it'), findsOneWidget);
@@ -393,9 +393,9 @@ void main() {
       expect(find.text('0'), findsOneWidget);
 
       await openColumnMenu(tester, 0);
-      await tester.tap(find.byKey(const Key('webwork-board-edit-condition')));
+      await tester.tap(find.byKey(const Key('tom-board-edit-condition')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-condition-empty')), findsOneWidget);
+      expect(find.byKey(const Key('tom-board-condition-empty')), findsOneWidget);
     });
 
     testWidgets('WONEQR46-8f: a drop inside a condition column is refused, '

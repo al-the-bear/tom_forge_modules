@@ -13,6 +13,9 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # The board: its columns, pins, projection and drop planning (tom_modules).
+  tom_board:
+    path: ../../modules/tom_board
   # W3: the structural operations — extraction, inlining, references,
   # integration, templates, relocation, ingestion, sections in cells.
   tom_webwork_structure:

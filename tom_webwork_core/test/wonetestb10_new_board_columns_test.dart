@@ -62,7 +62,7 @@ void main() {
     final board = document.createSection(
         id: _board, type: WebworkSectionType.kanban, parentId: _root);
     final projection =
-        WebworkBoardProjection.build(document: document, boardSection: board);
+        webworkBoardProjection(document: document, boardSection: board);
     expect(
       [
         for (final column in projection.columns)

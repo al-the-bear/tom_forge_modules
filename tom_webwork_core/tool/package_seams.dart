@@ -3270,6 +3270,151 @@ List<SeamViolation> auditTodoModelHome(
 }
 
 // ---------------------------------------------------------------------------
+// Seam — the board's home (BOARD-HOME)
+// ---------------------------------------------------------------------------
+
+/// Where the board — its definition, projection and drop planning, and its
+/// widget — lives, relative to the workspace root.
+const boardHomes = <String>[
+  'tom_ai/modules/tom_board/lib/src',
+  'tom_ai/modules/tom_board_ui/lib/src',
+];
+
+/// The names Webwork's board had before it moved, which no Webwork library
+/// may declare again.
+const boardRetiredNames = <String>{
+  'WebworkCardAnchor',
+  'WebworkMilestone',
+  'WebworkCardKind',
+  'webworkTodoProperty',
+};
+
+/// The public type and function names [boardHomes] declare, read from their
+/// source.
+({Set<String> types, Set<String> functions}) boardNames(String workspaceRoot) {
+  final type = RegExp(
+    r'^(?:abstract\s+|final\s+|sealed\s+|base\s+|interface\s+)*'
+    r'(?:class|enum|mixin|typedef|extension\s+type)\s+([A-Z]\w*)',
+    multiLine: true,
+  );
+  final function = RegExp(
+    r'^[A-Za-z][\w<>?, ()]*\s([a-z]\w*)\s*\(',
+    multiLine: true,
+  );
+  final types = <String>{};
+  final functions = <String>{};
+  for (final home in boardHomes) {
+    final dir = Directory(p.join(workspaceRoot, home));
+    if (!dir.existsSync()) continue;
+    for (final file in dir.listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      final source = stripDartComments(file.readAsStringSync());
+      types.addAll(type.allMatches(source).map((m) => m.group(1)!));
+      functions.addAll(function.allMatches(source).map((m) => m.group(1)!));
+    }
+  }
+  return (types: types, functions: functions);
+}
+
+/// BOARD-HOME: the board — its columns, pins, projection and drop planning in
+/// `tom_board`, its widget and dialogs in `tom_board_ui` — is the modules';
+/// no `tom_webwork_*` library declares one of them again. Webwork keeps the
+/// board section's body codec and projects a board over a document's
+/// sections.
+///
+/// The board moved there with its tests and Webwork's copies were deleted;
+/// the obligation is that they stay deleted, because a second board is how a
+/// rule of one (an empty condition shows nothing, a pin leaves every
+/// condition column) comes to be missing from the other. The rule is on
+/// **declarations**: naming `BoardProjection` is the design. The names are
+/// read from the two homes, so a name added there is covered the day it
+/// lands. A Webwork name is the shared name bare, with `Webwork` in front
+/// (`WebworkBoardDrop`), with `Webwork` in place of `Tom` (`WebworkBoardView`
+/// for `TomBoardView`), or one of the names Webwork's board had before
+/// ([boardRetiredNames]). A declaration that names the shared one it is
+/// called after — a host built on it — is not reported.
+List<SeamViolation> auditBoardHome(String webworkRoot, String workspaceRoot) {
+  final violations = <SeamViolation>[];
+  final owned = boardNames(workspaceRoot);
+  const anchors = {'Board', 'BoardProjection', 'BoardDrop', 'TomBoardView'};
+  if (!owned.types.containsAll(anchors)) {
+    return [
+      SeamViolation(
+        'BOARD-HOME',
+        '${boardHomes.join(' and ')} declare none of ${anchors.join(', ')} '
+            '— the board moved or was renamed, so the walk would prove nothing.',
+      ),
+    ];
+  }
+  String capitalised(String name) => name[0].toUpperCase() + name.substring(1);
+  final typeOf = <String, String>{
+    for (final name in owned.types) ...{
+      name: name,
+      'Webwork$name': name,
+      if (name.startsWith('Tom')) 'Webwork${name.substring(3)}': name,
+    },
+  };
+  final functionOf = <String, String>{
+    for (final name in owned.functions) ...{
+      name: name,
+      'webwork${capitalised(name)}': name,
+      if (name.startsWith('showTom')) 'showWebwork${name.substring(7)}': name,
+    },
+  };
+  for (final name in boardRetiredNames) {
+    (name.startsWith('webwork') ? functionOf : typeOf)[name] = name;
+  }
+  String alternatives(Iterable<String> names) =>
+      names.map(RegExp.escape).join('|');
+  final declaration = RegExp(
+    r'^(?:abstract\s+|final\s+|sealed\s+|base\s+|interface\s+)*'
+    '(?:class|enum|mixin|typedef|extension\\s+type)\\s+'
+    '(${alternatives(typeOf.keys)})\\b'
+    '|^[A-Za-z][\\w<>?, ()]*\\s(${alternatives(functionOf.keys)})\\s*\\(',
+    multiLine: true,
+  );
+  var scanned = 0;
+  for (final pubspec in auditedPackagesIn(webworkRoot)) {
+    if (!pubspec.name.startsWith('tom_webwork_')) continue;
+    final lib = Directory(p.join(pubspec.directory, 'lib'));
+    if (!lib.existsSync()) continue;
+    for (final file in lib.listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      scanned++;
+      final source = stripDartComments(file.readAsStringSync());
+      for (final match in declaration.allMatches(source)) {
+        final type = match.group(1);
+        final name = type ?? match.group(2)!;
+        final shared = type != null ? typeOf[type]! : functionOf[name]!;
+        final retired = boardRetiredNames.contains(name);
+        if (!retired && name != shared && _delegatesTo(source, match, shared)) {
+          continue;
+        }
+        violations.add(
+          SeamViolation(
+            'BOARD-HOME',
+            '${pubspec.name}/${_relative(file.path, from: pubspec.directory)} '
+                'declares $name; the board lives in tom_board and its widget '
+                'in tom_board_ui${retired ? '' : ' as $shared'}, and Webwork '
+                'consumes them.',
+          ),
+        );
+      }
+    }
+  }
+  if (scanned == 0) {
+    violations.add(
+      SeamViolation(
+        'BOARD-HOME',
+        'no tom_webwork_* library file was found under $webworkRoot — the walk '
+            'found nothing, so it proved nothing.',
+      ),
+    );
+  }
+  return violations;
+}
+
+// ---------------------------------------------------------------------------
 // Seam — the file system's home (FILES-HOME)
 // ---------------------------------------------------------------------------
 
@@ -6436,6 +6581,10 @@ final List<SeamAudit> seamAudits = [
   (
     label: 'TODO-HOME the todo model lives in tom_todo_model',
     run: (w, ws) => auditTodoModelHome(w, ws),
+  ),
+  (
+    label: 'BOARD-HOME the board lives in tom_board, tom_board_ui',
+    run: (w, ws) => auditBoardHome(w, ws),
   ),
   (
     label:

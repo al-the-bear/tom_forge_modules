@@ -23,6 +23,7 @@ import 'package:test/test.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_board/tom_board.dart';
 
 const _idRoot = '00000000-0000-4000-8000-000000000001';
 const _idTodos = '11111111-1111-4111-8111-111111111111';
@@ -206,7 +207,7 @@ void main() {
         },
       ]);
       final document = _document(board: board);
-      final projection = WebworkBoardProjection.build(
+      final projection = webworkBoardProjection(
         document: document,
         boardSection: board,
         today: _today,
@@ -268,11 +269,10 @@ void main() {
         },
       ]);
       final document = _document(board: board);
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: _boardCodec.boardFromSection(board).columns.single,
         item: TomItem(id: 'open', headline: 'Open item'),
-        section: document.sections[_idTodos]!,
-        categories: const {},
+        record: webworkBoardRecord(document.sections[_idTodos]!, const {}),
         today: _today,
       );
       expect(plan.accepted, isTrue);
@@ -298,7 +298,13 @@ void main() {
           isA<FormatException>().having(
             (e) => e.message,
             'message',
-            allOf(contains('"A"'), contains('"B"'), contains('§5.4')),
+            // The check is tom_board's (`Board.checkAnchorsUnique`), which
+            // names both columns and the rule but no Webwork spec section.
+            allOf(
+              contains('"A"'),
+              contains('"B"'),
+              contains('at most one manual column'),
+            ),
           ),
         ),
       );
@@ -330,7 +336,7 @@ void main() {
     test('WONEQR46-3d: the write refuses it too — a model mutated into a '
         'duplicate cannot be stored [1004]', () {
       final board = _boardCodec.boardFromContent(twoColumns(['#$_idText'], []));
-      board.columns[1].order.add(const WebworkCardAnchor(sectionId: _idText));
+      board.columns[1].order.add(const BoardAnchor(recordId: _idText));
       expect(
         () => _boardCodec.contentFromBoard(board),
         throwsA(isA<FormatException>()),
@@ -355,28 +361,28 @@ void main() {
       final history = WebworkUndoStack(document);
 
       final board = _boardCodec.boardFromSection(section);
-      board.pin(const WebworkCardAnchor(sectionId: _idText), column: 1, at: 0);
+      board.pin(const BoardAnchor(recordId: _idText), column: 1, at: 0);
       _boardCodec.storeBoardInSection(section, board, label: 'Pin card');
 
       final after = _boardCodec.boardFromSection(section);
-      expect(after.columns[0].order.map((a) => a.sectionId), [_idChild]);
-      expect(after.columns[1].order.map((a) => a.sectionId), [
+      expect(after.columns[0].order.map((a) => a.recordId), [_idChild]);
+      expect(after.columns[1].order.map((a) => a.recordId), [
         _idText,
         _idTodos,
       ]);
       expect(
-        after.manualColumnOf(const WebworkCardAnchor(sectionId: _idText)),
+        after.manualColumnOf(const BoardAnchor(recordId: _idText)),
         1,
       );
       expect(history.undoCount, 1);
 
       await history.undo();
       final restored = _boardCodec.boardFromSection(section);
-      expect(restored.columns[0].order.map((a) => a.sectionId), [
+      expect(restored.columns[0].order.map((a) => a.recordId), [
         _idText,
         _idChild,
       ]);
-      expect(restored.columns[1].order.map((a) => a.sectionId), [_idTodos]);
+      expect(restored.columns[1].order.map((a) => a.recordId), [_idTodos]);
     });
 
     test('WONEQR46-3f: pinning within one column moves rather than duplicates, '
@@ -394,13 +400,13 @@ void main() {
           },
         ],
       });
-      board.pin(const WebworkCardAnchor(sectionId: _idText), column: 0);
-      expect(board.columns[0].order.map((a) => a.sectionId), [
+      board.pin(const BoardAnchor(recordId: _idText), column: 0);
+      expect(board.columns[0].order.map((a) => a.recordId), [
         _idChild,
         _idText,
       ]);
       expect(
-        () => board.pin(const WebworkCardAnchor(sectionId: _idText), column: 1),
+        () => board.pin(const BoardAnchor(recordId: _idText), column: 1),
         throwsArgumentError,
       );
     });
@@ -463,13 +469,13 @@ void main() {
         {'name': 'All', 'match': _everyType},
       ]);
       final document = _document(board: board);
-      final scope = WebworkBoardProjection.scopeOf(
+      final scope = webworkBoardScope(
         document: document,
         boardSection: board,
       );
       expect(scope.keys, [_idRoot, _idTodos, _idText, _idChild]);
 
-      final projection = WebworkBoardProjection.build(
+      final projection = webworkBoardProjection(
         document: document,
         boardSection: board,
         today: _today,
@@ -496,7 +502,7 @@ void main() {
         'host.webwork': document,
         'handbook.webwork': _externalDocument(),
       });
-      final projection = WebworkBoardProjection.build(
+      final projection = webworkBoardProjection(
         document: document,
         boardSection: board,
         today: _today,
@@ -513,7 +519,7 @@ void main() {
       // The external checklist's items are cards like any other.
       final item = projection.columns[1].cards.single;
       expect(item.itemId, 'ext');
-      expect(item.originHeadline, 'Shared checklist');
+      expect(item.originTitle, 'Shared checklist');
       expect(item.section!.document, isNot(same(document)));
     });
 
@@ -523,7 +529,7 @@ void main() {
         {'name': 'All', 'match': _everyType},
       ]);
       final document = _document(board: board, external: 'handbook.webwork');
-      final scope = WebworkBoardProjection.scopeOf(
+      final scope = webworkBoardScope(
         document: document,
         boardSection: board,
       );
@@ -540,7 +546,7 @@ void main() {
         },
       ]);
       final document = _document(board: board, external: 'handbook.webwork');
-      final projection = WebworkBoardProjection.build(
+      final projection = webworkBoardProjection(
         document: document,
         boardSection: board,
         today: _today,
@@ -550,8 +556,8 @@ void main() {
         }),
       );
       expect(projection.columns.single.cards.map((c) => c.kind), [
-        WebworkCardKind.item,
-        WebworkCardKind.placeholder,
+        BoardCardKind.item,
+        BoardCardKind.placeholder,
       ]);
     });
 
@@ -563,7 +569,7 @@ void main() {
       final document = _document(board: board)
         // The sub-chapter embeds the chapter that holds it.
         ..insertChild(_idChild, null, const WebworkRef(sectionId: _idText));
-      final scope = WebworkBoardProjection.scopeOf(
+      final scope = webworkBoardScope(
         document: document,
         boardSection: board,
       );
@@ -576,7 +582,7 @@ void main() {
       final board = _board([
         {'name': 'New', 'match': <String, Object?>{}},
       ]);
-      final projection = WebworkBoardProjection.build(
+      final projection = webworkBoardProjection(
         document: _document(board: board),
         boardSection: board,
         today: _today,
@@ -590,11 +596,10 @@ void main() {
         {'name': 'New', 'match': <String, Object?>{}},
       ]);
       final document = _document(board: board);
-      final plan = WebworkBoardDrop.plan(
+      final plan = BoardDrop.plan(
         column: _boardCodec.boardFromSection(board).columns.single,
         item: TomItem(id: 'open', headline: 'Open item'),
-        section: document.sections[_idTodos]!,
-        categories: const {},
+        record: webworkBoardRecord(document.sections[_idTodos]!, const {}),
         today: _today,
       );
       expect(plan.accepted, isFalse);

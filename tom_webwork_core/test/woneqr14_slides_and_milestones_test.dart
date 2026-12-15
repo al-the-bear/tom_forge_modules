@@ -18,6 +18,7 @@ import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'support/published_schemas.dart';
+import 'package:tom_board/tom_board.dart';
 
 const idDeck = 'f0000000-0000-4000-8000-000000000001';
 const idIntro = 'f0000000-0000-4000-8000-000000000002';
@@ -256,7 +257,7 @@ void main() {
       final doc = WebworkDocument(rootId: idTodos)
         ..attachSection(todos)
         ..attachSection(board);
-      final projection = WebworkBoardProjection.build(
+      final projection = webworkBoardProjection(
         document: doc,
         boardSection: board,
         today: t0,
@@ -274,7 +275,7 @@ void main() {
 
     test('WONEQR14-10: a drop onto a tag column is a precondition — it never '
         'adds a tag [1001]', () {
-      final column = WebworkBoardColumn.condition(
+      final column = BoardColumn.condition(
         name: 'Beta',
         match: webworkMatchGrammar.parse({'tag': 'beta'}),
       );
@@ -285,21 +286,19 @@ void main() {
         created: t0,
       );
       expect(
-        WebworkBoardDrop.plan(
+        BoardDrop.plan(
           column: column,
           item: TomItem(id: 'i', headline: 'x', tags: ['ga']),
-          section: section,
-          categories: const {},
+          record: webworkBoardRecord(section, const {}),
           today: t0,
         ).accepted,
         isFalse,
       );
       expect(
-        WebworkBoardDrop.plan(
+        BoardDrop.plan(
           column: column,
           item: TomItem(id: 'i', headline: 'x', tags: ['beta']),
-          section: section,
-          categories: const {},
+          record: webworkBoardRecord(section, const {}),
           today: t0,
         ).accepted,
         isTrue,
@@ -331,7 +330,7 @@ void main() {
         'order',
       ]);
       expect(codec.contentFromBoard(codec.boardFromContent(again)), again);
-      expect(WebworkBoardColumn.manual(name: 'Plain').milestone, isNull);
+      expect(BoardColumn.manual(name: 'Plain').milestone, isNull);
     });
 
     test('WONEQR14-12: a milestone is refused on a condition column, without '

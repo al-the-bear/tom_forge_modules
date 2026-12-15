@@ -2,6 +2,16 @@
 
 ## 0.1.0
 
+- The board is `tom_board`'s (webwork 04e_woneb2): `Board`, `BoardColumn`,
+  `BoardAnchor`, `BoardMilestone`, `BoardProjection`, `BoardCard` and
+  `BoardDrop` replace `WebworkBoard`, `WebworkBoardColumn`,
+  `WebworkCardAnchor`, `WebworkMilestone`, `WebworkBoardProjection`,
+  `WebworkBoardCard` and `WebworkBoardDrop`; `boardItemProperty` replaces
+  `webworkTodoProperty`. Core keeps the board section's body codec
+  (`WebworkBoardCodec`, the section format unchanged) and projects a board
+  over a document's sections (`webworkBoardProjection`, `webworkBoardScope`,
+  `webworkBoardRecord`, `webworkBoardBlocks`, the `WebworkBoardCardFacts`
+  extension).
 - The D8 §5.2 `match:` grammar is `tom_query`'s `MatchGrammar` (webwork
   04e_woneb1): `WebworkMatchCondition`, `WebworkDueKeyword` and
   `WebworkBoardSortKey` are gone; core states Webwork's facets

@@ -18,6 +18,7 @@ library;
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_board/tom_board.dart';
 
 const _idRoot = '00000000-0000-4000-8000-000000000001';
 const _idTodos = '11111111-1111-4111-8111-111111111111';
@@ -116,12 +117,12 @@ Future<_MemoryStore> _storeWith(
   return store;
 }
 
-WebworkBoardProjection _project(
+BoardProjection _project(
   WebworkDocument document,
   WebworkSection board, {
   WebworkAnnotationStore? annotations,
 }) =>
-    WebworkBoardProjection.build(
+    webworkBoardProjection(
       document: document,
       boardSection: board,
       annotations: annotations,
@@ -178,8 +179,8 @@ void main() {
 
       final focus = _project(document, board).columns.last;
       expect(focus.cards.map((c) => c.kind), [
-        WebworkCardKind.section,
-        WebworkCardKind.placeholder,
+        BoardCardKind.record,
+        BoardCardKind.placeholder,
       ]);
       expect(focus.cards.every((c) => c.source == null), isTrue,
           reason: 'neither stands for a todo, so neither has an origin');

@@ -1,9 +1,10 @@
 /// Webwork's **todo (C3) and kanban (C4) content types** — the Flutter half.
 ///
-/// The model half is deliberately absent from this package. `TomTodo`,
-/// `WebworkTodoCodec`, `WebworkTodoIndex`, `WebworkBoard`,
-/// `WebworkBoardProjection` and `WebworkBoardDrop` all live in
-/// `tom_webwork_core`, because core's own collaboration codec and search
+/// The model half is deliberately absent from this package. `TomItem` is
+/// `tom_todo_model`'s; the board — `Board`, `BoardProjection`, `BoardDrop` —
+/// is `tom_board`'s and its widget `tom_board_ui`'s; `WebworkTodoCodec`,
+/// `WebworkTodoIndex`, the board body codec and `webworkBoardProjection` live
+/// in `tom_webwork_core`, because core's own collaboration codec and search
 /// extractor read them and cannot depend on Flutter, and because the D19/D20
 /// planners that consume the board grammar are plain-Dart (D8 §3.3,
 /// D-WONEPRP2-1). This package is scoped to exactly what needs a widget tree:
@@ -12,11 +13,11 @@
 ///   checkbox (`not-started` ↔ `completed` only), inline title, facet badges,
 ///   Enter-inserts-below, drag reorder, and a collapsible done group whose
 ///   collapse state is device-local rather than stored in the body.
-/// - [WebworkBoardView] — the D8 §7 board: condition and manual columns over
-///   [WebworkBoardProjection], condition-directed drag through
-///   [WebworkBoardDrop] (planned, then applied — a refused drop mutates
-///   nothing), manual-column pinning, column reorder/rename/delete/convert,
-///   and the §7.2 overlay editor.
+/// - [WebworkBoardView] — the D8 §7 board: `tom_board_ui`'s board widget
+///   hosted over a `kanban` section — the projection over the document, the
+///   body written through the mutation API, a condition-directed drop applied
+///   through the D8 §3.3 write-through as one undo entry, and the §7.2
+///   overlay editor.
 /// - [TomTodoRow] — the one todo row every surface that shows a todo as a
 ///   line draws, extracted from the checklist when the D11 §8 annotation panel
 ///   needed the same row rather than a second todo form.

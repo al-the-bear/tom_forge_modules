@@ -8,7 +8,7 @@
 /// from — plus the two decisions that follow from it: attribution by
 /// containment, and what to say about an annotation whose section is not open.
 ///
-/// It is in core for the reason `WebworkSearch` is, and `WebworkBoardProjection`
+/// It is in core for the reason `WebworkSearch` is, and `BoardProjection`
 /// before it: that arithmetic is testable without a widget, and a widget is
 /// exactly where it would otherwise have grown.
 library;
@@ -96,7 +96,7 @@ class WebworkWorkspaceTodo {
   bool matches(MatchCondition condition, {required DateTime today}) => condition
       .lower(today: today)
       .matches(
-        WebworkBoardProjection.itemLookup(section, entry.payload, categories),
+        webworkItemLookup(section, entry.payload, categories),
       );
 
   @override

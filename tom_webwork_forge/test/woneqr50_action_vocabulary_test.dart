@@ -190,6 +190,13 @@ Future<Set<String>> _standaloneOffers(
   // A body's own context menu, when the gesture opened one.
   readMenu('webwork-sheet-command-');
   readMenu('webwork-card-');
+  // The board's card menu is tom_board_ui's: its move entry is the board's
+  // `webwork.board.moveCard`.
+  for (final item in tester.widgetList<PopupMenuItem<Object?>>(
+    find.byKey(const Key('tom-board-card-move')),
+  )) {
+    if (item.enabled) offered.add(webworkBoardMoveCardId);
+  }
   if (find.byType(PopupMenuItem<String>).evaluate().isNotEmpty ||
       find.byType(PopupMenuItem<WebworkFrameCommand>).evaluate().isNotEmpty) {
     await close();
@@ -510,13 +517,13 @@ void main() {
       app.workspace.openSection(locator: _locator, sectionId: _idBoard);
       await tester.pumpAndSettle();
       await _rightClickCard(tester);
-      await tester.tap(find.byKey(Key('webwork-card-$webworkBoardMoveCardId')));
+      await tester.tap(find.byKey(Key('tom-board-card-move')));
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const Key('webwork-board-move-dialog')),
+        find.byKey(const Key('tom-board-move-dialog')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const Key('webwork-board-move-to-1')));
+      await tester.tap(find.byKey(const Key('tom-board-move-to-1')));
       await tester.pumpAndSettle();
       final todos = app.workspace.documents[_locator]!.sections[_idTodos]!;
       final item = const WebworkTodoCodec().listFromSection(todos).items.single;

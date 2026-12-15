@@ -22,6 +22,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_todos/tom_webwork_todos.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_board/tom_board.dart';
 
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idTodos = '11111111-1111-4111-8111-111111111111';
@@ -94,7 +95,7 @@ Widget host(Widget child) => MaterialApp(
 List<TomItem> itemsOf(WebworkSection s) =>
     todoCodec.listFromSection(s).items;
 
-WebworkBoard boardOf(WebworkSection s) => boardCodec.boardFromSection(s);
+Board boardOf(WebworkSection s) => boardCodec.boardFromSection(s);
 
 Future<void> dragCardOnto(WidgetTester tester, Finder card, Finder onto) async {
   final gesture = await tester.startGesture(tester.getCenter(card));

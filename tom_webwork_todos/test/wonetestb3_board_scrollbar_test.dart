@@ -55,7 +55,7 @@ Future<Scrollbar> _pump(WidgetTester tester, {required bool readOnly}) async {
   ));
   await tester.pumpAndSettle();
   return tester.widget<Scrollbar>(
-      find.byKey(const Key('webwork-board-scrollbar')));
+      find.byKey(const Key('tom-board-scrollbar')));
 }
 
 void main() {

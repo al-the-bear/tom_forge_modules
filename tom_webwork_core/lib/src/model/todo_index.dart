@@ -1,3 +1,4 @@
+import 'package:tom_board/tom_board.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
@@ -170,33 +171,6 @@ final class WebworkCollaborationTodoEdit extends WebworkTodoEdit {
 /// write invisible until its event arrives, an anchored write visible the
 /// instant it lands. One index with two freshness rules is a thing every
 /// consumer has to know about and one of them will not.
-/// A todo's own property [key], or null when it is unset or not a todo's.
-///
-/// The one place a todo's fields are given their property names. The index
-/// answers `valueOf` with it and the board's item lookup reads the same
-/// function, so `status` cannot mean the wire name in one and the enum in
-/// the other.
-Object? webworkTodoProperty(TomItem todo, String key) => switch (key) {
-  'id' => todo.id,
-  'title' => todo.headline,
-  'description' => todo.description,
-  WebworkMatchKey.status => todo.status.wire,
-  WebworkMatchKey.priority => todo.priority?.wire,
-  WebworkMatchKey.due => todo.due,
-  'estimate' => todo.estimate,
-  webworkTodoTagsProperty => todo.tags,
-  'dependencies' => todo.dependencies,
-  // The workspace schema's fields (wonetesta5), by their schema names.
-  'blocked_by' => todo.blockedBy,
-  'blocked_until' => todo.blockedUntil,
-  'notes' => todo.notes,
-  'author' => todo.author,
-  'completed_by' => todo.completedBy,
-  'created' => todo.created,
-  'updated' => todo.updated,
-  'completed_date' => todo.completedDate,
-  _ => null,
-};
 
 class WebworkTodoIndex with TomIndexQuery<TomItem> {
   static const _codec = WebworkTodoCodec();
@@ -259,7 +233,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
   Object? valueOf(TomIndexEntry<TomItem> entry, String key) =>
       !_sectionFacts.answersFor(entry.ownerId)
       ? null
-      : webworkTodoProperty(entry.payload, key) ??
+      : boardItemProperty(entry.payload, key) ??
             _sectionFacts.valueOf(entry.ownerId, key);
 
   /// Every aggregated todo: section items in body order, then anchored todos.

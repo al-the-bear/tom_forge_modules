@@ -56,7 +56,6 @@ export 'src/model/annotation.dart';
 export 'src/model/asset.dart';
 export 'src/model/appointment.dart';
 export 'src/model/board.dart';
-export 'src/model/board_drop.dart';
 export 'src/model/board_projection.dart';
 export 'src/model/boards_overview.dart';
 export 'src/model/change_event.dart';

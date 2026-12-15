@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The board model is `tom_board`'s (webwork 04e_woneb2).
 - The DOM's template instantiation and sheet row and column commands call
   `tom_webwork_structure` (W3; webwork 04d_woneb3).
 - W4 of the Webwork modules (webwork 04d_woneb2): the script DOM, its

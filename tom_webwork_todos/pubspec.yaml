@@ -12,6 +12,16 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # The board: its columns, pins, projection and drop planning (tom_modules).
+  tom_board:
+    path: ../../modules/tom_board
+  # The board widget: the columns, the cards, their moves and the column
+  # dialogs (tom_modules). Constructed under its package name's scope.
+  tom_board_ui:
+    path: ../../modules/tom_board_ui
+  # TomScope: the scope the board widget is constructed in.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
   # The `match:` condition grammar and the board sort keys.
   tom_query:
     path: ../../basics/tom_query
@@ -50,3 +60,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # The board widget's texts, installed for the tests that render a board,
+  # found through the package configuration.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
+  tom_test_support:
+    path: ../../basics/tom_test_support

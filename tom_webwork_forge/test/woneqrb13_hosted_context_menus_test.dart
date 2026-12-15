@@ -333,7 +333,7 @@ void main() {
       expect(drawn.keys, isNot(contains(webworkSheetInsertRowAbove)));
       // The board's own menu is not drawn beside Forge's.
       expect(
-        find.byKey(const Key('webwork-card-$webworkBoardMoveCardId')),
+        find.byKey(const Key('tom-board-card-move')),
         findsNothing,
       );
 
@@ -342,10 +342,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const Key('webwork-board-move-dialog')),
+        find.byKey(const Key('tom-board-move-dialog')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const Key('webwork-board-move-to-1')));
+      await tester.tap(find.byKey(const Key('tom-board-move-to-1')));
       await tester.pumpAndSettle();
       expect(hosted.app.undoFor(_locator)!.undoCount, 1);
     },

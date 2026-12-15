@@ -64,6 +64,9 @@ dependencies:
   # The index contract, the property-query evaluator and the backlink index.
   tom_query:
     path: ../../basics/tom_query
+  # The board: columns, pins, the live projection and drop planning (C5).
+  tom_board:
+    path: ../../modules/tom_board
   # The formula engine: grammar, function library, recalculation, lowering.
   tom_formula:
     path: ../../modules/tom_formula

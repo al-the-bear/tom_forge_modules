@@ -20,6 +20,7 @@ import 'board.dart';
 import 'document.dart';
 import 'section.dart';
 import 'todo_list.dart';
+import 'package:tom_board/tom_board.dart';
 
 /// Where a transfer came from.
 enum WebworkTodoTransferSourceKind {
@@ -220,7 +221,7 @@ List<WebworkTodoTransferPin> webworkTodoTransferPins(
   final pins = <WebworkTodoTransferPin>[];
   for (final section in document.sections.values) {
     if (section.type != WebworkSectionType.kanban) continue;
-    final WebworkBoard board;
+    final Board board;
     try {
       board = codec.boardFromSection(section);
     } on FormatException {
@@ -230,7 +231,7 @@ List<WebworkTodoTransferPin> webworkTodoTransferPins(
       if (!column.manual) continue;
       for (final anchor in column.order) {
         final item = anchor.itemId;
-        if (anchor.sectionId == sectionId &&
+        if (anchor.recordId == sectionId &&
             item != null &&
             itemIds.contains(item)) {
           pins.add(WebworkTodoTransferPin(

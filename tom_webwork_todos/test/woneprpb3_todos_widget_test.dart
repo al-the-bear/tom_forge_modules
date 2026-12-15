@@ -453,7 +453,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete…'));
       await tester.pumpAndSettle();
-      expect(find.text('Delete "Open"?'), findsOneWidget);
+      expect(find.text('Delete “Open”?'), findsOneWidget);
 
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
@@ -729,11 +729,11 @@ void main() {
         content: encoded,
       );
 
-      final before = WebworkBoardProjection.build(
+      final before = webworkBoardProjection(
         document: document,
         boardSection: board,
       );
-      final after = WebworkBoardProjection.build(
+      final after = webworkBoardProjection(
         document: documentWith([todoSection(), reloaded]),
         boardSection: reloaded,
       );

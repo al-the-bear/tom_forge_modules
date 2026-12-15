@@ -1,9 +1,15 @@
-/// The C4 board editor (D8 §7).
+/// The C4 board editor (D8 §7): `tom_board_ui`'s [TomBoardView], hosted over
+/// a `kanban` section.
 ///
-/// The widget renders a [WebworkBoardProjection] and never keeps a card list of
-/// its own: the projection is recomputed on every build, which is what makes a
+/// The board widget — the columns, the cards, drag and menu moves, column
+/// management and its dialogs — is the module's. What this host adds is what
+/// is Webwork's: the projection over the document's sections
+/// ([webworkBoardProjection], recomputed on every build, which is what makes a
 /// relative `due` window and a condition-directed drop both correct without a
-/// refresh step (§6).
+/// refresh step, §6); the board body written back through the D2 §2.3
+/// mutation API; a condition-directed drop applied through the D8 §3.3
+/// write-through as one undo entry; the §7.2 overlay, promotion and details;
+/// moving and copying todos (D36 §10); and the D12 §3.3 card focus.
 library;
 
 import 'dart:async';
@@ -17,10 +23,11 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 
-import 'board_column_dialogs.dart';
 import 'promote_flow.dart';
 import 'todo_transfer_ui.dart';
-import 'package:tom_query/tom_query.dart';
+import 'package:tom_board/tom_board.dart';
+import 'package:tom_board_ui/tom_board_ui.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 
 /// What a drag carries: the card, plus the column it came from and the
 /// board it belongs to.
@@ -30,7 +37,7 @@ import 'package:tom_query/tom_query.dart';
 /// or copies it. A section card and an anchored todo carry none — the first
 /// is not a todo, the second lives in the folder's collaboration store — and
 /// every list refuses a transfer with nothing in it.
-class _CardDrag extends WebworkTodoTransfer {
+class _CardDrag extends WebworkTodoTransfer implements BoardCardDrag {
   _CardDrag(
     this.card,
     this.fromColumn, {
@@ -55,15 +62,17 @@ class _CardDrag extends WebworkTodoTransfer {
          isMove: true,
        );
 
-  final WebworkBoardCard card;
+  @override
+  final BoardCard card;
+
+  @override
   final int fromColumn;
 
-  /// The board the drag started on; a board's own targets take only its
-  /// own cards.
+  @override
   final Object? owner;
 
-  static bool _transferable(WebworkBoardCard card) =>
-      card.kind == WebworkCardKind.item &&
+  static bool _transferable(BoardCard card) =>
+      card.kind == BoardCardKind.item &&
       card.source == WebworkIndexSource.section &&
       card.item != null &&
       card.section != null;
@@ -161,10 +170,8 @@ class WebworkBoardView extends StatefulWidget {
 
   final bool readOnly;
 
-  /// The height the columns take where nothing bounds the board (D6 §1): a
-  /// horizontal list of vertical lists has no intrinsic height, so the
-  /// unbounded arm is a band rather than a shrink-wrap.
-  static const double embeddedHeight = 360;
+  /// The height the columns take where nothing bounds the board (D6 §1).
+  static const double embeddedHeight = TomBoardView.embeddedHeight;
 
   /// Fixes the reference date for relative `due` windows; defaults to today.
   final DateTime? today;
@@ -192,16 +199,17 @@ class WebworkBoardView extends StatefulWidget {
 class _WebworkBoardViewState extends State<WebworkBoardView> {
   static const _boardCodec = WebworkBoardCodec();
 
-  WebworkBoard get _board => _boardCodec.boardFromSection(widget.section);
+  /// The non-drag move of the board widget, for the D12 §3.3 card focus.
+  final TomBoardController _board = TomBoardController();
 
-  /// The horizontal scroll of the column list, shared with its scrollbar.
-  final ScrollController _columnScroll = ScrollController();
+  /// The board widget a drag of this board names as its owner, so the outer
+  /// drop zone leaves this board's own cards to its columns.
+  Object? _boardOwner;
 
   @override
   void dispose() {
     // A card focus names this board; it does not outlive it.
     widget.onActionFocus?.call(null);
-    _columnScroll.dispose();
     super.dispose();
   }
 
@@ -217,11 +225,11 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
   /// the group has not finished happening yet.
   void _mutateBoard(
     String label,
-    void Function(WebworkBoard board) mutate, {
+    void Function(Board board) mutate, {
     bool notify = true,
   }) {
     if (widget.readOnly) return;
-    final board = _board;
+    final board = _boardCodec.boardFromSection(widget.section);
     mutate(board);
     final undo = _boardCodec.storeBoardInSection(
       widget.section,
@@ -233,22 +241,30 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     setState(() {});
   }
 
+  /// The sections the board projects over (§6.1).
+  Map<String, WebworkSection> get _scope => webworkBoardScope(
+    document: widget.document,
+    boardSection: widget.section,
+    documents: widget.scope.documents,
+  );
+
   // ── moving and copying todos (D36 §10) ─────────────────────────────────
 
   /// A drag of [card] from [column]: the board's own card drag, and for a
   /// body item a move of its todo as well.
-  _CardDrag _dragOf(WebworkBoardCard card, int column) {
+  _CardDrag _dragOf(BoardCard card, int column, Object owner) {
+    _boardOwner = owner;
     final section = card.section;
     final item = card.item;
     if (!_CardDrag._transferable(card) || section == null || item == null) {
-      return _CardDrag(card, column, owner: this);
+      return _CardDrag(card, column, owner: owner);
     }
     const codec = WebworkTodoCodec();
     final items = codec.listFromSection(section).items;
     return _CardDrag(
       card,
       column,
-      owner: this,
+      owner: owner,
       source: widget.transferSource?.call(section),
       links: webworkTodoTransferLinks(
         moved: items.where((t) => t.id == item.id),
@@ -266,8 +282,6 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     setState(() {});
   }
 
-  bool _owns(_CardDrag drag) => identical(drag.owner, this);
-
   /// The C3 sections of this board's document, the places a todo dropped
   /// or pasted on the board can go.
   List<(String, String)> get _todoSections => [
@@ -276,12 +290,12 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
   ];
 
   Future<void> _copyCard(
-    WebworkBoardCard card,
+    BoardCard card,
     int column, {
     required bool cut,
   }) async {
     if (!_CardDrag._transferable(card)) return;
-    final drag = _dragOf(card, column);
+    final drag = _dragOf(card, column, _boardOwner ?? this);
     await WebworkTodoClipboard.instance.put(
       cut ? drag.asMove(links: drag.links, pins: drag.pins) : drag.asCopy(),
     );
@@ -352,172 +366,37 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     return true;
   }
 
-  // ── §7.1 drag ───────────────────────────────────────────────────────────
+  // ── §7.1 condition-directed drop ────────────────────────────────────────
 
-  /// Drops [drag] onto column [target] at [at] (an index into that column's
-  /// current card list, or null for "append").
-  void _drop(_CardDrag drag, int target, int? at) {
-    final board = _board;
-    final column = board.columns[target];
-    if (column.manual) {
-      _pin(drag, target, at);
-      return;
-    }
-    if (drag.fromColumn == target) {
-      // §7.1: a condition column has no order of its own to drop into — its
-      // sort places every card. Said, rather than swallowed: a drop that does
-      // nothing silently reads as a drop that failed.
-      final sort = column.sort ?? board.sort;
-      _refuse(
-        '“${column.name}” orders its cards '
-        '${sort == null ? 'as they appear in the document' : 'by ${sort.name}'}; '
-        'they cannot be reordered by hand. Pin the card into a manual column '
-        'to place it yourself.',
-      );
-      return;
-    }
-    // Unawaited on purpose: the drop is a fire-and-forget gesture handler, and
-    // the write it starts reports its own outcome (a refusal snackbar, or a
-    // rebuild). There is nothing for the gesture to do with the future.
-    unawaited(_applyDrop(drag, target));
-  }
-
-  /// Pins a card into a manual column (§5.4/§7.1) — an anchor insert, not an
-  /// item edit. A card already pinned anywhere on this board **moves**: out of
-  /// the manual column it was in, or within this one, in the same body write
-  /// and so the same undo entry (§5.4: at most one manual column).
-  void _pin(_CardDrag drag, int target, int? at) => _mutateBoard(
-    'Pin card',
-    (board) => board.pin(drag.card.anchor, column: target, at: at),
-  );
-
-  /// The non-drag "Pin section…" (§7.1): a picker over the board's scope.
-  Future<void> _pinSection(int index) async {
-    final board = _board;
-    final scope = WebworkBoardProjection.scopeOf(
-      document: widget.document,
-      boardSection: widget.section,
-      documents: widget.scope.documents,
-    );
-    final picked = await showWebworkBoardPinPicker(
-      context,
-      column: board.columns[index].name,
-      sections: [
-        for (final section in scope.values)
-          if (section.type != WebworkSectionType.password) section,
-      ],
-      pinnedIn: (sectionId) {
-        final at = board.manualColumnOf(
-          WebworkCardAnchor(sectionId: sectionId),
-        );
-        return at == null ? null : board.columns[at].name;
-      },
-    );
-    if (picked == null) return;
-    _mutateBoard(
-      'Pin section',
-      (b) => b.pin(WebworkCardAnchor(sectionId: picked), column: index),
-    );
-  }
-
-  /// Edits a condition column's `match` (§7.3) as facet chips over the §5.2
-  /// grammar. One body write, so one undo entry.
-  Future<void> _editCondition(int index) async {
-    final column = _board.columns[index];
-    final scope = WebworkBoardProjection.scopeOf(
-      document: widget.document,
-      boardSection: widget.section,
-      documents: widget.scope.documents,
-    );
-    // What the chips offer: the effective categories of the board's scope —
-    // each with its ancestors, since `category:` expands (D2 §3.2) and `docs`
-    // is a meaningful condition when only `docs/api` is assigned — and the
-    // tags its todo items carry. Typed values are accepted as well; a
-    // condition may name a category nothing carries yet.
-    const resolver = WebworkCategoryResolver();
-    const todoCodec = WebworkTodoCodec();
-    final effective = <WebworkDocument, Map<String, Set<String>>>{};
-    final categories = <String>{};
-    final tags = <String>{};
-    for (final section in scope.values) {
-      final owner = section.document ?? widget.document;
-      final paths =
-          (effective[owner] ??= resolver.effectiveByPrimaryPath(
-            owner,
-            documentDefaults: widget.scope.categoryDefaults,
-          ))[section.id] ??
-          const <String>{};
-      for (final path in paths) {
-        final parts = path.split('/');
-        for (var i = 1; i <= parts.length; i++) {
-          categories.add(parts.take(i).join('/'));
-        }
-      }
-      if (section.type == WebworkSectionType.todo) {
-        for (final item in todoCodec.listFromSection(section).items) {
-          tags.addAll(item.tags);
-        }
-      }
-    }
-    final edited = await showWebworkBoardConditionEditor(
-      context,
-      column: column.name,
-      initial: column.match!,
-      knownCategories: categories,
-      knownTags: tags,
-    );
-    if (edited == null) return;
-    _mutateBoard(
-      'Edit column condition',
-      (b) => b.columns[index].match = edited,
-    );
-  }
-
-  /// Applies a condition-directed drop (§7.1): the derived facet edit on the
-  /// **item**, and the un-pin from every manual column, as one group.
-  ///
-  /// The plan is computed before anything is written; a refusal reaches the
-  /// user as a message and leaves the item exactly as it was.
-  Future<void> _applyDrop(_CardDrag drag, int target) async {
-    if (widget.readOnly) return;
-    final board = _board;
-    final column = board.columns[target];
-    final card = drag.card;
-
-    if (card.kind != WebworkCardKind.item) {
-      _refuse('Only todo items carry the facets a condition column edits.');
-      return;
-    }
-
+  /// Why a condition-directed drop of [card] cannot be applied here, before it
+  /// is planned; null lets it through.
+  String? _refuseConditionDrop(BoardCard card) {
     final section = card.section;
     if (section == null || section.document == null) {
-      _refuse('The card\'s section is no longer in this document.');
-      return;
+      return 'The card\'s section is no longer in this document.';
     }
     if (!identical(section.document, widget.document)) {
       // A transcluded section (§6.1) is part of what the board shows, and its
       // items are cards — but its writes belong to its own document's history,
       // and a drop is one gesture with one undo entry here. Edited where it
       // lives instead, which the overlay offers.
-      _refuse(
-        '“${card.title}” lives in another document that this one '
-        'transcludes; change it there. Pinning it into a manual column '
-        'works here.',
-      );
-      return;
+      return '“${card.title}” lives in another document that this one '
+          'transcludes; change it there. Pinning it into a manual column '
+          'works here.';
     }
+    return null;
+  }
 
-    final plan = WebworkBoardDrop.plan(
-      column: column,
-      item: card.item!,
-      section: section,
-      categories: card.categories,
-      today: widget.today,
-    );
-    if (!plan.accepted) {
-      _refuse(plan.reason!);
-      return;
-    }
+  /// Applies a condition-directed drop (§7.1) the board planned: the derived
+  /// facet edit on the **item**, and the un-pin from every manual column, as
+  /// one group.
+  Future<void> _applyDrop(
+    BoardCard card,
+    int target,
+    BoardDropPlan plan,
+  ) async {
+    if (widget.readOnly) return;
+    final column = _boardCodec.boardFromSection(widget.section).columns[target];
 
     // The facet edit goes through the D8 §3.3 write-through, not straight into
     // the body: a todo has **one** write path, and only the index knows whether
@@ -539,43 +418,28 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     // board's (the un-pin). One gesture, so **one** undo entry — undoing a drop
     // must not be able to leave the card unpinned with its facets restored.
     //
-    // Run inside the document's own async group rather than assembled from the
-    // inverses the two writes return. The assembled form was the earlier
-    // arrangement and it did not work: both writes go through the §2.3 API, so
-    // each had *already* reached the recorder as a top-level entry by the time
-    // anything could collect it — the assembled group was a third encoding that
-    // only a caller-supplied sink could see, and no production host supplied
-    // one. A group the document holds is the only form the undo stack can
-    // observe.
-    //
-    // The objection to an open group across an `await` is that an unrelated
-    // mutation landing meanwhile would join it. Measured rather than assumed:
-    // the D28 sync loop is the one async mutator in wave 1 and it does **not**
-    // touch a live document — `webworkMergeDocuments` returns a new object and the
-    // handle is repointed at it (`sync_unit.dart`), so its inverses cannot
-    // reach a group opened on the old one. What remains is a script run, which
-    // is a user-initiated interleaving that `runGroupAsync` already exposes for
-    // its own caller.
+    // Run inside the document's own async group: both writes go through the
+    // §2.3 API, so each reaches the recorder as it lands, and a group the
+    // document holds is the only form the undo stack can observe. The D28
+    // sync loop, the one async mutator in wave 1, never touches a live
+    // document (`webworkMergeDocuments` returns a new object), so nothing
+    // unrelated joins the group meanwhile.
     //
     // An anchored card's facet edit lands in the folder's annotation store,
     // which is not a document mutation and so cannot join the document group.
     // It joins the **history** instead: the document's recorder is the undo
     // stack, both kinds of write are recorded on it, and a group opened there
-    // commits them as one entry (D2 §7). One Undo then reverses the whole
-    // gesture whichever store the todo lives in.
+    // commits them as one entry (D2 §7).
     const label = 'Move card';
     final history = widget.document.recorder;
     WebworkAnnotationEdit? stored;
 
     Future<void> gesture() => widget.document.runGroupAsync(label, () async {
-      // Null when the derived facets were already the card's — dropping a
-      // card back onto the column it is already in. Nothing to do and
-      // nothing to undo; the un-pin below still runs, because a card
-      // *pinned* into a manual column and dropped onto its own condition
-      // column is asking to be un-pinned even though its facets do not
-      // move.
-      // A drop into a `status: completed` column completes the todo as
-      // the board's author (D8 §2.1); one that leaves it reopens it.
+      // Null when the derived facets were already the card's. The un-pin
+      // below still runs: a card pinned into a manual column and dropped onto
+      // its own condition column is asking to be un-pinned. A drop into a
+      // `status: completed` column completes the todo as the board's author
+      // (D8 §2.1); one that leaves it reopens it.
       final edit = await index.apply(
         card.itemId!,
         (draft) => plan.applyTo(
@@ -615,7 +479,6 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
                         'and keeps its new value; the board was left as it was. '
                         'Undo reverses the task.'}',
         );
-        // The dialog was modal, and the board may have been closed under it.
         if (mounted) setState(() {});
       }
       return;
@@ -644,20 +507,16 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     }
     if (!mounted) return;
 
-    // Announced once, for the whole gesture. It fires even when the document
-    // recorded nothing, because the item write may have gone to the annotation
-    // store instead — which the document's dirty flag does not cover, and the
-    // host still has something to react to.
+    // Announced once, for the whole gesture, even when the document recorded
+    // nothing: the item write may have gone to the annotation store, which
+    // the document's dirty flag does not cover.
     widget.onChanged?.call();
     setState(() {});
   }
 
   /// Promotes [card]'s item out of [section] (D8 §3.4), closing the overlay so
   /// the board re-projects against a list the item has left.
-  Future<void> _promoteCard(
-    WebworkBoardCard card,
-    WebworkSection section,
-  ) async {
+  Future<void> _promoteCard(BoardCard card, WebworkSection section) async {
     Navigator.pop(context);
     await runWebworkPromoteTodoItems(
       context,
@@ -674,7 +533,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
   /// whether the todo lives in a section body or in the folder's
   /// collaboration file, so a body item and an anchored todo are edited alike
   /// and either is one undo entry.
-  Future<void> _editCardDetails(WebworkBoardCard card) async {
+  Future<void> _editCardDetails(BoardCard card) async {
     Navigator.pop(context);
     final index =
         widget.todoIndex ??
@@ -732,8 +591,8 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
   }
 
   /// A failure, as a dialog: what was attempted, why it failed and what it
-  /// left behind. A snack bar is for a refusal the user caused and can read
-  /// in passing; this is for something they have to know happened.
+  /// left behind. A notice is for a refusal the user caused and can read in
+  /// passing; this is for something they have to know happened.
   Future<void> _explain({required String title, required String message}) =>
       showDialog<void>(
         context: context,
@@ -759,210 +618,117 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     );
   }
 
-  // ── §7.3 column management ──────────────────────────────────────────────
+  // ── the condition editor's rows and the pin picker ──────────────────────
 
-  Future<void> _addColumn() async {
-    final name = await _promptForName(context, title: 'New column');
-    if (name == null) return;
-    _mutateBoard(
-      'Add column',
-      (board) => board.columns.add(WebworkBoardColumn.manual(name: name)),
-    );
+  /// The §5.2 grammar's facets as the condition editor's rows.
+  static final List<TomBoardFacetRow> _facetRows = [
+    TomBoardFacetRow(
+      facet: WebworkMatchKey.type,
+      label: 'Section type',
+      choices: [for (final type in WebworkSectionType.authorable) type.name],
+    ),
+    const TomBoardFacetRow(
+      facet: WebworkMatchKey.category,
+      label: 'Category',
+      freeText: true,
+    ),
+    TomBoardFacetRow(
+      facet: WebworkMatchKey.status,
+      label: 'Status',
+      choices: [for (final status in TomTodoStatus.values) status.wire],
+    ),
+    TomBoardFacetRow(
+      facet: WebworkMatchKey.priority,
+      label: 'Priority',
+      choices: [for (final priority in TomTodoPriority.values) priority.wire],
+    ),
+    const TomBoardFacetRow(facet: WebworkMatchKey.due, label: 'Due'),
+    TomBoardFacetRow(
+      facet: WebworkMatchKey.tag,
+      label: 'Tag',
+      freeText: true,
+      display: (tag) => '#$tag',
+    ),
+  ];
+
+  /// What the condition editor offers beside a row's choices: the effective
+  /// categories of the board's scope — each with its ancestors, since
+  /// `category:` expands (D2 §3.2) and `docs` is a meaningful condition when
+  /// only `docs/api` is assigned — and the tags its todo items carry.
+  Map<String, Set<String>> _knownValues() {
+    const resolver = WebworkCategoryResolver();
+    const todoCodec = WebworkTodoCodec();
+    final effective = <WebworkDocument, Map<String, Set<String>>>{};
+    final categories = <String>{};
+    final tags = <String>{};
+    for (final section in _scope.values) {
+      final owner = section.document ?? widget.document;
+      final paths =
+          (effective[owner] ??= resolver.effectiveByPrimaryPath(
+            owner,
+            documentDefaults: widget.scope.categoryDefaults,
+          ))[section.id] ??
+          const <String>{};
+      for (final path in paths) {
+        final parts = path.split('/');
+        for (var i = 1; i <= parts.length; i++) {
+          categories.add(parts.take(i).join('/'));
+        }
+      }
+      if (section.type == WebworkSectionType.todo) {
+        for (final item in todoCodec.listFromSection(section).items) {
+          tags.addAll(item.tags);
+        }
+      }
+    }
+    return {WebworkMatchKey.category: categories, WebworkMatchKey.tag: tags};
   }
 
-  Future<void> _renameColumn(int index) async {
-    final board = _board;
-    final name = await _promptForName(
-      context,
-      title: 'Rename column',
-      initial: board.columns[index].name,
-    );
-    if (name == null) return;
-    _mutateBoard('Rename column', (b) => b.columns[index].name = name);
-  }
-
-  Future<void> _deleteColumn(int index) async {
-    final board = _board;
-    final column = board.columns[index];
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Delete "${column.name}"?'),
-        content: Text(
-          column.manual
-              ? 'The column\'s pinned cards return to the condition columns '
-                    'that match them. The sections and items themselves are not '
-                    'deleted.'
-              : 'The column\'s cards remain in the document; only this view of '
-                    'them is removed.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    _mutateBoard('Delete column', (b) => b.columns.removeAt(index));
-  }
-
-  /// Converts a column between manual and condition (§7.3), warning first:
-  /// the two carry different state and neither can express the other's.
-  Future<void> _convertColumn(int index) async {
-    final column = _board.columns[index];
-    final toManual = !column.manual;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(toManual ? 'Make manual?' : 'Make condition-driven?'),
-        content: Text(
-          toManual
-              ? 'The column\'s condition is discarded and it starts empty; '
-                    'cards are then pinned into it by hand.'
-              : 'The column\'s pinned order is discarded and its cards are '
-                    'chosen by a condition instead. The default condition matches '
-                    'nothing until you edit it.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Convert'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    _mutateBoard('Convert column', (b) {
-      final old = b.columns[index];
-      b.columns[index] = toManual
-          ? WebworkBoardColumn.manual(name: old.name)
-          : WebworkBoardColumn.condition(
-              name: old.name,
-              match: webworkMatchCondition(),
-            );
-    });
-  }
-
-  void _setColumnSort(int index, MatchSortKey? sort) =>
-      _mutateBoard('Set column sort', (b) => b.columns[index].sort = sort);
-
-  void _moveColumn(int from, int to) => _mutateBoard('Reorder columns', (b) {
-    final at = to > from ? to - 1 : to;
-    b.columns.insert(
-      at.clamp(0, b.columns.length - 1),
-      b.columns.removeAt(from),
-    );
-  });
+  /// The sections "Pin…" offers (§7.1): the board's scope, password sections
+  /// left out.
+  List<BoardRecord> _pinCandidates() => [
+    for (final section in _scope.values)
+      if (section.type != WebworkSectionType.password)
+        webworkBoardRecord(section, const {}),
+  ];
 
   // ── D12 §3.3 card focus and menu ────────────────────────────────────────
 
   /// The card as the D12 §3.3 focus: its anchor, and the move this board
   /// performs for it.
-  WebworkBodyFocus _cardFocus(WebworkBoardCard card, int column) =>
-      WebworkBodyFocus(
-        kind: WebworkFocusKind.card,
-        unit: card.anchor.encode(),
-        perform: {webworkBoardMoveCardId: () => _moveCardPrompt(card, column)},
-      );
+  WebworkBodyFocus _cardFocus(BoardCard card, int column) => WebworkBodyFocus(
+    kind: WebworkFocusKind.card,
+    unit: card.anchor.encode(),
+    perform: {webworkBoardMoveCardId: () => _board.moveCard(card, column)},
+  );
 
-  /// Makes [card], in column [column], the place the shared actions act on.
-  void _focusCard(WebworkBoardCard card, int column) {
-    if (widget.readOnly) return;
-    widget.onActionFocus?.call(_cardFocus(card, column));
-  }
-
-  /// The card's context menu: the board's `webwork.board.*` actions from the
-  /// D12 §3.3 table, performed here — what Forge's card context menu runs.
-  Future<void> _showCardMenu(
-    WebworkBoardCard card,
-    int column,
-    Offset at,
-  ) async {
-    if (widget.readOnly) return;
-    _focusCard(card, column);
+  /// A host that draws the card's context menu (D12 §3.3) is asked first.
+  Future<bool> _hostCardMenu(BoardCard card, int column, Offset at) async {
     final host = widget.onContextMenu;
-    if (host != null) {
-      final drawn = await host(_cardFocus(card, column), at, const []);
-      if (drawn || !mounted) return;
-    }
-    final overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
-    final chosen = await showMenu<String>(
-      context: context,
-      position: RelativeRect.fromRect(
-        at & const Size(1, 1),
-        Offset.zero & overlay.size,
-      ),
-      items: [
-        for (final action in webworkActionsIn(WebworkActionGroup.board))
-          PopupMenuItem(
-            key: Key('webwork-card-${action.id}'),
-            value: action.id,
-            child: Text(action.label),
-          ),
-        // D36 §10: a body item's todo goes on the todo clipboard.
-        if (_CardDrag._transferable(card)) ...[
-          const PopupMenuItem(
-            key: Key('webwork-card-cut'),
-            value: 'cut',
-            child: Text('Cut todo'),
-          ),
-          const PopupMenuItem(
-            key: Key('webwork-card-copy'),
-            value: 'copy',
-            child: Text('Copy todo'),
-          ),
-        ],
-      ],
-    );
-    if (!mounted) return;
-    if (chosen == webworkBoardMoveCardId) {
-      await _moveCardPrompt(card, column);
-    } else if (chosen == 'cut' || chosen == 'copy') {
-      await _copyCard(card, column, cut: chosen == 'cut');
-    }
+    if (host == null) return false;
+    return host(_cardFocus(card, column), at, const []);
   }
 
-  /// The non-drag move (§7.1): pick a column, then the same drop a drag
-  /// makes — the same refusals, the same one undo entry.
-  Future<void> _moveCardPrompt(WebworkBoardCard card, int column) async {
-    if (widget.readOnly) return;
-    final board = _board;
-    final target = await showDialog<int>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        key: const Key('webwork-board-move-dialog'),
-        title: Text('Move “${card.title}” to'),
-        children: [
-          for (final (index, c) in board.columns.indexed)
-            SimpleDialogOption(
-              key: Key('webwork-board-move-to-$index'),
-              onPressed: index == column
-                  ? null
-                  : () => Navigator.pop(context, index),
-              child: Text(index == column ? '${c.name} (here)' : c.name),
-            ),
-        ],
+  /// D36 §10: a body item's todo goes on the todo clipboard.
+  List<TomBoardCardMenuEntry> _cardMenuEntries(BoardCard card) => [
+    if (_CardDrag._transferable(card)) ...const [
+      TomBoardCardMenuEntry(
+        key: Key('webwork-card-cut'),
+        value: 'cut',
+        child: Text('Cut todo'),
       ),
-    );
-    if (target == null || !mounted) return;
-    _drop(_dragOf(card, column), target, null);
-  }
+      TomBoardCardMenuEntry(
+        key: Key('webwork-card-copy'),
+        value: 'copy',
+        child: Text('Copy todo'),
+      ),
+    ],
+  ];
 
   // ── §7.2 overlay editor ─────────────────────────────────────────────────
 
-  Future<void> _openCard(WebworkBoardCard card) async {
-    if (card.kind == WebworkCardKind.placeholder) {
+  Future<void> _openCard(BoardCard card) async {
+    if (card.kind == BoardCardKind.placeholder) {
       _refuse('This card\'s target no longer exists: ${card.rawReference}');
       return;
     }
@@ -972,7 +738,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     // a body item is a row of that section; an anchored todo hangs on the
     // section from outside and has no row to focus.
     final focus =
-        card.kind == WebworkCardKind.item &&
+        card.kind == BoardCardKind.item &&
             card.source == WebworkIndexSource.section
         ? card.itemId
         : null;
@@ -993,18 +759,11 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
                 automaticallyImplyLeading: false,
                 actions: [
                   // D8 §3.4 from the §7.2 overlay, on the same terms as the
-                  // §4 row: offered only for an item card **stored in a body**.
-                  // A card standing for a whole section has nothing to promote
-                  // out of, and an anchored todo lives in the D11 store rather
-                  // than in `content.items`.
-                  //
-                  // Read off the card's own origin, not off `section.type`.
-                  // The section test was a proxy and it was wrong for the
-                  // ordinary case: an anchored todo hanging on a *todo* section
-                  // passes it, and promoting one would move an item out of a
-                  // list that never held it.
+                  // §4 row: offered only for an item card **stored in a body**,
+                  // read off the card's own origin, never off `section.type`
+                  // (an anchored todo on a todo section is the ordinary case).
                   if (!widget.readOnly &&
-                      card.kind == WebworkCardKind.item &&
+                      card.kind == BoardCardKind.item &&
                       card.source == WebworkIndexSource.section)
                     IconButton(
                       key: const Key('webwork-board-promote'),
@@ -1014,7 +773,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
                     ),
                   // The details editor for an item card, whichever store
                   // the item lives in: the write goes through the index.
-                  if (!widget.readOnly && card.kind == WebworkCardKind.item)
+                  if (!widget.readOnly && card.kind == BoardCardKind.item)
                     IconButton(
                       key: const Key('webwork-board-details'),
                       icon: const Icon(Icons.edit_note),
@@ -1054,7 +813,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
 
   @override
   Widget build(BuildContext context) {
-    final projection = WebworkBoardProjection.build(
+    final projection = webworkBoardProjection(
       document: widget.document,
       boardSection: widget.section,
       annotations: widget.annotations,
@@ -1062,518 +821,52 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
       documentDefaults: widget.scope.categoryDefaults,
       documents: widget.scope.documents,
     );
-
-    // The columns fill what is left where there is a bottom to fill to, and
-    // take a fixed band where there is not — a board embedded in a host (the
-    // §3.7 frame lays a body out inside a `Column`, which hands a non-flex
-    // child an unbounded height). An `Expanded` there is an assertion during
-    // layout, not a layout that looks wrong; see the checklist for the same
-    // decision and the reason no ancestor can make it instead. A band rather
-    // than shrink-wrap because a column's cards scroll vertically inside it,
-    // and a horizontal list of vertical lists has no intrinsic height.
-    return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!widget.readOnly)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-              // A wrap: at a phone's width with large text the two do not
-              // fit one line (woneqrc7).
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  TextButton.icon(
-                    onPressed: _addColumn,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add column'),
-                  ),
-                  IconButton(
-                    key: const Key('webwork-board-paste'),
-                    tooltip: 'Paste todos into a list of this board',
-                    icon: const Icon(Icons.content_paste, size: 18),
-                    onPressed: () => unawaited(_paste()),
-                  ),
-                ],
-              ),
-            ),
-          _fill(
-            bounded: constraints.hasBoundedHeight,
-            child: widget.readOnly
-                ? _columns(projection)
-                : WebworkTodoDropZone(
-                    key: Key('webwork-board-drop-${widget.section.id}'),
-                    // A card of this board moves within it, column to column.
-                    accepts: (t) => t is! _CardDrag || !_owns(t),
-                    onDrop: (t, copy) =>
-                        unawaited(_receive(copy ? t.asCopy() : t)),
-                    child: _columns(projection),
-                  ),
+    // Constructed under its package name, where the roots mount its texts.
+    return TomScope.withScope(
+      'tom_board_ui',
+      () => TomBoardView(
+        key: Key('webwork-board-${widget.section.id}'),
+        projection: projection,
+        grammar: webworkMatchGrammar,
+        facets: _facetRows,
+        sortKeys: WebworkBoardSortKeys.values,
+        readOnly: widget.readOnly,
+        today: widget.today,
+        controller: _board,
+        onEditBoard: (label, edit) => _mutateBoard(label, edit),
+        onApplyDrop: _applyDrop,
+        refuseConditionDrop: _refuseConditionDrop,
+        onOpenCard: (card) => unawaited(_openCard(card)),
+        pinCandidates: _pinCandidates,
+        describeRecord: (record) =>
+            (record.payload as WebworkSection?)?.typeName ?? '',
+        knownValues: _knownValues,
+        dragOf: _dragOf,
+        cardMenuEntries: _cardMenuEntries,
+        onCardMenuSelected: (card, column, value) =>
+            unawaited(_copyCard(card, column, cut: value == 'cut')),
+        onCardMenu: _hostCardMenu,
+        onFocusCard: (card, column) =>
+            widget.onActionFocus?.call(_cardFocus(card, column)),
+        recordLeading: (card) => Icon(_typeIcon(card.section!.type), size: 16),
+        toolbar: [
+          IconButton(
+            key: const Key('webwork-board-paste'),
+            tooltip: 'Paste todos into a list of this board',
+            icon: const Icon(Icons.content_paste, size: 18),
+            onPressed: () => unawaited(_paste()),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _fill({required bool bounded, required Widget child}) => bounded
-      ? Expanded(child: child)
-      : SizedBox(height: WebworkBoardView.embeddedHeight, child: child);
-
-  // A read-only board — embedded in a host's frame, or a merge pane — is
-  // usually narrower than its columns, and nobody hovers a view to find out
-  // it scrolls: its scrollbar is always drawn (wonetestb3), as the grid's is.
-  Widget _columns(WebworkBoardProjection projection) => Scrollbar(
-    key: const Key('webwork-board-scrollbar'),
-    controller: _columnScroll,
-    thumbVisibility: widget.readOnly,
-    child: _columnList(projection),
-  );
-
-  Widget _columnList(WebworkBoardProjection projection) => ListView.builder(
-    controller: _columnScroll,
-    scrollDirection: Axis.horizontal,
-    padding: const EdgeInsets.all(8),
-    itemCount: projection.columns.length,
-    itemBuilder: (context, index) => _BoardColumnView(
-      key: ValueKey('column-$index-${projection.columns[index].column.name}'),
-      index: index,
-      projection: projection.columns[index],
-      readOnly: widget.readOnly,
-      onDropCard: (drag, at) => _drop(drag, index, at),
-      dragOf: (card) => _dragOf(card, index),
-      owns: _owns,
-      onMoveColumn: (from) => _moveColumn(from, index),
-      onRename: () => _renameColumn(index),
-      onDelete: () => _deleteColumn(index),
-      onConvert: () => _convertColumn(index),
-      onEditCondition: () => _editCondition(index),
-      onPinSection: () => _pinSection(index),
-      onSort: (key) => _setColumnSort(index, key),
-      onOpenCard: (card) {
-        _focusCard(card, index);
-        unawaited(_openCard(card));
-      },
-      onCardMenu: widget.readOnly
-          ? null
-          : (card, at) => _showCardMenu(card, index, at),
-    ),
-  );
-}
-
-Future<String?> _promptForName(
-  BuildContext context, {
-  required String title,
-  String initial = '',
-}) {
-  final controller = TextEditingController(text: initial);
-  return showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        decoration: const InputDecoration(labelText: 'Column name'),
-        onSubmitted: (value) => Navigator.pop(context, value.trim()),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, controller.text.trim()),
-          child: const Text('OK'),
-        ),
-      ],
-    ),
-  ).then((value) => (value == null || value.isEmpty) ? null : value);
-}
-
-class _BoardColumnView extends StatelessWidget {
-  const _BoardColumnView({
-    super.key,
-    required this.index,
-    required this.projection,
-    required this.readOnly,
-    required this.onDropCard,
-    required this.onMoveColumn,
-    required this.onRename,
-    required this.onDelete,
-    required this.onConvert,
-    required this.onEditCondition,
-    required this.onPinSection,
-    required this.onSort,
-    required this.onOpenCard,
-    required this.dragOf,
-    required this.owns,
-    this.onCardMenu,
-  });
-
-  /// The drag a card of this column starts.
-  final _CardDrag Function(WebworkBoardCard card) dragOf;
-
-  /// Whether a card drag belongs to this board.
-  final bool Function(_CardDrag drag) owns;
-
-  final int index;
-  final WebworkBoardColumnProjection projection;
-  final bool readOnly;
-  final void Function(_CardDrag drag, int? at) onDropCard;
-  final ValueChanged<int> onMoveColumn;
-  final VoidCallback onRename;
-  final VoidCallback onDelete;
-  final VoidCallback onConvert;
-  final VoidCallback onEditCondition;
-  final VoidCallback onPinSection;
-  final ValueChanged<MatchSortKey?> onSort;
-  final ValueChanged<WebworkBoardCard> onOpenCard;
-
-  /// Opens a card's context menu at a global position; null when read-only.
-  final void Function(WebworkBoardCard card, Offset at)? onCardMenu;
-
-  static const double _width = 280;
-
-  @override
-  Widget build(BuildContext context) {
-    final column = projection.column;
-    final cards = projection.cards;
-
-    return Container(
-      width: _width,
-      margin: const EdgeInsets.only(right: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _header(context, column, cards.length),
-          Expanded(
-            child: DragTarget<_CardDrag>(
-              onWillAcceptWithDetails: (details) => owns(details.data),
-              onAcceptWithDetails: (details) => onDropCard(details.data, null),
-              builder: (context, candidate, _) => Container(
-                color: candidate.isEmpty
-                    ? null
-                    : Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.08),
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(6),
-                  itemCount: cards.length,
-                  itemBuilder: (context, i) => _CardTile(
-                    card: cards[i],
-                    columnIndex: index,
-                    draggable: !readOnly,
-                    drag: () => dragOf(cards[i]),
-                    owns: owns,
-                    onTap: () => onOpenCard(cards[i]),
-                    onMenu: switch (onCardMenu) {
-                      final menu? => (at) => menu(cards[i], at),
-                      null => null,
-                    },
-                    onDropBefore: readOnly
-                        ? null
-                        : (drag) => onDropCard(drag, i),
-                  ),
-                ),
+        wrapColumns: widget.readOnly
+            ? null
+            : (columns) => WebworkTodoDropZone(
+                key: Key('webwork-board-drop-${widget.section.id}'),
+                // A card of this board moves within it, column to column.
+                accepts: (t) =>
+                    t is! _CardDrag || !identical(t.owner, _boardOwner),
+                onDrop: (t, copy) => unawaited(_receive(copy ? t.asCopy() : t)),
+                child: columns,
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _header(BuildContext context, WebworkBoardColumn column, int count) {
-    final label = Padding(
-      padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
-      child: Row(
-        children: [
-          if (column.manual)
-            const Padding(
-              padding: EdgeInsets.only(right: 4),
-              child: Icon(Icons.push_pin_outlined, size: 14),
-            ),
-          Expanded(
-            child: Text(
-              column.name,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Text('$count', style: Theme.of(context).textTheme.bodySmall),
-          if (!readOnly)
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert, size: 18),
-              tooltip: 'Column options',
-              onSelected: (value) => switch (value) {
-                'rename' => onRename(),
-                'delete' => onDelete(),
-                'convert' => onConvert(),
-                'condition' => onEditCondition(),
-                'pin' => onPinSection(),
-                'sort-none' => onSort(null),
-                _ => onSort(WebworkBoardSortKeys.parse(value)),
-              },
-              itemBuilder: (context) => [
-                const PopupMenuItem(value: 'rename', child: Text('Rename…')),
-                if (column.manual)
-                  const PopupMenuItem(
-                    key: Key('webwork-board-pin-section'),
-                    value: 'pin',
-                    child: Text('Pin section…'),
-                  )
-                else
-                  const PopupMenuItem(
-                    key: Key('webwork-board-edit-condition'),
-                    value: 'condition',
-                    child: Text('Edit condition…'),
-                  ),
-                PopupMenuItem(
-                  value: 'convert',
-                  child: Text(
-                    column.manual ? 'Make condition-driven…' : 'Make manual…',
-                  ),
-                ),
-                const PopupMenuItem(value: 'delete', child: Text('Delete…')),
-                if (!column.manual) ...[
-                  const PopupMenuDivider(),
-                  const PopupMenuItem(
-                    value: 'sort-none',
-                    child: Text('Sort: source order'),
-                  ),
-                  for (final key in WebworkBoardSortKeys.values)
-                    PopupMenuItem(
-                      value: key.name,
-                      child: Text('Sort: ${key.name}'),
-                    ),
-                ],
-              ],
-            ),
-        ],
-      ),
-    );
-
-    if (readOnly) return label;
-
-    // The header is both the column's drag handle and its drop target — the
-    // gesture that reorders columns (§7.3).
-    return DragTarget<int>(
-      onAcceptWithDetails: (details) => onMoveColumn(details.data),
-      builder: (context, candidate, _) => Draggable<int>(
-        data: index,
-        feedback: Material(
-          elevation: 4,
-          child: SizedBox(width: _width, child: label),
-        ),
-        childWhenDragging: Opacity(opacity: 0.4, child: label),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(
-                width: 3,
-                color: candidate.isEmpty
-                    ? Colors.transparent
-                    : Theme.of(context).colorScheme.primary,
-              ),
-            ),
-          ),
-          child: label,
-        ),
-      ),
-    );
-  }
-}
-
-class _CardTile extends StatelessWidget {
-  const _CardTile({
-    required this.card,
-    required this.columnIndex,
-    required this.draggable,
-    required this.onTap,
-    required this.onDropBefore,
-    required this.drag,
-    required this.owns,
-    this.onMenu,
-  });
-
-  final _CardDrag Function() drag;
-  final bool Function(_CardDrag drag) owns;
-
-  final WebworkBoardCard card;
-  final int columnIndex;
-  final bool draggable;
-  final VoidCallback onTap;
-
-  /// Opens the card's context menu at a global position.
-  final ValueChanged<Offset>? onMenu;
-  final void Function(_CardDrag drag)? onDropBefore;
-
-  @override
-  Widget build(BuildContext context) {
-    final body = _body(context);
-    if (!draggable) return body;
-
-    final draggableCard = Draggable<_CardDrag>(
-      data: drag(),
-      feedback: Material(
-        elevation: 6,
-        child: SizedBox(width: 260, child: body),
-      ),
-      childWhenDragging: Opacity(opacity: 0.35, child: body),
-      child: body,
-    );
-
-    final onDrop = onDropBefore;
-    if (onDrop == null) return draggableCard;
-    return DragTarget<_CardDrag>(
-      onWillAcceptWithDetails: (details) => owns(details.data),
-      onAcceptWithDetails: (details) => onDrop(details.data),
-      builder: (context, candidate, _) => Container(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              width: 2,
-              color: candidate.isEmpty
-                  ? Colors.transparent
-                  : Theme.of(context).colorScheme.primary,
-            ),
-          ),
-        ),
-        child: draggableCard,
-      ),
-    );
-  }
-
-  Widget _body(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      key: ValueKey(card.anchor.encode()),
-      margin: const EdgeInsets.only(bottom: 6),
-      child: InkWell(
-        onTap: onTap,
-        onSecondaryTapDown: switch (onMenu) {
-          final menu? => (details) => menu(details.globalPosition),
-          null => null,
-        },
-        onLongPress: switch (onMenu) {
-          final menu? => () {
-            final box = context.findRenderObject() as RenderBox?;
-            menu(
-              box == null
-                  ? Offset.zero
-                  : box.localToGlobal(box.size.center(Offset.zero)),
-            );
-          },
-          null => null,
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: switch (card.kind) {
-              // A placeholder is rendered, never removed (§5.4): the anchor may
-              // resolve again after the referenced document is opened, and a
-              // board that quietly dropped it would lose the user's ordering.
-              WebworkCardKind.placeholder => [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.link_off,
-                      size: 14,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        'Unresolved card',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  card.rawReference ?? '',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontFamily: 'monospace',
-                  ),
-                ),
-              ],
-              WebworkCardKind.item => [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      card.item!.isDone
-                          ? Icons.check_box
-                          : Icons.check_box_outline_blank,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        card.title,
-                        style: card.item!.isDone
-                            ? const TextStyle(
-                                decoration: TextDecoration.lineThrough,
-                              )
-                            : null,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                TomTodoBadges(item: card.item!),
-                if (card.originHeadline != null &&
-                    card.originHeadline!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      card.originHeadline!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.hintColor,
-                      ),
-                    ),
-                  ),
-              ],
-              WebworkCardKind.section => [
-                Row(
-                  children: [
-                    Icon(_typeIcon(card.section!.type), size: 16),
-                    const SizedBox(width: 6),
-                    Expanded(child: Text(card.title)),
-                  ],
-                ),
-                if (card.categories.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Wrap(
-                      spacing: 4,
-                      children: [
-                        for (final category in card.categories)
-                          Chip(
-                            label: Text(
-                              category,
-                              style: const TextStyle(fontSize: 10),
-                            ),
-                            visualDensity: VisualDensity.compact,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
-            },
-          ),
-        ),
       ),
     );
   }

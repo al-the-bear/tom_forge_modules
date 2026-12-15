@@ -170,7 +170,7 @@ Map<String, Object?> _textContent(
 /// `CalendarAppointment` requires `start` and `end`, so a calendar is such a
 /// target — there is no appointment with an unset date to open an editor on.
 /// Inventing a date is forbidden, and extracting only the dated items is the
-/// partial operation `WebworkBoardDrop.plan` also refuses to be.
+/// partial operation `BoardDrop.plan` also refuses to be.
 Map<String, Object?> _calendarContent(List<TomItem> items, List<String> lossy) {
   final undated = [
     for (final item in items)

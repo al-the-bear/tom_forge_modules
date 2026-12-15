@@ -9,6 +9,7 @@ import 'package:test/test.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_board/tom_board.dart';
 
 const _idRoot = 'b6000000-0000-4000-8000-000000000001';
 const _idCalendar = 'b6000000-0000-4000-8000-000000000002';
@@ -141,14 +142,13 @@ void main() {
       type: WebworkSectionType.todo,
     );
     final item = TomItem(id: 't', headline: 'T');
-    final plan = WebworkBoardDrop.plan(
-      column: WebworkBoardColumn.condition(
+    final plan = BoardDrop.plan(
+      column: BoardColumn.condition(
         name: 'Done',
         match: webworkMatchGrammar.parse(const {'status': 'completed'}),
       ),
       item: item,
-      section: section,
-      categories: const {},
+      record: webworkBoardRecord(section, const {}),
       today: _tuesday,
     );
     plan.applyTo(item, on: _tuesday, by: 'kim');

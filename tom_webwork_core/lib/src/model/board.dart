@@ -1,12 +1,13 @@
-/// The C4 kanban body model (D8 §5).
+/// The C4 kanban section body (D8 §5): its codec, the `match:` facets and the
+/// sort keys.
 ///
-/// It lives in core rather than in the Flutter package for the reason D8 §3.3
-/// already established for C3 (D-WONEPRP2-1): core owns the normative type as
-/// a single source, core's own codecs read it, and the seam-S6 consumers named
-/// by the spec are plain-Dart planners, not widgets. Only the *editor* needs
-/// Flutter.
+/// The board itself — its columns, pins, projection and drop planning — is
+/// `tom_board`'s; this file reads a `kanban` section's body into a
+/// `tom_board` [Board] and writes it back in the §5.1 key order, byte for
+/// byte as before, and states Webwork's facets of the `match:` grammar.
 library;
 
+import 'package:tom_board/tom_board.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
@@ -33,64 +34,6 @@ abstract final class WebworkBoardSortKeys {
   static const values = [headline, due, priority, created, modified];
 
   static MatchSortKey parse(String name) => MatchSortKey.parse(name, values);
-}
-
-// ── §5.4 anchor references ────────────────────────────────────────────────
-
-/// A manual column's `order` entry: `#<section-uuid>[!<item-uuid>]` (§5.4).
-///
-/// Fragment-only by construction — a board projects over its own document's
-/// resolved tree, where section UUIDs are unique, so a locator would name a
-/// scope the board does not have.
-class WebworkCardAnchor {
-  final String sectionId;
-
-  /// Pins an individual todo item; null pins the whole section.
-  ///
-  /// The `!` qualifier mirrors D7's `!A1` cell suffix and encodes the D2 §4.1
-  /// `(sectionId, blockId?)` anchor in reference syntax.
-  final String? itemId;
-
-  const WebworkCardAnchor({required this.sectionId, this.itemId});
-
-  bool get isItem => itemId != null;
-
-  String encode() => '#$sectionId${itemId == null ? '' : '!$itemId'}';
-
-  static WebworkCardAnchor parse(String reference) {
-    if (!reference.startsWith('#')) {
-      throw FormatException(
-        'A board anchor must be fragment-only and start with "#": "$reference"',
-      );
-    }
-    final body = reference.substring(1);
-    if (body.isEmpty) {
-      throw FormatException(
-        'Board anchor has an empty section id: '
-        '"$reference"',
-      );
-    }
-    final bang = body.indexOf('!');
-    if (bang < 0) return WebworkCardAnchor(sectionId: body);
-    final sectionId = body.substring(0, bang);
-    final itemId = body.substring(bang + 1);
-    if (sectionId.isEmpty || itemId.isEmpty) {
-      throw FormatException('Board anchor has an empty id part: "$reference"');
-    }
-    return WebworkCardAnchor(sectionId: sectionId, itemId: itemId);
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is WebworkCardAnchor &&
-      other.sectionId == sectionId &&
-      other.itemId == itemId;
-
-  @override
-  int get hashCode => Object.hash(sectionId, itemId);
-
-  @override
-  String toString() => encode();
 }
 
 // ── §5.2 `match:` conditions ──────────────────────────────────────────────
@@ -204,261 +147,125 @@ extension WebworkMatchFacets on MatchCondition {
   List<String> get tags => values(WebworkMatchKey.tag);
 }
 
-// ── §5.1 columns and board ────────────────────────────────────────────────
+// ── §5.1 columns ──────────────────────────────────────────────────────────
 
-/// One board column (D8 §5.1) — either a **condition** column or a **manual**
-/// one, never both and never neither.
-///
-/// The invariant is carried by the two constructors rather than by a validate()
-/// call: a column with both a `match` and an `order` is not a column in a bad
-/// state, it is a thing the format has no meaning for.
-class WebworkBoardColumn {
-  /// Display-only and renameable — columns have **no stable id**, which is
-  /// why kanban carries no block-level annotation anchors (§5.1).
-  String name;
+/// A board column as its §5.1 mapping writes it: keys in the fixed order
+/// `name, match, manual, milestone, sort, order`.
+Map<String, Object?> _columnToMap(BoardColumn column) => {
+  'name': column.name,
+  if (column.match != null) 'match': column.match!.toMap(),
+  if (column.manual) 'manual': true,
+  if (column.milestone != null)
+    'milestone': {'target': TomItem.encodeDate(column.milestone!.target)},
+  if (column.sort != null) 'sort': column.sort!.name,
+  if (column.manual) 'order': column.order.map((a) => a.encode()).toList(),
+};
 
-  /// Non-null exactly for condition columns.
-  MatchCondition? match;
+const _columnKeyOrder = ['name', 'match', 'manual', 'milestone', 'sort', 'order'];
 
-  /// Per-column sort override. Meaningful only on condition columns.
-  MatchSortKey? sort;
-
-  /// Anchor references, in display order. Populated only on manual columns.
-  List<WebworkCardAnchor> order;
-
-  /// D19 §3.1: the target date that makes a manual column a **milestone**.
-  /// Null on every condition column and on a plain manual one.
-  WebworkMilestone? milestone;
-
-  WebworkBoardColumn.condition({
-    required this.name,
-    required MatchCondition this.match,
-    this.sort,
-  }) : order = [],
-       milestone = null;
-
-  WebworkBoardColumn.manual({
-    required this.name,
-    List<WebworkCardAnchor>? order,
-    this.milestone,
-  }) : match = null,
-       sort = null,
-       order = order ?? [];
-
-  bool get manual => match == null;
-
-  /// The canonical mapping, keys in §5.1 order as D19 §3.1 extends it
-  /// (`name, match, manual, milestone, sort, order`).
-  Map<String, Object?> toMap() => {
-    'name': name,
-    if (match != null) 'match': match!.toMap(),
-    if (manual) 'manual': true,
-    if (milestone != null) 'milestone': milestone!.toMap(),
-    if (sort != null) 'sort': sort!.name,
-    if (manual) 'order': order.map((a) => a.encode()).toList(),
-  };
-
-  static const _keyOrder = [
-    'name',
-    'match',
-    'manual',
-    'milestone',
-    'sort',
-    'order',
-  ];
-
-  static WebworkBoardColumn fromMap(Map<dynamic, dynamic> map) {
-    for (final key in map.keys) {
-      if (!_keyOrder.contains(key)) {
-        throw FormatException(
-          'Unknown board column key: "$key". The keys are '
-          '${_keyOrder.join(", ")}.',
-        );
-      }
-    }
-
-    final name = map['name'];
-    if (name is! String || name.isEmpty) {
-      throw const FormatException('A board column requires a non-empty "name"');
-    }
-
-    final hasMatch = map.containsKey('match');
-    final isManual = map['manual'] == true;
-    if (hasMatch == isManual) {
+/// Reads one §5.1 column: exactly one of `match` or `manual: true`; a manual
+/// column takes no `sort` (its order is the order) and may carry a D19
+/// milestone; a condition column takes no milestone.
+BoardColumn _columnFromMap(Map<dynamic, dynamic> map) {
+  for (final key in map.keys) {
+    if (!_columnKeyOrder.contains(key)) {
       throw FormatException(
-        'Board column "$name" must have exactly one of "match" or '
-        '"manual: true".',
+        'Unknown board column key: "$key". The keys are '
+        '${_columnKeyOrder.join(", ")}.',
       );
     }
+  }
 
-    if (isManual) {
-      if (map.containsKey('sort')) {
-        throw FormatException(
-          'Board column "$name" is manual; "sort" is not meaningful on a '
-          'manual column — its "order" list is the order.',
-        );
-      }
-      final rawOrder = map['order'];
-      if (rawOrder != null && rawOrder is! List) {
-        throw FormatException('Board column "$name": "order" must be a list');
-      }
-      final rawMilestone = map['milestone'];
-      if (rawMilestone != null && rawMilestone is! Map) {
-        throw FormatException(
-          'Board column "$name": "milestone" must be a mapping',
-        );
-      }
-      return WebworkBoardColumn.manual(
-        name: name,
-        milestone: rawMilestone == null
-            ? null
-            : WebworkMilestone.fromMap(rawMilestone as Map, column: name),
-        order: [
-          for (final entry in (rawOrder as List? ?? const []))
-            WebworkCardAnchor.parse(entry.toString()),
-        ],
-      );
-    }
+  final name = map['name'];
+  if (name is! String || name.isEmpty) {
+    throw const FormatException('A board column requires a non-empty "name"');
+  }
 
-    if (map.containsKey('milestone')) {
-      throw FormatException(
-        'Board column "$name" is a condition column; a milestone is a manual '
-        'column, because its large todos are an explicit sequence, not a '
-        'query (D19 §3.1).',
-      );
-    }
-    final rawMatch = map['match'];
-    if (rawMatch is! Map) {
-      throw FormatException('Board column "$name": "match" must be a mapping');
-    }
-    return WebworkBoardColumn.condition(
-      name: name,
-      match: webworkMatchGrammar.parse(rawMatch),
-      sort: map['sort'] == null
-          ? null
-          : WebworkBoardSortKeys.parse(map['sort'].toString()),
+  final hasMatch = map.containsKey('match');
+  final isManual = map['manual'] == true;
+  if (hasMatch == isManual) {
+    throw FormatException(
+      'Board column "$name" must have exactly one of "match" or '
+      '"manual: true".',
     );
   }
-}
 
-/// D19 §3.1's `milestone` block: a required, date-only target.
-///
-/// Only the shape lives here. What a milestone *means* — the computed and
-/// actual dates, at-risk, progress — is D19's planning layer, read from this
-/// block and never written into it.
-class WebworkMilestone {
-  /// The target day, at UTC midnight.
-  final DateTime target;
-
-  WebworkMilestone({required DateTime target})
-    : target = DateTime.utc(target.year, target.month, target.day);
-
-  Map<String, Object?> toMap() => {'target': TomItem.encodeDate(target)};
-
-  static WebworkMilestone fromMap(
-    Map<dynamic, dynamic> map, {
-    required String column,
-  }) {
-    for (final key in map.keys) {
-      if (key != 'target') {
-        throw FormatException(
-          'Board column "$column": unknown milestone key "$key"',
-        );
-      }
-    }
-    final target = map['target'];
-    if (target == null) {
+  if (isManual) {
+    if (map.containsKey('sort')) {
       throw FormatException(
-        'Board column "$column": a milestone requires a "target" date',
+        'Board column "$name" is manual; "sort" is not meaningful on a '
+        'manual column — its "order" list is the order.',
       );
     }
-    return WebworkMilestone(target: TomItem.decodeDate(target));
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is WebworkMilestone && other.target == target;
-
-  @override
-  int get hashCode => target.hashCode;
-}
-
-/// A kanban section body: an optional default sort plus the ordered columns.
-class WebworkBoard {
-  /// Board-default sort key; a column's own `sort` overrides it.
-  MatchSortKey? sort;
-
-  /// Column list order = display order, left to right.
-  List<WebworkBoardColumn> columns;
-
-  WebworkBoard({this.sort, List<WebworkBoardColumn>? columns})
-    : columns = columns ?? [];
-
-  /// The index of the manual column [anchor] is pinned in, or null.
-  ///
-  /// At most one: §5.4 makes "a reference appears in at most one manual column"
-  /// a model invariant, which the codec enforces on read and write.
-  int? manualColumnOf(WebworkCardAnchor anchor) {
-    for (var i = 0; i < columns.length; i++) {
-      if (columns[i].manual && columns[i].order.contains(anchor)) return i;
+    final rawOrder = map['order'];
+    if (rawOrder != null && rawOrder is! List) {
+      throw FormatException('Board column "$name": "order" must be a list');
     }
-    return null;
-  }
-
-  /// Pins [anchor] into the manual column at [column], at position [at] of its
-  /// `order` (null appends) — **moving** it there from wherever it was pinned.
-  ///
-  /// A move, not an insert, because of the §5.4 invariant: an anchor already
-  /// in another manual column leaves it, and one already in this column is
-  /// re-positioned rather than duplicated. One body write, so the caller's
-  /// single board store is one undo entry for both halves.
-  void pin(WebworkCardAnchor anchor, {required int column, int? at}) {
-    final target = columns[column];
-    if (!target.manual) {
-      throw ArgumentError.value(
-        column,
-        'column',
-        'Column "${target.name}" is a condition column; only a manual column '
-            'pins a card',
+    final rawMilestone = map['milestone'];
+    if (rawMilestone != null && rawMilestone is! Map) {
+      throw FormatException(
+        'Board column "$name": "milestone" must be a mapping',
       );
     }
-    var index = at ?? target.order.length;
-    final existing = target.order.indexOf(anchor);
-    if (existing >= 0 && existing < index) index -= 1;
-    for (final c in columns) {
-      if (c.manual) c.order.remove(anchor);
-    }
-    target.order.insert(index.clamp(0, target.order.length), anchor);
+    return BoardColumn.manual(
+      name: name,
+      milestone: rawMilestone == null
+          ? null
+          : _milestoneFromMap(rawMilestone as Map, column: name),
+      order: [
+        for (final entry in (rawOrder as List? ?? const []))
+          BoardAnchor.parse(entry.toString()),
+      ],
+    );
   }
 
-  /// Throws when an anchor appears more than once across the manual columns
-  /// (§5.4) — in two columns, or twice in one.
-  void checkAnchorsUnique() {
-    final seen = <WebworkCardAnchor, String>{};
-    for (final column in columns) {
-      if (!column.manual) continue;
-      for (final anchor in column.order) {
-        final first = seen[anchor];
-        if (first != null) {
-          throw FormatException(
-            'Board anchor ${anchor.encode()} is pinned in '
-            '${first == column.name ? 'column "$first" twice' : 'both "$first" and "${column.name}"'}; '
-            'a reference may appear in at most one manual column (D8 §5.4).',
-          );
-        }
-        seen[anchor] = column.name;
-      }
-    }
+  if (map.containsKey('milestone')) {
+    throw FormatException(
+      'Board column "$name" is a condition column; a milestone is a manual '
+      'column, because its large todos are an explicit sequence, not a '
+      'query (D19 §3.1).',
+    );
   }
+  final rawMatch = map['match'];
+  if (rawMatch is! Map) {
+    throw FormatException('Board column "$name": "match" must be a mapping');
+  }
+  return BoardColumn.condition(
+    name: name,
+    match: webworkMatchGrammar.parse(rawMatch),
+    sort: map['sort'] == null
+        ? null
+        : WebworkBoardSortKeys.parse(map['sort'].toString()),
+  );
 }
 
-/// Reads and writes the C4 body (D8 §5.1).
+/// D19 §3.1: `milestone: { target: yyyy-MM-dd }`, nothing else.
+BoardMilestone _milestoneFromMap(
+  Map<dynamic, dynamic> map, {
+  required String column,
+}) {
+  for (final key in map.keys) {
+    if (key != 'target') {
+      throw FormatException(
+        'Board column "$column": unknown milestone key "$key"',
+      );
+    }
+  }
+  final target = map['target'];
+  if (target == null) {
+    throw FormatException(
+      'Board column "$column": a milestone requires a "target" date',
+    );
+  }
+  return BoardMilestone(target: TomItem.decodeDate(target));
+}
+
 class WebworkBoardCodec {
   const WebworkBoardCodec();
 
   static const _keyOrder = ['sort', 'columns'];
 
-  WebworkBoard boardFromContent(Map<String, Object?> content) {
+  Board boardFromContent(Map<String, Object?> content) {
     for (final key in content.keys) {
       if (!_keyOrder.contains(key)) {
         throw FormatException(
@@ -471,18 +278,18 @@ class WebworkBoardCodec {
     if (rawColumns != null && rawColumns is! List) {
       throw const FormatException('kanban "columns" must be a list');
     }
-    return WebworkBoard(
+    return Board(
       sort: content['sort'] == null
           ? null
           : WebworkBoardSortKeys.parse(content['sort'].toString()),
       columns: [
         for (final column in (rawColumns as List? ?? const []))
-          WebworkBoardColumn.fromMap(column as Map),
+          _columnFromMap(column as Map),
       ],
     )..checkAnchorsUnique();
   }
 
-  WebworkBoard boardFromSection(WebworkSection section) {
+  Board boardFromSection(WebworkSection section) {
     if (section.type != WebworkSectionType.kanban) {
       throw StateError(
         'Section ${section.id} is a ${section.type.name} section, not a kanban '
@@ -494,11 +301,11 @@ class WebworkBoardCodec {
 
   /// The body for [board]. Refuses a board that pins one anchor twice (§5.4),
   /// so the invariant holds on the write as well as on the read.
-  Map<String, Object?> contentFromBoard(WebworkBoard board) {
+  Map<String, Object?> contentFromBoard(Board board) {
     board.checkAnchorsUnique();
     return {
       if (board.sort != null) 'sort': board.sort!.name,
-      'columns': board.columns.map((c) => c.toMap()).toList(),
+      'columns': board.columns.map(_columnToMap).toList(),
     };
   }
 
@@ -506,7 +313,7 @@ class WebworkBoardCodec {
   /// API. Returns the inverse, or null when the body was already this.
   WebworkSectionEdit? storeBoardInSection(
     WebworkSection section,
-    WebworkBoard board, {
+    Board board, {
     String label = 'Edit board',
   }) {
     if (section.type != WebworkSectionType.kanban) {

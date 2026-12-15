@@ -38,6 +38,7 @@ import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'dom.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import 'package:tom_board/tom_board.dart';
 
 /// D32 §2.4's common base.
 ///
@@ -699,9 +700,9 @@ class WebworkKanbanContentView extends WebworkContentView {
 
   static const _codec = WebworkBoardCodec();
 
-  WebworkBoard get _board => _codec.boardFromContent(section.content);
+  Board get _board => _codec.boardFromContent(section.content);
 
-  void _store(WebworkBoard board) =>
+  void _store(Board board) =>
       section.setContent(_codec.contentFromBoard(board));
 
   /// Column names, left to right.
@@ -721,7 +722,7 @@ class WebworkKanbanContentView extends WebworkContentView {
   List<String> orderOf(int index) =>
       [for (final anchor in _columnAt(index).order) anchor.encode()];
 
-  WebworkBoardColumn _columnAt(int index) {
+  BoardColumn _columnAt(int index) {
     final columns = _board.columns;
     if (index < 0 || index >= columns.length) {
       throw WebworkDomException(

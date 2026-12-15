@@ -609,7 +609,7 @@ class WebworkDocumentHandle {
       for (final entry in paths.entries)
         if (_present(_document.sections[entry.key]!) &&
             query.matches(
-              WebworkBoardProjection.sectionLookup(
+              webworkSectionLookup(
                 _document.sections[entry.key]!,
                 effective[entry.key] ?? const <String>{},
               ),
