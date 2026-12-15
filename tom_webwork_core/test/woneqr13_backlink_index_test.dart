@@ -254,7 +254,7 @@ void main() {
         'edges by their source section [1001]', () {
       final index = WebworkBacklinkIndex.build(documents: {locA: docA()});
       final fromContainers = index.query(
-        const WebworkMatchCondition(
+        webworkMatchCondition(
           types: [WebworkSectionType.container],
         ).lower(today: t0),
       );

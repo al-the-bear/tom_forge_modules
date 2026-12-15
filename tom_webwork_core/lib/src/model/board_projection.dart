@@ -155,8 +155,9 @@ class WebworkBoardProjection {
     final perDocument = <WebworkDocument, Map<String, Set<String>>>{};
     final effective = <String, Set<String>>{
       for (final section in scope.values)
-        section.id: (perDocument[section.document ?? document] ??=
-                resolver.effectiveByPrimaryPath(
+        section.id:
+            (perDocument[section.document ?? document] ??= resolver
+                .effectiveByPrimaryPath(
                   section.document ?? document,
                   documentDefaults: documentDefaults,
                 ))[section.id] ??
@@ -173,20 +174,22 @@ class WebworkBoardProjection {
 
     final projected = <WebworkBoardColumnProjection>[];
     for (final column in model.columns) {
-      projected.add(WebworkBoardColumnProjection(
-        column: column,
-        cards: column.manual
-            ? _manualCards(scope, column, effective, annotations)
-            : _conditionCards(
-                scope: scope.values,
-                column: column,
-                board: model,
-                effective: effective,
-                pinned: pinned,
-                today: day,
-                annotations: annotations,
-              ),
-      ));
+      projected.add(
+        WebworkBoardColumnProjection(
+          column: column,
+          cards: column.manual
+              ? _manualCards(scope, column, effective, annotations)
+              : _conditionCards(
+                  scope: scope.values,
+                  column: column,
+                  board: model,
+                  effective: effective,
+                  pinned: pinned,
+                  today: day,
+                  annotations: annotations,
+                ),
+        ),
+      );
     }
 
     return WebworkBoardProjection(board: model, columns: projected);
@@ -279,14 +282,16 @@ class WebworkBoardProjection {
         cards.add(_placeholder(anchor));
         continue;
       }
-      cards.add(_itemCard(
-        section,
-        item,
-        categories,
-        body == null
-            ? WebworkIndexSource.collaboration
-            : WebworkIndexSource.section,
-      ));
+      cards.add(
+        _itemCard(
+          section,
+          item,
+          categories,
+          body == null
+              ? WebworkIndexSource.collaboration
+              : WebworkIndexSource.section,
+        ),
+      );
     }
     return cards;
   }
@@ -294,8 +299,8 @@ class WebworkBoardProjection {
   /// The body item [itemId] names, or null when the section has no body items.
   static TomItem? _bodyItem(WebworkSection section, String itemId) =>
       section.type == WebworkSectionType.todo
-          ? _todoCodec.listFromSection(section).byId(itemId)
-          : null;
+      ? _todoCodec.listFromSection(section).byId(itemId)
+      : null;
 
   /// The D11 collaboration todo [itemId] names on [sectionId], if the store
   /// holds one. Reads the loaded state only — the projection is synchronous by
@@ -381,10 +386,10 @@ class WebworkBoardProjection {
     Set<String> categories,
   ) =>
       (key) => switch (key) {
-            WebworkMatchCondition.keyType => section.typeName,
-            WebworkMatchCondition.keyCategory => categories,
-            _ => null,
-          };
+        WebworkMatchKey.type => section.typeName,
+        WebworkMatchKey.category => categories,
+        _ => null,
+      };
 
   /// The property lookup for an **item** candidate: item facets from the item,
   /// section facets from its owning section.
@@ -394,60 +399,55 @@ class WebworkBoardProjection {
     Set<String> categories,
   ) =>
       (key) => switch (key) {
-            WebworkMatchCondition.keyType => section.typeName,
-            WebworkMatchCondition.keyCategory => categories,
-            _ => webworkTodoProperty(item, key),
-          };
+        WebworkMatchKey.type => section.typeName,
+        WebworkMatchKey.category => categories,
+        _ => webworkTodoProperty(item, key),
+      };
 
-  static TomPropertySorter<WebworkBoardCard> _sorterFor(
-    WebworkBoardSortKey key,
-  ) =>
-      TomPropertySorter<WebworkBoardCard>(
+  static TomPropertySorter<WebworkBoardCard> _sorterFor(MatchSortKey key) =>
+      key.sorter<WebworkBoardCard>(
         value: (card) => switch (key) {
-          WebworkBoardSortKey.headline => card.title,
-          WebworkBoardSortKey.due => card.item?.due,
+          WebworkBoardSortKeys.headline => card.title,
+          WebworkBoardSortKeys.due => card.item?.due,
           // Ordinal, not name: the enum's declaration order *is* the priority
           // order, and sorting the wire strings would give alphabetical.
-          WebworkBoardSortKey.priority => card.item?.priority?.index,
+          WebworkBoardSortKeys.priority => card.item?.priority?.index,
           // Item cards carry no timestamps of their own (§2.2) — they borrow
           // their owning section's, which is what §5.3 specifies.
-          WebworkBoardSortKey.created => card.section?.created,
-          WebworkBoardSortKey.modified => card.section?.modified,
+          WebworkBoardSortKeys.created => card.section?.created,
+          WebworkBoardSortKeys.modified => card.section?.modified,
+          _ => throw ArgumentError.value(key, 'key', 'is no board sort key'),
         },
         tieBreak: (card) => [card.sectionId, card.itemId ?? ''],
-        descending: key.descending,
-        caseInsensitive: key == WebworkBoardSortKey.headline,
       );
 
   static WebworkBoardCard _sectionCard(
     WebworkSection section,
     Set<String> categories,
-  ) =>
-      WebworkBoardCard(
-        kind: WebworkCardKind.section,
-        sectionId: section.id,
-        section: section,
-        title: section.headline,
-        categories: categories,
-      );
+  ) => WebworkBoardCard(
+    kind: WebworkCardKind.section,
+    sectionId: section.id,
+    section: section,
+    title: section.headline,
+    categories: categories,
+  );
 
   static WebworkBoardCard _itemCard(
     WebworkSection section,
     TomItem item,
     Set<String> categories,
     WebworkIndexSource source,
-  ) =>
-      WebworkBoardCard(
-        kind: WebworkCardKind.item,
-        sectionId: section.id,
-        itemId: item.id,
-        section: section,
-        item: item,
-        source: source,
-        title: item.headline,
-        categories: categories,
-        originHeadline: section.headline,
-      );
+  ) => WebworkBoardCard(
+    kind: WebworkCardKind.item,
+    sectionId: section.id,
+    itemId: item.id,
+    section: section,
+    item: item,
+    source: source,
+    title: item.headline,
+    categories: categories,
+    originHeadline: section.headline,
+  );
 
   static WebworkBoardCard _placeholder(WebworkCardAnchor anchor) =>
       WebworkBoardCard(
@@ -466,18 +466,17 @@ class WebworkBoardProjection {
   /// The heading level is local and un-rebased; §6 rebasing happens in the
   /// visitor, which is the only thing that knows the host level.
   List<WebworkSerializedBlock> project() => [
-        for (final column in columns) ...[
-          WebworkHeadingBlock(2, column.column.name),
-          for (final card in column.cards)
-            WebworkListItemBlock(
-              card.title,
-              // Only item cards carry a status; a section or placeholder card
-              // is a plain bullet, not an unchecked box.
-              checked:
-                  card.kind == WebworkCardKind.item ? card.item!.isDone : null,
-            ),
-        ],
-      ];
+    for (final column in columns) ...[
+      WebworkHeadingBlock(2, column.column.name),
+      for (final card in column.cards)
+        WebworkListItemBlock(
+          card.title,
+          // Only item cards carry a status; a section or placeholder card
+          // is a plain bullet, not an unchecked box.
+          checked: card.kind == WebworkCardKind.item ? card.item!.isDone : null,
+        ),
+    ],
+  ];
 
   /// The plain-text flavor of [project] — derived, never written twice.
   List<String> plainTextLines() =>
@@ -490,10 +489,10 @@ class WebworkBoardProjection {
 /// board's business: the registry only says *which* function, never *what* it
 /// emits.
 List<WebworkSerializedBlock> webworkProjectBoardBody(
-        WebworkProjectionContext context) =>
-    WebworkBoardProjection.build(
-      document: context.document,
-      boardSection: context.section,
-      today: context.today,
-      documents: context.resolver,
-    ).project();
+  WebworkProjectionContext context,
+) => WebworkBoardProjection.build(
+  document: context.document,
+  boardSection: context.section,
+  today: context.today,
+  documents: context.resolver,
+).project();

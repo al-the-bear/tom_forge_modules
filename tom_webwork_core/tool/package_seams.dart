@@ -550,22 +550,26 @@ List<SeamViolation> auditInterpreterConfinement(String webworkRoot) {
 // Seam — one condition grammar, lowered in one place (S6)
 // ---------------------------------------------------------------------------
 
-/// The file that lowers the D8 §5.2 `match:` grammar onto the
-/// `tom_query` evaluator, relative to the `app_webwork` root.
+/// The file that states Webwork's facets of the D8 §5.2 `match:` grammar
+/// (`webworkMatchGrammar`), relative to the libraries' root.
 const conditionLoweringFile = 'tom_webwork_core/lib/src/model/board.dart';
 
 /// S6: a condition is decided by one evaluator, reached through one grammar.
 ///
-/// The evaluator — `TomPropertyQuery` over a property lookup — is
-/// `tom_query`'s, and Webwork reaches it only through
-/// `WebworkMatchCondition.lower` in [conditionLoweringFile]. So no other
-/// `tom_webwork_*` library constructs a `TomPropertyQuery` or a
-/// `TomQueryTerm`, and none declares a predicate of its own (a class extending
-/// or implementing `TomPropertyPredicate`). A query built elsewhere is a second
-/// reading of the grammar: the board, the indexes and a script would then
-/// answer `due: this-week` differently. The rule is on construction and
-/// declaration, so a consumer naming the types — taking a lowered query,
-/// sorting with `TomPropertySorter` — is the design. Comments are stripped.
+/// The grammar — parsing, validation, re-encoding and lowering to the
+/// evaluator, `TomPropertyQuery` over a property lookup — is `tom_query`'s
+/// (`MatchGrammar`, `MatchCondition`). Webwork states only its facets, once,
+/// as `webworkMatchGrammar` in [conditionLoweringFile]. So no `tom_webwork_*`
+/// library constructs a `TomPropertyQuery` or a `TomQueryTerm`, none declares
+/// a predicate of its own (a class extending or implementing
+/// `TomPropertyPredicate`), and none declares a grammar or a condition of its
+/// own (a class named `…MatchCondition` or `…MatchGrammar`, or one extending
+/// `MatchCondition`, `MatchGrammar` or `MatchFacet`). A query built elsewhere
+/// is a second reading of the grammar: the board, the indexes and a script
+/// would then answer `due: this-week` differently. The rule is on
+/// construction and declaration, so a consumer naming the types — taking a
+/// lowered query, sorting with `TomPropertySorter` — is the design. Comments
+/// are stripped.
 List<SeamViolation> auditConditionLowering(String webworkRoot) {
   final violations = <SeamViolation>[];
   final construction = RegExp(r'\b(TomPropertyQuery|TomQueryTerm)\s*\(');
@@ -573,7 +577,10 @@ List<SeamViolation> auditConditionLowering(String webworkRoot) {
     r'\bclass\s+(\w+)[^{]*\b(?:extends|implements|with)\b[^{]*'
     r'\bTomPropertyPredicate\b',
   );
-  var lowered = false;
+  final grammar = RegExp(
+    r'\bclass\s+(\w*Match(?:Condition|Grammar)\b\w*|\w+(?=[^{]*\b(?:extends|implements|with)\b[^{]*\bMatch(?:Condition|Grammar|Facet)\b))',
+  );
+  var stated = false;
   for (final pubspec in auditedPackagesIn(webworkRoot)) {
     if (!pubspec.name.startsWith('tom_webwork_')) continue;
     final lib = Directory(p.join(pubspec.directory, 'lib'));
@@ -584,17 +591,17 @@ List<SeamViolation> auditConditionLowering(String webworkRoot) {
           .relative(file.path, from: webworkRoot)
           .replaceAll(r'\', '/');
       final source = stripDartComments(file.readAsStringSync());
-      if (relative == conditionLoweringFile) {
-        lowered = construction.hasMatch(source);
-        continue;
+      if (relative == conditionLoweringFile &&
+          RegExp(r'\bMatchGrammar\s*\(').hasMatch(source)) {
+        stated = true;
       }
       for (final match in construction.allMatches(source)) {
         violations.add(
           SeamViolation(
             'S6',
             '$relative constructs ${match.group(1)}. A condition is written '
-                'in the D8 §5.2 grammar and lowered by '
-                '`WebworkMatchCondition.lower`, so there is one reading of it.',
+                'in the D8 §5.2 grammar and lowered by tom_query\'s '
+                '`MatchCondition.lower`, so there is one reading of it.',
           ),
         );
       }
@@ -608,13 +615,23 @@ List<SeamViolation> auditConditionLowering(String webworkRoot) {
           ),
         );
       }
+      for (final match in grammar.allMatches(source)) {
+        violations.add(
+          SeamViolation(
+            'S6',
+            '$relative declares ${match.group(1)}, a grammar or condition of '
+                'its own. The grammar is tom_query\'s `MatchGrammar`; Webwork '
+                'states its facets in `webworkMatchGrammar`.',
+          ),
+        );
+      }
     }
   }
-  if (!lowered) {
+  if (!stated) {
     violations.add(
       const SeamViolation(
         'S6',
-        '$conditionLoweringFile builds no TomPropertyQuery — the lowering '
+        '$conditionLoweringFile constructs no MatchGrammar — Webwork\'s facets '
             'moved, so the rule confines nothing.',
       ),
     );

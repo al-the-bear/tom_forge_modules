@@ -3,6 +3,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import '../app_state.dart';
+import 'package:tom_query/tom_query.dart';
 
 /// The Boards activity area (D8 §9): every kanban section and every todo in the
 /// **open set**, independent of which section is showing.
@@ -34,7 +35,7 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
 
   TomTodoStatus? _status;
   TomTodoPriority? _priority;
-  WebworkDueKeyword? _due;
+  MatchDateKeyword? _due;
   String? _category;
 
   /// The §5.2 condition the controls describe.
@@ -42,12 +43,12 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
   /// Assembled rather than evaluated here: D8 seam S6 makes the `match:`
   /// grammar a standalone evaluator, so the panel's job is to *say* what it
   /// wants in that vocabulary and the index's is to answer.
-  WebworkMatchCondition get _condition => WebworkMatchCondition(
-        categories: [?_category],
-        statuses: [?_status],
-        priorities: [?_priority],
-        dueKeyword: _due,
-      );
+  MatchCondition get _condition => webworkMatchCondition(
+    categories: [?_category],
+    statuses: [?_status],
+    priorities: [?_priority],
+    dueKeyword: _due,
+  );
 
   /// The categories the category filter offers: every effective category of
   /// a listed todo's section, with its ancestors — the facet expands
@@ -122,8 +123,9 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
     // closed) stops filtering rather than leaving an unselectable value.
     if (_category != null && !categories.contains(_category)) _category = null;
     final matched = index.todosMatching(_condition);
-    final todos =
-        _openOnly ? matched.where((t) => !t.entry.payload.isDone) : matched;
+    final todos = _openOnly
+        ? matched.where((t) => !t.entry.payload.isDone)
+        : matched;
     final grouped = index.groupTodos(todos);
     final theme = Theme.of(context);
 
@@ -191,11 +193,11 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
                 label: (priority) => priority.wire,
                 onChanged: (value) => setState(() => _priority = value),
               ),
-              _filter<WebworkDueKeyword>(
+              _filter<MatchDateKeyword>(
                 key: const Key('webwork-boards-due'),
                 value: _due,
                 any: 'Any due',
-                values: WebworkDueKeyword.values,
+                values: MatchDateKeyword.values,
                 label: (keyword) => keyword.wire,
                 onChanged: (value) => setState(() => _due = value),
               ),
@@ -263,8 +265,10 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
                           : Icons.check_box_outline_blank,
                       size: 18,
                     ),
-                    title: Text(todo.entry.payload.headline,
-                        overflow: TextOverflow.ellipsis),
+                    title: Text(
+                      todo.entry.payload.headline,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     // The origin is named rather than implied: an anchored todo
                     // opens the section it is *about*, which is not a todo
                     // section, and a user who taps one should know that before
@@ -299,8 +303,10 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
                           : Icons.event,
                       size: 18,
                     ),
-                    title: Text(event.event.payload.title,
-                        overflow: TextOverflow.ellipsis),
+                    title: Text(
+                      event.event.payload.title,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     subtitle: Text(
                       '${event.documentLocator} · ${event.source.name}',
                       overflow: TextOverflow.ellipsis,

@@ -1,5 +1,5 @@
 /// wonecmps18 — the S6 seam: a condition is decided by `tom_query`'s one
-/// evaluator, reached only through `WebworkMatchCondition.lower`; and the
+/// evaluator, reached only through `MatchCondition.lower`; and the
 /// index contract and the backlink index are `tom_query`'s, with
 /// Webwork's instances built on them.
 ///
@@ -38,7 +38,7 @@ void main() {
     return root;
   }
 
-  const lowering = 'TomPropertyQuery lower() => TomPropertyQuery([]);\n';
+  const lowering = 'final webworkMatchGrammar = MatchGrammar([]);\n';
 
   group('S6', () {
     test('WONECMPS18-S1: the real tree holds', () {
@@ -66,7 +66,12 @@ void main() {
         'tom_webwork_ui/pubspec.yaml': 'name: tom_webwork_ui\n',
         'tom_webwork_ui/lib/panel.dart':
             "final q = TomPropertyQuery([TomQueryTerm('a', TomUnset())]);\n"
-            'class Near implements TomPropertyPredicate {}\n',
+            'class Near implements TomPropertyPredicate {}\n'
+            'class BoardMatchCondition {}\n'
+            'class Wider extends MatchGrammar {}\n',
+        // The facet table builds no query either: lowering is tom_query's.
+        'tom_webwork_core/lib/src/model/board_extra.dart':
+            "final t = TomQueryTerm('status', TomAnyOf(['open']));\n",
       });
       final found = auditConditionLowering(root);
       expect(found.map((v) => v.seam).toSet(), {'S6'});
@@ -74,13 +79,17 @@ void main() {
       expect(text, contains('constructs TomPropertyQuery'));
       expect(text, contains('constructs TomQueryTerm'));
       expect(text, contains('declares Near'));
+      expect(text, contains('declares BoardMatchCondition'));
+      expect(text, contains('declares Wider'));
+      expect(text, contains('board_extra.dart constructs TomQueryTerm'));
     });
 
     test('WONECMPS18-S4: a tree with no lowering fails rather than passing '
         'empty', () {
       final root = fixture({
         'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
-        'tom_webwork_core/lib/src/model/board.dart': 'class Board {}\n',
+        'tom_webwork_core/lib/src/model/board.dart':
+            'MatchCondition parse(m) => grammar.parse(m);\n',
       });
       expect(
         auditConditionLowering(root).single.message,
@@ -120,12 +129,12 @@ void main() {
       expect(index, isA<TomIndex<TomBackref>>());
       expect(index.refs, isA<WebworkRefSource>());
       expect(index.backrefsOf('d', note).single.sourceId, root);
-      final containers = const WebworkMatchCondition(
+      final containers = webworkMatchCondition(
         types: [WebworkSectionType.container],
       ).lower(today: t0);
       expect(containers, isA<TomPropertyQuery>());
       expect(index.query(containers).single.ownerId, root);
-      final texts = const WebworkMatchCondition(
+      final texts = webworkMatchCondition(
         types: [WebworkSectionType.text],
       ).lower(today: t0);
       expect(index.query(texts), isEmpty);

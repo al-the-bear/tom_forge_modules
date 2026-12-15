@@ -13,6 +13,7 @@ import 'package:test/test.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_query/tom_query.dart';
 
 const idRootA = 'a0000000-0000-4000-8000-00000000000a';
 const idRootB = 'b0000000-0000-4000-8000-00000000000b';
@@ -28,74 +29,88 @@ const locatorB = '/folder/b.webwork';
 
 WebworkDocument documentA() {
   final d = WebworkDocument(rootId: idRootA)
-    ..attachSection(WebworkSection(
-      id: idRootA,
-      headline: 'A',
-      type: WebworkSectionType.container,
-    ))
-    ..attachSection(WebworkSection(
-      id: idBoardA,
-      headline: 'Sprint board',
-      type: WebworkSectionType.kanban,
-      content: {
-        'columns': [
-          {
-            'name': 'Open',
-            'match': {'status': 'not-started'},
-          },
-          {'name': 'Focus', 'manual': true},
-        ],
-      },
-    ))
-    ..attachSection(WebworkSection(
-      id: idTodosA,
-      headline: 'Sprint tasks',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
-          {'id': 'a-1', 'title': 'Write the spec', 'status': 'not-started'},
-          {'id': 'a-2', 'title': 'Ship it', 'status': 'completed'},
-        ],
-      },
-    ))
-    ..attachSection(WebworkSection(
-      id: idTextA,
-      headline: 'Chapter 1',
-      type: WebworkSectionType.text,
-    ));
+    ..attachSection(
+      WebworkSection(
+        id: idRootA,
+        headline: 'A',
+        type: WebworkSectionType.container,
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idBoardA,
+        headline: 'Sprint board',
+        type: WebworkSectionType.kanban,
+        content: {
+          'columns': [
+            {
+              'name': 'Open',
+              'match': {'status': 'not-started'},
+            },
+            {'name': 'Focus', 'manual': true},
+          ],
+        },
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idTodosA,
+        headline: 'Sprint tasks',
+        type: WebworkSectionType.todo,
+        content: {
+          'items': [
+            {'id': 'a-1', 'title': 'Write the spec', 'status': 'not-started'},
+            {'id': 'a-2', 'title': 'Ship it', 'status': 'completed'},
+          ],
+        },
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idTextA,
+        headline: 'Chapter 1',
+        type: WebworkSectionType.text,
+      ),
+    );
   return d;
 }
 
 WebworkDocument documentB() {
   final d = WebworkDocument(rootId: idRootB)
-    ..attachSection(WebworkSection(
-      id: idRootB,
-      headline: 'B',
-      type: WebworkSectionType.container,
-    ))
-    ..attachSection(WebworkSection(
-      id: idBoardB,
-      headline: 'Ops board',
-      type: WebworkSectionType.kanban,
-      content: {
-        'columns': [
-          {
-            'name': 'Triage',
-            'match': {'status': 'not-started'},
-          },
-        ],
-      },
-    ))
-    ..attachSection(WebworkSection(
-      id: idTodosB,
-      headline: 'Ops tasks',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
-          {'id': 'b-1', 'title': 'Rotate the key', 'status': 'blocked'},
-        ],
-      },
-    ));
+    ..attachSection(
+      WebworkSection(
+        id: idRootB,
+        headline: 'B',
+        type: WebworkSectionType.container,
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idBoardB,
+        headline: 'Ops board',
+        type: WebworkSectionType.kanban,
+        content: {
+          'columns': [
+            {
+              'name': 'Triage',
+              'match': {'status': 'not-started'},
+            },
+          ],
+        },
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idTodosB,
+        headline: 'Ops tasks',
+        type: WebworkSectionType.todo,
+        content: {
+          'items': [
+            {'id': 'b-1', 'title': 'Rotate the key', 'status': 'blocked'},
+          ],
+        },
+      ),
+    );
   return d;
 }
 
@@ -141,44 +156,54 @@ void main() {
 
     WebworkDocument withCalendar(String rootId, String calId, String title) {
       final d = WebworkDocument(rootId: rootId)
-        ..attachSection(WebworkSection(
-          id: rootId,
-          headline: 'Root',
-          type: WebworkSectionType.container,
-          children: [WebworkChild(ref: WebworkRef(sectionId: calId))],
-        ))
-        ..attachSection(WebworkSection(
-          id: calId,
-          headline: 'Calendar',
-          type: WebworkSectionType.calendar,
-          content: {
-            'appointments': [
-              {
-                'id': title,
-                'title': title,
-                'start': '2026-07-22T09:00:00Z',
-                'end': '2026-07-22T10:00:00Z',
-              },
-            ],
-          },
-        ));
+        ..attachSection(
+          WebworkSection(
+            id: rootId,
+            headline: 'Root',
+            type: WebworkSectionType.container,
+            children: [WebworkChild(ref: WebworkRef(sectionId: calId))],
+          ),
+        )
+        ..attachSection(
+          WebworkSection(
+            id: calId,
+            headline: 'Calendar',
+            type: WebworkSectionType.calendar,
+            content: {
+              'appointments': [
+                {
+                  'id': title,
+                  'title': title,
+                  'start': '2026-07-22T09:00:00Z',
+                  'end': '2026-07-22T10:00:00Z',
+                },
+              ],
+            },
+          ),
+        );
       return d;
     }
 
     test('WONEPRPC12-7: it shows appointments from EVERY open document', () {
-      final index = WebworkBoardsOverview.build(documents: {
-        locatorA: withCalendar(idRootA, idCalA, 'Standup'),
-        locatorB: withCalendar(idRootB, idCalB, 'Retro'),
-      });
+      final index = WebworkBoardsOverview.build(
+        documents: {
+          locatorA: withCalendar(idRootA, idCalA, 'Standup'),
+          locatorB: withCalendar(idRootB, idCalB, 'Retro'),
+        },
+      );
 
-      expect(index.events.map((e) => e.event.payload.title),
-          ['Retro', 'Standup'],
-          reason: 'ordered by (start, id) across documents — both start at '
-              '09:00Z, so the id breaks the tie');
+      expect(
+        index.events.map((e) => e.event.payload.title),
+        ['Retro', 'Standup'],
+        reason:
+            'ordered by (start, id) across documents — both start at '
+            '09:00Z, so the id breaks the tie',
+      );
       expect(
         {for (final e in index.events) e.event.payload.id: e.documentLocator},
         {'Standup': locatorA, 'Retro': locatorB},
-        reason: 'D9 §5 gives the workspace view the full index; the locator is '
+        reason:
+            'D9 §5 gives the workspace view the full index; the locator is '
             'what lets a row open the right document',
       );
     });
@@ -201,90 +226,121 @@ void main() {
         annotationsFor: (_) => store,
       );
 
-      final anchored =
-          index.events.where((e) => e.event.payload.id == 'anchored');
-      expect(anchored, hasLength(1),
-          reason: 'one folder store serving two open documents is claimed once');
+      final anchored = index.events.where(
+        (e) => e.event.payload.id == 'anchored',
+      );
+      expect(
+        anchored,
+        hasLength(1),
+        reason: 'one folder store serving two open documents is claimed once',
+      );
       expect(anchored.single.documentLocator, locatorA);
-      expect(anchored.single.sectionId, idTextA,
-          reason: 'a sidecar event opens the section it is anchored on — the '
-              '§5 open-section pattern');
+      expect(
+        anchored.single.sectionId,
+        idTextA,
+        reason:
+            'a sidecar event opens the section it is anchored on — the '
+            '§5 open-section pattern',
+      );
       expect(anchored.single.source, WebworkIndexSource.collaboration);
     });
 
-    test('WONEPRPC12-9: a recurring appointment appears ONCE, as its series',
-        () {
-      final document = WebworkDocument(rootId: idRootA)
-        ..attachSection(WebworkSection(
-          id: idRootA,
-          headline: 'Root',
-          type: WebworkSectionType.container,
-        ))
-        ..attachSection(WebworkSection(
-          id: idCalA,
-          headline: 'Calendar',
-          type: WebworkSectionType.calendar,
-          content: {
-            'appointments': [
-              {
-                'id': 'weekly',
-                'title': 'Weekly sync',
-                'start': '2026-07-22T09:00:00Z',
-                'end': '2026-07-22T10:00:00Z',
-                'recurrence': 'FREQ=WEEKLY;COUNT=4',
+    test(
+      'WONEPRPC12-9: a recurring appointment appears ONCE, as its series',
+      () {
+        final document = WebworkDocument(rootId: idRootA)
+          ..attachSection(
+            WebworkSection(
+              id: idRootA,
+              headline: 'Root',
+              type: WebworkSectionType.container,
+            ),
+          )
+          ..attachSection(
+            WebworkSection(
+              id: idCalA,
+              headline: 'Calendar',
+              type: WebworkSectionType.calendar,
+              content: {
+                'appointments': [
+                  {
+                    'id': 'weekly',
+                    'title': 'Weekly sync',
+                    'start': '2026-07-22T09:00:00Z',
+                    'end': '2026-07-22T10:00:00Z',
+                    'recurrence': 'FREQ=WEEKLY;COUNT=4',
+                  },
+                ],
               },
-            ],
-          },
-        ));
+            ),
+          );
 
-      final index =
-          WebworkBoardsOverview.build(documents: {locatorA: document});
-      expect(index.events, hasLength(1),
-          reason: 'expansion is a grid\'s business; a list that expanded would '
-              'be unbounded for a rule with no COUNT');
-    });
+        final index = WebworkBoardsOverview.build(
+          documents: {locatorA: document},
+        );
+        expect(
+          index.events,
+          hasLength(1),
+          reason:
+              'expansion is a grid\'s business; a list that expanded would '
+              'be unbounded for a rule with no COUNT',
+        );
+      },
+    );
   });
 
   group('WONEPRPC9 — boards and todos across the open set', () {
     test('WONEPRPC9-1: lists every open document\'s boards, not the active '
         'one\'s', () {
-      final index = WebworkBoardsOverview.build(documents: {
-        locatorA: documentA(),
-        locatorB: documentB(),
-      });
+      final index = WebworkBoardsOverview.build(
+        documents: {locatorA: documentA(), locatorB: documentB()},
+      );
 
-      expect(index.boards.map((b) => b.headline), ['Sprint board', 'Ops board'],
-          reason: 'ordered by (locator, headline) — /folder/a before /folder/b');
-      expect(index.boards.map((b) => b.documentLocator), [locatorA, locatorB],
-          reason: 'the locator is the whole point: without it the panel cannot '
-              'open the row it just drew');
+      expect(index.boards.map((b) => b.headline), [
+        'Sprint board',
+        'Ops board',
+      ], reason: 'ordered by (locator, headline) — /folder/a before /folder/b');
+      expect(
+        index.boards.map((b) => b.documentLocator),
+        [locatorA, locatorB],
+        reason:
+            'the locator is the whole point: without it the panel cannot '
+            'open the row it just drew',
+      );
       expect(index.boards.first.columnCount, 2);
     });
 
     test('WONEPRPC9-2: a board with no headline is listed under its id', () {
       final document = WebworkDocument(rootId: idRootA)
-        ..attachSection(WebworkSection(
-          id: idRootA,
-          headline: 'A',
-          type: WebworkSectionType.container,
-        ))
-        ..attachSection(WebworkSection(
-          id: idBoardA,
-          headline: '   ',
-          type: WebworkSectionType.kanban,
-        ));
+        ..attachSection(
+          WebworkSection(
+            id: idRootA,
+            headline: 'A',
+            type: WebworkSectionType.container,
+          ),
+        )
+        ..attachSection(
+          WebworkSection(
+            id: idBoardA,
+            headline: '   ',
+            type: WebworkSectionType.kanban,
+          ),
+        );
 
-      final index =
-          WebworkBoardsOverview.build(documents: {locatorA: document});
-      expect(index.boards.single.headline, idBoardA,
-          reason: 'a blank row is not a row a user can pick');
+      final index = WebworkBoardsOverview.build(
+        documents: {locatorA: document},
+      );
+      expect(
+        index.boards.single.headline,
+        idBoardA,
+        reason: 'a blank row is not a row a user can pick',
+      );
     });
 
     test('WONEPRPC9-3: section todos carry the document they live in', () {
-      final index = WebworkBoardsOverview.build(documents: {
-        locatorA: documentA(),
-        locatorB: documentB(),
-      });
+      final index = WebworkBoardsOverview.build(
+        documents: {locatorA: documentA(), locatorB: documentB()},
+      );
 
       final byId = {for (final t in index.todos) t.entry.payload.id: t};
       expect(byId.keys, containsAll(['a-1', 'a-2', 'b-1']));
@@ -313,17 +369,29 @@ void main() {
           annotationsFor: (_) => store,
         );
 
-        final anchored =
-            index.todos.where((t) => t.entry.payload.id == 'anchored-1').toList();
-        expect(anchored, hasLength(1),
-            reason: 'a folder store serving two open documents is walked once');
-        expect(anchored.single.documentLocator, locatorA,
-            reason: 'attribution is by containment — the anchored section is '
-                'in document A, whichever document brought the store in '
-                '(order: ${documents.keys.join(', ')})');
-        expect(anchored.single.sectionId, idTextA,
-            reason: 'an anchored todo opens the section it is *about*, which '
-                'is not a todo section');
+        final anchored = index.todos
+            .where((t) => t.entry.payload.id == 'anchored-1')
+            .toList();
+        expect(
+          anchored,
+          hasLength(1),
+          reason: 'a folder store serving two open documents is walked once',
+        );
+        expect(
+          anchored.single.documentLocator,
+          locatorA,
+          reason:
+              'attribution is by containment — the anchored section is '
+              'in document A, whichever document brought the store in '
+              '(order: ${documents.keys.join(', ')})',
+        );
+        expect(
+          anchored.single.sectionId,
+          idTextA,
+          reason:
+              'an anchored todo opens the section it is *about*, which '
+              'is not a todo section',
+        );
         expect(anchored.single.source, WebworkIndexSource.collaboration);
       }
     });
@@ -336,97 +404,117 @@ void main() {
         annotationsFor: (_) => store,
       );
 
-      expect(index.todos.map((t) => t.entry.payload.id), isNot(contains('anchored-2')),
-          reason: 'its only action — open that section — is the one thing it '
-              'cannot do');
-      expect(index.unreachableAnchoredTodos, 1,
-          reason: 'and dropping it in silence is the other failure');
+      expect(
+        index.todos.map((t) => t.entry.payload.id),
+        isNot(contains('anchored-2')),
+        reason:
+            'its only action — open that section — is the one thing it '
+            'cannot do',
+      );
+      expect(
+        index.unreachableAnchoredTodos,
+        1,
+        reason: 'and dropping it in silence is the other failure',
+      );
     });
 
-    test('WONEPRPC9-6: no store means no anchored half and no complaint',
-        () {
+    test('WONEPRPC9-6: no store means no anchored half and no complaint', () {
       final index = WebworkBoardsOverview.build(
         documents: {locatorA: documentA()},
       );
 
-      expect(index.todos.every((t) => t.source == WebworkIndexSource.section),
-          isTrue);
-      expect(index.unreachableAnchoredTodos, 0,
-          reason: 'a local-only workspace has no sidecar, which is not a '
-              'folder whose annotations are unreachable');
+      expect(
+        index.todos.every((t) => t.source == WebworkIndexSource.section),
+        isTrue,
+      );
+      expect(
+        index.unreachableAnchoredTodos,
+        0,
+        reason:
+            'a local-only workspace has no sidecar, which is not a '
+            'folder whose annotations are unreachable',
+      );
     });
 
-    test('WONEPRPC9-7: an empty open set is empty rather than a zero-row list',
-        () {
-      final index = WebworkBoardsOverview.build(documents: const {});
+    test(
+      'WONEPRPC9-7: an empty open set is empty rather than a zero-row list',
+      () {
+        final index = WebworkBoardsOverview.build(documents: const {});
 
-      expect(index.isEmpty, isTrue);
-      expect(index.boards, isEmpty);
-      expect(index.todos, isEmpty);
-    });
+        expect(index.isEmpty, isTrue);
+        expect(index.boards, isEmpty);
+        expect(index.todos, isEmpty);
+      },
+    );
 
     test('WONEPRPC9-8a: the §5.2 facet vocabulary filters the todo list', () {
-      final index = WebworkBoardsOverview.build(documents: {
-        locatorA: documentA(),
-        locatorB: documentB(),
-      });
+      final index = WebworkBoardsOverview.build(
+        documents: {locatorA: documentA(), locatorB: documentB()},
+      );
 
       expect(
         index
-            .todosMatching(const WebworkMatchCondition(
-              statuses: [TomTodoStatus.completed],
-            ))
+            .todosMatching(
+              webworkMatchCondition(statuses: [TomTodoStatus.completed]),
+            )
             .map((t) => t.entry.payload.id),
         ['a-2'],
       );
       expect(
         index
-            .todosMatching(const WebworkMatchCondition(
-              statuses: [TomTodoStatus.blocked],
-            ))
+            .todosMatching(
+              webworkMatchCondition(statuses: [TomTodoStatus.blocked]),
+            )
             .map((t) => t.entry.payload.id),
         ['b-1'],
         reason: 'the filter spans documents like the list it filters',
       );
       expect(
-        index.todosMatching(const WebworkMatchCondition()),
+        index.todosMatching(webworkMatchCondition()),
         same(index.todos),
-        reason: 'an empty condition is not a filter that accepts everything — '
+        reason:
+            'an empty condition is not a filter that accepts everything — '
             'it is the unfiltered list, so "no filter" and "some filter" are '
             'one code path',
       );
     });
 
-    test('WONEPRPC9-8b: the filter reads the §5.2 grammar, not the fields',
-        () {
+    test('WONEPRPC9-8b: the filter reads the §5.2 grammar, not the fields', () {
       // `due: this-week` is the case a hand-rolled filter gets subtly wrong,
       // because "this week" is a *lowering* against a reference day rather than
-      // a comparison. Evaluated through `WebworkMatchCondition.lower`, so there
+      // a comparison. Evaluated through `MatchCondition.lower`, so there
       // is one answer to it in the product.
       final document = WebworkDocument(rootId: idRootA)
-        ..attachSection(WebworkSection(
-          id: idRootA,
-          headline: 'A',
-          type: WebworkSectionType.container,
-          children: [const WebworkChild(ref: WebworkRef(sectionId: idTodosA))],
-        ))
-        ..attachSection(WebworkSection(
-          id: idTodosA,
-          headline: 'Tasks',
-          type: WebworkSectionType.todo,
-          content: {
-            'items': [
-              {'id': 'soon', 'title': 'Soon', 'due': '2026-07-03'},
-              {'id': 'later', 'title': 'Later', 'due': '2026-09-30'},
-              {'id': 'undated', 'title': 'Undated'},
+        ..attachSection(
+          WebworkSection(
+            id: idRootA,
+            headline: 'A',
+            type: WebworkSectionType.container,
+            children: [
+              const WebworkChild(ref: WebworkRef(sectionId: idTodosA)),
             ],
-          },
-        ));
+          ),
+        )
+        ..attachSection(
+          WebworkSection(
+            id: idTodosA,
+            headline: 'Tasks',
+            type: WebworkSectionType.todo,
+            content: {
+              'items': [
+                {'id': 'soon', 'title': 'Soon', 'due': '2026-07-03'},
+                {'id': 'later', 'title': 'Later', 'due': '2026-09-30'},
+                {'id': 'undated', 'title': 'Undated'},
+              ],
+            },
+          ),
+        );
 
-      final index =
-          WebworkBoardsOverview.build(documents: {locatorA: document});
+      final index = WebworkBoardsOverview.build(
+        documents: {locatorA: document},
+      );
       final thisWeek = index.todosMatching(
-        const WebworkMatchCondition(dueKeyword: WebworkDueKeyword.thisWeek),
+        webworkMatchCondition(dueKeyword: MatchDateKeyword.thisWeek),
         today: DateTime.utc(2026, 7, 1),
       );
 
@@ -434,72 +522,86 @@ void main() {
     });
 
     test('WONEPRPC9-8c: grouping by document preserves the list order', () {
-      final index = WebworkBoardsOverview.build(documents: {
-        locatorB: documentB(),
-        locatorA: documentA(),
-      });
+      final index = WebworkBoardsOverview.build(
+        documents: {locatorB: documentB(), locatorA: documentA()},
+      );
       final grouped = index.groupTodos(index.todos);
 
-      expect(grouped.keys, [locatorA, locatorB],
-          reason: 'groups appear in the order the sorted list reaches them, '
-              'not in the order the documents were opened');
+      expect(
+        grouped.keys,
+        [locatorA, locatorB],
+        reason:
+            'groups appear in the order the sorted list reaches them, '
+            'not in the order the documents were opened',
+      );
       expect(grouped[locatorA]!.map((t) => t.entry.payload.id), ['a-1', 'a-2']);
     });
 
-    test('WONEPRPC9-8d: a todo carries its section\'s effective categories',
-        () {
+    test('WONEPRPC9-8d: a todo carries its section\'s effective categories', () {
       // The §5.2 `category` facet is a *section* fact resolved along the
       // primary path (D2 §3), so a todo in a section under a categorized
       // parent is matched by the inherited name — which a lookup built from the
       // section's own verbatim list would miss.
       final document = WebworkDocument(rootId: idRootA)
-        ..attachSection(WebworkSection(
-          id: idRootA,
-          headline: 'A',
-          type: WebworkSectionType.container,
-          categories: ['project-alpha'],
-          children: [const WebworkChild(ref: WebworkRef(sectionId: idTodosA))],
-        ))
-        ..attachSection(WebworkSection(
-          id: idTodosA,
-          headline: 'Tasks',
-          type: WebworkSectionType.todo,
-          content: {
-            'items': [
-              {'id': 'x', 'title': 'Inherited'},
+        ..attachSection(
+          WebworkSection(
+            id: idRootA,
+            headline: 'A',
+            type: WebworkSectionType.container,
+            categories: ['project-alpha'],
+            children: [
+              const WebworkChild(ref: WebworkRef(sectionId: idTodosA)),
             ],
-          },
-        ));
+          ),
+        )
+        ..attachSection(
+          WebworkSection(
+            id: idTodosA,
+            headline: 'Tasks',
+            type: WebworkSectionType.todo,
+            content: {
+              'items': [
+                {'id': 'x', 'title': 'Inherited'},
+              ],
+            },
+          ),
+        );
 
-      final index =
-          WebworkBoardsOverview.build(documents: {locatorA: document});
+      final index = WebworkBoardsOverview.build(
+        documents: {locatorA: document},
+      );
       expect(index.todos.single.categories, contains('project-alpha'));
       expect(
         index
-            .todosMatching(
-                const WebworkMatchCondition(categories: ['project-alpha']))
+            .todosMatching(webworkMatchCondition(categories: ['project-alpha']))
             .map((t) => t.entry.payload.id),
         ['x'],
       );
     });
 
-    test('WONEPRPC9-8: the order is total, so the panel does not reshuffle',
-        () {
-      final first = WebworkBoardsOverview.build(documents: {
-        locatorB: documentB(),
-        locatorA: documentA(),
-      });
-      final second = WebworkBoardsOverview.build(documents: {
-        locatorA: documentA(),
-        locatorB: documentB(),
-      });
+    test(
+      'WONEPRPC9-8: the order is total, so the panel does not reshuffle',
+      () {
+        final first = WebworkBoardsOverview.build(
+          documents: {locatorB: documentB(), locatorA: documentA()},
+        );
+        final second = WebworkBoardsOverview.build(
+          documents: {locatorA: documentA(), locatorB: documentB()},
+        );
 
-      expect(first.boards, second.boards,
-          reason: 'iteration order of the open set is not display order; a '
+        expect(
+          first.boards,
+          second.boards,
+          reason:
+              'iteration order of the open set is not display order; a '
               'panel that reordered on every rebuild would move rows under '
-              'the pointer');
-      expect(first.todos.map((t) => t.entry.payload.id),
-          second.todos.map((t) => t.entry.payload.id));
-    });
+              'the pointer',
+        );
+        expect(
+          first.todos.map((t) => t.entry.payload.id),
+          second.todos.map((t) => t.entry.payload.id),
+        );
+      },
+    );
   });
 }

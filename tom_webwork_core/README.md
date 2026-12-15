@@ -690,9 +690,11 @@ collaboration store, reads included) — **S5**, the rule that every class named
 instance of the one `TomIndex` contract — found in `tom_query`, and taken
 directly or through a shared class that takes it, as `TomBacklinkIndex` does —
 and declares a `build` factory, and that the todo, event and backlink indexes
-are such instances — **S6**, the rule that a condition is read one way: only
-`WebworkMatchCondition.lower` builds a `TomPropertyQuery` or `TomQueryTerm` in a
-`tom_webwork_*` library, and none declares a predicate of its own —
+are such instances — **S6**, the rule that a condition is read one way: the grammar is
+`tom_query`'s `MatchGrammar`, Webwork states only its facets
+(`webworkMatchGrammar`), and no `tom_webwork_*` library builds a
+`TomPropertyQuery` or `TomQueryTerm`, declares a predicate, or declares a
+grammar or condition of its own —
 **TEST-ROOT**, the one seam about tests rather than about `lib/`: no
 test in any package derives a real directory by climbing a fixed number of
 levels (`Directory('..')`, a `join` with an upward segment, `.parent` off the
@@ -870,6 +872,16 @@ index contract: an entry is one edge, and `query` filters edges by their
 source section's type and categories.
 
 ## Boards and the todo status set (D8, D19)
+
+The D8 §5.2 `match:` grammar is `tom_query`'s `MatchGrammar`: it parses,
+validates, re-encodes in the §5.1 facet order and lowers to the evaluator.
+What is Webwork's is the facet table, `webworkMatchGrammar` in
+`model/board.dart` — `type` a section type, `category` hierarchical,
+`status` / `priority` a todo's, `due` a date facet whose `overdue` holds only
+on open items, `tag` onto the todo's `tags` — read as typed values through the
+`WebworkMatchFacets` extension and built with `webworkMatchCondition`. The
+board sort keys are `tom_query` `MatchSortKey`s (`WebworkBoardSortKeys`),
+their direction fixed by the key (§5.3). The section format did not change.
 
 The board grammar carries D19's two positions: `tag` as the last `match:`
 facet (an item facet over the todo's `tags`) and the `milestone: { target }`

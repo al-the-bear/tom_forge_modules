@@ -22,7 +22,10 @@ const _repeated = {
   'id': 'water',
   'title': 'Water the plants',
   'status': 'waiting-for-repeat',
-  'repeat': {'rule': 'weekly', 'weekdays': ['mon', 'thu']},
+  'repeat': {
+    'rule': 'weekly',
+    'weekdays': ['mon', 'thu'],
+  },
   'next_repeat': '2026-11-16T08:00Z',
   'repeat_count': 3,
 };
@@ -43,20 +46,25 @@ void main() {
     expect(written['status'], 'waiting-for-repeat');
     expect(written['next_repeat'], '2026-11-16T08:00Z');
     expect(written['repeat_count'], 3);
-    expect(_todoCodec.listFromContent(content).items.single.toMap(),
-        item.toMap());
+    expect(
+      _todoCodec.listFromContent(content).items.single.toMap(),
+      item.toMap(),
+    );
   });
 
   test('APPLOCK1-2: it is an open status — not done, and counted by '
       '`due: overdue`', () {
     expect(TomItem.fromMap(_repeated).isDone, isFalse);
-    final query = const WebworkMatchCondition(
-      dueKeyword: WebworkDueKeyword.overdue,
+    final query = webworkMatchCondition(
+      dueKeyword: MatchDateKeyword.overdue,
     ).lower(today: _today);
-    final statusTerm = query.terms
-        .singleWhere((t) => t.key == WebworkMatchCondition.keyStatus);
-    expect((statusTerm.predicate as TomAnyOf).values,
-        contains('waiting-for-repeat'));
+    final statusTerm = query.terms.singleWhere(
+      (t) => t.key == WebworkMatchKey.status,
+    );
+    expect(
+      (statusTerm.predicate as TomAnyOf).values,
+      contains('waiting-for-repeat'),
+    );
   });
 
   test('APPLOCK1-3: the board status facet reads it under its wire name', () {
@@ -82,11 +90,13 @@ void main() {
   test('APPLOCK1-4: a VTODO carries it as NEEDS-ACTION, which imports back '
       'as not-started', () {
     const codec = WebworkICalendarCodec();
-    final ics = codec.encode(todos: [
-      WebworkICalTodo(todo: TomItem.fromMap(_repeated)),
-    ]);
+    final ics = codec.encode(
+      todos: [WebworkICalTodo(todo: TomItem.fromMap(_repeated))],
+    );
     expect(ics, contains('STATUS:NEEDS-ACTION'));
-    expect(codec.decode(ics).todos.single.todo.status,
-        TomTodoStatus.notStarted);
+    expect(
+      codec.decode(ics).todos.single.todo.status,
+      TomTodoStatus.notStarted,
+    );
   });
 }

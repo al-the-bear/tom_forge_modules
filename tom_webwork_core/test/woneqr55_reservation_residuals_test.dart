@@ -376,9 +376,9 @@ void main() {
       final facts = WebworkIndexSections(() => [password, text]);
       expect(facts.answersFor(idLogin), isFalse);
       expect(facts.answersFor(idText), isTrue);
-      expect(facts.valueOf(idLogin, WebworkMatchCondition.keyType), isNull);
-      expect(facts.valueOf(idLogin, WebworkMatchCondition.keyCategory), isNull);
-      expect(facts.valueOf(idText, WebworkMatchCondition.keyType), 'text');
+      expect(facts.valueOf(idLogin, WebworkMatchKey.type), isNull);
+      expect(facts.valueOf(idLogin, WebworkMatchKey.category), isNull);
+      expect(facts.valueOf(idText, WebworkMatchKey.type), 'text');
 
       // Through the contract: the backlink index holds an edge out of each,
       // and a query reaches only the text section's.
@@ -388,15 +388,19 @@ void main() {
       final index = WebworkBacklinkIndex.build(documents: {'d': document});
       expect(index.entries.map((e) => e.ownerId).toSet(), {idText, idLogin});
       final byCategory = index.query(
-        WebworkMatchCondition.fromMap({
-          'category': ['finance'],
-        }).lower(today: t0),
+        webworkMatchGrammar
+            .parse({
+              'category': ['finance'],
+            })
+            .lower(today: t0),
       );
       expect([for (final e in byCategory) e.ownerId], [idText]);
       final byType = index.query(
-        WebworkMatchCondition.fromMap({
-          'type': ['password'],
-        }).lower(today: t0),
+        webworkMatchGrammar
+            .parse({
+              'type': ['password'],
+            })
+            .lower(today: t0),
       );
       expect(byType, isEmpty);
     });

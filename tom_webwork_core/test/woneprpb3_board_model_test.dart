@@ -73,10 +73,13 @@ void main() {
 
       final columns = encoded['columns'] as List;
       expect((columns[0] as Map).keys.toList(), ['name', 'match', 'sort']);
-      expect(
-        ((columns[0] as Map)['match'] as Map).keys.toList(),
-        ['type', 'category', 'status', 'priority', 'due'],
-      );
+      expect(((columns[0] as Map)['match'] as Map).keys.toList(), [
+        'type',
+        'category',
+        'status',
+        'priority',
+        'due',
+      ]);
       expect((columns[1] as Map).keys.toList(), ['name', 'manual', 'order']);
     });
 
@@ -306,10 +309,7 @@ void main() {
 
     test('hierarchical membership expands to descendants', () {
       const query = TomPropertyQuery([
-        TomQueryTerm(
-          'category',
-          TomAnyOf(['docs'], hierarchical: true),
-        ),
+        TomQueryTerm('category', TomAnyOf(['docs'], hierarchical: true)),
       ]);
       expect(query.matches((_) => {'docs/api'}), isTrue);
       expect(query.matches((_) => {'docs'}), isTrue);
@@ -318,9 +318,7 @@ void main() {
     });
 
     test('TomUnset matches only a null property', () {
-      const query = TomPropertyQuery([
-        TomQueryTerm('due', TomUnset()),
-      ]);
+      const query = TomPropertyQuery([TomQueryTerm('due', TomUnset())]);
       expect(query.matches((_) => null), isTrue);
       expect(query.matches((_) => DateTime.utc(2026, 1, 1)), isFalse);
     });
@@ -346,7 +344,7 @@ void main() {
 
   group('§5.2 lowering — derived, never persisted', () {
     test('overdue lowers to a past window AND the open-status set', () {
-      final condition = WebworkMatchCondition.fromMap({'due': 'overdue'});
+      final condition = webworkMatchGrammar.parse({'due': 'overdue'});
       final query = condition.lower(today: today);
 
       // The done group is excluded by a *positive* term over the open
@@ -355,12 +353,12 @@ void main() {
       expect(query.terms.map((t) => t.key).toSet(), {'due', 'status'});
 
       bool run(DateTime? due, TomTodoStatus status) => query.matches(
-            (k) => switch (k) {
-              'due' => due,
-              'status' => status.wire,
-              _ => null,
-            },
-          );
+        (k) => switch (k) {
+          'due' => due,
+          'status' => status.wire,
+          _ => null,
+        },
+      );
 
       expect(run(DateTime.utc(2026, 8, 4), TomTodoStatus.notStarted), isTrue);
       expect(run(DateTime.utc(2026, 8, 5), TomTodoStatus.notStarted), isFalse);
@@ -373,8 +371,9 @@ void main() {
     });
 
     test('today lowers to a single-day window', () {
-      final query =
-          WebworkMatchCondition.fromMap({'due': 'today'}).lower(today: today);
+      final query = webworkMatchGrammar
+          .parse({'due': 'today'})
+          .lower(today: today);
       bool run(DateTime d) => query.matches((k) => k == 'due' ? d : null);
       expect(run(DateTime.utc(2026, 8, 5)), isTrue);
       expect(run(DateTime.utc(2026, 8, 4)), isFalse);
@@ -382,7 +381,8 @@ void main() {
     });
 
     test('this-week is the ISO week, Monday-start', () {
-      final query = WebworkMatchCondition.fromMap({'due': 'this-week'})
+      final query = webworkMatchGrammar
+          .parse({'due': 'this-week'})
           .lower(today: today);
       bool run(DateTime d) => query.matches((k) => k == 'due' ? d : null);
       // 2026-08-05 is a Wednesday → Mon 2026-08-03 .. Sun 2026-08-09.
@@ -394,7 +394,8 @@ void main() {
     });
 
     test('this-month spans the whole calendar month', () {
-      final query = WebworkMatchCondition.fromMap({'due': 'this-month'})
+      final query = webworkMatchGrammar
+          .parse({'due': 'this-month'})
           .lower(today: today);
       bool run(DateTime d) => query.matches((k) => k == 'due' ? d : null);
       expect(run(DateTime.utc(2026, 8, 1)), isTrue);
@@ -404,8 +405,9 @@ void main() {
     });
 
     test('none matches only an unset due date', () {
-      final query =
-          WebworkMatchCondition.fromMap({'due': 'none'}).lower(today: today);
+      final query = webworkMatchGrammar
+          .parse({'due': 'none'})
+          .lower(today: today);
       expect(query.matches((_) => null), isTrue);
       expect(
         query.matches((k) => k == 'due' ? DateTime.utc(2026, 8, 5) : null),
@@ -414,7 +416,7 @@ void main() {
     });
 
     test('an explicit {from,to} window round-trips verbatim', () {
-      final condition = WebworkMatchCondition.fromMap({
+      final condition = webworkMatchGrammar.parse({
         'due': {'from': '2026-08-01', 'to': '2026-08-31'},
       });
       expect(condition.toMap(), {
@@ -433,18 +435,18 @@ void main() {
 
     test('an unknown due keyword is rejected', () {
       expect(
-        () => WebworkMatchCondition.fromMap({'due': 'next-week'}),
+        () => webworkMatchGrammar.parse({'due': 'next-week'}),
         throwsA(isA<FormatException>()),
       );
     });
 
     test('hasItemFacets distinguishes item columns from section columns', () {
       expect(
-        WebworkMatchCondition.fromMap({'type': 'todo'}).hasItemFacets,
+        webworkMatchGrammar.parse({'type': 'todo'}).hasItemFacets,
         isFalse,
       );
       expect(
-        WebworkMatchCondition.fromMap({'category': 'docs'}).hasItemFacets,
+        webworkMatchGrammar.parse({'category': 'docs'}).hasItemFacets,
         isFalse,
       );
       for (final facet in ['status', 'priority', 'due']) {
@@ -454,7 +456,7 @@ void main() {
           _ => 'today',
         };
         expect(
-          WebworkMatchCondition.fromMap({facet: value}).hasItemFacets,
+          webworkMatchGrammar.parse({facet: value}).hasItemFacets,
           isTrue,
           reason: '$facet is an item facet',
         );
@@ -519,17 +521,20 @@ void main() {
         tieBreak: (s) => [s],
         caseInsensitive: true,
       );
-      expect(sorter.sorted(['beta', 'Alpha', 'gamma']),
-          ['Alpha', 'beta', 'gamma']);
+      expect(sorter.sorted(['beta', 'Alpha', 'gamma']), [
+        'Alpha',
+        'beta',
+        'gamma',
+      ]);
     });
 
     test('the board sort keys carry their spec directions', () {
-      expect(WebworkBoardSortKey.headline.descending, isFalse);
-      expect(WebworkBoardSortKey.due.descending, isFalse);
+      expect(WebworkBoardSortKeys.headline.descending, isFalse);
+      expect(WebworkBoardSortKeys.due.descending, isFalse);
       // critical > high > medium > low, newest first.
-      expect(WebworkBoardSortKey.priority.descending, isTrue);
-      expect(WebworkBoardSortKey.created.descending, isTrue);
-      expect(WebworkBoardSortKey.modified.descending, isTrue);
+      expect(WebworkBoardSortKeys.priority.descending, isTrue);
+      expect(WebworkBoardSortKeys.created.descending, isTrue);
+      expect(WebworkBoardSortKeys.modified.descending, isTrue);
     });
   });
 
@@ -562,26 +567,28 @@ void main() {
       );
       todoCodec.storeListInSection(
         tasks,
-        WebworkTodoList(items: [
-          TomItem(
-            id: idItemA,
-            headline: 'Beta task',
-            status: TomTodoStatus.notStarted,
-            priority: TomTodoPriority.high,
-            due: DateTime.utc(2026, 8, 5),
-          ),
-          TomItem(
-            id: idItemB,
-            headline: 'Alpha task',
-            status: TomTodoStatus.inProgress,
-            priority: TomTodoPriority.critical,
-          ),
-          TomItem(
-            id: idItemC,
-            headline: 'Done task',
-            status: TomTodoStatus.completed,
-          ),
-        ]),
+        WebworkTodoList(
+          items: [
+            TomItem(
+              id: idItemA,
+              headline: 'Beta task',
+              status: TomTodoStatus.notStarted,
+              priority: TomTodoPriority.high,
+              due: DateTime.utc(2026, 8, 5),
+            ),
+            TomItem(
+              id: idItemB,
+              headline: 'Alpha task',
+              status: TomTodoStatus.inProgress,
+              priority: TomTodoPriority.critical,
+            ),
+            TomItem(
+              id: idItemC,
+              headline: 'Done task',
+              status: TomTodoStatus.completed,
+            ),
+          ],
+        ),
       );
       final notes = WebworkSection(
         id: idNotes,
@@ -597,13 +604,16 @@ void main() {
         created: DateTime.utc(2026, 8, 4),
         modified: DateTime.utc(2026, 8, 4),
       );
-      return WebworkDocument(rootId: idRoot, sections: {
-        idRoot: root,
-        idBoard: board,
-        idTasks: tasks,
-        idNotes: notes,
-        idOther: other,
-      });
+      return WebworkDocument(
+        rootId: idRoot,
+        sections: {
+          idRoot: root,
+          idBoard: board,
+          idTasks: tasks,
+          idNotes: notes,
+          idOther: other,
+        },
+      );
     }
 
     WebworkBoardProjection project(Map<String, Object?> content) {
@@ -620,21 +630,23 @@ void main() {
       );
     }
 
-    test('a section column yields section cards and excludes the board itself',
-        () {
-      final projection = project({
-        'columns': [
-          {
-            'name': 'All',
-            'match': {'type': 'text'},
-          },
-        ],
-      });
-      final cards = projection.columns.single.cards;
-      expect(cards.map((c) => c.sectionId), [idNotes, idOther]);
-      expect(cards.every((c) => c.kind == WebworkCardKind.section), isTrue);
-      expect(cards.map((c) => c.title), ['Notes', 'Archive']);
-    });
+    test(
+      'a section column yields section cards and excludes the board itself',
+      () {
+        final projection = project({
+          'columns': [
+            {
+              'name': 'All',
+              'match': {'type': 'text'},
+            },
+          ],
+        });
+        final cards = projection.columns.single.cards;
+        expect(cards.map((c) => c.sectionId), [idNotes, idOther]);
+        expect(cards.every((c) => c.kind == WebworkCardKind.section), isTrue);
+        expect(cards.map((c) => c.title), ['Notes', 'Archive']);
+      },
+    );
 
     test('the board section never projects itself', () {
       final projection = project({
@@ -645,9 +657,7 @@ void main() {
             // said.
             'name': 'Everything',
             'match': {
-              'type': [
-                for (final t in WebworkSectionType.authorable) t.name,
-              ],
+              'type': [for (final t in WebworkSectionType.authorable) t.name],
             },
           },
         ],
@@ -708,20 +718,30 @@ void main() {
         'columns': [
           {
             'name': 'By headline',
-            'match': {'type': 'todo', 'status': ['not-started', 'in-progress']},
+            'match': {
+              'type': 'todo',
+              'status': ['not-started', 'in-progress'],
+            },
             'sort': 'headline',
           },
           {
             'name': 'By board default',
-            'match': {'type': 'todo', 'status': ['not-started', 'in-progress']},
+            'match': {
+              'type': 'todo',
+              'status': ['not-started', 'in-progress'],
+            },
           },
         ],
       });
-      expect(projection.columns[0].cards.map((c) => c.title),
-          ['Alpha task', 'Beta task']);
+      expect(projection.columns[0].cards.map((c) => c.title), [
+        'Alpha task',
+        'Beta task',
+      ]);
       // priority descending: critical (Alpha) before high (Beta).
-      expect(projection.columns[1].cards.map((c) => c.title),
-          ['Alpha task', 'Beta task']);
+      expect(projection.columns[1].cards.map((c) => c.title), [
+        'Alpha task',
+        'Beta task',
+      ]);
     });
 
     test('absent sort is source order', () {
@@ -729,12 +749,17 @@ void main() {
         'columns': [
           {
             'name': 'Source',
-            'match': {'type': 'todo', 'status': ['not-started', 'in-progress']},
+            'match': {
+              'type': 'todo',
+              'status': ['not-started', 'in-progress'],
+            },
           },
         ],
       });
-      expect(projection.columns.single.cards.map((c) => c.itemId),
-          [idItemA, idItemB]);
+      expect(projection.columns.single.cards.map((c) => c.itemId), [
+        idItemA,
+        idItemB,
+      ]);
     });
 
     test('a manual column projects its order verbatim', () {
@@ -775,7 +800,10 @@ void main() {
         'columns': [
           {
             'name': 'Open',
-            'match': {'type': 'todo', 'status': ['not-started', 'in-progress']},
+            'match': {
+              'type': 'todo',
+              'status': ['not-started', 'in-progress'],
+            },
           },
           {
             'name': 'Waiting',
@@ -816,7 +844,7 @@ void main() {
     WebworkBoardColumn column(Map<String, Object?> match) =>
         WebworkBoardColumn.condition(
           name: 'Target',
-          match: WebworkMatchCondition.fromMap(match),
+          match: webworkMatchGrammar.parse(match),
         );
 
     test('a single-valued status is applied as an edit', () {
@@ -912,7 +940,10 @@ void main() {
         today: today,
       );
       expect(
-        () => plan.applyTo(TomItem(id: idItemA, headline: 'A'), on: today),
+        () => plan.applyTo(
+          TomItem(id: idItemA, headline: 'A'),
+          on: today,
+        ),
         throwsA(isA<StateError>()),
       );
     });
@@ -967,75 +998,79 @@ void main() {
   });
 
   group('§8.1 board print projection', () {
-    test('one heading per column, card titles as a list, cards do not expand',
-        () {
-      final document = WebworkDocument(rootId: idRoot, sections: {});
-      final root = WebworkSection(
-        id: idRoot,
-        headline: 'Root',
-        type: WebworkSectionType.container,
-        children: [
-          WebworkChild(ref: WebworkRef(sectionId: idBoard)),
-          WebworkChild(ref: WebworkRef(sectionId: idTasks)),
-        ],
-      );
-      final board = WebworkSection(
-        id: idBoard,
-        headline: 'Board',
-        type: WebworkSectionType.kanban,
-      );
-      final tasks = WebworkSection(
-        id: idTasks,
-        headline: 'Tasks',
-        type: WebworkSectionType.todo,
-      );
-      todoCodec.storeListInSection(
-        tasks,
-        WebworkTodoList(items: [
-          TomItem(id: idItemA, headline: 'Open one'),
-          TomItem(
-            id: idItemB,
-            headline: 'Closed one',
-            status: TomTodoStatus.completed,
-          ),
-        ]),
-      );
-      document.attachSection(root);
-      document.attachSection(board);
-      document.attachSection(tasks);
-
-      boardCodec.storeBoardInSection(
-        board,
-        boardCodec.boardFromContent({
-          'columns': [
-            {
-              'name': 'Open',
-              'match': {'type': 'todo', 'status': 'not-started'},
-            },
-            {
-              'name': 'Done',
-              'match': {'type': 'todo', 'status': 'completed'},
-            },
+    test(
+      'one heading per column, card titles as a list, cards do not expand',
+      () {
+        final document = WebworkDocument(rootId: idRoot, sections: {});
+        final root = WebworkSection(
+          id: idRoot,
+          headline: 'Root',
+          type: WebworkSectionType.container,
+          children: [
+            WebworkChild(ref: WebworkRef(sectionId: idBoard)),
+            WebworkChild(ref: WebworkRef(sectionId: idTasks)),
           ],
-        }),
-      );
+        );
+        final board = WebworkSection(
+          id: idBoard,
+          headline: 'Board',
+          type: WebworkSectionType.kanban,
+        );
+        final tasks = WebworkSection(
+          id: idTasks,
+          headline: 'Tasks',
+          type: WebworkSectionType.todo,
+        );
+        todoCodec.storeListInSection(
+          tasks,
+          WebworkTodoList(
+            items: [
+              TomItem(id: idItemA, headline: 'Open one'),
+              TomItem(
+                id: idItemB,
+                headline: 'Closed one',
+                status: TomTodoStatus.completed,
+              ),
+            ],
+          ),
+        );
+        document.attachSection(root);
+        document.attachSection(board);
+        document.attachSection(tasks);
 
-      final lines = WebworkBoardProjection.build(
-        document: document,
-        boardSection: board,
-        today: today,
-      ).plainTextLines();
+        boardCodec.storeBoardInSection(
+          board,
+          boardCodec.boardFromContent({
+            'columns': [
+              {
+                'name': 'Open',
+                'match': {'type': 'todo', 'status': 'not-started'},
+              },
+              {
+                'name': 'Done',
+                'match': {'type': 'todo', 'status': 'completed'},
+              },
+            ],
+          }),
+        );
 
-      // §7: "kanban → one heading per column with card lists". The column name
-      // is a *heading*, not a bare line — so the plain-text flavor is Markdown
-      // `##`, exactly as the §7 visitor renders it. Both come from the one
-      // projection, so they cannot disagree.
-      expect(lines, [
-        '## Open',
-        '- [ ] Open one',
-        '## Done',
-        '- [x] Closed one',
-      ]);
-    });
+        final lines = WebworkBoardProjection.build(
+          document: document,
+          boardSection: board,
+          today: today,
+        ).plainTextLines();
+
+        // §7: "kanban → one heading per column with card lists". The column name
+        // is a *heading*, not a bare line — so the plain-text flavor is Markdown
+        // `##`, exactly as the §7 visitor renders it. Both come from the one
+        // projection, so they cannot disagree.
+        expect(lines, [
+          '## Open',
+          '- [ ] Open one',
+          '## Done',
+          '- [x] Closed one',
+        ]);
+      },
+    );
   });
 }

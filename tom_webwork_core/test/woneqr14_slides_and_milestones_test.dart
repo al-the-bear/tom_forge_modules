@@ -200,7 +200,7 @@ void main() {
   group('D19 the tag facet and the milestone block', () {
     test('WONEQR14-8: tag is the last facet, collapses a single value, and '
         'makes an item-card column [1001]', () {
-      final condition = WebworkMatchCondition.fromMap({
+      final condition = webworkMatchGrammar.parse({
         'tag': 'beta',
         'status': 'in-progress',
         'type': 'todo',
@@ -209,13 +209,13 @@ void main() {
       expect(condition.toMap()['tag'], 'beta');
       expect(condition.hasItemFacets, isTrue);
       expect(
-        WebworkMatchCondition.fromMap({
+        webworkMatchGrammar.parse({
           'tag': ['a', 'b'],
         }).toMap()['tag'],
         ['a', 'b'],
       );
       expect(
-        () => WebworkMatchCondition.fromMap({'tags': 'x'}),
+        () => webworkMatchGrammar.parse({'tags': 'x'}),
         throwsFormatException,
       );
     });
@@ -267,7 +267,7 @@ void main() {
 
       final index = WebworkTodoIndex.build(sections: [todos]);
       final hits = index.query(
-        WebworkMatchCondition.fromMap({'tag': 'ga'}).lower(today: t0),
+        webworkMatchGrammar.parse({'tag': 'ga'}).lower(today: t0),
       );
       expect([for (final e in hits) e.id], unorderedEquals(['i2', 'i3']));
     });
@@ -276,7 +276,7 @@ void main() {
         'adds a tag [1001]', () {
       final column = WebworkBoardColumn.condition(
         name: 'Beta',
-        match: WebworkMatchCondition.fromMap({'tag': 'beta'}),
+        match: webworkMatchGrammar.parse({'tag': 'beta'}),
       );
       final section = WebworkSection(
         id: 'f0000000-0000-4000-8000-000000000012',

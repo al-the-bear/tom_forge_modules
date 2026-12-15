@@ -46,47 +46,61 @@ WebworkSection _section(
   WebworkSectionType type, {
   List<WebworkChild> children = const [],
   Map<String, Object?> content = const {},
-}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: type,
-      children: children,
-      content: content,
-    );
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: type,
+  children: children,
+  content: content,
+);
 
-WebworkSection _board(List<Map<String, Object?>> columns) =>
-    _section(_idBoard, 'Board', WebworkSectionType.kanban,
-        content: {'columns': columns});
+WebworkSection _board(List<Map<String, Object?>> columns) => _section(
+  _idBoard,
+  'Board',
+  WebworkSectionType.kanban,
+  content: {'columns': columns},
+);
 
 /// root → [todos, text → child, board]; plus an orphan the map holds and no
 /// slot reaches, and — when [external] is given — a transclusion of that
 /// document's `shared` section under the text section.
-WebworkDocument _document({
-  required WebworkSection board,
-  String? external,
-}) {
+WebworkDocument _document({required WebworkSection board, String? external}) {
   final document = WebworkDocument(rootId: _idRoot);
   for (final section in [
-    _section(_idRoot, 'Root', WebworkSectionType.container, children: const [
-      WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
-      WebworkChild(ref: WebworkRef(sectionId: _idText)),
-      WebworkChild(ref: WebworkRef(sectionId: _idBoard)),
-    ]),
-    _section(_idTodos, 'Tasks', WebworkSectionType.todo, content: const {
-      'items': [
-        {'id': 'open', 'title': 'Open item', 'status': 'not-started'},
-        {'id': 'ask', 'title': 'Ask the user', 'status': 'decision-needed'},
-        {'id': 'done', 'title': 'Done item', 'status': 'completed'},
+    _section(
+      _idRoot,
+      'Root',
+      WebworkSectionType.container,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
+        WebworkChild(ref: WebworkRef(sectionId: _idText)),
+        WebworkChild(ref: WebworkRef(sectionId: _idBoard)),
       ],
-    }),
-    _section(_idText, 'Chapter', WebworkSectionType.text, children: [
-      const WebworkChild(ref: WebworkRef(sectionId: _idChild)),
-      if (external != null)
-        WebworkChild(
-          ref: const WebworkRef.section(_idExtShared).toExternal(external),
-        ),
-    ]),
+    ),
+    _section(
+      _idTodos,
+      'Tasks',
+      WebworkSectionType.todo,
+      content: const {
+        'items': [
+          {'id': 'open', 'title': 'Open item', 'status': 'not-started'},
+          {'id': 'ask', 'title': 'Ask the user', 'status': 'decision-needed'},
+          {'id': 'done', 'title': 'Done item', 'status': 'completed'},
+        ],
+      },
+    ),
+    _section(
+      _idText,
+      'Chapter',
+      WebworkSectionType.text,
+      children: [
+        const WebworkChild(ref: WebworkRef(sectionId: _idChild)),
+        if (external != null)
+          WebworkChild(
+            ref: const WebworkRef.section(_idExtShared).toExternal(external),
+          ),
+      ],
+    ),
     _section(_idChild, 'Sub-chapter', WebworkSectionType.text),
     _section(_idOrphan, 'Orphan', WebworkSectionType.text),
     board,
@@ -101,16 +115,28 @@ WebworkDocument _document({
 WebworkDocument _externalDocument() {
   final document = WebworkDocument(rootId: _idExtRoot);
   for (final section in [
-    _section(_idExtRoot, 'Handbook', WebworkSectionType.container,
-        children: const [WebworkChild(ref: WebworkRef(sectionId: _idExtShared))]),
-    _section(_idExtShared, 'Shared chapter', WebworkSectionType.text,
-        children: const [WebworkChild(ref: WebworkRef(sectionId: _idExtNested))]),
-    _section(_idExtNested, 'Shared checklist', WebworkSectionType.todo,
-        content: const {
-          'items': [
-            {'id': 'ext', 'title': 'External item', 'status': 'blocked'},
-          ],
-        }),
+    _section(
+      _idExtRoot,
+      'Handbook',
+      WebworkSectionType.container,
+      children: const [WebworkChild(ref: WebworkRef(sectionId: _idExtShared))],
+    ),
+    _section(
+      _idExtShared,
+      'Shared chapter',
+      WebworkSectionType.text,
+      children: const [WebworkChild(ref: WebworkRef(sectionId: _idExtNested))],
+    ),
+    _section(
+      _idExtNested,
+      'Shared checklist',
+      WebworkSectionType.todo,
+      content: const {
+        'items': [
+          {'id': 'ext', 'title': 'External item', 'status': 'blocked'},
+        ],
+      },
+    ),
     _section(_idExtUnreached, 'Handbook appendix', WebworkSectionType.text),
   ]) {
     document.attachSection(section);
@@ -141,20 +167,27 @@ void main() {
         'completed',
         'cancelled',
       ]);
-      expect(TomTodoStatus.fromWire('decision-needed'),
-          TomTodoStatus.decisionNeeded);
+      expect(
+        TomTodoStatus.fromWire('decision-needed'),
+        TomTodoStatus.decisionNeeded,
+      );
     });
 
     test('WONEQR46-1b: the codec round-trips it, and it is an open status '
         '[1004]', () {
-      final item = TomItem.fromMap(
-          {'id': 'q', 'title': 'Which library?', 'status': 'decision-needed'});
+      final item = TomItem.fromMap({
+        'id': 'q',
+        'title': 'Which library?',
+        'status': 'decision-needed',
+      });
       expect(item.status, TomTodoStatus.decisionNeeded);
       expect(item.isDone, isFalse);
       expect(item.toMap()['status'], 'decision-needed');
 
       final list = WebworkTodoList(items: [item]);
-      final again = _todoCodec.listFromContent(_todoCodec.contentFromList(list));
+      final again = _todoCodec.listFromContent(
+        _todoCodec.contentFromList(list),
+      );
       expect(again.items.single.status, TomTodoStatus.decisionNeeded);
     });
 
@@ -189,13 +222,16 @@ void main() {
 
     test('WONEQR46-1d: overdue counts it as open — it is not in the done '
         'group [1004]', () {
-      final query = const WebworkMatchCondition(
-        dueKeyword: WebworkDueKeyword.overdue,
+      final query = webworkMatchCondition(
+        dueKeyword: MatchDateKeyword.overdue,
       ).lower(today: _today);
-      final statusTerm = query.terms.singleWhere((t) =>
-          t.key == WebworkMatchCondition.keyStatus);
-      expect((statusTerm.predicate as TomAnyOf).values,
-          contains('decision-needed'));
+      final statusTerm = query.terms.singleWhere(
+        (t) => t.key == WebworkMatchKey.status,
+      );
+      expect(
+        (statusTerm.predicate as TomAnyOf).values,
+        contains('decision-needed'),
+      );
     });
 
     test('WONEQR46-1e: a VTODO carries it as NEEDS-ACTION, which imports back '
@@ -205,18 +241,22 @@ void main() {
       // — the same one `blocked` takes. The exact level comes back only
       // through a connector's correspondence facet.
       const codec = WebworkICalendarCodec();
-      final ics = codec.encode(todos: [
-        WebworkICalTodo(
-          todo: TomItem(
-            id: 'q',
-            headline: 'Which library?',
-            status: TomTodoStatus.decisionNeeded,
+      final ics = codec.encode(
+        todos: [
+          WebworkICalTodo(
+            todo: TomItem(
+              id: 'q',
+              headline: 'Which library?',
+              status: TomTodoStatus.decisionNeeded,
+            ),
           ),
-        ),
-      ]);
+        ],
+      );
       expect(ics, contains('STATUS:NEEDS-ACTION'));
-      expect(codec.decode(ics).todos.single.todo.status,
-          TomTodoStatus.notStarted);
+      expect(
+        codec.decode(ics).todos.single.todo.status,
+        TomTodoStatus.notStarted,
+      );
     });
 
     test('WONEQR46-1f: a condition-directed drop onto a decision-needed column '
@@ -242,52 +282,74 @@ void main() {
 
   group('(3) §5.4 — an anchor in at most one manual column', () {
     Map<String, Object?> twoColumns(List<String> a, List<String> b) => {
-          'columns': [
-            {'name': 'A', 'manual': true, 'order': a},
-            {'name': 'B', 'manual': true, 'order': b},
-          ],
-        };
+      'columns': [
+        {'name': 'A', 'manual': true, 'order': a},
+        {'name': 'B', 'manual': true, 'order': b},
+      ],
+    };
 
     test('WONEQR46-3a: the codec refuses an anchor pinned in two columns '
         '[1004]', () {
       expect(
         () => _boardCodec.boardFromContent(
-            twoColumns(['#$_idText'], ['#$_idText'])),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            allOf(contains('"A"'), contains('"B"'), contains('§5.4')))),
+          twoColumns(['#$_idText'], ['#$_idText']),
+        ),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('"A"'), contains('"B"'), contains('§5.4')),
+          ),
+        ),
       );
     });
 
     test('WONEQR46-3b: …and one pinned twice in the same column [1004]', () {
       expect(
         () => _boardCodec.boardFromContent(
-            twoColumns(['#$_idText', '#$_idText'], [])),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', contains('twice'))),
+          twoColumns(['#$_idText', '#$_idText'], []),
+        ),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('twice'),
+          ),
+        ),
       );
     });
 
     test('WONEQR46-3c: an item anchor and its section anchor are different '
         'references, and may sit in different columns [1004]', () {
       final board = _boardCodec.boardFromContent(
-          twoColumns(['#$_idTodos'], ['#$_idTodos!open']));
+        twoColumns(['#$_idTodos'], ['#$_idTodos!open']),
+      );
       expect(board.columns[1].order.single.itemId, 'open');
     });
 
     test('WONEQR46-3d: the write refuses it too — a model mutated into a '
         'duplicate cannot be stored [1004]', () {
       final board = _boardCodec.boardFromContent(twoColumns(['#$_idText'], []));
-      board.columns[1].order
-          .add(const WebworkCardAnchor(sectionId: _idText));
-      expect(() => _boardCodec.contentFromBoard(board),
-          throwsA(isA<FormatException>()));
+      board.columns[1].order.add(const WebworkCardAnchor(sectionId: _idText));
+      expect(
+        () => _boardCodec.contentFromBoard(board),
+        throwsA(isA<FormatException>()),
+      );
     });
 
     test('WONEQR46-3e: pinning into B removes the anchor from A, in one body '
         'write — one undo entry that restores A [1004]', () async {
       final section = _board([
-        {'name': 'A', 'manual': true, 'order': ['#$_idText', '#$_idChild']},
-        {'name': 'B', 'manual': true, 'order': ['#$_idTodos']},
+        {
+          'name': 'A',
+          'manual': true,
+          'order': ['#$_idText', '#$_idChild'],
+        },
+        {
+          'name': 'B',
+          'manual': true,
+          'order': ['#$_idTodos'],
+        },
       ]);
       final document = _document(board: section);
       final history = WebworkUndoStack(document);
@@ -298,16 +360,22 @@ void main() {
 
       final after = _boardCodec.boardFromSection(section);
       expect(after.columns[0].order.map((a) => a.sectionId), [_idChild]);
-      expect(after.columns[1].order.map((a) => a.sectionId),
-          [_idText, _idTodos]);
-      expect(after.manualColumnOf(const WebworkCardAnchor(sectionId: _idText)),
-          1);
+      expect(after.columns[1].order.map((a) => a.sectionId), [
+        _idText,
+        _idTodos,
+      ]);
+      expect(
+        after.manualColumnOf(const WebworkCardAnchor(sectionId: _idText)),
+        1,
+      );
       expect(history.undoCount, 1);
 
       await history.undo();
       final restored = _boardCodec.boardFromSection(section);
-      expect(restored.columns[0].order.map((a) => a.sectionId),
-          [_idText, _idChild]);
+      expect(restored.columns[0].order.map((a) => a.sectionId), [
+        _idText,
+        _idChild,
+      ]);
       expect(restored.columns[1].order.map((a) => a.sectionId), [_idTodos]);
     });
 
@@ -315,7 +383,11 @@ void main() {
         'and a condition column refuses a pin [1004]', () {
       final board = _boardCodec.boardFromContent({
         'columns': [
-          {'name': 'A', 'manual': true, 'order': ['#$_idText', '#$_idChild']},
+          {
+            'name': 'A',
+            'manual': true,
+            'order': ['#$_idText', '#$_idChild'],
+          },
           {
             'name': 'Open',
             'match': {'type': 'todo'},
@@ -323,8 +395,10 @@ void main() {
         ],
       });
       board.pin(const WebworkCardAnchor(sectionId: _idText), column: 0);
-      expect(board.columns[0].order.map((a) => a.sectionId),
-          [_idChild, _idText]);
+      expect(board.columns[0].order.map((a) => a.sectionId), [
+        _idChild,
+        _idText,
+      ]);
       expect(
         () => board.pin(const WebworkCardAnchor(sectionId: _idText), column: 1),
         throwsArgumentError,
@@ -335,23 +409,45 @@ void main() {
   group('(4) §5.2 — no nested conditions', () {
     for (final (facet, value) in [
       ('category', {'not': 'draft'}),
-      ('category', {'any': ['a', 'b']}),
+      (
+        'category',
+        {
+          'any': ['a', 'b'],
+        },
+      ),
       ('tag', {'not': 'release'}),
-      ('tag', ['release', {'any': ['x']}]),
-      ('category', [['nested']]),
+      (
+        'tag',
+        [
+          'release',
+          {
+            'any': ['x'],
+          },
+        ],
+      ),
+      (
+        'category',
+        [
+          ['nested'],
+        ],
+      ),
     ]) {
-      test('WONEQR46-4: $facet: $value is refused, not stringified [1004]',
-          () {
+      test('WONEQR46-4: $facet: $value is refused, not stringified [1004]', () {
         expect(
-          () => WebworkMatchCondition.fromMap({facet: value}),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              allOf(contains('"$facet"'), contains('nested condition')))),
+          () => webworkMatchGrammar.parse({facet: value}),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('"$facet"'), contains('nested condition')),
+            ),
+          ),
         );
       });
     }
 
     test('WONEQR46-4b: scalars and flat lists still read [1004]', () {
-      final condition = WebworkMatchCondition.fromMap({
+      final condition = webworkMatchGrammar.parse({
         'category': ['docs', 'ops'],
         'tag': 'release',
       });
@@ -368,7 +464,9 @@ void main() {
       ]);
       final document = _document(board: board);
       final scope = WebworkBoardProjection.scopeOf(
-          document: document, boardSection: board);
+        document: document,
+        boardSection: board,
+      );
       expect(scope.keys, [_idRoot, _idTodos, _idText, _idChild]);
 
       final projection = WebworkBoardProjection.build(
@@ -376,8 +474,12 @@ void main() {
         boardSection: board,
         today: _today,
       );
-      expect(projection.columns.single.cards.map((c) => c.sectionId),
-          [_idRoot, _idTodos, _idText, _idChild]);
+      expect(projection.columns.single.cards.map((c) => c.sectionId), [
+        _idRoot,
+        _idTodos,
+        _idText,
+        _idChild,
+      ]);
     });
 
     test('WONEQR46-5b: a transcluded external section and its subtree are in '
@@ -422,7 +524,9 @@ void main() {
       ]);
       final document = _document(board: board, external: 'handbook.webwork');
       final scope = WebworkBoardProjection.scopeOf(
-          document: document, boardSection: board);
+        document: document,
+        boardSection: board,
+      );
       expect(scope.keys, isNot(contains(_idExtShared)));
     });
 
@@ -445,8 +549,10 @@ void main() {
           'handbook.webwork': _externalDocument(),
         }),
       );
-      expect(projection.columns.single.cards.map((c) => c.kind),
-          [WebworkCardKind.item, WebworkCardKind.placeholder]);
+      expect(projection.columns.single.cards.map((c) => c.kind), [
+        WebworkCardKind.item,
+        WebworkCardKind.placeholder,
+      ]);
     });
 
     test('WONEQR46-5e: a reference cycle ends the walk rather than looping '
@@ -458,7 +564,9 @@ void main() {
         // The sub-chapter embeds the chapter that holds it.
         ..insertChild(_idChild, null, const WebworkRef(sectionId: _idText));
       final scope = WebworkBoardProjection.scopeOf(
-          document: document, boardSection: board);
+        document: document,
+        boardSection: board,
+      );
       expect(scope.keys, [_idRoot, _idTodos, _idText, _idChild]);
     });
   });
@@ -500,9 +608,12 @@ void main() {
       final board = _board([]);
       final document = _document(board: board);
       final index = WebworkTodoIndex.build(
-          sections: document.sections.values.toList());
-      expect(index.query(const WebworkMatchCondition().lower(today: _today)),
-          hasLength(3));
+        sections: document.sections.values.toList(),
+      );
+      expect(
+        index.query(webworkMatchCondition().lower(today: _today)),
+        hasLength(3),
+      );
     });
   });
 }

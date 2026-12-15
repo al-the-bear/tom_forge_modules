@@ -16,8 +16,9 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 /// or null for an empty body.
 Map<String, Object?>? webworkNewSectionContent(WebworkSectionType type) =>
     switch (type) {
-      WebworkSectionType.kanban =>
-        const WebworkBoardCodec().contentFromBoard(webworkDefaultBoard()),
+      WebworkSectionType.kanban => const WebworkBoardCodec().contentFromBoard(
+        webworkDefaultBoard(),
+      ),
       WebworkSectionType.container ||
       WebworkSectionType.text ||
       WebworkSectionType.spreadsheet ||
@@ -26,22 +27,23 @@ Map<String, Object?>? webworkNewSectionContent(WebworkSectionType type) =>
       WebworkSectionType.password ||
       WebworkSectionType.dataset ||
       WebworkSectionType.script ||
-      WebworkSectionType.unknown =>
-        null,
+      WebworkSectionType.unknown => null,
     };
 
 /// A new board's columns (D8 §6): *To do*, *In progress* and *Done*, one
 /// condition column per status a todo moves through, so every todo the board
 /// reaches that is not blocked, cancelled or waiting on a decision shows at
 /// once. They are ordinary columns, renamed and deleted like any other.
-WebworkBoard webworkDefaultBoard() => WebworkBoard(columns: [
-      for (final (name, status) in const [
-        ('To do', TomTodoStatus.notStarted),
-        ('In progress', TomTodoStatus.inProgress),
-        ('Done', TomTodoStatus.completed),
-      ])
-        WebworkBoardColumn.condition(
-          name: name,
-          match: WebworkMatchCondition.fromMap({'status': status.wire}),
-        ),
-    ]);
+WebworkBoard webworkDefaultBoard() => WebworkBoard(
+  columns: [
+    for (final (name, status) in const [
+      ('To do', TomTodoStatus.notStarted),
+      ('In progress', TomTodoStatus.inProgress),
+      ('Done', TomTodoStatus.completed),
+    ])
+      WebworkBoardColumn.condition(
+        name: name,
+        match: webworkMatchGrammar.parse({'status': status.wire}),
+      ),
+  ],
+);

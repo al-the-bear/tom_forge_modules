@@ -10,6 +10,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_query/tom_query.dart';
 
 // ── §7.3 condition editor ─────────────────────────────────────────────────
 
@@ -25,22 +26,21 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 /// A `due` window (`{from, to}`) authored in the body is shown and kept unless
 /// another `due` choice replaces it — the chips do not author windows, and an
 /// editor that silently dropped one would change what the column shows.
-Future<WebworkMatchCondition?> showWebworkBoardConditionEditor(
+Future<MatchCondition?> showWebworkBoardConditionEditor(
   BuildContext context, {
   required String column,
-  required WebworkMatchCondition initial,
+  required MatchCondition initial,
   Set<String> knownCategories = const {},
   Set<String> knownTags = const {},
-}) =>
-    showDialog<WebworkMatchCondition>(
-      context: context,
-      builder: (_) => _ConditionEditor(
-        column: column,
-        initial: initial,
-        knownCategories: knownCategories,
-        knownTags: knownTags,
-      ),
-    );
+}) => showDialog<MatchCondition>(
+  context: context,
+  builder: (_) => _ConditionEditor(
+    column: column,
+    initial: initial,
+    knownCategories: knownCategories,
+    knownTags: knownTags,
+  ),
+);
 
 class _ConditionEditor extends StatefulWidget {
   const _ConditionEditor({
@@ -51,7 +51,7 @@ class _ConditionEditor extends StatefulWidget {
   });
 
   final String column;
-  final WebworkMatchCondition initial;
+  final MatchCondition initial;
   final Set<String> knownCategories;
   final Set<String> knownTags;
 
@@ -69,7 +69,7 @@ final class _AnyDue extends _Due {
 }
 
 final class _KeywordDue extends _Due {
-  final WebworkDueKeyword keyword;
+  final MatchDateKeyword keyword;
   const _KeywordDue(this.keyword);
 }
 
@@ -80,14 +80,14 @@ final class _WindowDue extends _Due {
 class _ConditionEditorState extends State<_ConditionEditor> {
   late final List<WebworkSectionType> _types = List.of(widget.initial.types);
   late final List<String> _categories = List.of(widget.initial.categories);
-  late final List<TomTodoStatus> _statuses =
-      List.of(widget.initial.statuses);
-  late final List<TomTodoPriority> _priorities =
-      List.of(widget.initial.priorities);
+  late final List<TomTodoStatus> _statuses = List.of(widget.initial.statuses);
+  late final List<TomTodoPriority> _priorities = List.of(
+    widget.initial.priorities,
+  );
   late final List<String> _tags = List.of(widget.initial.tags);
   late _Due _due = switch (widget.initial) {
-    WebworkMatchCondition(dueKeyword: final keyword?) => _KeywordDue(keyword),
-    WebworkMatchCondition(dueFrom: null, dueTo: null) => const _AnyDue(),
+    MatchCondition(dueKeyword: final keyword?) => _KeywordDue(keyword),
+    MatchCondition(dueFrom: null, dueTo: null) => const _AnyDue(),
     _ => const _WindowDue(),
   };
 
@@ -101,28 +101,32 @@ class _ConditionEditorState extends State<_ConditionEditor> {
     super.dispose();
   }
 
-  WebworkMatchCondition get _condition => WebworkMatchCondition(
-        types: _types,
-        categories: _categories,
-        statuses: _statuses,
-        priorities: _priorities,
-        dueKeyword: switch (_due) {
-          _KeywordDue(:final keyword) => keyword,
-          _ => null,
-        },
-        dueFrom: _due is _WindowDue ? widget.initial.dueFrom : null,
-        dueTo: _due is _WindowDue ? widget.initial.dueTo : null,
-        tags: _tags,
-      );
+  MatchCondition get _condition => webworkMatchCondition(
+    types: _types,
+    categories: _categories,
+    statuses: _statuses,
+    priorities: _priorities,
+    dueKeyword: switch (_due) {
+      _KeywordDue(:final keyword) => keyword,
+      _ => null,
+    },
+    dueFrom: _due is _WindowDue ? widget.initial.dueFrom : null,
+    dueTo: _due is _WindowDue ? widget.initial.dueTo : null,
+    tags: _tags,
+  );
 
   /// [values] in a fixed order, so a toggle does not reorder what is stored.
   static List<T> _toggled<T>(List<T> values, T value, List<T> order) {
     final next = values.contains(value)
-        ? [for (final v in values) if (v != value) v]
+        ? [
+            for (final v in values)
+              if (v != value) v,
+          ]
         : [...values, value];
     final rank = {for (var i = 0; i < order.length; i++) order[i]: i};
-    return next..sort((a, b) => (rank[a] ?? order.length)
-        .compareTo(rank[b] ?? order.length));
+    return next..sort(
+      (a, b) => (rank[a] ?? order.length).compareTo(rank[b] ?? order.length),
+    );
   }
 
   void _addTyped(TextEditingController field, List<String> into) {
@@ -137,31 +141,33 @@ class _ConditionEditorState extends State<_ConditionEditor> {
     final theme = Theme.of(context);
     final condition = _condition;
 
-    Widget row(String label, List<Widget> chips, {Widget? trailing}) =>
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: theme.textTheme.labelLarge),
-              const SizedBox(height: 4),
-              Wrap(spacing: 6, runSpacing: 4, children: chips),
-              ?trailing,
-            ],
-          ),
-        );
+    Widget row(String label, List<Widget> chips, {Widget? trailing}) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: theme.textTheme.labelLarge),
+          const SizedBox(height: 4),
+          Wrap(spacing: 6, runSpacing: 4, children: chips),
+          ?trailing,
+        ],
+      ),
+    );
 
-    Widget field(String key, String hint, TextEditingController controller,
-            List<String> into) =>
-        SizedBox(
-          width: 260,
-          child: TextField(
-            key: Key(key),
-            controller: controller,
-            decoration: InputDecoration(isDense: true, hintText: hint),
-            onSubmitted: (_) => _addTyped(controller, into),
-          ),
-        );
+    Widget field(
+      String key,
+      String hint,
+      TextEditingController controller,
+      List<String> into,
+    ) => SizedBox(
+      width: 260,
+      child: TextField(
+        key: Key(key),
+        controller: controller,
+        decoration: InputDecoration(isDense: true, hintText: hint),
+        onSubmitted: (_) => _addTyped(controller, into),
+      ),
+    );
 
     final categoryChoices = {...widget.knownCategories, ..._categories}.toList()
       ..sort();
@@ -192,7 +198,10 @@ class _ConditionEditorState extends State<_ConditionEditor> {
                   selected: _types.contains(type),
                   onSelected: (_) => setState(() {
                     final next = _toggled(
-                        _types, type, WebworkSectionType.authorable);
+                      _types,
+                      type,
+                      WebworkSectionType.authorable,
+                    );
                     _types
                       ..clear()
                       ..addAll(next);
@@ -207,14 +216,19 @@ class _ConditionEditorState extends State<_ConditionEditor> {
                     key: Key('webwork-condition-category-$category'),
                     label: Text(category),
                     selected: _categories.contains(category),
-                    onSelected: (_) => setState(() => _categories.contains(
-                            category)
-                        ? _categories.remove(category)
-                        : _categories.add(category)),
+                    onSelected: (_) => setState(
+                      () => _categories.contains(category)
+                          ? _categories.remove(category)
+                          : _categories.add(category),
+                    ),
                   ),
               ],
-              trailing: field('webwork-condition-category-field',
-                  'Add a category', _categoryField, _categories),
+              trailing: field(
+                'webwork-condition-category-field',
+                'Add a category',
+                _categoryField,
+                _categories,
+              ),
             ),
             row('Status', [
               for (final status in TomTodoStatus.values)
@@ -223,8 +237,11 @@ class _ConditionEditorState extends State<_ConditionEditor> {
                   label: Text(status.wire),
                   selected: _statuses.contains(status),
                   onSelected: (_) => setState(() {
-                    final next =
-                        _toggled(_statuses, status, TomTodoStatus.values);
+                    final next = _toggled(
+                      _statuses,
+                      status,
+                      TomTodoStatus.values,
+                    );
                     _statuses
                       ..clear()
                       ..addAll(next);
@@ -239,7 +256,10 @@ class _ConditionEditorState extends State<_ConditionEditor> {
                   selected: _priorities.contains(priority),
                   onSelected: (_) => setState(() {
                     final next = _toggled(
-                        _priorities, priority, TomTodoPriority.values);
+                      _priorities,
+                      priority,
+                      TomTodoPriority.values,
+                    );
                     _priorities
                       ..clear()
                       ..addAll(next);
@@ -253,16 +273,18 @@ class _ConditionEditorState extends State<_ConditionEditor> {
                 selected: _due is _AnyDue,
                 onSelected: (_) => setState(() => _due = const _AnyDue()),
               ),
-              for (final keyword in WebworkDueKeyword.values)
+              for (final keyword in MatchDateKeyword.values)
                 ChoiceChip(
                   key: Key('webwork-condition-due-${keyword.wire}'),
                   label: Text(keyword.wire),
                   selected:
-                      _due is _KeywordDue && (_due as _KeywordDue).keyword == keyword,
+                      _due is _KeywordDue &&
+                      (_due as _KeywordDue).keyword == keyword,
                   onSelected: (_) =>
                       setState(() => _due = _KeywordDue(keyword)),
                 ),
-              if (widget.initial.dueFrom != null || widget.initial.dueTo != null)
+              if (widget.initial.dueFrom != null ||
+                  widget.initial.dueTo != null)
                 ChoiceChip(
                   key: const Key('webwork-condition-due-window'),
                   label: Text(_windowLabel(widget.initial)),
@@ -278,20 +300,27 @@ class _ConditionEditorState extends State<_ConditionEditor> {
                     key: Key('webwork-condition-tag-$tag'),
                     label: Text('#$tag'),
                     selected: _tags.contains(tag),
-                    onSelected: (_) => setState(() => _tags.contains(tag)
-                        ? _tags.remove(tag)
-                        : _tags.add(tag)),
+                    onSelected: (_) => setState(
+                      () => _tags.contains(tag)
+                          ? _tags.remove(tag)
+                          : _tags.add(tag),
+                    ),
                   ),
               ],
               trailing: field(
-                  'webwork-condition-tag-field', 'Add a tag', _tagField, _tags),
+                'webwork-condition-tag-field',
+                'Add a tag',
+                _tagField,
+                _tags,
+              ),
             ),
             if (condition.isEmpty)
               Text(
                 key: const Key('webwork-condition-empty'),
                 'With no choice made the column shows no cards.',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.error),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
               ),
           ],
         ),
@@ -310,7 +339,7 @@ class _ConditionEditorState extends State<_ConditionEditor> {
     );
   }
 
-  static String _windowLabel(WebworkMatchCondition condition) {
+  static String _windowLabel(MatchCondition condition) {
     final from = condition.dueFrom;
     final to = condition.dueTo;
     return [
@@ -337,15 +366,11 @@ Future<String?> showWebworkBoardPinPicker(
   required String column,
   required List<WebworkSection> sections,
   required String? Function(String sectionId) pinnedIn,
-}) =>
-    showDialog<String>(
-      context: context,
-      builder: (_) => _PinPicker(
-        column: column,
-        sections: sections,
-        pinnedIn: pinnedIn,
-      ),
-    );
+}) => showDialog<String>(
+  context: context,
+  builder: (_) =>
+      _PinPicker(column: column, sections: sections, pinnedIn: pinnedIn),
+);
 
 class _PinPicker extends StatefulWidget {
   const _PinPicker({
@@ -401,17 +426,23 @@ class _PinPickerState extends State<_PinPicker> {
             const SizedBox(height: 8),
             Expanded(
               child: matching.isEmpty
-                  ? const Center(child: Text('No section of this board matches.'))
+                  ? const Center(
+                      child: Text('No section of this board matches.'),
+                    )
                   : ListView(
                       children: [
                         for (final section in matching)
                           ListTile(
                             key: Key('webwork-board-pin-${section.id}'),
                             dense: true,
-                            title: Text(section.headline.isEmpty
-                                ? section.id
-                                : section.headline),
-                            subtitle: Text(switch (widget.pinnedIn(section.id)) {
+                            title: Text(
+                              section.headline.isEmpty
+                                  ? section.id
+                                  : section.headline,
+                            ),
+                            subtitle: Text(switch (widget.pinnedIn(
+                              section.id,
+                            )) {
                               null => section.typeName,
                               final where when where == widget.column =>
                                 '${section.typeName} · already here — moves '

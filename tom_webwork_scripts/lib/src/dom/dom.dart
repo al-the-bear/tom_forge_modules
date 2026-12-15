@@ -597,9 +597,9 @@ class WebworkDocumentHandle {
   }) {
     final keys = [
       for (final key in sort ?? const <String>[])
-        WebworkBoardSortKey.parse(key),
+        WebworkBoardSortKeys.parse(key),
     ];
-    final condition = WebworkMatchCondition.fromMap(match);
+    final condition = webworkMatchGrammar.parse(match);
     final query = condition.lower(today: today ?? DateTime.now().toUtc());
     final effective = const WebworkCategoryResolver().effectiveByPrimaryPath(
       _document,
@@ -631,22 +631,21 @@ class WebworkDocumentHandle {
 
   /// D8 §5.3 over sections: each key in turn, unset last, then UUID ascending.
   static int Function(WebworkSection, WebworkSection) _sectionOrder(
-    List<WebworkBoardSortKey> keys,
+    List<MatchSortKey> keys,
   ) {
     final sorters = [
       for (final key in keys)
-        TomPropertySorter<WebworkSection>(
+        key.sorter<WebworkSection>(
           value: (section) => switch (key) {
-            WebworkBoardSortKey.headline => section.headline,
+            WebworkBoardSortKeys.headline => section.headline,
             // Item facets: a section carries neither (§2.2).
-            WebworkBoardSortKey.due || WebworkBoardSortKey.priority => null,
-            WebworkBoardSortKey.created => section.created,
-            WebworkBoardSortKey.modified => section.modified,
+            WebworkBoardSortKeys.due || WebworkBoardSortKeys.priority => null,
+            WebworkBoardSortKeys.created => section.created,
+            WebworkBoardSortKeys.modified => section.modified,
+            _ => throw ArgumentError.value(key, 'key', 'is no board sort key'),
           },
           // Equal on this key means "ask the next one"; the UUID is last.
           tieBreak: (_) => const [],
-          descending: key.descending,
-          caseInsensitive: key == WebworkBoardSortKey.headline,
         ),
     ];
     return (a, b) {

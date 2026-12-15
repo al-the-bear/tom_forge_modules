@@ -52,10 +52,7 @@ enum WebworkIndexSource {
 /// them walks the document and a query asks once per entry.
 class WebworkIndexSections {
   /// The keys this answers, which are the D8 §5.2 section facets.
-  static const properties = {
-    WebworkMatchCondition.keyType,
-    WebworkMatchCondition.keyCategory,
-  };
+  static const properties = {WebworkMatchKey.type, WebworkMatchKey.category};
 
   final List<WebworkSection> Function() _sections;
   final Map<WebworkDocument, Map<String, Set<String>>> _categories =
@@ -84,7 +81,7 @@ class WebworkIndexSections {
     if (section == null || webworkWithholdsPasswordContent(section)) {
       return null;
     }
-    if (key == WebworkMatchCondition.keyType) return section.typeName;
+    if (key == WebworkMatchKey.type) return section.typeName;
     final document = section.document;
     // A section no document holds is its own root: §3.1's mode rules applied
     // to an empty inheritance, exactly what an orphan resolves to inside a

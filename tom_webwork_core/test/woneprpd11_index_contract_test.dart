@@ -40,49 +40,49 @@ WebworkDocument document() {
     (idText, WebworkSectionType.text, <String>['project-beta']),
   ]) {
     doc.createSection(
-        id: id,
-        headline: id,
-        type: type,
-        parentId: idRoot,
-        categories: categories);
+      id: id,
+      headline: id,
+      type: type,
+      parentId: idRoot,
+      categories: categories,
+    );
   }
   const WebworkTodoCodec().storeListInSection(
     doc.sections[idTodos]!,
-    WebworkTodoList(items: [
-      TomItem(
-        id: 'one',
-        headline: 'Write the report',
-        status: TomTodoStatus.inProgress,
-        priority: TomTodoPriority.high,
-        due: DateTime.utc(2026, 9, 20),
-        tags: const ['release'],
-        // The workspace-schema fields the index also answers (wonetesta5).
-        blockedBy: const ['two'],
-        blockedUntil: const ['tom_webwork_core >= 1.0.0'],
-        notes: 'Ask first.',
-        author: 'alexis',
-        completedBy: 'ada',
-        created: DateTime.utc(2026, 9, 1),
-        updated: DateTime.utc(2026, 9, 2),
-        completedDate: DateTime.utc(2026, 9, 3),
-      ),
-      TomItem(id: 'two', headline: 'Book the room'),
-      TomItem(
-          id: 'three', headline: 'Done', status: TomTodoStatus.completed),
-    ]),
+    WebworkTodoList(
+      items: [
+        TomItem(
+          id: 'one',
+          headline: 'Write the report',
+          status: TomTodoStatus.inProgress,
+          priority: TomTodoPriority.high,
+          due: DateTime.utc(2026, 9, 20),
+          tags: const ['release'],
+          // The workspace-schema fields the index also answers (wonetesta5).
+          blockedBy: const ['two'],
+          blockedUntil: const ['tom_webwork_core >= 1.0.0'],
+          notes: 'Ask first.',
+          author: 'alexis',
+          completedBy: 'ada',
+          created: DateTime.utc(2026, 9, 1),
+          updated: DateTime.utc(2026, 9, 2),
+          completedDate: DateTime.utc(2026, 9, 3),
+        ),
+        TomItem(id: 'two', headline: 'Book the room'),
+        TomItem(id: 'three', headline: 'Done', status: TomTodoStatus.completed),
+      ],
+    ),
   );
-  const WebworkCalendarCodec().storeAppointmentsInSection(
-    doc.sections[idCalendar]!,
-    [
-      CalendarAppointment(
-        id: 'standup',
-        title: 'Standup',
-        start: DateTime.utc(2026, 10, 1, 9),
-        end: DateTime.utc(2026, 10, 1, 10),
-        location: 'Room 2',
-      ),
-    ],
-  );
+  const WebworkCalendarCodec()
+      .storeAppointmentsInSection(doc.sections[idCalendar]!, [
+        CalendarAppointment(
+          id: 'standup',
+          title: 'Standup',
+          start: DateTime.utc(2026, 10, 1, 9),
+          end: DateTime.utc(2026, 10, 1, 10),
+          location: 'Room 2',
+        ),
+      ]);
   return doc;
 }
 
@@ -97,22 +97,25 @@ void main() {
     store = InMemoryAnnotationStore(const WebworkAnnotationScope('/folder'));
     await store.load();
     await store.addTodo(
-        idText,
-        WebworkAnnotatedTodo(
-          todo: TomItem(
-              id: 'note',
-              headline: 'Fix the wording',
-              priority: TomTodoPriority.high),
-          envelope: WebworkAnnotationEnvelope(created: today, author: 'ada'),
-        ));
+      idText,
+      WebworkAnnotatedTodo(
+        todo: TomItem(
+          id: 'note',
+          headline: 'Fix the wording',
+          priority: TomTodoPriority.high,
+        ),
+        envelope: WebworkAnnotationEnvelope(created: today, author: 'ada'),
+      ),
+    );
     await store.addAppointment(
-        idText,
-        CalendarAppointment(
-          id: 'review',
-          title: 'Review',
-          start: DateTime.utc(2026, 10, 2, 9),
-          end: DateTime.utc(2026, 10, 2, 10),
-        ));
+      idText,
+      CalendarAppointment(
+        id: 'review',
+        title: 'Review',
+        start: DateTime.utc(2026, 10, 2, 9),
+        end: DateTime.utc(2026, 10, 2, 10),
+      ),
+    );
     final sections = doc.sections.values.toList();
     todos = WebworkTodoIndex.build(sections: sections, annotations: store);
     events = WebworkEventIndex.build(sections: sections, annotations: store);
@@ -124,20 +127,22 @@ void main() {
       expect(events, isA<TomIndex<CalendarAppointment>>());
     });
 
-    test('WONEPRPD11-2: a consumer written against the contract reads both',
-        () {
-      // The reason the seam exists: this function knows nothing about todos
-      // or appointments.
-      List<String> idsIn<T>(TomIndex<T> index, String sectionId) => [
-            for (final entry in index.entries)
-              if (entry.ownerId == sectionId) entry.id,
-          ];
+    test(
+      'WONEPRPD11-2: a consumer written against the contract reads both',
+      () {
+        // The reason the seam exists: this function knows nothing about todos
+        // or appointments.
+        List<String> idsIn<T>(TomIndex<T> index, String sectionId) => [
+          for (final entry in index.entries)
+            if (entry.ownerId == sectionId) entry.id,
+        ];
 
-      expect(idsIn(todos, idTodos), ['one', 'two', 'three']);
-      expect(idsIn(todos, idText), ['note']);
-      expect(idsIn(events, idCalendar), ['standup']);
-      expect(idsIn(events, idText), ['review']);
-    });
+        expect(idsIn(todos, idTodos), ['one', 'two', 'three']);
+        expect(idsIn(todos, idText), ['note']);
+        expect(idsIn(events, idCalendar), ['standup']);
+        expect(idsIn(events, idText), ['review']);
+      },
+    );
 
     test('WONEPRPD11-3: an entry carries its payload, its id and where it '
         'came from', () {
@@ -161,9 +166,11 @@ void main() {
       expect(todos.valueOf(one, 'due'), DateTime.utc(2026, 9, 20));
       expect(todos.valueOf(one, 'tags'), ['release']);
       expect(todos.valueOf(one, 'type'), 'todo');
-      expect(todos.valueOf(one, 'category'),
-          containsAll(['project-alpha', 'docs']),
-          reason: 'the EFFECTIVE categories, inherited ones included');
+      expect(
+        todos.valueOf(one, 'category'),
+        containsAll(['project-alpha', 'docs']),
+        reason: 'the EFFECTIVE categories, inherited ones included',
+      );
     });
 
     test('WONEPRPD11-5: an anchored entry takes its facets from the section '
@@ -184,19 +191,25 @@ void main() {
       final standup = events.entries.first;
       expect(events.valueOf(standup, 'location'), 'Room 2');
       expect(events.valueOf(standup, 'status'), isNull);
-      expect(events.properties, isNot(contains('status')),
-          reason: 'an appointment has none');
+      expect(
+        events.properties,
+        isNot(contains('status')),
+        reason: 'an appointment has none',
+      );
     });
 
     test('WONEPRPD11-7: every key an instance lists is one it answers', () {
       for (final key in todos.properties) {
-        final answered = todos.entries.any((e) => todos.valueOf(e, key) != null);
+        final answered = todos.entries.any(
+          (e) => todos.valueOf(e, key) != null,
+        );
         if (['description', 'estimate', 'dependencies'].contains(key)) continue;
         expect(answered, isTrue, reason: 'todo key $key');
       }
       for (final key in events.properties) {
-        final answered =
-            events.entries.any((e) => events.valueOf(e, key) != null);
+        final answered = events.entries.any(
+          (e) => events.valueOf(e, key) != null,
+        );
         if (['description', 'recurrence'].contains(key)) continue;
         expect(answered, isTrue, reason: 'event key $key');
       }
@@ -204,53 +217,94 @@ void main() {
   });
 
   group('query', () {
-    List<String> ids<T>(List<TomIndexEntry<T>> entries) =>
-        [for (final e in entries) e.id];
+    List<String> ids<T>(List<TomIndexEntry<T>> entries) => [
+      for (final e in entries) e.id,
+    ];
 
     test('WONEPRPD11-8: it takes the D8 §5.2 condition, as written', () {
-      final condition = WebworkMatchCondition.fromMap({'priority': 'high'});
+      final condition = webworkMatchGrammar.parse({'priority': 'high'});
       expect(ids(todos.query(condition.lower(today: today))), ['one', 'note']);
     });
 
     test('WONEPRPD11-9: facets conjoin, and a relative due is anchored on '
         'the day given', () {
       expect(
-          ids(todos.query(WebworkMatchCondition.fromMap({'due': 'overdue'}).lower(today: today))),
-          ['one']);
+        ids(
+          todos.query(
+            webworkMatchGrammar.parse({'due': 'overdue'}).lower(today: today),
+          ),
+        ),
+        ['one'],
+      );
       expect(
-          ids(todos.query(WebworkMatchCondition.fromMap({'due': 'overdue'}).lower(today: DateTime.utc(2026, 9, 1)))),
-          isEmpty);
+        ids(
+          todos.query(
+            webworkMatchGrammar
+                .parse({'due': 'overdue'})
+                .lower(today: DateTime.utc(2026, 9, 1)),
+          ),
+        ),
+        isEmpty,
+      );
       expect(
-          ids(todos.query(WebworkMatchCondition.fromMap(
-                  {'type': 'text', 'priority': 'high'}).lower(today: today))),
-          ['note']);
+        ids(
+          todos.query(
+            webworkMatchGrammar
+                .parse({'type': 'text', 'priority': 'high'})
+                .lower(today: today),
+          ),
+        ),
+        ['note'],
+      );
     });
 
     test('WONEPRPD11-10: the empty condition matches everything, in entries '
         'order', () {
-      expect(ids(todos.query(const WebworkMatchCondition().lower(today: today))),
-          ids(todos.entries));
-      expect(ids(events.query(const WebworkMatchCondition().lower(today: today))),
-          ids(events.entries));
+      expect(
+        ids(todos.query(webworkMatchCondition().lower(today: today))),
+        ids(todos.entries),
+      );
+      expect(
+        ids(events.query(webworkMatchCondition().lower(today: today))),
+        ids(events.entries),
+      );
     });
 
     test('WONEPRPD11-11: the same grammar queries the events, by the facets '
         'they have', () {
       expect(
-          ids(events.query(WebworkMatchCondition.fromMap({'category': 'project-beta'}).lower(today: today))),
-          ['review']);
+        ids(
+          events.query(
+            webworkMatchGrammar
+                .parse({'category': 'project-beta'})
+                .lower(today: today),
+          ),
+        ),
+        ['review'],
+      );
       expect(
-          ids(events.query(WebworkMatchCondition.fromMap({'status': 'completed'}).lower(today: today))),
-          isEmpty,
-          reason: 'a facet the instance does not carry matches nothing, and '
-              'does not throw');
+        ids(
+          events.query(
+            webworkMatchGrammar
+                .parse({'status': 'completed'})
+                .lower(today: today),
+          ),
+        ),
+        isEmpty,
+        reason:
+            'a facet the instance does not carry matches nothing, and '
+            'does not throw',
+      );
     });
 
     test('WONEPRPD11-12: the board and the index agree about a todo\'s '
         'properties', () {
       final one = todos.entries.first;
       final lookup = WebworkBoardProjection.itemLookup(
-          doc.sections[idTodos]!, one.payload, const {'x'});
+        doc.sections[idTodos]!,
+        one.payload,
+        const {'x'},
+      );
       for (final key in ['status', 'priority', 'due']) {
         expect(lookup(key), todos.valueOf(one, key), reason: key);
       }
@@ -262,14 +316,23 @@ void main() {
 
     test('WONEPRPD11-13: the repository holds the contract\'s instances and '
         'no bespoke index', () {
-      expect(auditIndexContract(webworkRoot, resolveWorkspaceRoot(webworkRoot)).map((v) => v.message), isEmpty);
+      expect(
+        auditIndexContract(
+          webworkRoot,
+          resolveWorkspaceRoot(webworkRoot),
+        ).map((v) => v.message),
+        isEmpty,
+      );
     });
 
     Directory fixture(Map<String, String> files) {
       final dir = Directory(
-          p.join(tomWorkspaceZtmp().path, 'woneprpd11_${files.length}_'
-              '${files.keys.first.hashCode}'))
-        ..createSync(recursive: true);
+        p.join(
+          tomWorkspaceZtmp().path,
+          'woneprpd11_${files.length}_'
+          '${files.keys.first.hashCode}',
+        ),
+      )..createSync(recursive: true);
       addTearDown(() => dir.deleteSync(recursive: true));
       for (final entry in files.entries) {
         File(p.join(dir.path, entry.key))
@@ -279,37 +342,43 @@ void main() {
       return dir;
     }
 
-    const contract = 'abstract interface class TomIndex<T> {}\n'
+    const contract =
+        'abstract interface class TomIndex<T> {}\n'
         'mixin TomIndexQuery<T> implements TomIndex<T> {}\n';
-    const good = 'class WebworkTodoIndex with TomIndexQuery<int> {\n'
+    const good =
+        'class WebworkTodoIndex with TomIndexQuery<int> {\n'
         '  factory WebworkTodoIndex.build() => throw 0;\n}\n'
         'class WebworkEventIndex with TomIndexQuery<int> {\n'
         '  factory WebworkEventIndex.build() => throw 0;\n}\n'
         'class WebworkBacklinkIndex with TomIndexQuery<int> {\n'
         '  factory WebworkBacklinkIndex.build() => throw 0;\n}\n';
 
-    test('WONEPRPD11-14: a further index class that is not an instance fails',
-        () {
-      final root = fixture({
-        'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
-        'tom_ai/basics/tom_query/lib/src/index.dart': contract,
-        'tom_webwork_core/lib/src/model/indexes.dart': good,
-        'tom_webwork_core/lib/src/model/milestone_index.dart':
-            'class WebworkMilestoneIndex {\n  List<int> get entries => [];\n}\n',
-      });
+    test(
+      'WONEPRPD11-14: a further index class that is not an instance fails',
+      () {
+        final root = fixture({
+          'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
+          'tom_ai/basics/tom_query/lib/src/index.dart': contract,
+          'tom_webwork_core/lib/src/model/indexes.dart': good,
+          'tom_webwork_core/lib/src/model/milestone_index.dart':
+              'class WebworkMilestoneIndex {\n  List<int> get entries => [];\n}\n',
+        });
 
-      final found = auditIndexContract(root.path, root.path);
-      expect(found.single.seam, 'S5');
-      expect(found.single.message, contains('WebworkMilestoneIndex'));
-      expect(found.single.message, contains('TomIndex'));
-    });
+        final found = auditIndexContract(root.path, root.path);
+        expect(found.single.seam, 'S5');
+        expect(found.single.message, contains('WebworkMilestoneIndex'));
+        expect(found.single.message, contains('TomIndex'));
+      },
+    );
 
     test('WONEPRPD11-15: an instance with no `build` fails', () {
       final root = fixture({
         'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
         'tom_ai/basics/tom_query/lib/src/index.dart': contract,
         'tom_webwork_core/lib/src/model/indexes.dart': good.replaceFirst(
-            '  factory WebworkEventIndex.build() => throw 0;\n', ''),
+          '  factory WebworkEventIndex.build() => throw 0;\n',
+          '',
+        ),
       });
 
       final found = auditIndexContract(root.path, root.path);
@@ -323,17 +392,22 @@ void main() {
         'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
         'tom_webwork_core/lib/src/model/other.dart': 'class Thing {}\n',
       });
-      expect(auditIndexContract(none.path, none.path).map((v) => v.message).join(),
-          contains('no TomIndex contract'));
+      expect(
+        auditIndexContract(none.path, none.path).map((v) => v.message).join(),
+        contains('no TomIndex contract'),
+      );
 
       final one = fixture({
         'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
         'tom_ai/basics/tom_query/lib/src/index.dart': contract,
         'tom_webwork_core/lib/src/model/indexes.dart':
             'class WebworkTodoIndex with TomIndexQuery<int> {\n'
-                '  factory WebworkTodoIndex.build() => throw 0;\n}\n',
+            '  factory WebworkTodoIndex.build() => throw 0;\n}\n',
       });
-      final missing = auditIndexContract(one.path, one.path).map((v) => v.message);
+      final missing = auditIndexContract(
+        one.path,
+        one.path,
+      ).map((v) => v.message);
       expect(missing, hasLength(2));
       expect(missing.join(), contains('WebworkEventIndex'));
       expect(missing.join(), contains('WebworkBacklinkIndex'));

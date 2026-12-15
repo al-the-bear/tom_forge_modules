@@ -93,10 +93,11 @@ class WebworkWorkspaceTodo {
   /// Whether [condition] accepts this todo, evaluated through the **D8 §5.2
   /// grammar itself** (seam S6) rather than by reading fields here. A second
   /// evaluator is a second set of answers about `due: this-week`.
-  bool matches(WebworkMatchCondition condition, {required DateTime today}) =>
-      condition.lower(today: today).matches(
-            WebworkBoardProjection.itemLookup(section, entry.payload, categories),
-          );
+  bool matches(MatchCondition condition, {required DateTime today}) => condition
+      .lower(today: today)
+      .matches(
+        WebworkBoardProjection.itemLookup(section, entry.payload, categories),
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -109,7 +110,8 @@ class WebworkWorkspaceTodo {
   int get hashCode => Object.hash(documentLocator, entry);
 
   @override
-  String toString() => 'WebworkWorkspaceTodo($documentLocator ${entry.payload.id})';
+  String toString() =>
+      'WebworkWorkspaceTodo($documentLocator ${entry.payload.id})';
 }
 
 /// One calendar event in the open set, with the document it opens from.
@@ -193,7 +195,7 @@ class WebworkBoardsOverview {
   /// An empty condition accepts everything, which is what makes "no filter" the
   /// same code path as "some filter" instead of a branch that can disagree.
   List<WebworkWorkspaceTodo> todosMatching(
-    WebworkMatchCondition condition, {
+    MatchCondition condition, {
     DateTime? today,
   }) {
     if (condition.isEmpty) return todos;
@@ -208,7 +210,8 @@ class WebworkBoardsOverview {
   /// [todos] grouped by document, in [todos] order — D8 §9.2's "grouped by
   /// document".
   Map<String, List<WebworkWorkspaceTodo>> groupTodos(
-      Iterable<WebworkWorkspaceTodo> of) {
+    Iterable<WebworkWorkspaceTodo> of,
+  ) {
     final grouped = <String, List<WebworkWorkspaceTodo>>{};
     for (final todo in of) {
       grouped.putIfAbsent(todo.documentLocator, () => []).add(todo);
@@ -266,13 +269,16 @@ class WebworkBoardsOverview {
       final locator = document.key;
       for (final section in document.value.sections.values) {
         if (section.type == WebworkSectionType.kanban) {
-          boards.add(WebworkBoardListing(
-            documentLocator: locator,
-            sectionId: section.id,
-            headline:
-                section.headline.trim().isEmpty ? section.id : section.headline,
-            columnCount: _boardCodec.boardFromSection(section).columns.length,
-          ));
+          boards.add(
+            WebworkBoardListing(
+              documentLocator: locator,
+              sectionId: section.id,
+              headline: section.headline.trim().isEmpty
+                  ? section.id
+                  : section.headline,
+              columnCount: _boardCodec.boardFromSection(section).columns.length,
+            ),
+          );
         }
       }
 
@@ -281,7 +287,8 @@ class WebworkBoardsOverview {
       // back from the one place D8 §3.3 assigns them to; what is left here is
       // attribution — deciding which document a row opens from — which a
       // document-scoped index cannot answer and does not try to.
-      final index = todoIndexFor?.call(locator) ??
+      final index =
+          todoIndexFor?.call(locator) ??
           WebworkTodoIndex.build(
             sections: document.value.sections.values.toList(),
             annotations: annotationsFor?.call(locator),
@@ -291,7 +298,8 @@ class WebworkBoardsOverview {
       // section editor, and by the same code. The whole section list, because
       // the index keeps the calendars itself (woneprpc64): a filter repeated
       // at every call site is a filter one call site will omit.
-      final eventIndex = eventIndexFor?.call(locator) ??
+      final eventIndex =
+          eventIndexFor?.call(locator) ??
           WebworkEventIndex.build(
             sections: document.value.sections.values.toList(),
             annotations: annotationsFor?.call(locator),
@@ -299,7 +307,8 @@ class WebworkBoardsOverview {
       for (final event in eventIndex.entries) {
         if (sectionOwner[event.ownerId] != locator) continue;
         events.add(
-            WebworkWorkspaceEvent(documentLocator: locator, event: event));
+          WebworkWorkspaceEvent(documentLocator: locator, event: event),
+        );
       }
 
       for (final todo in index.entries) {
@@ -309,12 +318,14 @@ class WebworkBoardsOverview {
         // section lives in exactly one document, so each anchored todo is
         // claimed once however many of its folder's documents are open.
         if (sectionOwner[todo.ownerId] != locator) continue;
-        todos.add(WebworkWorkspaceTodo(
-          documentLocator: locator,
-          entry: todo,
-          section: sectionById[todo.ownerId]!,
-          categories: categoriesById[todo.ownerId]!,
-        ));
+        todos.add(
+          WebworkWorkspaceTodo(
+            documentLocator: locator,
+            entry: todo,
+            section: sectionById[todo.ownerId]!,
+            categories: categoriesById[todo.ownerId]!,
+          ),
+        );
       }
     }
 
@@ -342,12 +353,13 @@ class WebworkBoardsOverview {
       final byDocument = a.documentLocator.compareTo(b.documentLocator);
       if (byDocument != 0) return byDocument;
       final bySection = a.sectionId.compareTo(b.sectionId);
-      return bySection != 0 ? bySection : a.entry.payload.id.compareTo(b.entry.payload.id);
+      return bySection != 0
+          ? bySection
+          : a.entry.payload.id.compareTo(b.entry.payload.id);
     });
 
     events.sort((a, b) {
-      final byStart =
-          a.event.payload.start.compareTo(b.event.payload.start);
+      final byStart = a.event.payload.start.compareTo(b.event.payload.start);
       return byStart != 0
           ? byStart
           : a.event.payload.id.compareTo(b.event.payload.id);

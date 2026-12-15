@@ -17,54 +17,22 @@ import 'todo_index.dart';
 
 // ── §5.3 sort keys ────────────────────────────────────────────────────────
 
-/// Board sort keys (D8 §5.3). Absent = source order.
+/// Board sort keys (D8 §5.3), as `tom_query` sort keys. Absent = source order.
 ///
 /// Direction is a **property of the key**, not a user choice: the spec fixes
 /// "critical > high > medium > low" and "newest first", so a `descending`
 /// flag on the body would be a second way to say something the key already
 /// says — and a way to say it wrongly.
-enum WebworkBoardSortKey {
-  headline,
-  due,
-  priority,
-  created,
-  modified;
+abstract final class WebworkBoardSortKeys {
+  static const headline = MatchSortKey('headline', caseInsensitive: true);
+  static const due = MatchSortKey('due');
+  static const priority = MatchSortKey('priority', descending: true);
+  static const created = MatchSortKey('created', descending: true);
+  static const modified = MatchSortKey('modified', descending: true);
 
-  /// Whether this key sorts high-to-low (§5.3).
-  bool get descending => switch (this) {
-        WebworkBoardSortKey.headline => false,
-        WebworkBoardSortKey.due => false,
-        WebworkBoardSortKey.priority => true,
-        WebworkBoardSortKey.created => true,
-        WebworkBoardSortKey.modified => true,
-      };
+  static const values = [headline, due, priority, created, modified];
 
-  static WebworkBoardSortKey parse(String value) =>
-      values.firstWhere(
-        (v) => v.name == value,
-        orElse: () => throw FormatException('Unknown board sort key: "$value"'),
-      );
-}
-
-// ── §5.2 `due` keywords ───────────────────────────────────────────────────
-
-/// The relative `due` windows of the grammar (D8 §5.2).
-enum WebworkDueKeyword {
-  overdue('overdue'),
-  today('today'),
-  thisWeek('this-week'),
-  thisMonth('this-month'),
-  none('none');
-
-  const WebworkDueKeyword(this.wire);
-
-  final String wire;
-
-  static WebworkDueKeyword parse(String value) =>
-      values.firstWhere(
-        (v) => v.wire == value,
-        orElse: () => throw FormatException('Unknown due keyword: "$value"'),
-      );
+  static MatchSortKey parse(String name) => MatchSortKey.parse(name, values);
 }
 
 // ── §5.4 anchor references ────────────────────────────────────────────────
@@ -97,8 +65,10 @@ class WebworkCardAnchor {
     }
     final body = reference.substring(1);
     if (body.isEmpty) {
-      throw FormatException('Board anchor has an empty section id: '
-          '"$reference"');
+      throw FormatException(
+        'Board anchor has an empty section id: '
+        '"$reference"',
+      );
     }
     final bang = body.indexOf('!');
     if (bang < 0) return WebworkCardAnchor(sectionId: body);
@@ -125,268 +95,113 @@ class WebworkCardAnchor {
 
 // ── §5.2 `match:` conditions ──────────────────────────────────────────────
 
-/// One `match:` object — the verbatim facet set (D8 §5.2).
-///
-/// It stores the facets **as written** so §5.1 can re-encode them byte-for-byte,
-/// and lowers to a [TomPropertyQuery] for evaluation. The lowered form is
-/// derived, memo-free, and never persisted.
-class WebworkMatchCondition {
-  /// The property keys the lowered query uses. Public because the projection
-  /// builds lookups against them, and a lookup that guessed a key name would
-  /// fail silently (an unknown key reads as unset, which reads as "no match").
-  static const keyType = 'type';
-  static const keyCategory = 'category';
-  static const keyStatus = 'status';
-  static const keyPriority = 'priority';
-  static const keyDue = 'due';
+/// The facet names of the D8 §5.2 `match:` grammar, which are also the
+/// property keys the lowered query reads. Public because the projection builds
+/// lookups against them, and a lookup that guessed a key name would fail
+/// silently (an unknown key reads as unset, which reads as "no match").
+abstract final class WebworkMatchKey {
+  static const type = 'type';
+  static const category = 'category';
+  static const status = 'status';
+  static const priority = 'priority';
+  static const due = 'due';
 
   /// D19 §3.3's item facet: the todo items whose `tags` include a listed
-  /// value. It lowers onto the todo's own `tags` property, so the evaluator,
-  /// the todo index and the drop planner need no name of their own for it.
-  static const _keyTag = 'tag';
+  /// value. It lowers onto the todo's own `tags` property
+  /// ([webworkTodoTagsProperty]), so the evaluator, the todo index and the
+  /// drop planner need no name of their own for it.
+  static const tag = 'tag';
+}
 
-  /// §5.1 fixed facet order, with D19's `tag` last.
-  static const _facetOrder = [
-    keyType,
-    keyCategory,
-    keyStatus,
-    keyPriority,
-    keyDue,
-    _keyTag,
+/// The D8 §5.2 `match:` grammar: Webwork's facets over `tom_query`'s
+/// [MatchGrammar], which parses, validates, re-encodes and lowers them.
+///
+/// What is Webwork's is only this table: which facets there are, in the §5.1
+/// order with D19's `tag` last; that a `type` names a section type and a
+/// `status` / `priority` a todo's; that `category` matches below a path; that
+/// `status`, `priority`, `due` and `tag` filter a section's todo items (what
+/// makes a column an item-card column, §6.2); and that `due: overdue` holds
+/// only on items not in the done group — the open statuses, a todo group
+/// being no work.
+final MatchGrammar webworkMatchGrammar = MatchGrammar([
+  MatchValueFacet(
+    WebworkMatchKey.type,
+    check: (v) => WebworkSectionType.parse(v).name,
+  ),
+  const MatchValueFacet(WebworkMatchKey.category, hierarchical: true),
+  MatchValueFacet(
+    WebworkMatchKey.status,
+    item: true,
+    check: (v) => TomTodoStatus.fromWire(v).wire,
+  ),
+  MatchValueFacet(
+    WebworkMatchKey.priority,
+    item: true,
+    check: (v) => TomTodoPriority.fromWire(v).wire,
+  ),
+  MatchDateFacet(
+    WebworkMatchKey.due,
+    item: true,
+    overdueAlso: {
+      WebworkMatchKey.status: [
+        for (final s in TomTodoStatus.values)
+          if (s != TomTodoStatus.completed &&
+              s != TomTodoStatus.cancelled &&
+              s != TomTodoStatus.group)
+            s.wire,
+      ],
+    },
+  ),
+  const MatchValueFacet(
+    WebworkMatchKey.tag,
+    property: webworkTodoTagsProperty,
+    item: true,
+  ),
+], label: 'board match');
+
+/// A `match:` condition built from typed values rather than read from YAML.
+MatchCondition webworkMatchCondition({
+  List<WebworkSectionType> types = const [],
+  List<String> categories = const [],
+  List<TomTodoStatus> statuses = const [],
+  List<TomTodoPriority> priorities = const [],
+  MatchDateKeyword? dueKeyword,
+  DateTime? dueFrom,
+  DateTime? dueTo,
+  List<String> tags = const [],
+}) => webworkMatchGrammar.condition(
+  values: {
+    WebworkMatchKey.type: [for (final t in types) t.name],
+    WebworkMatchKey.category: categories,
+    WebworkMatchKey.status: [for (final s in statuses) s.wire],
+    WebworkMatchKey.priority: [for (final p in priorities) p.wire],
+    WebworkMatchKey.tag: tags,
+  },
+  dates: {
+    if (dueKeyword != null)
+      WebworkMatchKey.due: MatchDateValue.keyword(dueKeyword)
+    else if (dueFrom != null || dueTo != null)
+      WebworkMatchKey.due: MatchDateValue.window(from: dueFrom, to: dueTo),
+  },
+);
+
+/// The facets of a Webwork `match:` condition, typed.
+extension WebworkMatchFacets on MatchCondition {
+  List<WebworkSectionType> get types => [
+    for (final v in values(WebworkMatchKey.type)) WebworkSectionType.parse(v),
   ];
-
-  final List<WebworkSectionType> types;
-  final List<String> categories;
-  final List<TomTodoStatus> statuses;
-  final List<TomTodoPriority> priorities;
-
-  /// The keyword form of `due`. Mutually exclusive with [dueFrom]/[dueTo].
-  final WebworkDueKeyword? dueKeyword;
-  final DateTime? dueFrom;
-  final DateTime? dueTo;
-
-  /// D19's `tag` facet: any of these in the item's `tags`.
-  final List<String> tags;
-
-  const WebworkMatchCondition({
-    this.types = const [],
-    this.categories = const [],
-    this.statuses = const [],
-    this.priorities = const [],
-    this.dueKeyword,
-    this.dueFrom,
-    this.dueTo,
-    this.tags = const [],
-  });
-
-  /// Whether this condition names an item facet, which is what makes a column
-  /// an **item-card** column (§6.2).
-  bool get hasItemFacets =>
-      statuses.isNotEmpty ||
-      priorities.isNotEmpty ||
-      dueKeyword != null ||
-      dueFrom != null ||
-      dueTo != null ||
-      tags.isNotEmpty;
-
-  bool get isEmpty =>
-      types.isEmpty &&
-      categories.isEmpty &&
-      !hasItemFacets;
-
-  /// The canonical mapping, facets in §5.1 order.
-  ///
-  /// A single-element facet re-emits as a scalar so `{type: todo}` does not
-  /// grow into `{type: [todo]}` across a load/save cycle.
-  Map<String, Object?> toMap() {
-    final map = <String, Object?>{};
-    if (types.isNotEmpty) {
-      map[keyType] = _collapse(types.map((t) => t.name).toList());
-    }
-    if (categories.isNotEmpty) {
-      map[keyCategory] = _collapse(categories);
-    }
-    if (statuses.isNotEmpty) {
-      map[keyStatus] = _collapse(statuses.map((s) => s.wire).toList());
-    }
-    if (priorities.isNotEmpty) {
-      map[keyPriority] = _collapse(priorities.map((p) => p.wire).toList());
-    }
-    if (dueKeyword != null) {
-      map[keyDue] = dueKeyword!.wire;
-    } else if (dueFrom != null || dueTo != null) {
-      map[keyDue] = {
-        if (dueFrom != null) 'from': TomItem.encodeDate(dueFrom!),
-        if (dueTo != null) 'to': TomItem.encodeDate(dueTo!),
-      };
-    }
-    if (tags.isNotEmpty) map[_keyTag] = _collapse(tags);
-    return map;
-  }
-
-  static Object _collapse(List<String> values) =>
-      values.length == 1 ? values.single : values;
-
-  static WebworkMatchCondition fromMap(Map<dynamic, dynamic> map) {
-    for (final key in map.keys) {
-      if (!_facetOrder.contains(key)) {
-        throw FormatException(
-          'Unknown board match facet: "$key". The facets are '
-          '${_facetOrder.join(", ")}.',
-        );
-      }
-    }
-
-    WebworkDueKeyword? dueKeyword;
-    DateTime? dueFrom;
-    DateTime? dueTo;
-    final due = map[keyDue];
-    if (due is String) {
-      dueKeyword = WebworkDueKeyword.parse(due);
-    } else if (due is Map) {
-      for (final key in due.keys) {
-        if (key != 'from' && key != 'to') {
-          throw FormatException('Unknown due window key: "$key"');
-        }
-      }
-      if (due['from'] != null) dueFrom = TomItem.decodeDate(due['from']!);
-      if (due['to'] != null) dueTo = TomItem.decodeDate(due['to']!);
-      if (dueFrom == null && dueTo == null) {
-        throw const FormatException(
-          'A due window must set at least one of "from" / "to"',
-        );
-      }
-    } else if (due != null) {
-      throw FormatException('due must be a keyword or a {from,to} object, '
-          'got: $due');
-    }
-
-    return WebworkMatchCondition(
-      types: _list(keyType, map[keyType]).map(WebworkSectionType.parse).toList(),
-      categories: _list(keyCategory, map[keyCategory]),
-      statuses: _list(keyStatus, map[keyStatus])
-          .map(TomTodoStatus.fromWire)
-          .toList(),
-      priorities: _list(keyPriority, map[keyPriority])
-          .map(TomTodoPriority.fromWire)
-          .toList(),
-      dueKeyword: dueKeyword,
-      dueFrom: dueFrom,
-      dueTo: dueTo,
-      tags: _list(_keyTag, map[_keyTag]),
-    );
-  }
-
-  /// A facet's value: one scalar, or a list of scalars (§5.2).
-  ///
-  /// Anything else is **refused**, never stringified. A mapping or a nested
-  /// list is the shape of a boolean operator (`{not: x}`, `{any: [...]}`),
-  /// which the grammar does not have; reading it as text made
-  /// `category: {not: draft}` a condition on a category literally named
-  /// `{not: draft}` — a column that silently matched nothing and survived a
-  /// save as if it meant something.
-  static List<String> _list(String facet, Object? value) {
-    if (value == null) return const [];
-    final values = value is List ? value : [value];
-    return [
-      for (final v in values)
-        if (v is Map || v is List)
-          throw FormatException(
-            'Board match facet "$facet" takes a value or a list of values; '
-            'a nested condition such as {not: …} or {any: […]} is not part of '
-            'the grammar (D8 §5.2): got $value',
-          )
-        else
-          v.toString(),
-    ];
-  }
-
-  /// Lowers this condition to the seam-S6 evaluator's terms.
-  ///
-  /// Derived and never persisted — [toMap] remains the stored form. Relative
-  /// `due` windows resolve against [today], which is why boards re-project on
-  /// render rather than materializing a window into the body.
-  TomPropertyQuery lower({required DateTime today}) {
-    final terms = <TomQueryTerm>[];
-
-    if (types.isNotEmpty) {
-      terms.add(TomQueryTerm(
-        keyType,
-        TomAnyOf(types.map((t) => t.name).toList()),
-      ));
-    }
-    if (categories.isNotEmpty) {
-      terms.add(TomQueryTerm(
-        keyCategory,
-        TomAnyOf(categories, hierarchical: true),
-      ));
-    }
-    if (statuses.isNotEmpty) {
-      terms.add(TomQueryTerm(
-        keyStatus,
-        TomAnyOf(statuses.map((s) => s.wire).toList()),
-      ));
-    }
-    if (priorities.isNotEmpty) {
-      terms.add(TomQueryTerm(
-        keyPriority,
-        TomAnyOf(priorities.map((p) => p.wire).toList()),
-      ));
-    }
-
-    if (tags.isNotEmpty) {
-      terms.add(TomQueryTerm(webworkTodoTagsProperty, TomAnyOf(tags)));
-    }
-
-    final day = DateTime.utc(today.year, today.month, today.day);
-    switch (dueKeyword) {
-      case null:
-        if (dueFrom != null || dueTo != null) {
-          terms.add(TomQueryTerm(
-            keyDue,
-            TomDateWindow(from: dueFrom, to: dueTo),
-          ));
-        }
-      case WebworkDueKeyword.none:
-        terms.add(const TomQueryTerm(keyDue, TomUnset()));
-      case WebworkDueKeyword.overdue:
-        terms.add(TomQueryTerm(
-          keyDue,
-          TomDateWindow(to: day.subtract(const Duration(days: 1))),
-        ));
-        // "…on items not in the done group" (§5.2). The grammar owns no
-        // negation and needs none: the open statuses are a closed set, so the
-        // exclusion is a positive term. A todo group is no work: never
-        // overdue itself.
-        terms.add(TomQueryTerm(
-          keyStatus,
-          TomAnyOf([
-            for (final s in TomTodoStatus.values)
-              if (!_isDone(s) && s != TomTodoStatus.group) s.wire,
-          ]),
-        ));
-      case WebworkDueKeyword.today:
-        terms.add(TomQueryTerm(keyDue, TomDateWindow(from: day, to: day)));
-      case WebworkDueKeyword.thisWeek:
-        // ISO weeks, Monday-start.
-        final monday = day.subtract(Duration(days: day.weekday - 1));
-        terms.add(TomQueryTerm(
-          keyDue,
-          TomDateWindow(from: monday, to: monday.add(const Duration(days: 6))),
-        ));
-      case WebworkDueKeyword.thisMonth:
-        final first = DateTime.utc(day.year, day.month, 1);
-        final last = DateTime.utc(day.year, day.month + 1, 1)
-            .subtract(const Duration(days: 1));
-        terms.add(TomQueryTerm(keyDue, TomDateWindow(from: first, to: last)));
-    }
-
-    return TomPropertyQuery(terms);
-  }
-
-  static bool _isDone(TomTodoStatus status) =>
-      status == TomTodoStatus.completed ||
-      status == TomTodoStatus.cancelled;
+  List<String> get categories => values(WebworkMatchKey.category);
+  List<TomTodoStatus> get statuses => [
+    for (final v in values(WebworkMatchKey.status)) TomTodoStatus.fromWire(v),
+  ];
+  List<TomTodoPriority> get priorities => [
+    for (final v in values(WebworkMatchKey.priority))
+      TomTodoPriority.fromWire(v),
+  ];
+  MatchDateKeyword? get dueKeyword => date(WebworkMatchKey.due)?.keyword;
+  DateTime? get dueFrom => date(WebworkMatchKey.due)?.from;
+  DateTime? get dueTo => date(WebworkMatchKey.due)?.to;
+  List<String> get tags => values(WebworkMatchKey.tag);
 }
 
 // ── §5.1 columns and board ────────────────────────────────────────────────
@@ -403,10 +218,10 @@ class WebworkBoardColumn {
   String name;
 
   /// Non-null exactly for condition columns.
-  WebworkMatchCondition? match;
+  MatchCondition? match;
 
   /// Per-column sort override. Meaningful only on condition columns.
-  WebworkBoardSortKey? sort;
+  MatchSortKey? sort;
 
   /// Anchor references, in display order. Populated only on manual columns.
   List<WebworkCardAnchor> order;
@@ -417,32 +232,31 @@ class WebworkBoardColumn {
 
   WebworkBoardColumn.condition({
     required this.name,
-    required WebworkMatchCondition this.match,
+    required MatchCondition this.match,
     this.sort,
-  })  : order = [],
-        milestone = null;
+  }) : order = [],
+       milestone = null;
 
   WebworkBoardColumn.manual({
     required this.name,
     List<WebworkCardAnchor>? order,
     this.milestone,
-  })  : match = null,
-        sort = null,
-        order = order ?? [];
+  }) : match = null,
+       sort = null,
+       order = order ?? [];
 
   bool get manual => match == null;
-
 
   /// The canonical mapping, keys in §5.1 order as D19 §3.1 extends it
   /// (`name, match, manual, milestone, sort, order`).
   Map<String, Object?> toMap() => {
-        'name': name,
-        if (match != null) 'match': match!.toMap(),
-        if (manual) 'manual': true,
-        if (milestone != null) 'milestone': milestone!.toMap(),
-        if (sort != null) 'sort': sort!.name,
-        if (manual) 'order': order.map((a) => a.encode()).toList(),
-      };
+    'name': name,
+    if (match != null) 'match': match!.toMap(),
+    if (manual) 'manual': true,
+    if (milestone != null) 'milestone': milestone!.toMap(),
+    if (sort != null) 'sort': sort!.name,
+    if (manual) 'order': order.map((a) => a.encode()).toList(),
+  };
 
   static const _keyOrder = [
     'name',
@@ -491,7 +305,8 @@ class WebworkBoardColumn {
       final rawMilestone = map['milestone'];
       if (rawMilestone != null && rawMilestone is! Map) {
         throw FormatException(
-            'Board column "$name": "milestone" must be a mapping');
+          'Board column "$name": "milestone" must be a mapping',
+        );
       }
       return WebworkBoardColumn.manual(
         name: name,
@@ -518,10 +333,10 @@ class WebworkBoardColumn {
     }
     return WebworkBoardColumn.condition(
       name: name,
-      match: WebworkMatchCondition.fromMap(rawMatch),
+      match: webworkMatchGrammar.parse(rawMatch),
       sort: map['sort'] == null
           ? null
-          : WebworkBoardSortKey.parse(map['sort'].toString()),
+          : WebworkBoardSortKeys.parse(map['sort'].toString()),
     );
   }
 }
@@ -536,22 +351,26 @@ class WebworkMilestone {
   final DateTime target;
 
   WebworkMilestone({required DateTime target})
-      : target = DateTime.utc(target.year, target.month, target.day);
+    : target = DateTime.utc(target.year, target.month, target.day);
 
   Map<String, Object?> toMap() => {'target': TomItem.encodeDate(target)};
 
-  static WebworkMilestone fromMap(Map<dynamic, dynamic> map,
-      {required String column}) {
+  static WebworkMilestone fromMap(
+    Map<dynamic, dynamic> map, {
+    required String column,
+  }) {
     for (final key in map.keys) {
       if (key != 'target') {
         throw FormatException(
-            'Board column "$column": unknown milestone key "$key"');
+          'Board column "$column": unknown milestone key "$key"',
+        );
       }
     }
     final target = map['target'];
     if (target == null) {
       throw FormatException(
-          'Board column "$column": a milestone requires a "target" date');
+        'Board column "$column": a milestone requires a "target" date',
+      );
     }
     return WebworkMilestone(target: TomItem.decodeDate(target));
   }
@@ -567,13 +386,13 @@ class WebworkMilestone {
 /// A kanban section body: an optional default sort plus the ordered columns.
 class WebworkBoard {
   /// Board-default sort key; a column's own `sort` overrides it.
-  WebworkBoardSortKey? sort;
+  MatchSortKey? sort;
 
   /// Column list order = display order, left to right.
   List<WebworkBoardColumn> columns;
 
   WebworkBoard({this.sort, List<WebworkBoardColumn>? columns})
-      : columns = columns ?? [];
+    : columns = columns ?? [];
 
   /// The index of the manual column [anchor] is pinned in, or null.
   ///
@@ -596,9 +415,12 @@ class WebworkBoard {
   void pin(WebworkCardAnchor anchor, {required int column, int? at}) {
     final target = columns[column];
     if (!target.manual) {
-      throw ArgumentError.value(column, 'column',
-          'Column "${target.name}" is a condition column; only a manual column '
-          'pins a card');
+      throw ArgumentError.value(
+        column,
+        'column',
+        'Column "${target.name}" is a condition column; only a manual column '
+            'pins a card',
+      );
     }
     var index = at ?? target.order.length;
     final existing = target.order.indexOf(anchor);
@@ -652,7 +474,7 @@ class WebworkBoardCodec {
     return WebworkBoard(
       sort: content['sort'] == null
           ? null
-          : WebworkBoardSortKey.parse(content['sort'].toString()),
+          : WebworkBoardSortKeys.parse(content['sort'].toString()),
       columns: [
         for (final column in (rawColumns as List? ?? const []))
           WebworkBoardColumn.fromMap(column as Map),

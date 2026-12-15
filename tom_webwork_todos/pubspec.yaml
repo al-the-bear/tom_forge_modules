@@ -12,6 +12,9 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # The `match:` condition grammar and the board sort keys.
+  tom_query:
+    path: ../../basics/tom_query
   # W3: the structural operations — extraction, inlining, references,
   # integration, templates, relocation, ingestion, sections in cells.
   tom_webwork_structure:

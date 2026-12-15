@@ -177,26 +177,26 @@ final class WebworkCollaborationTodoEdit extends WebworkTodoEdit {
 /// function, so `status` cannot mean the wire name in one and the enum in
 /// the other.
 Object? webworkTodoProperty(TomItem todo, String key) => switch (key) {
-      'id' => todo.id,
-      'title' => todo.headline,
-      'description' => todo.description,
-      WebworkMatchCondition.keyStatus => todo.status.wire,
-      WebworkMatchCondition.keyPriority => todo.priority?.wire,
-      WebworkMatchCondition.keyDue => todo.due,
-      'estimate' => todo.estimate,
-      webworkTodoTagsProperty => todo.tags,
-      'dependencies' => todo.dependencies,
-      // The workspace schema's fields (wonetesta5), by their schema names.
-      'blocked_by' => todo.blockedBy,
-      'blocked_until' => todo.blockedUntil,
-      'notes' => todo.notes,
-      'author' => todo.author,
-      'completed_by' => todo.completedBy,
-      'created' => todo.created,
-      'updated' => todo.updated,
-      'completed_date' => todo.completedDate,
-      _ => null,
-    };
+  'id' => todo.id,
+  'title' => todo.headline,
+  'description' => todo.description,
+  WebworkMatchKey.status => todo.status.wire,
+  WebworkMatchKey.priority => todo.priority?.wire,
+  WebworkMatchKey.due => todo.due,
+  'estimate' => todo.estimate,
+  webworkTodoTagsProperty => todo.tags,
+  'dependencies' => todo.dependencies,
+  // The workspace schema's fields (wonetesta5), by their schema names.
+  'blocked_by' => todo.blockedBy,
+  'blocked_until' => todo.blockedUntil,
+  'notes' => todo.notes,
+  'author' => todo.author,
+  'completed_by' => todo.completedBy,
+  'created' => todo.created,
+  'updated' => todo.updated,
+  'completed_date' => todo.completedDate,
+  _ => null,
+};
 
 class WebworkTodoIndex with TomIndexQuery<TomItem> {
   static const _codec = WebworkTodoCodec();
@@ -239,9 +239,9 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     'id',
     'title',
     'description',
-    WebworkMatchCondition.keyStatus,
-    WebworkMatchCondition.keyPriority,
-    WebworkMatchCondition.keyDue,
+    WebworkMatchKey.status,
+    WebworkMatchKey.priority,
+    WebworkMatchKey.due,
     'estimate',
     'tags',
     'dependencies',
@@ -258,9 +258,9 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
   @override
   Object? valueOf(TomIndexEntry<TomItem> entry, String key) =>
       !_sectionFacts.answersFor(entry.ownerId)
-          ? null
-          : webworkTodoProperty(entry.payload, key) ??
-              _sectionFacts.valueOf(entry.ownerId, key);
+      ? null
+      : webworkTodoProperty(entry.payload, key) ??
+            _sectionFacts.valueOf(entry.ownerId, key);
 
   /// Every aggregated todo: section items in body order, then anchored todos.
   ///
@@ -499,9 +499,11 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     TomTodoStatus status, {
     required DateTime on,
     String? by,
-  }) =>
-      apply(todoId, (draft) => draft.changeStatus(status, on: on, by: by),
-          label: 'Set status');
+  }) => apply(
+    todoId,
+    (draft) => draft.changeStatus(status, on: on, by: by),
+    label: 'Set status',
+  );
 
   TomIndexEntry<TomItem> _requireEntry(String todoId) {
     final entry = byId(todoId);

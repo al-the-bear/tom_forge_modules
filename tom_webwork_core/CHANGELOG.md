@@ -2,6 +2,12 @@
 
 ## 0.1.0
 
+- The D8 §5.2 `match:` grammar is `tom_query`'s `MatchGrammar` (webwork
+  04e_woneb1): `WebworkMatchCondition`, `WebworkDueKeyword` and
+  `WebworkBoardSortKey` are gone; core states Webwork's facets
+  (`webworkMatchGrammar`, `WebworkMatchKey`, the typed `WebworkMatchFacets`,
+  `webworkMatchCondition`) and sort keys (`WebworkBoardSortKeys`). The board
+  section's YAML is unchanged.
 - The structural operations moved to `tom_webwork_structure` (W3; webwork
   04d_woneb3): extraction, inlining, todo promotion, the annotations that
   follow them, section references, integration on save, template

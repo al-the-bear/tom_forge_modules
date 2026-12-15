@@ -39,28 +39,34 @@ void main() {
     final written = (content['items']! as List).single as Map;
     expect(written['status'], 'group');
     expect(written['comprised_of'], ['build', 'publish']);
-    expect(_todoCodec.listFromContent(content).items.single.toMap(),
-        item.toMap());
+    expect(
+      _todoCodec.listFromContent(content).items.single.toMap(),
+      item.toMap(),
+    );
   });
 
   test('TDMGROUPS2-2: a group is no open work — not done, and never '
       '`due: overdue`', () {
     expect(TomItem.fromMap(_group).isDone, isFalse);
-    final query = const WebworkMatchCondition(
-      dueKeyword: WebworkDueKeyword.overdue,
+    final query = webworkMatchCondition(
+      dueKeyword: MatchDateKeyword.overdue,
     ).lower(today: _today);
-    final statusTerm = query.terms
-        .singleWhere((t) => t.key == WebworkMatchCondition.keyStatus);
+    final statusTerm = query.terms.singleWhere(
+      (t) => t.key == WebworkMatchKey.status,
+    );
     final open = (statusTerm.predicate as TomAnyOf).values;
     expect(open, isNot(contains('group')));
-    expect(open, containsAll(['not-started', 'in-progress', 'waiting-for-repeat']));
+    expect(
+      open,
+      containsAll(['not-started', 'in-progress', 'waiting-for-repeat']),
+    );
   });
 
   test('TDMGROUPS2-3: a VTODO carries it as NEEDS-ACTION', () {
     const codec = WebworkICalendarCodec();
-    final ics = codec.encode(todos: [
-      WebworkICalTodo(todo: TomItem.fromMap(_group)),
-    ]);
+    final ics = codec.encode(
+      todos: [WebworkICalTodo(todo: TomItem.fromMap(_group))],
+    );
     expect(ics, contains('STATUS:NEEDS-ACTION'));
   });
 }

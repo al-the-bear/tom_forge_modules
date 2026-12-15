@@ -389,7 +389,7 @@ void main() {
       );
       Object? category(WebworkSection section) => WebworkIndexSections(
         () => [section],
-      ).valueOf(idHost, WebworkMatchCondition.keyCategory);
+      ).valueOf(idHost, WebworkMatchKey.category);
 
       expect(loose(const ['+work', 'home', '-play']).document, isNull);
       expect(category(loose(const ['+work', 'home', '-play'])), {

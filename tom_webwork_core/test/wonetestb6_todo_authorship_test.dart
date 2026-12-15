@@ -17,7 +17,8 @@ const _idTodos = 'b6000000-0000-4000-8000-000000000003';
 final DateTime _monday = DateTime.utc(2026, 10, 12);
 final DateTime _tuesday = DateTime.utc(2026, 10, 13);
 
-const _ics = 'BEGIN:VCALENDAR\r\n'
+const _ics =
+    'BEGIN:VCALENDAR\r\n'
     'VERSION:2.0\r\n'
     'BEGIN:VTODO\r\n'
     'UID:new@example.com\r\n'
@@ -31,28 +32,34 @@ const _ics = 'BEGIN:VCALENDAR\r\n'
 
 WebworkDocument _document({List<TomItem> stored = const []}) {
   final document = WebworkDocument(rootId: _idRoot);
-  document.attachSection(WebworkSection(
-    id: _idRoot,
-    headline: 'Root',
-    type: WebworkSectionType.container,
-    children: const [
-      WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
-      WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
-    ],
-  ));
-  document.attachSection(WebworkSection(
-    id: _idCalendar,
-    headline: 'Calendar',
-    type: WebworkSectionType.calendar,
-  ));
+  document.attachSection(
+    WebworkSection(
+      id: _idRoot,
+      headline: 'Root',
+      type: WebworkSectionType.container,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
+        WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
+      ],
+    ),
+  );
+  document.attachSection(
+    WebworkSection(
+      id: _idCalendar,
+      headline: 'Calendar',
+      type: WebworkSectionType.calendar,
+    ),
+  );
   final todos = WebworkSection(
     id: _idTodos,
     headline: 'Tasks',
     type: WebworkSectionType.todo,
   );
   document.attachSection(todos);
-  const WebworkTodoCodec()
-      .storeListInSection(todos, WebworkTodoList(items: stored));
+  const WebworkTodoCodec().storeListInSection(
+    todos,
+    WebworkTodoList(items: stored),
+  );
   return document;
 }
 
@@ -71,8 +78,7 @@ void main() {
     });
 
     test('WONETESTB6-M2: with no identity the author stays absent [1013]', () {
-      final todo = TomItem(id: 't', headline: 'T')
-        ..recordCreation(on: _monday);
+      final todo = TomItem(id: 't', headline: 'T')..recordCreation(on: _monday);
       expect(todo.author, isNull);
       expect(todo.toMap().containsKey('author'), isFalse);
     });
@@ -123,8 +129,7 @@ void main() {
   });
 
   test('WONETESTB6-M7: the identity sentinel is no author [1013]', () {
-    expect(TomIdentity.attributionOf(TomIdentity.unknownAuthorId),
-        isNull);
+    expect(TomIdentity.attributionOf(TomIdentity.unknownAuthorId), isNull);
     expect(TomIdentity.attributionOf('alexis'), 'alexis');
   });
 
@@ -139,7 +144,7 @@ void main() {
     final plan = WebworkBoardDrop.plan(
       column: WebworkBoardColumn.condition(
         name: 'Done',
-        match: WebworkMatchCondition.fromMap(const {'status': 'completed'}),
+        match: webworkMatchGrammar.parse(const {'status': 'completed'}),
       ),
       item: item,
       section: section,
@@ -153,20 +158,27 @@ void main() {
 
   test('WONETESTB6-M9: the write-through completes as the given author '
       '[1013]', () async {
-    final document = _document(stored: [TomItem(id: 't', headline: 'T')]);
-    final index =
-        WebworkTodoIndex.build(sections: [document.sections[_idTodos]!]);
-    await index.setStatus('t', TomTodoStatus.completed,
-        on: _tuesday, by: 'kim');
+    final document = _document(
+      stored: [TomItem(id: 't', headline: 'T')],
+    );
+    final index = WebworkTodoIndex.build(
+      sections: [document.sections[_idTodos]!],
+    );
+    await index.setStatus(
+      't',
+      TomTodoStatus.completed,
+      on: _tuesday,
+      by: 'kim',
+    );
     expect(_todos(document).single.completedBy, 'kim');
   });
 
   group('iCalendar import', () {
     test('WONETESTB6-M10: a todo the import adds is created today by the '
         'importer; one it replaces keeps what the file says [1013]', () {
-      final document = _document(stored: [
-        TomItem(id: 'kept@example.com', headline: 'Old'),
-      ]);
+      final document = _document(
+        stored: [TomItem(id: 'kept@example.com', headline: 'Old')],
+      );
       WebworkICalImportPlan.compute(
         import: const WebworkICalendarCodec().decode(_ics),
         target: document.sections[_idCalendar]!,
@@ -179,8 +191,11 @@ void main() {
       final byId = {for (final t in _todos(document)) t.id: t};
       expect(byId['new@example.com']!.author, 'alexis');
       expect(byId['new@example.com']!.created, _tuesday);
-      expect(byId['kept@example.com']!.author, isNull,
-          reason: 'a replacement is the file\'s todo, not a new one');
+      expect(
+        byId['kept@example.com']!.author,
+        isNull,
+        reason: 'a replacement is the file\'s todo, not a new one',
+      );
       expect(byId['kept@example.com']!.headline, 'Book the room');
     });
 
@@ -209,7 +224,11 @@ void main() {
     test('WONETESTB6-M12: a file Webwork wrote is taken as it is — a todo with '
         'no creation facts gains none [1013]', () {
       final ics = const WebworkICalendarCodec().encode(
-        todos: [WebworkICalTodo(todo: TomItem(id: 'y@x', headline: 'Y'))],
+        todos: [
+          WebworkICalTodo(
+            todo: TomItem(id: 'y@x', headline: 'Y'),
+          ),
+        ],
       );
       final import = const WebworkICalendarCodec().decode(ics);
       expect(import.writtenByWebwork, isTrue);
