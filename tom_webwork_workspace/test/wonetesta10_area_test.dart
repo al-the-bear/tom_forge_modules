@@ -19,6 +19,8 @@ import 'package:tom_webwork_workspace/src/area/workspace_area.dart'
 import 'package:tom_webwork_workspace/tom_webwork_workspace.dart';
 
 import 'support/fixture_tree.dart';
+import 'package:tom_forge_quests/tom_forge_quests.dart'
+    show ForgeQuestViewBody, forgeIsQuestShaped;
 
 WebworkAppState _state() {
   final keys = WebworkKeyController(
@@ -180,13 +182,14 @@ void main() {
     await tester.tap(find.text('Open quest view'));
     await _real(tester);
     expect(state.workspace.activeItem, isA<WebworkViewTab>());
-    expect(find.byKey(const Key('webwork-quest-view')), findsOneWidget);
+    expect(find.byType(ForgeQuestViewBody), findsOneWidget);
     expect(find.text('Quest: alpha'), findsOneWidget);
 
     // The fixture's root holds no overview of its own name: not quest-shaped.
-    expect(await webworkIsQuestShaped(browser.tree!, ''), isFalse);
-    expect(await webworkIsQuestShaped(browser.tree!, 'beta'), isTrue);
-    expect(await webworkIsQuestShaped(browser.tree!, 'alpha/history'),
+    String at(String path) => browser.tree!.uriOf(path).toFilePath();
+    expect(await forgeIsQuestShaped(browser.tree!, at('')), isFalse);
+    expect(await forgeIsQuestShaped(browser.tree!, at('beta')), isTrue);
+    expect(await forgeIsQuestShaped(browser.tree!, at('alpha/history')),
         isFalse);
   });
 

@@ -5,10 +5,13 @@
 /// no Workspace browser — the browser root — then depends on none of it.
 library;
 
+import 'package:path/path.dart' as p;
 import 'package:tom_core_storage/settings.dart';
+import 'package:tom_file_system/io.dart';
+import 'package:tom_forge_quests/tom_forge_quests.dart'
+    show forgeQuestFoldersUnder;
 import 'package:tom_webwork_core/tom_webwork_core.dart' show WebworkDeviceKeys;
 
-import 'quest/quest_files.dart';
 import 'workspace_browser.dart';
 import 'workspace_settings.dart';
 
@@ -16,8 +19,12 @@ import 'workspace_settings.dart';
 extension WebworkWorkspaceDeviceSettings on WebworkWorkspaceBrowser {
   /// The quest folders under the registered roots: what an AI quest session
   /// can be bound to (D13 §12.8).
-  Future<List<String>> questFolders() =>
-      webworkQuestFoldersUnder([for (final r in settings.roots) r.path]);
+  Future<List<String>> questFolders() async => [
+    for (final root in settings.roots)
+      ...await forgeQuestFoldersUnder(TomLocalFileSystem(root.path), [
+        p.absolute(root.path),
+      ]),
+  ]..sort();
 
   /// Binds the browser to [device]: adopted from the file without writing it,
   /// then written through [save] — the file's one writer queue, with the

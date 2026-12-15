@@ -11,15 +11,13 @@ import 'package:path/path.dart' as p;
 import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
-import '../quest/quest_files.dart';
+import 'package:tom_forge_quests/tom_forge_quests.dart' show forgeIsQuestShaped;
+
+import '../quest_tab.dart' show webworkQuestViewId;
 import '../reveal.dart';
 import '../workspace_browser.dart';
 import 'filter_editor.dart';
 import 'kind_style.dart';
-
-/// The id the D36 §11 quest view registers under; the folder menu offers it
-/// only when a view of that id is registered.
-const String webworkQuestViewId = 'quest';
 
 /// The Workspace area's side panel.
 class WebworkWorkspaceArea extends StatefulWidget {
@@ -568,7 +566,7 @@ class _Row extends StatelessWidget {
     final tree = browser.tree!;
     final quest = node.isFolder &&
         app.paneViews.has(webworkQuestViewId) &&
-        await webworkIsQuestShaped(tree, node.path);
+        await forgeIsQuestShaped(tree, tree.uriOf(node.path).toFilePath());
     if (!context.mounted) return;
     final choice = await showMenu<String>(
       context: context,

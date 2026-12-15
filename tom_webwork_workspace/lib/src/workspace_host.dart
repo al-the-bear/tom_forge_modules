@@ -23,7 +23,7 @@ import 'markdown_file_view.dart';
 import 'yaml_file_view.dart';
 import 'todo_file/todo_file_host.dart';
 import 'file_tab_view.dart';
-import 'quest/quest_view.dart';
+import 'quest_tab.dart';
 import 'workspace_browser.dart';
 
 /// The [WebworkWorkspaceHost] over a local [browser].
@@ -380,7 +380,7 @@ WebworkLocalWorkspaceHost registerWebworkWorkspace(
   app.paneViews.register(WebworkPaneView(
     id: webworkQuestViewId,
     title: (tab) => 'Quest: ${p.basename(tab.path.isEmpty ? tab.root : tab.path)}',
-    build: (context, tab) => WebworkQuestView(
+    build: (context, tab) => WebworkQuestTab(
       key: ValueKey('quest-view-${tab.root}/${tab.path}'),
       host: host,
       tab: tab,

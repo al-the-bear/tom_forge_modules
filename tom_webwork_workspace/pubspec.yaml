@@ -60,6 +60,10 @@ dependencies:
   # §8, §9): BSD-3, the permitted direction (Webwork → Forge).
   tom_md_editor:
     path: ../tom_md_editor
+  # The quest view (D36 §11): Forge's ForgeQuestView, a kit view over a quest
+  # folder's AI files, shown in a pane tab under its package name (C25).
+  tom_forge_quests:
+    path: ../tom_forge_quests
   tom_yaml_editor:
     path: ../tom_yaml_editor
 

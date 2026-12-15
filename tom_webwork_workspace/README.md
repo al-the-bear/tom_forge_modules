@@ -189,9 +189,7 @@ endings and a CRLF file is written back with CRLF. The host's Undo and Redo
 reach the controller for these tabs and the session for every other.
 
 A todo file's *Source* view is `tom_todo_ui`'s `TomTodoFileSource`, the
-one source editor over the same session. The quest view draws its Markdown
-documents with `TomMarkdownRendered`, reading their images through the
-folder's tree.
+one source editor over the same session. 
 
 The shell names this package nowhere. It declares a host seam,
 `WebworkWorkspaceHost`, and shows the Workspace area only when a root has set
@@ -202,46 +200,46 @@ its own.
 ## The quest view (D36 §11)
 
 *Open quest view* on a quest-shaped folder — one holding
-`overview.<folder name>.md` — opens `WebworkQuestView` in a view tab.
-`registerWebworkWorkspace` registers it under `webworkQuestViewId`. It is
-modeled on the VS Code extension's @WS Logs panel: the same sub-tabs in the
-same order, plus Todos.
+`overview.<folder name>.md` — opens a view tab showing Forge's quest view,
+`ForgeQuestView` of `tom_forge_quests`, a kit view over the quest folder's AI
+files modeled on the VS Code extension's @WS Logs panel (its sub-tabs, their
+files, the sessions, the newest-end reading, the Todos aggregate: that
+package's README). `registerWebworkWorkspace` registers the tab under
+`webworkQuestViewId`; `WebworkQuestTab` builds the view once, in
+`tom_forge_quests`' scope, where the roots mount its texts and declarations.
+It reads through the Workspace root's file system and opens a file the way
+the tree does: as a tab of the root when it lies there, over its own folder
+otherwise (the trail bucket).
 
-| Sub-tab | File, relative to the quest folder `<q>` |
-| --- | --- |
-| MD Trail, Trail | the session's `live-trail.<session>.md` |
-| Prompts, Answers | `history/<q>.<session>.prompts.md` / `.answers.md` |
-| Progress, Overview, Notes, Refresh, DocUpdate | `progress.<q>.md`, `overview.<q>.md`, `quest-notes.<q>.md`, `quest_refresh.<q>.md`, `quest_documentation_update.<q>.md` |
-| Deferred, Questions, Decisions | `deferred.<q>.md`, `questions.<q>.md`, `decisions.<q>.md` |
-| Current Prompt | `../../trail/anthropic/<q>/current_prompt.<chat\|queue>.<literal\|user\|system>.md` |
-| Todos | the D36 §7 aggregate over the folder's todo files |
+The quest-shaped folders under the registered roots (`questFolders`,
+`forgeQuestFoldersUnder`) are what a quest AI session is bound to (D13
+§12.8); such a session writes its trail and history pair into the quest
+folder, so the view's session selector lists it.
 
-The mapping is pure (`webworkQuestLogFile`, `webworkQuestSessions`).
+## The tree is Webwork's own (C24)
 
-- **Sessions.** The selector lists `chat`, `default`, every other session
-  with a live trail or a history file, and *(extension)*. The last is offered
-  when the extension's single-file shape is there: `live-trail.md` and
-  `history/<q>.anthropic.*`.
-- **Reading.** A sub-tab reads at most the newest 256 KiB from the end its
-  file grows at — the trail and the three journals from the end, the rest
-  from the start. It opens scrolled to that end, and the toolbar says when the
-  file is larger. Reads go through the file-tree port, the trail bucket's
-  through a tree over the bucket.
-- **Refreshing.** The view looks again every two seconds and on every
-  Workspace change, and reads a file again only when its size or modification
-  time moved.
-- **Missing files.** A missing file is a sentence, never a removed sub-tab.
-  A quest with no trail bucket says so on Current Prompt.
-- **Open file** opens the file in its own editor tab: under the Workspace
-  root when it lies there, and over the file's own folder when it does not
-  (the trail bucket).
-- **Quest sessions** (D13 §12.8). `webworkQuestFoldersUnder` finds the
-  quest-shaped folders (`webworkIsQuestShaped`) under the registered roots —
-  four folders deep, never into a hidden folder, `node_modules`, `build`,
-  `history` or `trail`, nor below a quest folder — and those are what a quest
-  AI session is bound to. Such a session writes its `live-trail.<session>.md`
-  and its `history/<q>.<session>.prompts.md` / `.answers.md` into the quest
-  folder, so the session selector lists it by those names.
+The Workspace tab keeps its own tree rather than `tom_forge_file_explorer`'s
+view, because the Forge view does not fit it very well (FK-7, usability
+first):
+
+- **A folder is never opened.** Forge's tree expands a directory and opens
+  only files; a `.webwork` bundle is a directory that opens as a document,
+  and a quest-shaped folder offers the quest view. The tree's row menu is
+  the host's here, not a kit context menu.
+- **The user's presets.** The Workspace saves, renames and deletes the
+  user's own filter presets (`workspacePresets`) beside the built-in ones;
+  Forge's explorer takes the presets a host gives it and edits the rules of
+  the one in use as text.
+- **The device settings.** The roots, the last root, each root's filter
+  state and the presets live in the device settings file every Webwork root
+  reads; Forge keeps its roots and filters in a `ForgeStateStore` under its
+  own keys.
+- **Kind styles.** A row's icon and colour come from the D36 file kind
+  (todo file, Markdown, `.env`, YAML, a Webwork document); Forge's
+  decorations are its file icons.
+- **Texts.** Forge's explorer draws its labels as literals still (its texts
+  are `05d_woneb10`'s); the Workspace's are on their way into resources with
+  the rest of Webwork's.
 
 ## Entry point
 

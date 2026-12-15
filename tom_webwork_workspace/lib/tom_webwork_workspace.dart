@@ -9,8 +9,7 @@ library;
 
 export 'src/area/filter_editor.dart'
     show showWebworkFilterEditor, showWebworkPresetManager;
-export 'src/area/workspace_area.dart'
-    show WebworkWorkspaceArea, webworkQuestViewId;
+export 'src/area/workspace_area.dart' show WebworkWorkspaceArea;
 export 'src/file_tab_host.dart';
 export 'src/file_tab_view.dart'
     show
@@ -18,8 +17,7 @@ export 'src/file_tab_view.dart'
         WebworkFileTabView,
         webworkLineDiff,
         webworkNoEditorSentence;
-export 'src/quest/quest_files.dart';
-export 'src/quest/quest_view.dart';
+export 'src/quest_tab.dart';
 export 'src/todo_file/todo_file_board.dart';
 export 'src/todo_file/todo_file_host.dart';
 export 'src/todo_file/todo_transfer_file.dart';
