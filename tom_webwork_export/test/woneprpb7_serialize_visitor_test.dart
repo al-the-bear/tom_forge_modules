@@ -23,6 +23,7 @@
 library;
 
 import 'dart:io';
+import 'package:tom_sheet/tom_sheet.dart';
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_formula/tom_formula.dart';
@@ -186,10 +187,10 @@ WebworkSection todoSection() {
   return section;
 }
 
-WebworkSheet sampleSheet() => WebworkSheet(
+Sheet sampleSheet() => Sheet(
   columns: const [
-    WebworkSheetColumn(key: 'A'),
-    WebworkSheetColumn(key: 'B'),
+    SheetColumn(key: 'A'),
+    SheetColumn(key: 'B'),
   ],
   cells: {
     const CellAddress(0, 1): FormulaCell.value(2),

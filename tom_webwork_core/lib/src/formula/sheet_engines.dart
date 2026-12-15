@@ -13,6 +13,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'dart:async';
 import 'dart:collection';
 
@@ -35,7 +36,11 @@ final class WebworkSheetRecalculation {
   /// The cells whose value changed.
   final Set<CellAddress> addresses;
 
-  const WebworkSheetRecalculation(this.document, this.sectionId, this.addresses);
+  const WebworkSheetRecalculation(
+    this.document,
+    this.sectionId,
+    this.addresses,
+  );
 
   @override
   String toString() =>
@@ -102,8 +107,9 @@ class WebworkSheetEngines {
       final entry = _build(section);
       if (entry != null) followed.engines[section.id] = entry;
     }
-    followed.subscription =
-        document.changes.listen((event) => _onChange(followed, event));
+    followed.subscription = document.changes.listen(
+      (event) => _onChange(followed, event),
+    );
     _propagate({
       for (final id in departed) id: null,
       for (final id in followed.engines.keys) id: null,
@@ -134,7 +140,7 @@ class WebworkSheetEngines {
 
   /// The body [engineFor]'s engine computes over — the same cells map, with
   /// the columns and rows a viewer draws — or null when there is no engine.
-  WebworkSheet? sheetFor(WebworkSection section) {
+  Sheet? sheetFor(WebworkSection section) {
     final document = section.document;
     if (document == null) return null;
     for (final followed in _followed.values) {
@@ -149,9 +155,9 @@ class WebworkSheetEngines {
 
   /// Every engine, for inspection.
   Iterable<SheetEngine> get engines => [
-        for (final followed in _followed.values)
-          for (final entry in followed.engines.values) entry.engine,
-      ];
+    for (final followed in _followed.values)
+      for (final entry in followed.engines.values) entry.engine,
+  ];
 
   /// Cancels every subscription and closes [recalculated].
   void dispose() {
@@ -205,7 +211,7 @@ class WebworkSheetEngines {
       return;
     }
     if (event.kind != WebworkChangeKind.contentChanged) return;
-    final WebworkSheet fresh;
+    final Sheet fresh;
     try {
       fresh = _codec.sheetFromSection(section);
     } on WebworkFormatException {
@@ -251,8 +257,7 @@ class WebworkSheetEngines {
             in followed.engines.entries.toList()) {
           // A sheet's own cells were settled by its own engine.
           if (readerId == sectionId) continue;
-          final changed =
-              entry.engine.recalculateReaders(sectionId, addresses);
+          final changed = entry.engine.recalculateReaders(sectionId, addresses);
           if (changed.isEmpty) continue;
           _recalculated.add(
             WebworkSheetRecalculation(followed.document, readerId, changed),
@@ -263,8 +268,9 @@ class WebworkSheetEngines {
     }
   }
 
-  static bool _sameLayout(WebworkSheet a, WebworkSheet b) {
-    if (a.columns.length != b.columns.length || a.rows.length != b.rows.length) {
+  static bool _sameLayout(Sheet a, Sheet b) {
+    if (a.columns.length != b.columns.length ||
+        a.rows.length != b.rows.length) {
       return false;
     }
     for (var i = 0; i < a.columns.length; i++) {
@@ -297,6 +303,6 @@ final class _Entry {
   final WebworkSection section;
 
   /// The body [engine] computes over: its cells map is the engine's.
-  final WebworkSheet sheet;
+  final Sheet sheet;
   final SheetEngine engine;
 }

@@ -48,65 +48,80 @@ WebworkAppState buildState() {
 WebworkDocument doc() {
   final d = WebworkDocument(rootId: idRoot);
   d
-    ..attachSection(WebworkSection(
-        id: idRoot, headline: 'Root', type: WebworkSectionType.container))
-    ..attachSection(WebworkSection(
-      id: idText,
-      headline: 'A note',
-      type: WebworkSectionType.text,
-      content: {
-        'blocks': [
-          {
-            'type': 'paragraph',
-            'data': {
-              'delta': [
-                {'insert': 'Hello world'}
-              ],
+    ..attachSection(
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idText,
+        headline: 'A note',
+        type: WebworkSectionType.text,
+        content: {
+          'blocks': [
+            {
+              'type': 'paragraph',
+              'data': {
+                'delta': [
+                  {'insert': 'Hello world'},
+                ],
+              },
             },
-          },
-        ],
-      },
-    ))
-    ..attachSection(WebworkSection(
-      id: idSheet,
-      headline: 'Numbers',
-      type: WebworkSectionType.spreadsheet,
-      content: {
-        'columns': [
-          {'key': 'A'}
-        ],
-        'cells': <String, Object?>{},
-      },
-    ))
-    ..attachSection(WebworkSection(
-      id: idCalendar,
-      headline: 'Schedule',
-      type: WebworkSectionType.calendar,
-      content: {'appointments': <Object?>[]},
-    ))
-    ..attachSection(WebworkSection(
-      id: idTodo,
-      headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
-          {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
-        ],
-      },
-    ))
-    ..attachSection(WebworkSection(
-      id: idBoard,
-      headline: 'Sprint board',
-      type: WebworkSectionType.kanban,
-      content: {
-        'columns': [
-          {
-            'name': 'Open',
-            'match': {'status': 'not-started'},
-          },
-        ],
-      },
-    ));
+          ],
+        },
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idSheet,
+        headline: 'Numbers',
+        type: WebworkSectionType.spreadsheet,
+        content: {
+          'columns': [
+            {'key': 'A'},
+          ],
+          'cells': <String, Object?>{},
+        },
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idCalendar,
+        headline: 'Schedule',
+        type: WebworkSectionType.calendar,
+        content: {'appointments': <Object?>[]},
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idTodo,
+        headline: 'Sprint',
+        type: WebworkSectionType.todo,
+        content: {
+          'items': [
+            {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
+          ],
+        },
+      ),
+    )
+    ..attachSection(
+      WebworkSection(
+        id: idBoard,
+        headline: 'Sprint board',
+        type: WebworkSectionType.kanban,
+        content: {
+          'columns': [
+            {
+              'name': 'Open',
+              'match': {'status': 'not-started'},
+            },
+          ],
+        },
+      ),
+    );
   for (final id in [idText, idSheet, idCalendar, idTodo, idBoard]) {
     d.insertChild(idRoot, null, WebworkRef(sectionId: id));
   }
@@ -118,19 +133,23 @@ WebworkOpenDocument opened(String locator) =>
     WebworkOpenDocument(locator: locator, document: doc());
 
 Widget host(WebworkAppState state) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
+  home: WebworkAppScope(
+    state: state,
+    child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  ),
+);
 
 void main() {
-  testWidgets('registers editors for the six wired content types',
-      (tester) async {
+  testWidgets('registers editors for the six wired content types', (
+    tester,
+  ) async {
     final state = buildState();
     addTearDown(state.dispose);
     expect(state.registry.hasBuilderFor(WebworkSectionType.text), isTrue);
-    expect(state.registry.hasBuilderFor(WebworkSectionType.spreadsheet), isTrue);
+    expect(
+      state.registry.hasBuilderFor(WebworkSectionType.spreadsheet),
+      isTrue,
+    );
     expect(state.registry.hasBuilderFor(WebworkSectionType.calendar), isTrue);
     expect(state.registry.hasBuilderFor(WebworkSectionType.todo), isTrue);
     expect(state.registry.hasBuilderFor(WebworkSectionType.kanban), isTrue);
@@ -173,7 +192,7 @@ void main() {
     state.workspace.openSection(locator: 'a.webwork', sectionId: idSheet);
     await tester.pump();
 
-    expect(find.byType(WebworkSheetGrid), findsOneWidget);
+    expect(find.byType(WebworkSheetSectionView), findsOneWidget);
     expect(find.byType(WebworkFallbackSectionBody), findsNothing);
   });
 
@@ -189,8 +208,9 @@ void main() {
     expect(find.byType(WebworkFallbackSectionBody), findsNothing);
   });
 
-  testWidgets('a todo section renders the checklist editor, not the renderer',
-      (tester) async {
+  testWidgets('a todo section renders the checklist editor, not the renderer', (
+    tester,
+  ) async {
     final state = buildState();
     addTearDown(state.dispose);
     await tester.pumpWidget(host(state));
@@ -222,22 +242,29 @@ void main() {
   });
 
   testWidgets(
-      'WONEPRPD119-V1: the board holds the shell\'s converged todo index '
-      '[0930]', (tester) async {
-    final state = buildState();
-    addTearDown(state.dispose);
-    await tester.pumpWidget(host(state));
-    state.workspace.openDocument(opened('a.webwork'));
-    state.workspace.openSection(locator: 'a.webwork', sectionId: idBoard);
-    await tester.pump();
+    'WONEPRPD119-V1: the board holds the shell\'s converged todo index '
+    '[0930]',
+    (tester) async {
+      final state = buildState();
+      addTearDown(state.dispose);
+      await tester.pumpWidget(host(state));
+      state.workspace.openDocument(opened('a.webwork'));
+      state.workspace.openSection(locator: 'a.webwork', sectionId: idBoard);
+      await tester.pump();
 
-    final board =
-        tester.widget<WebworkBoardView>(find.byType(WebworkBoardView));
-    expect(board.todoIndex, isNotNull);
-    expect(identical(board.todoIndex, state.todoIndexFor('a.webwork')), isTrue,
-        reason: 'a drop and the Boards area read one index (seam S5), not '
-            'a second one built per gesture');
-  });
+      final board = tester.widget<WebworkBoardView>(
+        find.byType(WebworkBoardView),
+      );
+      expect(board.todoIndex, isNotNull);
+      expect(
+        identical(board.todoIndex, state.todoIndexFor('a.webwork')),
+        isTrue,
+        reason:
+            'a drop and the Boards area read one index (seam S5), not '
+            'a second one built per gesture',
+      );
+    },
+  );
 
   testWidgets('the source view mode is the frame\'s canonical fragment, '
       'not a body\'s dump', (tester) async {
@@ -245,8 +272,10 @@ void main() {
     addTearDown(state.dispose);
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(opened('a.webwork'));
-    final tab =
-        state.workspace.openSection(locator: 'a.webwork', sectionId: idText);
+    final tab = state.workspace.openSection(
+      locator: 'a.webwork',
+      sectionId: idText,
+    );
     state.workspace.setViewMode(tab, WebworkViewMode.source);
     await tester.pump();
 

@@ -25,6 +25,9 @@ dependencies:
   # The formula grammar a sheet's references are rewritten in.
   tom_formula:
     path: ../../modules/tom_formula
+  # The spreadsheet model: the sheet, its codec, row and column shifts.
+  tom_sheet:
+    path: ../../modules/tom_sheet
   # Appointments and todos, which an extraction converts between.
   tom_calendar_model:
     path: ../../modules/tom_calendar_model

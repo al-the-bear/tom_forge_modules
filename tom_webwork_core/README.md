@@ -1984,14 +1984,18 @@ and a composition root chooses the process's backend with `useFormulaBackend`.
 What core owns is the **sheet** and how a section's formulas reach other
 sections:
 
-- **The body.** `WebworkSheet` holds the columns, the D7 §1.1 `rows:`
-  overrides and the cells, which are `tom_formula`'s `FormulaCell` keyed by
-  `CellAddress`. A §5.3 `$ref` cell is an **embedded** cell whose payload is the
+- **The body.** The sheet is `tom_sheet`'s `Sheet` — the columns, the D7 §1.1
+  `rows:` overrides and the cells, which are `tom_formula`'s `FormulaCell`
+  keyed by `CellAddress` — and its row and column operation is `tom_sheet`'s
+  `SheetShift`; core adds the shift's history label (`label`) and
+  `webworkSheetNamesSection`, which says whether a reference's sheet string
+  names a given section. A §5.3 `$ref` cell is an **embedded** cell whose payload is the
   `WebworkRef` it names, read back through the `ref` extension; the engine never
   looks inside it, so a section cell reads `#VALUE!` as a scalar and is skipped
-  by an aggregate (D7 §4.4). `webworkSheetCellFromMap` and
-  `webworkSheetCellToMap` are the §5.3 cell mapping; the `WebworkSheetCodec`
-  reads and writes the whole body and refuses a `columns` list whose keys are
+  by an aggregate (D7 §4.4). The §5.3 cell mapping is
+  `tom_sheet`'s `SheetCodec` with `webworkSheetEmbeddedCodec` reading a `$ref`
+  as a `WebworkRef`; the `WebworkSheetCodec` reads and writes the whole body over it
+  and refuses a `columns` list whose keys are
   not their positions' letters (§1.1) with a `WebworkFormatException` naming the
   section. A sheet's search text (`webworkSectionPlainText`) is the §7
   projection: literal values and formula sources, row-major and tab-separated.

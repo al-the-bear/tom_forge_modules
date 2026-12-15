@@ -11,6 +11,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet_ui/tom_sheet_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -104,7 +105,7 @@ String? clipboardText;
 
 void mockClipboard(WidgetTester tester) {
   clipboardText = null;
-  WebworkSheetClipboard.reset();
+  TomSheetClipboard.reset();
   final messenger = tester.binding.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
     switch (call.method) {
@@ -125,7 +126,7 @@ class Rig {
   final WebworkDocument document;
   final WebworkSection sheet;
   final WebworkUndoStack history;
-  final GlobalKey<WebworkSheetGridState> key;
+  final GlobalKey<WebworkSheetSectionViewState> key;
   final List<WebworkSection> opened;
   final List<String?> embeds;
   WebworkFrameCommandSource? frameCommands;
@@ -137,7 +138,7 @@ class Rig {
       opened = [],
       embeds = [];
 
-  WebworkSheetGridState get state => key.currentState!;
+  WebworkSheetSectionViewState get state => key.currentState!;
   PlutoGridStateManager get manager => state.stateManager!;
 
   /// Moves PlutoGrid's cursor to [a1], as a click would.
@@ -166,7 +167,7 @@ Future<Rig> pumpGrid(
   tester.view.physicalSize = const Size(1200, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final rig = Rig(documentOf(), GlobalKey<WebworkSheetGridState>());
+  final rig = Rig(documentOf(), GlobalKey<WebworkSheetSectionViewState>());
   addTearDown(rig.history.dispose);
   final scope = WebworkRenderScope.over(
     rig.document,
@@ -177,7 +178,7 @@ Future<Rig> pumpGrid(
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: WebworkSheetGrid(
+        body: WebworkSheetSectionView(
           key: rig.key,
           section: rig.sheet,
           scope: scope,
@@ -203,11 +204,15 @@ Future<Rig> pumpGrid(
   return rig;
 }
 
-TextField formulaBar(WidgetTester tester) =>
-    tester.widget<TextField>(find.byKey(const Key('webwork-formula-bar')));
+TextField formulaBar(WidgetTester tester) => tester.widget<TextField>(
+  find.descendant(
+    of: find.byKey(const Key('tom-sheet-formula-bar')),
+    matching: find.byType(TextField),
+  ),
+);
 
 Future<void> submitBar(WidgetTester tester, String text) async {
-  await tester.enterText(find.byKey(const Key('webwork-formula-bar')), text);
+  await tester.enterText(find.byKey(const Key('tom-sheet-formula-bar')), text);
   await tester.testTextInput.receiveAction(TextInputAction.done);
   await tester.pumpAndSettle();
 }
@@ -261,7 +266,7 @@ void main() {
       tester,
     ) async {
       await pumpGrid(tester, readOnly: true);
-      expect(find.byKey(const Key('webwork-formula-bar')), findsNothing);
+      expect(find.byKey(const Key('tom-sheet-formula-bar')), findsNothing);
     });
   });
 
@@ -277,7 +282,7 @@ void main() {
         expect(formulaBar(tester).controller!.text, '#$idText');
         expect(formulaBar(tester).readOnly, isTrue);
 
-        await tester.tap(find.byKey(const Key('webwork-formula-open-section')));
+        await tester.tap(find.byKey(const Key('tom-sheet-formula-open')));
         await tester.pumpAndSettle();
         expect(rig.opened.single.id, idText);
 
@@ -317,7 +322,7 @@ void main() {
       await tester.tap(find.text('50'), buttons: kSecondaryButton);
       await tester.pumpAndSettle();
       await tester.tap(
-        find.byKey(const Key('webwork-sheet-command-clipboard.copy')),
+        find.byKey(const Key('tom-sheet-command-clipboard.copy')),
       );
       await tester.pumpAndSettle();
       expect(clipboardText, '50', reason: 'a non-sheet target gets the value');
@@ -403,7 +408,7 @@ void main() {
         expect(rig.history.undoCount, 1);
 
         clipboardText = '1\t=A1*2';
-        await rig.state.paste(at('B5'));
+        await rig.state.pasteAt(at('B5'));
         await tester.pumpAndSettle();
         expect(cellOf(rig.sheet, 'B5'), {'value': 1});
         expect(cellOf(rig.sheet, 'C5'), {'formula': '=A1*2'});
@@ -431,13 +436,13 @@ void main() {
           },
         );
         rig.document.attachSection(holder);
-        await WebworkSheetClipboard.put(
+        await TomSheetClipboard.put(
           webworkCopySheetCells(holder, CellRect.parse('A1')),
-          const WebworkSystemTextClipboard(),
+          const TomSheetSystemClipboard(),
         );
         final before = Map.of(rig.sheet.content);
         final undos = rig.history.undoCount;
-        expect(await rig.state.paste(at('C1')), isFalse);
+        expect(await rig.state.pasteAt(at('C1')), isFalse);
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('webwork-sheet-refused')), findsOneWidget);
         expect(rig.sheet.content, before);
@@ -452,7 +457,7 @@ void main() {
       'dragging a row divider writes rows.height, one undo entry [1003]',
       (tester) async {
         final rig = await pumpGrid(tester);
-        const base = WebworkSheetGrid.baseRowHeight;
+        const base = TomSheetGrid.baseRowHeight;
         expect(
           find.byTooltip('Row 3 · ${(4 * base).round()} px'),
           findsOneWidget,
@@ -460,7 +465,7 @@ void main() {
         expect(find.byTooltip('Row 2 · ${base.round()} px'), findsOneWidget);
 
         await tester.drag(
-          find.byKey(const Key('webwork-sheet-row-divider-2')),
+          find.byKey(const Key('tom-sheet-row-divider-2')),
           const Offset(0, 40),
         );
         await tester.pumpAndSettle();
@@ -513,7 +518,7 @@ void main() {
         );
         await rig.select(tester, 'C1');
         await tester.tap(
-          find.byKey(const Key('webwork-formula-insert-reference')),
+          find.byKey(const Key('tom-sheet-formula-insert-reference')),
         );
         await tester.pumpAndSettle();
         expect(asked, [idSheet]);
@@ -527,7 +532,10 @@ void main() {
         expect(
           tester
               .widget<Tooltip>(
-                find.byKey(const Key('webwork-formula-ref-tooltip')),
+                find.descendant(
+                  of: find.byKey(const Key('tom-sheet-formula-ref-tooltip')),
+                  matching: find.byType(Tooltip),
+                ),
               )
               .message,
           contains('Other sheet'),
@@ -540,7 +548,10 @@ void main() {
         expect(
           tester
               .widget<Tooltip>(
-                find.byKey(const Key('webwork-sheet-cell-refs-C1')),
+                find.descendant(
+                  of: find.byKey(const Key('tom-sheet-cell-refs-C1')),
+                  matching: find.byType(Tooltip),
+                ),
               )
               .message,
           contains('Other sheet'),
@@ -555,7 +566,7 @@ void main() {
       final rig = await pumpGrid(tester);
       await rig.select(tester, 'C1');
       expect(
-        find.byKey(const Key('webwork-formula-insert-reference')),
+        find.byKey(const Key('tom-sheet-formula-insert-reference')),
         findsNothing,
       );
     });

@@ -9,6 +9,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 
 import '../model/document.dart';
 import '../model/errors.dart';
@@ -90,7 +91,7 @@ final class WebworkSheetReferences implements FormulaReferenceResolver {
 /// too — which is what an editor that stores [sheet] afterwards relies on.
 SheetEngine webworkSheetEngine(
   WebworkSection section, {
-  WebworkSheet? sheet,
+  Sheet? sheet,
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
   FormulaEvaluationBackend? backend,
 }) => SheetEngine(

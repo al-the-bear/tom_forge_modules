@@ -9,6 +9,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
@@ -75,7 +76,7 @@ WebworkDocument documentWith({Map<String, Object?>? reader}) {
 
 WebworkSection host(WebworkDocument d) => d.sections[idHost]!;
 
-WebworkSheet sheetOf(WebworkSection s) =>
+Sheet sheetOf(WebworkSection s) =>
     const WebworkSheetCodec().sheetFromSection(s);
 
 String? formulaAt(WebworkSection s, String a1) =>
@@ -107,8 +108,8 @@ void main() {
 
       expect(sink.mutationCount, 2);
       expect(sink.sheetShifts, [
-        WebworkSheetShiftRecord(idHost, WebworkSheetShift.insertRows(0)),
-        WebworkSheetShiftRecord(idHost, WebworkSheetShift.deleteColumns(2)),
+        WebworkSheetShiftRecord(idHost, SheetShift.insertRows(0)),
+        WebworkSheetShiftRecord(idHost, SheetShift.deleteColumns(2)),
       ]);
       expect(formulaAt(host(document), 'B2'), '=A2+A3');
       expect(formulaAt(document.sections[idReader]!, 'A1'), "='#$idHost'!A2");
@@ -124,7 +125,7 @@ void main() {
         expect(
           () => dom.currentDocument
               .require(idRoot)
-              .applySheetShift(WebworkSheetShift.insertRows(0)),
+              .applySheetShift(SheetShift.insertRows(0)),
           throwsStateError,
         );
       },

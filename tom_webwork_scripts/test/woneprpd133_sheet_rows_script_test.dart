@@ -8,6 +8,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/d4rt.dart';
@@ -16,46 +17,49 @@ const idRoot = '7f3c9e21-1111-4a5b-8c6d-000000001331';
 const idSheet = '7f3c9e21-3333-4a5b-8c6d-000000001332';
 const idReader = '7f3c9e21-3333-4a5b-8c6d-000000001333';
 
-WebworkDocument sampleDoc() => WebworkDocument.of(rootId: idRoot, sections: [
-  WebworkSection(
-    id: idRoot,
-    headline: 'Root',
-    type: WebworkSectionType.container,
-    children: [
-      WebworkChild(ref: WebworkRef(sectionId: idSheet)),
-      WebworkChild(ref: WebworkRef(sectionId: idReader)),
-    ],
-  ),
-  WebworkSection(
-    id: idSheet,
-    headline: 'Numbers',
-    type: WebworkSectionType.spreadsheet,
-    content: {
-      'columns': [
-        {'key': 'A'},
-        {'key': 'B'},
+WebworkDocument sampleDoc() => WebworkDocument.of(
+  rootId: idRoot,
+  sections: [
+    WebworkSection(
+      id: idRoot,
+      headline: 'Root',
+      type: WebworkSectionType.container,
+      children: [
+        WebworkChild(ref: WebworkRef(sectionId: idSheet)),
+        WebworkChild(ref: WebworkRef(sectionId: idReader)),
       ],
-      'cells': {
-        'A1': {'value': 2},
-        'A2': {'value': 3},
-        'B2': {'formula': '=A1+A2'},
+    ),
+    WebworkSection(
+      id: idSheet,
+      headline: 'Numbers',
+      type: WebworkSectionType.spreadsheet,
+      content: {
+        'columns': [
+          {'key': 'A'},
+          {'key': 'B'},
+        ],
+        'cells': {
+          'A1': {'value': 2},
+          'A2': {'value': 3},
+          'B2': {'formula': '=A1+A2'},
+        },
       },
-    },
-  ),
-  WebworkSection(
-    id: idReader,
-    headline: 'Reader',
-    type: WebworkSectionType.spreadsheet,
-    content: {
-      'columns': [
-        {'key': 'A'},
-      ],
-      'cells': {
-        'A1': {'formula': "='#$idSheet'!B2"},
+    ),
+    WebworkSection(
+      id: idReader,
+      headline: 'Reader',
+      type: WebworkSectionType.spreadsheet,
+      content: {
+        'columns': [
+          {'key': 'A'},
+        ],
+        'cells': {
+          'A1': {'formula': "='#$idSheet'!B2"},
+        },
       },
-    },
-  ),
-]);
+    ),
+  ],
+);
 
 String? formulaAt(WebworkSection s, String a1) => const WebworkSheetCodec()
     .sheetFromSection(s)
@@ -69,9 +73,7 @@ Future<WebworkScriptResult> runScript(
 ) => host.run(
   WebworkScriptRun(
     document: document,
-    source: WebworkScriptSource(
-      source: source,
-    ),
+    source: WebworkScriptSource(source: source),
     profile: ScriptProfile.agent,
     settings: ScriptingPermissionSet.empty,
   ),
@@ -109,8 +111,8 @@ int main() {
       reason: 'one command per operation, not one per rewritten sheet',
     );
     expect(result.sheetShifts, [
-      WebworkSheetShiftRecord(idSheet, WebworkSheetShift.insertRows(0)),
-      WebworkSheetShiftRecord(idSheet, WebworkSheetShift.insertColumns(0)),
+      WebworkSheetShiftRecord(idSheet, SheetShift.insertRows(0)),
+      WebworkSheetShiftRecord(idSheet, SheetShift.insertColumns(0)),
     ]);
     expect(undo.undoCount, 1);
     await undo.undo();

@@ -8,6 +8,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
@@ -1232,7 +1233,7 @@ void main() {
       });
 
       test('WONEPRPD13-44: a dollar sign changes nothing about the value', () {
-        final sheet = WebworkSheet(
+        final sheet = Sheet(
           columns: const [],
           cells: {
             CellAddress.parse('A1'): FormulaCell.value(4),

@@ -34,96 +34,100 @@ const idCalendar = '45400000-0000-4000-8000-000000000004';
 final t0 = DateTime.utc(2026, 10, 4, 9);
 
 WebworkSection todo(String side) => WebworkSection(
-      id: idTodo,
-      headline: 'Tasks',
-      type: WebworkSectionType.todo,
-      created: t0,
-      modified: t0,
-      content: {
-        'items': [
-          {'id': 'i1', 'title': 'Task $side', 'status': 'not-started'},
-        ],
-      },
-    );
+  id: idTodo,
+  headline: 'Tasks',
+  type: WebworkSectionType.todo,
+  created: t0,
+  modified: t0,
+  content: {
+    'items': [
+      {'id': 'i1', 'title': 'Task $side', 'status': 'not-started'},
+    ],
+  },
+);
 
 WebworkSection sheet(String side, int value) => WebworkSection(
-      id: idSheet,
-      headline: 'Budget',
-      type: WebworkSectionType.spreadsheet,
-      created: t0,
-      modified: t0,
-      content: {
-        'cells': {
-          'A1': {'value': 'Rent $side'},
-          'B1': {'value': value},
-        },
-      },
-    );
+  id: idSheet,
+  headline: 'Budget',
+  type: WebworkSectionType.spreadsheet,
+  created: t0,
+  modified: t0,
+  content: {
+    'cells': {
+      'A1': {'value': 'Rent $side'},
+      'B1': {'value': value},
+    },
+  },
+);
 
 WebworkSection calendar(String side) => WebworkSection(
-      id: idCalendar,
-      headline: 'Dates',
-      type: WebworkSectionType.calendar,
+  id: idCalendar,
+  headline: 'Dates',
+  type: WebworkSectionType.calendar,
+  created: t0,
+  modified: t0,
+  content: {
+    'appointments': [
+      {
+        'id': 'a1',
+        'title': 'Meeting $side',
+        'allDay': true,
+        'start': '2026-10-05',
+        'end': '2026-10-05',
+      },
+    ],
+  },
+);
+
+WebworkDocument document() => WebworkDocument.of(
+  rootId: idRoot,
+  sections: [
+    WebworkSection(
+      id: idRoot,
+      headline: 'Root',
+      type: WebworkSectionType.container,
       created: t0,
       modified: t0,
-      content: {
-        'appointments': [
-          {
-            'id': 'a1',
-            'title': 'Meeting $side',
-            'allDay': true,
-            'start': '2026-10-05',
-            'end': '2026-10-05',
-          },
-        ],
-      },
-    );
-
-WebworkDocument document() => WebworkDocument.of(rootId: idRoot, sections: [
-      WebworkSection(
-        id: idRoot,
-        headline: 'Root',
-        type: WebworkSectionType.container,
-        created: t0,
-        modified: t0,
-        children: const [
-          WebworkChild(ref: WebworkRef.section(idTodo)),
-          WebworkChild(ref: WebworkRef.section(idSheet)),
-          WebworkChild(ref: WebworkRef.section(idCalendar)),
-        ],
-      ),
-      todo('ours'),
-      sheet('ours', 1),
-      calendar('ours'),
-    ]);
+      children: const [
+        WebworkChild(ref: WebworkRef.section(idTodo)),
+        WebworkChild(ref: WebworkRef.section(idSheet)),
+        WebworkChild(ref: WebworkRef.section(idCalendar)),
+      ],
+    ),
+    todo('ours'),
+    sheet('ours', 1),
+    calendar('ours'),
+  ],
+);
 
 /// Three triples, as a caller that is not a merge holds them.
 WebworkDocumentConflicts triples() => WebworkDocumentConflicts(
-      locator: locator,
-      conflicts: [
-        webworkSectionConflict(
-          sectionId: idTodo,
-          base: todo('base'),
-          ours: todo('ours'),
-          theirs: todo('theirs'),
-        ),
-        webworkSectionConflict(
-          sectionId: idSheet,
-          base: sheet('base', 0),
-          ours: sheet('ours', 1),
-          theirs: sheet('theirs', 2),
-        ),
-        webworkSectionConflict(
-          sectionId: idCalendar,
-          base: calendar('base'),
-          ours: calendar('ours'),
-          theirs: calendar('theirs'),
-        ),
-      ],
-    );
+  locator: locator,
+  conflicts: [
+    webworkSectionConflict(
+      sectionId: idTodo,
+      base: todo('base'),
+      ours: todo('ours'),
+      theirs: todo('theirs'),
+    ),
+    webworkSectionConflict(
+      sectionId: idSheet,
+      base: sheet('base', 0),
+      ours: sheet('ours', 1),
+      theirs: sheet('theirs', 2),
+    ),
+    webworkSectionConflict(
+      sectionId: idCalendar,
+      base: calendar('base'),
+      ours: calendar('ours'),
+      theirs: calendar('theirs'),
+    ),
+  ],
+);
 
 Future<({WebworkAppState app, WebworkDocument doc})> open(
-    WidgetTester tester) async {
+  WidgetTester tester,
+) async {
   tester.view.physicalSize = const Size(1800, 1200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -142,23 +146,28 @@ Future<({WebworkAppState app, WebworkDocument doc})> open(
   addTearDown(app.dispose);
   registerWebworkContentViews(app);
   final doc = document();
-  app.workspace
-      .openDocument(WebworkOpenDocument(locator: locator, document: doc));
-  await tester.pumpWidget(MaterialApp(
-    home: WebworkAppScope(
-      state: app,
-      child: Scaffold(body: WebworkMergeView(conflicts: triples())),
+  app.workspace.openDocument(
+    WebworkOpenDocument(locator: locator, document: doc),
+  );
+  await tester.pumpWidget(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: app,
+        child: Scaffold(body: WebworkMergeView(conflicts: triples())),
+      ),
     ),
-  ));
+  );
   await tester.pumpAndSettle();
   return (app: app, doc: doc);
 }
 
 Future<void> select(WidgetTester tester, String headline) async {
-  await tester.tap(find.descendant(
-    of: find.byKey(const Key('tom-merge-conflict-list')),
-    matching: find.text(headline),
-  ));
+  await tester.tap(
+    find.descendant(
+      of: find.byKey(const Key('tom-merge-conflict-list')),
+      matching: find.text(headline),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -176,13 +185,16 @@ List<WebworkSection> expectPanesIn(
   final shown = <WebworkSection>[];
   for (var i = 0; i < 4; i++) {
     final body = find.descendant(of: panes.at(i), matching: find.byType(type));
-    expect(body, findsOneWidget,
-        reason: 'pane $i is drawn by the type\'s own body');
+    expect(
+      body,
+      findsOneWidget,
+      reason: 'pane $i is drawn by the type\'s own body',
+    );
     shown.add(sectionOf(tester.widget(body)));
   }
   for (final other in {
     WebworkTodoSectionView,
-    WebworkSheetGrid,
+    WebworkSheetSectionView,
     WebworkCalendarSectionView,
   }..remove(type)) {
     expect(find.byType(other), findsNothing, reason: '$other');
@@ -206,55 +218,81 @@ void main() {
         findsOneWidget,
       );
     }
-    expect(find.byKey(const Key('tom-merge-take-base')), findsOneWidget,
-        reason: 'a triple with a base has three panes');
+    expect(
+      find.byKey(const Key('tom-merge-take-base')),
+      findsOneWidget,
+      reason: 'a triple with a base has three panes',
+    );
   });
 
   testWidgets('WONEQR45-4b: a todo conflict is compared as checklists '
       '[1004]', (tester) async {
     await open(tester);
     await select(tester, 'Tasks');
-    final shown = expectPanesIn(tester, WebworkTodoSectionView,
-        (body) => (body as WebworkTodoSectionView).section);
-    expect([
-      for (final section in shown)
-        const WebworkTodoCodec().listFromSection(section).items.single.headline,
-    ], ['Task base', 'Task ours', 'Task theirs', 'Task ours']);
+    final shown = expectPanesIn(
+      tester,
+      WebworkTodoSectionView,
+      (body) => (body as WebworkTodoSectionView).section,
+    );
+    expect(
+      [
+        for (final section in shown)
+          const WebworkTodoCodec()
+              .listFromSection(section)
+              .items
+              .single
+              .headline,
+      ],
+      ['Task base', 'Task ours', 'Task theirs', 'Task ours'],
+    );
   });
 
   testWidgets('WONEQR45-4c: a spreadsheet conflict is compared as grids '
       '[1004]', (tester) async {
     await open(tester);
     await select(tester, 'Budget');
-    final shown = expectPanesIn(tester, WebworkSheetGrid,
-        (body) => (body as WebworkSheetGrid).section);
-    expect([
-      for (final section in shown)
-        const WebworkSheetCodec()
-            .sheetFromSection(section)
-            .cells[CellAddress.parse('A1')]!
-            .value,
-    ], ['Rent base', 'Rent ours', 'Rent theirs', 'Rent ours']);
+    final shown = expectPanesIn(
+      tester,
+      WebworkSheetSectionView,
+      (body) => (body as WebworkSheetSectionView).section,
+    );
+    expect(
+      [
+        for (final section in shown)
+          const WebworkSheetCodec()
+              .sheetFromSection(section)
+              .cells[CellAddress.parse('A1')]!
+              .value,
+      ],
+      ['Rent base', 'Rent ours', 'Rent theirs', 'Rent ours'],
+    );
   });
 
   testWidgets('WONEQR45-4d: a calendar conflict is compared as calendars '
       '[1004]', (tester) async {
     await open(tester);
     await select(tester, 'Dates');
-    final shown = expectPanesIn(tester, WebworkCalendarSectionView,
-        (body) => (body as WebworkCalendarSectionView).section);
-    expect([
-      for (final section in shown)
-        const WebworkCalendarCodec()
-            .appointmentsFromSection(section)
-            .single
-            .title,
-    ], ['Meeting base', 'Meeting ours', 'Meeting theirs', 'Meeting ours']);
+    final shown = expectPanesIn(
+      tester,
+      WebworkCalendarSectionView,
+      (body) => (body as WebworkCalendarSectionView).section,
+    );
+    expect(
+      [
+        for (final section in shown)
+          const WebworkCalendarCodec()
+              .appointmentsFromSection(section)
+              .single
+              .title,
+      ],
+      ['Meeting base', 'Meeting ours', 'Meeting theirs', 'Meeting ours'],
+    );
   });
 
   testWidgets('WONEQR45-4e: confirming a handed-over conflict writes it '
-      'through the update operations and takes it off the list [1004]',
-      (tester) async {
+      'through the update operations and takes it off the list [1004]', (
+    tester,
+  ) async {
     final h = await open(tester);
     final live = h.doc.sections[idSheet]!;
     await select(tester, 'Budget');
@@ -263,8 +301,11 @@ void main() {
     await tester.tap(find.byKey(const Key('tom-merge-confirm')));
     await tester.pumpAndSettle();
 
-    expect(identical(h.doc.sections[idSheet], live), isTrue,
-        reason: 'D5 §9: the section is updated, not replaced');
+    expect(
+      identical(h.doc.sections[idSheet], live),
+      isTrue,
+      reason: 'D5 §9: the section is updated, not replaced',
+    );
     final cells = const WebworkSheetCodec().sheetFromSection(live).cells;
     expect(cells[CellAddress.parse('A1')]!.value, 'Rent theirs');
     expect(find.text('Resolve conflicts (2)'), findsOneWidget);
@@ -275,7 +316,10 @@ void main() {
       ),
       findsNothing,
     );
-    expect(h.app.undoFor(locator)!.undoCount, 1,
-        reason: 'one undo entry (D2 §7)');
+    expect(
+      h.app.undoFor(locator)!.undoCount,
+      1,
+      reason: 'one undo entry (D2 §7)',
+    );
   });
 }

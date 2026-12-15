@@ -9,6 +9,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
@@ -44,7 +45,7 @@ final class _MemoryStore extends WebworkAnnotationStoreBase {
 /// Restructures the host's sheet the way the D4rt host's replay does, inside
 /// the run's own group, and reports the shift.
 class _ShiftingScriptHost implements WebworkScriptHost {
-  final WebworkSheetShift shift;
+  final SheetShift shift;
   _ShiftingScriptHost(this.shift);
 
   @override
@@ -213,7 +214,7 @@ void main() {
       await runWebworkSheetShift(
         state,
         hostOf(state),
-        WebworkSheetShift.insertRows(0),
+        SheetShift.insertRows(0),
       );
       await tester.pumpAndSettle();
 
@@ -239,10 +240,7 @@ void main() {
       'operation', (tester) async {
     final state = await openTwo(tester);
     final scope = state.renderScopeFor(state.workspace.documents[_home]!);
-    await scope.restructureSheet!(
-      hostOf(state),
-      WebworkSheetShift.deleteRows(0),
-    );
+    await scope.restructureSheet!(hostOf(state), SheetShift.deleteRows(0));
     await tester.pumpAndSettle();
     expect(formulaAt(hostOf(state), 'B1'), '=#REF!+A1');
     expect(formulaAt(readerOf(state), 'A1'), "='$_home#$_idHost'!B1*2");
@@ -255,7 +253,7 @@ void main() {
     (tester) async {
       final state = await openTwo(
         tester,
-        scriptHost: _ShiftingScriptHost(WebworkSheetShift.insertColumns(0)),
+        scriptHost: _ShiftingScriptHost(SheetShift.insertColumns(0)),
       );
       final script = state.workspace.documents[_home]!.sections[_idScript]!;
 

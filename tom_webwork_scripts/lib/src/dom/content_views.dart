@@ -33,6 +33,7 @@
 library;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
@@ -91,7 +92,8 @@ class WebworkTextBlock {
   final Map<String, Object?> _raw;
 
   /// The D6 §2.2 block type (`paragraph`, `heading`, `webwork_embed`, …).
-  String get type => _raw['type']?.toString() ?? WebworkBlockType.paragraph.wire;
+  String get type =>
+      _raw['type']?.toString() ?? WebworkBlockType.paragraph.wire;
 
   /// The block's stable id (D2 §4.1's anchor), or null for a block authored
   /// before ids were stamped.
@@ -109,7 +111,9 @@ class WebworkTextBlock {
   /// body, with two emitters over it. A block with children contributes theirs
   /// too, because a list item's sub-items are part of what it says.
   String get text => const WebworkRichTextCodec()
-      .textLines({'blocks': [_raw]})
+      .textLines({
+        'blocks': [_raw],
+      })
       .where((line) => line.isNotEmpty)
       .join('\n');
 
@@ -118,7 +122,9 @@ class WebworkTextBlock {
   /// The structured read a script gets instead of the raw map: `spans` carries
   /// the D6 §2.3 attributes, so a script can tell a bold phrase from a link.
   List<WebworkSerializedBlock> get serialized =>
-      const WebworkRichTextCodec().project({'blocks': [_raw]});
+      const WebworkRichTextCodec().project({
+        'blocks': [_raw],
+      });
 
   Map<String, Object?> toMap() => Map<String, Object?>.from(_raw);
 }
@@ -192,9 +198,7 @@ class WebworkTextContentView extends WebworkContentView {
   /// The body's blocks, in order.
   List<WebworkTextBlock> get blocks {
     final raw = _blocks;
-    return [
-      for (var i = 0; i < raw.length; i++) WebworkTextBlock(i, raw[i]),
-    ];
+    return [for (var i = 0; i < raw.length; i++) WebworkTextBlock(i, raw[i])];
   }
 
   void _store(List<Map<String, Object?>> blocks) =>
@@ -242,10 +246,8 @@ class WebworkTextContentView extends WebworkContentView {
     if (known == null || known.reserved) {
       throw WebworkDomException(
         '"$type" is not a block type a script may insert. The D6 §2.2 set '
-        'is closed: ${[
-          for (final t in WebworkBlockType.values)
-            if (!t.reserved) t.wire,
-        ].join(', ')}.',
+        'is closed: ${[for (final t in WebworkBlockType.values)
+          if (!t.reserved) t.wire].join(', ')}.',
       );
     }
     final blocks = _blocks;
@@ -262,7 +264,11 @@ class WebworkTextContentView extends WebworkContentView {
           {'insert': text},
         ],
     };
-    blocks.insert(index, {'type': type, 'id': _mintBlockId(blocks), 'data': data});
+    blocks.insert(index, {
+      'type': type,
+      'id': _mintBlockId(blocks),
+      'data': data,
+    });
     _store(blocks);
     return WebworkTextBlock(index, blocks[index]);
   }
@@ -314,11 +320,8 @@ class WebworkTextContentView extends WebworkContentView {
   }
 
   /// Inserts the D6 §3 `webwork_embed` block pointing at [ref].
-  void embedSection(int index, WebworkRef ref) => insertBlock(
-        index,
-        'webwork_embed',
-        attributes: {'ref': ref.encode()},
-      );
+  void embedSection(int index, WebworkRef ref) =>
+      insertBlock(index, 'webwork_embed', attributes: {'ref': ref.encode()});
 }
 
 // ---------------------------------------------------------------------------
@@ -342,17 +345,16 @@ class WebworkCellHandle {
   /// Literal text, the `=formula` source, or the encoded `$ref` — whichever
   /// this cell holds. Empty for an empty cell.
   String get raw => switch (_cell?.kind) {
-        FormulaCellKind.formula => _cell!.formula!,
-        FormulaCellKind.embedded => _cell!.ref!.encode(),
-        FormulaCellKind.value => '${_cell!.value ?? ''}',
-        null => '',
-      };
+    FormulaCellKind.formula => _cell!.formula!,
+    FormulaCellKind.embedded => _cell!.ref!.encode(),
+    FormulaCellKind.value => '${_cell!.value ?? ''}',
+    null => '',
+  };
 
   /// The computed value (D7 §4) as a formula value — what the `formula`
   /// namespace takes, so a cell passed to it keeps its kind rather than being
   /// flattened first.
-  FormulaValue get formulaValue =>
-      _engine.valueOf(CellAddress.parse(address));
+  FormulaValue get formulaValue => _engine.valueOf(CellAddress.parse(address));
 
   /// The computed value (D7 §4) as plain Dart — a number, a string, a bool —
   /// or null for an empty cell, a section cell, or an error, which [error]
@@ -362,9 +364,9 @@ class WebworkCellHandle {
   /// reads cells to compute with them in ordinary Dart, and a value it has to
   /// unwrap first is one it cannot add to anything.
   Object? get value => switch (formulaValue) {
-        FormulaError() => null,
-        final computed => formulaValueToDart(computed),
-      };
+    FormulaError() => null,
+    final computed => formulaValueToDart(computed),
+  };
 
   /// The formula source including its leading `=`, or null.
   String? get formula => _cell?.formula;
@@ -379,9 +381,9 @@ class WebworkCellHandle {
   /// facts, and a script branching on `value == null` must not be told they are
   /// the same.
   String? get error => switch (formulaValue) {
-        FormulaError(:final token) => token,
-        _ => null,
-      };
+    FormulaError(:final token) => token,
+    _ => null,
+  };
 
   @override
   String toString() => 'WebworkCellHandle($address)';
@@ -404,17 +406,15 @@ class WebworkRangeHandle extends Iterable<WebworkCellHandle> {
 
   /// Computed values, row-major.
   List<List<Object?>> get values => [
-        for (var r = r1; r <= r2; r++)
-          [
-            for (var c = c1; c <= c2; c++) _view.cellAt(r, c).value,
-          ],
-      ];
+    for (var r = r1; r <= r2; r++)
+      [for (var c = c1; c <= c2; c++) _view.cellAt(r, c).value],
+  ];
 
   @override
   Iterator<WebworkCellHandle> get iterator => [
-        for (var r = r1; r <= r2; r++)
-          for (var c = c1; c <= c2; c++) _view.cellAt(r, c),
-      ].iterator;
+    for (var r = r1; r <= r2; r++)
+      for (var c = c1; c <= c2; c++) _view.cellAt(r, c),
+  ].iterator;
 }
 
 /// The `spreadsheet` view (D32 §2.4).
@@ -423,7 +423,7 @@ class WebworkSheetContentView extends WebworkContentView {
 
   static const _codec = WebworkSheetCodec();
 
-  WebworkSheet get _sheet => _codec.sheetFromContent(section.content);
+  Sheet get _sheet => _codec.sheetFromContent(section.content);
 
   /// A freshly built engine over the current body.
   ///
@@ -471,7 +471,7 @@ class WebworkSheetContentView extends WebworkContentView {
     return WebworkRangeHandle(this, r1, c1, r2, c2);
   }
 
-  void _store(WebworkSheet sheet) =>
+  void _store(Sheet sheet) =>
       section.setContent(_codec.contentFromSheet(sheet));
 
   /// Writes a literal value, clearing any formula or embedded section.
@@ -507,22 +507,20 @@ class WebworkSheetContentView extends WebworkContentView {
   /// with the full D7 §6 rewrite: cells below move down, every formula that
   /// read them — here and in the document's other sheets — still reads them,
   /// and the run's owner moves the annotation anchors with them.
-  void insertRow(int at) =>
-      section.applySheetShift(WebworkSheetShift.insertRows(at));
+  void insertRow(int at) => section.applySheetShift(SheetShift.insertRows(at));
 
   /// Deletes the **0-based** row [at]. A reference to one of its cells becomes
   /// `#REF!` (D7 §2.2); a range through it narrows.
-  void deleteRow(int at) =>
-      section.applySheetShift(WebworkSheetShift.deleteRows(at));
+  void deleteRow(int at) => section.applySheetShift(SheetShift.deleteRows(at));
 
   /// Inserts an empty column before the **0-based** column index [at]; widths
   /// move with their columns.
   void insertColumn(int at) =>
-      section.applySheetShift(WebworkSheetShift.insertColumns(at));
+      section.applySheetShift(SheetShift.insertColumns(at));
 
   /// Deletes the **0-based** column [at].
   void deleteColumn(int at) =>
-      section.applySheetShift(WebworkSheetShift.deleteColumns(at));
+      section.applySheetShift(SheetShift.deleteColumns(at));
 
   /// The computed value of [a1] — a convenience over `cell(a1).value` that
   /// exists because it is what D34's lowered expressions read.
@@ -597,17 +595,20 @@ class WebworkTodoContentView extends WebworkContentView {
     // same facts a checklist row records (D8 §2.1). A script has no identity,
     // so `author` and `completed_by` stay absent.
     final today = DateTime.now();
-    final item = TomItem(
-      id: id,
-      headline: title,
-      description: description,
-      priority: priority == null ? null : TomTodoPriority.fromWire(priority),
-      due: due,
-      estimate: estimate,
-      tags: tags,
-    )
-      ..recordCreation(on: today)
-      ..changeStatus(TomTodoStatus.fromWire(status), on: today);
+    final item =
+        TomItem(
+            id: id,
+            headline: title,
+            description: description,
+            priority: priority == null
+                ? null
+                : TomTodoPriority.fromWire(priority),
+            due: due,
+            estimate: estimate,
+            tags: tags,
+          )
+          ..recordCreation(on: today)
+          ..changeStatus(TomTodoStatus.fromWire(status), on: today);
     list.items.insert(index ?? list.items.length, item);
     _store(list);
     return item;
@@ -616,8 +617,7 @@ class WebworkTodoContentView extends WebworkContentView {
   /// Sets [id]'s status. The status is a **string** — the one the document
   /// itself stores — because a script writes what it reads and the wire form is
   /// the only spelling both ends share.
-  void setStatus(String id, String status) =>
-      update(id, status: status);
+  void setStatus(String id, String status) => update(id, status: status);
 
   /// Ticks [id] to `completed`. The single most common thing a script does to a
   /// todo, spelled so it does not need the enum's wire name.
@@ -706,8 +706,9 @@ class WebworkKanbanContentView extends WebworkContentView {
       section.setContent(_codec.contentFromBoard(board));
 
   /// Column names, left to right.
-  List<String> get columnNames =>
-      [for (final column in _board.columns) column.name];
+  List<String> get columnNames => [
+    for (final column in _board.columns) column.name,
+  ];
 
   int get columnCount => _board.columns.length;
 
@@ -719,8 +720,9 @@ class WebworkKanbanContentView extends WebworkContentView {
   Map<String, Object?>? matchOf(int index) => _columnAt(index).match?.toMap();
 
   /// The anchor references of a manual column, in display order.
-  List<String> orderOf(int index) =>
-      [for (final anchor in _columnAt(index).order) anchor.encode()];
+  List<String> orderOf(int index) => [
+    for (final anchor in _columnAt(index).order) anchor.encode(),
+  ];
 
   BoardColumn _columnAt(int index) {
     final columns = _board.columns;
@@ -921,8 +923,7 @@ class WebworkPasswordContentView extends WebworkContentView {
   /// the one reader that may look, and it returns keys only. Empty inside a
   /// script run, because the snapshot carries no password body at all — the
   /// exclusion there is the shape of the data, not a rule this getter applies.
-  Set<String> get fieldNames =>
-      section.modelSection.content.keys.toSet();
+  Set<String> get fieldNames => section.modelSection.content.keys.toSet();
 
   /// Always true. A password section has no unprotected mode.
   bool get isProtected => true;
@@ -960,10 +961,10 @@ class WebworkScriptContentView extends WebworkContentView {
   String get language => _script.language;
 
   set source(String value) => section.setContent(
-        _codec.contentFromScript(
-          WebworkScript(language: _script.language, source: value),
-        ),
-      );
+    _codec.contentFromScript(
+      WebworkScript(language: _script.language, source: value),
+    ),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -985,15 +986,16 @@ class WebworkDatasetContentView extends WebworkContentView {
   WebworkDataset get _dataset => WebworkDataset.fromSection(section.rawSection);
 
   /// Declared property names, in order.
-  List<String> get columnNames =>
-      [for (final property in _dataset.schema) property.name];
+  List<String> get columnNames => [
+    for (final property in _dataset.schema) property.name,
+  ];
 
   /// Stored records, each as a property-name → value map. Empty for a §2.3
   /// section-backed dataset, whose rows live in the sections it selects.
   List<Map<String, Object?>> get rows => [
-        for (final record in _dataset.records)
-          Map<String, Object?>.from(record.values),
-      ];
+    for (final record in _dataset.records)
+      Map<String, Object?>.from(record.values),
+  ];
 
   /// Whether the body matches D25 §2.1 at all. A malformed dataset reads as
   /// empty here, and this is the only way to tell that from an empty one.
@@ -1012,9 +1014,8 @@ class WebworkDatasetContentView extends WebworkContentView {
 /// Listed rather than switched so the totality can be asserted as a fact about
 /// the map instead of trusted as a property of a `switch` somebody might add a
 /// `default:` to.
-final Map<WebworkSectionType,
-        WebworkContentView Function(WebworkSectionHandle)>
-    webworkContentViewBuilders = {
+final Map<WebworkSectionType, WebworkContentView Function(WebworkSectionHandle)>
+webworkContentViewBuilders = {
   WebworkSectionType.text: WebworkTextContentView.new,
   WebworkSectionType.spreadsheet: WebworkSheetContentView.new,
   WebworkSectionType.todo: WebworkTodoContentView.new,

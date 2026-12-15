@@ -16,6 +16,7 @@
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -376,10 +377,10 @@ Map<String, Object?> _tableBlock(
 /// A sheet over [rows]: numeric text becomes a number, as a typed cell would.
 Map<String, Object?> _sheetBody(List<List<String>> rows) {
   final width = rows.fold<int>(0, (w, r) => r.length > w ? r.length : w);
-  final sheet = WebworkSheet(
+  final sheet = Sheet(
     columns: [
       for (var column = 0; column < width; column++)
-        WebworkSheetColumn(key: CellAddress.lettersFromColumnIndex(column)),
+        SheetColumn(key: CellAddress.lettersFromColumnIndex(column)),
     ],
   );
   for (var row = 0; row < rows.length; row++) {
@@ -709,7 +710,7 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
   // now pointing into the new sheet, and the section cell holding the place.
   const origin = CellAddress(0, 1);
   final hostRef = "#${job.host.id}";
-  final remaining = WebworkSheet(columns: sheet.columns, rows: sheet.rows);
+  final remaining = Sheet(columns: sheet.columns, rows: sheet.rows);
   for (final entry in sheet.cells.entries) {
     if (rect.contains(entry.key)) continue;
     final formula = entry.value.formula;
@@ -737,10 +738,10 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
 
   switch (job.target) {
     case WebworkSectionType.spreadsheet:
-      final moved = WebworkSheet(
+      final moved = Sheet(
         columns: [
           for (var column = 0; column < rect.width; column++)
-            WebworkSheetColumn(
+            SheetColumn(
               key: CellAddress.lettersFromColumnIndex(column),
               width: rect.topLeft.column + column < sheet.columns.length
                   ? sheet.columns[rect.topLeft.column + column].width

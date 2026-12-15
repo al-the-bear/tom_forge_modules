@@ -70,6 +70,9 @@ dependencies:
   # The formula engine: grammar, function library, recalculation, lowering.
   tom_formula:
     path: ../../modules/tom_formula
+  # The spreadsheet model: the sheet, its codec, row and column shifts.
+  tom_sheet:
+    path: ../../modules/tom_sheet
   # Calendar values: appointments, recurrence, occurrence edits, iCalendar.
   tom_calendar_model:
     path: ../../modules/tom_calendar_model

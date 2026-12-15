@@ -1,4 +1,5 @@
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 
 import '../serialize/plain_text_emitter.dart';
 import '../serialize/section_projection.dart';
@@ -11,33 +12,13 @@ import 'rich_text.dart' show WebworkEmbedResolver;
 import 'section.dart';
 import '../formula/sheet_references.dart';
 
-/// A §5.3 spreadsheet cell from its body map — exactly one of `value`,
-/// `formula` or `$ref` — or a [FormatException] naming [address]. A `$ref`
-/// cell embeds a section: its [FormulaCell.embedded] is the [WebworkRef].
-FormulaCell webworkSheetCellFromMap(String address, Map<String, Object?> map) {
-  final keys =
-      map.keys.where((k) => k == 'value' || k == 'formula' || k == r'$ref');
-  if (keys.length != 1) {
-    throw FormatException(
-      'Cell $address must hold exactly one of value/formula/\$ref, '
-      'got: ${map.keys.join(', ')}',
-    );
-  }
-  return switch (keys.first) {
-    'formula' => FormulaCell.formula(map['formula'] as String),
-    r'$ref' =>
-      FormulaCell.embedded(WebworkRef.parse(map[r'$ref'] as String)),
-    _ => FormulaCell.value(map['value']),
-  };
-}
-
-/// [cell] as its §5.3 body map.
-Map<String, Object?> webworkSheetCellToMap(FormulaCell cell) =>
-    switch (cell.kind) {
-      FormulaCellKind.value => {'value': cell.value},
-      FormulaCellKind.formula => {'formula': cell.formula},
-      FormulaCellKind.embedded => {r'$ref': cell.ref!.encode()},
-    };
+/// How a §5.3 section cell stores its section: the `$ref` string is a
+/// [WebworkRef]. `SheetCodec(embedded: webworkSheetEmbeddedCodec)` is the §5.3
+/// cell mapping — exactly one of `value`, `formula` or `$ref`.
+final SheetEmbeddedCodec webworkSheetEmbeddedCodec = SheetEmbeddedCodec(
+  decode: WebworkRef.parse,
+  encode: (embedded) => (embedded as WebworkRef).encode(),
+);
 
 /// The section a spreadsheet cell embeds.
 extension WebworkSheetCellRef on FormulaCell {
@@ -48,116 +29,41 @@ extension WebworkSheetCellRef on FormulaCell {
   };
 }
 
-/// A spreadsheet column definition (`{ key: A, width: 120 }`).
-class WebworkSheetColumn {
-  final String key;
-  final double? width;
-
-  const WebworkSheetColumn({required this.key, this.width});
-}
-
-/// A D7 §1.1 per-row override: the row's height, set by dragging its divider.
-/// A row with no entry uses the §6 default.
-class WebworkSheetRow {
-  /// 1-based row number, as in an A1 address.
-  final int row;
-  final double? height;
-
-  const WebworkSheetRow({required this.row, this.height});
-}
-
-/// The in-memory spreadsheet body (§5.3 `type: spreadsheet`).
-class WebworkSheet {
-  final List<WebworkSheetColumn> columns;
-  final Map<CellAddress, FormulaCell> cells;
-
-  /// The D7 §1.1 `rows:` overrides. Carried so that a write through the codec
-  /// keeps them, and so that a D7 §6 row operation can move them with their
-  /// rows.
-  final List<WebworkSheetRow> rows;
-
-  WebworkSheet({
-    required this.columns,
-    Map<CellAddress, FormulaCell>? cells,
-    List<WebworkSheetRow>? rows,
-  })  : cells = cells ?? {},
-        rows = rows ?? [];
-
-  /// Highest row number present, or 0 for an empty sheet.
-  int get maxRow =>
-      cells.isEmpty ? 0 : cells.keys.map((a) => a.row).reduce((a, b) => a > b ? a : b);
-
-  /// The D7 §6 multiple of the base height a row holding a section cell
-  /// defaults to.
-  static const int _sectionRowFactor = 4;
-
-  /// The height of [row] (1-based) under D7 §6: its `rows:` override when it
-  /// has one, else [_sectionRowFactor] × [base] when the row holds a section
-  /// cell, else [base].
-  double heightOf(int row, {required double base}) {
-    for (final override in rows) {
-      if (override.row == row && override.height != null) {
-        return override.height!;
-      }
-    }
-    final holdsSection = cells.entries.any((entry) =>
-        entry.key.row == row && entry.value.kind == FormulaCellKind.embedded);
-    return holdsSection ? base * _sectionRowFactor : base;
-  }
-}
-
-/// Codec between [WebworkSheet] and the §5.3 spreadsheet `content` map.
+/// Codec between a `tom_sheet` [Sheet] and the §5.3 spreadsheet `content`
+/// map of a section: the module's [SheetCodec] with a section cell's `$ref`
+/// read as a [WebworkRef], plus what only a section knows — reading and
+/// storing a section's body, and the D5 §7 projection.
 ///
 /// Emission is deterministic (columns in listed order, cells sorted by
 /// column-then-row) so saves through [tomEmitYamlDocument] are byte-identical.
 class WebworkSheetCodec {
   const WebworkSheetCodec();
 
+  static final SheetCodec _sheets = SheetCodec(
+    embedded: webworkSheetEmbeddedCodec,
+  );
+
   /// Reads a §7.2 `content` map.
   ///
   /// D7 §1.1 makes a column's key its positional letters, so a `columns` list
   /// whose keys do not run `A`, `B`, … in order is a malformed body and is
-  /// refused with a [WebworkFormatException] naming the column — the key is
+  /// refused with a [WebworkFormatException] naming the column (the module's
+  /// [SheetColumnKeyException], worded with the spec's rule) — the key is
   /// what every reader takes the column's address from, and one that disagreed
   /// with the position would show a column under the wrong letters and write
   /// its width to the wrong one. [sheetFromSection] adds the section.
-  WebworkSheet sheetFromContent(Map<String, Object?> content) {
-    final rawColumns = content['columns'] as List? ?? const [];
-    final columns = <WebworkSheetColumn>[];
-    for (var position = 0; position < rawColumns.length; position++) {
-      final raw = rawColumns[position] as Map;
-      final key = raw['key'];
-      final expected = CellAddress.lettersFromColumnIndex(position);
-      if (key != expected) {
-        throw WebworkFormatException(
-          'spreadsheet column ${position + 1} has key "$key"; D7 §1.1 '
-          'requires its positional letters "$expected"',
-        );
-      }
-      columns.add(WebworkSheetColumn(
-        key: expected,
-        width: (raw['width'] as num?)?.toDouble(),
-      ));
-    }
-    final cells = <CellAddress, FormulaCell>{};
-    ((content['cells'] as Map?) ?? const {}).forEach((key, raw) {
-      final address = CellAddress.parse(key as String);
-      cells[address] = webworkSheetCellFromMap(
-        key,
-        (raw as Map).map((k, v) => MapEntry(k.toString(), v)),
+  Sheet sheetFromContent(Map<String, Object?> content) {
+    try {
+      return _sheets.sheetFromContent(content);
+    } on SheetColumnKeyException catch (e) {
+      throw WebworkFormatException(
+        'spreadsheet column ${e.position + 1} has key "${e.key}"; D7 §1.1 '
+        'requires its positional letters "${e.expected}"',
       );
-    });
-    final rows = [
-      for (final raw in (content['rows'] as List? ?? const []))
-        WebworkSheetRow(
-          row: int.parse('${(raw as Map)['key']}'),
-          height: (raw['height'] as num?)?.toDouble(),
-        ),
-    ];
-    return WebworkSheet(columns: columns, cells: cells, rows: rows);
+    }
   }
 
-  WebworkSheet sheetFromSection(WebworkSection section) {
+  Sheet sheetFromSection(WebworkSection section) {
     if (section.type != WebworkSectionType.spreadsheet) {
       throw StateError(
         'Section ${section.id} is ${section.type.name}, not spreadsheet',
@@ -178,45 +84,14 @@ class WebworkSheetCodec {
   /// projection prints (D7 §1.1). The editor shows columns past the declared
   /// ones to type into (§5.1), so this is what a first entry in one of them
   /// writes. Columns past the widest cell are never added.
-  Map<String, Object?> contentFromSheet(WebworkSheet sheet) {
-    final sortedAddresses = sheet.cells.keys.toList()..sort();
-    var widest = sheet.columns.length - 1;
-    for (final address in sheet.cells.keys) {
-      if (address.column > widest) widest = address.column;
-    }
-    return {
-      'columns': [
-        for (final column in sheet.columns)
-          {
-            'key': column.key,
-            if (column.width != null) 'width': column.width,
-          },
-        for (var c = sheet.columns.length; c <= widest; c++)
-          {'key': CellAddress.lettersFromColumnIndex(c)},
-      ],
-      // Sorted numerically (§1.1), and omitted when empty so a sheet with no
-      // overrides keeps the body it always had.
-      if (sheet.rows.isNotEmpty)
-        'rows': [
-          for (final row in [...sheet.rows]
-            ..sort((a, b) => a.row.compareTo(b.row)))
-            {
-              'key': '${row.row}',
-              if (row.height != null) 'height': row.height,
-            },
-        ],
-      'cells': {
-        for (final address in sortedAddresses)
-          address.encode(): webworkSheetCellToMap(sheet.cells[address]!),
-      },
-    };
-  }
+  Map<String, Object?> contentFromSheet(Sheet sheet) =>
+      _sheets.contentFromSheet(sheet);
 
   /// Replaces [section]'s body with [sheet]'s, through the D2 §2.3 mutation
   /// API. Returns the inverse, or null when the body was already this.
   WebworkSectionEdit? storeSheetInSection(
     WebworkSection section,
-    WebworkSheet sheet, {
+    Sheet sheet, {
     String label = 'Edit sheet',
   }) {
     if (section.type != WebworkSectionType.spreadsheet) {
@@ -253,7 +128,7 @@ class WebworkSheetCodec {
   /// given, names the section a section cell points at, for the label and the
   /// embed's headline.
   List<WebworkSerializedBlock> project(
-    WebworkSheet sheet, {
+    Sheet sheet, {
     SheetEngine? engine,
     WebworkEmbedResolver? resolve,
   }) {
@@ -273,12 +148,14 @@ class WebworkSheetCodec {
           final ref = cell!.ref!;
           final target = resolve?.call(ref);
           texts.add(_sectionCellLabel(ref, target));
-          embeds.add(WebworkEmbedBlock(
-            ref: ref,
-            sectionId: target?.id ?? '',
-            headline: target?.headline ?? '',
-            blocks: const [],
-          ));
+          embeds.add(
+            WebworkEmbedBlock(
+              ref: ref,
+              sectionId: target?.id ?? '',
+              headline: target?.headline ?? '',
+              blocks: const [],
+            ),
+          );
         } else {
           texts.add(_cellText(cell, engine, address));
         }
@@ -301,22 +178,18 @@ class WebworkSheetCodec {
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) =>
       project(
         sheetFromSection(context.section),
-        engine: webworkSheetEngine(
-          context.section,
-          resolver: context.resolver,
-        ),
+        engine: webworkSheetEngine(context.section, resolver: context.resolver),
         resolve: (ref) =>
             context.document.resolveRef(ref, resolver: context.resolver),
       );
 
   /// The plain-text flavor of [project] — derived, never written twice.
-  List<String> plainTextLines(WebworkSheet sheet) =>
+  List<String> plainTextLines(Sheet sheet) =>
       const WebworkPlainTextEmitter().emit(project(sheet));
 
   static String _cellText(
     FormulaCell? cell,
     SheetEngine engine,
     CellAddress address,
-  ) =>
-      cell == null ? '' : engine.valueOf(address).display;
+  ) => cell == null ? '' : engine.valueOf(address).display;
 }

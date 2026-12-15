@@ -1,7 +1,8 @@
 // `flutter test` runs `testExecutable` before every suite of this package.
 //
-// The board (tom_board_ui), the calendar (tom_calendar_ui) and the
-// checklist (tom_todo_ui) read their texts
+// The board (tom_board_ui), the calendar (tom_calendar_ui), the checklist
+// (tom_todo_ui), the editor (tom_rich_text_editor) and the grid (tom_sheet_ui),
+// with the Webwork bindings that carry texts of their own, read their texts
 // by id under the scope they are constructed in, their package names, where
 // the roots mount them. Their texts are installed before each test, as an
 // application installs its assembled file before the first widget (the
@@ -19,6 +20,8 @@ const _modules = [
   'tom_todo_ui',
   'tom_rich_text_editor',
   'tom_webwork_documents',
+  'tom_sheet_ui',
+  'tom_webwork_spreadsheets',
 ];
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {

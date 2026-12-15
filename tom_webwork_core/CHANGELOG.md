@@ -2,6 +2,13 @@
 
 ## 0.1.0
 
+- The sheet is `tom_sheet`'s (webwork 04e_woneb6): `Sheet`, `SheetColumn`,
+  `SheetRow`, `SheetShift` and `SheetAxis` replace `WebworkSheet`,
+  `WebworkSheetColumn`, `WebworkSheetRow`, `WebworkSheetShift` and
+  `WebworkSheetAxis`; `webworkSheetNamesSection` replaces
+  `WebworkSheetShift.namesSheet`, and a shift's history label is the
+  `label` extension. `WebworkSheetCodec` reads and writes the body over
+  `tom_sheet`'s `SheetCodec` (the section format unchanged).
 - The board is `tom_board`'s (webwork 04e_woneb2): `Board`, `BoardColumn`,
   `BoardAnchor`, `BoardMilestone`, `BoardProjection`, `BoardCard` and
   `BoardDrop` replace `WebworkBoard`, `WebworkBoardColumn`,

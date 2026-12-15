@@ -4,12 +4,13 @@
 /// scrolling, keyboard navigation and the selection follow the rows' own
 /// extents.
 ///
-/// The heights themselves are core's (`WebworkSheet.heightOf`) and the write
+/// The heights themselves are core's (`Sheet.heightOf`) and the write
 /// is woneqr43's (`webworkSetSheetRowHeight`); what is tested here is that
 /// the editor draws what they say, through the fork's `PlutoRow.height`.
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet_ui/tom_sheet_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +23,7 @@ const idRoot = '44444444-00b1-4444-8444-000000000000';
 const idSheet = '44444444-00b1-4444-8444-0000000000a1';
 const idText = '44444444-00b1-4444-8444-0000000000b1';
 
-const double base = WebworkSheetGrid.baseRowHeight;
+const double base = TomSheetGrid.baseRowHeight;
 const double border = PlutoGridSettings.rowBorderWidth;
 
 /// A sheet whose row 3 holds a section cell and whose row 5 carries a
@@ -90,7 +91,7 @@ class Rig {
   final WebworkDocument document;
   final WebworkSection sheet;
   final WebworkUndoStack history;
-  final GlobalKey<WebworkSheetGridState> key;
+  final GlobalKey<WebworkSheetSectionViewState> key;
 
   Rig(this.document, this.key)
     : sheet = document.sections[idSheet]!,
@@ -101,7 +102,7 @@ class Rig {
   /// tree pumped twice as the same instance is not updated at all.
   late Widget Function() tree;
 
-  WebworkSheetGridState get state => key.currentState!;
+  WebworkSheetSectionViewState get state => key.currentState!;
   PlutoGridStateManager get manager => state.stateManager!;
 
   Future<void> repump(WidgetTester tester) async {
@@ -129,7 +130,7 @@ Future<Rig> pumpGrid(
   tester.view.physicalSize = window;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final rig = Rig(documentOf(), GlobalKey<WebworkSheetGridState>());
+  final rig = Rig(documentOf(), GlobalKey<WebworkSheetSectionViewState>());
   addTearDown(rig.history.dispose);
   final scope = WebworkRenderScope.over(
     rig.document,
@@ -137,7 +138,7 @@ Future<Rig> pumpGrid(
   );
   rig.tree = () => MaterialApp(
     home: Scaffold(
-      body: WebworkSheetGrid(
+      body: WebworkSheetSectionView(
         key: rig.key,
         section: rig.sheet,
         scope: scope,
@@ -229,7 +230,7 @@ void main() {
     'while it lasts, and the written height afterwards [1005]',
     (tester) async {
       final rig = await pumpGrid(tester);
-      final divider = find.byKey(const Key('webwork-sheet-row-divider-2'));
+      final divider = find.byKey(const Key('tom-sheet-row-divider-2'));
       final gesture = await tester.startGesture(tester.getCenter(divider));
       await tester.pump();
       // Two moves: the first carries the pointer past the recognizer's slop
@@ -242,7 +243,7 @@ void main() {
       // drawn at it, and nothing is written yet.
       final shown = double.parse(
         tester
-            .widget<Text>(find.byKey(const Key('webwork-sheet-row-header-2')))
+            .widget<Text>(find.byKey(const Key('tom-sheet-row-header-2')))
             .data!,
       );
       expect(shown, greaterThan(base));
@@ -283,7 +284,10 @@ void main() {
       expect(rig.manager.currentRowIdx, 2);
       // The bar shows the section cell, read-only.
       final bar = tester.widget<TextField>(
-        find.byKey(const Key('webwork-formula-bar')),
+        find.descendant(
+          of: find.byKey(const Key('tom-sheet-formula-bar')),
+          matching: find.byType(TextField),
+        ),
       );
       expect(bar.controller!.text, '#$idText');
       expect(bar.readOnly, isTrue);
@@ -368,18 +372,18 @@ void main() {
       // 4 at base, row 3 at 4× base.
       const rows = 4;
       expect(
-        WebworkSheetGrid.embeddedHeight(rows, sheet: sheet),
-        WebworkSheetGrid.embeddedHeight(rows) + 3 * base,
+        TomSheetGrid.embeddedHeight(rows, sheet: sheet),
+        TomSheetGrid.embeddedHeight(rows) + 3 * base,
       );
       expect(
-        WebworkSheetGrid.embeddedHeight(rows, sheet: sheet),
-        lessThan(WebworkSheetGrid.maxEmbeddedHeight),
+        TomSheetGrid.embeddedHeight(rows, sheet: sheet),
+        lessThan(TomSheetGrid.maxEmbeddedHeight),
       );
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: SingleChildScrollView(
-              child: WebworkSheetGrid(
+              child: WebworkSheetSectionView(
                 section: section,
                 scope: WebworkRenderScope.over(
                   document,
@@ -394,8 +398,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(
-        tester.getSize(find.byType(WebworkSheetGrid)).height,
-        WebworkSheetGrid.embeddedHeight(rows, sheet: sheet),
+        tester.getSize(find.byType(WebworkSheetSectionView)).height,
+        TomSheetGrid.embeddedHeight(rows, sheet: sheet),
       );
       expect(find.text('42'), findsOneWidget);
     },

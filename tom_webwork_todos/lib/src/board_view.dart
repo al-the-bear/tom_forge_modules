@@ -170,7 +170,9 @@ class WebworkBoardView extends StatefulWidget {
 
   final bool readOnly;
 
-  /// The height the columns take where nothing bounds the board (D6 §1).
+  /// The height the columns take where nothing bounds the board (D6 §1):
+  /// [TomBoardView]'s, which the board view draws.
+  @visibleForTesting
   static const double embeddedHeight = TomBoardView.embeddedHeight;
 
   /// Fixes the reference date for relative `due` windows; defaults to today.

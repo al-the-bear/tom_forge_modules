@@ -1,4 +1,5 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:tom_query/tom_query.dart';
 
 import 'package:meta/meta.dart';
@@ -101,7 +102,7 @@ class WebworkLocalDomSink implements WebworkDomSink {
       _sheetShifts.add(
         WebworkSheetShiftRecord(
           command.args['id']! as String,
-          WebworkSheetShift.fromMap(
+          SheetShift.fromMap(
             Map<String, Object?>.from(command.args['shift']! as Map),
           ),
         ),
@@ -910,7 +911,7 @@ class WebworkSectionHandle {
   /// Applies a D7 §6 row/column operation to this spreadsheet — the whole
   /// rewrite, as one command. Reached through the `spreadsheet` view's four
   /// members; on any other section type the replay refuses and the run fails.
-  void applySheetShift(WebworkSheetShift shift) => _sink.apply(
+  void applySheetShift(SheetShift shift) => _sink.apply(
     WebworkDomCommand(WebworkDomCommandKind.restructureSheet, {
       'id': _section.id,
       'shift': shift.toMap(),

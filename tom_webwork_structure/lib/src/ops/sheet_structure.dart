@@ -27,6 +27,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// Applies [shift] to the spreadsheet [host] and rewrites every other
@@ -37,7 +38,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 /// writing anything.
 void webworkRestructureSheet(
   WebworkSection host,
-  WebworkSheetShift shift, {
+  SheetShift shift, {
   String? label,
 }) {
   if (host.type != WebworkSectionType.spreadsheet) {
@@ -54,7 +55,7 @@ void webworkRestructureSheet(
     final sheet = codec.sheetFromSection(host);
     codec.storeSheetInSection(
       host,
-      shift.applyTo(sheet, selfId: host.id),
+      shift.applyTo(sheet, isSelf: (s) => webworkSheetNamesSection(s, host.id)),
       label: label ?? shift.label,
     );
     _rewriteReaders(document.sections.values, host.id, shift, label);
@@ -72,7 +73,7 @@ void webworkRestructureSheet(
 /// returns nothing.
 List<(WebworkDocument, WebworkMutation)> webworkRewriteForeignSheetReferences(
   String hostId,
-  WebworkSheetShift shift,
+  SheetShift shift,
   Iterable<WebworkDocument> documents, {
   String? label,
 }) {
@@ -91,7 +92,7 @@ List<(WebworkDocument, WebworkMutation)> webworkRewriteForeignSheetReferences(
 void _rewriteReaders(
   Iterable<WebworkSection> sections,
   String hostId,
-  WebworkSheetShift shift,
+  SheetShift shift,
   String? label,
 ) {
   const codec = WebworkSheetCodec();
@@ -111,8 +112,7 @@ void _rewriteReaders(
       }
       final rewritten = shift.rewriteFormula(
         formula,
-        readsThisSheet: (s) =>
-            s != null && WebworkSheetShift.namesSheet(s, hostId),
+        readsThisSheet: (s) => s != null && webworkSheetNamesSection(s, hostId),
       );
       if (rewritten != formula) changed = true;
       cells[entry.key] = FormulaCell.formula(rewritten);
@@ -120,7 +120,7 @@ void _rewriteReaders(
     if (!changed) continue;
     codec.storeSheetInSection(
       section,
-      WebworkSheet(columns: sheet.columns, cells: cells, rows: sheet.rows),
+      Sheet(columns: sheet.columns, cells: cells, rows: sheet.rows),
       label: label ?? shift.label,
     );
   }
@@ -141,7 +141,7 @@ void _rewriteReaders(
 Future<List<WebworkAnnotationEdit>> webworkReanchorSheetAnnotations(
   WebworkAnnotationStore store,
   String sectionId,
-  WebworkSheetShift shift, {
+  SheetShift shift, {
   required String author,
   required DateTime now,
   String? label,

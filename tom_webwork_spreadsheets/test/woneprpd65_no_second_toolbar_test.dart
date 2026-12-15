@@ -11,32 +11,37 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('WONEPRPD65-S: no toolbar of the editor package is built here [0930]',
-      () {
-    final sources = Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'))
-        .toList();
-    expect(sources, isNotEmpty);
+  test(
+    'WONEPRPD65-S: no toolbar of the editor package is built here [0930]',
+    () {
+      final sources = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.dart'))
+          .toList();
+      expect(sources, isNotEmpty);
 
-    const surfaces = [
-      'FloatingToolbar',
-      'MobileToolbar',
-      'MobileFloatingToolbar',
-      'DesktopFloatingToolbar',
-      'floatingToolbarItems',
-      'ToolbarItem',
-    ];
-    for (final file in sources) {
-      final code = file
-          .readAsLinesSync()
-          .where((line) => !line.trimLeft().startsWith('//'))
-          .join('\n');
-      for (final surface in surfaces) {
-        expect(code, isNot(contains(RegExp('\\b$surface\\b'))),
-            reason: '${file.path} names $surface');
+      const surfaces = [
+        'FloatingToolbar',
+        'MobileToolbar',
+        'MobileFloatingToolbar',
+        'DesktopFloatingToolbar',
+        'floatingToolbarItems',
+        'ToolbarItem',
+      ];
+      for (final file in sources) {
+        final code = file
+            .readAsLinesSync()
+            .where((line) => !line.trimLeft().startsWith('//'))
+            .join('\n');
+        for (final surface in surfaces) {
+          expect(
+            code,
+            isNot(contains(RegExp('\\b$surface\\b'))),
+            reason: '${file.path} names $surface',
+          );
+        }
       }
-    }
-  });
+    },
+  );
 }

@@ -1,8 +1,8 @@
 name: tom_webwork_spreadsheets
 description: >-
-  Webwork spreadsheet content type: PlutoGrid over the Webwork §5.3
-  spreadsheet body — Excel-style formula engine with dependency tracking
-  and section-embedded-in-cell rendering.
+  Webwork spreadsheet content type: the section binding of tom_sheet_ui's
+  grid over the Webwork §5.3 spreadsheet body — section cells, references
+  between sections, writes through the document's undo history.
   License: BSD-3-Clause.
 publish_to: none
 version: 0.1.0
@@ -18,12 +18,9 @@ dependencies:
     path: ../tom_webwork_structure
   flutter:
     sdk: flutter
-  # The al-the-bear fork of pluto_grid 8.1.0 with per-row heights (D7 §6 —
-  # a row's `rows.height`, a section row's 4× default). What the branch
-  # carries is recorded in `pluto_grid_fork.yaml` and held by
-  # `test/woneqrb11_fork_conformance_test.dart`; the change is offered
-  # upstream as a pull-request candidate. Back to pub.dev once a release
-  # draws per-row heights.
+  # The grid's state manager, which the view's test hook hands out; the
+  # version is the one tom_sheet_ui pins (the fork, pluto_grid_fork.yaml
+  # there).
   pluto_grid:
     git:
       url: https://github.com/al-the-bear/tom_pluto_grid.git
@@ -35,12 +32,20 @@ dependencies:
   # embed rendering everywhere).
   tom_webwork_ui:
     path: ../tom_webwork_ui
-  # Readable colours, the editing-surface marker, the notice queue.
-  tom_ui_support:
-    path: ../../modules/tom_ui_support
   # The formula engine: grammar, function library, recalculation, lowering.
   tom_formula:
     path: ../../modules/tom_formula
+  # The spreadsheet model: the sheet, its codec, row and column shifts.
+  tom_sheet:
+    path: ../../modules/tom_sheet
+  # The grid: cells, formula bar, clipboard, commands, row heights.
+  tom_sheet_ui:
+    path: ../../modules/tom_sheet_ui
+  # Texts and authorization of the binding's own elements.
+  tom_flutter_ui:
+    path: ../../core/tom_flutter_ui
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
 
 dev_dependencies:
   # The tests read the stored body back as YAML.
@@ -49,3 +54,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # The package's own texts and its modules' installed in tests, and the
+  # coverage checks.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
+  tom_test_support:
+    path: ../../basics/tom_test_support

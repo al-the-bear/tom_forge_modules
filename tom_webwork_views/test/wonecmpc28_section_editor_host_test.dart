@@ -206,8 +206,8 @@ void main() {
         },
       });
       await _mount(tester, host, idSheet);
-      final grid = tester.state<WebworkSheetGridState>(
-        find.byType(WebworkSheetGrid),
+      final grid = tester.state<WebworkSheetSectionViewState>(
+        find.byType(WebworkSheetSectionView),
       );
       await grid.copy(CellRect.parse('A1'));
       expect(host.clipboard.text, '42');

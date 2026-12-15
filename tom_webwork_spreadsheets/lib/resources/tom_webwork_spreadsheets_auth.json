@@ -1,0 +1,12 @@
+{
+  "tom_webwork_spreadsheets": {
+    "commands": {
+      "embedMenuItem": { "tags": ["edit"] },
+      "openMenuItem": {}
+    },
+    "refused": {
+      "notPastedDialog": {},
+      "okButton": {}
+    }
+  }
+}

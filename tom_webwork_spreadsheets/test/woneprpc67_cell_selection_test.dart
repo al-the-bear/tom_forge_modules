@@ -47,14 +47,14 @@ void main() {
     late List<String?> reports;
     late WebworkSection section;
 
-    Future<WebworkSheetGridState> pumpGrid(WidgetTester tester) async {
+    Future<WebworkSheetSectionViewState> pumpGrid(WidgetTester tester) async {
       reports = <String?>[];
       section = sheetSection();
-      final key = GlobalKey<WebworkSheetGridState>();
+      final key = GlobalKey<WebworkSheetSectionViewState>();
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: WebworkSheetGrid(
+            body: WebworkSheetSectionView(
               key: key,
               section: section,
               // 4 rows, so there are cells below the stored ones to select.
@@ -73,7 +73,7 @@ void main() {
       return key.currentState!;
     }
 
-    void select(WebworkSheetGridState state, String column, int row) {
+    void select(WebworkSheetSectionViewState state, String column, int row) {
       final manager = state.stateManager!;
       manager.setCurrentCell(
         manager.rows[row - 1].cells[column],

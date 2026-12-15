@@ -36,7 +36,7 @@ W3 depends on W1 and never the other way round; it may use W2 (none of its
 operations needs the serialize walk today, so its pubspec names W2 only for
 the tests that print a result). Its reach is W1, W2, the packages of
 `tom_ai/basics/`, the shared models a section body is made of
-(`tom_formula`, `tom_calendar_model`, `tom_todo_model`) and `meta` — no
+(`tom_formula`, `tom_sheet`, `tom_calendar_model`, `tom_todo_model`) and `meta` — no
 Flutter, no `dart:io`, no KDBX or GitHub layer — held by the seam audit in
 `tom_webwork_core/tool/package_seams.dart` (W3-REACH and the entry-point
 rule).
@@ -61,7 +61,7 @@ document's structure across sections and documents?*
 | core's `formula/sheet_clipboard.dart` | W3 | pasting a section cell adds a reference and its slot |
 | `section_refs.dart` | W1 | it reads the references a body holds (`webworkOutgoingRefs`, `webworkBodyRefs`, the script markers); W1's script model and W2's serialize visitor use it, so it cannot move above them |
 | `resolve_conflict.dart` | W1 | a resolution is a write into one section |
-| `WebworkSheetShift`, `WebworkSheetAxis`, `WebworkSheetShiftRecord` | W1 (`model/sheet_shift.dart`) | a shift as a value, and what it does to one sheet body; the script host contract reports the shifts a run made |
+| `WebworkSheetShiftRecord`, `webworkSheetNamesSection`, the shift's `label` | W1 (`model/sheet_shift.dart`) | a shift (`tom_sheet`'s `SheetShift`, which also says what it does to one sheet body) as Webwork records it; the script host contract reports the shifts a run made |
 | `webworkDropPasswordSections` | W1 (`model/password_exclusion.dart`) | D1 §9.3's password rule applied at Save as, which the document store runs |
 
 ## Extraction, inlining and references (D5 §1–§3)
@@ -122,21 +122,22 @@ extraction neither invents a date nor extracts only the dated half.
 ## Sections in cells: the clipboard (D7 §2.2, §5.4)
 
 Copy, paste and fill (D7 §2.2, §5.4) are the other consumer of the `$`
-markers, in `lib/src/ops/sheet_clipboard.dart`. `webworkShiftFormula` moves every
-relative row and column by the offset and keeps every `$` part — where a
-structural rewrite keeps *every* reference on its cell — and a reference
-shifted off the sheet is `#REF!`. `webworkCopySheetCells` takes a rectangle's
-sources plus a plain-text flavor of its computed values (a section cell's
-text, a range as the projection's table); `webworkPasteSheetCells` writes
-them shifted, a section cell as another transclusion with the embedded slot
-it needs, rebasing locators into another document and refusing — before any
-write — a section that would make the sheet embed itself;
-`webworkSheetClipFromText` reads text copied elsewhere as typed entries.
-`webworkFillSheetCells`, `webworkClearSheetCells` (a section cell loses its
-`$ref`, the section and its slot stay), `webworkSetSheetRowHeight` and
-`webworkSetSheetColumnWidth` complete the set; each write is one undo group.
-`WebworkSheet.heightOf` is D7 §6's row height: the override, else 4× base for
-a row holding a section cell, else base.
+markers, in `lib/src/ops/sheet_clipboard.dart`, over `tom_sheet`'s cell
+operations: `sheetShiftFormula` moves every relative row and column by the
+offset and keeps every `$` part — where a structural rewrite keeps *every*
+reference on its cell — and a reference shifted off the sheet is `#REF!`.
+`webworkCopySheetCells` takes a rectangle's sources plus a plain-text flavor
+of its computed values (a section cell's text, a range as the projection's
+table) as a `WebworkSheetClip`, a `tom_sheet` `SheetClip` that remembers its
+document; `webworkPasteSheetCells` writes any `SheetClip` shifted — a clip of
+text copied elsewhere is `SheetClip.fromText` — a section cell as another
+transclusion with the embedded slot it needs, rebasing locators into another
+document and refusing, before any write, a section that would make the sheet
+embed itself. `webworkFillSheetCells`, `webworkClearSheetCells` (a section
+cell loses its `$ref`, the section and its slot stay),
+`webworkSetSheetRowHeight` and `webworkSetSheetColumnWidth` complete the set;
+each write is one undo group. `Sheet.heightOf` is D7 §6's row height: the
+override, else 4× base for a row holding a section cell, else base.
 
 ## Stamping a template (D27 §3)
 
@@ -208,7 +209,7 @@ dialog can say what a selection would keep external.
 
 ## Row and column operations (D7 §6)
 
-`lib/src/ops/sheet_structure.dart`. A `WebworkSheetShift` is one insert or
+`lib/src/ops/sheet_structure.dart`. A `SheetShift` (`tom_sheet`) is one insert or
 delete of rows or columns at a **0-based** index, and it moves everything that
 names a cell by address:
 

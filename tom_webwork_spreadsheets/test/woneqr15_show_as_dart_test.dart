@@ -45,7 +45,7 @@ Future<void> pumpGrid(
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: WebworkSheetGrid(
+        body: WebworkSheetSectionView(
           section: section,
           rowCount: 3,
           readOnly: readOnly,
@@ -67,49 +67,65 @@ Future<void> rightClick(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('WONEQR15-S1: a formula cell shows its lowered expression',
-      (tester) async {
+  testWidgets('WONEQR15-S1: a formula cell shows its lowered expression', (
+    tester,
+  ) async {
     final section = sheetSection();
     final before = tomEmitCanonicalFragment(section.content);
     await pumpGrid(tester, section);
     await rightClick(tester, '50');
     expect(find.text('Insert row above'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('webwork-sheet-show-as-dart')));
+    await tester.tap(
+      find.byKey(const Key('tom-sheet-command-formula.show-as-dart')),
+    );
     await tester.pumpAndSettle();
     expect(
       tester
           .widget<SelectableText>(
-              find.byKey(const Key('webwork-sheet-dart-expression')))
+            find.byKey(const Key('tom-sheet-dart-expression')),
+          )
           .data,
       'formula.rangeSum(currentSheet.range(0, 0, 1, 0))',
     );
-    expect(find.byKey(const Key('webwork-sheet-dart-copy')), findsOneWidget);
-    expect(tomEmitCanonicalFragment(section.content), before,
-        reason: 'diagnostic only — nothing is stored (§3.3)');
+    expect(find.byKey(const Key('tom-sheet-dart-copy')), findsOneWidget);
+    expect(
+      tomEmitCanonicalFragment(section.content),
+      before,
+      reason: 'diagnostic only — nothing is stored (§3.3)',
+    );
   });
 
   testWidgets('WONEQR15-S2: a value cell offers no Dart form', (tester) async {
     await pumpGrid(tester, sheetSection());
     await rightClick(tester, '42');
-    expect(find.byKey(const Key('webwork-sheet-show-as-dart')), findsNothing);
+    expect(
+      find.byKey(const Key('tom-sheet-command-formula.show-as-dart')),
+      findsNothing,
+    );
   });
 
-  testWidgets('WONEQR15-S3: a read-only grid keeps only Show as Dart',
-      (tester) async {
+  testWidgets('WONEQR15-S3: a read-only grid keeps only Show as Dart', (
+    tester,
+  ) async {
     await pumpGrid(tester, sheetSection(), readOnly: true);
     await rightClick(tester, '50');
     expect(find.text('Insert row above'), findsNothing);
-    expect(find.byKey(const Key('webwork-sheet-show-as-dart')), findsOneWidget);
+    expect(
+      find.byKey(const Key('tom-sheet-command-formula.show-as-dart')),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('WONEQR15-S4: a formula that does not parse says so',
-      (tester) async {
+  testWidgets('WONEQR15-S4: a formula that does not parse says so', (
+    tester,
+  ) async {
     await pumpGrid(tester, sheetSection());
     await rightClick(tester, '#ERROR!');
-    await tester.tap(find.byKey(const Key('webwork-sheet-show-as-dart')));
+    await tester.tap(
+      find.byKey(const Key('tom-sheet-command-formula.show-as-dart')),
+    );
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('webwork-sheet-dart-unparseable')),
-        findsOneWidget);
-    expect(find.byKey(const Key('webwork-sheet-dart-copy')), findsNothing);
+    expect(find.byKey(const Key('tom-sheet-dart-unparseable')), findsOneWidget);
+    expect(find.byKey(const Key('tom-sheet-dart-copy')), findsNothing);
   });
 }

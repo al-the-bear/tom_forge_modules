@@ -15,6 +15,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -74,40 +75,40 @@ WebworkSection sheetSection({Map<String, Object?> cells = const {}}) {
 
 /// Non-text section embedded in cell A2.
 WebworkSection todoSection() => WebworkSection(
-      id: idTodo,
-      type: WebworkSectionType.todo,
-      headline: 'Sheet Todos',
-      created: fixedCreated,
-      modified: fixedCreated,
-      content: {
-        'items': [
-          {'id': 't1', 'title': 'Check numbers', 'status': 'not-started'},
-          {'id': 't2', 'title': 'File report', 'status': 'completed'},
-        ],
-      },
-    );
+  id: idTodo,
+  type: WebworkSectionType.todo,
+  headline: 'Sheet Todos',
+  created: fixedCreated,
+  modified: fixedCreated,
+  content: {
+    'items': [
+      {'id': 't1', 'title': 'Check numbers', 'status': 'not-started'},
+      {'id': 't2', 'title': 'File report', 'status': 'completed'},
+    ],
+  },
+);
 
 /// Text section embedded in cell B3.
 WebworkSection textSection() => WebworkSection(
-      id: idText,
-      type: WebworkSectionType.text,
-      headline: 'Cell Note',
-      created: fixedCreated,
-      modified: fixedCreated,
-      content: {
-        'format': webworkDocFormat,
-        'blocks': [
-          {
-            'type': 'paragraph',
-            'data': {
-              'delta': [
-                {'insert': 'Numbers reviewed quarterly.'},
-              ],
-            },
-          },
-        ],
+  id: idText,
+  type: WebworkSectionType.text,
+  headline: 'Cell Note',
+  created: fixedCreated,
+  modified: fixedCreated,
+  content: {
+    'format': webworkDocFormat,
+    'blocks': [
+      {
+        'type': 'paragraph',
+        'data': {
+          'delta': [
+            {'insert': 'Numbers reviewed quarterly.'},
+          ],
+        },
       },
-    );
+    ],
+  },
+);
 
 /// A scope whose registry carries stub bodies for the two types these tests
 /// embed.
@@ -129,9 +130,10 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final item in const WebworkTodoCodec()
-                  .listFromContent(data.section.content)
-                  .items)
+              for (final item
+                  in const WebworkTodoCodec()
+                      .listFromContent(data.section.content)
+                      .items)
                 Text(item.headline),
             ],
           ),
@@ -141,11 +143,12 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
           (context, data) => Text(
             ((data.section.content['blocks'] as List?) ?? const [])
                 .cast<Map>()
-                .map((b) => (((b['data'] as Map?) ?? const {})['delta']
-                        as List?)
-                    ?.cast<Map>()
-                    .map((op) => op['insert']?.toString() ?? '')
-                    .join())
+                .map(
+                  (b) => (((b['data'] as Map?) ?? const {})['delta'] as List?)
+                      ?.cast<Map>()
+                      .map((op) => op['insert']?.toString() ?? '')
+                      .join(),
+                )
                 .join('\n'),
           ),
         ),
@@ -153,10 +156,10 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
     );
 
 WebworkSection? testResolver(WebworkRef ref) => switch (ref.sectionId) {
-      idTodo => todoSection(),
-      idText => textSection(),
-      _ => null,
-    };
+  idTodo => todoSection(),
+  idText => textSection(),
+  _ => null,
+};
 
 CellAddress addr(String a) => CellAddress.parse(a);
 
@@ -172,8 +175,14 @@ void main() {
 
     test('SHEET-1.2: chained formulas evaluate through dependencies', () {
       final engine = SheetEngine(codec.sheetFromSection(sheetSection()).cells);
-      expect(formulaValueToDart(engine.valueOf(addr('C1'))), 85); // =B1+1 over =A1*2
-      expect(formulaValueToDart(engine.valueOf(addr('C3'))), 50); // =SUM(A1:A3): 42 + 8
+      expect(
+        formulaValueToDart(engine.valueOf(addr('C1'))),
+        85,
+      ); // =B1+1 over =A1*2
+      expect(
+        formulaValueToDart(engine.valueOf(addr('C3'))),
+        50,
+      ); // =SUM(A1:A3): 42 + 8
     });
 
     test('SHEET-1.3: edit recalculates exactly the transitive dependents', () {
@@ -181,21 +190,27 @@ void main() {
       engine.setValue(addr('A1'), 10);
       expect(formulaValueToDart(engine.valueOf(addr('B1'))), 20);
       expect(formulaValueToDart(engine.valueOf(addr('C1'))), 21);
-      expect(formulaValueToDart(engine.valueOf(addr('C3'))), 18); // range dependency 10 + 8
+      expect(
+        formulaValueToDart(engine.valueOf(addr('C3'))),
+        18,
+      ); // range dependency 10 + 8
       // Dependency-tracking evidence: edited cell + its transitive
       // dependents, nothing else.
-      expect(
-        engine.lastRecalculated.toSet(),
-        {addr('A1'), addr('B1'), addr('C1'), addr('C3')},
-      );
+      expect(engine.lastRecalculated.toSet(), {
+        addr('A1'),
+        addr('B1'),
+        addr('C1'),
+        addr('C3'),
+      });
     });
 
     test('SHEET-1.4: dependentsOf reports transitive formula dependents', () {
       final engine = SheetEngine(codec.sheetFromSection(sheetSection()).cells);
-      expect(
-        engine.dependentsOf(addr('A1')),
-        {addr('B1'), addr('C1'), addr('C3')},
-      );
+      expect(engine.dependentsOf(addr('A1')), {
+        addr('B1'),
+        addr('C1'),
+        addr('C3'),
+      });
       expect(engine.dependentsOf(addr('B2')), isEmpty);
     });
 
@@ -221,8 +236,7 @@ void main() {
       expect(formulaValueToDart(engine.valueOf(addr('A5'))), 3.14);
     });
 
-    test('SHEET-1.7: errors — #DIV/0!, #NAME?, #CYCLE! — and propagation',
-        () {
+    test('SHEET-1.7: errors — #DIV/0!, #NAME?, #CYCLE! — and propagation', () {
       final engine = SheetEngine({});
       engine.setFormula(addr('A1'), '=1/0');
       expect(formulaValueToDart(engine.valueOf(addr('A1'))), FormulaError.div0);
@@ -232,8 +246,14 @@ void main() {
       expect(formulaValueToDart(engine.valueOf(addr('A3'))), FormulaError.name);
       engine.setFormula(addr('B1'), '=B2+1');
       engine.setFormula(addr('B2'), '=B1+1');
-      expect(formulaValueToDart(engine.valueOf(addr('B1'))), FormulaError.cycle);
-      expect(formulaValueToDart(engine.valueOf(addr('B2'))), FormulaError.cycle);
+      expect(
+        formulaValueToDart(engine.valueOf(addr('B1'))),
+        FormulaError.cycle,
+      );
+      expect(
+        formulaValueToDart(engine.valueOf(addr('B2'))),
+        FormulaError.cycle,
+      );
       // Breaking the cycle recovers both cells.
       engine.setValue(addr('B2'), 1);
       expect(formulaValueToDart(engine.valueOf(addr('B1'))), 2);
@@ -242,19 +262,23 @@ void main() {
     test('SHEET-1.8: a formula referencing a section cell sees #VALUE!', () {
       final engine = SheetEngine(codec.sheetFromSection(sheetSection()).cells);
       engine.setFormula(addr('C2'), '=A2+1'); // A2 holds a $ref
-      expect(formulaValueToDart(engine.valueOf(addr('C2'))), FormulaError.value);
+      expect(
+        formulaValueToDart(engine.valueOf(addr('C2'))),
+        FormulaError.value,
+      );
     });
   });
 
-  group('SHEET-2 section-in-cell rendering via cell renderer (assertion 2)',
-      () {
-    Future<WebworkSheetGridState> pumpGrid(WidgetTester tester,
-        {required WebworkSection section}) async {
-      final key = GlobalKey<WebworkSheetGridState>();
+  group('SHEET-2 section-in-cell rendering via cell renderer (assertion 2)', () {
+    Future<WebworkSheetSectionViewState> pumpGrid(
+      WidgetTester tester, {
+      required WebworkSection section,
+    }) async {
+      final key = GlobalKey<WebworkSheetSectionViewState>();
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: WebworkSheetGrid(
+            body: WebworkSheetSectionView(
               key: key,
               section: section,
               scope: testScope(testResolver),
@@ -267,49 +291,54 @@ void main() {
     }
 
     testWidgets(
-        'SHEET-2.1: a \$ref cell renders the referenced todo section in '
-        'place, through the one registry (not raw text)', (tester) async {
-      await pumpGrid(tester, section: sheetSection());
-      // The embedded todo section renders through Webwork's own renderer:
-      // headline + items appear inside the grid.
-      expect(find.text('Sheet Todos'), findsOneWidget);
-      expect(find.text('Check numbers'), findsOneWidget);
-      expect(find.text('File report'), findsOneWidget);
-      expect(find.byType(WebworkSectionView), findsWidgets);
-      // The raw ref string is never shown.
-      expect(find.textContaining(idTodo), findsNothing);
-    });
+      'SHEET-2.1: a \$ref cell renders the referenced todo section in '
+      'place, through the one registry (not raw text)',
+      (tester) async {
+        await pumpGrid(tester, section: sheetSection());
+        // The embedded todo section renders through Webwork's own renderer:
+        // headline + items appear inside the grid.
+        expect(find.text('Sheet Todos'), findsOneWidget);
+        expect(find.text('Check numbers'), findsOneWidget);
+        expect(find.text('File report'), findsOneWidget);
+        expect(find.byType(WebworkSectionView), findsWidgets);
+        // The raw ref string is never shown.
+        expect(find.textContaining(idTodo), findsNothing);
+      },
+    );
 
     testWidgets(
-        'SHEET-2.2: a text section embeds in a cell too, and cells of the '
-        'same column render per-cell (value vs section vs formula)',
-        (tester) async {
-      await pumpGrid(tester, section: sheetSection());
-      // Column B holds a formula (B1), a value (B2), and a section (B3):
-      // the per-cell kind decides the rendering — the Webwork-layer
-      // realization of "cell renderer takes precedence over column
-      // renderer".
-      expect(find.text('84'), findsOneWidget); // B1 computed, not "=A1*2"
-      expect(find.text('=A1*2'), findsNothing);
-      expect(find.text('label'), findsOneWidget); // B2 literal
-      expect(find.text('Cell Note'), findsOneWidget); // B3 section headline
-      expect(
-        find.text('Numbers reviewed quarterly.'),
-        findsOneWidget,
-      ); // B3 section body
-    });
+      'SHEET-2.2: a text section embeds in a cell too, and cells of the '
+      'same column render per-cell (value vs section vs formula)',
+      (tester) async {
+        await pumpGrid(tester, section: sheetSection());
+        // Column B holds a formula (B1), a value (B2), and a section (B3):
+        // the per-cell kind decides the rendering — the Webwork-layer
+        // realization of "cell renderer takes precedence over column
+        // renderer".
+        expect(find.text('84'), findsOneWidget); // B1 computed, not "=A1*2"
+        expect(find.text('=A1*2'), findsNothing);
+        expect(find.text('label'), findsOneWidget); // B2 literal
+        expect(find.text('Cell Note'), findsOneWidget); // B3 section headline
+        expect(
+          find.text('Numbers reviewed quarterly.'),
+          findsOneWidget,
+        ); // B3 section body
+      },
+    );
 
-    testWidgets('SHEET-2.3: an unresolvable \$ref shows a placeholder',
-        (tester) async {
-      final section = sheetSection(cells: {
-        'A2': {r'$ref': '#99999999-9999-4999-8999-999999999999'},
-      });
+    testWidgets('SHEET-2.3: an unresolvable \$ref shows a placeholder', (
+      tester,
+    ) async {
+      final section = sheetSection(
+        cells: {
+          'A2': {r'$ref': '#99999999-9999-4999-8999-999999999999'},
+        },
+      );
       await pumpGrid(tester, section: section);
       expect(find.textContaining('unresolved reference'), findsOneWidget);
     });
 
-    testWidgets(
-        'SHEET-2.4: an edit recalculates dependents and rewrites the '
+    testWidgets('SHEET-2.4: an edit recalculates dependents and rewrites the '
         'section content', (tester) async {
       final section = sheetSection();
       var changes = 0;
@@ -317,11 +346,11 @@ void main() {
       // where its §2.3 write lands, so that is where the undo is checked.
       final stack = WebworkUndoStack(section.document!);
       addTearDown(stack.dispose);
-      final key = GlobalKey<WebworkSheetGridState>();
+      final key = GlobalKey<WebworkSheetSectionViewState>();
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: WebworkSheetGrid(
+            body: WebworkSheetSectionView(
               key: key,
               section: section,
               scope: testScope(testResolver),
@@ -353,8 +382,7 @@ void main() {
       expect(changes, 1);
       expect(stack.undoCount, 1);
       await stack.undo();
-      expect(
-          ((section.content['cells'] as Map)['A1'] as Map)['value'], 42);
+      expect(((section.content['cells'] as Map)['A1'] as Map)['value'], 42);
 
       // WONEPRPC99-2: and forward again. A cell edit that cannot be redone is
       // an escape hatch rather than history, and the recalculated dependents
@@ -366,49 +394,64 @@ void main() {
       expect((redone['A1'] as Map)['value'], 10);
       expect((redone['B1'] as Map)['formula'], '=A1*2');
       await tester.pumpAndSettle();
-      expect(find.text('20'), findsOneWidget,
-          reason: 'the grid shows the redone recalculation, not the stored '
-              'formula text');
+      expect(
+        find.text('20'),
+        findsOneWidget,
+        reason:
+            'the grid shows the redone recalculation, not the stored '
+            'formula text',
+      );
     });
   });
 
   group('SHEET-3 exactly one of value / formula / \$ref (assertion 3)', () {
     test('SHEET-3.1: each single-key cell form parses to its kind', () {
       expect(
-        webworkSheetCellFromMap('A1', {'value': 42}).kind,
+        SheetCodec(
+          embedded: webworkSheetEmbeddedCodec,
+        ).cellFromMap('A1', {'value': 42}).kind,
         FormulaCellKind.value,
       );
       expect(
-        webworkSheetCellFromMap('A1', {'formula': '=A1*2'}).kind,
+        SheetCodec(
+          embedded: webworkSheetEmbeddedCodec,
+        ).cellFromMap('A1', {'formula': '=A1*2'}).kind,
         FormulaCellKind.formula,
       );
       expect(
-        webworkSheetCellFromMap('A1', {r'$ref': '#$idTodo'}).kind,
+        SheetCodec(
+          embedded: webworkSheetEmbeddedCodec,
+        ).cellFromMap('A1', {r'$ref': '#$idTodo'}).kind,
         FormulaCellKind.embedded,
       );
     });
 
     test('SHEET-3.2: a cell holding two of the three keys is rejected', () {
       expect(
-        () => webworkSheetCellFromMap(
-            'A1', {'value': 1, 'formula': '=A1'}),
+        () => SheetCodec(
+          embedded: webworkSheetEmbeddedCodec,
+        ).cellFromMap('A1', {'value': 1, 'formula': '=A1'}),
         throwsFormatException,
       );
       expect(
-        () => webworkSheetCellFromMap(
-            'A1', {'value': 1, r'$ref': '#$idTodo'}),
+        () => SheetCodec(
+          embedded: webworkSheetEmbeddedCodec,
+        ).cellFromMap('A1', {'value': 1, r'$ref': '#$idTodo'}),
         throwsFormatException,
       );
       expect(
-        () => webworkSheetCellFromMap(
-            'A1', {'formula': '=A1', r'$ref': '#$idTodo'}),
+        () => SheetCodec(
+          embedded: webworkSheetEmbeddedCodec,
+        ).cellFromMap('A1', {'formula': '=A1', r'$ref': '#$idTodo'}),
         throwsFormatException,
       );
     });
 
     test('SHEET-3.3: a cell holding none of the three keys is rejected', () {
       expect(
-        () => webworkSheetCellFromMap('A1', {'other': 1}),
+        () => SheetCodec(
+          embedded: webworkSheetEmbeddedCodec,
+        ).cellFromMap('A1', {'other': 1}),
         throwsFormatException,
       );
     });
@@ -419,8 +462,7 @@ void main() {
   });
 
   group('SHEET-4 §5.3 YAML round-trip (assertion 4)', () {
-    test(
-        'SHEET-4.1: section YAML → sheet → content preserves values, '
+    test('SHEET-4.1: section YAML → sheet → content preserves values, '
         'formulas, and refs', () {
       const sectionCodec = WebworkSectionCodec();
       final original = sheetSection();
@@ -443,8 +485,7 @@ void main() {
       );
     });
 
-    test('SHEET-4.2: emission is deterministic — byte-identical re-encode',
-        () {
+    test('SHEET-4.2: emission is deterministic — byte-identical re-encode', () {
       const sectionCodec = WebworkSectionCodec();
       final section = sheetSection();
       // Normalize once through the sheet codec (cells sorted
@@ -459,8 +500,7 @@ void main() {
       expect(second, first);
     });
 
-    test(
-        'SHEET-4.3: an engine edit round-trips — edited value persists, '
+    test('SHEET-4.3: an engine edit round-trips — edited value persists, '
         'untouched formulas and refs survive verbatim', () {
       const sectionCodec = WebworkSectionCodec();
       final section = sheetSection();
@@ -474,7 +514,10 @@ void main() {
       expect(sheet2.cells[addr('A1')]!.value, 10);
       expect(sheet2.cells[addr('B1')]!.formula, '=A1*2');
       expect(sheet2.cells[addr('A2')]!.ref, WebworkRef.parse('#$idTodo'));
-      expect(formulaValueToDart(engine2.valueOf(addr('B1'))), 20); // recomputed after reload
+      expect(
+        formulaValueToDart(engine2.valueOf(addr('B1'))),
+        20,
+      ); // recomputed after reload
     });
   });
 }

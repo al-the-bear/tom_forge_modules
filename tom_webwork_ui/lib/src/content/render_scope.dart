@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../lifecycle/referenced_documents.dart';
@@ -73,7 +74,7 @@ class WebworkRenderScope {
   /// A spreadsheet body with none restructures through core alone
   /// (`webworkRestructureSheet`), which is everything that is reachable when
   /// there is no workspace: no other documents and no annotation store.
-  final Future<void> Function(WebworkSection section, WebworkSheetShift shift)?
+  final Future<void> Function(WebworkSection section, SheetShift shift)?
   restructureSheet;
 
   /// The shell's D7 §2.3 engine registry, or null where there is no shell.
@@ -126,25 +127,25 @@ class WebworkRenderScope {
     WebworkReferencedDocuments? references,
     void Function(WebworkSection section)? onOpenSection,
     Set<String> categoryDefaults = const {},
-    Future<void> Function(WebworkSection section, WebworkSheetShift shift)?
-        restructureSheet,
+    Future<void> Function(WebworkSection section, SheetShift shift)?
+    restructureSheet,
     WebworkSheetEngines? sheetEngines,
     Future<WebworkRef?> Function(BuildContext context, WebworkSection host)?
-        pickSheetReference,
+    pickSheetReference,
     WebworkSectionEditorHost? host,
   }) : this(
-          document: document,
-          registry: registry,
-          resolver: (ref) => document.resolveRef(ref, resolver: documents),
-          documents: documents,
-          references: references,
-          onOpenSection: onOpenSection,
-          categoryDefaults: categoryDefaults,
-          restructureSheet: restructureSheet,
-          sheetEngines: sheetEngines,
-          pickSheetReference: pickSheetReference,
-          host: host,
-        );
+         document: document,
+         registry: registry,
+         resolver: (ref) => document.resolveRef(ref, resolver: documents),
+         documents: documents,
+         references: references,
+         onOpenSection: onOpenSection,
+         categoryDefaults: categoryDefaults,
+         restructureSheet: restructureSheet,
+         sheetEngines: sheetEngines,
+         pickSheetReference: pickSheetReference,
+         host: host,
+       );
 
   /// This scope, re-rooted in [owner] — the document a section being drawn
   /// belongs to. Itself when [owner] is this scope's document (or unknown).
@@ -155,17 +156,17 @@ class WebworkRenderScope {
   /// folder.
   WebworkRenderScope rootedIn(WebworkDocument? owner) =>
       owner == null || identical(owner, document)
-          ? this
-          : WebworkRenderScope.over(
-              owner,
-              registry: registry,
-              documents: documents,
-              references: references,
-              onOpenSection: onOpenSection,
-              categoryDefaults: categoryDefaults,
-              restructureSheet: restructureSheet,
-              sheetEngines: sheetEngines,
-              pickSheetReference: pickSheetReference,
-              host: host,
-            );
+      ? this
+      : WebworkRenderScope.over(
+          owner,
+          registry: registry,
+          documents: documents,
+          references: references,
+          onOpenSection: onOpenSection,
+          categoryDefaults: categoryDefaults,
+          restructureSheet: restructureSheet,
+          sheetEngines: sheetEngines,
+          pickSheetReference: pickSheetReference,
+          host: host,
+        );
 }

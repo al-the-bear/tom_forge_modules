@@ -94,18 +94,23 @@ original authors published.
   (bosskmk). Version 8.1.0. Copyright (c) 2020 PlutoGrid.
 - **Modified.** Webwork uses the fork
   <https://github.com/al-the-bear/tom_pluto_grid>, branch
-  `tom/8.1.0-row-heights`. The branch is upstream's `8.1.0` tag plus one
-  change:
-  - 2026-10-05 — per-row heights: a `PlutoRow.height`, the body and
-    frozen-column lists laid out by each row's own extent, and scrolling,
-    paging and pointer selection following those extents. A generic grid
-    feature, offered upstream as a pull request; nothing in it is specific
-    to Webwork.
+  `tom/8.1.0-row-heights`. The branch is upstream's `8.1.0` tag plus two
+  changes:
+  - per-row heights: a `PlutoRow.height`, the body and frozen-column lists
+    laid out by each row's own extent, and scrolling, paging and pointer
+    selection following those extents;
+  - an always-shown scrollbar paints its horizontal thumb before the first
+    sideways scroll.
+  Both are generic grid features, offered upstream as pull requests; nothing
+  in them is specific to Webwork.
 - **Where the changes are:** the commits on that branch after the `8.1.0`
-  tag, recorded in `tom_webwork_spreadsheets/pluto_grid_fork.yaml` and held
-  by `tom_webwork_spreadsheets/test/woneqrb11_fork_conformance_test.dart`.
-  The modified files remain under upstream's MIT terms.
-- **Used by:** `tom_webwork_spreadsheets`.
+  tag, recorded in `tom_sheet_ui/pluto_grid_fork.yaml` (in the Tom workspace
+  at `tom_ai/modules/tom_sheet_ui`) and held by its
+  `test/woneqrb11_fork_conformance_test.dart`. The modified files remain
+  under upstream's MIT terms.
+- **Used by:** `tom_sheet_ui`, the grid, which declares the fork; and
+  `tom_webwork_spreadsheets`, which declares the same pin for the grid's
+  state manager its test hook hands out.
 
 ### `tom_d4rt` — MIT
 
@@ -177,14 +182,14 @@ original authors published.
 | `http` | <https://pub.dev/packages/http>, the Dart project authors | BSD-3-Clause | `tom_webwork_desktop` — the client the git tier reaches servers through |
 | `meta` | <https://pub.dev/packages/meta>, the Dart project authors | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_export`, `tom_webwork_scripts`, `tom_webwork_structure` |
 | `path` | <https://pub.dev/packages/path>, the Dart project authors | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_workspace` |
-| `pluto_grid` | see *Modified third-party work* | MIT | `tom_webwork_spreadsheets` |
+| `pluto_grid` | see *Modified third-party work* | MIT | `tom_webwork_spreadsheets` — the grid's state manager, which the view's test hook hands out (the grid itself is `tom_sheet_ui`'s) |
 | `url_launcher` | <https://pub.dev/packages/url_launcher>, the Flutter Authors | BSD-3-Clause | `tom_webwork_passwords` — the D10 §5 open-in-browser affordance on a password section's URL field |
 | `uuid` | <https://pub.dev/packages/uuid>, Yulian Kuncheff | MIT | `tom_webwork_core`, `tom_webwork_forge`, `tom_webwork_scripts`, `tom_webwork_todos`, `tom_webwork_ui` |
 | `yaml` | <https://pub.dev/packages/yaml>, the Dart project authors and Kirill Simonov | MIT | `tom_webwork_core` |
 | `tom_d4rt_dcli` | <https://github.com/al-the-bear/tom_d4rt>, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_scripts` |
 | `tom_d4rt_host` | Tom workspace, `tom_ai/d4rt/tom_d4rt_host`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_scripts` — the resident worker isolate a script runs in, one interpreter per bridge set, the parsed-program cache and the capture of what a run prints |
 | `tom_basics` | <https://pub.dev/packages/tom_basics>, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ai`, `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_documents`, `tom_webwork_forge`, `tom_webwork_passwords`, `tom_webwork_scripts`, `tom_webwork_structure`, `tom_webwork_ui`, `tom_webwork_workspace` — the structured diagnostics port and its file sink, and the small utilities (cancellation, hashing, YAML, globs, the protected clipboard, the output transcript a script run is shown with) |
-| `tom_ui_support` | Tom workspace, `tom_ai/modules/tom_ui_support`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_documents`, `tom_webwork_forge`, `tom_webwork_passwords`, `tom_webwork_spreadsheets`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_workspace` — readable colours (WCAG AA), the editing-surface marker, the notice queue |
+| `tom_ui_support` | Tom workspace, `tom_ai/modules/tom_ui_support`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_documents`, `tom_webwork_forge`, `tom_webwork_passwords`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_workspace` — readable colours (WCAG AA), the editing-surface marker, the notice queue |
 | `tom_host_ui` | Tom workspace, `tom_ai/modules/tom_host_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_desktop`, `tom_webwork_forge`, `tom_webwork_ui` — the two-flavour clipboard, the protected-clipboard bindings and the print path, on the desktop and (over `web`) in the browser |
 | `tom_credentials_ui` | Tom workspace, `tom_ai/modules/tom_credentials_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_desktop`, `tom_webwork_forge`, `tom_webwork_ui` — the key and token prompts, the sign-in item and the platform keychain (over `flutter_secure_storage`) |
 | `tom_sync_ui` | Tom workspace, `tom_ai/modules/tom_sync_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — the sync status and its indicator, the three-way merge view |
@@ -196,12 +201,15 @@ original authors published.
 | `tom_llm` | Tom workspace, `tom_ai/basics/tom_llm`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ai`, `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_export`, `tom_webwork_forge`, `tom_webwork_ui` — the provider contract, the run-event union with its run account, the AI sessions and trails, the live-trail and summary-trail formats with their file writer, and the Node search |
 | `tom_core_agentic` | Tom workspace, `tom_ai/core_extension/tom_core_agentic`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ai`, `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_forge`, `tom_webwork_scripts`, `tom_webwork_ui` — in `agent_tools.dart`, the agent tool framework: declared tools and their registry, the permission scope and its gate order, the invocation record with execution consent, the audit trail, the native and in-process MCP presentations, and preview-then-apply runs; in `agent_sdk.dart`, used by `_ai` and `_app` alone, the Agent SDK transports (the VS Code CLI server, through `tom_vscode_scripting_api`, and the standalone Node child), the session isolates, the availability gate, and the AI server with its install |
 | `tom_formula` | Tom workspace, `tom_ai/modules/tom_formula`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_scripts`, `tom_webwork_spreadsheets`, `tom_webwork_structure`, `tom_webwork_ui` — the formula engine: the grammar and printer, the function library, dependency-tracked recalculation across sheets, lowering to Dart, the evaluation-backend port, and the conformance corpus |
+| `tom_sheet` | Tom workspace, `tom_ai/modules/tom_sheet`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_export`, `tom_webwork_scripts`, `tom_webwork_spreadsheets`, `tom_webwork_structure`, `tom_webwork_ui` — the spreadsheet model: the sheet, its codec, the row and column operation and the cell operations |
+| `tom_sheet_ui` | Tom workspace, `tom_ai/modules/tom_sheet_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause (its own files; the `pluto_grid` fork it declares is MIT, see *Modified third-party work*) | `tom_webwork_spreadsheets` — the spreadsheet grid: cells with computed values, the formula bar, row heights, copy, paste and fill, the cell commands |
 | `tom_calendar_model` | Tom workspace, `tom_ai/modules/tom_calendar_model`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_core`, `tom_webwork_scripts`, `tom_webwork_structure`, `tom_webwork_ui`, `tom_webwork_views` — the calendar model: appointments, the recurrence subset and its editing, time frames, times in words, tasks, and the RFC 5545 codec |
 | `tom_todo_model` | <https://pub.dev/packages/tom_todo_model>, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_scripts`, `tom_webwork_structure`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_workspace` — the shared todo model and the `*.todo.yaml` file codec: the schema's field set, the splice edits, the date-code ids, the decisions journal, the relocation plan |
 | `tom_query` | Tom workspace, `tom_ai/basics/tom_query`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_core`, `tom_webwork_export`, `tom_webwork_scripts`, `tom_webwork_todos`, `tom_webwork_ui` — querying indexed records: the condition evaluator the D8 §5.2 grammar lowers to, the `match:` grammar and its sort keys, the property sorter, the index contract, and the backlink index |
 | `tom_board` | Tom workspace, `tom_ai/modules/tom_board`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_scripts`, `tom_webwork_todos` — the board over any item store: its columns and pins, the projection that puts cards into them, and drop planning |
 | `tom_board_ui` | Tom workspace, `tom_ai/modules/tom_board_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_todos` — the board widget: its columns and cards, moving a card by drag or menu, column management and the condition editor |
-| `tom_core_kernel_base` | Tom workspace, `tom_ai/core/tom_core_kernel_base`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_workspace` — Tom Core's text resources: the scope a component is constructed in and the provider a root installs |
+| `tom_core_kernel_base` | Tom workspace, `tom_ai/core/tom_core_kernel_base`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_spreadsheets`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_workspace` — Tom Core's text resources: the scope a component is constructed in and the provider a root installs |
+| `tom_flutter_ui` | Tom workspace, `tom_ai/core/tom_flutter_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_spreadsheets` — Tom Core's widgets that read their texts and grades by id: the section binding's own menu entries, refusal dialog and error text |
 | `tom_core_storage` | Tom workspace, `tom_ai/core/tom_core_storage`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_forge`, `tom_webwork_scripts`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_views`, `tom_webwork_workspace` — the storage port, media, on-disk cache and offline commit journal, the local filesystem, the GitHub backend, the IndexedDB medium and the cache cipher; and, in `settings.dart`, the key port, the secret-store port, the device settings file and the settings-key bootstrap, identity and storage locations |
 | `tom_core_sync` | Tom workspace, `tom_ai/core_extension/tom_core_sync`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_forge`, `tom_webwork_ui` — the keyed three-way merge, conflict records, the history port and its file-medium store, and the sync engine and scheduler |
 | `tom_kdbx_store` | Tom workspace, `tom_ai/core_extension/tom_kdbx_store`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_forge` — the KDBX record store, entry history behind the sync history port, the assets entry, the encrypted settings container with its key, token, location and identity groups, and the KDBX key binding |

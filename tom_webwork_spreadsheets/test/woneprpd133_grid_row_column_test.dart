@@ -7,6 +7,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,7 +48,7 @@ String? formulaAt(WebworkSection s, String a1) => const WebworkSheetCodec()
 
 WebworkRenderScope scopeFor(
   WebworkSection section, {
-  Future<void> Function(WebworkSection, WebworkSheetShift)? restructure,
+  Future<void> Function(WebworkSection, SheetShift)? restructure,
 }) => WebworkRenderScope(
   document: section.document!,
   registry: WebworkContentViewRegistry(),
@@ -55,19 +56,19 @@ WebworkRenderScope scopeFor(
   restructureSheet: restructure,
 );
 
-Future<WebworkSheetGridState> pumpGrid(
+Future<WebworkSheetSectionViewState> pumpGrid(
   WidgetTester tester,
   WebworkSection section, {
   bool readOnly = false,
-  Future<void> Function(WebworkSection, WebworkSheetShift)? restructure,
+  Future<void> Function(WebworkSection, SheetShift)? restructure,
   VoidCallback? onChanged,
-  GlobalKey<WebworkSheetGridState>? key,
+  GlobalKey<WebworkSheetSectionViewState>? key,
 }) async {
-  key ??= GlobalKey<WebworkSheetGridState>();
+  key ??= GlobalKey<WebworkSheetSectionViewState>();
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: WebworkSheetGrid(
+        body: WebworkSheetSectionView(
           key: key,
           section: section,
           rowCount: 3,
@@ -111,12 +112,12 @@ void main() {
             webworkSheetShiftFor(action.id, CellAddress.parse('B3')),
         ],
         [
-          WebworkSheetShift.insertRows(2),
-          WebworkSheetShift.insertRows(3),
-          WebworkSheetShift.deleteRows(2),
-          WebworkSheetShift.insertColumns(1),
-          WebworkSheetShift.insertColumns(2),
-          WebworkSheetShift.deleteColumns(1),
+          SheetShift.insertRows(2),
+          SheetShift.insertRows(3),
+          SheetShift.deleteRows(2),
+          SheetShift.insertColumns(1),
+          SheetShift.insertColumns(2),
+          SheetShift.deleteColumns(1),
         ],
       );
     },
@@ -147,7 +148,7 @@ void main() {
     tester,
   ) async {
     final section = sheetSection();
-    final calls = <WebworkSheetShift>[];
+    final calls = <SheetShift>[];
     await pumpGrid(
       tester,
       section,
@@ -159,7 +160,7 @@ void main() {
     await rightClickCell(tester, '42');
     await tester.tap(find.text('Delete column A'));
     await tester.pumpAndSettle();
-    expect(calls, [WebworkSheetShift.deleteColumns(0)]);
+    expect(calls, [SheetShift.deleteColumns(0)]);
     expect(formulaAt(section, 'A2'), '=#REF!+#REF!');
   });
 
@@ -176,9 +177,9 @@ void main() {
     'WONEPRPD133-G5: a body rewritten elsewhere is shown, not overwritten',
     (tester) async {
       final section = sheetSection();
-      final key = GlobalKey<WebworkSheetGridState>();
+      final key = GlobalKey<WebworkSheetSectionViewState>();
       final state = await pumpGrid(tester, section, key: key);
-      webworkRestructureSheet(section, WebworkSheetShift.insertRows(0));
+      webworkRestructureSheet(section, SheetShift.insertRows(0));
       // The shell repaints on the §8.2 event; a new widget over the same
       // section, in the same place, is what that repaint delivers.
       expect(await pumpGrid(tester, section, key: key), same(state));

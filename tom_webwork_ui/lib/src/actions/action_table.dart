@@ -19,6 +19,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -194,18 +195,16 @@ Future<void> _structure(
 
 /// D7 §6's operation for a sheet action at [cell], or null for an id that is
 /// not one of the six. Above and left insert at the cell's own index.
-WebworkSheetShift? webworkSheetShiftFor(String id, CellAddress cell) {
+SheetShift? webworkSheetShiftFor(String id, CellAddress cell) {
   final row = cell.row - 1;
   final column = cell.column;
   return switch (id) {
-    webworkSheetInsertRowAbove => WebworkSheetShift.insertRows(row),
-    webworkSheetInsertRowBelow => WebworkSheetShift.insertRows(row + 1),
-    webworkSheetDeleteRow => WebworkSheetShift.deleteRows(row),
-    webworkSheetInsertColumnLeft => WebworkSheetShift.insertColumns(column),
-    webworkSheetInsertColumnRight => WebworkSheetShift.insertColumns(
-      column + 1,
-    ),
-    webworkSheetDeleteColumn => WebworkSheetShift.deleteColumns(column),
+    webworkSheetInsertRowAbove => SheetShift.insertRows(row),
+    webworkSheetInsertRowBelow => SheetShift.insertRows(row + 1),
+    webworkSheetDeleteRow => SheetShift.deleteRows(row),
+    webworkSheetInsertColumnLeft => SheetShift.insertColumns(column),
+    webworkSheetInsertColumnRight => SheetShift.insertColumns(column + 1),
+    webworkSheetDeleteColumn => SheetShift.deleteColumns(column),
     _ => null,
   };
 }

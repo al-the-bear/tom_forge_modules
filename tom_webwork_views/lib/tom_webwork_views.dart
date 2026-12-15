@@ -36,8 +36,8 @@ import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 ///   depth 0 (a tab, a merge pane); [WebworkTextSectionBody] inside a host,
 ///   where the blocks are drawn as widgets so their heading levels can rebase
 ///   by the context's §3.7 depth — which an `AppFlowyEditor` cannot do;
-/// * `spreadsheet` → [WebworkSheetGrid], the editing PlutoGrid (edits recalc
-///   and write back through the section body);
+/// * `spreadsheet` → [WebworkSheetSectionView], `tom_sheet_ui`'s grid over the
+///   section (edits recalculate and write back through the section body);
 /// * `calendar` → [WebworkCalendarSectionView], which builds and follows its own
 ///   [WebworkEventIndex] over the section's §5.3 appointments **and** the
 ///   folder's D11 §6.1 sidecar appointments, with the D9 §7 editing surface;
@@ -118,11 +118,11 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
   // a section was embedded, which is the one thing §3.7 is for.
   Widget documentBody(BuildContext context, WebworkContentViewContext data) =>
       data.depth == 0
-          ? WebworkDocumentEditor(data: data)
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: WebworkTextSectionBody(data: data),
-            );
+      ? WebworkDocumentEditor(data: data)
+      : SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: WebworkTextSectionBody(data: data),
+        );
 
   host.registry
     ..register(WebworkSectionType.text, documentBody)
@@ -131,10 +131,8 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
     // walk order print uses. The body places the embedded children itself.
     ..register(
       WebworkSectionType.container,
-      (context, data) => WebworkContainerBody(
-        key: ValueKey(data.section.id),
-        data: data,
-      ),
+      (context, data) =>
+          WebworkContainerBody(key: ValueKey(data.section.id), data: data),
       placesEmbeds: true,
     )
     ..register(
@@ -163,9 +161,9 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
         // a drop and the Boards area read one index (D8 §3.3, seam S5).
         todoIndex: switch (data.scope.host) {
           final h? => switch (h.locatorOf(data.document)) {
-              final locator? => h.todoIndexFor(locator),
-              null => null,
-            },
+            final locator? => h.todoIndexFor(locator),
+            null => null,
+          },
           null => null,
         },
         author: data.author,
@@ -178,7 +176,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
     )
     ..register(
       WebworkSectionType.spreadsheet,
-      (context, data) => WebworkSheetGrid(
+      (context, data) => WebworkSheetSectionView(
         // Rebuild the grid when the tab switches to a different section.
         key: ValueKey(data.section.id),
         onBlockSelected: data.onBlockSelected,
@@ -208,10 +206,8 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
     // isolate — so D33's UI already lives in the shell beside the §5.4 panel.
     ..register(
       WebworkSectionType.script,
-      (context, data) => WebworkScriptSectionBody(
-        key: ValueKey(data.section.id),
-        data: data,
-      ),
+      (context, data) =>
+          WebworkScriptSectionBody(key: ValueKey(data.section.id), data: data),
     )
     // C8. The D10 body, read-only in wave 1. The shell's protected clipboard
     // is what every copy goes through — handed in here rather than looked up

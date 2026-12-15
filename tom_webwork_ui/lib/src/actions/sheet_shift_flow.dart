@@ -10,6 +10,7 @@
 library;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 
 import '../shell/app_state.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
@@ -23,7 +24,7 @@ import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 Future<void> runWebworkSheetShift(
   WebworkAppState app,
   WebworkSection section,
-  WebworkSheetShift shift,
+  SheetShift shift,
 ) async {
   final document = section.document;
   final locator = document == null ? null : app.workspace.locatorOf(document);

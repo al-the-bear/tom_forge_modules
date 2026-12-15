@@ -1,5 +1,6 @@
-/// D7 §6: a row or column shift as a value — what it is and what it does to
-/// one sheet body ([WebworkSheetShift.applyTo], [WebworkSheetShift.rewriteFormula]).
+/// D7 §6: a row or column shift is `tom_sheet`'s [SheetShift] — what it is
+/// and what it does to one sheet body. What is Webwork's about it is here:
+/// its history label, and which §2.3 sheet string names a section.
 ///
 /// The operations that carry a shift across sections — the readers in the
 /// same document, other loaded documents, the annotation anchors — are W3's
@@ -7,252 +8,32 @@
 /// shifts it made ([WebworkSheetShiftRecord]) through the script host contract.
 library;
 
-import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 
 import 'ref.dart';
-import 'sheet.dart';
 
-/// Which way a [WebworkSheetShift] runs.
-enum WebworkSheetAxis { row, column }
-
-/// One D7 §6 operation: insert or delete [count] rows or columns starting at
-/// the **0-based** index [at].
-///
-/// 0-based because that is the D32 §2.4 coordinate system for indices
-/// (`cellAt`, `range`); an A1 address is the other one, and a row index is
-/// never one of those. Row index 0 is row `1`.
-class WebworkSheetShift {
-  final WebworkSheetAxis axis;
-  final int at;
-  final int count;
-  final bool insert;
-
-  WebworkSheetShift._(this.axis, this.at, this.count, this.insert) {
-    if (at < 0) throw RangeError.value(at, 'at', 'must not be negative');
-    if (count < 1) throw RangeError.value(count, 'count', 'must be positive');
-  }
-
-  WebworkSheetShift.insertRows(int at, {int count = 1})
-    : this._(WebworkSheetAxis.row, at, count, true);
-  WebworkSheetShift.deleteRows(int at, {int count = 1})
-    : this._(WebworkSheetAxis.row, at, count, false);
-  WebworkSheetShift.insertColumns(int at, {int count = 1})
-    : this._(WebworkSheetAxis.column, at, count, true);
-  WebworkSheetShift.deleteColumns(int at, {int count = 1})
-    : this._(WebworkSheetAxis.column, at, count, false);
-
+/// What Webwork says about a [SheetShift]: its history label.
+extension WebworkSheetShiftLabel on SheetShift {
   /// The history label — what a person reads next to Undo.
   String get label {
-    final noun = axis == WebworkSheetAxis.row ? 'row' : 'column';
+    final noun = axis == SheetAxis.row ? 'row' : 'column';
     return '${insert ? 'Insert' : 'Delete'} $noun${count == 1 ? '' : 's'}';
   }
+}
 
-  /// Where the 0-based coordinate [c] on this axis goes, or null when it was
-  /// deleted.
-  int? _moveIndex(int c) {
-    if (c < at) return c;
-    if (insert) return c + count;
-    if (c < at + count) return null;
-    return c - count;
+/// Whether the §2.3 sheet string [sheet] names the section [sectionId] —
+/// what [SheetShift.applyTo]'s `isSelf` and the shift's carriers ask.
+///
+/// Matched on the section id alone: the id is a UUID, and the locator in
+/// front of it is relative to whichever document holds the formula, so two
+/// spellings of one target are routine and two targets with one id are not.
+bool webworkSheetNamesSection(String sheet, String? sectionId) {
+  if (sectionId == null) return false;
+  try {
+    return WebworkRef.parse(sheet).sectionId == sectionId;
+  } on FormatException {
+    return false;
   }
-
-  int _coordinate(CellAddress a) =>
-      axis == WebworkSheetAxis.row ? a.row - 1 : a.column;
-
-  CellAddress _withCoordinate(CellAddress a, int c) =>
-      axis == WebworkSheetAxis.row
-      ? CellAddress(a.column, c + 1)
-      : CellAddress(c, a.row);
-
-  /// Where the cell at [address] goes, or null when it was deleted.
-  CellAddress? _moveAddress(CellAddress address) {
-    final moved = _moveIndex(_coordinate(address));
-    return moved == null ? null : _withCoordinate(address, moved);
-  }
-
-  /// [anchor] moved with its cell (D7 §7), null when its cell was deleted, and
-  /// unchanged when it is not an A1 address at all — a block id is opaque
-  /// (D2 §4.1), and one this operation cannot read is not one it may touch.
-  String? moveAnchor(String anchor) {
-    final CellAddress address;
-    try {
-      address = CellAddress.parse(anchor);
-    } on FormatException {
-      return anchor;
-    }
-    return _moveAddress(address)?.encode();
-  }
-
-  /// [reference] pointing at the same cells after the shift (D7 §2.2).
-  ///
-  /// **Every** reference moves, `$`-absolute ones included: `$` governs copy
-  /// and fill, and a structural edit keeps a reference on its cell whatever its
-  /// markers say. The markers themselves are kept, so the next fill behaves as
-  /// the author set it up to. A reference whose cell was deleted becomes the
-  /// `#REF!` literal. A range keeps whatever of it survives — an insert inside
-  /// it widens it, a delete inside it narrows it — and is `#REF!` only when
-  /// none of it does.
-  FormulaNode _moveReference(FormulaNode reference) {
-    switch (reference) {
-      case CellReference():
-        final moved = _moveAddress(reference.address);
-        if (moved == null) return const ErrorLiteral(FormulaError.ref);
-        return CellReference(
-          moved,
-          absoluteColumn: reference.absoluteColumn,
-          absoluteRow: reference.absoluteRow,
-          sheet: reference.sheet,
-        );
-      case RangeReference():
-        final low = _coordinate(reference.start);
-        final high = _coordinate(reference.end);
-        int? first;
-        int? last;
-        for (var c = low; c <= high; c++) {
-          final moved = _moveIndex(c);
-          if (moved == null) continue;
-          first ??= moved;
-          last = moved;
-        }
-        if (first == null) return const ErrorLiteral(FormulaError.ref);
-        return RangeReference(
-          _withCoordinate(reference.start, first),
-          _withCoordinate(reference.end, last!),
-          startAbsoluteColumn: reference.startAbsoluteColumn,
-          startAbsoluteRow: reference.startAbsoluteRow,
-          endAbsoluteColumn: reference.endAbsoluteColumn,
-          endAbsoluteRow: reference.endAbsoluteRow,
-          sheet: reference.sheet,
-        );
-      default:
-        return reference;
-    }
-  }
-
-  /// [sheet] with this shift applied: cells re-keyed (deleted ones dropped),
-  /// its own formulas rewritten, column definitions re-lettered with their
-  /// widths, row overrides renumbered with their heights.
-  ///
-  /// A formula's D7 §2.3 references into *other* sheets are left alone —
-  /// nothing about those sheets moved. A reference *back into* this sheet by
-  /// its own section id is a local reference in all but spelling, so
-  /// [selfId] moves it too.
-  WebworkSheet applyTo(WebworkSheet sheet, {String? selfId}) {
-    final cells = <CellAddress, FormulaCell>{};
-    for (final entry in sheet.cells.entries) {
-      final moved = _moveAddress(entry.key);
-      if (moved == null) continue;
-      final formula = entry.value.formula;
-      cells[moved] = formula == null
-          ? entry.value
-          : FormulaCell.formula(
-              rewriteFormula(
-                formula,
-                readsThisSheet: (s) => s == null || namesSheet(s, selfId),
-              ),
-            );
-    }
-    return WebworkSheet(
-      columns: axis == WebworkSheetAxis.column
-          ? _columns(sheet.columns)
-          : sheet.columns,
-      cells: cells,
-      rows: axis == WebworkSheetAxis.row ? _rows(sheet.rows) : sheet.rows,
-    );
-  }
-
-  /// [formula] with each reference [readsThisSheet] accepts moved, given the
-  /// reference's §2.3 sheet string (null for the formula's own sheet).
-  String rewriteFormula(
-    String formula, {
-    required bool Function(String? sheet) readsThisSheet,
-  }) => rewriteFormulaReferences(
-    formula,
-    (reference) =>
-        readsThisSheet(switch (reference) {
-          CellReference(:final sheet) => sheet,
-          RangeReference(:final sheet) => sheet,
-          _ => null,
-        })
-        ? _moveReference(reference)
-        : reference,
-  );
-
-  List<WebworkSheetColumn> _columns(List<WebworkSheetColumn> columns) {
-    // §1.1: a column's key is its position's letters, so the list is rebuilt
-    // positionally and re-lettered; a width travels with its column.
-    final widths = <double?>[for (final c in columns) c.width];
-    // Past the declared columns there is nothing to shift: an insert there
-    // declares nothing (the codec declares a column when a cell lands in it).
-    if (insert) {
-      if (at < widths.length) {
-        widths.insertAll(at, List<double?>.filled(count, null));
-      }
-    } else if (at < widths.length) {
-      final end = at + count > widths.length ? widths.length : at + count;
-      widths.removeRange(at, end);
-    }
-    return [
-      for (var i = 0; i < widths.length; i++)
-        WebworkSheetColumn(
-          key: CellAddress.lettersFromColumnIndex(i),
-          width: widths[i],
-        ),
-    ];
-  }
-
-  List<WebworkSheetRow> _rows(List<WebworkSheetRow> rows) => [
-    for (final row in rows)
-      if (_moveIndex(row.row - 1) case final moved?)
-        WebworkSheetRow(row: moved + 1, height: row.height),
-  ];
-
-  /// Whether the §2.3 sheet string [sheet] names the section [sectionId].
-  ///
-  /// Matched on the section id alone: the id is a UUID, and the locator in
-  /// front of it is relative to whichever document holds the formula, so two
-  /// spellings of one target are routine and two targets with one id are not.
-  ///
-  /// Public because the operations that carry a shift to other sections
-  /// (W3) ask the same question about each reader.
-  static bool namesSheet(String sheet, String? sectionId) {
-    if (sectionId == null) return false;
-    try {
-      return WebworkRef.parse(sheet).sectionId == sectionId;
-    } on FormatException {
-      return false;
-    }
-  }
-
-  /// The wire form a D32 script command carries.
-  Map<String, Object?> toMap() => {
-    'axis': axis.name,
-    'at': at,
-    'count': count,
-    'insert': insert,
-  };
-
-  static WebworkSheetShift fromMap(Map<String, Object?> map) =>
-      WebworkSheetShift._(
-        WebworkSheetAxis.values.byName(map['axis']! as String),
-        map['at']! as int,
-        map['count']! as int,
-        map['insert']! as bool,
-      );
-
-  @override
-  bool operator ==(Object other) =>
-      other is WebworkSheetShift &&
-      other.axis == axis &&
-      other.at == at &&
-      other.count == count &&
-      other.insert == insert;
-
-  @override
-  int get hashCode => Object.hash(axis, at, count, insert);
-
-  @override
-  String toString() => '$label at $at (x$count)';
 }
 
 /// A shift applied to one section — what a script run reports so that the
@@ -260,7 +41,7 @@ class WebworkSheetShift {
 /// follow it.
 class WebworkSheetShiftRecord {
   final String sectionId;
-  final WebworkSheetShift shift;
+  final SheetShift shift;
 
   const WebworkSheetShiftRecord(this.sectionId, this.shift);
 

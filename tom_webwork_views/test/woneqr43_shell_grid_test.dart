@@ -7,6 +7,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet_ui/tom_sheet_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
@@ -31,79 +32,92 @@ WebworkSection _sheet(
   String headline,
   Map<String, Object?> cells, {
   List<WebworkChild> children = const [],
-}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.spreadsheet,
-      content: {
-        'columns': [
-          {'key': 'A'},
-          {'key': 'B'},
-        ],
-        'cells': cells,
-      },
-      children: children,
-    );
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.spreadsheet,
+  content: {
+    'columns': [
+      {'key': 'A'},
+      {'key': 'B'},
+    ],
+    'cells': cells,
+  },
+  children: children,
+);
 
 /// Home holds the sheet under test, a note, and a holder sheet whose cell
 /// embeds the sheet under test — so embedding the holder there is a cycle.
-WebworkDocument _homeDocument() =>
-    WebworkDocument.of(rootId: _idHomeRoot, sections: [
-      WebworkSection(
-        id: _idHomeRoot,
-        headline: 'Root',
-        type: WebworkSectionType.container,
-        children: const [
-          WebworkChild(ref: WebworkRef(sectionId: _idSheet)),
-          WebworkChild(ref: WebworkRef(sectionId: _idNote)),
-          WebworkChild(ref: WebworkRef(sectionId: _idHolder)),
-        ],
-      ),
-      _sheet(_idSheet, 'Budget', {
+WebworkDocument _homeDocument() => WebworkDocument.of(
+  rootId: _idHomeRoot,
+  sections: [
+    WebworkSection(
+      id: _idHomeRoot,
+      headline: 'Root',
+      type: WebworkSectionType.container,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: _idSheet)),
+        WebworkChild(ref: WebworkRef(sectionId: _idNote)),
+        WebworkChild(ref: WebworkRef(sectionId: _idHolder)),
+      ],
+    ),
+    _sheet(
+      _idSheet,
+      'Budget',
+      {
         'A1': {'value': 2},
         'A2': {r'$ref': '#$_idNote'},
-      }, children: const [
+      },
+      children: const [
         WebworkChild(ref: WebworkRef(sectionId: _idNote), embedded: true),
-      ]),
-      WebworkSection(
-        id: _idNote,
-        headline: 'Note',
-        type: WebworkSectionType.text,
-        content: {
-          'format': webworkDocFormat,
-          'blocks': [
-            {
-              'id': 'p1',
-              'type': 'paragraph',
-              'data': {
-                'delta': [
-                  {'insert': 'Shared words'},
-                ],
-              },
+      ],
+    ),
+    WebworkSection(
+      id: _idNote,
+      headline: 'Note',
+      type: WebworkSectionType.text,
+      content: {
+        'format': webworkDocFormat,
+        'blocks': [
+          {
+            'id': 'p1',
+            'type': 'paragraph',
+            'data': {
+              'delta': [
+                {'insert': 'Shared words'},
+              ],
             },
-          ],
-        },
-      ),
-      _sheet(_idHolder, 'Holder', {
+          },
+        ],
+      },
+    ),
+    _sheet(
+      _idHolder,
+      'Holder',
+      {
         'A1': {r'$ref': '#$_idSheet'},
-      }, children: const [
+      },
+      children: const [
         WebworkChild(ref: WebworkRef(sectionId: _idSheet), embedded: true),
-      ]),
-    ]);
+      ],
+    ),
+  ],
+);
 
-WebworkDocument _otherDocument() =>
-    WebworkDocument.of(rootId: _idOtherRoot, sections: [
-      WebworkSection(
-        id: _idOtherRoot,
-        headline: 'Root',
-        type: WebworkSectionType.container,
-        children: const [WebworkChild(ref: WebworkRef(sectionId: _idOtherSheet))],
-      ),
-      _sheet(_idOtherSheet, 'Rates', {
-        'A1': {'value': 5},
-      }),
-    ]);
+WebworkDocument _otherDocument() => WebworkDocument.of(
+  rootId: _idOtherRoot,
+  sections: [
+    WebworkSection(
+      id: _idOtherRoot,
+      headline: 'Root',
+      type: WebworkSectionType.container,
+      children: const [WebworkChild(ref: WebworkRef(sectionId: _idOtherSheet))],
+    ),
+    _sheet(_idOtherSheet, 'Rates', {
+      'A1': {'value': 5},
+    }),
+  ],
+);
 
 class _Shell {
   final WebworkAppState state;
@@ -118,15 +132,18 @@ class _Shell {
   Map<String, Object?>? cell(String a1) =>
       ((sheet.content['cells'] as Map?)?[a1] as Map?)?.cast<String, Object?>();
 
-  WebworkSheetGridState grid(WidgetTester tester) =>
-      tester.state<WebworkSheetGridState>(find.byType(WebworkSheetGrid));
+  WebworkSheetSectionViewState grid(WidgetTester tester) =>
+      tester.state<WebworkSheetSectionViewState>(
+        find.byType(WebworkSheetSectionView),
+      );
 
   Future<void> select(WidgetTester tester, String a1) async {
     final manager = grid(tester).stateManager!;
     final address = CellAddress.parse(a1);
     manager.setCurrentCell(
-      manager.rows[address.row - 1]
-          .cells[CellAddress.lettersFromColumnIndex(address.column)],
+      manager.rows[address.row - 1].cells[CellAddress.lettersFromColumnIndex(
+        address.column,
+      )],
       address.row - 1,
     );
     await tester.pumpAndSettle();
@@ -174,121 +191,154 @@ Future<_Shell> _pumpShell(WidgetTester tester) async {
   await tester.pumpAndSettle();
   state.workspace.openSection(locator: _home, sectionId: _idSheet);
   await tester.pumpAndSettle();
-  expect(find.byType(WebworkSheetGrid), findsOneWidget);
+  expect(find.byType(WebworkSheetSectionView), findsOneWidget);
   return shell;
 }
 
 void main() {
   testWidgets(
-      'WONEQR24-G6: the frame\'s overflow menu offers the grid\'s commands at '
-      'the active cell, and one runs as one undo entry [1003]', (tester) async {
-    final shell = await _pumpShell(tester);
-    await shell.select(tester, 'A1');
-    await tester.tap(find.byKey(const Key('webwork-frame-overflow')));
-    await tester.pumpAndSettle();
-    for (final id in [
-      'cell.embed',
-      'cell.clear',
-      'webwork.sheet.insertRowAbove',
-      'webwork.sheet.insertRowBelow',
-      'webwork.sheet.deleteRow',
-      'webwork.sheet.insertColumnLeft',
-      'webwork.sheet.insertColumnRight',
-      'webwork.sheet.deleteColumn',
-    ]) {
-      expect(find.byKey(Key('webwork-frame-command-$id')), findsOneWidget,
-          reason: id);
-    }
-    await tester
-        .tap(find.byKey(const Key('webwork-frame-command-webwork.sheet.insertRowAbove')));
-    await tester.pumpAndSettle();
-    expect(shell.cell('A2'), {'value': 2});
-    expect(shell.cell('A3'), {r'$ref': '#$_idNote'});
-    expect(shell.history.undoCount, 1);
-  });
+    'WONEQR24-G6: the frame\'s overflow menu offers the grid\'s commands at '
+    'the active cell, and one runs as one undo entry [1003]',
+    (tester) async {
+      final shell = await _pumpShell(tester);
+      await shell.select(tester, 'A1');
+      await tester.tap(find.byKey(const Key('webwork-frame-overflow')));
+      await tester.pumpAndSettle();
+      for (final id in [
+        'cell.embed',
+        'cell.clear',
+        'webwork.sheet.insertRowAbove',
+        'webwork.sheet.insertRowBelow',
+        'webwork.sheet.deleteRow',
+        'webwork.sheet.insertColumnLeft',
+        'webwork.sheet.insertColumnRight',
+        'webwork.sheet.deleteColumn',
+      ]) {
+        expect(
+          find.byKey(Key('webwork-frame-command-$id')),
+          findsOneWidget,
+          reason: id,
+        );
+      }
+      await tester.tap(
+        find.byKey(
+          const Key('webwork-frame-command-webwork.sheet.insertRowAbove'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(shell.cell('A2'), {'value': 2});
+      expect(shell.cell('A3'), {r'$ref': '#$_idNote'});
+      expect(shell.history.undoCount, 1);
+    },
+  );
 
   testWidgets(
-      'WONEQR24-G7: Embed section in cell runs the shell\'s picker, which '
-      'refuses a section that would embed the sheet in itself [1003]',
-      (tester) async {
-    final shell = await _pumpShell(tester);
-    await shell.select(tester, 'B1');
-    await shell.frameCommand(tester, 'cell.embed');
-    expect(find.byKey(const Key('webwork-section-picker')), findsOneWidget);
-    expect(find.text('Embed section'), findsOneWidget);
-    final holder = tester.widget<ListTile>(
-        find.byKey(const Key('webwork-pick-$_idHolder')));
-    expect(holder.enabled, isFalse, reason: 'the holder embeds this sheet');
+    'WONEQR24-G7: Embed section in cell runs the shell\'s picker, which '
+    'refuses a section that would embed the sheet in itself [1003]',
+    (tester) async {
+      final shell = await _pumpShell(tester);
+      await shell.select(tester, 'B1');
+      await shell.frameCommand(tester, 'cell.embed');
+      expect(find.byKey(const Key('webwork-section-picker')), findsOneWidget);
+      expect(find.text('Embed section'), findsOneWidget);
+      final holder = tester.widget<ListTile>(
+        find.byKey(const Key('webwork-pick-$_idHolder')),
+      );
+      expect(holder.enabled, isFalse, reason: 'the holder embeds this sheet');
 
-    await tester.enterText(
-        find.byKey(const Key('webwork-pick-filter')), 'Rates');
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('webwork-pick-$_idOtherSheet')));
-    await tester.pumpAndSettle();
-    expect(shell.cell('B1'), {r'$ref': '$_other#$_idOtherSheet'});
-    expect(
-      [for (final child in shell.sheet.children) child.ref.encode()],
-      contains('$_other#$_idOtherSheet'),
-    );
-    expect(shell.history.undoCount, 1);
-  });
-
-  testWidgets(
-      'WONEQR24-G8: Clear cell from the overflow menu empties a section cell '
-      'and leaves the section in the document [1003]', (tester) async {
-    final shell = await _pumpShell(tester);
-    await shell.select(tester, 'A2');
-    await shell.frameCommand(tester, 'cell.clear');
-    expect(shell.cell('A2'), isNull);
-    expect(shell.home.sections[_idNote], isNotNull);
-    expect(shell.sheet.children.single.ref.sectionId, _idNote);
-    expect(shell.history.undoCount, 1);
-  });
+      await tester.enterText(
+        find.byKey(const Key('webwork-pick-filter')),
+        'Rates',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('webwork-pick-$_idOtherSheet')));
+      await tester.pumpAndSettle();
+      expect(shell.cell('B1'), {r'$ref': '$_other#$_idOtherSheet'});
+      expect([
+        for (final child in shell.sheet.children) child.ref.encode(),
+      ], contains('$_other#$_idOtherSheet'));
+      expect(shell.history.undoCount, 1);
+    },
+  );
 
   testWidgets(
-      'WONEQR43-33: the formula bar\'s reference picker lists the sheets of '
-      'every open document, refuses no formula cycle, and the inserted '
-      'cross-document reference computes in the tab [1003]', (tester) async {
-    final shell = await _pumpShell(tester);
-    await shell.select(tester, 'B2');
-    await tester.tap(find.byKey(const Key('webwork-formula-insert-reference')));
-    await tester.pumpAndSettle();
-    expect(find.text('Reference a sheet'), findsOneWidget);
-    expect(find.byKey(const Key('webwork-pick-$_idNote')), findsNothing,
-        reason: 'a formula reads sheets only');
-    expect(
-      tester
-          .widget<ListTile>(find.byKey(const Key('webwork-pick-$_idHolder')))
-          .enabled,
-      isTrue,
-      reason: 'a formula reference is a value, not a transclusion',
-    );
-    expect(find.byKey(const Key('webwork-pick-embedded')), findsNothing);
+    'WONEQR24-G8: Clear cell from the overflow menu empties a section cell '
+    'and leaves the section in the document [1003]',
+    (tester) async {
+      final shell = await _pumpShell(tester);
+      await shell.select(tester, 'A2');
+      await shell.frameCommand(tester, 'cell.clear');
+      expect(shell.cell('A2'), isNull);
+      expect(shell.home.sections[_idNote], isNotNull);
+      expect(shell.sheet.children.single.ref.sectionId, _idNote);
+      expect(shell.history.undoCount, 1);
+    },
+  );
 
-    await tester.tap(find.byKey(const Key('webwork-pick-$_idOtherSheet')));
-    await tester.pumpAndSettle();
-    final bar = tester
-        .widget<TextField>(find.byKey(const Key('webwork-formula-bar')))
-        .controller!;
-    expect(bar.text, "='$_other#$_idOtherSheet'!A1");
-    bar.text = "='$_other#$_idOtherSheet'!A1*A1";
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
+  testWidgets(
+    'WONEQR43-33: the formula bar\'s reference picker lists the sheets of '
+    'every open document, refuses no formula cycle, and the inserted '
+    'cross-document reference computes in the tab [1003]',
+    (tester) async {
+      final shell = await _pumpShell(tester);
+      await shell.select(tester, 'B2');
+      await tester.tap(
+        find.byKey(const Key('tom-sheet-formula-insert-reference')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Reference a sheet'), findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-pick-$_idNote')),
+        findsNothing,
+        reason: 'a formula reads sheets only',
+      );
+      expect(
+        tester
+            .widget<ListTile>(find.byKey(const Key('webwork-pick-$_idHolder')))
+            .enabled,
+        isTrue,
+        reason: 'a formula reference is a value, not a transclusion',
+      );
+      expect(find.byKey(const Key('webwork-pick-embedded')), findsNothing);
 
-    expect(shell.cell('B2'), {'formula': "='$_other#$_idOtherSheet'!A1*A1"});
-    // In a cell — row 10's number is a "10" too, now that the grid shows 30
-    // rows (D7 §5.1).
-    expect(
+      await tester.tap(find.byKey(const Key('webwork-pick-$_idOtherSheet')));
+      await tester.pumpAndSettle();
+      final bar = tester
+          .widget<TextField>(
+            find.descendant(
+              of: find.byKey(const Key('tom-sheet-formula-bar')),
+              matching: find.byType(TextField),
+            ),
+          )
+          .controller!;
+      expect(bar.text, "='$_other#$_idOtherSheet'!A1");
+      bar.text = "='$_other#$_idOtherSheet'!A1*A1";
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(shell.cell('B2'), {'formula': "='$_other#$_idOtherSheet'!A1*A1"});
+      // In a cell — row 10's number is a "10" too, now that the grid shows 30
+      // rows (D7 §5.1).
+      expect(
         find.descendant(
-            of: find.byType(WebworkSheetCellView), matching: find.text('10')),
+          of: find.byType(TomSheetCellView),
+          matching: find.text('10'),
+        ),
         findsOneWidget,
-        reason: 'Rates!A1 (5) from the other document times A1 (2)');
-    expect(
-      tester
-          .widget<Tooltip>(find.byKey(const Key('webwork-sheet-cell-refs-B2')))
-          .message,
-      contains('Rates'),
-    );
-    expect(shell.history.undoCount, 1);
-  });
+        reason: 'Rates!A1 (5) from the other document times A1 (2)',
+      );
+      expect(
+        tester
+            .widget<Tooltip>(
+              find.descendant(
+                of: find.byKey(const Key('tom-sheet-cell-refs-B2')),
+                matching: find.byType(Tooltip),
+              ),
+            )
+            .message,
+        contains('Rates'),
+      );
+      expect(shell.history.undoCount, 1);
+    },
+  );
 }

@@ -50,19 +50,21 @@ Future<PlutoGridStyleConfig> _pump(WidgetTester tester, ThemeData theme) async {
     },
   );
   final doc = WebworkDocument.of(rootId: _idSheet, sections: [section]);
-  await tester.pumpWidget(MaterialApp(
-    theme: theme,
-    home: Scaffold(
-      body: WebworkSheetGrid(
-        section: doc.sections[_idSheet]!,
-        scope: WebworkRenderScope(
-          document: doc,
-          registry: WebworkContentViewRegistry(),
-          resolver: (ref) => doc.resolveRef(ref),
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme,
+      home: Scaffold(
+        body: WebworkSheetSectionView(
+          section: doc.sections[_idSheet]!,
+          scope: WebworkRenderScope(
+            document: doc,
+            registry: WebworkContentViewRegistry(),
+            resolver: (ref) => doc.resolveRef(ref),
+          ),
         ),
       ),
     ),
-  ));
+  );
   await tester.pumpAndSettle();
   return tester.widget<PlutoGrid>(find.byType(PlutoGrid)).configuration.style;
 }
@@ -88,15 +90,22 @@ void main() {
       expect(style.activatedBorderColor, scheme.primary);
     });
 
-    testWidgets('WONETESTA2-4/$name: a value and a computed formula are painted '
-        'readably on their cells [1011]', (tester) async {
-      final style = await _pump(tester, theme);
-      for (final value in ['Hosting', '1000', '1250']) {
-        final colour = _paintedColour(tester, value);
-        expect(_contrast(colour, style.rowColor), greaterThanOrEqualTo(4.5),
-            reason: '"$value" must be readable on its cell in the $name theme '
-                '— light grey on white is the user\'s report');
-      }
-    });
+    testWidgets(
+      'WONETESTA2-4/$name: a value and a computed formula are painted '
+      'readably on their cells [1011]',
+      (tester) async {
+        final style = await _pump(tester, theme);
+        for (final value in ['Hosting', '1000', '1250']) {
+          final colour = _paintedColour(tester, value);
+          expect(
+            _contrast(colour, style.rowColor),
+            greaterThanOrEqualTo(4.5),
+            reason:
+                '"$value" must be readable on its cell in the $name theme '
+                '— light grey on white is the user\'s report',
+          );
+        }
+      },
+    );
   }
 }

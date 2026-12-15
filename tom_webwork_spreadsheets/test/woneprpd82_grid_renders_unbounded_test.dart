@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:tom_sheet_ui/tom_sheet_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_spreadsheets/tom_webwork_spreadsheets.dart';
@@ -33,9 +34,7 @@ Widget unbounded(Widget child) => MaterialApp(
 );
 
 WebworkRenderScope scope(WebworkSection section) => WebworkRenderScope(
-  document: WebworkDocument.of(rootId: idSheet, sections: [
-    section,
-  ]),
+  document: WebworkDocument.of(rootId: idSheet, sections: [section]),
   registry: WebworkContentViewRegistry(),
   resolver: (_) => null,
 );
@@ -49,21 +48,25 @@ void main() {
     // (D6 §3.3): read-only, so it shows the rows the sheet has rather than
     // the editor's empty rows to type into (D7 §5.1).
     await tester.pumpWidget(
-      unbounded(WebworkSheetGrid(
-        section: section,
-        scope: scope(section),
-        readOnly: true,
-      )),
+      unbounded(
+        WebworkSheetSectionView(
+          section: section,
+          scope: scope(section),
+          readOnly: true,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('3000'), findsOneWidget);
     expect(
-      tester.getSize(find.byType(WebworkSheetGrid)).height,
-      WebworkSheetGrid.embeddedHeight(3),
+      tester.getSize(find.byType(WebworkSheetSectionView)).height,
+      TomSheetGrid.embeddedHeight(3),
     );
-    expect(WebworkSheetGrid.embeddedHeight(3),
-        lessThan(WebworkSheetGrid.maxEmbeddedHeight));
+    expect(
+      TomSheetGrid.embeddedHeight(3),
+      lessThan(TomSheetGrid.maxEmbeddedHeight),
+    );
   });
 
   testWidgets('D82-05: a large sheet is capped and scrolls on its own [0930]', (
@@ -71,14 +74,16 @@ void main() {
   ) async {
     final section = sheet(40);
     await tester.pumpWidget(
-      unbounded(WebworkSheetGrid(section: section, scope: scope(section))),
+      unbounded(
+        WebworkSheetSectionView(section: section, scope: scope(section)),
+      ),
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('1000'), findsOneWidget);
     expect(
-      tester.getSize(find.byType(WebworkSheetGrid)).height,
-      WebworkSheetGrid.maxEmbeddedHeight,
+      tester.getSize(find.byType(WebworkSheetSectionView)).height,
+      TomSheetGrid.maxEmbeddedHeight,
     );
   });
 }

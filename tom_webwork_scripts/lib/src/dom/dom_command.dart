@@ -1,4 +1,5 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'dart:async';
 
 import 'dom.dart' show WebworkDomException;
@@ -289,7 +290,7 @@ void _applyCommand(
       if (section == null) {
         throw StateError('No section ${str('id')} to restructure');
       }
-      final shift = WebworkSheetShift.fromMap(mapOf('shift')!);
+      final shift = SheetShift.fromMap(mapOf('shift')!);
       webworkRestructureSheet(section, shift, label: 'Script: ${shift.label}');
     case WebworkDomCommandKind.moveChild:
       document.moveChild(

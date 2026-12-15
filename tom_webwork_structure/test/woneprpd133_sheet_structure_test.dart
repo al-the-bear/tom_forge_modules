@@ -9,6 +9,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:test/test.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -77,7 +78,7 @@ WebworkDocument documentWith({Map<String, Object?>? reader}) {
 
 WebworkSection host(WebworkDocument d) => d.sections[idHost]!;
 
-WebworkSheet sheetOf(WebworkSection s) =>
+Sheet sheetOf(WebworkSection s) =>
     const WebworkSheetCodec().sheetFromSection(s);
 
 String? formulaAt(WebworkSection s, String a1) =>
@@ -95,7 +96,7 @@ void main() {
         for (final a1 in ['B1', 'B2', 'B3', 'C1'])
           a1: valueAt(host(document), a1),
       };
-      webworkRestructureSheet(host(document), WebworkSheetShift.insertRows(0));
+      webworkRestructureSheet(host(document), SheetShift.insertRows(0));
 
       final h = host(document);
       expect(formulaAt(h, 'B2'), '=A2+A3');
@@ -120,7 +121,7 @@ void main() {
 
     test('WONEPRPD133-2: an insert inside a range widens it', () {
       final document = documentWith();
-      webworkRestructureSheet(host(document), WebworkSheetShift.insertRows(1));
+      webworkRestructureSheet(host(document), SheetShift.insertRows(1));
       final h = host(document);
       expect(formulaAt(h, 'B4'), '=SUM(A1:A4)');
       expect(formulaAt(h, 'B1'), '=A1+A3');
@@ -129,7 +130,7 @@ void main() {
     test('WONEPRPD133-3: a delete turns a reference to a deleted cell into '
         '#REF! and narrows a range through it', () {
       final document = documentWith();
-      webworkRestructureSheet(host(document), WebworkSheetShift.deleteRows(1));
+      webworkRestructureSheet(host(document), SheetShift.deleteRows(1));
       final h = host(document);
       expect(formulaAt(h, 'B1'), '=A1+#REF!');
       expect(valueAt(h, 'B1'), FormulaError.ref);
@@ -141,7 +142,7 @@ void main() {
         reason: 'row 3 moved up to row 2',
       );
       // Deleting the whole range is the only way it becomes #REF!.
-      webworkRestructureSheet(h, WebworkSheetShift.deleteRows(0, count: 2));
+      webworkRestructureSheet(h, SheetShift.deleteRows(0, count: 2));
       expect(sheetOf(h).cells, isEmpty);
     });
 
@@ -149,17 +150,11 @@ void main() {
       'WONEPRPD133-4: row heights move with their rows and go with them',
       () {
         final document = documentWith();
-        webworkRestructureSheet(
-          host(document),
-          WebworkSheetShift.insertRows(0),
-        );
+        webworkRestructureSheet(host(document), SheetShift.insertRows(0));
         expect(host(document).content['rows'], [
           {'key': '3', 'height': 40.0},
         ]);
-        webworkRestructureSheet(
-          host(document),
-          WebworkSheetShift.deleteRows(2),
-        );
+        webworkRestructureSheet(host(document), SheetShift.deleteRows(2));
         expect(host(document).content.containsKey('rows'), isFalse);
       },
     );
@@ -170,10 +165,7 @@ void main() {
         'widths and keeps every formula on its cells', () {
       final document = documentWith();
       final before = valueAt(host(document), 'B3');
-      webworkRestructureSheet(
-        host(document),
-        WebworkSheetShift.insertColumns(0),
-      );
+      webworkRestructureSheet(host(document), SheetShift.insertColumns(0));
       final h = host(document);
       expect(h.content['columns'], [
         {'key': 'A'},
@@ -191,10 +183,7 @@ void main() {
       'WONEPRPD133-6: a column delete drops the width and #REFs its cells',
       () {
         final document = documentWith();
-        webworkRestructureSheet(
-          host(document),
-          WebworkSheetShift.deleteColumns(0),
-        );
+        webworkRestructureSheet(host(document), SheetShift.deleteColumns(0));
         final h = host(document);
         expect(h.content['columns'], [
           {'key': 'A', 'width': 120.0},
@@ -224,7 +213,7 @@ void main() {
       final document = documentWith(reader: readerBody);
       final reader = document.sections[idReader]!;
       final before = [valueAt(reader, 'A1'), valueAt(reader, 'A2')];
-      webworkRestructureSheet(host(document), WebworkSheetShift.insertRows(0));
+      webworkRestructureSheet(host(document), SheetShift.insertRows(0));
       expect(formulaAt(reader, 'A1'), "='#$idHost'!A3*2");
       expect(formulaAt(reader, 'A2'), "=SUM('#$idHost'!A2:A4)");
       expect(formulaAt(reader, 'A3'), '=A1');
@@ -241,7 +230,7 @@ void main() {
         document.sections[idReader]!.content,
       );
 
-      webworkRestructureSheet(host(document), WebworkSheetShift.insertRows(0));
+      webworkRestructureSheet(host(document), SheetShift.insertRows(0));
       final hostAfter = Map<String, Object?>.of(host(document).content);
       expect(stack.undoCount, 1);
 
@@ -285,7 +274,7 @@ void main() {
       addTearDown(otherStack.dispose);
       final reader = elsewhere.sections[idReader]!;
 
-      final shift = WebworkSheetShift.insertRows(0);
+      final shift = SheetShift.insertRows(0);
       await homeStack.group(shift.label, () async {
         webworkRestructureSheet(host(home), shift);
         for (final (document, inverse) in webworkRewriteForeignSheetReferences(
@@ -380,7 +369,7 @@ void main() {
       final edits = await webworkReanchorSheetAnnotations(
         store,
         idHost,
-        WebworkSheetShift.deleteRows(0),
+        SheetShift.deleteRows(0),
         author: 'bo',
         now: t0.add(const Duration(hours: 1)),
       );
@@ -398,7 +387,7 @@ void main() {
       addTearDown(store.dispose);
       final stack = WebworkUndoStack(document);
       addTearDown(stack.dispose);
-      final shift = WebworkSheetShift.insertRows(0);
+      final shift = SheetShift.insertRows(0);
 
       await stack.group(shift.label, () async {
         webworkRestructureSheet(host(document), shift);
@@ -424,7 +413,7 @@ void main() {
     test(
       'WONEPRPD133-12: an anchor that is not an A1 address is left alone',
       () {
-        final shift = WebworkSheetShift.insertRows(0);
+        final shift = SheetShift.insertRows(0);
         expect(shift.moveAnchor('b7'), 'b7');
         expect(shift.moveAnchor('A1'), 'A2');
       },

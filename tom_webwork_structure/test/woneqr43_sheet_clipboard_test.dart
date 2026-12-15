@@ -5,6 +5,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
+import 'package:tom_sheet/tom_sheet.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
@@ -96,31 +97,31 @@ void main() {
     test('WONEQR43-1: relative parts move by the offset, `\$` parts stay '
         '[1003]', () {
       expect(
-        webworkShiftFormula(r'=A1+$B1+C$1+$D$1', columns: 1, rows: 2),
+        sheetShiftFormula(r'=A1+$B1+C$1+$D$1', columns: 1, rows: 2),
         r'=B3+$B3+D$1+$D$1',
       );
       expect(
-        webworkShiftFormula(r'=SUM(A1:B2)*$A$1', columns: 0, rows: 3),
+        sheetShiftFormula(r'=SUM(A1:B2)*$A$1', columns: 0, rows: 3),
         r'=SUM(A4:B5)*$A$1',
       );
       // Up and left too.
-      expect(webworkShiftFormula('=C3', columns: -2, rows: -2), '=A1');
+      expect(sheetShiftFormula('=C3', columns: -2, rows: -2), '=A1');
     });
 
     test('WONEQR43-2: a reference moved off the sheet is #REF!; a range '
         'is #REF! when a corner is [1003]', () {
-      expect(webworkShiftFormula('=A1+B2', columns: -1, rows: 0), '=#REF!+A2');
+      expect(sheetShiftFormula('=A1+B2', columns: -1, rows: 0), '=#REF!+A2');
       expect(
-        webworkShiftFormula('=SUM(A1:B2)', columns: 0, rows: -1),
+        sheetShiftFormula('=SUM(A1:B2)', columns: 0, rows: -1),
         '=SUM(#REF!)',
       );
-      expect(webworkShiftFormula(r'=$A1', columns: -1, rows: 0), r'=$A1');
+      expect(sheetShiftFormula(r'=$A1', columns: -1, rows: 0), r'=$A1');
     });
 
     test('WONEQR43-3: a range turned inside out by one fixed corner is put '
         'back in order with its markers [1003]', () {
       expect(
-        webworkShiftFormula(r'=SUM(A1:$B1)', columns: 2, rows: 0),
+        sheetShiftFormula(r'=SUM(A1:$B1)', columns: 2, rows: 0),
         r'=SUM($B1:C1)',
       );
     });
@@ -129,11 +130,11 @@ void main() {
         'keeps its sheet; an unparseable or unmoved formula is untouched '
         '[1003]', () {
       expect(
-        webworkShiftFormula("='#$_sheetA'!A1*2", columns: 0, rows: 1),
+        sheetShiftFormula("='#$_sheetA'!A1*2", columns: 0, rows: 1),
         "='#$_sheetA'!A2*2",
       );
-      expect(webworkShiftFormula('=SUM(A1', columns: 1, rows: 1), '=SUM(A1');
-      expect(webworkShiftFormula('=A1 + 1', columns: 0, rows: 0), '=A1 + 1');
+      expect(sheetShiftFormula('=SUM(A1', columns: 1, rows: 1), '=SUM(A1');
+      expect(sheetShiftFormula('=A1 + 1', columns: 0, rows: 0), '=A1 + 1');
     });
   });
 
@@ -165,14 +166,14 @@ void main() {
   group('§5.4 — text from outside', () {
     test('WONEQR43-16: tab-separated text and the copy\'s own table both read '
         'back as typed entries [1003]', () {
-      final tsv = webworkSheetClipFromText('1\t=A1*2\nx\t\n', at: at('B2'));
+      final tsv = SheetClip.fromText('1\t=A1*2\nx\t\n', at: at('B2'));
       expect(tsv.source.encode(), 'B2:C3');
       expect(tsv.cells[at('B2')]!.value, 1);
       expect(tsv.cells[at('C2')]!.formula, '=A1*2');
       expect(tsv.cells[at('B3')]!.value, 'x');
       expect(tsv.cells.containsKey(at('C3')), isFalse);
 
-      final table = webworkSheetClipFromText(
+      final table = SheetClip.fromText(
         '| 2 | a \\| b |\n| --- | --- |\n| 3 |  |',
         at: at('A1'),
       );
@@ -415,7 +416,7 @@ void main() {
         webworkFillSheetCells(
           host: a,
           range: rect('A1:B3'),
-          direction: WebworkSheetFill.down,
+          direction: SheetFill.down,
         ),
         isTrue,
       );
@@ -429,7 +430,7 @@ void main() {
         webworkFillSheetCells(
           host: a,
           range: rect('B1:C1'),
-          direction: WebworkSheetFill.right,
+          direction: SheetFill.right,
         ),
         isTrue,
       );
@@ -441,7 +442,7 @@ void main() {
         webworkFillSheetCells(
           host: a,
           range: rect('A1:C1'),
-          direction: WebworkSheetFill.down,
+          direction: SheetFill.down,
         ),
         isFalse,
       );
@@ -497,13 +498,13 @@ void main() {
 
     test('WONEQR43-14: a row is the base height, 4x when it holds a section '
         'cell, and its override when it has one [1003]', () {
-      final s = WebworkSheet(
-        columns: const [WebworkSheetColumn(key: 'A')],
+      final s = Sheet(
+        columns: const [SheetColumn(key: 'A')],
         cells: {
           at('A2'): FormulaCell.embedded(const WebworkRef(sectionId: _text)),
           at('A3'): FormulaCell.embedded(const WebworkRef(sectionId: _text)),
         },
-        rows: [const WebworkSheetRow(row: 3, height: 30)],
+        rows: [const SheetRow(row: 3, height: 30)],
       );
       expect(s.heightOf(1, base: 20), 20);
       expect(s.heightOf(2, base: 20), 80);

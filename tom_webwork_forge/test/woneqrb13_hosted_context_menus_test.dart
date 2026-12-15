@@ -218,11 +218,9 @@ void _expectTableMenu(
   WebworkActionFocus focus,
 ) {
   final drawn = _drawnShared(tester);
-  expect(
-    drawn.keys.toSet(),
-    {for (final a in webworkActionsAt(focus)) a.id},
-    reason: 'the entries are the table\'s, applicable at $focus',
-  );
+  expect(drawn.keys.toSet(), {
+    for (final a in webworkActionsAt(focus)) a.id,
+  }, reason: 'the entries are the table\'s, applicable at $focus');
   for (final action in webworkActionsAt(focus)) {
     final reason = action.unavailable(app, focus);
     final entry = drawn[action.id]!;
@@ -283,7 +281,7 @@ void main() {
       );
       // Nothing of the grid's own menu, and nothing of Forge's generic one.
       expect(
-        find.byKey(const Key('webwork-sheet-command-clipboard.copy')),
+        find.byKey(const Key('tom-sheet-command-clipboard.copy')),
         findsNothing,
       );
       expect(find.text('Edit Action Bar...'), findsNothing);
@@ -332,19 +330,13 @@ void main() {
       expect(drawn[webworkBoardMoveCardId]!.enabled, isTrue);
       expect(drawn.keys, isNot(contains(webworkSheetInsertRowAbove)));
       // The board's own menu is not drawn beside Forge's.
-      expect(
-        find.byKey(const Key('tom-board-card-move')),
-        findsNothing,
-      );
+      expect(find.byKey(const Key('tom-board-card-move')), findsNothing);
 
       await tester.tap(
         find.byKey(const Key('forge-context-menu:$webworkBoardMoveCardId')),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('tom-board-move-dialog')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('tom-board-move-dialog')), findsOneWidget);
       await tester.tap(find.byKey(const Key('tom-board-move-to-1')));
       await tester.pumpAndSettle();
       expect(hosted.app.undoFor(_locator)!.undoCount, 1);

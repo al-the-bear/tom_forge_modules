@@ -37,6 +37,9 @@ dev_dependencies:
   tom_crypto: ^1.6.1
   tom_formula:
     path: ../../modules/tom_formula
+  # The spreadsheet model: the sheet, its codec, row and column shifts.
+  tom_sheet:
+    path: ../../modules/tom_sheet
   tom_calendar_model:
     path: ../../modules/tom_calendar_model
   tom_todo_model: ^7.0.0

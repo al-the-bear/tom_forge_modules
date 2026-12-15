@@ -5,11 +5,9 @@
 /// stops doing so — a snippet that is only displayed has not been shown to
 /// compile.
 ///
-/// The example imports `tom_webwork_core` and `tom_formula` and not this
-/// package, which is the D7/D34 split showing through rather than an
-/// oversight: the sheet model lives in core and the formula engine in
-/// `tom_formula`, so that a headless serialize, print or export can reach
-/// them, and this package is the PlutoGrid editor over them.
+/// The example reads a section's body with core's codec and computes it with
+/// `tom_formula`, not this package's widget: what a section *holds* is
+/// headless (D7, D34), and this package is the grid's binding to it.
 library;
 
 // ignore_for_file: avoid_print
@@ -18,17 +16,17 @@ import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 void main() {
-  final sheet = WebworkSheet(
-    columns: [
-      const WebworkSheetColumn(key: 'A'),
-      const WebworkSheetColumn(key: 'B'),
+  final sheet = const WebworkSheetCodec().sheetFromContent({
+    'columns': [
+      {'key': 'A'},
+      {'key': 'B'},
     ],
-    cells: {
-      CellAddress.parse('A1'): FormulaCell.value(10),
-      CellAddress.parse('A2'): FormulaCell.value(32),
-      CellAddress.parse('B1'): FormulaCell.formula('=SUM(A1:A2)'),
+    'cells': {
+      'A1': {'value': 10},
+      'A2': {'value': 32},
+      'B1': {'formula': '=SUM(A1:A2)'},
     },
-  );
+  });
 
   final engine = SheetEngine(sheet.cells);
   print(engine.valueOf(CellAddress.parse('B1'))); // 42

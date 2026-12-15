@@ -12,8 +12,10 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const _idSheet = 'b3000000-3333-4a5b-8c6d-000000000003';
 
-Future<PlutoGridScrollbarConfig> _pump(WidgetTester tester,
-    {required bool readOnly}) async {
+Future<PlutoGridScrollbarConfig> _pump(
+  WidgetTester tester, {
+  required bool readOnly,
+}) async {
   final section = WebworkSection(
     id: _idSheet,
     headline: 'Budget',
@@ -29,22 +31,24 @@ Future<PlutoGridScrollbarConfig> _pump(WidgetTester tester,
     },
   );
   final doc = WebworkDocument.of(rootId: _idSheet, sections: [section]);
-  await tester.pumpWidget(MaterialApp(
-    home: Scaffold(
-      body: SizedBox(
-        width: 400,
-        child: WebworkSheetGrid(
-          readOnly: readOnly,
-          section: doc.sections[_idSheet]!,
-          scope: WebworkRenderScope(
-            document: doc,
-            registry: WebworkContentViewRegistry(),
-            resolver: (ref) => doc.resolveRef(ref),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 400,
+          child: WebworkSheetSectionView(
+            readOnly: readOnly,
+            section: doc.sections[_idSheet]!,
+            scope: WebworkRenderScope(
+              document: doc,
+              registry: WebworkContentViewRegistry(),
+              resolver: (ref) => doc.resolveRef(ref),
+            ),
           ),
         ),
       ),
     ),
-  ));
+  );
   await tester.pumpAndSettle();
   return tester
       .widget<PlutoGrid>(find.byType(PlutoGrid))
@@ -60,8 +64,9 @@ void main() {
     expect(scrollbar.isAlwaysShown, isTrue);
   });
 
-  testWidgets('WONETESTB3-S2: an editable grid keeps the default [1013]',
-      (tester) async {
+  testWidgets('WONETESTB3-S2: an editable grid keeps the default [1013]', (
+    tester,
+  ) async {
     final scrollbar = await _pump(tester, readOnly: false);
     expect(scrollbar.isAlwaysShown, isFalse);
   });

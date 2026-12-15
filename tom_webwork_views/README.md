@@ -23,7 +23,7 @@ place both can depend on.
   | Section type | Editor | From |
   | --- | --- | --- |
   | `text` | `WebworkDocumentEditor` at depth 0; `WebworkTextSectionBody` inside a host | `tom_webwork_documents` |
-  | `spreadsheet` | `WebworkSheetGrid` | `tom_webwork_spreadsheets` |
+  | `spreadsheet` | `WebworkSheetSectionView` (over `tom_sheet_ui`'s grid) | `tom_webwork_spreadsheets` |
   | `calendar` | `WebworkCalendarSectionView` over a `WebworkEventIndex` | `tom_webwork_calendars` |
   | `todo` | `WebworkTodoSectionView` | `tom_webwork_todos` |
   | `kanban` | `WebworkBoardView` | `tom_webwork_todos` |

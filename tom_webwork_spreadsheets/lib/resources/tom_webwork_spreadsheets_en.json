@@ -1,0 +1,33 @@
+{
+  "tom_webwork_spreadsheets": {
+    "sheet": {
+      "formatErrorText": {
+        "label": "This spreadsheet cannot be shown: ${reason}"
+      }
+    },
+    "commands": {
+      "embedMenuItem": {
+        "label": "Embed section in cell…"
+      },
+      "openMenuItem": {
+        "label": "Open section"
+      }
+    },
+    "references": {
+      "notFoundText": {
+        "label": "not found"
+      }
+    },
+    "refused": {
+      "notPastedDialog": {
+        "title": "Not pasted"
+      },
+      "reasonText": {
+        "label": "Nothing was changed: ${reason}"
+      },
+      "okButton": {
+        "label": "OK"
+      }
+    }
+  }
+}

@@ -132,6 +132,7 @@ const structureReachExtras = <String>{
   // path test does not see it.
   'tom_basics',
   'tom_formula',
+  'tom_sheet',
   'tom_calendar_model',
   'tom_todo_model',
 };
