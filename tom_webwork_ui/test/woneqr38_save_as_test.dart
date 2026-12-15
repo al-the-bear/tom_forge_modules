@@ -41,39 +41,51 @@ const kdbxLoc = 'mem:/w/a/handbook.webwork.kdbx';
 const otherLoc = 'mem:/w/a/other.webwork';
 
 WebworkDocument handbook({bool withPassword = false, String? external}) =>
-    WebworkDocument.of(rootId: idRoot, sections: [
-      WebworkSection(
-        id: idRoot,
-        headline: 'Handbook',
-        type: WebworkSectionType.container,
-        children: [
-          const WebworkChild(ref: WebworkRef(sectionId: idIntro)),
-          if (withPassword) const WebworkChild(ref: WebworkRef(sectionId: idPw)),
-          if (external != null) WebworkChild(ref: WebworkRef.parse(external)),
-        ],
-      ),
-      WebworkSection(
-        id: idIntro,
-        headline: 'Intro',
-        type: WebworkSectionType.container,
-      ),
-      if (withPassword)
+    WebworkDocument.of(
+      rootId: idRoot,
+      sections: [
         WebworkSection(
-          id: idPw,
-          headline: 'Server root',
-          type: WebworkSectionType.password,
-          content: {'username': 'root', 'password': TomProtectedValue.of('hunter2')},
+          id: idRoot,
+          headline: 'Handbook',
+          type: WebworkSectionType.container,
+          children: [
+            const WebworkChild(ref: WebworkRef(sectionId: idIntro)),
+            if (withPassword)
+              const WebworkChild(ref: WebworkRef(sectionId: idPw)),
+            if (external != null) WebworkChild(ref: WebworkRef.parse(external)),
+          ],
         ),
-    ]);
+        WebworkSection(
+          id: idIntro,
+          headline: 'Intro',
+          type: WebworkSectionType.container,
+        ),
+        if (withPassword)
+          WebworkSection(
+            id: idPw,
+            headline: 'Server root',
+            type: WebworkSectionType.password,
+            content: {
+              'username': 'root',
+              'password': TomProtectedValue.of('hunter2'),
+            },
+          ),
+      ],
+    );
 
-WebworkDocument other() => WebworkDocument.of(rootId: idOther, sections: [
-      WebworkSection(
-        id: idOther,
-        headline: 'Other',
-        type: WebworkSectionType.container,
-        children: [WebworkChild(ref: WebworkRef.parse('handbook.webwork#$idIntro'))],
-      ),
-    ]);
+WebworkDocument other() => WebworkDocument.of(
+  rootId: idOther,
+  sections: [
+    WebworkSection(
+      id: idOther,
+      headline: 'Other',
+      type: WebworkSectionType.container,
+      children: [
+        WebworkChild(ref: WebworkRef.parse('handbook.webwork#$idIntro')),
+      ],
+    ),
+  ],
+);
 
 /// A host whose picker answers [target] and remembers what it was asked.
 class _Actions implements WebworkShellActions {
@@ -115,8 +127,10 @@ class _Actions implements WebworkShellActions {
   Future<void> printSection(BuildContext context, {String? sectionId}) async {}
 
   @override
-  Future<void> copyWithFormatting(BuildContext context,
-      {String? sectionId}) async {}
+  Future<void> copyWithFormatting(
+    BuildContext context, {
+    String? sectionId,
+  }) async {}
 }
 
 class _Device {
@@ -151,18 +165,19 @@ class _Device {
   Map<String, String> files(String locator) {
     final snapshot = remote.snapshot(locator);
     final single = snapshot[TomChangeset.containerPath];
-    final members =
-        single == null ? snapshot : TomMemoryBundleMedium.fromZip(single).files;
+    final members = single == null
+        ? snapshot
+        : TomMemoryBundleMedium.fromZip(single).files;
     return {for (final e in members.entries) e.key: utf8.decode(e.value)};
   }
 }
 
 Widget host(WebworkAppState app) => MaterialApp(
-      home: WebworkAppScope(
-        state: app,
-        child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
+  home: WebworkAppScope(
+    state: app,
+    child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  ),
+);
 
 void wide(WidgetTester tester) {
   tester.view.physicalSize = const Size(1600, 1100);
@@ -174,25 +189,25 @@ void wide(WidgetTester tester) {
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 12; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)));
+      () => Future<void>.delayed(const Duration(milliseconds: 40)),
+    );
     await tester.pump();
   }
   await tester.pumpAndSettle();
 }
 
 Finder get saveAsButton => find.byKey(const Key('webwork-action-save-as'));
-Finder get dialog => find.byKey(const Key('webwork-save-as-dialog'));
-Finder get confirm => find.byKey(const Key('webwork-save-as-confirm'));
+Finder get dialog => find.byKey(const Key('tom-storage-save-as-dialog'));
+Finder get confirm => find.byKey(const Key('tom-storage-save-as-confirm'));
 Finder format(WebworkDocumentFormat f) =>
-    find.byKey(Key('webwork-save-as-format-${f.name}'));
+    find.byKey(Key('tom-storage-save-as-kind-${f.name}'));
 
 bool selected(WidgetTester tester, WebworkDocumentFormat f) =>
+    tester.widget<RadioListTile<TomStorageFileKind>>(format(f)).value ==
     tester
-        .widget<RadioListTile<WebworkDocumentFormat>>(format(f))
-        .value ==
-    tester
-        .widget<RadioGroup<WebworkDocumentFormat>>(
-            find.byType(RadioGroup<WebworkDocumentFormat>))
+        .widget<RadioGroup<TomStorageFileKind>>(
+          find.byType(RadioGroup<TomStorageFileKind>),
+        )
         .groupValue;
 
 void main() {
@@ -204,21 +219,25 @@ void main() {
       await d.open(dirLoc, handbook());
       await tester.pumpWidget(host(d.app));
       expect(saveAsButton, findsOneWidget);
-      expect(tester.widget<IconButton>(saveAsButton).onPressed, isNull,
-          reason: 'no host to say where the copy goes');
+      expect(
+        tester.widget<IconButton>(saveAsButton).onPressed,
+        isNull,
+        reason: 'no host to say where the copy goes',
+      );
 
       d.app.actions = _Actions((_) => null);
       d.app.workspace.setActiveTab(0, 0);
       await tester.pump();
       expect(tester.widget<IconButton>(saveAsButton).onPressed, isNotNull);
 
-      await tester.pumpWidget(MaterialApp(
-        home: WebworkAppScope(
-          state: d.app,
-          child: const Scaffold(
-              body: WebworkIconBar(compact: true)),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: WebworkAppScope(
+            state: d.app,
+            child: const Scaffold(body: WebworkIconBar(compact: true)),
+          ),
         ),
-      ));
+      );
       expect(find.byKey(const Key('webwork-action-save')), findsOneWidget);
       expect(saveAsButton, findsNothing);
     });
@@ -241,14 +260,24 @@ void main() {
       );
       await tester.longPress(row);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-tree-document-properties')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-tree-document-properties')),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const Key('webwork-tree-save-as')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-save-as-source')), findsOneWidget);
+      expect(
+        find.byKey(const Key('tom-storage-save-as-source')),
+        findsOneWidget,
+      );
       expect(
         tester
-            .widget<Text>(find.byKey(const Key('webwork-save-as-source')))
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(const Key('tom-storage-save-as-source')),
+                matching: find.byType(Text),
+              ),
+            )
             .data,
         contains(dirLoc),
       );
@@ -260,13 +289,17 @@ void main() {
       // Without a host the item is not offered.
       d.app.actions = null;
       await tester.pump();
-      await tester.longPress(find.descendant(
-        of: find.byKey(const Key('webwork-explorer')),
-        matching: find.text('Other'),
-      ));
+      await tester.longPress(
+        find.descendant(
+          of: find.byKey(const Key('webwork-explorer')),
+          matching: find.text('Other'),
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-tree-document-properties')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-tree-document-properties')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('webwork-tree-save-as')), findsNothing);
     });
   });
@@ -285,11 +318,13 @@ void main() {
       // A plaintext container cannot hold one, so it is added in memory — a
       // password section typed into a plaintext document, not yet saved.
       final open = await d.open(dirLoc, handbook());
-      open.document.attachSection(WebworkSection(
-        id: idPw,
-        headline: 'Server root',
-        type: WebworkSectionType.password,
-      ));
+      open.document.attachSection(
+        WebworkSection(
+          id: idPw,
+          headline: 'Server root',
+          type: WebworkSectionType.password,
+        ),
+      );
       d.app.actions = _Actions((_) => null);
       await tester.pumpWidget(host(d.app));
       await openDialog(tester, d);
@@ -297,10 +332,19 @@ void main() {
       for (final f in WebworkDocumentFormat.values) {
         expect(format(f), findsOneWidget, reason: f.name);
       }
-      expect(selected(tester, WebworkDocumentFormat.zipBundle), isTrue,
-          reason: 'another format than the source\'s');
       expect(
-        tester.widget<TextField>(find.byKey(const Key('webwork-save-as-name')))
+        selected(tester, WebworkDocumentFormat.zipBundle),
+        isTrue,
+        reason: 'another format than the source\'s',
+      );
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: find.byKey(const Key('tom-storage-save-as-name')),
+                matching: find.byType(TextField),
+              ),
+            )
             .controller!
             .text,
         'handbook',
@@ -317,33 +361,52 @@ void main() {
       expect(
         tester
             .widget<RadioListTile<bool>>(
-                find.byKey(const Key('webwork-save-as-key-default')))
+              find.byKey(const Key('webwork-save-as-key-default')),
+            )
             .enabled,
         isFalse,
       );
-      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.descendant(of: confirm, matching: find.byType(FilledButton)),
+            )
+            .onPressed,
+        isNull,
+      );
       await tester.enterText(
-          find.byKey(const Key('webwork-save-as-passphrase')), 'own');
+        find.byKey(const Key('webwork-save-as-passphrase')),
+        'own',
+      );
       await tester.pump();
-      expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.descendant(of: confirm, matching: find.byType(FilledButton)),
+            )
+            .onPressed,
+        isNotNull,
+      );
 
-      await tester.tap(find.byKey(const Key('webwork-save-as-cancel')));
+      await tester.tap(find.byKey(const Key('tom-storage-save-as-cancel')));
       await tester.pumpAndSettle();
       expect(dialog, findsNothing);
     });
 
-    testWidgets('WONEQR38-W4: a root with no KDBX codec offers no KDBX target',
-        (tester) async {
-      wide(tester);
-      final d = _Device(kdbx: false);
-      await d.open(zipLoc, handbook());
-      d.app.actions = _Actions((_) => null);
-      await tester.pumpWidget(host(d.app));
-      await openDialog(tester, d);
-      expect(format(WebworkDocumentFormat.folderBundle), findsOneWidget);
-      expect(format(WebworkDocumentFormat.kdbx), findsNothing);
-      expect(selected(tester, WebworkDocumentFormat.folderBundle), isTrue);
-    });
+    testWidgets(
+      'WONEQR38-W4: a root with no KDBX codec offers no KDBX target',
+      (tester) async {
+        wide(tester);
+        final d = _Device(kdbx: false);
+        await d.open(zipLoc, handbook());
+        d.app.actions = _Actions((_) => null);
+        await tester.pumpWidget(host(d.app));
+        await openDialog(tester, d);
+        expect(format(WebworkDocumentFormat.folderBundle), findsOneWidget);
+        expect(format(WebworkDocumentFormat.kdbx), findsNothing);
+        expect(selected(tester, WebworkDocumentFormat.folderBundle), isTrue);
+      },
+    );
   });
 
   group('WONEQR38 the workspace after a Save as', () {
@@ -374,8 +437,10 @@ void main() {
       expect(d.files(zipLoc).values.join(), contains('Intro, unsaved'));
       // The converted document is open in its place: same model, same tab.
       expect(d.app.workspace.handleFor(dirLoc), isNull);
-      expect(identical(d.app.workspace.handleFor(zipLoc)!.document, document),
-          isTrue);
+      expect(
+        identical(d.app.workspace.handleFor(zipLoc)!.document, document),
+        isTrue,
+      );
       expect(identical(d.app.workspace.activeTab, tab), isTrue);
       expect(tab.documentLocator, zipLoc);
       expect(document.dirty, isFalse);
@@ -391,8 +456,10 @@ void main() {
         'confirming strips the password section', (tester) async {
       wide(tester);
       final d = _Device();
-      await d.keys
-          .registerOverride(kdbxLoc, const TomKeyMaterial(passphrase: 'v'));
+      await d.keys.registerOverride(
+        kdbxLoc,
+        const TomKeyMaterial(passphrase: 'v'),
+      );
       await d.open(kdbxLoc, handbook(withPassword: true));
       final actions = _Actions((_) => dirLoc);
       d.app.actions = actions;
@@ -409,8 +476,10 @@ void main() {
       await settle(tester);
       expect(find.byKey(const Key('webwork-strip-warning')), findsOneWidget);
       expect(find.textContaining(dirLoc), findsWidgets);
-      expect(find.byKey(const Key('webwork-strip-warning-original')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-strip-warning-original')),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const Key('webwork-strip-cancel')));
       await settle(tester);
       expect(actions.result, isNull);
@@ -431,7 +500,9 @@ void main() {
       expect(document.sections.containsKey(idPw), isFalse);
       expect(d.app.workspace.handleFor(dirLoc), isNotNull);
       // The KDBX original keeps it.
-      final original = await tester.runAsync(() => d.app.lifecycle.open(kdbxLoc));
+      final original = await tester.runAsync(
+        () => d.app.lifecycle.open(kdbxLoc),
+      );
       expect(original!.document.sections.containsKey(idPw), isTrue);
     });
 
@@ -449,7 +520,9 @@ void main() {
       await tester.tap(format(WebworkDocumentFormat.kdbx));
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(const Key('webwork-save-as-passphrase')), 'its own');
+        find.byKey(const Key('webwork-save-as-passphrase')),
+        'its own',
+      );
       await tester.pump();
       await tester.tap(confirm);
       await settle(tester);
@@ -458,16 +531,19 @@ void main() {
       expect(d.app.workspace.handleFor(kdbxLoc), isNotNull);
       expect((await d.keyStore.loadOverrides()).keys, contains(kdbxLoc));
       final reader = TomKdbxKeyProvider()
-        ..registerKeyFor(
-            kdbxLoc, const TomKeyMaterial(passphrase: 'its own'));
-      final reopened = await tester.runAsync(() => WebworkDocumentStore(
-            backends: [TomMemoryStorage(d.remote)],
-            codecs: [WebworkKdbxDocumentCodec(keys: reader)],
-          ).open(kdbxLoc));
+        ..registerKeyFor(kdbxLoc, const TomKeyMaterial(passphrase: 'its own'));
+      final reopened = await tester.runAsync(
+        () => WebworkDocumentStore(
+          backends: [TomMemoryStorage(d.remote)],
+          codecs: [WebworkKdbxDocumentCodec(keys: reader)],
+        ).open(kdbxLoc),
+      );
       expect(reopened!.document.sections.keys, contains(idIntro));
     });
 
-    testWidgets('WONEQR38-W8: an unremembered key is not stored', (tester) async {
+    testWidgets('WONEQR38-W8: an unremembered key is not stored', (
+      tester,
+    ) async {
       wide(tester);
       final d = _Device();
       await d.open(dirLoc, handbook());
@@ -479,7 +555,9 @@ void main() {
       await tester.tap(format(WebworkDocumentFormat.kdbx));
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(const Key('webwork-save-as-passphrase')), 'session');
+        find.byKey(const Key('webwork-save-as-passphrase')),
+        'session',
+      );
       await tester.tap(find.byKey(const Key('webwork-save-as-remember')));
       await tester.pump();
       await tester.tap(confirm);
@@ -487,8 +565,11 @@ void main() {
 
       expect(d.app.workspace.handleFor(kdbxLoc), isNotNull);
       expect((await d.keyStore.loadOverrides()).keys, isNot(contains(kdbxLoc)));
-      expect(d.provider.hasOverrideFor(kdbxLoc), isTrue,
-          reason: 'held for the session');
+      expect(
+        d.provider.hasOverrideFor(kdbxLoc),
+        isTrue,
+        reason: 'held for the session',
+      );
     });
 
     testWidgets('WONEQR38-W9: another open document follows, and Undo there '
@@ -502,24 +583,30 @@ void main() {
       await tester.pumpWidget(host(d.app));
       final holder = d.app.workspace.handleFor(otherLoc)!.document;
 
-      await tester.longPress(find.descendant(
-        of: find.byKey(const Key('webwork-explorer')),
-        matching: find.text('Handbook'),
-      ));
+      await tester.longPress(
+        find.descendant(
+          of: find.byKey(const Key('webwork-explorer')),
+          matching: find.text('Handbook'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('webwork-tree-save-as')));
       await tester.pumpAndSettle();
       await tester.tap(confirm);
       await settle(tester);
 
-      expect(holder.root.children.single.ref.encode(),
-          'handbook.webwork.zip#$idIntro');
+      expect(
+        holder.root.children.single.ref.encode(),
+        'handbook.webwork.zip#$idIntro',
+      );
       expect(holder.dirty, isTrue);
       expect(find.byKey(const Key('webwork-save-as-followed')), findsOneWidget);
 
       await d.app.undo(otherLoc);
-      expect(holder.root.children.single.ref.encode(),
-          'handbook.webwork#$idIntro');
+      expect(
+        holder.root.children.single.ref.encode(),
+        'handbook.webwork#$idIntro',
+      );
     });
   });
 
@@ -537,7 +624,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(confirm);
       await settle(tester);
-      expect(find.byKey(const Key('webwork-save-as-refused')), findsOneWidget);
+      expect(
+        find.byKey(const Key('tom-storage-save-as-refused')),
+        findsOneWidget,
+      );
       expect(d.remote.commits.length, commits);
     });
 
@@ -546,8 +636,7 @@ void main() {
       wide(tester);
       final d = _Device();
       const moved = 'mem:/w/b/sub/handbook.webwork.zip';
-      await d.open(
-          dirLoc, handbook(external: '../lib/x.webwork#$idOther'));
+      await d.open(dirLoc, handbook(external: '../lib/x.webwork#$idOther'));
       // Something is already stored there.
       await d.app.lifecycle.create(moved, handbook());
       d.app.actions = _Actions((_) => moved);
@@ -559,41 +648,46 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(confirm);
       await settle(tester);
-      expect(find.byKey(const Key('webwork-storage-failure')), findsOneWidget);
-      expect(find.byKey(const Key('webwork-storage-failure-retry')),
-          findsNothing);
-      await tester.tap(find.byKey(const Key('webwork-storage-failure-close')));
+      expect(find.byKey(const Key('tom-storage-failure')), findsOneWidget);
+      expect(find.byKey(const Key('tom-storage-failure-retry')), findsNothing);
+      await tester.tap(find.byKey(const Key('tom-storage-failure-close')));
       await settle(tester);
 
       expect(d.app.workspace.handleFor(dirLoc), isNotNull);
-      expect(document.root.children.last.ref.encode(),
-          '../lib/x.webwork#$idOther');
+      expect(
+        document.root.children.last.ref.encode(),
+        '../lib/x.webwork#$idOther',
+      );
       expect(document.dirty, isFalse);
       expect(d.app.undoFor(dirLoc)!.canUndo, isFalse);
     });
 
-    testWidgets('WONEQR38-W12: a successful move re-relativizes the document\'s '
-        'own locators as part of its Save-as entry', (tester) async {
-      wide(tester);
-      final d = _Device();
-      const moved = 'mem:/w/b/sub/handbook.webwork.zip';
-      await d.open(
-          dirLoc, handbook(external: '../lib/x.webwork#$idOther'));
-      d.app.actions = _Actions((_) => moved);
-      await tester.pumpWidget(host(d.app));
-      final document = d.app.workspace.handleFor(dirLoc)!.document;
+    testWidgets(
+      'WONEQR38-W12: a successful move re-relativizes the document\'s '
+      'own locators as part of its Save-as entry',
+      (tester) async {
+        wide(tester);
+        final d = _Device();
+        const moved = 'mem:/w/b/sub/handbook.webwork.zip';
+        await d.open(dirLoc, handbook(external: '../lib/x.webwork#$idOther'));
+        d.app.actions = _Actions((_) => moved);
+        await tester.pumpWidget(host(d.app));
+        final document = d.app.workspace.handleFor(dirLoc)!.document;
 
-      await tester.tap(saveAsButton);
-      await tester.pumpAndSettle();
-      await tester.tap(confirm);
-      await settle(tester);
+        await tester.tap(saveAsButton);
+        await tester.pumpAndSettle();
+        await tester.tap(confirm);
+        await settle(tester);
 
-      expect(document.root.children.last.ref.encode(),
-          '../../lib/x.webwork#$idOther');
-      expect(d.files(moved).values.join(), contains('../../lib/x.webwork'));
-      expect(document.dirty, isFalse);
-      expect(d.app.undoFor(moved)!.manager.nextUndoLabel, webworkSaveAsLabel);
-    });
+        expect(
+          document.root.children.last.ref.encode(),
+          '../../lib/x.webwork#$idOther',
+        );
+        expect(d.files(moved).values.join(), contains('../../lib/x.webwork'));
+        expect(document.dirty, isFalse);
+        expect(d.app.undoFor(moved)!.manager.nextUndoLabel, webworkSaveAsLabel);
+      },
+    );
   });
 
   test('WONEQR38-13: webworkDocumentNameOf strips the Webwork extension', () {

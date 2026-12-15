@@ -1,4 +1,5 @@
-import 'package:tom_credentials_ui/tom_credentials_ui.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
+import 'package:tom_storage_ui/tom_storage_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -7,6 +8,7 @@ import '../keys/key_controller.dart';
 import '../keys/key_prompt.dart';
 import '../shell/app_state.dart';
 import '../shell/dialogs.dart';
+import 'file_kinds.dart';
 
 /// Explains a failure only the host can explain, or returns null to leave it
 /// to the storage layer's own sentence.
@@ -126,113 +128,70 @@ Set<WebworkDocumentFormat> webworkWritableFormats(WebworkDocumentStore store) =>
         if (store.codecs.any((codec) => codec.handles(format))) format,
     };
 
-/// Runs [action] through the P8 key flow and reports whatever else it meets.
+/// Runs [action] through the P8 key flow and `tom_storage_ui`'s storage step:
+/// the access-token step inside the key step, and whatever else it meets
+/// reported in the module's dialog, with "Try again" only where
+/// [webworkStorageFailureIsRetryable] says it can help.
 ///
-/// Returns null when there is no result: the user declined the key prompt,
-/// or the step failed and was reported. Open, create and save all run through
-/// it, so a refusal is reported the same way whichever command met it.
-///
-/// **A dialog, not a notice.** The user asked for a document and there is
-/// none; a snack bar is for something that happened beside what they were
-/// doing. The annotation controller draws the same line: a dialog for a
-/// backend that could not be opened, a notice for a warning where it was.
-///
-/// **"Try again" only where it can help** — see
-/// [webworkStorageFailureIsRetryable]. It repeats [action], so a rate limit
-/// that has passed or a network that has returned ends in the document.
-///
-/// Shown and logged from one [TomDiagnosticNotice]. An exception that is a
-/// defect and not an outcome — anything that is not an [Exception] or a
-/// [StateError] — is not caught.
+/// Returns null when there is no result: the user declined the key or token
+/// prompt, or the step failed and was reported. Open, create and save all run
+/// through it, so a refusal is reported the same way whichever command met
+/// it. The report is shown and logged from one [TomDiagnosticNotice]
+/// ([webworkStorageFailureNotice]); [explain] replaces its sentence for a
+/// failure only the host can explain.
 Future<T?> runWebworkStorageStep<T>(
   BuildContext context, {
   required WebworkStorageStep step,
   required String locator,
   required Future<T> Function() action,
   WebworkFailureExplainer? explain,
-}) async {
+}) {
   final app = WebworkAppState.of(context);
-  while (true) {
-    final Object error;
-    try {
-      // The key flow outside the token flow: a remote container needs a
-      // token to be fetched before it can be found to need a key.
-      return await withWebworkKeyFlow<T?>(
-        context,
-        locator,
-        () => withTomTokenFlow<T>(
-          context,
-          keeper: app.tokens,
-          action: action,
-        ),
-      );
-    } on Exception catch (e) {
-      error = e;
-    } on StateError catch (e) {
-      // What a codec raises for a container whose parts disagree.
-      error = e;
-    }
-    final notice = webworkStorageFailureNotice(
-      step: step,
+  return webworkStorageFlows(app, explain: explain).run<T>(
+    context,
+    step: TomStorageStep.values.byName(step.name),
+    locator: locator,
+    action: action,
+  );
+}
+
+/// `tom_storage_ui`'s flows as Webwork runs them: its document kinds, the
+/// root's token keeper, the P8 key prompt around a step, and the report a
+/// failure gets ([webworkStorageFailureNotice]) logged to the app's
+/// diagnostics. The module's dialogs read their texts under the module's
+/// name, where the roots mount it.
+TomStorageFlows webworkStorageFlows(
+  WebworkAppState app, {
+  WebworkFailureExplainer? explain,
+}) => TomStorageFlows(
+  kinds: webworkStorageKindsOf(webworkWritableFormats(app.lifecycle.store)),
+  tokens: app.tokens,
+  prompts: const _WebworkKeyPrompts(),
+  log: (notice) => app.diagnostics.log(notice.event),
+  scope: TomScope.defaultScope.runInScope(
+    () => TomScope.withScope('tom_storage_ui', () => TomScope.current),
+  ),
+  failure: (error, {required locator, required step}) => TomStorageFailure(
+    notice: webworkStorageFailureNotice(
+      step: WebworkStorageStep.values.byName(step.name),
       locator: locator,
       error: error,
       explained: explain?.call(error),
-    );
-    app.diagnostics.log(notice.event);
-    if (!context.mounted) return null;
-    final again = await showWebworkStorageFailure(
-      context,
-      notice: notice,
-      locator: locator,
-      step: step,
-      retryable: webworkStorageFailureIsRetryable(error),
-    );
-    if (!again || !context.mounted) return null;
-  }
-}
-
-/// The report for a document that could not be opened, created or saved. Answers
-/// whether the user asked to try again.
-Future<bool> showWebworkStorageFailure(
-  BuildContext context, {
-  required TomDiagnosticNotice notice,
-  required String locator,
-  required WebworkStorageStep step,
-  required bool retryable,
-}) async {
-  final again = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      key: const Key('webwork-storage-failure'),
-      scrollable: true,
-      title: Text('The document could not be ${step.done}'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(notice.message, key: const Key('webwork-storage-failure-why')),
-          const SizedBox(height: 12),
-          Text(
-            locator,
-            key: const Key('webwork-storage-failure-where'),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
-      actions: [
-        if (retryable)
-          TextButton(
-            key: const Key('webwork-storage-failure-retry'),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Try again'),
-          ),
-        FilledButton(
-          key: const Key('webwork-storage-failure-close'),
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Close'),
-        ),
-      ],
     ),
-  );
-  return again ?? false;
+    retryable: webworkStorageFailureIsRetryable(error),
+  ),
+);
+
+/// The P8 key prompt around a storage step: a container that needs a key
+/// asks for it, outside the token step — a remote container must be fetched
+/// before it can be found to need one.
+class _WebworkKeyPrompts implements TomStoragePrompts {
+  const _WebworkKeyPrompts();
+
+  @override
+  Future<T?> around<T>(
+    BuildContext context,
+    String locator,
+    Future<T?> Function() step,
+  ) => withWebworkKeyFlow<T?>(context, locator, step);
 }

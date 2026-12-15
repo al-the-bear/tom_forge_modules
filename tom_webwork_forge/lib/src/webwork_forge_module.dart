@@ -1495,7 +1495,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// judged as a file handed over by Forge is, and one that is not a Webwork
   /// container is declined with a sentence rather than failed.
   Future<ForgeWebworkEditor?> _openPicked(String path) async {
-    if (WebworkStorageTier.of(path) != WebworkStorageTier.localFolder) {
+    if (TomStorageTier.of(path) != TomStorageTier.localFolder) {
       return openDocument(path);
     }
     final shell = _shell;
@@ -1664,9 +1664,10 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
 
   /// Every tier, as the standalone desktop root offers them, with the
   /// platform's dialogs behind the two on this computer.
-  late final WebworkLocationSteps _steps = WebworkLocationSteps(
-    tiers: WebworkStorageTier.values,
-    local: WebworkLocalPickers(
+  late final TomLocationSteps _steps = TomLocationSteps(
+    tiers: TomStorageTier.values,
+    kinds: webworkStorageKinds,
+    local: TomLocalPickers(
       directory: ({String? initialDirectory}) => FilePicker.getDirectoryPath(
         dialogTitle: 'Choose a folder',
         initialDirectory: initialDirectory,
@@ -1742,12 +1743,13 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       context,
       locations: registeredLocations,
       onForget: forgetLocation,
+      onChanged: WebworkAppState.maybeOf(context)?.locationsChanged,
     );
     if (pick == null || !context.mounted) return null;
     return _steps.newWithin(
       context,
       pick,
-      format: request.format,
+      kind: webworkStorageKindOf(request.format),
       title: request.title,
       dialogTitle: dialogTitle,
     );
@@ -1760,6 +1762,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       context,
       locations: registeredLocations,
       onForget: forgetLocation,
+      onChanged: WebworkAppState.maybeOf(context)?.locationsChanged,
     );
     if (pick == null || !context.mounted) return null;
     return _steps.openWithin(context, pick);
@@ -1782,10 +1785,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// D4 §6.1 — a LOCATIONS row: the tier's own step, started at the place.
   @override
   Future<void> openFrom(BuildContext context, String locator) async {
-    final picked = await _steps.openWithin(
-      context,
-      WebworkPickedLocation(locator),
-    );
+    final picked = await _steps.openWithin(context, TomPickedLocation(locator));
     if (picked != null) await _openPicked(picked);
   }
 

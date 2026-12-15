@@ -333,10 +333,8 @@ void main() {
         final stored = await d.keyStore.loadOverrides();
         expect(stored[kdbxLoc]?.passphrase, 'its own');
         final reopened = await tester.runAsync(
-          () => d.openWith(
-            kdbxLoc,
-            const TomKeyMaterial(passphrase: 'its own'),
-          ),
+          () =>
+              d.openWith(kdbxLoc, const TomKeyMaterial(passphrase: 'its own')),
         );
         expect(reopened!.document.rootId, idRoot);
       },
@@ -348,9 +346,7 @@ void main() {
       (tester) async {
         wide(tester);
         final d = _Device();
-        await d.keys.setDefaultKey(
-          const TomKeyMaterial(passphrase: 'dflt'),
-        );
+        await d.keys.setDefaultKey(const TomKeyMaterial(passphrase: 'dflt'));
         d.app.actions = _Actions((_) => kdbxLoc);
         await tester.pumpWidget(host(d.app));
         unawaited(d.app.actions!.newDocument(shellContext(tester)));
@@ -370,8 +366,7 @@ void main() {
         expect(d.app.workspace.documents.keys, [kdbxLoc]);
         expect(await d.keyStore.loadOverrides(), isEmpty);
         final reopened = await tester.runAsync(
-          () =>
-              d.openWith(kdbxLoc, const TomKeyMaterial(passphrase: 'dflt')),
+          () => d.openWith(kdbxLoc, const TomKeyMaterial(passphrase: 'dflt')),
         );
         expect(reopened, isNotNull);
       },
@@ -413,10 +408,7 @@ void main() {
         expect(stored.keyFileLocator, keyFileLoc);
         expect(stored.passphrase, isNull);
         final reopened = await tester.runAsync(
-          () => d.openWith(
-            kdbxLoc,
-            TomKeyMaterial(keyFileBytes: keyFileBytes),
-          ),
+          () => d.openWith(kdbxLoc, TomKeyMaterial(keyFileBytes: keyFileBytes)),
         );
         expect(reopened, isNotNull);
       },
@@ -479,10 +471,7 @@ void main() {
           'handbook.webwork.kdbx',
         );
         expect(tester.widget<Text>(byKey('tom-key-locator')).data, kdbxLoc);
-        expect(
-          tester.widget<Text>(byKey('tom-key-reason')).data,
-          isNotEmpty,
-        );
+        expect(tester.widget<Text>(byKey('tom-key-reason')).data, isNotEmpty);
         expect(
           byKey('tom-key-keyfile'),
           findsNothing,
@@ -522,10 +511,7 @@ void main() {
         await tester.tap(byKey('q41-open'));
         await settle(tester);
 
-        expect(
-          tester.widget<Text>(byKey('tom-key-keyfile-name')).data,
-          'none',
-        );
+        expect(tester.widget<Text>(byKey('tom-key-keyfile-name')).data, 'none');
         await tester.tap(byKey('tom-key-keyfile'));
         await tester.pumpAndSettle();
         expect(
@@ -568,10 +554,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(byKey('tom-key-keyfile-clear'));
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<Text>(byKey('tom-key-keyfile-name')).data,
-        'none',
-      );
+      expect(tester.widget<Text>(byKey('tom-key-keyfile-name')).data, 'none');
       await tester.enterText(byKey('tom-key-passphrase'), 'right');
       await tester.tap(byKey('tom-key-confirm'));
       await settle(tester);
@@ -605,7 +588,7 @@ void main() {
           d.app.actions!.saveDocumentAs(shellContext(tester), locator: kdbxLoc),
         );
         await tester.pumpAndSettle();
-        await tester.tap(byKey('webwork-save-as-confirm'));
+        await tester.tap(byKey('tom-storage-save-as-confirm'));
         await settle(tester);
 
         final dialog = byKey('webwork-strip-warning');

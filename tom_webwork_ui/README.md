@@ -550,31 +550,31 @@ more than one document at once:
   per-document `WebworkUndoStack` is recording. Both are covered end to end in
   `tom_webwork_app`, because a test that needs the real board needs a package
   this one may not name (S26).
-- **The D3 §1.2 `locations` picker** — `showWebworkLocationPicker`, the sheet
-  that stands in front of choosing a place: registered locations of every
-  storage tier as one list, then one "somewhere else" row per tier the host
-  can reach (`WebworkStorageTier` — the desktop roots offer a folder, a
-  GitHub repository, a git repository on a server and one on this computer,
-  the browser root the two remote ones). After it, `WebworkLocationSteps`
-  runs each tier's own way of naming a document or a place — the GitHub
-  locator dialog, the git dialog (`showWebworkGitLocatorDialog`, three fields
-  validated by the backend's own `TomGitLocator` parser), a host's file
-  dialogs behind `WebworkLocalPickers` — once for every root. It lives here because
-  both composition roots need it and it is ordinary shell chrome, but it is
-  raised by a **lifecycle command** and never by the shell: the registry is
-  reached through the settings container, which is what `WebworkShellActions`'
-  membership rule puts on the host side.
+- **The D3 §1.2 `locations` picker** — `tom_storage_ui`'s, which this
+  package re-exports: `TomLocationSteps` puts up the sheet that stands in
+  front of choosing a place (registered locations of every storage tier as
+  one list, then one "somewhere else" row per `TomStorageTier` the host can
+  reach — the desktop roots offer a folder, a GitHub repository, a git
+  repository on a server and one on this computer, the browser root the two
+  remote ones) and runs each tier's own way of naming a document or a place:
+  the GitHub locator dialog, the git dialog (three fields validated by the
+  backend's own `TomGitLocator` parser), a host's file dialogs behind
+  `TomLocalPickers`. Webwork gives it its document forms as kinds of file
+  (`webworkStorageKinds`, `webworkStorageKindOf`, in `file_kinds.dart`). It
+  is raised by a **lifecycle command** and never by the shell: the registry
+  is reached through the settings container, which is what
+  `WebworkShellActions`' membership rule puts on the host side; a host passes
+  `WebworkAppState.locationsChanged` as the picker's `onChanged`, so a
+  location forgotten there leaves the Explorer at once.
 
-  It answers a sealed `WebworkLocationPick` or `null`, and a caller must tell
-  them apart — `null` is dismissal, `WebworkPickElsewhere` names the tier to
-  choose a place in, and `WebworkPickedLocation` means "start there".
-  Collapsing a dismissal into "somewhere else" would make Escape open a dialog,
-  which is the opposite of what Escape means. The GitHub half of naming a place
-  is shared too — `showWebworkGitHubLocatorDialog`, validated by the locator
-  parser, `webworkGitHubFolderLocation`, what a document there registers, and
-  `showWebworkGitHubPlaceDialog` / `webworkGitHubPlaceLocation`, a repository
-  or a folder in one with no document (the Settings area's Add; a document
-  name is refused there) — and so is asking for an access token: the storage
+  It answers a sealed `TomLocationPick` or `null`, and a caller must tell
+  them apart — `null` is dismissal, `TomPickElsewhere` names the tier to
+  choose a place in, and `TomPickedLocation` means "start there". Collapsing
+  a dismissal into "somewhere else" would make Escape open a dialog, which is
+  the opposite of what Escape means. The GitHub and git halves of naming a
+  place are the module's too (`showTomGitHubLocatorDialog`,
+  `tomGitHubFolderLocation`, `showTomGitHubPlaceDialog` /
+  `tomGitHubPlaceLocation`, their git counterparts) — and so is asking for an access token: the storage
   step every open, create and save runs through prompts for a missing or
   refused token and keeps it through `WebworkAppState.tokens`, the
   `TomTokenKeeper` the root binds. A root whose credential lives for the
@@ -1357,7 +1357,12 @@ reduced phone row, whose rule the row menu satisfies. Both entries need a host,
 because only a host can say where the copy goes: `WebworkShellActions
 .saveDocumentAs` calls `runWebworkSaveAs` with the host's location picker.
 
-The W14 dialog (`showWebworkSaveAsDialog`) offers every format a codec is
+It runs `tom_storage_ui`'s save-as flow (`TomStorageFlows.saveAs`) with
+Webwork's parts: its document forms as the kinds offered, the strip and
+unreadable-part lines and the key step as the dialog's details
+(`webworkSaveAsDetails`), W13 and the key registration as the flow's
+`prepare`, and the conversion inside the document's provisional *Save as*
+group as its `write`. The W14 dialog (`showWebworkSaveAsDialog` alone) offers every format a codec is
 registered for (`webworkWritableFormats` — no KDBX on a root without its codec),
 preselects one other than the source's, takes the new name (the source's,
 without its extension, by default), says how many password sections a
@@ -1535,7 +1540,10 @@ focus, so Enter cancels, and Escape or a tap outside cancels too.
 
 `runWebworkOpen`, `runWebworkCreate`, `runWebworkSave` and `runWebworkSaveAs`
 are the four lifecycle commands, and all four run their storage call through
-`runWebworkStorageStep`. A host supplies what it alone can do — a file picker,
+`runWebworkStorageStep` — `tom_storage_ui`'s storage step
+(`webworkStorageFlows`: the access-token step inside the P8 key prompt, the
+report in the module's dialog, built from core's
+`webworkStorageFailureNotice`). A host supplies what it alone can do — a file picker,
 a locator field — and the shell does the rest, so both composition roots
 report a refusal the same way.
 
@@ -1660,10 +1668,9 @@ view state — folds, selection, which sub-panels are open — is a
   and `runWebworkOpen`. A host whose actions also implement
   `WebworkLocationBrowser` (both roots do) lists the registered locations as
   rows, each opening from that place. With no host the section is absent.
-  A location forgotten in the picker (D3 §6) leaves the rows at once:
-  `showWebworkLocationPicker` tells the app state
-  (`WebworkAppState.locationsChanged`), found from the calling context because
-  the sheet's route sits above the app scope.
+  A location forgotten in the picker (D3 §6) leaves the rows at once: the
+  host passes `WebworkAppState.locationsChanged`, found from the calling
+  context, as the picker's `onChanged`.
 - **The category filter** of the Categories area narrows the tree to the
   sections that carry the category, with the path down to each, and leaves out
   a document holding none; a bar at the top says which category and lifts it.

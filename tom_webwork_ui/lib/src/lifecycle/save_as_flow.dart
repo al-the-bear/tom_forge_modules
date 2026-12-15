@@ -27,7 +27,11 @@ library;
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
+import 'package:tom_storage_ui/tom_storage_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+
+import 'file_kinds.dart';
 
 import '../keys/key_prompt.dart';
 import '../shell/app_state.dart';
@@ -55,23 +59,6 @@ class WebworkSaveAsRequest {
     required this.format,
     this.key,
   });
-}
-
-/// The name [locator]'s document goes by: its last path segment, without the
-/// Webwork extension — what W14 offers as the new document's name.
-String webworkDocumentNameOf(String locator) {
-  var path = locator;
-  while (path.endsWith('/')) {
-    path = path.substring(0, path.length - 1);
-  }
-  final cut = path.lastIndexOf(RegExp(r'[/\\:]'));
-  final last = cut < 0 ? path : path.substring(cut + 1);
-  try {
-    final extension = WebworkDocumentFormat.fromLocator(last).extension;
-    return last.substring(0, last.length - extension.length);
-  } on FormatException {
-    return last;
-  }
 }
 
 /// Runs Save as for the open document at [locator] — the active tab's when
@@ -104,86 +91,106 @@ Future<WebworkConversionResult?> runWebworkSaveAs(
   if (open == null) return null;
 
   final stripped = webworkStripPasswordSections(open.document).warnings;
-  final request = await showWebworkSaveAsDialog(
+  final flows = webworkStorageFlows(app, explain: explain);
+  final key = TomKeyStepController(hasDefaultKey: app.keys.provider.hasDefault);
+  final keyFiles = webworkKeyFilePickerOf(context);
+  // What W13 asked, held so the post-write report does not repeat it.
+  var reported = const <String>[];
+  final outcome = await flows.saveAs<WebworkConversionResult>(
     context,
     source: from,
-    formats: webworkWritableFormats(app.lifecycle.store),
-    passwordSections: stripped.length,
-    unreadableParts: open.document.partLoadErrors.length,
-    hasDefaultKey: app.keys.provider.hasDefault,
-    keyFiles: webworkKeyFilePickerOf(context),
-  );
-  if (request == null || !context.mounted) return null;
-  final target = await pickLocator(
-    context,
-    WebworkCreateRequest(title: request.name, format: request.format),
-  );
-  if (target == null || !context.mounted) return null;
-
-  final refusal = webworkSaveAsRefusal(
-    from: from,
-    target: target,
-    isOpen: (locator) => app.workspace.handleFor(locator) != null,
-  );
-  if (refusal != null) {
-    await showWebworkSaveAsRefused(context, refusal);
-    return null;
-  }
-  final targetFormat = WebworkDocumentFormat.fromLocator(target);
-
-  // W13 (D10 §4): asked before anything is written, and what was asked is
-  // held so the post-write report does not repeat it.
-  var reported = const <String>[];
-  if (!targetFormat.isEncrypted && stripped.isNotEmpty) {
-    final proceed = await showWebworkStripWarning(
-      context,
-      webworkStrippedSections(open.document),
-      target: target,
-      originalKeepsThem: _formatOf(from)?.isEncrypted ?? false,
-    );
-    if (!proceed || !context.mounted) return null;
-    reported = stripped;
-  }
-
-  // The P8 key step. Registered for this session only until the write lands:
-  // a key remembered for a file that never came to exist would be a stored
-  // secret for nothing.
-  final key = targetFormat.isEncrypted ? request.key : null;
-  if (key != null) {
-    await app.keys.registerOverride(target, key.material, remember: false);
-  }
-  if (!context.mounted) return null;
-
-  final document = open.document;
-  final result = await document.runProvisionalGroup<WebworkConversionResult>(
-    webworkSaveAsLabel,
-    prepare: () => webworkRelocateReferences(document, from: from, to: target),
-    settle: () => runWebworkStorageStep<WebworkConversionResult>(
-      context,
-      step: WebworkStorageStep.convert,
-      locator: target,
-      explain: explain,
-      action: () async {
-        try {
-          return await app.lifecycle.convert(
-            open,
-            target,
-            onProgress: (progress) =>
-                app.sync.reportCommitProgress(target, progress),
-          );
-        } finally {
-          app.sync.reportCommitProgress(target, null);
-        }
-      },
+    offered: webworkStorageKindsOf(webworkWritableFormats(app.lifecycle.store)),
+    initialKind: _initialKind(from, app),
+    refresh: key,
+    // Disposed once the dialog is gone: its key fields live until its
+    // closing animation ends. Read afterwards — its fields outlive it.
+    onDialogDisposed: key.dispose,
+    ready: (kind) => !webworkFormatOfStorageKind(kind).isEncrypted || key.ready,
+    details: (dialogContext, kind) => webworkSaveAsDetails(
+      dialogContext,
+      source: from,
+      format: webworkFormatOfStorageKind(kind),
+      passwordSections: stripped.length,
+      unreadableParts: open.document.partLoadErrors.length,
+      key: key,
+      keyFiles: keyFiles,
+      pickerContext: context,
     ),
-    conclude: webworkConcludeConversion,
+    pickLocator: (context, request) => pickLocator(
+      context,
+      WebworkCreateRequest(
+        title: request.name,
+        format: webworkFormatOfStorageKind(request.kind),
+      ),
+    ),
+    isOpen: (locator) => app.workspace.handleFor(locator) != null,
+    prepare: (request, target) async {
+      final targetFormat = webworkFormatOfStorageKind(request.kind);
+      // W13 (D10 §4): asked before anything is written.
+      if (!targetFormat.isEncrypted && stripped.isNotEmpty) {
+        if (!context.mounted) return false;
+        final proceed = await showWebworkStripWarning(
+          context,
+          webworkStrippedSections(open.document),
+          target: target,
+          originalKeepsThem: _formatOf(from)?.isEncrypted ?? false,
+        );
+        if (!proceed) return false;
+        reported = stripped;
+      }
+      // The P8 key step. Registered for this session only until the write
+      // lands: a key remembered for a file that never came to exist would
+      // be a stored secret for nothing.
+      final request0 = targetFormat.isEncrypted ? key.request : null;
+      if (request0 != null) {
+        await app.keys.registerOverride(
+          target,
+          request0.material,
+          remember: false,
+        );
+      }
+      return context.mounted;
+    },
+    write: (request, target) {
+      final document = open.document;
+      return document.runProvisionalGroup<WebworkConversionResult>(
+        webworkSaveAsLabel,
+        prepare: () =>
+            webworkRelocateReferences(document, from: from, to: target),
+        settle: () => flows.run<WebworkConversionResult>(
+          context,
+          step: TomStorageStep.convert,
+          locator: target,
+          action: () async {
+            try {
+              return await app.lifecycle.convert(
+                open,
+                target,
+                onProgress: (progress) =>
+                    app.sync.reportCommitProgress(target, progress),
+              );
+            } finally {
+              app.sync.reportCommitProgress(target, null);
+            }
+          },
+        ),
+        conclude: webworkConcludeConversion,
+      );
+    },
   );
+  if (outcome == null) return null;
+  final target = outcome.target;
+  final keyRequest =
+      webworkFormatOfStorageKind(outcome.request.kind).isEncrypted
+      ? key.request
+      : null;
+  final result = outcome.result;
   if (result == null) {
-    if (key != null) webworkForgetSessionKey(app.keys, target);
+    if (keyRequest != null) webworkForgetSessionKey(app.keys, target);
     return null;
   }
-  if (key != null && key.remember) {
-    await app.keys.registerOverride(target, key.material);
+  if (keyRequest != null && keyRequest.remember) {
+    await app.keys.registerOverride(target, keyRequest.material);
   }
 
   // The converted copy becomes the open document; its tabs and history go
@@ -236,60 +243,100 @@ WebworkDocumentFormat? _formatOf(String locator) {
   }
 }
 
-/// Why [target] cannot take a Save as of the document at [from], or null when
-/// it can. Checked before anything is asked or written; the store refuses an
-/// occupied container on its own (D1 §9.2 "the target MUST be empty").
-String? webworkSaveAsRefusal({
-  required String from,
-  required String target,
-  required bool Function(String locator) isOpen,
-}) {
-  if (target == from) {
-    return 'This is where the document already is. Save as writes a copy in '
-        'another format or place.';
-  }
-  try {
-    WebworkDocumentFormat.fromLocator(target);
-  } on FormatException catch (e) {
-    return e.message;
-  }
-  if (isOpen(target)) {
-    return 'A document is already open at "$target". Save as writes a new '
-        'document and does not replace one.';
-  }
-  return null;
+/// The kind W14 chooses first: another format than the source's when there
+/// is one — a format conversion is what the command is for.
+TomStorageFileKind? _initialKind(String from, WebworkAppState app) {
+  final offered = webworkStorageKindsOf(
+    webworkWritableFormats(app.lifecycle.store),
+  );
+  final source = _formatOf(from);
+  return offered.firstWhere(
+    (kind) => webworkFormatOfStorageKind(kind) != source,
+    orElse: () => offered.first,
+  );
 }
 
-/// Says why a Save as target was refused.
-Future<void> showWebworkSaveAsRefused(BuildContext context, String reason) =>
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const Key('webwork-save-as-refused'),
-        scrollable: true,
-        title: const Text('Cannot save there'),
-        content: Text(reason),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-
-/// The W14 dialog: target format, name, and for a KDBX target the key.
+/// What W14 shows below the format choice for [format] — Webwork's part of
+/// `tom_storage_ui`'s save-as dialog.
 ///
-/// [formats] are the ones this build can write ([webworkWritableFormats]).
 /// [passwordSections] is how many a plaintext target would strip; the line
 /// that says so is the W14 half of the warning, and W13 asks for the
 /// confirmation once the place is known. [unreadableParts] is how many parts
 /// of the source could not be read (D33 §2.5): the copy cannot carry them,
 /// and the dialog says so — a statement, not a confirmation, because the
 /// alternative to proceeding is leaving the document where it is, which the
-/// Cancel button already offers. [hasDefaultKey] decides whether the P8
+/// Cancel button already offers. For a KDBX target the key step ([key],
+/// [keyFiles] the host's key-file picker); last, what the copy is.
+List<Widget> webworkSaveAsDetails(
+  BuildContext context, {
+  required String source,
+  required WebworkDocumentFormat format,
+  required int passwordSections,
+  required int unreadableParts,
+  required TomKeyStepController key,
+  TomKeyFilePicker? keyFiles,
+  required BuildContext pickerContext,
+}) {
+  final small = Theme.of(context).textTheme.bodySmall;
+  final sourceFormat = _formatOf(source);
+  final keepsHistory =
+      sourceFormat != null && !sourceFormat.isEncrypted && !format.isEncrypted;
+  return [
+    if (!format.isEncrypted && passwordSections > 0)
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(
+          '⚠ ${passwordSections == 1 ? 'One password section will' : '$passwordSections password sections will'} '
+          'be stripped — you will be asked to confirm. The original keeps '
+          '${passwordSections == 1 ? 'it' : 'them'}; converting back does not '
+          'restore ${passwordSections == 1 ? 'it' : 'them'}.',
+          key: const Key('webwork-save-as-strip'),
+          style: small,
+        ),
+      ),
+    if (unreadableParts > 0)
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(
+          '⚠ ${unreadableParts == 1 ? 'One part of this document could not '
+                    'be read, and the copy cannot carry it: its section will '
+                    'not be in the copy. The original keeps the part' : '$unreadableParts parts of this document could not '
+                    'be read, and the copy cannot carry them: their sections '
+                    'will not be in the copy. The original keeps the parts'} '
+          'as ${unreadableParts == 1 ? 'it is' : 'they are'}.',
+          key: const Key('webwork-save-as-unreadable'),
+          style: small,
+        ),
+      ),
+    if (format.isEncrypted)
+      TomKeyStep(
+        defaultKeyLabel: 'My default document key',
+        noDefaultKeyLabel: 'No default document key is set.',
+        controller: key,
+        keyPrefix: 'webwork-save-as',
+        keyFiles: keyFiles,
+        pickerContext: pickerContext,
+      ),
+    const SizedBox(height: 8),
+    Text(
+      'Same sections, same UUIDs; references unchanged. '
+      '${keepsHistory ? 'History carried over. ' : 'The new '
+                'document\'s history starts here. '}'
+      'The original stays where it is, as last saved; the copy holds your '
+      'unsaved changes and replaces it in the editor.',
+      key: const Key('webwork-save-as-info'),
+      style: small,
+    ),
+  ];
+}
+
+/// The W14 dialog alone — `tom_storage_ui`'s save-as dialog with Webwork's
+/// details ([webworkSaveAsDetails]): target format, name, and for a KDBX
+/// target the key. [formats] are the ones this build can write
+/// ([webworkWritableFormats]); [hasDefaultKey] decides whether the P8
 /// default document key can be chosen; [keyFiles] is the host's key-file
-/// picker (`TomKeyStep`).
+/// picker. [runWebworkSaveAs] runs the same dialog inside the whole flow.
+@visibleForTesting
 Future<WebworkSaveAsRequest?> showWebworkSaveAsDialog(
   BuildContext context, {
   required String source,
@@ -298,218 +345,43 @@ Future<WebworkSaveAsRequest?> showWebworkSaveAsDialog(
   required int unreadableParts,
   required bool hasDefaultKey,
   TomKeyFilePicker? keyFiles,
-}) => showDialog<WebworkSaveAsRequest>(
-  context: context,
-  builder: (_) => _SaveAsDialog(
-    source: source,
-    formats: formats,
-    passwordSections: passwordSections,
-    unreadableParts: unreadableParts,
-    hasDefaultKey: hasDefaultKey,
-    keyFiles: keyFiles,
-    pickerContext: context,
-  ),
-);
-
-class _SaveAsDialog extends StatefulWidget {
-  final String source;
-  final Set<WebworkDocumentFormat> formats;
-  final int passwordSections;
-  final int unreadableParts;
-  final bool hasDefaultKey;
-  final TomKeyFilePicker? keyFiles;
-  final BuildContext pickerContext;
-
-  const _SaveAsDialog({
-    required this.source,
-    required this.formats,
-    required this.passwordSections,
-    required this.unreadableParts,
-    required this.hasDefaultKey,
-    required this.keyFiles,
-    required this.pickerContext,
-  });
-
-  @override
-  State<_SaveAsDialog> createState() => _SaveAsDialogState();
-}
-
-class _SaveAsDialogState extends State<_SaveAsDialog> {
-  late final _name = TextEditingController(
-    text: webworkDocumentNameOf(widget.source),
+}) async {
+  final key = TomKeyStepController(hasDefaultKey: hasDefaultKey);
+  final offered = webworkStorageKindsOf(formats);
+  final sourceFormat = _formatOf(source);
+  final request = await TomScope.defaultScope.runInScope(
+    () => TomScope.withScope(
+      'tom_storage_ui',
+      () => showTomSaveAsDialog(
+        context,
+        source: source,
+        kinds: offered,
+        initialKind: offered.firstWhere(
+          (kind) => webworkFormatOfStorageKind(kind) != sourceFormat,
+          orElse: () => offered.first,
+        ),
+        refresh: key,
+        onDisposed: key.dispose,
+        ready: (kind) =>
+            !webworkFormatOfStorageKind(kind).isEncrypted || key.ready,
+        details: (dialogContext, kind) => webworkSaveAsDetails(
+          dialogContext,
+          source: source,
+          format: webworkFormatOfStorageKind(kind),
+          passwordSections: passwordSections,
+          unreadableParts: unreadableParts,
+          key: key,
+          keyFiles: keyFiles,
+          pickerContext: context,
+        ),
+      ),
+    ),
   );
-  late final _key = TomKeyStepController(hasDefaultKey: widget.hasDefaultKey)
-    ..addListener(_changed);
-  late WebworkDocumentFormat _format;
-
-  void _changed() => setState(() {});
-
-  WebworkDocumentFormat? get _sourceFormat {
-    try {
-      return WebworkDocumentFormat.fromLocator(widget.source);
-    } on FormatException {
-      return null;
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    final offered = _offered;
-    // Another format than the source's when there is one: a format
-    // conversion is what the command is for.
-    _format = offered.firstWhere(
-      (f) => f != _sourceFormat,
-      orElse: () => offered.first,
-    );
-  }
-
-  List<WebworkDocumentFormat> get _offered => [
-    for (final f in WebworkDocumentFormat.values)
-      if (widget.formats.contains(f)) f,
-  ];
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _key.dispose();
-    super.dispose();
-  }
-
-  bool get _ready =>
-      _name.text.trim().isNotEmpty && (!_format.isEncrypted || _key.ready);
-
-  @override
-  Widget build(BuildContext context) {
-    final small = Theme.of(context).textTheme.bodySmall;
-    final source = _sourceFormat;
-    final keepsHistory =
-        source != null && !source.isEncrypted && !_format.isEncrypted;
-    return AlertDialog(
-      key: const Key('webwork-save-as-dialog'),
-      scrollable: true,
-      title: const Text('Save as…'),
-      content: SizedBox(
-        width: 440,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Source  ${widget.source}',
-              key: const Key('webwork-save-as-source'),
-              style: small,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: const Key('webwork-save-as-name'),
-              controller: _name,
-              autofocus: true,
-              decoration: const InputDecoration(labelText: 'Name'),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 8),
-            Text('Target', style: Theme.of(context).textTheme.labelMedium),
-            RadioGroup<WebworkDocumentFormat>(
-              groupValue: _format,
-              onChanged: (f) => setState(() => _format = f!),
-              child: Column(
-                children: [
-                  for (final f in _offered)
-                    RadioListTile<WebworkDocumentFormat>(
-                      key: Key('webwork-save-as-format-${f.name}'),
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      value: f,
-                      title: Text(_label(f)),
-                      subtitle: Text(webworkFormatConsequence(f)),
-                    ),
-                ],
-              ),
-            ),
-            if (!_format.isEncrypted && widget.passwordSections > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '⚠ ${widget.passwordSections == 1 ? 'One password section '
-                            'will' : '${widget.passwordSections} password sections '
-                            'will'} be stripped — you will be asked to confirm. The '
-                  'original keeps ${widget.passwordSections == 1 ? 'it' : 'them'}'
-                  '; converting back does not restore '
-                  '${widget.passwordSections == 1 ? 'it' : 'them'}.',
-                  key: const Key('webwork-save-as-strip'),
-                  style: small,
-                ),
-              ),
-            if (widget.unreadableParts > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '⚠ ${widget.unreadableParts == 1 ? 'One part of this '
-                            'document could not be read, and the copy cannot carry '
-                            'it: its section will not be in the copy. The original '
-                            'keeps the part' : '${widget.unreadableParts} parts of '
-                            'this document could not be read, and the copy cannot '
-                            'carry them: their sections will not be in the copy. '
-                            'The original keeps the parts'} as ${widget.unreadableParts == 1 ? 'it is' : 'they are'}.',
-                  key: const Key('webwork-save-as-unreadable'),
-                  style: small,
-                ),
-              ),
-            if (_format.isEncrypted)
-              TomKeyStep(
-                defaultKeyLabel: 'My default document key',
-                noDefaultKeyLabel: 'No default document key is set.',
-                controller: _key,
-                keyPrefix: 'webwork-save-as',
-                keyFiles: widget.keyFiles,
-                pickerContext: widget.pickerContext,
-              ),
-            const SizedBox(height: 8),
-            Text(
-              'Same sections, same UUIDs; references unchanged. '
-              '${keepsHistory ? 'History carried over. ' : 'The new '
-                        'document\'s history starts here. '}'
-              'The original stays where it is, as last saved; the copy holds '
-              'your unsaved changes and replaces it in the editor.',
-              key: const Key('webwork-save-as-info'),
-              style: small,
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          key: const Key('webwork-save-as-cancel'),
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const Key('webwork-save-as-confirm'),
-          onPressed: _ready ? () => _submit(context) : null,
-          child: const Text('Convert'),
-        ),
-      ],
-    );
-  }
-
-  void _submit(BuildContext context) {
-    Navigator.pop(
-      context,
-      WebworkSaveAsRequest(
-        name: _name.text.trim(),
-        format: _format,
-        key: _format.isEncrypted ? _key.request : null,
-      ),
-    );
-  }
-
-  static String _label(WebworkDocumentFormat f) => switch (f) {
-    WebworkDocumentFormat.folderBundle =>
-      'Folder bundle (.webwork/) — plaintext',
-    WebworkDocumentFormat.zipBundle => 'ZIP bundle (.webwork.zip) — plaintext',
-    WebworkDocumentFormat.kdbx =>
-      'Encrypted KDBX (.webwork.kdbx) — holds passwords',
-  };
+  if (request == null) return null;
+  final format = webworkFormatOfStorageKind(request.kind);
+  return WebworkSaveAsRequest(
+    name: request.name,
+    format: format,
+    key: format.isEncrypted ? key.request : null,
+  );
 }

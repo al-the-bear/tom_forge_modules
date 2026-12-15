@@ -36,31 +36,34 @@ const passphrase = 'correct horse d147';
 const contentMarker = 'CONTENT-MARKER-D147';
 const secretMarker = 'hunter2-SECRET-D147';
 
-WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
-  WebworkSection(
-    id: idRoot,
-    headline: 'Handbook',
-    type: WebworkSectionType.container,
-    children: const [
-      WebworkChild(ref: WebworkRef(sectionId: idNote)),
-      WebworkChild(ref: WebworkRef(sectionId: idLogin)),
-    ],
-  ),
-  WebworkSection(
-    id: idNote,
-    headline: 'Notes $contentMarker',
-    type: WebworkSectionType.text,
-  ),
-  WebworkSection(
-    id: idLogin,
-    headline: 'Mail login',
-    type: WebworkSectionType.password,
-    content: {
-      'username': 'alexis',
-      'password': TomProtectedValue.of(secretMarker),
-    },
-  ),
-]);
+WebworkDocument _doc() => WebworkDocument.of(
+  rootId: idRoot,
+  sections: [
+    WebworkSection(
+      id: idRoot,
+      headline: 'Handbook',
+      type: WebworkSectionType.container,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: idNote)),
+        WebworkChild(ref: WebworkRef(sectionId: idLogin)),
+      ],
+    ),
+    WebworkSection(
+      id: idNote,
+      headline: 'Notes $contentMarker',
+      type: WebworkSectionType.text,
+    ),
+    WebworkSection(
+      id: idLogin,
+      headline: 'Mail login',
+      type: WebworkSectionType.password,
+      content: {
+        'username': 'alexis',
+        'password': TomProtectedValue.of(secretMarker),
+      },
+    ),
+  ],
+);
 
 class _Rig {
   _Rig(this.app, this.storage, this.log, this.remote);
@@ -239,7 +242,7 @@ void main() {
         ..goOffline();
       await tester.tap(find.byKey(const Key('d147-save')));
       await _settle(tester);
-      expect(find.byKey(const Key('webwork-storage-failure')), findsOneWidget);
+      expect(find.byKey(const Key('tom-storage-failure')), findsOneWidget);
       final failed = _last(r, 'document.save.failed');
       expect(failed.fields['locator'], locator);
       // The backend could not be reached, which is the moment and not the
@@ -248,10 +251,10 @@ void main() {
       expect(failed.fields['retryable'], isTrue);
       expect(failed.level, TomDiagnosticLevel.warn);
       expect(
-        find.byKey(const Key('webwork-storage-failure-retry')),
+        find.byKey(const Key('tom-storage-failure-retry')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const Key('webwork-storage-failure-close')));
+      await tester.tap(find.byKey(const Key('tom-storage-failure-close')));
       await _settle(tester);
 
       // Redaction: the whole log, rendered as the file backend renders it.

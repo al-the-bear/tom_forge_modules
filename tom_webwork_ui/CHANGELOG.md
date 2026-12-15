@@ -2,6 +2,23 @@
 
 ## 0.1.0
 
+- Opening and saving across storage tiers is `tom_storage_ui`'s (webwork
+  04e_woneb7), re-exported here: `TomLocationSteps`, `TomLocalPickers`,
+  `TomStorageTier`, `TomLocationPick` with `TomPickedLocation` and
+  `TomPickElsewhere`, the GitHub and git dialogs and locations
+  (`showTomGitHubLocatorDialog`, `tomGitHubFolderLocation`,
+  `showTomGitLocatorDialog`, `tomGitPlaceLocation`, …), `tomStorageSlug`,
+  the storage step's report and the save-as dialog and refusals replace
+  `WebworkLocationSteps`, `WebworkLocalPickers`, `WebworkStorageTier`,
+  `WebworkLocationPick`, `showWebworkLocationPicker`, the `webworkGit*` and
+  `webworkGitHub*` dialogs and locations, `webworkDocumentSlug`,
+  `showWebworkStorageFailure`, `webworkSaveAsRefusal` and
+  `showWebworkSaveAsRefused`. Webwork gives the module its document forms
+  as kinds of file (`webworkStorageKinds`, `webworkStorageKindOf`,
+  `webworkFormatOfStorageKind`); `runWebworkStorageStep` and
+  `runWebworkSaveAs` run the module's flows (`webworkStorageFlows`,
+  `webworkSaveAsDetails`). A new document inside a picked git folder now
+  lands in that folder rather than at the repository's root.
 - D6 §4's formatting command set is `tom_rich_text_editor`'s (`TomRichTextCommand`, `TomRichTextCommandSink`, …, re-exported by `rich_text_commands.dart` beside `WebworkRichTextFocus`), and `WebworkFormattingGroup` draws the module's `TomRichTextToolbar` under the scope `tom_rich_text_editor`. `showWebworkLinkDialog` and `WebworkFormattingGroup.palette` are the module's `showTomRichTextLinkDialog` and `tomRichTextPalette`.
 - `webworkAction` is a declared test seam (`@visibleForTesting`): the hosts read the table through `webworkActions` and `webworkActionsIn`, and the calendar draws its own add button since its view moved to `tom_calendar_ui`.
 - `webworkInstallTextResources`: a root installs its assembled texts before

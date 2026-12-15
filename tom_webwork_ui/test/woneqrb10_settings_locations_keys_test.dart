@@ -67,8 +67,10 @@ class _Host implements WebworkShellActions, WebworkLocationBrowser {
   @override
   Future<void> printSection(BuildContext context, {String? sectionId}) async {}
   @override
-  Future<void> copyWithFormatting(BuildContext context,
-      {String? sectionId}) async {}
+  Future<void> copyWithFormatting(
+    BuildContext context, {
+    String? sectionId,
+  }) async {}
 }
 
 /// A host that can also choose a place and a key file.
@@ -98,8 +100,11 @@ class _Rig {
   _Rig({bool picking = true}) {
     keys = WebworkKeyController(provider: provider, store: keyStore);
     registry = TomInMemoryLocationRegistry();
-    unawaited(registry.register(
-        const TomStorageLocation(displayName: 'Team', locator: _team)));
+    unawaited(
+      registry.register(
+        const TomStorageLocation(displayName: 'Team', locator: _team),
+      ),
+    );
     host = picking ? _PickingHost(registry) : _Host(registry);
     state = WebworkAppState(
       workspace: WebworkWorkspaceController(),
@@ -132,12 +137,14 @@ Future<_Rig> _pump(WidgetTester tester, _Rig rig) async {
   addTearDown(rig.state.dispose);
   await tester.binding.setSurfaceSize(const Size(900, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  await tester.pumpWidget(MaterialApp(
-    home: WebworkAppScope(
-      state: rig.state,
-      child: const Scaffold(body: WebworkSettingsPanel()),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: rig.state,
+        child: const Scaffold(body: WebworkSettingsPanel()),
+      ),
     ),
-  ));
+  );
   await tester.pumpAndSettle();
   return rig;
 }
@@ -161,8 +168,7 @@ String _field(WidgetTester tester, Key key) =>
     tester.widget<TextField>(find.byKey(key)).controller!.text;
 
 void main() {
-  testWidgets(
-      'WONEQRB10-1: Add runs the host\'s place picker, asks for a name '
+  testWidgets('WONEQRB10-1: Add runs the host\'s place picker, asks for a name '
       'prefilled with the host\'s, registers through the registry and lists '
       'the row; a dismissed picker adds nothing [1005]', (tester) async {
     final rig = await _pump(tester, _Rig());
@@ -170,226 +176,340 @@ void main() {
 
     // Dismissed: no name dialog, nothing registered.
     await _tapVisible(
-        tester, find.byKey(const Key('webwork-settings-location-add')));
+      tester,
+      find.byKey(const Key('webwork-settings-location-add')),
+    );
     expect(host.placePicks, 1);
     expect(find.byKey(const Key('webwork-location-name-dialog')), findsNothing);
     expect(rig.registry.locations, hasLength(1));
 
     host.place = const TomStorageLocation(
-        displayName: 'acme/notes', locator: 'github:acme/notes');
+      displayName: 'acme/notes',
+      locator: 'github:acme/notes',
+    );
     await _tapVisible(
-        tester, find.byKey(const Key('webwork-settings-location-add')));
-    expect(find.byKey(const Key('webwork-location-name-dialog')),
-        findsOneWidget);
-    expect(_text(tester, const Key('webwork-location-name-locator')),
-        'github:acme/notes');
-    expect(_field(tester, const Key('webwork-location-name')), 'acme/notes',
-        reason: 'the host\'s name is the default, the user\'s to change');
+      tester,
+      find.byKey(const Key('webwork-settings-location-add')),
+    );
+    expect(
+      find.byKey(const Key('webwork-location-name-dialog')),
+      findsOneWidget,
+    );
+    expect(
+      _text(tester, const Key('webwork-location-name-locator')),
+      'github:acme/notes',
+    );
+    expect(
+      _field(tester, const Key('webwork-location-name')),
+      'acme/notes',
+      reason: 'the host\'s name is the default, the user\'s to change',
+    );
 
     await tester.enterText(
-        find.byKey(const Key('webwork-location-name')), 'Notes');
+      find.byKey(const Key('webwork-location-name')),
+      'Notes',
+    );
     final before = rig.notifications;
     await _tap(tester, const Key('webwork-location-name-confirm'));
 
     expect(
       rig.registry.locations,
-      contains(const TomStorageLocation(
-          displayName: 'Notes', locator: 'github:acme/notes')),
+      contains(
+        const TomStorageLocation(
+          displayName: 'Notes',
+          locator: 'github:acme/notes',
+        ),
+      ),
       reason: 'THE POINT: registered through TomLocationRegistry',
     );
     expect(
-        find.byKey(const Key('webwork-settings-location-github:acme/notes')),
-        findsOneWidget);
+      find.byKey(const Key('webwork-settings-location-github:acme/notes')),
+      findsOneWidget,
+    );
     expect(find.text('Notes'), findsOneWidget);
-    expect(rig.notifications, greaterThan(before),
-        reason: 'the Explorer\'s LOCATIONS and the picker are told');
+    expect(
+      rig.notifications,
+      greaterThan(before),
+      reason: 'the Explorer\'s LOCATIONS and the picker are told',
+    );
     // The in-session registry persists nothing, and the section says so.
-    expect(find.byKey(const Key('webwork-settings-locations-unsaved')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('webwork-settings-locations-unsaved')),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
-      'WONEQRB10-2: a row\'s display name is edited in place and written '
-      'through the registry; an empty name is refused; the device tab '
-      'renames nothing [1005]', (tester) async {
-    final rig = await _pump(tester, _Rig());
+    'WONEQRB10-2: a row\'s display name is edited in place and written '
+    'through the registry; an empty name is refused; the device tab '
+    'renames nothing [1005]',
+    (tester) async {
+      final rig = await _pump(tester, _Rig());
 
-    await _tapVisible(tester,
-        find.byKey(const Key('webwork-settings-location-rename-$_team')));
-    expect(_field(tester, const Key('webwork-location-name')), 'Team');
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('webwork-settings-location-rename-$_team')),
+      );
+      expect(_field(tester, const Key('webwork-location-name')), 'Team');
 
-    await tester.enterText(find.byKey(const Key('webwork-location-name')), ' ');
-    await _tap(tester, const Key('webwork-location-name-confirm'));
-    expect(find.text('Enter a name.'), findsOneWidget);
-    expect(rig.registry.locations.single.displayName, 'Team');
+      await tester.enterText(
+        find.byKey(const Key('webwork-location-name')),
+        ' ',
+      );
+      await _tap(tester, const Key('webwork-location-name-confirm'));
+      expect(find.text('Enter a name.'), findsOneWidget);
+      expect(rig.registry.locations.single.displayName, 'Team');
 
-    await tester.enterText(
-        find.byKey(const Key('webwork-location-name')), 'Team notes');
-    final before = rig.notifications;
-    await _tap(tester, const Key('webwork-location-name-confirm'));
+      await tester.enterText(
+        find.byKey(const Key('webwork-location-name')),
+        'Team notes',
+      );
+      final before = rig.notifications;
+      await _tap(tester, const Key('webwork-location-name-confirm'));
 
-    expect(rig.registry.locations.single,
+      expect(
+        rig.registry.locations.single,
         const TomStorageLocation(displayName: 'Team notes', locator: _team),
-        reason: 'THE POINT: the name is written through the registry, keyed '
-            'by locator');
-    expect(find.text('Team notes'), findsOneWidget);
-    expect(find.text('Team'), findsNothing);
-    expect(rig.notifications, greaterThan(before));
+        reason:
+            'THE POINT: the name is written through the registry, keyed '
+            'by locator',
+      );
+      expect(find.text('Team notes'), findsOneWidget);
+      expect(find.text('Team'), findsNothing);
+      expect(rig.notifications, greaterThan(before));
 
-    await tester.tap(find.byKey(const Key('webwork-settings-tab-device')));
-    await tester.pumpAndSettle();
-    expect(
+      await tester.tap(find.byKey(const Key('webwork-settings-tab-device')));
+      await tester.pumpAndSettle();
+      expect(
         find.byKey(const Key('webwork-settings-device-location-$_team')),
-        findsOneWidget);
-    expect(
-        find.byKey(
-            const Key('webwork-settings-device-location-rename-$_team')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('webwork-settings-device-location-rename-$_team')),
         findsNothing,
-        reason: 'the device tab lists what this machine kept; the group is '
-            'edited on its own tab');
-    expect(find.byKey(const Key('webwork-settings-device-location-add')),
-        findsNothing);
-  });
+        reason:
+            'the device tab lists what this machine kept; the group is '
+            'edited on its own tab',
+      );
+      expect(
+        find.byKey(const Key('webwork-settings-device-location-add')),
+        findsNothing,
+      );
+    },
+  );
 
-  testWidgets(
-      'WONEQRB10-3: without the host capability there is no Add and no '
-      'Choose for a key file — rename and the passphrase remain [1005]',
-      (tester) async {
+  testWidgets('WONEQRB10-3: without the host capability there is no Add and no '
+      'Choose for a key file — rename and the passphrase remain [1005]', (
+    tester,
+  ) async {
     await _pump(tester, _Rig(picking: false));
 
-    expect(find.byKey(const Key('webwork-settings-location-add')),
-        findsNothing);
-    expect(find.byKey(const Key('webwork-settings-location-rename-$_team')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('webwork-settings-location-add')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('webwork-settings-location-rename-$_team')),
+      findsOneWidget,
+    );
 
     await _tapVisible(
-        tester, find.byKey(const Key('webwork-settings-key-set-documents')));
-    expect(find.byKey(const Key('webwork-settings-key-dialog')),
-        findsOneWidget);
-    expect(find.byKey(const Key('webwork-settings-key-passphrase')),
-        findsOneWidget);
-    expect(find.byKey(const Key('webwork-settings-key-keyfile')),
-        findsNothing);
-    expect(find.byKey(const Key('webwork-settings-key-remember')),
-        findsNothing, reason: 'a default is kept by definition');
+      tester,
+      find.byKey(const Key('webwork-settings-key-set-documents')),
+    );
+    expect(
+      find.byKey(const Key('webwork-settings-key-dialog')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('webwork-settings-key-passphrase')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('webwork-settings-key-keyfile')), findsNothing);
+    expect(
+      find.byKey(const Key('webwork-settings-key-remember')),
+      findsNothing,
+      reason: 'a default is kept by definition',
+    );
 
     await _tap(tester, const Key('webwork-settings-key-confirm'));
     expect(find.text('Enter a passphrase.'), findsOneWidget);
   });
 
   testWidgets(
-      'WONEQRB10-4: a key file alone is a default key — stored as its path, '
-      'registered resolvable, named by file on the row; with a passphrase '
-      'too the passphrase is still typed twice [1005]', (tester) async {
-    final rig = await _pump(tester, _Rig());
-    final host = rig.picking;
+    'WONEQRB10-4: a key file alone is a default key — stored as its path, '
+    'registered resolvable, named by file on the row; with a passphrase '
+    'too the passphrase is still typed twice [1005]',
+    (tester) async {
+      final rig = await _pump(tester, _Rig());
+      final host = rig.picking;
 
-    await _tapVisible(
-        tester, find.byKey(const Key('webwork-settings-key-set-documents')));
-    expect(_text(tester, const Key('webwork-settings-key-keyfile-name')),
-        'none');
-    await _tap(tester, const Key('webwork-settings-key-keyfile'));
-    expect(host.keyFilePicks, 1);
-    expect(_text(tester, const Key('webwork-settings-key-keyfile-name')),
-        'master.keyx');
-    await _tap(tester, const Key('webwork-settings-key-confirm'));
-    expect(find.byKey(const Key('webwork-settings-key-dialog')), findsNothing,
-        reason: 'a key file with no passphrase is a complete key');
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('webwork-settings-key-set-documents')),
+      );
+      expect(
+        _text(tester, const Key('webwork-settings-key-keyfile-name')),
+        'none',
+      );
+      await _tap(tester, const Key('webwork-settings-key-keyfile'));
+      expect(host.keyFilePicks, 1);
+      expect(
+        _text(tester, const Key('webwork-settings-key-keyfile-name')),
+        'master.keyx',
+      );
+      await _tap(tester, const Key('webwork-settings-key-confirm'));
+      expect(
+        find.byKey(const Key('webwork-settings-key-dialog')),
+        findsNothing,
+        reason: 'a key file with no passphrase is a complete key',
+      );
 
-    final stored = (await rig.keyStore.loadDefaultKey())!;
-    expect(stored.keyFileLocator, _keyFilePath,
-        reason: 'THE POINT: D3 §1.3 — the file is stored as its path');
-    expect(stored.passphrase, isNull);
-    expect(stored.isResolvable, isTrue);
-    expect(rig.keys.provider.hasDefault, isTrue,
-        reason: 'resolvable through the key controller');
-    expect(rig.keys.collaborationProvider.hasDefault, isTrue,
-        reason: 'sidecars follow the document default');
-    expect(_text(tester, const Key('webwork-settings-key-documents-shape')),
-        'Key file master.keyx');
-    expect(find.textContaining(_keyFilePath), findsNothing,
-        reason: 'the row names the file, not where it is');
+      final stored = (await rig.keyStore.loadDefaultKey())!;
+      expect(
+        stored.keyFileLocator,
+        _keyFilePath,
+        reason: 'THE POINT: D3 §1.3 — the file is stored as its path',
+      );
+      expect(stored.passphrase, isNull);
+      expect(stored.isResolvable, isTrue);
+      expect(
+        rig.keys.provider.hasDefault,
+        isTrue,
+        reason: 'resolvable through the key controller',
+      );
+      expect(
+        rig.keys.collaborationProvider.hasDefault,
+        isTrue,
+        reason: 'sidecars follow the document default',
+      );
+      expect(
+        _text(tester, const Key('webwork-settings-key-documents-shape')),
+        'Key file master.keyx',
+      );
+      expect(
+        find.textContaining(_keyFilePath),
+        findsNothing,
+        reason: 'the row names the file, not where it is',
+      );
 
-    // A fresh controller over the same store hydrates it.
-    final again = WebworkKeyController(
-        provider: TomKdbxKeyProvider(), store: rig.keyStore);
-    await again.hydrate();
-    expect(again.provider.hasDefault, isTrue);
+      // A fresh controller over the same store hydrates it.
+      final again = WebworkKeyController(
+        provider: TomKdbxKeyProvider(),
+        store: rig.keyStore,
+      );
+      await again.hydrate();
+      expect(again.provider.hasDefault, isTrue);
 
-    // Both, for the collaboration default: the passphrase is checked twice.
-    await _tapVisible(tester,
-        find.byKey(const Key('webwork-settings-key-set-collaboration')));
-    await _tap(tester, const Key('webwork-settings-key-keyfile'));
-    await tester.enterText(
-        find.byKey(const Key('webwork-settings-key-passphrase')), 'xq9-hush');
-    await tester.enterText(
-        find.byKey(const Key('webwork-settings-key-repeat')), 'xq9-hsuh');
-    await _tap(tester, const Key('webwork-settings-key-confirm'));
-    expect(find.text('The two passphrases differ.'), findsOneWidget);
-    await tester.enterText(
-        find.byKey(const Key('webwork-settings-key-repeat')), 'xq9-hush');
-    await _tap(tester, const Key('webwork-settings-key-confirm'));
+      // Both, for the collaboration default: the passphrase is checked twice.
+      await _tapVisible(
+        tester,
+        find.byKey(const Key('webwork-settings-key-set-collaboration')),
+      );
+      await _tap(tester, const Key('webwork-settings-key-keyfile'));
+      await tester.enterText(
+        find.byKey(const Key('webwork-settings-key-passphrase')),
+        'xq9-hush',
+      );
+      await tester.enterText(
+        find.byKey(const Key('webwork-settings-key-repeat')),
+        'xq9-hsuh',
+      );
+      await _tap(tester, const Key('webwork-settings-key-confirm'));
+      expect(find.text('The two passphrases differ.'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('webwork-settings-key-repeat')),
+        'xq9-hush',
+      );
+      await _tap(tester, const Key('webwork-settings-key-confirm'));
 
-    final collaboration = (await rig.keyStore.loadCollaborationDefaultKey())!;
-    expect(collaboration.passphrase, 'xq9-hush');
-    expect(collaboration.keyFileLocator, _keyFilePath);
-    expect(
+      final collaboration = (await rig.keyStore.loadCollaborationDefaultKey())!;
+      expect(collaboration.passphrase, 'xq9-hush');
+      expect(collaboration.keyFileLocator, _keyFilePath);
+      expect(
         _text(tester, const Key('webwork-settings-key-collaboration-shape')),
-        '$webworkMaskedSecret · key file master.keyx');
-    expect(find.textContaining('xq9'), findsNothing);
-  });
+        '$webworkMaskedSecret · key file master.keyx',
+      );
+      expect(find.textContaining('xq9'), findsNothing);
+    },
+  );
 
   testWidgets(
-      'WONEQRB10-5: the per-file override editor takes a key file too, and '
-      'writes the override in memory and in the store [1005]',
-      (tester) async {
-    final rig = _Rig();
-    await rig.keyStore.saveOverride(
-        _override, const TomKeyMaterial(passphrase: 'p'));
-    await rig.keys.hydrate();
-    await _pump(tester, rig);
-    expect(_text(tester,
-            const Key('webwork-settings-key-override-$_override-shape')),
-        webworkMaskedSecret);
+    'WONEQRB10-5: the per-file override editor takes a key file too, and '
+    'writes the override in memory and in the store [1005]',
+    (tester) async {
+      final rig = _Rig();
+      await rig.keyStore.saveOverride(
+        _override,
+        const TomKeyMaterial(passphrase: 'p'),
+      );
+      await rig.keys.hydrate();
+      await _pump(tester, rig);
+      expect(
+        _text(
+          tester,
+          const Key('webwork-settings-key-override-$_override-shape'),
+        ),
+        webworkMaskedSecret,
+      );
 
-    await _tapVisible(tester,
-        find.byKey(const Key('webwork-settings-key-override-change-$_override')));
-    expect(find.text('Key for plan.webwork.kdbx'), findsOneWidget);
-    expect(find.byKey(const Key('webwork-settings-key-remember')),
-        findsNothing, reason: 'a listed key is remembered by definition');
-    await _tap(tester, const Key('webwork-settings-key-keyfile'));
-    await tester.enterText(
-        find.byKey(const Key('webwork-settings-key-passphrase')), 'q');
-    await tester.enterText(
-        find.byKey(const Key('webwork-settings-key-repeat')), 'q');
-    await _tap(tester, const Key('webwork-settings-key-confirm'));
+      await _tapVisible(
+        tester,
+        find.byKey(
+          const Key('webwork-settings-key-override-change-$_override'),
+        ),
+      );
+      expect(find.text('Key for plan.webwork.kdbx'), findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-settings-key-remember')),
+        findsNothing,
+        reason: 'a listed key is remembered by definition',
+      );
+      await _tap(tester, const Key('webwork-settings-key-keyfile'));
+      await tester.enterText(
+        find.byKey(const Key('webwork-settings-key-passphrase')),
+        'q',
+      );
+      await tester.enterText(
+        find.byKey(const Key('webwork-settings-key-repeat')),
+        'q',
+      );
+      await _tap(tester, const Key('webwork-settings-key-confirm'));
 
-    final stored = (await rig.keyStore.loadOverrides())[_override]!;
-    expect(stored.passphrase, 'q');
-    expect(stored.keyFileLocator, _keyFilePath);
-    expect(rig.keys.provider.hasOverrideFor(_override), isTrue);
-    expect(rig.keys.collaborationProvider.hasOverrideFor(_override), isTrue);
-    expect(_text(tester,
-            const Key('webwork-settings-key-override-$_override-shape')),
-        '$webworkMaskedSecret · key file master.keyx');
-  });
+      final stored = (await rig.keyStore.loadOverrides())[_override]!;
+      expect(stored.passphrase, 'q');
+      expect(stored.keyFileLocator, _keyFilePath);
+      expect(rig.keys.provider.hasOverrideFor(_override), isTrue);
+      expect(rig.keys.collaborationProvider.hasOverrideFor(_override), isTrue);
+      expect(
+        _text(
+          tester,
+          const Key('webwork-settings-key-override-$_override-shape'),
+        ),
+        '$webworkMaskedSecret · key file master.keyx',
+      );
+    },
+  );
 
   test('WONEQRB10-6: a GitHub place parses to the location a document there '
       'would register — branch dropped, named owner/repo[/folder] [1005]', () {
     expect(
-      webworkGitHubPlaceLocation('github:acme/notes'),
+      tomGitHubPlaceLocation('github:acme/notes'),
       const TomStorageLocation(
-          displayName: 'acme/notes', locator: 'github:acme/notes'),
+        displayName: 'acme/notes',
+        locator: 'github:acme/notes',
+      ),
     );
     expect(
-      webworkGitHubPlaceLocation(' github:acme/notes@main/docs/2026/ '),
+      tomGitHubPlaceLocation(' github:acme/notes@main/docs/2026/ '),
       const TomStorageLocation(
-          displayName: 'acme/notes/docs/2026',
-          locator: 'github:acme/notes/docs/2026'),
+        displayName: 'acme/notes/docs/2026',
+        locator: 'github:acme/notes/docs/2026',
+      ),
     );
     expect(
-      webworkGitHubPlaceLocation('github:acme/notes/docs'),
-      webworkGitHubFolderLocation('github:acme/notes/docs/plan.webwork'),
+      tomGitHubPlaceLocation('github:acme/notes/docs'),
+      tomGitHubFolderLocation('github:acme/notes/docs/plan.webwork'),
       reason: 'the same location an open registers',
     );
     for (final bad in const [
@@ -401,7 +521,7 @@ void main() {
       'github:acme//docs',
       '/Users/me/notes',
     ]) {
-      expect(webworkGitHubPlaceLocation(bad), isNull, reason: bad);
+      expect(tomGitHubPlaceLocation(bad), isNull, reason: bad);
     }
   });
 }

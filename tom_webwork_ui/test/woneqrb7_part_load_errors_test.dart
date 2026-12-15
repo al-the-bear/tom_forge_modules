@@ -42,30 +42,39 @@ const passphrase = 'woneqrb7';
 const broken = '  source: |\n    a();\n\tb();\n';
 const sound = '  source: |\n    a();\n';
 
-WebworkSection script(String id, String headline,
-        {List<WebworkChild> children = const []}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.script,
-      children: children,
-      content: const {'language': 'dart', 'source': 'a();\n'},
-    );
+WebworkSection script(
+  String id,
+  String headline, {
+  List<WebworkChild> children = const [],
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.script,
+  children: children,
+  content: const {'language': 'dart', 'source': 'a();\n'},
+);
 
 /// Root (a script, so its part has a block scalar) ▸ Script, Notes.
-WebworkDocument fixture() => WebworkDocument.of(rootId: idRoot, sections: [
-      script(idRoot, 'Root', children: const [
+WebworkDocument fixture() => WebworkDocument.of(
+  rootId: idRoot,
+  sections: [
+    script(
+      idRoot,
+      'Root',
+      children: const [
         WebworkChild(ref: WebworkRef(sectionId: idScript)),
         WebworkChild(ref: WebworkRef(sectionId: idOther)),
-      ]),
-      script(idScript, 'Script'),
-      WebworkSection(
-        id: idOther,
-        headline: 'Notes',
-        type: WebworkSectionType.text,
-        content: const {'text': 'untouched'},
-      ),
-    ]);
+      ],
+    ),
+    script(idScript, 'Script'),
+    WebworkSection(
+      id: idOther,
+      headline: 'Notes',
+      type: WebworkSectionType.text,
+      content: const {'text': 'untouched'},
+    ),
+  ],
+);
 
 int lineOfTab(String text) =>
     text.split('\n').indexWhere((l) => l.startsWith('\t')) + 1;
@@ -76,8 +85,10 @@ class _Device {
     ..registerKeyFor(kdbxLoc, const TomKeyMaterial(passphrase: passphrase));
   final log = TomInMemoryDiagnostics();
   final kdbxStore = WebworkKdbxStore();
-  late final keys =
-      WebworkKeyController(provider: provider, store: TomInMemoryKeyStore());
+  late final keys = WebworkKeyController(
+    provider: provider,
+    store: TomInMemoryKeyStore(),
+  );
   late final app = WebworkAppState(
     workspace: WebworkWorkspaceController(),
     lifecycle: WebworkLifecycleController(
@@ -107,14 +118,18 @@ class _Device {
         Credentials(ProtectedValue.fromString(passphrase)),
       );
       final entry = file.body.rootGroup.entries.singleWhere(
-          (e) => tomCanonicalFromKdbxUuid(e.uuid) == sectionId);
+        (e) => tomCanonicalFromKdbxUuid(e.uuid) == sectionId,
+      );
       final handBroken = entry
           .getString(WebworkKdbxStore.keyContent)!
           .getText()!
           .replaceFirst(sound, broken);
       entry.setString(WebworkKdbxStore.keyContent, PlainValue(handBroken));
       remote.apply(
-          locator, TomChangeset.singleFile(await file.save()), 'broken');
+        locator,
+        TomChangeset.singleFile(await file.save()),
+        'broken',
+      );
       return (part: sectionId, line: lineOfTab(handBroken));
     }
     final files = remote.snapshot(locator);
@@ -123,27 +138,30 @@ class _Device {
     final handBroken = utf8.decode(files[part]!).replaceFirst(sound, broken);
     remote.apply(
       locator,
-      TomChangeset(
-          writes: {part: Uint8List.fromList(utf8.encode(handBroken))}),
+      TomChangeset(writes: {part: Uint8List.fromList(utf8.encode(handBroken))}),
       'broken',
     );
     return (part: part, line: lineOfTab(handBroken));
   }
 
-  List<TomDiagnosticEvent> get unreadable =>
-      log.events.where((e) => e.operation == 'document.part.unreadable').toList();
+  List<TomDiagnosticEvent> get unreadable => log.events
+      .where((e) => e.operation == 'document.part.unreadable')
+      .toList();
 }
 
 Widget shell(WebworkAppState app) => MaterialApp(
-      home: WebworkAppScope(
-        state: app,
-        child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
+  home: WebworkAppScope(
+    state: app,
+    child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  ),
+);
 
 Widget panel(WebworkAppState app, Widget child) => MaterialApp(
-      home: WebworkAppScope(state: app, child: Scaffold(body: child)),
-    );
+  home: WebworkAppScope(
+    state: app,
+    child: Scaffold(body: child),
+  ),
+);
 
 void wide(WidgetTester tester) {
   tester.view.physicalSize = const Size(1600, 1100);
@@ -155,7 +173,8 @@ void wide(WidgetTester tester) {
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 12; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 40)));
+      () => Future<void>.delayed(const Duration(milliseconds: 40)),
+    );
     await tester.pump();
   }
   await tester.pumpAndSettle();
@@ -179,203 +198,263 @@ String tooltipOf(WidgetTester tester, Finder child) => tester
 void main() {
   for (final (name, locator) in [('bundle', dirLoc), ('KDBX', kdbxLoc)]) {
     testWidgets(
-        'WONEQRB7-W1 $name: a broken non-root part is a notice naming part, '
-        'line and cause, on every open [1005]', (tester) async {
-      wide(tester);
-      final d = _Device();
-      addTearDown(d.app.dispose);
-      final b = await tester.runAsync(
-          () => d.writeBroken(locator, fixture(), idScript));
-      final (:part, :line) = b!;
-      await tester.pumpWidget(shell(d.app));
+      'WONEQRB7-W1 $name: a broken non-root part is a notice naming part, '
+      'line and cause, on every open [1005]',
+      (tester) async {
+        wide(tester);
+        final d = _Device();
+        addTearDown(d.app.dispose);
+        final b = await tester.runAsync(
+          () => d.writeBroken(locator, fixture(), idScript),
+        );
+        final (:part, :line) = b!;
+        await tester.pumpWidget(shell(d.app));
 
-      await _open(tester, d, locator);
+        await _open(tester, d, locator);
 
-      expect(notice(), findsOneWidget);
-      final shown = tester
-          .widget<Text>(find.descendant(
-              of: notice(), matching: find.byType(Text)))
-          .data!;
-      expect(shown, startsWith('A part of "$locator" could not be read'));
-      expect(shown, contains('$part, line $line: '
-          '${WebworkBlockScalarTabException.cause}'));
-      expect(shown, contains('fix the part and reopen the document'));
-      expect(d.app.notices, isEmpty, reason: 'shown, so consumed');
-      final event = d.unreadable.single;
-      expect(event.level, TomDiagnosticLevel.warn);
-      expect(event.fields['locator'], locator);
-      expect(event.fields['parts'], [
-        {'section': idScript, 'line': line},
-      ]);
-      if (locator == dirLoc) {
-        expect(event.fields.toString(), isNot(contains(part)),
-            reason: 'the log names the section, not the file (D3 §7.1)');
-      }
-      expect(d.app.workspace.documents[locator]!.sections[idOther], isNotNull,
-          reason: 'the rest of the document is open');
-
-      // Every open: closed and opened again, it says it again.
-      ScaffoldMessenger.of(tester.element(find.byType(WebworkShell)))
-          .clearSnackBars();
-      await tester.pumpAndSettle();
-      d.app.workspace.closeDocument(locator);
-      await tester.pump();
-      await _open(tester, d, locator);
-      expect(notice(), findsOneWidget);
-      expect(d.unreadable, hasLength(2));
-    });
-
-    testWidgets(
-        'WONEQRB7-W2 $name: the Explorer marks the slot "could not be read" '
-        'with line and cause in its tooltip; the frame says the same [1005]',
-        (tester) async {
-      wide(tester);
-      final d = _Device();
-      addTearDown(d.app.dispose);
-      final b = await tester.runAsync(
-          () => d.writeBroken(locator, fixture(), idScript));
-      final (:part, :line) = b!;
-      await tester.runAsync(() async {
-        d.app.workspace.openDocument(await d.app.lifecycle.open(locator));
-      });
-
-      await tester.pumpWidget(panel(d.app, const WebworkExplorerPanel()));
-      await settle(tester);
-
-      final marker = find.byKey(Key('webwork-tree-unreadable-$idScript'));
-      expect(marker, findsOneWidget);
-      expect(tester.widget<Icon>(marker).icon, Icons.error_outline);
-      expect(find.text('(section could not be read: #$idScript)'),
-          findsOneWidget);
-      final why = tooltipOf(tester, marker);
-      expect(why, contains('$part, line $line: '
-          '${WebworkBlockScalarTabException.cause}'));
-      expect(why, contains('reopen the document'));
-      // The ordinary unresolved marker is not what this is.
-      expect(
-        find.descendant(
-            of: find.byKey(Key('webwork-tree-row-$idScript')),
-            matching: find.byIcon(Icons.link_off)),
-        findsNothing,
-      );
-      final node = const WebworkTreeBuilder()
-          .build(d.app.workspace.documents[locator]!)!
-          .children
-          .first;
-      expect(node.unresolved, isTrue);
-      expect(node.unresolvedReason, WebworkUnresolvedReason.unreadablePart);
-      expect(node.unresolvedMessage, why);
-
-      // The section frame.
-      final scope =
-          d.app.renderScopeFor(d.app.workspace.documents[locator]!);
-      await tester.pumpWidget(panel(
-        d.app,
-        SingleChildScrollView(
-          child: WebworkEmbedView(refString: '#$idScript', scope: scope, depth: 1),
-        ),
-      ));
-      await tester.pumpAndSettle();
-      final frame =
-          find.byKey(const Key('webwork-embed-unresolved-unreadablePart'));
-      expect(frame, findsOneWidget);
-      expect(find.textContaining('section could not be read: #$idScript'),
-          findsOneWidget);
-      expect(tooltipOf(tester, frame), contains('line $line'));
-      expect(find.byKey(const Key('webwork-embed-retry')), findsNothing,
-          reason: 'mended on disk and reopened; nothing to retry');
-    });
-
-    testWidgets(
-        'WONEQRB7-W3 $name: a broken root fails the open, and the dialog '
-        'names the container and the line [1005]', (tester) async {
-      wide(tester);
-      final d = _Device();
-      addTearDown(d.app.dispose);
-      final b =
-          await tester.runAsync(() => d.writeBroken(locator, fixture(), idRoot));
-      final (:part, :line) = b!;
-      await tester.pumpWidget(shell(d.app));
-
-      final context = tester.element(find.byType(WebworkShell));
-      // ignore: unawaited_futures
-      runWebworkOpen(context, pickLocator: (_) async => locator);
-      await settle(tester);
-
-      final failure = find.byKey(const Key('webwork-storage-failure'));
-      expect(failure, findsOneWidget);
-      expect(find.text('The document could not be opened'), findsOneWidget);
-      final why = tester
-          .widget<Text>(find.byKey(const Key('webwork-storage-failure-why')))
-          .data!;
-      expect(why, contains('the root section $idRoot could not be read: '
-          '$part, line $line: ${WebworkBlockScalarTabException.cause}'));
-      expect(why, contains('in $locator'));
-      expect(
-        tester
+        expect(notice(), findsOneWidget);
+        final shown = tester
             .widget<Text>(
-                find.byKey(const Key('webwork-storage-failure-where')))
-            .data,
-        locator,
-      );
-      expect(find.byKey(const Key('webwork-storage-failure-retry')),
-          findsNothing,
-          reason: 'a fact about the file, not the moment');
-      expect(d.app.workspace.documents, isEmpty);
-      expect(
-        d.log.events.singleWhere((e) => e.operation == 'document.open.failed')
-            .fields['error'],
-        'WebworkFormatException',
-      );
-      expect(d.unreadable, isEmpty, reason: 'nothing opened to report');
+              find.descendant(of: notice(), matching: find.byType(Text)),
+            )
+            .data!;
+        expect(shown, startsWith('A part of "$locator" could not be read'));
+        expect(
+          shown,
+          contains(
+            '$part, line $line: '
+            '${WebworkBlockScalarTabException.cause}',
+          ),
+        );
+        expect(shown, contains('fix the part and reopen the document'));
+        expect(d.app.notices, isEmpty, reason: 'shown, so consumed');
+        final event = d.unreadable.single;
+        expect(event.level, TomDiagnosticLevel.warn);
+        expect(event.fields['locator'], locator);
+        expect(event.fields['parts'], [
+          {'section': idScript, 'line': line},
+        ]);
+        if (locator == dirLoc) {
+          expect(
+            event.fields.toString(),
+            isNot(contains(part)),
+            reason: 'the log names the section, not the file (D3 §7.1)',
+          );
+        }
+        expect(
+          d.app.workspace.documents[locator]!.sections[idOther],
+          isNotNull,
+          reason: 'the rest of the document is open',
+        );
 
-      await tester.tap(find.byKey(const Key('webwork-storage-failure-close')));
-      await tester.pumpAndSettle();
-      expect(failure, findsNothing);
-    });
+        // Every open: closed and opened again, it says it again.
+        ScaffoldMessenger.of(
+          tester.element(find.byType(WebworkShell)),
+        ).clearSnackBars();
+        await tester.pumpAndSettle();
+        d.app.workspace.closeDocument(locator);
+        await tester.pump();
+        await _open(tester, d, locator);
+        expect(notice(), findsOneWidget);
+        expect(d.unreadable, hasLength(2));
+      },
+    );
+
+    testWidgets(
+      'WONEQRB7-W2 $name: the Explorer marks the slot "could not be read" '
+      'with line and cause in its tooltip; the frame says the same [1005]',
+      (tester) async {
+        wide(tester);
+        final d = _Device();
+        addTearDown(d.app.dispose);
+        final b = await tester.runAsync(
+          () => d.writeBroken(locator, fixture(), idScript),
+        );
+        final (:part, :line) = b!;
+        await tester.runAsync(() async {
+          d.app.workspace.openDocument(await d.app.lifecycle.open(locator));
+        });
+
+        await tester.pumpWidget(panel(d.app, const WebworkExplorerPanel()));
+        await settle(tester);
+
+        final marker = find.byKey(Key('webwork-tree-unreadable-$idScript'));
+        expect(marker, findsOneWidget);
+        expect(tester.widget<Icon>(marker).icon, Icons.error_outline);
+        expect(
+          find.text('(section could not be read: #$idScript)'),
+          findsOneWidget,
+        );
+        final why = tooltipOf(tester, marker);
+        expect(
+          why,
+          contains(
+            '$part, line $line: '
+            '${WebworkBlockScalarTabException.cause}',
+          ),
+        );
+        expect(why, contains('reopen the document'));
+        // The ordinary unresolved marker is not what this is.
+        expect(
+          find.descendant(
+            of: find.byKey(Key('webwork-tree-row-$idScript')),
+            matching: find.byIcon(Icons.link_off),
+          ),
+          findsNothing,
+        );
+        final node = const WebworkTreeBuilder()
+            .build(d.app.workspace.documents[locator]!)!
+            .children
+            .first;
+        expect(node.unresolved, isTrue);
+        expect(node.unresolvedReason, WebworkUnresolvedReason.unreadablePart);
+        expect(node.unresolvedMessage, why);
+
+        // The section frame.
+        final scope = d.app.renderScopeFor(d.app.workspace.documents[locator]!);
+        await tester.pumpWidget(
+          panel(
+            d.app,
+            SingleChildScrollView(
+              child: WebworkEmbedView(
+                refString: '#$idScript',
+                scope: scope,
+                depth: 1,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final frame = find.byKey(
+          const Key('webwork-embed-unresolved-unreadablePart'),
+        );
+        expect(frame, findsOneWidget);
+        expect(
+          find.textContaining('section could not be read: #$idScript'),
+          findsOneWidget,
+        );
+        expect(tooltipOf(tester, frame), contains('line $line'));
+        expect(
+          find.byKey(const Key('webwork-embed-retry')),
+          findsNothing,
+          reason: 'mended on disk and reopened; nothing to retry',
+        );
+      },
+    );
+
+    testWidgets(
+      'WONEQRB7-W3 $name: a broken root fails the open, and the dialog '
+      'names the container and the line [1005]',
+      (tester) async {
+        wide(tester);
+        final d = _Device();
+        addTearDown(d.app.dispose);
+        final b = await tester.runAsync(
+          () => d.writeBroken(locator, fixture(), idRoot),
+        );
+        final (:part, :line) = b!;
+        await tester.pumpWidget(shell(d.app));
+
+        final context = tester.element(find.byType(WebworkShell));
+        // ignore: unawaited_futures
+        runWebworkOpen(context, pickLocator: (_) async => locator);
+        await settle(tester);
+
+        final failure = find.byKey(const Key('tom-storage-failure'));
+        expect(failure, findsOneWidget);
+        expect(find.text('The file could not be opened'), findsOneWidget);
+        final why = tester
+            .widget<Text>(find.byKey(const Key('tom-storage-failure-why')))
+            .data!;
+        expect(
+          why,
+          contains(
+            'the root section $idRoot could not be read: '
+            '$part, line $line: ${WebworkBlockScalarTabException.cause}',
+          ),
+        );
+        expect(why, contains('in $locator'));
+        expect(
+          tester
+              .widget<Text>(find.byKey(const Key('tom-storage-failure-where')))
+              .data,
+          locator,
+        );
+        expect(
+          find.byKey(const Key('tom-storage-failure-retry')),
+          findsNothing,
+          reason: 'a fact about the file, not the moment',
+        );
+        expect(d.app.workspace.documents, isEmpty);
+        expect(
+          d.log.events
+              .singleWhere((e) => e.operation == 'document.open.failed')
+              .fields['error'],
+          'WebworkFormatException',
+        );
+        expect(d.unreadable, isEmpty, reason: 'nothing opened to report');
+
+        await tester.tap(find.byKey(const Key('tom-storage-failure-close')));
+        await tester.pumpAndSettle();
+        expect(failure, findsNothing);
+      },
+    );
   }
 
   testWidgets(
-      'WONEQRB7-W4: the W14 Save-as dialog says a part that could not be '
-      'read is not carried, and nothing of it for a whole document [1005]',
-      (tester) async {
-    wide(tester);
-    final d = _Device();
-    addTearDown(d.app.dispose);
-    await tester.runAsync(() async {
-      await d.writeBroken(dirLoc, fixture(), idScript);
-      await d.app.lifecycle.create(cleanLoc, fixture());
-      d.app.workspace.openDocument(await d.app.lifecycle.open(dirLoc));
-      d.app.workspace.openDocument(await d.app.lifecycle.open(cleanLoc));
-    });
-    await tester.pumpWidget(shell(d.app));
-    await settle(tester);
-    expect(d.app.workspace.documents[dirLoc]!.partLoadErrors, hasLength(1));
+    'WONEQRB7-W4: the W14 Save-as dialog says a part that could not be '
+    'read is not carried, and nothing of it for a whole document [1005]',
+    (tester) async {
+      wide(tester);
+      final d = _Device();
+      addTearDown(d.app.dispose);
+      await tester.runAsync(() async {
+        await d.writeBroken(dirLoc, fixture(), idScript);
+        await d.app.lifecycle.create(cleanLoc, fixture());
+        d.app.workspace.openDocument(await d.app.lifecycle.open(dirLoc));
+        d.app.workspace.openDocument(await d.app.lifecycle.open(cleanLoc));
+      });
+      await tester.pumpWidget(shell(d.app));
+      await settle(tester);
+      expect(d.app.workspace.documents[dirLoc]!.partLoadErrors, hasLength(1));
 
-    final context = tester.element(find.byType(WebworkShell));
-    // ignore: unawaited_futures
-    runWebworkSaveAs(context,
-        locator: dirLoc, pickLocator: (_, _) async => null);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('webwork-save-as-dialog')), findsOneWidget);
-    final line = find.byKey(const Key('webwork-save-as-unreadable'));
-    expect(line, findsOneWidget);
-    expect(
-      tester.widget<Text>(line).data,
-      '⚠ One part of this document could not be read, and the copy cannot '
-      'carry it: its section will not be in the copy. The original keeps the '
-      'part as it is.',
-    );
-    await tester.tap(find.byKey(const Key('webwork-save-as-cancel')));
-    await tester.pumpAndSettle();
+      final context = tester.element(find.byType(WebworkShell));
+      // ignore: unawaited_futures
+      runWebworkSaveAs(
+        context,
+        locator: dirLoc,
+        pickLocator: (_, _) async => null,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('tom-storage-save-as-dialog')),
+        findsOneWidget,
+      );
+      final line = find.byKey(const Key('webwork-save-as-unreadable'));
+      expect(line, findsOneWidget);
+      expect(
+        tester.widget<Text>(line).data,
+        '⚠ One part of this document could not be read, and the copy cannot '
+        'carry it: its section will not be in the copy. The original keeps the '
+        'part as it is.',
+      );
+      await tester.tap(find.byKey(const Key('tom-storage-save-as-cancel')));
+      await tester.pumpAndSettle();
 
-    // ignore: unawaited_futures
-    runWebworkSaveAs(context,
-        locator: cleanLoc, pickLocator: (_, _) async => null);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('webwork-save-as-dialog')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-save-as-unreadable')), findsNothing);
-    await tester.tap(find.byKey(const Key('webwork-save-as-cancel')));
-    await tester.pumpAndSettle();
-  });
+      // ignore: unawaited_futures
+      runWebworkSaveAs(
+        context,
+        locator: cleanLoc,
+        pickLocator: (_, _) async => null,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('tom-storage-save-as-dialog')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('webwork-save-as-unreadable')), findsNothing);
+      await tester.tap(find.byKey(const Key('tom-storage-save-as-cancel')));
+      await tester.pumpAndSettle();
+    },
+  );
 }

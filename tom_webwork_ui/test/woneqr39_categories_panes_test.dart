@@ -52,102 +52,113 @@ const deviceFile = 'mem:/device/device.webwork.yaml';
 const passphrase = 'correct horse';
 
 Map<String, Object?> body(String text) => {
-      'blocks': [
-        {
-          'id': 'blk-1',
-          'type': 'paragraph',
-          'data': {
-            'delta': [
-              {'insert': text},
-            ],
-          },
-        },
-      ],
-    };
+  'blocks': [
+    {
+      'id': 'blk-1',
+      'type': 'paragraph',
+      'data': {
+        'delta': [
+          {'insert': text},
+        ],
+      },
+    },
+  ],
+};
 
 /// Handbook ▸ Intro, Guide [guide] (▸ Pricing [docs/api], Terms [docs],
 /// Figure — inheriting `guide`), Appendix.
-WebworkDocument handbook() => WebworkDocument.of(rootId: a0, sections: [
-      WebworkSection(
-        id: a0,
-        headline: 'Handbook',
-        type: WebworkSectionType.container,
-        children: const [
-          WebworkChild(ref: WebworkRef(sectionId: a1)),
-          WebworkChild(ref: WebworkRef(sectionId: a2)),
-          WebworkChild(ref: WebworkRef(sectionId: a5)),
-        ],
-      ),
-      WebworkSection(
-        id: a1,
-        headline: 'Intro',
-        type: WebworkSectionType.text,
-        content: body('Welcome.'),
-      ),
-      WebworkSection(
-        id: a2,
-        headline: 'Guide',
-        type: WebworkSectionType.container,
-        categories: const ['guide'],
-        children: const [
-          WebworkChild(ref: WebworkRef(sectionId: a3)),
-          WebworkChild(ref: WebworkRef(sectionId: a4)),
-        ],
-      ),
-      WebworkSection(
-        id: a3,
-        headline: 'Pricing',
-        type: WebworkSectionType.text,
-        categories: const ['docs/api'],
-        content: body('Prices.'),
-      ),
-      WebworkSection(
-        id: a4,
-        headline: 'Terms',
-        type: WebworkSectionType.text,
-        // Modify mode: keeps `guide`, adds `docs`.
-        categories: const ['+docs'],
-        content: body('Thirty days.'),
-      ),
-      WebworkSection(
-        id: a5,
-        headline: 'Appendix',
-        type: WebworkSectionType.text,
-        content: body('Tables.'),
-      ),
-    ]);
+WebworkDocument handbook() => WebworkDocument.of(
+  rootId: a0,
+  sections: [
+    WebworkSection(
+      id: a0,
+      headline: 'Handbook',
+      type: WebworkSectionType.container,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: a1)),
+        WebworkChild(ref: WebworkRef(sectionId: a2)),
+        WebworkChild(ref: WebworkRef(sectionId: a5)),
+      ],
+    ),
+    WebworkSection(
+      id: a1,
+      headline: 'Intro',
+      type: WebworkSectionType.text,
+      content: body('Welcome.'),
+    ),
+    WebworkSection(
+      id: a2,
+      headline: 'Guide',
+      type: WebworkSectionType.container,
+      categories: const ['guide'],
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: a3)),
+        WebworkChild(ref: WebworkRef(sectionId: a4)),
+      ],
+    ),
+    WebworkSection(
+      id: a3,
+      headline: 'Pricing',
+      type: WebworkSectionType.text,
+      categories: const ['docs/api'],
+      content: body('Prices.'),
+    ),
+    WebworkSection(
+      id: a4,
+      headline: 'Terms',
+      type: WebworkSectionType.text,
+      // Modify mode: keeps `guide`, adds `docs`.
+      categories: const ['+docs'],
+      content: body('Thirty days.'),
+    ),
+    WebworkSection(
+      id: a5,
+      headline: 'Appendix',
+      type: WebworkSectionType.text,
+      content: body('Tables.'),
+    ),
+  ],
+);
 
-WebworkDocument notes() => WebworkDocument.of(rootId: b0, sections: [
-      WebworkSection(
-        id: b0,
-        headline: 'Notes',
-        type: WebworkSectionType.container,
-        children: const [WebworkChild(ref: WebworkRef(sectionId: b1))],
-      ),
-      WebworkSection(
-        id: b1,
-        headline: 'Ideas',
-        type: WebworkSectionType.text,
-        categories: const ['work'],
-        content: body('Draft.'),
-      ),
-    ]);
+WebworkDocument notes() => WebworkDocument.of(
+  rootId: b0,
+  sections: [
+    WebworkSection(
+      id: b0,
+      headline: 'Notes',
+      type: WebworkSectionType.container,
+      children: const [WebworkChild(ref: WebworkRef(sectionId: b1))],
+    ),
+    WebworkSection(
+      id: b1,
+      headline: 'Ideas',
+      type: WebworkSectionType.text,
+      categories: const ['work'],
+      content: body('Draft.'),
+    ),
+  ],
+);
 
-WebworkDocument vault() => WebworkDocument.of(rootId: k0, sections: [
-      WebworkSection(
-        id: k0,
-        headline: 'Vault',
-        type: WebworkSectionType.container,
-      ),
-    ]);
+WebworkDocument vault() => WebworkDocument.of(
+  rootId: k0,
+  sections: [
+    WebworkSection(
+      id: k0,
+      headline: 'Vault',
+      type: WebworkSectionType.container,
+    ),
+  ],
+);
 
 /// A device: its key controller over the KDBX provider and its lifecycle over
 /// one in-memory remote, as a desktop root wires them.
 class _Device {
   final TomMemoryRemote remote;
   late final provider = TomKdbxKeyProvider();
-  late final keys =
-      WebworkKeyController(provider: provider, store: TomInMemoryKeyStore());
+  late final keys = WebworkKeyController(
+    provider: provider,
+    store: TomInMemoryKeyStore(),
+  );
   late final app = WebworkAppState(
     workspace: WebworkWorkspaceController(),
     lifecycle: WebworkLifecycleController(
@@ -176,8 +187,7 @@ class _Host implements WebworkShellActions, WebworkLocationBrowser {
   ];
 
   @override
-  List<TomStorageLocation> get registeredLocations =>
-      List.of(locations);
+  List<TomStorageLocation> get registeredLocations => List.of(locations);
 
   @override
   Future<void> openFrom(BuildContext context, String locator) async {}
@@ -200,11 +210,23 @@ class _Host implements WebworkShellActions, WebworkLocationBrowser {
   /// The host's open: its location picker, whose Forget is [forgetLocation].
   @override
   Future<void> openDocument(BuildContext context) async {
-    await showWebworkLocationPicker(
+    // The location steps a root builds, which read their texts under the
+    // module's scope and tell the shell when a location was forgotten.
+    await TomLocationSteps(
+      tiers: const [TomStorageTier.localFolder],
+      kinds: webworkStorageKinds,
+      local: TomLocalPickers(
+        directory: ({initialDirectory}) async => null,
+        containerFile: ({initialDirectory}) async => null,
+        folderLocation: (folder) =>
+            TomStorageLocation(displayName: folder, locator: folder),
+        parentFolder: (path) => path,
+      ),
+    ).pick(
       context,
       locations: registeredLocations,
       onForget: forgetLocation,
-      tiers: const [WebworkStorageTier.localFolder],
+      onChanged: WebworkAppState.maybeOf(context)?.locationsChanged,
     );
   }
 
@@ -224,16 +246,18 @@ class _Host implements WebworkShellActions, WebworkLocationBrowser {
   Future<void> printSection(BuildContext context, {String? sectionId}) async {}
 
   @override
-  Future<void> copyWithFormatting(BuildContext context,
-      {String? sectionId}) async {}
+  Future<void> copyWithFormatting(
+    BuildContext context, {
+    String? sectionId,
+  }) async {}
 }
 
 Widget shell(WebworkAppState app) => MaterialApp(
-      home: WebworkAppScope(
-        state: app,
-        child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
+  home: WebworkAppScope(
+    state: app,
+    child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  ),
+);
 
 void surface(WidgetTester tester, [Size size = const Size(1400, 900)]) {
   tester.view.physicalSize = size;
@@ -244,15 +268,17 @@ void surface(WidgetTester tester, [Size size = const Size(1400, 900)]) {
 Finder row(String id) => find.byKey(Key('webwork-tree-row-$id'));
 Finder pane(int i) => find.byKey(Key('webwork-pane-drop-$i'));
 Finder tabChip(String title) => find.descendant(
-      of: find.byType(Draggable<WebworkTabDrag>),
-      matching: find.text(title),
-    );
+  of: find.byType(Draggable<WebworkTabDrag>),
+  matching: find.text(title),
+);
 
 /// Drags from [from] to [to] with a mouse, through a first small move so the
 /// drag has started before it travels.
 Future<void> drag(WidgetTester tester, Offset from, Offset to) async {
-  final gesture =
-      await tester.startGesture(from, kind: PointerDeviceKind.mouse);
+  final gesture = await tester.startGesture(
+    from,
+    kind: PointerDeviceKind.mouse,
+  );
   await gesture.moveBy(const Offset(6, 0));
   await tester.pump();
   await gesture.moveTo(to);
@@ -263,9 +289,15 @@ Future<void> drag(WidgetTester tester, Offset from, Offset to) async {
 
 /// Drags a separator sideways by [dx], in two moves: a small one that wins
 /// the gesture, then the rest.
-Future<void> dragSeparator(WidgetTester tester, Finder separator, double dx) async {
-  final gesture = await tester.startGesture(tester.getCenter(separator),
-      kind: PointerDeviceKind.mouse);
+Future<void> dragSeparator(
+  WidgetTester tester,
+  Finder separator,
+  double dx,
+) async {
+  final gesture = await tester.startGesture(
+    tester.getCenter(separator),
+    kind: PointerDeviceKind.mouse,
+  );
   await gesture.moveBy(const Offset(4, 0));
   await tester.pump();
   await gesture.moveBy(Offset(dx - 4, 0));
@@ -276,165 +308,199 @@ Future<void> dragSeparator(WidgetTester tester, Finder separator, double dx) asy
 
 /// The tabs of every pane, by section id.
 List<List<String>> arrangement(WebworkWorkspaceController workspace) => [
-      for (final pane in workspace.panes)
-        [for (final tab in pane.sectionTabs) tab.sectionId],
-    ];
+  for (final pane in workspace.panes)
+    [for (final tab in pane.sectionTabs) tab.sectionId],
+];
 
 final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
 
 void main() {
-  group('WONEQR39 item 3 — the Categories area and the side panel (D4 §2.1)',
-      () {
-    testWidgets('WONEQR39-B1: the area lists the effective category tree of '
-        'the open documents, each with the sections it holds', (tester) async {
-      surface(tester);
-      final d = _Device()
-        ..open(locA, handbook())
-        ..open(locB, notes());
-      addTearDown(d.app.dispose);
-      d.app.workspace.setActivityArea(WebworkActivityArea.categories);
-      await tester.pumpWidget(shell(d.app));
+  group(
+    'WONEQR39 item 3 — the Categories area and the side panel (D4 §2.1)',
+    () {
+      testWidgets('WONEQR39-B1: the area lists the effective category tree of '
+          'the open documents, each with the sections it holds', (
+        tester,
+      ) async {
+        surface(tester);
+        final d = _Device()
+          ..open(locA, handbook())
+          ..open(locB, notes());
+        addTearDown(d.app.dispose);
+        d.app.workspace.setActivityArea(WebworkActivityArea.categories);
+        await tester.pumpWidget(shell(d.app));
 
-      Finder category(String name) =>
-          find.byKey(Key('webwork-category-row-$name'));
-      String count(String name) => tester
-          .widget<Text>(find.byKey(Key('webwork-category-count-$name')))
-          .data!;
+        Finder category(String name) =>
+            find.byKey(Key('webwork-category-row-$name'));
+        String count(String name) => tester
+            .widget<Text>(find.byKey(Key('webwork-category-count-$name')))
+            .data!;
 
-      // `docs` is `docs/api`'s ancestor and Terms' `+docs`; `guide` is set
-      // on Guide and inherited by Terms, but not by Pricing, which replaces.
-      for (final name in ['docs', 'docs/api', 'guide', 'work']) {
-        expect(category(name), findsOneWidget, reason: name);
-      }
-      expect(count('docs'), '2', reason: 'Pricing (docs/api) and Terms');
-      expect(count('docs/api'), '1');
-      expect(count('guide'), '2',
-          reason: 'Guide itself and Terms, which keeps it; Pricing replaces '
-              'its list and so does not');
-      expect(count('work'), '1');
-      // A tree: a child under its parent, indented.
-      final docs = tester.getRect(category('docs'));
-      final api = tester.getRect(category('docs/api'));
-      expect(api.top, greaterThan(docs.top));
-      expect(
-        tester.getTopLeft(find.descendant(
-            of: category('docs/api'), matching: find.text('api'))).dx,
-        greaterThan(tester.getTopLeft(find.descendant(
-            of: category('docs'), matching: find.text('docs'))).dx),
-      );
+        // `docs` is `docs/api`'s ancestor and Terms' `+docs`; `guide` is set
+        // on Guide and inherited by Terms, but not by Pricing, which replaces.
+        for (final name in ['docs', 'docs/api', 'guide', 'work']) {
+          expect(category(name), findsOneWidget, reason: name);
+        }
+        expect(count('docs'), '2', reason: 'Pricing (docs/api) and Terms');
+        expect(count('docs/api'), '1');
+        expect(
+          count('guide'),
+          '2',
+          reason:
+              'Guide itself and Terms, which keeps it; Pricing replaces '
+              'its list and so does not',
+        );
+        expect(count('work'), '1');
+        // A tree: a child under its parent, indented.
+        final docs = tester.getRect(category('docs'));
+        final api = tester.getRect(category('docs/api'));
+        expect(api.top, greaterThan(docs.top));
+        expect(
+          tester
+              .getTopLeft(
+                find.descendant(
+                  of: category('docs/api'),
+                  matching: find.text('api'),
+                ),
+              )
+              .dx,
+          greaterThan(
+            tester
+                .getTopLeft(
+                  find.descendant(
+                    of: category('docs'),
+                    matching: find.text('docs'),
+                  ),
+                )
+                .dx,
+          ),
+        );
 
-      // A tap lists what the category holds; a listed section opens.
-      await tester.tap(category('docs'));
-      await tester.pump();
-      expect(find.byKey(const Key('webwork-category-section-docs-$a3')),
-          findsOneWidget);
-      expect(find.byKey(const Key('webwork-category-section-docs-$a4')),
-          findsOneWidget);
-      expect(find.byKey(const Key('webwork-category-section-docs-$a1')),
-          findsNothing);
-      await tester.tap(find.byKey(const Key('webwork-category-section-docs-$a4')));
-      await tester.pump();
-      expect(d.app.workspace.activeTab?.sectionId, a4);
+        // A tap lists what the category holds; a listed section opens.
+        await tester.tap(category('docs'));
+        await tester.pump();
+        expect(
+          find.byKey(const Key('webwork-category-section-docs-$a3')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('webwork-category-section-docs-$a4')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('webwork-category-section-docs-$a1')),
+          findsNothing,
+        );
+        await tester.tap(
+          find.byKey(const Key('webwork-category-section-docs-$a4')),
+        );
+        await tester.pump();
+        expect(d.app.workspace.activeTab?.sectionId, a4);
 
-      // A category edit reaches the area through the index.
-      d.a.updateCategories(a5, const ['legal']);
-      await tester.pump();
-      expect(category('legal'), findsOneWidget);
-    }, variant: desktop);
+        // A category edit reaches the area through the index.
+        d.a.updateCategories(a5, const ['legal']);
+        await tester.pump();
+        expect(category('legal'), findsOneWidget);
+      }, variant: desktop);
 
-    testWidgets('WONEQR39-B2: a category filter narrows the Explorer and the '
-        'search results alike, and lifts from either', (tester) async {
-      surface(tester);
-      final d = _Device()
-        ..open(locA, handbook())
-        ..open(locB, notes());
-      addTearDown(d.app.dispose);
-      d.app.workspace.setActivityArea(WebworkActivityArea.categories);
-      await tester.pumpWidget(shell(d.app));
+      testWidgets('WONEQR39-B2: a category filter narrows the Explorer and the '
+          'search results alike, and lifts from either', (tester) async {
+        surface(tester);
+        final d = _Device()
+          ..open(locA, handbook())
+          ..open(locB, notes());
+        addTearDown(d.app.dispose);
+        d.app.workspace.setActivityArea(WebworkActivityArea.categories);
+        await tester.pumpWidget(shell(d.app));
 
-      await tester.tap(find.byKey(const Key('webwork-category-filter-docs')));
-      await tester.pump();
-      expect(d.app.categoryFilter, 'docs');
+        await tester.tap(find.byKey(const Key('webwork-category-filter-docs')));
+        await tester.pump();
+        expect(d.app.categoryFilter, 'docs');
 
-      // The Explorer: the sections in `docs` and the path down to them; the
-      // document with none is left out.
-      d.app.workspace.setActivityArea(WebworkActivityArea.explorer);
-      await tester.pump();
-      expect(find.byKey(const Key('webwork-explorer-category-filter')),
-          findsOneWidget);
-      for (final shown in [a0, a2, a3, a4]) {
-        expect(row(shown), findsOneWidget, reason: shown);
-      }
-      for (final hidden in [a1, a5, b0, b1]) {
-        expect(row(hidden), findsNothing, reason: hidden);
-      }
+        // The Explorer: the sections in `docs` and the path down to them; the
+        // document with none is left out.
+        d.app.workspace.setActivityArea(WebworkActivityArea.explorer);
+        await tester.pump();
+        expect(
+          find.byKey(const Key('webwork-explorer-category-filter')),
+          findsOneWidget,
+        );
+        for (final shown in [a0, a2, a3, a4]) {
+          expect(row(shown), findsOneWidget, reason: shown);
+        }
+        for (final hidden in [a1, a5, b0, b1]) {
+          expect(row(hidden), findsNothing, reason: hidden);
+        }
 
-      // Search: the same filter, with no text typed.
-      d.app.workspace.setActivityArea(WebworkActivityArea.search);
-      await tester.pump();
-      expect(find.byKey(const Key('webwork-search-hit-$a3')), findsOneWidget);
-      expect(find.byKey(const Key('webwork-search-hit-$a4')), findsOneWidget);
-      expect(find.byKey(const Key('webwork-search-hit-$b1')), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('webwork-search-category')),
-          matching: find.text('docs'),
-        ),
-        findsOneWidget,
-      );
+        // Search: the same filter, with no text typed.
+        d.app.workspace.setActivityArea(WebworkActivityArea.search);
+        await tester.pump();
+        expect(find.byKey(const Key('webwork-search-hit-$a3')), findsOneWidget);
+        expect(find.byKey(const Key('webwork-search-hit-$a4')), findsOneWidget);
+        expect(find.byKey(const Key('webwork-search-hit-$b1')), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('webwork-search-category')),
+            matching: find.text('docs'),
+          ),
+          findsOneWidget,
+        );
 
-      // Lifted from the Explorer's bar, everything is back everywhere.
-      d.app.workspace.setActivityArea(WebworkActivityArea.explorer);
-      await tester.pump();
-      await tester
-          .tap(find.byKey(const Key('webwork-explorer-category-filter-clear')));
-      await tester.pump();
-      expect(d.app.categoryFilter, isNull);
-      for (final id in [a0, a1, a2, a3, a4, a5, b0, b1]) {
-        expect(row(id), findsOneWidget, reason: id);
-      }
+        // Lifted from the Explorer's bar, everything is back everywhere.
+        d.app.workspace.setActivityArea(WebworkActivityArea.explorer);
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const Key('webwork-explorer-category-filter-clear')),
+        );
+        await tester.pump();
+        expect(d.app.categoryFilter, isNull);
+        for (final id in [a0, a1, a2, a3, a4, a5, b0, b1]) {
+          expect(row(id), findsOneWidget, reason: id);
+        }
 
-      // The toggle turns it off where it turned it on.
-      d.app.setCategoryFilter('work');
-      d.app.workspace.setActivityArea(WebworkActivityArea.categories);
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('webwork-category-filter-work')));
-      await tester.pump();
-      expect(d.app.categoryFilter, isNull);
-    }, variant: desktop);
+        // The toggle turns it off where it turned it on.
+        d.app.setCategoryFilter('work');
+        d.app.workspace.setActivityArea(WebworkActivityArea.categories);
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('webwork-category-filter-work')));
+        await tester.pump();
+        expect(d.app.categoryFilter, isNull);
+      }, variant: desktop);
 
-    testWidgets('WONEQR39-B3: the side panel separator drags the panel '
-        'wider and narrower, within bounds', (tester) async {
-      surface(tester);
-      final d = _Device()..open(locA, handbook());
-      addTearDown(d.app.dispose);
-      await tester.pumpWidget(shell(d.app));
+      testWidgets('WONEQR39-B3: the side panel separator drags the panel '
+          'wider and narrower, within bounds', (tester) async {
+        surface(tester);
+        final d = _Device()..open(locA, handbook());
+        addTearDown(d.app.dispose);
+        await tester.pumpWidget(shell(d.app));
 
-      double width() =>
-          tester.getSize(find.byKey(const Key('webwork-side-panel'))).width;
-      expect(width(), WebworkWorkspaceController.defaultSidePanelWidth);
+        double width() =>
+            tester.getSize(find.byKey(const Key('webwork-side-panel'))).width;
+        expect(width(), WebworkWorkspaceController.defaultSidePanelWidth);
 
-      final separator = find.byKey(const Key('webwork-side-panel-separator'));
-      await dragSeparator(tester, separator, 100);
-      expect(d.app.workspace.sidePanelWidth, closeTo(360, 1));
-      expect(width(), closeTo(360, 1));
+        final separator = find.byKey(const Key('webwork-side-panel-separator'));
+        await dragSeparator(tester, separator, 100);
+        expect(d.app.workspace.sidePanelWidth, closeTo(360, 1));
+        expect(width(), closeTo(360, 1));
 
-      await dragSeparator(tester, separator, -1000);
-      expect(width(), WebworkWorkspaceController.minSidePanelWidth);
+        await dragSeparator(tester, separator, -1000);
+        expect(width(), WebworkWorkspaceController.minSidePanelWidth);
 
-      // Never more than half the window, whatever is stored.
-      d.app.workspace.setSidePanelWidth(640);
-      await tester.pump();
-      surface(tester, const Size(1000, 900));
-      await tester.pump();
-      expect(width(), 500);
-    }, variant: desktop);
-  });
+        // Never more than half the window, whatever is stored.
+        d.app.workspace.setSidePanelWidth(640);
+        await tester.pump();
+        surface(tester, const Size(1000, 900));
+        await tester.pump();
+        expect(width(), 500);
+      }, variant: desktop);
+    },
+  );
 
   group('WONEQR39 item 4 — panes (D4 §2.2)', () {
     testWidgets('WONEQR39-B4: an Explorer node dragged onto a pane opens '
-        'there, onto its edge in a new pane; the tree still reorders',
-        (tester) async {
+        'there, onto its edge in a new pane; the tree still reorders', (
+      tester,
+    ) async {
       surface(tester);
       final d = _Device()..open(locA, handbook());
       addTearDown(d.app.dispose);
@@ -451,8 +517,11 @@ void main() {
 
       // Onto the right edge: a new pane on that side.
       final right = tester.getRect(pane(0));
-      await drag(tester, tester.getCenter(row(a4)),
-          Offset(right.right - 8, right.center.dy));
+      await drag(
+        tester,
+        tester.getCenter(row(a4)),
+        Offset(right.right - 8, right.center.dy),
+      );
       expect(arrangement(d.app.workspace), [
         [a0, a3],
         [a4],
@@ -466,24 +535,34 @@ void main() {
       ];
       await drag(tester, tester.getCenter(row(a0)), tester.getCenter(row(a1)));
       expect(find.byKey(const Key('webwork-tree-move-refused')), findsNothing);
-      expect([for (final c in d.a.sections[a0]!.children) c.ref.sectionId],
-          childrenBefore);
+      expect([
+        for (final c in d.a.sections[a0]!.children) c.ref.sectionId,
+      ], childrenBefore);
       await drag(tester, tester.getCenter(row(a0)), tester.getCenter(pane(1)));
       expect(arrangement(d.app.workspace)[1], [a4, a0]);
 
       // The tree's own drag is untouched: above a sibling still reorders.
       final top = tester.getRect(row(a1));
-      await drag(tester, tester.getCenter(row(a5)),
-          Offset(top.center.dx, top.top + top.height * 0.1));
-      expect([for (final c in d.a.sections[a0]!.children) c.ref.sectionId],
-          [a5, a1, a2]);
-      expect(arrangement(d.app.workspace).length, 2,
-          reason: 'a drop on the tree opens nothing');
+      await drag(
+        tester,
+        tester.getCenter(row(a5)),
+        Offset(top.center.dx, top.top + top.height * 0.1),
+      );
+      expect(
+        [for (final c in d.a.sections[a0]!.children) c.ref.sectionId],
+        [a5, a1, a2],
+      );
+      expect(
+        arrangement(d.app.workspace).length,
+        2,
+        reason: 'a drop on the tree opens nothing',
+      );
     }, variant: desktop);
 
     testWidgets('WONEQR39-B5: a tab dropped on a pane edge splits there; at '
-        'four panes the edge refuses and the drop lands in the pane',
-        (tester) async {
+        'four panes the edge refuses and the drop lands in the pane', (
+      tester,
+    ) async {
       surface(tester, const Size(1800, 900));
       final d = _Device()..open(locA, handbook());
       addTearDown(d.app.dispose);
@@ -497,8 +576,11 @@ void main() {
 
       // Onto the left edge of its own pane: a new pane on the left.
       final left = tester.getRect(pane(0));
-      await drag(tester, tester.getCenter(tabChip('Intro')),
-          Offset(left.left + 8, left.center.dy));
+      await drag(
+        tester,
+        tester.getCenter(tabChip('Intro')),
+        Offset(left.left + 8, left.center.dy),
+      );
       expect(arrangement(d.app.workspace), [
         [a1],
         [a0, a5],
@@ -513,11 +595,16 @@ void main() {
       await tester.pump();
       expect(d.app.workspace.panes.length, 4);
       final last = tester.getRect(pane(3));
-      await drag(tester, tester.getCenter(tabChip('Intro')),
-          Offset(last.right - 8, last.center.dy));
+      await drag(
+        tester,
+        tester.getCenter(tabChip('Intro')),
+        Offset(last.right - 8, last.center.dy),
+      );
       expect(d.app.workspace.panes.length, 4);
-      expect(arrangement(d.app.workspace).last, [a4, a1],
-          reason: 'the edge refused, so the pane took the tab');
+      expect(arrangement(d.app.workspace).last, [
+        a4,
+        a1,
+      ], reason: 'the edge refused, so the pane took the tab');
     }, variant: desktop);
 
     testWidgets('WONEQR39-B6: a pane separator trades width between its two '
@@ -536,12 +623,13 @@ void main() {
       await dragSeparator(tester, separator, 120);
       expect(width(0), closeTo(before + 120, 2));
       expect(width(1), closeTo(before - 120, 2));
-      expect(d.app.workspace.panes[0].weight,
-          greaterThan(d.app.workspace.panes[1].weight));
+      expect(
+        d.app.workspace.panes[0].weight,
+        greaterThan(d.app.workspace.panes[1].weight),
+      );
 
       await dragSeparator(tester, separator, 2000);
-      expect(width(1),
-          closeTo(WebworkWorkspaceController.minPaneWidth, 2));
+      expect(width(1), closeTo(WebworkWorkspaceController.minPaneWidth, 2));
     }, variant: desktop);
 
     testWidgets('WONEQR39-B7: one section in two panes is one model — an edit '
@@ -561,16 +649,23 @@ void main() {
           find.descendant(of: pane(i), matching: f);
 
       // A category added through pane 0's `+add`.
-      await tester.tap(inPane(0, find.byKey(const Key('webwork-frame-category-add'))));
+      await tester.tap(
+        inPane(0, find.byKey(const Key('webwork-frame-category-add'))),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(const Key('webwork-frame-category-add-field')), 'urgent');
-      await tester.tap(find.byKey(const Key('webwork-frame-category-add-apply')));
+        find.byKey(const Key('webwork-frame-category-add-field')),
+        'urgent',
+      );
+      await tester.tap(
+        find.byKey(const Key('webwork-frame-category-add-apply')),
+      );
       await tester.pumpAndSettle();
       expect(
-          inPane(1, find.byKey(const Key('webwork-frame-category-own-urgent'))),
-          findsOneWidget,
-          reason: 'the other pane shows the edit at once');
+        inPane(1, find.byKey(const Key('webwork-frame-category-own-urgent'))),
+        findsOneWidget,
+        reason: 'the other pane shows the edit at once',
+      );
 
       // A headline written by one pane's body is the other pane's tab title.
       d.a.updateHeadline(a4, 'Payment terms');
@@ -590,18 +685,25 @@ void main() {
       late TomDeviceSettings device;
       await tester.runAsync(() async {
         await first.keys.registerOverride(
-            locK, const TomKeyMaterial(passphrase: passphrase));
+          locK,
+          const TomKeyMaterial(passphrase: passphrase),
+        );
         for (final (locator, document) in [
           (locA, handbook()),
           (locB, notes()),
           (locK, vault()),
         ]) {
-          final open = WebworkOpenDocument(locator: locator, document: document);
+          final open = WebworkOpenDocument(
+            locator: locator,
+            document: document,
+          );
           await first.app.lifecycle.save(open);
           first.app.workspace.openDocument(open);
         }
         device = TomDeviceSettings(
-            locator: deviceFile, storage: TomMemoryStorage(remote));
+          locator: deviceFile,
+          storage: TomMemoryStorage(remote),
+        );
         await device.load();
       });
       var writes = 0;
@@ -639,8 +741,9 @@ void main() {
         ('webwork-side-panel-separator', 40.0),
       ]) {
         final gesture = await tester.startGesture(
-            tester.getCenter(find.byKey(Key(key))),
-            kind: PointerDeviceKind.mouse);
+          tester.getCenter(find.byKey(Key(key))),
+          kind: PointerDeviceKind.mouse,
+        );
         await gesture.moveBy(const Offset(4, 0));
         await tester.pump();
         await gesture.moveBy(Offset(dx - 4, 0));
@@ -660,7 +763,9 @@ void main() {
 
       // The file holds it.
       final stored = TomDeviceSettings(
-          locator: deviceFile, storage: TomMemoryStorage(remote));
+        locator: deviceFile,
+        storage: TomMemoryStorage(remote),
+      );
       await tester.runAsync(stored.load);
       expect(stored.sidePanelWidth, 300);
       final layout = WebworkWorkspaceLayout.decode(
@@ -688,7 +793,9 @@ void main() {
           },
         ],
       }, sidePanelWidth: stored.sidePanelWidth);
-      await tester.runAsync(() => restoreWebworkWorkspace(second.app, withGone));
+      await tester.runAsync(
+        () => restoreWebworkWorkspace(second.app, withGone),
+      );
 
       final restored = second.app.workspace;
       expect(restored.documents.keys, [locA, locB]);
@@ -714,8 +821,11 @@ void main() {
 
       await tester.pumpWidget(shell(second.app));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('tom-key-passphrase')), findsNothing,
-          reason: 'a restore never prompts');
+      expect(
+        find.byKey(const Key('tom-key-passphrase')),
+        findsNothing,
+        reason: 'a restore never prompts',
+      );
       expect(find.byKey(const Key('webwork-app-notice')), findsWidgets);
       expect(pane(1), findsOneWidget);
       expect(find.byKey(const Key('webwork-split-view')), findsOneWidget);
@@ -724,8 +834,9 @@ void main() {
 
   group('WONEQR39 leftovers', () {
     testWidgets('WONEQR39-B9: W3 chip editing — × removes an own chip and '
-        '+add adds one, each as one undo entry in the list\'s own mode',
-        (tester) async {
+        '+add adds one, each as one undo entry in the list\'s own mode', (
+      tester,
+    ) async {
       surface(tester);
       final d = _Device()..open(locA, handbook());
       addTearDown(d.app.dispose);
@@ -736,37 +847,60 @@ void main() {
 
       // Terms is `+docs` under Guide's `guide`: `docs` is its own, `guide`
       // inherited and offers no ×.
-      expect(find.byKey(const Key('webwork-frame-category-remove-docs')),
-          findsOneWidget);
-      expect(find.byKey(const Key('webwork-frame-category-remove-guide')),
-          findsNothing);
+      expect(
+        find.byKey(const Key('webwork-frame-category-remove-docs')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('webwork-frame-category-remove-guide')),
+        findsNothing,
+      );
 
-      await tester.tap(find.byKey(const Key('webwork-frame-category-remove-docs')));
+      await tester.tap(
+        find.byKey(const Key('webwork-frame-category-remove-docs')),
+      );
       await tester.pump();
       expect(d.a.sections[a4]!.categories, ['-docs']);
-      expect(find.byKey(const Key('webwork-frame-category-own-docs')),
-          findsNothing);
-      expect(find.byKey(const Key('webwork-frame-category-inherited-guide')),
-          findsOneWidget, reason: 'the inherited one stays');
+      expect(
+        find.byKey(const Key('webwork-frame-category-own-docs')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const Key('webwork-frame-category-inherited-guide')),
+        findsOneWidget,
+        reason: 'the inherited one stays',
+      );
       expect(undo.undoCount, before + 1);
 
       // +add refuses a name D2 §3.2 refuses, with the reason.
       await tester.tap(find.byKey(const Key('webwork-frame-category-add')));
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(const Key('webwork-frame-category-add-field')), 'a,b');
-      await tester.tap(find.byKey(const Key('webwork-frame-category-add-apply')));
+        find.byKey(const Key('webwork-frame-category-add-field')),
+        'a,b',
+      );
+      await tester.tap(
+        find.byKey(const Key('webwork-frame-category-add-apply')),
+      );
       await tester.pump();
-      expect(find.byKey(const Key('webwork-frame-category-add-problem')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-frame-category-add-problem')),
+        findsOneWidget,
+      );
       expect(undo.undoCount, before + 1);
       await tester.enterText(
-          find.byKey(const Key('webwork-frame-category-add-field')), 'legal');
-      await tester.tap(find.byKey(const Key('webwork-frame-category-add-apply')));
+        find.byKey(const Key('webwork-frame-category-add-field')),
+        'legal',
+      );
+      await tester.tap(
+        find.byKey(const Key('webwork-frame-category-add-apply')),
+      );
       await tester.pumpAndSettle();
       expect(d.a.sections[a4]!.categories, ['-docs', '+legal']);
-      expect(find.byKey(const Key('webwork-frame-category-own-legal')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-frame-category-own-legal')),
+        findsOneWidget,
+      );
       expect(undo.undoCount, before + 2);
 
       await d.app.undo(locA);
@@ -781,13 +915,20 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-frame-category-add')));
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(const Key('webwork-frame-category-add-field')), 'intro');
-      await tester.tap(find.byKey(const Key('webwork-frame-category-add-apply')));
+        find.byKey(const Key('webwork-frame-category-add-field')),
+        'intro',
+      );
+      await tester.tap(
+        find.byKey(const Key('webwork-frame-category-add-apply')),
+      );
       await tester.pumpAndSettle();
-      expect(d.a.sections[a1]!.categories, ['+intro'],
-          reason: 'an inheriting list keeps inheriting');
-      expect(find.byKey(const Key('webwork-frame-category-own-intro')),
-          findsOneWidget);
+      expect(d.a.sections[a1]!.categories, [
+        '+intro',
+      ], reason: 'an inheriting list keeps inheriting');
+      expect(
+        find.byKey(const Key('webwork-frame-category-own-intro')),
+        findsOneWidget,
+      );
     }, variant: desktop);
 
     testWidgets('WONEQR39-B10: a location forgotten in the picker leaves the '
@@ -804,12 +945,16 @@ void main() {
 
       await tester.tap(find.byKey(const Key('webwork-explorer-open')));
       await tester.pumpAndSettle();
-      await tester
-          .tap(find.byKey(const Key('webwork-location-forget-mem:/w/old')));
+      await tester.tap(
+        find.byKey(const Key('tom-storage-location-forget-mem:/w/old')),
+      );
       await tester.pump();
       // The picker is still open, and the Explorer behind it has dropped the
       // row already.
-      expect(find.byKey(const Key('webwork-location-picker')), findsOneWidget);
+      expect(
+        find.byKey(const Key('tom-storage-location-picker')),
+        findsOneWidget,
+      );
       expect(location('mem:/w/old'), findsNothing);
       expect(location('mem:/w/a'), findsOneWidget);
     }, variant: desktop);

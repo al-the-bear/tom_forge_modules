@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
+import 'package:tom_storage_ui/tom_storage_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../../actions/action_focus.dart';
@@ -16,7 +17,6 @@ import '../../navigation/explorer_controller.dart';
 import '../../navigation/explorer_edits.dart';
 import '../../navigation/tree.dart';
 import '../app_state.dart';
-import '../dialogs.dart';
 import '../document_properties.dart';
 import '../shell_actions.dart';
 import 'toc_panel.dart';
@@ -83,17 +83,24 @@ class _WebworkExplorerPanelState extends State<WebworkExplorerPanel> {
     final active = app.workspace.activeTab;
     final activeDoc = active == null ? null : docs[active.documentLocator];
     if (active != null && activeDoc != null) {
-      final trail = app.treeBuilder
-          .pathTo(activeDoc, active.sectionId, resolver: app.resolver);
+      final trail = app.treeBuilder.pathTo(
+        activeDoc,
+        active.sectionId,
+        resolver: app.resolver,
+      );
       if (trail.isNotEmpty &&
           explorer.revealIfChanged(
-              active.documentLocator, active.sectionId, trail)) {
+            active.documentLocator,
+            active.sectionId,
+            trail,
+          )) {
         _scrollPending = true;
       }
     }
     if (_scrollPending) {
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => unawaited(_scrollToActive()));
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(_scrollToActive()),
+      );
     }
 
     // Every open document's unsaved sections at once: a row may stand for a
@@ -114,8 +121,9 @@ class _WebworkExplorerPanelState extends State<WebworkExplorerPanel> {
         ? null
         : {
             for (final entry in app.search.entries)
-              if (entry.categoriesEffective
-                  .any((c) => tomCoversPath(filter, c)))
+              if (entry.categoriesEffective.any(
+                (c) => tomCoversPath(filter, c),
+              ))
                 entry.sectionId,
           };
 
@@ -123,8 +131,7 @@ class _WebworkExplorerPanelState extends State<WebworkExplorerPanel> {
       key: const Key('webwork-explorer-panel'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (filter != null)
-          _CategoryFilterBar(category: filter),
+        if (filter != null) _CategoryFilterBar(category: filter),
         if (explorer.selection.length > 1)
           _BulkBar(
             locator: explorer.selectionLocator!,
@@ -344,12 +351,12 @@ class _TreeRowState extends State<_TreeRow> {
   String get locator => widget.locator;
 
   WebworkExplorerSlot get _slot => WebworkExplorerSlot(
-        locator: locator,
-        sectionId: node.sectionId,
-        parentId: widget.parentId,
-        index: widget.index,
-        movable: _movable,
-      );
+    locator: locator,
+    sectionId: node.sectionId,
+    parentId: widget.parentId,
+    index: widget.index,
+    movable: _movable,
+  );
 
   /// Whether the row's section is one of this tree's document's own — what a
   /// selection and a bulk operation can act on.
@@ -399,9 +406,9 @@ class _TreeRowState extends State<_TreeRow> {
     final holder = _held
         ? locator
         : app.workspace.documents.entries
-            .where((e) => e.value.sections.containsKey(node.sectionId))
-            .map((e) => e.key)
-            .firstOrNull;
+              .where((e) => e.value.sections.containsKey(node.sectionId))
+              .map((e) => e.key)
+              .firstOrNull;
     if (holder == null) return;
     app.workspace.openSection(locator: holder, sectionId: node.sectionId);
   }
@@ -445,8 +452,9 @@ class _TreeRowState extends State<_TreeRow> {
     final explorer = app.explorer;
     final scheme = Theme.of(context).colorScheme;
     final unloaded = node.unloadedLocator;
-    final failure =
-        unloaded == null ? null : app.referenced.failureFor(unloaded);
+    final failure = unloaded == null
+        ? null
+        : app.referenced.failureFor(unloaded);
     final loading = unloaded != null && app.referenced.isLoading(unloaded);
     final folded = explorer.isFolded(locator, node);
     final selected = explorer.isSelected(locator, node.sectionId);
@@ -458,8 +466,8 @@ class _TreeRowState extends State<_TreeRow> {
         color: _hover == WebworkTreeDrop.inside
             ? scheme.primaryContainer
             : selected
-                ? scheme.secondaryContainer
-                : null,
+            ? scheme.secondaryContainer
+            : null,
         border: Border(
           top: _hover == WebworkTreeDrop.before
               ? BorderSide(color: scheme.primary, width: 2)
@@ -488,16 +496,16 @@ class _TreeRowState extends State<_TreeRow> {
             Tooltip(
               message: failure == null
                   ? (loading
-                      ? 'Loading "$unloaded"…'
-                      : 'Expand to load "$unloaded"')
+                        ? 'Loading "$unloaded"…'
+                        : 'Expand to load "$unloaded"')
                   : '"$unloaded" is unavailable: $failure. Expand to '
-                      'try again.',
+                        'try again.',
               child: Icon(
                 loading
                     ? Icons.downloading_outlined
                     : failure != null
-                        ? Icons.cloud_off_outlined
-                        : Icons.chevron_right,
+                    ? Icons.cloud_off_outlined
+                    : Icons.chevron_right,
                 size: 16,
               ),
             )
@@ -509,7 +517,8 @@ class _TreeRowState extends State<_TreeRow> {
                 // A slot whose part could not be read (D33 §2.5) is marked
                 // apart from a broken reference: the section is in the
                 // container, and the file is what needs mending.
-                key: node.unresolvedReason ==
+                key:
+                    node.unresolvedReason ==
                         WebworkUnresolvedReason.unreadablePart
                     ? Key('webwork-tree-unreadable-${node.sectionId}')
                     : null,
@@ -556,8 +565,8 @@ class _TreeRowState extends State<_TreeRow> {
       onTap: unloaded != null
           ? (loading ? null : () => _expand(app, unloaded))
           : node.unresolved
-              ? null
-              : () => _activate(app),
+          ? null
+          : () => _activate(app),
       // §8: printing is invokable "at any node of the tree", and this is
       // the tree. The menu is on the row rather than on a per-row button
       // because a button would sit on every row of a large document to be
@@ -565,8 +574,9 @@ class _TreeRowState extends State<_TreeRow> {
       onSecondaryTapDown: node.unresolved
           ? null
           : (details) => _showRowMenu(app, details.globalPosition),
-      onLongPress:
-          node.unresolved ? null : () => _showRowMenu(app, _rowCentre()),
+      onLongPress: node.unresolved
+          ? null
+          : () => _showRowMenu(app, _rowCentre()),
       child: line,
     );
 
@@ -575,7 +585,8 @@ class _TreeRowState extends State<_TreeRow> {
     final Widget dragged;
     if (!node.unresolved && unloaded == null) {
       final platform = Theme.of(context).platform;
-      final touch = platform == TargetPlatform.android ||
+      final touch =
+          platform == TargetPlatform.android ||
           platform == TargetPlatform.iOS ||
           platform == TargetPlatform.fuchsia;
       dragged = Draggable<WebworkExplorerSlot>(
@@ -615,11 +626,15 @@ class _TreeRowState extends State<_TreeRow> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (revealKey != null) KeyedSubtree(key: revealKey, child: row) else row,
+        if (revealKey != null)
+          KeyedSubtree(key: revealKey, child: row)
+        else
+          row,
         if (!folded)
           for (var i = 0; i < node.children.length; i++)
-            if (widget.shown?.contains(WebworkExplorerController.nodeKey(
-                    locator, node.children[i])) ??
+            if (widget.shown?.contains(
+                  WebworkExplorerController.nodeKey(locator, node.children[i]),
+                ) ??
                 true)
               _TreeRow(
                 locator: locator,
@@ -666,12 +681,14 @@ class _TreeRowState extends State<_TreeRow> {
     final own = _ownCommands(app);
     final host = app.contextMenuHost;
     if (host != null) {
-      final drawn = await host(WebworkContextMenuRequest(
-        context: context,
-        focus: focus,
-        at: at,
-        own: own,
-      ));
+      final drawn = await host(
+        WebworkContextMenuRequest(
+          context: context,
+          focus: focus,
+          at: at,
+          own: own,
+        ),
+      );
       if (drawn || !mounted) return;
     }
     final shared = webworkActionsAt(focus).toList();
@@ -720,8 +737,8 @@ class _TreeRowState extends State<_TreeRow> {
   List<WebworkFrameCommand> _ownCommands(WebworkAppState app) {
     final actions = app.actions;
     final targets = _targets(app);
-    final deletable = _held &&
-        targets.any((id) => id != widget.document.rootId);
+    final deletable =
+        _held && targets.any((id) => id != widget.document.rootId);
     return [
       if (actions != null) ...[
         WebworkFrameCommand(
@@ -749,8 +766,11 @@ class _TreeRowState extends State<_TreeRow> {
           label: targets.length > 1
               ? 'Categories of ${targets.length} sections…'
               : 'Categories…',
-          run: () => runWebworkBulkCategories(context,
-              locator: locator, sectionIds: targets),
+          run: () => runWebworkBulkCategories(
+            context,
+            locator: locator,
+            sectionIds: targets,
+          ),
         ),
       if (deletable)
         WebworkFrameCommand(
@@ -758,8 +778,11 @@ class _TreeRowState extends State<_TreeRow> {
           label: targets.length > 1
               ? 'Delete ${targets.length} sections…'
               : 'Delete section…',
-          run: () => runWebworkBulkDelete(context,
-              locator: locator, sectionIds: targets),
+          run: () => runWebworkBulkDelete(
+            context,
+            locator: locator,
+            sectionIds: targets,
+          ),
         ),
       WebworkFrameCommand(
         id: 'document-properties',
@@ -859,8 +882,11 @@ class _BulkBar extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             tooltip: 'Categories…',
             icon: const Icon(Icons.label_outline, size: 18),
-            onPressed: () => runWebworkBulkCategories(context,
-                locator: locator, sectionIds: selection),
+            onPressed: () => runWebworkBulkCategories(
+              context,
+              locator: locator,
+              sectionIds: selection,
+            ),
           ),
           IconButton(
             key: const Key('webwork-explorer-bulk-delete'),
@@ -870,8 +896,11 @@ class _BulkBar extends StatelessWidget {
                 : 'The root of a document is not deleted.',
             icon: const Icon(Icons.delete_outline, size: 18),
             onPressed: deletable
-                ? () => runWebworkBulkDelete(context,
-                    locator: locator, sectionIds: selection)
+                ? () => runWebworkBulkDelete(
+                    context,
+                    locator: locator,
+                    sectionIds: selection,
+                  )
                 : null,
           ),
           IconButton(
@@ -906,10 +935,7 @@ class _CategoryFilterBar extends StatelessWidget {
           const Icon(Icons.filter_alt_outlined, size: 16),
           const SizedBox(width: 4),
           Expanded(
-            child: Text(
-              'Category: $category',
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text('Category: $category', overflow: TextOverflow.ellipsis),
           ),
           IconButton(
             key: const Key('webwork-explorer-category-filter-clear'),
@@ -977,7 +1003,10 @@ class _LocationsSection extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(24, 4, 8, 4),
                         child: Row(
                           children: [
-                            Icon(WebworkStorageTier.of(location.locator).icon, size: 16),
+                            Icon(
+                              TomStorageTier.of(location.locator).icon,
+                              size: 16,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
@@ -1019,27 +1048,26 @@ class _SubPanelHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        key: toggleKey,
-        onTap: onToggle,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
-          child: Row(
-            children: [
-              Icon(expanded ? Icons.expand_more : Icons.chevron_right,
-                  size: 16),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
-              ),
-              ?trailing,
-            ],
+    key: toggleKey,
+    onTap: onToggle,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
+      child: Row(
+        children: [
+          Icon(expanded ? Icons.expand_more : Icons.chevron_right, size: 16),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
           ),
-        ),
-      );
+          ?trailing,
+        ],
+      ),
+    ),
+  );
 }
 
 class _EmptyPanel extends StatelessWidget {
@@ -1048,15 +1076,14 @@ class _EmptyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            message,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(fontStyle: FontStyle.italic),
-          ),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Text(
+        message,
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+      ),
+    ),
+  );
 }

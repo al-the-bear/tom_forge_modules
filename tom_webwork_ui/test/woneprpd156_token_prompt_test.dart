@@ -75,13 +75,16 @@ class _GatedStorage extends TomStorage {
 Future<Uint8List> _zip() async {
   final medium = TomMemoryBundleMedium();
   await const WebworkBundleStore().save(
-    WebworkDocument.of(rootId: idRoot, sections: [
-      WebworkSection(
-        id: idRoot,
-        headline: 'Plan',
-        type: WebworkSectionType.container,
-      ),
-    ]),
+    WebworkDocument.of(
+      rootId: idRoot,
+      sections: [
+        WebworkSection(
+          id: idRoot,
+          headline: 'Plan',
+          type: WebworkSectionType.container,
+        ),
+      ],
+    ),
     medium,
   );
   return medium.toZip();
@@ -151,10 +154,12 @@ Future<_Rig> _rig(WidgetTester tester, {TomToken? held}) async {
 }
 
 Future<void> _open(WidgetTester tester) async {
-  unawaited(runWebworkOpen(
-    tester.element(find.byType(WebworkShell)),
-    pickLocator: (_) async => locator,
-  ));
+  unawaited(
+    runWebworkOpen(
+      tester.element(find.byType(WebworkShell)),
+      pickLocator: (_) async => locator,
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -179,7 +184,7 @@ void main() {
       await _answer(tester, 'good');
       expect(r.stored.single.secret, 'good');
       expect(r.state.workspace.documents.keys, [locator]);
-      expect(find.byKey(const Key('webwork-storage-failure')), findsNothing);
+      expect(find.byKey(const Key('tom-storage-failure')), findsNothing);
     },
   );
 
@@ -207,7 +212,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(r.state.workspace.documents, isEmpty);
       expect(r.stored, isEmpty);
-      expect(find.byKey(const Key('webwork-storage-failure')), findsNothing);
+      expect(find.byKey(const Key('tom-storage-failure')), findsNothing);
     },
   );
 }

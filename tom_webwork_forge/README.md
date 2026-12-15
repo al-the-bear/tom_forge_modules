@@ -124,8 +124,8 @@ its commits by the container's `identity`. So a `github:` document opens into a
 Forge tab, saves through Forge's save action and joins the session's sync loop
 exactly as a local one does, and the D11 store factory is given the same set
 (woneprpc76). The open command (`webwork.openDocument`) is the standalone
-root's location picker on the shell's navigator, through the shell's
-`WebworkLocationSteps` — the registered places of every tier, then one row per
+root's location picker on the shell's navigator, through `tom_storage_ui`'s
+`TomLocationSteps` — the registered places of every tier, then one row per
 tier: a folder (the platform's file dialogs), a GitHub repository (the shell's
 locator dialog), a git repository on a server or on this computer (the
 shell's git dialog); without a navigator it is the file dialog alone. A

@@ -119,8 +119,7 @@ class WebworkReferencedDocuments extends ChangeNotifier
         }
         final locator = webworkAbsoluteLocator(base: holder, ref: written);
         if (locator == holder || isOpen(locator)) continue;
-        if (_documents.containsKey(locator) ||
-            _inFlight.containsKey(locator)) {
+        if (_documents.containsKey(locator) || _inFlight.containsKey(locator)) {
           continue;
         }
         wanted.add(locator);
@@ -173,10 +172,10 @@ class WebworkReferencedDocuments extends ChangeNotifier
   }
 
   static String _describe(Object error) => switch (error) {
-        _Declined() => 'no key was supplied',
-        TomStorageException(:final message) => message,
-        _ => '$error',
-      };
+    _Declined() => 'no key was supplied',
+    TomStorageException(:final message) => message,
+    _ => '$error',
+  };
 
   bool _disposed = false;
 

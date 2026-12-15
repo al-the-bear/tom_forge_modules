@@ -53,6 +53,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_basics/diagnostics.dart';
@@ -1678,8 +1679,8 @@ void main() {
 
       dialog(
         'WONEQRC7-18',
-        'showWebworkGitHubLocatorDialog',
-        (context, _) => showWebworkGitHubLocatorDialog(
+        'showTomGitHubLocatorDialog',
+        (context, _) => showTomGitHubLocatorDialog(
           context,
           title: 'Open a document from a GitHub repository by its locator',
           initial: longLocator,
@@ -1689,8 +1690,8 @@ void main() {
 
       dialog(
         'WONEQRC7-19',
-        'showWebworkGitHubPlaceDialog',
-        (context, _) => showWebworkGitHubPlaceDialog(
+        'showTomGitHubPlaceDialog',
+        (context, _) => showTomGitHubPlaceDialog(
           context,
           title: 'Register a GitHub folder as a place to keep documents',
           note: longReason,
@@ -1699,8 +1700,8 @@ void main() {
 
       dialog(
         'WONECMPB25-S1',
-        'showWebworkGitLocatorDialog, a folder repository',
-        (context, _) => showWebworkGitLocatorDialog(
+        'showTomGitLocatorDialog, a folder repository',
+        (context, _) => showTomGitLocatorDialog(
           context,
           title: 'Open a document from a git repository on this computer',
           initial:
@@ -1714,8 +1715,8 @@ void main() {
 
       dialog(
         'WONECMPB25-S2',
-        'showWebworkGitPlaceDialog',
-        (context, _) => showWebworkGitPlaceDialog(
+        'showTomGitPlaceDialog',
+        (context, _) => showTomGitPlaceDialog(
           context,
           title: 'Register a folder in a git repository as a place',
           initial:
@@ -1843,8 +1844,8 @@ void main() {
 
       dialog(
         'WONEQRC7-26',
-        'showWebworkLocationPicker, both tiers',
-        (context, _) => showWebworkLocationPicker(
+        'showTomLocationPicker, both tiers',
+        (context, _) => showTomLocationPicker(
           context,
           locations: const [
             TomStorageLocation(displayName: longHeadline, locator: longLocator),
@@ -1857,7 +1858,7 @@ void main() {
             ),
           ],
           onForget: (context, locator) async => false,
-          tiers: WebworkStorageTier.values,
+          tiers: TomStorageTier.values,
         ),
         reaches: () => find.byType(BottomSheet),
       );
@@ -1903,8 +1904,11 @@ void main() {
 
       dialog(
         'WONEQRC7-31',
-        'showWebworkSaveAsRefused',
-        (context, _) => showWebworkSaveAsRefused(context, longReason),
+        'showTomSaveAsRefused',
+        (context, _) => TomScope.withScope(
+          'tom_storage_ui',
+          () => showTomSaveAsRefused(context, longReason),
+        ),
       );
 
       dialog(
@@ -1934,20 +1938,23 @@ void main() {
 
       dialog(
         'WONEQRC7-35',
-        'showWebworkStorageFailure',
-        (context, _) => showWebworkStorageFailure(
-          context,
-          notice: TomDiagnosticNotice(
-            operation: 'storage.save',
-            fields: {'path': longLocator, 'cause': longReason},
-            message: longReason,
-            level: TomDiagnosticLevel.error,
+        'showTomStorageFailure',
+        (context, _) => TomScope.withScope(
+          'tom_storage_ui',
+          () => showTomStorageFailure(
+            context,
+            notice: TomDiagnosticNotice(
+              operation: 'storage.save',
+              fields: {'path': longLocator, 'cause': longReason},
+              message: longReason,
+              level: TomDiagnosticLevel.error,
+            ),
+            locator: longLocator,
+            step: TomStorageStep.save,
+            retryable: true,
           ),
-          locator: longLocator,
-          step: WebworkStorageStep.save,
-          retryable: true,
         ),
-        reaches: () => find.byKey(const Key('webwork-storage-failure')),
+        reaches: () => find.byKey(const Key('tom-storage-failure')),
       );
 
       dialog(
