@@ -1200,17 +1200,20 @@ the quote equal to `webworkAgentResidualRiskStatement`.
 ## The rich-text toolbar (D6 §4)
 
 `WebworkFormattingGroup` is the third group of the icon bar and the only
-formatting UI in the product. It commands the rich-text body of the active tab
-through a seam, because the shell may not name the package that implements
-one:
+formatting UI in the product. It is the rich-text editor module's tool bar
+(`tom_rich_text_editor`'s `TomRichTextToolbar`, drawn under the scope
+`tom_rich_text_editor`, imported through the module's `toolbar.dart`, which
+reaches no editor). It commands the rich-text body of the active tab through a
+seam, because the shell may not name the package that implements one:
 
-- `WebworkRichTextCommand` — the closed command set: toggle a mark, set a
+- `TomRichTextCommand` (the module's, re-exported by `rich_text_commands.dart`)
+  — the closed command set: toggle a mark, set a
   link, set a text or background colour, set a block (paragraph, heading 1–6,
   quote, the three lists, code block), indent, outdent, insert a divider,
   insert a page break. A code block's `language` is not a command: it is an
   attribute of one block, chosen on the block, where a command acts on a
   selection.
-- `WebworkRichTextCommandSink` — what a body implements. It reports what the
+- `TomRichTextCommandSink` — what a body implements. It reports what the
   selection is, so a control shows itself as on, and performs a command.
 - `WebworkContentViewContext.onRichTextBody` — how a body hands its sink over.
   Wired for a tab's rendering only, as block selection is.
@@ -1225,7 +1228,7 @@ A host that offers formatting through its own menus reads the same commands as
 a table: `webworkFormattingActions`, one `WebworkFormattingAction` per command
 (an id `webwork.format.<name>`, a label, an icon, whether it needs selected
 text), each run on a sink with `run` and offered with `offeredBy`. The link and
-the two colours ask through `showWebworkLinkDialog` and
+the two colours ask through the module's `showTomRichTextLinkDialog` and
 `showWebworkColorDialog`, the same dialogs the toolbar raises. The Forge module
 turns each entry into a `ForgeAction`.
 

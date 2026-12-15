@@ -38,6 +38,14 @@ final Directory _repoRoot = tomFindRepositoryRoot();
 /// The pubspec of `tom_kdbx_store`, the one package that takes the KDBX
 /// library (`tom_kpasslib`, the workspace's fork of `kpasslib`), found through the `path:` dependency `tom_webwork_core`
 /// declares on it.
+/// The pubspec of `tom_rich_text_editor`, the module that pins the
+/// `appflowy_editor` fork, as `tom_webwork_documents` declares its path.
+String _richTextEditorPubspec() {
+  final documents = p.join(_repoRoot.path, 'tom_webwork_documents');
+  final spec = _dependenciesAt(documents)['tom_rich_text_editor'] as YamlMap;
+  return p.normalize(p.join(documents, spec['path'] as String, 'pubspec.yaml'));
+}
+
 String _kdbxStorePubspec() {
   final core = p.join(_repoRoot.path, 'tom_webwork_core');
   final spec = _dependenciesAt(core)['tom_kdbx_store'] as YamlMap;
@@ -140,7 +148,7 @@ void main() {
       // Anti-vacuity: a walk that found nothing would pass everything.
       expect(
         dependencies.keys,
-        containsAll(['tom_kdbx_store', 'appflowy_editor']),
+        containsAll(['tom_kdbx_store', 'tom_rich_text_editor']),
       );
 
       final missing = {
@@ -175,13 +183,11 @@ void main() {
     test('WONECODEPRPD10-4: both forks are stated as modified, with where '
         'the changes are', () {
       final text = file.readAsStringSync();
-      // appflowy_editor is a git dependency on the fork: the file must name
-      // the fork and the ref the pubspec pins, so moving the pin without
-      // moving the attribution fails here.
-      final documents = p.join(
-        _repoRoot.path,
-        'tom_webwork_documents/pubspec.yaml',
-      );
+      // appflowy_editor is a git dependency on the fork, pinned by the
+      // rich-text editor module the Webwork packages take it through: the
+      // file must name the fork and the ref that pubspec pins, so moving the
+      // pin without moving the attribution fails here.
+      final documents = _richTextEditorPubspec();
       final git =
           ((loadYaml(File(documents).readAsStringSync())
                       as YamlMap)['dependencies']
@@ -233,25 +239,23 @@ void main() {
     });
 
     test('WONECODEPRPD10-6: appflowy_editor is used under MPL-2.0, and the '
-        'file says so in its row and in its section', () {
+        'file says so in its section and in the row of the module that '
+        'declares it', () {
       // Upstream offers the editor under AGPL-3.0 or MPL-2.0; Webwork elects
       // the MPL so the AGPL's network clause stays out of Webwork and
-      // Webforge. An election nobody wrote down is no election: the row must
-      // name the licence used, and the section must state it with what a
-      // release carries for it.
+      // Webforge. An election nobody wrote down is no election: Webwork
+      // reaches the editor through tom_rich_text_editor, whose row must name
+      // the licence the fork is used under, and the section must state it
+      // with what a release carries for it.
       final text = file.readAsStringSync();
       final row = RegExp(
-        r'^\| `appflowy_editor` \|[^|]*\|([^|]*)\|',
+        r'^\| `tom_rich_text_editor` \|[^|]*\|([^|]*)\|',
         multiLine: true,
       ).firstMatch(text);
-      expect(row, isNotNull, reason: 'no appflowy_editor row');
+      expect(row, isNotNull, reason: 'no tom_rich_text_editor row');
       final licence = row!.group(1)!.trim();
-      expect(
-        licence,
-        startsWith('MPL-2.0'),
-        reason: 'the row names the licence used first, not the offer',
-      );
-      expect(licence, contains('used under'));
+      expect(licence, contains('`appflowy_editor`'));
+      expect(licence, contains('used under MPL-2.0'));
 
       final section = text.substring(
         text.indexOf('### `appflowy_editor`'),

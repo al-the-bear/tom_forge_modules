@@ -6,7 +6,7 @@
 /// the body, written as one undo entry, in the form the workspace resolves.
 library;
 
-import 'package:appflowy_editor/appflowy_editor.dart';
+import 'package:tom_rich_text_editor/appflowy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
@@ -16,6 +16,9 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_documents/tom_webwork_documents.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+
+/// The "/" menu entry that embeds a section, as this package's texts word it.
+const embedSectionName = 'Embed section…';
 
 const locator = 'd66.webwork';
 const otherLocator = 'd66-other.webwork';
@@ -162,7 +165,7 @@ Future<void> openMenu(WidgetTester tester, int block) async {
 Future<void> chooseEmbed(WidgetTester tester) async {
   // The menu builds its rows as they scroll into view, and the entry is the
   // last of them.
-  final entry = find.text(webworkEmbedMenuName);
+  final entry = find.text(embedSectionName);
   await tester.scrollUntilVisible(
     entry,
     60,
@@ -383,7 +386,7 @@ void main() {
           onEmbedSection: (_) async {},
         ),
       );
-      expect(offered.map((item) => item.name), contains(webworkEmbedMenuName));
+      expect(offered.map((item) => item.name), contains(embedSectionName));
 
       for (final data in [
         WebworkContentViewContext(
@@ -397,7 +400,7 @@ void main() {
       ]) {
         expect(
           WebworkDocumentEditor.menuItemsFor(data).map((item) => item.name),
-          isNot(contains(webworkEmbedMenuName)),
+          isNot(contains(embedSectionName)),
         );
       }
     },

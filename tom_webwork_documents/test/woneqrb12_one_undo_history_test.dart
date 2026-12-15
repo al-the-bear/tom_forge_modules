@@ -6,7 +6,7 @@
 /// what a second history costs: an embed block deleted and then undone from
 /// the package's record came back without its child slot, because the slot
 /// removal lives in the shell's group (D6 §3.3). So the editor's state records
-/// nothing (`WebworkEditorState`), and its undo and redo keys go to the
+/// nothing (`TomRichTextEditorState`), and its undo and redo keys go to the
 /// `WebworkHistoryCommandSink` the shell binds on the context (D6 §4).
 ///
 /// What this file proves:
@@ -23,10 +23,12 @@ library;
 
 import 'dart:async';
 
-import 'package:appflowy_editor/appflowy_editor.dart';
+import 'package:tom_rich_text_editor/appflowy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
+import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_documents/tom_webwork_documents.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
@@ -242,16 +244,17 @@ void main() {
   group('WONEQRB12-1: the package history is switched off', () {
     test('WONEQRB12-1a: the shortcut list carries no package undo or redo '
         '[1005]', () {
-      final keys = WebworkDocumentEditor.commandShortcutsFor(
+      final keys = TomRichTextEditor.commandShortcutsFor(
         (_) => KeyEventResult.ignored,
+        TomTexts(),
       ).map((e) => e.key).toList();
       expect(keys, isNot(contains(undoCommand.key)));
       expect(keys, isNot(contains(redoCommand.key)));
       expect(
         keys.take(2),
         [
-          WebworkDocumentEditor.undoShortcutKey,
-          WebworkDocumentEditor.redoShortcutKey,
+          TomRichTextEditor.undoShortcutKey,
+          TomRichTextEditor.redoShortcutKey,
         ],
         reason:
             'the two replacements are listed first, ahead of anything '
@@ -269,7 +272,7 @@ void main() {
       final r = open();
       await pumpEditor(tester, r.document, history: r.history);
       final state = stateOf(tester);
-      expect(state, isA<WebworkEditorState>());
+      expect(state, isA<TomRichTextEditorState>());
       expect(
         tester
             .widget<AppFlowyEditor>(find.byType(AppFlowyEditor))
@@ -483,14 +486,14 @@ void main() {
       () {
         final d = doc([paragraph('a', 'abc'), paragraph('b', 'de')]);
         expect(
-          webworkSelectionAfterReload(
+          tomRichTextSelectionAfterReload(
             Selection.collapsed(Position(path: [1], offset: 2)),
             d,
           ),
           Selection.collapsed(Position(path: [1], offset: 2)),
         );
         expect(
-          webworkSelectionAfterReload(
+          tomRichTextSelectionAfterReload(
             Selection.collapsed(Position(path: [1], offset: 9)),
             d,
           ),
@@ -506,13 +509,13 @@ void main() {
         start: Position(path: [0], offset: 1),
         end: Position(path: [1], offset: 1),
       );
-      expect(webworkSelectionAfterReload(range, d), range);
+      expect(tomRichTextSelectionAfterReload(range, d), range);
       final gone = Selection(
         start: Position(path: [0], offset: 1),
         end: Position(path: [2], offset: 1),
       );
       expect(
-        webworkSelectionAfterReload(gone, d),
+        tomRichTextSelectionAfterReload(gone, d),
         Selection.collapsed(Position(path: [0], offset: 1)),
       );
     });
@@ -521,14 +524,14 @@ void main() {
         'the nearest text block before it [1005]', () {
       final d = doc([paragraph('a', 'abc'), paragraph('b', 'de')]);
       expect(
-        webworkSelectionAfterReload(
+        tomRichTextSelectionAfterReload(
           Selection.collapsed(Position(path: [2], offset: 0)),
           d,
         ),
         Selection.collapsed(Position(path: [1], offset: 2)),
       );
       expect(
-        webworkSelectionAfterReload(
+        tomRichTextSelectionAfterReload(
           Selection.collapsed(Position(path: [1, 0], offset: 3)),
           d,
         ),
@@ -543,14 +546,14 @@ void main() {
         {'id': 'd', 'type': 'divider', 'data': <String, Object?>{}},
       ]);
       expect(
-        webworkSelectionAfterReload(
+        tomRichTextSelectionAfterReload(
           Selection.single(path: [1], startOffset: 0, endOffset: 1),
           d,
         ),
         Selection.single(path: [1], startOffset: 0, endOffset: 1),
       );
       expect(
-        webworkSelectionAfterReload(
+        tomRichTextSelectionAfterReload(
           Selection.collapsed(Position(path: [0], offset: 0)),
           Document(root: pageNode(children: const [])),
         ),

@@ -3,19 +3,20 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
-class _Body extends ChangeNotifier implements WebworkRichTextCommandSink {
-  final applied = <WebworkRichTextCommand>[];
+class _Body extends ChangeNotifier implements TomRichTextCommandSink {
+  final applied = <TomRichTextCommand>[];
 
   @override
-  WebworkRichTextState state = WebworkRichTextState.none;
+  TomRichTextState state = TomRichTextState.none;
 
   @override
-  bool supports(WebworkRichTextCommand command) => true;
+  bool supports(TomRichTextCommand command) => true;
 
   @override
-  Future<void> apply(WebworkRichTextCommand command) async =>
+  Future<void> apply(TomRichTextCommand command) async =>
       applied.add(command);
 
   void moved() => notifyListeners();
@@ -78,12 +79,12 @@ void main() {
   });
 
   test('WONEPRPD65-F5: the command set is the closed one of D6 §4 [0930]', () {
-    expect([for (final mark in WebworkRichTextMark.values) mark.attribute],
+    expect([for (final mark in TomRichTextMark.values) mark.attribute],
         ['bold', 'italic', 'underline', 'strikethrough', 'code']);
     // Paragraph, heading, quote, the three lists, and — since woneqr24 —
     // the code block.
-    expect(WebworkRichTextBlock.values, hasLength(7));
-    expect(WebworkFormattingGroup.palette.values,
+    expect(TomRichTextBlock.values, hasLength(7));
+    expect(tomRichTextPalette.values,
         everyElement(matches(RegExp(r'^#[0-9A-F]{6}$'))));
   });
 }

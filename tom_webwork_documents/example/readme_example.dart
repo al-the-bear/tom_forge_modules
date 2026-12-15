@@ -8,31 +8,39 @@ library;
 
 // ignore_for_file: avoid_print
 
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_documents/tom_webwork_documents.dart';
 
 void main() {
   const codec = WebworkBlocksCodec();
 
-  // A text section's `content` map — YAML on disk, the editor's block JSON in
-  // memory, converted losslessly in both directions.
-  final document = codec.documentFromContent({
-    'format': 'appflowy-doc/1',
-    'blocks': [
-      {
-        'type': 'paragraph',
-        'data': {
-          'delta': [
-            {'insert': 'Hello '},
-            {
-              'insert': 'Webwork',
-              'attributes': {'bold': true},
-            },
-          ],
+  // A text section — YAML on disk, the editor's block JSON in memory,
+  // converted losslessly in both directions.
+  final section = WebworkSection(
+    id: '22222222-2222-4222-8222-222222222222',
+    headline: 'Note',
+    type: WebworkSectionType.text,
+    content: {
+      'format': 'appflowy-doc/1',
+      'blocks': [
+        {
+          'type': 'paragraph',
+          'id': 'b1',
+          'data': {
+            'delta': [
+              {'insert': 'Hello '},
+              {
+                'insert': 'Webwork',
+                'attributes': {'bold': true},
+              },
+            ],
+          },
         },
-      },
-    ],
-  });
+      ],
+    },
+  );
 
+  final document = codec.documentFromSection(section);
   print(document.root.children.first.type); // paragraph
-  print(codec.contentFromDocument(document)['format']); // appflowy-doc/1
+  print(document.root.children.first.id); // b1 — the block keeps its id
 }

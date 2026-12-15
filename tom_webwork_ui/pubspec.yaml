@@ -19,6 +19,10 @@ dependencies:
   # (webworkInstallTextResources).
   tom_core_kernel_base:
     path: ../../core/tom_core_kernel_base
+  # D6 §4's formatting command set (commands.dart) and the tool bar the
+  # formatting group shows.
+  tom_rich_text_editor:
+    path: ../../modules/tom_rich_text_editor
   # W3: the structural operations — extraction, inlining, references,
   # integration, templates, relocation, ingestion, sections in cells.
   tom_webwork_structure:
@@ -103,5 +107,9 @@ dev_dependencies:
   # The roots its suites use.
   tom_test_support:
     path: ../../basics/tom_test_support
+  # The rich-text editor module's texts installed in tests: the formatting
+  # group is its tool bar.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
 
 flutter:

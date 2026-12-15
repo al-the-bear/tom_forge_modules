@@ -12,7 +12,7 @@ import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_test_support/licence_audit.dart' show tomResolvedPackages;
 
 /// The modules whose components this package's tests construct.
-const _modules = ['tom_board_ui', 'tom_todo_ui'];
+const _modules = ['tom_board_ui', 'tom_todo_ui', 'tom_rich_text_editor'];
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final packages = tomResolvedPackages('tom_webwork_workspace');

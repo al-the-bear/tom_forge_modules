@@ -125,17 +125,17 @@ class _Hosted {
 }
 
 /// A rich-text body that records what it was told.
-class _Sink extends ChangeNotifier implements WebworkRichTextCommandSink {
-  final List<WebworkRichTextCommand> applied = [];
+class _Sink extends ChangeNotifier implements TomRichTextCommandSink {
+  final List<TomRichTextCommand> applied = [];
 
   @override
-  WebworkRichTextState get state => WebworkRichTextState.none;
+  TomRichTextState get state => TomRichTextState.none;
 
   @override
-  bool supports(WebworkRichTextCommand command) => command is WebworkToggleMark;
+  bool supports(TomRichTextCommand command) => command is TomToggleMark;
 
   @override
-  Future<void> apply(WebworkRichTextCommand command) async =>
+  Future<void> apply(TomRichTextCommand command) async =>
       applied.add(command);
 }
 
@@ -364,8 +364,8 @@ void main() {
       await format('webwork.format.bold').execute(const {});
       expect(sink.applied, hasLength(1));
       expect(
-        (sink.applied.single as WebworkToggleMark).mark,
-        WebworkRichTextMark.bold,
+        (sink.applied.single as TomToggleMark).mark,
+        TomRichTextMark.bold,
       );
       hosted.app.richText.withdraw(sink);
       expect(format('webwork.format.bold').isEnabled(), isFalse);

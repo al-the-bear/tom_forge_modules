@@ -1,9 +1,40 @@
 import 'dart:async';
 
-import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomScope, TomTexts;
+import 'package:tom_rich_text_editor/appflowy.dart';
+import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+
+/// The `webwork-embed` block as a plugin of the rich-text editor (D6 §3): the
+/// node type [webworkEmbedBlockType], drawn by
+/// [WebworkEmbedBlockComponentBuilder] at the host's depth, path and
+/// categories, and — where there is a shell to run it and the body can be
+/// edited — "Embed section…" in the "/" menu (D6 §3.2).
+///
+/// Constructed in this package's scope, which the menu entry reads its name
+/// under.
+TomRichTextBlockPlugin webworkEmbedPlugin(WebworkContentViewContext data) {
+  final embed = data.onEmbedSection;
+  return TomRichTextBlockPlugin(
+    type: webworkEmbedBlockType,
+    // The host's real depth, path and categories, as the read-only text body
+    // passes them (D6 §3.1, D5 §6): a tab is depth 0, so an embed in it draws
+    // at 1, and the tab's section already heads the path.
+    builder: WebworkEmbedBlockComponentBuilder(
+      configuration: standardBlockComponentConfiguration,
+      scope: data.scope,
+      hostDepth: data.depth,
+      ancestors: data.ancestors,
+      categories: data.categories,
+    ),
+    menuItems: [
+      if (embed != null && !data.readOnly) webworkEmbedMenuItem(onEmbed: embed),
+    ],
+  );
+}
 
 /// Block component builder for the custom `webwork-embed` block
 /// (strategy §2.3 C1, point s): registered under
@@ -214,9 +245,6 @@ class _WebworkEmbedBlockComponentWidgetState
   TextDirection textDirection() => TextDirection.ltr;
 }
 
-/// The name of the selection-menu entry that embeds a section (D6 §3.2).
-const String webworkEmbedMenuName = 'Embed section…';
-
 /// Selection-menu ("/") item that embeds a section (D6 §3.2).
 ///
 /// It inserts nothing itself. [onEmbed] is the shell's flow — the section
@@ -228,11 +256,15 @@ const String webworkEmbedMenuName = 'Embed section…';
 ///
 /// The editor sees the embed when the section changes underneath it, as it
 /// sees any write it did not make.
+///
+/// Its name is the text `embed.embedSectionMessage`, read under the scope the
+/// entry is made in — this package's — when the menu shows it.
 SelectionMenuItem webworkEmbedMenuItem({
   required Future<void> Function(String? afterBlockId) onEmbed,
 }) {
+  final texts = TomTexts(TomScope.current);
   return SelectionMenuItem(
-    getName: () => webworkEmbedMenuName,
+    getName: () => texts.text('embed.embedSectionMessage.text'),
     icon: (editorState, isSelected, style) => const Icon(Icons.link, size: 18),
     keywords: ['embed', 'webwork', 'section', 'ref'],
     handler: (editorState, menuService, context) {

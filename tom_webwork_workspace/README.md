@@ -166,12 +166,12 @@ the changed bytes, and notices a change on disk.
   icon bar agree, notices through the shell, and the app's protected
   clipboard for the `.env` editor's *Copy*.
 - **Markdown** opens in `WebworkMarkdownFileView`, in two views chosen on its
-  toolbar. *Rich text*, the default, is Webwork's rich editor over the D6
-  block model (`tom_webwork_documents`' `WebworkMarkdownWysiwyg`), offered
-  when the file comes back from it byte for byte
-  (`webworkMarkdownRoundTrip`); a file that would not is read there —
+  toolbar. *Rich text*, the default, is the rich-text editor over its block
+  model (`tom_rich_text_editor`'s `TomMarkdownWysiwyg`, constructed under the
+  scope `tom_rich_text_editor`), offered when the file comes back from it byte
+  for byte (`tomMarkdownRoundTrip`); a file that would not is read there —
   rendered with `TomMarkdownRendered` under a banner naming the construct and
-  its line — and a read-only file is read the same way. *Markdown editor* is
+  its line (`TomMarkdownRewriteText`) — and a read-only file is read the same way. *Markdown editor* is
   Forge's (`tom_md_editor`'s `MdEditor`: the outline, the rendered sections,
   the raw text and reviews). Both views edit through one
   `MdEditorController`, which keeps the file's one history; a link opens its

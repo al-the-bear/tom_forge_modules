@@ -69,7 +69,11 @@ void main() {
   test('WONECMPS5-R2: negative control — a clean package, with dart:io behind '
       'a platform entry point of its own, passes', () {
     expect(
-      auditReusablePackages(fixture(clean()), ioEntryExemptions: const {}),
+      auditReusablePackages(
+        fixture(clean()),
+        ioEntryExemptions: const {},
+        copyleftExemptions: const {},
+      ),
       isEmpty,
     );
   });
@@ -90,6 +94,7 @@ void main() {
     final messages = auditReusablePackages(
       fixture(files),
       ioEntryExemptions: const {},
+      copyleftExemptions: const {},
     ).map((v) => v.message).join('\n');
     expect(messages, contains('depends on tom_webwork_core'));
     expect(messages, contains('imports package:kdbx/kdbx.dart'));
@@ -106,6 +111,7 @@ void main() {
     final messages = auditReusablePackages(
       root,
       ioEntryExemptions: const {},
+      copyleftExemptions: const {},
     ).map((v) => v.message).toList();
     expect(messages, hasLength(2));
     expect(messages[0], contains('no package under tom_ai/modules/'));
@@ -118,6 +124,7 @@ void main() {
       auditReusablePackages(
         fixture(onlyFirst),
         ioEntryExemptions: const {},
+        copyleftExemptions: const {},
       ).single.message,
       contains('no package under tom_ai/modules_media/'),
     );
@@ -140,6 +147,7 @@ void main() {
     final messages = auditReusablePackages(
       fixture(files),
       ioEntryExemptions: const {},
+      copyleftExemptions: const {},
     ).map((v) => v.message).join('\n');
     expect(
       messages,
@@ -199,12 +207,14 @@ void main() {
       auditReusablePackages(
         fixture(io),
         ioEntryExemptions: const {'tom_widget_kit': 'test support'},
+        copyleftExemptions: const {},
       ),
       isEmpty,
     );
     final stale = auditReusablePackages(
       fixture(clean()),
       ioEntryExemptions: const {'tom_gone': 'test support'},
+      copyleftExemptions: const {},
     ).map((v) => v.message).join('\n');
     expect(stale, contains('name tom_gone'));
   });
@@ -216,7 +226,11 @@ void main() {
       '$pkg/lib/tom_widget_kit.dart': "import 'dart:io';\nbool d() => true;\n",
     });
     expect(
-      auditReusablePackages(fixture(unused), ioEntryExemptions: const {}),
+      auditReusablePackages(
+        fixture(unused),
+        ioEntryExemptions: const {},
+        copyleftExemptions: const {},
+      ),
       isEmpty,
     );
     final noEntry = clean({
@@ -226,8 +240,62 @@ void main() {
     final messages = auditReusablePackages(
       fixture(noEntry),
       ioEntryExemptions: const {},
+      copyleftExemptions: const {},
     ).map((v) => v.message).join('\n');
     expect(messages, contains('imports package:kdbx/kdbx.dart'));
     expect(messages, isNot(contains('no default entry point')));
   });
+
+  test('RTE-R1: a copyleft exemption lets exactly the named module take '
+      'exactly the named package', () {
+    final files = clean({
+      '$pkg/pubspec.yaml':
+          'name: tom_widget_kit\ndependencies:\n  appflowy_editor: any\n',
+      '$pkg/lib/src/a/b.dart':
+          "import 'package:appflowy_editor/appflowy_editor.dart';\n"
+          "import 'package:kdbx/kdbx.dart';\n",
+    });
+    final exempt = auditReusablePackages(
+      fixture(files),
+      ioEntryExemptions: const {},
+      copyleftExemptions: const {
+        'tom_widget_kit': {'appflowy_editor'},
+      },
+    ).map((v) => v.message).join('\n');
+    expect(exempt, isNot(contains('appflowy_editor')));
+    expect(
+      exempt,
+      contains('imports package:kdbx/kdbx.dart'),
+      reason: 'the exemption names one package, not every copyleft one',
+    );
+
+    final none = auditReusablePackages(
+      fixture(files),
+      ioEntryExemptions: const {},
+      copyleftExemptions: const {},
+    ).map((v) => v.message).join('\n');
+    expect(none, contains('depends on appflowy_editor'));
+  });
+
+  test('RTE-R2: an exemption no module needs any more fails', () {
+    final messages = auditReusablePackages(
+      fixture(clean()),
+      ioEntryExemptions: const {},
+      copyleftExemptions: const {
+        'tom_widget_kit': {'appflowy_editor'},
+        'tom_gone': {'appflowy_editor'},
+      },
+    ).map((v) => v.message).toList();
+    expect(messages, hasLength(2));
+    expect(messages, everyElement(contains('drop the exemption')));
+  });
+
+  test(
+    'RTE-R3: the real exemption is the rich-text editor\'s, and only it',
+    () {
+      expect(copyleftModuleExemptions, {
+        'tom_rich_text_editor': {'appflowy_editor'},
+      });
+    },
+  );
 }

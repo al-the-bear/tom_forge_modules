@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- The editor, its state and style, the `code` and page-break blocks, the block codec's id keeping, the formatting sink and the Markdown file editor moved to the new module `tom_rich_text_editor` (`tom_ai/modules`), which also pins the `appflowy_editor` fork. This package keeps the section binding: `WebworkBlocksCodec` over the module's codec, `WebworkDocumentEditor` over `TomRichTextEditor`, the read-only `WebworkTextSectionBody`, and the `webwork-embed` block as the editor's plugin (`webworkEmbedPlugin`). The embed entry's name is a text in `lib/resources`.
+
 ## 0.1.0
 
 - Licensed under the BSD 3-Clause License, like the rest of the Tom

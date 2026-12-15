@@ -54,6 +54,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
@@ -1984,9 +1985,9 @@ void main() {
 
       dialog(
         'WONEQRC7-40',
-        'showWebworkLinkDialog',
-        (context, _) => showWebworkLinkDialog(context),
-        reaches: () => find.byKey(const Key('webwork-format-link-dialog')),
+        'showTomRichTextLinkDialog',
+        (context, _) => showTomRichTextLinkDialog(context),
+        reaches: () => find.byKey(const Key('tom-format-link-dialog')),
       );
 
       dialog(

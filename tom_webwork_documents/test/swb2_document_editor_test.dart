@@ -16,9 +16,10 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:appflowy_editor/appflowy_editor.dart';
+import 'package:tom_rich_text_editor/appflowy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_documents/tom_webwork_documents.dart';
@@ -491,7 +492,10 @@ void main() {
     test(
       'SWB2-11: SelectionMenuItem is registrable and named [2026-07-20]',
       () {
-        final item = webworkEmbedMenuItem(onEmbed: (_) async {});
+        final item = TomScope.withScope(
+          'tom_webwork_documents',
+          () => webworkEmbedMenuItem(onEmbed: (_) async {}),
+        );
         expect(item.name, 'Embed section…');
         expect(item.allKeywords, containsAll(['embed', 'webwork', 'section']));
       },

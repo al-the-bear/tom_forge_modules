@@ -36,11 +36,11 @@ dependencies:
   # with the same widgets as a todo section (D36 §7.2).
   tom_webwork_todos:
     path: ../tom_webwork_todos
-  # D36 §8.2: the round trip through the D6 block model that decides whether
-  # a Markdown file may be edited in its rendered view, and the editor that
-  # does it — the D6 package owns both, and the appflowy fork they stand on.
-  tom_webwork_documents:
-    path: ../tom_webwork_documents
+  # D36 §8.2: the round trip through the rich-text block model that decides
+  # whether a Markdown file may be edited in its rendered view, and the
+  # editor that does it — both the rich-text editor module's.
+  tom_rich_text_editor:
+    path: ../../modules/tom_rich_text_editor
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
   # latest version: every reader of todo files takes the newest fields.
   tom_todo_model: ^7.0.0

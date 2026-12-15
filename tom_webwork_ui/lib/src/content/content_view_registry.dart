@@ -160,7 +160,7 @@ class WebworkContentViewContext {
   /// group of the icon bar then commands that body. Defaults to discarding,
   /// which every rendering but a tab's keeps: an embed and a merge pane are
   /// read-only, and there is nothing in them to format.
-  final ValueChanged<WebworkRichTextCommandSink?> onRichTextBody;
+  final ValueChanged<TomRichTextCommandSink?> onRichTextBody;
 
   /// The document's D2 §7 history, for the undo and redo keys a body answers
   /// itself — or null where the body has no history to reach.
@@ -330,7 +330,7 @@ typedef WebworkFrameCommandSource = List<WebworkFrameCommand> Function();
 /// is not the one being edited reports nothing.
 void _discardBlockSelection(String? blockId) {}
 
-void _discardRichTextBody(WebworkRichTextCommandSink? body) {}
+void _discardRichTextBody(TomRichTextCommandSink? body) {}
 
 void _discardActionFocus(WebworkBodyFocus? focus) {}
 

@@ -13,7 +13,7 @@
 /// with comes from the theme it is built under, in both brightnesses.
 library;
 
-import 'package:appflowy_editor/appflowy_editor.dart';
+import 'package:tom_rich_text_editor/appflowy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';

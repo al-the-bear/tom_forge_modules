@@ -1,7 +1,7 @@
 /// D36 §8: a Markdown file in a tab, in two views over one history.
 ///
-/// **Rich text** (the default): Webwork's rich editor over the D6 block
-/// model, for a file that comes back from it byte for byte; any other file is
+/// **Rich text** (the default): the rich-text editor of
+/// `tom_rich_text_editor` over its block model, for a file that comes back from it byte for byte; any other file is
 /// read there, rendered, with the construct the rich editor would rewrite
 /// named and the Markdown editor offered. **Markdown editor**: Forge's
 /// (`tom_md_editor`) — outline, rendered preview, the raw text and reviews.
@@ -16,7 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_md_editor/tom_md_editor.dart';
 import 'package:tom_file_editors/tom_file_editors.dart';
-import 'package:tom_webwork_documents/tom_webwork_documents.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
+import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 import 'editor_file.dart';
@@ -40,12 +41,12 @@ class WebworkMarkdownFileView extends StatefulWidget {
 }
 
 class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
-  final GlobalKey<WebworkMarkdownWysiwygState> _rich = GlobalKey();
+  final GlobalKey<TomMarkdownWysiwygState> _rich = GlobalKey();
   final List<GlobalKey> _headingKeys = [];
   final ScrollController _reader = ScrollController();
 
   String? _checked;
-  WebworkMarkdownRoundTrip? _trip;
+  TomMarkdownRoundTrip? _trip;
 
   WebworkFileTab get _tab => widget.host.tab;
 
@@ -68,10 +69,10 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
     super.dispose();
   }
 
-  WebworkMarkdownRoundTrip _tripFor(String text) {
+  TomMarkdownRoundTrip _tripFor(String text) {
     if (_checked != text) {
       _checked = text;
-      _trip = webworkMarkdownRoundTrip(text);
+      _trip = tomMarkdownRoundTrip(text);
     }
     return _trip!;
   }
@@ -188,14 +189,18 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
     final readOnly = widget.file.session.readOnlyReason != null;
     final trip = readOnly ? null : _tripFor(text);
     if (trip != null && trip.identical) {
-      return WebworkMarkdownWysiwyg(
-        key: _rich,
-        markdown: text,
-        onChanged: widget.file.controller.applyEdit,
-        onOpenLink: (href) => unawaited(_follow(href)),
-        // The controller's history is the file's only one.
-        onUndo: widget.file.undo,
-        onRedo: widget.file.redo,
+      // Under the module's scope, which its texts and grades are read in.
+      return TomScope.withScope(
+        'tom_rich_text_editor',
+        () => TomMarkdownWysiwyg(
+          key: _rich,
+          markdown: text,
+          onChanged: widget.file.controller.applyEdit,
+          onOpenLink: (href) => unawaited(_follow(href)),
+          // The controller's history is the file's only one.
+          onUndo: widget.file.undo,
+          onRedo: widget.file.redo,
+        ),
       );
     }
     return Column(
@@ -216,7 +221,7 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
     );
   }
 
-  Widget _rewriteBanner(BuildContext context, WebworkMarkdownRoundTrip trip) {
+  Widget _rewriteBanner(BuildContext context, TomMarkdownRoundTrip trip) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
       key: const Key('webwork-markdown-readonly'),
@@ -228,11 +233,14 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
             Icon(Icons.lock_outline, size: 16, color: scheme.outline),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                'Read here: rich editing would rewrite '
-                '${trip.construct ?? 'the file'} on line ${trip.line ?? 1}.',
-                key: const Key('webwork-markdown-readonly-reason'),
-                style: Theme.of(context).textTheme.labelMedium,
+              // The module words which construct would change.
+              child: TomScope.withScope(
+                'tom_rich_text_editor',
+                () => TomMarkdownRewriteText(
+                  key: const Key('webwork-markdown-readonly-reason'),
+                  trip: trip,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
               ),
             ),
             TextButton.icon(

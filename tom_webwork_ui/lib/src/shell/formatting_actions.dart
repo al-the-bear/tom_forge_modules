@@ -3,13 +3,13 @@
 /// toolbar — Forge, which turns each entry into a `ForgeAction`.
 ///
 /// Each entry commands the body registered with `WebworkAppState.richText`,
-/// through the same [WebworkRichTextCommand]s [WebworkFormattingGroup] sends,
+/// through the same [TomRichTextCommand]s [WebworkFormattingGroup] sends,
 /// so a command means the same thing whichever host sends it.
 library;
 
 import 'package:flutter/material.dart';
+import 'package:tom_rich_text_editor/toolbar.dart';
 
-import '../content/rich_text_commands.dart';
 import 'formatting_group.dart';
 
 /// One formatting command a host can offer.
@@ -31,9 +31,9 @@ class WebworkFormattingAction {
   /// The command for [sink]'s state, or null when the user declined (a
   /// dialog asked for a link address or a colour). Asked on the context of
   /// the host's rendering, which dialogs are raised from.
-  final Future<WebworkRichTextCommand?> Function(
+  final Future<TomRichTextCommand?> Function(
     BuildContext context,
-    WebworkRichTextState state,
+    TomRichTextState state,
   )
   command;
 
@@ -42,23 +42,23 @@ class WebworkFormattingAction {
   final bool needsRange;
 
   /// Whether [sink] can take this command now.
-  bool offeredBy(WebworkRichTextCommandSink sink) {
+  bool offeredBy(TomRichTextCommandSink sink) {
     if (needsRange && !sink.state.hasRange) return false;
     return sink.supports(_probe);
   }
 
   /// The command [offeredBy] asks about, without a dialog.
-  WebworkRichTextCommand get _probe => switch (id) {
-    _linkId => const WebworkSetLink(''),
-    _textColorId => const WebworkSetTextColor(null),
-    _backgroundColorId => const WebworkSetBackgroundColor(null),
+  TomRichTextCommand get _probe => switch (id) {
+    _linkId => const TomSetLink(''),
+    _textColorId => const TomSetTextColor(null),
+    _backgroundColorId => const TomSetBackgroundColor(null),
     _ => _fixed[id]!,
   };
 
   /// Runs the command on [sink].
   Future<void> run(
     BuildContext context,
-    WebworkRichTextCommandSink sink,
+    TomRichTextCommandSink sink,
   ) async {
     if (!offeredBy(sink)) return;
     final command = await this.command(context, sink.state);
@@ -71,56 +71,62 @@ const _textColorId = 'webwork.format.textColor';
 const _backgroundColorId = 'webwork.format.backgroundColor';
 
 /// The commands that need no dialog, by id: what [_probe] asks about.
-final Map<String, WebworkRichTextCommand> _fixed = {
-  for (final mark in WebworkRichTextMark.values)
-    'webwork.format.${mark.name}': WebworkToggleMark(mark),
-  'webwork.format.paragraph': const WebworkSetBlock(
-    WebworkRichTextBlock.paragraph,
+final Map<String, TomRichTextCommand> _fixed = {
+  for (final mark in TomRichTextMark.values)
+    'webwork.format.${mark.name}': TomToggleMark(mark),
+  'webwork.format.paragraph': const TomSetBlock(
+    TomRichTextBlock.paragraph,
   ),
   for (final level in [1, 2, 3])
-    'webwork.format.heading$level': WebworkSetBlock(
-      WebworkRichTextBlock.heading,
+    'webwork.format.heading$level': TomSetBlock(
+      TomRichTextBlock.heading,
       level: level,
     ),
-  'webwork.format.quote': const WebworkSetBlock(WebworkRichTextBlock.quote),
-  'webwork.format.bulletedList': const WebworkSetBlock(
-    WebworkRichTextBlock.bulletedList,
+  'webwork.format.quote': const TomSetBlock(TomRichTextBlock.quote),
+  'webwork.format.bulletedList': const TomSetBlock(
+    TomRichTextBlock.bulletedList,
   ),
-  'webwork.format.numberedList': const WebworkSetBlock(
-    WebworkRichTextBlock.numberedList,
+  'webwork.format.numberedList': const TomSetBlock(
+    TomRichTextBlock.numberedList,
   ),
-  'webwork.format.todoList': const WebworkSetBlock(
-    WebworkRichTextBlock.todoList,
+  'webwork.format.todoList': const TomSetBlock(
+    TomRichTextBlock.todoList,
   ),
-  'webwork.format.codeBlock': const WebworkSetBlock(WebworkRichTextBlock.code),
-  'webwork.format.indent': const WebworkIndent(),
-  'webwork.format.outdent': const WebworkOutdent(),
-  'webwork.format.divider': const WebworkInsertDivider(),
-  'webwork.format.pageBreak': const WebworkInsertPageBreak(),
+  'webwork.format.codeBlock': const TomSetBlock(TomRichTextBlock.code),
+  'webwork.format.indent': const TomIndent(),
+  'webwork.format.outdent': const TomOutdent(),
+  'webwork.format.divider': const TomInsertDivider(),
+  'webwork.format.pageBreak': const TomInsertPageBreak(),
 };
 
 /// A block command that toggles back to a paragraph when the block already
 /// is [block] — what the toolbar's list and code buttons do.
-Future<WebworkRichTextCommand?> Function(BuildContext, WebworkRichTextState)
-_toggleBlock(WebworkRichTextBlock block) =>
-    (_, state) async => WebworkSetBlock(
-      state.block == block ? WebworkRichTextBlock.paragraph : block,
+Future<TomRichTextCommand?> Function(BuildContext, TomRichTextState)
+_toggleBlock(TomRichTextBlock block) =>
+    (_, state) async => TomSetBlock(
+      state.block == block ? TomRichTextBlock.paragraph : block,
     );
 
 /// Every formatting command, in the toolbar's order.
 final List<WebworkFormattingAction> webworkFormattingActions = [
-  for (final mark in WebworkRichTextMark.values)
+  for (final mark in TomRichTextMark.values)
     WebworkFormattingAction(
       id: 'webwork.format.${mark.name}',
-      label: mark.label,
-      icon: switch (mark) {
-        WebworkRichTextMark.bold => Icons.format_bold,
-        WebworkRichTextMark.italic => Icons.format_italic,
-        WebworkRichTextMark.underline => Icons.format_underlined,
-        WebworkRichTextMark.strikethrough => Icons.format_strikethrough,
-        WebworkRichTextMark.code => Icons.code,
+      label: switch (mark) {
+        TomRichTextMark.bold => 'Bold',
+        TomRichTextMark.italic => 'Italic',
+        TomRichTextMark.underline => 'Underline',
+        TomRichTextMark.strikethrough => 'Strikethrough',
+        TomRichTextMark.code => 'Inline code',
       },
-      command: (_, _) async => WebworkToggleMark(mark),
+      icon: switch (mark) {
+        TomRichTextMark.bold => Icons.format_bold,
+        TomRichTextMark.italic => Icons.format_italic,
+        TomRichTextMark.underline => Icons.format_underlined,
+        TomRichTextMark.strikethrough => Icons.format_strikethrough,
+        TomRichTextMark.code => Icons.code,
+      },
+      command: (_, _) async => TomToggleMark(mark),
     ),
   WebworkFormattingAction(
     id: _linkId,
@@ -128,9 +134,9 @@ final List<WebworkFormattingAction> webworkFormattingActions = [
     icon: Icons.link,
     needsRange: true,
     command: (context, _) async =>
-        switch (await showWebworkLinkDialog(context)) {
+        switch (await showTomRichTextLinkDialog(context)) {
           null => null,
-          (final String? href,) => WebworkSetLink(href),
+          (final String? href,) => TomSetLink(href),
         },
   ),
   WebworkFormattingAction(
@@ -141,7 +147,7 @@ final List<WebworkFormattingAction> webworkFormattingActions = [
     command: (context, _) async =>
         switch (await showWebworkColorDialog(context, title: 'Text colour')) {
           null => null,
-          (final String? color,) => WebworkSetTextColor(color),
+          (final String? color,) => TomSetTextColor(color),
         },
   ),
   WebworkFormattingAction(
@@ -154,7 +160,7 @@ final List<WebworkFormattingAction> webworkFormattingActions = [
       title: 'Background colour',
     )) {
       null => null,
-      (final String? color,) => WebworkSetBackgroundColor(color),
+      (final String? color,) => TomSetBackgroundColor(color),
     },
   ),
   WebworkFormattingAction(
@@ -162,7 +168,7 @@ final List<WebworkFormattingAction> webworkFormattingActions = [
     label: 'Paragraph',
     icon: Icons.notes,
     command: (_, _) async =>
-        const WebworkSetBlock(WebworkRichTextBlock.paragraph),
+        const TomSetBlock(TomRichTextBlock.paragraph),
   ),
   for (final level in [1, 2, 3])
     WebworkFormattingAction(
@@ -170,65 +176,65 @@ final List<WebworkFormattingAction> webworkFormattingActions = [
       label: 'Heading $level',
       icon: Icons.title,
       command: (_, _) async =>
-          WebworkSetBlock(WebworkRichTextBlock.heading, level: level),
+          TomSetBlock(TomRichTextBlock.heading, level: level),
     ),
   WebworkFormattingAction(
     id: 'webwork.format.quote',
     label: 'Quote',
     icon: Icons.format_quote,
-    command: _toggleBlock(WebworkRichTextBlock.quote),
+    command: _toggleBlock(TomRichTextBlock.quote),
   ),
   WebworkFormattingAction(
     id: 'webwork.format.bulletedList',
     label: 'Bulleted list',
     icon: Icons.format_list_bulleted,
-    command: _toggleBlock(WebworkRichTextBlock.bulletedList),
+    command: _toggleBlock(TomRichTextBlock.bulletedList),
   ),
   WebworkFormattingAction(
     id: 'webwork.format.numberedList',
     label: 'Numbered list',
     icon: Icons.format_list_numbered,
-    command: _toggleBlock(WebworkRichTextBlock.numberedList),
+    command: _toggleBlock(TomRichTextBlock.numberedList),
   ),
   WebworkFormattingAction(
     id: 'webwork.format.todoList',
     label: 'Checklist',
     icon: Icons.checklist,
-    command: _toggleBlock(WebworkRichTextBlock.todoList),
+    command: _toggleBlock(TomRichTextBlock.todoList),
   ),
   WebworkFormattingAction(
     id: 'webwork.format.outdent',
     label: 'Decrease indent',
     icon: Icons.format_indent_decrease,
-    command: (_, _) async => const WebworkOutdent(),
+    command: (_, _) async => const TomOutdent(),
   ),
   WebworkFormattingAction(
     id: 'webwork.format.indent',
     label: 'Increase indent',
     icon: Icons.format_indent_increase,
-    command: (_, _) async => const WebworkIndent(),
+    command: (_, _) async => const TomIndent(),
   ),
   WebworkFormattingAction(
     id: 'webwork.format.codeBlock',
     label: 'Code block',
     icon: Icons.terminal,
-    command: _toggleBlock(WebworkRichTextBlock.code),
+    command: _toggleBlock(TomRichTextBlock.code),
   ),
   WebworkFormattingAction(
     id: 'webwork.format.divider',
     label: 'Divider',
     icon: Icons.horizontal_rule,
-    command: (_, _) async => const WebworkInsertDivider(),
+    command: (_, _) async => const TomInsertDivider(),
   ),
   WebworkFormattingAction(
     id: 'webwork.format.pageBreak',
     label: 'Page break',
     icon: Icons.insert_page_break,
-    command: (_, _) async => const WebworkInsertPageBreak(),
+    command: (_, _) async => const TomInsertPageBreak(),
   ),
 ];
 
-/// Asks for a colour from [WebworkFormattingGroup.palette], or none: a record
+/// Asks for a colour from [tomRichTextPalette], or none: a record
 /// holding the colour (null for none), or null when dismissed.
 Future<(String?,)?> showWebworkColorDialog(
   BuildContext context, {
@@ -250,9 +256,9 @@ Future<(String?,)?> showWebworkColorDialog(
           onPressed: () => Navigator.pop(context, (null,)),
           child: const Text('None'),
         ),
-        for (final entry in WebworkFormattingGroup.palette.entries)
+        for (final entry in tomRichTextPalette.entries)
           SimpleDialogOption(
-            key: Key('webwork-format-color-${entry.key.toLowerCase()}'),
+            key: Key('webwork-format-color-${entry.key}'),
             onPressed: () => Navigator.pop(context, (entry.value,)),
             child: Row(
               children: [
@@ -264,7 +270,11 @@ Future<(String?,)?> showWebworkColorDialog(
                   ),
                 ),
                 const SizedBox(width: 8),
-                Flexible(child: Text(entry.key)),
+                Flexible(
+                  child: Text(
+                    '${entry.key[0].toUpperCase()}${entry.key.substring(1)}',
+                  ),
+                ),
               ],
             ),
           ),

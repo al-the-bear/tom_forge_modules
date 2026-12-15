@@ -1,28 +1,26 @@
-/// Webwork document (rich text) content type — `appflowy_editor` driven from
-/// Webwork's own persistence (strategy §2.3 C1):
+/// Webwork document (rich text) content type — the rich-text editor of
+/// `tom_rich_text_editor` over Webwork's own persistence (strategy §2.3 C1):
 ///
-/// * [WebworkBlocksCodec] — the editor's block JSON stored as YAML in
-///   `content.blocks` (§5.3), converted JSON↔YAML on load/save;
+/// * [WebworkDocumentEditor] — the editor over one `text` section: the
+///   section is the stored text, written through the D2 §2.3 mutation API,
+///   the document's one history, the shell's formatting group;
+/// * [WebworkBlocksCodec] — the editor's blocks stored as YAML in
+///   `content.blocks` (§5.3), normalized as D6 stores them;
 /// * [WebworkTextSectionBody] — the type's registered body, the stored blocks
 ///   drawn as widgets, scope-rebasing its headings by the §3.7 depth;
-/// * the `webwork-embed` custom block — a `$ref` payload rendered inline
-///   through `WebworkSectionView`, the scope-aware §3.7 frame;
-/// * the `code` and `webwork_page_break` block components — the two D6 §2.2
-///   blocks the editor package does not draw.
+/// * the `webwork-embed` block — a `$ref` payload rendered inline through
+///   `WebworkSectionView`, the scope-aware §3.7 frame — as the editor's
+///   plugin ([webworkEmbedPlugin]).
 ///
-/// That **frame** is not here, and the body is: the frame dispatches over every
+/// The editor, its blocks, the formatting commands and the Markdown file
+/// editor are the module's; what is here is what only a Webwork section
+/// knows. The §3.7 **frame** is not here either: it dispatches over every
 /// section type, so it belongs to no single one of them and lives in
 /// `tom_webwork_ui` beside the registry it shares a job with; the body renders
 /// one type's blocks and belongs to the package that owns that type.
 library;
 
 export 'src/blocks_codec.dart';
-export 'src/code_block.dart';
 export 'src/document_editor.dart';
-export 'src/editor_state.dart';
 export 'src/embed_block.dart';
-export 'src/markdown_codec.dart';
-export 'src/markdown_editor.dart';
-export 'src/page_break_block.dart';
 export 'src/text_body.dart';
-export 'src/rich_text_sink.dart';

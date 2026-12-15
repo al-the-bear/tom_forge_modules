@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
+import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
-
-import 'page_break_block.dart';
 
 /// The `text` content type's registered body (D6): the stored
 /// `content.blocks` drawn as widgets.
@@ -139,9 +139,14 @@ class WebworkTextSectionBody extends StatelessWidget {
     ),
     WebworkTableBlock() => _table(block),
     WebworkDividerBlock() => const Divider(),
-    WebworkPageBreakBlock() => WebworkPageBreakRule(
-      key: const Key('webwork-block-page-break'),
-      style: const TextStyle(fontSize: 11),
+    // The editor's own page-break rule, whose label is the rich-text
+    // editor's text.
+    WebworkPageBreakBlock() => TomScope.withScope(
+      'tom_rich_text_editor',
+      () => TomPageBreakRule(
+        key: const Key('webwork-block-page-break'),
+        style: const TextStyle(fontSize: 11),
+      ),
     ),
     WebworkImageBlock(:final alt) => Text(
       alt.isEmpty ? '[image]' : '[image: $alt]',

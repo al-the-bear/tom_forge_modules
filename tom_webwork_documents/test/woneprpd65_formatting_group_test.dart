@@ -7,7 +7,7 @@
 /// mutation API, as typing does.
 library;
 
-import 'package:appflowy_editor/appflowy_editor.dart';
+import 'package:tom_rich_text_editor/appflowy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
@@ -121,12 +121,16 @@ Future<void> select(
 }
 
 Future<void> press(WidgetTester tester, String id) async {
-  await tester.tap(find.byKey(Key('webwork-format-$id')));
+  await tester.tap(find.byKey(Key('tom-format-$id')));
   await tester.pumpAndSettle();
 }
 
-IconButton control(WidgetTester tester, String id) =>
-    tester.widget<IconButton>(find.byKey(Key('webwork-format-$id')));
+IconButton control(WidgetTester tester, String id) => tester.widget<IconButton>(
+  find.descendant(
+    of: find.byKey(Key('tom-format-$id')),
+    matching: find.byType(IconButton),
+  ),
+);
 
 List<Map> blocksOf(WebworkDocument document, [String id = idText]) =>
     (document.sections[id]!.content['blocks'] as List).cast<Map>();
@@ -150,8 +154,10 @@ void main() {
     for (final id in ['block', 'text-color', 'background-color']) {
       expect(
         tester
-            .widget<PopupMenuButton<Object?>>(find.byWidgetPredicate((w) =>
-                w is PopupMenuButton && w.key == Key('webwork-format-$id')))
+            .widget<PopupMenuButton<Object?>>(find.descendant(
+              of: find.byKey(Key('tom-format-$id')),
+              matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
+            ))
             .enabled,
         isFalse,
         reason: id,
@@ -218,7 +224,7 @@ void main() {
     await select(tester, 1, 0, 0);
 
     await press(tester, 'block');
-    await tester.tap(find.byKey(const Key('webwork-format-block-heading-3')));
+    await tester.tap(find.byKey(const Key('tom-format-block-heading-3')));
     await tester.pumpAndSettle();
 
     final second = blocksOf(r.document)[1];
@@ -231,7 +237,7 @@ void main() {
         reason: 'only the selected block');
 
     await press(tester, 'block');
-    await tester.tap(find.byKey(const Key('webwork-format-block-paragraph')));
+    await tester.tap(find.byKey(const Key('tom-format-block-paragraph')));
     await tester.pumpAndSettle();
     expect(blocksOf(r.document)[1]['type'], 'paragraph');
   });
@@ -270,7 +276,7 @@ void main() {
     await select(tester, 0, 0, 5);
 
     await press(tester, 'text-color');
-    await tester.tap(find.byKey(const Key('webwork-format-text-color-blue')));
+    await tester.tap(find.byKey(const Key('tom-format-text-color-blue')));
     await tester.pumpAndSettle();
     expect(deltaOf(blocksOf(r.document).first).first['attributes'],
         {'font_color': '#1976D2'});
@@ -281,7 +287,7 @@ void main() {
 
     await select(tester, 0, 0, 5);
     await press(tester, 'text-color');
-    await tester.tap(find.byKey(const Key('webwork-format-text-color-none')));
+    await tester.tap(find.byKey(const Key('tom-format-text-color-none')));
     await tester.pumpAndSettle();
     expect(deltaOf(blocksOf(r.document).first).first['attributes'],
         anyOf(isNull, isNot(contains('font_color'))));
@@ -298,9 +304,9 @@ void main() {
     await select(tester, 0, 0, 5);
     await press(tester, 'link');
     await tester.enterText(
-        find.byKey(const Key('webwork-format-link-address')),
+        find.byKey(const Key('tom-format-link-address')),
         'https://example.org');
-    await tester.tap(find.byKey(const Key('webwork-format-link-confirm')));
+    await tester.tap(find.byKey(const Key('tom-format-link-confirm')));
     await tester.pumpAndSettle();
 
     expect(deltaOf(blocksOf(r.document).first).first['attributes'],
@@ -368,7 +374,7 @@ void main() {
       'WONEPRPD65-10: on a phone the row has one Formatting button, which '
       'opens the same group as a sheet [0930]', (tester) async {
     final r = await open(tester, size: const Size(390, 800));
-    expect(find.byKey(const Key('webwork-format-bold')), findsNothing);
+    expect(find.byKey(const Key('tom-format-bold')), findsNothing);
     final button = find.byKey(const Key('webwork-action-formatting'));
     expect(tester.widget<IconButton>(button).onPressed, isNull,
         reason: 'nothing selected yet');

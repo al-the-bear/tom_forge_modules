@@ -8,15 +8,19 @@
 /// API as one undo entry, like every other command.
 library;
 
-import 'package:appflowy_editor/appflowy_editor.dart';
+import 'package:tom_rich_text_editor/appflowy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_documents/tom_webwork_documents.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+
+/// The page break's label, as the editor module's texts word it.
+const tomPageBreakLabelForTest = 'page break';
 
 const locator = 'qr24b.webwork';
 const idRoot = 'c2400000-0000-4000-8000-0000000000b1';
@@ -117,12 +121,17 @@ Future<void> select(WidgetTester tester, int block, int from, int to) async {
 }
 
 Future<void> press(WidgetTester tester, String id) async {
-  await tester.tap(find.byKey(Key('webwork-format-$id')));
+  await tester.tap(find.byKey(Key('tom-format-$id')));
   await tester.pumpAndSettle();
 }
 
 IconButton control(WidgetTester tester, String id) =>
-    tester.widget<IconButton>(find.byKey(Key('webwork-format-$id')));
+    tester.widget<IconButton>(
+      find.descendant(
+        of: find.byKey(Key('tom-format-$id')),
+        matching: find.byType(IconButton),
+      ),
+    );
 
 List<Map> blocksOf(WebworkDocument document) =>
     (document.sections[idText]!.content['blocks'] as List).cast<Map>();
@@ -156,7 +165,7 @@ void main() {
     expect(r.document.dirty, isTrue);
     expect(control(tester, 'code-block').isSelected, isTrue);
     // The editor draws it as the code component, not a placeholder.
-    expect(find.byKey(const Key('webwork-code-block-language-label')),
+    expect(find.byKey(const Key('tom-code-block-language-label')),
         findsOneWidget);
 
     await press(tester, 'code-block');
@@ -181,13 +190,13 @@ void main() {
 
     expect(typesOf(r.document), ['paragraph', 'webwork_page_break', 'paragraph']);
     expect(undoCount(r), before + 1);
-    expect(find.byKey(const Key('webwork-editor-page-break')), findsOneWidget);
-    expect(find.text(webworkPageBreakLabel), findsOneWidget);
+    expect(find.byKey(const Key('tom-rich-text-page-break')), findsOneWidget);
+    expect(find.text(tomPageBreakLabelForTest), findsOneWidget);
 
     await r.state.undo(locator);
     await tester.pumpAndSettle();
     expect(typesOf(r.document), ['paragraph', 'paragraph']);
-    expect(find.byKey(const Key('webwork-editor-page-break')), findsNothing);
+    expect(find.byKey(const Key('tom-rich-text-page-break')), findsNothing);
   });
 
   testWidgets(
@@ -202,10 +211,10 @@ void main() {
     expect(find.text('plain'), findsOneWidget);
     final before = undoCount(r);
 
-    await tester.tap(find.byKey(const Key('webwork-code-block-language')));
+    await tester.tap(find.byKey(const Key('tom-code-block-language')));
     await tester.pumpAndSettle();
     await tester
-        .tap(find.byKey(const Key('webwork-code-block-language-dart')));
+        .tap(find.byKey(const Key('tom-code-block-language-dart')));
     await tester.pumpAndSettle();
 
     expect(dataOf(blocksOf(r.document).first)['language'], 'dart');
@@ -224,7 +233,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await r.state.richText.sink!
-        .apply(const WebworkSetBlock(WebworkRichTextBlock.code));
+        .apply(const TomSetBlock(TomRichTextBlock.code));
     await tester.pumpAndSettle();
     expect(typesOf(r.document), ['code', 'code']);
     expect(dataOf(blocksOf(r.document)[0])['language'], 'dart');
@@ -248,17 +257,17 @@ void main() {
     // Registered ahead of the package's Enter, or it never runs.
     final editor = tester.widget<AppFlowyEditor>(find.byType(AppFlowyEditor));
     expect(editor.characterShortcutEvents.first,
-        same(webworkInsertNewLineInCodeBlock));
+        same(tomInsertNewLineInCodeBlock));
 
     await select(tester, 0, 9, 9);
-    expect(await webworkInsertNewLineInCodeBlock.handler(editorOf(tester)),
+    expect(await tomInsertNewLineInCodeBlock.handler(editorOf(tester)),
         isTrue);
     await tester.pumpAndSettle();
     expect(typesOf(r.document), ['code', 'paragraph']);
     expect(textOf(blocksOf(r.document).first), 'print(1);\n');
 
     await select(tester, 1, 0, 0);
-    expect(await webworkInsertNewLineInCodeBlock.handler(editorOf(tester)),
+    expect(await tomInsertNewLineInCodeBlock.handler(editorOf(tester)),
         isFalse);
   });
 
@@ -277,8 +286,8 @@ void main() {
     final document = codec.documentFromContent(content);
     expect(document.root.children.map((n) => n.type),
         ['code', 'webwork_page_break', 'code']);
-    expect(webworkCodeBlockLanguageOf(document.root.children[0]), 'python');
-    expect(webworkCodeBlockLanguageOf(document.root.children[2]), '');
+    expect(tomCodeBlockLanguageOf(document.root.children[0]), 'python');
+    expect(tomCodeBlockLanguageOf(document.root.children[2]), '');
 
     final back = codec.contentFromDocument(document);
     final blocks = (back['blocks'] as List).cast<Map>();
@@ -293,13 +302,13 @@ void main() {
     final made = codec.contentFromDocument(Document(
       root: pageNode(children: [
         Node(
-          type: webworkCodeBlockNodeType,
+          type: tomCodeBlockNodeType,
           attributes: {
             blockComponentDelta: (Delta()..insert('x')).toJson(),
-            webworkCodeBlockLanguageKey: 'yaml',
+            tomCodeBlockLanguageKey: 'yaml',
           },
         ),
-        webworkPageBreakNode(),
+        tomPageBreakNode(),
       ]),
     ));
     final madeBlocks = (made['blocks'] as List).cast<Map>();
@@ -340,7 +349,7 @@ void main() {
     expect(find.text('print(1);'), findsOneWidget);
     expect(find.text('no language'), findsOneWidget);
     expect(find.byKey(const Key('webwork-block-page-break')), findsOneWidget);
-    expect(find.text(webworkPageBreakLabel), findsOneWidget);
+    expect(find.text(tomPageBreakLabelForTest), findsOneWidget);
   });
 
   testWidgets(
@@ -352,10 +361,10 @@ void main() {
       {'type': 'webwork_page_break', 'data': <String, Object?>{}},
       paragraph('blk-two', 'After'),
     ]);
-    expect(find.byKey(const Key('webwork-code-block-language-label')),
+    expect(find.byKey(const Key('tom-code-block-language-label')),
         findsOneWidget);
     expect(find.text('dart'), findsOneWidget);
-    expect(find.byKey(const Key('webwork-editor-page-break')), findsOneWidget);
+    expect(find.byKey(const Key('tom-rich-text-page-break')), findsOneWidget);
     expect(r.document.dirty, isFalse);
     expect(typesOf(r.document),
         ['paragraph', 'code', 'webwork_page_break', 'paragraph']);

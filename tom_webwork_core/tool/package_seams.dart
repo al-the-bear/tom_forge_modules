@@ -173,6 +173,26 @@ const toolRegistryHome =
 /// tom_core `tsmlic6`, so it is not on this list (webwork `kpass3`).
 const copyleftPackages = <String>{'kdbx', 'tom_kdbx', 'appflowy_editor'};
 
+/// The shared modules that take a copyleft package all the same, each with
+/// the package and the reason — the only exceptions to [copyleftPackages]
+/// under [sharedBsdTrees] and to REUSABLE's ban.
+///
+/// The rich-text editor is a module so that a rich-text editor is there
+/// beyond Webwork (notes, forms, descriptions; webwork `04e_woneb5`), and it
+/// is a wrapper of `appflowy_editor`, used under MPL-2.0. MPL-2.0 is
+/// file-level: the module's own files stay BSD-3, and the editor's files keep
+/// their licence wherever they travel (`THIRD_PARTY.md`). Every other module,
+/// and every Forge package (CI-3), stays off the editor. An exemption that no
+/// longer matches a module depending on the package fails, so it cannot
+/// outlive its reason.
+const copyleftModuleExemptions = <String, Set<String>>{
+  'tom_rich_text_editor': {'appflowy_editor'},
+};
+
+/// Whether [module] may take [dependency] under [copyleftModuleExemptions].
+bool copyleftExempt(String module, String dependency) =>
+    copyleftModuleExemptions[module]?.contains(dependency) ?? false;
+
 /// The workspace folders whose packages are BSD-3 shared homes (wave-1
 /// reusable components C.1): none of them may depend on, or import, a copyleft
 /// package or a Webwork one.
@@ -1169,8 +1189,6 @@ List<SeamViolation> auditDependencyDirection(String workspaceRoot) {
 /// does: a silent pass on a missing checkout is how a guard stops
 /// guarding.
 List<SeamViolation> auditSharedBsdPackages(String workspaceRoot) {
-  bool banned(String name) =>
-      copyleftPackages.contains(name) || name.startsWith('tom_webwork_');
   final violations = <SeamViolation>[];
   var checked = 0;
   for (final tree in sharedBsdTrees) {
@@ -1178,6 +1196,10 @@ List<SeamViolation> auditSharedBsdPackages(String workspaceRoot) {
     if (!Directory(root).existsSync()) continue;
     for (final pubspec in packagesIn(root)) {
       checked++;
+      bool banned(String name) =>
+          (copyleftPackages.contains(name) &&
+              !copyleftExempt(pubspec.name, name)) ||
+          name.startsWith('tom_webwork_');
       for (final dependency in pubspec.dependencies) {
         if (!banned(dependency)) continue;
         violations.add(
@@ -6387,6 +6409,7 @@ bool _bannedForReusable(String package) =>
 List<SeamViolation> auditReusablePackages(
   String webworkRoot, {
   Map<String, String> ioEntryExemptions = reusableIoEntryExemptions,
+  Map<String, Set<String>> copyleftExemptions = copyleftModuleExemptions,
   List<String> trees = reusableTrees,
 }) {
   final violations = <SeamViolation>[];
@@ -6418,7 +6441,8 @@ List<SeamViolation> auditReusablePackages(
     final where =
         '${treeOf[pubspec.directory]}/${p.basename(pubspec.directory)}';
     for (final name in pubspec.dependencies) {
-      if (_bannedForReusable(name)) {
+      if (_bannedForReusable(name) &&
+          !(copyleftExemptions[pubspec.name]?.contains(name) ?? false)) {
         violations.add(
           SeamViolation(
             'REUSABLE',
@@ -6450,7 +6474,9 @@ List<SeamViolation> auditReusablePackages(
         final relative = _relative(file.path, from: pubspec.directory);
         for (final uri in directiveUris(file.readAsStringSync())) {
           if (uri.startsWith('package:') &&
-              _bannedForReusable(packageOf(uri))) {
+              _bannedForReusable(packageOf(uri)) &&
+              !(copyleftExemptions[pubspec.name]?.contains(packageOf(uri)) ??
+                  false)) {
             violations.add(
               SeamViolation('REUSABLE', '$where/$relative imports $uri.'),
             );
@@ -6494,6 +6520,22 @@ List<SeamViolation> auditReusablePackages(
     }
   }
   final names = {for (final pubspec in packages) pubspec.name};
+  for (final MapEntry(key: module, value: exempt)
+      in copyleftExemptions.entries) {
+    final pubspec = packages.where((p) => p.name == module).firstOrNull;
+    for (final dependency in exempt) {
+      if (pubspec == null || !pubspec.dependencies.contains(dependency)) {
+        violations.add(
+          SeamViolation(
+            'REUSABLE',
+            'the copyleft exemptions let $module take $dependency, and no '
+                'module $module under ${trees.join('/ or ')}/ depends on it '
+                'any more; drop the exemption.',
+          ),
+        );
+      }
+    }
+  }
   for (final exempt in ioEntryExemptions.keys) {
     if (!names.contains(exempt)) {
       violations.add(

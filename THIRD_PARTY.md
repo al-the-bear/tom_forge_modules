@@ -80,7 +80,13 @@ original authors published.
 - **Where the changes are:** the commits on that branch after the 6.2.0
   import. The modified source files remain under MPL-2.0; its text is at
   <https://mozilla.org/MPL/2.0/> and in the fork's `LICENSE`.
-- **Used by:** `tom_webwork_documents`.
+- **Used by:** no `tom_webwork_*` package directly. `tom_rich_text_editor`
+  (in the Tom workspace at `tom_ai/modules/tom_rich_text_editor`) is the one
+  package that declares the fork, as the rich-text editor it wraps, and
+  Webwork reaches it through that module — `tom_webwork_documents` writes its
+  embed block against the editor's types through the module's `appflowy.dart`
+  entry point, and `tom_webwork_ui` and `tom_webwork_workspace` use the
+  module's editor and tool bar.
 
 ### `pluto_grid` — MIT
 
@@ -163,17 +169,14 @@ original authors published.
 | Package | Upstream | Licence | Used by |
 | --- | --- | --- | --- |
 | `flutter` | The Flutter SDK — <https://github.com/flutter/flutter>, the Flutter Authors | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_desktop`, `tom_webwork_documents`, `tom_webwork_forge`, `tom_webwork_passwords`, `tom_webwork_spreadsheets`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_views`, `tom_webwork_workspace` |
-| `appflowy_editor` | see *Modified third-party work* | MPL-2.0 (used under; offered as AGPL-3.0 or MPL-2.0) | `tom_webwork_documents` |
 | `tom_d4rt` | see *Modified third-party work* | MIT | `tom_webwork_scripts` |
 | `analyzer` | <https://pub.dev/packages/analyzer>, the Dart project authors | BSD-3-Clause | `tom_webwork_scripts`, `tom_webwork_views` |
 | `archive` | <https://pub.dev/packages/archive>, Brendan Duncan | MIT | `tom_webwork_core` |
-| `collection` | <https://pub.dev/packages/collection>, the Dart project authors | BSD-3-Clause | `tom_webwork_documents` |
 | `file_picker` | <https://pub.dev/packages/file_picker>, Miguel Ruivo | MIT | `tom_webwork_forge` |
 | `file_selector` | <https://pub.dev/packages/file_selector>, the Flutter Authors | BSD-3-Clause | `tom_webwork_forge` |
 | `http` | <https://pub.dev/packages/http>, the Dart project authors | BSD-3-Clause | `tom_webwork_desktop` — the client the git tier reaches servers through |
 | `meta` | <https://pub.dev/packages/meta>, the Dart project authors | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_export`, `tom_webwork_scripts`, `tom_webwork_structure` |
 | `path` | <https://pub.dev/packages/path>, the Dart project authors | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_workspace` |
-| `provider` | <https://pub.dev/packages/provider>, Remi Rousselet | MIT | `tom_webwork_documents` — how the editor package's own block components reach the `EditorState`; the two components written here (`code`, `webwork_page_break`) do the same |
 | `pluto_grid` | see *Modified third-party work* | MIT | `tom_webwork_spreadsheets` |
 | `url_launcher` | <https://pub.dev/packages/url_launcher>, the Flutter Authors | BSD-3-Clause | `tom_webwork_passwords` — the D10 §5 open-in-browser affordance on a password section's URL field |
 | `uuid` | <https://pub.dev/packages/uuid>, Yulian Kuncheff | MIT | `tom_webwork_core`, `tom_webwork_forge`, `tom_webwork_scripts`, `tom_webwork_todos`, `tom_webwork_ui` |
@@ -186,6 +189,7 @@ original authors published.
 | `tom_credentials_ui` | Tom workspace, `tom_ai/modules/tom_credentials_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_desktop`, `tom_webwork_forge`, `tom_webwork_ui` — the key and token prompts, the sign-in item and the platform keychain (over `flutter_secure_storage`) |
 | `tom_sync_ui` | Tom workspace, `tom_ai/modules/tom_sync_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — the sync status and its indicator, the three-way merge view |
 | `tom_calendar_ui` | Tom workspace, `tom_ai/modules/tom_calendar_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_views` — the date, time and repeat fields, the appointment editor and the calendar view |
+| `tom_rich_text_editor` | Tom workspace, `tom_ai/modules/tom_rich_text_editor`, Peter Nicolai Alexis Kyaw | BSD-3-Clause (its own files; the `appflowy_editor` fork it declares is used under MPL-2.0, see *Modified third-party work*) | `tom_webwork_documents`, `tom_webwork_ui`, `tom_webwork_workspace` — the rich-text editor, its blocks, the formatting commands and tool bar, and the Markdown file editor |
 | `tom_file_editors` | Tom workspace, `tom_ai/modules/tom_file_editors`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui`, `tom_webwork_workspace` — the text and `.env` editors, the source editor, YAML and Markdown highlighting, the schema cache and the Markdown renderer (over `markdown`, MIT `highlight` and BSL-1.0 `json_schema`) |
 | `tom_todo_ui` | Tom workspace, `tom_ai/modules/tom_todo_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_todos`, `tom_webwork_views`, `tom_webwork_workspace` — the todo row, badges and details editor, the checklist editor and its transfer bar, and the todo-file editor |
 | `tom_ai_trail_ui` | Tom workspace, `tom_ai/modules/tom_ai_trail_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_desktop`, `tom_webwork_forge`, `tom_webwork_ui` — the AI trail view: a tab per session, answers through `tom_file_editors`' Markdown renderer |

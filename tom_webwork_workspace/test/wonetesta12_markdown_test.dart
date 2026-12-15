@@ -17,7 +17,7 @@ import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
-import 'package:tom_webwork_documents/tom_webwork_documents.dart';
+import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_workspace/tom_webwork_workspace.dart';
 
@@ -136,10 +136,10 @@ void main() {
       expect(find.byKey(const Key('webwork-markdown-file')), findsOneWidget);
       expect(host.isDirty(_tab(state)), isFalse,
           reason: 'opening the editable view writes nothing');
-      expect(find.byType(WebworkMarkdownWysiwyg), findsOneWidget,
+      expect(find.byType(TomMarkdownWysiwyg), findsOneWidget,
           reason: 'wonetestb17: the file round-trips, so it is editable');
       expect(find.byKey(const Key('webwork-markdown-readonly')), findsNothing);
-      expect(find.byKey(const Key('webwork-markdown-verbatim')), findsNWidgets(2),
+      expect(find.byKey(const Key('tom-markdown-verbatim')), findsNWidgets(2),
           reason: 'the front matter and the docspec comment');
       expect(find.textContaining('title: Garden overview', findRichText: true),
           findsWidgets);
@@ -182,8 +182,8 @@ void main() {
     testWidgets('WONETESTA12-E4: a relative link opens its file and a '
         'folder link reveals it in the tree [1011]', (tester) async {
       final (state, host) = await _open(tester, 'garden/overview.md');
-      WebworkMarkdownWysiwyg rich() => tester
-          .widget<WebworkMarkdownWysiwyg>(find.byType(WebworkMarkdownWysiwyg));
+      TomMarkdownWysiwyg rich() => tester
+          .widget<TomMarkdownWysiwyg>(find.byType(TomMarkdownWysiwyg));
       rich().onOpenLink!('plans/');
       await _real(tester);
       expect(host.browser.expanded, containsAll(['garden', 'garden/plans']));
@@ -199,7 +199,7 @@ void main() {
         'click itself is held in WONETESTB17-LINK1) [1019]', (tester) async {
       final (state, _) = await _open(tester, 'garden/overview.md');
       final wysiwyg = tester
-          .widget<WebworkMarkdownWysiwyg>(find.byType(WebworkMarkdownWysiwyg));
+          .widget<TomMarkdownWysiwyg>(find.byType(TomMarkdownWysiwyg));
       expect(wysiwyg.onOpenLink, isNotNull);
       wysiwyg.onOpenLink!('notes.md');
       await _real(tester);
@@ -210,11 +210,11 @@ void main() {
     testWidgets('WONETESTA12-E5: a file that round-trips is edited in its '
         'rendered view, through the file\'s history [1011]', (tester) async {
       final (state, host) = await _open(tester, 'garden/notes.md');
-      final wysiwyg = find.byType(WebworkMarkdownWysiwyg);
+      final wysiwyg = find.byType(TomMarkdownWysiwyg);
       expect(wysiwyg, findsOneWidget);
       expect(find.byKey(const Key('webwork-markdown-readonly')), findsNothing);
       tester
-          .widget<WebworkMarkdownWysiwyg>(wysiwyg)
+          .widget<TomMarkdownWysiwyg>(wysiwyg)
           .onChanged('# Notes\n\nA plain note.\n\n- one\n- two\n- three\n');
       await tester.pump();
       expect(host.isDirty(_tab(state)), isTrue);
@@ -228,7 +228,7 @@ void main() {
         (tester) async {
       final (state, host) = await _open(tester, 'garden/notes.md');
       tester
-          .widget<WebworkMarkdownWysiwyg>(find.byType(WebworkMarkdownWysiwyg))
+          .widget<TomMarkdownWysiwyg>(find.byType(TomMarkdownWysiwyg))
           .onChanged('# Notes\n\nA plain note.\n\n- one\n- two\n- three\n');
       await tester.pump();
       await tester.tap(find.text('Markdown editor'));
@@ -246,9 +246,9 @@ void main() {
     testWidgets('WONETESTA12-E7: a file with Windows line endings is edited '
         'in the rich view and saved with them [1011]', (tester) async {
       final (state, host) = await _open(tester, 'garden/windows.md');
-      final wysiwyg = find.byType(WebworkMarkdownWysiwyg);
+      final wysiwyg = find.byType(TomMarkdownWysiwyg);
       expect(wysiwyg, findsOneWidget);
-      tester.widget<WebworkMarkdownWysiwyg>(wysiwyg).onChanged(
+      tester.widget<TomMarkdownWysiwyg>(wysiwyg).onChanged(
           questDoc.replaceFirst('- [ ] Water', '- [ ] Water\n- [ ] Weed'));
       await tester.pump();
       await tester.tap(find.byKey(const Key('webwork-action-save')));
