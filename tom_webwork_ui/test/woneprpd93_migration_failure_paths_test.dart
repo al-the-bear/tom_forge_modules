@@ -21,11 +21,11 @@ const _idIntro = 'd9300000-0000-4000-8000-000000000001';
 final _scope = webworkAnnotationScopeFor(_doc);
 
 TomComment _comment(String id, String body) => TomComment(
-      id: id,
-      created: DateTime.utc(2026, 9, 30),
-      author: 'ada',
-      body: body,
-    );
+  id: id,
+  created: DateTime.utc(2026, 9, 30),
+  author: 'ada',
+  body: body,
+);
 
 Future<void> _press(WidgetTester tester, String key) async {
   await tester.runAsync(() async {
@@ -41,7 +41,10 @@ void main() {
         'sentence is the refusal itself [0930]', () async {
       final durable = <String, Map<String, TomAnchorAnnotations>>{};
       final source = FakeDurableAnnotationStore(
-          _scope, TomAnnotationBackend.githubIssues, durable);
+        _scope,
+        TomAnnotationBackend.githubIssues,
+        durable,
+      );
       final report = TomAnnotationMigrationReport(
         from: TomAnnotationBackend.sidecar,
         to: TomAnnotationBackend.githubIssues,
@@ -60,16 +63,21 @@ void main() {
       }
       expect(failure, isA<ArgumentError>());
       expect(source.retirements, 0, reason: 'refused before touching it');
-      final said = webworkMigrationFailureMessage(
+      final said = tomMigrationFailureMessage(
+        webworkAnnotationUiTexts(),
         failure!,
-        step: WebworkMigrationStep.retire,
+        step: TomMigrationStep.retire,
         active: TomAnnotationBackend.githubIssues,
       );
       expect(said, contains('Refusing to retire'));
       expect(said, contains('"sidecar"'));
-      expect(said, isNot(contains('was not retired')),
-          reason: 'the refusal names its own reason; the reassurance is for '
-              'a transport that answered');
+      expect(
+        said,
+        isNot(contains('was not retired')),
+        reason:
+            'the refusal names its own reason; the reassurance is for '
+            'a transport that answered',
+      );
     });
   });
 
@@ -78,18 +86,21 @@ void main() {
     late Map<String, Map<String, TomAnchorAnnotations>> durable;
     TomCollaborationForm form = TomCollaborationForm.yaml;
 
-    WebworkAnnotationController controller({required Object? convertError}) =>
-        WebworkAnnotationController(
+    TomAnnotationController controller({required Object? convertError}) =>
+        TomAnnotationController(
+          scopeFor: webworkAnnotationScopeFor,
           settings: TomCollaborationSettings(),
           createStore: (scope, backend, configured) {
             final store = FakeDurableAnnotationStore(scope, backend, durable);
             built.add(store);
-            return WebworkAnnotationStoreResult(
+            return TomAnnotationStoreResult(
               store,
               container: TomCollaborationChoice(
                 form: form,
                 discovery: TomCollaborationDiscovery(
-                    scope: scope, present: {form}),
+                  scope: scope,
+                  present: {form},
+                ),
               ),
             );
           },
@@ -102,7 +113,7 @@ void main() {
           },
         );
 
-    WebworkAppState app(WebworkAnnotationController c) {
+    WebworkAppState app(TomAnnotationController c) {
       final keys = WebworkKeyController(
         provider: TomKdbxKeyProvider(),
         collaborationProvider: TomKdbxKeyProvider(),
@@ -130,36 +141,50 @@ void main() {
       await c.retain(_doc);
       await built.single.addComment(_idIntro, _comment('c1', 'first'));
       final state = app(c);
-      await tester.pumpWidget(MaterialApp(
-        home: WebworkAppScope(
-          state: state,
-          child: Scaffold(
-            body: WebworkBackendMigrationPanel(
-              controller: c,
-              scope: _scope,
-              heldSections: () => const {_idIntro},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: WebworkAppScope(
+            state: state,
+            child: Scaffold(
+              body: webworkAnnotationUiScope().runInScope(
+                () => TomBackendMigrationPanel(
+                  controller: c,
+                  scope: _scope,
+                  heldAnchors: () => const {_idIntro},
+                ),
+              ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
-      await _press(tester, 'webwork-convert-run');
-      await _press(tester, 'webwork-convert-confirm');
+      await _press(tester, 'tom-convert-run');
+      await _press(tester, 'tom-convert-confirm');
 
-      final failure =
-          tester.widget<Text>(find.byKey(const Key('webwork-migrate-failure')));
-      expect(failure.data, contains('disk is full'),
-          reason: 'a StateError is shown as its own sentence');
+      final failure = tester.widget<Text>(
+        find.byKey(const Key('tom-migrate-failure')),
+      );
+      expect(
+        failure.data,
+        contains('disk is full'),
+        reason: 'a StateError is shown as its own sentence',
+      );
       expect(c.collaborationFormOf(_scope), TomCollaborationForm.yaml);
       expect(c.storeFor(_doc), isNotNull, reason: 'a live store, re-opened');
       // The panel's orphan probe builds a store of its own on appearance, so
       // the count is not the claim; the re-opened store is the live one.
       final live = c.storeFor(_doc)! as FakeDurableAnnotationStore;
-      expect(identical(live, built.first), isFalse,
-          reason: 'torn down, then rebuilt');
-      expect(live.annotationsFor(_idIntro).comments, hasLength(1),
-          reason: 'the re-opened store reads the untouched source');
+      expect(
+        identical(live, built.first),
+        isFalse,
+        reason: 'torn down, then rebuilt',
+      );
+      expect(
+        live.annotationsFor(_idIntro).comments,
+        hasLength(1),
+        reason: 'the re-opened store reads the untouched source',
+      );
     });
 
     testWidgets('D93-07: a failure that is not a refusal shows the convert '
@@ -168,23 +193,28 @@ void main() {
       addTearDown(c.dispose);
       await c.retain(_doc);
       final state = app(c);
-      await tester.pumpWidget(MaterialApp(
-        home: WebworkAppScope(
-          state: state,
-          child: Scaffold(
-            body: WebworkBackendMigrationPanel(
-              controller: c,
-              scope: _scope,
-              heldSections: () => const {_idIntro},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: WebworkAppScope(
+            state: state,
+            child: Scaffold(
+              body: webworkAnnotationUiScope().runInScope(
+                () => TomBackendMigrationPanel(
+                  controller: c,
+                  scope: _scope,
+                  heldAnchors: () => const {_idIntro},
+                ),
+              ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
-      await _press(tester, 'webwork-convert-run');
-      await _press(tester, 'webwork-convert-confirm');
-      final failure =
-          tester.widget<Text>(find.byKey(const Key('webwork-migrate-failure')));
+      await _press(tester, 'tom-convert-run');
+      await _press(tester, 'tom-convert-confirm');
+      final failure = tester.widget<Text>(
+        find.byKey(const Key('tom-migrate-failure')),
+      );
       expect(failure.data, contains('left as it was'));
       expect(failure.data, contains('says so when it re-opens'));
       expect(c.collaborationFormOf(_scope), TomCollaborationForm.yaml);
@@ -197,36 +227,45 @@ void main() {
         '[0930]', (tester) async {
       final built = <FakeDurableAnnotationStore>[];
       final durable = <String, Map<String, TomAnchorAnnotations>>{};
-      final c = WebworkAnnotationController(
+      final c = TomAnnotationController(
+        scopeFor: webworkAnnotationScopeFor,
         settings: TomCollaborationSettings(),
         createStore: (scope, backend, configured) {
           final store = FakeDurableAnnotationStore(scope, backend, durable);
           built.add(store);
-          return WebworkAnnotationStoreResult(store);
+          return TomAnnotationStoreResult(store);
         },
         persistSettings: (_) async => true,
       );
       addTearDown(c.dispose);
       await c.retain(_doc);
       await built.single.addComment(_idIntro, _comment('c1', 'first'));
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: WebworkBackendMigrationPanel(
-              controller: c,
-              scope: _scope,
-              heldSections: () => const {_idIntro},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: webworkAnnotationUiScope().runInScope(
+              () => TomBackendMigrationPanel(
+                controller: c,
+                scope: _scope,
+                heldAnchors: () => const {_idIntro},
+              ),
             ),
+          ),
         ),
-      ));
-      await _press(tester, 'webwork-migrate-run');
+      );
+      await _press(tester, 'tom-migrate-run');
       final source = built.first..failRetireTimes = 5;
 
-      await _press(tester, 'webwork-migrate-keep');
+      await _press(tester, 'tom-migrate-keep');
 
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('webwork-migrate-failure')), findsNothing);
+      expect(find.byKey(const Key('tom-migrate-failure')), findsNothing);
       expect(source.retirements, 0, reason: 'abandon touches no transport');
-      expect(c.pendingMigration(_scope), isNull, reason: 'the verdict is taken');
+      expect(
+        c.pendingMigration(_scope),
+        isNull,
+        reason: 'the verdict is taken',
+      );
       expect(source.disposals, 1, reason: 'and the source store is let go');
     });
   });

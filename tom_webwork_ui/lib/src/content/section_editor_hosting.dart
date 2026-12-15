@@ -13,6 +13,8 @@
 /// travels into embedded sections; the frame finds it with [of].
 library;
 
+import 'package:tom_annotations_ui/tom_annotations_ui.dart';
+import '../collaboration/block_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_basics/utilities.dart' show TomProtectedClipboard;
@@ -21,7 +23,6 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../actions/action_focus.dart';
 import '../actions/context_menu_seam.dart';
-import '../collaboration/annotation_editors.dart';
 import '../navigation/tree.dart';
 import '../scripting/script_controller.dart';
 import '../scripting/script_source_editor.dart';
@@ -108,7 +109,7 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   WebworkContentViewRegistry get registry;
 
   /// The annotation panel's todo and appointment editors.
-  WebworkAnnotationEditorRegistry get annotationEditors;
+  TomAnnotationEditorRegistry get annotationEditors;
 
   // ── History, annotations, identity ──
 

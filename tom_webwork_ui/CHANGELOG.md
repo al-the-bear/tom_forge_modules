@@ -2,6 +2,19 @@
 
 ## 0.1.0
 
+- The annotation surfaces are `tom_annotations_ui`'s (webwork 04e_woneb10),
+  re-exported here: `TomAnnotationController` (with `scopeFor`),
+  `TomAnnotationPanel`, `TomBackendMigrationPanel`, `showTomBackendMigration`,
+  `TomAnnotationEditorRegistry` with `TomAnnotationTodoContext` (which names
+  the anchor and carries the section as its `subject`) and
+  `TomAnnotationIndicator` replace `WebworkAnnotationController`,
+  `WebworkBackendMigrationPanel`, `WebworkAnnotationEditorRegistry`,
+  `WebworkAnnotationIndicator` and the `webwork*` prose functions.
+  `WebworkSectionAnnotationPanel` is the module's panel over Webwork's
+  anchors (`WebworkSectionAnchors`, `WebworkAnnotationPanelHost`);
+  `showWebworkBackendMigration` opens the migration panel with the folder's
+  open sections and the P8 key prompt; `WebworkSyncController` implements
+  `TomAnnotationSyncLoop`. The texts are the module's ("places", "parts").
 - The annotation surfaces run on `tom_annotations` (webwork 04e_woneb8): the
   controller, the panel, the migration panel and the indicator name the
   module's types (`TomAnnotationStore`, `TomAnnotationScope` with Webwork's

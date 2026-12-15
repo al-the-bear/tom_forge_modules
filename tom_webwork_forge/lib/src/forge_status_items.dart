@@ -32,7 +32,8 @@ class WebworkForgeStatus {
     final count = annotations?.offlineFailureCount ?? 0;
     this.annotations.value = annotations == null || count == 0
         ? ''
-        : webworkAnnotationIndicatorText(
+        : tomAnnotationIndicatorText(
+            webworkAnnotationUiTexts(),
             count: count,
             pause: annotations.pause,
           ).label;

@@ -2,6 +2,9 @@
 
 ## 0.1.0
 
+- The annotation panel's todo slot is `tom_annotations_ui`'s
+  (`TomAnnotationTodoContext`): `WebworkAnnotationTodoRow` reads the section
+  from the context's `subject` (webwork 04e_woneb10).
 - The checklist is `tom_todo_ui`'s `TomTodoChecklist` (webwork 04e_woneb3):
   `WebworkTodoChecklist` is now `WebworkTodoSectionView`
   (`todo_section_view.dart`), the binding that reads the list from a todo

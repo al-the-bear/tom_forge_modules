@@ -105,9 +105,10 @@ WebworkDocument _doc() {
       backends: const [TomLocalFileSystemStorage()],
     ),
     keys: keys,
-    annotations: WebworkAnnotationController(
+    annotations: TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
-      createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
+      createStore: (scope, backend, form) => TomAnnotationStoreResult(store),
     ),
   );
   app.workspace.openDocument(
@@ -138,9 +139,9 @@ Future<void> _open(WidgetTester tester, WebworkAppState app) async {
   await tester.pump();
 }
 
-const loading = Key('webwork-annotations-loading');
-const failed = Key('webwork-annotations-failed');
-const none = Key('webwork-annotations-none');
+const loading = Key('tom-annotations-loading');
+const failed = Key('tom-annotations-failed');
+const none = Key('tom-annotations-none');
 
 void main() {
   testWidgets('D89-01: existing comments appear without the user writing '
@@ -187,7 +188,7 @@ void main() {
     expect(h.store.asks, 1);
 
     h.store.transportDown = false;
-    await tester.tap(find.byKey(const Key('webwork-annotations-retry')));
+    await tester.tap(find.byKey(const Key('tom-annotations-retry')));
     await tester.pumpAndSettle();
 
     expect(h.store.asks, 2, reason: 'the retry is the only path that re-asks');

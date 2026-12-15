@@ -344,7 +344,7 @@ class _LongTokens implements TomTokenKeeper {
 
 WebworkAppState buildState({
   bool loud = true,
-  WebworkAnnotationController? annotations,
+  TomAnnotationController? annotations,
   WebworkDiagnosticsLog? diagnosticsLog,
   bool settingsFull = false,
   WebworkAiController? ai,
@@ -419,8 +419,9 @@ WebworkAppState buildState({
 /// width comes from a *repeated* row and a column that fits once can still
 /// overflow vertically at 360×800; and refused, because the warning tile is
 /// only ever laid out in that state.
-WebworkAnnotationController pinnedAnnotations() {
-  final controller = WebworkAnnotationController(
+TomAnnotationController pinnedAnnotations() {
+  final controller = TomAnnotationController(
+    scopeFor: webworkAnnotationScopeFor,
     settings: TomCollaborationSettings(
       forms: {
         longLocator: TomCollaborationForm.kdbx,
@@ -667,7 +668,7 @@ WebworkDocument taskDocument() {
 
 /// An annotation controller whose folder holds a comment on every section of
 /// [tallDocument], and thirty on the first.
-Future<WebworkAnnotationController> annotatedFolder(String locator) async {
+Future<TomAnnotationController> annotatedFolder(String locator) async {
   final scope = webworkAnnotationScopeFor(locator);
   final store = TomSidecarAnnotationStore(
     scope: scope,
@@ -701,10 +702,11 @@ Future<WebworkAnnotationController> annotatedFolder(String locator) async {
       ),
     );
   }
-  final controller = WebworkAnnotationController(
+  final controller = TomAnnotationController(
+    scopeFor: webworkAnnotationScopeFor,
     settings: TomCollaborationSettings(),
     identity: TomIdentity(authorId: 'sweep', displayName: 'Sweep'),
-    createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
+    createStore: (scope, backend, form) => TomAnnotationStoreResult(store),
   );
   await controller.retain(locator);
   return controller;
@@ -1140,8 +1142,8 @@ void main() {
 
       await driveToEnd(
         tester,
-        find.byKey(const Key('webwork-section-annotations')),
-        reaches: find.byKey(const Key('webwork-comment-thread-29')),
+        find.byKey(const Key('tom-annotation-panel')),
+        reaches: find.byKey(const Key('tom-comment-thread-29')),
         at: '$size',
       );
     });
@@ -1602,9 +1604,9 @@ void main() {
         'showWebworkBackendMigration',
         (context, app) => showWebworkBackendMigration(
           context,
+          app,
           app.annotations!,
           webworkAnnotationScopeFor(longLocator),
-          heldSections: () => {for (var n = 0; n < tallCount; n++) tallId(n)},
         ),
         state: () => buildState(annotations: pinnedAnnotations()),
       );

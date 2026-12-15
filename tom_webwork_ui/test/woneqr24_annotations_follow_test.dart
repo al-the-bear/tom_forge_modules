@@ -112,11 +112,12 @@ Future<
       backends: const [TomLocalFileSystemStorage()],
     ),
     keys: keys,
-    annotations: WebworkAnnotationController(
+    annotations: TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       diagnostics: log,
       createStore: (scope, backend, form) =>
-          WebworkAnnotationStoreResult(store),
+          TomAnnotationStoreResult(store),
     ),
   );
   addTearDown(app.dispose);

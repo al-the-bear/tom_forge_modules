@@ -45,14 +45,15 @@ final _until = DateTime(2026, 10, 1, 14, 5);
 void main() {
   late List<_PausingStore> built;
 
-  WebworkAnnotationController controllerFor({WebworkSyncController? sync}) =>
-      WebworkAnnotationController(
+  TomAnnotationController controllerFor({WebworkSyncController? sync}) =>
+      TomAnnotationController(
+        scopeFor: webworkAnnotationScopeFor,
         settings: TomCollaborationSettings(),
         sync: sync,
         createStore: (scope, backend, form) {
           final store = _PausingStore(scope);
           built.add(store);
-          return WebworkAnnotationStoreResult(store);
+          return TomAnnotationStoreResult(store);
         },
       );
 
@@ -61,16 +62,24 @@ void main() {
   group('the words', () {
     test('WONEPRPD161-U1: each limit is said as the wait it is, and anything '
         'else is still undelivered [1001]', () {
-      expect(webworkAnnotationIndicatorText(count: 2, pause: null), (
-        label: '2 undelivered',
-        tooltip:
-            'Annotation changes are saved locally and have not reached '
-            'the backend yet. Select to try again.',
-        waiting: false,
-        canRetry: true,
-      ));
+      expect(
+        tomAnnotationIndicatorText(
+          webworkAnnotationUiTexts(),
+          count: 2,
+          pause: null,
+        ),
+        (
+          label: '2 undelivered',
+          tooltip:
+              'Annotation changes are saved locally and have not reached '
+              'the backend yet. Select to try again.',
+          waiting: false,
+          canRetry: true,
+        ),
+      );
 
-      final blocked = webworkAnnotationIndicatorText(
+      final blocked = tomAnnotationIndicatorText(
+        webworkAnnotationUiTexts(),
         count: 2,
         pause: TomAnnotationPause(
           kind: TomRateLimitKind.blocked,
@@ -91,12 +100,10 @@ void main() {
       );
       expect(blocked.tooltip, isNot(contains('Select')));
 
-      final quota = webworkAnnotationIndicatorText(
+      final quota = tomAnnotationIndicatorText(
+        webworkAnnotationUiTexts(),
         count: 1,
-        pause: TomAnnotationPause(
-          kind: TomRateLimitKind.quota,
-          until: _until,
-        ),
+        pause: TomAnnotationPause(kind: TomRateLimitKind.quota, until: _until),
       );
       expect(
         quota.label,
@@ -105,7 +112,8 @@ void main() {
       );
       expect(quota.canRetry, isFalse);
 
-      final throttle = webworkAnnotationIndicatorText(
+      final throttle = tomAnnotationIndicatorText(
+        webworkAnnotationUiTexts(),
         count: 1,
         pause: TomAnnotationPause(
           kind: TomRateLimitKind.throttle,
@@ -176,7 +184,9 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: WebworkAnnotationIndicator(controller: controller),
+              body: webworkAnnotationUiScope().runInScope(
+                () => TomAnnotationIndicator(controller: controller),
+              ),
             ),
           ),
         );
@@ -196,7 +206,7 @@ void main() {
         expect(
           tester
               .widget<InkWell>(
-                find.byKey(const Key('webwork-annotation-indicator')),
+                find.byKey(const Key('tom-annotation-indicator')),
               )
               .onTap,
           isNull,

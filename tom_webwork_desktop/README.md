@@ -75,7 +75,7 @@ implementation.
   group's write to carry it.
 - **`webworkAnnotationStores`**, **`webworkCollaborationConverter`**,
   **`webworkCollaborationSyncUnits`** — the D11 collaboration builders both
-  desktop hosts hand their `WebworkAnnotationController`: the store factory
+  desktop hosts hand their `TomAnnotationController`: the store factory
   (the sidecar in either §4.2 form over the backend that can reach the
   folder, GitHub Issues for a `github:` folder with a token, a refusal —
   `TomAnnotationBackendUnavailable` — rather than a silent fallback when

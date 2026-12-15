@@ -93,7 +93,7 @@ storage or secret store.
 A Forge session is one workspace, so the module builds on `activate` what the
 standalone root builds once per process: the session's document store
 (both wave-1 storage tiers, the bundle and KDBX codecs), its D28 §9 sync loop
-over the D3 §4 commit journal, and **one `WebworkAnnotationController`** — a
+over the D3 §4 commit journal, and **one `TomAnnotationController`** — a
 folder-scoped store per folder, shared by every document Forge has open in it.
 The stores are built by the D11 factory `tom_webwork_desktop` supplies to both
 desktop hosts (`webworkAnnotationStores`): the sidecar in either §4.2 form,

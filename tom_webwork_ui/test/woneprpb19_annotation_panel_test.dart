@@ -22,6 +22,7 @@ library;
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/rendered_text.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
@@ -60,33 +61,36 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 }
 
 WebworkDocument _doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-      children: [
-        const WebworkChild(ref: WebworkRef(sectionId: idText)),
-        const WebworkChild(ref: WebworkRef(sectionId: idPassword)),
-      ],
-    ),
-    WebworkSection(
-      id: idText,
-      headline: 'Chapter 1',
-      type: WebworkSectionType.text,
-    ),
-    WebworkSection(
-      id: idPassword,
-      headline: 'Router login',
-      type: WebworkSectionType.password,
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+        children: [
+          const WebworkChild(ref: WebworkRef(sectionId: idText)),
+          const WebworkChild(ref: WebworkRef(sectionId: idPassword)),
+        ],
+      ),
+      WebworkSection(
+        id: idText,
+        headline: 'Chapter 1',
+        type: WebworkSectionType.text,
+      ),
+      WebworkSection(
+        id: idPassword,
+        headline: 'Router login',
+        type: WebworkSectionType.password,
+      ),
+    ],
+  );
   return d;
 }
 
 /// A stand-in for the D8 §4 row editor `tom_webwork_todos` registers: a title
 /// field and a done checkbox over the same value-in / value-out contract.
-Widget _stubTodoRow(BuildContext context, WebworkAnnotationTodoContext data) {
+Widget _stubTodoRow(BuildContext context, TomAnnotationTodoContext data) {
   final todo = data.todo;
   return Row(
     children: [
@@ -95,10 +99,12 @@ Widget _stubTodoRow(BuildContext context, WebworkAnnotationTodoContext data) {
         value: todo.isDone,
         onChanged: data.readOnly
             ? null
-            : (_) => data.onChanged(todo.copy()
-              ..status = todo.isDone
-                  ? TomTodoStatus.notStarted
-                  : TomTodoStatus.completed),
+            : (_) => data.onChanged(
+                todo.copy()
+                  ..status = todo.isDone
+                      ? TomTodoStatus.notStarted
+                      : TomTodoStatus.completed,
+              ),
       ),
       Expanded(
         child: TextFormField(
@@ -122,9 +128,10 @@ Widget _stubTodoRow(BuildContext context, WebworkAnnotationTodoContext data) {
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
   );
-  final controller = WebworkAnnotationController(
+  final controller = TomAnnotationController(
+    scopeFor: webworkAnnotationScopeFor,
     settings: TomCollaborationSettings(),
-    createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
+    createStore: (scope, backend, form) => TomAnnotationStoreResult(store),
   );
   final app = WebworkAppState(
     workspace: WebworkWorkspaceController(),
@@ -145,21 +152,21 @@ Widget _stubTodoRow(BuildContext context, WebworkAnnotationTodoContext data) {
 }
 
 Widget _host(WebworkAppState state, {String sectionId = idText}) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: Scaffold(
-          body: SafeArea(
-            child: SizedBox(
-              width: 360,
-              child: WebworkSectionAnnotationPanel(
-                documentLocator: locator,
-                sectionId: sectionId,
-              ),
-            ),
+  home: WebworkAppScope(
+    state: state,
+    child: Scaffold(
+      body: SafeArea(
+        child: SizedBox(
+          width: 360,
+          child: WebworkSectionAnnotationPanel(
+            documentLocator: locator,
+            sectionId: sectionId,
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 Future<void> _open(
   WidgetTester tester,
@@ -171,8 +178,8 @@ Future<void> _open(
 }
 
 Future<void> _writeComment(WidgetTester tester, String body) async {
-  await tester.enterText(find.byKey(const Key('webwork-comment-draft')), body);
-  await tester.tap(find.byKey(const Key('webwork-comment-submit')));
+  await tester.enterText(find.byKey(const Key('tom-comment-draft')), body);
+  await tester.tap(find.byKey(const Key('tom-comment-submit')));
   await tester.pumpAndSettle();
 }
 
@@ -182,24 +189,23 @@ TomComment _comment(
   String? replyTo,
   bool resolved = false,
   String? blockId,
-}) =>
-    TomComment(
-      id: id,
-      created: DateTime.utc(2026, 1, 1),
-      author: 'alexis',
-      body: body,
-      replyTo: replyTo,
-      resolved: resolved,
-      blockId: blockId,
-    );
+}) => TomComment(
+  id: id,
+  created: DateTime.utc(2026, 1, 1),
+  author: 'alexis',
+  body: body,
+  replyTo: replyTo,
+  resolved: resolved,
+  blockId: blockId,
+);
 
 TomAnnotatedTodo _todo(String id, String title) => TomAnnotatedTodo(
-      todo: TomItem(id: id, headline: title),
-      envelope: TomAnnotationEnvelope(
-        created: DateTime.utc(2026, 1, 1),
-        author: 'alexis',
-      ),
-    );
+  todo: TomItem(id: id, headline: title),
+  envelope: TomAnnotationEnvelope(
+    created: DateTime.utc(2026, 1, 1),
+    author: 'alexis',
+  ),
+);
 
 void main() {
   group('comments (§1.2)', () {
@@ -207,7 +213,7 @@ void main() {
       final h = _harness();
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
       await tester.pumpAndSettle();
       await _writeComment(tester, 'needs a citation');
 
@@ -223,14 +229,18 @@ void main() {
       await h.store.addComment(idText, _comment('c1', body: 'origianl'));
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-comment-edit-c1')));
+      await tester.tap(find.byKey(const Key('tom-comment-edit-c1')));
       await tester.pumpAndSettle();
       await _writeComment(tester, 'original');
 
       final comment = h.store.annotationsFor(idText).comments.single;
       expect(comment.body, 'original');
       expect(comment.id, 'c1', reason: 'an edit keeps the identity');
-      expect(comment.updated, isNotNull, reason: '§1.2: an edit stamps updated');
+      expect(
+        comment.updated,
+        isNotNull,
+        reason: '§1.2: an edit stamps updated',
+      );
       h.app.dispose();
     });
 
@@ -239,20 +249,21 @@ void main() {
       await h.store.addComment(idText, _comment('c1'));
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-comment-delete-c1')));
+      await tester.tap(find.byKey(const Key('tom-comment-delete-c1')));
       await tester.pumpAndSettle();
 
       expect(h.store.annotationsFor(idText).comments, isEmpty);
       h.app.dispose();
     });
 
-    testWidgets('resolving collapses the comment — it is never deleted',
-        (tester) async {
+    testWidgets('resolving collapses the comment — it is never deleted', (
+      tester,
+    ) async {
       final h = _harness();
       await h.store.addComment(idText, _comment('c1', body: 'is this right?'));
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-comment-resolve-c1')));
+      await tester.tap(find.byKey(const Key('tom-comment-resolve-c1')));
       await tester.pumpAndSettle();
 
       // Still stored, and flagged — resolution is a state, not a removal.
@@ -260,50 +271,61 @@ void main() {
       // Collapsed in the panel: the body is hidden behind a resolved group,
       // but the comment is still represented.
       expect(find.text('is this right?'), findsNothing);
-      expect(find.byKey(const Key('webwork-resolved-comments')), findsOneWidget);
+      expect(find.byKey(const Key('tom-resolved-comments')), findsOneWidget);
 
       // Expanding brings it back — "collapsed" has to be reversible or it is
       // indistinguishable from a deletion the user cannot undo.
-      await tester.tap(find.byKey(const Key('webwork-resolved-comments')));
+      await tester.tap(find.byKey(const Key('tom-resolved-comments')));
       await tester.pumpAndSettle();
       expect(find.text('is this right?'), findsOneWidget);
       h.app.dispose();
     });
 
-    testWidgets('a reply is rendered under its parent, one level deep',
-        (tester) async {
+    testWidgets('a reply is rendered under its parent, one level deep', (
+      tester,
+    ) async {
       final h = _harness();
       await h.store.addComment(idText, _comment('c1', body: 'parent'));
-      await h.store
-          .addComment(idText, _comment('c2', body: 'child', replyTo: 'c1'));
+      await h.store.addComment(
+        idText,
+        _comment('c2', body: 'child', replyTo: 'c1'),
+      );
       await _open(tester, h.app);
 
-      expect(find.byKey(const Key('webwork-comment-c1')), findsOneWidget);
-      expect(find.byKey(const Key('webwork-comment-reply-c2')), findsOneWidget);
+      expect(find.byKey(const Key('tom-comment-c1')), findsOneWidget);
+      expect(find.byKey(const Key('tom-comment-reply-c2')), findsOneWidget);
 
       // A reply to a reply is flattened onto the same one level (§1.2: the
       // thread is flat, one level) — under the *root* of the thread.
       await h.store.addComment(
-          idText, _comment('c3', body: 'grandchild', replyTo: 'c2'));
+        idText,
+        _comment('c3', body: 'grandchild', replyTo: 'c2'),
+      );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-comment-reply-c3')), findsOneWidget);
+      expect(find.byKey(const Key('tom-comment-reply-c3')), findsOneWidget);
       h.app.dispose();
     });
 
-    testWidgets('a reply whose parent is gone degrades to top level',
-        (tester) async {
+    testWidgets('a reply whose parent is gone degrades to top level', (
+      tester,
+    ) async {
       final h = _harness();
-      await h.store
-          .addComment(idText, _comment('c2', body: 'orphan', replyTo: 'gone'));
+      await h.store.addComment(
+        idText,
+        _comment('c2', body: 'orphan', replyTo: 'gone'),
+      );
       await _open(tester, h.app);
 
       // Rendered as a root comment, not dropped: §7.2 and D2 §4.2 both forbid
       // deleting on an anchor that no longer resolves.
-      expect(find.byKey(const Key('webwork-comment-c2')), findsOneWidget);
+      expect(find.byKey(const Key('tom-comment-c2')), findsOneWidget);
       expect(find.text('orphan'), findsOneWidget);
       expect(h.store.annotationsFor(idText).comments, hasLength(1));
-      expect(h.store.annotationsFor(idText).comments.single.replyTo, 'gone',
-          reason: 'the panel degrades the rendering, never the stored value');
+      expect(
+        h.store.annotationsFor(idText).comments.single.replyTo,
+        'gone',
+        reason: 'the panel degrades the rendering, never the stored value',
+      );
       h.app.dispose();
     });
 
@@ -312,12 +334,14 @@ void main() {
       await h.store.addComment(idText, _comment('c1', body: 'parent'));
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-comment-reply-to-c1')));
+      await tester.tap(find.byKey(const Key('tom-comment-reply-to-c1')));
       await tester.pumpAndSettle();
       await _writeComment(tester, 'answered');
 
-      final replies =
-          h.store.annotationsFor(idText).comments.where((c) => c.replyTo != null);
+      final replies = h.store
+          .annotationsFor(idText)
+          .comments
+          .where((c) => c.replyTo != null);
       expect(replies, hasLength(1));
       expect(replies.single.replyTo, 'c1');
       expect(replies.single.body, 'answered');
@@ -326,17 +350,20 @@ void main() {
   });
 
   group('block anchoring (D2 §4.1)', () {
-    testWidgets('a comment anchors to the selected block when there is one',
-        (tester) async {
+    testWidgets('a comment anchors to the selected block when there is one', (
+      tester,
+    ) async {
       final h = _harness();
-      h.app.setBlockSelection(const WebworkBlockSelection(
-        documentLocator: locator,
-        sectionId: idText,
-        blockId: 'block-7',
-      ));
+      h.app.setBlockSelection(
+        const WebworkBlockSelection(
+          documentLocator: locator,
+          sectionId: idText,
+          blockId: 'block-7',
+        ),
+      );
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
       await tester.pumpAndSettle();
       await _writeComment(tester, 'on this block');
 
@@ -344,12 +371,13 @@ void main() {
       h.app.dispose();
     });
 
-    testWidgets('a comment anchors at section level with no selection',
-        (tester) async {
+    testWidgets('a comment anchors at section level with no selection', (
+      tester,
+    ) async {
       final h = _harness();
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
       await tester.pumpAndSettle();
       await _writeComment(tester, 'on the section');
 
@@ -357,17 +385,20 @@ void main() {
       h.app.dispose();
     });
 
-    testWidgets('a selection in another section does not leak into this one',
-        (tester) async {
+    testWidgets('a selection in another section does not leak into this one', (
+      tester,
+    ) async {
       final h = _harness();
-      h.app.setBlockSelection(const WebworkBlockSelection(
-        documentLocator: locator,
-        sectionId: idRoot,
-        blockId: 'block-9',
-      ));
+      h.app.setBlockSelection(
+        const WebworkBlockSelection(
+          documentLocator: locator,
+          sectionId: idRoot,
+          blockId: 'block-9',
+        ),
+      );
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
       await tester.pumpAndSettle();
       await _writeComment(tester, 'wrong section');
 
@@ -375,8 +406,9 @@ void main() {
       h.app.dispose();
     });
 
-    testWidgets('an orphaned block anchor renders degraded, not deleted',
-        (tester) async {
+    testWidgets('an orphaned block anchor renders degraded, not deleted', (
+      tester,
+    ) async {
       final h = _harness();
       await h.store.addComment(
         idText,
@@ -386,22 +418,24 @@ void main() {
       // every block anchor on it is orphaned.
       await _open(tester, h.app);
 
-      expect(
-          find.byKey(const Key('webwork-anchor-orphaned-c1')), findsOneWidget);
+      expect(find.byKey(const Key('tom-anchor-orphaned-c1')), findsOneWidget);
       expect(find.text('on a vanished block'), findsOneWidget);
-      expect(h.store.annotationsFor(idText).comments.single.blockId,
-          'block-gone');
+      expect(
+        h.store.annotationsFor(idText).comments.single.blockId,
+        'block-gone',
+      );
       h.app.dispose();
     });
   });
 
   group('todos (§1.3)', () {
-    testWidgets('an anchored todo can be added, edited and removed',
-        (tester) async {
+    testWidgets('an anchored todo can be added, edited and removed', (
+      tester,
+    ) async {
       final h = _harness();
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-todo')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-todo')));
       await tester.pumpAndSettle();
       expect(h.store.annotationsFor(idText).todos, hasLength(1));
 
@@ -412,17 +446,20 @@ void main() {
       );
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      expect(h.store.annotationsFor(idText).todos.single.todo.headline,
-          'chase the reviewer');
+      expect(
+        h.store.annotationsFor(idText).todos.single.todo.headline,
+        'chase the reviewer',
+      );
 
-      await tester.tap(find.byKey(Key('webwork-annotated-todo-delete-$id')));
+      await tester.tap(find.byKey(Key('tom-annotated-todo-delete-$id')));
       await tester.pumpAndSettle();
       expect(h.store.annotationsFor(idText).todos, isEmpty);
       h.app.dispose();
     });
 
-    testWidgets('completing an anchored todo writes through the store',
-        (tester) async {
+    testWidgets('completing an anchored todo writes through the store', (
+      tester,
+    ) async {
       final h = _harness();
       await h.store.addTodo(idText, _todo('t1', 'review §8'));
       await _open(tester, h.app);
@@ -430,16 +467,21 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-annotated-todo-done-t1')));
       await tester.pumpAndSettle();
 
-      expect(h.store.annotationsFor(idText).todos.single.todo.status,
-          TomTodoStatus.completed);
+      expect(
+        h.store.annotationsFor(idText).todos.single.todo.status,
+        TomTodoStatus.completed,
+      );
       // The envelope records the edit; the payload identity does not change.
-      expect(h.store.annotationsFor(idText).todos.single.envelope.updated,
-          isNotNull);
+      expect(
+        h.store.annotationsFor(idText).todos.single.envelope.updated,
+        isNotNull,
+      );
       h.app.dispose();
     });
 
-    testWidgets('with no registered editor the todo is still shown',
-        (tester) async {
+    testWidgets('with no registered editor the todo is still shown', (
+      tester,
+    ) async {
       // The real editor lives in `tom_webwork_todos`, which `tom_webwork_ui`
       // may not depend on (S26). A build that wired none must still show the
       // todo — silently hiding an annotation is the one thing §7.2 rules out.
@@ -448,18 +490,23 @@ void main() {
       await _open(tester, h.app);
 
       expect(find.text('review §8'), findsOneWidget);
-      final add = tester.widget<IconButton>(
-        find.byKey(const Key('webwork-annotation-add-todo')),
+      final add = innerWidget<IconButton>(
+        tester,
+        find.byKey(const Key('tom-annotation-add-todo')),
       );
-      expect(add.onPressed, isNull,
-          reason: 'nothing can edit the todo it would create');
+      expect(
+        add.onPressed,
+        isNull,
+        reason: 'nothing can edit the todo it would create',
+      );
       h.app.dispose();
     });
   });
 
   group('appointments (§1.4)', () {
-    testWidgets('the D9 editor is what opens — the panel builds no form',
-        (tester) async {
+    testWidgets('the D9 editor is what opens — the panel builds no form', (
+      tester,
+    ) async {
       final h = _harness();
       var asked = 0;
       h.app.annotationEditors.appointmentEditor = (context, initial) async {
@@ -468,14 +515,15 @@ void main() {
       };
       await _open(tester, h.app);
 
-      await tester
-          .tap(find.byKey(const Key('webwork-annotation-add-appointment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-appointment')));
       await tester.pumpAndSettle();
 
       expect(asked, 1);
       expect(h.store.annotationsFor(idText).appointments, hasLength(1));
       expect(
-          h.store.annotationsFor(idText).appointments.single.title, 'standup');
+        h.store.annotationsFor(idText).appointments.single.title,
+        'standup',
+      );
       h.app.dispose();
     });
 
@@ -491,16 +539,18 @@ void main() {
           end: start.add(const Duration(hours: 1)),
         ),
       );
-      h.app.annotationEditors.appointmentEditor =
-          (context, initial) async => initial..title = 'review (moved)';
+      h.app.annotationEditors.appointmentEditor = (context, initial) async =>
+          initial..title = 'review (moved)';
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-appointment-edit-a1')));
+      await tester.tap(find.byKey(const Key('tom-appointment-edit-a1')));
       await tester.pumpAndSettle();
-      expect(h.store.annotationsFor(idText).appointments.single.title,
-          'review (moved)');
+      expect(
+        h.store.annotationsFor(idText).appointments.single.title,
+        'review (moved)',
+      );
 
-      await tester.tap(find.byKey(const Key('webwork-appointment-delete-a1')));
+      await tester.tap(find.byKey(const Key('tom-appointment-delete-a1')));
       await tester.pumpAndSettle();
       expect(h.store.annotationsFor(idText).appointments, isEmpty);
       h.app.dispose();
@@ -508,23 +558,25 @@ void main() {
 
     testWidgets('a cancelled editor writes nothing', (tester) async {
       final h = _harness();
-      h.app.annotationEditors.appointmentEditor = (context, initial) async => null;
+      h.app.annotationEditors.appointmentEditor = (context, initial) async =>
+          null;
       await _open(tester, h.app);
 
-      await tester
-          .tap(find.byKey(const Key('webwork-annotation-add-appointment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-appointment')));
       await tester.pumpAndSettle();
 
       expect(h.store.annotationsFor(idText).appointments, isEmpty);
       h.app.dispose();
     });
 
-    testWidgets('with no registered editor the add button is disabled',
-        (tester) async {
+    testWidgets('with no registered editor the add button is disabled', (
+      tester,
+    ) async {
       final h = _harness();
       await _open(tester, h.app);
-      final button = tester.widget<IconButton>(
-        find.byKey(const Key('webwork-annotation-add-appointment')),
+      final button = innerWidget<IconButton>(
+        tester,
+        find.byKey(const Key('tom-annotation-add-appointment')),
       );
       expect(button.onPressed, isNull);
       h.app.dispose();
@@ -534,14 +586,16 @@ void main() {
   group('password sections (D10 §7, D11 §8)', () {
     testWidgets('a password section offers no block anchor', (tester) async {
       final h = _harness();
-      h.app.setBlockSelection(const WebworkBlockSelection(
-        documentLocator: locator,
-        sectionId: idPassword,
-        blockId: 'field-password',
-      ));
+      h.app.setBlockSelection(
+        const WebworkBlockSelection(
+          documentLocator: locator,
+          sectionId: idPassword,
+          blockId: 'field-password',
+        ),
+      );
       await _open(tester, h.app, sectionId: idPassword);
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
       await tester.pumpAndSettle();
       await _writeComment(tester, 'rotate this');
 
@@ -553,8 +607,9 @@ void main() {
       h.app.dispose();
     });
 
-    testWidgets('a password section never offers field contents for quoting',
-        (tester) async {
+    testWidgets('a password section never offers field contents for quoting', (
+      tester,
+    ) async {
       final h = _harness();
       final document = h.app.workspace.documents[locator]!;
       // Through the D2 §2.3 API rather than into the body map — a section's
@@ -567,30 +622,33 @@ void main() {
       });
       await _open(tester, h.app, sectionId: idPassword);
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('webwork-annotation-quote')), findsNothing);
+      expect(find.byKey(const Key('tom-annotation-quote')), findsNothing);
       expect(find.textContaining('hunter2'), findsNothing);
       expect(find.textContaining('admin'), findsNothing);
       h.app.dispose();
     });
 
-    testWidgets('a text section does offer the quote affordance',
-        (tester) async {
+    testWidgets('a text section does offer the quote affordance', (
+      tester,
+    ) async {
       // The password restriction has to be a *restriction*, not the absence of
       // a feature — otherwise the test above passes forever by accident.
       final h = _harness();
-      h.app.setBlockSelection(const WebworkBlockSelection(
-        documentLocator: locator,
-        sectionId: idText,
-        blockId: 'block-7',
-      ));
+      h.app.setBlockSelection(
+        const WebworkBlockSelection(
+          documentLocator: locator,
+          sectionId: idText,
+          blockId: 'block-7',
+        ),
+      );
       await _open(tester, h.app);
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-annotation-quote')), findsOneWidget);
+      expect(find.byKey(const Key('tom-annotation-quote')), findsOneWidget);
       h.app.dispose();
     });
   });
@@ -614,10 +672,7 @@ void main() {
       );
       await _open(tester, app);
 
-      expect(
-        find.byKey(const Key('webwork-annotation-add-comment')),
-        findsNothing,
-      );
+      expect(find.byKey(const Key('tom-annotation-add-comment')), findsNothing);
       app.dispose();
     });
 
@@ -628,7 +683,7 @@ void main() {
       await _open(tester, h.app);
       final before = h.store.persists;
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
       await tester.pumpAndSettle();
       await _writeComment(tester, 'x');
 
@@ -647,17 +702,20 @@ void main() {
       tester.view.physicalSize = const Size(1600, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        home: WebworkAppScope(
-          state: app,
-          child: const Scaffold(body: SafeArea(child: WebworkShell())),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: WebworkAppScope(
+            state: app,
+            child: const Scaffold(body: SafeArea(child: WebworkShell())),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
     }
 
-    testWidgets('the collaboration area annotates the active section',
-        (tester) async {
+    testWidgets('the collaboration area annotates the active section', (
+      tester,
+    ) async {
       final h = _harness();
       h.app.workspace.openSection(locator: locator, sectionId: idText);
       h.app.workspace.setActivityArea(WebworkActivityArea.collaboration);
@@ -680,12 +738,14 @@ void main() {
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        home: WebworkAppScope(
-          state: h.app,
-          child: const Scaffold(body: SafeArea(child: WebworkShell())),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: WebworkAppScope(
+            state: h.app,
+            child: const Scaffold(body: SafeArea(child: WebworkShell())),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.menu));
@@ -697,8 +757,9 @@ void main() {
       h.app.dispose();
     });
 
-    testWidgets('with no section open only the folder index is shown',
-        (tester) async {
+    testWidgets('with no section open only the folder index is shown', (
+      tester,
+    ) async {
       final h = _harness(openDocument: false);
       h.app.workspace.setActivityArea(WebworkActivityArea.collaboration);
       await pumpShell(tester, h.app);

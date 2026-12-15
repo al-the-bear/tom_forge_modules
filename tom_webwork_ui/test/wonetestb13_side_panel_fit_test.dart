@@ -16,6 +16,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/rendered_text.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
@@ -43,50 +44,49 @@ final class _MemoryStore extends TomAnnotationStoreBase {
   Future<void> retireSource() async {}
 }
 
-WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
-      WebworkSection(
-        id: idRoot,
-        headline: 'Handbook',
-        type: WebworkSectionType.container,
-        children: const [
-          WebworkChild(ref: WebworkRef(sectionId: idText)),
-          WebworkChild(ref: WebworkRef(sectionId: idTodos)),
+WebworkDocument _doc() => WebworkDocument.of(
+  rootId: idRoot,
+  sections: [
+    WebworkSection(
+      id: idRoot,
+      headline: 'Handbook',
+      type: WebworkSectionType.container,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: idText)),
+        WebworkChild(ref: WebworkRef(sectionId: idTodos)),
+      ],
+    ),
+    WebworkSection(
+      id: idText,
+      headline: 'Quarterly plan',
+      type: WebworkSectionType.text,
+      content: const {
+        'blocks': [
+          {
+            'id': 'blk-a',
+            'type': 'paragraph',
+            'data': {
+              'delta': [
+                {'insert': 'The first paragraph of the quarterly plan'},
+              ],
+            },
+          },
         ],
-      ),
-      WebworkSection(
-        id: idText,
-        headline: 'Quarterly plan',
-        type: WebworkSectionType.text,
-        content: const {
-          'blocks': [
-            {
-              'id': 'blk-a',
-              'type': 'paragraph',
-              'data': {
-                'delta': [
-                  {'insert': 'The first paragraph of the quarterly plan'},
-                ],
-              },
-            },
-          ],
-        },
-      ),
-      WebworkSection(
-        id: idTodos,
-        headline: 'Launch tasks',
-        type: WebworkSectionType.todo,
-        content: const {
-          'items': [
-            {'id': 't-1', 'title': 'Draft the budget'},
-            {
-              'id': 't-2',
-              'title': 'Pick a name',
-              'status': 'decision-needed',
-            },
-          ],
-        },
-      ),
-    ]);
+      },
+    ),
+    WebworkSection(
+      id: idTodos,
+      headline: 'Launch tasks',
+      type: WebworkSectionType.todo,
+      content: const {
+        'items': [
+          {'id': 't-1', 'title': 'Draft the budget'},
+          {'id': 't-2', 'title': 'Pick a name', 'status': 'decision-needed'},
+        ],
+      },
+    ),
+  ],
+);
 
 WebworkAppState _app() {
   final store = _MemoryStore(webworkAnnotationScopeFor(locator));
@@ -101,9 +101,10 @@ WebworkAppState _app() {
       backends: const [TomLocalFileSystemStorage()],
     ),
     keys: keys,
-    annotations: WebworkAnnotationController(
+    annotations: TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
-      createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
+      createStore: (scope, backend, form) => TomAnnotationStoreResult(store),
     ),
   );
   app.annotationEditors.todoBuilder = (context, data) =>
@@ -139,7 +140,9 @@ Future<void> _pump(
 /// Every [Text] under [finder] is laid out on one line.
 void _expectOneLine(WidgetTester tester, Finder finder) {
   final texts = tester
-      .widgetList<Text>(find.descendant(of: finder, matching: find.byType(Text)))
+      .widgetList<Text>(
+        find.descendant(of: finder, matching: find.byType(Text)),
+      )
       .toList();
   expect(texts, isNotEmpty, reason: '$finder draws no text');
   for (final text in texts) {
@@ -154,11 +157,13 @@ void main() {
       'its anchor on a line of its own, neither cut [1013]', (tester) async {
     final app = _app();
     addTearDown(app.dispose);
-    app.setBlockSelection(const WebworkBlockSelection(
-      documentLocator: locator,
-      sectionId: idText,
-      blockId: 'blk-a',
-    ));
+    app.setBlockSelection(
+      const WebworkBlockSelection(
+        documentLocator: locator,
+        sectionId: idText,
+        blockId: 'blk-a',
+      ),
+    );
     await _pump(
       tester,
       app,
@@ -169,15 +174,19 @@ void main() {
       ),
     );
 
-    final title = find.byKey(const Key('webwork-annotation-title'));
-    expect(tester.widget<Text>(title).data, 'Quarterly plan');
-    final anchor = find.byKey(const Key('webwork-annotation-anchor'));
-    expect(tester.widget<Text>(anchor).data,
-        'Anchors on “The first paragraph of the quarterly plan”');
+    final title = find.byKey(const Key('tom-annotation-title'));
+    expect(renderedText(tester, title), 'Quarterly plan');
+    final anchor = find.byKey(const Key('tom-annotation-anchor'));
+    expect(
+      renderedText(tester, anchor),
+      'Anchors on “The first paragraph of the quarterly plan”',
+    );
     // The anchor line is below the title and its actions, not beside them.
-    final add = find.byKey(const Key('webwork-annotation-add-comment'));
-    expect(tester.getTopLeft(anchor).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(add).dy - 1));
+    final add = find.byKey(const Key('tom-annotation-add-comment'));
+    expect(
+      tester.getTopLeft(anchor).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(add).dy - 1),
+    );
   });
 
   testWidgets('B13-2: a section with no headline is titled as untitled '
@@ -195,9 +204,8 @@ void main() {
       ),
     );
     expect(
-      tester.widget<Text>(find.byKey(const Key('webwork-annotation-title')))
-          .data,
-      'Untitled section',
+      renderedText(tester, find.byKey(const Key('tom-annotation-title'))),
+      'Untitled',
     );
   });
 
@@ -214,8 +222,10 @@ void main() {
       'webwork-boards-priority',
       'webwork-boards-due',
     ]) {
-      expect(find.descendant(of: filters, matching: find.byKey(Key(key))),
-          findsOneWidget);
+      expect(
+        find.descendant(of: filters, matching: find.byKey(Key(key))),
+        findsOneWidget,
+      );
       _expectOneLine(tester, find.byKey(Key(key)));
     }
     _expectOneLine(tester, find.byKey(const Key('webwork-boards-category')));

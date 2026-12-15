@@ -43,8 +43,8 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   @override
   final WebworkContentViewRegistry registry = WebworkContentViewRegistry();
   @override
-  final WebworkAnnotationEditorRegistry annotationEditors =
-      WebworkAnnotationEditorRegistry();
+  final TomAnnotationEditorRegistry annotationEditors =
+      TomAnnotationEditorRegistry();
   @override
   final WebworkRichTextFocus richText = WebworkRichTextFocus();
   @override

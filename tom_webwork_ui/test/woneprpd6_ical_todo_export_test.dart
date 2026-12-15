@@ -139,10 +139,11 @@ Future<({WebworkAppState app, _Actions actions})> open(
     ),
     keys: keys,
     actions: actions,
-    annotations: WebworkAnnotationController(
+    annotations: TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) =>
-          WebworkAnnotationStoreResult(_MemoryStore(scope)),
+          TomAnnotationStoreResult(_MemoryStore(scope)),
     ),
   );
   addTearDown(app.dispose);

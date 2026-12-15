@@ -128,7 +128,7 @@ class IssueStore extends TomAnnotationStoreBase {
   Future<void> loadAll() async {}
 }
 
-class WebworkBackendMigration {
+class TomBackendMigration {
   Future<void> retireSource() async {}
 }
 ''',

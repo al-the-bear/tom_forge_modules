@@ -26,14 +26,15 @@ typedef Asked = ({
 void main() {
   late List<Asked> asked;
 
-  WebworkAnnotationController controllerWith(
+  TomAnnotationController controllerWith(
     TomCollaborationSettings settings,
   ) {
-    final controller = WebworkAnnotationController(
+    final controller = TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: settings,
       createStore: (scope, backend, form) {
         asked.add((folder: scope.folder, backend: backend, form: form));
-        return WebworkAnnotationStoreResult(
+        return TomAnnotationStoreResult(
           TomSidecarAnnotationStore(
             scope: scope,
             medium: TomMemoryBundleMedium(),

@@ -13,6 +13,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
+import 'package:tom_annotations_ui/tom_annotations_ui.dart' show TomAnnotationSyncLoop;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// One sync unit's conflicts, with the locator that identifies them.
@@ -363,7 +364,8 @@ class WebworkAggregateSyncStatus {
 /// is a real configuration, not a degenerate one: a bundle on the local
 /// filesystem has no remote to converge with, and the shell must not show a
 /// sync indicator that can never move.
-class WebworkSyncController extends ChangeNotifier {
+class WebworkSyncController extends ChangeNotifier
+    implements TomAnnotationSyncLoop {
   final TomSyncScheduler? scheduler;
 
   /// Where a commit the transport refused is recorded (D3 §4).
@@ -523,6 +525,7 @@ class WebworkSyncController extends ChangeNotifier {
   /// adopted. It was constructed speculatively by the caller and never
   /// subscribed to anything the tracked one is not; leaking its edit stream
   /// would leave a controller listening to a store nobody syncs.
+  @override
   TomSyncEngine? trackUnit(TomSyncUnit unit) {
     final source = scheduler;
     if (_disposed || source == null) {
@@ -548,6 +551,7 @@ class WebworkSyncController extends ChangeNotifier {
 
   /// Puts work that waits for a transport on the loop (D28 §9), and says
   /// whether there is a loop to put it on.
+  @override
   bool trackRetry(TomSyncRetry member) {
     final source = scheduler;
     if (_disposed || source == null) return false;
@@ -556,9 +560,11 @@ class WebworkSyncController extends ChangeNotifier {
   }
 
   /// Takes the member registered under [key] off the loop.
+  @override
   void untrackRetry(String key) => scheduler?.removeRetry(key);
 
   /// A member's wait has changed; the timer re-reads it.
+  @override
   void retriesChanged() => scheduler?.retriesChanged();
 
   /// Takes a closed document off the loop and drops its status.
@@ -570,6 +576,7 @@ class WebworkSyncController extends ChangeNotifier {
   /// no document open for the view to write a resolution into. It also made
   /// reopening a document a no-op for the queue, since the flag it was supposed
   /// to raise was still standing from last time.
+  @override
   Future<void> untrack(String locator) async {
     if (_disposed) return;
     final source = scheduler;

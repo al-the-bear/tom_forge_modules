@@ -61,12 +61,12 @@ class _Folder {
 
   TomCollaborationForm form;
 
-  WebworkAnnotationStoreResult store(
+  TomAnnotationStoreResult store(
     TomAnnotationScope scope,
     TomAnnotationBackend backend,
     TomCollaborationForm? configured,
   ) =>
-      WebworkAnnotationStoreResult(
+      TomAnnotationStoreResult(
         _Store(scope),
         container: TomCollaborationChoice(
           form: form,
@@ -98,20 +98,21 @@ class _Persisted {
   }
 }
 
-WebworkAnnotationController _controller(
+TomAnnotationController _controller(
   _Folder folder, {
   bool withConverter = true,
   _Persisted? persist,
   TomCollaborationSettings? settings,
 }) =>
-    WebworkAnnotationController(
+    TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: settings ?? TomCollaborationSettings(),
       createStore: folder.store,
       convertContainer: withConverter ? folder.convert : null,
       persistSettings: persist?.call,
     );
 
-WebworkAppState _appState(WebworkAnnotationController controller) {
+WebworkAppState _appState(TomAnnotationController controller) {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     collaborationProvider: TomKdbxKeyProvider(),
@@ -154,7 +155,8 @@ Future<void> _choose(
   await tester.tap(find.byKey(Key('webwork-settings-form-$location')));
   await tester.pumpAndSettle();
   final label =
-      form == null ? 'No preference' : webworkCollaborationFormLabel(form);
+      form == null ? 'No preference' : tomCollaborationFormLabel(
+          webworkAnnotationUiTexts(), form, webworkCollaborationNames);
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
 }
@@ -311,8 +313,8 @@ void main() {
           .tap(find.byKey(const Key('webwork-settings-convert-$_folder')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(WebworkBackendMigrationPanel), findsOneWidget);
-      expect(find.byKey(const Key('webwork-convert-run')), findsOneWidget);
+      expect(find.byType(TomBackendMigrationPanel), findsOneWidget);
+      expect(find.byKey(const Key('tom-convert-run')), findsOneWidget);
     });
   });
 
@@ -330,7 +332,7 @@ void main() {
       await tester
           .tap(find.byKey(const Key('webwork-settings-backend-$_folder')));
       await tester.pumpAndSettle();
-      expect(find.byType(WebworkBackendMigrationPanel), findsOneWidget);
+      expect(find.byType(TomBackendMigrationPanel), findsOneWidget);
     });
 
     testWidgets(

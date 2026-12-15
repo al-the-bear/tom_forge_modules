@@ -1,7 +1,7 @@
 /// The D11 §8 annotation panel's todo slot (D8 §1.3).
 ///
 /// The panel cannot name this package (seam S26), so `tom_webwork_ui` declares
-/// [WebworkAnnotationTodoBuilder] and this widget satisfies it with
+/// [TomAnnotationTodoBuilder] and this widget satisfies it with
 /// `tom_todo_ui`'s [TomTodoCopyRow]. An annotated todo lives in an envelope in
 /// the collaboration container and has to be handed back for
 /// `TomAnnotationStore.updateTodo` to write, so the row **reports a
@@ -12,6 +12,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart' show WebworkSection;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
 
@@ -22,14 +23,17 @@ class WebworkAnnotationTodoRow extends StatelessWidget {
   const WebworkAnnotationTodoRow({super.key, required this.data});
 
   /// The slot contract declared by the shell.
-  final WebworkAnnotationTodoContext data;
+  final TomAnnotationTodoContext data;
 
   @override
   Widget build(BuildContext context) => TomTodoCopyRow(
     item: data.todo,
     readOnly: data.readOnly,
     author: data.author,
-    candidates: () => webworkTodoCandidates(data.section?.document),
+    candidates: () => webworkTodoCandidates(switch (data.subject) {
+      final WebworkSection section => section.document,
+      _ => null,
+    }),
     onChanged: data.onChanged,
   );
 }

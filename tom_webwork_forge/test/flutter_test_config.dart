@@ -65,7 +65,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
                 _moduleTexts('tom_sheet_ui'),
                 _merged(
                   _moduleTexts('tom_webwork_spreadsheets'),
-                  _moduleTexts('tom_storage_ui'),
+                  _merged(
+                    _moduleTexts('tom_storage_ui'),
+                    _moduleTexts('tom_annotations_ui'),
+                  ),
                 ),
               ),
             ),

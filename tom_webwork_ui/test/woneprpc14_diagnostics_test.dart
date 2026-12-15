@@ -57,10 +57,11 @@ void main() {
   group('woneprpc14 a finding is shown once and recorded once', () {
     test('WONEPRPC14-6: it reaches BOTH destinations, and the record outlives '
         'the display [0918]', () async {
-      final controller = WebworkAnnotationController(
+      final controller = TomAnnotationController(
+        scopeFor: webworkAnnotationScopeFor,
         settings: TomCollaborationSettings(),
         diagnostics: sink,
-        createStore: (scope, backend, form) => WebworkAnnotationStoreResult(
+        createStore: (scope, backend, form) => TomAnnotationStoreResult(
           _Store(scope),
           warnings: [_finding()],
         ),
@@ -85,9 +86,10 @@ void main() {
         () async {
       // The null object earning its place: forgetting to bind a sink must lose
       // records and never change what the program does.
-      final controller = WebworkAnnotationController(
+      final controller = TomAnnotationController(
+        scopeFor: webworkAnnotationScopeFor,
         settings: TomCollaborationSettings(),
-        createStore: (scope, backend, form) => WebworkAnnotationStoreResult(
+        createStore: (scope, backend, form) => TomAnnotationStoreResult(
           _Store(scope),
           warnings: [_finding()],
         ),
@@ -99,7 +101,8 @@ void main() {
 
     test('WONEPRPC14-8: an unopenable folder is logged as an error, with a '
         'locator and no content [0918]', () async {
-      final controller = WebworkAnnotationController(
+      final controller = TomAnnotationController(
+        scopeFor: webworkAnnotationScopeFor,
         settings: TomCollaborationSettings(),
         diagnostics: sink,
         createStore: (scope, backend, form) => throw
@@ -135,10 +138,11 @@ void main() {
 
     test('WONEPRPC14-9: a migration logs its target\'s findings without '
         'showing them [0918]', () async {
-      final controller = WebworkAnnotationController(
+      final controller = TomAnnotationController(
+        scopeFor: webworkAnnotationScopeFor,
         settings: TomCollaborationSettings(),
         diagnostics: sink,
-        createStore: (scope, backend, form) => WebworkAnnotationStoreResult(
+        createStore: (scope, backend, form) => TomAnnotationStoreResult(
           _Store(scope),
           // On the target only: a `github:` folder resolves to the Issues
           // backend by default, so the sidecar is the destination here.

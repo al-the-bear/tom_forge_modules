@@ -153,10 +153,11 @@ WebworkDocument _documentB() => WebworkDocument.of(rootId: idRootB, sections: [
     keys: keys,
     annotations: !annotations
         ? null
-        : WebworkAnnotationController(
+        : TomAnnotationController(
+            scopeFor: webworkAnnotationScopeFor,
             settings: TomCollaborationSettings(),
             createStore: (scope, backend, form) =>
-                WebworkAnnotationStoreResult(store ??= _MemoryStore(scope)),
+                TomAnnotationStoreResult(store ??= _MemoryStore(scope)),
           ),
   );
   return (app: app, store: store);

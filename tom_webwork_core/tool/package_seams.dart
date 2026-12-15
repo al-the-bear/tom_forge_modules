@@ -1964,7 +1964,7 @@ List<SeamViolation> auditFramingVocabulary(String webworkRoot) {
 /// D11 §5's promise is that a folder pinned to a backend is **never** silently
 /// served by the other one, and §4.2's is that a folder's container form is
 /// discovered once, from the folder. Both hold only while exactly one place
-/// decides — `WebworkAnnotationController` takes a factory and the composition
+/// decides — `TomAnnotationController` takes a factory and the composition
 /// root supplies it, so selection happens once and refusal is reportable.
 /// A shell or a content-type package that constructed a store itself would be
 /// a second decision, and the shape it would take is the specific thing §5
@@ -4440,7 +4440,7 @@ List<SeamViolation> auditAnnotationAuthoringPath(String webworkRoot) {
 ///
 /// Brace-counted rather than guessed from indentation, because the question is
 /// "is this declaration part of a store" and a file holds several classes.
-/// `WebworkBackendMigration` has a `retireSource()` of its own — a legitimate
+/// `TomBackendMigration` has a `retireSource()` of its own — a legitimate
 /// public method on a different type that happens to share the name — and a
 /// file-level match reports it, which is a seam crying wolf about correct code.
 Set<int> _storeBodyLines(List<String> lines) {

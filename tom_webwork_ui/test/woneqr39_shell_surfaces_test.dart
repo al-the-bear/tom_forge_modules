@@ -69,7 +69,7 @@ WebworkDocument _document() => WebworkDocument.of(
   ],
 );
 
-WebworkAppState _state({WebworkAnnotationController? annotations}) {
+WebworkAppState _state({TomAnnotationController? annotations}) {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
@@ -130,7 +130,7 @@ Future<(WebworkAppState, WebworkOpenDocument, WebworkTab)> _open(
   String locator = _kdbx,
   String sectionId = _notes,
   Size size = const Size(1400, 900),
-  WebworkAnnotationController? annotations,
+  TomAnnotationController? annotations,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -246,11 +246,12 @@ void main() {
           scope: scope,
           medium: TomMemoryBundleMedium(),
         );
-        final annotations = WebworkAnnotationController(
+        final annotations = TomAnnotationController(
+          scopeFor: webworkAnnotationScopeFor,
           settings: TomCollaborationSettings(),
           identity: TomIdentity(authorId: 'a', displayName: 'A'),
           createStore: (scope, backend, form) =>
-              WebworkAnnotationStoreResult(store),
+              TomAnnotationStoreResult(store),
         );
         await tester.runAsync(() async {
           await store.load();

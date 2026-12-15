@@ -172,10 +172,11 @@ WebworkDocument _doc() {
     actions: actions,
     annotations: !annotations
         ? null
-        : WebworkAnnotationController(
+        : TomAnnotationController(
+            scopeFor: webworkAnnotationScopeFor,
             settings: TomCollaborationSettings(),
             createStore: (scope, backend, form) =>
-                WebworkAnnotationStoreResult(_MemoryStore(scope)),
+                TomAnnotationStoreResult(_MemoryStore(scope)),
           ),
   );
   return (app: app, actions: actions);

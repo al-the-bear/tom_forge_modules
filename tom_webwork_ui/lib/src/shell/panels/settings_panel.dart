@@ -24,6 +24,7 @@
 /// other line.
 library;
 
+import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'dart:async';
 
@@ -33,10 +34,8 @@ import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../../collaboration/section_annotation_panel.dart';
 import '../../ai/ai_controller.dart';
-import '../../collaboration/annotation_controller.dart';
-import '../../collaboration/backend_migration_panel.dart';
-import '../../collaboration/backend_prose.dart';
 import '../app_state.dart';
 import '../preferences_controller.dart';
 import '../shell_actions.dart';
@@ -463,7 +462,7 @@ class WebworkIdentitySettingsSection extends StatelessWidget {
 }
 
 class _IdentityFields extends StatefulWidget {
-  final WebworkAnnotationController controller;
+  final TomAnnotationController controller;
 
   const _IdentityFields({required this.controller});
 
@@ -1280,7 +1279,7 @@ class _DirectionList extends StatelessWidget {
 /// *completed* migration writes, precisely so a settings toggle cannot point a
 /// folder at a store holding none of its annotations. So the backend is shown
 /// — a user asking "where do my comments go" should not have to guess — and
-/// changing it sends them to `WebworkBackendMigrationPanel`, the same panel the
+/// changing it sends them to `TomBackendMigrationPanel`, the same panel the
 /// Collaboration area offers, through the same `showWebworkBackendMigration`.
 ///
 /// **A pin never converts.** §4.2 resolves a folder's form by discovery first:
@@ -1311,7 +1310,7 @@ class WebworkCollaborationSettingsSection extends StatelessWidget {
 }
 
 class _CollaborationFields extends StatelessWidget {
-  final WebworkAnnotationController controller;
+  final TomAnnotationController controller;
 
   const _CollaborationFields({required this.controller});
 
@@ -1372,7 +1371,7 @@ class _CollaborationFields extends StatelessWidget {
 
 /// One storage location: its form preference, and what its backend is.
 class _LocationTile extends StatelessWidget {
-  final WebworkAnnotationController controller;
+  final TomAnnotationController controller;
   final String location;
 
   const _LocationTile({required this.controller, required this.location});
@@ -1415,7 +1414,13 @@ class _LocationTile extends StatelessWidget {
                   for (final form in TomCollaborationForm.values)
                     DropdownMenuItem<TomCollaborationForm?>(
                       value: form,
-                      child: Text(webworkCollaborationFormLabel(form)),
+                      child: Text(
+                        tomCollaborationFormLabel(
+                          webworkAnnotationUiTexts(),
+                          form,
+                          scope.names,
+                        ),
+                      ),
                     ),
                 ],
                 onChanged: (form) => controller.applySettings(
@@ -1426,7 +1431,8 @@ class _LocationTile extends StatelessWidget {
           ),
           if (actual != null)
             Text(
-              'This folder holds ${webworkCollaborationFormLabel(actual)}.',
+              'This folder holds '
+              '${tomCollaborationFormLabel(webworkAnnotationUiTexts(), actual, scope.names)}.',
               style: theme.textTheme.labelSmall,
             ),
           // The pin alone changes nothing about a file that already exists
@@ -1441,7 +1447,7 @@ class _LocationTile extends StatelessWidget {
                 child: Text(
                   backend == null
                       ? 'Backend: not open'
-                      : 'Backend: ${webworkBackendLabel(backend)}',
+                      : 'Backend: ${tomBackendLabel(webworkAnnotationUiTexts(), backend)}',
                   style: theme.textTheme.labelSmall,
                 ),
               ),
@@ -1454,9 +1460,9 @@ class _LocationTile extends StatelessWidget {
                     ? null
                     : () => showWebworkBackendMigration(
                         context,
+                        WebworkAppState.of(context),
                         controller,
                         scope,
-                        heldSections: _heldIn(context, scope),
                       ),
                 child: const Text('Change…'),
               ),
@@ -1468,22 +1474,9 @@ class _LocationTile extends StatelessWidget {
   }
 }
 
-/// The open documents' sections in [scope]'s folder, for the §5 panel.
-///
-/// The app state is resolved now, while [context] is the settings row's, and
-/// read later, when the panel asks — so the answer is the open set at that
-/// moment rather than at the click.
-Set<String> Function() _heldIn(
-  BuildContext context,
-  TomAnnotationScope scope,
-) {
-  final app = WebworkAppState.of(context);
-  return () => app.sectionIdsOpenIn(scope);
-}
-
 /// The "your preference does not match the file" row, and the way to settle it.
 class _ConversionOffer extends StatelessWidget {
-  final WebworkAnnotationController controller;
+  final TomAnnotationController controller;
   final TomAnnotationScope scope;
 
   const _ConversionOffer({required this.controller, required this.scope});
@@ -1512,9 +1505,9 @@ class _ConversionOffer extends StatelessWidget {
                 key: Key('webwork-settings-convert-${scope.folder}'),
                 onPressed: () => showWebworkBackendMigration(
                   context,
+                  WebworkAppState.of(context),
                   controller,
                   scope,
-                  heldSections: _heldIn(context, scope),
                 ),
                 child: const Text('Convert this folder…'),
               ),

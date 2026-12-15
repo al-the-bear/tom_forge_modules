@@ -45,7 +45,7 @@ class CollaborationSyncClient {
   final TomMemoryStorage storage;
   late final TomSyncScheduler scheduler;
   late final WebworkSyncController sync;
-  late final WebworkAnnotationController annotations;
+  late final TomAnnotationController annotations;
   final Map<TomAnnotationScope, CountingAnnotationStore> stores = {};
 
   /// Set to refuse the sidecar backend, so a folder resolves to Issues.
@@ -58,12 +58,13 @@ class CollaborationSyncClient {
       journal: TomMemoryCommitJournal(),
       documentStore: WebworkDocumentStore(backends: [storage]),
     );
-    annotations = WebworkAnnotationController(
+    annotations = TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       sync: sync,
       createStore: (scope, backend, form) {
         final store = stores.putIfAbsent(scope, () => CountingAnnotationStore(scope));
-        return WebworkAnnotationStoreResult(
+        return TomAnnotationStoreResult(
           store,
           container: backend == TomAnnotationBackend.githubIssues
               ? null

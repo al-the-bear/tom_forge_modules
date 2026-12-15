@@ -307,10 +307,11 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: WebworkAnnotationTodoRow(
-          data: WebworkAnnotationTodoContext(
+          data: TomAnnotationTodoContext(
+            anchor: 'anchor',
             todo: TomItem(id: 'a1', headline: 'Anchored'),
             readOnly: false,
-            section: document.sections[idTodos],
+            subject: document.sections[idTodos],
             onChanged: (edited) {
               reported = edited;
               reports++;

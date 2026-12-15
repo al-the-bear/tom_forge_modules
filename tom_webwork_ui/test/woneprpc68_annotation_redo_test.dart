@@ -73,7 +73,7 @@ WebworkDocument _doc() {
   return d;
 }
 
-Widget _stubTodoRow(BuildContext context, WebworkAnnotationTodoContext data) =>
+Widget _stubTodoRow(BuildContext context, TomAnnotationTodoContext data) =>
     TextFormField(
       key: Key('webwork-annotated-todo-title-${data.todo.id}'),
       initialValue: data.todo.headline,
@@ -93,10 +93,11 @@ WebworkAppState _harness(TomAnnotationStore store) {
       backends: const [TomLocalFileSystemStorage()],
     ),
     keys: keys,
-    annotations: WebworkAnnotationController(
+    annotations: TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       identity: identity,
-      createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
+      createStore: (scope, backend, form) => TomAnnotationStoreResult(store),
     ),
   );
   app.annotationEditors.todoBuilder = _stubTodoRow;
@@ -130,10 +131,10 @@ Widget _host(WebworkAppState state) => MaterialApp(
 );
 
 Future<void> _writeComment(WidgetTester tester, String body) async {
-  await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+  await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
   await tester.pumpAndSettle();
-  await tester.enterText(find.byKey(const Key('webwork-comment-draft')), body);
-  await tester.tap(find.byKey(const Key('webwork-comment-submit')));
+  await tester.enterText(find.byKey(const Key('tom-comment-draft')), body);
+  await tester.tap(find.byKey(const Key('tom-comment-submit')));
   await tester.pumpAndSettle();
 }
 
@@ -183,7 +184,7 @@ void main() {
       await _writeComment(tester, 'needs a citation');
       final id = _comments(store).single.id;
 
-      await tester.tap(find.byKey(Key('webwork-comment-delete-$id')));
+      await tester.tap(find.byKey(Key('tom-comment-delete-$id')));
       await tester.pumpAndSettle();
       expect(_comments(store), isEmpty);
 
@@ -214,7 +215,7 @@ void main() {
       await _writeComment(tester, 'needs a citation');
       final id = _comments(store).single.id;
 
-      await tester.tap(find.byKey(Key('webwork-comment-resolve-$id')));
+      await tester.tap(find.byKey(Key('tom-comment-resolve-$id')));
       await tester.pumpAndSettle();
       expect(_comments(store).single.resolved, isTrue);
 
@@ -249,7 +250,7 @@ void main() {
       await tester.pumpWidget(_host(app));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-todo')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-todo')));
       await tester.pumpAndSettle();
       expect(store.annotationsFor(idText).todos, hasLength(1));
 
@@ -267,7 +268,7 @@ void main() {
       );
 
       await tester.tap(
-        find.byKey(const Key('webwork-annotation-add-appointment')),
+        find.byKey(const Key('tom-annotation-add-appointment')),
       );
       await tester.pumpAndSettle();
       expect(store.annotationsFor(idText).appointments, hasLength(1));

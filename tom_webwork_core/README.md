@@ -1803,10 +1803,10 @@ map is **data**: nothing is interpolated into a sentence on the way in.
 | `annotation.paused` | warn | the GitHub Issues store | GitHub refused an annotation write with a rate limit, and the store holds its writes until `until`: `repository`, `scope`, `section`, `kind` (`quota`, `throttle`, `blocked`), `until` |
 | `annotation.marker-index.incomplete` | warn | the GitHub Issues store | The marker enumeration could not vouch for completeness: `repository`, `scope`, `cause`, `reportedTotal`, `known` |
 | `collaboration.discover` | warn | D11 §4.1 discovery | Both collaboration files present: `folder`, `using`, `ignored`, `present` |
-| `collaboration.open.failed` | error | the annotation controller | A folder's store could not be opened: `folder`, `error` (its type), and what the failure reports structurally (e.g. `status`, `operation`, `section`, `locator`, `requested`, `cause`) |
-| `collaboration.convert`, `collaboration.convert.failed` | info, error | the annotation controller | A D11 §4.2 form conversion: `folder`, `from`, `to`, and on failure the failure's structural fields as for `collaboration.open.failed` |
-| `collaboration.probe.failed` | warn | the annotation controller | A D11 §5 source probe could not ask a backend: `folder`, `backend`, and the failure's structural fields |
-| `collaboration.migrate.failed` | error | the backend migration panel | A §5 copy or retirement failed: `folder`, `step`, and the failure's structural fields |
+| `collaboration.open.failed` | error | `TomAnnotationController` (`tom_annotations_ui`) | A folder's store could not be opened: `folder`, `error` (its type), and what the failure reports structurally (e.g. `status`, `operation`, `section`, `locator`, `requested`, `cause`) |
+| `collaboration.convert`, `collaboration.convert.failed` | info, error | `TomAnnotationController` (`tom_annotations_ui`) | A D11 §4.2 form conversion: `folder`, `from`, `to`, and on failure the failure's structural fields as for `collaboration.open.failed` |
+| `collaboration.probe.failed` | warn | `TomAnnotationController` (`tom_annotations_ui`) | A D11 §5 source probe could not ask a backend: `folder`, `backend`, and the failure's structural fields |
+| `collaboration.migrate.failed` | error | `TomBackendMigrationPanel` (`tom_annotations_ui`) | A §5 copy or retirement failed: `folder`, `step`, and the failure's structural fields |
 | `cache.blob.evicted` | debug | `TomStorageCache` | Blobs evicted under the quota: `evicted`, `heldBytes`, `quotaBytes` |
 | `cache.blob.write-failed`, `cache.meta.write-failed`, `cache.index.write-failed` | warn | `TomStorageCache` | A cache write was dropped (the cache is disposable): `error` |
 | `cache.scrub.list-failed` | warn | `TomStorageCache` | A D3 §6 forget could not list `meta/`, so its records stayed (the blobs were scrubbed): `error` |

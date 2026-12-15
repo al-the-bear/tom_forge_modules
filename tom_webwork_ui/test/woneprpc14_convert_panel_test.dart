@@ -57,22 +57,21 @@ class _Folder {
 
   final List<TomCollaborationForm> requested = [];
 
-  WebworkAnnotationStoreResult store(
+  TomAnnotationStoreResult store(
     TomAnnotationScope scope,
     TomAnnotationBackend backend,
     TomCollaborationForm? configured,
   ) {
     if (backend == TomAnnotationBackend.githubIssues) {
-      return WebworkAnnotationStoreResult(_Store(scope));
+      return TomAnnotationStoreResult(_Store(scope));
     }
-    return WebworkAnnotationStoreResult(
+    return TomAnnotationStoreResult(
       _Store(scope),
       container: TomCollaborationChoice(
         form: form,
         discovery: TomCollaborationDiscovery(
           scope: scope,
-          present:
-              bothPresent ? TomCollaborationForm.values.toSet() : {form},
+          present: bothPresent ? TomCollaborationForm.values.toSet() : {form},
         ),
       ),
     );
@@ -95,17 +94,17 @@ class _Folder {
   }
 }
 
-WebworkAnnotationController _controller(
+TomAnnotationController _controller(
   _Folder folder, {
   bool withConverter = true,
-}) =>
-    WebworkAnnotationController(
-      settings: TomCollaborationSettings(),
-      createStore: folder.store,
-      convertContainer: withConverter ? folder.convert : null,
-    );
+}) => TomAnnotationController(
+  scopeFor: webworkAnnotationScopeFor,
+  settings: TomCollaborationSettings(),
+  createStore: folder.store,
+  convertContainer: withConverter ? folder.convert : null,
+);
 
-WebworkAppState _appState(WebworkAnnotationController controller) {
+WebworkAppState _appState(TomAnnotationController controller) {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     collaborationProvider: TomKdbxKeyProvider(),
@@ -121,21 +120,23 @@ WebworkAppState _appState(WebworkAnnotationController controller) {
 
 Widget _host(
   WebworkAppState app,
-  WebworkAnnotationController controller, {
+  TomAnnotationController controller, {
   TomAnnotationScope scope = _scope,
-}) =>
-    MaterialApp(
-      home: WebworkAppScope(
-        state: app,
-        child: Scaffold(
-          body: WebworkBackendMigrationPanel(
-            controller: controller,
-            scope: scope,
-            heldSections: () => const {},
-          ),
+}) => MaterialApp(
+  home: WebworkAppScope(
+    state: app,
+    child: Scaffold(
+      body: webworkAnnotationUiScope().runInScope(
+        () => TomBackendMigrationPanel(
+          controller: controller,
+          scope: scope,
+          heldAnchors: () => const {},
+          keyFlow: withWebworkKeyFlow,
         ),
       ),
-    );
+    ),
+  ),
+);
 
 /// Pumps until [ready] holds, or gives up.
 ///
@@ -172,51 +173,47 @@ void main() {
     // The one part a second run cannot undo has to be on screen before the
     // button, not only in the confirmation.
     expect(find.textContaining('removes'), findsOneWidget);
-    expect(find.byKey(const Key('webwork-convert-run')), findsOneWidget);
+    expect(find.byKey(const Key('tom-convert-run')), findsOneWidget);
     controller.dispose();
   });
 
-  testWidgets('WONEPRPC14-21: confirming runs it and reports what happened',
-      (tester) async {
+  testWidgets('WONEPRPC14-21: confirming runs it and reports what happened', (
+    tester,
+  ) async {
     final folder = _Folder();
     final controller = _controller(folder);
     await controller.retain(_locator);
     await tester.pumpWidget(_host(_appState(controller), controller));
 
-    await tester.tap(find.byKey(const Key('webwork-convert-run')));
+    await tester.tap(find.byKey(const Key('tom-convert-run')));
     await tester.pumpAndSettle();
     // The confirmation is where the removal is stated, because unlike a §5
     // migration there is nothing to inspect afterwards.
-    expect(
-      find.textContaining(webworkCollaborationNames.yaml),
-      findsWidgets,
-    );
-    await tester.tap(find.byKey(const Key('webwork-convert-confirm')));
+    expect(find.textContaining(webworkCollaborationNames.yaml), findsWidgets);
+    await tester.tap(find.byKey(const Key('tom-convert-confirm')));
     await _pumpUntil(tester, () => folder.requested.isNotEmpty);
 
     expect(folder.requested, [TomCollaborationForm.kdbx]);
-    expect(find.byKey(const Key('webwork-convert-done')), findsOneWidget);
-    expect(
-      controller.collaborationFormOf(_scope),
-      TomCollaborationForm.kdbx,
-    );
+    expect(find.byKey(const Key('tom-convert-done')), findsOneWidget);
+    expect(controller.collaborationFormOf(_scope), TomCollaborationForm.kdbx);
     controller.dispose();
   });
 
-  testWidgets('WONEPRPC14-22: cancelling the confirmation runs nothing',
-      (tester) async {
+  testWidgets('WONEPRPC14-22: cancelling the confirmation runs nothing', (
+    tester,
+  ) async {
     final folder = _Folder();
     final controller = _controller(folder);
     await controller.retain(_locator);
     await tester.pumpWidget(_host(_appState(controller), controller));
 
-    await tester.tap(find.byKey(const Key('webwork-convert-run')));
+    await tester.tap(find.byKey(const Key('tom-convert-run')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('webwork-convert-cancel')));
+    await tester.tap(find.byKey(const Key('tom-convert-cancel')));
     await tester.pumpAndSettle();
 
     expect(folder.requested, isEmpty);
-    expect(find.byKey(const Key('webwork-convert-done')), findsNothing);
+    expect(find.byKey(const Key('tom-convert-done')), findsNothing);
     controller.dispose();
   });
 
@@ -227,9 +224,9 @@ void main() {
     await controller.retain(_locator);
     await tester.pumpWidget(_host(_appState(controller), controller));
 
-    await tester.tap(find.byKey(const Key('webwork-convert-run')));
+    await tester.tap(find.byKey(const Key('tom-convert-run')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('webwork-convert-confirm')));
+    await tester.tap(find.byKey(const Key('tom-convert-confirm')));
     await _pumpUntil(
       tester,
       () => find.byKey(const Key('tom-key-passphrase')).evaluate().isNotEmpty,
@@ -247,9 +244,11 @@ void main() {
     await tester.tap(find.byKey(const Key('tom-key-confirm')));
     await _pumpUntil(tester, () => folder.requested.length > 1);
 
-    expect(folder.requested,
-        [TomCollaborationForm.kdbx, TomCollaborationForm.kdbx]);
-    expect(find.byKey(const Key('webwork-convert-done')), findsOneWidget);
+    expect(folder.requested, [
+      TomCollaborationForm.kdbx,
+      TomCollaborationForm.kdbx,
+    ]);
+    expect(find.byKey(const Key('tom-convert-done')), findsOneWidget);
     controller.dispose();
   });
 
@@ -260,9 +259,12 @@ void main() {
     await controller.retain(_locator);
     await tester.pumpWidget(_host(_appState(controller), controller));
 
-    expect(find.byKey(const Key('webwork-convert-blocked')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-convert-run')), findsNothing,
-        reason: 'present and refusing — not offered and then failing');
+    expect(find.byKey(const Key('tom-convert-blocked')), findsOneWidget);
+    expect(
+      find.byKey(const Key('tom-convert-run')),
+      findsNothing,
+      reason: 'present and refusing — not offered and then failing',
+    );
     controller.dispose();
   });
 
@@ -274,7 +276,7 @@ void main() {
     await tester.pumpWidget(_host(_appState(controller), controller));
 
     expect(find.text('Container format'), findsNothing);
-    expect(find.byKey(const Key('webwork-convert-run')), findsNothing);
+    expect(find.byKey(const Key('tom-convert-run')), findsNothing);
     // The §5 half is untouched — the two axes fail independently.
     expect(find.text('Annotations'), findsOneWidget);
     controller.dispose();
@@ -286,15 +288,20 @@ void main() {
     final controller = _controller(folder);
     const document = 'github:acme/docs/handbook.webwork.kdbx';
     await controller.retain(document);
-    await tester.pumpWidget(_host(
-      _appState(controller),
-      controller,
-      scope: webworkAnnotationScopeFor(document),
-    ));
+    await tester.pumpWidget(
+      _host(
+        _appState(controller),
+        controller,
+        scope: webworkAnnotationScopeFor(document),
+      ),
+    );
 
     expect(find.text('Container format'), findsNothing);
-    expect(find.text('Annotations'), findsOneWidget,
-        reason: 'the §5 switch still applies — it is a different question');
+    expect(
+      find.text('Annotations'),
+      findsOneWidget,
+      reason: 'the §5 switch still applies — it is a different question',
+    );
     controller.dispose();
   });
 }

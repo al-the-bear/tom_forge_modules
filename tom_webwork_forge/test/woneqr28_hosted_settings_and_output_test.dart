@@ -221,7 +221,8 @@ void main() {
             backends: const [TomLocalFileSystemStorage()],
           ),
           keys: hosting.keys,
-          annotations: WebworkAnnotationController(
+          annotations: TomAnnotationController(
+            scopeFor: webworkAnnotationScopeFor,
             settings: TomCollaborationSettings(),
             createStore: (scope, backend, form) =>
                 throw UnimplementedError('no folder is opened here'),

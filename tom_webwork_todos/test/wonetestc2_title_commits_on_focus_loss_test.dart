@@ -178,7 +178,8 @@ void main() {
         home: Scaffold(
           body: Column(children: [
             WebworkAnnotationTodoRow(
-              data: WebworkAnnotationTodoContext(
+              data: TomAnnotationTodoContext(
+                anchor: 'anchor',
                 todo: todo,
                 readOnly: false,
                 onChanged: reported.add,

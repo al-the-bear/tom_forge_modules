@@ -8,7 +8,7 @@
 /// `TomKdbxKeyProvider`, a `GitHubApiClient` — and two of them sit behind
 /// non-default `tom_webwork_core` entry points. A shell that built them would
 /// drag the KDBX layer and an HTTP stack into every build, including the browser
-/// one, which registers neither. So `WebworkAnnotationController` takes a callback and
+/// one, which registers neither. So `TomAnnotationController` takes a callback and
 /// this file supplies it, exactly as `WebworkLifecycleController.backends`
 /// takes its storage backends from a root rather than defaulting them. One
 /// builder with two callers, rather than a copy in each root: the seam audit
@@ -59,7 +59,7 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 /// `WebworkDocumentStore.storageFor` resolves it, and a folder no backend
 /// handles is refused rather than served by whichever one happened to be
 /// passed.
-WebworkAnnotationStoreFactory webworkAnnotationStores({
+TomAnnotationStoreFactory webworkAnnotationStores({
   required TomKdbxKeyProvider keys,
   required TomTokenSource tokens,
   required TomBundleMedium journalMedium,
@@ -74,7 +74,7 @@ WebworkAnnotationStoreFactory webworkAnnotationStores({
           // as a null rather than as a default form, because "this folder's
           // annotations are not in a file" is a different fact from "they are
           // in the plaintext one".
-          return WebworkAnnotationStoreResult(await _issueStore(
+          return TomAnnotationStoreResult(await _issueStore(
             scope: scope,
             tokens: tokens,
             journalMedium: journalMedium,
@@ -197,7 +197,7 @@ Future<TomAnnotationStore> _issueStore({
 /// `TomStorage` would buy a uniformity nothing consumes and cost the
 /// `.history/` snapshot `persist` writes through the medium. So the factory
 /// holds both, explicitly, and no adapter hides which is in play.
-Future<WebworkAnnotationStoreResult> _sidecarStore({
+Future<TomAnnotationStoreResult> _sidecarStore({
   required TomAnnotationScope scope,
   required TomKdbxKeyProvider keys,
   required TomStorage storage,
@@ -243,7 +243,7 @@ Future<WebworkAnnotationStoreResult> _sidecarStore({
     );
   }
 
-  return WebworkAnnotationStoreResult(
+  return TomAnnotationStoreResult(
     switch (choice.form) {
       TomCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
           storage: storage,
@@ -273,7 +273,7 @@ Future<WebworkAnnotationStoreResult> _sidecarStore({
 /// [storage] is the same backend the sidecar factory reads through, so the
 /// conversion sees the folder the store saw. It is passed rather than defaulted
 /// alongside for the same reason: a test drives both through one fake.
-WebworkCollaborationConverter webworkCollaborationConverter({
+TomCollaborationConverter webworkCollaborationConverter({
   required TomKdbxKeyProvider keys,
   TomStorage storage = const TomLocalFileSystemStorage(),
 }) =>

@@ -95,10 +95,11 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
       backends: const [TomLocalFileSystemStorage()],
     ),
     keys: keys,
-    annotations: WebworkAnnotationController(
+    annotations: TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) =>
-          WebworkAnnotationStoreResult(store),
+          TomAnnotationStoreResult(store),
     ),
   );
   final doc = _doc();
@@ -146,12 +147,12 @@ void main() {
     await _open(tester, h.app, idDataset);
 
     for (final id in ['c-there', 'c-empty']) {
-      expect(find.byKey(Key('webwork-anchor-block-$id')), findsOneWidget,
+      expect(find.byKey(Key('tom-anchor-position-$id')), findsOneWidget,
           reason: id);
-      expect(find.byKey(Key('webwork-anchor-orphaned-$id')), findsNothing,
+      expect(find.byKey(Key('tom-anchor-orphaned-$id')), findsNothing,
           reason: id);
     }
-    expect(find.byKey(const Key('webwork-anchor-orphaned-c-gone')),
+    expect(find.byKey(const Key('tom-anchor-orphaned-c-gone')),
         findsOneWidget);
     expect(find.text('remark c-gone'), findsOneWidget);
     h.app.dispose();
@@ -163,7 +164,7 @@ void main() {
     final h = _harness();
     await h.store.addComment(idText, _comment('c1', 'blk-1'));
     await _open(tester, h.app, idText);
-    expect(find.byKey(const Key('webwork-anchor-block-c1')), findsOneWidget);
+    expect(find.byKey(const Key('tom-anchor-position-c1')), findsOneWidget);
 
     h.doc.deleteSection(idText);
     await _open(tester, h.app, idText);
@@ -171,7 +172,7 @@ void main() {
     expect(h.store.annotationsFor(idText).comments.single.blockId, 'blk-1');
     expect(find.text('remark c1'), findsOneWidget);
     expect(
-        find.byKey(const Key('webwork-anchor-orphaned-c1')), findsOneWidget);
+        find.byKey(const Key('tom-anchor-orphaned-c1')), findsOneWidget);
     h.app.dispose();
   });
 }

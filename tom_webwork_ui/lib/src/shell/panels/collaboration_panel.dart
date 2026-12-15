@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
-import '../../collaboration/backend_migration_panel.dart';
 import '../../collaboration/section_annotation_panel.dart';
 import '../app_state.dart';
 
@@ -155,12 +154,7 @@ class WebworkCollaborationPanel extends StatelessWidget {
   ) {
     final controller = app.annotations;
     if (controller == null) return;
-    unawaited(showWebworkBackendMigration(
-      context,
-      controller,
-      scope,
-      heldSections: () => app.sectionIdsOpenIn(scope),
-    ));
+    unawaited(showWebworkBackendMigration(context, app, controller, scope));
   }
 }
 

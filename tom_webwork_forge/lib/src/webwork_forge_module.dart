@@ -159,7 +159,7 @@ class WebworkForgeHosting {
   /// The session's D11 annotation controller — one store per folder, shared
   /// by every document Forge has open in it — or null for a hosting that
   /// carries no collaboration (a [WebworkForgeHosting.fresh] one).
-  final WebworkAnnotationController? annotations;
+  final TomAnnotationController? annotations;
 
   /// The D3 §1.2 `tokens` group over the module's container, for the token
   /// prompt and the Settings area's Tokens section; null without a container.
@@ -456,7 +456,7 @@ String webworkForgeDeclinedMessage(String locator) {
 ///
 /// **Collaboration is one controller per session (D11, D12 §5).** On
 /// [activate] the module builds the session's document store, its D28 §9 sync
-/// loop over the D3 §4 commit journal, and one `WebworkAnnotationController`
+/// loop over the D3 §4 commit journal, and one `TomAnnotationController`
 /// — folder-scoped stores built by the D11 factory `tom_webwork_desktop`
 /// supplies to both desktop hosts, the §7.3 annotation queue and the §7.1.1
 /// unpushed queue in the module's [dataDirectory], the §4.2 converter and the
@@ -583,7 +583,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
 
   /// The session's annotation controller, or null while the module is not
   /// active.
-  WebworkAnnotationController? get annotations => _session?.annotations;
+  TomAnnotationController? get annotations => _session?.annotations;
 
   /// The session's sync loop, or null while the module is not active.
   WebworkSyncController? get sync => _session?.sync;
@@ -1044,7 +1044,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       persistSettings: (value) async =>
           await _settings?.persistSync(value) ?? false,
     );
-    final annotations = WebworkAnnotationController(
+    final annotations = TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       diagnostics: diagnostics,
       createStore: _annotationStores(
@@ -2229,13 +2230,13 @@ class WebworkForgeCollaboration {
 /// otherwise — the same builder the standalone root calls, so the two desktop
 /// hosts cannot drift into two refusal policies.
 typedef WebworkForgeAnnotationStores =
-    WebworkAnnotationStoreFactory Function(
+    TomAnnotationStoreFactory Function(
       WebworkForgeCollaboration collaboration,
     );
 
 /// The production [WebworkForgeAnnotationStores]: `tom_webwork_desktop`'s
 /// factory over the module's transports.
-WebworkAnnotationStoreFactory webworkForgeAnnotationStores(
+TomAnnotationStoreFactory webworkForgeAnnotationStores(
   WebworkForgeCollaboration collaboration,
 ) => webworkAnnotationStores(
   keys: collaboration.keys,
@@ -2264,7 +2265,7 @@ class _WebworkForgeSession {
   final TomCommitJournal journal;
   final TomSyncScheduler scheduler;
   final WebworkSyncController sync;
-  final WebworkAnnotationController annotations;
+  final TomAnnotationController annotations;
 
   /// Hands the groups the shared controllers run on to them — by the
   /// adopting path, so reading the container does not commit it back.

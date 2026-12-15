@@ -98,8 +98,9 @@ Future<void> _until(
 
 /// The sidecar factory a standalone state over a local folder is given —
 /// the same `tom_webwork_desktop` builder the module calls.
-WebworkAnnotationController _standaloneAnnotations() =>
-    WebworkAnnotationController(
+TomAnnotationController _standaloneAnnotations() =>
+    TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       createStore: webworkAnnotationStores(
         keys: TomKdbxKeyProvider(),
@@ -204,10 +205,10 @@ void main() {
         find.byKey(const Key('webwork-annotations-dialog')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.byKey(const Key('webwork-comment-draft')),
+        find.byKey(const Key('tom-comment-draft')),
         'Reviewed in Forge.',
       );
       final store = app.annotationsFor(bundle)! as TomAnnotationStoreBase;
@@ -215,7 +216,7 @@ void main() {
       // folder through the store, and a future started in the fake-async
       // zone would deliver there, where no pump reaches it.
       await tester.runAsync(
-        () => tester.tap(find.byKey(const Key('webwork-comment-submit'))),
+        () => tester.tap(find.byKey(const Key('tom-comment-submit'))),
       );
       await _until(
         tester,
@@ -407,7 +408,7 @@ void main() {
         WebworkForgeModule(
           dataDirectory: device.path,
           annotationStores: (c) => (scope, backend, form) =>
-              WebworkAnnotationStoreResult(TomGitHubIssueAnnotationStore(
+              TomAnnotationStoreResult(TomGitHubIssueAnnotationStore(
                 client: GitHubApiClient(
                   token: 'test-token',
                   httpClient: network,

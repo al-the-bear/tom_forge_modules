@@ -101,10 +101,11 @@ Future<WebworkAppState> openTwo(
     scripts: scriptHost == null
         ? null
         : WebworkScriptController(host: scriptHost),
-    annotations: WebworkAnnotationController(
+    annotations: TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) =>
-          WebworkAnnotationStoreResult(_MemoryStore(scope)),
+          TomAnnotationStoreResult(_MemoryStore(scope)),
     ),
   );
   addTearDown(state.dispose);

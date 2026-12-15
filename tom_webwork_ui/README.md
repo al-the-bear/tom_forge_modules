@@ -241,7 +241,7 @@ more than one document at once:
   without the view — `WebworkAppState`'s relay retires a record the document
   itself no longer holds, by identity, so the queue never lists a conflict the
   document has settled.
-- **Collaboration stores (D11)** — `WebworkAnnotationController` holds one
+- **Collaboration stores (D11)** — `TomAnnotationController` holds one
   `TomAnnotationStore` per **folder**, refcounted by the documents that need
   it, because §1.1 scopes a collaboration file to a folder while the shell opens
   *documents*. Two documents in one repository therefore share one store, one
@@ -275,13 +275,13 @@ more than one document at once:
   (`(scope, backend, form)` — the controller is the one reader of the D3 §1.2
   `collaboration` group and hands the factory the §4.2 form beside the §5
   backend, so a root cannot bind one half of the group and not the other), and the
-  factory hands back a `WebworkAnnotationStoreResult` rather than a bare store,
+  factory hands back a `TomAnnotationStoreResult` rather than a bare store,
   because deciding a folder's §4.2 container form means *looking at the folder*
   and looking can find something worth saying. The §4.1 both-present case is
   that something: a folder holding an encrypted and a plaintext collaboration
   file is served by the encrypted one while the plaintext one is silently
   ignored, so annotations somebody wrote are not shown and new ones will not
-  join them. It surfaces as a `WebworkAnnotationNotice` — a snack bar, not the
+  join them. It surfaces as a `TomAnnotationNotice` — a snack bar, not the
   dialog an error gets, because the store *opened* — and is consumed on display
   for the reason the D13 §8 notice is. `WebworkAppState` carries a fourth
   notice queue beside those three, and the difference is who fills it: the
@@ -326,7 +326,7 @@ more than one document at once:
   port; its payload carries the notice's sentence as a field — every
   transport's reason is already written into it.
 - **Container-form conversion (D11 §4.2)** — the second axis of
-  `WebworkBackendMigrationPanel`, and a genuinely different question about the
+  `TomBackendMigrationPanel`, and a genuinely different question about the
   same folder: §5 asks which backend holds the annotations, §4.2 asks what shape
   that file is. They share a surface because they share a unit and because a
   separate panel would be a second place to look for "where do my annotations
@@ -347,7 +347,7 @@ more than one document at once:
   broadcast stream releases nothing. A failure re-opens the folder in a
   `finally`, so a converter that throws leaves a live store over the untouched
   source rather than a folder nobody can annotate until they restart.
-- **Backend switch (D11 §5)** — `beginMigration` + `WebworkBackendMigrationPanel`,
+- **Backend switch (D11 §5)** — `beginMigration` + `TomBackendMigrationPanel`,
   offered per **folder** from the Collaboration area's folder header, since the
   folder is the unit §5 switches. Two properties carry the design. The folder
   becomes the target's **at copy time**, not at retirement time: §5 mandates a
@@ -415,7 +415,7 @@ more than one document at once:
   made from the panel records the device's offset as its `createdIn`. It lives here rather than in a content package
   because it dispatches over any section type; the D8 §4 todo control and the
   D9 §7 appointment editor are therefore **injected** through
-  `WebworkAnnotationEditorRegistry`, exactly as section bodies are through
+  `TomAnnotationEditorRegistry`, exactly as section bodies are through
   `WebworkContentViewRegistry` — the alternative was a second todo form and a
   second appointment form. Every mutation writes through the store *and*
   flushes, because §7.3 makes an undeliverable write a journalled one rather

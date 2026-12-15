@@ -74,6 +74,9 @@ dev_dependencies:
   # The todo row, the details editor and the todo-file editor.
   tom_todo_ui:
     path: ../../modules/tom_todo_ui
+  # The grid a shell test drives a spreadsheet section through.
+  tom_sheet_ui:
+    path: ../../modules/tom_sheet_ui
   # The protected-clipboard type a test host names.
   tom_basics: ">=3.3.0"
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its

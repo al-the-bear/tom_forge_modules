@@ -94,12 +94,13 @@ void main() {
     late List<FakeDurableAnnotationStore> built;
     late Map<String, Map<String, TomAnchorAnnotations>> durable;
 
-    WebworkAnnotationController controllerFor() => WebworkAnnotationController(
+    TomAnnotationController controllerFor() => TomAnnotationController(
+          scopeFor: webworkAnnotationScopeFor,
           settings: TomCollaborationSettings(),
           createStore: (scope, backend, form) {
             final store = FakeDurableAnnotationStore(scope, backend, durable);
             built.add(store);
-            return WebworkAnnotationStoreResult(store);
+            return TomAnnotationStoreResult(store);
           },
           persistSettings: (_) async => true,
           convertContainer: (scope, target) async => target,

@@ -2,7 +2,7 @@
 ///
 /// The panel does not grow a second todo form. `tom_webwork_ui` cannot name the
 /// checklist (seam S26), so the shell declares
-/// [WebworkAnnotationTodoBuilder] and this package supplies the row that
+/// [TomAnnotationTodoBuilder] and this package supplies the row that
 /// satisfies it. These tests pin the two halves of that contract that a shared
 /// widget can get wrong:
 ///
@@ -33,7 +33,8 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: WebworkAnnotationTodoRow(
-          data: WebworkAnnotationTodoContext(
+          data: TomAnnotationTodoContext(
+            anchor: 'anchor',
             todo: todo,
             readOnly: readOnly,
             onChanged: (edited) => reported = edited,

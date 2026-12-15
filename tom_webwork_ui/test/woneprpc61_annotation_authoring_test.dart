@@ -100,23 +100,24 @@ WebworkDocument _doc() {
   return d;
 }
 
-Widget _stubTodoRow(BuildContext context, WebworkAnnotationTodoContext data) =>
+Widget _stubTodoRow(BuildContext context, TomAnnotationTodoContext data) =>
     TextFormField(
       key: Key('webwork-annotated-todo-title-${data.todo.id}'),
       initialValue: data.todo.headline,
       onFieldSubmitted: (text) => data.onChanged(data.todo.copy()..headline = text),
     );
 
-({WebworkAppState app, WebworkAnnotationController controller})
+({WebworkAppState app, TomAnnotationController controller})
     _harness(TomAnnotationStore store) {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
   );
-  final controller = WebworkAnnotationController(
+  final controller = TomAnnotationController(
+    scopeFor: webworkAnnotationScopeFor,
     settings: TomCollaborationSettings(),
     identity: identity,
-    createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
+    createStore: (scope, backend, form) => TomAnnotationStoreResult(store),
   );
   final app = WebworkAppState(
     workspace: WebworkWorkspaceController(),
@@ -151,10 +152,10 @@ Widget _host(WebworkAppState state) => MaterialApp(
     );
 
 Future<void> _writeComment(WidgetTester tester, String body) async {
-  await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+  await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
   await tester.pumpAndSettle();
-  await tester.enterText(find.byKey(const Key('webwork-comment-draft')), body);
-  await tester.tap(find.byKey(const Key('webwork-comment-submit')));
+  await tester.enterText(find.byKey(const Key('tom-comment-draft')), body);
+  await tester.tap(find.byKey(const Key('tom-comment-submit')));
   await tester.pumpAndSettle();
 }
 
@@ -194,7 +195,7 @@ void main() {
       await _writeComment(tester, 'delete me');
       final original = store.annotationsFor(idText).comments.single;
 
-      await tester.tap(find.byKey(Key('webwork-comment-delete-${original.id}')));
+      await tester.tap(find.byKey(Key('tom-comment-delete-${original.id}')));
       await tester.pumpAndSettle();
       expect(store.annotationsFor(idText).comments, isEmpty);
 
@@ -214,7 +215,7 @@ void main() {
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-todo')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-todo')));
       await tester.pumpAndSettle();
       expect(store.annotationsFor(idText).todos, hasLength(1));
 
@@ -275,9 +276,9 @@ void main() {
       // Re-submitting the same body. The §7.2 stamp is what a merge
       // reconciles on, so a rewrite that changes nothing would still move this
       // device ahead of a remote edit it never saw.
-      await tester.tap(find.byKey(Key('webwork-comment-edit-$id')));
+      await tester.tap(find.byKey(Key('tom-comment-edit-$id')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('webwork-comment-submit')));
+      await tester.tap(find.byKey(const Key('tom-comment-submit')));
       await tester.pumpAndSettle();
 
       expect(store.persists, before, reason: 'no write, so no flush');
@@ -378,7 +379,7 @@ void main() {
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('webwork-annotation-add-todo')));
+      await tester.tap(find.byKey(const Key('tom-annotation-add-todo')));
       await tester.pumpAndSettle();
       final mine = store
           .annotationsFor(idText)
@@ -443,9 +444,9 @@ void main() {
   });
 
   group('D — the undelivered-writes indicator (§7.3)', () {
-    Widget indicatorHost(WebworkAnnotationController controller) => MaterialApp(
+    Widget indicatorHost(TomAnnotationController controller) => MaterialApp(
           home: Scaffold(
-            body: WebworkAnnotationIndicator(controller: controller),
+            body: TomAnnotationIndicator(controller: controller),
           ),
         );
 
@@ -464,12 +465,12 @@ void main() {
 
       await tester.pumpWidget(indicatorHost(h.controller));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('webwork-annotation-indicator')));
+      await tester.tap(find.byKey(const Key('tom-annotation-indicator')));
       await tester.pumpAndSettle();
 
       expect(store.retries, 1);
       expect(h.controller.offlineFailureCount, 0);
-      expect(find.byKey(const Key('webwork-annotation-indicator')), findsNothing,
+      expect(find.byKey(const Key('tom-annotation-indicator')), findsNothing,
           reason: 'nothing undelivered, nothing shown');
     });
 
@@ -484,7 +485,7 @@ void main() {
 
       await tester.pumpWidget(indicatorHost(h.controller));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-annotation-indicator')), findsNothing);
+      expect(find.byKey(const Key('tom-annotation-indicator')), findsNothing);
       expect(store.retries, 0);
     });
   });

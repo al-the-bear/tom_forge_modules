@@ -99,7 +99,8 @@ void main() {
           child: SizedBox(
             width: 260,
             child: WebworkAnnotationTodoRow(
-              data: WebworkAnnotationTodoContext(
+              data: TomAnnotationTodoContext(
+                anchor: 'anchor',
                 todo: _busy(),
                 readOnly: false,
                 onChanged: (_) {},

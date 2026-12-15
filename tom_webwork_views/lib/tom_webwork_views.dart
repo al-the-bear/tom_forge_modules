@@ -77,7 +77,7 @@ import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 /// and is where each type's answer is decided.
 ///
 /// It also fills the D11 §8 annotation panel's two editor slots
-/// ([WebworkAnnotationEditorRegistry]) — the todo row and the appointment
+/// ([TomAnnotationEditorRegistry]) — the todo row and the appointment
 /// dialog — for the same reason and through the same kind of seam. A panel with
 /// empty slots degrades quietly (its add buttons are simply disabled), so the
 /// registration is asserted in

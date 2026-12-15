@@ -15,7 +15,11 @@ import 'package:tom_test_support/licence_audit.dart' show tomResolvedPackages;
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final packages = tomResolvedPackages('tom_webwork_ui');
   final texts = [
-    for (final module in ['tom_rich_text_editor', 'tom_storage_ui'])
+    for (final module in [
+      'tom_rich_text_editor',
+      'tom_storage_ui',
+      'tom_annotations_ui',
+    ])
       PackageTexts.load(module, packageRoot: packages[module]!.path),
   ];
   setUp(() => installTexts({for (final t in texts) ...t.mountedAt()}));

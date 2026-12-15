@@ -1,11 +1,12 @@
+import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../collaboration/section_annotation_panel.dart';
 import '../ai/ai_indicator.dart';
-import '../collaboration/annotation_indicator.dart';
 import '../controller/workspace_controller.dart';
 import '../sync/sync_controller.dart';
 import '../sync/sync_status_binding.dart';
@@ -136,7 +137,9 @@ class WebworkStatusLine extends StatelessWidget {
           // cannot state both without picking a winner.
           if (app.annotations case final annotations?)
             Flexible(
-              child: WebworkAnnotationIndicator(controller: annotations),
+              child: webworkAnnotationUiScope().runInScope(
+                () => TomAnnotationIndicator(controller: annotations),
+              ),
             ),
           // D13 §8: why AI is unavailable, on screen rather than behind a
           // hover over a greyed-out button; absent while it is available.

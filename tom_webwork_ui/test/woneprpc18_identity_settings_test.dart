@@ -60,11 +60,12 @@ final class _Store extends TomAnnotationStoreBase {
     keys: keys,
     annotations: !withAnnotations
         ? null
-        : WebworkAnnotationController(
+        : TomAnnotationController(
+            scopeFor: webworkAnnotationScopeFor,
             settings: TomCollaborationSettings(),
             identity: identity,
             createStore: (scope, backend, form) =>
-                WebworkAnnotationStoreResult(_Store(scope)),
+                TomAnnotationStoreResult(_Store(scope)),
             persistIdentity: (next) async {
               written.add(next);
               return persistSucceeds;

@@ -52,7 +52,7 @@ WebworkDocument _doc() {
   return d;
 }
 
-WebworkAppState _state(WebworkAnnotationController annotations) {
+WebworkAppState _state(TomAnnotationController annotations) {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
@@ -77,7 +77,8 @@ Widget _host(WebworkAppState state) => MaterialApp(
 
 void main() {
   testWidgets('a folder that cannot be opened raises a dialog', (tester) async {
-    final controller = WebworkAnnotationController(
+    final controller = TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) => throw TomAnnotationBackendUnavailable(
         scope: scope,
@@ -96,7 +97,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('webwork-annotation-error')), findsOneWidget);
+    expect(find.byKey(const Key('tom-annotation-error')), findsOneWidget);
     // The reason has to be *in* the dialog: "annotations are unavailable" with
     // no cause leaves the user nothing to act on, and the one actionable case
     // (§5) is precisely a missing credential.
@@ -104,13 +105,14 @@ void main() {
 
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('webwork-annotation-error')), findsNothing);
+    expect(find.byKey(const Key('tom-annotation-error')), findsNothing);
     app.dispose();
   });
 
   testWidgets('the dialog is raised once, not on every rebuild', (tester) async {
     var attempts = 0;
-    final controller = WebworkAnnotationController(
+    final controller = TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) {
         attempts++;
@@ -142,7 +144,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('webwork-annotation-error')), findsNothing);
+    expect(find.byKey(const Key('tom-annotation-error')), findsNothing);
     expect(attempts, 1, reason: 'one folder, one attempt, one dialog');
     app.dispose();
   });
@@ -150,7 +152,8 @@ void main() {
   testWidgets('closing the last document in a failed folder re-arms the open',
       (tester) async {
     var attempts = 0;
-    final controller = WebworkAnnotationController(
+    final controller = TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) {
         attempts++;
@@ -182,17 +185,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(attempts, 2);
-    expect(find.byKey(const Key('webwork-annotation-error')), findsOneWidget);
+    expect(find.byKey(const Key('tom-annotation-error')), findsOneWidget);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     app.dispose();
   });
 
   testWidgets('a folder that opens raises nothing', (tester) async {
-    final controller = WebworkAnnotationController(
+    final controller = TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) =>
-          WebworkAnnotationStoreResult(_EmptyStore(scope)),
+          TomAnnotationStoreResult(_EmptyStore(scope)),
     );
     final app = _state(controller);
     await tester.pumpWidget(_host(app));
@@ -203,7 +207,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('webwork-annotation-error')), findsNothing);
+    expect(find.byKey(const Key('tom-annotation-error')), findsNothing);
     expect(
       controller.storeFor('/docs/local.webwork.kdbx'),
       isNotNull,

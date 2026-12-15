@@ -12,6 +12,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'support/rendered_text.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
@@ -40,7 +41,11 @@ final class _MemoryStore extends TomAnnotationStoreBase {
   Future<void> retireSource() async {}
 }
 
-Map<String, Object?> _block(String id, String text, {String type = 'paragraph'}) => {
+Map<String, Object?> _block(
+  String id,
+  String text, {
+  String type = 'paragraph',
+}) => {
   'id': id,
   'type': type,
   'data': {
@@ -52,37 +57,40 @@ Map<String, Object?> _block(String id, String text, {String type = 'paragraph'})
 };
 
 WebworkDocument _doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-      children: const [
-        WebworkChild(ref: WebworkRef(sectionId: idText)),
-        WebworkChild(ref: WebworkRef(sectionId: idOther)),
-      ],
-    ),
-    WebworkSection(
-      id: idText,
-      headline: 'Chapter 1',
-      type: WebworkSectionType.text,
-      content: {
-        'blocks': [
-          _block('blk-a', 'The first paragraph of the chapter'),
-          _block('blk-b', 'A second one'),
-          _block('blk-empty', '', type: 'heading'),
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+        children: const [
+          WebworkChild(ref: WebworkRef(sectionId: idText)),
+          WebworkChild(ref: WebworkRef(sectionId: idOther)),
         ],
-      },
-    ),
-    WebworkSection(
-      id: idOther,
-      headline: 'Chapter 2',
-      type: WebworkSectionType.text,
-      content: {
-        'blocks': [_block('blk-z', 'Elsewhere')],
-      },
-    ),
-  ]);
+      ),
+      WebworkSection(
+        id: idText,
+        headline: 'Chapter 1',
+        type: WebworkSectionType.text,
+        content: {
+          'blocks': [
+            _block('blk-a', 'The first paragraph of the chapter'),
+            _block('blk-b', 'A second one'),
+            _block('blk-empty', '', type: 'heading'),
+          ],
+        },
+      ),
+      WebworkSection(
+        id: idOther,
+        headline: 'Chapter 2',
+        type: WebworkSectionType.text,
+        content: {
+          'blocks': [_block('blk-z', 'Elsewhere')],
+        },
+      ),
+    ],
+  );
   return d;
 }
 
@@ -99,9 +107,10 @@ WebworkDocument _doc() {
       backends: const [TomLocalFileSystemStorage()],
     ),
     keys: keys,
-    annotations: WebworkAnnotationController(
+    annotations: TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
-      createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
+      createStore: (scope, backend, form) => TomAnnotationStoreResult(store),
     ),
   );
   app.annotationEditors.todoBuilder = (context, data) =>
@@ -144,29 +153,33 @@ void _select(WebworkAppState app, String sectionId, String blockId) =>
     );
 
 String _text(WidgetTester tester, Key key) =>
-    tester.widget<Text>(find.byKey(key)).data!;
+    renderedText(tester, find.byKey(key));
 
-const header = Key('webwork-annotation-anchor');
-const draftAnchor = Key('webwork-comment-draft-anchor');
+const header = Key('tom-annotation-anchor');
+const draftAnchor = Key('tom-comment-draft-anchor');
 
-TomComment _comment(String id, String body, {String? blockId, String? replyTo}) =>
-    TomComment(
-      id: id,
-      created: DateTime.utc(2026, 1, 1),
-      author: 'alexis',
-      body: body,
-      blockId: blockId,
-      replyTo: replyTo,
-    );
+TomComment _comment(
+  String id,
+  String body, {
+  String? blockId,
+  String? replyTo,
+}) => TomComment(
+  id: id,
+  created: DateTime.utc(2026, 1, 1),
+  author: 'alexis',
+  body: body,
+  blockId: blockId,
+  replyTo: replyTo,
+);
 
 Future<void> _startComment(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('webwork-annotation-add-comment')));
+  await tester.tap(find.byKey(const Key('tom-annotation-add-comment')));
   await tester.pumpAndSettle();
 }
 
 Future<void> _save(WidgetTester tester, String body) async {
-  await tester.enterText(find.byKey(const Key('webwork-comment-draft')), body);
-  await tester.tap(find.byKey(const Key('webwork-comment-submit')));
+  await tester.enterText(find.byKey(const Key('tom-comment-draft')), body);
+  await tester.tap(find.byKey(const Key('tom-comment-submit')));
   await tester.pumpAndSettle();
 }
 
@@ -176,9 +189,9 @@ void main() {
     final h = _harness();
     addTearDown(h.app.dispose);
     await _open(tester, h.app);
-    expect(_text(tester, header), 'Anchors on the section');
+    expect(_text(tester, header), 'Anchors on the whole of it');
     await _startComment(tester);
-    expect(_text(tester, draftAnchor), 'Anchors on the section');
+    expect(_text(tester, draftAnchor), 'Anchors on the whole of it');
     await _save(tester, 'on the section');
     expect(h.store.annotationsFor(idText).comments.single.blockId, isNull);
   });
@@ -189,14 +202,21 @@ void main() {
     addTearDown(h.app.dispose);
     _select(h.app, idText, 'blk-a');
     await _open(tester, h.app);
-    expect(_text(tester, header), 'Anchors on “The first paragraph of the chapter”');
+    expect(
+      _text(tester, header),
+      'Anchors on “The first paragraph of the chapter”',
+    );
     await _startComment(tester);
-    expect(_text(tester, draftAnchor), 'Anchors on “The first paragraph of the chapter”');
+    expect(
+      _text(tester, draftAnchor),
+      'Anchors on “The first paragraph of the chapter”',
+    );
     // The quote inserts exactly what the sentence named.
-    await tester.tap(find.byKey(const Key('webwork-annotation-quote')));
+    await tester.tap(find.byKey(const Key('tom-annotation-quote')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<TextField>(find.byKey(const Key('webwork-comment-draft')))
+      tester
+          .widget<TextField>(find.byKey(const Key('tom-comment-draft')))
           .controller!
           .text,
       startsWith('> The first paragraph of the chapter'),
@@ -211,7 +231,7 @@ void main() {
     addTearDown(h.app.dispose);
     _select(h.app, idOther, 'blk-z');
     await _open(tester, h.app);
-    expect(_text(tester, header), 'Anchors on the section');
+    expect(_text(tester, header), 'Anchors on the whole of it');
   });
 
   testWidgets('D83-04: a block the section holds but that has no text is '
@@ -220,7 +240,7 @@ void main() {
     addTearDown(h.app.dispose);
     _select(h.app, idText, 'blk-empty');
     await _open(tester, h.app);
-    expect(_text(tester, header), 'Anchors on a block with no text');
+    expect(_text(tester, header), 'Anchors on a part with no text');
     await _startComment(tester);
     await _save(tester, 'on an empty heading');
     expect(h.store.annotationsFor(idText).comments.single.blockId, 'blk-empty');
@@ -230,23 +250,40 @@ void main() {
       'an orphaned anchor apart [0930]', (tester) async {
     final h = _harness();
     addTearDown(h.app.dispose);
-    await h.store.addComment(idText, _comment('c-block', 'on a', blockId: 'blk-a'));
+    await h.store.addComment(
+      idText,
+      _comment('c-block', 'on a', blockId: 'blk-a'),
+    );
     await h.store.addComment(idText, _comment('c-section', 'on the section'));
-    await h.store.addComment(idText, _comment('c-gone', 'on nothing', blockId: 'blk-gone'));
+    await h.store.addComment(
+      idText,
+      _comment('c-gone', 'on nothing', blockId: 'blk-gone'),
+    );
     await _open(tester, h.app);
 
-    expect(find.byKey(const Key('webwork-anchor-block-c-block')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-anchor-orphaned-c-block')), findsNothing);
     expect(
-      tester.widget<Tooltip>(find.byKey(const Key('webwork-anchor-block-c-block'))).message,
+      find.byKey(const Key('tom-anchor-position-c-block')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('tom-anchor-orphaned-c-block')), findsNothing);
+    expect(
+      tester
+          .widget<Tooltip>(find.byKey(const Key('tom-anchor-position-c-block')))
+          .message,
       'Anchored on “The first paragraph of the chapter”',
     );
 
-    expect(find.byKey(const Key('webwork-anchor-block-c-section')), findsNothing);
-    expect(find.byKey(const Key('webwork-anchor-orphaned-c-section')), findsNothing);
+    expect(
+      find.byKey(const Key('tom-anchor-position-c-section')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('tom-anchor-orphaned-c-section')),
+      findsNothing,
+    );
 
-    expect(find.byKey(const Key('webwork-anchor-orphaned-c-gone')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-anchor-block-c-gone')), findsNothing);
+    expect(find.byKey(const Key('tom-anchor-orphaned-c-gone')), findsOneWidget);
+    expect(find.byKey(const Key('tom-anchor-position-c-gone')), findsNothing);
     // Degraded in presentation only: still listed, still stored.
     expect(find.text('on nothing'), findsOneWidget);
     expect(h.store.annotationsFor(idText).comments.length, 3);
@@ -269,23 +306,38 @@ void main() {
     await h.store.addTodo(idText, todo('t-gone', 'blk-gone'));
     await h.store.addTodo(idText, todo('t-section', null));
     await _open(tester, h.app);
-    expect(find.byKey(const Key('webwork-anchor-block-t-block')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-anchor-orphaned-t-gone')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-anchor-block-t-section')), findsNothing);
-    expect(find.byKey(const Key('webwork-anchor-orphaned-t-section')), findsNothing);
+    expect(
+      find.byKey(const Key('tom-anchor-position-t-block')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('tom-anchor-orphaned-t-gone')), findsOneWidget);
+    expect(
+      find.byKey(const Key('tom-anchor-position-t-section')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('tom-anchor-orphaned-t-section')),
+      findsNothing,
+    );
   });
 
   testWidgets('D83-07: a reply inherits the thread\'s anchor, not the '
       'selection [0930]', (tester) async {
     final h = _harness();
     addTearDown(h.app.dispose);
-    await h.store.addComment(idText, _comment('c-root', 'on a', blockId: 'blk-a'));
+    await h.store.addComment(
+      idText,
+      _comment('c-root', 'on a', blockId: 'blk-a'),
+    );
     // A different block is selected while the reply is typed.
     _select(h.app, idText, 'blk-b');
     await _open(tester, h.app);
-    await tester.tap(find.byKey(const Key('webwork-comment-reply-to-c-root')));
+    await tester.tap(find.byKey(const Key('tom-comment-reply-to-c-root')));
     await tester.pumpAndSettle();
-    expect(_text(tester, draftAnchor), 'Anchors on “The first paragraph of the chapter”');
+    expect(
+      _text(tester, draftAnchor),
+      'Anchors on “The first paragraph of the chapter”',
+    );
     await _save(tester, 'answered');
     final reply = h.store
         .annotationsFor(idText)

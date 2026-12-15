@@ -60,18 +60,19 @@ WebworkDocument _doc() {
   return d;
 }
 
-WebworkAnnotationController _controller({
+TomAnnotationController _controller({
   List<TomDiagnosticNotice> warnings = const [],
   TomDiagnostics? diagnostics,
 }) =>
-    WebworkAnnotationController(
+    TomAnnotationController(
+      scopeFor: webworkAnnotationScopeFor,
       settings: TomCollaborationSettings(),
       diagnostics: diagnostics ?? const TomNullDiagnostics(),
       createStore: (scope, backend, form) =>
-          WebworkAnnotationStoreResult(_EmptyStore(scope), warnings: warnings),
+          TomAnnotationStoreResult(_EmptyStore(scope), warnings: warnings),
     );
 
-WebworkAppState _state(WebworkAnnotationController annotations) {
+WebworkAppState _state(TomAnnotationController annotations) {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
@@ -107,7 +108,7 @@ void main() {
 
     expect(find.byKey(const Key('webwork-annotation-notice')), findsOneWidget);
     expect(find.text(_warning), findsOneWidget);
-    expect(find.byKey(const Key('webwork-annotation-error')), findsNothing,
+    expect(find.byKey(const Key('tom-annotation-error')), findsNothing,
         reason: 'the store opened — this is a warning, not a failure');
     app.dispose();
   });

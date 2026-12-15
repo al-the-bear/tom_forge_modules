@@ -1,9 +1,9 @@
+import '../collaboration/block_selection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
-import '../collaboration/annotation_editors.dart';
 import '../content/content_view_registry.dart';
 import '../content/section_editor_hosting.dart';
 import '../content/section_renderer.dart';

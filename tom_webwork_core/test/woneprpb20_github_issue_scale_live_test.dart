@@ -861,7 +861,7 @@ void main() {
             'lag; at ${(worst.inMilliseconds / 1000).toStringAsFixed(1)} s over '
             '${corpus.length} sections it no longer is. Raise '
             '`TomGitHubIssueAnnotationStore.defaultListConsistencyWindow` '
-            '(lib/src/github/github_issue_store.dart) to '
+            '(tom_annotations/lib/src/github_issue_store.dart) to '
             '${nextConsistencyWindow(worst).inSeconds} s and amend D11 §6.1 of '
             'the collaboration specification '
             '(wave1.spec_collaboration.webwork.md). This is a '

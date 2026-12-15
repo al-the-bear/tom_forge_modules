@@ -27,7 +27,7 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 /// failure: a store can exist over a `TomBundleMedium` the storage port knows
 /// nothing about, and a unit over a backend that cannot address the container
 /// would fail on its first cycle rather than at composition.
-WebworkCollaborationSyncUnitFactory webworkCollaborationSyncUnits({
+TomCollaborationSyncUnitFactory webworkCollaborationSyncUnits({
   required WebworkDocumentStore documents,
   required TomKdbxKeyProvider keys,
 }) =>

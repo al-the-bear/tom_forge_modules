@@ -147,7 +147,7 @@ void main() {
       // a research task at the moment they are least likely to take it. Each of
       // these is one lookup the reader does not have to do.
       expect(text, contains('defaultListConsistencyWindow'));
-      expect(text, contains('lib/src/github/github_issue_store.dart'));
+      expect(text, contains('tom_annotations/lib/src/github_issue_store.dart'));
       expect(text, contains('**20 s**'), reason: 'the computed value, stated');
       expect(text, contains('wave1.spec_collaboration.webwork.md'));
       expect(text, contains('D11 §6.1'));

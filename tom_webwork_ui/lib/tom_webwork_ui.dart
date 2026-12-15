@@ -56,11 +56,8 @@ export 'src/ai/run_dock.dart';
 // Plus the §5 backend-switch action: the one surface from which a folder's
 // annotation backend can change, and the only place the migration report is
 // read before the source is retired.
-export 'src/collaboration/annotation_controller.dart';
-export 'src/collaboration/annotation_editors.dart';
-export 'src/collaboration/annotation_indicator.dart';
-export 'src/collaboration/backend_migration_panel.dart';
-export 'src/collaboration/backend_prose.dart';
+export 'package:tom_annotations_ui/tom_annotations_ui.dart';
+export 'src/collaboration/block_selection.dart';
 export 'src/collaboration/section_annotation_panel.dart';
 
 // Sync (D28 §8): status surface, aggregate, conflict routing.

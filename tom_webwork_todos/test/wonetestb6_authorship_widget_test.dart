@@ -254,7 +254,8 @@ void main() {
       'author [1013]', (t) async {
     TomItem? reported;
     await t.pumpWidget(host(WebworkAnnotationTodoRow(
-      data: WebworkAnnotationTodoContext(
+      data: TomAnnotationTodoContext(
+        anchor: 'anchor',
         todo: TomItem(id: 'a1', headline: 'Anchored'),
         readOnly: false,
         author: 'alexis',

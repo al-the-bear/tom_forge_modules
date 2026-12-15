@@ -1,3 +1,5 @@
+import 'package:tom_annotations_ui/tom_annotations_ui.dart';
+import '../collaboration/block_selection.dart';
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
@@ -17,8 +19,6 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../actions/action_focus.dart';
 import '../actions/context_menu_seam.dart';
 import '../ai/ai_controller.dart';
-import '../collaboration/annotation_controller.dart';
-import '../collaboration/annotation_editors.dart';
 import '../content/content_view_registry.dart';
 import '../content/history_commands.dart';
 import '../content/render_scope.dart';
@@ -260,7 +260,7 @@ class WebworkAppState extends ChangeNotifier
   /// local-only workspace, whereas an annotation controller with no store
   /// factory could only ever fail every folder it was asked for. A build that
   /// has not wired collaboration says so by having none.
-  final WebworkAnnotationController? annotations;
+  final TomAnnotationController? annotations;
 
   /// The two editors the D11 §8 annotation panel borrows from the content-type
   /// packages (S26).
@@ -271,7 +271,7 @@ class WebworkAppState extends ChangeNotifier
   /// registry would only force every call site to null-check its way to the
   /// same answer.
   @override
-  final WebworkAnnotationEditorRegistry annotationEditors;
+  final TomAnnotationEditorRegistry annotationEditors;
 
   /// Findings the composition root wants a person to see once.
   ///
@@ -532,7 +532,7 @@ class WebworkAppState extends ChangeNotifier
     WebworkPreferencesController? preferences,
     WebworkDeviceSettingsController? device,
     WebworkContentViewRegistry? registry,
-    WebworkAnnotationEditorRegistry? annotationEditors,
+    TomAnnotationEditorRegistry? annotationEditors,
     WebworkSearch? search,
     WebworkTreeBuilder? treeBuilder,
     WebworkSyncController? sync,
@@ -546,7 +546,7 @@ class WebworkAppState extends ChangeNotifier
        _clipboardPort = clipboardPort,
        registry = registry ?? WebworkContentViewRegistry(),
        annotationEditors =
-           annotationEditors ?? WebworkAnnotationEditorRegistry(),
+           annotationEditors ?? TomAnnotationEditorRegistry(),
        search = search ?? WebworkSearch(),
        treeBuilder = treeBuilder ?? const WebworkTreeBuilder(),
        sync = sync ?? WebworkSyncController.unsynced(),

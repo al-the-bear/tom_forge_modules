@@ -22,7 +22,7 @@
 ///   line draws, extracted from the checklist when the D11 §8 annotation panel
 ///   needed the same row rather than a second todo form.
 /// - [WebworkAnnotationTodoRow] — the thin adapter that satisfies the shell's
-///   `WebworkAnnotationTodoBuilder` slot with `tom_todo_ui`'s `TomTodoCopyRow`,
+///   `TomAnnotationTodoBuilder` slot with `tom_todo_ui`'s `TomTodoCopyRow`,
 ///   which reports an edited *copy* for `TomAnnotationStore.updateTodo` to
 ///   write.
 /// - [TomTodoBadges] — the priority/due/estimate/tag badges both surfaces

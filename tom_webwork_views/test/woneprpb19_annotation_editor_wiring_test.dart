@@ -49,7 +49,8 @@ void main() {
         body: Builder(
           builder: (context) => builder!(
             context,
-            WebworkAnnotationTodoContext(
+            TomAnnotationTodoContext(
+              anchor: 'anchor',
               todo: TomItem(id: 'a', headline: 'Review the merge'),
               readOnly: false,
               onChanged: (edited) => reported = edited,

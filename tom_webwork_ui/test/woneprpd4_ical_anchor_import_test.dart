@@ -103,10 +103,11 @@ Future<WebworkAppState> openCalendar(
     actions: _ImportActions(),
     annotations: !annotations
         ? null
-        : WebworkAnnotationController(
+        : TomAnnotationController(
+            scopeFor: webworkAnnotationScopeFor,
             settings: TomCollaborationSettings(),
             createStore: (scope, backend, form) =>
-                WebworkAnnotationStoreResult(_MemoryStore(scope)),
+                TomAnnotationStoreResult(_MemoryStore(scope)),
           ),
   );
   addTearDown(state.dispose);

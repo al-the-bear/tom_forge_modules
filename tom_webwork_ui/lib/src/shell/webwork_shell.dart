@@ -1,3 +1,4 @@
+import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import 'dart:async';
 
 import 'dart:ui' show AppExitResponse;
@@ -6,9 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 
+import '../collaboration/section_annotation_panel.dart';
 import '../ai/ai_install_dialog.dart';
-import '../collaboration/annotation_controller.dart';
-import '../collaboration/annotation_indicator.dart';
 import '../controller/workspace_controller.dart';
 import '../lifecycle/close_flow.dart';
 import '../lifecycle/save_flow.dart';
@@ -56,7 +56,7 @@ class _WebworkShellState extends State<WebworkShell> {
   WebworkAppState? _app;
 
   /// True while a dialog is on screen, so the listener does not stack a second
-  /// one behind it. `reportWebworkAnnotationErrors` drains the whole queue, so
+  /// one behind it. `reportTomAnnotationErrors` drains the whole queue, so
   /// re-entering while it runs would show every error twice.
   bool _reporting = false;
 
@@ -164,7 +164,11 @@ class _WebworkShellState extends State<WebworkShell> {
     // tree that owns the navigator is still being told about the change.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
-        if (mounted) await reportWebworkAnnotationErrors(context, controller);
+        if (mounted) {
+          await webworkAnnotationUiScope().runInScope(
+            () => reportTomAnnotationErrors(context, controller),
+          );
+        }
       } finally {
         _reporting = false;
       }
@@ -179,7 +183,7 @@ class _WebworkShellState extends State<WebworkShell> {
   /// blocking on. Consumed on display for the reason the AI notice is —
   /// a warning re-raised on every rebuild is one a user learns to dismiss
   /// unread.
-  void _showAnnotationNotices(WebworkAnnotationController controller) {
+  void _showAnnotationNotices(TomAnnotationController controller) {
     if (controller.notices.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

@@ -15,6 +15,10 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # The annotation panel, its controller, the migration panel, the
+  # indicator and the editor registry (C20), shown over Webwork's anchors.
+  tom_annotations_ui:
+    path: ../../modules/tom_annotations_ui
   # The text resources a root installs before its first widget
   # (webworkInstallTextResources).
   tom_core_kernel_base:
