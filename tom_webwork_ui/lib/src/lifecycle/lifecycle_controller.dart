@@ -39,13 +39,12 @@ class WebworkLifecycleController {
     List<WebworkDocumentCodec> codecs = const [],
     WebworkDocumentStore? store,
     TomDiagnostics diagnostics = const TomNullDiagnostics(),
-  }) : store =
-           store ??
-           WebworkDocumentStore(
-             backends: backends,
-             codecs: codecs,
-             diagnostics: diagnostics,
-           );
+  }) : store = store ??
+            WebworkDocumentStore(
+              backends: backends,
+              codecs: codecs,
+              diagnostics: diagnostics,
+            );
 
   // ── Create ────────────────────────────────────────────────────────────────
 
@@ -72,17 +71,14 @@ class WebworkLifecycleController {
     // edit would leave the document dirty and push an inverse whose undo would
     // remove the root — an undo step for a document the user has not edited
     // yet, ending in a document with no root at all.
-    return WebworkDocument.of(
-      rootId: rootId,
-      sections: [
-        WebworkSection(
-          id: rootId,
-          headline: title,
-          type: WebworkSectionType.container,
-          categories: categories,
-        ),
-      ],
-    );
+    return WebworkDocument.of(rootId: rootId, sections: [
+      WebworkSection(
+        id: rootId,
+        headline: title,
+        type: WebworkSectionType.container,
+        categories: categories,
+      ),
+    ]);
   }
 
   /// Writes [document] to [locator] for the first time, failing if a container
@@ -116,7 +112,8 @@ class WebworkLifecycleController {
   Future<WebworkSaveResult> save(
     WebworkOpenDocument open, {
     TomCommitProgressSink? onProgress,
-  }) => store.save(open, onProgress: onProgress);
+  }) =>
+      store.save(open, onProgress: onProgress);
 
   // ── Save as ─────────────────────────────────────────────────────────────
 
@@ -128,7 +125,8 @@ class WebworkLifecycleController {
     WebworkOpenDocument open,
     String target, {
     TomCommitProgressSink? onProgress,
-  }) => store.convert(open, target, onProgress: onProgress);
+  }) =>
+      store.convert(open, target, onProgress: onProgress);
 
   void close() => store.close();
 }
