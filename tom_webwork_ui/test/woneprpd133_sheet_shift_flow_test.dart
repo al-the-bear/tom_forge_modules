@@ -26,11 +26,11 @@ const _idScript = '00000000-0000-4000-8000-000000001333';
 const _home = 'home.webwork';
 const _other = 'other.webwork';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -102,7 +102,7 @@ Future<WebworkAppState> openTwo(
         ? null
         : WebworkScriptController(host: scriptHost),
     annotations: WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) =>
           WebworkAnnotationStoreResult(_MemoryStore(scope)),
     ),
@@ -186,7 +186,7 @@ Future<WebworkAppState> openTwo(
   final store = state.annotationsFor(_home)!;
   await store.addComment(
     _idHost,
-    WebworkComment(
+    TomComment(
       id: 'c1',
       created: DateTime.utc(2026, 9, 30),
       author: 'ana',

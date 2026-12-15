@@ -45,11 +45,11 @@ const idResolvedReply = '48480000-0000-4000-8000-0000000000c3';
 const idOpenRoot = '48480000-0000-4000-8000-0000000000c4';
 const idOpenRootReply = '48480000-0000-4000-8000-0000000000c5';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -76,7 +76,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
     ]);
 
 ({WebworkAppState app, _MemoryStore store}) _harness() {
-  final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+  final store = _MemoryStore(webworkAnnotationScopeFor(locator));
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
@@ -89,7 +89,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
     ),
     keys: keys,
     annotations: WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) =>
           WebworkAnnotationStoreResult(store),
       identity: const TomIdentity(displayName: 'Bea', authorId: 'bea'),
@@ -123,14 +123,14 @@ Future<void> _open(WidgetTester tester, WebworkAppState app) async {
   await tester.pumpAndSettle();
 }
 
-WebworkComment _comment(
+TomComment _comment(
   String id, {
   String body = 'a remark',
   String? replyTo,
   bool resolved = false,
   int minute = 0,
 }) =>
-    WebworkComment(
+    TomComment(
       id: id,
       created: DateTime.utc(2026, 10, 4, 9, minute),
       author: 'ada',
@@ -146,7 +146,7 @@ const _idIntro = '11111111-1111-4111-8111-111111111111';
 const _idTasks = '22222222-2222-4222-8222-222222222222';
 const _idOther = '33333333-3333-4333-8333-333333333333';
 
-final _scope = WebworkAnnotationScope.forDocument(_doc5);
+final _scope = webworkAnnotationScopeFor(_doc5);
 
 Future<void> _press(WidgetTester tester, String key) async {
   await tester.runAsync(() async {
@@ -298,13 +298,13 @@ void main() {
           .addComment(idText, _comment(idOpenRoot, body: 'zebracomment'));
       await h.store.addTodo(
         idText,
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(
             id: '48480000-0000-4000-8000-0000000000d1',
             headline: 'zebratodo',
             description: 'zebradescription',
           ),
-          envelope: WebworkAnnotationEnvelope(
+          envelope: TomAnnotationEnvelope(
               created: DateTime.utc(2026, 10, 4), author: 'ada'),
         ),
       );
@@ -376,7 +376,7 @@ void main() {
     final id = h.store.annotationsFor(idText).comments.single.id;
     expect(webworkIsUuid(id), isTrue);
     expect(id[14], '4', reason: 'version 4');
-    expect(WebworkComment.fromMap(
+    expect(TomComment.fromMap(
             h.store.annotationsFor(idText).comments.single.toMap()).id,
         id, reason: 'and it reads back');
   });
@@ -419,7 +419,7 @@ void main() {
   // ── 4 and woneqr24 item 7: the §5 surface ────────────────────────────────
 
   group('WONEQR24-M the extent of a migration out of GitHub Issues', () {
-    late Map<String, Map<String, WebworkSectionAnnotations>> durable;
+    late Map<String, Map<String, TomAnchorAnnotations>> durable;
     late List<FakeDurableAnnotationStore> built;
 
     setUp(() {
@@ -428,9 +428,9 @@ void main() {
     });
 
     WebworkAnnotationController controllerFor({
-      WebworkAnnotationBackend? pinned,
+      TomAnnotationBackend? pinned,
     }) {
-      var settings = WebworkCollaborationSettings();
+      var settings = TomCollaborationSettings();
       if (pinned != null) {
         settings = settings.withBackend(_scope.folder, pinned);
       }
@@ -445,14 +445,14 @@ void main() {
       );
     }
 
-    FakeDurableAnnotationStore sourceOf(WebworkAnnotationBackend backend) =>
+    FakeDurableAnnotationStore sourceOf(TomAnnotationBackend backend) =>
         built.firstWhere((s) => s.backend == backend);
 
     /// Three annotated sections on the live backend, then the copy.
     Future<WebworkAnnotationController> copied(
       WidgetTester tester,
       Set<String> Function() held, {
-      WebworkAnnotationBackend? pinned,
+      TomAnnotationBackend? pinned,
     }) async {
       _tall(tester);
       final controller = controllerFor(pinned: pinned);
@@ -518,11 +518,11 @@ void main() {
         'WONEQR24-M2: a sidecar source is scoped to its folder, so the line is '
         'absent [1004]', (tester) async {
       final controller = await copied(tester, () => const {},
-          pinned: WebworkAnnotationBackend.sidecar);
+          pinned: TomAnnotationBackend.sidecar);
       addTearDown(controller.dispose);
 
       expect(controller.pendingMigration(_scope)!.from,
-          WebworkAnnotationBackend.sidecar);
+          TomAnnotationBackend.sidecar);
       expect(find.byKey(const Key('webwork-migrate-extent')), findsNothing);
       expect(find.byKey(const Key('webwork-migrate-extent-refused')),
           findsNothing,
@@ -563,12 +563,12 @@ void main() {
       await tester.runAsync(() async {
         await expectLater(
           pending.retireSource(heldSections: const {_idIntro, _idTasks}),
-          throwsA(isA<WebworkMigrationExtentRefused>()
+          throwsA(isA<TomMigrationExtentRefused>()
               .having((e) => e.unheld, 'unheld', {_idOther})
               .having((e) => e.carried, 'carried', 3)),
         );
       });
-      expect(sourceOf(WebworkAnnotationBackend.githubIssues).retirements, 0);
+      expect(sourceOf(TomAnnotationBackend.githubIssues).retirements, 0);
       expect(pending.isSettled, isFalse,
           reason: 'still on offer once the other documents are open');
 
@@ -609,7 +609,7 @@ void main() {
       );
       await _press(tester, 'webwork-migrate-confirm');
 
-      expect(sourceOf(WebworkAnnotationBackend.githubIssues).retirements, 1);
+      expect(sourceOf(TomAnnotationBackend.githubIssues).retirements, 1);
       expect(controller.pendingMigration(_scope), isNull);
       expect(find.byKey(const Key('webwork-migrate-failure')), findsNothing);
     });
@@ -619,8 +619,8 @@ void main() {
       'WONEQR24-M6: a GitHub Issues source a probe found left behind carries '
       'the same extent line and the same refusal [1004]', (tester) async {
     _tall(tester);
-    final durable = <String, Map<String, WebworkSectionAnnotations>>{};
-    var settings = WebworkCollaborationSettings();
+    final durable = <String, Map<String, TomAnchorAnnotations>>{};
+    var settings = TomCollaborationSettings();
     final built = <FakeDurableAnnotationStore>[];
     WebworkAnnotationController controllerFor() =>
         WebworkAnnotationController(
@@ -648,7 +648,7 @@ void main() {
       }
       await live.flush();
       await first.beginMigration(
-          scope: _scope, to: WebworkAnnotationBackend.sidecar);
+          scope: _scope, to: TomAnnotationBackend.sidecar);
     });
     first.dispose();
     built.clear();
@@ -684,7 +684,7 @@ void main() {
     await tester.runAsync(() async {
       await expectLater(
         orphan.retireSource(heldSections: held),
-        throwsA(isA<WebworkMigrationExtentRefused>()
+        throwsA(isA<TomMigrationExtentRefused>()
             .having((e) => e.unheld, 'unheld', {_idOther})
             .having((e) => e.carried, 'carried', 3)),
       );

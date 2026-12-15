@@ -85,13 +85,13 @@ class WebworkCollaborationPanel extends StatelessWidget {
   List<Widget> _folder(
     BuildContext context,
     WebworkAppState app,
-    WebworkAnnotationStore store,
+    TomAnnotationStore store,
   ) {
     final theme = Theme.of(context);
     // Sorted by UUID rather than by headline: the headline is not always
     // resolvable (the document may be closed), so ordering by it would put the
     // unresolvable rows in an order that changes as documents open and close.
-    final sections = store.allSections().where((e) => e.value.isNotEmpty).toList()
+    final sections = store.allAnchors().where((e) => e.value.isNotEmpty).toList()
       ..sort((a, b) => a.key.compareTo(b.key));
     final offline = store.offlineFailures;
 
@@ -151,7 +151,7 @@ class WebworkCollaborationPanel extends StatelessWidget {
   static void _openMigration(
     BuildContext context,
     WebworkAppState app,
-    WebworkAnnotationScope scope,
+    TomAnnotationScope scope,
   ) {
     final controller = app.annotations;
     if (controller == null) return;
@@ -168,7 +168,7 @@ class WebworkCollaborationPanel extends StatelessWidget {
 /// it. Tapping opens the section when the workspace can resolve it.
 class _SectionRow extends StatelessWidget {
   final String sectionId;
-  final WebworkSectionAnnotations annotations;
+  final TomAnchorAnnotations annotations;
 
   const _SectionRow({required this.sectionId, required this.annotations});
 
@@ -204,7 +204,7 @@ class _SectionRow extends StatelessWidget {
     );
   }
 
-  static String _summary(WebworkSectionAnnotations a) => [
+  static String _summary(TomAnchorAnnotations a) => [
         if (a.comments.isNotEmpty) '${a.comments.length} comment(s)',
         if (a.todos.isNotEmpty) '${a.todos.length} todo(s)',
         if (a.appointments.isNotEmpty)

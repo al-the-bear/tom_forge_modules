@@ -1,7 +1,7 @@
 /// woneprpb21 — switching a folder's annotation backend, from the UI (D11 §5).
 ///
-/// `webworkMigrateAnnotations` has copied buckets between backends since D11 landed,
-/// and `webworkRetireMigrationSource` now retires the source. Neither had a caller, so
+/// `tomMigrateAnnotations` has copied buckets between backends since D11 landed,
+/// and `tomRetireMigrationSource` now retires the source. Neither had a caller, so
 /// a folder pinned to the wrong backend was stuck: §5 forbids reading both at
 /// once — precisely so a half-switched folder cannot show each caller half its
 /// annotations — which makes "unreachable", not "inconvenient", the state of
@@ -25,7 +25,7 @@
 /// discovery — so abandoning is safe and retiring is unhurried.
 ///
 /// The pin is the third thing that has to move, and it is easy to miss:
-/// `webworkResolveAnnotationBackend` reads `settings.backendFor(folder)`, so a switch
+/// `tomResolveAnnotationBackend` reads `settings.backendFor(folder)`, so a switch
 /// that does not write the pin is undone by the next restart — which would then
 /// resolve to a backend whose store had just been retired.
 library;
@@ -59,16 +59,16 @@ Future<void> _press(WidgetTester tester, String key) async {
   await tester.pumpAndSettle();
 }
 
-WebworkComment _comment(String id, String body) => WebworkComment(
+TomComment _comment(String id, String body) => TomComment(
       id: id,
       author: 'alexis',
       created: DateTime.utc(2026, 1, 2, 3, 4),
       body: body,
     );
 
-WebworkAnnotatedTodo _todo(String id) => WebworkAnnotatedTodo(
+TomAnnotatedTodo _todo(String id) => TomAnnotatedTodo(
       todo: TomItem(id: id, headline: 'ship it'),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         created: DateTime.utc(2026),
         author: 'alexis',
       ),
@@ -76,18 +76,18 @@ WebworkAnnotatedTodo _todo(String id) => WebworkAnnotatedTodo(
 
 void main() {
   late List<FakeDurableAnnotationStore> built;
-  late List<WebworkCollaborationSettings> written;
+  late List<TomCollaborationSettings> written;
   late bool persistSucceeds;
 
   /// What the backends have on disk, shared by every store built in one test —
   /// so a re-opened folder finds what the previous store flushed.
-  late Map<String, Map<String, WebworkSectionAnnotations>> durable;
+  late Map<String, Map<String, TomAnchorAnnotations>> durable;
 
   WebworkAnnotationController controllerFor({
-    WebworkCollaborationSettings? settings,
+    TomCollaborationSettings? settings,
   }) =>
       WebworkAnnotationController(
-        settings: settings ?? WebworkCollaborationSettings(),
+        settings: settings ?? TomCollaborationSettings(),
         createStore: (scope, backend, form) {
           final store = FakeDurableAnnotationStore(scope, backend, durable);
           built.add(store);
@@ -114,16 +114,16 @@ void main() {
     test('a github folder reports both backends, issues active', () async {
       final controller = controllerFor();
       await controller.retain(_doc);
-      final scope = WebworkAnnotationScope.forDocument(_doc);
+      final scope = webworkAnnotationScopeFor(_doc);
 
-      expect(controller.backendOf(scope), WebworkAnnotationBackend.githubIssues);
+      expect(controller.backendOf(scope), TomAnnotationBackend.githubIssues);
       expect(
         controller.backendsAvailableTo(scope),
-        // Order is the preference order `webworkAvailableBackends` states, and the UI
+        // Order is the preference order `tomAvailableBackends` states, and the UI
         // shows it as offered rather than sorting it into its own opinion.
         [
-          WebworkAnnotationBackend.githubIssues,
-          WebworkAnnotationBackend.sidecar,
+          TomAnnotationBackend.githubIssues,
+          TomAnnotationBackend.sidecar,
         ],
       );
       controller.dispose();
@@ -133,18 +133,18 @@ void main() {
       final controller = controllerFor();
       await controller.retain('/docs/handbook.webwork.kdbx');
       final scope =
-          WebworkAnnotationScope.forDocument('/docs/handbook.webwork.kdbx');
+          webworkAnnotationScopeFor('/docs/handbook.webwork.kdbx');
 
-      expect(controller.backendOf(scope), WebworkAnnotationBackend.sidecar);
+      expect(controller.backendOf(scope), TomAnnotationBackend.sidecar);
       expect(controller.backendsAvailableTo(scope),
-          [WebworkAnnotationBackend.sidecar]);
+          [TomAnnotationBackend.sidecar]);
       controller.dispose();
     });
 
     test('a closed folder has no active backend and offers nothing to switch',
         () async {
       final controller = controllerFor();
-      final scope = WebworkAnnotationScope.forDocument(_doc);
+      final scope = webworkAnnotationScopeFor(_doc);
       expect(controller.backendOf(scope), isNull);
       // What the *scope* could serve is still answerable — it is a property of
       // the locator, not of anything being open — but there is nothing to
@@ -153,7 +153,7 @@ void main() {
       await expectLater(
         controller.beginMigration(
           scope: scope,
-          to: WebworkAnnotationBackend.sidecar,
+          to: TomAnnotationBackend.sidecar,
         ),
         throwsA(isA<StateError>()),
       );
@@ -165,8 +165,8 @@ void main() {
       await controller.retain(_doc);
       await expectLater(
         controller.beginMigration(
-          scope: WebworkAnnotationScope.forDocument(_doc),
-          to: WebworkAnnotationBackend.githubIssues,
+          scope: webworkAnnotationScopeFor(_doc),
+          to: TomAnnotationBackend.githubIssues,
         ),
         throwsA(isA<ArgumentError>()),
       );
@@ -180,10 +180,10 @@ void main() {
       await expectLater(
         controller.beginMigration(
           scope:
-              WebworkAnnotationScope.forDocument('/docs/handbook.webwork.kdbx'),
-          to: WebworkAnnotationBackend.githubIssues,
+              webworkAnnotationScopeFor('/docs/handbook.webwork.kdbx'),
+          to: TomAnnotationBackend.githubIssues,
         ),
-        throwsA(isA<WebworkAnnotationBackendUnavailable>()),
+        throwsA(isA<TomAnnotationBackendUnavailable>()),
       );
       controller.dispose();
     });
@@ -199,13 +199,13 @@ void main() {
       await source.addTodo(_idTasks, _todo('t-1'));
 
       final migration = await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
 
-      expect(migration.from, WebworkAnnotationBackend.githubIssues);
-      expect(migration.to, WebworkAnnotationBackend.sidecar);
-      expect(migration.report.sections, 2);
+      expect(migration.from, TomAnnotationBackend.githubIssues);
+      expect(migration.to, TomAnnotationBackend.sidecar);
+      expect(migration.report.anchorCount, 2);
       expect(migration.report.comments, 2);
       expect(migration.report.todos, 1);
       expect(migration.report.appointments, 0);
@@ -223,13 +223,13 @@ void main() {
       await source.addComment(_idIntro, _comment('c-1', 'before'));
 
       await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
 
       final target = live(controller);
       expect(target, isNot(same(source)));
-      expect(target.backend, WebworkAnnotationBackend.sidecar);
+      expect(target.backend, TomAnnotationBackend.sidecar);
 
       await target.addComment(_idIntro, _comment('c-2', 'during the gap'));
       expect(
@@ -251,8 +251,8 @@ void main() {
       await source.addComment(_idIntro, _comment('c-1', 'first'));
 
       final migration = await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
 
       expect(source.retirements, 0);
@@ -266,21 +266,21 @@ void main() {
       final controller = controllerFor();
       await controller.retain(_doc);
       final migration = await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
 
       expect(migration.pinPersisted, isTrue);
       expect(written, hasLength(1));
       expect(
         written.single.backendFor(_folder),
-        WebworkAnnotationBackend.sidecar,
+        TomAnnotationBackend.sidecar,
       );
       // And live, so a second document opened in this folder right now joins
       // the target rather than resolving back to the source.
       expect(
         controller.settings.backendFor(_folder),
-        WebworkAnnotationBackend.sidecar,
+        TomAnnotationBackend.sidecar,
       );
       controller.dispose();
     });
@@ -295,12 +295,12 @@ void main() {
       final controller = controllerFor();
       await controller.retain(_doc);
       final migration = await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
 
       expect(migration.pinPersisted, isFalse);
-      expect(live(controller).backend, WebworkAnnotationBackend.sidecar);
+      expect(live(controller).backend, TomAnnotationBackend.sidecar);
       controller.dispose();
     });
 
@@ -310,15 +310,15 @@ void main() {
       // handle — the one thing that makes it retirable.
       final controller = controllerFor();
       await controller.retain(_doc);
-      final scope = WebworkAnnotationScope.forDocument(_doc);
+      final scope = webworkAnnotationScopeFor(_doc);
       await controller.beginMigration(
         scope: scope,
-        to: WebworkAnnotationBackend.sidecar,
+        to: TomAnnotationBackend.sidecar,
       );
       await expectLater(
         controller.beginMigration(
           scope: scope,
-          to: WebworkAnnotationBackend.githubIssues,
+          to: TomAnnotationBackend.githubIssues,
         ),
         throwsA(isA<StateError>()),
       );
@@ -335,8 +335,8 @@ void main() {
       await source.addComment(_idIntro, _comment('c-1', 'first'));
 
       final migration = await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
       final target = live(controller);
 
@@ -360,8 +360,8 @@ void main() {
       await controller.retain(_doc);
       final source = live(controller);
       final migration = await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
       await migration.retireSource(heldSections: const {_idIntro, _idTasks});
       await migration.retireSource(heldSections: const {_idIntro, _idTasks});
@@ -379,15 +379,15 @@ void main() {
       await controller.retain(_doc);
       final source = live(controller);
       final migration = await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
 
       await migration.abandon();
 
       expect(source.retirements, 0);
       expect(source.disposals, 1, reason: 'released, but not destroyed');
-      expect(live(controller).backend, WebworkAnnotationBackend.sidecar);
+      expect(live(controller).backend, TomAnnotationBackend.sidecar);
       expect(migration.isSettled, isTrue);
       controller.dispose();
     });
@@ -399,8 +399,8 @@ void main() {
       final source = live(controller);
       final target = await controller
           .beginMigration(
-            scope: WebworkAnnotationScope.forDocument(_doc),
-            to: WebworkAnnotationBackend.sidecar,
+            scope: webworkAnnotationScopeFor(_doc),
+            to: TomAnnotationBackend.sidecar,
           )
           .then((_) => live(controller));
 
@@ -418,8 +418,8 @@ void main() {
       await controller.retain(_doc);
       final source = live(controller);
       await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
       controller.dispose();
       await pumpEventQueue();
@@ -431,7 +431,7 @@ void main() {
   group('woneprpb21 an interrupted migration re-runs safely', () {
     test('re-running before retirement reports the overlap and changes nothing',
         () async {
-      // The id-keyed skip in `webworkMigrateAnnotations` is what makes this safe. The
+      // The id-keyed skip in `tomMigrateAnnotations` is what makes this safe. The
       // UI must not undo it — by regenerating ids, say — so the assertion is on
       // the *second* report: everything skipped, nothing added.
       final controller = controllerFor();
@@ -441,10 +441,10 @@ void main() {
       await source.addTodo(_idTasks, _todo('t-1'));
       await source.flush();
 
-      final scope = WebworkAnnotationScope.forDocument(_doc);
+      final scope = webworkAnnotationScopeFor(_doc);
       final first = await controller.beginMigration(
         scope: scope,
-        to: WebworkAnnotationBackend.sidecar,
+        to: TomAnnotationBackend.sidecar,
       );
       expect(first.report.total, 2);
 
@@ -466,7 +466,7 @@ void main() {
 
       final second = await controller.beginMigration(
         scope: scope,
-        to: WebworkAnnotationBackend.sidecar,
+        to: TomAnnotationBackend.sidecar,
       );
 
       expect(second.report.total, 0, reason: 'nothing new was added');
@@ -657,7 +657,7 @@ Widget _host(
       home: Scaffold(
         body: WebworkBackendMigrationPanel(
           controller: controller,
-          scope: WebworkAnnotationScope.forDocument(documentLocator),
+          scope: webworkAnnotationScopeFor(documentLocator),
           heldSections: () => const {_idIntro, _idTasks},
         ),
       ),

@@ -32,11 +32,11 @@ final identity = TomIdentity(
   displayName: 'Alexis K',
 );
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   /// A backend that **answers and refuses** — D11 §7.3's other failure shape,
   /// which propagates rather than queueing because it will refuse identically
@@ -81,7 +81,7 @@ Widget _stubTodoRow(BuildContext context, WebworkAnnotationTodoContext data) =>
           data.onChanged(data.todo.copy()..headline = text),
     );
 
-WebworkAppState _harness(WebworkAnnotationStore store) {
+WebworkAppState _harness(TomAnnotationStore store) {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
@@ -94,7 +94,7 @@ WebworkAppState _harness(WebworkAnnotationStore store) {
     ),
     keys: keys,
     annotations: WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       identity: identity,
       createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
     ),
@@ -139,7 +139,7 @@ Future<void> _writeComment(WidgetTester tester, String body) async {
 
 WebworkUndoStack _undo(WebworkAppState app) => app.undoFor(locator)!;
 
-List<WebworkComment> _comments(WebworkAnnotationStore store) =>
+List<TomComment> _comments(TomAnnotationStore store) =>
     store.annotationsFor(idText).comments.toList();
 
 void main() {
@@ -147,7 +147,7 @@ void main() {
     testWidgets('C68-08: an authored comment comes back on redo [0921]', (
       tester,
     ) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final app = _harness(store);
       addTearDown(app.dispose);
       await tester.pumpWidget(_host(app));
@@ -175,7 +175,7 @@ void main() {
     testWidgets('C68-09: a redone delete removes it again, whole [0921]', (
       tester,
     ) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final app = _harness(store);
       addTearDown(app.dispose);
       await tester.pumpWidget(_host(app));
@@ -206,7 +206,7 @@ void main() {
 
     testWidgets('C68-10: resolving is redoable, and undo/redo do not drift '
         '[0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final app = _harness(store);
       addTearDown(app.dispose);
       await tester.pumpWidget(_host(app));
@@ -243,7 +243,7 @@ void main() {
 
     testWidgets('C68-11: all three kinds are redoable, not only comments '
         '[0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final app = _harness(store);
       addTearDown(app.dispose);
       await tester.pumpWidget(_host(app));
@@ -283,7 +283,7 @@ void main() {
 
     testWidgets('C68-12: an annotation redo and a document redo interleave in '
         'one order [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final app = _harness(store);
       addTearDown(app.dispose);
       await tester.pumpWidget(_host(app));
@@ -326,7 +326,7 @@ void main() {
   group('woneprpc68 a delivery failure costs the send, never the act', () {
     testWidgets('C68-14: a refused write is applied and reported, not thrown '
         '[0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator))
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator))
         ..refuse = true;
       final app = _harness(store);
       addTearDown(app.dispose);
@@ -372,7 +372,7 @@ void main() {
     testWidgets('C68-15: a refused undo keeps the act in the history [0921]', (
       tester,
     ) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final app = _harness(store);
       addTearDown(app.dispose);
       await tester.pumpWidget(_host(app));
@@ -415,7 +415,7 @@ void main() {
       // knows nothing about would sit queued until something unrelated
       // happened to notify, which is a report nobody asked for at a moment
       // that makes no sense.
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator))
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator))
         ..refuse = true;
       final app = _harness(store);
       addTearDown(app.dispose);
@@ -462,7 +462,7 @@ void main() {
       // The anti-vacuity half: a notice on every write would make the two
       // indistinguishable, and a user learns to dismiss a report that is
       // always there.
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final app = _harness(store);
       addTearDown(app.dispose);
       await tester.pumpWidget(_host(app));

@@ -1,4 +1,4 @@
-/// A durable, failure-injectable [WebworkAnnotationStore] for the D11 §5
+/// A durable, failure-injectable [TomAnnotationStore] for the D11 §5
 /// migration suites.
 ///
 /// Extracted from `woneprpb21_backend_migration_test.dart` when woneprpc74
@@ -19,8 +19,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 /// fixture that threw `Exception('boom')` would exercise that branch while
 /// looking like a test that had not been finished.
 class FakeAnnotationTransportFailure implements Exception {
-  final WebworkAnnotationScope scope;
-  final WebworkAnnotationBackend backend;
+  final TomAnnotationScope scope;
+  final TomAnnotationBackend backend;
 
   const FakeAnnotationTransportFailure(this.scope, this.backend);
 
@@ -44,17 +44,17 @@ class FakeAnnotationTransportFailure implements Exception {
 /// loads nothing.
 ///
 /// Deliberately *not* a stub that returns canned reports either — the
-/// migration under test is the real `webworkMigrateAnnotations`, so the idempotence
+/// migration under test is the real `tomMigrateAnnotations`, so the idempotence
 /// and the per-kind counts are the production ones.
-final class FakeDurableAnnotationStore extends WebworkAnnotationStoreBase {
+final class FakeDurableAnnotationStore extends TomAnnotationStoreBase {
   FakeDurableAnnotationStore(this.scope, this.backend, this._durable);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
-  final WebworkAnnotationBackend backend;
+  final TomAnnotationBackend backend;
 
-  final Map<String, Map<String, WebworkSectionAnnotations>> _durable;
+  final Map<String, Map<String, TomAnchorAnnotations>> _durable;
 
   int loads = 0;
   int disposals = 0;
@@ -77,7 +77,7 @@ final class FakeDurableAnnotationStore extends WebworkAnnotationStoreBase {
 
   /// Makes [persist] write this many sections and then throw, leaving a
   /// **durable partial copy** — the shape a real interrupted migration has,
-  /// since `webworkMigrateAnnotations` buffers every section and flushes once.
+  /// since `tomMigrateAnnotations` buffers every section and flushes once.
   int? failPersistAfter;
 
   /// Makes the first N retirements throw — a transport that refuses the one
@@ -89,7 +89,7 @@ final class FakeDurableAnnotationStore extends WebworkAnnotationStoreBase {
 
   String get _key => '${scope.folder}|${backend.wire}';
 
-  Map<String, WebworkSectionAnnotations> get _stored =>
+  Map<String, TomAnchorAnnotations> get _stored =>
       _durable.putIfAbsent(_key, () => {});
 
   @override
@@ -99,29 +99,29 @@ final class FakeDurableAnnotationStore extends WebworkAnnotationStoreBase {
     // Copies, so a loaded store and the durable state are not the same lists —
     // an uncommitted mutation must not be visible to the next store built.
     for (final entry in _stored.entries) {
-      state.sections[entry.key] = entry.value.copy();
+      state.buckets[entry.key] = entry.value.copy();
     }
   }
 
   @override
-  Future<void> loadSection(String sectionId) async {
+  Future<void> loadAnchor(String sectionId) async {
     if (failLoadSection == sectionId) {
       throw FakeAnnotationTransportFailure(scope, backend);
     }
-    await super.loadSection(sectionId);
+    await super.loadAnchor(sectionId);
   }
 
   @override
   Future<void> persist(Set<String> sections) async {
     persisted.add(sections);
-    // Sorted, so "the first N" is the same N twice — `webworkMigrateAnnotations`
+    // Sorted, so "the first N" is the same N twice — `tomMigrateAnnotations`
     // walks its sections sorted for the same reason.
     final ordered = sections.toList()..sort();
     for (final id in ordered) {
       if (failPersistAfter != null && written.length >= failPersistAfter!) {
         throw FakeAnnotationTransportFailure(scope, backend);
       }
-      final bucket = state.sections[id];
+      final bucket = state.buckets[id];
       if (bucket == null || bucket.isEmpty) {
         _stored.remove(id);
       } else {

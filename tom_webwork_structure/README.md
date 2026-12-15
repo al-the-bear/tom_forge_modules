@@ -101,7 +101,7 @@ new id anchors on the new section as a whole; a reply goes where its thread
 root goes, and section-level annotations stay with the host.
 `webworkFollowInline` is the inverse when the inline deleted the part —
 everything on it, appointments included, comes to the host. Each move is an
-add and a remove through `WebworkAnnotationEdit`, returned for the caller to
+add and a remove through `TomAnnotationEdit`, returned for the caller to
 record in the same `WebworkUndoStack.group` as the operation, so one undo
 returns block and comment. A store write that fails stops the follow and is
 returned (`WebworkAnnotationFollow.error`), never thrown: the operation

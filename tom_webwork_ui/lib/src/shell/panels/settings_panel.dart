@@ -1380,7 +1380,7 @@ class _LocationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scope = WebworkAnnotationScope(location);
+    final scope = TomAnnotationScope(names: webworkCollaborationNames, location);
     final pinned = controller.settings.forms[location];
     final actual = controller.collaborationFormOf(scope);
     final backend = controller.backendOf(scope);
@@ -1403,17 +1403,17 @@ class _LocationTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text('Container format', style: theme.textTheme.labelSmall),
-              DropdownButton<WebworkCollaborationForm?>(
+              DropdownButton<TomCollaborationForm?>(
                 key: Key('webwork-settings-form-$location'),
                 isExpanded: true,
                 value: pinned,
                 items: [
-                  const DropdownMenuItem<WebworkCollaborationForm?>(
+                  const DropdownMenuItem<TomCollaborationForm?>(
                     value: null,
                     child: Text('No preference'),
                   ),
-                  for (final form in WebworkCollaborationForm.values)
-                    DropdownMenuItem<WebworkCollaborationForm?>(
+                  for (final form in TomCollaborationForm.values)
+                    DropdownMenuItem<TomCollaborationForm?>(
                       value: form,
                       child: Text(webworkCollaborationFormLabel(form)),
                     ),
@@ -1475,7 +1475,7 @@ class _LocationTile extends StatelessWidget {
 /// moment rather than at the click.
 Set<String> Function() _heldIn(
   BuildContext context,
-  WebworkAnnotationScope scope,
+  TomAnnotationScope scope,
 ) {
   final app = WebworkAppState.of(context);
   return () => app.sectionIdsOpenIn(scope);
@@ -1484,7 +1484,7 @@ Set<String> Function() _heldIn(
 /// The "your preference does not match the file" row, and the way to settle it.
 class _ConversionOffer extends StatelessWidget {
   final WebworkAnnotationController controller;
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   const _ConversionOffer({required this.controller, required this.scope});
 
@@ -2083,7 +2083,7 @@ List<String> _aiFolders(BuildContext context, WebworkAiController ai) {
   return {
     if (app != null)
       for (final locator in app.workspace.documents.keys)
-        WebworkAnnotationScope.forDocument(locator).folder,
+        webworkAnnotationScopeFor(locator).folder,
     ...ai.settings.folderEnabled.keys,
   }.toList()..sort();
 }

@@ -80,7 +80,7 @@ class _WebworkSectionAnnotationPanelState
   bool _showResolved = false;
 
   /// The store and section whose annotations this panel last asked for.
-  WebworkAnnotationStore? _askedStore;
+  TomAnnotationStore? _askedStore;
   String? _askedSection;
 
   /// Whether the thread asked for through [_ask] has not answered yet.
@@ -111,7 +111,7 @@ class _WebworkSectionAnnotationPanelState
   /// Asked once per store and section. A failure is left for the next
   /// question: the store records a transport failure itself (§7.3), and a
   /// section left unloaded is loaded by the first write.
-  void _ask(WebworkAnnotationStore store) {
+  void _ask(TomAnnotationStore store) {
     if (identical(store, _askedStore) && _askedSection == widget.sectionId) {
       return;
     }
@@ -122,7 +122,7 @@ class _WebworkSectionAnnotationPanelState
     final section = widget.sectionId;
     // Not `setState`: this runs inside `build`. The flags are read by the
     // same build, and the answer's `setState` below draws the result.
-    unawaited(store.loadSection(section).then((_) {
+    unawaited(store.loadAnchor(section).then((_) {
       if (!mounted || section != widget.sectionId) return;
       setState(() {
         _threadInFlight = false;
@@ -145,7 +145,7 @@ class _WebworkSectionAnnotationPanelState
   /// Asks again, after a failure. The only path that re-asks: a build never
   /// does, so a dead backend costs one request per section, not one per
   /// frame.
-  void _retryThread(WebworkAnnotationStore store) {
+  void _retryThread(TomAnnotationStore store) {
     setState(() {
       _askedStore = null;
       _askedSection = null;
@@ -278,8 +278,8 @@ class _WebworkSectionAnnotationPanelState
   /// *journalled*, not dropped, so flushing is what gets it as far as the
   /// journal on a bad network too.
   Future<void> _write(
-    WebworkAnnotationStore store,
-    Future<WebworkAnnotationEdit?> Function() write,
+    TomAnnotationStore store,
+    Future<TomAnnotationEdit?> Function() write,
   ) async {
     // Resolved **before** the first await, and guarded, because a write can
     // outlive the panel. On the Issues backend a write is a multi-second
@@ -460,7 +460,7 @@ class _WebworkSectionAnnotationPanelState
 
   Widget _header(
     ThemeData theme,
-    WebworkAnnotationStore store,
+    TomAnnotationStore store,
     WebworkAppState app,
   ) {
     final editors = app.annotationEditors;
@@ -543,7 +543,7 @@ class _WebworkSectionAnnotationPanelState
 
   // ── comments (§1.2) ──────────────────────────────────────────────────────
 
-  Widget _composer(ThemeData theme, WebworkAnnotationStore store) {
+  Widget _composer(ThemeData theme, TomAnnotationStore store) {
     final draft = _draft!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -629,7 +629,7 @@ class _WebworkSectionAnnotationPanelState
     setState(() {});
   }
 
-  Future<void> _submitComment(WebworkAnnotationStore store) async {
+  Future<void> _submitComment(TomAnnotationStore store) async {
     final draft = _draft;
     final body = _body.text.trim();
     if (draft == null || body.isEmpty) return;
@@ -646,7 +646,7 @@ class _WebworkSectionAnnotationPanelState
               .where((c) => c.id == draft.targetId)
               .firstOrNull;
           if (existing == null) return null;
-          return WebworkCommentEdit.update(
+          return TomCommentEdit.update(
             store,
             widget.sectionId,
             existing.copyWith(body: body),
@@ -655,10 +655,10 @@ class _WebworkSectionAnnotationPanelState
           );
         case _DraftKind.comment:
         case _DraftKind.reply:
-          return WebworkCommentEdit.add(
+          return TomCommentEdit.add(
             store,
             widget.sectionId,
-            WebworkComment(
+            TomComment(
               id: _uuid.v4(),
               created: _now,
               author: author,
@@ -674,11 +674,11 @@ class _WebworkSectionAnnotationPanelState
 
   List<Widget> _comments(
     ThemeData theme,
-    WebworkAnnotationStore store,
-    WebworkSectionAnnotations bucket,
+    TomAnnotationStore store,
+    TomAnchorAnnotations bucket,
     bool Function(String blockId) anchors,
   ) {
-    final all = WebworkComment.sorted(bucket.comments);
+    final all = TomComment.sorted(bucket.comments);
     if (all.isEmpty) return const [];
     final byId = {for (final c in all) c.id: c};
 
@@ -689,7 +689,7 @@ class _WebworkSectionAnnotationPanelState
     /// to that thread's root rather than being nested further. A `replyTo`
     /// that does not resolve stops the walk, which is what makes an orphaned
     /// reply degrade to a top-level comment instead of vanishing.
-    String rootOf(WebworkComment c) {
+    String rootOf(TomComment c) {
       var current = c;
       final seen = <String>{current.id};
       while (current.replyTo != null) {
@@ -712,7 +712,7 @@ class _WebworkSectionAnnotationPanelState
     //   so the open list skipped it, and it was not resolved, so the resolved
     //   list skipped it too (D11 §1.2, §8.1 rule 2).
     final roots = all.where((c) => rootOf(c) == c.id).toList();
-    final repliesByRoot = <String, List<WebworkComment>>{};
+    final repliesByRoot = <String, List<TomComment>>{};
     for (final c in all) {
       final root = rootOf(c);
       if (root != c.id) repliesByRoot.putIfAbsent(root, () => []).add(c);
@@ -729,7 +729,7 @@ class _WebworkSectionAnnotationPanelState
         ...?repliesByRoot[r.id]?.where((c) => !c.resolved),
     ].length;
 
-    _CommentTile tile(WebworkComment c, {required bool isReply}) =>
+    _CommentTile tile(TomComment c, {required bool isReply}) =>
         _CommentTile(
           comment: c,
           isReply: isReply,
@@ -760,7 +760,7 @@ class _WebworkSectionAnnotationPanelState
                   }),
           onResolve: () => _write(
             store,
-            () => WebworkCommentEdit.update(
+            () => TomCommentEdit.update(
               store,
               widget.sectionId,
               c.copyWith(resolved: !c.resolved),
@@ -771,7 +771,7 @@ class _WebworkSectionAnnotationPanelState
           ),
           onDelete: () => _write(
             store,
-            () => WebworkCommentEdit.remove(store, widget.sectionId, c.id),
+            () => TomCommentEdit.remove(store, widget.sectionId, c.id),
           ),
         );
 
@@ -782,7 +782,7 @@ class _WebworkSectionAnnotationPanelState
       ),
       for (final root in openRoots) ...[
         tile(root, isReply: false),
-        for (final reply in repliesByRoot[root.id] ?? const <WebworkComment>[])
+        for (final reply in repliesByRoot[root.id] ?? const <TomComment>[])
           if (!reply.resolved) tile(reply, isReply: true),
       ],
       if (resolvedRoots.isNotEmpty || resolvedReplies.isNotEmpty)
@@ -807,7 +807,7 @@ class _WebworkSectionAnnotationPanelState
             for (final root in resolvedRoots) ...[
               tile(root, isReply: false),
               for (final reply
-                  in repliesByRoot[root.id] ?? const <WebworkComment>[])
+                  in repliesByRoot[root.id] ?? const <TomComment>[])
                 tile(reply, isReply: true),
             ],
             for (final reply in resolvedReplies) tile(reply, isReply: false),
@@ -817,7 +817,7 @@ class _WebworkSectionAnnotationPanelState
   }
 
   static bool _isOrphaned(
-    WebworkComment c,
+    TomComment c,
     bool Function(String blockId) anchors,
   ) =>
       c.blockId != null && !anchors(c.blockId!);
@@ -827,19 +827,19 @@ class _WebworkSectionAnnotationPanelState
 
   // ── todos (§1.3) ─────────────────────────────────────────────────────────
 
-  Future<void> _addTodo(WebworkAnnotationStore store) => _write(
+  Future<void> _addTodo(TomAnnotationStore store) => _write(
     store,
-    () => WebworkTodoAnnotationEdit.add(
+    () => TomTodoAnnotationEdit.add(
       store,
       widget.sectionId,
-      WebworkAnnotatedTodo(
+      TomAnnotatedTodo(
         // Created today by the panel's author (D8 §2.1), as the envelope is.
         todo: TomItem(id: _uuid.v4(), headline: '')
           ..recordCreation(
             on: _now,
             author: TomIdentity.attributionOf(_author),
           ),
-        envelope: WebworkAnnotationEnvelope(
+        envelope: TomAnnotationEnvelope(
           created: _now,
           author: _author,
           blockId: _anchorBlockId,
@@ -850,12 +850,12 @@ class _WebworkSectionAnnotationPanelState
 
   List<Widget> _todos(
     ThemeData theme,
-    WebworkAnnotationStore store,
-    WebworkSectionAnnotations bucket,
+    TomAnnotationStore store,
+    TomAnchorAnnotations bucket,
     WebworkAnnotationEditorRegistry editors,
     bool Function(String blockId) anchors,
   ) {
-    final todos = WebworkAnnotatedTodo.sorted(bucket.todos);
+    final todos = TomAnnotatedTodo.sorted(bucket.todos);
     if (todos.isEmpty) return const [];
     final builder = editors.todoBuilder;
 
@@ -895,7 +895,7 @@ class _WebworkSectionAnnotationPanelState
                         author: TomIdentity.attributionOf(_author),
                         onChanged: (edited) => _write(
                           store,
-                          () => WebworkTodoAnnotationEdit.update(
+                          () => TomTodoAnnotationEdit.update(
                             store,
                             widget.sectionId,
                             annotated.withTodo(edited),
@@ -918,7 +918,7 @@ class _WebworkSectionAnnotationPanelState
                   ? null
                   : () => _write(
                       store,
-                      () => WebworkTodoAnnotationEdit.remove(
+                      () => TomTodoAnnotationEdit.remove(
                         store,
                         widget.sectionId,
                         annotated.id,
@@ -933,7 +933,7 @@ class _WebworkSectionAnnotationPanelState
   // ── appointments (§1.4) ──────────────────────────────────────────────────
 
   Future<void> _addAppointment(
-    WebworkAnnotationStore store,
+    TomAnnotationStore store,
     WebworkAnnotationAppointmentEditor edit,
   ) async {
     // The app's clock: "now" and the frame it is created in are what the
@@ -954,14 +954,14 @@ class _WebworkSectionAnnotationPanelState
     await _write(
       store,
       () =>
-          WebworkAppointmentAnnotationEdit.add(store, widget.sectionId, result),
+          TomAppointmentAnnotationEdit.add(store, widget.sectionId, result),
     );
   }
 
   List<Widget> _appointments(
     ThemeData theme,
-    WebworkAnnotationStore store,
-    WebworkSectionAnnotations bucket,
+    TomAnnotationStore store,
+    TomAnchorAnnotations bucket,
     WebworkAnnotationEditorRegistry editors,
   ) {
     final appointments = List.of(bucket.appointments)
@@ -1015,7 +1015,7 @@ class _WebworkSectionAnnotationPanelState
                     ? null
                     : () => _write(
                         store,
-                        () => WebworkAppointmentAnnotationEdit.remove(
+                        () => TomAppointmentAnnotationEdit.remove(
                           store,
                           widget.sectionId,
                           appointment.id,
@@ -1029,7 +1029,7 @@ class _WebworkSectionAnnotationPanelState
   }
 
   Future<void> _editAppointment(
-    WebworkAnnotationStore store,
+    TomAnnotationStore store,
     WebworkAnnotationAppointmentEditor edit,
     CalendarAppointment appointment,
   ) async {
@@ -1040,7 +1040,7 @@ class _WebworkSectionAnnotationPanelState
     if (result == null) return;
     await _write(
       store,
-      () => WebworkAppointmentAnnotationEdit.update(
+      () => TomAppointmentAnnotationEdit.update(
         store,
         widget.sectionId,
         result,
@@ -1051,7 +1051,7 @@ class _WebworkSectionAnnotationPanelState
 
 /// One comment: body, provenance, and the four actions §1.2 defines.
 class _CommentTile extends StatelessWidget {
-  final WebworkComment comment;
+  final TomComment comment;
   final bool isReply;
 
   /// An open reply inside a resolved thread — drawn under its root behind the

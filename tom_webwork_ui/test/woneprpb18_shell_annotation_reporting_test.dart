@@ -24,11 +24,11 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const idRoot = '00000000-0000-4000-8000-000000000001';
 
-final class _EmptyStore extends WebworkAnnotationStoreBase {
+final class _EmptyStore extends TomAnnotationStoreBase {
   _EmptyStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -78,8 +78,8 @@ Widget _host(WebworkAppState state) => MaterialApp(
 void main() {
   testWidgets('a folder that cannot be opened raises a dialog', (tester) async {
     final controller = WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
-      createStore: (scope, backend, form) => throw WebworkAnnotationBackendUnavailable(
+      settings: TomCollaborationSettings(),
+      createStore: (scope, backend, form) => throw TomAnnotationBackendUnavailable(
         scope: scope,
         requested: backend,
         reason: 'no GitHub token is configured',
@@ -111,10 +111,10 @@ void main() {
   testWidgets('the dialog is raised once, not on every rebuild', (tester) async {
     var attempts = 0;
     final controller = WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) {
         attempts++;
-        throw WebworkAnnotationBackendUnavailable(
+        throw TomAnnotationBackendUnavailable(
           scope: scope,
           requested: backend,
           reason: 'unreachable',
@@ -151,10 +151,10 @@ void main() {
       (tester) async {
     var attempts = 0;
     final controller = WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) {
         attempts++;
-        throw WebworkAnnotationBackendUnavailable(
+        throw TomAnnotationBackendUnavailable(
           scope: scope,
           requested: backend,
           reason: 'unreachable',
@@ -190,7 +190,7 @@ void main() {
 
   testWidgets('a folder that opens raises nothing', (tester) async {
     final controller = WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) =>
           WebworkAnnotationStoreResult(_EmptyStore(scope)),
     );

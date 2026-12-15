@@ -78,7 +78,7 @@ implementation.
   desktop hosts hand their `WebworkAnnotationController`: the store factory
   (the sidecar in either §4.2 form over the backend that can reach the
   folder, GitHub Issues for a `github:` folder with a token, a refusal —
-  `WebworkAnnotationBackendUnavailable` — rather than a silent fallback when
+  `TomAnnotationBackendUnavailable` — rather than a silent fallback when
   the configured backend cannot be built), the §4.2 container-form conversion,
   and the D28 §9 sync-unit factory that puts a folder's container on the
   host's loop. One builder with two callers, so the standalone root and the

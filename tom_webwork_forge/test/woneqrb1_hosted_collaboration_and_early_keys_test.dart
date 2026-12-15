@@ -100,7 +100,7 @@ Future<void> _until(
 /// the same `tom_webwork_desktop` builder the module calls.
 WebworkAnnotationController _standaloneAnnotations() =>
     WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: webworkAnnotationStores(
         keys: TomKdbxKeyProvider(),
         tokens: TomInMemoryTokenSource(const []),
@@ -210,7 +210,7 @@ void main() {
         find.byKey(const Key('webwork-comment-draft')),
         'Reviewed in Forge.',
       );
-      final store = app.annotationsFor(bundle)! as WebworkAnnotationStoreBase;
+      final store = app.annotationsFor(bundle)! as TomAnnotationStoreBase;
       // The submit runs in real time: the write and its flush reach the
       // folder through the store, and a future started in the fake-async
       // zone would deliver there, where no pump reaches it.
@@ -393,7 +393,7 @@ void main() {
     const slug = 'acme/handbook';
     const remoteFolder = 'github:$slug/notes';
     const remoteLocator = '$remoteFolder/handbook.webwork.kdbx';
-    const scope = WebworkAnnotationScope(remoteFolder);
+    const scope = TomAnnotationScope(names: webworkCollaborationNames, remoteFolder);
     const idComment = 'e0b10000-0000-4000-8000-0000000000c1';
 
     /// A module whose Issues stores talk to [server] through [network], and
@@ -407,7 +407,7 @@ void main() {
         WebworkForgeModule(
           dataDirectory: device.path,
           annotationStores: (c) => (scope, backend, form) =>
-              WebworkAnnotationStoreResult(WebworkGitHubIssueAnnotationStore(
+              WebworkAnnotationStoreResult(TomGitHubIssueAnnotationStore(
                 client: GitHubApiClient(
                   token: 'test-token',
                   httpClient: network,
@@ -418,9 +418,9 @@ void main() {
                 owner: 'acme',
                 repo: 'handbook',
                 scope: scope,
-                journal: WebworkMediumAnnotationJournal(
+                journal: TomMediumAnnotationJournal(
                   medium: c.journalMedium,
-                  path: WebworkMediumAnnotationJournal.pathFor(scope),
+                  path: TomMediumAnnotationJournal.pathFor(scope),
                 ),
                 listConsistencyWindow: Duration.zero,
                 diagnostics: c.diagnostics,
@@ -434,15 +434,15 @@ void main() {
 
     /// Pins the folder to the Issues backend and opens its store on the
     /// module's controller.
-    Future<WebworkAnnotationStore> open(WebworkForgeModule m) async {
+    Future<TomAnnotationStore> open(WebworkForgeModule m) async {
       final annotations = m.annotations!;
       annotations
         ..identity = const TomIdentity(
           displayName: 'Fake',
           authorId: 'fake-user',
         )
-        ..adoptSettings(WebworkCollaborationSettings(
-          backends: {remoteFolder: WebworkAnnotationBackend.githubIssues},
+        ..adoptSettings(TomCollaborationSettings(
+          backends: {remoteFolder: TomAnnotationBackend.githubIssues},
         ));
       await annotations.retain(remoteLocator);
       return annotations.storeForScope(scope)!;
@@ -464,7 +464,7 @@ void main() {
       network.offline = true;
       await store.addComment(
         _idText,
-        WebworkComment(
+        TomComment(
           id: idComment,
           created: DateTime.utc(2026, 10, 5, 9),
           author: 'fake-user',
@@ -477,7 +477,7 @@ void main() {
           reason: 'being offline is not a refusal');
       expect(commentsOn(server), isEmpty);
       final queue = Directory(
-        '${device.path}/${WebworkMediumAnnotationJournal.pathFor(scope)}',
+        '${device.path}/${TomMediumAnnotationJournal.pathFor(scope)}',
       );
       expect(queue.existsSync(), isTrue,
           reason: 'the §7.3 queue is in the module\'s data directory');

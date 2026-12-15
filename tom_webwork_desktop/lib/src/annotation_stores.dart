@@ -14,10 +14,10 @@
 /// builder with two callers, rather than a copy in each root: the seam audit
 /// (D11-5) names this package beside the roots for exactly this file.
 ///
-/// It never *chooses* a backend — `webworkResolveAnnotationBackend` already did that
+/// It never *chooses* a backend — `tomResolveAnnotationBackend` already did that
 /// (D11 §5), inside the controller, from the settings. This only builds what
 /// was chosen, and refuses when it cannot: a missing GitHub credential raises
-/// [WebworkAnnotationBackendUnavailable], which the controller records and the
+/// [TomAnnotationBackendUnavailable], which the controller records and the
 /// shell shows as a dialog. It is never a silent fall back to the sidecar —
 /// that would write a user's review comments to a file beside the document
 /// while they believed they were filing issues.
@@ -52,7 +52,7 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 /// be built over the transport that can actually reach the folder (woneprpc76).
 /// This took a single `TomLocalFileSystemStorage` and resolved nothing, so a
 /// GitHub folder switched to the sidecar backend got a
-/// `WebworkSidecarAnnotationStore` over a **local directory named
+/// `TomSidecarAnnotationStore` over a **local directory named
 /// `github:owner/repo/…`** — silently, with no warning, from a shipped UI
 /// button, and the §5 pin was then written so the next launch resolved the
 /// folder to it. The set is resolved per scope exactly as
@@ -68,7 +68,7 @@ WebworkAnnotationStoreFactory webworkAnnotationStores({
 }) =>
     (scope, backend, form) async {
       switch (backend) {
-        case WebworkAnnotationBackend.githubIssues:
+        case TomAnnotationBackend.githubIssues:
           // No `container`: the Issues backend keeps no collaboration file, so
           // there is no §4.2 form for a conversion action to move along. Stated
           // as a null rather than as a default form, because "this folder's
@@ -80,7 +80,7 @@ WebworkAnnotationStoreFactory webworkAnnotationStores({
             journalMedium: journalMedium,
             diagnostics: diagnostics,
           ));
-        case WebworkAnnotationBackend.sidecar:
+        case TomAnnotationBackend.sidecar:
           return await _sidecarStore(
             scope: scope,
             keys: keys,
@@ -98,15 +98,15 @@ WebworkAnnotationStoreFactory webworkAnnotationStores({
 /// the folder is neither — it is building something that addresses a different
 /// place.
 TomStorage _storageFor(
-  WebworkAnnotationScope scope,
+  TomAnnotationScope scope,
   List<TomStorage> backends,
 ) {
   for (final backend in backends) {
     if (backend.handles(scope.folder)) return backend;
   }
-  throw WebworkAnnotationBackendUnavailable(
+  throw TomAnnotationBackendUnavailable(
     scope: scope,
-    requested: WebworkAnnotationBackend.sidecar,
+    requested: TomAnnotationBackend.sidecar,
     reason: 'no storage backend in this build can reach ${scope.folder}',
   );
 }
@@ -127,35 +127,35 @@ bool _syncMediumCanReach(String folder) =>
     const TomLocalFileSystemStorage().handles(folder);
 
 /// The D11 §6 issue-backed store for a `github:` folder.
-Future<WebworkAnnotationStore> _issueStore({
-  required WebworkAnnotationScope scope,
+Future<TomAnnotationStore> _issueStore({
+  required TomAnnotationScope scope,
   required TomTokenSource tokens,
   required TomBundleMedium journalMedium,
   required TomDiagnostics diagnostics,
 }) async {
-  final repo = webworkGitHubRepoOf(scope);
+  final repo = tomGitHubRepoOf(scope);
   if (repo == null) {
-    // The controller only asks for this backend when `webworkIsGitHubScope` held, so
+    // The controller only asks for this backend when `tomIsGitHubScope` held, so
     // reaching here means the locator parsed as GitHub but named no repository
     // — `github:owner` with nothing after it. Reported rather than asserted:
     // it is a locator the user typed, not an invariant we control.
-    throw WebworkAnnotationBackendUnavailable(
+    throw TomAnnotationBackendUnavailable(
       scope: scope,
-      requested: WebworkAnnotationBackend.githubIssues,
+      requested: TomAnnotationBackend.githubIssues,
       reason: 'the locator names no owner/repository',
     );
   }
 
   final token = await tokens.tokenFor(TomGitHubStorage.host);
   if (token == null) {
-    throw WebworkAnnotationBackendUnavailable(
+    throw TomAnnotationBackendUnavailable(
       scope: scope,
-      requested: WebworkAnnotationBackend.githubIssues,
+      requested: TomAnnotationBackend.githubIssues,
       reason: 'no GitHub token is configured — add one in settings',
     );
   }
 
-  return WebworkGitHubIssueAnnotationStore(
+  return TomGitHubIssueAnnotationStore(
     client: GitHubApiClient(token: token.secret),
     owner: repo.owner,
     repo: repo.repo,
@@ -163,9 +163,9 @@ Future<WebworkAnnotationStore> _issueStore({
     // One queue per folder: a journal entry names a section and nothing else,
     // so two folders sharing a file would replay each other's annotations into
     // the wrong repository.
-    journal: WebworkMediumAnnotationJournal(
+    journal: TomMediumAnnotationJournal(
       medium: journalMedium,
-      path: WebworkMediumAnnotationJournal.pathFor(scope),
+      path: TomMediumAnnotationJournal.pathFor(scope),
     ),
     // The D3 §7 sink: a marker enumeration that could not complete is the one
     // fact the store holds that an operator wants before a bulk import.
@@ -198,24 +198,24 @@ Future<WebworkAnnotationStore> _issueStore({
 /// `.history/` snapshot `persist` writes through the medium. So the factory
 /// holds both, explicitly, and no adapter hides which is in play.
 Future<WebworkAnnotationStoreResult> _sidecarStore({
-  required WebworkAnnotationScope scope,
+  required TomAnnotationScope scope,
   required TomKdbxKeyProvider keys,
   required TomStorage storage,
-  required WebworkCollaborationForm? configured,
+  required TomCollaborationForm? configured,
   required TomBundleMedium journalMedium,
 }) async {
   // D11 §7.4: where a mutation is kept while the sync loop owns the
   // container and has not pushed it. On the device, beside the §7.3 queue
   // and under a name of its own.
-  final pending = WebworkMediumAnnotationJournal(
+  final pending = TomMediumAnnotationJournal(
     medium: journalMedium,
-    path: WebworkMediumAnnotationJournal.pathFor(
+    path: TomMediumAnnotationJournal.pathFor(
       scope,
-      queue: WebworkAnnotationQueue.unpushed,
+      queue: TomAnnotationQueue.unpushed,
     ),
   );
   final reachable = _syncMediumCanReach(scope.folder);
-  final choice = await webworkCollaborationFormFor(
+  final choice = await tomCollaborationFormFor(
     storage: storage,
     scope: scope,
     // §4.2's fallback picks plaintext for a folder holding no KDBX document.
@@ -225,7 +225,7 @@ Future<WebworkAnnotationStoreResult> _sidecarStore({
     // refusing here would leave the sidecar backend unusable on a GitHub
     // folder that simply has not been configured yet.
     configured: configured ??
-        (reachable ? null : WebworkCollaborationForm.kdbx),
+        (reachable ? null : TomCollaborationForm.kdbx),
   );
 
   // A form the user **asked for** and this folder cannot hold is refused, not
@@ -233,10 +233,10 @@ Future<WebworkAnnotationStoreResult> _sidecarStore({
   // substitutes, and a plaintext preference quietly served as an encrypted
   // container is the same class of surprise as a sidecar served where Issues
   // were asked for.
-  if (choice.form == WebworkCollaborationForm.yaml && !reachable) {
-    throw WebworkAnnotationBackendUnavailable(
+  if (choice.form == TomCollaborationForm.yaml && !reachable) {
+    throw TomAnnotationBackendUnavailable(
       scope: scope,
-      requested: WebworkAnnotationBackend.sidecar,
+      requested: TomAnnotationBackend.sidecar,
       reason: 'a plaintext collaboration file needs a synchronous file medium '
           'and ${scope.folder} is not a local folder — set the encrypted form '
           'for this location, or keep its annotations in GitHub Issues',
@@ -245,13 +245,13 @@ Future<WebworkAnnotationStoreResult> _sidecarStore({
 
   return WebworkAnnotationStoreResult(
     switch (choice.form) {
-      WebworkCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
+      TomCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
           storage: storage,
           scope: scope,
           keys: keys,
           pendingJournal: pending,
         ),
-      WebworkCollaborationForm.yaml => WebworkSidecarAnnotationStore(
+      TomCollaborationForm.yaml => TomSidecarAnnotationStore(
           medium: TomDirectoryBundleMedium(Directory(scope.folder)),
           scope: scope,
           pendingJournal: pending,

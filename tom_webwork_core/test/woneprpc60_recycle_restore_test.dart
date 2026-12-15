@@ -293,11 +293,11 @@ void main() {
         format: format,
         locator: 'mem:/notes/collaboration.webwork.kdbx',
       );
-      WebworkCollaboration holding(String body) => WebworkCollaboration(
-        sections: {
-          idAt(0): WebworkSectionAnnotations(
+      TomCollaboration holding(String body) => TomCollaboration(
+        buckets: {
+          idAt(0): TomAnchorAnnotations(
             comments: [
-              WebworkComment(
+              TomComment(
                 id: 'c',
                 created: DateTime.utc(2026),
                 author: 'alexis',
@@ -310,7 +310,7 @@ void main() {
       WebworkKdbxAnnotationStore.writeCollaboration(file, holding('first'));
       WebworkKdbxAnnotationStore.writeCollaboration(
         file,
-        WebworkCollaboration(),
+        TomCollaboration(),
       );
       purge(file, idAt(0));
       expect(TomKdbxRecordStore(file).isRecordedDeleted(idAt(0)), isTrue);

@@ -159,11 +159,11 @@ void main() {
       remote = TomMemoryRemote();
       storage = TomMemoryStorage(remote);
       annotations = InMemoryAnnotationStore(
-        const WebworkAnnotationScope(folder),
+        const TomAnnotationScope(names: webworkCollaborationNames, folder),
       );
       await annotations.load();
       engine = TomSyncEngine(
-        unit: WebworkCollaborationSyncUnit(
+        unit: TomCollaborationSyncUnit(
           annotations: annotations,
           storage: storage,
           folder: folder,
@@ -173,8 +173,8 @@ void main() {
     });
     tearDown(() => engine.dispose());
 
-    WebworkComment note(String id, String body) =>
-        WebworkComment(id: id, created: t0, author: 'alexis', body: body);
+    TomComment note(String id, String body) =>
+        TomComment(id: id, created: t0, author: 'alexis', body: body);
 
     test('WONEPRPD158-5: an annotation pushed costs no further cycle per tick '
         '[1001]', () async {

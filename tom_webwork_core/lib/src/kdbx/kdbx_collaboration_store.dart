@@ -10,7 +10,7 @@
 /// granularity, which here is the whole bucket — two devices that each added a
 /// comment to the same section would keep one comment and silently lose the
 /// other. §7.2 requires additions to union, so this store reuses the *one*
-/// `webworkMergeAnnotations` implementation the sidecar uses. The KDBX entry structure
+/// `tomMergeAnnotations` implementation the sidecar uses. The KDBX entry structure
 /// supplies history, not merge semantics.
 ///
 /// Behind `tom_webwork_kdbx.dart` (seam S26): the plaintext path discovers,
@@ -18,6 +18,7 @@
 /// links no KDBX code.
 library;
 
+import 'package:tom_annotations/tom_annotations.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -25,22 +26,17 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 
-import '../collaboration/annotation_merge.dart';
-import '../collaboration/annotation_store.dart';
-import '../collaboration/collaboration_container.dart';
-import '../model/annotation.dart';
 import '../model/locator.dart';
-import '../model/collaboration.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 
-/// `WebworkAnnotationStore` over the folder's encrypted collaboration file.
+/// `TomAnnotationStore` over the folder's encrypted collaboration file.
 ///
 /// The transport is [TomStorage] rather than the sidecar's `TomBundleMedium`
 /// because a KDBX container is bytes, and `TomBundleMedium` carries strings. That
 /// also gives this store compare-and-swap for free: a KDBX file's bytes change
 /// on every save even when its content does not, so "did somebody else write?"
 /// can only be answered by the container head, never by comparing bytes.
-final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
+final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
   /// Marks the container as a Webwork collaboration file (§2.2).
   ///
   /// The mirror of the document container's `webwork.rootEntry` check: a KDBX
@@ -70,7 +66,7 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
   @visibleForTesting
   static const maxCommitAttempts = 3;
 
-  static const _codec = WebworkCollaborationCodec();
+  static const _codec = TomCollaborationCodec();
 
   final TomStorage storage;
 
@@ -85,16 +81,16 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
   final KdbxFormat format;
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   /// Conflicts auto-resolved by the last [flush] (§7.2). Surfaced for the
   /// three-way merge view rather than logged — same contract as the sidecar.
-  final List<WebworkAnnotationConflict> conflicts = [];
+  final List<TomAnnotationConflict> conflicts = [];
 
   /// The state as last read from (or written to) the container — the merge
   /// ancestor. Without it every item another device added would look like one
   /// we deleted.
-  WebworkCollaboration _base = WebworkCollaboration();
+  TomCollaboration _base = TomCollaboration();
 
   /// The container head [_base] was read at, or null when the file does not
   /// exist yet.
@@ -116,7 +112,7 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
         clock = clock ?? (() => DateTime.now().toUtc());
 
   /// Where this folder's encrypted collaboration file lives.
-  String get locator => WebworkCollaborationForm.kdbx.locatorIn(scope.folder);
+  String get locator => TomCollaborationForm.kdbx.locatorIn(scope);
 
   /// Whether the container exists yet. §4.2 creates it lazily, on the first
   /// [flush] that has something to write.
@@ -128,11 +124,11 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
     final opened = await _open();
     _head = opened.head;
     _base = opened.file == null
-        ? WebworkCollaboration()
+        ? TomCollaboration()
         : readCollaboration(opened.file!);
-    state.sections
+    state.buckets
       ..clear()
-      ..addAll(_base.copy().sections);
+      ..addAll(_base.copy().buckets);
   }
 
   /// Writes the whole container. [sections] is ignored for the same reason the
@@ -151,15 +147,15 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
       final opened = await _open();
       if (opened.head != _head) {
         final theirs = opened.file == null
-            ? WebworkCollaboration()
+            ? TomCollaboration()
             : readCollaboration(opened.file!);
-        final result = webworkMergeAnnotations(state, theirs, base: _base);
+        final result = tomMergeAnnotations(state, theirs, base: _base);
         conflicts
           ..clear()
           ..addAll(result.conflicts);
-        state.sections
+        state.buckets
           ..clear()
-          ..addAll(result.merged.sections);
+          ..addAll(result.merged.buckets);
       }
 
       final file = opened.file ??
@@ -212,11 +208,12 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
     }
 
     final stamp = tomHistoryStamp(clock());
-    const suffix = '${WebworkCollaborationFiles.retiredMarker}.webwork.kdbx';
-    var path = '${WebworkCollaborationFiles.historyDir}/$stamp$suffix';
+    final suffix =
+        '${TomCollaborationNames.retiredMarker}${scope.names.encryptedDocumentSuffix}';
+    var path = '${TomCollaborationNames.historyDir}/$stamp$suffix';
     var counter = 1;
     while (await storage.headOf(webworkJoinLocator(scope.folder, path)) != null) {
-      path = '${WebworkCollaborationFiles.historyDir}/'
+      path = '${TomCollaborationNames.historyDir}/'
           '${stamp}_$counter$suffix';
       counter++;
     }
@@ -229,7 +226,7 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
 
     await storage.delete(locator);
     _head = null;
-    _base = WebworkCollaboration();
+    _base = TomCollaboration();
   }
 
   // ── Container ───────────────────────────────────────────────────────────
@@ -299,8 +296,8 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
     }
     final file = format.create(credentials, 'webwork-collaboration');
     final meta = file.body.meta.customData;
-    meta[keyCollaboration] = WebworkCollaboration.formatVersion;
-    meta[keyFormatVersion] = WebworkCollaboration.formatVersion;
+    meta[keyCollaboration] = TomCollaboration.formatVersion;
+    meta[keyFormatVersion] = TomCollaboration.formatVersion;
     return file;
   }
 
@@ -308,8 +305,8 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
   ///
   /// Static because the conversion action reads a container it does not own a
   /// store for, and duplicating the entry walk is how the two forms drift.
-  static WebworkCollaboration readCollaboration(KdbxFile file) {
-    final sections = <String, WebworkSectionAnnotations>{};
+  static TomCollaboration readCollaboration(KdbxFile file) {
+    final sections = <String, TomAnchorAnnotations>{};
     for (final entry in file.body.rootGroup.entries) {
       if (!isBucketEntry(entry)) continue;
       final sectionId = tomCanonicalFromKdbxUuid(entry.uuid);
@@ -318,7 +315,7 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
       if (bucket.isEmpty) continue;
       sections[sectionId] = bucket;
     }
-    return WebworkCollaboration(sections: sections);
+    return TomCollaboration(buckets: sections);
   }
 
   /// Writes [collaboration] into [file] in place, one entry per bucket.
@@ -329,7 +326,7 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
   /// can see.
   static void writeCollaboration(
     KdbxFile file,
-    WebworkCollaboration collaboration, {
+    TomCollaboration collaboration, {
     int historyDepth = tomHistoryDepth,
   }) {
     final records = TomKdbxRecordStore(file);
@@ -341,8 +338,8 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
 
     // Sorted so a freshly created container lists its entries in the same order
     // the §1.5 plaintext form lists its sections.
-    for (final sectionId in collaboration.sections.keys.toList()..sort()) {
-      final bucket = collaboration.sections[sectionId]!;
+    for (final sectionId in collaboration.buckets.keys.toList()..sort()) {
+      final bucket = collaboration.buckets[sectionId]!;
       if (bucket.isEmpty) continue;
       final entry =
           existing.remove(sectionId) ?? records.createWithId(sectionId);
@@ -384,7 +381,7 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
   static void writeBucket(
     KdbxEntry entry,
     String sectionId,
-    WebworkSectionAnnotations bucket,
+    TomAnchorAnnotations bucket,
   ) {
     final fragment = _codec.encodeBucket(bucket);
     if (entry.getString(keyContent)?.getText() == fragment &&
@@ -410,26 +407,26 @@ final class WebworkKdbxAnnotationStore extends WebworkAnnotationStoreBase {
 /// Decode → re-encode into the other container, carrying history across, then
 /// remove the source. The content is byte-identical either way because both
 /// forms serialize a bucket through
-/// [WebworkCollaborationCodec.encodeBucket].
+/// [TomCollaborationCodec.encodeBucket].
 ///
 /// Refuses rather than guesses in the two ambiguous cases: when both files
 /// already exist (§4.1's diagnostic — converting would silently discard one),
 /// and when neither does (there is nothing to convert, and creating an empty
 /// file in the target form is what §4.2's lazy creation already does).
-Future<WebworkCollaborationForm> webworkConvertCollaborationContainer({
+Future<TomCollaborationForm> webworkConvertCollaborationContainer({
   required TomStorage storage,
-  required WebworkAnnotationScope scope,
-  required WebworkCollaborationForm target,
+  required TomAnnotationScope scope,
+  required TomCollaborationForm target,
   required TomKdbxKeyProvider keys,
   KdbxFormat? format,
 }) async {
   final kdbxFormat = format ?? KdbxFormat();
-  final found = await webworkDiscoverCollaboration(storage: storage, scope: scope);
+  final found = await tomDiscoverCollaboration(storage: storage, scope: scope);
   if (found.bothPresent) {
     throw StateError(
       'Cannot convert the collaboration file in ${scope.folder}: both '
-      '${WebworkCollaborationFiles.kdbx} and '
-      '${WebworkCollaborationFiles.yaml} exist. Remove or rename one first — '
+      '${scope.names.kdbx} and '
+      '${scope.names.yaml} exist. Remove or rename one first — '
       'converting would discard the other.',
     );
   }
@@ -443,10 +440,10 @@ Future<WebworkCollaborationForm> webworkConvertCollaborationContainer({
   }
   if (source == target) return target;
 
-  final sourceLocator = source.locatorIn(scope.folder);
-  final targetLocator = target.locatorIn(scope.folder);
+  final sourceLocator = source.locatorIn(scope);
+  final targetLocator = target.locatorIn(scope);
 
-  if (target == WebworkCollaborationForm.kdbx) {
+  if (target == TomCollaborationForm.kdbx) {
     await _convertYamlToKdbx(
       storage: storage,
       scope: scope,
@@ -483,7 +480,7 @@ Future<WebworkCollaborationForm> webworkConvertCollaborationContainer({
   return target;
 }
 
-const _codec = WebworkCollaborationCodec();
+const _codec = TomCollaborationCodec();
 
 /// The **plaintext** `.history/collaboration/` snapshots in [folder], oldest
 /// first.
@@ -501,7 +498,7 @@ Future<List<String>> _historyPaths(
   TomStorage storage,
   String folder,
 ) async {
-  final prefix = '${WebworkCollaborationFiles.historyDir}/';
+  final prefix = '${TomCollaborationNames.historyDir}/';
   final List<TomStorageEntry> entries;
   try {
     entries = await storage.list(folder);
@@ -521,7 +518,7 @@ Future<List<String>> _historyPaths(
 
 Future<void> _convertYamlToKdbx({
   required TomStorage storage,
-  required WebworkAnnotationScope scope,
+  required TomAnnotationScope scope,
   required TomKdbxKeyProvider keys,
   required KdbxFormat format,
   required String sourceLocator,
@@ -543,27 +540,27 @@ Future<void> _convertYamlToKdbx({
   final file = format.create(credentials, 'webwork-collaboration');
   final meta = file.body.meta.customData;
   meta[WebworkKdbxAnnotationStore.keyCollaboration] =
-      WebworkCollaboration.formatVersion;
+      TomCollaboration.formatVersion;
   meta[WebworkKdbxAnnotationStore.keyFormatVersion] =
-      WebworkCollaboration.formatVersion;
+      TomCollaboration.formatVersion;
 
   // History first, so each entry's snapshots sit *behind* its current value:
   // KDBX history is append-only, so the order the snapshots are pushed in is
   // the order a reader sees them.
   final historyPaths = await _historyPaths(storage, scope.folder);
-  final snapshots = <String, List<WebworkSectionAnnotations>>{};
+  final snapshots = <String, List<TomAnchorAnnotations>>{};
   for (final path in historyPaths) {
     final snapshot = _codec.decode(
       utf8.decode(await storage.readBytes(webworkJoinLocator(scope.folder, path))),
     );
-    for (final entry in snapshot.sections.entries) {
+    for (final entry in snapshot.buckets.entries) {
       snapshots.putIfAbsent(entry.key, () => []).add(entry.value);
     }
   }
 
   final records = TomKdbxRecordStore(file);
-  for (final sectionId in current.sections.keys.toList()..sort()) {
-    final bucket = current.sections[sectionId]!;
+  for (final sectionId in current.buckets.keys.toList()..sort()) {
+    final bucket = current.buckets[sectionId]!;
     if (bucket.isEmpty) continue;
     final entry = records.createWithId(sectionId);
     // A section whose history exists but which is gone from the current file
@@ -605,7 +602,7 @@ Future<void> _convertKdbxToYaml({
   // versions written together land in one file, and each file is completed
   // with every *other* section's newest version at or before that time — a
   // whole-file snapshot is the state of the whole folder, not of one bucket.
-  final versions = <String, List<({DateTime at, WebworkSectionAnnotations b})>>{};
+  final versions = <String, List<({DateTime at, TomAnchorAnnotations b})>>{};
   final stamps = <DateTime>{};
   for (final entry in file.body.rootGroup.entries) {
     if (!WebworkKdbxAnnotationStore.isBucketEntry(entry)) continue;
@@ -628,18 +625,18 @@ Future<void> _convertKdbxToYaml({
   final ordered = stamps.toList()..sort();
   final writes = <String, Uint8List>{};
   for (final stamp in ordered) {
-    final snapshot = WebworkCollaboration();
+    final snapshot = TomCollaboration();
     for (final section in versions.entries) {
-      WebworkSectionAnnotations? newest;
+      TomAnchorAnnotations? newest;
       for (final version in section.value) {
         if (version.at.isAfter(stamp)) break;
         newest = version.b;
       }
       if (newest != null && newest.isNotEmpty) {
-        snapshot.sections[section.key] = newest;
+        snapshot.buckets[section.key] = newest;
       }
     }
-    final path = '${WebworkCollaborationFiles.historyDir}/'
+    final path = '${TomCollaborationNames.historyDir}/'
         '${tomHistoryStamp(stamp.toUtc())}.webwork.yaml';
     writes[path] = Uint8List.fromList(utf8.encode(_codec.encode(snapshot)));
   }

@@ -24,11 +24,11 @@ const idText = 'd8300000-0000-4000-8000-000000000002';
 const idOther = 'd8300000-0000-4000-8000-000000000003';
 const locator = '/docs/handbook.webwork.kdbx';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -87,7 +87,7 @@ WebworkDocument _doc() {
 }
 
 ({WebworkAppState app, _MemoryStore store}) _harness() {
-  final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+  final store = _MemoryStore(webworkAnnotationScopeFor(locator));
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
@@ -100,7 +100,7 @@ WebworkDocument _doc() {
     ),
     keys: keys,
     annotations: WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
     ),
   );
@@ -149,8 +149,8 @@ String _text(WidgetTester tester, Key key) =>
 const header = Key('webwork-annotation-anchor');
 const draftAnchor = Key('webwork-comment-draft-anchor');
 
-WebworkComment _comment(String id, String body, {String? blockId, String? replyTo}) =>
-    WebworkComment(
+TomComment _comment(String id, String body, {String? blockId, String? replyTo}) =>
+    TomComment(
       id: id,
       created: DateTime.utc(2026, 1, 1),
       author: 'alexis',
@@ -257,9 +257,9 @@ void main() {
   ) async {
     final h = _harness();
     addTearDown(h.app.dispose);
-    WebworkAnnotatedTodo todo(String id, String? blockId) => WebworkAnnotatedTodo(
+    TomAnnotatedTodo todo(String id, String? blockId) => TomAnnotatedTodo(
       todo: TomItem(id: id, headline: 'task $id'),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         created: DateTime.utc(2026, 1, 1),
         author: 'alexis',
         blockId: blockId,

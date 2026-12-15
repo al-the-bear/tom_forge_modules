@@ -168,7 +168,7 @@ void main() {
           TomStorageLocation.groupName,
           WebworkRoamingPreferences.groupName,
           ScriptingPermissionSet.groupName,
-          WebworkCollaborationSettings.groupName,
+          TomCollaborationSettings.groupName,
           WebworkSyncSettings.groupName,
         },
         {

@@ -23,11 +23,11 @@ const idRoot = '24410000-0000-4000-8000-000000000001';
 const idText = '24410000-0000-4000-8000-000000000002';
 const locator = '/docs/woneqr24.webwork';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   /// When set, a comment may be written only to the host's bucket.
   bool refuseOthers = false;
@@ -42,7 +42,7 @@ final class _MemoryStore extends WebworkAnnotationStoreBase {
   Future<void> retireSource() async {}
 
   @override
-  Future<void> addComment(String sectionId, WebworkComment c) {
+  Future<void> addComment(String sectionId, TomComment c) {
     if (refuseOthers && sectionId != idText) {
       throw StateError('the backend refused the write');
     }
@@ -81,7 +81,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
       ),
     ]);
 
-WebworkComment _comment(String id, String? blockId) => WebworkComment(
+TomComment _comment(String id, String? blockId) => TomComment(
       id: id,
       created: DateTime.utc(2026, 10, 4),
       author: 'ada',
@@ -99,7 +99,7 @@ Future<
   tester.view.physicalSize = const Size(1600, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+  final store = _MemoryStore(webworkAnnotationScopeFor(locator));
   final log = TomInMemoryDiagnostics();
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
@@ -113,7 +113,7 @@ Future<
     ),
     keys: keys,
     annotations: WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       diagnostics: log,
       createStore: (scope, backend, form) =>
           WebworkAnnotationStoreResult(store),

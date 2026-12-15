@@ -28,11 +28,11 @@ class _StatusFailure implements Exception, TomStructuredFailure {
   String toString() => 'GitHub said: $_quotedComment';
 }
 
-final class _QuietStore extends WebworkAnnotationStoreBase {
+final class _QuietStore extends TomAnnotationStoreBase {
   _QuietStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -48,7 +48,7 @@ WebworkAnnotationController _controllerFailingWith(
   Object failure,
   TomDiagnostics diagnostics,
 ) => WebworkAnnotationController(
-  settings: WebworkCollaborationSettings(),
+  settings: TomCollaborationSettings(),
   diagnostics: diagnostics,
   createStore: (scope, backend, form) => throw failure,
 );
@@ -168,9 +168,9 @@ void main() {
       final diagnostics = TomInMemoryDiagnostics();
       // The first store opened is the folder's live one; every other backend
       // the probe asks fails with a message that quotes content.
-      WebworkAnnotationBackend? live;
+      TomAnnotationBackend? live;
       final controller = WebworkAnnotationController(
-        settings: WebworkCollaborationSettings(),
+        settings: TomCollaborationSettings(),
         diagnostics: diagnostics,
         createStore: (scope, backend, form) {
           live ??= backend;

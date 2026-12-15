@@ -92,10 +92,10 @@ void main() {
 
   group('WONEPRPD20 — every path that lets go of a store runs to its end', () {
     late List<FakeDurableAnnotationStore> built;
-    late Map<String, Map<String, WebworkSectionAnnotations>> durable;
+    late Map<String, Map<String, TomAnchorAnnotations>> durable;
 
     WebworkAnnotationController controllerFor() => WebworkAnnotationController(
-          settings: WebworkCollaborationSettings(),
+          settings: TomCollaborationSettings(),
           createStore: (scope, backend, form) {
             final store = FakeDurableAnnotationStore(scope, backend, durable);
             built.add(store);
@@ -125,13 +125,13 @@ void main() {
         (t) async {
       final controller = controllerFor();
       await controller.retain(_doc);
-      final scope = WebworkAnnotationScope.forDocument(_doc);
+      final scope = webworkAnnotationScopeFor(_doc);
 
       final migration = await controller.beginMigration(
         scope: scope,
-        to: WebworkAnnotationBackend.sidecar,
+        to: TomAnnotationBackend.sidecar,
       );
-      expect(controller.backendOf(scope), WebworkAnnotationBackend.sidecar,
+      expect(controller.backendOf(scope), TomAnnotationBackend.sidecar,
           reason: 'the swap is after the point a cancel used to be awaited');
 
       await migration.retireSource(heldSections: const {});
@@ -143,8 +143,8 @@ void main() {
       final controller = controllerFor();
       await controller.retain(_doc);
       final migration = await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(_doc),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(_doc),
+        to: TomAnnotationBackend.sidecar,
       );
       await migration.abandon();
       expect(migration.isSettled, isTrue);

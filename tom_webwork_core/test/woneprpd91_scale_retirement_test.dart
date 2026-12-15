@@ -9,11 +9,11 @@
 library;
 
 import 'package:test/test.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_github.dart';
 
 import '../tool/scale_check.dart';
-import 'woneprp6_github_issue_store_test.dart' as h;
-import 'woneprpc70_marker_enumeration_test.dart' show sectionIds;
+import 'support/github_issue_fixtures.dart' as h;
 
 void main() {
   test('D91-01: the surplus is the newest beyond the target, ascending, and '
@@ -49,7 +49,7 @@ void main() {
       'others stay [0930]', () async {
     final server = h.serverWithRepos();
     final writer = h.storeOn(server);
-    final ids = sectionIds(3);
+    final ids = h.sectionIds(3);
     for (final id in ids) {
       await writer.addTodo(id, h.fullTodo(title: 'Task $id'));
     }
@@ -63,17 +63,17 @@ void main() {
     await store.load();
     final surplus = surplusToRetire(numbers: numbers, target: 2);
     expect(surplus, [numbers.last]);
-    final retiredSection = WebworkGitHubIssueAnnotationStore.sectionIdOf(
+    final retiredSection = TomIssueFormat(webworkCollaborationNames).anchorOf(
         server.repo(h.slug).issues[numbers.last]!.body)!;
-    await store.retireIssue(sectionId: retiredSection, number: numbers.last);
+    await store.retireIssue(anchor: retiredSection, number: numbers.last);
     await store.client.closeIssue(owner: 'al-the-bear', repo: 'docs', number: numbers.last);
 
     // The walk: a fresh store over the same repository sees two.
     final fresh = h.storeOn(server);
     addTearDown(fresh.dispose);
     await fresh.load();
-    expect(fresh.allSections().length, 2);
-    expect(fresh.allSections().map((e) => e.key), isNot(contains(retiredSection)));
+    expect(fresh.allAnchors().length, 2);
+    expect(fresh.allAnchors().map((e) => e.key), isNot(contains(retiredSection)));
     expect(fresh.markerIndexComplete, isTrue,
         reason: 'the retired marker is out of the search, so the index is '
             'whole at two');

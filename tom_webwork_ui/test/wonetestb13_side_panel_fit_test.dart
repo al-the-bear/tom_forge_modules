@@ -27,11 +27,11 @@ const idText = 'b1300000-0000-4000-8000-000000000002';
 const idTodos = 'b1300000-0000-4000-8000-000000000003';
 const locator = '/docs/handbook.webwork';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -89,7 +89,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
     ]);
 
 WebworkAppState _app() {
-  final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+  final store = _MemoryStore(webworkAnnotationScopeFor(locator));
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
@@ -102,7 +102,7 @@ WebworkAppState _app() {
     ),
     keys: keys,
     annotations: WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
     ),
   );

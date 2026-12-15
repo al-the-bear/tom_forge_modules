@@ -266,7 +266,7 @@ sealed class _ConflictRow extends TomMergeRow {
       conflict: conflict,
       kept: document?.sections[conflict.key],
     ),
-    WebworkAnnotationConflict() => _AnnotationRow(
+    TomAnnotationConflict() => _AnnotationRow(
       locator: locator,
       conflict: conflict,
     ),
@@ -450,7 +450,7 @@ final class _RecordRow extends _SectionScopedRow {
 /// same section are not in conflict, and a row per *item* is what lets the view
 /// say so.
 final class _AnnotationRow extends _ConflictRow {
-  final WebworkAnnotationConflict conflict;
+  final TomAnnotationConflict conflict;
 
   const _AnnotationRow({required super.locator, required this.conflict});
 
@@ -460,7 +460,7 @@ final class _AnnotationRow extends _ConflictRow {
   @override
   String get key => TomMergeRow.joinKey([
     locator,
-    conflict.sectionId,
+    conflict.anchor,
     conflict.kind.name,
     conflict.id,
   ]);
@@ -472,9 +472,9 @@ final class _AnnotationRow extends _ConflictRow {
   @override
   String get subtitle =>
       '${conflict.kind.name} · kept ${conflict.winner.name} · '
-      '${conflict.sectionId}';
+      '${conflict.anchor}';
 
-  /// Two sides, never three: [webworkMergeAnnotations] classifies against a base but
+  /// Two sides, never three: [tomMergeAnnotations] classifies against a base but
   /// does not retain it in the record, and showing an empty "base" pane would
   /// claim there was no ancestor rather than that it is not carried.
   @override
@@ -573,7 +573,7 @@ class WebworkMergeSectionBody extends StatelessWidget {
 /// Driven by the map's own keys, so a D11 schema that grows a field shows it
 /// here without this widget being taught about it.
 class WebworkAnnotationMergeBody extends StatelessWidget {
-  final WebworkAnnotationKind kind;
+  final TomAnnotationKind kind;
   final Map<String, Object?>? item;
 
   const WebworkAnnotationMergeBody({

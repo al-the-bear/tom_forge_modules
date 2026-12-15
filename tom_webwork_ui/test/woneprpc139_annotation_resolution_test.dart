@@ -5,7 +5,7 @@
 /// pull with a D11 §7.2 conflict: two devices edited the same annotation item
 /// differently. The merge view shows it, and its decision goes through
 /// `WebworkSyncController.resolveAnnotation`, whose branch for a
-/// `WebworkCollaborationSyncUnit` hands the chosen map to the unit — the only
+/// `TomCollaborationSyncUnit` hands the chosen map to the unit — the only
 /// object that owns the store under the one-writer rule (D11 §9 criterion 17).
 /// That branch had no test that took it, and the merge view's annotation row
 /// had none at all.
@@ -35,7 +35,7 @@ const idIntro = 'c1390000-0000-4000-8000-000000000001';
 
 final t0 = DateTime.utc(2026, 9, 29, 9);
 
-WebworkComment comment(String body, {DateTime? at}) => WebworkComment(
+TomComment comment(String body, {DateTime? at}) => TomComment(
       id: 'c1390000-0000-4000-8000-0000000000c1',
       created: t0,
       author: 'woneprpc139',
@@ -75,7 +75,7 @@ void main() {
     final b = CollaborationSyncClient(remote);
     final sidecar = a.sidecarIn(folder);
 
-    late WebworkAnnotationConflict conflict;
+    late TomAnnotationConflict conflict;
     await tester.runAsync(() async {
       await a.annotations.retain(locator);
       await b.annotations.retain(locator);
@@ -97,14 +97,14 @@ void main() {
     });
 
     final group = b.sync.conflicts.singleWhere((g) => g.locator == sidecar);
-    conflict = group.conflicts.single as WebworkAnnotationConflict;
+    conflict = group.conflicts.single as TomAnnotationConflict;
     // Whichever side the automatic merge kept, the other one is what a person
     // would have to rescue — and choosing it is what makes the decision
     // observable, since the default outcome already holds the winner.
     final lost = conflict.loser!;
     final lostBody = lost['body'];
     final lostSide =
-        conflict.winner == WebworkAnnotationSide.ours ? 'theirs' : 'ours';
+        conflict.winner == TomAnnotationSide.ours ? 'theirs' : 'ours';
     expect({conflict.ours?['body'], conflict.theirs?['body']},
         {'from A', 'from B'});
     expect(b.storeFor(folder).annotationsFor(idIntro).comments.single.body,

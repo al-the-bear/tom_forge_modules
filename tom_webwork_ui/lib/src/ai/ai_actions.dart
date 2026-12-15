@@ -226,17 +226,17 @@ WebworkAiAssembledContext webworkAssembleAiContext(
 ///
 /// "The folder's documents" are the **open** documents in the same D11 §4.1
 /// folder — the one rule that already says which folder a document sits in
-/// (`WebworkAnnotationScope.forDocument`), and the same one the §4.2 folder
+/// (`TomAnnotationScope.forDocument`), and the same one the §4.2 folder
 /// switch reads. Open, because assembly is pure (§3): a request does not go
 /// to storage to list a folder. A document whose effective AI state is off
 /// contributes nothing — its categories are its content, and §4.2 sends none
 /// of it. Inheritance operators are not vocabulary (D2 §3), so `+`/`-` forms
 /// are left out.
 List<String> webworkCategoryVocabulary(WebworkAppState app, String locator) {
-  final folder = WebworkAnnotationScope.forDocument(locator).folder;
+  final folder = webworkAnnotationScopeFor(locator).folder;
   final names = <String>{};
   for (final entry in app.workspace.documents.entries) {
-    if (WebworkAnnotationScope.forDocument(entry.key).folder != folder) {
+    if (webworkAnnotationScopeFor(entry.key).folder != folder) {
       continue;
     }
     if (!app.ai.switchFor(entry.value, locator: entry.key).isOn) continue;

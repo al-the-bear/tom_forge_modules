@@ -38,9 +38,9 @@ const _folder = 'github:al-the-bear/docs';
 const _idIntro = '11111111-1111-4111-8111-111111111111';
 const _idTasks = '22222222-2222-4222-8222-222222222222';
 
-final _scope = WebworkAnnotationScope.forDocument(_doc);
+final _scope = webworkAnnotationScopeFor(_doc);
 
-WebworkComment _comment(String id, String body) => WebworkComment(
+TomComment _comment(String id, String body) => TomComment(
       id: id,
       author: 'alexis',
       created: DateTime.utc(2026, 1, 2, 3, 4),
@@ -104,12 +104,12 @@ Widget _host(WebworkAnnotationController controller) => MaterialApp(
 
 void main() {
   late List<FakeDurableAnnotationStore> built;
-  late Map<String, Map<String, WebworkSectionAnnotations>> durable;
+  late Map<String, Map<String, TomAnchorAnnotations>> durable;
   late void Function(FakeDurableAnnotationStore store) arm;
 
   /// Settings, kept across "restarts" so the §5 pin survives one — which is
   /// what makes the folder reopen on the target and the source an orphan.
-  late WebworkCollaborationSettings settings;
+  late TomCollaborationSettings settings;
 
   WebworkAnnotationController controllerFor() => WebworkAnnotationController(
         settings: settings,
@@ -132,7 +132,7 @@ void main() {
     built = [];
     durable = {};
     arm = (_) {};
-    settings = WebworkCollaborationSettings();
+    settings = TomCollaborationSettings();
   });
 
   /// Runs a real migration and then throws the session away, keeping only what
@@ -156,7 +156,7 @@ void main() {
     await source.flush();
     await first.beginMigration(
       scope: _scope,
-      to: WebworkAnnotationBackend.sidecar,
+      to: TomAnnotationBackend.sidecar,
     );
     // No retirement, no abandon — the operator is still reading the report.
     first.dispose();
@@ -168,7 +168,7 @@ void main() {
         'C75-01: after a restart the pin points at the target and the source '
         'still holds everything [0921]', () async {
       await migrateThenRestart();
-      expect(settings.backendFor(_folder), WebworkAnnotationBackend.sidecar,
+      expect(settings.backendFor(_folder), TomAnnotationBackend.sidecar,
           reason: 'the pin is what makes the folder reopen on the target');
       // The CONTENTS, not the key. `loadAll` creates the map entry on sight,
       // so asserting the key is satisfied by an empty store — which is exactly
@@ -179,7 +179,7 @@ void main() {
 
       final second = controllerFor();
       await second.retain(_doc);
-      expect(second.backendOf(_scope), WebworkAnnotationBackend.sidecar);
+      expect(second.backendOf(_scope), TomAnnotationBackend.sidecar);
       expect(second.pendingMigration(_scope), isNull,
           reason: 'THE DEFECT: the handle died with the session');
       second.dispose();
@@ -200,7 +200,7 @@ void main() {
       expect(probe.isConclusive, isTrue);
       expect(probe.orphans, hasLength(1));
       final orphan = probe.orphans.single;
-      expect(orphan.backend, WebworkAnnotationBackend.githubIssues);
+      expect(orphan.backend, TomAnnotationBackend.githubIssues);
       expect(orphan.sections, 2,
           reason: 'sections the backend still stores for — measured now, not '
               'copied from a report that died');
@@ -228,7 +228,7 @@ void main() {
       await expectLater(
         second.beginMigration(
           scope: _scope,
-          to: WebworkAnnotationBackend.githubIssues,
+          to: TomAnnotationBackend.githubIssues,
         ),
         completes,
       );
@@ -259,11 +259,11 @@ void main() {
       expect(durable['$_folder|github-issues'] ?? const {}, isEmpty);
       final check = FakeDurableAnnotationStore(
         _scope,
-        WebworkAnnotationBackend.githubIssues,
+        TomAnnotationBackend.githubIssues,
         durable,
       );
       await check.load();
-      expect(check.knownSections(), isEmpty);
+      expect(check.knownAnchors(), isEmpty);
       await check.dispose();
 
       // And the live store is untouched.
@@ -300,7 +300,7 @@ void main() {
       // surface quietly stops offering a retirement that is still owed.
       await migrateThenRestart();
       arm = (store) {
-        if (store.backend == WebworkAnnotationBackend.githubIssues) {
+        if (store.backend == TomAnnotationBackend.githubIssues) {
           store.failLoad = true;
         }
       };
@@ -311,7 +311,7 @@ void main() {
       expect(probe.orphans, isEmpty);
       expect(probe.isConclusive, isFalse);
       expect(probe.unreachable, hasLength(1));
-      expect(probe.unreachable[WebworkAnnotationBackend.githubIssues],
+      expect(probe.unreachable[TomAnnotationBackend.githubIssues],
           isA<FakeAnnotationTransportFailure>());
       second.dispose();
     });
@@ -344,7 +344,7 @@ void main() {
 
       await second.beginMigration(
         scope: _scope,
-        to: WebworkAnnotationBackend.githubIssues,
+        to: TomAnnotationBackend.githubIssues,
       );
       expect(second.sourceProbe(_scope), isNull,
           reason: 'the live backend moved; the old answer is about the other '
@@ -456,7 +456,7 @@ void main() {
       final second = await _realAsync(tester, () async {
         await migrateThenRestart();
         arm = (store) {
-          if (store.backend == WebworkAnnotationBackend.githubIssues) {
+          if (store.backend == TomAnnotationBackend.githubIssues) {
             store.failLoad = true;
           }
         };

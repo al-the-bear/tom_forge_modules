@@ -6,4 +6,4 @@
 /// files never links any of it.
 library;
 
-export 'src/github/github_issue_store.dart';
+export 'package:tom_annotations/github.dart';

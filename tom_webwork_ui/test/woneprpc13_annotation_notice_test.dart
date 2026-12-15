@@ -28,16 +28,16 @@ const _warning = 'Folder /docs holds both collaboration files.';
 /// A §4.1-shaped finding: a sentence to show and a payload to log.
 TomDiagnosticNotice _finding([String message = _warning]) =>
     TomDiagnosticNotice(
-      operation: webworkCollaborationDiscoveryOperation,
+      operation: tomCollaborationDiscoveryOperation,
       fields: const {'folder': '/docs', 'using': 'kdbx'},
       message: message,
     );
 
-final class _EmptyStore extends WebworkAnnotationStoreBase {
+final class _EmptyStore extends TomAnnotationStoreBase {
   _EmptyStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -65,7 +65,7 @@ WebworkAnnotationController _controller({
   TomDiagnostics? diagnostics,
 }) =>
     WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       diagnostics: diagnostics ?? const TomNullDiagnostics(),
       createStore: (scope, backend, form) =>
           WebworkAnnotationStoreResult(_EmptyStore(scope), warnings: warnings),

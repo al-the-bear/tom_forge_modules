@@ -7,7 +7,7 @@
 /// bare repository on disk opened in place — and each runs exactly what a
 /// desktop host builds: the factory's store, the unit factory's unit, an
 /// engine. Annotations are written the way the D11 §8.1 panel writes them
-/// (`WebworkCommentEdit.add`).
+/// (`TomCommentEdit.add`).
 library;
 
 import 'dart:io';
@@ -30,7 +30,7 @@ const _section = 'a0000000-0000-4000-8000-000000000002';
 /// What one device runs for one folder.
 typedef _Device = ({
   WebworkDocumentStore documents,
-  WebworkAnnotationStore store,
+  TomAnnotationStore store,
   TomSyncEngine engine,
 });
 
@@ -42,13 +42,13 @@ Future<_Device> _device(TomGitStorage git, String folder) async {
   );
   final backends = <TomStorage>[git];
   final documents = WebworkDocumentStore(backends: backends);
-  final scope = WebworkAnnotationScope(folder);
+  final scope = TomAnnotationScope(names: webworkCollaborationNames, folder);
   final result = await webworkAnnotationStores(
     keys: keys,
     tokens: TomInMemoryTokenSource(const {}),
     journalMedium: TomMemoryBundleMedium(),
     storageBackends: backends,
-  )(scope, WebworkAnnotationBackend.sidecar, null);
+  )(scope, TomAnnotationBackend.sidecar, null);
   final store = result.store;
   await store.load();
   final unit = webworkCollaborationSyncUnits(documents: documents, keys: keys)(
@@ -65,15 +65,15 @@ Future<_Device> _device(TomGitStorage git, String folder) async {
   return (documents: documents, store: store, engine: engine);
 }
 
-WebworkComment _comment(String id, String body, String author) =>
-    WebworkComment(
+TomComment _comment(String id, String body, String author) =>
+    TomComment(
       id: id,
       author: author,
       body: body,
       created: DateTime.utc(2026, 11, 3),
     );
 
-Set<String> _bodies(WebworkAnnotationStore store) =>
+Set<String> _bodies(TomAnnotationStore store) =>
     store.annotationsFor(_section).comments.map((c) => c.body).toSet();
 
 /// Lets the store's change event reach the unit.
@@ -91,7 +91,7 @@ Future<void> _scenario({
       ? path.substring(0, path.lastIndexOf('/'))
       : '';
   final locator = '$repository::$path';
-  final folder = WebworkAnnotationScope.forDocument(locator).folder;
+  final folder = webworkAnnotationScopeFor(locator).folder;
   expect(folder, '$repository::$folderPath');
 
   // Device A creates the document in the git folder.
@@ -117,7 +117,7 @@ Future<void> _scenario({
   );
 
   // A writes a comment the way the §8.1 panel does, and syncs.
-  final edit = await WebworkCommentEdit.add(
+  final edit = await TomCommentEdit.add(
     a.store,
     _section,
     _comment('c0000000-0000-4000-8000-0000000000a1', 'from A', 'ada'),
@@ -129,12 +129,12 @@ Future<void> _scenario({
 
   // The file is the encrypted form, in the folder the document is in.
   final collaboration = folderPath.isEmpty
-      ? WebworkCollaborationFiles.kdbx
-      : '$folderPath/${WebworkCollaborationFiles.kdbx}';
+      ? webworkCollaborationNames.kdbx
+      : '$folderPath/${webworkCollaborationNames.kdbx}';
   expect(await filesOnMain(), contains(collaboration));
   expect(
     await filesOnMain(),
-    isNot(contains(WebworkCollaborationFiles.yaml)),
+    isNot(contains(webworkCollaborationNames.yaml)),
     reason: 'a git folder cannot hold the plaintext sidecar',
   );
 
@@ -146,12 +146,12 @@ Future<void> _scenario({
   expect(_bodies(b.store), {'from A'});
 
   // Both write at once; a sync pass on each converges both.
-  await WebworkCommentEdit.add(
+  await TomCommentEdit.add(
     a.store,
     _section,
     _comment('c0000000-0000-4000-8000-0000000000a2', 'A again', 'ada'),
   );
-  await WebworkCommentEdit.add(
+  await TomCommentEdit.add(
     b.store,
     _section,
     _comment('c0000000-0000-4000-8000-0000000000b1', 'from B', 'bob'),

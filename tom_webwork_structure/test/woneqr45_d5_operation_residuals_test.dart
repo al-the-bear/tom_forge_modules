@@ -113,7 +113,7 @@ class _Recorder implements WebworkMutationRecorder {
   void record(WebworkMutation mutation) => entries.add(mutation);
 
   @override
-  void recordAnnotation(WebworkAnnotationEdit edit) =>
+  void recordAnnotation(TomAnnotationEdit edit) =>
       throw UnsupportedError('no annotation is recorded in this test');
 
   @override

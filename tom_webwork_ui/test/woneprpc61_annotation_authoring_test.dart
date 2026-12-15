@@ -42,13 +42,13 @@ final identity = TomIdentity(
   displayName: 'Alexis K',
 );
 
-/// The real [WebworkAnnotationStoreBase] over memory — the same nine mutators,
+/// The real [TomAnnotationStoreBase] over memory — the same nine mutators,
 /// the same gates. Group C swaps it for a container-backed one.
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   int persists = 0;
   Object? failNextPersist;
@@ -108,13 +108,13 @@ Widget _stubTodoRow(BuildContext context, WebworkAnnotationTodoContext data) =>
     );
 
 ({WebworkAppState app, WebworkAnnotationController controller})
-    _harness(WebworkAnnotationStore store) {
+    _harness(TomAnnotationStore store) {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
   );
   final controller = WebworkAnnotationController(
-    settings: WebworkCollaborationSettings(),
+    settings: TomCollaborationSettings(),
     identity: identity,
     createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
   );
@@ -165,7 +165,7 @@ void main() {
     testWidgets(
         'WONEPRPC61-01: a comment authored in the panel is removed by undo, '
         'and redo puts it back [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
@@ -187,7 +187,7 @@ void main() {
     testWidgets(
         'WONEPRPC61-03: deleting a comment is reversible — it comes back whole, '
         'not as a fresh one [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
@@ -209,7 +209,7 @@ void main() {
     testWidgets(
         'WONEPRPC61-04: all three annotation kinds are undoable, not only '
         'comments [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
@@ -224,7 +224,7 @@ void main() {
       // The appointment half goes through the store directly: its add is
       // gated on a registered D9 editor, which is a composition-root binding
       // and not the property under test.
-      final edit = await WebworkAppointmentAnnotationEdit.add(
+      final edit = await TomAppointmentAnnotationEdit.add(
         store,
         idText,
         CalendarAppointment(
@@ -242,7 +242,7 @@ void main() {
     testWidgets(
         'WONEPRPC61-05: an annotation write and a document edit share one '
         'history, in the order they happened [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
@@ -264,7 +264,7 @@ void main() {
     testWidgets(
         'WONEPRPC61-06: an edit that changes nothing writes nothing and leaves '
         'the history alone [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
@@ -287,14 +287,14 @@ void main() {
     testWidgets(
         'WONEPRPC61-30: the same guard holds for a todo, whose stamp lives on '
         'the envelope [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await store.addTodo(
         idText,
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(
               id: 'c6100000-0000-4000-8000-0000000000c1', headline: 'as filed'),
-          envelope: WebworkAnnotationEnvelope(
+          envelope: TomAnnotationEnvelope(
             created: DateTime.utc(2026, 1, 1),
             author: 'someone-else',
           ),
@@ -326,7 +326,7 @@ void main() {
     testWidgets(
         'WONEPRPC61-07: a new comment carries the identity id, never the '
         'display name [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
@@ -342,7 +342,7 @@ void main() {
     testWidgets(
         'WONEPRPD22-3: the panel shows the id on the user\'s own comment, '
         'and the display name nowhere', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
@@ -358,7 +358,7 @@ void main() {
     testWidgets(
         'WONEPRPC61-08: an anchored todo is attributed the same way, and an '
         'edit records the editor and keeps the author [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       // Authored by somebody else, which is the only fixture in which
       // "the envelope carries the editor" can fail: an envelope edited with no
@@ -366,10 +366,10 @@ void main() {
       // missing one.
       await store.addTodo(
         idText,
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(
               id: 'c6100000-0000-4000-8000-0000000000b1', headline: 'theirs'),
-          envelope: WebworkAnnotationEnvelope(
+          envelope: TomAnnotationEnvelope(
             created: DateTime.utc(2026, 1, 1),
             author: 'someone-else',
           ),
@@ -415,7 +415,7 @@ void main() {
   group('C — the write reaches a real container', () {
     /// The panel, driven over [store], writing one comment; returns its id.
     Future<String> authorOver(
-        WidgetTester tester, WebworkAnnotationStore store) async {
+        WidgetTester tester, TomAnnotationStore store) async {
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
@@ -427,12 +427,12 @@ void main() {
         'WONEPRPC61-09: a comment authored in the panel is in the plaintext '
         'sidecar a fresh store opens [0921]', (tester) async {
       final medium = TomMemoryBundleMedium();
-      final scope = WebworkAnnotationScope.forDocument(locator);
+      final scope = webworkAnnotationScopeFor(locator);
       final id = await authorOver(
-          tester, WebworkSidecarAnnotationStore(scope: scope, medium: medium));
+          tester, TomSidecarAnnotationStore(scope: scope, medium: medium));
 
       final reopened =
-          WebworkSidecarAnnotationStore(scope: scope, medium: medium);
+          TomSidecarAnnotationStore(scope: scope, medium: medium);
       await reopened.load();
       final comment = reopened.annotationsFor(idText).comments.single;
       expect(comment.id, id);
@@ -453,7 +453,7 @@ void main() {
         'WONEPRPC61-11: selecting the indicator retries delivery — until it '
         'did, its tooltip promised something nothing performed [0921]',
         (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();
@@ -476,7 +476,7 @@ void main() {
     testWidgets(
         'WONEPRPC61-12: with nothing undelivered there is no indicator to '
         'select [0921]', (tester) async {
-      final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+      final store = _MemoryStore(webworkAnnotationScopeFor(locator));
       final h = _harness(store);
       await tester.pumpWidget(_host(h.app));
       await tester.pumpAndSettle();

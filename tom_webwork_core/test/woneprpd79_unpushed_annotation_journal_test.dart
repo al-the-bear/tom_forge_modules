@@ -27,8 +27,8 @@ const storage = TomLocalFileSystemStorage();
 
 final t0 = DateTime.utc(2026, 9, 30, 9);
 
-WebworkComment comment(String id, String body, {DateTime? updated}) =>
-    WebworkComment(
+TomComment comment(String id, String body, {DateTime? updated}) =>
+    TomComment(
       id: cid(id),
       created: t0,
       updated: updated,
@@ -41,8 +41,8 @@ WebworkComment comment(String id, String body, {DateTime? updated}) =>
 class Session {
   Session(this.store, this.unit);
 
-  final WebworkAnnotationStoreBase store;
-  final WebworkCollaborationSyncUnit unit;
+  final TomAnnotationStoreBase store;
+  final TomCollaborationSyncUnit unit;
 
   /// What the loop does on a tick, for this unit.
   Future<void> cycle() async {
@@ -66,24 +66,24 @@ void main() {
     defaultKey: Credentials(ProtectedValue.fromString('c')),
   );
 
-  WebworkAnnotationScope scope() => WebworkAnnotationScope(folder);
+  TomAnnotationScope scope() => TomAnnotationScope(names: webworkCollaborationNames, folder);
 
-  WebworkAnnotationJournal journal() => WebworkMediumAnnotationJournal(
+  TomAnnotationJournal journal() => TomMediumAnnotationJournal(
         medium: device,
-        path: WebworkMediumAnnotationJournal.pathFor(
+        path: TomMediumAnnotationJournal.pathFor(
           scope(),
-          queue: WebworkAnnotationQueue.unpushed,
+          queue: TomAnnotationQueue.unpushed,
         ),
       );
 
-  Future<Session> start(WebworkCollaborationForm form) async {
-    final WebworkAnnotationStoreBase store = switch (form) {
-      WebworkCollaborationForm.yaml => WebworkSidecarAnnotationStore(
+  Future<Session> start(TomCollaborationForm form) async {
+    final TomAnnotationStoreBase store = switch (form) {
+      TomCollaborationForm.yaml => TomSidecarAnnotationStore(
           medium: TomDirectoryBundleMedium(Directory(folder)),
           scope: scope(),
           pendingJournal: journal(),
         ),
-      WebworkCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
+      TomCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
           storage: storage,
           scope: scope(),
           keys: keys,
@@ -91,14 +91,14 @@ void main() {
         ),
     };
     await store.load();
-    final unit = WebworkCollaborationSyncUnit(
+    final unit = TomCollaborationSyncUnit(
       annotations: store,
       storage: storage,
       folder: folder,
       container: switch (form) {
-        WebworkCollaborationForm.yaml =>
-          const WebworkYamlCollaborationContainerCodec(),
-        WebworkCollaborationForm.kdbx =>
+        TomCollaborationForm.yaml =>
+          const TomYamlCollaborationContainerCodec(),
+        TomCollaborationForm.kdbx =>
           WebworkKdbxCollaborationContainerCodec.forFolder(
             keys: keys,
             folder: folder,
@@ -109,16 +109,16 @@ void main() {
   }
 
   /// What the folder's container holds, read by a process of its own.
-  Future<WebworkSectionAnnotations> stored(
-    WebworkCollaborationForm form,
+  Future<TomAnchorAnnotations> stored(
+    TomCollaborationForm form,
     String sectionId,
   ) async {
-    final WebworkAnnotationStoreBase reader = switch (form) {
-      WebworkCollaborationForm.yaml => WebworkSidecarAnnotationStore(
+    final TomAnnotationStoreBase reader = switch (form) {
+      TomCollaborationForm.yaml => TomSidecarAnnotationStore(
           medium: TomDirectoryBundleMedium(Directory(folder)),
           scope: scope(),
         ),
-      WebworkCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
+      TomCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
           storage: storage,
           scope: scope(),
           keys: keys,
@@ -140,7 +140,7 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  for (final form in WebworkCollaborationForm.values) {
+  for (final form in TomCollaborationForm.values) {
     group('WONEPRPD79 ${form.name}', () {
       test(
           'D79-1: a comment written and never pushed is there after the '
@@ -249,13 +249,13 @@ void main() {
       test(
           'D79-5: a store that writes its own container journals nothing '
           '[0930]', () async {
-        final WebworkAnnotationStoreBase store = switch (form) {
-          WebworkCollaborationForm.yaml => WebworkSidecarAnnotationStore(
+        final TomAnnotationStoreBase store = switch (form) {
+          TomCollaborationForm.yaml => TomSidecarAnnotationStore(
               medium: TomDirectoryBundleMedium(Directory(folder)),
               scope: scope(),
               pendingJournal: journal(),
             ),
-          WebworkCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
+          TomCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
               storage: storage,
               scope: scope(),
               keys: keys,
@@ -280,13 +280,13 @@ void main() {
         await first.kill();
 
         // The next process has no sync loop.
-        final WebworkAnnotationStoreBase alone = switch (form) {
-          WebworkCollaborationForm.yaml => WebworkSidecarAnnotationStore(
+        final TomAnnotationStoreBase alone = switch (form) {
+          TomCollaborationForm.yaml => TomSidecarAnnotationStore(
               medium: TomDirectoryBundleMedium(Directory(folder)),
               scope: scope(),
               pendingJournal: journal(),
             ),
-          WebworkCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
+          TomCollaborationForm.kdbx => WebworkKdbxAnnotationStore(
               storage: storage,
               scope: scope(),
               keys: keys,

@@ -36,22 +36,22 @@ const idAppointment = 'a0000000-0000-4000-8000-000000000001';
 final t0 = DateTime.utc(2026, 7, 27, 9);
 final t1 = DateTime.utc(2026, 7, 27, 10);
 
-const codec = WebworkCollaborationCodec();
+const codec = TomCollaborationCodec();
 
-WebworkComment comment({
+TomComment comment({
   String id = idComment,
   String body = 'Looks good.',
   DateTime? created,
   String author = 'alexis',
 }) =>
-    WebworkComment(
+    TomComment(
       id: id,
       created: created ?? t0,
       author: author,
       body: body,
     );
 
-WebworkAnnotatedTodo annotatedTodo({String id = idTodo}) => WebworkAnnotatedTodo(
+TomAnnotatedTodo annotatedTodo({String id = idTodo}) => TomAnnotatedTodo(
       todo: TomItem(
         id: id,
         headline: 'Draft the migration note',
@@ -61,7 +61,7 @@ WebworkAnnotatedTodo annotatedTodo({String id = idTodo}) => WebworkAnnotatedTodo
         estimate: 'PT2H',
         tags: const ['docs', 'wave1'],
       ),
-      envelope: WebworkAnnotationEnvelope(created: t0, author: 'alexis'),
+      envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
     );
 
 CalendarAppointment appointment({String id = idAppointment}) =>
@@ -75,7 +75,7 @@ CalendarAppointment appointment({String id = idAppointment}) =>
 
 /// A bucket carrying all three kinds, so the §1.5 field order is exercised
 /// rather than asserted on a bucket that only ever holds one of them.
-WebworkSectionAnnotations fullBucket() => WebworkSectionAnnotations(
+TomAnchorAnnotations fullBucket() => TomAnchorAnnotations(
       comments: [comment()],
       todos: [annotatedTodo()],
       appointments: [appointment()],
@@ -140,9 +140,9 @@ void main() {
   late Directory root;
   late String folder;
   const storage = TomLocalFileSystemStorage();
-  const scopeless = WebworkAnnotationScope('');
+  const scopeless = TomAnnotationScope(names: webworkCollaborationNames, '');
 
-  WebworkAnnotationScope scope() => WebworkAnnotationScope(folder);
+  TomAnnotationScope scope() => TomAnnotationScope(names: webworkCollaborationNames, folder);
 
   WebworkKdbxAnnotationStore store({
     Credentials? defaultKey,
@@ -176,7 +176,7 @@ void main() {
         'WONEPRPB5-01: a folder with no collaboration file discovers none, and '
         'reports no diagnostic [0803]', () async {
       final found =
-          await webworkDiscoverCollaboration(storage: storage, scope: scope());
+          await tomDiscoverCollaboration(storage: storage, scope: scope());
       expect(found.exists, isFalse);
       expect(found.form, isNull);
       expect(found.locator, isNull);
@@ -187,13 +187,13 @@ void main() {
     test(
         'WONEPRPB5-02: discovery prefers the KDBX file and warns when both '
         'exist — §4.1 never merges them [0803]', () async {
-      write(WebworkCollaborationFiles.yaml, codec.encode(WebworkCollaboration()));
-      write(WebworkCollaborationFiles.kdbx, 'not-really-kdbx');
+      write(webworkCollaborationNames.yaml, codec.encode(TomCollaboration()));
+      write(webworkCollaborationNames.kdbx, 'not-really-kdbx');
 
       final found =
-          await webworkDiscoverCollaboration(storage: storage, scope: scope());
-      expect(found.form, WebworkCollaborationForm.kdbx);
-      expect(found.locator, path(WebworkCollaborationFiles.kdbx));
+          await tomDiscoverCollaboration(storage: storage, scope: scope());
+      expect(found.form, TomCollaborationForm.kdbx);
+      expect(found.locator, path(webworkCollaborationNames.kdbx));
       expect(found.bothPresent, isTrue);
       expect(found.warnings, hasLength(1));
       // The finding carries both halves (woneprpc14): a sentence for a person
@@ -201,30 +201,30 @@ void main() {
       // reader can act; the payload says which one lost so a caller can branch
       // without matching on prose.
       expect(found.warnings.single.message,
-          contains(WebworkCollaborationFiles.kdbx));
+          contains(webworkCollaborationNames.kdbx));
       expect(found.warnings.single.message,
-          contains(WebworkCollaborationFiles.yaml));
+          contains(webworkCollaborationNames.yaml));
       expect(found.warnings.single.fields['using'], 'kdbx');
       expect(found.warnings.single.fields['ignored'], ['yaml']);
 
       // The precedence *is* the enum's declaration order, so nothing else has
       // to be kept in step with it.
-      expect(WebworkCollaborationForm.values.first,
-          WebworkCollaborationForm.kdbx);
+      expect(TomCollaborationForm.values.first,
+          TomCollaborationForm.kdbx);
     });
 
     test(
         'WONEPRPB5-03: an existing file wins over the configured form — §4.2 '
         'fixes the form at creation [0803]', () async {
-      write(WebworkCollaborationFiles.yaml, codec.encode(WebworkCollaboration()));
+      write(webworkCollaborationNames.yaml, codec.encode(TomCollaboration()));
       expect(
-        (await webworkCollaborationFormFor(
+        (await tomCollaborationFormFor(
           storage: storage,
           scope: scope(),
-          configured: WebworkCollaborationForm.kdbx,
+          configured: TomCollaborationForm.kdbx,
         ))
             .form,
-        WebworkCollaborationForm.yaml,
+        TomCollaborationForm.yaml,
       );
     });
 
@@ -232,45 +232,45 @@ void main() {
         'WONEPRPB5-04: with no file, the configured form decides; failing that '
         'a folder holding a KDBX document defaults to KDBX [0803]', () async {
       expect(
-        (await webworkCollaborationFormFor(
+        (await tomCollaborationFormFor(
           storage: storage,
           scope: scope(),
-          configured: WebworkCollaborationForm.kdbx,
+          configured: TomCollaborationForm.kdbx,
         ))
             .form,
-        WebworkCollaborationForm.kdbx,
+        TomCollaborationForm.kdbx,
       );
 
       expect(
-        (await webworkCollaborationFormFor(storage: storage, scope: scope())).form,
-        WebworkCollaborationForm.yaml,
+        (await tomCollaborationFormFor(storage: storage, scope: scope())).form,
+        TomCollaborationForm.yaml,
       );
 
       write('handbook.webwork.kdbx', 'bytes');
       expect(
-        (await webworkCollaborationFormFor(storage: storage, scope: scope())).form,
-        WebworkCollaborationForm.kdbx,
+        (await tomCollaborationFormFor(storage: storage, scope: scope())).form,
+        TomCollaborationForm.kdbx,
       );
 
       // …but the *setting* still outranks the inference: an encrypted document
       // is a hint about the user's habits, not an instruction.
       expect(
-        (await webworkCollaborationFormFor(
+        (await tomCollaborationFormFor(
           storage: storage,
           scope: scope(),
-          configured: WebworkCollaborationForm.yaml,
+          configured: TomCollaborationForm.yaml,
         ))
             .form,
-        WebworkCollaborationForm.yaml,
+        TomCollaborationForm.yaml,
       );
     });
 
     test(
         'WONEPRPB5-05: the collaboration file does not count as a KDBX '
         'document [0803]', () async {
-      write(WebworkCollaborationFiles.kdbx, 'bytes');
+      write(webworkCollaborationNames.kdbx, 'bytes');
       expect(
-        await webworkFolderHoldsKdbxDocument(storage: storage, scope: scope()),
+        await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope()),
         isFalse,
         reason: 'otherwise an encrypted sidecar would justify its own form, '
             'which makes the §4.2 default unfalsifiable',
@@ -280,13 +280,13 @@ void main() {
     test(
         'WONEPRPB5-06: a folder that does not exist yet holds nothing — the '
         'first-annotation-in-a-new-folder case [0803]', () async {
-      const missing = WebworkAnnotationScope('/no/such/folder');
+      const missing = TomAnnotationScope(names: webworkCollaborationNames, '/no/such/folder');
       expect(
-        await webworkFolderHoldsKdbxDocument(storage: storage, scope: missing),
+        await tomFolderHoldsEncryptedDocument(storage: storage, scope: missing),
         isFalse,
       );
       expect(
-        (await webworkDiscoverCollaboration(storage: storage, scope: missing)).exists,
+        (await tomDiscoverCollaboration(storage: storage, scope: missing)).exists,
         isFalse,
       );
     });
@@ -294,13 +294,13 @@ void main() {
     test(
         'WONEPRPB5-07: an empty folder locator names the files at the root, '
         'not as "/collaboration.webwork.kdbx" [0803]', () {
-      expect(WebworkCollaborationForm.kdbx.locatorIn(''),
-          WebworkCollaborationFiles.kdbx);
-      expect(WebworkCollaborationForm.yaml.locatorIn('a/b/'),
-          'a/b/${WebworkCollaborationFiles.yaml}');
+      expect(TomCollaborationForm.kdbx.locatorIn(TomAnnotationScope('', names: webworkCollaborationNames)),
+          webworkCollaborationNames.kdbx);
+      expect(TomCollaborationForm.yaml.locatorIn(TomAnnotationScope('a/b/', names: webworkCollaborationNames)),
+          'a/b/${webworkCollaborationNames.yaml}');
       expect(scopeless.folder, isEmpty);
-      expect(WebworkCollaborationForm.kdbx.isEncrypted, isTrue);
-      expect(WebworkCollaborationForm.yaml.isEncrypted, isFalse);
+      expect(TomCollaborationForm.kdbx.isEncrypted, isTrue);
+      expect(TomCollaborationForm.yaml.isEncrypted, isFalse);
     });
   });
 
@@ -339,7 +339,7 @@ void main() {
       expect(codec.decodeBucket('').isEmpty, isTrue);
       expect(codec.decodeBucket('   \n').isEmpty, isTrue);
       expect(
-        codec.decodeBucket(codec.encodeBucket(WebworkSectionAnnotations())).isEmpty,
+        codec.decodeBucket(codec.encodeBucket(TomAnchorAnnotations())).isEmpty,
         isTrue,
       );
     });
@@ -411,9 +411,9 @@ void main() {
 
       final meta = file.body.meta.customData;
       expect(meta[WebworkKdbxAnnotationStore.keyCollaboration],
-          WebworkCollaboration.formatVersion);
+          TomCollaboration.formatVersion);
       expect(meta[WebworkKdbxAnnotationStore.keyFormatVersion],
-          WebworkCollaboration.formatVersion);
+          TomCollaboration.formatVersion);
       await writer.dispose();
     });
 
@@ -442,7 +442,7 @@ void main() {
 
       final second = store();
       await second.load();
-      expect(second.state.sections.keys, [idIntro]);
+      expect(second.state.buckets.keys, [idIntro]);
       await second.addComment(idTasks, comment(id: idComment2));
       await second.flush();
 
@@ -470,7 +470,7 @@ void main() {
 
       final reader = store();
       await reader.load();
-      expect(reader.state.sections.keys, [idIntro]);
+      expect(reader.state.buckets.keys, [idIntro]);
 
       final file = await KdbxFormat().read(
         await storage.readBytes(writer.locator),
@@ -574,7 +574,7 @@ void main() {
       final entry = KdbxEntry.create(foreign, foreign.body.rootGroup)
         ..setString(KdbxKeyCommon.TITLE, PlainValue('bank'));
       foreign.body.rootGroup.addEntry(entry);
-      File(path(WebworkCollaborationFiles.kdbx))
+      File(path(webworkCollaborationNames.kdbx))
           .writeAsBytesSync(await foreign.save());
 
       await expectLater(
@@ -693,8 +693,8 @@ void main() {
   // ── §4.2 explicit conversion ─────────────────────────────────────────────
 
   group('woneprpb5 container conversion (D11 §4.2)', () {
-    Future<WebworkCollaborationForm> convert(
-      WebworkCollaborationForm target, {
+    Future<TomCollaborationForm> convert(
+      TomCollaborationForm target, {
       Credentials? credentials,
     }) =>
         webworkConvertCollaborationContainer(
@@ -707,16 +707,16 @@ void main() {
     test(
         'WONEPRPB5-21: yaml → kdbx carries the content across unchanged and '
         'removes the source [0803]', () async {
-      final content = WebworkCollaboration(sections: {
+      final content = TomCollaboration(buckets: {
         idIntro: fullBucket(),
-        idTasks: WebworkSectionAnnotations(comments: [comment(id: idComment2)]),
+        idTasks: TomAnchorAnnotations(comments: [comment(id: idComment2)]),
       });
-      write(WebworkCollaborationFiles.yaml, codec.encode(content));
+      write(webworkCollaborationNames.yaml, codec.encode(content));
 
-      expect(await convert(WebworkCollaborationForm.kdbx),
-          WebworkCollaborationForm.kdbx);
+      expect(await convert(TomCollaborationForm.kdbx),
+          TomCollaborationForm.kdbx);
 
-      expect(File(path(WebworkCollaborationFiles.yaml)).existsSync(), isFalse);
+      expect(File(path(webworkCollaborationNames.yaml)).existsSync(), isFalse);
       final reader = store();
       await reader.load();
       expect(codec.encode(reader.state), codec.encode(content));
@@ -726,26 +726,26 @@ void main() {
     test(
         'WONEPRPB5-22: yaml → kdbx turns whole-file history into per-entry '
         'history, oldest first [0803]', () async {
-      final past = WebworkCollaboration(sections: {
-        idIntro: WebworkSectionAnnotations(comments: [comment(body: 'v1.')]),
+      final past = TomCollaboration(buckets: {
+        idIntro: TomAnchorAnnotations(comments: [comment(body: 'v1.')]),
       });
-      final current = WebworkCollaboration(sections: {
-        idIntro: WebworkSectionAnnotations(
+      final current = TomCollaboration(buckets: {
+        idIntro: TomAnchorAnnotations(
           comments: [comment(body: 'v2.'), comment(id: idComment2)],
         ),
       });
       final historyDir =
-          Directory('$folder/${WebworkCollaborationFiles.historyDir}')
+          Directory('$folder/${TomCollaborationNames.historyDir}')
             ..createSync(recursive: true);
       File('${historyDir.path}/'
               '${tomHistoryStamp(t0)}.webwork.yaml')
           .writeAsStringSync(codec.encode(past));
-      write(WebworkCollaborationFiles.yaml, codec.encode(current));
+      write(webworkCollaborationNames.yaml, codec.encode(current));
 
-      await convert(WebworkCollaborationForm.kdbx);
+      await convert(TomCollaborationForm.kdbx);
 
       final file = await KdbxFormat().read(
-        await storage.readBytes(path(WebworkCollaborationFiles.kdbx)),
+        await storage.readBytes(path(webworkCollaborationNames.kdbx)),
         key('c'),
       );
       final entry = file.body.rootGroup.entries
@@ -766,37 +766,37 @@ void main() {
       await writer.flush();
       await writer.dispose();
 
-      expect(await convert(WebworkCollaborationForm.yaml),
-          WebworkCollaborationForm.yaml);
+      expect(await convert(TomCollaborationForm.yaml),
+          TomCollaborationForm.yaml);
 
-      expect(File(path(WebworkCollaborationFiles.kdbx)).existsSync(), isFalse);
+      expect(File(path(webworkCollaborationNames.kdbx)).existsSync(), isFalse);
       final text =
-          File(path(WebworkCollaborationFiles.yaml)).readAsStringSync();
-      expect(codec.decode(text).sections[idIntro]!.comments, hasLength(2));
+          File(path(webworkCollaborationNames.yaml)).readAsStringSync();
+      expect(codec.decode(text).buckets[idIntro]!.comments, hasLength(2));
 
       final snapshots =
-          Directory('$folder/${WebworkCollaborationFiles.historyDir}')
+          Directory('$folder/${TomCollaborationNames.historyDir}')
               .listSync()
               .whereType<File>()
               .toList();
       expect(snapshots, hasLength(1));
       expect(codec.decode(snapshots.single.readAsStringSync())
-          .sections[idIntro]!.comments, hasLength(1));
+          .buckets[idIntro]!.comments, hasLength(1));
     });
 
     test(
         'WONEPRPB5-24: conversion refuses rather than guessing when both files '
         'exist or neither does [0803]', () async {
       await expectLater(
-        convert(WebworkCollaborationForm.kdbx),
+        convert(TomCollaborationForm.kdbx),
         throwsA(isA<StateError>()
             .having((e) => e.message, 'message', contains('has none'))),
       );
 
-      write(WebworkCollaborationFiles.yaml, codec.encode(WebworkCollaboration()));
-      write(WebworkCollaborationFiles.kdbx, 'bytes');
+      write(webworkCollaborationNames.yaml, codec.encode(TomCollaboration()));
+      write(webworkCollaborationNames.kdbx, 'bytes');
       await expectLater(
-        convert(WebworkCollaborationForm.yaml),
+        convert(TomCollaborationForm.yaml),
         throwsA(isA<StateError>()
             .having((e) => e.message, 'message', contains('both'))),
       );
@@ -805,30 +805,30 @@ void main() {
     test(
         'WONEPRPB5-25: converting to the form already in place changes nothing '
         '[0803]', () async {
-      final content = codec.encode(WebworkCollaboration(
-        sections: {idIntro: WebworkSectionAnnotations(comments: [comment()])},
+      final content = codec.encode(TomCollaboration(
+        buckets: {idIntro: TomAnchorAnnotations(comments: [comment()])},
       ));
-      write(WebworkCollaborationFiles.yaml, content);
-      expect(await convert(WebworkCollaborationForm.yaml),
-          WebworkCollaborationForm.yaml);
-      expect(File(path(WebworkCollaborationFiles.yaml)).readAsStringSync(),
+      write(webworkCollaborationNames.yaml, content);
+      expect(await convert(TomCollaborationForm.yaml),
+          TomCollaborationForm.yaml);
+      expect(File(path(webworkCollaborationNames.yaml)).readAsStringSync(),
           content);
     });
 
     test(
         'WONEPRPB5-26: yaml → kdbx with no key configured prompts rather than '
         'discarding the plaintext file [0803]', () async {
-      write(WebworkCollaborationFiles.yaml, codec.encode(WebworkCollaboration()));
+      write(webworkCollaborationNames.yaml, codec.encode(TomCollaboration()));
       await expectLater(
         webworkConvertCollaborationContainer(
           storage: storage,
           scope: scope(),
-          target: WebworkCollaborationForm.kdbx,
+          target: TomCollaborationForm.kdbx,
           keys: TomKdbxKeyProvider(),
         ),
         throwsA(isA<TomKeyRequiredException>()),
       );
-      expect(File(path(WebworkCollaborationFiles.yaml)).existsSync(), isTrue,
+      expect(File(path(webworkCollaborationNames.yaml)).existsSync(), isTrue,
           reason: 'the source is removed only after the target is committed');
     });
   });
@@ -839,22 +839,22 @@ void main() {
     test(
         'WONEPRPB5-27: a locator that is not a document classifies from the '
         'filesystem, not from its suffix [0803]', () async {
-      write(WebworkCollaborationFiles.yaml, 'x: 1\n');
+      write(webworkCollaborationNames.yaml, 'x: 1\n');
 
       // Every one of these threw `FormatException` while the backend derived
       // "file or directory?" from `WebworkDocumentFormat`, which only knows
       // document suffixes.
-      expect(await storage.headOf(path(WebworkCollaborationFiles.yaml)),
+      expect(await storage.headOf(path(webworkCollaborationNames.yaml)),
           isNotNull);
       expect(await storage.headOf(folder), isNotNull);
       expect(await storage.headOf(path('nothing-here')), isNull);
       expect(
         (await storage.list(folder)).map((e) => e.name),
-        contains(WebworkCollaborationFiles.yaml),
+        contains(webworkCollaborationNames.yaml),
       );
 
-      await storage.delete(path(WebworkCollaborationFiles.yaml));
-      expect(File(path(WebworkCollaborationFiles.yaml)).existsSync(), isFalse);
+      await storage.delete(path(webworkCollaborationNames.yaml));
+      expect(File(path(webworkCollaborationNames.yaml)).existsSync(), isFalse);
       expect(Directory(folder).existsSync(), isTrue,
           reason: 'deleting a file must not take its folder with it');
     });
@@ -907,5 +907,5 @@ Iterable<String> sectionIdsOf(Iterable<KdbxEntry> entries) =>
 /// The bucket an entry carries — read through the same codec the store uses,
 /// so a test cannot pass because it decoded the fragment more leniently than
 /// production does.
-WebworkSectionAnnotations bucketOf(KdbxEntry entry) => codec.decodeBucket(
+TomAnchorAnnotations bucketOf(KdbxEntry entry) => codec.decodeBucket(
     entry.getString(WebworkKdbxAnnotationStore.keyContent)?.getText() ?? '');

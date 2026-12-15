@@ -52,6 +52,18 @@ void main() {
             .where((f) => f.path.endsWith('.dart')))
           p.relative(file.path, from: root.path):
               _withoutComments(file.readAsStringSync()),
+    // The annotation module came out of these packages and keeps their rule.
+    for (final file in Directory(p.join(
+      tomFindWorkspaceRoot()!.path,
+      'tom_ai',
+      'modules',
+      'tom_annotations',
+      'lib',
+    )).listSync(recursive: true).whereType<File>().where(
+          (f) => f.path.endsWith('.dart'),
+        ))
+      'tom_annotations/${p.basename(file.path)}':
+          _withoutComments(file.readAsStringSync()),
   };
 
   test('WONEPRPD20-S0: the walk found the code it is about', () {

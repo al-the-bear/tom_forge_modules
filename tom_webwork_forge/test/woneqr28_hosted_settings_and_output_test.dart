@@ -222,7 +222,7 @@ void main() {
           ),
           keys: hosting.keys,
           annotations: WebworkAnnotationController(
-            settings: WebworkCollaborationSettings(),
+            settings: TomCollaborationSettings(),
             createStore: (scope, backend, form) =>
                 throw UnimplementedError('no folder is opened here'),
             persistSettings: hosting.persistCollaboration,
@@ -237,9 +237,9 @@ void main() {
       expect(await annotations.applyIdentity(ada), isTrue);
       expect(
         await annotations.applySettings(
-          WebworkCollaborationSettings().withBackend(
+          TomCollaborationSettings().withBackend(
             folder,
-            WebworkAnnotationBackend.githubIssues,
+            TomAnnotationBackend.githubIssues,
           ),
         ),
         isTrue,
@@ -253,7 +253,7 @@ void main() {
       expect(second.settings!.identity, ada);
       expect(
         second.settings!.collaboration.backendFor(folder),
-        WebworkAnnotationBackend.githubIssues,
+        TomAnnotationBackend.githubIssues,
       );
     });
 

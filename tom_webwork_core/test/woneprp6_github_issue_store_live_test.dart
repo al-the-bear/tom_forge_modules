@@ -78,8 +78,8 @@ import 'support/github_live.dart';
 final _uuid = const Uuid();
 final t0 = DateTime.utc(2026, 7, 27, 9);
 
-WebworkComment comment(String id, String body, {DateTime? updated}) =>
-    WebworkComment(
+TomComment comment(String id, String body, {DateTime? updated}) =>
+    TomComment(
       id: id,
       created: t0,
       updated: updated,
@@ -87,13 +87,13 @@ WebworkComment comment(String id, String body, {DateTime? updated}) =>
       body: body,
     );
 
-WebworkAnnotatedTodo todo(
+TomAnnotatedTodo todo(
   String id, {
   String title = 'Draft the migration note',
   TomTodoStatus status = TomTodoStatus.inProgress,
   DateTime? updated,
 }) =>
-    WebworkAnnotatedTodo(
+    TomAnnotatedTodo(
       todo: TomItem(
         id: id,
         headline: title,
@@ -105,7 +105,7 @@ WebworkAnnotatedTodo todo(
         tags: const ['docs', 'wave1'],
         dependencies: const ['d0000000-0000-4000-8000-000000000099'],
       ),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         created: t0,
         updated: updated,
         author: 'webwork-live-test',
@@ -147,20 +147,20 @@ void main() {
   /// Every issue this run opened, so `tearDown` can close them all even when a
   /// test failed halfway through.
   final opened = <int>[];
-  final stores = <WebworkGitHubIssueAnnotationStore>[];
+  final stores = <TomGitHubIssueAnnotationStore>[];
 
   GitHubApiClient api() => GitHubApiClient(token: token);
 
-  WebworkGitHubIssueAnnotationStore storeOn(
+  TomGitHubIssueAnnotationStore storeOn(
     String slug, {
     String Function(String)? headlineOf,
   }) {
     final parts = slug.split('/');
-    final store = WebworkGitHubIssueAnnotationStore(
+    final store = TomGitHubIssueAnnotationStore(
       client: api(),
       owner: parts[0],
       repo: parts[1],
-      scope: WebworkAnnotationScope('github:$slug/handbook'),
+      scope: TomAnnotationScope(names: webworkCollaborationNames, 'github:$slug/handbook'),
       headlineOf: headlineOf,
     );
     stores.add(store);
@@ -193,7 +193,7 @@ void main() {
 
   /// Records the issue the store just created for [sectionId], so it is closed
   /// again, and returns its number.
-  int track(WebworkGitHubIssueAnnotationStore store, String sectionId) {
+  int track(TomGitHubIssueAnnotationStore store, String sectionId) {
     final number = store.issueNumberFor(sectionId);
     expect(number, isNotNull, reason: 'the store should have created an issue');
     opened.add(number!);
@@ -212,7 +212,7 @@ void main() {
   /// The retry is therefore a claim about *eventual* consistency, not a way of
   /// papering over the store: each attempt is a genuinely fresh clone with an
   /// empty cache, and the loop fails outright if the annotations never arrive.
-  Future<WebworkGitHubIssueAnnotationStore> cloneSeeing(
+  Future<TomGitHubIssueAnnotationStore> cloneSeeing(
     String slug,
     String sectionId, {
     String Function(String)? headlineOf,
@@ -220,7 +220,7 @@ void main() {
     Object? lastFailure;
     for (var attempt = 1; attempt <= 8; attempt++) {
       final clone = storeOn(slug, headlineOf: headlineOf);
-      await clone.loadSection(sectionId);
+      await clone.loadAnchor(sectionId);
       if (clone.issueNumberFor(sectionId) != null) return clone;
       lastFailure = clone.offlineFailures[sectionId];
       await clone.dispose();
@@ -252,15 +252,15 @@ void main() {
       expect(issue.title, 'Open Tasks',
           reason: 'the headline is the human hint');
       expect(
-        WebworkGitHubIssueAnnotationStore.sectionIdOf(issue.body),
+        TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body),
         section,
         reason: 'the marker is the key, and it is in the body',
       );
       expect(
         issue.labels.map((l) => l.name),
         containsAll([
-          WebworkGitHubIssueAnnotationStore.familyLabel,
-          WebworkGitHubIssueAnnotationStore.sectionLabel(section),
+          webworkCollaborationNames.issueLabel,
+          TomIssueFormat(webworkCollaborationNames).anchorLabel(section),
         ]),
         reason: 'GitHub creates labels named at issue creation on demand — the '
             'backend never provisions them itself',
@@ -436,14 +436,14 @@ void main() {
         number: after,
       );
       expect(
-        WebworkGitHubIssueAnnotationStore.sectionIdOf(target.body),
+        TomIssueFormat(webworkCollaborationNames).anchorOf(target.body),
         section,
         reason: 'the body — and therefore the marker — is copied verbatim',
       );
       expect(
         target.labels.map((l) => l.name),
         isNot(contains(
-            WebworkGitHubIssueAnnotationStore.sectionLabel(section))),
+            TomIssueFormat(webworkCollaborationNames).anchorLabel(section))),
         reason: 'GitHub drops labels the target repository does not have; this '
             'is the assumption the marker exists to survive',
       );
@@ -463,8 +463,8 @@ void main() {
       expect(
         healed.labels.map((l) => l.name),
         containsAll([
-          WebworkGitHubIssueAnnotationStore.familyLabel,
-          WebworkGitHubIssueAnnotationStore.sectionLabel(section),
+          webworkCollaborationNames.issueLabel,
+          TomIssueFormat(webworkCollaborationNames).anchorLabel(section),
         ]),
         reason: 'found by marker, then repaired',
       );

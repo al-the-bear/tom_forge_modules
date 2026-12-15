@@ -241,13 +241,13 @@ void main() {
       'WONEQR39-A1-3: the folder\'s annotation counts, only the non-zero '
       'kinds [1003]',
       (tester) async {
-        final scope = WebworkAnnotationScope.forDocument(_kdbx);
-        final store = WebworkSidecarAnnotationStore(
+        final scope = webworkAnnotationScopeFor(_kdbx);
+        final store = TomSidecarAnnotationStore(
           scope: scope,
           medium: TomMemoryBundleMedium(),
         );
         final annotations = WebworkAnnotationController(
-          settings: WebworkCollaborationSettings(),
+          settings: TomCollaborationSettings(),
           identity: TomIdentity(authorId: 'a', displayName: 'A'),
           createStore: (scope, backend, form) =>
               WebworkAnnotationStoreResult(store),
@@ -257,7 +257,7 @@ void main() {
           for (final id in ['c1', 'c2']) {
             await store.addComment(
               _notes,
-              WebworkComment(
+              TomComment(
                 id: id,
                 created: DateTime.utc(2026, 10, 3, 9),
                 author: 'a',

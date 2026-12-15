@@ -14,11 +14,11 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 const idRoot = 'a0000000-0000-4000-8000-000000000001';
 const idText = 'f0000000-0000-4000-8000-000000000001';
 
-final class _Store extends WebworkAnnotationStoreBase {
+final class _Store extends TomAnnotationStoreBase {
   _Store(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   bool refuseWrites = false;
 
@@ -53,7 +53,7 @@ void main() {
           headline: 'Notes',
           type: WebworkSectionType.text,
           parentId: idRoot);
-    store = _Store(const WebworkAnnotationScope('/folder'));
+    store = _Store(const TomAnnotationScope(names: webworkCollaborationNames, '/folder'));
     await store.load();
     notices = [];
     history = WebworkUndoStack(doc, onFailure: notices.add);
@@ -61,10 +61,10 @@ void main() {
 
   Future<void> oneStepAcrossBoth() => history.group('Annotate', () async {
         doc.updateHeadline(idText, 'Notes, revised');
-        history.recordAnnotation(await WebworkCommentEdit.add(
+        history.recordAnnotation(await TomCommentEdit.add(
           store,
           idText,
-          WebworkComment(
+          TomComment(
             id: 'c1',
             body: 'Check this',
             created: DateTime.utc(2026, 9, 29),
@@ -133,10 +133,10 @@ void main() {
     // the headline would stay reversed while the entry stays on the undo
     // side — the next undo would rename it again.
     await history.group('Annotate', () async {
-      history.recordAnnotation(await WebworkCommentEdit.add(
+      history.recordAnnotation(await TomCommentEdit.add(
         store,
         idText,
-        WebworkComment(
+        TomComment(
           id: 'c2',
           body: 'Check this too',
           created: DateTime.utc(2026, 9, 30),

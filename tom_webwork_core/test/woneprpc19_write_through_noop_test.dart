@@ -27,11 +27,11 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 const _idRoot = '00000000-0000-4000-8000-000000000001';
 const _idSection = '11111111-1111-4111-8111-111111111111';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   int persists = 0;
 
@@ -72,17 +72,17 @@ WebworkDocument _documentWith(WebworkSection section) {
 }
 
 Future<_MemoryStore> _storeWithAnchored() async {
-  final store = _MemoryStore(const WebworkAnnotationScope('/docs'));
+  final store = _MemoryStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
   await store.load();
   await store.addTodo(
     _idSection,
-    WebworkAnnotatedTodo(
+    TomAnnotatedTodo(
       todo: TomItem(
         id: 'anch-1',
         headline: 'Anchored',
         status: TomTodoStatus.notStarted,
       ),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         author: 'alexis',
         created: DateTime.utc(2026, 9, 1),
       ),
@@ -207,7 +207,7 @@ void main() {
       final store = await _storeWithAnchored();
       await store.flush();
       final persistsBefore = store.persists;
-      final changes = <WebworkAnnotationChange>[];
+      final changes = <TomAnnotationChange>[];
       store.changes.listen(changes.add);
 
       await ((WebworkTodoIndex.build(

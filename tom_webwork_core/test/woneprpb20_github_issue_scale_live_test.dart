@@ -130,17 +130,17 @@ final _t0 = DateTime.utc(2026, 8, 9, 9);
 /// thread's place (in the fence, so seeding costs one request per section
 /// rather than two) and one todo, which is what makes the issue's open/closed
 /// projection meaningful.
-WebworkSectionAnnotations seedBucket(String sectionId) =>
-    WebworkSectionAnnotations(
+TomAnchorAnnotations seedBucket(String sectionId) =>
+    TomAnchorAnnotations(
       todos: [
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(
             id: _uuid.v4(),
             headline: 'Corpus todo for $sectionId',
             status: TomTodoStatus.inProgress,
             priority: TomTodoPriority.medium,
           ),
-          envelope: WebworkAnnotationEnvelope(
+          envelope: TomAnnotationEnvelope(
             created: _t0,
             author: 'webwork-scale-fixture',
           ),
@@ -307,11 +307,11 @@ void main() {
       owner: owner,
       repo: repo,
       state: 'all',
-      labels: const [WebworkGitHubIssueAnnotationStore.familyLabel],
+      labels: [webworkCollaborationNames.issueLabel],
     );
     final ids = <String>[
       for (final issue in issues)
-        if (WebworkGitHubIssueAnnotationStore.sectionIdOf(issue.body)
+        if (TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body)
             case final String id)
           id,
     ];
@@ -368,18 +368,18 @@ void main() {
   /// [CountingHttpClient.shared]) and the counter outlives them all. Sharing a
   /// single `GitHubApiClient` between stores would make the first teardown
   /// break every later measurement.
-  WebworkGitHubIssueAnnotationStore storeOn({Duration? window}) =>
-      WebworkGitHubIssueAnnotationStore(
+  TomGitHubIssueAnnotationStore storeOn({Duration? window}) =>
+      TomGitHubIssueAnnotationStore(
         client: GitHubApiClient(token: token, httpClient: counter.shared),
         owner: owner,
         repo: repo,
-        scope: WebworkAnnotationScope('github:$slug/handbook'),
+        scope: TomAnnotationScope(names: webworkCollaborationNames, 'github:$slug/handbook'),
         // The shipped default unless a caller says otherwise: the point of a
         // scale run is to measure what a user's store actually does, and the
         // window is the one setting a test would be most tempted to make
         // convenient.
         listConsistencyWindow: window ??
-            WebworkGitHubIssueAnnotationStore.defaultListConsistencyWindow,
+            TomGitHubIssueAnnotationStore.defaultListConsistencyWindow,
       );
 
   late LiveGitHubLock lock;
@@ -405,7 +405,7 @@ void main() {
       repository: slug,
       corpus: observed?.length ?? 0,
       worst: worstLag,
-      window: WebworkGitHubIssueAnnotationStore.defaultListConsistencyWindow,
+      window: TomGitHubIssueAnnotationStore.defaultListConsistencyWindow,
       verdict: verdict,
       retired: retiredThisRun,
       after: corpusAfter ?? observed?.length ?? 0,
@@ -446,14 +446,14 @@ void main() {
             owner: owner,
             repo: repo,
             title: 'Webwork corpus section ${alreadyHeld + i + 1}',
-            body: WebworkGitHubIssueAnnotationStore.encodeIssueBody(
+            body: TomIssueFormat(webworkCollaborationNames).encodeIssueBody(
               sectionId,
               null,
               seedBucket(sectionId),
             ),
             labels: [
-              WebworkGitHubIssueAnnotationStore.familyLabel,
-              WebworkGitHubIssueAnnotationStore.sectionLabel(sectionId),
+              webworkCollaborationNames.issueLabel,
+              TomIssueFormat(webworkCollaborationNames).anchorLabel(sectionId),
             ],
           );
           expect(issue.number, greaterThan(0));
@@ -494,14 +494,14 @@ void main() {
       /// reduced to a count, because what a load leaves behind — the number
       /// cache *and* the marker-index coverage — is two answers, and the
       /// second is what tells a later stage which regime it is in.
-      Future<WebworkGitHubIssueAnnotationStore> freshLoad(String what) async {
+      Future<TomGitHubIssueAnnotationStore> freshLoad(String what) async {
         final store = storeOn();
         addTearDown(store.dispose);
         await measure(what, () => store.load());
         return store;
       }
 
-      int resolvedBy(WebworkGitHubIssueAnnotationStore store) =>
+      int resolvedBy(TomGitHubIssueAnnotationStore store) =>
           corpus.where((s) => store.issueNumberFor(s) != null).length;
 
       final before = counter.count;
@@ -619,7 +619,7 @@ void main() {
           for (final sectionId in sections) {
             await cold.addComment(
               sectionId,
-              WebworkComment(
+              TomComment(
                 id: _uuid.v4(),
                 created: DateTime.now().toUtc(),
                 author: 'webwork-scale',
@@ -649,7 +649,7 @@ void main() {
           for (final sectionId in sections) {
             await warm.addComment(
               sectionId,
-              WebworkComment(
+              TomComment(
                 id: _uuid.v4(),
                 created: DateTime.now().toUtc(),
                 author: 'webwork-scale',
@@ -698,7 +698,7 @@ void main() {
             for (final sectionId in sections) {
               await store.addComment(
                 sectionId,
-                WebworkComment(
+                TomComment(
                   id: _uuid.v4(),
                   created: DateTime.now().toUtc(),
                   author: 'webwork-scale',
@@ -775,14 +775,14 @@ void main() {
           owner: owner,
           repo: repo,
           title: 'Webwork lag probe $sample',
-          body: WebworkGitHubIssueAnnotationStore.encodeIssueBody(
+          body: TomIssueFormat(webworkCollaborationNames).encodeIssueBody(
             sectionId,
             null,
             seedBucket(sectionId),
           ),
           labels: [
-            WebworkGitHubIssueAnnotationStore.familyLabel,
-            WebworkGitHubIssueAnnotationStore.sectionLabel(sectionId),
+            webworkCollaborationNames.issueLabel,
+            TomIssueFormat(webworkCollaborationNames).anchorLabel(sectionId),
           ],
         );
         corpus.add(sectionId);
@@ -798,7 +798,7 @@ void main() {
             repo: repo,
             state: 'all',
             labels: [
-              WebworkGitHubIssueAnnotationStore.sectionLabel(sectionId)
+              TomIssueFormat(webworkCollaborationNames).anchorLabel(sectionId)
             ],
           );
           if (found.any((i) => i.number == created.number)) {
@@ -818,7 +818,7 @@ void main() {
 
       final worst = lags.reduce((a, b) => a > b ? a : b);
       const window =
-          WebworkGitHubIssueAnnotationStore.defaultListConsistencyWindow;
+          TomGitHubIssueAnnotationStore.defaultListConsistencyWindow;
       worstLag = worst;
       report.line('- worst of ${lags.length} samples at corpus scale: '
           '${(worst.inMilliseconds / 1000).toStringAsFixed(1)} s');
@@ -860,7 +860,7 @@ void main() {
         reason: 'D11 §6.1 keeps the window at roughly double the worst observed '
             'lag; at ${(worst.inMilliseconds / 1000).toStringAsFixed(1)} s over '
             '${corpus.length} sections it no longer is. Raise '
-            '`WebworkGitHubIssueAnnotationStore.defaultListConsistencyWindow` '
+            '`TomGitHubIssueAnnotationStore.defaultListConsistencyWindow` '
             '(lib/src/github/github_issue_store.dart) to '
             '${nextConsistencyWindow(worst).inSeconds} s and amend D11 §6.1 of '
             'the collaboration specification '
@@ -879,12 +879,12 @@ void main() {
         owner: owner,
         repo: repo,
         state: 'all',
-        labels: const [WebworkGitHubIssueAnnotationStore.familyLabel],
+        labels: [webworkCollaborationNames.issueLabel],
       );
       final bySection = <String, List<int>>{};
       for (final issue in all) {
         final sectionId =
-            WebworkGitHubIssueAnnotationStore.sectionIdOf(issue.body);
+            TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body);
         if (sectionId == null) continue;
         bySection.putIfAbsent(sectionId, () => []).add(issue.number);
       }
@@ -925,11 +925,11 @@ void main() {
         owner: owner,
         repo: repo,
         state: 'all',
-        labels: const [WebworkGitHubIssueAnnotationStore.familyLabel],
+        labels: [webworkCollaborationNames.issueLabel],
       );
       final sectionOf = <int, String>{
         for (final issue in all)
-          if (WebworkGitHubIssueAnnotationStore.sectionIdOf(issue.body)
+          if (TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body)
               case final String id)
             issue.number: id,
       };
@@ -952,7 +952,7 @@ void main() {
           if (deadline != null && DateTime.now().isAfter(deadline)) break;
           // The same steps a folder retirement performs (D11 §5), per issue,
           // then closed — closing is the corpus's decision, not the store's.
-          await store.retireIssue(sectionId: sectionOf[number]!, number: number);
+          await store.retireIssue(anchor: sectionOf[number]!, number: number);
           await client.closeIssue(owner: owner, repo: repo, number: number);
           retiredThisRun++;
         }

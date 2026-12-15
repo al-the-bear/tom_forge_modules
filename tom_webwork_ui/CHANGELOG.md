@@ -2,6 +2,11 @@
 
 ## 0.1.0
 
+- The annotation surfaces run on `tom_annotations` (webwork 04e_woneb8): the
+  controller, the panel, the migration panel and the indicator name the
+  module's types (`TomAnnotationStore`, `TomAnnotationScope` with Webwork's
+  names, `TomCollaborationForm.fileNameIn`); they move to
+  `tom_annotations_ui` in 04e_woneb10.
 - Opening and saving across storage tiers is `tom_storage_ui`'s (webwork
   04e_woneb7), re-exported here: `TomLocationSteps`, `TomLocalPickers`,
   `TomStorageTier`, `TomLocationPick` with `TomPickedLocation` and

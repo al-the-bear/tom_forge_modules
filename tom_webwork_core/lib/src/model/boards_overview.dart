@@ -13,13 +13,13 @@
 /// exactly where it would otherwise have grown.
 library;
 
+import 'package:tom_annotations/tom_annotations.dart';
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import '../query/index_sections.dart';
 import '../categories/category_resolver.dart';
-import '../collaboration/annotation_store.dart';
 import 'event_index.dart';
 import 'board.dart';
 import 'board_projection.dart';
@@ -240,7 +240,7 @@ class WebworkBoardsOverview {
   /// frame it is shown and a cached aggregate is one that can be stale.
   factory WebworkBoardsOverview.build({
     required Map<String, WebworkDocument> documents,
-    WebworkAnnotationStore? Function(String locator)? annotationsFor,
+    TomAnnotationStore? Function(String locator)? annotationsFor,
     WebworkTodoIndex? Function(String locator)? todoIndexFor,
     WebworkEventIndex? Function(String locator)? eventIndexFor,
     Set<String> documentDefaults = const {},
@@ -333,11 +333,11 @@ class WebworkBoardsOverview {
     // holds. Counted per *store*, so a folder with two open documents reports
     // its unreachable set once rather than twice.
     var unreachable = 0;
-    final seen = <WebworkAnnotationStore>{};
+    final seen = <TomAnnotationStore>{};
     for (final locator in documents.keys) {
       final store = annotationsFor?.call(locator);
       if (store == null || !seen.add(store)) continue;
-      for (final bucket in store.allSections()) {
+      for (final bucket in store.allAnchors()) {
         if (sectionOwner.containsKey(bucket.key)) continue;
         unreachable += bucket.value.todos.length;
       }

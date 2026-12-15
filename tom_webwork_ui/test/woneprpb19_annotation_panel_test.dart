@@ -35,14 +35,14 @@ const idPassword = '00000000-0000-4000-8000-000000000003';
 const locator = '/docs/handbook.webwork.kdbx';
 
 /// A store that keeps its buckets in memory but is otherwise the real
-/// [WebworkAnnotationStoreBase] — the same nine mutators, the same change
+/// [TomAnnotationStoreBase] — the same nine mutators, the same change
 /// stream, the same duplicate/missing gates. The panel must not depend on
 /// which container form is underneath (§9: "both backends").
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   int persists = 0;
 
@@ -117,13 +117,13 @@ Widget _stubTodoRow(BuildContext context, WebworkAnnotationTodoContext data) {
   bool todoEditor = true,
   bool openDocument = true,
 }) {
-  final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+  final store = _MemoryStore(webworkAnnotationScopeFor(locator));
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
   );
   final controller = WebworkAnnotationController(
-    settings: WebworkCollaborationSettings(),
+    settings: TomCollaborationSettings(),
     createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
   );
   final app = WebworkAppState(
@@ -176,14 +176,14 @@ Future<void> _writeComment(WidgetTester tester, String body) async {
   await tester.pumpAndSettle();
 }
 
-WebworkComment _comment(
+TomComment _comment(
   String id, {
   String body = 'a remark',
   String? replyTo,
   bool resolved = false,
   String? blockId,
 }) =>
-    WebworkComment(
+    TomComment(
       id: id,
       created: DateTime.utc(2026, 1, 1),
       author: 'alexis',
@@ -193,9 +193,9 @@ WebworkComment _comment(
       blockId: blockId,
     );
 
-WebworkAnnotatedTodo _todo(String id, String title) => WebworkAnnotatedTodo(
+TomAnnotatedTodo _todo(String id, String title) => TomAnnotatedTodo(
       todo: TomItem(id: id, headline: title),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         created: DateTime.utc(2026, 1, 1),
         author: 'alexis',
       ),

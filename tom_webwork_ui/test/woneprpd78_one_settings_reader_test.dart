@@ -19,22 +19,22 @@ const folderB = '/ws/b';
 
 typedef Asked = ({
   String folder,
-  WebworkAnnotationBackend backend,
-  WebworkCollaborationForm? form,
+  TomAnnotationBackend backend,
+  TomCollaborationForm? form,
 });
 
 void main() {
   late List<Asked> asked;
 
   WebworkAnnotationController controllerWith(
-    WebworkCollaborationSettings settings,
+    TomCollaborationSettings settings,
   ) {
     final controller = WebworkAnnotationController(
       settings: settings,
       createStore: (scope, backend, form) {
         asked.add((folder: scope.folder, backend: backend, form: form));
         return WebworkAnnotationStoreResult(
-          WebworkSidecarAnnotationStore(
+          TomSidecarAnnotationStore(
             scope: scope,
             medium: TomMemoryBundleMedium(),
           ),
@@ -50,8 +50,8 @@ void main() {
   test(
       'WONEPRPD78-1: the factory is handed the form the settings ask for in '
       'that folder, and none where they ask for none [0930]', () async {
-    final controller = controllerWith(WebworkCollaborationSettings(
-      forms: {folderA: WebworkCollaborationForm.kdbx},
+    final controller = controllerWith(TomCollaborationSettings(
+      forms: {folderA: TomCollaborationForm.kdbx},
     ));
 
     await controller.retain('$folderA/handbook.webwork');
@@ -60,12 +60,12 @@ void main() {
     expect(asked, [
       (
         folder: folderA,
-        backend: WebworkAnnotationBackend.sidecar,
-        form: WebworkCollaborationForm.kdbx,
+        backend: TomAnnotationBackend.sidecar,
+        form: TomCollaborationForm.kdbx,
       ),
       (
         folder: folderB,
-        backend: WebworkAnnotationBackend.sidecar,
+        backend: TomAnnotationBackend.sidecar,
         form: null,
       ),
     ]);
@@ -76,28 +76,28 @@ void main() {
       'next open is built from, in both halves [0930]', () async {
     // The shape of a root: the controller is built before the settings
     // container has been read, and adopts the group when it has.
-    final controller = controllerWith(WebworkCollaborationSettings());
-    controller.adoptSettings(WebworkCollaborationSettings(
-      forms: {folderA: WebworkCollaborationForm.yaml},
-      backends: {folderA: WebworkAnnotationBackend.sidecar},
+    final controller = controllerWith(TomCollaborationSettings());
+    controller.adoptSettings(TomCollaborationSettings(
+      forms: {folderA: TomCollaborationForm.yaml},
+      backends: {folderA: TomAnnotationBackend.sidecar},
     ));
 
     await controller.retain('$folderA/handbook.webwork');
 
-    expect(asked.single.form, WebworkCollaborationForm.yaml);
-    expect(asked.single.backend, WebworkAnnotationBackend.sidecar);
+    expect(asked.single.form, TomCollaborationForm.yaml);
+    expect(asked.single.backend, TomAnnotationBackend.sidecar);
   });
 
   test(
       'WONEPRPD78-3: a form applied from the settings panel reaches a '
       'folder opened afterwards [0930]', () async {
-    final controller = controllerWith(WebworkCollaborationSettings());
+    final controller = controllerWith(TomCollaborationSettings());
     await controller.applySettings(
-      controller.settings.withForm(folderB, WebworkCollaborationForm.kdbx),
+      controller.settings.withForm(folderB, TomCollaborationForm.kdbx),
     );
 
     await controller.retain('$folderB/manual.webwork');
 
-    expect(asked.single.form, WebworkCollaborationForm.kdbx);
+    expect(asked.single.form, TomCollaborationForm.kdbx);
   });
 }

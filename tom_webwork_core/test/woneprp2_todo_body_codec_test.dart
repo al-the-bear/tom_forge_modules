@@ -399,18 +399,18 @@ void main() async {
         ]),
       );
 
-      final annotations = WebworkSidecarAnnotationStore(
+      final annotations = TomSidecarAnnotationStore(
         medium: TomMemoryBundleMedium(),
-        scope: const WebworkAnnotationScope('memory://folder'),
+        scope: const TomAnnotationScope(names: webworkCollaborationNames, 'memory://folder'),
       );
       await annotations.addTodo(
         idOther,
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(
               id: idItemC,
               headline: 'Anchored note',
               status: TomTodoStatus.notStarted),
-          envelope: WebworkAnnotationEnvelope(created: t0, author: 'alexis'),
+          envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
         ),
       );
 

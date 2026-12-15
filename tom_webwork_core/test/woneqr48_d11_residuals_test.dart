@@ -33,7 +33,7 @@ import 'package:tom_test_support/roots.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'support/memory_annotation_store.dart';
-import 'woneprp6_github_issue_store_test.dart' as gh;
+import 'support/github_issue_fixtures.dart' as gh;
 
 const idIntro = '48480000-0000-4000-8000-000000000001';
 const idTasks = '48480000-0000-4000-8000-000000000002';
@@ -47,12 +47,12 @@ final t0 = DateTime.utc(2026, 10, 4, 9);
 final t1 = DateTime.utc(2026, 10, 4, 10);
 final t2 = DateTime.utc(2026, 10, 4, 11);
 
-WebworkComment comment({
+TomComment comment({
   String id = idComment,
   String body = 'Original remark.',
   DateTime? updated,
 }) =>
-    WebworkComment(
+    TomComment(
       id: id,
       created: t0,
       updated: updated,
@@ -60,14 +60,14 @@ WebworkComment comment({
       body: body,
     );
 
-WebworkAnnotatedTodo todo({String title = 'Original task', DateTime? updated}) =>
-    WebworkAnnotatedTodo(
+TomAnnotatedTodo todo({String title = 'Original task', DateTime? updated}) =>
+    TomAnnotatedTodo(
       todo: TomItem(
         id: idTodo,
         headline: title,
         status: TomTodoStatus.inProgress,
       ),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         created: t0,
         updated: updated,
         author: 'ada',
@@ -99,9 +99,9 @@ CalendarAppointment appointment({String title = 'Original call'}) =>
 ///
 /// [conflictsOf] reads the store's conflict record, which each backend keeps
 /// on its own class: the §3 interface has no member for it.
-Future<void> editBeatsDelete<S extends WebworkAnnotationStore>({
+Future<void> editBeatsDelete<S extends TomAnnotationStore>({
   required Future<S> Function() open,
-  required List<WebworkAnnotationConflict> Function(S store) conflictsOf,
+  required List<TomAnnotationConflict> Function(S store) conflictsOf,
 }) async {
   final seed = await open();
   await seed.load();
@@ -113,8 +113,8 @@ Future<void> editBeatsDelete<S extends WebworkAnnotationStore>({
 
   final x = await open();
   final y = await open();
-  await x.loadSection(idTasks);
-  await y.loadSection(idTasks);
+  await x.loadAnchor(idTasks);
+  await y.loadAnchor(idTasks);
 
   await x.removeComment(idTasks, idComment);
   await x.updateTodo(idTasks, todo(title: 'Edited by X', updated: t1));
@@ -130,15 +130,15 @@ Future<void> editBeatsDelete<S extends WebworkAnnotationStore>({
   expect(
     {for (final c in conflictsOf(y)) c.kind: c.winner},
     {
-      WebworkAnnotationKind.comment: WebworkAnnotationSide.ours,
-      WebworkAnnotationKind.todo: WebworkAnnotationSide.theirs,
-      WebworkAnnotationKind.appointment: WebworkAnnotationSide.ours,
+      TomAnnotationKind.comment: TomAnnotationSide.ours,
+      TomAnnotationKind.todo: TomAnnotationSide.theirs,
+      TomAnnotationKind.appointment: TomAnnotationSide.ours,
     },
     reason: 'each pair is a conflict, and the edit is the side that won it',
   );
 
   final reader = await open();
-  await reader.loadSection(idTasks);
+  await reader.loadAnchor(idTasks);
   final bucket = reader.annotationsFor(idTasks);
   expect(bucket.comments.single.body, 'Edited by Y',
       reason: 'an edit made after the delete landed brings the comment back');
@@ -172,9 +172,9 @@ void main() {
     test('WONEQR48-2a: the plaintext sidecar [1004]', () async {
       final medium = TomMemoryBundleMedium();
       await editBeatsDelete(
-        open: () async => WebworkSidecarAnnotationStore(
+        open: () async => TomSidecarAnnotationStore(
           medium: medium,
-          scope: const WebworkAnnotationScope('/folder'),
+          scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
         ),
         conflictsOf: (store) => store.conflicts,
       );
@@ -185,7 +185,7 @@ void main() {
       await editBeatsDelete(
         open: () async => WebworkKdbxAnnotationStore(
           storage: const TomLocalFileSystemStorage(),
-          scope: WebworkAnnotationScope(folder.path),
+          scope: TomAnnotationScope(names: webworkCollaborationNames, folder.path),
           keys: TomKdbxKeyProvider(defaultKey: key('c')),
         ),
         conflictsOf: (store) => store.conflicts,
@@ -213,9 +213,9 @@ void main() {
     test(
         'WONEQR48-4a: each section the copy carried has its own counts per '
         'kind, and the totals are their sums [1004]', () async {
-      final from = WebworkSidecarAnnotationStore(
+      final from = TomSidecarAnnotationStore(
         medium: TomMemoryBundleMedium(),
-        scope: const WebworkAnnotationScope('/folder'),
+        scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
       );
       await from.addComment(idIntro, comment());
       await from.addComment(
@@ -230,24 +230,24 @@ void main() {
       await to.addTodo(idTasks, todo());
       await to.flush();
 
-      final report = await webworkMigrateAnnotations(
+      final report = await tomMigrateAnnotations(
         from: from,
-        fromBackend: WebworkAnnotationBackend.sidecar,
+        fromBackend: TomAnnotationBackend.sidecar,
         to: to,
-        toBackend: WebworkAnnotationBackend.githubIssues,
+        toBackend: TomAnnotationBackend.githubIssues,
       );
 
-      expect(report.bySection.map((s) => s.sectionId), [idIntro, idTasks]);
-      final intro = report.bySection[0];
+      expect(report.byAnchor.map((s) => s.anchor), [idIntro, idTasks]);
+      final intro = report.byAnchor[0];
       expect((intro.comments, intro.todos, intro.appointments), (2, 0, 0));
       expect(intro.skipped, isEmpty);
-      final tasks = report.bySection[1];
+      final tasks = report.byAnchor[1];
       expect((tasks.comments, tasks.todos, tasks.appointments), (0, 0, 1));
       expect(tasks.skipped, ['todo $idTodo'],
           reason: 'the overlap is named where it is');
-      expect(report.sectionIds, {idIntro, idTasks},
+      expect(report.anchors, {idIntro, idTasks},
           reason: 'a section whose only item was skipped was still carried');
-      expect((report.sections, report.comments, report.todos,
+      expect((report.anchorCount, report.comments, report.todos,
               report.appointments, report.skipped.length),
           (2, 2, 0, 1, 1));
 
@@ -267,10 +267,10 @@ void main() {
         };
 
     test('WONEQR48-5a: a non-UUID id is refused on read [1004]', () {
-      expect(() => WebworkComment.fromMap(stored('c1')),
+      expect(() => TomComment.fromMap(stored('c1')),
           throwsA(isA<FormatException>().having(
               (e) => e.message, 'message', contains('not a UUID'))));
-      expect(WebworkComment.fromMap(stored(idComment.toUpperCase())).id,
+      expect(TomComment.fromMap(stored(idComment.toUpperCase())).id,
           idComment, reason: 'case is not identity (format spec §2.3)');
     });
 
@@ -278,7 +278,7 @@ void main() {
         () async {
       final medium = TomMemoryBundleMedium();
       await medium.writeString(
-        WebworkCollaborationFiles.yaml,
+        webworkCollaborationNames.yaml,
         'collaboration:\n'
         '  version: "1"\n'
         '  sections:\n'
@@ -289,9 +289,9 @@ void main() {
         '          author: ada\n'
         '          body: foreign\n',
       );
-      final store = WebworkSidecarAnnotationStore(
+      final store = TomSidecarAnnotationStore(
         medium: medium,
-        scope: const WebworkAnnotationScope('/folder'),
+        scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
       );
       await expectLater(
           store.load(),
@@ -313,7 +313,7 @@ void main() {
       thread.body = thread.body.replaceAll(idComment, 'c1');
 
       final reader = gh.storeOn(server);
-      await reader.loadSection(idTasks);
+      await reader.loadAnchor(idTasks);
       final read = reader.annotationsFor(idTasks).comments.single;
       expect(webworkIsUuid(read.id), isTrue);
       expect(read.id, isNot('c1'));
@@ -328,12 +328,12 @@ void main() {
     late InMemoryAnnotationStore store;
 
     setUp(() => store = InMemoryAnnotationStore(
-        const WebworkAnnotationScope('/memory')));
+        const TomAnnotationScope(names: webworkCollaborationNames, '/memory')));
 
     test('WONEQR48-6a: a comment edit, through the authoring path [1004]',
         () async {
       await store.addComment(idIntro, comment());
-      await WebworkCommentEdit.update(
+      await TomCommentEdit.update(
         store,
         idIntro,
         comment(body: 'Corrected.'),
@@ -348,7 +348,7 @@ void main() {
 
     test('WONEQR48-6b: a todo edit records it the same way [1004]', () async {
       await store.addTodo(idIntro, todo());
-      await WebworkTodoAnnotationEdit.update(
+      await TomTodoAnnotationEdit.update(
         store,
         idIntro,
         todo(title: 'Corrected'),
@@ -365,11 +365,11 @@ void main() {
         () async {
       await store.addComment(idIntro, comment().editedAt(t1, editor: 'bea'));
       expect(
-        () => WebworkCommentEdit.update(
+        () => TomCommentEdit.update(
             store, idIntro, comment(body: 'x'), editor: 'bea'),
         throwsArgumentError,
       );
-      await WebworkCommentEdit.update(
+      await TomCommentEdit.update(
           store, idIntro, comment(body: 'y'), editedAt: t2);
       expect(store.annotationsFor(idIntro).comments.single.editedBy, isNull,
           reason: 'never credited to the previous editor');
@@ -381,18 +381,18 @@ void main() {
       final c = comment().editedAt(t1, editor: 'bea');
       expect(c.toMap().keys,
           ['id', 'created', 'updated', 'author', 'editedBy', 'body']);
-      expect(WebworkComment.fromMap(c.toMap()), c);
+      expect(TomComment.fromMap(c.toMap()), c);
       final t = todo().withEnvelope(todo().envelope.editedAt(t1, editor: 'bea'));
       expect(t.toMap().keys.skip(3),
           ['created', 'updated', 'author', 'editedBy']);
-      expect(WebworkAnnotatedTodo.fromMap(t.toMap()), t);
+      expect(TomAnnotatedTodo.fromMap(t.toMap()), t);
     });
 
     test('WONEQR48-6e: the KDBX container keeps it [1004]', () async {
       final folder = Directory('${root.path}/notes')..createSync();
       WebworkKdbxAnnotationStore open() => WebworkKdbxAnnotationStore(
             storage: const TomLocalFileSystemStorage(),
-            scope: WebworkAnnotationScope(folder.path),
+            scope: TomAnnotationScope(names: webworkCollaborationNames, folder.path),
             keys: TomKdbxKeyProvider(defaultKey: key('c')),
           );
       final writer = open();
@@ -428,7 +428,7 @@ void main() {
           reason: 'an editor id cannot end the marker it rides in');
 
       final reader = gh.storeOn(server);
-      await reader.loadSection(idTasks);
+      await reader.loadAnchor(idTasks);
       final bucket = reader.annotationsFor(idTasks);
       expect(bucket.comments.single.editedBy, awkward);
       expect(bucket.todos.single.envelope.editedBy, 'cy');
@@ -441,8 +441,8 @@ void main() {
   group('WONEQR24-M a retirement out of Issues is bounded by the open '
       'documents (D11 §5)', () {
     /// A repository holding two sections of this folder and one of another.
-    Future<({FakeGitHubServer server, WebworkAnnotationMigrationReport report,
-            WebworkGitHubIssueAnnotationStore from})>
+    Future<({FakeGitHubServer server, TomAnnotationMigrationReport report,
+            TomGitHubIssueAnnotationStore from})>
         migrated() async {
       final server = gh.serverWithRepos();
       final author = gh.storeOn(server);
@@ -453,15 +453,15 @@ void main() {
       await author.dispose();
 
       final from = gh.storeOn(server);
-      final to = WebworkSidecarAnnotationStore(
+      final to = TomSidecarAnnotationStore(
         medium: TomMemoryBundleMedium(),
-        scope: const WebworkAnnotationScope('/folder'),
+        scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
       );
-      final report = await webworkMigrateAnnotations(
+      final report = await tomMigrateAnnotations(
         from: from,
-        fromBackend: WebworkAnnotationBackend.githubIssues,
+        fromBackend: TomAnnotationBackend.githubIssues,
         to: to,
-        toBackend: WebworkAnnotationBackend.sidecar,
+        toBackend: TomAnnotationBackend.sidecar,
       );
       await to.dispose();
       return (server: server, report: report, from: from);
@@ -471,16 +471,16 @@ void main() {
         'WONEQR24-M1: a copy carrying a section no open document holds is '
         'refused, naming the count, and nothing is retired [1004]', () async {
       final m = await migrated();
-      expect(m.report.sections, 3);
+      expect(m.report.anchorCount, 3);
 
       await expectLater(
-        webworkRetireMigrationSource(
+        tomRetireMigrationSource(
           source: m.from,
-          sourceBackend: WebworkAnnotationBackend.githubIssues,
+          sourceBackend: TomAnnotationBackend.githubIssues,
           report: m.report,
-          heldSections: {idIntro, idTasks},
+          heldAnchors: {idIntro, idTasks},
         ),
-        throwsA(isA<WebworkMigrationExtentRefused>()
+        throwsA(isA<TomMigrationExtentRefused>()
             .having((e) => e.unheld, 'unheld', {idOther})
             .having((e) => e.carried, 'carried', 3)
             .having((e) => e.repository, 'repository', gh.slug)
@@ -491,7 +491,7 @@ void main() {
 
       final fresh = gh.storeOn(m.server);
       await fresh.load();
-      expect(fresh.knownSections().toSet(), {idIntro, idTasks, idOther},
+      expect(fresh.knownAnchors().toSet(), {idIntro, idTasks, idOther},
           reason: 'the refusal comes before the act');
       await fresh.dispose();
       await m.from.dispose();
@@ -501,15 +501,15 @@ void main() {
         'WONEQR24-M2: when every carried section is held, the retirement '
         'goes ahead [1004]', () async {
       final m = await migrated();
-      await webworkRetireMigrationSource(
+      await tomRetireMigrationSource(
         source: m.from,
-        sourceBackend: WebworkAnnotationBackend.githubIssues,
+        sourceBackend: TomAnnotationBackend.githubIssues,
         report: m.report,
-        heldSections: {idIntro, idTasks, idOther, 'a-section-with-nothing'},
+        heldAnchors: {idIntro, idTasks, idOther, 'a-section-with-nothing'},
       );
       final fresh = gh.storeOn(m.server);
       await fresh.load();
-      expect(fresh.knownSections(), isEmpty);
+      expect(fresh.knownAnchors(), isEmpty);
       await fresh.dispose();
       await m.from.dispose();
     });
@@ -517,25 +517,25 @@ void main() {
     test(
         'WONEQR24-M3: a sidecar source is scoped to its folder, so the rule '
         'does not apply to it [1004]', () async {
-      final from = WebworkSidecarAnnotationStore(
+      final from = TomSidecarAnnotationStore(
         medium: TomMemoryBundleMedium(),
-        scope: const WebworkAnnotationScope('/folder'),
+        scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
       );
       await from.addComment(idOther, comment());
       await from.flush();
       final to = gh.storeOn(gh.serverWithRepos());
-      final report = await webworkMigrateAnnotations(
+      final report = await tomMigrateAnnotations(
         from: from,
-        fromBackend: WebworkAnnotationBackend.sidecar,
+        fromBackend: TomAnnotationBackend.sidecar,
         to: to,
-        toBackend: WebworkAnnotationBackend.githubIssues,
+        toBackend: TomAnnotationBackend.githubIssues,
       );
-      expect(webworkUnheldMigratedSections(report, const {}), isEmpty);
-      await webworkRetireMigrationSource(
+      expect(tomUnheldMigratedAnchors(report, const {}), isEmpty);
+      await tomRetireMigrationSource(
         source: from,
-        sourceBackend: WebworkAnnotationBackend.sidecar,
+        sourceBackend: TomAnnotationBackend.sidecar,
         report: report,
-        heldSections: const {},
+        heldAnchors: const {},
       );
       expect(await from.exists, isFalse);
       await from.dispose();

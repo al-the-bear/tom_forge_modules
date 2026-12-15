@@ -319,7 +319,7 @@ One of those indexes is also a **write path**, not just an aggregation.
 `WebworkTodoIndex` (D8 §3.3) knows which store each todo came from, so it is
 where a write belongs: a caller changes a todo by id and the index routes it —
 a C3 section item back into its section body, an anchored todo through
-`WebworkAnnotationStore` — returning a `WebworkTodoEdit` whose variant carries
+`TomAnnotationStore` — returning a `WebworkTodoEdit` whose variant carries
 the right inverse for that origin. The index itself stays derived, and **converges from the §8.2
 stream**: a write never patches an entry, and `applyEvent` folds an event in by
 re-reading the section the event names — the event says *which* section changed
@@ -388,7 +388,7 @@ the whole section, which would quote text the user never selected.
 **A mutation made while a sync unit owns the container is kept** (D11
 §7.1.1). The store writes nothing while a unit owns its container, so a
 mutation used to be in memory until the unit's next push, and a process that
-ended between two ticks lost it. `WebworkAnnotationStoreBase.pendingJournal`
+ended between two ticks lost it. `TomAnnotationStoreBase.pendingJournal`
 is where it is kept: every mutator appends the operation, with its payload,
 before it returns; the unit's push completes the entries the bytes it
 committed carried, and no others; `load` replays what the queue holds onto
@@ -396,7 +396,7 @@ the state it read and marks those sections as waiting, keeping the state as
 read for the unit's first merge to classify against. A store that writes its
 own container appends nothing. The queue is a **directory of the folder's
 own**, distinct from the Issues backend's §7.3 queue
-(`WebworkAnnotationQueue.unpushed`), holding one file per entry named by a
+(`TomAnnotationQueue.unpushed`), holding one file per entry named by a
 key the appending journal mints (`<queuedAt µs>-<instance>-<counter>`): the
 queue has more than one writer by construction, and a one-file queue numbered
 `max(existing) + 1` was measured losing one of two concurrent appends outright
@@ -414,13 +414,13 @@ transfer), and a waiter behind a failed flush tries at once with the sections
 the failure left dirty, receiving its own verdict (woneprpd88).
 
 The D11 §5 backend switch has its two primitives here, because both are
-transports-and-model work rather than UI: `webworkMigrateAnnotations` copies one store
+transports-and-model work rather than UI: `tomMigrateAnnotations` copies one store
 into another and returns a report **per section and kind**
-(`WebworkAnnotationMigrationReport.bySection`, one entry for every section the
+(`TomAnnotationMigrationReport.bySection`, one entry for every section the
 copy carried, including one whose items were all already in the target; the
 totals are sums over it), naming what it **skipped** because the target
 already held it — so re-running an interrupted migration is safe — and
-`WebworkAnnotationStoreBase.retireSource()` makes the source
+`TomAnnotationStoreBase.retireSource()` makes the source
 undiscoverable. Retirement is defined as an **observable**, not a mechanism,
 because the three media share nothing: after it, a *freshly constructed* store
 on the same folder loads **zero buckets**, and no annotation content was
@@ -434,21 +434,21 @@ corpus (woneprpd91). No content is destroyed — §5 asks an operator to verify 
 report, and a verification whose only outcome is irreversible is not a
 verification. An un-retired source is simply **inert**, since a folder's
 backend comes from the §5 pin rather than from §4.1 discovery.
-`webworkRetireMigrationSource` takes the section ids the folder's **open**
+`tomRetireMigrationSource` takes the section ids the folder's **open**
 documents hold and refuses a retirement out of GitHub Issues that carried any
-other section (`WebworkMigrationExtentRefused`, naming the count): an Issues
+other section (`TomMigrationExtentRefused`, naming the count): an Issues
 store holds every annotated section of its repository, so retiring it would
 retire another folder's annotations too (D11 §5, woneqr24 item 7).
-`webworkCheckRetirementExtent` is the one check, shared with the retirement
+`tomCheckRetirementExtent` is the one check, shared with the retirement
 of a source a probe found left behind.
 
-A comment's `id` is a UUID, checked on read: `WebworkComment.fromMap` refuses
+A comment's `id` is a UUID, checked on read: `TomComment.fromMap` refuses
 any other shape (and lower-cases the id), so a sidecar or KDBX bucket holding
 one is refused whole; on the Issues backend a marker naming a non-UUID id is
 refused as a marker and the comment is read as an unmarked one. An edit keeps
 `author` and records the editor in `editedBy`, on a comment and on a todo
-envelope alike (`WebworkComment.editedAt`,
-`WebworkAnnotationEnvelope.editedAt`); the Issues backend carries it in the
+envelope alike (`TomComment.editedAt`,
+`TomAnnotationEnvelope.editedAt`); the Issues backend carries it in the
 comment marker, percent-encoded (D11 §1.2, §8.1 rule 7).
 The Issues store also **reports** the one fact it holds that nothing else can
 see: a marker enumeration (D11 §6.1.1) that could not complete logs one
@@ -478,7 +478,7 @@ resolves through the same lookups, so the two cannot disagree. A `dataset`
 record is a unit by **membership** — one whose cells are all empty still
 anchors. It is also the D2 §4.2 orphan check: the annotation panel asks it,
 and there is no second resolver. An annotation outlives its section — neither a
-store nor `webworkMergeAnnotations` drops an item whose section or block is
+store nor `tomMergeAnnotations` drops an item whose section or block is
 gone; it is shown degraded.
 `test/woneprpd81_anchorable_units_test.dart` holds the table.
 
@@ -664,7 +664,7 @@ source and fails on any audit no test calls — so an audit cannot again run onl
 when somebody runs the command. **UTIL-HOME** keeps the shared utilities in one place: what Webwork takes from `package:tom_basics/utilities.dart` — the cancellation token, the SHA-256 helpers, the slug, the text codec, glob and gitignore matching, the YAML emitters — is declared in no `tom_webwork_*` library, bare or with the `Webwork` prefix, and the names are read from `tom_basics` itself, so a utility added there is covered the day it lands; the same holds for the shared stores, sync, settings, `tom_llm`, the `AgentSdk` names of `tom_core_agentic`'s `agent_sdk.dart`, the `Agent` names of its `agent_tools.dart` and the query names of `tom_query`; a Webwork type that extends or implements the shared type it is named after (`WebworkBacklinkIndex extends TomBacklinkIndex`) is an instance of it, not a copy. **CAL-HOME** keeps the calendar model in `tom_calendar_model`: the appointment, the recurrence subset, the occurrence transforms, the time frames, times in words, tasks and the RFC 5545 codec are declared in no `tom_webwork_*` library — bare, `Webwork`-prefixed, or with `Webwork` in place of `Calendar` — and the names are read from the package; a type that names the shared one it is called after builds on it, which is how `WebworkICalendarCodec` is Webwork's dialect over `ICalendarCodec`. **FILES-HOME** keeps the file system in one place: the file-system contract and its implementations are `tom_file_system`'s, and the editing session, the tree filter and the `.env` codec `tom_file_session`'s; they are declared in no `tom_webwork_*` library — bare, with `Webwork` in place of `Forge`, or under a name Webwork's own copy had — and the names are read from the two packages. **EDITORS-HOME** keeps the file editors in `tom_file_editors`: the text, `.env`, YAML and Markdown editors, the host interface they reach the application through, the source editor and the schema cache are declared in no `tom_webwork_*` library, bare or with `Webwork` in place of `Tom`; Webwork's host and its rich Markdown editing implement the shared interfaces, which is the design. **UI-HOME** keeps the notice queue and the golden harness in `tom_ui_support` and `tom_ui_testing`: `tomShowNotice` and the harness's fonts, comparator, known-red skipping and content, contrast, path and text-fit checks are declared in no `tom_webwork_*` library **or test**, bare or with `Webwork` in place of `Tom`, since the harness used to live in a test tree. **TOOLING-HOME** keeps the CI framework and the seam engine in `tom_build_base` (`ci.dart`, `seams.dart`) and the unreferenced-export audit in `tom_build_kit`: no `tom_webwork_*` library, tool or test declares one of their names again — bare, with `Webwork` in front, or under the name Webwork's own copy had (`parseWebworkTestCounts`, `workspaceImportClosureOf`, …); the names are read with the engine's own declaration scanner. **D4RT-HOST-HOME** keeps the resident script worker in `tom_d4rt_host` and the output transcript in `tom_basics`: the worker and its host, the interpreter pool, the parsed-program cache and output capture, and `TomOutputLine`, `TomOutputStream` and `TomOutputTranscript`, are declared in no `tom_webwork_*` library or test — bare, with `Webwork` in front, with `Webwork` in place of `D4rt`, or under the name Webwork's own copy had; and **ARC5-R4** counts `tom_d4rt_host` as an interpreter package, since it depends on `tom_d4rt`, so only `tom_webwork_scripts` may declare it. **TESTSUPPORT-HOME** keeps the shared test support beside what it supports: the roots, the Dart CLI resolver, the network wait and the live-GitHub contract in `tom_test_support`, the in-memory remote in `tom_core_storage`'s `testing.dart`, the fake provider run in `tom_llm`'s and the `WidgetTester` wait in `tom_ui_testing`'s are declared in no `tom_webwork_*` library or test — bare, with `Webwork` in place of `Tom`, or under the name Webwork's own copy had (`findWebworkRepoRoot`, `MemoryStorage`, `GitHubLiveConfig`, …). **D35-2R** keeps the D35 tool set closed: `tom_core_agentic`'s `agent_tools.dart` lets anyone construct an `AgentToolRegistry`, so Webwork constructs one, in `lib/src/agents/agent_tool_set.dart`, and derives every other set from it with `where`. **KDBX-STORE** keeps KDBX behind `tom_kdbx_store`: no Webwork package declares a KDBX library — `tom_kpasslib`, upstream `kpasslib`, or the retired `tom_kdbx` / `kdbx` — (in any dependency section, overrides included), and no file of one imports one, tests included; `tom_kdbx_store` is the one package that takes the library, under KDBX types of its own, Webwork asks it for Tom-named operations (`TomKdbxRecordStore`) and the store's types, and a test that needs another KeePass client's moves uses `package:tom_kdbx_store/testing.dart` (`TomKdbxForeignClient`). Directives are read as directives, so an import inside a string fixture is not a finding. **AGENT-SDK** keeps the AI transports behind Webwork's wiring: only `tom_webwork_ai` and the composition roots import `tom_core_agentic`'s `agent_sdk.dart` (the package itself is declared more widely, for `agent_tools.dart`), and every other package reaches AI through the `tom_llm` provider port. **REUSABLE** keeps the shared modules shareable: every package in `tom_modules` (the shared models and the Tom UI modules Webwork's reusable UI is) names no `tom_webwork_*` package and neither `kdbx` nor `appflowy_editor`, imports nothing outside itself, carries a BSD 3-Clause `LICENSE`, and — when a Webwork package depends on it — its default entry point exists and reaches neither `dart:io` nor `package:web`; test support (`tom_ui_testing`) is the one stated exemption from the last, an exemption naming no package fails, and a module only another application uses is checked for the rest only. **BROWSER-REACH** keeps the browser root free of what it never shows: `tom_webwork_web`'s package graph reaches neither the D36 Workspace browser (`tom_webwork_workspace`), the Markdown editor (`tom_md_editor`), its Mermaid view (`tom_mermaid_view`) nor any `flutter_inappwebview*` package. It is checked on the graph, not the imports, because tree-shaking drops unused code but a dependency's assets and web plugins ship anyway — a browser build that reached the Mermaid view carried `mermaid.min.js` and the webview's web plugin. The desktop roots hand the Workspace browser to `tom_webwork_desktop`'s device binding as a `WebworkDeviceWorkspace`, so that package never names it. **SECTION-HOST** keeps a section independent of the shell: no section frame or body — the frame and its source view, `tom_webwork_ui`'s `lib/src/content/`, the script body and its panel, and every content-type package and `tom_webwork_views` — names `WebworkAppState` or imports `app_state.dart`; they reach the application only through `WebworkSectionEditorHost` (the render scope's `host`, or `WebworkSectionEditorHost.of` above the frame), so a section renders in any host. Beside S8 and S8-R above: **S8-A**, the same obligation for the D11
 §3 collaboration store, whose nine mutators return `Future<void>` and so leave a
 direct caller with no way back — a human-authored annotation write goes through
-`WebworkAnnotationEdit`, the §8.1 annotation panel and the D8 §3.3 todo
+`TomAnnotationEdit`, the §8.1 annotation panel and the D8 §3.3 todo
 write-through alike, so the four callers it exempts are the four that are not
 authoring at all. Then entry-point confinement, content-type
 independence, interpreter confinement, the Webwork→Forge dependency direction
@@ -811,7 +811,7 @@ plain-text emitter over their own blocks for §3.1 search extraction.
 
 The D11 one is worth a sentence because it is the one entry-point confinement
 cannot cover. Two of the three stores sit behind non-default entry points, so
-S26 already keeps them out of the shell; `WebworkSidecarAnnotationStore` does
+S26 already keeps them out of the shell; `TomSidecarAnnotationStore` does
 not, because a plaintext-only build needs it from the default barrel — which
 leaves the single store a shell *could* construct being exactly the one D11 §5
 names as the wrong answer, the silent fallback that writes a user's review
@@ -820,7 +820,7 @@ issues. The store list is discovered from this package rather than written down,
 so a fourth backend is covered on the day it is added, and a renamed base class
 fails the audit instead of emptying it.
 
-The same rule covers `WebworkCollaborationContainerCodec`, one level down: a
+The same rule covers `TomCollaborationContainerCodec`, one level down: a
 codec decides which *file* a folder's annotations converge through (D11 §2), so
 a shell that built the plaintext one for a folder holding an encrypted container
 would create a second collaboration file beside the first — the §4.1
@@ -1533,7 +1533,7 @@ The loop is `tom_core_sync`'s: `TomSyncEngine` (one per unit),
 `TomSyncScheduler` (one clock and one batched head read), `TomSyncUnit`,
 `TomSyncStatus` and the `TomSyncPolicy` the scheduler reads — which
 `WebworkSyncSettings`, the D3 §1.2 `sync` group, implements. What is Webwork's
-is its two units, `WebworkDocumentSyncUnit` and `WebworkCollaborationSyncUnit`.
+is its two units, `WebworkDocumentSyncUnit` and `TomCollaborationSyncUnit`.
 
 What the D28 loop converges is a **sync unit**, not a document. §9's sentence is
 *"each open document (and each collaboration sidecar) is an independent sync
@@ -1555,8 +1555,8 @@ the chain by publishing its status on an *async* controller.
 
 A unit's three jobs — pull, §7.2 merge, CAS commit — are **form-independent**.
 Only the bytes are not, so that is the seam:
-`WebworkCollaborationContainerCodec` turns a container's bytes into a
-`WebworkCollaboration` and back. The plaintext and the encrypted sidecar are
+`TomCollaborationContainerCodec` turns a container's bytes into a
+`TomCollaboration` and back. The plaintext and the encrypted sidecar are
 therefore the same unit with a different codec rather than two units, which is
 what puts an encrypted folder on the §4 scheduler at all. Before it, the
 encrypted form was converged only by `WebworkKdbxAnnotationStore`'s own
@@ -1757,7 +1757,7 @@ rule; producing it somewhere else would let the two halves drift until the log
 says one thing and the snack bar another. So one producer emits both at once: a
 field map the sink keeps and a message the user reads, with callers branching on
 `operation` or `fields` and never on the rendered text. That is why
-`WebworkCollaborationDiscovery.warnings` is a list of findings rather than a
+`TomCollaborationDiscovery.warnings` is a list of findings rather than a
 list of strings — its payload says *which* file lost, which is exactly the fact
 a UI needs and a sentence cannot be asked for.
 

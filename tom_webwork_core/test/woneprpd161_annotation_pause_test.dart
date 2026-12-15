@@ -28,15 +28,15 @@ const _idTasks = '7f3c9e21-3333-4a5b-8c6d-000000000003';
 
 final _t0 = DateTime.utc(2026, 10, 1, 9);
 
-WebworkComment _comment(String id, String body) =>
-    WebworkComment(id: id, created: _t0, author: 'alexis', body: body);
+TomComment _comment(String id, String body) =>
+    TomComment(id: id, created: _t0, author: 'alexis', body: body);
 
 /// The D28 loop's view of a folder's queue — what the shell's
 /// `_FolderRetry` is, over the store alone.
 final class _StoreRetry implements TomSyncRetry {
   _StoreRetry(this.store);
 
-  final WebworkAnnotationStore store;
+  final TomAnnotationStore store;
   int retries = 0;
 
   @override
@@ -61,7 +61,7 @@ final class _StoreRetry implements TomSyncRetry {
 class _Rig {
   _Rig() {
     server.repo(_slug);
-    store = WebworkGitHubIssueAnnotationStore(
+    store = TomGitHubIssueAnnotationStore(
       client: GitHubApiClient(
         token: 'test-token',
         httpClient: server.client,
@@ -71,7 +71,7 @@ class _Rig {
       ),
       owner: 'al-the-bear',
       repo: 'docs',
-      scope: WebworkAnnotationScope('github:$_slug/handbook'),
+      scope: TomAnnotationScope(names: webworkCollaborationNames, 'github:$_slug/handbook'),
       journal: journal,
       clock: () => now,
       listConsistencyWindow: Duration.zero,
@@ -79,15 +79,15 @@ class _Rig {
   }
 
   final server = FakeGitHubServer();
-  final journal = WebworkMemoryAnnotationJournal();
-  late final WebworkGitHubIssueAnnotationStore store;
+  final journal = TomMemoryAnnotationJournal();
+  late final TomGitHubIssueAnnotationStore store;
   DateTime now = _t0;
 
   /// Comment bodies on GitHub for [sectionId]'s issue, in order.
   List<String> commentsOn(String sectionId) {
     final repo = server.repo(_slug);
     final issue = repo.issues.values.singleWhere(
-      (i) => WebworkGitHubIssueAnnotationStore.sectionIdOf(i.body) == sectionId,
+      (i) => TomIssueFormat(webworkCollaborationNames).anchorOf(i.body) == sectionId,
     );
     return [for (final c in issue.comments) c.body.split('\n').first];
   }
@@ -116,7 +116,7 @@ void main() {
       expect(rig.server.refusedLog, hasLength(1));
       expect(
         rig.store.pause,
-        WebworkAnnotationPause(
+        TomAnnotationPause(
           kind: TomRateLimitKind.blocked,
           until: _t0.add(TomBackoffPolicy.defaults.blockFallback),
         ),
@@ -234,7 +234,7 @@ void main() {
 
       expect(
         rig.store.pause,
-        WebworkAnnotationPause(kind: TomRateLimitKind.quota, until: reset),
+        TomAnnotationPause(kind: TomRateLimitKind.quota, until: reset),
       );
       expect(await rig.journal.pending(), hasLength(1));
     });

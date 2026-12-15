@@ -69,11 +69,11 @@ void main() {
   late String folder;
   late _FailingStorage storage;
   late TomKdbxKeyProvider keys;
-  const codec = WebworkCollaborationCodec();
+  const codec = TomCollaborationCodec();
 
-  WebworkAnnotationScope scope() => WebworkAnnotationScope(folder);
-  String yamlPath() => '$folder/${WebworkCollaborationFiles.yaml}';
-  String kdbxPath() => '$folder/${WebworkCollaborationFiles.kdbx}';
+  TomAnnotationScope scope() => TomAnnotationScope(names: webworkCollaborationNames, folder);
+  String yamlPath() => '$folder/${webworkCollaborationNames.yaml}';
+  String kdbxPath() => '$folder/${webworkCollaborationNames.kdbx}';
 
   setUp(() {
     dir = Directory('${tomWorkspaceZtmp().path}/woneprpd93')
@@ -82,13 +82,13 @@ void main() {
     storage = _FailingStorage();
     keys = TomKdbxKeyProvider()
       ..setKeyFor(
-        WebworkCollaborationForm.kdbx.locatorIn(folder),
+        TomCollaborationForm.kdbx.locatorIn(TomAnnotationScope(folder, names: webworkCollaborationNames)),
         Credentials(ProtectedValue.fromString('pw')),
       );
-    File(yamlPath()).writeAsStringSync(codec.encode(WebworkCollaboration(
-      sections: {
-        idIntro: WebworkSectionAnnotations(comments: [
-          WebworkComment(
+    File(yamlPath()).writeAsStringSync(codec.encode(TomCollaboration(
+      buckets: {
+        idIntro: TomAnchorAnnotations(comments: [
+          TomComment(
             id: cid('c1'),
             created: DateTime.utc(2026, 9, 30),
             author: 'ada',
@@ -103,59 +103,59 @@ void main() {
     if (Directory(folder).existsSync()) Directory(folder).deleteSync(recursive: true);
   });
 
-  Future<WebworkCollaborationForm> convert() => webworkConvertCollaborationContainer(
+  Future<TomCollaborationForm> convert() => webworkConvertCollaborationContainer(
         storage: storage,
         scope: scope(),
-        target: WebworkCollaborationForm.kdbx,
+        target: TomCollaborationForm.kdbx,
         keys: keys,
       );
 
   test('D93-01: a conversion that completes removes the source — the half no '
       'double ever exercised [0930]', () async {
-    expect(await convert(), WebworkCollaborationForm.kdbx);
+    expect(await convert(), TomCollaborationForm.kdbx);
     expect(File(kdbxPath()).existsSync(), isTrue);
     expect(File(yamlPath()).existsSync(), isFalse,
         reason: 'the source is removed, not merely superseded');
-    final found = await webworkDiscoverCollaboration(storage: storage, scope: scope());
-    expect(found.form, WebworkCollaborationForm.kdbx);
+    final found = await tomDiscoverCollaboration(storage: storage, scope: scope());
+    expect(found.form, TomCollaborationForm.kdbx);
     expect(found.bothPresent, isFalse);
   });
 
   test('D93-02: a target that cannot be written leaves the source alone and '
       'nothing beside it [0930]', () async {
-    storage.commitFails.add(WebworkCollaborationForm.kdbx.locatorIn(folder));
+    storage.commitFails.add(TomCollaborationForm.kdbx.locatorIn(TomAnnotationScope(folder, names: webworkCollaborationNames)));
     await expectLater(convert(), throwsA(isA<TomStorageException>()));
     expect(File(yamlPath()).existsSync(), isTrue);
     expect(File(kdbxPath()).existsSync(), isFalse);
-    final found = await webworkDiscoverCollaboration(storage: storage, scope: scope());
-    expect(found.form, WebworkCollaborationForm.yaml);
+    final found = await tomDiscoverCollaboration(storage: storage, scope: scope());
+    expect(found.form, TomCollaborationForm.yaml);
   });
 
   test('D93-03: a source that cannot be removed after the target was written '
       'takes the target back out, so the folder is as it was [0930]', () async {
     // The measured case: without the rollback both files remained and §4.1
     // handed the folder to the encrypted one — "left as it was" false twice.
-    storage.deleteFails.add(WebworkCollaborationForm.yaml.locatorIn(folder));
+    storage.deleteFails.add(TomCollaborationForm.yaml.locatorIn(TomAnnotationScope(folder, names: webworkCollaborationNames)));
     await expectLater(convert(), throwsA(isA<TomStorageException>()));
     expect(File(yamlPath()).existsSync(), isTrue, reason: 'the source stays');
     expect(File(kdbxPath()).existsSync(), isFalse,
         reason: 'the target it had written is discarded');
-    final found = await webworkDiscoverCollaboration(storage: storage, scope: scope());
-    expect(found.form, WebworkCollaborationForm.yaml);
+    final found = await tomDiscoverCollaboration(storage: storage, scope: scope());
+    expect(found.form, TomCollaborationForm.yaml);
     expect(found.bothPresent, isFalse);
     expect(codec.decode(File(yamlPath()).readAsStringSync())
-        .sections[idIntro]!.comments, hasLength(1));
+        .buckets[idIntro]!.comments, hasLength(1));
   });
 
   test('D93-04: when the discard fails too, both files survive and discovery '
       'names it — the re-open\'s warning, not a silent switch [0930]', () async {
     storage.deleteFails
-      ..add(WebworkCollaborationForm.yaml.locatorIn(folder))
-      ..add(WebworkCollaborationForm.kdbx.locatorIn(folder));
+      ..add(TomCollaborationForm.yaml.locatorIn(TomAnnotationScope(folder, names: webworkCollaborationNames)))
+      ..add(TomCollaborationForm.kdbx.locatorIn(TomAnnotationScope(folder, names: webworkCollaborationNames)));
     await expectLater(convert(), throwsA(isA<TomStorageException>()));
     expect(File(yamlPath()).existsSync(), isTrue);
     expect(File(kdbxPath()).existsSync(), isTrue);
-    final found = await webworkDiscoverCollaboration(storage: storage, scope: scope());
+    final found = await tomDiscoverCollaboration(storage: storage, scope: scope());
     expect(found.bothPresent, isTrue, reason: 'what §4.1 reports on re-open');
   });
 }

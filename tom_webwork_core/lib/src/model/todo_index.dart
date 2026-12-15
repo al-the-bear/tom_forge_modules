@@ -1,14 +1,11 @@
+import 'package:tom_annotations/tom_annotations.dart';
 import 'package:tom_board/tom_board.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
-import '../collaboration/annotation_edit.dart';
-import '../collaboration/annotation_store.dart';
 import '../ical/icalendar.dart';
 import '../query/index_sections.dart';
-import 'annotation.dart';
 import 'board.dart';
-import 'collaboration.dart';
 import 'change_event.dart';
 import 'document.dart';
 import 'mutation.dart';
@@ -94,10 +91,10 @@ final class WebworkSectionTodoEdit extends WebworkTodoEdit {
 /// restore *from*, so a write reached through the index could be undone but
 /// never redone.
 final class WebworkCollaborationTodoEdit extends WebworkTodoEdit {
-  WebworkAnnotationEdit _edit;
+  TomAnnotationEdit _edit;
 
   WebworkCollaborationTodoEdit({
-    required WebworkAnnotationEdit edit,
+    required TomAnnotationEdit edit,
     required super.sectionId,
     required super.label,
   }) : _edit = edit,
@@ -106,7 +103,7 @@ final class WebworkCollaborationTodoEdit extends WebworkTodoEdit {
   /// The reversal to hand to `WebworkUndoStack.recordAnnotation`.
   ///
   /// Carries payload **and** envelope together, because
-  /// [WebworkAnnotationEnvelope.editedAt] moves on every write and D11 §7.2
+  /// [TomAnnotationEnvelope.editedAt] moves on every write and D11 §7.2
   /// merges on that stamp: restoring the payload while leaving a newer
   /// `updated` behind would make an undone edit win a later merge against the
   /// value it was undone back to.
@@ -114,7 +111,7 @@ final class WebworkCollaborationTodoEdit extends WebworkTodoEdit {
   /// A caller records this **or** calls [undo]; never both. Each flips its own
   /// copy of the direction, so driving the same write from two places leaves
   /// them disagreeing about which way is back.
-  WebworkAnnotationEdit get annotationEdit => _edit;
+  TomAnnotationEdit get annotationEdit => _edit;
 
   @override
   WebworkIndexSource get source => WebworkIndexSource.collaboration;
@@ -146,7 +143,7 @@ final class WebworkCollaborationTodoEdit extends WebworkTodoEdit {
 /// should not have to know: [apply] (and the [setStatus] convenience built on
 /// it) route by [TomIndexEntry<TomTodo>.source] —
 /// a section item through the section body, an anchored todo through
-/// [WebworkAnnotationStore] — and return the matching [WebworkTodoEdit].
+/// [TomAnnotationStore] — and return the matching [WebworkTodoEdit].
 ///
 /// The index itself stays **derived**, and that is the property [applyEvent]
 /// is careful not to break. A write goes to the origin store and touches
@@ -187,7 +184,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
   /// does not jump to the end of the list.
   final Map<String, List<TomItem>> _anchored;
 
-  final WebworkAnnotationStore? _annotations;
+  final TomAnnotationStore? _annotations;
   final String? _author;
   final DateTime Function() _clock;
 
@@ -281,7 +278,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
   /// Builds the index from the open documents' todo [sections] and the
   /// folder's [annotations] store (if present).
   ///
-  /// [annotations] is the D11 §3 interface, not a [WebworkCollaboration]: the
+  /// [annotations] is the D11 §3 interface, not a [TomCollaboration]: the
   /// index must aggregate a GitHub-Issues-backed folder exactly as it does a
   /// sidecar one (D11 §8), and taking the content type instead would have made
   /// the backend visible to every consumer.
@@ -296,7 +293,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
   /// has no signed-in identity to offer.
   factory WebworkTodoIndex.build({
     List<WebworkSection> sections = const [],
-    WebworkAnnotationStore? annotations,
+    TomAnnotationStore? annotations,
     String? author,
     DateTime Function()? clock,
   }) => WebworkTodoIndex._(
@@ -308,7 +305,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     },
     {
       if (annotations != null)
-        for (final bucket in annotations.allSections())
+        for (final bucket in annotations.allAnchors())
           bucket.key: [for (final t in bucket.value.todos) t.todo],
     },
     annotations,
@@ -390,7 +387,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     _anchored
       ..clear()
       ..addEntries(
-        annotations.allSections().map(
+        annotations.allAnchors().map(
           (bucket) => MapEntry(bucket.key, [
             for (final t in bucket.value.todos) t.todo,
           ]),
@@ -405,7 +402,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
   /// the D11 §4.2 form choice is a storage read — so a holder has to be able
   /// to notice that the store it built against is not the one now serving the
   /// folder, and rebuild rather than refresh.
-  WebworkAnnotationStore? get annotationStore => _annotations;
+  TomAnnotationStore? get annotationStore => _annotations;
 
   /// Entries in the done group (`completed` / `cancelled`).
   Iterable<TomIndexEntry<TomItem>> get done =>
@@ -541,7 +538,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
         'collaboration todo "${entry.payload.id}" cannot be written',
       );
     }
-    await store.loadSection(entry.ownerId);
+    await store.loadAnchor(entry.ownerId);
     final previous = store
         .annotationsFor(entry.ownerId)
         .todos
@@ -572,7 +569,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     // sync cycle for a write with no content. It returns null for that, which
     // is why the "no longer anchored" case is checked above: this route owes
     // the caller a throw there, and a shared null would collapse the two.
-    final edit = await WebworkTodoAnnotationEdit.update(
+    final edit = await TomTodoAnnotationEdit.update(
       store,
       entry.ownerId,
       previous.withTodo(draft),

@@ -116,7 +116,7 @@ class WebworkContentViewContext {
   /// Always null when [readOnly]: the merge view shows three *historical*
   /// versions of a section, and annotations are anchored on the section's
   /// present, not on any of them.
-  final WebworkAnnotationStore? annotations;
+  final TomAnnotationStore? annotations;
 
   /// Who an annotation this view writes is attributed to (D11 §1.2, D3 §1.2
   /// `identity`).

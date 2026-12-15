@@ -39,7 +39,7 @@ import '../sync/sync_controller.dart';
 
 /// Builds the store for [scope] on [backend].
 ///
-/// May throw [WebworkAnnotationBackendUnavailable] — a composition root that
+/// May throw [TomAnnotationBackendUnavailable] — a composition root that
 /// has no GitHub token configured is in exactly the position D11 §5 describes,
 /// and must say so rather than hand back a sidecar.
 ///
@@ -59,9 +59,9 @@ import '../sync/sync_controller.dart';
 /// does not fail. It writes a second collaboration file beside the first.
 typedef WebworkAnnotationStoreFactory
     = FutureOr<WebworkAnnotationStoreResult> Function(
-  WebworkAnnotationScope scope,
-  WebworkAnnotationBackend backend,
-  WebworkCollaborationForm? form,
+  TomAnnotationScope scope,
+  TomAnnotationBackend backend,
+  TomCollaborationForm? form,
 );
 
 /// Builds the D28 §9 sync unit for a folder's collaboration container, or
@@ -76,9 +76,9 @@ typedef WebworkAnnotationStoreFactory
 /// issue-backed folder registers no unit at all: GitHub Issues are not a CAS
 /// object and have no head, so there is nothing for the loop to compare.
 typedef WebworkCollaborationSyncUnitFactory = TomSyncUnit? Function(
-  WebworkAnnotationScope scope,
-  WebworkAnnotationStore store,
-  WebworkCollaborationForm form,
+  TomAnnotationScope scope,
+  TomAnnotationStore store,
+  TomCollaborationForm form,
 );
 
 /// A store, plus whatever building it turned up (D11 §4.1).
@@ -96,7 +96,7 @@ typedef WebworkCollaborationSyncUnitFactory = TomSyncUnit? Function(
 /// the same thing at every frame stops reading it.
 @immutable
 class WebworkAnnotationStoreResult {
-  final WebworkAnnotationStore store;
+  final TomAnnotationStore store;
 
   /// What the folder's collaboration file turned out to be (D11 §4.1/§4.2), or
   /// null for a backend that has none — the GitHub-Issues one.
@@ -106,7 +106,7 @@ class WebworkAnnotationStoreResult {
   /// learn it: naming a concrete store to ask it would cross seam D11-5, and
   /// reading the folder again would be a second reader of the one thing §4.1
   /// says has a single answer.
-  final WebworkCollaborationChoice? container;
+  final TomCollaborationChoice? container;
 
   /// Findings from building this store — each one a sentence to show and a
   /// payload to log (D3 §7.1).
@@ -133,7 +133,7 @@ class WebworkAnnotationStoreResult {
 /// on a warning or bury a failure.
 @immutable
 class WebworkAnnotationNotice {
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   /// The finding, both halves of it.
   final TomDiagnosticNotice finding;
@@ -170,8 +170,8 @@ class WebworkAnnotationNotice {
 ///
 /// May raise [TomKeyRequiredException] when the target form needs a key
 /// nothing has supplied yet; the caller runs it inside the P8 key flow.
-typedef WebworkCollaborationConverter = Future<WebworkCollaborationForm>
-    Function(WebworkAnnotationScope scope, WebworkCollaborationForm target);
+typedef WebworkCollaborationConverter = Future<TomCollaborationForm>
+    Function(TomAnnotationScope scope, TomCollaborationForm target);
 
 /// What a completed §4.2 conversion did.
 ///
@@ -180,9 +180,9 @@ typedef WebworkCollaborationConverter = Future<WebworkCollaborationForm>
 /// thing about this action a user cannot undo by running it again.
 @immutable
 class WebworkCollaborationFormChange {
-  final WebworkAnnotationScope scope;
-  final WebworkCollaborationForm from;
-  final WebworkCollaborationForm to;
+  final TomAnnotationScope scope;
+  final TomCollaborationForm from;
+  final TomCollaborationForm to;
 
   const WebworkCollaborationFormChange({
     required this.scope,
@@ -204,7 +204,7 @@ class WebworkCollaborationFormChange {
 /// raises one dialog per entry and [WebworkAnnotationController.dismiss]es it.
 @immutable
 class WebworkAnnotationError {
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
   final Object error;
   final StackTrace stackTrace;
 
@@ -244,10 +244,10 @@ class WebworkAnnotationError {
 /// "this backend is still the home of these sections' annotations", not "this
 /// many annotations exist".
 class WebworkOrphanedSource {
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   /// The backend still holding the folder's annotations.
-  final WebworkAnnotationBackend backend;
+  final TomAnnotationBackend backend;
 
   /// The sections it still stores for, at probe time.
   final Set<String> sectionIds;
@@ -270,7 +270,7 @@ class WebworkOrphanedSource {
   /// sections — does not, or an empty set when the D11 §5 extent rule does
   /// not apply: only a GitHub Issues store holds more than its folder.
   Set<String> unheldBy(Set<String> held) =>
-      backend == WebworkAnnotationBackend.githubIssues
+      backend == TomAnnotationBackend.githubIssues
           ? sectionIds.difference(held)
           : const {};
 
@@ -288,10 +288,10 @@ class WebworkOrphanedSource {
   ///
   /// [heldSections] bounds it the way it bounds that method: an Issues store
   /// holds its whole repository, so one holding a section no open document of
-  /// the folder holds is refused with [WebworkMigrationExtentRefused] (D11 §5).
+  /// the folder holds is refused with [TomMigrationExtentRefused] (D11 §5).
   Future<void> retireSource({required Set<String> heldSections}) async {
     if (_retired) return;
-    webworkCheckRetirementExtent(
+    tomCheckRetirementExtent(
       scope: scope,
       backend: backend,
       carried: sectionIds,
@@ -317,11 +317,11 @@ class WebworkSourceProbe {
   final List<WebworkOrphanedSource> orphans;
 
   /// Backends the probe could not ask, and why.
-  final Map<WebworkAnnotationBackend, Object> unreachable;
+  final Map<TomAnnotationBackend, Object> unreachable;
 
   WebworkSourceProbe._({
     required List<WebworkOrphanedSource> orphans,
-    required Map<WebworkAnnotationBackend, Object> unreachable,
+    required Map<TomAnnotationBackend, Object> unreachable,
   })  : orphans = List.unmodifiable(orphans),
         unreachable = Map.unmodifiable(unreachable);
 
@@ -355,10 +355,10 @@ class WebworkSourceProbe {
 /// resolves to comes from the §5 settings pin and not from §4.1 discovery.
 /// Nothing reads it; that is what makes [abandon] safe and retirement unhurried.
 class WebworkBackendMigration {
-  final WebworkAnnotationScope scope;
-  final WebworkAnnotationBackend from;
-  final WebworkAnnotationBackend to;
-  final WebworkAnnotationMigrationReport report;
+  final TomAnnotationScope scope;
+  final TomAnnotationBackend from;
+  final TomAnnotationBackend to;
+  final TomAnnotationMigrationReport report;
 
   /// Whether the §5 backend pin reached the settings container.
   ///
@@ -369,7 +369,7 @@ class WebworkBackendMigration {
   /// warn about. Two names for one warning is noise.
   final bool pinPersisted;
 
-  final WebworkAnnotationStore _source;
+  final TomAnnotationStore _source;
   final Future<void> Function(WebworkBackendMigration) _settle;
   bool _settled = false;
 
@@ -379,7 +379,7 @@ class WebworkBackendMigration {
     required this.to,
     required this.report,
     required this.pinPersisted,
-    required WebworkAnnotationStore source,
+    required TomAnnotationStore source,
     required Future<void> Function(WebworkBackendMigration) settle,
   })  : _source = source,
         _settle = settle;
@@ -411,15 +411,15 @@ class WebworkBackendMigration {
   /// [heldSections] is the section ids the folder's **open** documents hold,
   /// which the host's app state knows and this controller does not. A copy
   /// out of GitHub Issues that carried a section outside it is refused with
-  /// [WebworkMigrationExtentRefused] and stays unsettled, so the operator can
+  /// [TomMigrationExtentRefused] and stays unsettled, so the operator can
   /// open the folder's other documents and retire again, or abandon (D11 §5).
   Future<void> retireSource({required Set<String> heldSections}) async {
     if (_settled) return;
-    await webworkRetireMigrationSource(
+    await tomRetireMigrationSource(
       source: _source,
       sourceBackend: from,
       report: report,
-      heldSections: heldSections,
+      heldAnchors: heldSections,
     );
     _settled = true;
     await _settle(this);
@@ -438,13 +438,13 @@ class WebworkBackendMigration {
   }
 }
 
-/// One [WebworkAnnotationStore] per folder, retained by document locator.
+/// One [TomAnnotationStore] per folder, retained by document locator.
 class WebworkAnnotationController extends ChangeNotifier {
   /// The D3 §1.2 `collaboration` group — read for its per-location backend
   /// preference (D11 §5). Replaced wholesale by [adoptSettings]; a controller
   /// never edits it, because the settings container is the shell's, not this
   /// controller's.
-  WebworkCollaborationSettings settings;
+  TomCollaborationSettings settings;
 
   final WebworkAnnotationStoreFactory _factory;
 
@@ -452,12 +452,12 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// for. The one place the factory is called, so that both halves of the
   /// `collaboration` group reach it from the same object.
   FutureOr<WebworkAnnotationStoreResult> _createStore(
-    WebworkAnnotationScope scope,
-    WebworkAnnotationBackend backend,
+    TomAnnotationScope scope,
+    TomAnnotationBackend backend,
   ) =>
       _factory(scope, backend, settings.formFor(scope.folder));
 
-  final Map<WebworkAnnotationScope, _FolderEntry> _folders = {};
+  final Map<TomAnnotationScope, _FolderEntry> _folders = {};
 
   /// Folders whose store is being built right now.
   ///
@@ -466,7 +466,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// storage to choose the §4.2 container form, and the GitHub backend loads
   /// over the network. A second `retain` in that window has to find *something*
   /// to join, or it will build a second store for the same folder.
-  final Map<WebworkAnnotationScope, _Opening> _openings = {};
+  final Map<TomAnnotationScope, _Opening> _openings = {};
 
   /// Retain count per **document locator**, so two panes on one document
   /// balance independently (each pane retains, each close releases).
@@ -485,7 +485,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// effect of opening another file: the entry is cleared when the settings
   /// change (the user acted on the cause) and when the last document in the
   /// folder closes (the next open is a fresh attempt).
-  final Set<WebworkAnnotationScope> _failed = {};
+  final Set<TomAnnotationScope> _failed = {};
 
   /// Who this installation is (D3 §1.2 `identity`) — the answer every
   /// annotation this shell writes is stamped with (D11 §1.2, §1.3).
@@ -516,14 +516,14 @@ class WebworkAnnotationController extends ChangeNotifier {
   ///
   /// This controller has exactly one reason to *edit* settings — [beginMigration]
   /// moves the §5 backend pin — and it is not optional bookkeeping. The pin is
-  /// what `webworkResolveAnnotationBackend` reads, so a switch that does not write it
+  /// what `tomResolveAnnotationBackend` reads, so a switch that does not write it
   /// is undone by the next launch, which would then re-resolve the folder to a
   /// backend whose store had just been retired. It reports whether the write
   /// landed because it legitimately may not (D3 §1.3 allows no plaintext
   /// settings copy, so before a P8 key exists there is nowhere to put one), and
   /// a switch that is live but will not survive a restart is a different promise
   /// from a saved one.
-  final Future<bool> Function(WebworkCollaborationSettings settings)?
+  final Future<bool> Function(TomCollaborationSettings settings)?
       persistSettings;
 
   /// Writes the D3 §1.2 `identity` group, answering whether the write landed.
@@ -542,7 +542,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   final Future<bool> Function(TomIdentity identity)? persistIdentity;
 
   /// Copies that have not yet been retired or abandoned, one per folder.
-  final Map<WebworkAnnotationScope, WebworkBackendMigration> _migrations = {};
+  final Map<TomAnnotationScope, WebworkBackendMigration> _migrations = {};
 
   /// The last [probeSources] result per folder (woneprpc75).
   ///
@@ -551,7 +551,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// whenever anything about the folder changes. Absent means "not asked yet",
   /// which is a third state the surface has to keep apart from "asked, nothing
   /// there": only one of them is worth offering a button for.
-  final Map<WebworkAnnotationScope, WebworkSourceProbe> _probes = {};
+  final Map<TomAnnotationScope, WebworkSourceProbe> _probes = {};
 
   bool _disposed = false;
 
@@ -606,7 +606,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// instead (woneprpd75): its D11 §7.3 queue is tried again on every tick
   /// that finds something in it, so an annotation written offline reaches the
   /// service once it can, with nobody having to ask.
-  void _trackSync(WebworkAnnotationScope scope, _FolderEntry entry) {
+  void _trackSync(TomAnnotationScope scope, _FolderEntry entry) {
     final loop = sync;
     final build = _syncUnits;
     final container = entry.container;
@@ -664,7 +664,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// when the shell has shown them, and nothing ever empties the log. A finding
   /// recorded here therefore outlives the snack bar that showed it.
   void _record(
-    WebworkAnnotationScope scope,
+    TomAnnotationScope scope,
     List<TomDiagnosticNotice> findings, {
     bool display = true,
   }) {
@@ -692,7 +692,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// notification — so without this the report would be logged, queued, and
   /// shown at whatever unrelated moment happened to notify next.
   void reportDeliveryFailure(
-    WebworkAnnotationScope scope,
+    TomAnnotationScope scope,
     TomDiagnosticNotice finding,
   ) {
     _record(scope, [finding]);
@@ -710,23 +710,23 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// The store serving [documentLocator], or null when the folder has none —
   /// either because nothing retained it or because opening it failed.
   ///
-  /// Consumers take the [WebworkAnnotationStore] interface and never learn the
+  /// Consumers take the [TomAnnotationStore] interface and never learn the
   /// backend behind it (D2 §4.2).
-  WebworkAnnotationStore? storeFor(String documentLocator) =>
-      _folders[WebworkAnnotationScope.forDocument(documentLocator)]?.store;
+  TomAnnotationStore? storeFor(String documentLocator) =>
+      _folders[webworkAnnotationScopeFor(documentLocator)]?.store;
 
   /// The live store for [scope], if one is open.
   @visibleForTesting
-  WebworkAnnotationStore? storeForScope(WebworkAnnotationScope scope) =>
+  TomAnnotationStore? storeForScope(TomAnnotationScope scope) =>
       _folders[scope]?.store;
 
   /// Every open store, for the panels that aggregate across folders.
-  Iterable<WebworkAnnotationStore> get stores =>
+  Iterable<TomAnnotationStore> get stores =>
       _folders.values.map((entry) => entry.store);
 
   /// Opens (or shares) the store for [documentLocator]'s folder.
   ///
-  /// Awaits the store's [WebworkAnnotationStore.load], so a caller that awaits
+  /// Awaits the store's [TomAnnotationStore.load], so a caller that awaits
   /// this has annotations to render rather than an empty store that fills in
   /// later. A failure is recorded in [errors] and leaves no store behind — a
   /// store that never loaded would report empty buckets that are indexed as
@@ -734,7 +734,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   Future<void> retain(String documentLocator) async {
     _documents.update(documentLocator, (n) => n + 1, ifAbsent: () => 1);
 
-    final scope = WebworkAnnotationScope.forDocument(documentLocator);
+    final scope = webworkAnnotationScopeFor(documentLocator);
     final existing = _folders[scope];
     if (existing != null) {
       existing.holders++;
@@ -768,9 +768,9 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// Resolves the backend, builds the store and loads it. Everything that can
   /// fail is in one place, so every failure ends the same way: an entry in
   /// [errors], no store in the map, and nothing left undisposed.
-  Future<void> _open(WebworkAnnotationScope scope, _Opening open) async {
+  Future<void> _open(TomAnnotationScope scope, _Opening open) async {
     try {
-      final backend = webworkResolveAnnotationBackend(
+      final backend = tomResolveAnnotationBackend(
         scope,
         configured: settings.backendFor(scope.folder),
       );
@@ -845,7 +845,7 @@ class WebworkAnnotationController extends ChangeNotifier {
       _documents.remove(documentLocator);
     }
 
-    final scope = WebworkAnnotationScope.forDocument(documentLocator);
+    final scope = webworkAnnotationScopeFor(documentLocator);
 
     // A close that lands while the store is still loading decrements the
     // *opening*, not the folder — there is no folder entry yet. `_open` reads
@@ -914,7 +914,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// next open either way, so a failed write leaves a user whose preference is
   /// live and will not survive a restart, which [settingsPersisted] then says
   /// out loud.
-  Future<bool> applySettings(WebworkCollaborationSettings next) async {
+  Future<bool> applySettings(TomCollaborationSettings next) async {
     adoptSettings(next);
     final stored = await _persistCollaboration();
     if (!_disposed) notifyListeners();
@@ -950,7 +950,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// Deliberately does **not** re-open the open folders: a backend change is a
   /// D11 §5 migration, which copies annotations and is reported, never a silent
   /// swap under a document that is already showing the other backend's data.
-  void adoptSettings(WebworkCollaborationSettings next) {
+  void adoptSettings(TomCollaborationSettings next) {
     settings = next;
     // The user changed the thing the open failed on, so the next document in a
     // failed folder tries again. Clearing rather than re-opening keeps the §5
@@ -960,30 +960,30 @@ class WebworkAnnotationController extends ChangeNotifier {
   }
 
   /// True while any open document still lives in [scope].
-  bool _holdsFolder(WebworkAnnotationScope scope) => _documents.keys
-      .any((locator) => WebworkAnnotationScope.forDocument(locator) == scope);
+  bool _holdsFolder(TomAnnotationScope scope) => _documents.keys
+      .any((locator) => webworkAnnotationScopeFor(locator) == scope);
 
   // ── D11 §5 backend switching ────────────────────────────────────────────
 
   /// The backend [scope] is being served by right now, or null if it is closed.
   ///
   /// The one place the active backend is *named*. Every other consumer takes the
-  /// [WebworkAnnotationStore] interface and never learns which backend is behind
+  /// [TomAnnotationStore] interface and never learns which backend is behind
   /// it (D2 §4.2); the §5 switch is the sole surface that has to, because it is
   /// the surface that changes it.
-  WebworkAnnotationBackend? backendOf(WebworkAnnotationScope scope) =>
+  TomAnnotationBackend? backendOf(TomAnnotationScope scope) =>
       _folders[scope]?.backend;
 
   /// The backends [scope] could serve, in preference order.
   ///
   /// A property of the locator, so it is answerable for a folder that is not
   /// open — which is why it is not `null` alongside a null [backendOf].
-  List<WebworkAnnotationBackend> backendsAvailableTo(
-          WebworkAnnotationScope scope) =>
-      webworkAvailableBackends(scope);
+  List<TomAnnotationBackend> backendsAvailableTo(
+          TomAnnotationScope scope) =>
+      tomAvailableBackends(scope);
 
   /// The copy awaiting a verdict for [scope], if there is one.
-  WebworkBackendMigration? pendingMigration(WebworkAnnotationScope scope) =>
+  WebworkBackendMigration? pendingMigration(TomAnnotationScope scope) =>
       _migrations[scope];
 
   /// The last probe of [scope]'s non-serving backends, or null if none has run.
@@ -991,7 +991,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// Null is the "not asked" state and is deliberately not collapsed into an
   /// empty probe: a surface that could not tell them apart would say "nothing
   /// to retire" about a folder it has never looked at.
-  WebworkSourceProbe? sourceProbe(WebworkAnnotationScope scope) =>
+  WebworkSourceProbe? sourceProbe(TomAnnotationScope scope) =>
       _probes[scope];
 
   /// Ask every backend [scope] could serve, except the one serving it, whether
@@ -1008,7 +1008,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// long as the offer stands would put a second live store on a folder that
   /// §5 says has exactly one, for a button that is usually never pressed; the
   /// retirement builds its own when the time comes.
-  Future<WebworkSourceProbe> probeSources(WebworkAnnotationScope scope) async {
+  Future<WebworkSourceProbe> probeSources(TomAnnotationScope scope) async {
     final entry = _folders[scope];
     if (entry == null) {
       throw StateError(
@@ -1017,8 +1017,8 @@ class WebworkAnnotationController extends ChangeNotifier {
       );
     }
     final orphans = <WebworkOrphanedSource>[];
-    final unreachable = <WebworkAnnotationBackend, Object>{};
-    for (final backend in webworkAvailableBackends(scope)) {
+    final unreachable = <TomAnnotationBackend, Object>{};
+    for (final backend in tomAvailableBackends(scope)) {
       // Never the live one. Retiring the store the folder is being served by
       // is the one act this path must be unable to reach.
       if (backend == entry.backend) continue;
@@ -1032,7 +1032,7 @@ class WebworkAnnotationController extends ChangeNotifier {
           // annotations would cost a request per section to refine a number
           // nobody acts on. What the offer needs is whether the backend is
           // still the home of anything at all.
-          final sections = store.knownSections().toSet();
+          final sections = store.knownAnchors().toSet();
           if (sections.isNotEmpty) {
             orphans.add(WebworkOrphanedSource._(
               scope: scope,
@@ -1068,7 +1068,7 @@ class WebworkAnnotationController extends ChangeNotifier {
 
   /// Retires an orphan by building a store for it, retiring, and disposing.
   ///
-  /// Deliberately **not** through `webworkRetireMigrationSource`: that takes the
+  /// Deliberately **not** through `tomRetireMigrationSource`: that takes the
   /// migration report and refuses without one, which is exactly the check this
   /// path cannot satisfy — the report died with the session. What stands in for
   /// it is narrower and checkable: the backend is not the one serving the
@@ -1114,8 +1114,8 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// a second `beginMigration` would drop the first migration's handle, and that
   /// handle is the only thing that can retire its source.
   Future<WebworkBackendMigration> beginMigration({
-    required WebworkAnnotationScope scope,
-    required WebworkAnnotationBackend to,
+    required TomAnnotationScope scope,
+    required TomAnnotationBackend to,
   }) async {
     final entry = _folders[scope];
     if (entry == null) {
@@ -1135,8 +1135,8 @@ class WebworkAnnotationController extends ChangeNotifier {
         '${scope.folder} already uses the "${to.wire}" backend',
       );
     }
-    if (!webworkAvailableBackends(scope).contains(to)) {
-      throw WebworkAnnotationBackendUnavailable(
+    if (!tomAvailableBackends(scope).contains(to)) {
+      throw TomAnnotationBackendUnavailable(
         scope: scope,
         requested: to,
         reason: 'the folder cannot serve it',
@@ -1154,7 +1154,7 @@ class WebworkAnnotationController extends ChangeNotifier {
     final target = built.store;
     try {
       await target.load();
-      final report = await webworkMigrateAnnotations(
+      final report = await tomMigrateAnnotations(
         from: entry.store,
         fromBackend: entry.backend,
         to: target,
@@ -1222,7 +1222,7 @@ class WebworkAnnotationController extends ChangeNotifier {
 
   /// The container form [scope]'s annotations are in, or null when the folder
   /// is closed or its backend keeps no collaboration file.
-  WebworkCollaborationForm? collaborationFormOf(WebworkAnnotationScope scope) =>
+  TomCollaborationForm? collaborationFormOf(TomAnnotationScope scope) =>
       _folders[scope]?.container?.form;
 
   /// Whether [scope] holds both collaboration files (§4.1).
@@ -1230,7 +1230,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// Read from the discovery the factory already ran, never from the rendered
   /// warning — deriving a branch by matching on a sentence is how a diagnostic
   /// quietly becomes load-bearing.
-  bool collaborationBothPresent(WebworkAnnotationScope scope) =>
+  bool collaborationBothPresent(TomAnnotationScope scope) =>
       _folders[scope]?.container?.discovery.bothPresent ?? false;
 
   /// Converts [scope]'s collaboration file to [target] (D11 §4.2).
@@ -1257,8 +1257,8 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// refusing here as well is what lets the surface *disable* the control and
   /// say why, instead of offering an action that always fails.)
   Future<WebworkCollaborationFormChange> convertCollaborationForm({
-    required WebworkAnnotationScope scope,
-    required WebworkCollaborationForm target,
+    required TomAnnotationScope scope,
+    required TomCollaborationForm target,
   }) async {
     final convert = _convert;
     if (convert == null) {
@@ -1284,8 +1284,8 @@ class WebworkAnnotationController extends ChangeNotifier {
     if (container.discovery.bothPresent) {
       throw StateError(
         'Cannot convert the collaboration file in ${scope.folder}: it holds '
-        'both ${WebworkCollaborationFiles.kdbx} and '
-        '${WebworkCollaborationFiles.yaml}. Remove or rename one first — '
+        'both ${webworkCollaborationNames.kdbx} and '
+        '${webworkCollaborationNames.yaml}. Remove or rename one first — '
         'converting would discard the other.',
       );
     }
@@ -1363,10 +1363,10 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// counting them again would leave the folder permanently over-retained. A
   /// failure here is reported exactly as an open failure is, because that is
   /// what it is.
-  Future<void> _reopen(WebworkAnnotationScope scope, int holders) async {
+  Future<void> _reopen(TomAnnotationScope scope, int holders) async {
     if (_disposed || holders <= 0) return;
     try {
-      final backend = webworkResolveAnnotationBackend(
+      final backend = tomResolveAnnotationBackend(
         scope,
         configured: settings.backendFor(scope.folder),
       );
@@ -1424,7 +1424,7 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// Aggregated here because §7.3 lets `flush()` **succeed** once a write is
   /// journalled — the work is durable, it simply has not been delivered — so the
   /// status line is the only place the user can find out.
-  Map<WebworkAnnotationScope, Map<String, Object>> get offlineFailures => {
+  Map<TomAnnotationScope, Map<String, Object>> get offlineFailures => {
         for (final entry in _folders.entries)
           if (entry.value.store.offlineFailures.isNotEmpty)
             entry.key: Map.unmodifiable(entry.value.store.offlineFailures),
@@ -1435,8 +1435,8 @@ class WebworkAnnotationController extends ChangeNotifier {
   /// The latest one when several are, for the reason the D28 §8 workspace line
   /// reports its latest wait: "paused until" must not promise a delivery that
   /// one folder's limit will still refuse.
-  WebworkAnnotationPause? get pause {
-    WebworkAnnotationPause? latest;
+  TomAnnotationPause? get pause {
+    TomAnnotationPause? latest;
     for (final entry in _folders.values) {
       final pause = entry.store.pause;
       if (pause == null) continue;
@@ -1473,7 +1473,7 @@ class WebworkAnnotationController extends ChangeNotifier {
 
   /// One folder's retry, reported the way [retryUndelivered] reports it.
   Future<void> _retryFolder(
-    WebworkAnnotationScope scope,
+    TomAnnotationScope scope,
     _FolderEntry entry,
   ) async {
     try {
@@ -1543,11 +1543,11 @@ class _Opening {
 
 /// One folder's store plus the bookkeeping that keeps it alive.
 class _FolderEntry {
-  final WebworkAnnotationStore store;
-  final WebworkAnnotationBackend backend;
+  final TomAnnotationStore store;
+  final TomAnnotationBackend backend;
 
   /// What the folder's collaboration file is, or null for a backend with none.
-  final WebworkCollaborationChoice? container;
+  final TomCollaborationChoice? container;
 
   /// How many open documents in this folder are using [store].
   int holders = 1;
@@ -1562,7 +1562,7 @@ class _FolderEntry {
   /// The key this folder's §7.3 queue is on the loop under, else null.
   String? retryKey;
 
-  StreamSubscription<WebworkAnnotationChange>? subscription;
+  StreamSubscription<TomAnnotationChange>? subscription;
 
   _FolderEntry({required this.store, required this.backend, this.container});
 
@@ -1607,7 +1607,7 @@ final class _FolderRetry implements TomSyncRetry {
   _FolderRetry(this._controller, this._scope, this._entry);
 
   final WebworkAnnotationController _controller;
-  final WebworkAnnotationScope _scope;
+  final TomAnnotationScope _scope;
   final _FolderEntry _entry;
 
   @override

@@ -27,9 +27,9 @@ import 'package:tom_core_storage/testing.dart';
 import 'support/annotation_ids.dart';
 
 const _folder = '/docs';
-const _scope = WebworkAnnotationScope(_folder);
+const _scope = TomAnnotationScope(names: webworkCollaborationNames, _folder);
 const _section = '11111111-1111-4111-8111-111111111111';
-final _locator = WebworkCollaborationForm.kdbx.locatorIn(_folder);
+final _locator = TomCollaborationForm.kdbx.locatorIn(TomAnnotationScope(_folder, names: webworkCollaborationNames));
 
 Credentials _key([String pass = 'open sesame']) =>
     Credentials(ProtectedValue.fromString(pass));
@@ -41,7 +41,7 @@ Credentials _key([String pass = 'open sesame']) =>
 /// turn. Every sync test pays this; it is the sidecar's own `settle()`.
 Future<void> _settle() => pumpEventQueue();
 
-WebworkComment _comment(String id, String body) => WebworkComment(
+TomComment _comment(String id, String body) => TomComment(
       id: cid(id),
       author: 'tester',
       body: body,
@@ -56,14 +56,14 @@ WebworkComment _comment(String id, String body) => WebworkComment(
 /// divergence has to produce the same conflict through either one, and a
 /// difference here would mean the seam had leaked into the merge.
 Future<({Set<String> bodies, List<TomSyncConflict> conflicts})> _diverge(
-  WebworkCollaborationContainerCodec codec,
+  TomCollaborationContainerCodec codec,
 ) async {
   final remote = TomMemoryRemote();
   final storage = TomMemoryStorage(remote);
-  final locator = codec.form.locatorIn(_folder);
+  final locator = codec.form.locatorIn(TomAnnotationScope(_folder, names: webworkCollaborationNames));
   final annotations = InMemoryAnnotationStore(_scope);
   await annotations.load();
-  final unit = WebworkCollaborationSyncUnit(
+  final unit = TomCollaborationSyncUnit(
     annotations: annotations,
     storage: storage,
     folder: _folder,
@@ -72,7 +72,7 @@ Future<({Set<String> bodies, List<TomSyncConflict> conflicts})> _diverge(
   final engine =
       TomSyncEngine(unit: unit, journal: TomMemoryCommitJournal());
 
-  Future<void> publish(WebworkCollaboration state) async {
+  Future<void> publish(TomCollaboration state) async {
     final head = await storage.headOf(locator);
     final current = head == null ? null : await storage.readBytes(locator);
     await storage.commit(
@@ -88,8 +88,8 @@ Future<({Set<String> bodies, List<TomSyncConflict> conflicts})> _diverge(
   await _settle();
   await engine.syncNow();
 
-  await publish(WebworkCollaboration(sections: {
-    _section: WebworkSectionAnnotations(comments: [
+  await publish(TomCollaboration(buckets: {
+    _section: TomAnchorAnnotations(comments: [
       _comment('c-1', 'their edit'),
       _comment('c-keep', 'untouched'),
       _comment('c-theirs', 'only theirs'),
@@ -118,14 +118,14 @@ void main() {
   late TomKdbxKeyProvider keys;
   late WebworkKdbxCollaborationContainerCodec codec;
   late InMemoryAnnotationStore annotations;
-  late WebworkCollaborationSyncUnit unit;
+  late TomCollaborationSyncUnit unit;
   late TomSyncEngine engine;
 
   /// Builds the unit and engine over whatever is currently in [storage].
   Future<void> attach() async {
     annotations = InMemoryAnnotationStore(_scope);
     await annotations.load();
-    unit = WebworkCollaborationSyncUnit(
+    unit = TomCollaborationSyncUnit(
       annotations: annotations,
       storage: storage,
       folder: _folder,
@@ -139,7 +139,7 @@ void main() {
 
   /// Publishes [state] into the container as **another device** would, through
   /// the same codec — which is the only writer the encrypted form has.
-  Future<void> publishRemotely(WebworkCollaboration state) async {
+  Future<void> publishRemotely(TomCollaboration state) async {
     final head = await storage.headOf(_locator);
     final current =
         head == null ? null : await storage.readBytes(_locator);
@@ -169,14 +169,14 @@ void main() {
     test('WONEPRPC15-1: it addresses the KDBX file, derived from the codec '
         '[0918]', () {
       expect(unit.locator, _locator);
-      expect(unit.locator, endsWith(WebworkCollaborationFiles.kdbx));
-      expect(unit.container.form, WebworkCollaborationForm.kdbx);
+      expect(unit.locator, endsWith(webworkCollaborationNames.kdbx));
+      expect(unit.container.form, TomCollaborationForm.kdbx);
     });
 
     test('WONEPRPC15-2: a remote annotation arrives on a TICK, with no local '
         'write at all [0918]', () async {
-      await publishRemotely(WebworkCollaboration(sections: {
-        _section: WebworkSectionAnnotations(
+      await publishRemotely(TomCollaboration(buckets: {
+        _section: TomAnchorAnnotations(
           comments: [_comment('c-remote', 'from the other device')],
         ),
       }));
@@ -210,7 +210,7 @@ void main() {
       // Read the container back the way a second device would.
       final published =
           await codec.decode(await storage.readBytes(_locator));
-      expect(published.sections[_section]!.comments.single.body, 'mine');
+      expect(published.buckets[_section]!.comments.single.body, 'mine');
     });
 
     test('WONEPRPC15-4: both sides added — the union is kept, not one of them '
@@ -219,8 +219,8 @@ void main() {
       await _settle();
       await engine.syncNow();
 
-      await publishRemotely(WebworkCollaboration(sections: {
-        _section: WebworkSectionAnnotations(comments: [
+      await publishRemotely(TomCollaboration(buckets: {
+        _section: TomAnchorAnnotations(comments: [
           _comment('c-ours', 'ours'),
           _comment('c-theirs', 'theirs'),
         ]),
@@ -237,7 +237,7 @@ void main() {
           .toSet();
       // §7.2: additions union. `KdbxFile.merge` would have kept one side's
       // bucket and lost the other's comment, which is why the encrypted form
-      // reuses `webworkMergeAnnotations` rather than the format's own merge.
+      // reuses `tomMergeAnnotations` rather than the format's own merge.
       expect(bodies, {'ours', 'theirs', 'more'});
     });
 
@@ -248,8 +248,8 @@ void main() {
       await engine.syncNow();
 
       // Each side edits the same comment differently.
-      await publishRemotely(WebworkCollaboration(sections: {
-        _section: WebworkSectionAnnotations(
+      await publishRemotely(TomCollaboration(buckets: {
+        _section: TomAnchorAnnotations(
           comments: [_comment('c-1', 'their edit')],
         ),
       }));
@@ -261,7 +261,7 @@ void main() {
       expect(status.conflicts, isNotEmpty,
           reason: 'D28 adds no second conflict path — this is the queue the '
               'merge view already reads');
-      expect(status.conflicts.single, isA<WebworkAnnotationConflict>());
+      expect(status.conflicts.single, isA<TomAnnotationConflict>());
       expect(status.state, TomSyncState.conflicted);
     });
   });
@@ -340,8 +340,8 @@ void main() {
       // Another device writes twice while we are not looking, so the container
       // it leaves behind carries versions of its own.
       for (final body in ['theirs one', 'theirs two']) {
-        await publishRemotely(WebworkCollaboration(sections: {
-          _section: WebworkSectionAnnotations(comments: [
+        await publishRemotely(TomCollaboration(buckets: {
+          _section: TomAnchorAnnotations(comments: [
             _comment('c-1', 'ours'),
             _comment('c-2', body),
           ]),
@@ -373,7 +373,7 @@ void main() {
       final merged =
           await codec.decode(await storage.readBytes(_locator));
       expect(
-        merged.sections[_section]!.comments.map((c) => c.id).toSet(),
+        merged.buckets[_section]!.comments.map((c) => c.id).toSet(),
         {cid('c-1'), cid('c-2'), cid('c-3')},
       );
     });
@@ -388,7 +388,7 @@ void main() {
       expect(await storage.headOf(_locator), isNotNull);
       final published =
           await codec.decode(await storage.readBytes(_locator));
-      expect(published.sections[_section]!.comments, hasLength(1));
+      expect(published.buckets[_section]!.comments, hasLength(1));
     });
 
     test('WONEPRPC15-8: creating one without a key is refused, not guessed '
@@ -398,7 +398,7 @@ void main() {
         folder: _folder,
       );
       await expectLater(
-        keyless.encode(WebworkCollaboration()),
+        keyless.encode(TomCollaboration()),
         throwsA(isA<TomKeyRequiredException>()),
       );
     });
@@ -455,7 +455,7 @@ void main() {
     test('WONEPRPC15-14: the same divergence settles identically through '
         'either codec [0918]', () async {
       final plain = await _diverge(
-        const WebworkYamlCollaborationContainerCodec(),
+        const TomYamlCollaborationContainerCodec(),
       );
       final encrypted = await _diverge(
         WebworkKdbxCollaborationContainerCodec.forFolder(
@@ -477,12 +477,12 @@ void main() {
       expect(encrypted.conflicts.length, plain.conflicts.length);
       expect(
         encrypted.conflicts
-            .cast<WebworkAnnotationConflict>()
-            .map((c) => (c.sectionId, c.kind, c.id))
+            .cast<TomAnnotationConflict>()
+            .map((c) => (c.anchor, c.kind, c.id))
             .toSet(),
         plain.conflicts
-            .cast<WebworkAnnotationConflict>()
-            .map((c) => (c.sectionId, c.kind, c.id))
+            .cast<TomAnnotationConflict>()
+            .map((c) => (c.anchor, c.kind, c.id))
             .toSet(),
       );
     });

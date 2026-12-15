@@ -376,6 +376,7 @@ class WebworkBundleStore {
   }
 
   /// History file paths for [sectionId], oldest first.
+  @visibleForTesting
   Future<List<String>> historyFiles(
           TomBundleMedium medium, String sectionId) =>
       _historyIn(medium, '').versionsOf(sectionId);

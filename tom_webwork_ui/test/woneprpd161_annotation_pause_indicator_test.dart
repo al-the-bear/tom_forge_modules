@@ -16,14 +16,14 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
-final class _PausingStore extends WebworkAnnotationStoreBase {
+final class _PausingStore extends TomAnnotationStoreBase {
   _PausingStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
-  WebworkAnnotationPause? pause;
+  TomAnnotationPause? pause;
 
   TomBackoffPolicy? adopted;
 
@@ -47,7 +47,7 @@ void main() {
 
   WebworkAnnotationController controllerFor({WebworkSyncController? sync}) =>
       WebworkAnnotationController(
-        settings: WebworkCollaborationSettings(),
+        settings: TomCollaborationSettings(),
         sync: sync,
         createStore: (scope, backend, form) {
           final store = _PausingStore(scope);
@@ -72,7 +72,7 @@ void main() {
 
       final blocked = webworkAnnotationIndicatorText(
         count: 2,
-        pause: WebworkAnnotationPause(
+        pause: TomAnnotationPause(
           kind: TomRateLimitKind.blocked,
           until: _until,
         ),
@@ -93,7 +93,7 @@ void main() {
 
       final quota = webworkAnnotationIndicatorText(
         count: 1,
-        pause: WebworkAnnotationPause(
+        pause: TomAnnotationPause(
           kind: TomRateLimitKind.quota,
           until: _until,
         ),
@@ -107,7 +107,7 @@ void main() {
 
       final throttle = webworkAnnotationIndicatorText(
         count: 1,
-        pause: WebworkAnnotationPause(
+        pause: TomAnnotationPause(
           kind: TomRateLimitKind.throttle,
           until: _until,
         ),
@@ -130,11 +130,11 @@ void main() {
       await controller.retain('github:al-the-bear/b/two.webwork.kdbx');
       expect(controller.pause, isNull);
 
-      built[0].pause = WebworkAnnotationPause(
+      built[0].pause = TomAnnotationPause(
         kind: TomRateLimitKind.throttle,
         until: _until,
       );
-      built[1].pause = WebworkAnnotationPause(
+      built[1].pause = TomAnnotationPause(
         kind: TomRateLimitKind.blocked,
         until: _until.add(const Duration(minutes: 4)),
       );
@@ -158,7 +158,7 @@ void main() {
       expect(member.notBefore, isNull);
       expect(built.single.adopted, scheduler.policy.backoff);
 
-      built.single.pause = WebworkAnnotationPause(
+      built.single.pause = TomAnnotationPause(
         kind: TomRateLimitKind.blocked,
         until: _until,
       );
@@ -182,7 +182,7 @@ void main() {
         );
 
         final store = built.single;
-        store.pause = WebworkAnnotationPause(
+        store.pause = TomAnnotationPause(
           kind: TomRateLimitKind.blocked,
           until: _until,
         );

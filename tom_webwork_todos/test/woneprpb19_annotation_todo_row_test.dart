@@ -8,7 +8,7 @@
 ///
 /// * the row **reports an edited copy** rather than mutating the todo it was
 ///   given — a D11 todo is stored in an envelope and written back through
-///   `WebworkAnnotationStore.updateTodo`, so an in-place mutation would already
+///   `TomAnnotationStore.updateTodo`, so an in-place mutation would already
 ///   have "happened" before the store ever saw it, and the store's own
 ///   dirty-tracking would never fire;
 /// * `readOnly` removes the controls rather than greying them, which is what

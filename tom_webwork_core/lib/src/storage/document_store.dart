@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
@@ -420,6 +421,7 @@ class WebworkDocumentStore {
 
   /// `webwork: save <document name> (v<version>)` — the commit message backends
   /// that have commits use. Backends that do not simply ignore it.
+  @visibleForTesting
   static String commitMessage(WebworkDocument document, int version) =>
       'webwork: save ${_nameOf(document)} (v$version)';
 

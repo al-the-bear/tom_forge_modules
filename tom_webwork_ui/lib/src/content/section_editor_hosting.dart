@@ -116,7 +116,7 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   WebworkHistoryCommandSink? historyFor(String locator);
 
   /// The folder's annotation store, or null.
-  WebworkAnnotationStore? annotationsFor(String locator);
+  TomAnnotationStore? annotationsFor(String locator);
 
   /// Who writes (D3 §1.2 identity).
   String get authorId;

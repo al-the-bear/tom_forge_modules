@@ -133,7 +133,7 @@ class WebworkBoardView extends StatefulWidget {
   /// on the board, and the index is what routes the write back to the store it
   /// came from. Passing it to one and not the other would produce cards that
   /// cannot be dropped.
-  final WebworkAnnotationStore? annotations;
+  final TomAnnotationStore? annotations;
 
   /// The D8 §3.3 index a drop routes its write through — the shell's
   /// **converged** one for this document (`WebworkSectionEditorHost.todoIndexFor`), so
@@ -154,7 +154,7 @@ class WebworkBoardView extends StatefulWidget {
   /// anchored card writes the D11 envelope, and §7.2 merges on the `updated`
   /// stamp with `author` as the human-readable answer to *who*. A board given
   /// the store and not the author writes an edit nobody can be attributed with
-  /// — and because [WebworkAnnotationEnvelope.editedAt] keeps the previous
+  /// — and because [TomAnnotationEnvelope.editedAt] keeps the previous
   /// author when handed none, the edit is silently attributed to whoever
   /// happened to write it last.
   ///
@@ -434,7 +434,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     // commits them as one entry (D2 §7).
     const label = 'Move card';
     final history = widget.document.recorder;
-    WebworkAnnotationEdit? stored;
+    TomAnnotationEdit? stored;
 
     Future<void> gesture() => widget.document.runGroupAsync(label, () async {
       // Null when the derived facets were already the card's. The un-pin

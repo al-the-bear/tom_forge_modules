@@ -1,6 +1,6 @@
 /// woneprpc62 — the D3 §1.2 `collaboration` group as a settings surface.
 ///
-/// `WebworkCollaborationSettings.withForm` had **no production caller**. D11
+/// `TomCollaborationSettings.withForm` had **no production caller**. D11
 /// §4.2 says a folder's sidecar container form is chosen by discovery "with an
 /// explicit preference overriding it", and the preference could not be
 /// expressed — so half of §4.2 was a promise about a state nobody could reach.
@@ -38,11 +38,11 @@ const _folder = '/docs';
 const _locator = '$_folder/handbook.webwork.kdbx';
 const _stale = '/archive/2024';
 
-final class _Store extends WebworkAnnotationStoreBase {
+final class _Store extends TomAnnotationStoreBase {
   _Store(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -57,29 +57,29 @@ final class _Store extends WebworkAnnotationStoreBase {
 /// A folder whose sidecar is in [form], answering the factory the way the
 /// composition root's does.
 class _Folder {
-  _Folder({this.form = WebworkCollaborationForm.yaml});
+  _Folder({this.form = TomCollaborationForm.yaml});
 
-  WebworkCollaborationForm form;
+  TomCollaborationForm form;
 
   WebworkAnnotationStoreResult store(
-    WebworkAnnotationScope scope,
-    WebworkAnnotationBackend backend,
-    WebworkCollaborationForm? configured,
+    TomAnnotationScope scope,
+    TomAnnotationBackend backend,
+    TomCollaborationForm? configured,
   ) =>
       WebworkAnnotationStoreResult(
         _Store(scope),
-        container: WebworkCollaborationChoice(
+        container: TomCollaborationChoice(
           form: form,
-          discovery: WebworkCollaborationDiscovery(
+          discovery: TomCollaborationDiscovery(
             scope: scope,
             present: {form},
           ),
         ),
       );
 
-  Future<WebworkCollaborationForm> convert(
-    WebworkAnnotationScope scope,
-    WebworkCollaborationForm target,
+  Future<TomCollaborationForm> convert(
+    TomAnnotationScope scope,
+    TomCollaborationForm target,
   ) async {
     form = target;
     return target;
@@ -89,10 +89,10 @@ class _Folder {
 /// [written] records every group the panel asked to persist, so "the edit was
 /// written" is asserted against the callback rather than against the widget.
 class _Persisted {
-  final List<WebworkCollaborationSettings> written = [];
+  final List<TomCollaborationSettings> written = [];
   bool accept = true;
 
-  Future<bool> call(WebworkCollaborationSettings settings) async {
+  Future<bool> call(TomCollaborationSettings settings) async {
     written.add(settings);
     return accept;
   }
@@ -102,10 +102,10 @@ WebworkAnnotationController _controller(
   _Folder folder, {
   bool withConverter = true,
   _Persisted? persist,
-  WebworkCollaborationSettings? settings,
+  TomCollaborationSettings? settings,
 }) =>
     WebworkAnnotationController(
-      settings: settings ?? WebworkCollaborationSettings(),
+      settings: settings ?? TomCollaborationSettings(),
       createStore: folder.store,
       convertContainer: withConverter ? folder.convert : null,
       persistSettings: persist?.call,
@@ -149,7 +149,7 @@ Widget _host(WebworkAppState app) => MaterialApp(
 Future<void> _choose(
   WidgetTester tester,
   String location,
-  WebworkCollaborationForm? form,
+  TomCollaborationForm? form,
 ) async {
   await tester.tap(find.byKey(Key('webwork-settings-form-$location')));
   await tester.pumpAndSettle();
@@ -171,12 +171,12 @@ void main() {
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
 
-      await _choose(tester, _folder, WebworkCollaborationForm.kdbx);
+      await _choose(tester, _folder, TomCollaborationForm.kdbx);
 
       expect(controller.settings.formFor(_folder),
-          WebworkCollaborationForm.kdbx);
+          TomCollaborationForm.kdbx);
       expect(persist.written.last.forms[_folder],
-          WebworkCollaborationForm.kdbx);
+          TomCollaborationForm.kdbx);
     });
 
     testWidgets(
@@ -187,8 +187,8 @@ void main() {
       final controller = _controller(
         folder,
         persist: persist,
-        settings: WebworkCollaborationSettings(
-            forms: const {_folder: WebworkCollaborationForm.kdbx}),
+        settings: TomCollaborationSettings(
+            forms: const {_folder: TomCollaborationForm.kdbx}),
       );
       await controller.retain(_locator);
       await tester.pumpWidget(_host(_appState(controller)));
@@ -210,8 +210,8 @@ void main() {
       final controller = _controller(
         folder,
         persist: persist,
-        settings: WebworkCollaborationSettings(
-            forms: const {_stale: WebworkCollaborationForm.yaml}),
+        settings: TomCollaborationSettings(
+            forms: const {_stale: TomCollaborationForm.yaml}),
       );
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
@@ -242,15 +242,15 @@ void main() {
     testWidgets(
         'WONEPRPC62-05: pinning the other form converts nothing and says the '
         'preference does not apply to the existing file [0921]', (tester) async {
-      final folder = _Folder(form: WebworkCollaborationForm.yaml);
+      final folder = _Folder(form: TomCollaborationForm.yaml);
       final controller = _controller(folder);
       await controller.retain(_locator);
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
 
-      await _choose(tester, _folder, WebworkCollaborationForm.kdbx);
+      await _choose(tester, _folder, TomCollaborationForm.kdbx);
 
-      expect(folder.form, WebworkCollaborationForm.yaml,
+      expect(folder.form, TomCollaborationForm.yaml,
           reason: 'discovery wins over the preference; a pin that silently '
               'rewrote the folder would be exactly what §4.2 forbids');
       expect(find.byKey(const Key('webwork-settings-form-mismatch')),
@@ -262,13 +262,13 @@ void main() {
     testWidgets(
         'WONEPRPC62-06: pinning the form the folder already has offers '
         'nothing, because there is nothing to settle [0921]', (tester) async {
-      final folder = _Folder(form: WebworkCollaborationForm.yaml);
+      final folder = _Folder(form: TomCollaborationForm.yaml);
       final controller = _controller(folder);
       await controller.retain(_locator);
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
 
-      await _choose(tester, _folder, WebworkCollaborationForm.yaml);
+      await _choose(tester, _folder, TomCollaborationForm.yaml);
 
       expect(find.byKey(const Key('webwork-settings-form-mismatch')),
           findsNothing);
@@ -279,13 +279,13 @@ void main() {
     testWidgets(
         'WONEPRPC62-07: a build with no converter states the mismatch and '
         'offers no button [0921]', (tester) async {
-      final folder = _Folder(form: WebworkCollaborationForm.yaml);
+      final folder = _Folder(form: TomCollaborationForm.yaml);
       final controller = _controller(folder, withConverter: false);
       await controller.retain(_locator);
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
 
-      await _choose(tester, _folder, WebworkCollaborationForm.kdbx);
+      await _choose(tester, _folder, TomCollaborationForm.kdbx);
 
       // The browser root. Absent rather than present-and-failing: a control
       // that always fails teaches a user the feature is broken, when in fact
@@ -300,12 +300,12 @@ void main() {
     testWidgets(
         'WONEPRPC62-08: the offer opens the one migration panel, not a second '
         'implementation of it [0921]', (tester) async {
-      final folder = _Folder(form: WebworkCollaborationForm.yaml);
+      final folder = _Folder(form: TomCollaborationForm.yaml);
       final controller = _controller(folder);
       await controller.retain(_locator);
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
-      await _choose(tester, _folder, WebworkCollaborationForm.kdbx);
+      await _choose(tester, _folder, TomCollaborationForm.kdbx);
 
       await tester
           .tap(find.byKey(const Key('webwork-settings-convert-$_folder')));
@@ -338,8 +338,8 @@ void main() {
         'to open [0921]', (tester) async {
       final controller = _controller(
         _Folder(),
-        settings: WebworkCollaborationSettings(
-            forms: const {_stale: WebworkCollaborationForm.yaml}),
+        settings: TomCollaborationSettings(
+            forms: const {_stale: TomCollaborationForm.yaml}),
       );
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
@@ -361,7 +361,7 @@ void main() {
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
 
-      await _choose(tester, _folder, WebworkCollaborationForm.kdbx);
+      await _choose(tester, _folder, TomCollaborationForm.kdbx);
       await _choose(tester, _folder, null);
 
       // §5's amendment: only a completed migration writes it. A settings
@@ -389,12 +389,12 @@ void main() {
           findsNothing,
           reason: '"not yet asked" is not "asked and refused"');
 
-      await _choose(tester, _folder, WebworkCollaborationForm.kdbx);
+      await _choose(tester, _folder, TomCollaborationForm.kdbx);
 
       expect(find.byKey(const Key('webwork-settings-collaboration-unsaved')),
           findsOneWidget);
       expect(controller.settings.formFor(_folder),
-          WebworkCollaborationForm.kdbx,
+          TomCollaborationForm.kdbx,
           reason: 'applied before it is written: the preference is live and '
               'the warning is about the restart, not about the edit');
     });
@@ -408,7 +408,7 @@ void main() {
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
 
-      await _choose(tester, _folder, WebworkCollaborationForm.kdbx);
+      await _choose(tester, _folder, TomCollaborationForm.kdbx);
 
       expect(find.byKey(const Key('webwork-settings-collaboration-unsaved')),
           findsNothing);
@@ -423,7 +423,7 @@ void main() {
       await tester.pumpWidget(_host(_appState(controller)));
       await tester.pumpAndSettle();
 
-      await _choose(tester, _folder, WebworkCollaborationForm.kdbx);
+      await _choose(tester, _folder, TomCollaborationForm.kdbx);
 
       expect(find.byKey(const Key('webwork-settings-collaboration-unsaved')),
           findsOneWidget,

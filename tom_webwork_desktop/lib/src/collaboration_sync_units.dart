@@ -19,7 +19,7 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 ///
 /// The codec is chosen from the form the D11 store factory *already* decided,
 /// never re-derived: §4.1 discovery has one answer, and a second reader of the
-/// folder would be a second answer. `WebworkCollaborationSyncUnit` then derives
+/// folder would be a second answer. `TomCollaborationSyncUnit` then derives
 /// its own locator from the codec's form, so the file the unit commits and the
 /// file the codec reads cannot disagree.
 ///
@@ -35,11 +35,11 @@ WebworkCollaborationSyncUnitFactory webworkCollaborationSyncUnits({
       // Only a store that carries the dirty set and the change stream can be a
       // unit — those are what the loop reads. Every backend in this build is
       // one; the type test is what keeps that a fact rather than an assumption.
-      if (store is! WebworkAnnotationStoreBase) return null;
-      final WebworkCollaborationContainerCodec codec = switch (form) {
-        WebworkCollaborationForm.yaml =>
-          const WebworkYamlCollaborationContainerCodec(),
-        WebworkCollaborationForm.kdbx =>
+      if (store is! TomAnnotationStoreBase) return null;
+      final TomCollaborationContainerCodec codec = switch (form) {
+        TomCollaborationForm.yaml =>
+          const TomYamlCollaborationContainerCodec(),
+        TomCollaborationForm.kdbx =>
           WebworkKdbxCollaborationContainerCodec.forFolder(
             keys: keys,
             folder: scope.folder,
@@ -47,11 +47,11 @@ WebworkCollaborationSyncUnitFactory webworkCollaborationSyncUnits({
       };
       final TomStorage storage;
       try {
-        storage = documents.storageFor(form.locatorIn(scope.folder));
+        storage = documents.storageFor(form.locatorIn(scope));
       } on TomStorageException {
         return null;
       }
-      return WebworkCollaborationSyncUnit(
+      return TomCollaborationSyncUnit(
         annotations: store,
         storage: storage,
         folder: scope.folder,

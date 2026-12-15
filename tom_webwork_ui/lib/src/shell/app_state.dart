@@ -775,7 +775,7 @@ class WebworkAppState extends ChangeNotifier
   /// The one place the shell resolves a document to its store, so the content
   /// views, the panels and the status line all read the same answer.
   @override
-  WebworkAnnotationStore? annotationsFor(String locator) =>
+  TomAnnotationStore? annotationsFor(String locator) =>
       annotations?.storeFor(locator);
 
   /// The section ids every **open** document in [scope]'s folder holds.
@@ -786,9 +786,9 @@ class WebworkAppState extends ChangeNotifier
   /// the annotation controller, because the controller holds stores, not
   /// documents. Hidden documents — resolved for a reference, never opened —
   /// do not count: nobody opened them as part of this folder.
-  Set<String> sectionIdsOpenIn(WebworkAnnotationScope scope) => {
+  Set<String> sectionIdsOpenIn(TomAnnotationScope scope) => {
     for (final entry in workspace.openDocuments.entries)
-      if (WebworkAnnotationScope.forDocument(entry.key) == scope)
+      if (webworkAnnotationScopeFor(entry.key) == scope)
         ...entry.value.document.sections.keys,
   };
 

@@ -18,9 +18,9 @@ import 'support/durable_annotation_store.dart';
 
 const _doc = 'github:al-the-bear/docs/handbook.webwork.kdbx';
 const _idIntro = 'd9300000-0000-4000-8000-000000000001';
-final _scope = WebworkAnnotationScope.forDocument(_doc);
+final _scope = webworkAnnotationScopeFor(_doc);
 
-WebworkComment _comment(String id, String body) => WebworkComment(
+TomComment _comment(String id, String body) => TomComment(
       id: id,
       created: DateTime.utc(2026, 9, 30),
       author: 'ada',
@@ -37,23 +37,23 @@ Future<void> _press(WidgetTester tester, String key) async {
 
 void main() {
   group('the retirement check refuses a report from the wrong backend', () {
-    test('D93-05: webworkRetireMigrationSource refuses, retires nothing, and the '
+    test('D93-05: tomRetireMigrationSource refuses, retires nothing, and the '
         'sentence is the refusal itself [0930]', () async {
-      final durable = <String, Map<String, WebworkSectionAnnotations>>{};
+      final durable = <String, Map<String, TomAnchorAnnotations>>{};
       final source = FakeDurableAnnotationStore(
-          _scope, WebworkAnnotationBackend.githubIssues, durable);
-      final report = WebworkAnnotationMigrationReport(
-        from: WebworkAnnotationBackend.sidecar,
-        to: WebworkAnnotationBackend.githubIssues,
-        bySection: const [],
+          _scope, TomAnnotationBackend.githubIssues, durable);
+      final report = TomAnnotationMigrationReport(
+        from: TomAnnotationBackend.sidecar,
+        to: TomAnnotationBackend.githubIssues,
+        byAnchor: const [],
       );
       Object? failure;
       try {
-        await webworkRetireMigrationSource(
+        await tomRetireMigrationSource(
           source: source,
-          sourceBackend: WebworkAnnotationBackend.githubIssues,
+          sourceBackend: TomAnnotationBackend.githubIssues,
           report: report,
-          heldSections: const {},
+          heldAnchors: const {},
         );
       } catch (error) {
         failure = error;
@@ -63,7 +63,7 @@ void main() {
       final said = webworkMigrationFailureMessage(
         failure!,
         step: WebworkMigrationStep.retire,
-        active: WebworkAnnotationBackend.githubIssues,
+        active: TomAnnotationBackend.githubIssues,
       );
       expect(said, contains('Refusing to retire'));
       expect(said, contains('"sidecar"'));
@@ -75,20 +75,20 @@ void main() {
 
   group('the panel over a converter that fails', () {
     late List<FakeDurableAnnotationStore> built;
-    late Map<String, Map<String, WebworkSectionAnnotations>> durable;
-    WebworkCollaborationForm form = WebworkCollaborationForm.yaml;
+    late Map<String, Map<String, TomAnchorAnnotations>> durable;
+    TomCollaborationForm form = TomCollaborationForm.yaml;
 
     WebworkAnnotationController controller({required Object? convertError}) =>
         WebworkAnnotationController(
-          settings: WebworkCollaborationSettings(),
+          settings: TomCollaborationSettings(),
           createStore: (scope, backend, configured) {
             final store = FakeDurableAnnotationStore(scope, backend, durable);
             built.add(store);
             return WebworkAnnotationStoreResult(
               store,
-              container: WebworkCollaborationChoice(
+              container: TomCollaborationChoice(
                 form: form,
-                discovery: WebworkCollaborationDiscovery(
+                discovery: TomCollaborationDiscovery(
                     scope: scope, present: {form}),
               ),
             );
@@ -119,7 +119,7 @@ void main() {
     setUp(() {
       built = [];
       durable = {};
-      form = WebworkCollaborationForm.yaml;
+      form = TomCollaborationForm.yaml;
     });
 
     testWidgets('D93-06: the convert sentence is shown, the folder is still '
@@ -151,7 +151,7 @@ void main() {
           tester.widget<Text>(find.byKey(const Key('webwork-migrate-failure')));
       expect(failure.data, contains('disk is full'),
           reason: 'a StateError is shown as its own sentence');
-      expect(c.collaborationFormOf(_scope), WebworkCollaborationForm.yaml);
+      expect(c.collaborationFormOf(_scope), TomCollaborationForm.yaml);
       expect(c.storeFor(_doc), isNotNull, reason: 'a live store, re-opened');
       // The panel's orphan probe builds a store of its own on appearance, so
       // the count is not the claim; the re-opened store is the live one.
@@ -187,7 +187,7 @@ void main() {
           tester.widget<Text>(find.byKey(const Key('webwork-migrate-failure')));
       expect(failure.data, contains('left as it was'));
       expect(failure.data, contains('says so when it re-opens'));
-      expect(c.collaborationFormOf(_scope), WebworkCollaborationForm.yaml);
+      expect(c.collaborationFormOf(_scope), TomCollaborationForm.yaml);
     });
   });
 
@@ -196,9 +196,9 @@ void main() {
         'refuse settles cleanly — nothing is retired, nothing is shown '
         '[0930]', (tester) async {
       final built = <FakeDurableAnnotationStore>[];
-      final durable = <String, Map<String, WebworkSectionAnnotations>>{};
+      final durable = <String, Map<String, TomAnchorAnnotations>>{};
       final c = WebworkAnnotationController(
-        settings: WebworkCollaborationSettings(),
+        settings: TomCollaborationSettings(),
         createStore: (scope, backend, configured) {
           final store = FakeDurableAnnotationStore(scope, backend, durable);
           built.add(store);

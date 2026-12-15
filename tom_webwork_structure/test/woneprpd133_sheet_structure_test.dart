@@ -302,15 +302,15 @@ void main() {
   group('WONEPRPD133 — annotation anchors (D7 §7)', () {
     final t0 = DateTime.utc(2026, 9, 30, 12);
 
-    Future<WebworkSidecarAnnotationStore> storeWith() async {
-      final store = WebworkSidecarAnnotationStore(
+    Future<TomSidecarAnnotationStore> storeWith() async {
+      final store = TomSidecarAnnotationStore(
         medium: TomMemoryBundleMedium(),
-        scope: const WebworkAnnotationScope('/folder'),
+        scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
       );
       await store.load();
       await store.addComment(
         idHost,
-        WebworkComment(
+        TomComment(
           id: 'c-a2',
           created: t0,
           author: 'ana',
@@ -320,7 +320,7 @@ void main() {
       );
       await store.addComment(
         idHost,
-        WebworkComment(
+        TomComment(
           id: 'c-a1',
           created: t0,
           author: 'ana',
@@ -330,7 +330,7 @@ void main() {
       );
       await store.addComment(
         idHost,
-        WebworkComment(
+        TomComment(
           id: 'c-sec',
           created: t0,
           author: 'ana',
@@ -339,9 +339,9 @@ void main() {
       );
       await store.addTodo(
         idHost,
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(id: 't-a3', headline: 'check'),
-          envelope: WebworkAnnotationEnvelope(
+          envelope: TomAnnotationEnvelope(
             created: t0,
             author: 'ana',
             blockId: 'A3',
@@ -351,7 +351,7 @@ void main() {
       return store;
     }
 
-    String? anchorOf(WebworkAnnotationStore store, String id) {
+    String? anchorOf(TomAnnotationStore store, String id) {
       final a = store.annotationsFor(idHost);
       for (final c in a.comments) {
         if (c.id == id) return c.blockId;

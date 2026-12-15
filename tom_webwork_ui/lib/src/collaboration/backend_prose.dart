@@ -17,7 +17,7 @@
 ///
 /// Three branches, and the third is the design rather than a fallback:
 ///
-/// 1. [WebworkAnnotationBackendUnavailable] — the shell's own type, so it is
+/// 1. [TomAnnotationBackendUnavailable] — the shell's own type, so it is
 ///    named and re-worded with the remedy attached.
 /// 2. [StateError] / [ArgumentError] — the controller's refusals, whose
 ///    `message` is **already** the operator's sentence. What was wrong was the
@@ -45,10 +45,10 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 /// stay that way; this is the only place they are turned into prose, so the
 /// panel and any future settings surface cannot disagree about what to call
 /// them.
-String webworkBackendLabel(WebworkAnnotationBackend backend) =>
+String webworkBackendLabel(TomAnnotationBackend backend) =>
     switch (backend) {
-      WebworkAnnotationBackend.sidecar => 'Collaboration file',
-      WebworkAnnotationBackend.githubIssues => 'GitHub Issues',
+      TomAnnotationBackend.sidecar => 'Collaboration file',
+      TomAnnotationBackend.githubIssues => 'GitHub Issues',
     };
 
 /// A human name for a D11 §4.2 container form.
@@ -56,12 +56,12 @@ String webworkBackendLabel(WebworkAnnotationBackend backend) =>
 /// Names the *property the user cares about* and then the file, because the
 /// property is what they are choosing between and the file name is how they
 /// will recognise it on disk.
-String webworkCollaborationFormLabel(WebworkCollaborationForm form) =>
+String webworkCollaborationFormLabel(TomCollaborationForm form) =>
     switch (form) {
-      WebworkCollaborationForm.kdbx =>
-        'Encrypted (${WebworkCollaborationFiles.kdbx})',
-      WebworkCollaborationForm.yaml =>
-        'Plain text (${WebworkCollaborationFiles.yaml})',
+      TomCollaborationForm.kdbx =>
+        'Encrypted (${webworkCollaborationNames.kdbx})',
+      TomCollaborationForm.yaml =>
+        'Plain text (${webworkCollaborationNames.yaml})',
     };
 
 /// What a folder's non-serving backend still holds, said without pretending to
@@ -75,7 +75,7 @@ String webworkCollaborationFormLabel(WebworkCollaborationForm form) =>
 /// backend still stores for this many sections — and the one thing that makes
 /// that safe to act on, which is that nothing is reading it.
 String webworkOrphanedSourceMessage({
-  required WebworkAnnotationBackend backend,
+  required TomAnnotationBackend backend,
   required int sections,
 }) =>
     '${webworkBackendLabel(backend)} still holds annotations for '
@@ -108,8 +108,8 @@ String webworkIssuesExtentMessage({
     'GitHub Issues copy retires all of them.';
 
 /// `owner/repo` for a folder on GitHub, or the folder itself.
-String webworkRepositoryLabel(WebworkAnnotationScope scope) {
-  final repo = webworkGitHubRepoOf(scope);
+String webworkRepositoryLabel(TomAnnotationScope scope) {
+  final repo = tomGitHubRepoOf(scope);
   return repo == null ? scope.folder : '${repo.owner}/${repo.repo}';
 }
 
@@ -119,7 +119,7 @@ String webworkRepositoryLabel(WebworkAnnotationScope scope) {
 /// answers that a surface would otherwise render identically: one means there
 /// is nothing owed, the other that nobody knows.
 String webworkSourceProbeFailureMessage(
-  WebworkAnnotationBackend backend,
+  TomAnnotationBackend backend,
   Object failure,
 ) =>
     'Could not check whether ${webworkBackendLabel(backend)} still holds '
@@ -134,7 +134,7 @@ String webworkSourceProbeFailureMessage(
 /// failure was is in the D3 §7 log as structure ([tomFailureFields]); the
 /// dialog says what it means and points there.
 String webworkAnnotationOpenFailureMessage(Object error) {
-  if (error is WebworkAnnotationBackendUnavailable) {
+  if (error is TomAnnotationBackendUnavailable) {
     return '${webworkBackendLabel(error.requested)} cannot store this '
         "folder's annotations: ${error.reason}.";
   }
@@ -185,9 +185,9 @@ enum WebworkMigrationStep {
 String webworkMigrationFailureMessage(
   Object failure, {
   required WebworkMigrationStep step,
-  required WebworkAnnotationBackend active,
+  required TomAnnotationBackend active,
 }) {
-  if (failure is WebworkAnnotationBackendUnavailable) {
+  if (failure is TomAnnotationBackendUnavailable) {
     return '${webworkBackendLabel(failure.requested)} cannot store this '
         "folder's annotations: ${failure.reason}. Nothing was moved — they "
         'are still in ${webworkBackendLabel(active)}.';
@@ -205,12 +205,12 @@ String webworkMigrationFailureMessage(
 
 String _stepReassurance(
   WebworkMigrationStep step,
-  WebworkAnnotationBackend active,
+  TomAnnotationBackend active,
 ) =>
     switch (step) {
       // Two claims, both measured by `woneprpc74`: the swap happens only after
       // the copy returns, so a failure leaves the folder on its source; and
-      // `webworkMigrateAnnotations` skips an item whose id the target already holds,
+      // `tomMigrateAnnotations` skips an item whose id the target already holds,
       // so a partial copy is re-run rather than duplicated.
       WebworkMigrationStep.copy =>
         'The copy did not finish, so nothing was switched — this folder still '

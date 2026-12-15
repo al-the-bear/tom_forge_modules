@@ -52,17 +52,17 @@ void main() {
     test('WONECMPB25-4: a document\'s annotation scope is its folder inside '
         'the repository, and the repository root for one at the root', () {
       expect(
-        WebworkAnnotationScope.forDocument(
+        webworkAnnotationScopeFor(
           '$repo#main::plans/q1.webwork.zip',
         ).folder,
         '$repo#main::plans',
       );
       expect(
-        WebworkAnnotationScope.forDocument('$repo::q1.webwork.zip').folder,
+        webworkAnnotationScopeFor('$repo::q1.webwork.zip').folder,
         '$repo::',
       );
       expect(
-        WebworkAnnotationScope.forDocument(
+        webworkAnnotationScopeFor(
           '$local::b/handbook.webwork/',
         ).folder,
         '$local::b',
@@ -78,9 +78,9 @@ void main() {
 
     test('WONECMPB25-6: a collaboration file joins a root scope as a path in '
         'the repository', () {
-      final scope = WebworkAnnotationScope.forDocument('$repo::q1.webwork.zip');
+      final scope = webworkAnnotationScopeFor('$repo::q1.webwork.zip');
       expect(
-        WebworkCollaborationForm.kdbx.locatorIn(scope.folder),
+        TomCollaborationForm.kdbx.locatorIn(scope),
         '$repo::collaboration.webwork.kdbx',
       );
     });

@@ -73,7 +73,7 @@ class WebworkAppSettings implements TomLocationRegistry {
   /// pin says which backend a folder's annotations *are in*, so flipping it on
   /// its own would point the folder at a store holding none of them. The
   /// migration copies first and pins second — see [persistCollaboration].
-  WebworkCollaborationSettings collaboration = WebworkCollaborationSettings();
+  TomCollaborationSettings collaboration = TomCollaborationSettings();
 
   /// The D3 §1.2 `identity` group — who authored content is attributed to.
   TomIdentity identity = TomIdentity.unknown;
@@ -481,7 +481,7 @@ class WebworkAppSettings implements TomLocationRegistry {
     storageState = WebworkSettingsStorageState.writable;
     sync = _group('sync', () => store.syncSettings, WebworkSyncSettings.defaults);
     collaboration = _group('collaboration', () => store.collaborationSettings,
-        WebworkCollaborationSettings());
+        TomCollaborationSettings());
     identity =
         _group('identity', () => store.identity, TomIdentity.unknown);
     preferences = _group('preferences', () => store.roamingPreferences,
@@ -579,7 +579,7 @@ class WebworkAppSettings implements TomLocationRegistry {
   /// copy), and the migration panel reports that rather than pretending. The
   /// in-memory value is updated either way, so the running session stays on the
   /// backend that now holds the annotations.
-  Future<bool> persistCollaboration(WebworkCollaborationSettings settings) async {
+  Future<bool> persistCollaboration(TomCollaborationSettings settings) async {
     collaboration = settings;
     return _persist('Update collaboration settings',
         (store) => store.collaborationSettings = settings);

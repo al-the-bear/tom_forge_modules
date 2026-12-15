@@ -157,7 +157,7 @@ WebworkDocument externalDocument() => WebworkDocument.of(
 
 final t0 = DateTime.utc(2026, 10, 2, 9);
 
-WebworkComment comment(String id, {String? blockId}) => WebworkComment(
+TomComment comment(String id, {String? blockId}) => TomComment(
   id: id,
   created: t0,
   author: 'alexis',
@@ -165,9 +165,9 @@ WebworkComment comment(String id, {String? blockId}) => WebworkComment(
   blockId: blockId,
 );
 
-WebworkAnnotatedTodo todo(String id) => WebworkAnnotatedTodo(
+TomAnnotatedTodo todo(String id) => TomAnnotatedTodo(
   todo: TomItem(id: id, headline: 'todo $id'),
-  envelope: WebworkAnnotationEnvelope(
+  envelope: TomAnnotationEnvelope(
     created: t0,
     author: 'alexis',
     blockId: 'blk-1',
@@ -242,7 +242,7 @@ void main() {
         ],
       );
       final store = InMemoryAnnotationStore(
-        const WebworkAnnotationScope('/docs'),
+        const TomAnnotationScope(names: webworkCollaborationNames, '/docs'),
       );
       await store.addComment(idHost, comment('c1', blockId: 'blk-1'));
       await store.addTodo(idHost, todo('t1'));
@@ -258,10 +258,10 @@ void main() {
       expect(bucket.appointments.single.id, 'a1');
     });
 
-    test('WONEQR35-10: webworkMergeAnnotations keeps items whose section and '
+    test('WONEQR35-10: tomMergeAnnotations keeps items whose section and '
         'block are gone, from either side and from the base [1002]', () {
-      WebworkCollaboration on(String sectionId, List<WebworkComment> cs) =>
-          WebworkCollaboration()..bucketFor(sectionId).comments.addAll(cs);
+      TomCollaboration on(String sectionId, List<TomComment> cs) =>
+          TomCollaboration()..bucketFor(sectionId).comments.addAll(cs);
 
       final base = on(idHost, [comment('c-base', blockId: 'blk-gone')]);
       final ours = on(idHost, [
@@ -272,15 +272,15 @@ void main() {
         ..bucketFor(idHost).todos.add(todo('t-theirs'))
         ..bucketFor(idExtGone).appointments.add(appointment('a-theirs'));
 
-      final result = webworkMergeAnnotations(ours, theirs, base: base);
+      final result = tomMergeAnnotations(ours, theirs, base: base);
       expect(result.conflicts, isEmpty);
       expect(
-        result.merged.sections[idHost]!.comments.map((c) => c.id),
+        result.merged.buckets[idHost]!.comments.map((c) => c.id),
         containsAll(['c-base', 'c-ours']),
       );
-      expect(result.merged.sections[idHost]!.todos.single.id, 't-theirs');
+      expect(result.merged.buckets[idHost]!.todos.single.id, 't-theirs');
       expect(
-        result.merged.sections[idExtGone]!.appointments.single.id,
+        result.merged.buckets[idExtGone]!.appointments.single.id,
         'a-theirs',
       );
     });

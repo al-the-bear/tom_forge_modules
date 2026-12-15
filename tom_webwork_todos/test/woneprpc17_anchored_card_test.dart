@@ -29,11 +29,11 @@ const _idBoard = '22222222-2222-4222-8222-222222222222';
 
 const _todoCodec = WebworkTodoCodec();
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -96,13 +96,13 @@ WebworkDocument _document(List<WebworkSection> sections) {
 }
 
 Future<_MemoryStore> _storeWith(String title) async {
-  final store = _MemoryStore(const WebworkAnnotationScope('/docs'));
+  final store = _MemoryStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
   await store.load();
   await store.addTodo(
     _idTodos,
-    WebworkAnnotatedTodo(
+    TomAnnotatedTodo(
       todo: TomItem(id: 'anch-1', headline: title),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         author: 'tester',
         created: DateTime.utc(2026, 9, 18),
       ),

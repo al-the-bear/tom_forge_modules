@@ -42,11 +42,11 @@ const _ics = 'BEGIN:VCALENDAR\r\n'
     'END:VTODO\r\n'
     'END:VCALENDAR\r\n';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -104,7 +104,7 @@ Future<WebworkAppState> openCalendar(
     annotations: !annotations
         ? null
         : WebworkAnnotationController(
-            settings: WebworkCollaborationSettings(),
+            settings: TomCollaborationSettings(),
             createStore: (scope, backend, form) =>
                 WebworkAnnotationStoreResult(_MemoryStore(scope)),
           ),

@@ -1,7 +1,7 @@
+import 'package:tom_annotations/tom_annotations.dart';
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_query/tom_query.dart';
 
-import '../collaboration/annotation_store.dart';
 import '../query/index_sections.dart';
 import 'appointment.dart';
 import 'change_event.dart';
@@ -37,7 +37,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// store's own `allSections()` order.
   final Map<String, List<CalendarAppointment>> _anchored;
 
-  final WebworkAnnotationStore? _annotations;
+  final TomAnnotationStore? _annotations;
 
   List<TomIndexEntry<CalendarAppointment>>? _events;
 
@@ -203,7 +203,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
     _anchored
       ..clear()
       ..addEntries(
-        annotations.allSections().map(
+        annotations.allAnchors().map(
           (bucket) => MapEntry(bucket.key, [...bucket.value.appointments]),
         ),
       );
@@ -216,7 +216,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// Exposed because a folder's store arrives **after** its documents open, so
   /// a holder has to be able to notice that the store it built against is not
   /// the one now serving the folder, and rebuild rather than refresh.
-  WebworkAnnotationStore? get annotationStore => _annotations;
+  TomAnnotationStore? get annotationStore => _annotations;
 
   /// Builds the index from the open documents' [sections] and the folder's
   /// [annotations] store (if present).
@@ -230,14 +230,14 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// `woneprpc64` tripped over the omission on its first use. The codec's
   /// contract is unchanged; what moved is who applies it.
   ///
-  /// [annotations] is the D11 §3 interface, not a `WebworkCollaboration`: a
+  /// [annotations] is the D11 §3 interface, not a `TomCollaboration`: a
   /// GitHub-Issues-backed folder must aggregate exactly like a sidecar one
   /// (D11 §8), and the calendar has no business knowing which is in play. The
   /// store must already be loaded — `allSections()` is read-through and
   /// synchronous by contract.
   factory WebworkEventIndex.build({
     List<WebworkSection> sections = const [],
-    WebworkAnnotationStore? annotations,
+    TomAnnotationStore? annotations,
   }) {
     return WebworkEventIndex._(
       [...sections],
@@ -248,7 +248,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
       },
       {
         if (annotations != null)
-          for (final bucket in annotations.allSections())
+          for (final bucket in annotations.allAnchors())
             bucket.key: [...bucket.value.appointments],
       },
       annotations,

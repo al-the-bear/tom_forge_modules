@@ -24,9 +24,9 @@
 /// dart2js *accepts* `dart:io`, linking web stubs that throw when called, so a
 /// leak surfaces as a browser crash on an unexercised path rather than as a
 /// failed build. `tool/package_seams.dart` walks this library's in-package
-/// import closure on every CI run — file by file through
-/// `lib/src/collaboration/`, since a barrel walk only proves that nothing
-/// exported *today* reaches the banned side — and bans
+/// import closure on every CI run — the annotation module's included, since a
+/// barrel walk only proves that nothing exported *today* reaches the banned
+/// side — and bans
 /// `package:tom_forge_core/tom_forge_core.dart` by URI, because the closure
 /// walk stops at package boundaries and that barrel's file-system libraries
 /// import `dart:io` behind it. `wonecodeprpb3_web_safe_core_test.dart`
@@ -34,33 +34,23 @@
 /// dart2js *does* raise (`dart:ffi`, `dart:mirrors`, unsupported constructs).
 library;
 
+export 'package:tom_annotations/tom_annotations.dart';
 export 'src/ai/generated_text.dart';
 export 'src/ai/trail_medium.dart';
 export 'src/categories/category_resolver.dart';
-export 'src/collaboration/annotation_journal.dart';
-export 'src/collaboration/annotation_edit.dart';
-export 'src/collaboration/annotation_merge.dart';
-export 'src/collaboration/annotation_store.dart';
-export 'src/collaboration/backend_selection.dart';
-export 'src/collaboration/collaboration_container.dart';
-export 'src/collaboration/collaboration_settings.dart';
-export 'src/collaboration/container_codec.dart';
-export 'src/collaboration/sidecar_store.dart';
 export 'src/diagnostics/script_run_diagnostics.dart';
 export 'src/formula/sheet_engines.dart';
 export 'src/formula/sheet_references.dart';
 export 'src/ical/ical_import.dart';
 export 'src/ical/icalendar.dart';
 export 'src/model/atomic_scope.dart';
-export 'src/model/annotation.dart';
+export 'src/model/annotation_scope.dart';
 export 'src/model/asset.dart';
 export 'src/model/appointment.dart';
 export 'src/model/board.dart';
 export 'src/model/board_projection.dart';
 export 'src/model/boards_overview.dart';
 export 'src/model/change_event.dart';
-export 'src/model/collaboration.dart';
-export 'src/model/comment.dart';
 export 'src/model/mutation.dart';
 export 'src/model/new_section_content.dart';
 export 'src/model/dataset.dart';

@@ -23,11 +23,11 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
-final class _Store extends WebworkAnnotationStoreBase {
+final class _Store extends TomAnnotationStoreBase {
   _Store(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -61,7 +61,7 @@ final class _Store extends WebworkAnnotationStoreBase {
     annotations: !withAnnotations
         ? null
         : WebworkAnnotationController(
-            settings: WebworkCollaborationSettings(),
+            settings: TomCollaborationSettings(),
             identity: identity,
             createStore: (scope, backend, form) =>
                 WebworkAnnotationStoreResult(_Store(scope)),

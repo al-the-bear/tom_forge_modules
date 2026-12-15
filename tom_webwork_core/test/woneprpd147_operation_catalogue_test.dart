@@ -6,7 +6,8 @@
 /// ("What the log records"); this test reads every `tom_webwork_*` package's
 /// `lib/`, and those of `tom_core_storage`, whose cache logs into the same
 /// sink, `tom_core_sync`, whose engine and scheduler do, and
-/// `tom_llm` and `tom_core_agentic`'s `agent_sdk.dart`, whose AI sessions do, and holds the two to each other in both directions — a name logged
+/// `tom_llm` and `tom_core_agentic`'s `agent_sdk.dart`, whose AI sessions do,
+/// `tom_annotations`, whose stores do, and holds the two to each other in both directions — a name logged
 /// and not listed, and a name listed that nothing logs any more, both fail.
 ///
 /// A producer is recognised in the four shapes the code uses: an
@@ -28,7 +29,7 @@ import 'support/webwork_roots.dart';
 const _indirections = {
   'operation',
   'webworkScriptRunOperation',
-  'webworkCollaborationDiscoveryOperation',
+  'tomCollaborationDiscoveryOperation',
 };
 
 /// Interpolations the producers use, and what each stands for.
@@ -56,6 +57,7 @@ void main() {
       'tom_core_sync': 'tom_ai/core_extension/tom_core_sync',
       'tom_llm': 'tom_ai/basics/tom_llm',
       'tom_core_agentic': 'tom_ai/core_extension/tom_core_agentic',
+      'tom_annotations': 'tom_ai/modules/tom_annotations',
     };
     final shared = sharedPaths.keys.toSet();
     final sharedDirs = [

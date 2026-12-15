@@ -138,23 +138,23 @@ void _rewriteReaders(
 /// [author] and [now] stamp the edit (D11 §7.2 merges on the stamp, so a move
 /// that did not stamp could be lost to a remote copy of the old anchor).
 /// Sidecar appointments carry no block anchor and are untouched.
-Future<List<WebworkAnnotationEdit>> webworkReanchorSheetAnnotations(
-  WebworkAnnotationStore store,
+Future<List<TomAnnotationEdit>> webworkReanchorSheetAnnotations(
+  TomAnnotationStore store,
   String sectionId,
   SheetShift shift, {
   required String author,
   required DateTime now,
   String? label,
 }) async {
-  await store.loadSection(sectionId);
+  await store.loadAnchor(sectionId);
   final annotations = store.annotationsFor(sectionId);
-  final edits = <WebworkAnnotationEdit>[];
+  final edits = <TomAnnotationEdit>[];
   for (final comment in [...annotations.comments]) {
     final anchor = comment.blockId;
     if (anchor == null) continue;
     final moved = shift.moveAnchor(anchor);
     if (moved == anchor) continue;
-    final edit = await WebworkCommentEdit.update(
+    final edit = await TomCommentEdit.update(
       store,
       sectionId,
       comment.anchoredAt(moved),
@@ -169,7 +169,7 @@ Future<List<WebworkAnnotationEdit>> webworkReanchorSheetAnnotations(
     if (anchor == null) continue;
     final moved = shift.moveAnchor(anchor);
     if (moved == anchor) continue;
-    final edit = await WebworkTodoAnnotationEdit.update(
+    final edit = await TomTodoAnnotationEdit.update(
       store,
       sectionId,
       todo.withEnvelope(todo.envelope.anchoredAt(moved)),

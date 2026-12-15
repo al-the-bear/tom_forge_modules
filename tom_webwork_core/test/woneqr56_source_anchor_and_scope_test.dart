@@ -273,13 +273,12 @@ void main() {
       );
       final store = File(
         p.join(
-          webworkRoot,
-          'tom_webwork_core',
+          annotationsPackageOf(webworkRoot),
           collaborationTree,
           'annotation_store.dart',
         ),
       ).readAsStringSync();
-      expect(store, contains('class WebworkAnnotationStore'));
+      expect(store, contains('class TomAnnotationStore'));
     });
 
     test('WONEQR56-4b: and it would notice — an agents file importing or '
@@ -295,14 +294,14 @@ void main() {
       File(p.join(collaboration, 'store.dart'))
         ..createSync(recursive: true)
         ..writeAsStringSync(
-          'abstract class WebworkAnnotationStore {}\n'
+          'abstract class TomAnnotationStore {}\n'
           'void webworkWriteAnnotation(Object a) {}\n',
         );
       File(p.join(agents, 'clean.dart'))
         ..createSync(recursive: true)
         ..writeAsStringSync(
           "import '../model/section.dart';\n"
-          '// WebworkAnnotationStore is named in a comment only.\n'
+          '// TomAnnotationStore is named in a comment only.\n'
           'final x = 1;\n',
         );
       expect(
@@ -315,7 +314,7 @@ void main() {
       File(p.join(agents, 'crossing.dart')).writeAsStringSync(
         "import '../collaboration/store.dart';\n"
         "import 'package:tom_webwork_core/tom_webwork_core.dart';\n"
-        'void f(WebworkAnnotationStore s) => webworkWriteAnnotation(s);\n',
+        'void f(TomAnnotationStore s) => webworkWriteAnnotation(s);\n',
       );
       final violations = agentCollaborationViolations(
         agentsDirectory: agents,

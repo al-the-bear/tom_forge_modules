@@ -304,13 +304,13 @@ void main() {
   group('§7 board — an anchored card is one entry too (woneprpd8)', () {
     Future<({_Store store, WebworkUndoStack stack})> anchoredBoard(
         WidgetTester t) async {
-      final store = _Store(const WebworkAnnotationScope('/folder'));
+      final store = _Store(const TomAnnotationScope(names: webworkCollaborationNames, '/folder'));
       await store.load();
       await store.addTodo(
         idText,
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(id: 'anchored-1', headline: 'Review the draft'),
-          envelope: WebworkAnnotationEnvelope(
+          envelope: TomAnnotationEnvelope(
             created: DateTime.utc(2026, 7, 1),
             author: 'alexis',
           ),
@@ -341,7 +341,7 @@ void main() {
       return (store: store, stack: stack);
     }
 
-    WebworkAnnotatedTodo anchored(_Store store) =>
+    TomAnnotatedTodo anchored(_Store store) =>
         store.annotationsFor(idText).todos.single;
 
     testWidgets(
@@ -411,11 +411,11 @@ void main() {
 
 /// A store whose backend can be made to refuse, which a medium-backed one
 /// cannot: the question is what the board says when delivery fails.
-final class _Store extends WebworkAnnotationStoreBase {
+final class _Store extends TomAnnotationStoreBase {
   _Store(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   /// Thrown by the next delivery, and by every one after it, while set.
   Object? refusal;

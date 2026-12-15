@@ -20,11 +20,11 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 
 const _idSection = '11111111-1111-4111-8111-111111111111';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -48,13 +48,13 @@ WebworkSection _todoSection() => WebworkSection(
     );
 
 Future<_MemoryStore> _storeWith(String author) async {
-  final store = _MemoryStore(const WebworkAnnotationScope('/docs'));
+  final store = _MemoryStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
   await store.load();
   await store.addTodo(
     _idSection,
-    WebworkAnnotatedTodo(
+    TomAnnotatedTodo(
       todo: TomItem(id: 'anch-1', headline: 'Anchored'),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         author: author,
         created: DateTime.utc(2026, 9, 1),
       ),
@@ -74,7 +74,7 @@ WebworkTodoIndex _index(
       clock: () => DateTime.utc(2026, 9, 18, 12),
     );
 
-WebworkAnnotationEnvelope _envelopeOf(_MemoryStore store) =>
+TomAnnotationEnvelope _envelopeOf(_MemoryStore store) =>
     store.annotationsFor(_idSection).todos.single.envelope;
 
 final DateTime _today = DateTime.utc(2026, 10, 13);

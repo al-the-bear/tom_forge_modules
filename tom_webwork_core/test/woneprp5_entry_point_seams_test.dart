@@ -29,6 +29,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:tom_build_base/seams.dart';
+import 'package:tom_test_support/roots.dart';
 
 import '../tool/package_seams.dart';
 
@@ -36,7 +37,6 @@ void main() {
   // Resolved from the package root so the test does not depend on the
   // directory `dart test` happened to be invoked from.
   final webworkRoot = resolveWebworkRoot(Directory.current.path);
-  final lib = p.join(webworkRoot, 'tom_webwork_core', 'lib');
 
   group('woneprp5 entry-point dependency seams', () {
     test(
@@ -82,14 +82,23 @@ void main() {
       // reaches the KDBX layer. It says nothing about a file that is KDBX-free by
       // accident because no one has exported it yet.
       //
-      // `lib/src/collaboration/` is the one place the distinction bites. D11
+      // The collaboration layer is the one place the distinction bites. D11
       // §4.1 discovery names and reports the **encrypted** sidecar, so the
       // obvious way to write it is to reach for `KdbxFile` — and the whole
       // point of keeping discovery on this side of S26 is that a plaintext-only
       // build can say "this folder's annotations are encrypted" instead of
       // being unable to name the situation. The moment one file here imports
       // `tom_kdbx_store`, that capability is gone and nothing else notices.
-      final directory = p.join(lib, 'src', 'collaboration');
+      // It is the annotation module's `lib/src/` since the module took it
+      // over; the module does not depend on the KDBX layer at all.
+      final directory = p.join(
+        tomFindWorkspaceRoot()!.path,
+        'tom_ai',
+        'modules',
+        'tom_annotations',
+        'lib',
+        'src',
+      );
       expect(Directory(directory).existsSync(), isTrue,
           reason: 'a moved or renamed folder must fail here, not pass '
               'vacuously');

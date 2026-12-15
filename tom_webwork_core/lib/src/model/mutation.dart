@@ -1,6 +1,6 @@
+import 'package:tom_annotations/tom_annotations.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
 
-import '../collaboration/annotation_edit.dart';
 import 'change_event.dart';
 import 'document.dart';
 import 'section.dart';
@@ -400,7 +400,7 @@ abstract interface class WebworkMutationRecorder {
   /// Records an annotation write a surface made through the folder's store,
   /// which the document does not see on its own, so that it is undone with
   /// the document's other edits (D2 §7, D11 §3.5).
-  void recordAnnotation(WebworkAnnotationEdit edit);
+  void recordAnnotation(TomAnnotationEdit edit);
 
   /// Runs [body] so that everything it records — mutations and annotation
   /// writes — is one entry labelled [label].

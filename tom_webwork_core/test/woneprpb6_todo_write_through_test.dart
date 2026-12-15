@@ -4,7 +4,7 @@
 ///
 /// Both routes are driven through their real store, not a double: a section
 /// item lands in a real `WebworkSection` body via the real `WebworkTodoCodec`,
-/// and an anchored todo goes through a real `WebworkSidecarAnnotationStore`
+/// and an anchored todo goes through a real `TomSidecarAnnotationStore`
 /// over a `TomMemoryBundleMedium` — so a bug in the write-behind or in the
 /// envelope handling shows up here rather than being mocked away.
 ///
@@ -65,10 +65,10 @@ WebworkSection todoSection() {
   return section;
 }
 
-WebworkAnnotatedTodo anchoredTodo({
+TomAnnotatedTodo anchoredTodo({
   TomTodoStatus status = TomTodoStatus.inProgress,
 }) =>
-    WebworkAnnotatedTodo(
+    TomAnnotatedTodo(
       todo: TomItem(
         id: idAnchored,
         headline: 'Chase the review',
@@ -76,19 +76,19 @@ WebworkAnnotatedTodo anchoredTodo({
         priority: TomTodoPriority.high,
         estimate: 'PT30M',
       ),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         created: t0,
         author: 'alexis',
         blockId: 'block-7',
       ),
     );
 
-Future<WebworkSidecarAnnotationStore> sidecarWithTodo(
+Future<TomSidecarAnnotationStore> sidecarWithTodo(
   TomMemoryBundleMedium medium,
 ) async {
-  final store = WebworkSidecarAnnotationStore(
+  final store = TomSidecarAnnotationStore(
     medium: medium,
-    scope: const WebworkAnnotationScope('/folder'),
+    scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
   );
   await store.load();
   await store.addTodo(idIntro, anchoredTodo());
@@ -103,8 +103,8 @@ TomItem storedItem(WebworkSection section, String id) =>
     codec.listFromSection(section).byId(id)!;
 
 /// The annotation as the *store* currently holds it.
-WebworkAnnotatedTodo storedAnnotation(
-        WebworkAnnotationStore store, String sectionId, String id) =>
+TomAnnotatedTodo storedAnnotation(
+        TomAnnotationStore store, String sectionId, String id) =>
     store.annotationsFor(sectionId).todos.firstWhere((t) => t.id == id);
 
 final DateTime _today = DateTime.utc(2026, 10, 13);
@@ -218,7 +218,7 @@ void main() {
           reason: 'an anchored todo has no section body to invert');
 
       await store.flush();
-      expect(await medium.readString(WebworkCollaborationFiles.yaml),
+      expect(await medium.readString(webworkCollaborationNames.yaml),
           contains('completed'));
       await store.dispose();
     });
@@ -293,7 +293,7 @@ void main() {
         'WONEPRPB6-10: the write goes through the store\'s mutation API, so it '
         'emits one identity-only change event [0803]', () async {
       final store = await sidecarWithTodo(TomMemoryBundleMedium());
-      final seen = <WebworkAnnotationChange>[];
+      final seen = <TomAnnotationChange>[];
       final sub = store.changes.listen(seen.add);
       final index =
           WebworkTodoIndex.build(annotations: store, clock: () => tWrite);
@@ -302,10 +302,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(seen, [
-        const WebworkAnnotationChange(
-          sectionId: idIntro,
-          kind: WebworkAnnotationKind.todo,
-          change: WebworkAnnotationChangeKind.updated,
+        const TomAnnotationChange(
+          anchor: idIntro,
+          kind: TomAnnotationKind.todo,
+          change: TomAnnotationChangeKind.updated,
           id: idAnchored,
         ),
       ]);

@@ -1,6 +1,6 @@
 /// woneprpc68 — the two things that made annotation undo less than undo.
 ///
-/// woneprpc61 built the reversal (`WebworkAnnotationEdit`) and put it on the
+/// woneprpc61 built the reversal (`TomAnnotationEdit`) and put it on the
 /// document's one history. Two properties the D11 §7.3 offline path owes it
 /// were missing, and both are invisible until the network is down:
 ///
@@ -18,9 +18,9 @@
 ///    The index wrote straight at `store.updateTodo` and hand-rolled a
 ///    one-directional `undo()` — it restored, and produced nothing to restore
 ///    *from*, so a write made through the D8 §3.3 write-through could be
-///    undone and never redone. It is now the same `WebworkAnnotationEdit` the
-///    §8.1 panel produces, which is also what takes `todo_index.dart` off seam
-///    S8-A's exempt list.
+///    undone and never redone. It is now the same `TomAnnotationEdit` the
+///    §8.1 panel produces, which is also why `todo_index.dart` needs no
+///    exemption from seam S8-A.
 library;
 
 import 'package:test/test.dart';
@@ -28,7 +28,7 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
-import 'woneprp6_github_issue_store_test.dart' as gh;
+import 'support/github_issue_fixtures.dart' as gh;
 
 final t0 = DateTime.utc(2026, 9, 21, 10);
 
@@ -43,7 +43,7 @@ const idTheirComment = 'c6800000-0000-4000-8000-0000000000bb';
 /// than read off a count, because [removed, added] and [] are both consistent
 /// with the comment existing while only one of them is empty.
 Future<bool> journalSaysPresent(
-  WebworkAnnotationJournal journal,
+  TomAnnotationJournal journal,
   String commentId,
 ) async {
   var present = false;
@@ -51,25 +51,25 @@ Future<bool> journalSaysPresent(
   for (final entry in await journal.pending()) {
     if (entry.id != commentId) continue;
     named = true;
-    present = entry.change != WebworkAnnotationChangeKind.removed;
+    present = entry.change != TomAnnotationChangeKind.removed;
   }
   // Nothing queued about it means the queue has no opinion, and the remote is
   // the authority — which the caller checks separately.
   return named ? present : true;
 }
 
-WebworkAnnotatedTodo anchoredTodo({String title = 'Review the draft'}) =>
-    WebworkAnnotatedTodo(
+TomAnnotatedTodo anchoredTodo({String title = 'Review the draft'}) =>
+    TomAnnotatedTodo(
       todo: TomItem(
         id: 'c6800000-0000-4000-8000-0000000000aa',
         headline: title,
       ),
-      envelope: WebworkAnnotationEnvelope(created: t0, author: 'alexis'),
+      envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
     );
 
-final class _Store extends WebworkAnnotationStoreBase {
+final class _Store extends TomAnnotationStoreBase {
   @override
-  final WebworkAnnotationScope scope = const WebworkAnnotationScope('/docs');
+  final TomAnnotationScope scope = const TomAnnotationScope(names: webworkCollaborationNames, '/docs');
 
   @override
   Future<void> loadAll() async {}
@@ -89,7 +89,7 @@ void main() {
         'the same thing [0921]', () async {
       final server = gh.serverWithRepos();
       final http = gh.SwitchableClient(server.client);
-      final journal = WebworkMemoryAnnotationJournal();
+      final journal = TomMemoryAnnotationJournal();
       final store = gh.storeOn(server, httpClient: http, journal: journal);
       addTearDown(store.dispose);
 
@@ -98,7 +98,7 @@ void main() {
       await store.flush();
 
       http.offline = true;
-      final edit = await WebworkCommentEdit.remove(
+      final edit = await TomCommentEdit.remove(
         store,
         gh.idTasks,
         gh.comment().id,
@@ -132,7 +132,7 @@ void main() {
         'delete win [0921]', () async {
       final server = gh.serverWithRepos();
       final http = gh.SwitchableClient(server.client);
-      final journal = WebworkMemoryAnnotationJournal();
+      final journal = TomMemoryAnnotationJournal();
       final store = gh.storeOn(server, httpClient: http, journal: journal);
       addTearDown(store.dispose);
 
@@ -141,7 +141,7 @@ void main() {
       await store.flush();
 
       http.offline = true;
-      final edit = await WebworkCommentEdit.remove(
+      final edit = await TomCommentEdit.remove(
         store,
         gh.idTasks,
         gh.comment().id,
@@ -174,7 +174,7 @@ void main() {
         // record of work that is never replayed, which is the same data loss
         // §7.3 exists to prevent and would pass C68-01 and C68-02 both.
         final server = gh.serverWithRepos();
-        final journal = WebworkMemoryAnnotationJournal();
+        final journal = TomMemoryAnnotationJournal();
 
         final firstHttp = gh.SwitchableClient(server.client);
         final first = gh.storeOn(
@@ -227,7 +227,10 @@ void main() {
         // replay is the only thing that can.
         final server = gh.serverWithRepos();
         final medium = TomMemoryBundleMedium();
-        final journal = WebworkMediumAnnotationJournal(medium: medium);
+        final journal = TomMediumAnnotationJournal(
+          medium: medium,
+          path: '.webwork/annotation-journal',
+        );
 
         final mineHttp = gh.SwitchableClient(server.client);
         final mine = gh.storeOn(server, httpClient: mineHttp, journal: journal);
@@ -296,7 +299,7 @@ void main() {
       index = build();
     });
 
-    test('C68-04: the reversal is a WebworkAnnotationEdit the shell can '
+    test('C68-04: the reversal is a TomAnnotationEdit the shell can '
         'record [0921]', () async {
       final edit = await index.setStatus(
         anchoredTodo().id,
@@ -314,12 +317,12 @@ void main() {
       );
       expect(
         collaboration.annotationEdit,
-        isA<WebworkTodoAnnotationEdit>(),
+        isA<TomTodoAnnotationEdit>(),
         reason:
             'the same type the §8.1 panel produces, so one history holds '
             'both and a board edit and a panel edit reverse alike',
       );
-      expect(collaboration.annotationEdit.sectionId, idSection);
+      expect(collaboration.annotationEdit.anchor, idSection);
       expect(collaboration.annotationEdit.annotationId, anchoredTodo().id);
     });
 

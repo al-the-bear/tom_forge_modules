@@ -707,7 +707,7 @@ class WebworkSyncController extends ChangeNotifier {
     List<TomSyncConflict> incoming,
   ) {
     final flagged = _statuses[locator]?.conflicts ?? const <TomSyncConflict>[];
-    bool sectionScoped(TomSyncConflict c) => c is! WebworkAnnotationConflict;
+    bool sectionScoped(TomSyncConflict c) => c is! TomAnnotationConflict;
     final admit = <TomSyncConflict>[];
     final retire = <TomSyncConflict>[];
     for (final conflict in incoming) {
@@ -796,11 +796,11 @@ class WebworkSyncController extends ChangeNotifier {
   /// conflict.
   Future<void> resolveAnnotation(
     String locator,
-    WebworkAnnotationConflict conflict,
+    TomAnnotationConflict conflict,
     Map<String, Object?>? chosen,
   ) async {
     final unit = scheduler?.engineFor(locator)?.unit;
-    if (unit is WebworkCollaborationSyncUnit) {
+    if (unit is TomCollaborationSyncUnit) {
       await unit.applyResolution(conflict, chosen);
     }
     resolvedRecord(locator, conflict);

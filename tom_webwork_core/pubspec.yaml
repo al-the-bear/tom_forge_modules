@@ -73,6 +73,10 @@ dependencies:
   # The spreadsheet model: the sheet, its codec, row and column shifts.
   tom_sheet:
     path: ../../modules/tom_sheet
+  # Annotations: comments, anchored todos and appointments, their stores,
+  # journal, merge and the GitHub Issues backend, keyed by an opaque anchor.
+  tom_annotations:
+    path: ../../modules/tom_annotations
   # Calendar values: appointments, recurrence, occurrence edits, iCalendar.
   tom_calendar_model:
     path: ../../modules/tom_calendar_model

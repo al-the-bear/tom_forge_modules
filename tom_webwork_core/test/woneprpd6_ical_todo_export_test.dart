@@ -85,13 +85,13 @@ void main() {
   test('WONEPRPD6-2: an anchored todo exports with the section it is '
       'anchored on', () async {
     final doc = document();
-    final store = InMemoryAnnotationStore(const WebworkAnnotationScope('/d'));
+    final store = InMemoryAnnotationStore(const TomAnnotationScope(names: webworkCollaborationNames, '/d'));
     await store.load();
     await store.addTodo(
         idText,
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(id: 'note', headline: 'Fix the wording'),
-          envelope: WebworkAnnotationEnvelope(created: now, author: 'ada'),
+          envelope: TomAnnotationEnvelope(created: now, author: 'ada'),
         ));
 
     final exported = WebworkTodoIndex.build(
@@ -147,13 +147,13 @@ void main() {
         ),
       ],
     );
-    final store = InMemoryAnnotationStore(const WebworkAnnotationScope('/d'));
+    final store = InMemoryAnnotationStore(const TomAnnotationScope(names: webworkCollaborationNames, '/d'));
     await store.load();
     await store.addTodo(
         idText,
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(id: 'note', headline: 'Fix the wording'),
-          envelope: WebworkAnnotationEnvelope(created: now, author: 'ada'),
+          envelope: TomAnnotationEnvelope(created: now, author: 'ada'),
         ));
     final sections = doc.sections.values.toList();
     final ics = const WebworkICalendarCodec().encode(
@@ -165,7 +165,7 @@ void main() {
 
     final fresh = document(filled: false);
     final freshStore =
-        InMemoryAnnotationStore(const WebworkAnnotationScope('/e'));
+        InMemoryAnnotationStore(const TomAnnotationScope(names: webworkCollaborationNames, '/e'));
     await freshStore.load();
     final plan = WebworkICalImportPlan.compute(
       import: const WebworkICalendarCodec().decode(ics),

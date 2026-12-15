@@ -55,16 +55,16 @@ WebworkDocument _document() => WebworkDocument.of(rootId: idRoot, sections: [
 CalendarAppointment _appointment(String id, String title) =>
     CalendarAppointment(id: id, title: title, start: at(12), end: at(13));
 
-Future<WebworkAnnotationStore> _store() async {
-  final store = WebworkSidecarAnnotationStore(
+Future<TomAnnotationStore> _store() async {
+  final store = TomSidecarAnnotationStore(
     medium: TomMemoryBundleMedium(),
-    scope: WebworkAnnotationScope('memory:woneprpd120'),
+    scope: TomAnnotationScope(names: webworkCollaborationNames, 'memory:woneprpd120'),
   );
   await store.load();
   return store;
 }
 
-Widget _host(WebworkSection section, {WebworkAnnotationStore? store}) =>
+Widget _host(WebworkSection section, {TomAnnotationStore? store}) =>
     MaterialApp(
       home: Scaffold(
         body: WebworkCalendarSectionView(

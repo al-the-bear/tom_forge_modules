@@ -303,14 +303,14 @@ class WebworkAiController extends ChangeNotifier {
   /// [locator] is where the document is open from: a document does not know
   /// its own location, and the folder layer is keyed by location. The folder
   /// is derived by the one rule that already says which folder a document sits
-  /// in (D11 §4.1, `WebworkAnnotationScope.forDocument`), so "this folder" means
+  /// in (D11 §4.1, `TomAnnotationScope.forDocument`), so "this folder" means
   /// the same thing to a collaboration store and to an AI rule.
   WebworkAiSwitch switchFor(WebworkDocument? document, {String? locator}) =>
       webworkAiSwitchFor(
         settings: _settings,
         folder: locator == null
             ? null
-            : WebworkAnnotationScope.forDocument(locator).folder,
+            : webworkAnnotationScopeFor(locator).folder,
         preferences: document?.preferences,
       );
 
@@ -359,7 +359,7 @@ class WebworkAiController extends ChangeNotifier {
     settings: _settings,
     folder: locator == null
         ? null
-        : WebworkAnnotationScope.forDocument(locator).folder,
+        : webworkAnnotationScopeFor(locator).folder,
     preferences: document?.preferences,
     agentTools: _agentToolSettings,
   );

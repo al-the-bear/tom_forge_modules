@@ -27,11 +27,11 @@ const _idText = '33333333-3333-4333-8333-333333333333';
 
 const _todoCodec = WebworkTodoCodec();
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -96,18 +96,18 @@ WebworkDocument _document(List<WebworkSection> sections) {
   return d;
 }
 
-WebworkAnnotatedTodo _anchored(String id, String title) => WebworkAnnotatedTodo(
+TomAnnotatedTodo _anchored(String id, String title) => TomAnnotatedTodo(
       todo: TomItem(id: id, headline: title),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         author: 'tester',
         created: DateTime.utc(2026, 9, 18),
       ),
     );
 
 Future<_MemoryStore> _storeWith(
-  Map<String, List<WebworkAnnotatedTodo>> todos,
+  Map<String, List<TomAnnotatedTodo>> todos,
 ) async {
-  final store = _MemoryStore(const WebworkAnnotationScope('/docs'));
+  final store = _MemoryStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
   await store.load();
   for (final entry in todos.entries) {
     for (final todo in entry.value) {
@@ -120,7 +120,7 @@ Future<_MemoryStore> _storeWith(
 BoardProjection _project(
   WebworkDocument document,
   WebworkSection board, {
-  WebworkAnnotationStore? annotations,
+  TomAnnotationStore? annotations,
 }) =>
     webworkBoardProjection(
       document: document,

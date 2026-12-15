@@ -61,7 +61,7 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   @override
   WebworkHistoryCommandSink? historyFor(String l) => null;
   @override
-  WebworkAnnotationStore? annotationsFor(String l) => null;
+  TomAnnotationStore? annotationsFor(String l) => null;
   @override
   String get authorId => 'tester';
   @override

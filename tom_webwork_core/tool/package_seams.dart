@@ -367,11 +367,14 @@ const entryPointRules = <EntryPointRule>[
     banned: {'tom_github_api', 'http'},
     required: {'tom_kdbx_store'},
   ),
+  // The GitHub Issues annotation backend is the annotation module's
+  // `github.dart`, the one entry point of that module that takes
+  // `tom_github_api`; this entry point re-exports it.
   EntryPointRule(
     package: 'tom_webwork_core',
     entryPoint: 'lib/tom_webwork_github.dart',
     banned: {'tom_kpasslib', 'tom_kdbx_store'},
-    required: {'tom_github_api'},
+    required: {'tom_annotations'},
   ),
   // W4's default entry point is the interpreter-free half (the DOM and the
   // D35 agent document tools), which the shell may name; the interpreter is
@@ -1971,20 +1974,22 @@ List<SeamViolation> auditFramingVocabulary(String webworkRoot) {
 ///
 /// **This is not covered by [auditEntryPoints].** Two of the three stores are
 /// behind non-default core entry points, so S26 already keeps them out of the
-/// shell. `WebworkSidecarAnnotationStore` is not — it is exported from the
+/// shell. `TomSidecarAnnotationStore` is not — it is exported from the
 /// default barrel, because a plaintext-only build needs it — which leaves the
 /// one store a shell could construct being exactly the one §5 names as the
 /// wrong answer.
 ///
-/// **Container codecs are the same rule.** `WebworkCollaborationContainerCodec`
+/// **Container codecs are the same rule.** `TomCollaborationContainerCodec`
 /// decides which *file* a folder's annotations converge through (D11 §2), and a
 /// shell that built the plaintext one for a folder holding an encrypted
 /// container would quietly create a second collaboration file beside the first
 /// — the §4.1 both-present state, manufactured. S26 does not cover it: the
 /// plaintext codec is exported from the default barrel because a plaintext-only
-/// build needs it, exactly as `WebworkSidecarAnnotationStore` is.
+/// build needs it, exactly as `TomSidecarAnnotationStore` is.
 ///
-/// The class lists are **discovered** from core rather than written down: a
+/// The class lists are **discovered** from core and from `tom_annotations`,
+/// which declares the stores and codecs every host shares, rather than written
+/// down: a
 /// fourth backend or a third container form added without touching this file is
 /// still covered, and the anti-vacuity checks below are what make the discovery
 /// trustworthy.
@@ -1992,22 +1997,23 @@ List<SeamViolation> auditAnnotationBackendChoice(String webworkRoot) {
   final violations = <SeamViolation>[];
 
   // Every concrete store core declares. `final class X extends
-  // WebworkAnnotationStoreBase` is the shape all three take; an implementation
+  // TomAnnotationStoreBase` is the shape all three take; an implementation
   // that only `implements` the interface is matched too.
   final storeDeclaration = RegExp(
-    r'class\s+(\w+)\s+(?:extends\s+WebworkAnnotationStoreBase|'
-    r'implements\s+WebworkAnnotationStore)\b',
+    r'class\s+(\w+)\s+(?:extends\s+TomAnnotationStoreBase|'
+    r'implements\s+TomAnnotationStore)\b',
   );
   final codecDeclaration = RegExp(
-    r'class\s+(\w+)\s+implements\s+WebworkCollaborationContainerCodec\b',
-  );
-  final coreLib = Directory(
-    webworkJoin(webworkRoot, 'tom_webwork_core', 'lib'),
+    r'class\s+(\w+)\s+implements\s+TomCollaborationContainerCodec\b',
   );
   final stores = <String>{};
   final codecs = <String>{};
-  if (coreLib.existsSync()) {
-    for (final file in coreLib.listSync(recursive: true).whereType<File>()) {
+  for (final lib in [
+    Directory(webworkJoin(webworkRoot, 'tom_webwork_core', 'lib')),
+    Directory(p.join(annotationsPackageOf(webworkRoot), 'lib')),
+  ]) {
+    if (!lib.existsSync()) continue;
+    for (final file in lib.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       final source = stripDartComments(file.readAsStringSync());
       for (final match in storeDeclaration.allMatches(source)) {
@@ -2028,9 +2034,9 @@ List<SeamViolation> auditAnnotationBackendChoice(String webworkRoot) {
       SeamViolation(
         'D11-5',
         'only ${stores.length} concrete annotation store(s) found in '
-            'tom_webwork_core (expected at least the sidecar, KDBX and GitHub '
+            'tom_webwork_core and tom_annotations (expected at least the sidecar, KDBX and GitHub '
             'Issues ones). The ban below now passes vacuously — check whether '
-            'WebworkAnnotationStoreBase was renamed.',
+            'TomAnnotationStoreBase was renamed.',
       ),
     );
   }
@@ -2039,9 +2045,9 @@ List<SeamViolation> auditAnnotationBackendChoice(String webworkRoot) {
       SeamViolation(
         'D11-5',
         'only ${codecs.length} collaboration container codec(s) found in '
-            'tom_webwork_core (expected at least the plaintext and the encrypted '
+            'tom_webwork_core and tom_annotations (expected at least the plaintext and the encrypted '
             'one). The ban below now passes vacuously — check whether '
-            'WebworkCollaborationContainerCodec was renamed.',
+            'TomCollaborationContainerCodec was renamed.',
       ),
     );
   }
@@ -4363,7 +4369,7 @@ List<SeamViolation> auditReferenceConstruction(String webworkRoot) {
 // ---------------------------------------------------------------------------
 
 /// S8-A: a **human-authored** annotation write goes through
-/// `WebworkAnnotationEdit`, never straight at one of D11 §3's nine mutators.
+/// `TomAnnotationEdit`, never straight at one of D11 §3's nine mutators.
 ///
 /// The same obligation S8 puts on the document, for the same reason. The nine
 /// mutators return `Future<void>`, so a caller that reaches them directly has
@@ -4372,21 +4378,13 @@ List<SeamViolation> auditReferenceConstruction(String webworkRoot) {
 /// half the document owns and leaves the annotation changed, which looks like
 /// the undo worked.
 ///
-/// The exemptions are the four callers that are **not** authoring, each for a
-/// stated reason, and they are listed by file so that a fifth has to be argued
-/// for rather than added:
-///
-/// * `annotation_store.dart` — declares them.
-/// * `annotation_edit.dart` — *is* the authoring path.
-/// * `backend_selection.dart` — the §5 migration copies a folder between
-///   backends; a copy is not an edit and has no inverse a user would want.
-/// * `sync_unit.dart` — §7.2 merge replay, which is the remote's writes
-///   arriving, not this device's.
-/// * `todo_index.dart` — the D8 §3.3 write-through. This one **is** authoring:
-///   it writes through `WebworkAnnotationEdit` and hands the edit back
-///   (`WebworkCollaborationTodoEdit.annotationEdit`), and its caller records
-///   it on the history. It is listed because it names the mutators' store,
-///   not because it goes around the path.
+/// There are no exemptions. The callers that are **not** authoring — the store
+/// that declares the mutators, `TomAnnotationEdit` which *is* the path, the §5
+/// migration copying a folder between backends, the §7.2 merge replay of a
+/// sync unit, and the Issues backend's own transport — are the annotation
+/// module's (`tom_annotations`), outside this walk. The D8 §3.3 write-through
+/// (`todo_index.dart`) writes through `TomAnnotationEdit` and hands the edit
+/// back (`WebworkCollaborationTodoEdit.annotationEdit`), so it needs none.
 List<SeamViolation> auditAnnotationAuthoringPath(String webworkRoot) {
   final violations = <SeamViolation>[];
   const mutators = [
@@ -4400,15 +4398,6 @@ List<SeamViolation> auditAnnotationAuthoringPath(String webworkRoot) {
     'updateAppointment',
     'removeAppointment',
   ];
-  const exempt = {
-    'annotation_store.dart',
-    'annotation_edit.dart',
-    'backend_selection.dart',
-    'sync_unit.dart',
-    // The Issues backend's own transport: `client.addComment` is GitHub's API,
-    // a different method on a different object that happens to share a name.
-    'github_issue_store.dart',
-  };
   final call = RegExp(r'\.(' + mutators.join('|') + r')\s*\(');
 
   var scanned = 0;
@@ -4419,7 +4408,6 @@ List<SeamViolation> auditAnnotationAuthoringPath(String webworkRoot) {
     for (final file in lib.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       scanned++;
-      if (exempt.contains(p.basename(file.path))) continue;
       final source = stripDartComments(file.readAsStringSync());
       final match = call.firstMatch(source);
       if (match == null) continue;
@@ -4428,7 +4416,7 @@ List<SeamViolation> auditAnnotationAuthoringPath(String webworkRoot) {
           'S8-A',
           '${pubspec.name} calls ${match.group(1)} directly in '
               '${p.basename(file.path)}; a human-authored annotation write goes '
-              'through WebworkAnnotationEdit, which is what gives it an inverse '
+              'through TomAnnotationEdit, which is what gives it an inverse '
               'the shell history can hold (D11 §3, D2 §7).',
         ),
       );
@@ -4448,7 +4436,7 @@ List<SeamViolation> auditAnnotationAuthoringPath(String webworkRoot) {
 }
 
 /// The line indices that lie inside a class declaring or extending
-/// `WebworkAnnotationStoreBase`.
+/// `TomAnnotationStoreBase`.
 ///
 /// Brace-counted rather than guessed from indentation, because the question is
 /// "is this declaration part of a store" and a file holds several classes.
@@ -4459,7 +4447,7 @@ Set<int> _storeBodyLines(List<String> lines) {
   final inside = <int>{};
   final header = RegExp(
     r'^(abstract\s+)?(base\s+|final\s+|sealed\s+)*class\s+'
-    r'\w+[^{]*WebworkAnnotationStoreBase',
+    r'\w+[^{]*TomAnnotationStoreBase',
   );
   for (var i = 0; i < lines.length; i++) {
     if (!header.hasMatch(lines[i])) continue;
@@ -4483,7 +4471,7 @@ Set<int> _storeBodyLines(List<String> lines) {
 
 /// **S11 — a transport hook is not an entry point** (D11 §3, woneprpc71).
 ///
-/// `WebworkAnnotationStoreBase` splits every backend operation in two: a public
+/// `TomAnnotationStoreBase` splits every backend operation in two: a public
 /// entry that owns the bookkeeping (`load`, `flush`, `retire`) and a hook the
 /// backend implements (`loadAll`, `persist`, `retireSource`). Both halves were
 /// public, both read as the operation, and a caller reaching the hook got the
@@ -4506,14 +4494,21 @@ List<SeamViolation> auditStoreTransportHooks(String webworkRoot) {
   );
 
   var found = 0;
-  for (final pubspec in auditedPackagesIn(webworkRoot)) {
-    if (!pubspec.name.startsWith('tom_webwork_')) continue;
-    final lib = Directory(p.join(pubspec.directory, 'lib'));
+  final libs = <(String, Directory)>[
+    for (final pubspec in auditedPackagesIn(webworkRoot))
+      if (pubspec.name.startsWith('tom_webwork_'))
+        (pubspec.name, Directory(p.join(pubspec.directory, 'lib'))),
+    (
+      'tom_annotations',
+      Directory(p.join(annotationsPackageOf(webworkRoot), 'lib')),
+    ),
+  ];
+  for (final (name, lib) in libs) {
     if (!lib.existsSync()) continue;
     for (final file in lib.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       final source = file.readAsStringSync();
-      if (!source.contains('WebworkAnnotationStoreBase')) continue;
+      if (!source.contains('TomAnnotationStoreBase')) continue;
       final lines = source.split('\n');
       final inStore = _storeBodyLines(lines);
       for (var i = 0; i < lines.length; i++) {
@@ -4527,7 +4522,7 @@ List<SeamViolation> auditStoreTransportHooks(String webworkRoot) {
         violations.add(
           SeamViolation(
             'S11',
-            '${pubspec.name} declares ${lines[i].trim()} in '
+            '$name declares ${lines[i].trim()} in '
                 '${p.basename(file.path)} without @protected; a transport hook '
                 'is reached through its entry point (load/flush/retire), which '
                 'owns the bookkeeping the hook has none of (D11 §3).',
@@ -4770,10 +4765,19 @@ List<SeamViolation> auditScriptToolSet(String webworkRoot) {
 /// Where the agent surface lives, relative to `tom_webwork_scripts` (W4).
 const agentsTree = 'lib/src/agents';
 
-/// Where the D11 collaboration store lives, relative to `tom_webwork_core`.
-const collaborationTree = 'lib/src/collaboration';
+/// Where the D11 collaboration store lives, relative to the annotation module.
+const collaborationTree = 'lib/src';
 
-/// A public top-level declaration: a type of any kind, or a `webwork…`
+/// The annotation module (`tom_annotations`): the D11 collaboration store's
+/// model, stores and backends, shared by every host.
+String annotationsPackageOf(String webworkRoot) => p.join(
+  webworkContainerOf(webworkRoot),
+  'tom_ai',
+  'modules',
+  'tom_annotations',
+);
+
+/// A public top-level declaration: a type of any kind, or a `webwork…` / `tom…`
 /// function, getter, constant or variable — written at column 0, which is
 /// where the formatter puts every top-level declaration.
 final _collaborationTypeDeclaration = RegExp(
@@ -4782,7 +4786,7 @@ final _collaborationTypeDeclaration = RegExp(
   multiLine: true,
 );
 final _collaborationFunctionDeclaration = RegExp(
-  r'^(?!return\b)[A-Za-z][\w<>?, ]*?\s(webwork\w*)\s*(?:[(<=]|=>)',
+  r'^(?!return\b)[A-Za-z][\w<>?, ]*?\s((?:webwork|tom)[A-Z]\w*)\s*(?:[(<=]|=>)',
   multiLine: true,
 );
 
@@ -4804,13 +4808,15 @@ final _collaborationFunctionDeclaration = RegExp(
 ///
 /// Comments are stripped, so a doc comment may still explain the rule.
 List<SeamViolation> auditAgentCollaborationReach(String webworkRoot) {
-  final core = webworkJoin(webworkRoot, 'tom_webwork_core');
   return agentCollaborationViolations(
     agentsDirectory: p.join(
       webworkJoin(webworkRoot, 'tom_webwork_scripts'),
       agentsTree,
     ),
-    collaborationDirectory: p.join(core, collaborationTree),
+    collaborationDirectory: p.join(
+      annotationsPackageOf(webworkRoot),
+      collaborationTree,
+    ),
   );
 }
 
@@ -4861,14 +4867,13 @@ List<SeamViolation> agentCollaborationViolations({
       final name = p.basename(file.path);
       final text = file.readAsStringSync();
       for (final uri in directiveUris(text)) {
-        // Core by package URI: a `src/` path reaches the store when it names
-        // its files. Core's barrel is how a package outside core (the agents
+        // The annotation module by package URI reaches the store. Core's
+        // barrel re-exports it, and is how a package outside core (the agents
         // live in tom_webwork_scripts) reaches the model at all, so it is
         // allowed, and the names check below is what keeps the store out.
         // Relative: exactly the store's own files.
-        final reaches = uri.startsWith('package:tom_webwork_core/')
-            ? uri.startsWith('package:tom_webwork_core/src/') &&
-                  uri.contains('/collaboration/')
+        final reaches = uri.startsWith('package:tom_annotations/')
+            ? true
             : !uri.contains(':') &&
                   storeFiles.contains(
                     p.normalize(p.absolute(p.join(p.dirname(file.path), uri))),

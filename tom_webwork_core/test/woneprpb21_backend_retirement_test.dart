@@ -3,7 +3,7 @@
 ///
 /// §5 says switching backends is "an explicit migration, never an automatic
 /// sync", and that "retiring the source is a separate, deliberate step: the
-/// report is what makes it verifiable". `webworkMigrateAnnotations` only ever did the
+/// report is what makes it verifiable". `tomMigrateAnnotations` only ever did the
 /// first half. This file pins the second.
 ///
 /// The contract is one sentence, and every backend answers it differently:
@@ -54,10 +54,10 @@ final t0 = DateTime.utc(2026, 7, 27, 9);
 
 DateTime fixedNow() => DateTime.utc(2026, 7, 27, 12);
 
-WebworkComment comment({String id = idComment, String body = 'Looks good.'}) =>
-    WebworkComment(id: id, created: t0, author: 'alexis', body: body);
+TomComment comment({String id = idComment, String body = 'Looks good.'}) =>
+    TomComment(id: id, created: t0, author: 'alexis', body: body);
 
-WebworkAnnotatedTodo annotatedTodo({String id = idTodo}) => WebworkAnnotatedTodo(
+TomAnnotatedTodo annotatedTodo({String id = idTodo}) => TomAnnotatedTodo(
       todo: TomItem(
         id: id,
         headline: 'Draft the migration note',
@@ -66,7 +66,7 @@ WebworkAnnotatedTodo annotatedTodo({String id = idTodo}) => WebworkAnnotatedTodo
         estimate: 'PT2H',
         tags: const ['docs', 'wave1'],
       ),
-      envelope: WebworkAnnotationEnvelope(created: t0, author: 'alexis'),
+      envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
     );
 
 CalendarAppointment appointment({String id = idAppointment}) =>
@@ -79,14 +79,14 @@ CalendarAppointment appointment({String id = idAppointment}) =>
 
 Credentials key(String pass) => Credentials(ProtectedValue.fromString(pass));
 
-WebworkSidecarAnnotationStore sidecar(
+TomSidecarAnnotationStore sidecar(
   TomBundleMedium medium, {
   String folder = '/folder',
   DateTime Function()? clock,
 }) =>
-    WebworkSidecarAnnotationStore(
+    TomSidecarAnnotationStore(
       medium: medium,
-      scope: WebworkAnnotationScope(folder),
+      scope: TomAnnotationScope(names: webworkCollaborationNames, folder),
       clock: clock,
     );
 
@@ -94,7 +94,7 @@ WebworkSidecarAnnotationStore sidecar(
 ///
 /// Retirement is a whole-folder act, so a one-bucket fixture would leave the
 /// "every bucket" half of every assertion untested.
-Future<WebworkSidecarAnnotationStore> populatedSidecar(
+Future<TomSidecarAnnotationStore> populatedSidecar(
   TomBundleMedium medium, {
   DateTime Function()? clock,
 }) async {
@@ -114,16 +114,16 @@ GitHubApiClient apiClient(FakeGitHubServer server) => GitHubApiClient(
       minMutativeInterval: Duration.zero,
     );
 
-WebworkGitHubIssueAnnotationStore issueStore(
+TomGitHubIssueAnnotationStore issueStore(
   FakeGitHubServer server, {
   String Function(String)? headlineOf,
 }) {
   final parts = slug.split('/');
-  return WebworkGitHubIssueAnnotationStore(
+  return TomGitHubIssueAnnotationStore(
     client: apiClient(server),
     owner: parts[0],
     repo: parts[1],
-    scope: const WebworkAnnotationScope('github:$slug/handbook'),
+    scope: const TomAnnotationScope(names: webworkCollaborationNames, 'github:$slug/handbook'),
     clock: fixedNow,
     headlineOf: headlineOf,
     listConsistencyWindow: Duration.zero,
@@ -145,14 +145,14 @@ void main() {
         '.history/collaboration [0809]', () async {
       final medium = TomMemoryBundleMedium();
       final store = await populatedSidecar(medium, clock: () => t0);
-      final before = await medium.readString(WebworkCollaborationFiles.yaml);
+      final before = await medium.readString(webworkCollaborationNames.yaml);
 
       await store.retire();
 
-      expect(await medium.exists(WebworkCollaborationFiles.yaml), isFalse,
+      expect(await medium.exists(webworkCollaborationNames.yaml), isFalse,
           reason: 'an emptied file would still claim the folder for §4.1');
       final stamp = tomHistoryStamp(t0);
-      final snapshot = '${WebworkCollaborationFiles.historyDir}/'
+      final snapshot = '${TomCollaborationNames.historyDir}/'
           '$stamp.retired.webwork.yaml';
       expect(await medium.exists(snapshot), isTrue);
       expect(await medium.readString(snapshot), before,
@@ -171,7 +171,7 @@ void main() {
 
       final reader = sidecar(medium);
       await reader.load();
-      expect(reader.state.sections, isEmpty);
+      expect(reader.state.buckets, isEmpty);
       expect(await reader.exists, isFalse);
       await reader.dispose();
     });
@@ -183,13 +183,13 @@ void main() {
       final store = await populatedSidecar(medium);
 
       await store.retire();
-      expect(store.state.sections, isEmpty);
-      expect(store.dirtySections, isEmpty);
+      expect(store.state.buckets, isEmpty);
+      expect(store.dirtyAnchors, isEmpty);
 
       // The panel flushes on every mutation, so a spent store that still held
       // its buckets would resurrect the file on the next unrelated flush.
       await store.flush();
-      expect(await medium.exists(WebworkCollaborationFiles.yaml), isFalse);
+      expect(await medium.exists(webworkCollaborationNames.yaml), isFalse);
 
       await store.dispose();
     });
@@ -219,7 +219,7 @@ void main() {
     WebworkKdbxAnnotationStore store({DateTime Function()? clock}) =>
         WebworkKdbxAnnotationStore(
           storage: storage,
-          scope: WebworkAnnotationScope(folder),
+          scope: TomAnnotationScope(names: webworkCollaborationNames, folder),
           keys: TomKdbxKeyProvider(defaultKey: key('c')),
           clock: clock,
         );
@@ -246,10 +246,10 @@ void main() {
       await s.retire();
       await s.dispose();
 
-      expect(File('$folder/${WebworkCollaborationFiles.kdbx}').existsSync(),
+      expect(File('$folder/${webworkCollaborationNames.kdbx}').existsSync(),
           isFalse);
       final stamp = tomHistoryStamp(t0);
-      final snapshot = File('$folder/${WebworkCollaborationFiles.historyDir}/'
+      final snapshot = File('$folder/${TomCollaborationNames.historyDir}/'
           '$stamp.retired.webwork.kdbx');
       expect(snapshot.existsSync(), isTrue);
       // Bytes, not decoded content: the per-bucket KDBX history lives *inside*
@@ -268,7 +268,7 @@ void main() {
       await s.dispose();
 
       final stamp = tomHistoryStamp(t0);
-      final bytes = File('$folder/${WebworkCollaborationFiles.historyDir}/'
+      final bytes = File('$folder/${TomCollaborationNames.historyDir}/'
               '$stamp.retired.webwork.kdbx')
           .readAsBytesSync();
       final file = await KdbxFormat().read(Uint8List.fromList(bytes), key('c'));
@@ -289,13 +289,13 @@ void main() {
       await s.retire();
       await s.dispose();
 
-      final found = await webworkDiscoverCollaboration(
-          storage: storage, scope: WebworkAnnotationScope(folder));
+      final found = await tomDiscoverCollaboration(
+          storage: storage, scope: TomAnnotationScope(names: webworkCollaborationNames, folder));
       expect(found.exists, isFalse);
 
       final reader = store();
       await reader.load();
-      expect(reader.state.sections, isEmpty);
+      expect(reader.state.buckets, isEmpty);
       await reader.dispose();
     });
 
@@ -324,11 +324,11 @@ void main() {
 
       final form = await webworkConvertCollaborationContainer(
         storage: storage,
-        scope: WebworkAnnotationScope(folder),
-        target: WebworkCollaborationForm.kdbx,
+        scope: TomAnnotationScope(names: webworkCollaborationNames, folder),
+        target: TomCollaborationForm.kdbx,
         keys: TomKdbxKeyProvider(defaultKey: key('c')),
       );
-      expect(form, WebworkCollaborationForm.kdbx);
+      expect(form, TomCollaborationForm.kdbx);
 
       final reader = store();
       await reader.load();
@@ -361,9 +361,9 @@ void main() {
 
       await store.retire();
 
-      expect(WebworkGitHubIssueAnnotationStore.sectionIdOf(issue.body), isNull,
+      expect(TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body), isNull,
           reason: 'the marker is what makes the issue findable');
-      expect(WebworkGitHubIssueAnnotationStore.retiredSectionIdOf(issue.body),
+      expect(TomIssueFormat(webworkCollaborationNames).retiredAnchorOf(issue.body),
           idTasks,
           reason: 'the id survives, so un-retiring is a reverse not a rebuild');
       expect(issue.labels, isEmpty);
@@ -397,13 +397,13 @@ void main() {
 
       final reader = issueStore(server);
       await reader.load();
-      expect(reader.state.sections, isEmpty);
+      expect(reader.state.buckets, isEmpty);
 
       // The self-healing path is the trap: `_resolveIssue`'s marker fallback
       // re-applies both labels, so a retirement that stripped labels *without*
       // neutralising the marker would put the folder straight back into
       // discovery on the next read.
-      await reader.loadSection(idTasks);
+      await reader.loadAnchor(idTasks);
       expect(reader.annotationsFor(idTasks).isEmpty, isTrue);
       for (final issue in server.repo(slug).issues.values) {
         expect(issue.labels, isEmpty);
@@ -442,7 +442,7 @@ void main() {
       // label that is already gone, so the store consults `issue.labels` first
       // — and this is the case that proves it.
       final issue = server.repo(slug).issues.values.single;
-      issue.body = WebworkGitHubIssueAnnotationStore.retireIssueBody(
+      issue.body = TomIssueFormat(webworkCollaborationNames).retireIssueBody(
           issue.body, idIntro);
 
       await store.retire();
@@ -466,21 +466,21 @@ void main() {
         'refused [0809]', () async {
       final from = await populatedSidecar(TomMemoryBundleMedium());
       final to = sidecar(TomMemoryBundleMedium());
-      final report = await webworkMigrateAnnotations(
+      final report = await tomMigrateAnnotations(
         from: from,
-        fromBackend: WebworkAnnotationBackend.sidecar,
+        fromBackend: TomAnnotationBackend.sidecar,
         to: to,
-        toBackend: WebworkAnnotationBackend.githubIssues,
+        toBackend: TomAnnotationBackend.githubIssues,
       );
 
       // The mistake this catches is the expensive one: migrating one way and
       // then retiring the *other* end — the store that now holds the only copy.
       await expectLater(
-        webworkRetireMigrationSource(
+        tomRetireMigrationSource(
           source: to,
-          sourceBackend: WebworkAnnotationBackend.githubIssues,
+          sourceBackend: TomAnnotationBackend.githubIssues,
           report: report,
-          heldSections: const {},
+          heldAnchors: const {},
         ),
         throwsArgumentError,
       );
@@ -499,33 +499,33 @@ void main() {
       final server = serverWithRepo();
       final to = issueStore(server);
 
-      final report = await webworkMigrateAnnotations(
+      final report = await tomMigrateAnnotations(
         from: from,
-        fromBackend: WebworkAnnotationBackend.sidecar,
+        fromBackend: TomAnnotationBackend.sidecar,
         to: to,
-        toBackend: WebworkAnnotationBackend.githubIssues,
+        toBackend: TomAnnotationBackend.githubIssues,
       );
-      expect(report.sections, 2);
+      expect(report.anchorCount, 2);
       expect(report.total, 3);
       expect(report.skipped, isEmpty);
-      expect(await medium.exists(WebworkCollaborationFiles.yaml), isTrue,
+      expect(await medium.exists(webworkCollaborationNames.yaml), isTrue,
           reason: 'the copy retires nothing — that is the second step');
 
-      await webworkRetireMigrationSource(
+      await tomRetireMigrationSource(
         source: from,
-        sourceBackend: WebworkAnnotationBackend.sidecar,
+        sourceBackend: TomAnnotationBackend.sidecar,
         report: report,
-        heldSections: const {},
+        heldAnchors: const {},
       );
 
-      expect(await medium.exists(WebworkCollaborationFiles.yaml), isFalse);
+      expect(await medium.exists(webworkCollaborationNames.yaml), isFalse);
       final reader = issueStore(server);
       await reader.load();
       expect(reader.annotationsFor(idTasks).todos.single, annotatedTodo());
       // `loadAll` returns the issue bodies; the native comment thread is one
       // request per section and §6 fetches it on demand. So asking for the
       // section is part of reading a comment, not a workaround.
-      await reader.loadSection(idIntro);
+      await reader.loadAnchor(idIntro);
       expect(reader.annotationsFor(idIntro).comments.single.body, 'Looks good.');
 
       await reader.dispose();
@@ -550,27 +550,27 @@ void main() {
       final from = issueStore(server);
       final medium = TomMemoryBundleMedium();
       final to = sidecar(medium);
-      final report = await webworkMigrateAnnotations(
+      final report = await tomMigrateAnnotations(
         from: from,
-        fromBackend: WebworkAnnotationBackend.githubIssues,
+        fromBackend: TomAnnotationBackend.githubIssues,
         to: to,
-        toBackend: WebworkAnnotationBackend.sidecar,
+        toBackend: TomAnnotationBackend.sidecar,
       );
-      expect(report.sections, 2);
+      expect(report.anchorCount, 2);
       expect(report.total, 2);
 
-      await webworkRetireMigrationSource(
+      await tomRetireMigrationSource(
         source: from,
-        sourceBackend: WebworkAnnotationBackend.githubIssues,
+        sourceBackend: TomAnnotationBackend.githubIssues,
         report: report,
         // Every section the copy carried is this folder's: the repository
         // holds no other folder.
-        heldSections: report.sectionIds,
+        heldAnchors: report.anchors,
       );
 
       final reader = issueStore(server);
       await reader.load();
-      expect(reader.state.sections, isEmpty,
+      expect(reader.state.buckets, isEmpty,
           reason: 'the folder no longer answers on the Issues backend');
       await reader.dispose();
 
@@ -597,17 +597,17 @@ void main() {
       final server = serverWithRepo();
       final to = issueStore(server);
 
-      await webworkMigrateAnnotations(
+      await tomMigrateAnnotations(
         from: from,
-        fromBackend: WebworkAnnotationBackend.sidecar,
+        fromBackend: TomAnnotationBackend.sidecar,
         to: to,
-        toBackend: WebworkAnnotationBackend.githubIssues,
+        toBackend: TomAnnotationBackend.githubIssues,
       );
-      final second = await webworkMigrateAnnotations(
+      final second = await tomMigrateAnnotations(
         from: from,
-        fromBackend: WebworkAnnotationBackend.sidecar,
+        fromBackend: TomAnnotationBackend.sidecar,
         to: to,
-        toBackend: WebworkAnnotationBackend.githubIssues,
+        toBackend: TomAnnotationBackend.githubIssues,
       );
 
       // The skipped list is the number that tells an operator the target was

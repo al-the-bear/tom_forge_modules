@@ -14,18 +14,18 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 import 'package:tom_core_storage/testing.dart';
 
-/// The real [WebworkAnnotationStoreBase] over a medium of its own.
+/// The real [TomAnnotationStoreBase] over a medium of its own.
 ///
 /// A medium rather than the remote, and that is the point rather than a
 /// shortcut: once the folder is on the loop the store must not write at all, so
 /// where its own persistence *would* have gone is irrelevant — and making it a
 /// different place is what lets [CountingAnnotationStore.persists] prove it
 /// never went there.
-final class CountingAnnotationStore extends WebworkAnnotationStoreBase {
+final class CountingAnnotationStore extends TomAnnotationStoreBase {
   CountingAnnotationStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   int persists = 0;
 
@@ -46,7 +46,7 @@ class CollaborationSyncClient {
   late final TomSyncScheduler scheduler;
   late final WebworkSyncController sync;
   late final WebworkAnnotationController annotations;
-  final Map<WebworkAnnotationScope, CountingAnnotationStore> stores = {};
+  final Map<TomAnnotationScope, CountingAnnotationStore> stores = {};
 
   /// Set to refuse the sidecar backend, so a folder resolves to Issues.
   bool issuesOnly = false;
@@ -59,25 +59,25 @@ class CollaborationSyncClient {
       documentStore: WebworkDocumentStore(backends: [storage]),
     );
     annotations = WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       sync: sync,
       createStore: (scope, backend, form) {
         final store = stores.putIfAbsent(scope, () => CountingAnnotationStore(scope));
         return WebworkAnnotationStoreResult(
           store,
-          container: backend == WebworkAnnotationBackend.githubIssues
+          container: backend == TomAnnotationBackend.githubIssues
               ? null
-              : WebworkCollaborationChoice(
-                  form: WebworkCollaborationForm.yaml,
-                  discovery: WebworkCollaborationDiscovery(
+              : TomCollaborationChoice(
+                  form: TomCollaborationForm.yaml,
+                  discovery: TomCollaborationDiscovery(
                     scope: scope,
                     present: const {},
                   ),
                 ),
         );
       },
-      syncUnits: (scope, store, form) => WebworkCollaborationSyncUnit(
-        annotations: store as WebworkAnnotationStoreBase,
+      syncUnits: (scope, store, form) => TomCollaborationSyncUnit(
+        annotations: store as TomAnnotationStoreBase,
         storage: storage,
         folder: scope.folder,
       ),
@@ -86,10 +86,10 @@ class CollaborationSyncClient {
 
   /// The plaintext collaboration container of [folder].
   String sidecarIn(String folder) =>
-      WebworkCollaborationForm.yaml.locatorIn(folder);
+      TomCollaborationForm.yaml.locatorIn(TomAnnotationScope(folder, names: webworkCollaborationNames));
 
   CountingAnnotationStore storeFor(String folder) =>
-      stores[WebworkAnnotationScope(folder)]!;
+      stores[TomAnnotationScope(names: webworkCollaborationNames, folder)]!;
 
   bool _disposed = false;
 

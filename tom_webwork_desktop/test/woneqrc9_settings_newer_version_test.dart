@@ -62,7 +62,7 @@ void main() {
     expect(notice.message, allOf(contains('2.0'), contains('1.0')));
 
     expect(
-      await settings.persistCollaboration(WebworkCollaborationSettings()),
+      await settings.persistCollaboration(TomCollaborationSettings()),
       isFalse,
       reason: 'fail-closed: a write would replace the newer build\'s file',
     );

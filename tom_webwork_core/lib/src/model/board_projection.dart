@@ -11,13 +11,13 @@
 /// the print projection (§8.1).
 library;
 
+import 'package:tom_annotations/tom_annotations.dart';
 import 'package:tom_board/tom_board.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import '../query/index_sections.dart';
 import '../categories/category_resolver.dart';
-import '../collaboration/annotation_store.dart';
 import '../serialize/section_projection.dart';
 import '../serialize/serialized_block.dart';
 import 'board.dart';
@@ -106,7 +106,7 @@ TomPropertyLookup webworkSectionLookup(
 BoardRecord webworkBoardRecord(
   WebworkSection section,
   Set<String> categories, {
-  WebworkAnnotationStore? annotations,
+  TomAnnotationStore? annotations,
 }) => BoardRecord(
   id: section.id,
   title: section.headline,
@@ -158,7 +158,7 @@ BoardProjection webworkBoardProjection({
   DateTime? today,
   WebworkCategoryResolver resolver = const WebworkCategoryResolver(),
   Set<String> documentDefaults = const {},
-  WebworkAnnotationStore? annotations,
+  TomAnnotationStore? annotations,
   WebworkDocumentResolver documents = const WebworkNoExternalDocuments(),
 }) {
   final scope = webworkBoardScope(

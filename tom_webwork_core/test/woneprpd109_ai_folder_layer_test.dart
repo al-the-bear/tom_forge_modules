@@ -86,11 +86,11 @@ void main() {
 
     test('D109-06: the collaboration group resolves on the same boundary '
         '[0930]', () {
-      final collab = WebworkCollaborationSettings(
-        backends: {_team: WebworkAnnotationBackend.sidecar},
+      final collab = TomCollaborationSettings(
+        backends: {_team: TomAnnotationBackend.sidecar},
       );
       expect(collab.backendFor('github:o/r/team/specs'),
-          WebworkAnnotationBackend.sidecar);
+          TomAnnotationBackend.sidecar);
       expect(collab.backendFor('github:o/r/teammates'), isNull,
           reason: 'a plain startsWith used to answer sidecar here');
     });

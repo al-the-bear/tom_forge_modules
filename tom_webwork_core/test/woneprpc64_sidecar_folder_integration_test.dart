@@ -7,7 +7,7 @@
 /// decision:
 ///
 /// * **The plaintext sidecar has only ever run over `TomMemoryBundleMedium`.**
-///   Every `WebworkSidecarAnnotationStore` test in this package uses one, so
+///   Every `TomSidecarAnnotationStore` test in this package uses one, so
 ///   `TomDirectoryBundleMedium` — the binding a desktop build actually gets — had
 ///   no coverage at all, `.history/collaboration/` included.
 /// * **Neither index has ever been fed from disk.** `WebworkTodoIndex` and
@@ -77,21 +77,21 @@ WebworkDocument document({String headline = 'Handbook'}) {
   return doc;
 }
 
-WebworkComment comment() => WebworkComment(
+TomComment comment() => TomComment(
       id: idComment,
       created: t0,
       author: 'woneprpc64',
       body: 'Read from a real folder.',
     );
 
-WebworkAnnotatedTodo annotatedTodo() => WebworkAnnotatedTodo(
+TomAnnotatedTodo annotatedTodo() => TomAnnotatedTodo(
       todo: TomItem(
         id: idTodo,
         headline: 'Check the folder',
         status: TomTodoStatus.inProgress,
         priority: TomTodoPriority.high,
       ),
-      envelope: WebworkAnnotationEnvelope(created: t0, author: 'woneprpc64'),
+      envelope: TomAnnotationEnvelope(created: t0, author: 'woneprpc64'),
     );
 
 CalendarAppointment sidecarAppointment() => CalendarAppointment(
@@ -103,7 +103,7 @@ CalendarAppointment sidecarAppointment() => CalendarAppointment(
 
 void main() {
   late Directory folder;
-  late WebworkAnnotationScope scope;
+  late TomAnnotationScope scope;
   const storage = TomLocalFileSystemStorage();
 
   final key = Credentials(ProtectedValue.fromString('woneprpc64'));
@@ -115,7 +115,7 @@ void main() {
       'woneprpc64-${DateTime.now().microsecondsSinceEpoch}',
     ))
       ..createSync(recursive: true);
-    scope = WebworkAnnotationScope(folder.path);
+    scope = TomAnnotationScope(names: webworkCollaborationNames, folder.path);
   });
 
   tearDown(() {
@@ -136,8 +136,8 @@ void main() {
     File(p.join(folder.path, 'handbook.webwork.kdbx')).writeAsBytesSync(bytes);
   }
 
-  WebworkSidecarAnnotationStore plaintextStore() =>
-      WebworkSidecarAnnotationStore(
+  TomSidecarAnnotationStore plaintextStore() =>
+      TomSidecarAnnotationStore(
         scope: scope,
         medium: TomDirectoryBundleMedium(folder),
       );
@@ -149,7 +149,7 @@ void main() {
       );
 
   /// Writes one of each annotation kind into [store] and flushes.
-  Future<void> seed(WebworkAnnotationStore store) async {
+  Future<void> seed(TomAnnotationStore store) async {
     await store.load();
     await store.addComment(idIntro, comment());
     await store.addTodo(idTasks, annotatedTodo());
@@ -167,28 +167,28 @@ void main() {
 
       // Rule 3, bottom of the ladder: nothing here yet.
       expect(
-        ((await webworkCollaborationFormFor(storage: storage, scope: scope))).form,
-        WebworkCollaborationForm.yaml,
+        ((await tomCollaborationFormFor(storage: storage, scope: scope))).form,
+        TomCollaborationForm.yaml,
       );
 
       // A KDBX *document* arrives. Rule 3 now says encrypted.
       await writeKdbxDocument();
       await writeBundleDocument();
       expect(
-        ((await webworkCollaborationFormFor(storage: storage, scope: scope))).form,
-        WebworkCollaborationForm.kdbx,
+        ((await tomCollaborationFormFor(storage: storage, scope: scope))).form,
+        TomCollaborationForm.kdbx,
       );
 
       // Rule 2 outranks it: an encrypted document is a hint about the user's
       // habits, the setting is an instruction.
       expect(
-        (await webworkCollaborationFormFor(
+        (await tomCollaborationFormFor(
           storage: storage,
           scope: scope,
-          configured: WebworkCollaborationForm.yaml,
+          configured: TomCollaborationForm.yaml,
         ))
             .form,
-        WebworkCollaborationForm.yaml,
+        TomCollaborationForm.yaml,
       );
 
       // Rule 1 outranks both. This is the one that matters: getting it wrong
@@ -196,13 +196,13 @@ void main() {
       // an error anybody sees — it is annotations silently split in two.
       await seed(plaintextStore());
       expect(
-        (await webworkCollaborationFormFor(
+        (await tomCollaborationFormFor(
           storage: storage,
           scope: scope,
-          configured: WebworkCollaborationForm.kdbx,
+          configured: TomCollaborationForm.kdbx,
         ))
             .form,
-        WebworkCollaborationForm.yaml,
+        TomCollaborationForm.yaml,
       );
     });
 
@@ -212,29 +212,29 @@ void main() {
       // A bundle is a *directory*, and it is not named `.webwork.kdbx`, so
       // the name rule alone already rejects it.
       await writeBundleDocument();
-      expect(await webworkFolderHoldsKdbxDocument(storage: storage, scope: scope),
+      expect(await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
           isFalse);
 
       // The shape the name rule alone does NOT reject, and the reason
-      // `webworkFolderHoldsKdbxDocument` asks `isFile`: a *directory* whose name ends
+      // `tomFolderHoldsEncryptedDocument` asks `isFile`: a *directory* whose name ends
       // in `.webwork.kdbx`. Nothing in Webwork writes one — a KDBX document is
       // a single file by definition — but the folder is a user's, and a
       // synced or hand-made directory can be called anything. Without the
       // check, its mere presence would make every later folder encrypted.
       Directory(p.join(folder.path, 'imposter.webwork.kdbx'))
           .createSync(recursive: true);
-      expect(await webworkFolderHoldsKdbxDocument(storage: storage, scope: scope),
+      expect(await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
           isFalse);
 
       // The sidecar itself ends in `.webwork.kdbx` and must not count, or the
       // first encrypted sidecar would make every later folder encrypted by
       // its own existence.
       await seed(encryptedStore());
-      expect(await webworkFolderHoldsKdbxDocument(storage: storage, scope: scope),
+      expect(await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
           isFalse);
 
       await writeKdbxDocument();
-      expect(await webworkFolderHoldsKdbxDocument(storage: storage, scope: scope),
+      expect(await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
           isTrue);
     });
   });
@@ -246,7 +246,7 @@ void main() {
       await seed(plaintextStore());
 
       final file =
-          File(p.join(folder.path, WebworkCollaborationFiles.yaml));
+          File(p.join(folder.path, webworkCollaborationNames.yaml));
       expect(file.existsSync(), isTrue,
           reason: 'every sidecar test before this used TomMemoryBundleMedium, so '
               'the binding a desktop build gets had no coverage');
@@ -269,7 +269,7 @@ void main() {
       await store.load();
       await store.addComment(
         idIntro,
-        WebworkComment(
+        TomComment(
           id: 'c6400000-3333-4000-8000-000000000002',
           created: t0,
           author: 'woneprpc64',
@@ -279,7 +279,7 @@ void main() {
       await store.flush();
 
       final history = Directory(
-          p.join(folder.path, WebworkCollaborationFiles.historyDir));
+          p.join(folder.path, TomCollaborationNames.historyDir));
       expect(history.existsSync(), isTrue);
       final snapshots = history.listSync().whereType<File>().toList();
       expect(snapshots, hasLength(1),
@@ -299,7 +299,7 @@ void main() {
       await seed(encryptedStore());
 
       final file =
-          File(p.join(folder.path, WebworkCollaborationFiles.kdbx));
+          File(p.join(folder.path, webworkCollaborationNames.kdbx));
       expect(file.existsSync(), isTrue);
       expect(file.readAsBytesSync().length, greaterThan(100),
           reason: 'a real container, not a placeholder');
@@ -334,7 +334,7 @@ void main() {
     /// Both indexes over [store], built from the document's sections and the
     /// store's buckets exactly as the shell builds them.
     Future<({WebworkTodoIndex todos, WebworkEventIndex events})> indexesOver(
-      WebworkAnnotationStore store,
+      TomAnnotationStore store,
     ) async {
       await store.load();
       final sections = document().sections.values.toList();

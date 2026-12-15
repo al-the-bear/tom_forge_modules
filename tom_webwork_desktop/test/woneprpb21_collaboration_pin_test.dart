@@ -7,7 +7,7 @@
 /// app-support container.
 ///
 /// Which makes the wiring load-bearing rather than incidental. Without it every
-/// migration is silently temporary: `webworkResolveAnnotationBackend` reads the
+/// migration is silently temporary: `tomResolveAnnotationBackend` reads the
 /// `collaboration` group at each open, so the next launch would put the folder
 /// back on the backend it migrated *away* from — and the operator may by then
 /// have retired that store, which is the one act of the whole flow that is not
@@ -54,8 +54,8 @@ void main() {
     final written = settingsWith(keys);
     expect(
       await written.persistCollaboration(
-        WebworkCollaborationSettings()
-            .withBackend(_folder, WebworkAnnotationBackend.githubIssues),
+        TomCollaborationSettings()
+            .withBackend(_folder, TomAnnotationBackend.githubIssues),
       ),
       isTrue,
     );
@@ -66,7 +66,7 @@ void main() {
     await reopened.hydrate();
     expect(
       reopened.collaboration.backendFor(_folder),
-      WebworkAnnotationBackend.githubIssues,
+      TomAnnotationBackend.githubIssues,
     );
   });
 
@@ -81,8 +81,8 @@ void main() {
       WebworkSyncSettings.defaults.copyWith(pollInterval: const Duration(minutes: 7)),
     );
     await settings.persistCollaboration(
-      WebworkCollaborationSettings()
-          .withBackend(_folder, WebworkAnnotationBackend.sidecar),
+      TomCollaborationSettings()
+          .withBackend(_folder, TomAnnotationBackend.sidecar),
     );
 
     final reopened = settingsWith(keys);
@@ -90,7 +90,7 @@ void main() {
     expect(reopened.sync.pollInterval, const Duration(minutes: 7));
     expect(
       reopened.collaboration.backendFor(_folder),
-      WebworkAnnotationBackend.sidecar,
+      TomAnnotationBackend.sidecar,
     );
   });
 
@@ -102,15 +102,15 @@ void main() {
     final keys = keyed();
     final written = settingsWith(keys);
     expect(
-      await written.persistCollaboration(WebworkCollaborationSettings()
-          .withForm(_folder, WebworkCollaborationForm.kdbx)),
+      await written.persistCollaboration(TomCollaborationSettings()
+          .withForm(_folder, TomCollaborationForm.kdbx)),
       isTrue,
     );
 
     final reopened = settingsWith(keys);
     await reopened.hydrate();
     expect(reopened.collaboration.formFor(_folder),
-        WebworkCollaborationForm.kdbx);
+        TomCollaborationForm.kdbx);
   });
 
   test(
@@ -118,8 +118,8 @@ void main() {
       'back [0921]', () async {
     final keys = keyed();
     final written = settingsWith(keys);
-    await written.persistCollaboration(WebworkCollaborationSettings()
-        .withForm(_folder, WebworkCollaborationForm.kdbx));
+    await written.persistCollaboration(TomCollaborationSettings()
+        .withForm(_folder, TomCollaborationForm.kdbx));
     await written.persistCollaboration(
         written.collaboration.withForm(_folder, null));
 
@@ -138,17 +138,17 @@ void main() {
     // one map from the other would drop whichever was written first.
     final keys = keyed();
     final written = settingsWith(keys);
-    await written.persistCollaboration(WebworkCollaborationSettings()
-        .withBackend(_folder, WebworkAnnotationBackend.sidecar));
+    await written.persistCollaboration(TomCollaborationSettings()
+        .withBackend(_folder, TomAnnotationBackend.sidecar));
     await written.persistCollaboration(written.collaboration
-        .withForm(_folder, WebworkCollaborationForm.yaml));
+        .withForm(_folder, TomCollaborationForm.yaml));
 
     final reopened = settingsWith(keys);
     await reopened.hydrate();
     expect(reopened.collaboration.backendFor(_folder),
-        WebworkAnnotationBackend.sidecar);
+        TomAnnotationBackend.sidecar);
     expect(reopened.collaboration.formFor(_folder),
-        WebworkCollaborationForm.yaml);
+        TomCollaborationForm.yaml);
   });
 
   test('with no key there is nowhere to write it, and it says so', () async {
@@ -157,13 +157,13 @@ void main() {
     // refusing it would strand the folder — so the in-memory value moves and
     // the *return* is what the panel turns into "will not survive a restart".
     final settings = settingsWith(TomKdbxKeyProvider());
-    final next = WebworkCollaborationSettings()
-        .withBackend(_folder, WebworkAnnotationBackend.sidecar);
+    final next = TomCollaborationSettings()
+        .withBackend(_folder, TomAnnotationBackend.sidecar);
 
     expect(await settings.persistCollaboration(next), isFalse);
     expect(
       settings.collaboration.backendFor(_folder),
-      WebworkAnnotationBackend.sidecar,
+      TomAnnotationBackend.sidecar,
     );
     expect(File(locator).existsSync(), isFalse);
   });

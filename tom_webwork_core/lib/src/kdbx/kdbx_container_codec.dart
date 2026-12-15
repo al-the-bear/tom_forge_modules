@@ -18,18 +18,17 @@
 /// factory and the §4.2 converter.
 library;
 
+import 'package:tom_annotations/tom_annotations.dart';
 import 'dart:typed_data';
 
 
-import '../collaboration/collaboration_container.dart';
-import '../collaboration/container_codec.dart';
-import '../model/collaboration.dart';
+import '../model/annotation_scope.dart';
 import 'kdbx_collaboration_store.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 
-/// The encrypted form (D11 §2.2) as a [WebworkCollaborationContainerCodec].
+/// The encrypted form (D11 §2.2) as a [TomCollaborationContainerCodec].
 final class WebworkKdbxCollaborationContainerCodec
-    implements WebworkCollaborationContainerCodec {
+    implements TomCollaborationContainerCodec {
   /// The collaboration keys (§2.3, P8) — the separate provider, for the reason
   /// [WebworkKdbxAnnotationStore.keys] is separate.
   final TomKdbxKeyProvider keys;
@@ -61,15 +60,17 @@ final class WebworkKdbxCollaborationContainerCodec
   }) =>
       WebworkKdbxCollaborationContainerCodec(
         keys: keys,
-        locator: WebworkCollaborationForm.kdbx.locatorIn(folder),
+        locator: TomCollaborationForm.kdbx.locatorIn(
+          TomAnnotationScope(folder, names: webworkCollaborationNames),
+        ),
         format: format,
       );
 
   @override
-  WebworkCollaborationForm get form => WebworkCollaborationForm.kdbx;
+  TomCollaborationForm get form => TomCollaborationForm.kdbx;
 
   @override
-  Future<WebworkCollaboration> decode(Uint8List bytes) async =>
+  Future<TomCollaboration> decode(Uint8List bytes) async =>
       WebworkKdbxAnnotationStore.readCollaboration(
         await WebworkKdbxAnnotationStore.openContainer(
           keys: keys,
@@ -81,7 +82,7 @@ final class WebworkKdbxCollaborationContainerCodec
 
   @override
   Future<Uint8List> encode(
-    WebworkCollaboration state, {
+    TomCollaboration state, {
     Uint8List? current,
   }) async {
     final file = current == null

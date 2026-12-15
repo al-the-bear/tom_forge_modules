@@ -53,8 +53,8 @@ WebworkSection todoSection() => WebworkSection(
 
 /// A §6.1 sidecar appointment, anchored on the **todo** section — the case a
 /// naive reporter gets wrong, because it shows up in this calendar's day list.
-Future<WebworkAnnotationStore> annotationStore() async {
-  final collab = WebworkCollaboration();
+Future<TomAnnotationStore> annotationStore() async {
+  final collab = TomCollaboration();
   collab
       .bucketFor(idTodo)
       .appointments
@@ -85,12 +85,12 @@ Future<WebworkAnnotationStore> annotationStore() async {
       );
   final medium = TomMemoryBundleMedium();
   await medium.writeString(
-    WebworkCollaborationFiles.yaml,
-    const WebworkCollaborationCodec().encode(collab),
+    webworkCollaborationNames.yaml,
+    const TomCollaborationCodec().encode(collab),
   );
-  final store = WebworkSidecarAnnotationStore(
+  final store = TomSidecarAnnotationStore(
     medium: medium,
-    scope: WebworkAnnotationScope('memory:c67'),
+    scope: TomAnnotationScope(names: webworkCollaborationNames, 'memory:c67'),
   );
   await store.load();
   return store;

@@ -23,11 +23,11 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 const _folder = '/docs';
 const _locator = '$_folder/handbook.webwork.kdbx';
 
-final class _Store extends WebworkAnnotationStoreBase {
+final class _Store extends TomAnnotationStoreBase {
   _Store(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -41,7 +41,7 @@ final class _Store extends WebworkAnnotationStoreBase {
 
 TomDiagnosticNotice _finding([String message = 'both files are here']) =>
     TomDiagnosticNotice(
-      operation: webworkCollaborationDiscoveryOperation,
+      operation: tomCollaborationDiscoveryOperation,
       fields: const {'folder': _folder, 'using': 'kdbx'},
       message: message,
     );
@@ -58,7 +58,7 @@ void main() {
     test('WONEPRPC14-6: it reaches BOTH destinations, and the record outlives '
         'the display [0918]', () async {
       final controller = WebworkAnnotationController(
-        settings: WebworkCollaborationSettings(),
+        settings: TomCollaborationSettings(),
         diagnostics: sink,
         createStore: (scope, backend, form) => WebworkAnnotationStoreResult(
           _Store(scope),
@@ -68,7 +68,7 @@ void main() {
       await controller.retain(_locator);
 
       expect(controller.notices, hasLength(1));
-      final logged = _of(sink, webworkCollaborationDiscoveryOperation);
+      final logged = _of(sink, tomCollaborationDiscoveryOperation);
       expect(logged, hasLength(1));
       expect(logged.single.level, TomDiagnosticLevel.warn);
       expect(logged.single.fields['folder'], _folder);
@@ -76,7 +76,7 @@ void main() {
       // The asymmetry. Showing it empties the queue and touches nothing else.
       controller.takeNotices();
       expect(controller.notices, isEmpty);
-      expect(_of(sink, webworkCollaborationDiscoveryOperation), hasLength(1),
+      expect(_of(sink, tomCollaborationDiscoveryOperation), hasLength(1),
           reason: 'the record is what a bug report is built from');
       controller.dispose();
     });
@@ -86,7 +86,7 @@ void main() {
       // The null object earning its place: forgetting to bind a sink must lose
       // records and never change what the program does.
       final controller = WebworkAnnotationController(
-        settings: WebworkCollaborationSettings(),
+        settings: TomCollaborationSettings(),
         createStore: (scope, backend, form) => WebworkAnnotationStoreResult(
           _Store(scope),
           warnings: [_finding()],
@@ -100,10 +100,10 @@ void main() {
     test('WONEPRPC14-8: an unopenable folder is logged as an error, with a '
         'locator and no content [0918]', () async {
       final controller = WebworkAnnotationController(
-        settings: WebworkCollaborationSettings(),
+        settings: TomCollaborationSettings(),
         diagnostics: sink,
         createStore: (scope, backend, form) => throw
-            WebworkAnnotationBackendUnavailable(
+            TomAnnotationBackendUnavailable(
           scope: scope,
           requested: backend,
           reason: 'no GitHub token is configured',
@@ -117,12 +117,12 @@ void main() {
       expect(logged.single.level, TomDiagnosticLevel.error);
       expect(logged.single.fields['folder'], _folder);
       expect(logged.single.fields['error'],
-          'WebworkAnnotationBackendUnavailable');
+          'TomAnnotationBackendUnavailable');
       // Structure, not the failure's text (woneprpd166): which backend was
       // asked for, and no `reason`.
       expect(
         logged.single.fields['requested'],
-        isIn(WebworkAnnotationBackend.values.map((b) => b.wire)),
+        isIn(TomAnnotationBackend.values.map((b) => b.wire)),
       );
       expect(logged.single.fields.containsKey('reason'), isFalse);
 
@@ -136,13 +136,13 @@ void main() {
     test('WONEPRPC14-9: a migration logs its target\'s findings without '
         'showing them [0918]', () async {
       final controller = WebworkAnnotationController(
-        settings: WebworkCollaborationSettings(),
+        settings: TomCollaborationSettings(),
         diagnostics: sink,
         createStore: (scope, backend, form) => WebworkAnnotationStoreResult(
           _Store(scope),
           // On the target only: a `github:` folder resolves to the Issues
           // backend by default, so the sidecar is the destination here.
-          warnings: backend == WebworkAnnotationBackend.sidecar
+          warnings: backend == TomAnnotationBackend.sidecar
               ? [_finding('the target folder has something to say')]
               : const [],
         ),
@@ -150,15 +150,15 @@ void main() {
       const document = 'github:acme/docs/handbook.webwork.kdbx';
       await controller.retain(document);
       await controller.beginMigration(
-        scope: WebworkAnnotationScope.forDocument(document),
-        to: WebworkAnnotationBackend.sidecar,
+        scope: webworkAnnotationScopeFor(document),
+        to: TomAnnotationBackend.sidecar,
       );
 
       // Declining to interrupt an operator reading a report is not the same as
       // declining to record — which is only expressible because the two
       // destinations are separate.
       expect(controller.notices, isEmpty);
-      expect(_of(sink, webworkCollaborationDiscoveryOperation), hasLength(1));
+      expect(_of(sink, tomCollaborationDiscoveryOperation), hasLength(1));
       controller.dispose();
     });
   });

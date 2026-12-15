@@ -3,7 +3,7 @@
 /// D11 §3's nine mutators return `Future<void>`. That is correct for a store
 /// and useless for a history: an annotation is not in the document, so
 /// `WebworkMutation` cannot describe one and the document's recorder never sees
-/// it. `WebworkAnnotationEdit` is the missing half, and
+/// it. `TomAnnotationEdit` is the missing half, and
 /// `WebworkUndoStack.recordAnnotation` is where it goes — a **second producer**
 /// into the one manager the document's own history already owns, rather than a
 /// new mutation kind (a D2 §2.3 spec change) or a second stack with an
@@ -48,12 +48,12 @@ WebworkDocument doc() {
   return d;
 }
 
-/// The real [WebworkAnnotationStoreBase] over memory — the same nine
+/// The real [TomAnnotationStoreBase] over memory — the same nine
 /// mutators, the same gates — with a persist counter, because "was this
 /// flushed" is one of the properties under test.
-final class _Store extends WebworkAnnotationStoreBase {
+final class _Store extends TomAnnotationStoreBase {
   @override
-  final WebworkAnnotationScope scope = const WebworkAnnotationScope('/docs');
+  final TomAnnotationScope scope = const TomAnnotationScope(names: webworkCollaborationNames, '/docs');
 
   int persists = 0;
 
@@ -70,8 +70,8 @@ final class _Store extends WebworkAnnotationStoreBase {
 // ignore: library_private_types_in_public_api
 _Store store() => _Store();
 
-WebworkComment comment({String body = 'a remark', DateTime? updated}) =>
-    WebworkComment(
+TomComment comment({String body = 'a remark', DateTime? updated}) =>
+    TomComment(
       id: idComment,
       created: t0,
       updated: updated,
@@ -79,10 +79,10 @@ WebworkComment comment({String body = 'a remark', DateTime? updated}) =>
       body: body,
     );
 
-WebworkAnnotatedTodo todo({String title = 'check this'}) =>
-    WebworkAnnotatedTodo(
+TomAnnotatedTodo todo({String title = 'check this'}) =>
+    TomAnnotatedTodo(
       todo: TomItem(id: idTodo, headline: title),
-      envelope: WebworkAnnotationEnvelope(created: t0, author: 'alexis'),
+      envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
     );
 
 void main() {
@@ -91,7 +91,7 @@ void main() {
       'WONEPRPC61-19: an add reverses to a removal, and back again [0921]',
       () async {
         final s = store();
-        final added = await WebworkCommentEdit.add(s, idText, comment());
+        final added = await TomCommentEdit.add(s, idText, comment());
         expect(s.annotationsFor(idText).comments, hasLength(1));
 
         final back = await added.undo();
@@ -111,7 +111,7 @@ void main() {
         'envelope together [0921]', () async {
       final s = store();
       await s.addTodo(idText, todo());
-      final edited = await WebworkTodoAnnotationEdit.update(
+      final edited = await TomTodoAnnotationEdit.update(
         s,
         idText,
         todo(title: 'done differently'),
@@ -136,9 +136,9 @@ void main() {
         await s.addComment(idText, comment());
         final before = s.persists;
 
-        expect(await WebworkCommentEdit.update(s, idText, comment()), isNull);
+        expect(await TomCommentEdit.update(s, idText, comment()), isNull);
         expect(
-          await WebworkTodoAnnotationEdit.update(s, idText, todo()),
+          await TomTodoAnnotationEdit.update(s, idText, todo()),
           isNull,
           reason:
               'and an annotation that is not even there is not a write '
@@ -157,7 +157,7 @@ void main() {
       // the stored one in exactly the field the stamp moved, and every
       // re-submitted body would read as a change.
       expect(
-        await WebworkCommentEdit.update(
+        await TomCommentEdit.update(
           s,
           idText,
           comment(),
@@ -166,7 +166,7 @@ void main() {
         ),
         isNull,
       );
-      final real = await WebworkCommentEdit.update(
+      final real = await TomCommentEdit.update(
         s,
         idText,
         comment(body: 'changed'),
@@ -187,10 +187,10 @@ void main() {
         final s = store();
         await s.addComment(idText, comment());
         expect(
-          await WebworkCommentEdit.remove(s, idText, idComment),
+          await TomCommentEdit.remove(s, idText, idComment),
           isNotNull,
         );
-        expect(await WebworkCommentEdit.remove(s, idText, idComment), isNull);
+        expect(await TomCommentEdit.remove(s, idText, idComment), isNull);
       },
     );
   });
@@ -207,7 +207,7 @@ void main() {
 
       await s.addComment(idText, comment());
       stack.recordAnnotation(
-        (await WebworkCommentEdit.update(
+        (await TomCommentEdit.update(
           s,
           idText,
           comment().copyWith(resolved: true),
@@ -232,7 +232,7 @@ void main() {
 
       document.updateHeadline(idText, 'Chapter One');
       stack.recordAnnotation(
-        await WebworkCommentEdit.add(s, idText, comment()),
+        await TomCommentEdit.add(s, idText, comment()),
       );
 
       expect(stack.undoCount, 2);
@@ -257,7 +257,7 @@ void main() {
       final stack = WebworkUndoStack(doc());
       final s = store();
       stack.recordAnnotation(
-        await WebworkCommentEdit.add(s, idText, comment()),
+        await TomCommentEdit.add(s, idText, comment()),
       );
       await s.flush();
       final after = s.persists;

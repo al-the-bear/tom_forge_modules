@@ -1,8 +1,8 @@
+import 'package:tom_annotations/tom_annotations.dart';
 import 'dart:async';
 
 import 'package:tom_forge_core/tom_forge_undo.dart';
 
-import '../collaboration/annotation_edit.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'document.dart';
 import 'mutation.dart';
@@ -248,7 +248,7 @@ class WebworkUndoStack implements WebworkMutationRecorder {
   /// but the *gesture* happened in one document's pane, so that is where its
   /// reversal belongs.
   @override
-  void recordAnnotation(WebworkAnnotationEdit edit) {
+  void recordAnnotation(TomAnnotationEdit edit) {
     final reversible = _ReversibleAnnotation(edit, onFailure);
     _push(
       UndoEntry(
@@ -397,11 +397,11 @@ class _Reversible {
 /// [_Reversible] for an annotation: the same cell, and the same one call for
 /// both directions.
 ///
-/// Simpler than the document's, because a [WebworkAnnotationEdit] already
+/// Simpler than the document's, because a [TomAnnotationEdit] already
 /// carries both sides — there is nothing to re-derive, so `flip` is the swap
 /// the edit itself performs.
 class _ReversibleAnnotation {
-  WebworkAnnotationEdit _current;
+  TomAnnotationEdit _current;
   final void Function(TomDiagnosticNotice) _onDeliveryFailure;
 
   _ReversibleAnnotation(this._current, this._onDeliveryFailure);
@@ -418,7 +418,7 @@ class _ReversibleAnnotation {
       throw WebworkReversalRefused(
         webworkAnnotationReversalNotice(
           scope: _current.store.scope.folder,
-          sectionId: _current.sectionId,
+          sectionId: _current.anchor,
           label: _current.label,
           error: error,
         ),
@@ -433,7 +433,7 @@ class _ReversibleAnnotation {
       _onDeliveryFailure(
         webworkAnnotationDeliveryNotice(
           scope: _current.store.scope.folder,
-          sectionId: _current.sectionId,
+          sectionId: _current.anchor,
           label: _current.label,
           error: error,
         ),

@@ -21,18 +21,18 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const _folder = '/docs';
-const _scope = WebworkAnnotationScope(_folder);
+const _scope = TomAnnotationScope(names: webworkCollaborationNames, _folder);
 const _locator = '$_folder/handbook.webwork.kdbx';
 
-final class _Store extends WebworkAnnotationStoreBase {
+final class _Store extends TomAnnotationStoreBase {
   _Store(this.scope, this.form);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   /// Which container this store stands for, so a test can tell the store built
   /// before a conversion from the one built after it.
-  final WebworkCollaborationForm form;
+  final TomCollaborationForm form;
 
   int flushes = 0;
   int disposals = 0;
@@ -65,25 +65,25 @@ final class _Store extends WebworkAnnotationStoreBase {
 /// A folder whose container form the test controls, and which records every
 /// conversion asked of it.
 class _Folder {
-  _Folder({this.form = WebworkCollaborationForm.yaml, this.bothPresent = false});
+  _Folder({this.form = TomCollaborationForm.yaml, this.bothPresent = false});
 
-  WebworkCollaborationForm form;
+  TomCollaborationForm form;
   bool bothPresent;
   Object? convertError;
 
-  final List<WebworkCollaborationForm> requested = [];
+  final List<TomCollaborationForm> requested = [];
   final List<_Store> built = [];
 
   WebworkAnnotationStoreResult store(
-    WebworkAnnotationScope scope,
-    WebworkAnnotationBackend backend,
-    WebworkCollaborationForm? configured,
+    TomAnnotationScope scope,
+    TomAnnotationBackend backend,
+    TomCollaborationForm? configured,
   ) {
-    if (backend == WebworkAnnotationBackend.githubIssues) {
+    if (backend == TomAnnotationBackend.githubIssues) {
       // The Issues backend keeps no collaboration file, so it carries no
       // container — which is what makes the conversion action absent for it
       // rather than merely disabled.
-      final store = _Store(scope, WebworkCollaborationForm.yaml);
+      final store = _Store(scope, TomCollaborationForm.yaml);
       built.add(store);
       return WebworkAnnotationStoreResult(store);
     }
@@ -91,21 +91,21 @@ class _Folder {
     built.add(store);
     return WebworkAnnotationStoreResult(
       store,
-      container: WebworkCollaborationChoice(
+      container: TomCollaborationChoice(
         form: form,
-        discovery: WebworkCollaborationDiscovery(
+        discovery: TomCollaborationDiscovery(
           scope: scope,
           present: bothPresent
-              ? WebworkCollaborationForm.values.toSet()
+              ? TomCollaborationForm.values.toSet()
               : {form},
         ),
       ),
     );
   }
 
-  Future<WebworkCollaborationForm> convert(
-    WebworkAnnotationScope scope,
-    WebworkCollaborationForm target,
+  Future<TomCollaborationForm> convert(
+    TomAnnotationScope scope,
+    TomCollaborationForm target,
   ) async {
     requested.add(target);
     final failure = convertError;
@@ -121,7 +121,7 @@ WebworkAnnotationController _controller(
   TomDiagnostics? diagnostics,
 }) =>
     WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       diagnostics: diagnostics ?? const TomNullDiagnostics(),
       createStore: folder.store,
       convertContainer: withConverter ? folder.convert : null,
@@ -139,12 +139,12 @@ void main() {
 
       final change = await controller.convertCollaborationForm(
         scope: _scope,
-        target: WebworkCollaborationForm.kdbx,
+        target: TomCollaborationForm.kdbx,
       );
 
-      expect(change.from, WebworkCollaborationForm.yaml);
-      expect(change.to, WebworkCollaborationForm.kdbx);
-      expect(folder.requested, [WebworkCollaborationForm.kdbx]);
+      expect(change.from, TomCollaborationForm.yaml);
+      expect(change.to, TomCollaborationForm.kdbx);
+      expect(folder.requested, [TomCollaborationForm.kdbx]);
 
       // Before: anything only in memory would have been dropped by a converter
       // that reads the file.
@@ -154,8 +154,8 @@ void main() {
       // After: a live store in the new form, and the two documents that were
       // holding the folder still are.
       expect(controller.collaborationFormOf(_scope),
-          WebworkCollaborationForm.kdbx);
-      expect(folder.built.last.form, WebworkCollaborationForm.kdbx);
+          TomCollaborationForm.kdbx);
+      expect(folder.built.last.form, TomCollaborationForm.kdbx);
       await controller.release(_locator);
       expect(controller.storeFor('$_folder/second.webwork.zip'), isNotNull,
           reason: 'a conversion must not silently drop a holder');
@@ -169,7 +169,7 @@ void main() {
       await controller.retain(_locator);
       await controller.convertCollaborationForm(
         scope: _scope,
-        target: WebworkCollaborationForm.kdbx,
+        target: TomCollaborationForm.kdbx,
       );
 
       final logged = sink.events
@@ -195,13 +195,13 @@ void main() {
       await expectLater(
         controller.convertCollaborationForm(
           scope: _scope,
-          target: WebworkCollaborationForm.kdbx,
+          target: TomCollaborationForm.kdbx,
         ),
         throwsA(isA<StateError>().having(
           (e) => e.message,
           'message',
-          allOf(contains(WebworkCollaborationFiles.kdbx),
-              contains(WebworkCollaborationFiles.yaml)),
+          allOf(contains(webworkCollaborationNames.kdbx),
+              contains(webworkCollaborationNames.yaml)),
         )),
       );
       // The point of refusing *here* as well as in the converter: nothing was
@@ -221,7 +221,7 @@ void main() {
       await expectLater(
         controller.convertCollaborationForm(
           scope: _scope,
-          target: WebworkCollaborationForm.kdbx,
+          target: TomCollaborationForm.kdbx,
         ),
         throwsA(isA<StateError>()),
       );
@@ -231,7 +231,7 @@ void main() {
       // form on screen is what is actually on disk.
       expect(controller.storeFor(_locator), isNotNull);
       expect(controller.collaborationFormOf(_scope),
-          WebworkCollaborationForm.yaml);
+          TomCollaborationForm.yaml);
       expect(folder.built, hasLength(2), reason: 'torn down, then rebuilt');
       controller.dispose();
     });
@@ -247,7 +247,7 @@ void main() {
       await expectLater(
         controller.convertCollaborationForm(
           scope: _scope,
-          target: WebworkCollaborationForm.kdbx,
+          target: TomCollaborationForm.kdbx,
         ),
         throwsA(isA<StateError>()),
       );
@@ -267,7 +267,7 @@ void main() {
       await expectLater(
         controller.convertCollaborationForm(
           scope: _scope,
-          target: WebworkCollaborationForm.kdbx,
+          target: TomCollaborationForm.kdbx,
         ),
         throwsA(isA<StateError>()),
       );
@@ -280,13 +280,13 @@ void main() {
       final controller = _controller(folder);
       const document = 'github:acme/docs/handbook.webwork.kdbx';
       await controller.retain(document);
-      final scope = WebworkAnnotationScope.forDocument(document);
+      final scope = webworkAnnotationScopeFor(document);
 
       expect(controller.collaborationFormOf(scope), isNull);
       await expectLater(
         controller.convertCollaborationForm(
           scope: scope,
-          target: WebworkCollaborationForm.kdbx,
+          target: TomCollaborationForm.kdbx,
         ),
         throwsA(isA<StateError>()),
       );
@@ -295,14 +295,14 @@ void main() {
 
     test('WONEPRPC14-18: converting to the form it already has is refused '
         '[0918]', () async {
-      final folder = _Folder(form: WebworkCollaborationForm.kdbx);
+      final folder = _Folder(form: TomCollaborationForm.kdbx);
       final controller = _controller(folder);
       await controller.retain(_locator);
 
       await expectLater(
         controller.convertCollaborationForm(
           scope: _scope,
-          target: WebworkCollaborationForm.kdbx,
+          target: TomCollaborationForm.kdbx,
         ),
         throwsA(isA<ArgumentError>()),
       );
@@ -316,7 +316,7 @@ void main() {
       await expectLater(
         controller.convertCollaborationForm(
           scope: _scope,
-          target: WebworkCollaborationForm.kdbx,
+          target: TomCollaborationForm.kdbx,
         ),
         throwsA(isA<StateError>()),
       );

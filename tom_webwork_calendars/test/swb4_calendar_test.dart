@@ -107,8 +107,8 @@ WebworkSection textSection() => WebworkSection(
       content: {'format': 'appflowy-doc/1', 'blocks': []},
     );
 
-WebworkCollaboration collaboration() {
-  final collab = WebworkCollaboration();
+TomCollaboration collaboration() {
+  final collab = TomCollaboration();
   collab.bucketFor(idTodo).appointments.add(CalendarAppointment(
         id: 'c1',
         title: 'Launch review meeting',
@@ -119,21 +119,21 @@ WebworkCollaboration collaboration() {
 }
 
 /// The §6.1 sidecar as the calendar actually receives it: a loaded
-/// [WebworkAnnotationStore], not a bare [WebworkCollaboration].
+/// [TomAnnotationStore], not a bare [TomCollaboration].
 ///
 /// The index takes the D11 §3 interface so that a GitHub-Issues-backed folder
 /// aggregates exactly like a sidecar one and the calendar never learns which is
 /// in play; this fixture goes through the real sidecar store for the same
 /// reason, rather than through a stand-in that would only prove the shape.
-Future<WebworkAnnotationStore> annotationStore() async {
+Future<TomAnnotationStore> annotationStore() async {
   final medium = TomMemoryBundleMedium();
   await medium.writeString(
-    WebworkCollaborationFiles.yaml,
-    const WebworkCollaborationCodec().encode(collaboration()),
+    webworkCollaborationNames.yaml,
+    const TomCollaborationCodec().encode(collaboration()),
   );
-  final store = WebworkSidecarAnnotationStore(
+  final store = TomSidecarAnnotationStore(
     medium: medium,
-    scope: WebworkAnnotationScope('memory:swb4'),
+    scope: TomAnnotationScope(names: webworkCollaborationNames, 'memory:swb4'),
   );
   await store.load();
   return store;
@@ -147,7 +147,7 @@ WebworkSection? resolve(WebworkRef ref) => switch (ref.sectionId) {
     };
 
 Widget host(WebworkSection section,
-    {WebworkAnnotationStore? annotations,
+    {TomAnnotationStore? annotations,
     void Function(WebworkSection, TomIndexEntry<CalendarAppointment>)? onOpenSection,
     DateTime? focusedDay}) {
   return MaterialApp(
@@ -175,7 +175,7 @@ final c1Start = at(2026, 7, 22, 14);
 
 void main() {
   const calendarCodec = WebworkCalendarCodec();
-  const collabCodec = WebworkCollaborationCodec();
+  const collabCodec = TomCollaborationCodec();
   const icalCodec = WebworkICalendarCodec();
 
   group('CAL-1 appointment model + §5.3 body', () {
@@ -212,8 +212,8 @@ void main() {
       final collab = collaboration();
       final encoded = collabCodec.encode(collab);
       final decoded = collabCodec.decode(encoded);
-      expect(decoded.sections[idTodo]?.appointments,
-          collab.sections[idTodo]?.appointments);
+      expect(decoded.buckets[idTodo]?.appointments,
+          collab.buckets[idTodo]?.appointments);
       expect(collabCodec.encode(decoded), encoded);
     });
 

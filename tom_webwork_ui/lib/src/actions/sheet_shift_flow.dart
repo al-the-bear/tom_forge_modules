@@ -46,7 +46,7 @@ Future<void> runWebworkSheetShift(
 ///
 /// For [runWebworkScriptSection], which runs the script inside that group so
 /// the run's own entry and these writes are one.
-Future<List<WebworkAnnotationEdit>> followWebworkSheetShifts(
+Future<List<TomAnnotationEdit>> followWebworkSheetShifts(
   WebworkAppState app,
   String locator,
   WebworkUndoStack history,
@@ -60,11 +60,11 @@ Future<void> deliverWebworkSheetShiftAnnotations(
   WebworkAppState app,
   String locator,
   WebworkUndoStack history,
-  List<WebworkAnnotationEdit> edits,
+  List<TomAnnotationEdit> edits,
   String label,
 ) => _deliver(app, locator, history, edits, label);
 
-Future<List<WebworkAnnotationEdit>> _follow(
+Future<List<TomAnnotationEdit>> _follow(
   WebworkAppState app,
   String locator,
   WebworkUndoStack history,
@@ -77,7 +77,7 @@ Future<List<WebworkAnnotationEdit>> _follow(
   ];
   final store = app.annotationsFor(locator);
   final author = app.annotations?.author;
-  final edits = <WebworkAnnotationEdit>[];
+  final edits = <TomAnnotationEdit>[];
   for (final record in records) {
     for (final (document, inverse) in webworkRewriteForeignSheetReferences(
       record.sectionId,
@@ -104,7 +104,7 @@ Future<void> _deliver(
   WebworkAppState app,
   String locator,
   WebworkUndoStack history,
-  List<WebworkAnnotationEdit> edits,
+  List<TomAnnotationEdit> edits,
   String label,
 ) async {
   if (edits.isEmpty) return;
@@ -115,7 +115,7 @@ Future<void> _deliver(
     history.onFailure(
       webworkAnnotationDeliveryNotice(
         scope: store.scope.folder,
-        sectionId: edits.first.sectionId,
+        sectionId: edits.first.anchor,
         label: label,
         error: error,
       ),

@@ -1,6 +1,6 @@
 /// woneprpc65 — the folder's collaboration container joins the D28 §9 loop.
 ///
-/// `WebworkCollaborationSyncUnit` has existed and been unit-tested since
+/// `TomCollaborationSyncUnit` has existed and been unit-tested since
 /// `woneprp13`, and **no production code constructed one**. D28 §9's whole
 /// point is that a document and a folder's sidecar are driven by *one* loop as
 /// independent units; without the unit the sidecar was the single part of the
@@ -47,7 +47,7 @@ const idC1 = 'c6500000-0000-4000-8000-0000000000c1';
 
 final t0 = DateTime.utc(2026, 9, 21, 9);
 
-WebworkComment comment(String id, String body) => WebworkComment(
+TomComment comment(String id, String body) => TomComment(
       id: id,
       created: t0,
       author: 'woneprpc65',
@@ -83,12 +83,12 @@ void main() {
       await a.annotations.retain(issueLocator);
       expect(
         a.sync.isTracked(
-            WebworkCollaborationForm.yaml.locatorIn(issueFolder)),
+            TomCollaborationForm.yaml.locatorIn(TomAnnotationScope(issueFolder, names: webworkCollaborationNames))),
         isFalse,
       );
       expect(
         a.sync.isTracked(
-            WebworkCollaborationForm.kdbx.locatorIn(issueFolder)),
+            TomCollaborationForm.kdbx.locatorIn(TomAnnotationScope(issueFolder, names: webworkCollaborationNames))),
         isFalse,
       );
     });
@@ -160,7 +160,7 @@ void main() {
       await a.annotations.retain(locator);
       final store = a.storeFor(folder);
       expect(
-        () => WebworkCollaborationSyncUnit(
+        () => TomCollaborationSyncUnit(
           annotations: store,
           storage: a.storage,
           folder: folder,

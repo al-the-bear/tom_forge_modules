@@ -180,7 +180,7 @@ class CountingHttpClient extends http.BaseClient {
   /// A view of this client whose `close()` does nothing.
   ///
   /// The instrument is owned by the suite, but a `GitHubApiClient` closes the
-  /// HTTP client it was handed — and `WebworkGitHubIssueAnnotationStore.dispose`
+  /// HTTP client it was handed — and `TomGitHubIssueAnnotationStore.dispose`
   /// closes its API client in turn. So a suite that measures several stores
   /// must lend the counter rather than give it away: without this, disposing
   /// the first store under test tears the instrument out from under every

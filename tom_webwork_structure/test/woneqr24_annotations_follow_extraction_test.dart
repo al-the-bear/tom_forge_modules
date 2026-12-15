@@ -28,11 +28,11 @@ const idNew = '24400000-0000-4000-8000-000000000003';
 final t0 = DateTime.utc(2026, 10, 4, 9);
 final later = DateTime.utc(2026, 10, 4, 10);
 
-final class MemoryStore extends WebworkAnnotationStoreBase {
-  MemoryStore() : scope = const WebworkAnnotationScope('/folder');
+final class MemoryStore extends TomAnnotationStoreBase {
+  MemoryStore() : scope = const TomAnnotationScope(names: webworkCollaborationNames, '/folder');
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   /// Section ids whose bucket refuses a new comment.
   final Set<String> refuseAddTo = {};
@@ -50,7 +50,7 @@ final class MemoryStore extends WebworkAnnotationStoreBase {
   Future<void> retireSource() async {}
 
   @override
-  Future<void> addComment(String sectionId, WebworkComment c) {
+  Future<void> addComment(String sectionId, TomComment c) {
     if (refuseAddTo.contains(sectionId)) {
       throw StateError('the backend refused the write');
     }
@@ -116,8 +116,8 @@ WebworkSection sheetHost() => WebworkSection(
   },
 );
 
-WebworkComment comment(String id, String? blockId, {String? replyTo}) =>
-    WebworkComment(
+TomComment comment(String id, String? blockId, {String? replyTo}) =>
+    TomComment(
       id: id,
       created: t0,
       author: 'ada',
@@ -126,10 +126,10 @@ WebworkComment comment(String id, String? blockId, {String? replyTo}) =>
       replyTo: replyTo,
     );
 
-WebworkAnnotatedTodo anchoredTodo(String id, String? blockId) =>
-    WebworkAnnotatedTodo(
+TomAnnotatedTodo anchoredTodo(String id, String? blockId) =>
+    TomAnnotatedTodo(
       todo: TomItem(id: id, headline: 'Check $id'),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         created: t0,
         author: 'ada',
         blockId: blockId,

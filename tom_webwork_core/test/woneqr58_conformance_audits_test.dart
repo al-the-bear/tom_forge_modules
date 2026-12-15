@@ -59,24 +59,28 @@ void main() {
       expect(auditAnnotationAuthoringPath(webworkRoot), isEmpty);
     });
 
-    test('WONEQR58-2a2: a mutator called outside the exemptions fires; the '
-        'exempt files and a comment do not', () {
+    test('WONEQR58-2a2: a mutator called in a Webwork package fires, '
+        'whatever the file is called; a comment does not', () {
       final root = fixture({
         'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
         ...filler('tom_webwork_ui', 20),
         'tom_webwork_ui/lib/src/board_drop.dart':
             'void drop(store) { store.addComment(1); }\n',
-        // The authoring path itself, and a comment that names a mutator.
+        // A file named like the module's authoring path is no exemption:
+        // that path is the annotation module's.
         'tom_webwork_ui/lib/src/annotation_edit.dart':
             'void edit(store) { store.updateTodo(1); }\n',
         'tom_webwork_ui/lib/src/notes.dart':
             '// never call store.removeTodo( directly\nint x = 1;\n',
       });
       final violations = auditAnnotationAuthoringPath(root);
-      expect(violations, hasLength(1));
-      expect(violations.single.seam, 'S8-A');
-      expect(violations.single.message, contains('board_drop.dart'));
-      expect(violations.single.message, contains('addComment'));
+      expect(violations, hasLength(2));
+      expect({for (final v in violations) v.seam}, {'S8-A'});
+      final messages = violations.map((v) => v.message).join('\n');
+      expect(messages, contains('board_drop.dart'));
+      expect(messages, contains('addComment'));
+      expect(messages, contains('annotation_edit.dart'));
+      expect(messages, isNot(contains('notes.dart')));
     });
 
     test('WONEQR58-2a3: a tree too small to prove anything says so', () {
@@ -97,7 +101,7 @@ void main() {
     });
 
     const protectedStore = '''
-class FolderStore extends WebworkAnnotationStoreBase {
+class FolderStore extends TomAnnotationStoreBase {
   @override
   @protected
   Future<void> loadAll() async {}
@@ -119,7 +123,7 @@ class FolderStore extends WebworkAnnotationStoreBase {
         'tom_webwork_core/lib/src/stores.dart':
             '''
 $protectedStore
-class IssueStore extends WebworkAnnotationStoreBase {
+class IssueStore extends TomAnnotationStoreBase {
   @override
   Future<void> loadAll() async {}
 }

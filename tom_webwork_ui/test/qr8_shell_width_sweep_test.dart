@@ -421,10 +421,10 @@ WebworkAppState buildState({
 /// only ever laid out in that state.
 WebworkAnnotationController pinnedAnnotations() {
   final controller = WebworkAnnotationController(
-    settings: WebworkCollaborationSettings(
+    settings: TomCollaborationSettings(
       forms: {
-        longLocator: WebworkCollaborationForm.kdbx,
-        otherLocator: WebworkCollaborationForm.yaml,
+        longLocator: TomCollaborationForm.kdbx,
+        otherLocator: TomCollaborationForm.yaml,
       },
     ),
     createStore: (scope, backend, form) => throw UnimplementedError(),
@@ -668,8 +668,8 @@ WebworkDocument taskDocument() {
 /// An annotation controller whose folder holds a comment on every section of
 /// [tallDocument], and thirty on the first.
 Future<WebworkAnnotationController> annotatedFolder(String locator) async {
-  final scope = WebworkAnnotationScope.forDocument(locator);
-  final store = WebworkSidecarAnnotationStore(
+  final scope = webworkAnnotationScopeFor(locator);
+  final store = TomSidecarAnnotationStore(
     scope: scope,
     medium: TomMemoryBundleMedium(),
   );
@@ -678,7 +678,7 @@ Future<WebworkAnnotationController> annotatedFolder(String locator) async {
   for (var n = 0; n < tallCount; n++) {
     await store.addComment(
       tallId(n),
-      WebworkComment(
+      TomComment(
         id: 'remark-$n',
         created: at,
         author: 'a-reviewer-with-a-long-account-name',
@@ -691,7 +691,7 @@ Future<WebworkAnnotationController> annotatedFolder(String locator) async {
   for (var n = 0; n < 30; n++) {
     await store.addComment(
       tallId(0),
-      WebworkComment(
+      TomComment(
         id: 'thread-$n',
         created: at.add(Duration(minutes: n + 1)),
         author: 'a-reviewer-with-a-long-account-name',
@@ -702,7 +702,7 @@ Future<WebworkAnnotationController> annotatedFolder(String locator) async {
     );
   }
   final controller = WebworkAnnotationController(
-    settings: WebworkCollaborationSettings(),
+    settings: TomCollaborationSettings(),
     identity: TomIdentity(authorId: 'sweep', displayName: 'Sweep'),
     createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
   );
@@ -1603,7 +1603,7 @@ void main() {
         (context, app) => showWebworkBackendMigration(
           context,
           app.annotations!,
-          WebworkAnnotationScope.forDocument(longLocator),
+          webworkAnnotationScopeFor(longLocator),
           heldSections: () => {for (var n = 0; n < tallCount; n++) tallId(n)},
         ),
         state: () => buildState(annotations: pinnedAnnotations()),

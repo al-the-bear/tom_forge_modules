@@ -211,7 +211,7 @@ class WebworkForgeHosting {
 
   /// The D3 §1.2 `collaboration` write, for a state that carries an
   /// annotation controller — pass it as `persistSettings`.
-  Future<bool> persistCollaboration(WebworkCollaborationSettings value) async =>
+  Future<bool> persistCollaboration(TomCollaborationSettings value) async =>
       await settings()?.persistCollaboration(value) ?? false;
 
   /// The D3 §1.2 `identity` write, for a state that carries an annotation
@@ -1045,7 +1045,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
           await _settings?.persistSync(value) ?? false,
     );
     final annotations = WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       diagnostics: diagnostics,
       createStore: _annotationStores(
         WebworkForgeCollaboration(

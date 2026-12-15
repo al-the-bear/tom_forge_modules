@@ -45,7 +45,7 @@ typedef WebworkAnnotationIndicatorText = ({
 /// about when it would work.
 WebworkAnnotationIndicatorText webworkAnnotationIndicatorText({
   required int count,
-  required WebworkAnnotationPause? pause,
+  required TomAnnotationPause? pause,
 }) {
   if (pause == null) {
     return (

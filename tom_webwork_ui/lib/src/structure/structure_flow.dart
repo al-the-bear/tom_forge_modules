@@ -306,7 +306,7 @@ Future<T> _withAnnotations<T>(
   String label,
   T Function() operation,
   Future<WebworkAnnotationFollow> Function(
-    WebworkAnnotationStore store,
+    TomAnnotationStore store,
     String author,
     T result,
   )
@@ -353,7 +353,7 @@ Future<T> _withAnnotations<T>(
       report(
         webworkAnnotationDeliveryNotice(
           scope: store.scope.folder,
-          sectionId: followed.edits.first.sectionId,
+          sectionId: followed.edits.first.anchor,
           label: label,
           error: error,
         ),

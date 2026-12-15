@@ -242,7 +242,7 @@ more than one document at once:
   itself no longer holds, by identity, so the queue never lists a conflict the
   document has settled.
 - **Collaboration stores (D11)** — `WebworkAnnotationController` holds one
-  `WebworkAnnotationStore` per **folder**, refcounted by the documents that need
+  `TomAnnotationStore` per **folder**, refcounted by the documents that need
   it, because §1.1 scopes a collaboration file to a folder while the shell opens
   *documents*. Two documents in one repository therefore share one store, one
   issue cache and one merge state; the last close in a folder disposes exactly

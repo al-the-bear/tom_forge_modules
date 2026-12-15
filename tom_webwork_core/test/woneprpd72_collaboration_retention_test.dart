@@ -18,11 +18,11 @@ import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'support/annotation_ids.dart';
 
 const idIntro = 'd7200000-0000-4a5b-8c6d-000000000002';
-const historyPrefix = '${WebworkCollaborationFiles.historyDir}/';
+const historyPrefix = '${TomCollaborationNames.historyDir}/';
 
 final t0 = DateTime.utc(2026, 9, 30, 9);
 
-WebworkComment comment(int n) => WebworkComment(
+TomComment comment(int n) => TomComment(
       id: cid('c$n'),
       created: t0,
       author: 'alexis',
@@ -35,10 +35,10 @@ void main() {
     late int tick;
 
     /// One session: a store loaded over the folder as it stands.
-    Future<WebworkSidecarAnnotationStore> session({int? depth}) async {
-      final store = WebworkSidecarAnnotationStore(
+    Future<TomSidecarAnnotationStore> session({int? depth}) async {
+      final store = TomSidecarAnnotationStore(
         medium: medium,
-        scope: const WebworkAnnotationScope('mem:/library'),
+        scope: const TomAnnotationScope(names: webworkCollaborationNames, 'mem:/library'),
         clock: () => t0.add(Duration(minutes: tick++)),
         historyDepth: depth ?? tomHistoryDepth,
       );
@@ -63,7 +63,7 @@ void main() {
       await first.addComment(idIntro, comment(0));
       await first.flush();
       await first.dispose();
-      final found = await medium.readString(WebworkCollaborationFiles.yaml);
+      final found = await medium.readString(webworkCollaborationNames.yaml);
       expect(await history(), isEmpty,
           reason: 'a file that did not exist replaces nothing');
 
@@ -97,7 +97,7 @@ void main() {
       await theirs.addComment(idIntro, comment(2));
       await theirs.flush();
       await theirs.dispose();
-      final foreign = await medium.readString(WebworkCollaborationFiles.yaml);
+      final foreign = await medium.readString(webworkCollaborationNames.yaml);
       final before = (await history()).toSet();
 
       await mine.addComment(idIntro, comment(3));
@@ -108,10 +108,10 @@ void main() {
       expect(added, hasLength(1));
       expect(await medium.readString(added.single), foreign);
       // And nothing was lost to the merge.
-      final merged = const WebworkCollaborationCodec()
-          .decode(await medium.readString(WebworkCollaborationFiles.yaml));
+      final merged = const TomCollaborationCodec()
+          .decode(await medium.readString(webworkCollaborationNames.yaml));
       expect(
-        merged.sections[idIntro]!.comments.map((c) => c.id),
+        merged.buckets[idIntro]!.comments.map((c) => c.id),
         containsAll([for (final n in [0, 1, 2, 3]) cid('c$n')]),
       );
     });
@@ -132,12 +132,12 @@ void main() {
 
       // The newest: the last snapshot is the file as the last session found
       // it, which holds every comment but the last.
-      final newest = const WebworkCollaborationCodec()
+      final newest = const TomCollaborationCodec()
           .decode(await medium.readString(kept.last));
-      expect(newest.sections[idIntro]!.comments, hasLength(25));
-      final oldest = const WebworkCollaborationCodec()
+      expect(newest.buckets[idIntro]!.comments, hasLength(25));
+      final oldest = const TomCollaborationCodec()
           .decode(await medium.readString(kept.first));
-      expect(oldest.sections[idIntro]!.comments, hasLength(6));
+      expect(oldest.buckets[idIntro]!.comments, hasLength(6));
     });
 
     test(
@@ -147,14 +147,14 @@ void main() {
       await store.addComment(idIntro, comment(0));
       await store.flush();
       final retiredContent =
-          await medium.readString(WebworkCollaborationFiles.yaml);
+          await medium.readString(webworkCollaborationNames.yaml);
       // ignore: invalid_use_of_protected_member
       await store.retireSource();
       await store.dispose();
 
       final retired = (await history()).single;
       expect(retired, endsWith('.retired.webwork.yaml'));
-      expect(await medium.exists(WebworkCollaborationFiles.yaml), isFalse);
+      expect(await medium.exists(webworkCollaborationNames.yaml), isFalse);
 
       // The folder comes back to the sidecar and is used for a long time. A
       // snapshot of the other container form sits there too.
@@ -201,14 +201,14 @@ void main() {
     WebworkKdbxAnnotationStore store({DateTime Function()? clock}) =>
         WebworkKdbxAnnotationStore(
           storage: storage,
-          scope: WebworkAnnotationScope(folder),
+          scope: TomAnnotationScope(names: webworkCollaborationNames, folder),
           keys: keys,
           format: format,
           clock: clock,
         );
 
     Future<KdbxFile> container() async {
-      final locator = '$folder/${WebworkCollaborationFiles.kdbx}';
+      final locator = '$folder/${webworkCollaborationNames.kdbx}';
       return WebworkKdbxAnnotationStore.openContainer(
         keys: keys,
         format: format,
@@ -244,7 +244,7 @@ void main() {
           .singleWhere(WebworkKdbxAnnotationStore.isBucketEntry);
       expect(entry.history, hasLength(tomHistoryDepth));
 
-      int comments(KdbxEntry version) => const WebworkCollaborationCodec()
+      int comments(KdbxEntry version) => const TomCollaborationCodec()
           .decodeBucket(version
               .getString(WebworkKdbxAnnotationStore.keyContent)!
               .getText()!)
@@ -261,11 +261,11 @@ void main() {
       final file = WebworkKdbxAnnotationStore.createContainer(
         keys: keys,
         format: format,
-        locator: '$folder/${WebworkCollaborationFiles.kdbx}',
+        locator: '$folder/${webworkCollaborationNames.kdbx}',
       );
-      final state = WebworkCollaboration();
+      final state = TomCollaboration();
       for (var n = 0; n < 8; n++) {
-        (state.sections[idIntro] ??= WebworkSectionAnnotations())
+        (state.buckets[idIntro] ??= TomAnchorAnnotations())
             .comments
             .add(comment(n));
         WebworkKdbxAnnotationStore.writeCollaboration(file, state,
@@ -278,7 +278,7 @@ void main() {
 
       // The bucket goes, and the next write bounds what it left.
       WebworkKdbxAnnotationStore.writeCollaboration(
-          file, WebworkCollaboration(),
+          file, TomCollaboration(),
           historyDepth: 3);
       final recycled = file.body.rootGroup
           .getAllEntries()
@@ -296,14 +296,14 @@ void main() {
       await writer.addComment(idIntro, comment(0));
       await writer.flush();
       final bytes = await storage
-          .readBytes('$folder/${WebworkCollaborationFiles.kdbx}');
+          .readBytes('$folder/${webworkCollaborationNames.kdbx}');
       // ignore: invalid_use_of_protected_member
       await writer.retireSource();
       await writer.dispose();
 
       final stamp = tomHistoryStamp(t0);
       final snapshot = File(
-          '$folder/${WebworkCollaborationFiles.historyDir}/'
+          '$folder/${TomCollaborationNames.historyDir}/'
           '$stamp.retired.webwork.kdbx');
       expect(snapshot.existsSync(), isTrue);
       expect(snapshot.readAsBytesSync(), bytes);

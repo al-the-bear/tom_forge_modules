@@ -163,8 +163,8 @@ The worst of $samples samples at $corpus annotated sections was ${_s(worst)},
 and the shipped default is ${_s(window)} — a margin of ${margin.toStringAsFixed(2)}×
 where D11 §6.1 asks for 2×.
 
-1. Raise `WebworkGitHubIssueAnnotationStore.defaultListConsistencyWindow` in
-   `tom_webwork_core/lib/src/github/github_issue_store.dart` to
+1. Raise `TomGitHubIssueAnnotationStore.defaultListConsistencyWindow` in
+   `tom_annotations/lib/src/github_issue_store.dart` to
    **${wanted.inSeconds} s**.
 2. Record this measurement as an amendment in **D11 §6.1** of the
    collaboration specification (`wave1.spec_collaboration.webwork.md`), beside

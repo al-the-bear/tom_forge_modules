@@ -53,7 +53,7 @@ class WebworkCalendarSectionView extends StatefulWidget {
 
   /// The folder's D11 store, whose appointments (§6.1) join the section's own.
   /// Null where there is no folder store — a section rendered on its own.
-  final WebworkAnnotationStore? annotations;
+  final TomAnnotationStore? annotations;
 
   /// Resolves the section an event belongs to, for *opening* an event.
   final WebworkRenderScope scope;
@@ -108,7 +108,7 @@ class WebworkCalendarSectionViewState
   /// a script — reaches the day list with no rebuild.
   late WebworkEventIndex _index;
   StreamSubscription<WebworkChangeEvent>? _documentFeed;
-  StreamSubscription<WebworkAnnotationChange>? _storeFeed;
+  StreamSubscription<TomAnnotationChange>? _storeFeed;
 
   /// Test hooks: the index this view follows, and whether it still follows
   /// anything.

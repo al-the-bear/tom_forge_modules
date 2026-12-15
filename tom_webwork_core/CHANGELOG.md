@@ -2,6 +2,22 @@
 
 ## 0.1.0
 
+- Annotations are `tom_annotations`' (webwork 04e_woneb8), keyed by an
+  opaque anchor: the model, the store contract with its edits, journal and
+  merge, the sidecar store, the container codecs, discovery, backend
+  selection and migration, the `collaboration` settings group, the
+  collaboration sync unit (`TomCollaborationSyncUnit`, was
+  `WebworkCollaborationSyncUnit`) and the GitHub Issues backend
+  (`tom_webwork_github.dart` re-exports its `github.dart`). Every
+  `WebworkAnnotation…`, `WebworkCollaboration…` and `WebworkComment…` name
+  of these is now `Tom…`; the bucket `WebworkSectionAnnotations` is
+  `TomAnchorAnnotations` and a bucket's `sectionId` is its `anchor`
+  (`loadSection` → `loadAnchor`, `allSections` → `allAnchors`,
+  `TomCollaboration.sections` → `buckets`). A scope carries its names: core
+  gives Webwork's as `webworkCollaborationNames` and builds a document's
+  scope with `webworkAnnotationScopeFor`. The issue body's encoding is
+  `TomIssueFormat`. The stored format is unchanged. The `collaboration`
+  settings group still reads a bad fragment as a `WebworkFormatException`.
 - The sheet is `tom_sheet`'s (webwork 04e_woneb6): `Sheet`, `SheetColumn`,
   `SheetRow`, `SheetShift` and `SheetAxis` replace `WebworkSheet`,
   `WebworkSheetColumn`, `WebworkSheetRow`, `WebworkSheetShift` and

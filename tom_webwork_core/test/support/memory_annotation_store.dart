@@ -11,9 +11,9 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 /// that also persisted would be the second writer D11 §9 criterion 17 forbids.
 /// What the store still owns is the in-memory state, the dirty set and the
 /// change stream, and those are exactly what the unit reads.
-final class InMemoryAnnotationStore extends WebworkAnnotationStoreBase {
+final class InMemoryAnnotationStore extends TomAnnotationStoreBase {
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   InMemoryAnnotationStore(this.scope);
 

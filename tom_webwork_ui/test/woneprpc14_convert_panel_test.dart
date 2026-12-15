@@ -24,14 +24,14 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const _folder = '/docs';
-const _scope = WebworkAnnotationScope(_folder);
+const _scope = TomAnnotationScope(names: webworkCollaborationNames, _folder);
 const _locator = '$_folder/handbook.webwork.kdbx';
 
-final class _Store extends WebworkAnnotationStoreBase {
+final class _Store extends TomAnnotationStoreBase {
   _Store(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -48,45 +48,45 @@ class _Folder {
 
   /// Mutated by [convert], so the rebuilt store reports the new form — which is
   /// what the panel reads back.
-  WebworkCollaborationForm form = WebworkCollaborationForm.yaml;
+  TomCollaborationForm form = TomCollaborationForm.yaml;
   bool bothPresent;
 
   /// Raised by the first conversion only, so a test can drive the W11 prompt
   /// and then see the retry succeed.
   bool demandKeyOnce = false;
 
-  final List<WebworkCollaborationForm> requested = [];
+  final List<TomCollaborationForm> requested = [];
 
   WebworkAnnotationStoreResult store(
-    WebworkAnnotationScope scope,
-    WebworkAnnotationBackend backend,
-    WebworkCollaborationForm? configured,
+    TomAnnotationScope scope,
+    TomAnnotationBackend backend,
+    TomCollaborationForm? configured,
   ) {
-    if (backend == WebworkAnnotationBackend.githubIssues) {
+    if (backend == TomAnnotationBackend.githubIssues) {
       return WebworkAnnotationStoreResult(_Store(scope));
     }
     return WebworkAnnotationStoreResult(
       _Store(scope),
-      container: WebworkCollaborationChoice(
+      container: TomCollaborationChoice(
         form: form,
-        discovery: WebworkCollaborationDiscovery(
+        discovery: TomCollaborationDiscovery(
           scope: scope,
           present:
-              bothPresent ? WebworkCollaborationForm.values.toSet() : {form},
+              bothPresent ? TomCollaborationForm.values.toSet() : {form},
         ),
       ),
     );
   }
 
-  Future<WebworkCollaborationForm> convert(
-    WebworkAnnotationScope scope,
-    WebworkCollaborationForm target,
+  Future<TomCollaborationForm> convert(
+    TomAnnotationScope scope,
+    TomCollaborationForm target,
   ) async {
     requested.add(target);
     if (demandKeyOnce) {
       demandKeyOnce = false;
       throw TomKeyRequiredException(
-        target.locatorIn(scope.folder),
+        target.locatorIn(scope),
         'no collaboration key is configured',
       );
     }
@@ -100,7 +100,7 @@ WebworkAnnotationController _controller(
   bool withConverter = true,
 }) =>
     WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: folder.store,
       convertContainer: withConverter ? folder.convert : null,
     );
@@ -122,7 +122,7 @@ WebworkAppState _appState(WebworkAnnotationController controller) {
 Widget _host(
   WebworkAppState app,
   WebworkAnnotationController controller, {
-  WebworkAnnotationScope scope = _scope,
+  TomAnnotationScope scope = _scope,
 }) =>
     MaterialApp(
       home: WebworkAppScope(
@@ -165,7 +165,7 @@ void main() {
 
     expect(find.text('Container format'), findsOneWidget);
     expect(
-      find.textContaining(WebworkCollaborationFiles.yaml),
+      find.textContaining(webworkCollaborationNames.yaml),
       findsWidgets,
       reason: 'the user has to recognise the file on disk',
     );
@@ -188,17 +188,17 @@ void main() {
     // The confirmation is where the removal is stated, because unlike a §5
     // migration there is nothing to inspect afterwards.
     expect(
-      find.textContaining(WebworkCollaborationFiles.yaml),
+      find.textContaining(webworkCollaborationNames.yaml),
       findsWidgets,
     );
     await tester.tap(find.byKey(const Key('webwork-convert-confirm')));
     await _pumpUntil(tester, () => folder.requested.isNotEmpty);
 
-    expect(folder.requested, [WebworkCollaborationForm.kdbx]);
+    expect(folder.requested, [TomCollaborationForm.kdbx]);
     expect(find.byKey(const Key('webwork-convert-done')), findsOneWidget);
     expect(
       controller.collaborationFormOf(_scope),
-      WebworkCollaborationForm.kdbx,
+      TomCollaborationForm.kdbx,
     );
     controller.dispose();
   });
@@ -248,7 +248,7 @@ void main() {
     await _pumpUntil(tester, () => folder.requested.length > 1);
 
     expect(folder.requested,
-        [WebworkCollaborationForm.kdbx, WebworkCollaborationForm.kdbx]);
+        [TomCollaborationForm.kdbx, TomCollaborationForm.kdbx]);
     expect(find.byKey(const Key('webwork-convert-done')), findsOneWidget);
     controller.dispose();
   });
@@ -289,7 +289,7 @@ void main() {
     await tester.pumpWidget(_host(
       _appState(controller),
       controller,
-      scope: WebworkAnnotationScope.forDocument(document),
+      scope: webworkAnnotationScopeFor(document),
     ));
 
     expect(find.text('Container format'), findsNothing);

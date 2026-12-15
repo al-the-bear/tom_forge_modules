@@ -21,11 +21,11 @@ const idText = 'a3500000-0000-4000-8000-000000000102';
 const idDataset = 'a3500000-0000-4000-8000-000000000103';
 const locator = '/docs/woneqr35.webwork.kdbx';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -83,7 +83,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
     ]);
 
 ({WebworkAppState app, _MemoryStore store, WebworkDocument doc}) _harness() {
-  final store = _MemoryStore(WebworkAnnotationScope.forDocument(locator));
+  final store = _MemoryStore(webworkAnnotationScopeFor(locator));
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
     store: TomInMemoryKeyStore(),
@@ -96,7 +96,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
     ),
     keys: keys,
     annotations: WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) =>
           WebworkAnnotationStoreResult(store),
     ),
@@ -126,7 +126,7 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
-WebworkComment _comment(String id, String blockId) => WebworkComment(
+TomComment _comment(String id, String blockId) => TomComment(
       id: id,
       created: DateTime.utc(2026, 10, 2),
       author: 'alexis',

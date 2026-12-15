@@ -139,7 +139,7 @@ void runWebworkScriptSection(
       section: section,
     );
     if (result == null || !result.ok || result.sheetShifts.isEmpty) {
-      return const <WebworkAnnotationEdit>[];
+      return const <TomAnnotationEdit>[];
     }
     return followWebworkSheetShifts(app, locator, history, result.sheetShifts);
   }).then((edits) => deliverWebworkSheetShiftAnnotations(

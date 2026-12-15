@@ -23,7 +23,7 @@
 ///   needed the same row rather than a second todo form.
 /// - [WebworkAnnotationTodoRow] — the thin adapter that satisfies the shell's
 ///   `WebworkAnnotationTodoBuilder` slot with `tom_todo_ui`'s `TomTodoCopyRow`,
-///   which reports an edited *copy* for `WebworkAnnotationStore.updateTodo` to
+///   which reports an edited *copy* for `TomAnnotationStore.updateTodo` to
 ///   write.
 /// - [TomTodoBadges] — the priority/due/estimate/tag badges both surfaces
 ///   show, defined once.

@@ -169,7 +169,7 @@ is scoped to exactly what needs a widget tree.
 
   A drop on an anchored card also writes the D11 **envelope**, so the board
   takes an `author` beside the store — the two are one capability. Without it
-  `WebworkAnnotationEnvelope.editedAt` keeps the author it was not given, so the
+  `TomAnnotationEnvelope.editedAt` keeps the author it was not given, so the
   edit goes out under whoever touched the todo last: a *wrong* name rather than
   a missing one, which a §7.2 merge view then shows as the answer to "who
   changed this".

@@ -65,11 +65,11 @@ final _sidecar = CalendarAppointment(
   end: DateTime.utc(2026, 6, 11, 15),
 );
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -173,7 +173,7 @@ WebworkDocument _doc() {
     annotations: !annotations
         ? null
         : WebworkAnnotationController(
-            settings: WebworkCollaborationSettings(),
+            settings: TomCollaborationSettings(),
             createStore: (scope, backend, form) =>
                 WebworkAnnotationStoreResult(_MemoryStore(scope)),
           ),

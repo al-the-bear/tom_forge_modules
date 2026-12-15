@@ -115,19 +115,19 @@ WebworkDocument documentB() {
 }
 
 /// One folder store shared by both documents — which is what a D11 store is.
-Future<WebworkAnnotationStore> folderStore({
+Future<TomAnnotationStore> folderStore({
   bool onAbsentSection = false,
 }) async {
-  final store = WebworkSidecarAnnotationStore(
+  final store = TomSidecarAnnotationStore(
     medium: TomMemoryBundleMedium(),
-    scope: const WebworkAnnotationScope('/folder'),
+    scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
   );
   await store.load();
   await store.addTodo(
     idTextA,
-    WebworkAnnotatedTodo(
+    TomAnnotatedTodo(
       todo: TomItem(id: 'anchored-1', headline: 'Review the draft'),
-      envelope: WebworkAnnotationEnvelope(
+      envelope: TomAnnotationEnvelope(
         created: DateTime.utc(2026, 7, 1),
         author: 'alexis',
       ),
@@ -136,9 +136,9 @@ Future<WebworkAnnotationStore> folderStore({
   if (onAbsentSection) {
     await store.addTodo(
       idAbsent,
-      WebworkAnnotatedTodo(
+      TomAnnotatedTodo(
         todo: TomItem(id: 'anchored-2', headline: 'Elsewhere'),
-        envelope: WebworkAnnotationEnvelope(
+        envelope: TomAnnotationEnvelope(
           created: DateTime.utc(2026, 7, 1),
           author: 'alexis',
         ),

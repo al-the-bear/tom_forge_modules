@@ -94,17 +94,17 @@ void main() {
 
   setUp(() async {
     doc = document();
-    store = InMemoryAnnotationStore(const WebworkAnnotationScope('/folder'));
+    store = InMemoryAnnotationStore(const TomAnnotationScope(names: webworkCollaborationNames, '/folder'));
     await store.load();
     await store.addTodo(
       idText,
-      WebworkAnnotatedTodo(
+      TomAnnotatedTodo(
         todo: TomItem(
           id: 'note',
           headline: 'Fix the wording',
           priority: TomTodoPriority.high,
         ),
-        envelope: WebworkAnnotationEnvelope(created: today, author: 'ada'),
+        envelope: TomAnnotationEnvelope(created: today, author: 'ada'),
       ),
     );
     await store.addAppointment(

@@ -72,7 +72,7 @@ import 'backend_prose.dart';
 Future<void> showWebworkBackendMigration(
   BuildContext context,
   WebworkAnnotationController controller,
-  WebworkAnnotationScope scope, {
+  TomAnnotationScope scope, {
   required Set<String> Function() heldSections,
 }) =>
     showDialog<void>(
@@ -100,7 +100,7 @@ Future<void> showWebworkBackendMigration(
 
 class WebworkBackendMigrationPanel extends StatefulWidget {
   final WebworkAnnotationController controller;
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   /// The section ids the folder's **open** documents hold, read when the
   /// panel builds and again when a retirement runs.
@@ -153,7 +153,7 @@ class _WebworkBackendMigrationPanelState
     }
   }
 
-  WebworkAnnotationBackend? _target;
+  TomAnnotationBackend? _target;
   bool _running = false;
 
   /// The operator's sentence for the last failure, already mapped.
@@ -251,14 +251,14 @@ class _WebworkBackendMigrationPanelState
   /// annotations is not a choice this code may make on the user's behalf.
   List<Widget> _formControls(
     WebworkAnnotationController controller,
-    WebworkAnnotationScope scope,
+    TomAnnotationScope scope,
     TextTheme text,
   ) {
     final current = controller.collaborationFormOf(scope);
     if (current == null || !controller.canConvertCollaborationForm) {
       return const [];
     }
-    final target = WebworkCollaborationForm.values
+    final target = TomCollaborationForm.values
         .firstWhere((form) => form != current);
     final bothPresent = controller.collaborationBothPresent(scope);
     final converted = _converted;
@@ -276,14 +276,14 @@ class _WebworkBackendMigrationPanelState
           key: const Key('webwork-convert-blocked'),
           'This folder holds both collaboration files, so converting would '
           'have to discard one of them. Remove or rename '
-          '${WebworkCollaborationFiles.yaml} first.',
+          '${webworkCollaborationNames.yaml} first.',
           style: text.bodySmall?.copyWith(color: _errorColor(context)),
         )
       else ...[
         Text(
           'Converting rewrites the annotations into '
           '${webworkCollaborationFormLabel(target)}, carries their history '
-          'across, and removes ${current.fileName}.',
+          'across, and removes ${current.fileNameIn(scope.names)}.',
           style: text.bodySmall,
         ),
         const SizedBox(height: 8),
@@ -298,8 +298,8 @@ class _WebworkBackendMigrationPanelState
         const SizedBox(height: 8),
         Text(
           key: const Key('webwork-convert-done'),
-          'Converted from ${converted.from.fileName} to '
-          '${converted.to.fileName}. The old file is gone.',
+          'Converted from ${converted.from.fileNameIn(scope.names)} to '
+          '${converted.to.fileNameIn(scope.names)}. The old file is gone.',
           style: text.bodySmall,
         ),
       ],
@@ -319,9 +319,9 @@ class _WebworkBackendMigrationPanelState
   /// supplies it in the same gesture instead of being told to go and find the
   /// settings.
   Future<void> _convert(
-    WebworkAnnotationScope scope,
-    WebworkCollaborationForm from,
-    WebworkCollaborationForm target,
+    TomAnnotationScope scope,
+    TomCollaborationForm from,
+    TomCollaborationForm target,
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -330,7 +330,7 @@ class _WebworkBackendMigrationPanelState
         title: Text('Convert to ${webworkCollaborationFormLabel(target)}?'),
         content: Text(
           'The annotations in ${scope.folder} are rewritten into '
-          '${target.fileName}, with their history. ${from.fileName} is then '
+          '${target.fileNameIn(scope.names)}, with their history. ${from.fileNameIn(scope.names)} is then '
           'removed.',
         ),
         actions: [
@@ -357,7 +357,7 @@ class _WebworkBackendMigrationPanelState
     try {
       final change = await withWebworkKeyFlow(
         context,
-        target.locatorIn(scope.folder),
+        target.locatorIn(scope),
         () => widget.controller
             .convertCollaborationForm(scope: scope, target: target),
       );
@@ -370,7 +370,7 @@ class _WebworkBackendMigrationPanelState
   }
 
   /// Pick a destination and run the copy.
-  List<Widget> _switchControls(List<WebworkAnnotationBackend> destinations) {
+  List<Widget> _switchControls(List<TomAnnotationBackend> destinations) {
     final target = _target ?? destinations.first;
     return [
       Row(
@@ -381,7 +381,7 @@ class _WebworkBackendMigrationPanelState
           // panel on a phone — and a backend label is prose, not a token. An
           // intrinsically-sized dropdown overflows the narrow case.
           Expanded(
-            child: DropdownButton<WebworkAnnotationBackend>(
+            child: DropdownButton<TomAnnotationBackend>(
               key: const Key('webwork-migrate-target'),
               value: target,
               isExpanded: true,
@@ -417,18 +417,18 @@ class _WebworkBackendMigrationPanelState
     TextTheme text,
   ) {
     final report = pending.report;
-    final fromIssues = pending.from == WebworkAnnotationBackend.githubIssues;
+    final fromIssues = pending.from == TomAnnotationBackend.githubIssues;
     final held = widget.heldSections();
-    final unheld = webworkUnheldMigratedSections(report, held);
+    final unheld = tomUnheldMigratedAnchors(report, held);
     return [
       Text(
         'Copied to ${webworkBackendLabel(pending.to)}: '
         '${_count(report.comments, 'comment')}, '
         '${_count(report.todos, 'todo')}, '
         '${_count(report.appointments, 'appointment')} '
-        'across ${_count(report.sections, 'section')}.',
+        'across ${_count(report.anchorCount, 'section')}.',
       ),
-      if (report.bySection.isNotEmpty)
+      if (report.byAnchor.isNotEmpty)
         // Per section and kind (D11 §5): the summary says how much moved, this
         // says where — and, for a copy out of Issues, which sections are not
         // this folder's open documents'. Collapsed, because three hundred
@@ -437,18 +437,18 @@ class _WebworkBackendMigrationPanelState
           key: const Key('webwork-migrate-by-section'),
           tilePadding: EdgeInsets.zero,
           title: Text(
-            'By section (${report.sections})',
+            'By section (${report.anchorCount})',
             style: text.bodySmall,
           ),
           children: [
-            for (final section in report.bySection)
+            for (final section in report.byAnchor)
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   _sectionLine(section,
                       notOpen: fromIssues &&
-                          !held.contains(section.sectionId)),
-                  key: Key('webwork-migrate-section-${section.sectionId}'),
+                          !held.contains(section.anchor)),
+                  key: Key('webwork-migrate-section-${section.anchor}'),
                   style: text.bodySmall,
                 ),
               ),
@@ -479,7 +479,7 @@ class _WebworkBackendMigrationPanelState
         Text(
           webworkIssuesExtentMessage(
             repository: webworkRepositoryLabel(widget.scope),
-            sections: report.sections,
+            sections: report.anchorCount,
           ),
           key: const Key('webwork-migrate-extent'),
           style: text.bodySmall,
@@ -492,9 +492,9 @@ class _WebworkBackendMigrationPanelState
         // folder's other documents, or keep the copy — is on the same line.
         // The handle refuses too, so no path around this surface retires.
         Text(
-          WebworkMigrationExtentRefused(
+          TomMigrationExtentRefused(
             repository: webworkRepositoryLabel(widget.scope),
-            carried: report.sections,
+            carried: report.anchorCount,
             unheld: unheld,
           ).message,
           key: const Key('webwork-migrate-extent-refused'),
@@ -533,10 +533,10 @@ class _WebworkBackendMigrationPanelState
 
   /// One section of the report: what moved, by kind.
   static String _sectionLine(
-    WebworkAnnotationMigrationSection section, {
+    TomAnnotationMigrationAnchor section, {
     required bool notOpen,
   }) {
-    final id = section.sectionId;
+    final id = section.anchor;
     final short = id.length > 8 ? id.substring(0, 8) : id;
     final skipped =
         section.skipped.isEmpty ? '' : ', ${section.skipped.length} already present';
@@ -555,7 +555,7 @@ class _WebworkBackendMigrationPanelState
   /// one state a user can act on.
   List<Widget> _orphanControls(
     WebworkAnnotationController controller,
-    WebworkAnnotationScope scope,
+    TomAnnotationScope scope,
     TextTheme text,
   ) {
     final probe = controller.sourceProbe(scope);
@@ -611,7 +611,7 @@ class _WebworkBackendMigrationPanelState
     Set<String> held,
     TextTheme text,
   ) {
-    if (orphan.backend != WebworkAnnotationBackend.githubIssues) {
+    if (orphan.backend != TomAnnotationBackend.githubIssues) {
       return const [];
     }
     final repository = webworkRepositoryLabel(widget.scope);
@@ -630,7 +630,7 @@ class _WebworkBackendMigrationPanelState
       if (unheld.isNotEmpty) ...[
         const SizedBox(height: 8),
         Text(
-          WebworkMigrationExtentRefused(
+          TomMigrationExtentRefused(
             repository: repository,
             carried: orphan.sections,
             unheld: unheld,
@@ -717,11 +717,11 @@ class _WebworkBackendMigrationPanelState
             // name. It cannot happen from this panel — the surface only exists
             // while `backendOf` is non-null — but the alternative is a `!` on
             // a value read after an await.
-            WebworkAnnotationBackend.sidecar,
+            TomAnnotationBackend.sidecar,
       );
   }
 
-  Future<void> _run(WebworkAnnotationBackend target) async {
+  Future<void> _run(TomAnnotationBackend target) async {
     setState(() {
       _running = true;
       _failure = null;
@@ -758,12 +758,12 @@ class _WebworkBackendMigrationPanelState
             // Repeated here because this is the moment it matters: the line
             // beside the button may have been read before the operator
             // scrolled, and the confirmation is the verdict.
-            if (pending.from == WebworkAnnotationBackend.githubIssues) ...[
+            if (pending.from == TomAnnotationBackend.githubIssues) ...[
               const SizedBox(height: 8),
               Text(
                 webworkIssuesExtentMessage(
                   repository: webworkRepositoryLabel(widget.scope),
-                  sections: pending.report.sections,
+                  sections: pending.report.anchorCount,
                 ),
                 key: const Key('webwork-migrate-confirm-extent'),
               ),

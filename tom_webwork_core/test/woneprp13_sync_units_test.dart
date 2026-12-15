@@ -121,8 +121,8 @@ Future<void> otherDeviceEdits(
   store.close();
 }
 
-WebworkComment comment(String id, String body, {DateTime? updated}) =>
-    WebworkComment(
+TomComment comment(String id, String body, {DateTime? updated}) =>
+    TomComment(
       id: cid(id),
       created: t0,
       updated: updated,
@@ -133,14 +133,14 @@ WebworkComment comment(String id, String body, {DateTime? updated}) =>
 /// The sidecar container as another device left it.
 Future<void> otherDeviceAnnotates(
   TomMemoryRemote remote,
-  void Function(WebworkCollaboration) change,
+  void Function(TomCollaboration) change,
 ) async {
-  const codec = WebworkCollaborationCodec();
+  const codec = TomCollaborationCodec();
   final storage = TomMemoryStorage(remote);
   final existing = remote.textSnapshot(sidecarLocator)[
       TomChangeset.containerPath];
   final state =
-      existing == null ? WebworkCollaboration() : codec.decode(existing);
+      existing == null ? TomCollaboration() : codec.decode(existing);
   change(state);
   await storage.commit(
     sidecarLocator,
@@ -431,17 +431,17 @@ void main() {
     late TomMemoryRemote remote;
     late TomMemoryStorage storage;
     late InMemoryAnnotationStore annotations;
-    late WebworkCollaborationSyncUnit unit;
+    late TomCollaborationSyncUnit unit;
     late TomSyncEngine engine;
 
     setUp(() async {
       remote = TomMemoryRemote();
       storage = TomMemoryStorage(remote);
       annotations = InMemoryAnnotationStore(
-        const WebworkAnnotationScope(folder),
+        const TomAnnotationScope(names: webworkCollaborationNames, folder),
       );
       await annotations.load();
-      unit = WebworkCollaborationSyncUnit(
+      unit = TomCollaborationSyncUnit(
         annotations: annotations,
         storage: storage,
         folder: folder,
@@ -469,9 +469,9 @@ void main() {
       // Over a *second* store, because a unit claims its store's container on
       // construction (D11 §9 criterion 17) and a second unit over the same one
       // is the two-writer state, not a discardable probe.
-      final trimmed = WebworkCollaborationSyncUnit(
+      final trimmed = TomCollaborationSyncUnit(
         annotations: InMemoryAnnotationStore(
-          const WebworkAnnotationScope(folder),
+          const TomAnnotationScope(names: webworkCollaborationNames, folder),
         ),
         storage: storage,
         folder: '$folder/',
@@ -492,11 +492,11 @@ void main() {
       expect(remote.exists(sidecarLocator), isTrue);
       expect(unit.head, isNotNull);
 
-      const codec = WebworkCollaborationCodec();
+      const codec = TomCollaborationCodec();
       final landed = codec.decode(
         remote.textSnapshot(sidecarLocator)[TomChangeset.containerPath]!,
       );
-      expect(landed.sections[idIntro]!.comments.single.body, 'first note');
+      expect(landed.buckets[idIntro]!.comments.single.body, 'first note');
     });
 
     test('WONEPRP13-13: a disjoint annotation from elsewhere merges in without '
@@ -540,13 +540,13 @@ void main() {
       final conflict = status.conflicts.single;
       // Same queue, same interface — which is what lets one merge view read
       // both kinds (D5 §5).
-      expect(conflict, isA<WebworkAnnotationConflict>());
+      expect(conflict, isA<TomAnnotationConflict>());
       expect(conflict.anchor, idIntro);
-      final annotation = conflict as WebworkAnnotationConflict;
-      expect(annotation.kind, WebworkAnnotationKind.comment);
+      final annotation = conflict as TomAnnotationConflict;
+      expect(annotation.kind, TomAnnotationKind.comment);
       expect(annotation.id, cid('c1'));
       // Newer wins the auto-settle; the loser is carried, not dropped.
-      expect(annotation.winner, WebworkAnnotationSide.ours);
+      expect(annotation.winner, TomAnnotationSide.ours);
       expect(annotation.loser!['body'], 'their edit');
     });
 
@@ -566,7 +566,7 @@ void main() {
       );
       await settle();
       final conflict =
-          ((await engine.syncNow())).conflicts.single as WebworkAnnotationConflict;
+          ((await engine.syncNow())).conflicts.single as TomAnnotationConflict;
 
       // The user picks the version that lost the auto-settle.
       await unit.applyResolution(conflict, conflict.theirs);
@@ -578,11 +578,11 @@ void main() {
 
       await engine.syncNow();
 
-      const codec = WebworkCollaborationCodec();
+      const codec = TomCollaborationCodec();
       final landed = codec.decode(
         remote.textSnapshot(sidecarLocator)[TomChangeset.containerPath]!,
       );
-      expect(landed.sections[idIntro]!.comments.single.body, 'their edit');
+      expect(landed.buckets[idIntro]!.comments.single.body, 'their edit');
       expect(engine.state, TomSyncState.clean);
     });
 
@@ -643,11 +643,11 @@ void main() {
 
       expect(recovered.pendingCount, 0);
       expect(recovered.state, TomSyncState.clean);
-      const codec = WebworkCollaborationCodec();
+      const codec = TomCollaborationCodec();
       final landed = codec.decode(
         remote.textSnapshot(sidecarLocator)[TomChangeset.containerPath]!,
       );
-      expect(landed.sections[idIntro]!.comments.single.body, 'written offline');
+      expect(landed.buckets[idIntro]!.comments.single.body, 'written offline');
     });
   });
 

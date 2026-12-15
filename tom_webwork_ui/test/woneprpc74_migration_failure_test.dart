@@ -11,11 +11,11 @@
 ///
 /// The design says this is safe, and the argument is entirely about ORDER:
 ///
-/// * the swap to the target happens only **after** `webworkMigrateAnnotations`
+/// * the swap to the target happens only **after** `tomMigrateAnnotations`
 ///   returns, so a throw leaves the folder on its old backend with a disposed
 ///   target;
 /// * the §5 pin is written after the swap, so it is not written either;
-/// * `webworkMigrateAnnotations` skips an item whose id the target already holds, so
+/// * `tomMigrateAnnotations` skips an item whose id the target already holds, so
 ///   the re-run reports the partial copy as already-present rather than
 ///   duplicating it.
 ///
@@ -43,9 +43,9 @@ const _idIntro = '11111111-1111-4111-8111-111111111111';
 const _idTasks = '22222222-2222-4222-8222-222222222222';
 const _idNotes = '33333333-3333-4333-8333-333333333333';
 
-final _scope = WebworkAnnotationScope.forDocument(_doc);
+final _scope = webworkAnnotationScopeFor(_doc);
 
-WebworkComment _comment(String id, String body) => WebworkComment(
+TomComment _comment(String id, String body) => TomComment(
       id: id,
       author: 'alexis',
       created: DateTime.utc(2026, 1, 2, 3, 4),
@@ -77,14 +77,14 @@ Widget _host(WebworkAnnotationController controller) => MaterialApp(
 
 void main() {
   late List<FakeDurableAnnotationStore> built;
-  late List<WebworkCollaborationSettings> written;
-  late Map<String, Map<String, WebworkSectionAnnotations>> durable;
+  late List<TomCollaborationSettings> written;
+  late Map<String, Map<String, TomAnchorAnnotations>> durable;
 
   /// How the next store built for a given backend should fail.
   late void Function(FakeDurableAnnotationStore store) arm;
 
   WebworkAnnotationController controllerFor() => WebworkAnnotationController(
-        settings: WebworkCollaborationSettings(),
+        settings: TomCollaborationSettings(),
         createStore: (scope, backend, form) {
           final store = FakeDurableAnnotationStore(scope, backend, durable);
           built.add(store);
@@ -105,7 +105,7 @@ void main() {
   /// a third store fails loudly instead of asserting about the wrong one.
   FakeDurableAnnotationStore targetOf(int attempt) {
     final targets = built
-        .where((s) => s.backend == WebworkAnnotationBackend.sidecar)
+        .where((s) => s.backend == TomAnnotationBackend.sidecar)
         .toList();
     expect(targets.length, greaterThan(attempt),
         reason: 'no target store was built for attempt $attempt');
@@ -136,10 +136,10 @@ void main() {
         'migration and no pin written [0921]', () async {
       final controller = await seeded();
       // Fails on the flush after two of the three sections are durable — the
-      // shape a real interrupted migration has, because `webworkMigrateAnnotations`
+      // shape a real interrupted migration has, because `tomMigrateAnnotations`
       // buffers every section and flushes once.
       arm = (store) {
-        if (store.backend == WebworkAnnotationBackend.sidecar) {
+        if (store.backend == TomAnnotationBackend.sidecar) {
           store.failPersistAfter = 2;
         }
       };
@@ -147,16 +147,16 @@ void main() {
       await expectLater(
         controller.beginMigration(
           scope: _scope,
-          to: WebworkAnnotationBackend.sidecar,
+          to: TomAnnotationBackend.sidecar,
         ),
         throwsA(isA<FakeAnnotationTransportFailure>()),
       );
 
       expect(controller.backendOf(_scope),
-          WebworkAnnotationBackend.githubIssues,
+          TomAnnotationBackend.githubIssues,
           reason: 'the swap happens after the copy returns, so a throw leaves '
               'the folder where it was');
-      expect(live(controller).backend, WebworkAnnotationBackend.githubIssues,
+      expect(live(controller).backend, TomAnnotationBackend.githubIssues,
           reason: 'and the live store is the same object, not a replacement');
       expect(controller.pendingMigration(_scope), isNull,
           reason: 'nothing to retire — there is no verified copy');
@@ -175,14 +175,14 @@ void main() {
         'copies only the rest [0921]', () async {
       final controller = await seeded();
       arm = (store) {
-        if (store.backend == WebworkAnnotationBackend.sidecar) {
+        if (store.backend == TomAnnotationBackend.sidecar) {
           store.failPersistAfter = 2;
         }
       };
       await expectLater(
         controller.beginMigration(
           scope: _scope,
-          to: WebworkAnnotationBackend.sidecar,
+          to: TomAnnotationBackend.sidecar,
         ),
         throwsA(isA<FakeAnnotationTransportFailure>()),
       );
@@ -194,7 +194,7 @@ void main() {
       arm = (_) {};
       final migration = await controller.beginMigration(
         scope: _scope,
-        to: WebworkAnnotationBackend.sidecar,
+        to: TomAnnotationBackend.sidecar,
       );
 
       expect(migration.report.skipped, hasLength(2),
@@ -202,7 +202,7 @@ void main() {
               'the two already-copied comments would be duplicated');
       expect(migration.report.comments, 1,
           reason: 'only the section the first attempt never reached');
-      expect(migration.report.sections, 3,
+      expect(migration.report.anchorCount, 3,
           reason: 'every section is still WALKED — "sections" counts what was '
               'visited, not what was newly written');
       controller.dispose();
@@ -215,21 +215,21 @@ void main() {
       // still have written the item twice.
       final controller = await seeded();
       arm = (store) {
-        if (store.backend == WebworkAnnotationBackend.sidecar) {
+        if (store.backend == TomAnnotationBackend.sidecar) {
           store.failPersistAfter = 2;
         }
       };
       await expectLater(
         controller.beginMigration(
           scope: _scope,
-          to: WebworkAnnotationBackend.sidecar,
+          to: TomAnnotationBackend.sidecar,
         ),
         throwsA(isA<FakeAnnotationTransportFailure>()),
       );
       arm = (_) {};
       await controller.beginMigration(
         scope: _scope,
-        to: WebworkAnnotationBackend.sidecar,
+        to: TomAnnotationBackend.sidecar,
       );
 
       final target = live(controller);
@@ -248,11 +248,11 @@ void main() {
         'as it was [0921]', () async {
       // The other end of "any point in the copy": the failure lands before a
       // single write. Worth its own case because it is the branch where
-      // `webworkMigrateAnnotations` never ran at all, so nothing about the SKIP logic
+      // `tomMigrateAnnotations` never ran at all, so nothing about the SKIP logic
       // is protecting the folder — only the order is.
       final controller = await seeded();
       arm = (store) {
-        if (store.backend == WebworkAnnotationBackend.sidecar) {
+        if (store.backend == TomAnnotationBackend.sidecar) {
           store.failLoad = true;
         }
       };
@@ -260,13 +260,13 @@ void main() {
       await expectLater(
         controller.beginMigration(
           scope: _scope,
-          to: WebworkAnnotationBackend.sidecar,
+          to: TomAnnotationBackend.sidecar,
         ),
         throwsA(isA<FakeAnnotationTransportFailure>()),
       );
 
       expect(controller.backendOf(_scope),
-          WebworkAnnotationBackend.githubIssues);
+          TomAnnotationBackend.githubIssues);
       expect(controller.pendingMigration(_scope), isNull);
       expect(written, isEmpty);
       expect(targetOf(0).written, isEmpty);
@@ -285,13 +285,13 @@ void main() {
       await expectLater(
         controller.beginMigration(
           scope: _scope,
-          to: WebworkAnnotationBackend.sidecar,
+          to: TomAnnotationBackend.sidecar,
         ),
         throwsA(isA<FakeAnnotationTransportFailure>()),
       );
 
       final source = live(controller);
-      expect(source.backend, WebworkAnnotationBackend.githubIssues);
+      expect(source.backend, TomAnnotationBackend.githubIssues);
       expect(source.retirements, 0);
       expect(source.annotationsFor(_idIntro).comments, hasLength(1));
       expect(source.annotationsFor(_idNotes).comments, hasLength(1));
@@ -308,7 +308,7 @@ void main() {
         '[0921]', (tester) async {
       final controller = await seeded();
       arm = (store) {
-        if (store.backend == WebworkAnnotationBackend.sidecar) {
+        if (store.backend == TomAnnotationBackend.sidecar) {
           store.failPersistAfter = 2;
         }
       };
@@ -345,7 +345,7 @@ void main() {
       // around it.
       final controller = await seeded();
       arm = (store) {
-        if (store.backend == WebworkAnnotationBackend.sidecar) {
+        if (store.backend == TomAnnotationBackend.sidecar) {
           store.failPersistAfter = 2;
         }
       };
@@ -414,7 +414,7 @@ void main() {
       final said = webworkMigrationFailureMessage(
         refusal,
         step: WebworkMigrationStep.copy,
-        active: WebworkAnnotationBackend.githubIssues,
+        active: TomAnnotationBackend.githubIssues,
       );
       expect(said, refusal.message);
       expect(said, isNot(contains('Bad state')));
@@ -424,13 +424,13 @@ void main() {
         'C74-11: an unavailable backend is named with what it means for the '
         'folder [0921]', () {
       final said = webworkMigrationFailureMessage(
-        WebworkAnnotationBackendUnavailable(
+        TomAnnotationBackendUnavailable(
           scope: _scope,
-          requested: WebworkAnnotationBackend.githubIssues,
+          requested: TomAnnotationBackend.githubIssues,
           reason: 'the folder cannot serve it',
         ),
         step: WebworkMigrationStep.copy,
-        active: WebworkAnnotationBackend.sidecar,
+        active: TomAnnotationBackend.sidecar,
       );
       expect(said, contains('GitHub Issues cannot store'));
       expect(said, contains('the folder cannot serve it'));
@@ -450,10 +450,10 @@ void main() {
       String say(WebworkMigrationStep step) => webworkMigrationFailureMessage(
             FakeAnnotationTransportFailure(
               _scope,
-              WebworkAnnotationBackend.sidecar,
+              TomAnnotationBackend.sidecar,
             ),
             step: step,
-            active: WebworkAnnotationBackend.githubIssues,
+            active: TomAnnotationBackend.githubIssues,
           );
 
       expect(say(WebworkMigrationStep.copy), contains('nothing was switched'));

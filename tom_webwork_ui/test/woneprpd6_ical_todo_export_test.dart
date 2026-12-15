@@ -22,11 +22,11 @@ const _idOtherTodos = '00000000-0000-4000-8000-000000000004';
 const _idText = '00000000-0000-4000-8000-000000000005';
 const _locator = 'a.webwork';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -140,7 +140,7 @@ Future<({WebworkAppState app, _Actions actions})> open(
     keys: keys,
     actions: actions,
     annotations: WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) =>
           WebworkAnnotationStoreResult(_MemoryStore(scope)),
     ),
@@ -158,9 +158,9 @@ Future<({WebworkAppState app, _Actions actions})> open(
   await tester.pumpAndSettle();
   await app.annotationsFor(_locator)!.addTodo(
       _idText,
-      WebworkAnnotatedTodo(
+      TomAnnotatedTodo(
         todo: TomItem(id: 'note', headline: 'Fix the wording'),
-        envelope: WebworkAnnotationEnvelope(
+        envelope: TomAnnotationEnvelope(
             created: DateTime.utc(2026, 9, 29), author: 'ada'),
       ));
   await tester.pumpAndSettle();

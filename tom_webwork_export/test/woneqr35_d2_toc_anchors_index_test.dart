@@ -166,7 +166,7 @@ WebworkDocument externalDocument() => WebworkDocument.of(
 
 final t0 = DateTime.utc(2026, 10, 2, 9);
 
-WebworkComment comment(String id, {String? blockId}) => WebworkComment(
+TomComment comment(String id, {String? blockId}) => TomComment(
   id: id,
   created: t0,
   author: 'alexis',
@@ -174,9 +174,9 @@ WebworkComment comment(String id, {String? blockId}) => WebworkComment(
   blockId: blockId,
 );
 
-WebworkAnnotatedTodo todo(String id) => WebworkAnnotatedTodo(
+TomAnnotatedTodo todo(String id) => TomAnnotatedTodo(
   todo: TomItem(id: id, headline: 'todo $id'),
-  envelope: WebworkAnnotationEnvelope(
+  envelope: TomAnnotationEnvelope(
     created: t0,
     author: 'alexis',
     blockId: 'blk-1',

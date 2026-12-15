@@ -4,7 +4,7 @@
 /// [WebworkAnnotationTodoBuilder] and this widget satisfies it with
 /// `tom_todo_ui`'s [TomTodoCopyRow]. An annotated todo lives in an envelope in
 /// the collaboration container and has to be handed back for
-/// `WebworkAnnotationStore.updateTodo` to write, so the row **reports a
+/// `TomAnnotationStore.updateTodo` to write, so the row **reports a
 /// copy** and never mutates what it was given — a row that mutated in place
 /// would have applied the edit before the store learned of it, and the
 /// store's dirty tracking would never fire. An emptied title is not a delete:

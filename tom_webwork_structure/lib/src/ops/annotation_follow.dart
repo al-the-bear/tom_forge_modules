@@ -11,7 +11,7 @@
 /// (§1.1). Inline is the inverse: when the part is deleted, everything on it
 /// moves to the host.
 ///
-/// Each move is two [WebworkAnnotationEdit]s — added to the new bucket, then
+/// Each move is two [TomAnnotationEdit]s — added to the new bucket, then
 /// removed from the old — so the caller records them in the same history group
 /// as the document operation and one undo returns block and comment together.
 /// The functions here write nothing to the document; the caller runs the
@@ -34,7 +34,7 @@ import 'inline.dart';
 /// put back — so recording them leaves nothing half-moved.
 class WebworkAnnotationFollow {
   /// Every write made, two per moved annotation, in the order made.
-  final List<WebworkAnnotationEdit> edits;
+  final List<TomAnnotationEdit> edits;
 
   /// The write that failed, or null when every move was made.
   final Object? error;
@@ -82,7 +82,7 @@ class WebworkAnnotationFollow {
 /// [author] and [now] stamp each moved annotation, because D11 §7.2 merges on
 /// the stamp: an unstamped move could lose to a remote copy of the old anchor.
 Future<WebworkAnnotationFollow> webworkFollowExtraction(
-  WebworkAnnotationStore store, {
+  TomAnnotationStore store, {
   required WebworkSection hostBefore,
   required WebworkSection host,
   required WebworkSelection selection,
@@ -155,7 +155,7 @@ Future<WebworkAnnotationFollow> webworkFollowExtraction(
 /// content now is. Appointments, which carry no anchor, move too: the section
 /// they were on is gone.
 Future<WebworkAnnotationFollow> webworkFollowInline(
-  WebworkAnnotationStore store, {
+  TomAnnotationStore store, {
   required WebworkSection part,
   required WebworkSection hostBefore,
   required WebworkSection host,
@@ -241,7 +241,7 @@ TomDiagnosticNotice webworkAnnotationFollowNotice({
 typedef _Target = ({String sectionId, String? blockId});
 
 Future<WebworkAnnotationFollow> _follow(
-  WebworkAnnotationStore store, {
+  TomAnnotationStore store, {
   required String from,
   required _Target? Function(String? blockId) targetOf,
   required bool moveAppointments,
@@ -249,9 +249,9 @@ Future<WebworkAnnotationFollow> _follow(
   required DateTime now,
   required String label,
 }) async {
-  final edits = <WebworkAnnotationEdit>[];
+  final edits = <TomAnnotationEdit>[];
   try {
-    await store.loadSection(from);
+    await store.loadAnchor(from);
   } catch (error) {
     return WebworkAnnotationFollow(
       edits: edits,
@@ -264,7 +264,7 @@ Future<WebworkAnnotationFollow> _follow(
   // Roots before replies: a reply goes where its root goes.
   final comments = {for (final c in bucket.comments) c.id: c};
   final placed = <String, _Target?>{};
-  _Target? commentTarget(WebworkComment comment) {
+  _Target? commentTarget(TomComment comment) {
     if (placed.containsKey(comment.id)) return placed[comment.id];
     placed[comment.id] = null; // a reply loop places nothing
     final root = comment.replyTo == null ? null : comments[comment.replyTo];
@@ -276,10 +276,10 @@ Future<WebworkAnnotationFollow> _follow(
 
   Future<WebworkAnnotationFollow?> move(
     String target,
-    Future<WebworkAnnotationEdit> Function() add,
-    Future<WebworkAnnotationEdit?> Function() remove,
+    Future<TomAnnotationEdit> Function() add,
+    Future<TomAnnotationEdit?> Function() remove,
   ) async {
-    WebworkAnnotationEdit? added;
+    TomAnnotationEdit? added;
     try {
       added = await add();
       final removed = await remove();
@@ -309,13 +309,13 @@ Future<WebworkAnnotationFollow> _follow(
     if (target == null) continue;
     final failed = await move(
       target.sectionId,
-      () => WebworkCommentEdit.add(
+      () => TomCommentEdit.add(
         store,
         target.sectionId,
         comment.anchoredAt(target.blockId).editedAt(now, editor: author),
         label: label,
       ),
-      () => WebworkCommentEdit.remove(store, from, comment.id, label: label),
+      () => TomCommentEdit.remove(store, from, comment.id, label: label),
     );
     if (failed != null) return failed;
   }
@@ -324,7 +324,7 @@ Future<WebworkAnnotationFollow> _follow(
     if (target == null) continue;
     final failed = await move(
       target.sectionId,
-      () => WebworkTodoAnnotationEdit.add(
+      () => TomTodoAnnotationEdit.add(
         store,
         target.sectionId,
         todo.withEnvelope(
@@ -335,7 +335,7 @@ Future<WebworkAnnotationFollow> _follow(
         label: label,
       ),
       () =>
-          WebworkTodoAnnotationEdit.remove(store, from, todo.id, label: label),
+          TomTodoAnnotationEdit.remove(store, from, todo.id, label: label),
     );
     if (failed != null) return failed;
   }
@@ -344,13 +344,13 @@ Future<WebworkAnnotationFollow> _follow(
     for (final appointment in [...bucket.appointments]) {
       final failed = await move(
         to,
-        () => WebworkAppointmentAnnotationEdit.add(
+        () => TomAppointmentAnnotationEdit.add(
           store,
           to,
           appointment,
           label: label,
         ),
-        () => WebworkAppointmentAnnotationEdit.remove(
+        () => TomAppointmentAnnotationEdit.remove(
           store,
           from,
           appointment.id,

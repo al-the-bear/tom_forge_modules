@@ -21,7 +21,7 @@
 /// this adds is where the fragment is parked.
 library;
 
-import '../collaboration/collaboration_settings.dart';
+import 'package:tom_annotations/tom_annotations.dart';
 import '../settings/scripting_settings.dart';
 import '../settings/agent_tool_settings.dart';
 import '../settings/ai_settings.dart';
@@ -29,6 +29,7 @@ import 'package:tom_core_storage/settings.dart';
 import '../settings/publishing_settings.dart';
 import '../settings/roaming_preferences.dart';
 import '../sync/sync_settings.dart';
+import '../model/errors.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 
 extension WebworkSettingsGroups on TomKdbxSettingsStore {
@@ -109,14 +110,22 @@ extension WebworkSettingsGroups on TomKdbxSettingsStore {
 
   /// The D3 §1.2 `collaboration` group (D11 §4.2) — which container form a
   /// folder's collaboration file takes when one is first created.
-  WebworkCollaborationSettings get collaborationSettings =>
-      WebworkCollaborationSettings.decode(
-        readFragment(WebworkCollaborationSettings.groupName),
-        location: 'settings.${WebworkCollaborationSettings.groupName}',
+  ///
+  /// A fragment that cannot be read is a [WebworkFormatException], as every
+  /// other group's is, so one handler reads them all.
+  TomCollaborationSettings get collaborationSettings {
+    try {
+      return TomCollaborationSettings.decode(
+        readFragment(TomCollaborationSettings.groupName),
+        location: 'settings.${TomCollaborationSettings.groupName}',
       );
+    } on TomCollaborationSettingsException catch (e) {
+      throw WebworkFormatException(e.message, location: e.location);
+    }
+  }
 
-  set collaborationSettings(WebworkCollaborationSettings settings) =>
-      writeFragment(WebworkCollaborationSettings.groupName, settings.encode());
+  set collaborationSettings(TomCollaborationSettings settings) =>
+      writeFragment(TomCollaborationSettings.groupName, settings.encode());
 
   /// The D3 §1.2 `publishing` group (D29 §9.3) — which iframe hosts a
   /// `web_embed` may show. Absent is [WebworkPublishingSettings.defaults].

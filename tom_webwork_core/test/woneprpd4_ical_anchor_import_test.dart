@@ -67,7 +67,7 @@ WebworkDocument document() {
 WebworkICalImportPlan plan(
   WebworkDocument doc,
   List<String> components, {
-  WebworkAnnotationStore? annotations,
+  TomAnnotationStore? annotations,
 }) =>
     WebworkICalImportPlan.compute(
       import: const WebworkICalendarCodec().decode(ics(components)),
@@ -98,7 +98,7 @@ void main() {
 
   setUp(() async {
     doc = document();
-    store = InMemoryAnnotationStore(const WebworkAnnotationScope('/docs'));
+    store = InMemoryAnnotationStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
     await store.load();
     history = WebworkUndoStack(doc);
   });
@@ -156,7 +156,7 @@ void main() {
       expect(appointmentIds(doc, idOtherCalendar), ['b@x']);
       expect(appointmentIds(doc, idCalendar), isEmpty);
       expect(todoIds(doc, idTodos), ['u@x']);
-      expect(store.allSections(), isEmpty);
+      expect(store.allAnchors(), isEmpty);
     });
 
     test('WONEPRPD4-4: an id the store already holds on that section is '
@@ -334,7 +334,7 @@ void main() {
 
       // Into an empty copy of the same document and an empty store.
       final fresh = document();
-      final freshStore = InMemoryAnnotationStore(const WebworkAnnotationScope('/docs'));
+      final freshStore = InMemoryAnnotationStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
       await freshStore.load();
       final p = WebworkICalImportPlan.compute(
         import: const WebworkICalendarCodec().decode(exported),

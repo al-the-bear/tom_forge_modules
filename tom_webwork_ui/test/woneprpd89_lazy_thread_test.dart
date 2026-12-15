@@ -28,13 +28,13 @@ const locator = 'github:al-the-bear/docs/handbook.webwork';
 /// section — the Issues backend's shape — and can be held open or made to
 /// fail the way that backend fails: a transport failure swallowed into
 /// `offlineFailures`.
-final class _LazyStore extends WebworkAnnotationStoreBase {
+final class _LazyStore extends TomAnnotationStoreBase {
   _LazyStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
-  final Map<String, List<WebworkComment>> threads = {};
+  final Map<String, List<TomComment>> threads = {};
   Completer<void>? gate;
   bool transportDown = false;
   int asks = 0;
@@ -43,7 +43,7 @@ final class _LazyStore extends WebworkAnnotationStoreBase {
   Future<void> loadAll() async {}
 
   @override
-  Future<void> loadSection(String sectionId) async {
+  Future<void> loadAnchor(String sectionId) async {
     await load();
     asks++;
     if (gate != null) await gate!.future;
@@ -85,9 +85,9 @@ WebworkDocument _doc() {
 }
 
 ({WebworkAppState app, _LazyStore store}) _harness() {
-  final store = _LazyStore(WebworkAnnotationScope.forDocument(locator));
+  final store = _LazyStore(webworkAnnotationScopeFor(locator));
   store.threads[idText] = [
-    WebworkComment(
+    TomComment(
       id: 'c1',
       created: DateTime.utc(2026, 1, 1),
       author: 'colleague',
@@ -106,7 +106,7 @@ WebworkDocument _doc() {
     ),
     keys: keys,
     annotations: WebworkAnnotationController(
-      settings: WebworkCollaborationSettings(),
+      settings: TomCollaborationSettings(),
       createStore: (scope, backend, form) => WebworkAnnotationStoreResult(store),
     ),
   );

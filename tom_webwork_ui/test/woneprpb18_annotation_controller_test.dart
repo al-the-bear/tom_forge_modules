@@ -23,13 +23,13 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 /// A store that records its own lifecycle, so the tests can assert on *how
 /// many* were built and disposed rather than only on what they returned.
-final class _RecordingStore extends WebworkAnnotationStoreBase {
+final class _RecordingStore extends TomAnnotationStoreBase {
   _RecordingStore(this.scope, this.backend);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
-  final WebworkAnnotationBackend backend;
+  final TomAnnotationBackend backend;
 
   int loads = 0;
   int disposals = 0;
@@ -67,11 +67,11 @@ void main() {
   late List<_RecordingStore> built;
 
   WebworkAnnotationController controllerFor({
-    WebworkCollaborationSettings? settings,
+    TomCollaborationSettings? settings,
     WebworkAnnotationStoreFactory? createStore,
   }) =>
       WebworkAnnotationController(
-        settings: settings ?? WebworkCollaborationSettings(),
+        settings: settings ?? TomCollaborationSettings(),
         createStore: createStore ??
             (scope, backend, form) {
               final store = _RecordingStore(scope, backend);
@@ -160,7 +160,7 @@ void main() {
     test('a github folder with no setting gets the issues backend', () async {
       final controller = controllerFor();
       await controller.retain('github:al-the-bear/docs/handbook.webwork.kdbx');
-      expect(built.single.backend, WebworkAnnotationBackend.githubIssues);
+      expect(built.single.backend, TomAnnotationBackend.githubIssues);
       expect(built.single.scope.folder, 'github:al-the-bear/docs');
       controller.dispose();
     });
@@ -168,28 +168,28 @@ void main() {
     test('a local folder gets the sidecar', () async {
       final controller = controllerFor();
       await controller.retain('/docs/handbook.webwork.kdbx');
-      expect(built.single.backend, WebworkAnnotationBackend.sidecar);
+      expect(built.single.backend, TomAnnotationBackend.sidecar);
       controller.dispose();
     });
 
     test('the per-location setting overrides the default', () async {
       final controller = controllerFor(
-        settings: WebworkCollaborationSettings().withBackend(
+        settings: TomCollaborationSettings().withBackend(
           'github:al-the-bear/docs',
-          WebworkAnnotationBackend.sidecar,
+          TomAnnotationBackend.sidecar,
         ),
       );
       await controller.retain('github:al-the-bear/docs/handbook.webwork.kdbx');
-      expect(built.single.backend, WebworkAnnotationBackend.sidecar);
+      expect(built.single.backend, TomAnnotationBackend.sidecar);
       controller.dispose();
     });
 
     test('a setting the scope cannot serve is an ERROR, never a fallback',
         () async {
       final controller = controllerFor(
-        settings: WebworkCollaborationSettings().withBackend(
+        settings: TomCollaborationSettings().withBackend(
           '/docs',
-          WebworkAnnotationBackend.githubIssues,
+          TomAnnotationBackend.githubIssues,
         ),
       );
       await controller.retain('/docs/handbook.webwork.kdbx');
@@ -199,7 +199,7 @@ void main() {
       expect(controller.errors, hasLength(1));
       expect(
         controller.errors.single.error,
-        isA<WebworkAnnotationBackendUnavailable>(),
+        isA<TomAnnotationBackendUnavailable>(),
       );
       controller.dispose();
     });
@@ -207,7 +207,7 @@ void main() {
     test('a factory that refuses the backend surfaces the same way', () async {
       final controller = controllerFor(
         createStore: (scope, backend, form) => throw
-            WebworkAnnotationBackendUnavailable(
+            TomAnnotationBackendUnavailable(
           scope: scope,
           requested: backend,
           reason: 'no GitHub token is configured',
@@ -240,8 +240,8 @@ void main() {
 
     test('an error is dismissible, so the dialog shows once', () async {
       final controller = controllerFor(
-        settings: WebworkCollaborationSettings()
-            .withBackend('/docs', WebworkAnnotationBackend.githubIssues),
+        settings: TomCollaborationSettings()
+            .withBackend('/docs', TomAnnotationBackend.githubIssues),
       );
       await controller.retain('/docs/handbook.webwork.kdbx');
       final error = controller.errors.single;

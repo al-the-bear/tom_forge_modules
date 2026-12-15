@@ -35,7 +35,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 const folder = 'mem:/library';
 const section = '7f3c9e21-1111-4a5b-8c6d-000000000118';
 
-WebworkComment comment(String id) => WebworkComment(
+TomComment comment(String id) => TomComment(
       id: id,
       author: 'ada',
       body: 'hello',
@@ -44,16 +44,16 @@ WebworkComment comment(String id) => WebworkComment(
 
 void main() {
   late InMemoryAnnotationStore annotations;
-  late WebworkCollaborationSyncUnit unit;
+  late TomCollaborationSyncUnit unit;
   late TomSyncEngine engine;
 
   setUp(() async {
     final storage = TomMemoryStorage(TomMemoryRemote());
     annotations = InMemoryAnnotationStore(
-      const WebworkAnnotationScope(folder),
+      const TomAnnotationScope(names: webworkCollaborationNames, folder),
     );
     await annotations.load();
-    unit = WebworkCollaborationSyncUnit(
+    unit = TomCollaborationSyncUnit(
       annotations: annotations,
       storage: storage,
       folder: folder,
@@ -89,7 +89,7 @@ void main() {
       // with nothing to push — which is the same disagreement this item
       // exists to remove, one layer down.
       expect(unit.hasLocalChanges, isTrue);
-      expect(annotations.dirtySections, contains(section));
+      expect(annotations.dirtyAnchors, contains(section));
     });
 
     test('WONEPRPC118-2: every mutator kind does it, not just the first '
@@ -101,9 +101,9 @@ void main() {
 
       await annotations.addTodo(
         section,
-        WebworkAnnotatedTodo(
+        TomAnnotatedTodo(
           todo: TomItem(id: 't1', headline: 'Write it down'),
-          envelope: WebworkAnnotationEnvelope(
+          envelope: TomAnnotationEnvelope(
             created: DateTime.utc(2026, 9, 23),
             author: 'ada',
           ),
@@ -181,7 +181,7 @@ void main() {
       // there. If a synchronous mutator is ever added, this is what changes.
       final seen = <String>[];
       var reacted = false;
-      late final StreamSubscription<WebworkAnnotationChange> sub;
+      late final StreamSubscription<TomAnnotationChange> sub;
       sub = annotations.changes.listen((event) {
         seen.add(event.id);
         if (reacted) return;
@@ -212,7 +212,7 @@ void main() {
       // its own cycle and the loop would never settle.
       expect(engine.state, TomSyncState.clean);
 
-      annotations.adoptMerged(WebworkCollaboration());
+      annotations.adoptMerged(TomCollaboration());
 
       expect(engine.state, TomSyncState.clean,
           reason: 'a pull re-dirtying its own engine is a loop that never '
@@ -225,16 +225,16 @@ void main() {
 ///
 /// Local to this file because it exists to observe one ordering; the shared
 /// `InMemoryAnnotationStore` stays the plain shape every other suite uses.
-final class _RecordingStore extends WebworkAnnotationStoreBase {
+final class _RecordingStore extends TomAnnotationStoreBase {
   final void Function() onRecord;
 
   _RecordingStore(this.onRecord);
 
   @override
-  final WebworkAnnotationScope scope = const WebworkAnnotationScope(folder);
+  final TomAnnotationScope scope = const TomAnnotationScope(names: webworkCollaborationNames, folder);
 
   @override
-  void onMutation(WebworkAnnotationChange change) => onRecord();
+  void onMutation(TomAnnotationChange change) => onRecord();
 
   @override
   Future<void> loadAll() async {}

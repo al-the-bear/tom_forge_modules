@@ -30,11 +30,11 @@ const idTextA = 'a3333333-3333-4333-8333-333333333333';
 const locatorA = '/folder/a.webwork';
 const locatorB = '/folder/b.webwork';
 
-final class _MemoryStore extends WebworkAnnotationStoreBase {
+final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
   @override
-  final WebworkAnnotationScope scope;
+  final TomAnnotationScope scope;
 
   @override
   Future<void> loadAll() async {}
@@ -154,7 +154,7 @@ WebworkDocument _documentB() => WebworkDocument.of(rootId: idRootB, sections: [
     annotations: !annotations
         ? null
         : WebworkAnnotationController(
-            settings: WebworkCollaborationSettings(),
+            settings: TomCollaborationSettings(),
             createStore: (scope, backend, form) =>
                 WebworkAnnotationStoreResult(store ??= _MemoryStore(scope)),
           ),
@@ -328,9 +328,9 @@ void main() {
     final store = app.annotationsFor(locatorA)!;
     await store.addTodo(
       idTextA,
-      WebworkAnnotatedTodo(
+      TomAnnotatedTodo(
         todo: TomItem(id: 'anchored-1', headline: 'Review the draft'),
-        envelope: WebworkAnnotationEnvelope(
+        envelope: TomAnnotationEnvelope(
           created: DateTime.utc(2026, 7, 1),
           author: 'alexis',
         ),

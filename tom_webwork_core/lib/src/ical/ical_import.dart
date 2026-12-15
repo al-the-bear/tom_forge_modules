@@ -13,15 +13,12 @@
 /// document. The shell only chooses whether to go ahead.
 library;
 
+import 'package:tom_annotations/tom_annotations.dart';
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 
-import '../collaboration/annotation_edit.dart';
-import '../collaboration/annotation_store.dart';
-import '../model/annotation.dart';
 import '../model/appointment.dart';
-import '../model/collaboration.dart';
 import '../model/document.dart';
 import '../model/mutation.dart';
 import '../model/section.dart';
@@ -258,7 +255,7 @@ class WebworkICalImportPlan {
   static WebworkICalImportPlan compute({
     required WebworkICalImport import,
     required WebworkSection target,
-    WebworkAnnotationStore? annotations,
+    TomAnnotationStore? annotations,
   }) {
     const codec = WebworkCalendarCodec();
     final storedById = {
@@ -274,7 +271,7 @@ class WebworkICalImportPlan {
       String? anchor,
       String uid,
       WebworkSectionType bodyType,
-      bool Function(WebworkSectionAnnotations bucket) held,
+      bool Function(TomAnchorAnnotations bucket) held,
     ) {
       if (anchor == null || anchor == target.id) return null;
       final section = document?.sections[anchor];
@@ -540,7 +537,7 @@ class WebworkICalImportPlan {
   Future<void> apply(
     WebworkSection target, {
     WebworkICalTodoDestination destination = const WebworkICalTodoDeclined(),
-    WebworkAnnotationStore? annotations,
+    TomAnnotationStore? annotations,
     required String author,
     required DateTime now,
     required WebworkUndoStack history,
@@ -552,7 +549,7 @@ class WebworkICalImportPlan {
         now: now,
         author: TomIdentity.attributionOf(author),
       );
-      if (annotations == null) return const <WebworkAnnotationEdit>[];
+      if (annotations == null) return const <TomAnnotationEdit>[];
       final edits =
           await _applyAnnotations(annotations, author: author, now: now);
       edits.forEach(history.recordAnnotation);
@@ -564,7 +561,7 @@ class WebworkICalImportPlan {
     } catch (error) {
       history.onFailure(webworkAnnotationDeliveryNotice(
         scope: annotations!.scope.folder,
-        sectionId: edits.first.sectionId,
+        sectionId: edits.first.anchor,
         label: 'Import calendar',
         error: error,
       ));
@@ -574,7 +571,7 @@ class WebworkICalImportPlan {
   /// Writes [annotatedAppointments] and [annotatedTodos] to [annotations],
   /// returning one reversal per annotation that changed.
   ///
-  /// Through [WebworkAnnotationEdit], the one authoring path (D11 §3.5). An
+  /// Through [TomAnnotationEdit], the one authoring path (D11 §3.5). An
   /// annotation the store already holds is updated and one it does not is
   /// added; one that is already equal to what the file says produces no edit
   /// and is **not re-stamped**, so re-importing a file moves nothing.
@@ -582,13 +579,13 @@ class WebworkICalImportPlan {
   /// An imported todo has no envelope of its own — the file carries none — so
   /// a new one is created by [author] at [now], and an updated one keeps its
   /// creation and is stamped as edited by [author].
-  Future<List<WebworkAnnotationEdit>> _applyAnnotations(
-    WebworkAnnotationStore annotations, {
+  Future<List<TomAnnotationEdit>> _applyAnnotations(
+    TomAnnotationStore annotations, {
     required String author,
     required DateTime now,
   }) async {
     const label = 'Import calendar';
-    final edits = <WebworkAnnotationEdit>[];
+    final edits = <TomAnnotationEdit>[];
     for (final event in annotatedAppointments) {
       final section = event.anchor!;
       final held = annotations
@@ -596,10 +593,10 @@ class WebworkICalImportPlan {
           .appointments
           .any((a) => a.id == event.appointment.id);
       final edit = held
-          ? await WebworkAppointmentAnnotationEdit.update(
+          ? await TomAppointmentAnnotationEdit.update(
               annotations, section, event.appointment,
               label: label)
-          : await WebworkAppointmentAnnotationEdit.add(
+          : await TomAppointmentAnnotationEdit.add(
               annotations, section, event.appointment,
               label: label);
       if (edit != null) edits.add(edit);
@@ -612,20 +609,20 @@ class WebworkICalImportPlan {
           .where((t) => t.id == entry.todo.id)
           .firstOrNull;
       final edit = held == null
-          ? await WebworkTodoAnnotationEdit.add(
+          ? await TomTodoAnnotationEdit.add(
               annotations,
               section,
-              WebworkAnnotatedTodo(
+              TomAnnotatedTodo(
                 todo: _Stamp(
                   now,
                   TomIdentity.attributionOf(author),
                   foreign: !import.writtenByWebwork,
                 ).created(entry.todo),
                 envelope:
-                    WebworkAnnotationEnvelope(created: now, author: author),
+                    TomAnnotationEnvelope(created: now, author: author),
               ),
               label: label)
-          : await WebworkTodoAnnotationEdit.update(
+          : await TomTodoAnnotationEdit.update(
               annotations, section,
               held.withTodo(_Stamp.replacing(held.todo, entry.todo)),
               label: label, editedAt: now, editor: author);

@@ -131,20 +131,20 @@ void main() {
   /// [base] is a parameter because renaming it is exactly what the guard is
   /// there to notice.
   Map<String, String> storeDeclarers({
-    String base = 'WebworkAnnotationStoreBase',
-    String codecBase = 'WebworkCollaborationContainerCodec',
+    String base = 'TomAnnotationStoreBase',
+    String codecBase = 'TomCollaborationContainerCodec',
   }) => {
     'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
     'tom_webwork_core/lib/src/collaboration/sidecar_store.dart':
-        'final class WebworkSidecarAnnotationStore extends $base {}\n',
+        'final class TomSidecarAnnotationStore extends $base {}\n',
     'tom_webwork_core/lib/src/kdbx/kdbx_collaboration_store.dart':
         'final class WebworkKdbxAnnotationStore extends $base {}\n',
     'tom_webwork_core/lib/src/github/github_issue_store.dart':
-        'final class WebworkGitHubIssueAnnotationStore extends $base {}\n',
+        'final class TomGitHubIssueAnnotationStore extends $base {}\n',
     // The codecs are the same rule one level down: they decide which *file*
     // a folder's annotations converge through (D11 §2).
     'tom_webwork_core/lib/src/collaboration/container_codec.dart':
-        'final class WebworkYamlCollaborationContainerCodec implements '
+        'final class TomYamlCollaborationContainerCodec implements '
         '$codecBase {}\n',
     'tom_webwork_core/lib/src/kdbx/kdbx_container_codec.dart':
         'final class WebworkKdbxCollaborationContainerCodec implements '
@@ -161,7 +161,7 @@ void main() {
     'tom_webwork_core/lib/tom_webwork_kdbx.dart':
         "library;\nimport 'package:tom_kdbx_store/tom_kdbx_store.dart';\n",
     'tom_webwork_core/lib/tom_webwork_github.dart':
-        "library;\nimport 'package:tom_github_api/tom_github_api.dart';\n",
+        "library;\nexport 'package:tom_annotations/github.dart';\n",
     'tom_webwork_core/lib/tom_webwork_io.dart': "library;\nimport 'dart:io';\n",
     // W2's and W4's default entry points, ruled beside core's.
     'tom_webwork_export/pubspec.yaml': pubspec('tom_webwork_export'),
@@ -667,7 +667,7 @@ void main() {
 
       expect(
         auditEntryPoints(root).map((v) => v.message).join('\n'),
-        allOf(contains('no longer reaches'), contains('tom_github_api')),
+        allOf(contains('no longer reaches'), contains('tom_annotations')),
       );
     });
 
@@ -1759,16 +1759,16 @@ void main() {
         ...storeDeclarers(),
         'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
         'tom_webwork_ui/lib/src/collaboration/annotation_controller.dart':
-            'final store = WebworkSidecarAnnotationStore(scope: scope);\n',
+            'final store = TomSidecarAnnotationStore(scope: scope);\n',
         'tom_webwork_todos/pubspec.yaml': pubspec('tom_webwork_todos'),
         'tom_webwork_todos/lib/src/board_view.dart': 'class Board {}\n',
         // A composition root naming all three is the point of a composition
         // root, and must not be reported.
         'tom_webwork_app/pubspec.yaml': pubspec('tom_webwork_app'),
         'tom_webwork_app/lib/src/annotation_stores.dart':
-            'const a = WebworkSidecarAnnotationStore;\n'
+            'const a = TomSidecarAnnotationStore;\n'
             'const b = WebworkKdbxAnnotationStore;\n'
-            'const c = WebworkGitHubIssueAnnotationStore;\n'
+            'const c = TomGitHubIssueAnnotationStore;\n'
             'const d = WebworkKdbxCollaborationContainerCodec;\n',
       });
 
@@ -1779,7 +1779,7 @@ void main() {
         violations.single.message,
         allOf(
           contains('annotation_controller.dart'),
-          contains('WebworkSidecarAnnotationStore'),
+          contains('TomSidecarAnnotationStore'),
           contains('composition-root decision'),
         ),
       );
@@ -1795,7 +1795,7 @@ void main() {
         ...storeDeclarers(base: 'WebworkAnnotationSink'),
         'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
         'tom_webwork_ui/lib/src/collaboration/annotation_controller.dart':
-            'final store = WebworkSidecarAnnotationStore(scope: scope);\n',
+            'final store = TomSidecarAnnotationStore(scope: scope);\n',
       });
 
       final violations = auditAnnotationBackendChoice(renamed);
@@ -1821,7 +1821,7 @@ void main() {
           ...storeDeclarers(codecBase: 'WebworkContainerSerializer'),
           'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
           'tom_webwork_ui/lib/src/sync/units.dart':
-              'final c = WebworkYamlCollaborationContainerCodec();\n',
+              'final c = TomYamlCollaborationContainerCodec();\n',
         });
 
         final violations = auditAnnotationBackendChoice(renamed);
@@ -1842,7 +1842,7 @@ void main() {
         ...storeDeclarers(),
         'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
         'tom_webwork_ui/lib/src/sync/units.dart':
-            'final c = WebworkYamlCollaborationContainerCodec();\n',
+            'final c = TomYamlCollaborationContainerCodec();\n',
       });
 
       final violations = auditAnnotationBackendChoice(offending);
@@ -1850,7 +1850,7 @@ void main() {
       expect(
         violations.single.message,
         allOf(
-          contains('WebworkYamlCollaborationContainerCodec'),
+          contains('TomYamlCollaborationContainerCodec'),
           contains('composition-root decision'),
         ),
       );
