@@ -17,7 +17,7 @@
 /// "this looks like yesterday".
 ///
 /// **Coverage is derived, not listed.** The fixture is an exhaustive switch
-/// over `WebworkSectionType`, so a tenth type is a case here on the day it is
+/// over `WebworkBodyKind`, so a tenth type is a case here on the day it is
 /// added; and WONEQRC7-3 asks the registry which keys it holds and names any
 /// the sweep did not pump. A list of types maintained by hand is a list that
 /// is one registration behind.
@@ -107,9 +107,9 @@ Map<String, Object?> delta(String text) => {
 /// tab, and inside a host, where a password section draws the D10 §1
 /// projection instead of its fields (woneqr49).
 ({Map<String, Object?> content, String tabMarker, String embedMarker}) fixture(
-  WebworkSectionType type,
+  WebworkBodyKind type,
 ) => switch (type) {
-  WebworkSectionType.text => (
+  WebworkBodyKind.richtext => (
     content: {
       'blocks': [
         {
@@ -160,7 +160,7 @@ Map<String, Object?> delta(String text) => {
     tabMarker: 'Item 1 —',
     embedMarker: 'Item 1 —',
   ),
-  WebworkSectionType.spreadsheet => (
+  WebworkBodyKind.spreadsheet => (
     content: {
       'columns': [
         for (var c = 0; c < 12; c++) {'key': String.fromCharCode(65 + c)},
@@ -180,7 +180,7 @@ Map<String, Object?> delta(String text) => {
     tabMarker: '4242',
     embedMarker: '4242',
   ),
-  WebworkSectionType.todo => (
+  WebworkBodyKind.list => (
     content: {
       'items': [
         for (var n = 0; n < 40; n++)
@@ -199,7 +199,7 @@ Map<String, Object?> delta(String text) => {
     tabMarker: 'Item 1 —',
     embedMarker: 'Item 1 —',
   ),
-  WebworkSectionType.kanban => (
+  WebworkBodyKind.kanban => (
     content: {
       'columns': [
         {
@@ -227,7 +227,7 @@ Map<String, Object?> delta(String text) => {
     tabMarker: 'Not started —',
     embedMarker: 'Not started —',
   ),
-  WebworkSectionType.calendar => (
+  WebworkBodyKind.calendar => (
     content: {
       'appointments': [
         for (var n = 0; n < 8; n++)
@@ -261,7 +261,7 @@ Map<String, Object?> delta(String text) => {
     tabMarker: 'All-day review',
     embedMarker: 'All-day review',
   ),
-  WebworkSectionType.dataset => (
+  WebworkBodyKind.dataset => (
     content: {
       'schema': [
         for (var c = 0; c < 8; c++)
@@ -284,7 +284,7 @@ Map<String, Object?> delta(String text) => {
     tabMarker: 'Acme Embedded',
     embedMarker: 'Acme Embedded',
   ),
-  WebworkSectionType.script => (
+  WebworkBodyKind.script => (
     content: {
       'language': 'dart',
       'source': [
@@ -298,12 +298,12 @@ Map<String, Object?> delta(String text) => {
   // A container draws its children (wonetestb1): thirty long-titled
   // text sections, each in its own frame. The marker is the first
   // child's body text, which only the container body draws.
-  WebworkSectionType.container => (
+  WebworkBodyKind.container => (
     content: {},
     tabMarker: 'Child body 1.',
     embedMarker: 'Child body 1.',
   ),
-  WebworkSectionType.password => (
+  WebworkBodyKind.password => (
     content: {
       WebworkPasswordFields.keyUsername:
           'a-reviewer-with-a-long-account-name@'
@@ -329,21 +329,33 @@ Map<String, Object?> delta(String text) => {
     // fields are.
     embedMarker: 'its fields are shown in its own tab',
   ),
+  // The wave-1b bodies have no editor yet: each draws the fallback.
+  WebworkBodyKind.md ||
+  WebworkBodyKind.journal ||
+  WebworkBodyKind.mindmap ||
+  WebworkBodyKind.smartlist ||
+  WebworkBodyKind.contacts => (
+    content: const {},
+    tabMarker: 'No editor registered for "${type.name}" sections.',
+    embedMarker: 'No editor registered for "${type.name}" sections.',
+  ),
   // An opaque section (D6 §1) draws its "unsupported type" placeholder,
   // in a tab and in an embed alike.
-  WebworkSectionType.unknown => (
+  WebworkBodyKind.foreign => (
     content: WebworkOpaqueBody.of(
-      'diagram',
-      'id: $idPart\ntype: diagram\nheadline: Part\n',
+      'application/vnd.example.diagram+yaml',
+      'id: $idPart\nheadline: Part\nbody_type: application/vnd.example.diagram+yaml\n',
     ),
-    tabMarker: 'unsupported section type "diagram"',
-    embedMarker: 'unsupported section type "diagram"',
+    tabMarker:
+        'unsupported section type "application/vnd.example.diagram+yaml"',
+    embedMarker:
+        'unsupported section type "application/vnd.example.diagram+yaml"',
   ),
 };
 
 /// The document: a text host embedding the part, the part itself, a task list
 /// the board projects, and — for a container part — thirty long children.
-WebworkDocument doc(WebworkSectionType type) {
+WebworkDocument doc(WebworkBodyKind type) {
   final part = fixture(type);
   final d = WebworkDocument.of(
     rootId: idRoot,
@@ -351,12 +363,12 @@ WebworkDocument doc(WebworkSectionType type) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
       WebworkSection(
         id: idHost,
         headline: longTitle(99),
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'blocks': [
             {
@@ -371,20 +383,23 @@ WebworkDocument doc(WebworkSectionType type) {
         id: idPart,
         headline: 'Part — ${longTitle(98)}',
         type: type,
-        content: part.content,
-        children: type == WebworkSectionType.container
+        // A list's items are its inline children (D1 §7.3).
+        content: type == WebworkBodyKind.list ? null : part.content,
+        children: type == WebworkBodyKind.list
+            ? webworkInlineItems(part.content['items']! as List)
+            : type == WebworkBodyKind.container
             ? [
                 for (var n = 0; n < 30; n++)
                   WebworkChild(ref: WebworkRef(sectionId: childId(n))),
               ]
             : const [],
       ),
-      if (type == WebworkSectionType.container)
+      if (type == WebworkBodyKind.container)
         for (var n = 0; n < 30; n++)
           WebworkSection(
             id: childId(n),
             headline: longTitle(n),
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             content: {
               'blocks': [
                 {
@@ -397,26 +412,24 @@ WebworkDocument doc(WebworkSectionType type) {
       WebworkSection(
         id: idSprint,
         headline: 'Sprint',
-        type: WebworkSectionType.todo,
-        content: {
-          'items': [
-            for (var n = 0; n < 20; n++)
-              {
-                'id': 'b${n.toString().padLeft(2, '0')}',
-                'title': longTitle(n),
-                'status': const [
-                  'not-started',
-                  'in-progress',
-                  'blocked',
-                  'completed',
-                  'cancelled',
-                ][n % 5],
-                'priority': 'high',
-                'due': TomItem.encodeDate(DateTime.utc(2026, 12, 1 + n)),
-                'tags': ['replication'],
-              },
-          ],
-        },
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
+          for (var n = 0; n < 20; n++)
+            {
+              'id': 'b${n.toString().padLeft(2, '0')}',
+              'title': longTitle(n),
+              'status': const [
+                'not-started',
+                'in-progress',
+                'blocked',
+                'completed',
+                'cancelled',
+              ][n % 5],
+              'priority': 'high',
+              'due': TomItem.encodeDate(DateTime.utc(2026, 12, 1 + n)),
+              'tags': ['replication'],
+            },
+        ]),
       ),
     ],
   );
@@ -466,7 +479,7 @@ Widget host(WebworkAppState state, TextScaler scaler) => MaterialApp(
 Future<WebworkAppState> open(
   WidgetTester tester,
   SweepAxis axis,
-  WebworkSectionType type, {
+  WebworkBodyKind type, {
   required String sectionId,
 }) async {
   final state = buildState();
@@ -544,7 +557,7 @@ Finder frameOf(String id) => find.byKey(Key('webwork-embed-edit-$id'));
 void main() {
   // Total over the enum: `fixture` is an exhaustive switch, so a type added
   // to core is a case here before this file compiles again.
-  for (final type in WebworkSectionType.values) {
+  for (final type in WebworkBodyKind.values) {
     sweep(
       'WONEQRC7-1/${type.name}',
       'a ${type.name} section lays out as a tab',
@@ -583,9 +596,9 @@ void main() {
     // What the sweep above pumps: the whole enum, by construction. Asked of
     // the registry rather than assumed, so a registration the enum loop
     // somehow did not reach is named here, not discovered in a tab.
-    final swept = {for (final type in WebworkSectionType.values) type};
+    final swept = {for (final type in WebworkBodyKind.values) type};
     final registered = {
-      for (final type in WebworkSectionType.values)
+      for (final type in WebworkBodyKind.values)
         if (state.registry.hasBuilderFor(type)) type,
     };
     final missing = registered.difference(swept).map((t) => t.name).toList();
@@ -600,13 +613,13 @@ void main() {
     expect(
       registered,
       containsAll({
-        WebworkSectionType.text,
-        WebworkSectionType.spreadsheet,
-        WebworkSectionType.calendar,
-        WebworkSectionType.todo,
-        WebworkSectionType.kanban,
-        WebworkSectionType.script,
-        WebworkSectionType.password,
+        WebworkBodyKind.richtext,
+        WebworkBodyKind.spreadsheet,
+        WebworkBodyKind.calendar,
+        WebworkBodyKind.list,
+        WebworkBodyKind.kanban,
+        WebworkBodyKind.script,
+        WebworkBodyKind.password,
       }),
     );
   });

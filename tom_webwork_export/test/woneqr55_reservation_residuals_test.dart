@@ -89,9 +89,9 @@ Map<String, Object?> scrambledBody() => {
 WebworkSection datasetSection(Map<String, Object?> content) => WebworkSection(
   id: idData,
   headline: 'Clients',
-  type: WebworkSectionType.dataset,
+  type: WebworkBodyKind.dataset,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: content,
 );
 
@@ -107,7 +107,7 @@ WebworkDocument handbook() {
   void add(
     String id,
     String headline,
-    WebworkSectionType type, {
+    WebworkBodyKind type, {
     Map<String, Object?>? content,
     List<WebworkChild> children = const [],
     WebworkPresentation? presentation,
@@ -117,7 +117,7 @@ WebworkDocument handbook() {
       headline: headline,
       type: type,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: content,
       children: children,
       presentation: presentation,
@@ -126,25 +126,25 @@ WebworkDocument handbook() {
   add(
     idRoot,
     'Handbook',
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     content: prose('Welcome.'),
     children: [
       for (final id in [idData, idText, idLogin])
         WebworkChild(ref: WebworkRef.section(id)),
     ],
   );
-  add(idData, 'Clients', WebworkSectionType.dataset, content: scrambledBody());
+  add(idData, 'Clients', WebworkBodyKind.dataset, content: scrambledBody());
   add(
     idText,
     'Roadmap',
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     content: prose('Ship it.'),
     presentation: const WebworkPresentation(slide: true),
   );
   add(
     idLogin,
     'Bank login',
-    WebworkSectionType.password,
+    WebworkBodyKind.password,
     content: const {'secret': 'hunter2-never-exported'},
   );
   return document;

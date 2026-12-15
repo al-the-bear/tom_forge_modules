@@ -25,7 +25,7 @@ final t0 = DateTime.utc(2026, 10, 1, 9);
 WebworkSection section(
   String id,
   String headline, {
-  WebworkSectionType type = WebworkSectionType.text,
+  WebworkBodyKind type = WebworkBodyKind.richtext,
   List<WebworkChild> children = const [],
 }) => WebworkSection(
   id: id,
@@ -33,7 +33,7 @@ WebworkSection section(
   type: type,
   created: t0,
   children: children,
-  content: type == WebworkSectionType.text
+  content: type == WebworkBodyKind.richtext
       ? {'format': webworkDocFormat, 'blocks': []}
       : null,
 );
@@ -45,7 +45,7 @@ WebworkDocument docA() => WebworkDocument(rootId: idRootA)
     section(
       idRootA,
       'A',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef.section(idNote), alias: 'the note'),
         WebworkChild(ref: WebworkRef.section(idPlan), embedded: true),
@@ -61,7 +61,7 @@ WebworkDocument docA() => WebworkDocument(rootId: idRootA)
     section(
       idPlan,
       'Plan',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef.section(idRootA))],
     ),
   )
@@ -72,7 +72,7 @@ WebworkDocument docB() => WebworkDocument(rootId: idRootB)
     section(
       idRootB,
       'B',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef.section(idTarget))],
     ),
   )
@@ -97,7 +97,7 @@ void main() {
           section(
             idRootA,
             'A',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: [
               WebworkChild(
                 ref: WebworkRef(documentLocator: locB, sectionId: idTarget),

@@ -63,7 +63,7 @@ AgentToolBinding<WebworkAgentToolContext> _binding() {
       WebworkSection(
         id: 'root',
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     ],
   );

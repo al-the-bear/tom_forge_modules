@@ -59,7 +59,7 @@ Future<void> runWebworkICalendarImport(
   final tab = app.workspace.activeTab;
   final section = tab == null ? null : app.workspace.sectionFor(tab);
 
-  if (section == null || section.type != WebworkSectionType.calendar) {
+  if (section == null || section.type != WebworkBodyKind.calendar) {
     // Reachable from a host that wires the command into a menu rather than the
     // calendar-gated icon-bar button. Saying so is cheap; failing silently is
     // the defect this whole flow exists to remove.

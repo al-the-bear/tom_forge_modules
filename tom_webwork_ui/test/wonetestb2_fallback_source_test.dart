@@ -38,7 +38,7 @@ void main() {
   WebworkSection dataset() => WebworkSection(
     id: id,
     headline: 'Clients',
-    type: WebworkSectionType.dataset,
+    type: WebworkBodyKind.dataset,
     content: const {
       'schema': [
         {'name': 'name', 'type': 'text'},
@@ -81,7 +81,7 @@ void main() {
     final password = WebworkSection(
       id: id,
       headline: 'Bank login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {
         WebworkPasswordFields.keyUsername: 'alice-b2',
       },

@@ -50,12 +50,10 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 WebworkSection _todoSection() => WebworkSection(
       id: _idSection,
       headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: const {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'body-1', 'title': 'In the body', 'status': 'not-started'},
-        ],
-      },
+        ]),
     );
 
 /// A document owning [section], so writes route through the §2.3 API rather
@@ -65,7 +63,7 @@ WebworkDocument _documentWith(WebworkSection section) {
     ..attachSection(WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ))
     ..attachSection(section);
   return d;
@@ -102,7 +100,7 @@ void main() {
       final events = <WebworkChangeEvent>[];
       document.changes.listen(events.add);
       document.markClean();
-      final before = section.modified;
+      final before = section.updated;
       await Future<void>.delayed(const Duration(milliseconds: 2));
 
       final edit = await WebworkTodoIndex.build(sections: [section])
@@ -112,10 +110,11 @@ void main() {
       expect(edit!.contentEdit, isNotNull);
       // The four things the API owns, and the reason the index must not do any
       // of them itself: each is computed once, where the write happens.
-      expect(section.modified.isAfter(before), isTrue);
+      expect(section.updated.isAfter(before), isTrue);
       expect(document.dirty, isTrue);
       await Future<void>.delayed(Duration.zero);
-      expect(events.map((e) => e.kind), contains(WebworkChangeKind.contentChanged));
+      // A list's items are its inline children (format 2.0).
+      expect(events.map((e) => e.kind), contains(WebworkChangeKind.childrenChanged));
     });
 
     test('WONEPRPC19-2: a write that changed nothing returns null and touches '
@@ -125,7 +124,7 @@ void main() {
       final events = <WebworkChangeEvent>[];
       document.changes.listen(events.add);
       document.markClean();
-      final before = section.modified;
+      final before = section.updated;
       await Future<void>.delayed(const Duration(milliseconds: 2));
 
       final edit = await WebworkTodoIndex.build(sections: [section])
@@ -135,7 +134,7 @@ void main() {
           reason: 'the API answers "nothing changed" with null, and the '
               'write-through passes that through rather than synthesising an '
               'inverse for a write nobody made');
-      expect(section.modified, before);
+      expect(section.updated, before);
       expect(document.dirty, isFalse);
       await Future<void>.delayed(Duration.zero);
       expect(events, isEmpty);

@@ -15,7 +15,7 @@ const idHost = 'd6310000-0000-4000-8000-000000000001';
 WebworkSection host(String headline) => WebworkSection(
       id: idHost,
       headline: headline,
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     );
 
 Future<WebworkHeadline> framed(WidgetTester tester, int depth) async {
@@ -32,7 +32,7 @@ Future<WebworkHeadline> framed(WidgetTester tester, int depth) async {
           scope: WebworkRenderScope(
             document: doc,
             registry: WebworkContentViewRegistry()
-              ..register(WebworkSectionType.container,
+              ..register(WebworkBodyKind.container,
                   (context, data) => const Text('a paragraph of body text')),
             resolver: doc.resolveRef,
           ),

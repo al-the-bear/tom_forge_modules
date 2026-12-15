@@ -44,13 +44,14 @@ final _today = DateTime.utc(2026, 10, 4);
 WebworkSection _section(
   String id,
   String headline,
-  WebworkSectionType type, {
+  WebworkBodyKind type, {
   List<WebworkChild> children = const [],
   Map<String, Object?> content = const {},
 }) => WebworkSection(
   id: id,
   headline: headline,
   type: type,
+  categories: const ['all'],
   children: children,
   content: content,
 );
@@ -58,7 +59,7 @@ WebworkSection _section(
 WebworkSection _board(List<Map<String, Object?>> columns) => _section(
   _idBoard,
   'Board',
-  WebworkSectionType.kanban,
+  WebworkBodyKind.kanban,
   content: {'columns': columns},
 );
 
@@ -71,7 +72,7 @@ WebworkDocument _document({required WebworkSection board, String? external}) {
     _section(
       _idRoot,
       'Root',
-      WebworkSectionType.container,
+      WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
         WebworkChild(ref: WebworkRef(sectionId: _idText)),
@@ -81,19 +82,17 @@ WebworkDocument _document({required WebworkSection board, String? external}) {
     _section(
       _idTodos,
       'Tasks',
-      WebworkSectionType.todo,
-      content: const {
-        'items': [
+      WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'open', 'title': 'Open item', 'status': 'not-started'},
           {'id': 'ask', 'title': 'Ask the user', 'status': 'decision-needed'},
           {'id': 'done', 'title': 'Done item', 'status': 'completed'},
-        ],
-      },
+        ]),
     ),
     _section(
       _idText,
       'Chapter',
-      WebworkSectionType.text,
+      WebworkBodyKind.richtext,
       children: [
         const WebworkChild(ref: WebworkRef(sectionId: _idChild)),
         if (external != null)
@@ -102,8 +101,8 @@ WebworkDocument _document({required WebworkSection board, String? external}) {
           ),
       ],
     ),
-    _section(_idChild, 'Sub-chapter', WebworkSectionType.text),
-    _section(_idOrphan, 'Orphan', WebworkSectionType.text),
+    _section(_idChild, 'Sub-chapter', WebworkBodyKind.richtext),
+    _section(_idOrphan, 'Orphan', WebworkBodyKind.richtext),
     board,
   ]) {
     document.attachSection(section);
@@ -119,35 +118,33 @@ WebworkDocument _externalDocument() {
     _section(
       _idExtRoot,
       'Handbook',
-      WebworkSectionType.container,
+      WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: _idExtShared))],
     ),
     _section(
       _idExtShared,
       'Shared chapter',
-      WebworkSectionType.text,
+      WebworkBodyKind.richtext,
       children: const [WebworkChild(ref: WebworkRef(sectionId: _idExtNested))],
     ),
     _section(
       _idExtNested,
       'Shared checklist',
-      WebworkSectionType.todo,
-      content: const {
-        'items': [
+      WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'ext', 'title': 'External item', 'status': 'blocked'},
-        ],
-      },
+        ]),
     ),
-    _section(_idExtUnreached, 'Handbook appendix', WebworkSectionType.text),
+    _section(_idExtUnreached, 'Handbook appendix', WebworkBodyKind.richtext),
   ]) {
     document.attachSection(section);
   }
   return document;
 }
 
-const _everyType = {
-  'type': ['text', 'todo', 'kanban', 'container', 'calendar', 'spreadsheet'],
-};
+/// Every section: each carries the category `all` (a board's `type:` names
+/// item types, so it cannot select sections by kind).
+const _everyType = {'category': 'all'};
 
 void main() {
   group('(1) decision-needed joins the shared status enum', () {
@@ -186,8 +183,8 @@ void main() {
       expect(item.toMap()['status'], 'decision-needed');
 
       final list = WebworkTodoList(items: [item]);
-      final again = _todoCodec.listFromContent(
-        _todoCodec.contentFromList(list),
+      final again = _todoCodec.listFromChildren(
+        _todoCodec.childrenFromList(list),
       );
       expect(again.items.single.status, TomTodoStatus.decisionNeeded);
     });

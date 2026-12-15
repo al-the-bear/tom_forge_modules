@@ -118,9 +118,9 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idRoot,
       headline: 'Secondary limit probe',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
-      modified: t0,
+      updated: t0,
       children: [WebworkChild(ref: WebworkRef(sectionId: idIntro))],
     ),
   );
@@ -128,9 +128,9 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idIntro,
       headline: 'Body',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {'text': 'v0'},
     ),
   );

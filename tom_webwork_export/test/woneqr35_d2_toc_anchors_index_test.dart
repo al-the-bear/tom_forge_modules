@@ -43,7 +43,7 @@ WebworkSection text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   children: children,
   content: {
     'format': webworkDocFormat,
@@ -74,7 +74,7 @@ WebworkDocument embeddingDocument() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [child(idHost)],
     ),
     text(
@@ -138,7 +138,7 @@ WebworkDocument hostDocument() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [child(idExtPart, locator: extLocator)],
     ),
     text(idExtInner, 'Decoy in the host'),
@@ -152,7 +152,7 @@ WebworkDocument externalDocument() => WebworkDocument.of(
     WebworkSection(
       id: idExtRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [child(idExtPart)],
     ),
     text(

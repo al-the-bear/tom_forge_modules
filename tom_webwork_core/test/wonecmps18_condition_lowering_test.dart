@@ -107,7 +107,8 @@ void main() {
         WebworkSection(
           id: root,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
+          categories: const ['outline'],
           created: t0,
           children: [WebworkChild(ref: WebworkRef.section(note))],
         ),
@@ -116,7 +117,7 @@ void main() {
         WebworkSection(
           id: note,
           headline: 'Note',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           created: t0,
           content: {'format': webworkDocFormat, 'blocks': []},
         ),
@@ -130,12 +131,12 @@ void main() {
       expect(index.refs, isA<WebworkRefSource>());
       expect(index.backrefsOf('d', note).single.sourceId, root);
       final containers = webworkMatchCondition(
-        types: [WebworkSectionType.container],
+        categories: ['outline'],
       ).lower(today: t0);
       expect(containers, isA<TomPropertyQuery>());
       expect(index.query(containers).single.ownerId, root);
       final texts = webworkMatchCondition(
-        types: [WebworkSectionType.text],
+        categories: ['prose'],
       ).lower(today: t0);
       expect(index.query(texts), isEmpty);
     });

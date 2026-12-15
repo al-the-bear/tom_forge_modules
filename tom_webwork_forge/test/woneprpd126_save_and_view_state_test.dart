@@ -29,7 +29,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
   WebworkSection(
     id: _idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: const [
       WebworkChild(ref: WebworkRef(sectionId: _idA)),
       WebworkChild(ref: WebworkRef(sectionId: _idB)),
@@ -38,13 +38,13 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
   WebworkSection(
     id: _idA,
     headline: 'Chapter A',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     content: const {'text': _secret},
   ),
   WebworkSection(
     id: _idB,
     headline: 'Chapter B',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
   ),
 ]);
 

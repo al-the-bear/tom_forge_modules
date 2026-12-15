@@ -159,7 +159,7 @@ class _WebworkIntegrateDialogState extends State<WebworkIntegrateDialog> {
   String? _keptExternal(WebworkDocument document, String id) {
     final section = document.sections[id];
     if (section == null) return null;
-    if (section.type == WebworkSectionType.password && !widget.hostEncrypted) {
+    if (section.type == WebworkBodyKind.password && !widget.hostEncrypted) {
       return webworkPasswordKeptExternalReason;
     }
     return null;

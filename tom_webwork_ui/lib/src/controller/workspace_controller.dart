@@ -40,10 +40,10 @@ enum WebworkViewMode {
 /// on the tab, so widening the window back past 600 lp restores the split.
 WebworkViewMode webworkEffectiveViewMode(
   WebworkViewMode mode,
-  WebworkSectionType type,
+  WebworkBodyKind type,
   WebworkLayoutMode layout,
 ) {
-  if (type == WebworkSectionType.password) return WebworkViewMode.rendered;
+  if (type == WebworkBodyKind.password) return WebworkViewMode.rendered;
   if (layout == WebworkLayoutMode.phone && mode == WebworkViewMode.split) {
     return WebworkViewMode.rendered;
   }

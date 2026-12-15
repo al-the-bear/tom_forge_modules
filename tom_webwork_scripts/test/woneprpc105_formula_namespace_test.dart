@@ -23,13 +23,13 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idRoot,
       headline: 'Programmable Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idSheet))],
     ),
     WebworkSection(
       id: idSheet,
       headline: 'Numbers',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': [
           {'key': 'A'},

@@ -57,14 +57,14 @@ void main() {
   });
 
   group('WebworkSectionEdit — one inverse type, three call sites', () {
-    test('restores content and the modified stamp together [0803]', () {
+    test('restores content and the updated stamp together [0803]', () {
       final document = WebworkDocument(rootId: idCal);
       final section = WebworkSection(
         id: idCal,
         headline: 'Team calendar',
-        type: WebworkSectionType.calendar,
+        type: WebworkBodyKind.calendar,
         content: {'appointments': <Object?>[]},
-        modified: DateTime.utc(2026, 7, 1),
+        updated: DateTime.utc(2026, 7, 1),
       );
       document.attachSection(section);
       final edit = WebworkSectionEdit.capture(
@@ -76,23 +76,23 @@ void main() {
       // job, and it is what makes the restore below worth asserting. The old
       // shape of this test set the stamp by hand, so it proved only that a
       // capture round-trips a value it was handed.
-      expect(section.modified.isAfter(DateTime.utc(2026, 7, 1)), isTrue);
+      expect(section.updated.isAfter(DateTime.utc(2026, 7, 1)), isTrue);
 
       edit.undo(document);
       expect(section.content, {'appointments': <Object?>[]});
       // A restored body with a bumped stamp is a section that still looks
       // edited — the two are one fact and are restored as one.
-      expect(section.modified, DateTime.utc(2026, 7, 1));
+      expect(section.updated, DateTime.utc(2026, 7, 1));
     });
 
     test('refuses to undo against a document that lacks the section [0803]',
         () {
       const idOther = '22222222-2222-4222-8222-222222222222';
       final orphan = WebworkSection(
-          id: idCal, headline: 'A', type: WebworkSectionType.calendar);
+          id: idCal, headline: 'A', type: WebworkBodyKind.calendar);
       final other = WebworkDocument(rootId: idOther);
       other.attachSection(WebworkSection(
-          id: idOther, headline: 'B', type: WebworkSectionType.calendar));
+          id: idOther, headline: 'B', type: WebworkBodyKind.calendar));
       final edit = WebworkSectionEdit.capture(section: orphan, label: 'x');
       // An inverse names its section by id, so replaying it against a document
       // that has no such section is not a silent no-op — it is the one case

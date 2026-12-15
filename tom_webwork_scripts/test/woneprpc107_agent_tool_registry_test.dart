@@ -39,7 +39,7 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idNote)),
         WebworkChild(ref: WebworkRef(sectionId: idSecret)),
@@ -50,7 +50,7 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idNote,
       headline: 'Chapter One',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       categories: ['handbook'],
       content: {
         'blocks': [
@@ -72,14 +72,14 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idChild,
       headline: 'A Sub-Chapter',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   );
   doc.attachSection(
     WebworkSection(
       id: idSecret,
       headline: 'Bank login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {'UserName': 'alexis', 'Password': 'hunter2'},
     ),
   );
@@ -214,7 +214,7 @@ void main() {
           }),
           'webwork_get_toc' => tool.call(h.context, const {}),
           'webwork_create_section' => tool.call(h.context, const {
-            'type': 'text',
+            'type': 'richtext',
             'headline': 'New',
           }),
           'webwork_update_section' => tool.call(h.context, const {
@@ -292,7 +292,11 @@ void main() {
       expect(e.code, AgentToolErrorCode.invalidArgument);
       expect(e.argument, 'type');
       expect(webworkAgentCreatableTypes, isNot(contains('password')));
-      expect(webworkAgentCreatableTypes, hasLength(8));
+      expect(
+        webworkAgentCreatableTypes,
+        hasLength(WebworkBodyKind.authorable.length - 1),
+        reason: 'every authorable kind but password',
+      );
       expect(
         h.sink.mutationCount,
         0,
@@ -387,14 +391,14 @@ void main() {
       expect(
         call(h.context, 'webwork_find_sections', {
           'query': 'chapter',
-          'type': 'text',
+          'type': 'richtext',
         }),
         hasLength(2),
       );
       expect(
         call(h.context, 'webwork_find_sections', {
           'query': 'chapter',
-          'type': 'text',
+          'type': 'richtext',
           'limit': 1,
         }),
         hasLength(1),
@@ -467,7 +471,7 @@ void main() {
         isEmpty,
       );
       call(h.context, 'webwork_create_section', {
-        'type': 'text',
+        'type': 'richtext',
         'headline': 'Marmalade',
       });
       expect(
@@ -534,7 +538,7 @@ void main() {
 
       final created =
           call(h.context, 'webwork_create_section', {
-                'type': 'todo',
+                'type': 'list',
                 'headline': 'Chores',
                 'parentId': idRoot,
                 'index': 0,
@@ -542,7 +546,7 @@ void main() {
               })!
               as Map;
       final id = created['sectionId']! as String;
-      expect(h.document.sections[id]!.type, WebworkSectionType.todo);
+      expect(h.document.sections[id]!.type, WebworkBodyKind.list);
       expect(h.document.sections[idRoot]!.children.first.ref.sectionId, id);
       expect(h.sink.mutationCount, 1, reason: 'one command, one mutation');
 
@@ -594,7 +598,7 @@ void main() {
       expect(
         refusal(
           () => call(h.context, 'webwork_create_section', {
-            'type': 'text',
+            'type': 'richtext',
             'headline': 'Orphan',
             'parentId': '00000000-0000-4000-8000-00000000dead',
           }),
@@ -617,7 +621,7 @@ void main() {
           // Arguments deliberately incomplete: the gate is checked after the
           // schema, so each call below is a valid one that is then refused.
           final args = switch (tool.name) {
-            'webwork_create_section' => {'type': 'text', 'headline': 'x'},
+            'webwork_create_section' => {'type': 'richtext', 'headline': 'x'},
             'webwork_update_section' => {'sectionId': idNote, 'headline': 'x'},
             'webwork_move_section' => {
               'sectionId': idChild,
@@ -659,7 +663,7 @@ void main() {
               })!
               as Map;
       final section = h.document.sections[out['sectionId']! as String]!;
-      expect(section.type, WebworkSectionType.script);
+      expect(section.type, WebworkBodyKind.script);
       expect(
         const WebworkScriptCodec().scriptFromSection(section).source,
         "void main() { print('hi'); }",

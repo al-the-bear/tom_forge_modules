@@ -4,6 +4,7 @@ import 'dart:collection';
 
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:meta/meta.dart';
+import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'asset.dart';
 import 'change_event.dart';
@@ -33,7 +34,7 @@ import 'section.dart';
 /// shows up as a stale view.
 ///
 /// Each operation does four things, always together: it applies, it bumps
-/// [WebworkSection.modified] when a section's own state changed, it emits the
+/// [WebworkSection.updated] when a section's own state changed, it emits the
 /// matching §8.2 event, and it contributes a **per-step inverse** (§7). The
 /// inverses go to the innermost open group, or to [recorder] when none is
 /// open. The document keeps no undo *stack*: §7 assigns that to
@@ -41,7 +42,7 @@ import 'section.dart';
 /// answers to "what is undoable".
 class WebworkDocument {
   /// Current format version of the on-disk representation.
-  static const currentFormatVersion = '1.0';
+  static const currentFormatVersion = '2.0';
 
   String formatVersion;
 
@@ -62,8 +63,9 @@ class WebworkDocument {
   /// All sections of this document, keyed by UUID — **read-only**. The write
   /// paths are [createSection], [attachSection], [detachSection] and
   /// [deleteSection]; the stores' load path is [adoptSection].
-  late final Map<String, WebworkSection> sections =
-      UnmodifiableMapView(_sections);
+  late final Map<String, WebworkSection> sections = UnmodifiableMapView(
+    _sections,
+  );
 
   /// Document-scoped preferences (format spec §5.7 / §6.7).
   ///
@@ -136,9 +138,9 @@ class WebworkDocument {
     this.version = 0,
     List<String> storedWarnings = const [],
     this.migratedFrom,
-  })  : storedWarnings = List.unmodifiable(storedWarnings),
-        _sections = sections ?? {},
-        _preferences = preferences {
+  }) : storedWarnings = List.unmodifiable(storedWarnings),
+       _sections = sections ?? {},
+       _preferences = preferences {
     for (final section in _sections.values) {
       section.applyOwner(this);
     }
@@ -164,12 +166,18 @@ class WebworkDocument {
     for (final section in sections) {
       if (byId.containsKey(section.id)) {
         throw ArgumentError.value(
-            section.id, 'sections', 'Two sections share this id');
+          section.id,
+          'sections',
+          'Two sections share this id',
+        );
       }
       byId[section.id] = section;
     }
     return WebworkDocument(
-        rootId: rootId, sections: byId, preferences: preferences);
+      rootId: rootId,
+      sections: byId,
+      preferences: preferences,
+    );
   }
 
   WebworkSection get root =>
@@ -374,9 +382,11 @@ class WebworkDocument {
   /// Whether the current context may write into the asynchronous [group]:
   /// it is that group's zone, or the zone of a group opened inside it.
   bool _inContextOf(WebworkMutationGroup group) {
-    for (var g = Zone.current[_groupZone] as WebworkMutationGroup?;
-        g != null;
-        g = _asyncParents[g]) {
+    for (
+      var g = Zone.current[_groupZone] as WebworkMutationGroup?;
+      g != null;
+      g = _asyncParents[g]
+    ) {
       if (identical(g, group)) return true;
     }
     return false;
@@ -428,7 +438,7 @@ class WebworkDocument {
   /// It is a counter rather than a flag because a group's replay re-enters it
   /// once per step, and the outermost frame is the one that owns the state.
   ///
-  /// The suppression stops at recording. Events still fire, `modified` is still
+  /// The suppression stops at recording. Events still fire, `updated` is still
   /// restored, [dirty] is still set: an undo *is* a mutation, and a consumer
   /// that had to know the difference would be a consumer with a second code
   /// path.
@@ -608,15 +618,18 @@ class WebworkDocument {
   }) {
     if (_sections.containsKey(section.id)) {
       throw StateError(
-          'Cannot adopt section ${section.id}: the document already has one.');
+        'Cannot adopt section ${section.id}: the document already has one.',
+      );
     }
     section.applyOwner(this);
     _sections[section.id] = section;
-    _emit(WebworkChangeEvent(
-      sectionId: section.id,
-      kind: WebworkChangeKind.added,
-      origin: origin,
-    ));
+    _emit(
+      WebworkChangeEvent(
+        sectionId: section.id,
+        kind: WebworkChangeKind.added,
+        origin: origin,
+      ),
+    );
   }
 
   /// The internal child slot that holds [sectionId], or null when none does.
@@ -678,7 +691,7 @@ class WebworkDocument {
   /// Creates a section, optionally inserting an internal child slot for it at
   /// `(parentId, index)` — §2.3 `createSection`.
   ///
-  /// Returns the new section. `created`/`modified` are now (UTC). With no
+  /// Returns the new section. `created`/`updated` are now (UTC). With no
   /// [content] the section gets [webworkNewSectionContent] for its type — a
   /// board its three status columns (D8 §6), every other type an empty body.
   ///
@@ -689,10 +702,11 @@ class WebworkDocument {
   /// [ArgumentError], refused before anything is applied.
   WebworkSection createSection({
     required String id,
-    required WebworkSectionType type,
+    required WebworkBodyKind type,
     String headline = '',
     List<String>? categories,
     Map<String, Object?>? content,
+    List<WebworkChild>? children,
     String? parentId,
     int? index,
     bool embedded = false,
@@ -702,11 +716,17 @@ class WebworkDocument {
   }) {
     if (_sections.containsKey(id)) {
       throw ArgumentError.value(
-          id, 'id', 'Cannot create section: the document already has one');
+        id,
+        'id',
+        'Cannot create section: the document already has one',
+      );
     }
-    if (type == WebworkSectionType.unknown) {
-      throw ArgumentError.value(type, 'type',
-          'An opaque section is loaded, never made (D6 §1)');
+    if (type == WebworkBodyKind.foreign) {
+      throw ArgumentError.value(
+        type,
+        'type',
+        'An opaque section is loaded, never made (D6 §1)',
+      );
     }
     final section = WebworkSection(
       id: id,
@@ -714,6 +734,7 @@ class WebworkDocument {
       type: type,
       categories: categories,
       content: content ?? webworkNewSectionContent(type),
+      children: children,
     );
     runGroup(label, () {
       attachSection(section, label: label, origin: origin);
@@ -748,18 +769,23 @@ class WebworkDocument {
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     if (_sections.containsKey(section.id)) {
-      throw ArgumentError.value(section.id, 'section',
-          'Cannot attach section: the document already has one with this id');
+      throw ArgumentError.value(
+        section.id,
+        'section',
+        'Cannot attach section: the document already has one with this id',
+      );
     }
     section.applyOwner(this);
     _sections[section.id] = section;
     _dirty = true;
     _record(WebworkSectionAdded(sectionId: section.id, label: label));
-    _emit(WebworkChangeEvent(
-      sectionId: section.id,
-      kind: WebworkChangeKind.added,
-      origin: origin,
-    ));
+    _emit(
+      WebworkChangeEvent(
+        sectionId: section.id,
+        kind: WebworkChangeKind.added,
+        origin: origin,
+      ),
+    );
   }
 
   /// Removes [id] from the section map and detaches it, leaving child slots
@@ -778,11 +804,13 @@ class WebworkDocument {
     section.applyOwner(null);
     _dirty = true;
     _record(WebworkSectionRemoved(section: section, label: label));
-    _emit(WebworkChangeEvent(
-      sectionId: id,
-      kind: WebworkChangeKind.removed,
-      origin: origin,
-    ));
+    _emit(
+      WebworkChangeEvent(
+        sectionId: id,
+        kind: WebworkChangeKind.removed,
+        origin: origin,
+      ),
+    );
     return section;
   }
 
@@ -807,8 +835,9 @@ class WebworkDocument {
     runGroup(label, () {
       for (final parent in _sections.values.toList()) {
         if (parent.id == id) continue;
-        if (!parent.children
-            .any((c) => c.ref.isInternal && c.ref.sectionId == id)) {
+        if (!parent.children.any(
+          (c) => c.ref.isInternal && c.ref.sectionId == id,
+        )) {
           continue;
         }
         setChildren(
@@ -829,7 +858,10 @@ class WebworkDocument {
   void _refuseRoot(String id, String verb) {
     if (id == rootId) {
       throw ArgumentError.value(
-          id, 'id', 'Cannot $verb the root section of a document');
+        id,
+        'id',
+        'Cannot $verb the root section of a document',
+      );
     }
   }
 
@@ -916,16 +948,38 @@ class WebworkDocument {
     final parent = _requireSection(parentId);
     if (_sameChildren(parent.children, children)) return;
     _refuseOpaque(parent);
+    _refuseInlineClash(parentId, children);
     final inverse = WebworkChildrenEdit.capture(parent: parent, label: label);
     parent.applyChildren = children;
-    parent.applyModified = DateTime.now();
+    parent.applyUpdated = DateTime.now();
     _dirty = true;
     _record(inverse);
-    _emit(WebworkChangeEvent(
-      sectionId: parentId,
-      kind: WebworkChangeKind.childrenChanged,
-      origin: origin,
-    ));
+    _emit(
+      WebworkChangeEvent(
+        sectionId: parentId,
+        kind: WebworkChangeKind.childrenChanged,
+        origin: origin,
+      ),
+    );
+  }
+
+  /// Refuses inline light items whose id another record of this document
+  /// already has — a section, or a second inline entry of [children]
+  /// (format spec §3.7: an id is unique across sections and inline items).
+  void _refuseInlineClash(String parentId, List<WebworkChild> children) {
+    final seen = <String>{};
+    for (final child in children) {
+      if (!child.isInline) continue;
+      final id = child.ref.sectionId;
+      if (_sections.containsKey(id) || !seen.add(id)) {
+        throw ArgumentError.value(
+          id,
+          'children',
+          'An inline item of section $parentId has the id of another record '
+              'of the document',
+        );
+      }
+    }
   }
 
   // ── §2.3 field mutations ────────────────────────────────────────────────
@@ -938,14 +992,13 @@ class WebworkDocument {
     Map<String, Object?> content, {
     String label = 'Edit content',
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
-  }) =>
-      _updateFields(
-        id,
-        label,
-        origin,
-        WebworkChangeKind.contentChanged,
-        (section) => section.applyContent = content,
-      );
+  }) => _updateFields(
+    id,
+    label,
+    origin,
+    WebworkChangeKind.contentChanged,
+    (section) => section.applyContent = content,
+  );
 
   /// §2.3 `updateHeadline`.
   WebworkSectionEdit? updateHeadline(
@@ -953,14 +1006,13 @@ class WebworkDocument {
     String headline, {
     String label = 'Rename section',
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
-  }) =>
-      _updateFields(
-        id,
-        label,
-        origin,
-        WebworkChangeKind.metaChanged,
-        (section) => section.applyHeadline = headline,
-      );
+  }) => _updateFields(
+    id,
+    label,
+    origin,
+    WebworkChangeKind.metaChanged,
+    (section) => section.applyHeadline = headline,
+  );
 
   /// §2.3 `updateCategories` (§3 syntax is the caller's; this stores the list
   /// as written, prefixes and all).
@@ -969,30 +1021,28 @@ class WebworkDocument {
     List<String> categories, {
     String label = 'Edit categories',
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
-  }) =>
-      _updateFields(
-        id,
-        label,
-        origin,
-        WebworkChangeKind.metaChanged,
-        (section) => section.applyCategories = categories,
-      );
+  }) => _updateFields(
+    id,
+    label,
+    origin,
+    WebworkChangeKind.metaChanged,
+    (section) => section.applyCategories = categories,
+  );
 
   /// Changes a section's content type — the mutation §2.3
   /// `extractToSection`'s "MAY change type" and the merge both need.
   WebworkSectionEdit? updateType(
     String id,
-    WebworkSectionType type, {
+    WebworkBodyKind type, {
     String label = 'Change section type',
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
-  }) =>
-      _updateFields(
-        id,
-        label,
-        origin,
-        WebworkChangeKind.metaChanged,
-        (section) => section.applyType = type,
-      );
+  }) => _updateFields(
+    id,
+    label,
+    origin,
+    WebworkChangeKind.metaChanged,
+    (section) => section.applyType = type,
+  );
 
   /// Sets §3.1 field 9 (D22 slide/deck metadata). Null clears it.
   WebworkSectionEdit? updatePresentation(
@@ -1000,14 +1050,13 @@ class WebworkDocument {
     WebworkPresentation? presentation, {
     String label = 'Edit presentation',
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
-  }) =>
-      _updateFields(
-        id,
-        label,
-        origin,
-        WebworkChangeKind.metaChanged,
-        (section) => section.applyPresentation = presentation,
-      );
+  }) => _updateFields(
+    id,
+    label,
+    origin,
+    WebworkChangeKind.metaChanged,
+    (section) => section.applyPresentation = presentation,
+  );
 
   /// Sets §3.1 field 10 (D27 template flag).
   WebworkSectionEdit? updateTemplate(
@@ -1015,14 +1064,13 @@ class WebworkDocument {
     bool template, {
     String label = 'Edit template flag',
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
-  }) =>
-      _updateFields(
-        id,
-        label,
-        origin,
-        WebworkChangeKind.metaChanged,
-        (section) => section.applyTemplate = template,
-      );
+  }) => _updateFields(
+    id,
+    label,
+    origin,
+    WebworkChangeKind.metaChanged,
+    (section) => section.applyTemplate = template,
+  );
 
   /// Sets §3.1 field 11 (arc S18, D17 §4.3): the section's external anchor.
   /// Null clears it.
@@ -1046,7 +1094,7 @@ class WebworkDocument {
         id,
         'id',
         'names a section whose type withholds its content; it carries no '
-        'source anchor',
+            'source anchor',
       );
     }
     return _updateFields(
@@ -1058,9 +1106,43 @@ class WebworkDocument {
     );
   }
 
+  /// Replaces the item fields of section [id] beyond its headline, type,
+  /// categories, body, presentation, template and source — the `planning:`
+  /// and `dependencies:` groups, `summary`, `description`, `tags`, links,
+  /// people and the extensions (format spec §3.1) — with [record]'s. A
+  /// password section takes none of them (§3.9): a record that sets one is
+  /// refused.
+  WebworkSectionEdit? updateRecord(
+    String id,
+    TomItem record, {
+    String label = 'Edit item',
+    WebworkChangeOrigin origin = WebworkChangeOrigin.user,
+  }) {
+    final section = _requireSection(id);
+    if (webworkTypeWithholdsContent(section.type) &&
+        !webworkSameItemFields(
+          record,
+          WebworkSection(id: id, headline: '', type: section.type),
+        )) {
+      throw ArgumentError.value(
+        id,
+        'id',
+        'names a section whose type withholds its content; it takes no item '
+            'fields',
+      );
+    }
+    return _updateFields(
+      id,
+      label,
+      origin,
+      WebworkChangeKind.metaChanged,
+      (section) => section.applyRecord = record,
+    );
+  }
+
   /// Restores a captured field state — the body of [WebworkSectionEdit.undo].
   ///
-  /// Restores the *stamp* too: a body put back under a fresh `modified` is a
+  /// Restores the *stamp* too: a body put back under a fresh `updated` is a
   /// section that still looks edited, and the next merge would believe it.
   ///
   /// It produces an inverse of its own, exactly as [_updateFields] does, and
@@ -1084,8 +1166,10 @@ class WebworkDocument {
     WebworkChangeOrigin origin = WebworkChangeOrigin.undo,
   }) {
     final section = _requireSection(edit.sectionId);
-    final inverse =
-        WebworkSectionEdit.capture(section: section, label: edit.label);
+    final inverse = WebworkSectionEdit.capture(
+      section: section,
+      label: edit.label,
+    );
     _applySectionFields(section, edit);
     if (inverse.matches(section)) return null;
     _dirty = true;
@@ -1103,18 +1187,22 @@ class WebworkDocument {
     WebworkChangeOrigin origin,
   ) {
     if (!before.metaMatches(section)) {
-      _emit(WebworkChangeEvent(
-        sectionId: section.id,
-        kind: WebworkChangeKind.metaChanged,
-        origin: origin,
-      ));
+      _emit(
+        WebworkChangeEvent(
+          sectionId: section.id,
+          kind: WebworkChangeKind.metaChanged,
+          origin: origin,
+        ),
+      );
     }
     if (!before.contentMatches(section)) {
-      _emit(WebworkChangeEvent(
-        sectionId: section.id,
-        kind: WebworkChangeKind.contentChanged,
-        origin: origin,
-      ));
+      _emit(
+        WebworkChangeEvent(
+          sectionId: section.id,
+          kind: WebworkChangeKind.contentChanged,
+          origin: origin,
+        ),
+      );
     }
   }
 
@@ -1127,18 +1215,22 @@ class WebworkDocument {
     WebworkChangeOrigin origin = WebworkChangeOrigin.undo,
   }) {
     final parent = _requireSection(edit.parentId);
-    final inverse =
-        WebworkChildrenEdit.capture(parent: parent, label: edit.label);
+    final inverse = WebworkChildrenEdit.capture(
+      parent: parent,
+      label: edit.label,
+    );
     parent.applyChildren = edit.previousChildren;
-    parent.applyModified = edit.previousModified;
+    parent.applyUpdated = edit.previousUpdated;
     if (inverse.matches(parent)) return null;
     _dirty = true;
     _record(inverse);
-    _emit(WebworkChangeEvent(
-      sectionId: parent.id,
-      kind: WebworkChangeKind.childrenChanged,
-      origin: origin,
-    ));
+    _emit(
+      WebworkChangeEvent(
+        sectionId: parent.id,
+        kind: WebworkChangeKind.childrenChanged,
+        origin: origin,
+      ),
+    );
     return inverse;
   }
 
@@ -1163,7 +1255,7 @@ class WebworkDocument {
         'build does not know is loaded, never made (D6 §1).',
       );
     }
-    section.applyModified = DateTime.now();
+    section.applyUpdated = DateTime.now();
     _dirty = true;
     _record(inverse);
     _emit(WebworkChangeEvent(sectionId: id, kind: kind, origin: origin));
@@ -1208,7 +1300,7 @@ class WebworkDocument {
   /// destroy it either.
   ///
   /// Emits a [WebworkChangeKind.preferencesChanged] event with a **null**
-  /// `sectionId` and does not touch any section's `modified`.
+  /// `sectionId` and does not touch any section's `updated`.
   ///
   /// An unknown [group] is an [ArgumentError] (D2 §8.3).
   WebworkPreferencesEdit? updatePreferences(
@@ -1242,8 +1334,7 @@ class WebworkDocument {
     Map<String, Object?>? mapping, {
     String label = 'Edit preferences',
     WebworkChangeOrigin origin = WebworkChangeOrigin.undo,
-  }) =>
-      _setPreferenceGroup(group, mapping, label, origin);
+  }) => _setPreferenceGroup(group, mapping, label, origin);
 
   WebworkPreferencesEdit? _setPreferenceGroup(
     String group,
@@ -1261,11 +1352,13 @@ class WebworkDocument {
     _preferences = next;
     _dirty = true;
     _record(inverse);
-    _emit(WebworkChangeEvent(
-      kind: WebworkChangeKind.preferencesChanged,
-      origin: origin,
-      group: group,
-    ));
+    _emit(
+      WebworkChangeEvent(
+        kind: WebworkChangeKind.preferencesChanged,
+        origin: origin,
+        group: group,
+      ),
+    );
     return inverse;
   }
 
@@ -1311,11 +1404,13 @@ class WebworkDocument {
     _conflicts[record.key] = record;
     _dirty = true;
     _record(inverse);
-    _emit(WebworkChangeEvent(
-      sectionId: record.key,
-      kind: WebworkChangeKind.conflictsChanged,
-      origin: origin,
-    ));
+    _emit(
+      WebworkChangeEvent(
+        sectionId: record.key,
+        kind: WebworkChangeKind.conflictsChanged,
+        origin: origin,
+      ),
+    );
     return inverse;
   }
 
@@ -1344,11 +1439,13 @@ class WebworkDocument {
     );
     _dirty = true;
     _record(inverse);
-    _emit(WebworkChangeEvent(
-      sectionId: sectionId,
-      kind: WebworkChangeKind.conflictsChanged,
-      origin: origin,
-    ));
+    _emit(
+      WebworkChangeEvent(
+        sectionId: sectionId,
+        kind: WebworkChangeKind.conflictsChanged,
+        origin: origin,
+      ),
+    );
     return inverse;
   }
 
@@ -1364,11 +1461,13 @@ class WebworkDocument {
       ..clear()
       ..addEntries(records.map((r) => MapEntry(r.key, r)));
     for (final record in _conflicts.values) {
-      _emit(WebworkChangeEvent(
-        sectionId: record.key,
-        kind: WebworkChangeKind.conflictsChanged,
-        origin: origin,
-      ));
+      _emit(
+        WebworkChangeEvent(
+          sectionId: record.key,
+          kind: WebworkChangeKind.conflictsChanged,
+          origin: origin,
+        ),
+      );
     }
   }
 
@@ -1384,11 +1483,13 @@ class WebworkDocument {
   }) {
     _preferences = preferences;
     for (final group in preferences.groupNames) {
-      _emit(WebworkChangeEvent(
-        kind: WebworkChangeKind.preferencesChanged,
-        origin: origin,
-        group: group,
-      ));
+      _emit(
+        WebworkChangeEvent(
+          kind: WebworkChangeKind.preferencesChanged,
+          origin: origin,
+          group: group,
+        ),
+      );
     }
   }
 
@@ -1424,13 +1525,13 @@ class WebworkDocument {
   /// to make one document look like another would be asking for a second
   /// write path with a merge's name.
   @internal
-  void applyMerged(
-    WebworkDocument merged, {
-    String label = webworkMergeLabel,
-  }) {
+  void applyMerged(WebworkDocument merged, {String label = webworkMergeLabel}) {
     if (merged.rootId != rootId) {
-      throw ArgumentError.value(merged.rootId, 'merged',
-          'A merge result for root $rootId has a different root');
+      throw ArgumentError.value(
+        merged.rootId,
+        'merged',
+        'A merge result for root $rootId has a different root',
+      );
     }
     const origin = WebworkChangeOrigin.merge;
     runGroup(label, () {
@@ -1463,7 +1564,11 @@ class WebworkDocument {
         }
       }
       for (final record in merged._conflicts.values) {
-        recordConflict(record.copyWith((s) => s.clone()), label: label, origin: origin);
+        recordConflict(
+          record.copyWith((s) => s.clone()),
+          label: label,
+          origin: origin,
+        );
       }
     });
     version = merged.version;
@@ -1484,7 +1589,7 @@ class WebworkDocument {
   ) {
     const origin = WebworkChangeOrigin.merge;
     final fields = WebworkSectionEdit.capture(section: mine, label: label);
-    if (!fields.matches(theirs) || mine.modified != theirs.modified) {
+    if (!fields.matches(theirs) || mine.updated != theirs.updated) {
       _applySectionFields(
         mine,
         WebworkSectionEdit.capture(section: theirs, label: label),
@@ -1498,20 +1603,24 @@ class WebworkDocument {
       mine.applyChildren = theirs.children;
       _dirty = true;
       _record(slots);
-      _emit(WebworkChangeEvent(
-        sectionId: mine.id,
-        kind: WebworkChangeKind.childrenChanged,
-        origin: origin,
-      ));
+      _emit(
+        WebworkChangeEvent(
+          sectionId: mine.id,
+          kind: WebworkChangeKind.childrenChanged,
+          origin: origin,
+        ),
+      );
     }
   }
 
   void _emit(WebworkChangeEvent event) {
     _writes++;
     if (_ownWrites.isNotEmpty) {
-      for (var g = Zone.current[_groupZone] as WebworkMutationGroup?;
-          g != null;
-          g = _asyncParents[g]) {
+      for (
+        var g = Zone.current[_groupZone] as WebworkMutationGroup?;
+        g != null;
+        g = _asyncParents[g]
+      ) {
         final count = _ownWrites[g];
         if (count != null) _ownWrites[g] = count + 1;
       }
@@ -1574,9 +1683,7 @@ class WebworkDocument {
       formatVersion: formatVersion,
       version: version,
       preferences: _preferences.clone(),
-      sections: {
-        for (final e in _sections.entries) e.key: e.value.clone(),
-      },
+      sections: {for (final e in _sections.entries) e.key: e.value.clone()},
     );
     // Copied silently rather than through [adoptConflicts]: a clone has no
     // listeners yet, and a copy is not a transition anyone observed.
@@ -1611,6 +1718,36 @@ class WebworkDocument {
 // rather than a rule that each of the nine content codecs, the two AI
 // appliers and the iCalendar importer re-derives — and it is what lets
 // `tool/package_seams.dart` keep the apply-hand's allow-list at two files.
+
+/// Refuses [document] when one id names two records (format spec §3.7): a
+/// light item inline in two places, or inline and a section. The refusal is a
+/// [WebworkFormatException] naming both places and [location]; two records
+/// of one item can only come from a corrupt write.
+void webworkCheckUniqueIds(WebworkDocument document, {String? location}) {
+  final places = <String, String>{
+    for (final id in document.sections.keys) id: 'section $id',
+  };
+  void visit(String holder, List<TomItemChild> children) {
+    for (final child in children) {
+      if (child is! TomItemInline) continue;
+      final id = child.item.id;
+      final place = 'inline in $holder';
+      final other = places[id];
+      if (other != null) {
+        throw WebworkFormatException(
+          'the id $id names two records: $other and $place',
+          location: location,
+        );
+      }
+      places[id] = place;
+      visit(id, child.item.container?.children ?? const []);
+    }
+  }
+
+  for (final section in document.sections.values) {
+    visit(section.id, section.container?.children ?? const []);
+  }
+}
 
 /// Writes [content] into [section]'s body (§2.3 `updateContent`).
 ///
@@ -1680,7 +1817,7 @@ WebworkChildrenEdit? webworkWriteChildren(
     return inverse;
   }
   section.applyChildren = children;
-  section.applyModified = DateTime.now();
+  section.applyUpdated = DateTime.now();
   return inverse;
 }
 
@@ -1690,13 +1827,26 @@ WebworkChildrenEdit? webworkWriteChildren(
 /// The owner/draft split is the same one the writers make, and for the same
 /// reason: a draft's inverse has no document to be restored *into*, and
 /// [WebworkSectionEdit.undo] resolves its target by id.
-void webworkUndoSectionEdit(WebworkSection section, WebworkSectionEdit edit) {
+/// [webworkUndoSectionEdit] for any inverse a writer above returns: a field
+/// edit, a children edit, or a group of them.
+void webworkUndoMutation(WebworkSection section, WebworkMutation inverse) {
   final document = section.document;
   if (document != null) {
-    edit.undo(document);
+    inverse.undo(document);
     return;
   }
-  _applySectionFields(section, edit);
+  switch (inverse) {
+    case WebworkSectionEdit():
+      _applySectionFields(section, inverse);
+    case WebworkChildrenEdit():
+      section.applyChildren = inverse.previousChildren;
+      section.applyUpdated = inverse.previousUpdated;
+    default:
+      throw StateError(
+        'A draft section is only ever written by a field or a children edit, '
+        'never by $inverse',
+      );
+  }
 }
 
 WebworkSectionEdit? _writeDraftFields(
@@ -1707,7 +1857,7 @@ WebworkSectionEdit? _writeDraftFields(
   final inverse = WebworkSectionEdit.capture(section: section, label: label);
   apply(section);
   if (inverse.matches(section)) return null;
-  section.applyModified = DateTime.now();
+  section.applyUpdated = DateTime.now();
   return inverse;
 }
 
@@ -1724,7 +1874,8 @@ void _applySectionFields(WebworkSection section, WebworkSectionEdit edit) {
   section.applyPresentation = edit.previousPresentation;
   section.applyTemplate = edit.previousTemplate;
   section.applySource = edit.previousSource;
-  section.applyModified = edit.previousModified;
+  if (edit.previousRecord != null) section.applyRecord = edit.previousRecord!;
+  section.applyUpdated = edit.previousUpdated;
 }
 
 /// Result of stripping password sections for a plaintext (YAML) save.
@@ -1735,10 +1886,13 @@ class WebworkPasswordStripResult {
   /// store lists these in the manifest (`warnings:`).
   final List<String> warnings;
 
-  const WebworkPasswordStripResult({required this.document, required this.warnings});
+  const WebworkPasswordStripResult({
+    required this.document,
+    required this.warnings,
+  });
 }
 
-/// Removes all [WebworkSectionType.password] sections (P7: passwords are
+/// Removes all [WebworkBodyKind.password] sections (P7: passwords are
 /// KDBX-only) and every child reference to them, returning the cleaned
 /// document plus one listed warning per stripped section.
 ///
@@ -1750,8 +1904,9 @@ class WebworkPasswordStripResult {
 ///
 /// The warning is the manifest's own sentence and is kept whole. This reads
 /// the one part a notice repeats.
-String? webworkStrippedHeadline(String warning) =>
-    RegExp(r'^Password section \S+ \("(.*)"\) was stripped').firstMatch(warning)?[1];
+String? webworkStrippedHeadline(String warning) => RegExp(
+  r'^Password section \S+ \("(.*)"\) was stripped',
+).firstMatch(warning)?[1];
 
 WebworkPasswordStripResult webworkStripPasswordSections(WebworkDocument doc) {
   final removedIds = {
@@ -1777,10 +1932,11 @@ WebworkPasswordStripResult webworkStripPasswordSections(WebworkDocument doc) {
             content: copy.content,
             children: survivors,
             created: copy.created,
-            modified: copy.modified,
-            presentation: copy.presentation,
+            updated: copy.updated,
+            presentation: copy.presentationView,
             template: copy.template,
             source: copy.source,
+            record: copy,
           );
   }
   final stripped = WebworkDocument(
@@ -1801,13 +1957,16 @@ WebworkPasswordStripResult webworkStripPasswordSections(WebworkDocument doc) {
 
 /// Whether two §8.4 records say the same thing: one section, one stored
 /// loser, and the same retained state (fields, slots and stamp).
-bool _sameRecord(TomConflictRecord<WebworkSection> a, TomConflictRecord<WebworkSection> b) {
+bool _sameRecord(
+  TomConflictRecord<WebworkSection> a,
+  TomConflictRecord<WebworkSection> b,
+) {
   if (a.key != b.key || a.loser != b.loser) return false;
   final x = a.retained;
   final y = b.retained;
   if (x == null || y == null) return x == null && y == null;
   return x.id == y.id &&
-      x.modified == y.modified &&
+      x.updated == y.updated &&
       _sameChildren(x.children, y.children) &&
       WebworkSectionEdit.capture(section: x, label: '').matches(y);
 }

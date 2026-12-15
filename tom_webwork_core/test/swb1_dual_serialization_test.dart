@@ -32,7 +32,7 @@ WebworkDocument sampleDoc({bool withPassword = false}) {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: ['project-alpha', 'documentation'],
       created: t0,
       children: [
@@ -52,7 +52,7 @@ WebworkDocument sampleDoc({bool withPassword = false}) {
     WebworkSection(
       id: idIntro,
       headline: 'Introduction',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
       content: {
         'text': 'Hello **world**!\nSecond line: with colons & "quotes".',
@@ -63,14 +63,12 @@ WebworkDocument sampleDoc({bool withPassword = false}) {
     WebworkSection(
       id: idTasks,
       headline: 'Open Tasks',
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
       created: t0,
-      content: {
-        'items': [
+      children: webworkInlineItems([
           {'id': 't1', 'title': 'Write spec', 'status': 'completed'},
           {'id': 't2', 'title': 'Ship it', 'status': 'not-started'},
-        ],
-      },
+        ]),
     ),
   );
   if (withPassword) {
@@ -78,7 +76,7 @@ WebworkDocument sampleDoc({bool withPassword = false}) {
       WebworkSection(
         id: idLogin,
         headline: 'GitHub Login',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         created: t0,
         content: {
           'username': 'al-the-bear',
@@ -97,7 +95,7 @@ WebworkDocument externalLibraryDoc() {
     WebworkSection(
       id: idExtA,
       headline: 'Shared Chapter',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idExtB)),
@@ -111,7 +109,7 @@ WebworkDocument externalLibraryDoc() {
     WebworkSection(
       id: idExtB,
       headline: 'Shared Detail',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
       content: {'text': 'shared detail body'},
     ),
@@ -193,7 +191,7 @@ void main() async {
       );
       final loaded = kdbxStore.read(await kdbxStore.load(bytes, creds));
       final login = loaded.sections[idLogin]!;
-      expect(login.type, WebworkSectionType.password);
+      expect(login.type, WebworkBodyKind.password);
       expect(login.headline, 'GitHub Login');
       expect(login.content['username'], 'al-the-bear');
       expect(login.content['password'], TomProtectedValue.of('s3cret!'));
@@ -307,7 +305,7 @@ void main() async {
           doc,
           idIntro,
           content: {'text': 'Rewritten intro'},
-          modified: DateTime.utc(2026, 7, 20, 13, 30),
+          updated: DateTime.utc(2026, 7, 20, 13, 30),
         );
         final second = await store.save(
           doc,
@@ -345,7 +343,7 @@ void main() async {
         edited,
         idIntro,
         content: {'text': 'Edited in kdbx'},
-        modified: DateTime.utc(2026, 7, 20, 14, 0, 0),
+        updated: DateTime.utc(2026, 7, 20, 14, 0, 0),
       );
       kdbxStore.writeInto(edited, reopened);
 
@@ -375,14 +373,14 @@ void main() async {
         ours,
         idIntro,
         content: {'text': 'our intro edit'},
-        modified: DateTime.utc(2026, 7, 20, 15, 10, 0),
+        updated: DateTime.utc(2026, 7, 20, 15, 10, 0),
       );
       const idNew = '7f3c9e21-6666-4a5b-8c6d-000000000006';
       ours.attachSection(
         WebworkSection(
           id: idNew,
           headline: 'Ours Only',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           created: t0,
           content: {'text': 'added on our side'},
         ),
@@ -393,7 +391,7 @@ void main() async {
         theirs,
         idIntro,
         content: {'text': 'their intro edit'},
-        modified: DateTime.utc(2026, 7, 20, 15, 20, 0),
+        updated: DateTime.utc(2026, 7, 20, 15, 20, 0),
       );
 
       final result = webworkMergeDocuments(ours, theirs, base: ancestor);
@@ -440,7 +438,7 @@ void main() async {
         docA,
         idIntro,
         content: {'text': 'A-side edit'},
-        modified: DateTime.utc(2026, 7, 20, 16, 0, 0),
+        updated: DateTime.utc(2026, 7, 20, 16, 0, 0),
       );
       kdbxStore.writeInto(docA, fileA);
 
@@ -449,7 +447,7 @@ void main() async {
         docB,
         idTasks,
         headline: 'Open Tasks (B)',
-        modified: DateTime.utc(2026, 7, 20, 16, 5, 0),
+        updated: DateTime.utc(2026, 7, 20, 16, 5, 0),
       );
       kdbxStore.writeInto(docB, fileB);
 

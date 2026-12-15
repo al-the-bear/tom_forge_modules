@@ -69,9 +69,9 @@ WebworkSection text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: {'format': webworkDocFormat, 'blocks': b},
   children: children,
 );
@@ -82,9 +82,9 @@ WebworkDocument documentWith(List<WebworkSection> sections) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: t0,
-        modified: t0,
+        updated: t0,
         children: [
           for (final s in sections) WebworkChild(ref: WebworkRef.section(s.id)),
         ],

@@ -55,7 +55,7 @@ int main() {
   final note = document.require('00000000-0000-4000-8000-000000000001');
   note.headline = 'Renamed';
   final created = document.createSection(
-      id: 'x', type: 'text', headline: 'New', parentId: document.rootId);
+      id: 'x', type: 'richtext', headline: 'New', parentId: document.rootId);
   final hits = agents.invoke('webwork_find_sections', {'query': 'q'});
   stdout.writeln('\$created \$hits \${formula.sum([1, 2])}');
   return document.sections.length;

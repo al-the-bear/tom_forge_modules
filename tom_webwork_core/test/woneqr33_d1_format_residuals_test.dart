@@ -49,9 +49,9 @@ WebworkSection textSection(String id, {String headline = 'Intro'}) =>
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {'format': 'webwork', 'blocks': []},
     );
 
@@ -60,9 +60,9 @@ WebworkDocument twoSectionDoc({String rootId = idA}) =>
       ..attachSection(WebworkSection(
         id: idA,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: t0,
-        modified: t0,
+        updated: t0,
         children: [WebworkChild(ref: WebworkRef(sectionId: idB))],
       ))
       ..attachSection(textSection(idB))
@@ -87,13 +87,14 @@ Matcher formatError(Pattern message, {String? location, String? sectionId}) =>
 
 const fixtureDataset = '''
 id: 33000000-0000-4000-8000-00000000000a
-type: dataset
 headline: Reading list
 categories:
   - "+books"
+source: "mail:acct/INBOX/42#2"
 created: "2026-10-02T09:00:00.000Z"
-modified: "2026-10-02T10:30:00.000Z"
-content:
+updated: "2026-10-02T10:30:00.000Z"
+body_type: "application/vnd.tom.webwork.dataset+yaml"
+body:
   schema:
     - name: title
       type: text
@@ -106,11 +107,6 @@ content:
   views:
     - id: v1
       renderer: table
-children:
-  - \$ref: "#33000000-0000-4000-8000-00000000000b"
-    embedded: true
-    alias: The board
-  - \$ref: "../other.webwork#33000000-0000-4000-8000-0000000000ff"
 presentation:
   slide: true
   layout: bullets
@@ -120,16 +116,20 @@ presentation:
   aspect: "16:9"
   filter: slides
 template: true
-source: "mail:acct/INBOX/42#2"
+children:
+  - \$ref: "#33000000-0000-4000-8000-00000000000b"
+    embedded: true
+    alias: The board
+  - \$ref: "../other.webwork#33000000-0000-4000-8000-0000000000ff"
 ''';
 
 const fixtureKanban = '''
 id: 33000000-0000-4000-8000-00000000000b
-type: kanban
 headline: Board
 created: "2026-10-02T09:00:00.000Z"
-modified: "2026-10-02T09:00:00.000Z"
-content:
+updated: "2026-10-02T09:00:00.000Z"
+body_type: "application/vnd.tom.webwork.kanban+yaml"
+body:
   sort: priority
   columns:
     - name: Reading
@@ -148,7 +148,7 @@ const fixtureFileB = 'board--33000000.webwork.yaml';
 
 const fixtureManifest = '''
 webwork:
-  formatVersion: "1.0"
+  formatVersion: "2.0"
   version: 3
   root: 33000000-0000-4000-8000-00000000000a
   sections:
@@ -164,22 +164,30 @@ TomMemoryBundleMedium fixtureBundle() => TomMemoryBundleMedium.fromText({
 
 /// A test-registered migration from major 0: renames a text body's legacy
 /// `paragraphs` key to `blocks`.
+/// A test-registered step from major 1: a format-1 fragment's `type` and
+/// `content` become format 2's `body_type` and `body`, and the old text
+/// dialect's `paragraphs` its `blocks`. A fragment already in format 2 is
+/// left as it is.
 class _RenameParagraphs extends WebworkFormatMigration {
   const _RenameParagraphs();
 
   @override
-  int get fromMajor => 0;
+  int get fromMajor => 1;
 
   @override
   Map<String, Object?> migrateSection(Map<String, Object?> fragment) {
+    if (!fragment.containsKey('type')) return fragment;
+    final type = fragment['type'];
     final content = fragment['content'];
-    if (content is! Map || !content.containsKey('paragraphs')) return fragment;
     return {
-      ...fragment,
-      'content': {
-        for (final e in content.entries)
-          (e.key == 'paragraphs' ? 'blocks' : e.key as String): e.value,
-      },
+      for (final e in fragment.entries)
+        if (e.key != 'type' && e.key != 'content') e.key: e.value,
+      if (type == 'text') 'body_type': WebworkBodyTypes.richtext,
+      if (content is Map)
+        'body': {
+          for (final e in content.entries)
+            (e.key == 'paragraphs' ? 'blocks' : e.key as String): e.value,
+        },
     };
   }
 }
@@ -305,28 +313,49 @@ void main() {
         '§3.1 order [1002]', () {
       expect(WebworkSectionCodec.fieldOrder, [
         'id',
-        'type',
+        'item_types',
         'headline',
+        'summary',
+        'description',
         'categories',
+        'tags',
+        'planning',
+        'dependencies',
+        'assignees',
+        'memberships',
+        'links',
+        'source',
+        'notes',
         'created',
-        'modified',
-        'content',
-        'children',
+        'updated',
+        'author',
+        'edited_by',
+        'body_type',
+        'body',
         'presentation',
         'template',
-        'source',
+        'children',
+        'people',
+        'mail',
+        'workflow',
+        'issue',
       ]);
       expect(WebworkSectionCodec.childFieldOrder, [r'$ref', 'embedded', 'alias']);
 
+      // The fixture's keys come out in the table's order, the absent ones
+      // left out.
       final section = const WebworkSectionCodec().decode(fixtureDataset);
-      expect(const WebworkSectionCodec().toMap(section).keys.toList(),
-          WebworkSectionCodec.fieldOrder);
+      final keys = const WebworkSectionCodec().toMap(section).keys.toList();
+      expect(keys, [
+        for (final key in WebworkSectionCodec.fieldOrder)
+          if (keys.contains(key)) key,
+      ]);
       final topLevel = [
         for (final line in const WebworkSectionCodec().encode(section).split('\n'))
           if (line.isNotEmpty && !line.startsWith(' '))
             line.substring(0, line.indexOf(':')),
       ];
-      expect(topLevel, WebworkSectionCodec.fieldOrder);
+      expect(topLevel, keys);
     });
 
     test('WONEQR33-9: an absent optional field is omitted, not emitted empty '
@@ -334,11 +363,11 @@ void main() {
       final map = const WebworkSectionCodec().toMap(WebworkSection(
         id: idC,
         headline: '',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: t0,
-        modified: t0,
+        updated: t0,
       ));
-      expect(map.keys, ['id', 'type', 'headline', 'created', 'modified']);
+      expect(map.keys, ['id', 'headline', 'created', 'updated']);
     });
 
     test('WONEQR33-10: the manifest sections map is sorted by key [1002]',
@@ -347,9 +376,9 @@ void main() {
         ..attachSection(WebworkSection(
           id: idC,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           created: t0,
-          modified: t0,
+          updated: t0,
           children: [
             WebworkChild(ref: WebworkRef(sectionId: idB)),
             WebworkChild(ref: WebworkRef(sectionId: idA)),
@@ -375,9 +404,9 @@ void main() {
       doc.putSection(WebworkSection(
         id: idB,
         headline: 'Intro',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: {'format': 'webwork', 'blocks': [], 'weight': double.nan},
       ));
       final medium = TomMemoryBundleMedium();
@@ -430,16 +459,15 @@ void main() {
       final section = WebworkSection(
         id: idC,
         headline: nasty,
-        type: WebworkSectionType.todo,
+        type: WebworkBodyKind.list,
         categories: [nasty],
         created: t0,
-        modified: t0,
-        content: {
-          'items': [
-            {'id': 'i1', 'title': nasty, nasty: nasty},
-          ],
-        },
+        updated: t0,
+        content: {nasty: nasty},
         children: [
+          ...webworkInlineItems([
+            {'id': 'i1', 'title': nasty, 'description': nasty},
+          ]),
           WebworkChild(ref: WebworkRef(sectionId: idA), alias: nasty),
         ],
         presentation: const WebworkPresentation(notes: nasty),
@@ -449,19 +477,20 @@ void main() {
       final back = codec.decode(fragment);
       expect(back.headline, nasty);
       expect(back.categories, [nasty]);
-      expect(back.children.single.alias, nasty);
-      expect(back.presentation!.notes, nasty);
-      final item = (back.content['items'] as List).single as Map;
-      expect(item['title'], nasty);
-      expect(item[nasty], nasty);
+      expect(back.children.last.alias, nasty);
+      expect(back.presentationView!.notes, nasty);
+      final item = back.children.first.item!;
+      expect(item.headline, nasty);
+      expect(item.description, nasty);
+      expect(back.content[nasty], nasty);
       expect(codec.encode(back), fragment);
       // A script source with a \r falls back to the quoted form and survives.
       final script = WebworkSection(
         id: idC,
         headline: 'S',
-        type: WebworkSectionType.script,
+        type: WebworkBodyKind.script,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: {'language': 'dart', 'source': 'a\u0000b'},
       );
       expect(codec.decode(codec.encodeChecked(script)).content['source'],
@@ -495,7 +524,7 @@ void main() {
       }
       final dataset = codec.decode(fixtureDataset);
       expect(dataset.template, isTrue);
-      expect(dataset.presentation!.aspect, WebworkDeckAspect.sixteenNine);
+      expect(dataset.presentationView!.aspect, WebworkDeckAspect.sixteenNine);
       expect(dataset.children.first.alias, 'The board');
       final kanban = codec.decode(fixtureKanban);
       final columns = kanban.content['columns'] as List;
@@ -561,7 +590,7 @@ void main() {
       expect(() => WebworkRef.parse(idA), throwsFormatException);
       expect(
         () => const WebworkSectionCodec().decode(
-            fixtureKanban.replaceFirst('content:', 'children:\n  - \$ref: $idA\ncontent:')),
+            '${fixtureKanban}children:\n  - \$ref: $idA\n'),
         throwsA(formatError('no "#"', sectionId: idB)),
       );
     });
@@ -571,8 +600,8 @@ void main() {
       expect(() => WebworkRef.parse('../x.webwork#'), throwsFormatException);
       expect(() => WebworkRef.parse('#'), throwsFormatException);
       expect(
-        () => const WebworkSectionCodec().decode(fixtureKanban.replaceFirst(
-            'content:', 'children:\n  - \$ref: "../x.webwork#"\ncontent:')),
+        () => const WebworkSectionCodec().decode(
+            '${fixtureKanban}children:\n  - \$ref: "../x.webwork#"\n'),
         throwsA(formatError('empty section id', sectionId: idB)),
       );
     });
@@ -592,9 +621,9 @@ void main() {
       doc.putSection(WebworkSection(
         id: idB,
         headline: 'Intro',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: {
           'format': webworkDocFormat,
           'blocks': [
@@ -621,9 +650,9 @@ void main() {
       doc.attachSection(WebworkSection(
         id: idPw,
         headline: 'GitHub',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: {
           'username': 'al',
           'password': TomProtectedValue.of('s3cret'),
@@ -650,9 +679,9 @@ void main() {
       back.putSection(WebworkSection(
         id: idPw,
         headline: 'GitHub',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: {'username': 'al', 'password': TomProtectedValue.of('s3cret')},
       ));
       store.writeInto(back, file);
@@ -717,18 +746,18 @@ id: $id
 type: text
 headline: Old
 created: "2026-10-02T09:00:00.000Z"
-modified: "2026-10-02T09:00:00.000Z"
+updated: "2026-10-02T09:00:00.000Z"
 content:
   format: webwork
   paragraphs: []
 ''';
 
+    // Already in format 2's form, so the migration leaves its bytes alone.
     const legacyRoot = '''
 id: 33000000-0000-4000-8000-00000000000a
-type: container
 headline: Root
 created: "2026-10-02T09:00:00.000Z"
-modified: "2026-10-02T09:00:00.000Z"
+updated: "2026-10-02T09:00:00.000Z"
 children:
   - \$ref: "#33000000-0000-4000-8000-00000000000b"
 ''';
@@ -736,7 +765,7 @@ children:
     TomMemoryBundleMedium legacyBundle() => TomMemoryBundleMedium.fromText({
           WebworkBundleStore.manifestFileName: '''
 webwork:
-  formatVersion: "0.9"
+  formatVersion: "1.9"
   version: 5
   root: $idA
   sections:
@@ -752,7 +781,7 @@ webwork:
       const store = WebworkBundleStore(migrations: migrations);
       final doc = await store.load(legacyBundle(), locator: locator);
       expect(doc.formatVersion, WebworkDocument.currentFormatVersion);
-      expect(doc.migratedFrom, '0.9');
+      expect(doc.migratedFrom, '1.9');
       expect(doc.sections[idB]!.content, {'format': 'webwork', 'blocks': []});
     });
 
@@ -762,7 +791,7 @@ webwork:
         bundles.load(legacyBundle(), locator: locator),
         throwsA(isA<WebworkFormatException>()
             .having((e) => e.message, 'message',
-                allOf(contains('0.9'), contains('1.0')))
+                allOf(contains('1.9'), contains('2.0')))
             .having((e) => e.location, 'location', locator)),
       );
     });
@@ -776,7 +805,7 @@ webwork:
 
       final manifest =
           await medium.readString(WebworkBundleStore.manifestFileName);
-      expect(manifest, contains('formatVersion: "1.0"'));
+      expect(manifest, contains('formatVersion: "2.0"'));
       expect(manifest, contains('version: 6'));
       final history = await store.historyFiles(medium, idB);
       expect(history, hasLength(1));
@@ -798,7 +827,7 @@ webwork:
       final entry = file.body.rootGroup.entries
           .singleWhere((e) => e.uuid == tomKdbxUuidFromCanonical(idB));
       entry.setString(WebworkKdbxStore.keyContent, PlainValue(legacyText(idB)));
-      file.body.meta.customData[WebworkKdbxStore.keyFormatVersion] = '0.9';
+      file.body.meta.customData[WebworkKdbxStore.keyFormatVersion] = '1.9';
       final reopened = await store.load(await store.saveBytes(file), key);
 
       expect(
@@ -806,12 +835,12 @@ webwork:
         throwsA(isA<WebworkFormatException>()),
       );
       final doc = store.read(reopened, locator: locator);
-      expect(doc.migratedFrom, '0.9');
+      expect(doc.migratedFrom, '1.9');
       expect(doc.sections[idB]!.content['blocks'], isEmpty);
 
       store.writeInto(doc, reopened, locator: locator);
       expect(reopened.body.meta.customData[WebworkKdbxStore.keyFormatVersion],
-          '1.0');
+          '2.0');
       final live = reopened.body.rootGroup.entries
           .singleWhere((e) => e.uuid == tomKdbxUuidFromCanonical(idB));
       expect(live.getString(WebworkKdbxStore.keyContent)!.getText(),

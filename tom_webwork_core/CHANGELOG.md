@@ -2,6 +2,27 @@
 
 ## 0.1.0
 
+- Format 2.0 (webwork 05a_woneb1): a section is a `TomItem`
+  (`WebworkSection extends TomItem`), written only through the mutation API
+  (`WebworkDocument.updateRecord` for the record). Its kind is the enum
+  `WebworkBodyKind`, derived from the stored `body_type` MIME type
+  (`WebworkBodyTypes`): `richtext`, `md`, `spreadsheet`, `list` (was `todo`),
+  `kanban`, `calendar`, `password`, `dataset`, `script`, `journal`,
+  `mindmap`, `smartlist`, `contacts`, `container`, and `foreign` (was
+  `unknown`) for a type this build does not know, kept byte for byte. The
+  codec writes the item record in `TomItem.recordFields` order with its
+  groups, `body_type` and `body`; the designated block scalars are
+  multi-line `description`, `notes` and text bodies and a script's
+  `body.source`. A list's items are inline light items in its `children`
+  (`webworkInlineItems`, `WebworkChild` with an item), and an item id is
+  unique in a document. KDBX parts are `item` and `password` entries; a
+  non-UUID id gets a UUIDv5 entry and its `webwork.id`. The merge is per item
+  id, field by field, light items included; a light item's conflict is
+  recorded on its holder. A board's `type:` facet names item types; a pin is
+  `#<id>` for a section and an item alike. Format 1 is refused (no
+  migration). Removed: `webworkUndoSectionEdit` (use `webworkUndoMutation`),
+  `WebworkSectionType`.
+
 - Annotations are `tom_annotations`' (webwork 04e_woneb8), keyed by an
   opaque anchor: the model, the store contract with its edits, journal and
   merge, the sidecar store, the container codecs, discovery, backend

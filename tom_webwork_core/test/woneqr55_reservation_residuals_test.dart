@@ -88,16 +88,16 @@ Map<String, Object?> scrambledBody() => {
 WebworkSection datasetSection(Map<String, Object?> content) => WebworkSection(
   id: idData,
   headline: 'Clients',
-  type: WebworkSectionType.dataset,
+  type: WebworkBodyKind.dataset,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: content,
 );
 
-/// The decoded `content` of [section]'s fragment, keys in emitted order.
+/// The decoded `body` of [section]'s fragment, keys in emitted order.
 Map<String, Object?> emittedContent(WebworkSection section) =>
     (tomYamlToPlain(yaml.loadYaml(codec.encode(section)))
-            as Map<String, Object?>)['content']!
+            as Map<String, Object?>)['body']!
         as Map<String, Object?>;
 
 /// Root (text) → dataset, a text page with a slide marker, a password.
@@ -106,7 +106,7 @@ WebworkDocument handbook() {
   void add(
     String id,
     String headline,
-    WebworkSectionType type, {
+    WebworkBodyKind type, {
     Map<String, Object?>? content,
     List<WebworkChild> children = const [],
     WebworkPresentation? presentation,
@@ -116,7 +116,7 @@ WebworkDocument handbook() {
       headline: headline,
       type: type,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: content,
       children: children,
       presentation: presentation,
@@ -125,25 +125,25 @@ WebworkDocument handbook() {
   add(
     idRoot,
     'Handbook',
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     content: prose('Welcome.'),
     children: [
       for (final id in [idData, idText, idLogin])
         WebworkChild(ref: WebworkRef.section(id)),
     ],
   );
-  add(idData, 'Clients', WebworkSectionType.dataset, content: scrambledBody());
+  add(idData, 'Clients', WebworkBodyKind.dataset, content: scrambledBody());
   add(
     idText,
     'Roadmap',
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     content: prose('Ship it.'),
     presentation: const WebworkPresentation(slide: true),
   );
   add(
     idLogin,
     'Bank login',
-    WebworkSectionType.password,
+    WebworkBodyKind.password,
     content: const {'secret': 'hunter2-never-exported'},
   );
   return document;
@@ -334,7 +334,7 @@ void main() {
           WebworkSection(
             id: idRoot,
             headline: 'Notes',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
           ),
         );
       final resolver = WebworkOpenDocuments({
@@ -362,14 +362,14 @@ void main() {
       final password = WebworkSection(
         id: idLogin,
         headline: 'Bank login',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         categories: const ['finance'],
         children: [WebworkChild(ref: WebworkRef.section(idText))],
       );
       final text = WebworkSection(
         id: idText,
         headline: 'Roadmap',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         categories: const ['finance'],
         children: [WebworkChild(ref: WebworkRef.section(idLogin))],
       );
@@ -378,7 +378,8 @@ void main() {
       expect(facts.answersFor(idText), isTrue);
       expect(facts.valueOf(idLogin, WebworkMatchKey.type), isNull);
       expect(facts.valueOf(idLogin, WebworkMatchKey.category), isNull);
-      expect(facts.valueOf(idText, WebworkMatchKey.type), 'text');
+      expect(facts.valueOf(idText, WebworkMatchKey.type), isEmpty,
+          reason: 'a section\'s item types; none are stated');
 
       // Through the contract: the backlink index holds an edge out of each,
       // and a query reaches only the text section's.
@@ -398,7 +399,8 @@ void main() {
       final byType = index.query(
         webworkMatchGrammar
             .parse({
-              'type': ['password'],
+              // `type` names item types; neither section holds any.
+              'type': ['todo'],
             })
             .lower(today: t0),
       );

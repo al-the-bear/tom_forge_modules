@@ -47,17 +47,22 @@ Future<void> showWebworkStructureNotice(
 );
 
 /// How a section type reads in a sentence.
-String webworkSectionTypeLabel(WebworkSectionType type) => switch (type) {
-  WebworkSectionType.text => 'Text',
-  WebworkSectionType.spreadsheet => 'Spreadsheet',
-  WebworkSectionType.todo => 'Task list',
-  WebworkSectionType.kanban => 'Board',
-  WebworkSectionType.calendar => 'Calendar',
-  WebworkSectionType.password => 'Password',
-  WebworkSectionType.container => 'Container',
-  WebworkSectionType.dataset => 'Dataset',
-  WebworkSectionType.script => 'Script',
-  WebworkSectionType.unknown => 'Unsupported type',
+String webworkSectionTypeLabel(WebworkBodyKind type) => switch (type) {
+  WebworkBodyKind.richtext => 'Text',
+  WebworkBodyKind.spreadsheet => 'Spreadsheet',
+  WebworkBodyKind.list => 'Task list',
+  WebworkBodyKind.kanban => 'Board',
+  WebworkBodyKind.calendar => 'Calendar',
+  WebworkBodyKind.password => 'Password',
+  WebworkBodyKind.container => 'Container',
+  WebworkBodyKind.dataset => 'Dataset',
+  WebworkBodyKind.script => 'Script',
+  WebworkBodyKind.md => 'Markdown',
+  WebworkBodyKind.journal => 'Journal',
+  WebworkBodyKind.mindmap => 'Mindmap',
+  WebworkBodyKind.smartlist => 'Smart list',
+  WebworkBodyKind.contacts => 'Contacts',
+  WebworkBodyKind.foreign => 'Unsupported type',
 };
 
 // ---------------------------------------------------------------------------
@@ -67,7 +72,7 @@ String webworkSectionTypeLabel(WebworkSectionType type) => switch (type) {
 /// What the extract dialog was asked for.
 class WebworkExtractRequest {
   final WebworkSelection selection;
-  final WebworkSectionType target;
+  final WebworkBodyKind target;
 
   const WebworkExtractRequest(this.selection, this.target);
 }
@@ -90,7 +95,7 @@ String _short(String text) {
 /// range (a sheet) or by line (a script).
 List<_Unit>? _unitsOf(WebworkSection section) {
   switch (section.type) {
-    case WebworkSectionType.text:
+    case WebworkBodyKind.richtext:
       final blocks = section.content['blocks'];
       const codec = WebworkRichTextCodec();
       return [
@@ -105,13 +110,13 @@ List<_Unit>? _unitsOf(WebworkSection section) {
                     }).join(' '))}',
             ),
       ];
-    case WebworkSectionType.todo:
+    case WebworkBodyKind.list:
       return [
         for (final item
             in const WebworkTodoCodec().listFromSection(section).items)
           _Unit(item.id, _short(item.headline)),
       ];
-    case WebworkSectionType.calendar:
+    case WebworkBodyKind.calendar:
       return [
         for (final a in WebworkCalendarCodec.sortedAppointments(
           const WebworkCalendarCodec().appointmentsFromSection(section),
@@ -121,7 +126,7 @@ List<_Unit>? _unitsOf(WebworkSection section) {
             '${CalendarAppointment.encodeDate(a.start)} — ${_short(a.title)}',
           ),
       ];
-    case WebworkSectionType.container:
+    case WebworkBodyKind.container:
       final document = section.document;
       return [
         for (final (index, child) in section.children.indexed)
@@ -169,17 +174,17 @@ class _ExtractDialogState extends State<_ExtractDialog> {
         _units.first.id,
   };
   late final TextEditingController _range = TextEditingController(
-    text: widget.section.type == WebworkSectionType.spreadsheet
+    text: widget.section.type == WebworkBodyKind.spreadsheet
         ? (widget.anchor ?? 'A1')
         : '',
   );
   late final TextEditingController _from = TextEditingController(text: '1');
   late final TextEditingController _to = TextEditingController(
-    text: widget.section.type == WebworkSectionType.script
+    text: widget.section.type == WebworkBodyKind.script
         ? '${((widget.section.content['source'] as String?) ?? '').split('\n').length}'
         : '1',
   );
-  late WebworkSectionType _target =
+  late WebworkBodyKind _target =
       webworkExtractionTargets(
         widget.section.type,
       ).contains(widget.section.type)
@@ -189,8 +194,8 @@ class _ExtractDialogState extends State<_ExtractDialog> {
 
   /// Whether the type is selected as one contiguous run.
   bool get _contiguous =>
-      widget.section.type == WebworkSectionType.text ||
-      widget.section.type == WebworkSectionType.container;
+      widget.section.type == WebworkBodyKind.richtext ||
+      widget.section.type == WebworkBodyKind.container;
 
   @override
   void dispose() {
@@ -203,14 +208,14 @@ class _ExtractDialogState extends State<_ExtractDialog> {
   WebworkSelection? _selection() {
     final units = _units;
     switch (widget.section.type) {
-      case WebworkSectionType.spreadsheet:
+      case WebworkBodyKind.spreadsheet:
         try {
           return WebworkCellRange(CellRect.parse(_range.text));
         } on FormatException {
           _problem = 'Enter a range such as B2:C4.';
           return null;
         }
-      case WebworkSectionType.script:
+      case WebworkBodyKind.script:
         final from = int.tryParse(_from.text.trim());
         final to = int.tryParse(_to.text.trim());
         if (from == null || to == null || from < 1 || to < from) {
@@ -236,12 +241,12 @@ class _ExtractDialogState extends State<_ExtractDialog> {
                 'unselected between the first and the last.';
             return null;
           }
-          return widget.section.type == WebworkSectionType.text
+          return widget.section.type == WebworkBodyKind.richtext
               ? WebworkBlockRange(picked.first, picked.length)
               : WebworkChildRange(picked.first, picked.length);
         }
         final ids = [for (final index in picked) units[index].id];
-        return widget.section.type == WebworkSectionType.todo
+        return widget.section.type == WebworkBodyKind.list
             ? WebworkItemSelection(ids)
             : WebworkAppointmentSelection(ids);
     }
@@ -282,7 +287,7 @@ class _ExtractDialogState extends State<_ExtractDialog> {
                   ],
                 ),
               )
-            else if (widget.section.type == WebworkSectionType.spreadsheet)
+            else if (widget.section.type == WebworkBodyKind.spreadsheet)
               TextField(
                 key: const Key('webwork-extract-range'),
                 controller: _range,
@@ -313,7 +318,7 @@ class _ExtractDialogState extends State<_ExtractDialog> {
                 ],
               ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<WebworkSectionType>(
+            DropdownButtonFormField<WebworkBodyKind>(
               key: const Key('webwork-extract-target'),
               initialValue: _target,
               // The field's width, not its widest option's: at double text

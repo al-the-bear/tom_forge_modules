@@ -39,12 +39,10 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 WebworkSection _todoSection() => WebworkSection(
       id: _idSection,
       headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: const {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'body-1', 'title': 'In the body', 'status': 'not-started'},
-        ],
-      },
+        ]),
     );
 
 Future<_MemoryStore> _storeWith(String author) async {

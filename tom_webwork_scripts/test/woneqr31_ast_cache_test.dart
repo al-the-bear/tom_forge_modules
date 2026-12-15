@@ -20,7 +20,7 @@ const idRoot = '7f3c9e21-1111-4a5b-8c6d-00000000a311';
 
 WebworkDocument doc() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
-  id: idRoot, headline: 'Root', type: WebworkSectionType.container),
+  id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
 ])
   ..markClean();
 

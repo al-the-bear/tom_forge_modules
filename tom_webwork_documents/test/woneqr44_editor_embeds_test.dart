@@ -65,9 +65,9 @@ WebworkDocument documentWith({
       WebworkSection(
         id: idHost,
         headline: 'Host',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: {'format': webworkDocFormat, 'blocks': blocks},
         children: children,
       ),
@@ -75,9 +75,9 @@ WebworkDocument documentWith({
         WebworkSection(
           id: idPart,
           headline: 'Part',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           created: t0,
-          modified: t0,
+          updated: t0,
           content: {
             'format': webworkDocFormat,
             'blocks': [
@@ -100,7 +100,7 @@ Widget editorFor(WebworkDocument doc, {ValueChanged<String?>? onBlock}) {
     document: doc,
     registry: WebworkContentViewRegistry()
       ..register(
-        WebworkSectionType.text,
+        WebworkBodyKind.richtext,
         (context, data) => WebworkTextSectionBody(data: data),
       ),
     resolver: (ref) => doc.resolveRef(ref),

@@ -30,7 +30,7 @@ const idText = '33333333-3333-4333-8333-333333333333';
 WebworkSection calendarSection() => WebworkSection(
       id: idCal,
       headline: 'Team calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
       content: {
         'appointments': [
           {
@@ -57,7 +57,7 @@ WebworkSection calendarSection() => WebworkSection(
 WebworkSection recurringSection() => WebworkSection(
       id: idCal,
       headline: 'Team calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
       content: {
         'appointments': [
           {
@@ -75,7 +75,7 @@ WebworkSection recurringSection() => WebworkSection(
 WebworkSection allDaySection() => WebworkSection(
       id: idCal,
       headline: 'Team calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
       content: {
         'appointments': [
           {
@@ -92,18 +92,16 @@ WebworkSection allDaySection() => WebworkSection(
 WebworkSection todoSection() => WebworkSection(
       id: idTodo,
       headline: 'Launch tasks',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 't1', 'title': 'Draft spec', 'status': 'not-started'},
-        ],
-      },
+        ]),
     );
 
 WebworkSection textSection() => WebworkSection(
       id: idText,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': 'appflowy-doc/1', 'blocks': []},
     );
 
@@ -504,13 +502,13 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
       document: WebworkDocument(rootId: 'host'),
       registry: WebworkContentViewRegistry()
         ..register(
-          WebworkSectionType.todo,
+          WebworkBodyKind.list,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final item in const WebworkTodoCodec()
-                  .listFromContent(data.section.content)
+                  .listFromSection(data.section)
                   .items)
                 Text(item.headline),
             ],

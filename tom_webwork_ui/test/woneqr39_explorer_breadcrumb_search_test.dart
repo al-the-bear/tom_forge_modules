@@ -69,7 +69,7 @@ WebworkDocument handbook() => WebworkDocument.of(rootId: a0, sections: [
       WebworkSection(
         id: a0,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: a1)),
           WebworkChild(ref: WebworkRef(sectionId: a2)),
@@ -79,13 +79,13 @@ WebworkDocument handbook() => WebworkDocument.of(rootId: a0, sections: [
       WebworkSection(
         id: a1,
         headline: 'Intro',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: body('Welcome to the handbook.'),
       ),
       WebworkSection(
         id: a2,
         headline: 'Chapter',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: a3)),
           WebworkChild(ref: WebworkRef(sectionId: a4)),
@@ -95,7 +95,7 @@ WebworkDocument handbook() => WebworkDocument.of(rootId: a0, sections: [
       WebworkSection(
         id: a3,
         headline: 'Pricing',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         categories: const ['docs/api'],
         content: body('The unit pricing table lists every plan we sell, by '
             'region and then by tier, with the discounts that apply.'),
@@ -103,20 +103,20 @@ WebworkDocument handbook() => WebworkDocument.of(rootId: a0, sections: [
       WebworkSection(
         id: a4,
         headline: 'Terms',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         categories: const ['docs'],
         content: body('Payment is due in thirty days.'),
       ),
       WebworkSection(
         id: a5,
         headline: 'Appendix',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: body('Tables.'),
       ),
       WebworkSection(
         id: a6,
         headline: 'Figure',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: body('A figure.'),
       ),
     ]);
@@ -125,7 +125,7 @@ WebworkDocument notes() => WebworkDocument.of(rootId: b0, sections: [
       WebworkSection(
         id: b0,
         headline: 'Notes',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: b1)),
           WebworkChild(ref: WebworkRef(sectionId: b2)),
@@ -134,14 +134,14 @@ WebworkDocument notes() => WebworkDocument.of(rootId: b0, sections: [
       WebworkSection(
         id: b1,
         headline: 'Pricing ideas',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         categories: const ['work'],
         content: body('A pricing model draft for next year.'),
       ),
       WebworkSection(
         id: b2,
         headline: 'Pricing vault',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: {'username': 'root', 'password': TomProtectedValue.of('pricing-secret')},
       ),
     ]);
@@ -652,7 +652,7 @@ void main() {
         WebworkSection(
           id: a0,
           headline: 'Long',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: [
             for (var i = 0; i < 40; i++)
               WebworkChild(ref: WebworkRef(sectionId: _id(i))),
@@ -661,15 +661,15 @@ void main() {
         ),
         for (var i = 0; i < 40; i++)
           WebworkSection(
-              id: _id(i), headline: 'Row $i', type: WebworkSectionType.text),
+              id: _id(i), headline: 'Row $i', type: WebworkBodyKind.richtext),
         WebworkSection(
           id: a2,
           headline: 'Chapter',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: const [WebworkChild(ref: WebworkRef(sectionId: a3))],
         ),
         WebworkSection(
-            id: a3, headline: 'Pricing', type: WebworkSectionType.text),
+            id: a3, headline: 'Pricing', type: WebworkBodyKind.richtext),
       ]);
       final d = _Device()..open(locA, long);
       addTearDown(d.app.dispose);

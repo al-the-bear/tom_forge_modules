@@ -221,7 +221,7 @@ class WebworkBundleStore {
       depth: historyDepth,
       protected: {
         for (final record in conflicts)
-          record['section'] as String: record['loser'] as String,
+          record['item'] as String: record['loser'] as String,
       },
     );
 
@@ -346,6 +346,7 @@ class WebworkBundleStore {
       }
       doc.adoptSection(section);
     }
+    webworkCheckUniqueIds(doc, location: locator);
     // §5.6: the bytes stay in the container until something needs them, and
     // are checked against their id when it does. Verifying here would make
     // opening a GitHub bundle download every image it holds.
@@ -472,7 +473,7 @@ class WebworkBundleStore {
         continue;
       }
       record.loser = path;
-      emitted.add({'section': record.key, 'loser': path});
+      emitted.add({'item': record.key, 'loser': path});
     }
     return emitted;
   }
@@ -568,7 +569,7 @@ class WebworkBundleStore {
           for (final raw in (body['conflicts'] as List?) ?? const [])
             TomConflictRecord<WebworkSection>(
               key:
-                  webworkCanonicalSectionId((raw as Map)['section'] as String),
+                  webworkCanonicalSectionId((raw as Map)['item'] as String),
               loser: raw['loser'] as String,
             ),
         ],

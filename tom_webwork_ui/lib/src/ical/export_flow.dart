@@ -68,27 +68,32 @@ enum WebworkICalExportScope {
 List<WebworkICalExportScope> webworkICalExportScopesFor(
   WebworkSection section,
 ) => switch (section.type) {
-  WebworkSectionType.calendar => const [
+  WebworkBodyKind.calendar => const [
     WebworkICalExportScope.section,
     WebworkICalExportScope.aggregate,
     WebworkICalExportScope.document,
   ],
-  WebworkSectionType.todo => const [
+  WebworkBodyKind.list => const [
     WebworkICalExportScope.tasks,
     WebworkICalExportScope.document,
   ],
   // Listed, not defaulted, so a tenth section type has to be decided here
   // rather than silently getting no export. A board shows todos and holds
   // none, so it has no items of its own to write.
-  WebworkSectionType.text ||
-  WebworkSectionType.spreadsheet ||
-  WebworkSectionType.kanban ||
-  WebworkSectionType.password ||
-  WebworkSectionType.container ||
-  WebworkSectionType.dataset ||
-  WebworkSectionType.script ||
+  WebworkBodyKind.richtext ||
+  WebworkBodyKind.spreadsheet ||
+  WebworkBodyKind.kanban ||
+  WebworkBodyKind.password ||
+  WebworkBodyKind.container ||
+  WebworkBodyKind.dataset ||
+  WebworkBodyKind.script ||
+  WebworkBodyKind.md ||
+  WebworkBodyKind.journal ||
+  WebworkBodyKind.mindmap ||
+  WebworkBodyKind.smartlist ||
+  WebworkBodyKind.contacts ||
   // An opaque section (D6 §1): this build cannot read what it holds.
-  WebworkSectionType.unknown => const [],
+  WebworkBodyKind.foreign => const [],
 };
 
 /// The human-readable label for one scope, and the one definition of it.
@@ -264,7 +269,7 @@ String _fileNameFor(
       : headline.trim().replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '-');
   final ofSection = slug(
     section.headline,
-    section.type == WebworkSectionType.todo ? 'tasks' : 'calendar',
+    section.type == WebworkBodyKind.list ? 'tasks' : 'calendar',
   );
   return switch (scope) {
     WebworkICalExportScope.section ||

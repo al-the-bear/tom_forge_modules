@@ -46,7 +46,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idNote)),
         WebworkChild(ref: WebworkRef(sectionId: idTodo)),
@@ -58,17 +58,17 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
     WebworkSection(
       id: idNote,
       headline: 'Release notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
     WebworkSection(
       id: idTodo,
       headline: 'Chores',
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
     ),
     WebworkSection(
       id: idVault,
       headline: 'Router login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {
         'username': 'admin',
         'password': TomProtectedValue.of('hunter2'),
@@ -77,19 +77,19 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
     WebworkSection(
       id: idScript,
       headline: 'Tidy',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: const {'language': 'dart', 'source': 'void main() {}'},
     ),
     WebworkSection(
       id: idFolder,
       headline: 'Archive',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: idInFolder))],
     ),
     WebworkSection(
       id: idInFolder,
       headline: 'Old notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   ],
 );
@@ -105,14 +105,14 @@ void main() {
       final created = webworkIngestGroup(doc, const [
         WebworkIngestItem(
           id: idNew1,
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           headline: 'Re: plans',
           source: 'mail:acct/INBOX/42',
           parentId: idRoot,
         ),
         WebworkIngestItem(
           id: idNew2,
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           headline: 'Attachment',
           source: 'mail:acct/INBOX/42#2',
           parentId: idNew1,
@@ -140,13 +140,13 @@ void main() {
         () => webworkIngestGroup(doc, const [
           WebworkIngestItem(
             id: idNew1,
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             source: 'web:https://a.example/',
             parentId: idRoot,
           ),
           WebworkIngestItem(
             id: idNew2,
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             source: 'web:https://b.example/',
             parentId: idMissing,
           ),
@@ -160,12 +160,12 @@ void main() {
       for (final bad in const [
         WebworkIngestItem(
           id: idNew1,
-          type: WebworkSectionType.password,
+          type: WebworkBodyKind.password,
           source: 'mail:a/b/1',
         ),
         WebworkIngestItem(
           id: idNew1,
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           source: 'not an anchor',
         ),
       ]) {
@@ -185,7 +185,7 @@ void main() {
           webworkIngestGroup(doc, const [
             WebworkIngestItem(
               id: idNew1,
-              type: WebworkSectionType.todo,
+              type: WebworkBodyKind.list,
               source: 'mail:acct/INBOX/9',
               parentId: idRoot,
             ),
@@ -205,7 +205,7 @@ void main() {
           WebworkSection(
             id: idTemplate,
             headline: 'Meeting',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             template: true,
             source: 'ical:meeting-uid@example.org',
           ),

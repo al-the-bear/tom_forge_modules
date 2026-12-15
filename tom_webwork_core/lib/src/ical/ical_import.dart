@@ -270,7 +270,7 @@ class WebworkICalImportPlan {
     _Route? route(
       String? anchor,
       String uid,
-      WebworkSectionType bodyType,
+      WebworkBodyKind bodyType,
       bool Function(TomAnchorAnnotations bucket) held,
     ) {
       if (anchor == null || anchor == target.id) return null;
@@ -302,7 +302,7 @@ class WebworkICalImportPlan {
     for (final event in import.events) {
       final appointment = event.appointment;
       final anchor = event.anchor;
-      switch (route(anchor, appointment.id, WebworkSectionType.calendar,
+      switch (route(anchor, appointment.id, WebworkBodyKind.calendar,
           (b) => b.appointments.any((a) => a.id == appointment.id))) {
         case _Route.body:
           final list = appointmentsElsewhere.putIfAbsent(anchor!, () => []);
@@ -365,7 +365,7 @@ class WebworkICalImportPlan {
     final annotatedTodos = <WebworkICalTodo>[];
     for (final entry in import.todos) {
       final anchor = entry.sectionId;
-      switch (route(anchor, entry.todo.id, WebworkSectionType.todo,
+      switch (route(anchor, entry.todo.id, WebworkBodyKind.list,
           (b) => b.todos.any((t) => t.id == entry.todo.id))) {
         case _Route.body:
           final list = todosElsewhere.putIfAbsent(anchor!, () => []);
@@ -414,7 +414,7 @@ class WebworkICalImportPlan {
     if (document == null) return const [];
     final sections = [
       for (final section in document.sections.values)
-        if (section.type == WebworkSectionType.todo) section,
+        if (section.type == WebworkBodyKind.list) section,
     ];
     String headlineOf(WebworkSection s) =>
         s.headline.isEmpty ? s.id : s.headline;
@@ -709,7 +709,7 @@ class WebworkICalImportPlan {
       WebworkICalNewTodoSection(:final headline, :final sectionId) =>
         document.createSection(
           id: sectionId ?? const Uuid().v4(),
-          type: WebworkSectionType.todo,
+          type: WebworkBodyKind.list,
           headline: headline,
           parentId: document.slotOf(target.id)?.parentId ?? document.rootId,
           index: null,
@@ -742,7 +742,7 @@ class WebworkICalImportPlan {
     if (section == null) {
       throw ArgumentError('no section $sectionId in this document');
     }
-    if (section.type != WebworkSectionType.todo) {
+    if (section.type != WebworkBodyKind.list) {
       throw ArgumentError(
           'Section $sectionId is ${section.type.name}, not todo');
     }

@@ -26,13 +26,13 @@ WebworkDocument _document() {
       WebworkSection(
         id: _root,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     );
   for (var i = 0; i < 4; i++) {
     doc.createSection(
       id: _id(i),
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       headline: 'S$i',
       content: {'text': 'body $i'},
       parentId: _root,
@@ -73,7 +73,7 @@ void _step(WebworkDocument doc, Random rng, int i) {
     case 6:
       doc.createSection(
         id: _id(100 + i),
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'new $i',
         content: {'text': 'fresh $i'},
         parentId: _root,

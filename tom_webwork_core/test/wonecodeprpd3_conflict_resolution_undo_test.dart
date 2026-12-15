@@ -24,9 +24,9 @@ WebworkDocument _doc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
   ));
-  doc.createSection(id: idIntro, type: WebworkSectionType.text);
+  doc.createSection(id: idIntro, type: WebworkBodyKind.richtext);
   doc.updateContent(idIntro, {'text': 'auto-chosen winner'});
   return doc;
 }
@@ -38,7 +38,7 @@ TomConflictRecord<WebworkSection> _record({String loser = '.history/x/1.webwork.
       retained: WebworkSection(
         id: idIntro,
         headline: 'Intro',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {'text': 'the side that lost'},
       ),
     );

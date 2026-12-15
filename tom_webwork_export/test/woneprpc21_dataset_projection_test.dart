@@ -30,7 +30,7 @@ WebworkSection dataset(
 }) => WebworkSection(
   id: idDataset,
   headline: headline,
-  type: WebworkSectionType.dataset,
+  type: WebworkBodyKind.dataset,
   content: content,
 );
 
@@ -278,7 +278,7 @@ void main() {
         WebworkSection(
           id: idRoot,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: const [WebworkChild(ref: WebworkRef(sectionId: idDataset))],
         ),
         dataset(const {

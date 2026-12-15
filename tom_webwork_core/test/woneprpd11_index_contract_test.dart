@@ -31,13 +31,13 @@ WebworkDocument document() {
     ..createSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: const ['project-alpha'],
     );
   for (final (id, type, categories) in [
-    (idCalendar, WebworkSectionType.calendar, <String>[]),
-    (idTodos, WebworkSectionType.todo, <String>['+docs']),
-    (idText, WebworkSectionType.text, <String>['project-beta']),
+    (idCalendar, WebworkBodyKind.calendar, <String>[]),
+    (idTodos, WebworkBodyKind.list, <String>['+docs']),
+    (idText, WebworkBodyKind.richtext, <String>['project-beta']),
   ]) {
     doc.createSection(
       id: id,
@@ -165,7 +165,8 @@ void main() {
       expect(todos.valueOf(one, 'priority'), 'high');
       expect(todos.valueOf(one, 'due'), DateTime.utc(2026, 9, 20));
       expect(todos.valueOf(one, 'tags'), ['release']);
-      expect(todos.valueOf(one, 'type'), 'todo');
+      expect(todos.valueOf(one, 'type'), ['todo'],
+          reason: 'its item types (format 2.0)');
       expect(
         todos.valueOf(one, 'category'),
         containsAll(['project-alpha', 'docs']),
@@ -173,10 +174,10 @@ void main() {
       );
     });
 
-    test('WONEPRPD11-5: an anchored entry takes its facets from the section '
-        'it is anchored on', () {
+    test('WONEPRPD11-5: an anchored entry takes its categories from the '
+        'section it is anchored on, its type from itself', () {
       final note = todos.entries.singleWhere((e) => e.id == 'note');
-      expect(todos.valueOf(note, 'type'), 'text');
+      expect(todos.valueOf(note, 'type'), ['todo']);
       expect(todos.valueOf(note, 'category'), {'project-beta'});
     });
 
@@ -250,7 +251,7 @@ void main() {
         ids(
           todos.query(
             webworkMatchGrammar
-                .parse({'type': 'text', 'priority': 'high'})
+                .parse({'category': 'project-beta', 'priority': 'high'})
                 .lower(today: today),
           ),
         ),

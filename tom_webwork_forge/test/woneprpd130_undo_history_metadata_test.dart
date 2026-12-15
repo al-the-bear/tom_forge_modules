@@ -35,7 +35,7 @@ void main() {
       WebworkSection(
         id: _idRoot,
         headline: 'Salaries 2027',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     ]);
     app.workspace.openDocument(

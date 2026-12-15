@@ -46,13 +46,13 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idScript))],
     ),
     WebworkSection(
       id: idScript,
       headline: 'Tidy up',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: {'language': 'dart', 'source': program},
     ),
   ]);
@@ -76,7 +76,7 @@ WebworkAppState buildState(FakeScriptHost host) {
     scripts: WebworkScriptController(host: host),
   );
   state.registry.register(
-    WebworkSectionType.script,
+    WebworkBodyKind.script,
     (context, data) => WebworkScriptSectionBody(
       key: ValueKey(data.section.id),
       data: data,

@@ -132,6 +132,15 @@ final class WebworkPasswordFields {
 
   /// The content map a section with these fields holds. Absent fields emit
   /// no key, so a section read from an entry and one built here agree.
+  /// The fields as a merge compares them (D1 §8.3): the text fields as they
+  /// are and the secret by its digest, never its text.
+  Map<String, Object?> get fingerprint => {
+    'username': username,
+    'password': password?.digest,
+    'url': url,
+    'notes': notes,
+  };
+
   Map<String, Object?> toContent() => {
         if (username != null) keyUsername: username,
         if (password != null) keyPassword: password,

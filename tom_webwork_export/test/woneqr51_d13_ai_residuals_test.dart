@@ -37,7 +37,7 @@ WebworkSection text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   children: children,
   content: {
     'blocks': [
@@ -64,7 +64,7 @@ WebworkDocument single(
     WebworkSection(
       id: rootId,
       headline: '$headline root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef.section(chapterId))],
     ),
   );
@@ -86,7 +86,7 @@ fixture() {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef.section(idLocal)),
         WebworkChild(
@@ -311,7 +311,7 @@ void main() {
           WebworkSection(
             id: idRoot,
             headline: 'My login',
-            type: WebworkSectionType.password,
+            type: WebworkBodyKind.password,
             content: {'password': TomProtectedValue.of('hunter2')},
           ),
         );
@@ -351,7 +351,7 @@ void main() {
           WebworkSection(
             id: idRoot,
             headline: 'Ops',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: const [
               WebworkChild(
                 ref: WebworkRef(
@@ -367,7 +367,7 @@ void main() {
           WebworkSection(
             id: idOffRoot,
             headline: 'Vault',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: const [
               WebworkChild(ref: WebworkRef.section(idOffChapter)),
             ],
@@ -377,7 +377,7 @@ void main() {
           WebworkSection(
             id: idOffChapter,
             headline: 'Router login',
-            type: WebworkSectionType.password,
+            type: WebworkBodyKind.password,
             content: {
               'username': 'admin-x9',
               'password': TomProtectedValue.of('hunter2-x9'),
@@ -416,7 +416,7 @@ void main() {
           return WebworkContextRendering(
             pages: [
               for (final page in real.pages)
-                page.section?.type == WebworkSectionType.password
+                page.section?.type == WebworkBodyKind.password
                     ? WebworkContextPage(
                         sectionId: page.sectionId,
                         path: page.path,

@@ -19,13 +19,13 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idScript))],
     ),
     WebworkSection(
       id: idScript,
       headline: 'Script',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: {'language': 'dart', 'source': 'int main() => 1;'},
     ),
   ]);

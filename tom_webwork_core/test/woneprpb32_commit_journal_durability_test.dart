@@ -384,7 +384,7 @@ void main() {
       addTearDown(a.engine.dispose);
       addTearDown(b.engine.dispose);
 
-      a.addSection(text(idExtra, 'a extra', modified: at(3)));
+      a.addSection(text(idExtra, 'a extra', updated: at(3)));
       await a.engine.syncNow();
 
       expect(remote.headOf(locator), 'h2');
@@ -398,7 +398,7 @@ void main() {
       addTearDown(a.engine.dispose);
       addTearDown(b.engine.dispose);
 
-      a.addSection(text(idExtra, 'a extra', modified: at(3)));
+      a.addSection(text(idExtra, 'a extra', updated: at(3)));
       await a.engine.syncNow();
 
       b.storage.goOnline();
@@ -420,7 +420,7 @@ void main() {
       addTearDown(a.engine.dispose);
       addTearDown(b.engine.dispose);
 
-      a.addSection(text(idExtra, 'a extra', modified: at(3)));
+      a.addSection(text(idExtra, 'a extra', updated: at(3)));
       await a.engine.syncNow();
 
       b.storage.goOnline();

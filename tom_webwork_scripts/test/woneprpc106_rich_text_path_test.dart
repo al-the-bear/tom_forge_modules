@@ -73,14 +73,14 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   );
   d.attachSection(
     WebworkSection(
       id: _idText,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: _body(),
     ),
   );
@@ -88,7 +88,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idOther,
       headline: 'Other',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   );
   d.markClean();

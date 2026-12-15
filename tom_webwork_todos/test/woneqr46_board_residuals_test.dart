@@ -33,9 +33,8 @@ const boardCodec = WebworkBoardCodec();
 WebworkSection todoSection() => WebworkSection(
       id: idTodos,
       headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: const {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
           {
             'id': 'i2',
@@ -44,18 +43,17 @@ WebworkSection todoSection() => WebworkSection(
             'tags': ['release'],
           },
           {'id': 'i3', 'title': 'Celebrate', 'status': 'completed'},
-        ],
-      },
+        ]),
     );
 
 WebworkSection textSection(String id, String headline) =>
-    WebworkSection(id: id, headline: headline, type: WebworkSectionType.text);
+    WebworkSection(id: id, headline: headline, type: WebworkBodyKind.richtext);
 
 WebworkSection boardSection(List<Map<String, Object?>> columns) =>
     WebworkSection(
       id: idBoard,
       headline: 'Sprint board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {'columns': columns},
     );
 
@@ -64,7 +62,7 @@ WebworkDocument documentWith(List<WebworkSection> sections) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   for (final section in sections) {
@@ -83,13 +81,13 @@ WebworkRenderScope testScope(WebworkDocument document) => WebworkRenderScope(
       document: WebworkDocument(rootId: 'host'),
       registry: WebworkContentViewRegistry()
         ..register(
-          WebworkSectionType.todo,
+          WebworkBodyKind.list,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('focus=${data.focusBlockId}'),
               for (final item
-                  in todoCodec.listFromContent(data.section.content).items)
+                  in todoCodec.listFromSection(data.section).items)
                 Text('row ${item.headline}'),
             ],
           ),
@@ -165,7 +163,7 @@ void main() {
           {
             'name': 'A',
             'manual': true,
-            'order': ['#$idText', '#$idTodos!i1'],
+            'order': ['#$idText', '#i1'],
           },
           {
             'name': 'B',
@@ -189,12 +187,12 @@ void main() {
 
       await dragCardOnto(tester, find.text('Chapter'), find.text('Notes'));
 
-      expect(orderOf(board, 0), ['#$idTodos!i1']);
+      expect(orderOf(board, 0), ['#i1']);
       expect(orderOf(board, 1), ['#$idText', '#$idNotes']);
       expect(history.undoCount, 1);
 
       await history.undo();
-      expect(orderOf(board, 0), ['#$idText', '#$idTodos!i1']);
+      expect(orderOf(board, 0), ['#$idText', '#i1']);
       expect(orderOf(board, 1), ['#$idNotes']);
     });
 
@@ -236,7 +234,7 @@ void main() {
       await tester.tap(find.byKey(const Key('tom-board-pin-$idText')));
       await tester.pumpAndSettle();
 
-      expect(orderOf(board, 0), ['#$idTodos!i1']);
+      expect(orderOf(board, 0), ['#i1']);
       expect(orderOf(board, 1), ['#$idNotes', '#$idText']);
       expect(history.undoCount, 1);
     });
@@ -337,6 +335,7 @@ void main() {
       expect(find.byKey(const Key('tom-board-condition-tag-release')),
           findsOneWidget);
 
+      await tester.ensureVisible(find.byKey(const Key('tom-board-condition-status-blocked')));
       await tester.tap(find.byKey(const Key('tom-board-condition-status-blocked')));
       await tester.pump();
       await tester.ensureVisible(
@@ -345,6 +344,7 @@ void main() {
           find.byKey(const Key('tom-board-condition-category-field')), 'ops');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('tom-board-condition-save')));
       await tester.tap(find.byKey(const Key('tom-board-condition-save')));
       await tester.pumpAndSettle();
 
@@ -359,8 +359,10 @@ void main() {
       await openColumnMenu(tester, 0);
       await tester.tap(find.byKey(const Key('tom-board-edit-condition')));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('tom-board-condition-category-ops')));
       await tester.tap(find.byKey(const Key('tom-board-condition-category-ops')));
       await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('tom-board-condition-save')));
       await tester.tap(find.byKey(const Key('tom-board-condition-save')));
       await tester.pumpAndSettle();
       expect(find.text('Write the spec'), findsOneWidget);
@@ -428,7 +430,7 @@ void main() {
           'match': {'status': 'not-started'},
         },
         {'name': 'New', 'match': <String, Object?>{}},
-        {'name': 'Mine', 'manual': true, 'order': ['#$idTodos!i2']},
+        {'name': 'Mine', 'manual': true, 'order': ['#i2']},
       ]);
       final todos = todoSection();
       final document = documentWith([todos, board]);

@@ -1,6 +1,7 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_sheet/tom_sheet.dart';
 import 'package:tom_query/tom_query.dart';
+import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
@@ -586,7 +587,7 @@ class WebworkDocumentHandle {
   /// is empty rather than any workspace's configured defaults.
   ///
   /// [sort] is a list of D8 §5.3 keys (`headline`, `due`, `priority`,
-  /// `created`, `modified`), applied in order, with §5.3's rules: unset sorts
+  /// `created`, `updated`), applied in order, with §5.3's rules: unset sorts
   /// last whatever the direction, and ties break by UUID ascending. `due` and
   /// `priority` are item facets and read as unset on a section, so they order
   /// nothing — exactly as they do for a board's section cards. Absent or empty
@@ -642,7 +643,7 @@ class WebworkDocumentHandle {
             // Item facets: a section carries neither (§2.2).
             WebworkBoardSortKeys.due || WebworkBoardSortKeys.priority => null,
             WebworkBoardSortKeys.created => section.created,
-            WebworkBoardSortKeys.modified => section.modified,
+            WebworkBoardSortKeys.updated => section.updated,
             _ => throw ArgumentError.value(key, 'key', 'is no board sort key'),
           },
           // Equal on this key means "ask the next one"; the UUID is last.
@@ -661,7 +662,7 @@ class WebworkDocumentHandle {
   /// §2.3 `createSection`, optionally slotting the new section under [parentId].
   WebworkSectionHandle createSection({
     required String id,
-    required WebworkSectionType type,
+    required WebworkBodyKind type,
     String headline = '',
     List<String>? categories,
     Map<String, Object?>? content,
@@ -805,7 +806,7 @@ class WebworkSectionHandle {
   bool get _withheld => webworkWithholdsPasswordContent(_section);
 
   String get headline => _section.headline;
-  WebworkSectionType get type => _section.type;
+  WebworkBodyKind get type => _section.type;
 
   /// §2.3 — the **verbatim** stored list (D2 §3.1).
   List<String> get categories => _section.categories;
@@ -818,7 +819,7 @@ class WebworkSectionHandle {
 
   bool get template => _section.template;
   DateTime get created => _section.created;
-  DateTime get modified => _section.modified;
+  DateTime get updated => _section.updated;
 
   /// §2.3 `effectiveCategories` — resolved for **this handle's** [path]
   /// (D2 §3.3), by `WebworkCategoryResolver`, never re-derived. A handle
@@ -876,7 +877,7 @@ class WebworkSectionHandle {
       categories: section.categories,
       children: section.children,
       created: section.created,
-      modified: section.modified,
+      updated: section.updated,
       template: section.template,
     );
   }
@@ -929,6 +930,22 @@ class WebworkSectionHandle {
     }),
   );
 
+  /// The inline light items among the children (format spec §3.7) — a
+  /// list's items — in their order, as copies.
+  List<TomItem> get inlineItems => [
+    for (final child in _section.children)
+      if (child.isInline) child.item!,
+  ];
+
+  /// Replaces a list's items (format spec §7.3) — the list's inline
+  /// children, whole; its reference slots stay where they are.
+  void setListItems(List<TomItem> items) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.updateListItems, {
+      'id': _section.id,
+      'items': [for (final item in items) item.toMap()],
+    }),
+  );
+
   /// §2.3 `categories =` — stores the list **verbatim**. A name D2 §3.2
   /// forbids is refused (§7.4), and the run fails.
   void setCategories(List<String> categories) => _sink.apply(
@@ -938,7 +955,7 @@ class WebworkSectionHandle {
     }),
   );
 
-  set type(WebworkSectionType value) => _sink.apply(
+  set type(WebworkBodyKind value) => _sink.apply(
     WebworkDomCommand(WebworkDomCommandKind.updateType, {
       'id': _section.id,
       'type': value.name,
@@ -1185,6 +1202,7 @@ class WebworkScopedDomSink implements WebworkDomSink {
         _present(args['parentId']);
       case WebworkDomCommandKind.updateHeadline ||
           WebworkDomCommandKind.updateContent ||
+          WebworkDomCommandKind.updateListItems ||
           WebworkDomCommandKind.updateCategories ||
           WebworkDomCommandKind.updateTemplate ||
           WebworkDomCommandKind.restructureSheet:
@@ -1209,7 +1227,7 @@ class WebworkScopedDomSink implements WebworkDomSink {
   /// existed.
   void _creatable(Object? type) {
     if (type is String &&
-        webworkTypeWithholdsContent(WebworkSectionType.parse(type))) {
+        webworkTypeWithholdsContent(WebworkBodyKind.parse(type))) {
       throw const WebworkDomVisibilityException();
     }
   }

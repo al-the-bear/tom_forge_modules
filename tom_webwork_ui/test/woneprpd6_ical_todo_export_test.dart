@@ -80,7 +80,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
         WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
@@ -90,10 +90,10 @@ WebworkDocument _doc() {
     ),
   ]);
   for (final (id, headline, type) in [
-    (_idCalendar, 'Team calendar', WebworkSectionType.calendar),
-    (_idTodos, 'Team tasks', WebworkSectionType.todo),
-    (_idOtherTodos, 'Release tasks', WebworkSectionType.todo),
-    (_idText, 'Chapter 1', WebworkSectionType.text),
+    (_idCalendar, 'Team calendar', WebworkBodyKind.calendar),
+    (_idTodos, 'Team tasks', WebworkBodyKind.list),
+    (_idOtherTodos, 'Release tasks', WebworkBodyKind.list),
+    (_idText, 'Chapter 1', WebworkBodyKind.richtext),
   ]) {
     d.attachSection(WebworkSection(id: id, headline: headline, type: type));
   }

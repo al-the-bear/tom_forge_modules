@@ -32,7 +32,7 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idRoot,
       headline: 'Programmable Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
       children: [WebworkChild(ref: WebworkRef(sectionId: idNote))],
     ),
@@ -41,7 +41,7 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idNote,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
       content: {'text': 'A note.'},
     ),

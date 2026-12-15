@@ -93,7 +93,7 @@ WebworkSlideList webworkSlideList({
   final root = document.sections[rootId];
   final marker = root == null || webworkWithholdsPasswordContent(root)
       ? null
-      : root.presentation;
+      : root.presentationView;
   final effectiveFilter = filter ?? marker?.filter ?? WebworkDeckFilter.all;
   final aspect = marker?.aspect ?? WebworkDeckAspect.sixteenNine;
 
@@ -145,7 +145,7 @@ WebworkSlideList webworkSlideList({
         : page.ref == null
         ? root
         : document.resolveRef(page.ref!, resolver: resolver);
-    final presentation = section?.presentation;
+    final presentation = section?.presentationView;
 
     if (effectiveFilter == WebworkDeckFilter.slides) {
       if (placeholder) {

@@ -15,7 +15,7 @@ void main() {
   final tasks = WebworkSection(
     id: '11111111-1111-4111-8111-111111111111',
     headline: 'Sprint',
-    type: WebworkSectionType.todo,
+    type: WebworkBodyKind.list,
     content: {
       'items': [
         {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},

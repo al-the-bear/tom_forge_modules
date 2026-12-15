@@ -17,11 +17,11 @@ import '../dom/dom.dart';
 
 /// The section types a scope may name: every type but those whose content is
 /// withheld — `password` is **inexpressible** (D35 §10), because gate 1 has
-/// already refused it whatever a scope says. [WebworkSectionType.unknown] is
+/// already refused it whatever a scope says. [WebworkBodyKind.foreign] is
 /// in it: an opaque section (D6 §1) is a section the proxy carries, so a scope
 /// that admits every type admits it too.
-final Set<WebworkSectionType> webworkScopeTypes = Set.unmodifiable({
-  for (final type in WebworkSectionType.values)
+final Set<WebworkBodyKind> webworkScopeTypes = Set.unmodifiable({
+  for (final type in WebworkBodyKind.values)
     if (!webworkTypeWithholdsContent(type)) type,
 });
 
@@ -40,7 +40,7 @@ final Set<String> webworkScopeKinds = Set.unmodifiable({
 /// never take effect.
 AgentScope webworkScope({
   Set<String>? allowedIds,
-  Set<WebworkSectionType>? allowedTypes,
+  Set<WebworkBodyKind>? allowedTypes,
   bool allowWrite = true,
 }) {
   final types = allowedTypes ?? webworkScopeTypes;
@@ -64,7 +64,7 @@ AgentScope webworkScope({
 /// The section types [scope] admits — how a test reads a scope back in the
 /// terms it was minted in.
 @visibleForTesting
-Set<WebworkSectionType> webworkScopeTypesOf(AgentScope scope) => {
+Set<WebworkBodyKind> webworkScopeTypesOf(AgentScope scope) => {
   for (final type in webworkScopeTypes)
     if (scope.admitsKind(type.name)) type,
 };
@@ -86,7 +86,7 @@ AgentGuardTarget webworkGuardTarget(WebworkSection section) => AgentGuardTarget(
 /// The guard target for a section about to be created as [type] under
 /// [parentId]. Gate 4 admits it through its parent.
 AgentGuardTarget webworkCreatingTarget(
-  WebworkSectionType type, {
+  WebworkBodyKind type, {
   String? parentId,
 }) => AgentGuardTarget.creating(
   type.name,

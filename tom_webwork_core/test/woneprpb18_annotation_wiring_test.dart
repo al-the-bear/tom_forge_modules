@@ -214,13 +214,13 @@ void main() {
         ..attachSection(WebworkSection(
           id: _sectionA,
           headline: 'Handbook',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           children: const [WebworkChild(ref: WebworkRef(sectionId: _boardId))],
         ))
         ..attachSection(WebworkSection(
           id: _boardId,
           headline: 'Board',
-          type: WebworkSectionType.kanban,
+          type: WebworkBodyKind.kanban,
           content: {
             'columns': [
               {

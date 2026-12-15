@@ -30,7 +30,7 @@ void main() {
   // A content package registers its body editor here; without one, the
   // section renders through the built-in read-only fallback.
   state.registry.register(
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     (context, data) => Text(data.section.headline),
   );
 

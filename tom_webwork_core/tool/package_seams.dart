@@ -224,7 +224,7 @@ const sectionApplySetters = <String>{
   'applyCategories',
   'applyContent',
   'applyChildren',
-  'applyModified',
+  'applyUpdated',
   'applyPresentation',
   'applyTemplate',
 };
@@ -262,7 +262,7 @@ const sectionApplyAllowList = <String>{
 /// document with `WebworkDocument.of` and writes through the mutation API —
 /// the same rule the apply-hand ban puts on `test/` — with one named
 /// exception: core's `test/support/section_fixtures.dart` restates a section
-/// with a **pinned `modified` stamp** through the restore path, because a merge
+/// with a **pinned `updated` stamp** through the restore path, because a merge
 /// or sync fixture describes a document as another device stored it and §8.3
 /// orders on that stamp, which no mutation lets a caller choose. A test that
 /// needs it imports that file; nothing else in `test/` may reach the path.
@@ -1348,7 +1348,7 @@ List<SeamViolation> auditWritePath(String webworkRoot) {
             '${pubspec.name}/${_relative(path, from: pubspec.directory)} writes '
                 'a section field directly (${offenders.join(', ')}). Every write '
                 'goes through the D2 §2.3 mutation API, which is what makes the '
-                '§8.2 event, the `modified` stamp and the §7 inverse properties '
+                '§8.2 event, the `updated` stamp and the §7 inverse properties '
                 'of the write rather than of each call site.',
           ),
         );
@@ -2317,8 +2317,8 @@ List<SeamViolation> auditPasswordExclusion(String webworkRoot) {
   final violations = <SeamViolation>[];
   const predicate = 'webworkWithholdsPasswordContent';
   final comparison = RegExp(
-    r'(?:[!=]=\s*WebworkSectionType\s*\.\s*password\b)'
-    r'|(?:WebworkSectionType\s*\.\s*password\s*[!=]=)'
+    r'(?:[!=]=\s*WebworkBodyKind\s*\.\s*password\b)'
+    r'|(?:WebworkBodyKind\s*\.\s*password\s*[!=]=)'
     r"""|(?:[!=]=\s*['"]password['"])"""
     r"""|(?:['"]password['"]\s*[!=]=)""",
   );

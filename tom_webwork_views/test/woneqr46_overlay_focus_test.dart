@@ -25,24 +25,22 @@ WebworkDocument _document() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
     WebworkSection(
       id: idTodos,
       headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: const {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 't1', 'title': 'First task', 'status': 'not-started'},
           {'id': 't2', 'title': 'Second task', 'status': 'decision-needed'},
           {'id': 't3', 'title': 'Third task', 'status': 'not-started'},
-        ],
-      },
+        ]),
     ),
     WebworkSection(
       id: idBoard,
       headline: 'Board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: const {
         'columns': [
           {

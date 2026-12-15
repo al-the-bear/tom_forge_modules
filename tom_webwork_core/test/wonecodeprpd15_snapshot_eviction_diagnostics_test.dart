@@ -128,7 +128,7 @@ void main() {
         ..createSection(
           id: 'd15c0de0-0000-4a5b-8c6d-000000000001',
           headline: 'Handbook',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
         );
       await store.create('github:o/a/one.webwork', doc, now: now);
       await storage.headOf('github:o/a/one.webwork');

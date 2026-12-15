@@ -84,9 +84,9 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idRoot,
       headline: 'Sync Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
-      modified: t0,
+      updated: t0,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idIntro)),
         WebworkChild(ref: WebworkRef(sectionId: idTasks)),
@@ -97,9 +97,9 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idIntro,
       headline: 'Introduction',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {'text': 'original intro'},
     ),
   );
@@ -107,9 +107,9 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idTasks,
       headline: 'Open Tasks',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {'text': 'original tasks'},
     ),
   );
@@ -126,7 +126,7 @@ WebworkDocument sampleDoc() {
 ///
 /// The text goes through the D2 §2.3 mutation API, which is what dirties the
 /// engine — over a live remote as over a memory one, there is no second route.
-/// The `modified` stamp is then pinned through the load path, because §8.3
+/// The `updated` stamp is then pinned through the load path, because §8.3
 /// reconciles on it and these scenarios need a stated ordering rather than
 /// whichever order two wall-clock reads happened to land in.
 void editInPlace(
@@ -136,7 +136,7 @@ void editInPlace(
   required DateTime when,
 }) {
   doc.updateContent(sectionId, {'text': text});
-  restateSection(doc, sectionId, modified: when);
+  restateSection(doc, sectionId, updated: when);
 }
 
 String textOf(WebworkDocument doc, String sectionId) =>

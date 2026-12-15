@@ -50,7 +50,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idText)),
         WebworkChild(ref: WebworkRef(sectionId: idTodos)),
@@ -59,7 +59,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idText,
       headline: 'Quarterly plan',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: const {
         'blocks': [
           {
@@ -77,13 +77,11 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idTodos,
       headline: 'Launch tasks',
-      type: WebworkSectionType.todo,
-      content: const {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 't-1', 'title': 'Draft the budget'},
           {'id': 't-2', 'title': 'Pick a name', 'status': 'decision-needed'},
-        ],
-      },
+        ]),
     ),
   ],
 );

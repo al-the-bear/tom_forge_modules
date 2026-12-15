@@ -280,8 +280,8 @@ void main() {
     final document = WebworkDocument.of(
       rootId: 'r',
       sections: [
-        WebworkSection(id: 'r', headline: 'R', type: WebworkSectionType.container),
-        WebworkSection(id: 's', headline: 'S', type: WebworkSectionType.container),
+        WebworkSection(id: 'r', headline: 'R', type: WebworkBodyKind.container),
+        WebworkSection(id: 's', headline: 'S', type: WebworkBodyKind.container),
       ],
     );
     workspace.openDocument(

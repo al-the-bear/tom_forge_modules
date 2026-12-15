@@ -46,9 +46,9 @@ WebworkSection container(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.container,
+  type: WebworkBodyKind.container,
   created: t0,
-  modified: t0,
+  updated: t0,
   children: children,
 );
 
@@ -56,9 +56,9 @@ WebworkSection text(String id, String headline, {String? embed}) =>
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {
         'format': webworkDocFormat,
         'blocks': [
@@ -103,9 +103,9 @@ WebworkDocument seed({bool withPassword = false, String? externalRef}) =>
           WebworkSection(
             id: idPw,
             headline: 'Server root',
-            type: WebworkSectionType.password,
+            type: WebworkBodyKind.password,
             created: t0,
-            modified: t0,
+            updated: t0,
             content: {
               'username': 'root',
               'password': TomProtectedValue.of('hunter2'),
@@ -404,7 +404,7 @@ void main() {
         );
         expect(result, isNull);
         expect(doc.sections[idIntro]!.headline, 'Intro');
-        expect(doc.sections[idIntro]!.modified, t0);
+        expect(doc.sections[idIntro]!.updated, t0);
         expect(doc.dirty, isFalse);
         expect(doc.unsavedSectionIds, isEmpty);
         expect(undo.undoCount, 0);

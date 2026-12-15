@@ -147,7 +147,7 @@ class WebworkSectionAnchors implements TomAnchorResolver {
 
   @override
   bool anchorLevelOnly(String anchor) =>
-      _section(anchor)?.type == WebworkSectionType.password;
+      _section(anchor)?.type == WebworkBodyKind.password;
 
   @override
   void jumpTo(String anchor, String? position) {

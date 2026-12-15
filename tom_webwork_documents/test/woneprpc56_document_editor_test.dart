@@ -1,7 +1,7 @@
 /// woneprpc56 — the D6 editor is reachable, and its edits reach the section.
 ///
 /// The composition root registered a **read-only renderer** for
-/// `WebworkSectionType.text`, so the block editor, the `webwork-embed` block's
+/// `WebworkBodyKind.richtext`, so the block editor, the `webwork-embed` block's
 /// in-place rendering and the editor's shortcuts were all built and none of
 /// them could be got at. This package's own tests passed throughout, because
 /// they stood an `AppFlowyEditor` up themselves — which is exactly why nothing
@@ -15,7 +15,7 @@
 ///    in which a save writes a document missing the last few seconds of
 ///    typing;
 ///  * **the write goes through the D2 §2.3 mutation API** (C56-03), so the
-///    inverse, the `modified` stamp and the §8.2 event are produced where
+///    inverse, the `updated` stamp and the §8.2 event are produced where
 ///    every other body write produces them;
 ///  * **it reconciles when the section changes underneath it** (C56-04/05) —
 ///    without this, a shell undo on a text section appears to do nothing;
@@ -41,9 +41,9 @@ WebworkSection textSection({
     WebworkSection(
       id: idText,
       headline: 'A note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: DateTime.utc(2026),
-      modified: DateTime.utc(2026),
+      updated: DateTime.utc(2026),
       content: content ??
           {
             'format': webworkDocFormat,

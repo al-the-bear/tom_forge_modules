@@ -49,15 +49,13 @@ enum WebworkSerializeTarget {
   /// the model's context get the degrade form: a document format never holds
   /// a live iframe, and neither does text pasted or handed to a model.
   bool get rendersLiveEmbeds => switch (this) {
-        WebworkSerializeTarget.print ||
-        WebworkSerializeTarget.presentation ||
-        WebworkSerializeTarget.htmlSite =>
-          true,
-        WebworkSerializeTarget.clipboard ||
-        WebworkSerializeTarget.office ||
-        WebworkSerializeTarget.context =>
-          false,
-      };
+    WebworkSerializeTarget.print ||
+    WebworkSerializeTarget.presentation ||
+    WebworkSerializeTarget.htmlSite => true,
+    WebworkSerializeTarget.clipboard ||
+    WebworkSerializeTarget.office ||
+    WebworkSerializeTarget.context => false,
+  };
 }
 
 /// The knobs §7/§8 expose to a caller.
@@ -159,8 +157,9 @@ class WebworkSerializedStream {
 
   /// Every block of every page, in walk order — what a flat backend
   /// (clipboard, HTML fragment) consumes.
-  List<WebworkSerializedBlock> get blocks =>
-      [for (final page in pages) ...page.blocks];
+  List<WebworkSerializedBlock> get blocks => [
+    for (final page in pages) ...page.blocks,
+  ];
 }
 
 /// The D5 §7 serialize visitor — **the** single source for clipboard, export
@@ -170,7 +169,7 @@ class WebworkSerializedStream {
 /// scope rebasing**, and the **assembly** into pages. It owns no per-type
 /// formatting whatsoever — not as a matter of style, but structurally: it
 /// holds a [WebworkSectionProjection] table and never sees a
-/// [WebworkSectionType] it could switch on. Adding a tenth content type
+/// [WebworkBodyKind] it could switch on. Adding a tenth content type
 /// changes the table, not this file.
 ///
 /// That split is the point of the whole design. The tempting shape — a switch
@@ -182,10 +181,10 @@ class WebworkSerializedStream {
 class WebworkSerializeVisitor {
   /// Per-type body projections. Defaults to [webworkDefaultSectionProjections]; a
   /// consumer MAY override an entry, exactly as with the search extractors.
-  final Map<WebworkSectionType, WebworkSectionProjection> projections;
+  final Map<WebworkBodyKind, WebworkSectionProjection> projections;
 
   WebworkSerializeVisitor({
-    Map<WebworkSectionType, WebworkSectionProjection>? projections,
+    Map<WebworkBodyKind, WebworkSectionProjection>? projections,
   }) : projections = projections ?? webworkDefaultSectionProjections();
 
   /// Serializes the subtree rooted at [rootId] of [document].
@@ -263,23 +262,27 @@ class _Run {
     // that *is* the root renders its Title and nothing else (S9).
     if (profile.target != WebworkSerializeTarget.context &&
         WebworkPasswordCodec.reachedByTraversal(section, isRoot: isRoot)) {
-      warnings.add('Password section "${section.headline}" was excluded from '
-          'the output; password sections are included only when explicitly '
-          'selected.');
-      pages.add(WebworkSerializedPage(
-        sectionId: section.id,
-        ref: ref,
-        path: List.unmodifiable(path),
-        headingLevel: _level(hostLevel, 1),
-        section: section,
-        blocks: [
-          WebworkMarkerBlock(
-            WebworkMarkerKind.passwordExcluded,
-            '[password section excluded]',
-            ref: ref,
-          ),
-        ],
-      ));
+      warnings.add(
+        'Password section "${section.headline}" was excluded from '
+        'the output; password sections are included only when explicitly '
+        'selected.',
+      );
+      pages.add(
+        WebworkSerializedPage(
+          sectionId: section.id,
+          ref: ref,
+          path: List.unmodifiable(path),
+          headingLevel: _level(hostLevel, 1),
+          section: section,
+          blocks: [
+            WebworkMarkerBlock(
+              WebworkMarkerKind.passwordExcluded,
+              '[password section excluded]',
+              ref: ref,
+            ),
+          ],
+        ),
+      );
       return;
     }
 
@@ -294,20 +297,23 @@ class _Run {
       ),
     ];
 
-    pages.add(WebworkSerializedPage(
-      sectionId: section.id,
-      ref: ref,
-      path: List.unmodifiable(path),
-      headingLevel: level,
-      blocks: blocks,
-      section: section,
-    ));
+    pages.add(
+      WebworkSerializedPage(
+        sectionId: section.id,
+        ref: ref,
+        path: List.unmodifiable(path),
+        headingLevel: level,
+        blocks: blocks,
+        section: section,
+      ),
+    );
 
     // §8: children only in subtree scope; embedded children already travelled
     // with the body above.
     if (profile.scope != WebworkSerializeScope.subtree) return;
     for (final child in section.children) {
-      if (child.embedded) continue;
+      // An inline light item is part of its list's body, rendered above.
+      if (child.embedded || child.isInline) continue;
       final resolved = _resolve(child.ref, section);
       final childPath = [...path, child.ref.sectionId];
       if (resolved == null) {
@@ -316,7 +322,8 @@ class _Run {
           continue;
         }
         pages.add(
-            _unresolvedPage(child.ref, section, hostLevel + 1, childPath));
+          _unresolvedPage(child.ref, section, hostLevel + 1, childPath),
+        );
         continue;
       }
       if (ancestors.contains(resolved.id)) {
@@ -347,20 +354,22 @@ class _Run {
     if (projection == null) {
       throw StateError(
         'No §7 projection registered for section type ${section.type.name}. '
-        'The projection table must be total over WebworkSectionType — a '
+        'The projection table must be total over WebworkBodyKind — a '
         'missing entry is a section that prints as nothing.',
       );
     }
-    final projected = projection(WebworkProjectionContext(
-      section: section,
-      document: _holder(section),
-      resolver: resolver,
-      today: profile.today,
-      embedHosts: profile.embedHosts,
-      // A type with something to report reports it on the same stream the
-      // visitor's own exclusions do, so a flow has one list to surface.
-      warn: warnings.add,
-    ));
+    final projected = projection(
+      WebworkProjectionContext(
+        section: section,
+        document: _holder(section),
+        resolver: resolver,
+        today: profile.today,
+        embedHosts: profile.embedHosts,
+        // A type with something to report reports it on the same stream the
+        // visitor's own exclusions do, so a flow has one list to surface.
+        warn: warnings.add,
+      ),
+    );
 
     // §7: a container's children are the traversal, but an *embedded* child of
     // any section is part of its page and must travel with it (§8).
@@ -407,8 +416,14 @@ class _Run {
       case WebworkHeadingBlock(:final level, :final text):
         return [_heading(hostLevel, level, text)];
       case WebworkEmbedBlock(:final ref, :final indent):
-        return _expand(ref, holder, hostLevel, depth, ancestors,
-            indent: indent);
+        return _expand(
+          ref,
+          holder,
+          hostLevel,
+          depth,
+          ancestors,
+          indent: indent,
+        );
       // D29 §9.4, decided once for every consumer of the stream: an HTML
       // target keeps the sanitized embed, every other one gets its degrade
       // form in its place — so no emitter has to know the target.
@@ -459,8 +474,10 @@ class _Run {
       ];
     }
     if (depth + 1 > profile.maxEmbedDepth) {
-      warnings.add('Embed nesting limit (${profile.maxEmbedDepth}) reached at '
-          '${ref.encode()}');
+      warnings.add(
+        'Embed nesting limit (${profile.maxEmbedDepth}) reached at '
+        '${ref.encode()}',
+      );
       return [
         WebworkMarkerBlock(
           WebworkMarkerKind.depthLimit,
@@ -471,9 +488,11 @@ class _Run {
     }
     // §8: an embedded password section is still reached by traversal.
     if (WebworkPasswordCodec.reachedByTraversal(resolved, isRoot: false)) {
-      warnings.add('Password section "${resolved.headline}" was excluded from '
-          'the output; password sections are included only when explicitly '
-          'selected.');
+      warnings.add(
+        'Password section "${resolved.headline}" was excluded from '
+        'the output; password sections are included only when explicitly '
+        'selected.',
+      );
       return [
         WebworkMarkerBlock(
           WebworkMarkerKind.passwordExcluded,
@@ -592,9 +611,9 @@ class _Run {
   /// loading cannot resolve it, and asking would send the caller to open a
   /// document 1.0 will never follow a reference into.
   WebworkUnresolvedReference _miss(WebworkRef ref, WebworkSection holder) {
-    final miss = resolver.unresolvedFrom(_holder(holder), ref) ??
-        WebworkUnresolvedReference(
-            ref, WebworkUnresolvedReason.missingSection);
+    final miss =
+        resolver.unresolvedFrom(_holder(holder), ref) ??
+        WebworkUnresolvedReference(ref, WebworkUnresolvedReason.missingSection);
     if (miss.reason == WebworkUnresolvedReason.notLoaded) {
       unloaded.add(miss.locator!);
     }

@@ -126,7 +126,7 @@ Future<WebworkAppState> _shell(
       WebworkSection(
         id: _root,
         headline: 'Notes',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {'text': 'Body.'},
       ),
     ]),

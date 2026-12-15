@@ -2,6 +2,9 @@
 
 ## 0.1.0
 
+- Format 2.0 (webwork 05a_woneb1): extraction, inlining, promotion and
+  templates move a list's items as inline light items in its `children`; a
+  template's light items get fresh ids with their holder.
 - W3 of the Webwork modules, out of `tom_webwork_core`: extraction and
   inlining with the annotations that follow them, todo promotion, section
   references, integration on save, template instantiation, reference

@@ -106,13 +106,13 @@ WebworkDocument doc() {
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [const WebworkChild(ref: WebworkRef(sectionId: _idCalendar))],
     ),
     WebworkSection(
       id: _idCalendar,
       headline: 'Team calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
     ),
   ]);
   return d;

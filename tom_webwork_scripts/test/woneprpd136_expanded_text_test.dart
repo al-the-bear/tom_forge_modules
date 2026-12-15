@@ -42,7 +42,7 @@ WebworkDocument doc({List<Map<String, Object?>>? hostBlocks}) =>
         WebworkSection(
           id: idRoot,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: const [WebworkChild(ref: WebworkRef.section(idHost))],
         ),
       )
@@ -50,7 +50,7 @@ WebworkDocument doc({List<Map<String, Object?>>? hostBlocks}) =>
         WebworkSection(
           id: idHost,
           headline: 'Host',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           content: {
             'format': webworkDocFormat,
             'blocks':
@@ -72,7 +72,7 @@ WebworkDocument doc({List<Map<String, Object?>>? hostBlocks}) =>
         WebworkSection(
           id: idInner,
           headline: 'Inner',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           content: {
             'format': webworkDocFormat,
             'blocks': [
@@ -85,7 +85,7 @@ WebworkDocument doc({List<Map<String, Object?>>? hostBlocks}) =>
         WebworkSection(
           id: idChild,
           headline: 'Child',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           content: {
             'format': webworkDocFormat,
             'blocks': [paragraph('c1', 'A separate page.')],
@@ -96,7 +96,7 @@ WebworkDocument doc({List<Map<String, Object?>>? hostBlocks}) =>
         WebworkSection(
           id: idSecret,
           headline: 'Bank',
-          type: WebworkSectionType.password,
+          type: WebworkBodyKind.password,
           content: {'UserName': 'alexis', 'Password': 'hunter2'},
         ),
       );

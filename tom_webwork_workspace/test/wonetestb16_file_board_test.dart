@@ -160,11 +160,10 @@ void main() {
         .document
         .sections
         .values
-        .firstWhere((s) => s.type == WebworkSectionType.todo);
+        .firstWhere((s) => s.type == WebworkBodyKind.list);
     final list = const WebworkTodoCodec().listFromSection(todos);
     list.byId('gx1_ajka-plant')!.status = TomTodoStatus.inProgress;
-    _board(tester).document.updateContent(
-        todos.id, const WebworkTodoCodec().contentFromList(list));
+    const WebworkTodoCodec().storeListInSection(todos, list);
     await _real(tester);
     expect(session.text, isNot(questTodoFile));
     expect(_columnNames(tester), contains('Urgent'));

@@ -25,7 +25,7 @@ WebworkDocument document({List<String> passwords = const []}) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idNotes)),
         for (final name in passwords)
@@ -35,7 +35,7 @@ WebworkDocument document({List<String> passwords = const []}) {
     WebworkSection(
       id: idNotes,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': 'plain'},
     ),
   ]);
@@ -43,7 +43,7 @@ WebworkDocument document({List<String> passwords = const []}) {
     d.attachSection(WebworkSection(
       id: ids[name]!,
       headline: name,
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
     ));
   }
   return d;

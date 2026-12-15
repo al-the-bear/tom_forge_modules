@@ -33,14 +33,14 @@ WebworkDocument documentA() {
       WebworkSection(
         id: idRootA,
         headline: 'A',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     )
     ..attachSection(
       WebworkSection(
         id: idBoardA,
         headline: 'Sprint board',
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
         content: {
           'columns': [
             {
@@ -56,20 +56,18 @@ WebworkDocument documentA() {
       WebworkSection(
         id: idTodosA,
         headline: 'Sprint tasks',
-        type: WebworkSectionType.todo,
-        content: {
-          'items': [
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
             {'id': 'a-1', 'title': 'Write the spec', 'status': 'not-started'},
             {'id': 'a-2', 'title': 'Ship it', 'status': 'completed'},
-          ],
-        },
+          ]),
       ),
     )
     ..attachSection(
       WebworkSection(
         id: idTextA,
         headline: 'Chapter 1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
       ),
     );
   return d;
@@ -81,14 +79,14 @@ WebworkDocument documentB() {
       WebworkSection(
         id: idRootB,
         headline: 'B',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     )
     ..attachSection(
       WebworkSection(
         id: idBoardB,
         headline: 'Ops board',
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
         content: {
           'columns': [
             {
@@ -103,12 +101,10 @@ WebworkDocument documentB() {
       WebworkSection(
         id: idTodosB,
         headline: 'Ops tasks',
-        type: WebworkSectionType.todo,
-        content: {
-          'items': [
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
             {'id': 'b-1', 'title': 'Rotate the key', 'status': 'blocked'},
-          ],
-        },
+          ]),
       ),
     );
   return d;
@@ -160,7 +156,7 @@ void main() {
           WebworkSection(
             id: rootId,
             headline: 'Root',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: [WebworkChild(ref: WebworkRef(sectionId: calId))],
           ),
         )
@@ -168,7 +164,7 @@ void main() {
           WebworkSection(
             id: calId,
             headline: 'Calendar',
-            type: WebworkSectionType.calendar,
+            type: WebworkBodyKind.calendar,
             content: {
               'appointments': [
                 {
@@ -253,14 +249,14 @@ void main() {
             WebworkSection(
               id: idRootA,
               headline: 'Root',
-              type: WebworkSectionType.container,
+              type: WebworkBodyKind.container,
             ),
           )
           ..attachSection(
             WebworkSection(
               id: idCalA,
               headline: 'Calendar',
-              type: WebworkSectionType.calendar,
+              type: WebworkBodyKind.calendar,
               content: {
                 'appointments': [
                   {
@@ -316,14 +312,14 @@ void main() {
           WebworkSection(
             id: idRootA,
             headline: 'A',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
           ),
         )
         ..attachSection(
           WebworkSection(
             id: idBoardA,
             headline: '   ',
-            type: WebworkSectionType.kanban,
+            type: WebworkBodyKind.kanban,
           ),
         );
 
@@ -489,7 +485,7 @@ void main() {
           WebworkSection(
             id: idRootA,
             headline: 'A',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: [
               const WebworkChild(ref: WebworkRef(sectionId: idTodosA)),
             ],
@@ -499,14 +495,12 @@ void main() {
           WebworkSection(
             id: idTodosA,
             headline: 'Tasks',
-            type: WebworkSectionType.todo,
-            content: {
-              'items': [
+            type: WebworkBodyKind.list,
+            children: webworkInlineItems([
                 {'id': 'soon', 'title': 'Soon', 'due': '2026-07-03'},
                 {'id': 'later', 'title': 'Later', 'due': '2026-09-30'},
                 {'id': 'undated', 'title': 'Undated'},
-              ],
-            },
+              ]),
           ),
         );
 
@@ -547,7 +541,7 @@ void main() {
           WebworkSection(
             id: idRootA,
             headline: 'A',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             categories: ['project-alpha'],
             children: [
               const WebworkChild(ref: WebworkRef(sectionId: idTodosA)),
@@ -558,12 +552,10 @@ void main() {
           WebworkSection(
             id: idTodosA,
             headline: 'Tasks',
-            type: WebworkSectionType.todo,
-            content: {
-              'items': [
+            type: WebworkBodyKind.list,
+            children: webworkInlineItems([
                 {'id': 'x', 'title': 'Inherited'},
-              ],
-            },
+              ]),
           ),
         );
 

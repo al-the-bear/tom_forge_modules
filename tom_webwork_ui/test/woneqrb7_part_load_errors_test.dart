@@ -49,7 +49,7 @@ WebworkSection script(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.script,
+  type: WebworkBodyKind.script,
   children: children,
   content: const {'language': 'dart', 'source': 'a();\n'},
 );
@@ -70,7 +70,7 @@ WebworkDocument fixture() => WebworkDocument.of(
     WebworkSection(
       id: idOther,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: const {'text': 'untouched'},
     ),
   ],

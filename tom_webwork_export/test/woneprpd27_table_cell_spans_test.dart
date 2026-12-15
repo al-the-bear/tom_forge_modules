@@ -70,13 +70,13 @@ String htmlOf(Map<String, Object?> content) =>
 String textOf(Map<String, Object?> content) =>
     plain.emitText(codec.project(content));
 
-WebworkSection section(WebworkSectionType type, Map<String, Object?> content) =>
+WebworkSection section(WebworkBodyKind type, Map<String, Object?> content) =>
     WebworkSection(
       id: '7f3c9e21-1111-4a5b-8c6d-000000000001',
       headline: 'Figures',
       type: type,
       created: DateTime.utc(2026, 9, 29),
-      modified: DateTime.utc(2026, 9, 29),
+      updated: DateTime.utc(2026, 9, 29),
       content: content,
     );
 
@@ -244,7 +244,7 @@ void main() {
       final doc = WebworkDocument(
         rootId: '7f3c9e21-1111-4a5b-8c6d-000000000001',
       );
-      doc.attachSection(section(WebworkSectionType.text, content));
+      doc.attachSection(section(WebworkBodyKind.richtext, content));
       return doc;
     }
 
@@ -349,7 +349,7 @@ void main() {
       const codec = WebworkSheetCodec();
       final blocks = codec.project(
         codec.sheetFromSection(
-          section(WebworkSectionType.spreadsheet, {
+          section(WebworkBodyKind.spreadsheet, {
             'cells': {
               'A1': {'value': 'Item'},
               'B1': {'value': 2},

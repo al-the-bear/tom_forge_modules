@@ -52,14 +52,14 @@ WebworkDocument _handbook() {
     WebworkSection(
       id: _docRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: _list))],
     ),
     WebworkSection(
       id: _list,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
-      content: const WebworkTodoCodec().contentFromList(WebworkTodoList(items: [
+      type: WebworkBodyKind.list,
+      children: const WebworkTodoCodec().childrenFromList(WebworkTodoList(items: [
         TomItem(id: _a, headline: 'Sharpen the hoe', dependencies: [_b]),
         TomItem(id: _b, headline: 'Buy seeds', tags: ['shop'],
             due: DateTime.utc(2026, 11, 2)),
@@ -114,7 +114,7 @@ Future<(WebworkAppState, WebworkDocument, WebworkLocalWorkspaceHost)> _open(
     keys: keys,
   );
   state.registry.register(
-    WebworkSectionType.todo,
+    WebworkBodyKind.list,
     (context, data) => WebworkTodoSectionView(
       key: ValueKey(data.section.id),
       section: data.section,

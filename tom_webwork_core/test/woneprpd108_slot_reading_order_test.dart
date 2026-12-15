@@ -18,13 +18,13 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 WebworkDocument _twoPlaces() {
   final doc = WebworkDocument(rootId: 'root');
   doc.attachSection(WebworkSection(
-      id: 'root', headline: 'Root', type: WebworkSectionType.container));
+      id: 'root', headline: 'Root', type: WebworkBodyKind.container));
   doc.createSection(
-      id: 'B', type: WebworkSectionType.container, parentId: 'root', index: 0);
+      id: 'B', type: WebworkBodyKind.container, parentId: 'root', index: 0);
   doc.createSection(
-      id: 'S', type: WebworkSectionType.text, parentId: 'B', index: 0);
+      id: 'S', type: WebworkBodyKind.richtext, parentId: 'B', index: 0);
   doc.createSection(
-      id: 'A', type: WebworkSectionType.container, parentId: 'root', index: 0);
+      id: 'A', type: WebworkBodyKind.container, parentId: 'root', index: 0);
   doc.insertChild('A', null, const WebworkRef(sectionId: 'S'));
   return doc;
 }
@@ -54,9 +54,9 @@ void main() {
     test('D108-03: a section only an unreachable parent holds still answers '
         '[0930]', () {
       final doc = _twoPlaces();
-      doc.createSection(id: 'Loose', type: WebworkSectionType.container);
+      doc.createSection(id: 'Loose', type: WebworkBodyKind.container);
       doc.createSection(
-          id: 'T', type: WebworkSectionType.text, parentId: 'Loose', index: 0);
+          id: 'T', type: WebworkBodyKind.richtext, parentId: 'Loose', index: 0);
       expect(doc.slotOf('T'), (parentId: 'Loose', index: 0));
       expect(doc.slotOf('root'), isNull);
     });

@@ -25,7 +25,7 @@ WebworkDocument _document(String rootId, WebworkSection sheet) =>
       WebworkSection(
         id: rootId,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [WebworkChild(ref: WebworkRef(sectionId: sheet.id))],
       ),
       sheet,
@@ -34,7 +34,7 @@ WebworkDocument _document(String rootId, WebworkSection sheet) =>
 WebworkSection _sheet(String id, Map<String, Object?> cells) => WebworkSection(
       id: id,
       headline: 'Sheet',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': [
           {'key': 'A'},

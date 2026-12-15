@@ -26,7 +26,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _root,
       headline: 'Garden',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: _listA)),
         WebworkChild(ref: WebworkRef(sectionId: _listB)),
@@ -36,8 +36,8 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _listA,
       headline: 'Beds',
-      type: WebworkSectionType.todo,
-      content: codec.contentFromList(WebworkTodoList(items: [
+      type: WebworkBodyKind.list,
+      children: codec.childrenFromList(WebworkTodoList(items: [
         TomItem(id: _x, headline: 'Dig the bed'),
         TomItem(id: _y, headline: 'Rake it', dependencies: [_x]),
       ])),
@@ -45,15 +45,15 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _listB,
       headline: 'Shopping',
-      type: WebworkSectionType.todo,
-      content: codec.contentFromList(WebworkTodoList(items: [
+      type: WebworkBodyKind.list,
+      children: codec.childrenFromList(WebworkTodoList(items: [
         TomItem(id: _z, headline: 'Seeds'),
       ])),
     ),
     WebworkSection(
       id: _board,
       headline: 'Board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           {

@@ -19,8 +19,8 @@ bool webworkWithholdsPasswordContent(WebworkSection section) =>
     webworkTypeWithholdsContent(section.type);
 
 /// [webworkWithholdsPasswordContent] for a type with no section in hand.
-bool webworkTypeWithholdsContent(WebworkSectionType type) =>
-    type == WebworkSectionType.password;
+bool webworkTypeWithholdsContent(WebworkBodyKind type) =>
+    type == WebworkBodyKind.password;
 
 /// Removes every password section from [document] and every internal child
 /// slot naming one — D1 §9.3 steps 1 and 2 applied to the open model, once a

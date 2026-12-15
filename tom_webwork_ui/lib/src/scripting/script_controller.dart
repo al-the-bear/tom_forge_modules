@@ -156,7 +156,7 @@ class WebworkScriptController extends ChangeNotifier {
   /// [isAvailable], and the two are deliberately separate: §1.2's absence is a
   /// property of the build, §5.1's disablement is a property of the body.
   String? cannotRunReason(WebworkSection section) {
-    if (section.type != WebworkSectionType.script) {
+    if (section.type != WebworkBodyKind.script) {
       return 'Only a script section can be run.';
     }
     final language = const WebworkScriptCodec()

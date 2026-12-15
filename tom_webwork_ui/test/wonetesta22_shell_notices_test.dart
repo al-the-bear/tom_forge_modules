@@ -88,10 +88,10 @@ WebworkAppState _app({WebworkAiController? ai}) {
     WebworkSection(
       id: _root,
       headline: 'Notes',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: _text))],
     ),
-    WebworkSection(id: _text, headline: 'Beds', type: WebworkSectionType.text),
+    WebworkSection(id: _text, headline: 'Beds', type: WebworkBodyKind.richtext),
   ]);
   app.workspace
       .openDocument(WebworkOpenDocument(locator: _locator, document: document));

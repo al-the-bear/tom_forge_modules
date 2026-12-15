@@ -26,7 +26,7 @@ WebworkContentViewContext _context() {
   final section = WebworkSection(
     id: _idText,
     headline: 'A note',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     content: {
       'format': webworkDocFormat,
       'blocks': [

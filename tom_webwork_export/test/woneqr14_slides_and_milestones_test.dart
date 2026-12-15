@@ -46,7 +46,7 @@ WebworkDocument deck({WebworkPresentation? rootMarker}) {
   void add(
     String id,
     String headline,
-    WebworkSectionType type, {
+    WebworkBodyKind type, {
     Map<String, Object?>? content,
     List<WebworkChild> children = const [],
     WebworkPresentation? presentation,
@@ -64,7 +64,7 @@ WebworkDocument deck({WebworkPresentation? rootMarker}) {
   add(
     idDeck,
     'Quarterly review',
-    WebworkSectionType.container,
+    WebworkBodyKind.container,
     presentation:
         rootMarker ??
         const WebworkPresentation(deck: true, background: '#112233'),
@@ -73,7 +73,7 @@ WebworkDocument deck({WebworkPresentation? rootMarker}) {
   add(
     idIntro,
     'Highlights',
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     content: text('Revenue up.'),
     children: [slot(idChart, embedded: true)],
     presentation: const WebworkPresentation(
@@ -83,25 +83,25 @@ WebworkDocument deck({WebworkPresentation? rootMarker}) {
       background: 'gradient-dusk',
     ),
   );
-  add(idChart, 'Chart', WebworkSectionType.text, content: text('A chart.'));
+  add(idChart, 'Chart', WebworkBodyKind.richtext, content: text('A chart.'));
   add(
     idBody,
     'Narrative',
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     content: text('Long prose.'),
     children: [slot(idDetail)],
   );
   add(
     idDetail,
     'Detail',
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     content: text('One detail.'),
     presentation: const WebworkPresentation(slide: true),
   );
   add(
     idLogin,
     'Bank login',
-    WebworkSectionType.password,
+    WebworkBodyKind.password,
     content: {'username': 'u', 'password': TomProtectedValue.of('secret')},
   );
   doc.markClean();

@@ -16,7 +16,7 @@ WebworkAgentToolContext contextWith(AgentInvocation invocation) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef.section(idScript))],
       ),
     )
@@ -24,7 +24,7 @@ WebworkAgentToolContext contextWith(AgentInvocation invocation) {
       WebworkSection(
         id: idScript,
         headline: 'Tidy',
-        type: WebworkSectionType.script,
+        type: WebworkBodyKind.script,
         content: {'language': 'dart', 'source': 'int main() => 1;'},
       ),
     );

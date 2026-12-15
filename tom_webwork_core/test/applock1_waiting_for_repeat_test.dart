@@ -2,8 +2,8 @@
 /// (D8 §2.1 amendment applock1): a repeated todo that was done and waits for
 /// its next repetition.
 ///
-///  (a) A C3 item carries it and the three repeat fields, and the body codec
-///      round-trips them like every other field of the shared model.
+///  (a) A list item carries it and the three repeat fields, and the item
+///      record round-trips them like every other field of the shared model.
 ///  (b) It is an open status: not in the done group, counted by
 ///      `due: overdue`, and matched by the board `status:` facet.
 ///  (c) A VTODO projects it to NEEDS-ACTION, as `blocked` and
@@ -31,23 +31,33 @@ const _repeated = {
 };
 
 void main() {
-  test('APPLOCK1-1: a C3 item round-trips the status and the repeat fields '
-      'through the body codec', () {
-    final list = _todoCodec.listFromContent({
-      'items': [_repeated],
-    });
+  test('APPLOCK1-1: a list item carries the status and the repeat fields, '
+      'and the item record round-trips them like every other field', () {
+    final list = _todoCodec.listFromChildren(webworkInlineItems([_repeated]));
     final item = list.items.single;
     expect(item.status, TomTodoStatus.waitingForRepeat);
     expect(item.isRepeated, isTrue);
     expect(item.repeatCount, 3);
 
-    final content = _todoCodec.contentFromList(list);
-    final written = (content['items']! as List).single as Map;
-    expect(written['status'], 'waiting-for-repeat');
-    expect(written['next_repeat'], '2026-11-16T08:00Z');
-    expect(written['repeat_count'], 3);
+    final section = WebworkSection(
+      id: '0a000000-0000-4000-8000-000000000001',
+      headline: 'Chores',
+      type: WebworkBodyKind.list,
+      children: _todoCodec.childrenFromList(list),
+      created: _today,
+    );
+    const codec = WebworkSectionCodec();
+    final written = (codec.toMap(section)['children']! as List).single as Map;
+    final planning = written['planning'] as Map;
+    expect(planning['status'], 'waiting-for-repeat');
+    expect(planning['next_repeat'], '2026-11-16T08:00Z');
+    expect(planning['repeat_count'], 3);
     expect(
-      _todoCodec.listFromContent(content).items.single.toMap(),
+      _todoCodec
+          .listFromSection(codec.decode(codec.encode(section)))
+          .items
+          .single
+          .toMap(),
       item.toMap(),
     );
   });

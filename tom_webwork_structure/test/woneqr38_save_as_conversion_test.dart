@@ -45,9 +45,9 @@ WebworkSection container(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.container,
+  type: WebworkBodyKind.container,
   created: t0,
-  modified: t0,
+  updated: t0,
   children: children,
 );
 
@@ -55,9 +55,9 @@ WebworkSection text(String id, String headline, {String? embed}) =>
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {
         'format': webworkDocFormat,
         'blocks': [
@@ -102,9 +102,9 @@ WebworkDocument seed({bool withPassword = false, String? externalRef}) =>
           WebworkSection(
             id: idPw,
             headline: 'Server root',
-            type: WebworkSectionType.password,
+            type: WebworkBodyKind.password,
             created: t0,
-            modified: t0,
+            updated: t0,
             content: {
               'username': 'root',
               'password': TomProtectedValue.of('hunter2'),

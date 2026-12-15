@@ -15,14 +15,14 @@ WebworkDocument doc({String root = idRoot}) {
     WebworkSection(
       id: root,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idA)),
         WebworkChild(ref: WebworkRef(sectionId: idB)),
       ],
     ),
-    WebworkSection(id: idA, headline: 'A', type: WebworkSectionType.text),
-    WebworkSection(id: idB, headline: 'B', type: WebworkSectionType.text),
+    WebworkSection(id: idA, headline: 'A', type: WebworkBodyKind.richtext),
+    WebworkSection(id: idB, headline: 'B', type: WebworkBodyKind.richtext),
   ]);
   return d;
 }

@@ -48,7 +48,7 @@ WebworkExtraction webworkPromoteTodoItems({
   String label = 'Promote to section',
   String Function()? newBlockId,
 }) {
-  if (host.type != WebworkSectionType.todo) {
+  if (host.type != WebworkBodyKind.list) {
     throw ArgumentError('Section ${host.id} is ${host.type.name}, not todo');
   }
   final document = host.document;
@@ -74,9 +74,8 @@ WebworkExtraction webworkPromoteTodoItems({
 
   final lossy = <String>[];
   final content = switch (target) {
-    WebworkTodoExtractionTarget.todo => _todoCodec.contentFromList(
-      WebworkTodoList(items: selected),
-    ),
+    // A list's items are its inline children, set below.
+    WebworkTodoExtractionTarget.todo => const <String, Object?>{},
     WebworkTodoExtractionTarget.text => _textContent(selected, newBlockId),
     WebworkTodoExtractionTarget.calendar => _calendarContent(selected, lossy),
   };
@@ -85,11 +84,14 @@ WebworkExtraction webworkPromoteTodoItems({
     id: newSectionId,
     headline: webworkDerivedHeadline(selected.first.headline),
     type: switch (target) {
-      WebworkTodoExtractionTarget.todo => WebworkSectionType.todo,
-      WebworkTodoExtractionTarget.text => WebworkSectionType.text,
-      WebworkTodoExtractionTarget.calendar => WebworkSectionType.calendar,
+      WebworkTodoExtractionTarget.todo => WebworkBodyKind.list,
+      WebworkTodoExtractionTarget.text => WebworkBodyKind.richtext,
+      WebworkTodoExtractionTarget.calendar => WebworkBodyKind.calendar,
     },
     content: content,
+    children: target == WebworkTodoExtractionTarget.todo
+        ? _todoCodec.childrenFromList(WebworkTodoList(items: selected))
+        : null,
   );
 
   document.runGroup(label, () {
@@ -178,8 +180,8 @@ Map<String, Object?> _calendarContent(List<TomItem> items, List<String> lossy) {
   ];
   if (undated.isNotEmpty) {
     throw WebworkExtractionRefused(
-      WebworkSectionType.todo,
-      WebworkSectionType.calendar,
+      WebworkBodyKind.list,
+      WebworkBodyKind.calendar,
       'an appointment needs a date, and ${undated.length} of the selected '
       'item${undated.length == 1 ? ' has' : 's have'} no due date. Set one '
       'first, or promote them to a todo or text section.',

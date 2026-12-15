@@ -35,7 +35,7 @@ WebworkDocument fixture() {
   final doc = WebworkDocument(rootId: idHome);
   void add(
     String id,
-    WebworkSectionType type,
+    WebworkBodyKind type,
     String headline, {
     Map<String, Object?>? content,
     List<WebworkChild> children = const [],
@@ -60,13 +60,13 @@ WebworkDocument fixture() {
 
   add(
     idHome,
-    WebworkSectionType.container,
+    WebworkBodyKind.container,
     'Home',
     children: [slot(idTemplate), slot(idShared), slot(idTarget)],
   );
   add(
     idTemplate,
-    WebworkSectionType.container,
+    WebworkBodyKind.container,
     'Meeting',
     template: true,
     children: [
@@ -82,7 +82,7 @@ WebworkDocument fixture() {
   );
   add(
     idNotes,
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     'Notes',
     content: {
       'format': webworkDocFormat,
@@ -100,7 +100,7 @@ WebworkDocument fixture() {
   );
   add(
     idSheet,
-    WebworkSectionType.spreadsheet,
+    WebworkBodyKind.spreadsheet,
     'Budget',
     content: {
       'cells': {
@@ -112,7 +112,7 @@ WebworkDocument fixture() {
   );
   add(
     idScript,
-    WebworkSectionType.script,
+    WebworkBodyKind.script,
     'Tally',
     content: {
       'language': 'dart',
@@ -121,17 +121,17 @@ WebworkDocument fixture() {
   );
   add(
     idShared,
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     'Shared',
     content: {'format': webworkDocFormat, 'blocks': []},
   );
   add(
     idLogin,
-    WebworkSectionType.password,
+    WebworkBodyKind.password,
     'Login',
     content: {'username': 'u', 'password': TomProtectedValue.of('p')},
   );
-  add(idTarget, WebworkSectionType.container, 'Meetings');
+  add(idTarget, WebworkBodyKind.container, 'Meetings');
   doc.markClean();
   return doc;
 }

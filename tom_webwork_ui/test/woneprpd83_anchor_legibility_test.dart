@@ -63,7 +63,7 @@ WebworkDocument _doc() {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: idText)),
           WebworkChild(ref: WebworkRef(sectionId: idOther)),
@@ -72,7 +72,7 @@ WebworkDocument _doc() {
       WebworkSection(
         id: idText,
         headline: 'Chapter 1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'blocks': [
             _block('blk-a', 'The first paragraph of the chapter'),
@@ -84,7 +84,7 @@ WebworkDocument _doc() {
       WebworkSection(
         id: idOther,
         headline: 'Chapter 2',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'blocks': [_block('blk-z', 'Elsewhere')],
         },

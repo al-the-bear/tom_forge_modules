@@ -48,24 +48,24 @@ WebworkDocument documentWith(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
     WebworkSection(
       id: idText,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': webworkDocFormat, 'blocks': blocks},
     ),
     WebworkSection(
       id: idHost,
       headline: 'Host',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': webworkDocFormat, 'blocks': hostBlocks ?? const []},
     ),
     WebworkSection(
       id: idSecret,
       headline: 'Bank',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {'username': 'u', 'password': TomProtectedValue.of('p')},
     ),
   ],

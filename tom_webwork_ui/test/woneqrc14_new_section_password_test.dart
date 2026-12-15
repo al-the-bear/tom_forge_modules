@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
-Future<DropdownMenuItem<WebworkSectionType>> _passwordItem(
+Future<DropdownMenuItem<WebworkBodyKind>> _passwordItem(
     WidgetTester tester, {required bool kdbx}) async {
   await tester.pumpWidget(MaterialApp(
     home: Builder(
@@ -24,11 +24,11 @@ Future<DropdownMenuItem<WebworkSectionType>> _passwordItem(
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('webwork-new-section-type')));
   await tester.pumpAndSettle();
-  return tester.widget<DropdownMenuItem<WebworkSectionType>>(
+  return tester.widget<DropdownMenuItem<WebworkBodyKind>>(
     find
         .byWidgetPredicate((w) =>
-            w is DropdownMenuItem<WebworkSectionType> &&
-            w.value == WebworkSectionType.password)
+            w is DropdownMenuItem<WebworkBodyKind> &&
+            w.value == WebworkBodyKind.password)
         .last,
   );
 }
@@ -53,9 +53,9 @@ void main() {
       'document', (tester) async {
     await _passwordItem(tester, kdbx: true);
     final items = tester
-        .widgetList<DropdownMenuItem<WebworkSectionType>>(
-            find.byType(DropdownMenuItem<WebworkSectionType>))
-        .where((i) => i.value != WebworkSectionType.password);
+        .widgetList<DropdownMenuItem<WebworkBodyKind>>(
+            find.byType(DropdownMenuItem<WebworkBodyKind>))
+        .where((i) => i.value != WebworkBodyKind.password);
     expect(items, isNotEmpty);
     expect(items.every((i) => i.enabled), isTrue);
   });

@@ -17,12 +17,10 @@ WebworkSection _section() {
   final section = WebworkSection(
     id: _id,
     headline: 'Tasks',
-    type: WebworkSectionType.todo,
-    content: {
-      'items': [
+    type: WebworkBodyKind.list,
+    children: webworkInlineItems([
         {'id': 'i1', 'title': 'Ship it', 'status': 'not-started'},
-      ],
-    },
+      ]),
   );
   WebworkDocument(rootId: _id).attachSection(section);
   return section;

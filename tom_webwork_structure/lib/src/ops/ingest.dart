@@ -19,7 +19,7 @@ final class WebworkIngestItem {
   /// item under another in the same batch ([parentId]).
   final String id;
 
-  final WebworkSectionType type;
+  final WebworkBodyKind type;
   final String headline;
   final List<String> categories;
   final Map<String, Object?>? content;

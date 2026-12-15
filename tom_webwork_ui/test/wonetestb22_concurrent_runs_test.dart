@@ -66,7 +66,7 @@ class _LiveProvider extends LlmProvider {
 WebworkSection _text(String id, String headline) => WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': webworkDocFormat, 'blocks': <Object?>[]},
     );
 
@@ -89,7 +89,7 @@ WebworkSection _text(String id, String headline) => WebworkSection(
     WebworkSection(
       id: idRoot,
       headline: 'Garden',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idA)),
         WebworkChild(ref: WebworkRef(sectionId: idB)),

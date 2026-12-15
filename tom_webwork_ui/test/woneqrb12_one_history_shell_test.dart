@@ -44,10 +44,10 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: idText))],
     ),
-    WebworkSection(id: idText, headline: 'Notes', type: WebworkSectionType.text),
+    WebworkSection(id: idText, headline: 'Notes', type: WebworkBodyKind.richtext),
   ]);
   d.markClean();
   return d;
@@ -109,7 +109,7 @@ void main() {
     addTearDown(node.dispose);
     var bodyKeys = 0;
     WebworkContentViewContext? bound;
-    state.registry.register(WebworkSectionType.text, (context, data) {
+    state.registry.register(WebworkBodyKind.richtext, (context, data) {
       bound = data;
       return Body(data: data, node: node, onKey: () => bodyKeys++);
     });

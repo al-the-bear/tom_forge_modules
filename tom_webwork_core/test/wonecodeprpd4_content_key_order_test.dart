@@ -16,6 +16,7 @@
 library;
 
 import 'package:test/test.dart';
+import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:yaml/yaml.dart' as yaml;
@@ -27,20 +28,20 @@ final t0 = DateTime.utc(2026, 9, 29, 9);
 
 const codec = WebworkSectionCodec();
 
-WebworkSection _section(WebworkSectionType type, Map<String, Object?> content) =>
+WebworkSection _section(WebworkBodyKind type, Map<String, Object?> content) =>
     WebworkSection(
       id: idA,
       headline: 'Body',
       type: type,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: content,
     );
 
-/// Encodes and reads back the `content` mapping as plain Dart, in emitted order.
+/// Encodes and reads back the `body` mapping as plain Dart, in emitted order.
 Map<String, Object?> _emitted(WebworkSection section) {
   final map = tomYamlToPlain(yaml.loadYaml(codec.encode(section))) as Map<String, Object?>;
-  return map['content'] as Map<String, Object?>;
+  return map['body'] as Map<String, Object?>;
 }
 
 /// A map with [entries] in **reverse** of the order given, so the scrambled
@@ -69,7 +70,7 @@ void main() {
       ];
       final body = _reversed({'format': 'appflowy-doc/1', 'blocks': blocks});
       _expectScrambled(body, ['format', 'blocks']);
-      final section = _section(WebworkSectionType.text, body);
+      final section = _section(WebworkBodyKind.richtext, body);
 
       final out = _emitted(section);
       expect(out.keys.toList(), ['format', 'blocks']);
@@ -96,7 +97,7 @@ void main() {
         },
       });
       _expectScrambled(body, ['columns', 'rows', 'cells']);
-      final section = _section(WebworkSectionType.spreadsheet, body);
+      final section = _section(WebworkBodyKind.spreadsheet, body);
 
       final out = _emitted(section);
       expect(out.keys.toList(), ['columns', 'rows', 'cells']);
@@ -110,33 +111,48 @@ void main() {
       _expectRoundTrip(section);
     });
 
-    test('3: todo — items; the nine shared fields in exactly §7.3\'s order, '
-        'unknown keys after them sorted [0929]', () {
-      const inOrder = [
-        'id', 'title', 'description', 'status', 'priority', 'due',
-        'estimate', 'tags', 'dependencies',
-      ];
-      final item = _reversed({
-        'id': idB,
-        'title': 'Ship',
-        'description': 'd',
-        'status': 'not-started',
-        'priority': 'high',
-        'due': '2026-10-01',
-        'estimate': 'P1D',
-        'tags': ['a'],
-        'dependencies': [idA],
-      })
-        ..['zz-later'] = true
-        ..['aa-later'] = true;
-      _expectScrambled(item, [...inOrder, 'aa-later', 'zz-later']);
-      final section = _section(WebworkSectionType.todo, {
-        'items': [item],
-      });
-
-      final out = _emitted(section);
-      expect(((out['items'] as List).single as Map).keys.toList(),
-          [...inOrder, 'aa-later', 'zz-later']);
+    test('3: list — sort; its items are inline records, keyed in §3.1 order '
+        'whatever order they were built in [0929]', () {
+      final item = TomItem(
+        id: idB,
+        headline: 'Ship',
+        description: 'd',
+        priority: TomTodoPriority.high,
+        due: DateTime.utc(2026, 10, 1),
+        estimate: 'P1D',
+        tags: ['a'],
+        dependencies: [idA],
+        created: t0,
+        updated: t0,
+      );
+      final section = WebworkSection(
+        id: idA,
+        headline: 'Body',
+        type: WebworkBodyKind.list,
+        created: t0,
+        updated: t0,
+        content: _reversed({'sort': 'due', 'zz-later': true}),
+        children: [WebworkChild.inline(item)],
+      );
+      final map =
+          tomYamlToPlain(yaml.loadYaml(codec.encode(section)))
+              as Map<String, Object?>;
+      expect((map['body'] as Map).keys.toList(), ['sort', 'zz-later']);
+      expect(((map['children'] as List).single as Map).keys.toList(), [
+        'id',
+        'item_types',
+        'headline',
+        'description',
+        'tags',
+        'planning',
+        'dependencies',
+        'created',
+        'updated',
+      ]);
+      expect(
+        (((map['children'] as List).single as Map)['planning'] as Map).keys,
+        ['status', 'priority', 'due', 'estimate'],
+      );
       _expectRoundTrip(section);
     });
 
@@ -158,7 +174,7 @@ void main() {
         ],
       });
       _expectScrambled(body, ['sort', 'columns']);
-      final section = _section(WebworkSectionType.kanban, body);
+      final section = _section(WebworkBodyKind.kanban, body);
 
       final out = _emitted(section);
       expect(out.keys.toList(), ['sort', 'columns']);
@@ -190,7 +206,7 @@ void main() {
         'exceptions': ['2026-09-21'],
       });
       _expectScrambled(appointment, inOrder);
-      final section = _section(WebworkSectionType.calendar, {
+      final section = _section(WebworkBodyKind.calendar, {
         'appointments': [appointment],
       });
 
@@ -204,7 +220,7 @@ void main() {
     test('6: script — language, source [0929]', () {
       final body = _reversed({'language': 'dart', 'source': 'void main() {}\n'});
       _expectScrambled(body, ['language', 'source']);
-      final section = _section(WebworkSectionType.script, body);
+      final section = _section(WebworkBodyKind.script, body);
 
       expect(_emitted(section).keys.toList(), ['language', 'source']);
       _expectRoundTrip(section);
@@ -213,12 +229,12 @@ void main() {
     test('7: a body that is not its schema\'s shape passes through [0929]', () {
       // `items` that is a mapping rather than a list, and an item that is a
       // scalar: neither is reordered, and nothing is dropped.
-      final section = _section(WebworkSectionType.todo, {
+      final section = _section(WebworkBodyKind.list, {
         'items': {'zeta': 1, 'alpha': 2},
       });
       expect((_emitted(section)['items'] as Map).keys.toList(), ['zeta', 'alpha']);
 
-      final odd = _section(WebworkSectionType.calendar, {
+      final odd = _section(WebworkBodyKind.calendar, {
         'appointments': ['not a mapping', 3],
       });
       expect(_emitted(odd)['appointments'], ['not a mapping', 3]);
@@ -226,9 +242,9 @@ void main() {
 
     test('8: two writers, two insertion orders, one fragment [0929]', () {
       // The reason §3.4 is normative at all.
-      final editor = _section(WebworkSectionType.script,
+      final editor = _section(WebworkBodyKind.script,
           {'language': 'dart', 'source': 'x\n'});
-      final agent = _section(WebworkSectionType.script,
+      final agent = _section(WebworkBodyKind.script,
           {'source': 'x\n', 'language': 'dart'});
       expect(codec.encode(agent), codec.encode(editor));
     });

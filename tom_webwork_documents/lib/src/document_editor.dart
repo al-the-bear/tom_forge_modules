@@ -11,7 +11,7 @@ import 'embed_block.dart';
 /// The D6 editor: the rich-text editor of `tom_rich_text_editor` over one
 /// Webwork `text` section, with the `webwork-embed` block as its plugin.
 ///
-/// **This is what the composition root registers for `WebworkSectionType.text`
+/// **This is what the composition root registers for `WebworkBodyKind.richtext`
 /// at depth 0.** The editor itself — no history of its own, every
 /// transaction written through, reloading when the section changes
 /// underneath it, no formatting tool bar, a bounded height — is the module's
@@ -20,7 +20,7 @@ import 'embed_block.dart';
 /// - **The section is the stored text.** The editor reads it through
 ///   [WebworkBlocksCodec] and writes every change through
 ///   [WebworkBlocksCodec.storeDocumentInSection] — the D2 §2.3 mutation API —
-///   so the inverse, the `modified` stamp, the dirty flag and the §8.2 event
+///   so the inverse, the `updated` stamp, the dirty flag and the §8.2 event
 ///   are all produced where every other body write produces them, and an
 ///   embed block a change deleted takes its child slot with it.
 /// - **One history, the document's.** The editor's undo and redo keys go to

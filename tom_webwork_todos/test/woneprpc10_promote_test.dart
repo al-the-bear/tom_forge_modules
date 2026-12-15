@@ -31,7 +31,7 @@ WebworkDocument documentWith({bool board = false}) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           const WebworkChild(ref: WebworkRef(sectionId: idTodos)),
           if (board) const WebworkChild(ref: WebworkRef(sectionId: idBoard)),
@@ -40,18 +40,16 @@ WebworkDocument documentWith({bool board = false}) {
       WebworkSection(
         id: idTodos,
         headline: 'Sprint',
-        type: WebworkSectionType.todo,
-        content: {
-          'items': [
-            {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
-            {
-              'id': 'i2',
-              'title': 'Ship it',
-              'status': 'not-started',
-              'due': '2026-08-10',
-            },
-          ],
-        },
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
+          {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
+          {
+            'id': 'i2',
+            'title': 'Ship it',
+            'status': 'not-started',
+            'due': '2026-08-10',
+          },
+        ]),
       ),
     ],
   );
@@ -60,7 +58,7 @@ WebworkDocument documentWith({bool board = false}) {
       WebworkSection(
         id: idBoard,
         headline: 'Sprint board',
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
         content: {
           'columns': [
             {
@@ -123,8 +121,10 @@ void main() {
 
       expect(itemsOf(host).map((i) => i.id), ['i2']);
       expect(document.sections[idNew], isNotNull);
-      expect(host.children.single.ref.sectionId, idNew);
-      expect(host.children.single.embedded, isTrue);
+      // A list's children are its items (format 2.0) and the new slot.
+      final slot = host.children.singleWhere((c) => !c.isInline);
+      expect(slot.ref.sectionId, idNew);
+      expect(slot.embedded, isTrue);
       expect(
         changes,
         1,
@@ -186,7 +186,7 @@ void main() {
       await stack.undo();
 
       expect(host.content, before);
-      expect(host.children, isEmpty);
+      expect(host.children.where((c) => !c.isInline), isEmpty);
       expect(document.sections.containsKey(idNew), isFalse);
     });
 
@@ -378,14 +378,14 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
       document: WebworkDocument(rootId: 'host'),
       registry: WebworkContentViewRegistry()
         ..register(
-          WebworkSectionType.todo,
+          WebworkBodyKind.list,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final item
                   in const WebworkTodoCodec()
-                      .listFromContent(data.section.content)
+                      .listFromSection(data.section)
                       .items)
                 Text(item.headline),
             ],

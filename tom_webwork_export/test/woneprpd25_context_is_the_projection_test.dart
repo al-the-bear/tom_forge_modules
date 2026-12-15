@@ -25,7 +25,7 @@ WebworkDocument document({List<WebworkChild>? rootChildren}) {
     WebworkSection(
       id: idRoot,
       headline: 'Plan',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children:
           rootChildren ??
           const [
@@ -41,7 +41,7 @@ WebworkDocument document({List<WebworkChild>? rootChildren}) {
     WebworkSection(
       id: idSheet,
       headline: 'Budget',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': const [],
         'cells': {
@@ -58,9 +58,8 @@ WebworkDocument document({List<WebworkChild>? rootChildren}) {
     WebworkSection(
       id: idTodos,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {
             'id': 't1',
             'title': 'Ship it',
@@ -69,15 +68,14 @@ WebworkDocument document({List<WebworkChild>? rootChildren}) {
             'due': '2026-08-03',
           },
           {'id': 't2', 'title': 'Celebrate', 'status': 'completed'},
-        ],
-      },
+        ]),
     ),
   );
   d.attachSection(
     WebworkSection(
       id: idScript,
       headline: 'Tidy',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: {'language': 'dart', 'source': 'int main() => 1;'},
     ),
   );
@@ -85,7 +83,7 @@ WebworkDocument document({List<WebworkChild>? rootChildren}) {
     WebworkSection(
       id: idSecret,
       headline: 'Bank login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {
         'username': 'admin',
         'password': TomProtectedValue.of('hunter2'),
@@ -96,7 +94,7 @@ WebworkDocument document({List<WebworkChild>? rootChildren}) {
     WebworkSection(
       id: idText,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'format': webworkDocFormat,
         'blocks': [

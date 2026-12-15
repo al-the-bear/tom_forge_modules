@@ -31,7 +31,7 @@ WebworkAppState buildState() {
 WebworkDocument doc() {
   final d = WebworkDocument.of(rootId: idRoot, sections: [
     WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkSectionType.container),
+    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
   ]);
   return d;
 }

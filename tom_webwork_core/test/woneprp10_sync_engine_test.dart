@@ -48,7 +48,7 @@ void main() {
     test('WONEPRP10-2: takeOurs — only we changed the section [0728]', () {
       final base = buildDoc([rootSection(), text(idIntro, 'original')]);
       final ours =
-          buildDoc([rootSection(), text(idIntro, 'ours', modified: at(1))]);
+          buildDoc([rootSection(), text(idIntro, 'ours', updated: at(1))]);
 
       final result = webworkMergeDocuments(ours, base.clone(), base: base);
 
@@ -60,7 +60,7 @@ void main() {
     test('WONEPRP10-3: takeTheirs — only they changed the section [0728]', () {
       final base = buildDoc([rootSection(), text(idIntro, 'original')]);
       final theirs =
-          buildDoc([rootSection(), text(idIntro, 'theirs', modified: at(1))]);
+          buildDoc([rootSection(), text(idIntro, 'theirs', updated: at(1))]);
 
       final result = webworkMergeDocuments(base.clone(), theirs, base: base);
 
@@ -72,7 +72,7 @@ void main() {
         '[0728]', () {
       final base = buildDoc([rootSection(), text(idIntro, 'original')]);
       final edited =
-          buildDoc([rootSection(), text(idIntro, 'same', modified: at(1))]);
+          buildDoc([rootSection(), text(idIntro, 'same', updated: at(1))]);
 
       final result = webworkMergeDocuments(edited.clone(), edited.clone(), base: base);
 
@@ -85,9 +85,9 @@ void main() {
         () {
       final base = buildDoc([rootSection(), text(idIntro, 'original')]);
       final ours =
-          buildDoc([rootSection(), text(idIntro, 'ours', modified: at(1))]);
+          buildDoc([rootSection(), text(idIntro, 'ours', updated: at(1))]);
       final theirs =
-          buildDoc([rootSection(), text(idIntro, 'theirs', modified: at(2))]);
+          buildDoc([rootSection(), text(idIntro, 'theirs', updated: at(2))]);
 
       final result = webworkMergeDocuments(ours, theirs, base: base);
 
@@ -101,7 +101,7 @@ void main() {
       // changed it".
       final base = buildDoc([rootSection()]);
       final ours =
-          buildDoc([rootSection(), text(idNotes, 'new', modified: at(1))]);
+          buildDoc([rootSection(), text(idNotes, 'new', updated: at(1))]);
 
       final result = webworkMergeDocuments(ours, base.clone(), base: base);
 
@@ -113,7 +113,7 @@ void main() {
         'not a conflict [0728]', () {
       final base = buildDoc([rootSection()]);
       final added =
-          buildDoc([rootSection(), text(idNotes, 'new', modified: at(1))]);
+          buildDoc([rootSection(), text(idNotes, 'new', updated: at(1))]);
 
       final result = webworkMergeDocuments(added.clone(), added.clone(), base: base);
 
@@ -126,7 +126,7 @@ void main() {
       final base = buildDoc([rootSection(), text(idIntro, 'original')]);
       final ours = buildDoc([rootSection()]); // deleted
       final theirs =
-          buildDoc([rootSection(), text(idIntro, 'theirs', modified: at(1))]);
+          buildDoc([rootSection(), text(idIntro, 'theirs', updated: at(1))]);
 
       final result = webworkMergeDocuments(ours, theirs, base: base);
 
@@ -168,9 +168,9 @@ void main() {
         '[0728]', () {
       final base = seedDoc();
       final ours = seedDoc()
-        ..putSection(text(idIntro, 'our intro', modified: at(1)));
+        ..putSection(text(idIntro, 'our intro', updated: at(1)));
       final theirs = seedDoc()
-        ..putSection(text(idTasks, 'their tasks', modified: at(2)));
+        ..putSection(text(idTasks, 'their tasks', updated: at(2)));
 
       final result = webworkMergeDocuments(ours, theirs, base: base);
 
@@ -180,10 +180,10 @@ void main() {
     });
 
     test('WONEPRP10-11: a two-sided divergence auto-settles to the newer '
-        'modified [0728]', () {
+        'updated [0728]', () {
       final base = seedDoc();
-      final ours = seedDoc()..putSection(text(idIntro, 'ours', modified: at(1)));
-      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', modified: at(5)));
+      final ours = seedDoc()..putSection(text(idIntro, 'ours', updated: at(1)));
+      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', updated: at(5)));
 
       final result = webworkMergeDocuments(ours, theirs, base: base);
 
@@ -193,8 +193,8 @@ void main() {
     test('WONEPRP10-12: the conflict record carries both divergent versions '
         '[0728]', () {
       final base = seedDoc();
-      final ours = seedDoc()..putSection(text(idIntro, 'ours', modified: at(1)));
-      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', modified: at(5)));
+      final ours = seedDoc()..putSection(text(idIntro, 'ours', updated: at(1)));
+      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', updated: at(5)));
 
       final conflict = webworkMergeDocuments(ours, theirs, base: base).conflicts.single;
 
@@ -206,8 +206,8 @@ void main() {
     test('WONEPRP10-13: the losing version is offered for .history/ [0728]',
         () {
       final base = seedDoc();
-      final ours = seedDoc()..putSection(text(idIntro, 'ours', modified: at(1)));
-      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', modified: at(5)));
+      final ours = seedDoc()..putSection(text(idIntro, 'ours', updated: at(1)));
+      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', updated: at(5)));
 
       final result = webworkMergeDocuments(ours, theirs, base: base);
 
@@ -216,11 +216,11 @@ void main() {
               'recoverable');
     });
 
-    test('WONEPRP10-14: identical modified timestamps settle to ours [0728]',
+    test('WONEPRP10-14: identical updated timestamps settle to ours [0728]',
         () {
       final base = seedDoc();
-      final ours = seedDoc()..putSection(text(idIntro, 'ours', modified: at(3)));
-      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', modified: at(3)));
+      final ours = seedDoc()..putSection(text(idIntro, 'ours', updated: at(3)));
+      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', updated: at(3)));
 
       final result = webworkMergeDocuments(ours, theirs, base: base);
 
@@ -232,7 +232,7 @@ void main() {
         'record and nothing to snapshot [1005]', () {
       final base = seedDoc();
       final ours = seedDoc()..detachSection(idIntro);
-      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', modified: at(5)));
+      final theirs = seedDoc()..putSection(text(idIntro, 'theirs', updated: at(5)));
 
       final result = webworkMergeDocuments(ours, theirs, base: base);
 
@@ -247,9 +247,9 @@ void main() {
         'records at all [0728]', () {
       final base = seedDoc();
       final ours = seedDoc()
-        ..putSection(text(idIntro, 'our intro', modified: at(1)))
-        ..putSection(text(idTasks, 'our tasks', modified: at(2)))
-        ..attachSection(text(idNotes, 'our notes', modified: at(3)));
+        ..putSection(text(idIntro, 'our intro', updated: at(1)))
+        ..putSection(text(idTasks, 'our tasks', updated: at(2)))
+        ..attachSection(text(idNotes, 'our notes', updated: at(3)));
 
       final result = webworkMergeDocuments(ours, seedDoc(), base: base);
 
@@ -359,7 +359,7 @@ void main() {
       addTearDown(a.engine.dispose);
       addTearDown(b.engine.dispose);
 
-      a.addSection(text(idNotes, 'a notes', modified: at(1)));
+      a.addSection(text(idNotes, 'a notes', updated: at(1)));
       await a.engine.syncNow();
       await b.engine.syncNow();
 
@@ -509,7 +509,7 @@ void main() {
       addTearDown(a.engine.dispose);
       addTearDown(b.engine.dispose);
 
-      a.addSection(text(idExtra, 'a extra', modified: at(3)));
+      a.addSection(text(idExtra, 'a extra', updated: at(3)));
       await a.engine.syncNow();
 
       expect(remote.headOf(locator), 'h2');
@@ -523,7 +523,7 @@ void main() {
       addTearDown(a.engine.dispose);
       addTearDown(b.engine.dispose);
 
-      a.addSection(text(idExtra, 'a extra', modified: at(3)));
+      a.addSection(text(idExtra, 'a extra', updated: at(3)));
       await a.engine.syncNow();
       expect(b.document.sections.containsKey(idExtra), isFalse,
           reason: 'B has not seen A\'s section yet — the reconnect cycle is '
@@ -549,7 +549,7 @@ void main() {
       addTearDown(a.engine.dispose);
       addTearDown(b.engine.dispose);
 
-      a.addSection(text(idExtra, 'a extra', modified: at(3)));
+      a.addSection(text(idExtra, 'a extra', updated: at(3)));
       await a.engine.syncNow();
 
       b.storage.goOnline();

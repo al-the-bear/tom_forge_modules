@@ -43,13 +43,13 @@ WebworkDocument doc() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef(sectionId: idLogin))],
       ),
       WebworkSection(
         id: idLogin,
         headline: 'Bank',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: {
           'username': 'ada',
           'password': TomProtectedValue.of(secret),

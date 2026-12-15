@@ -47,7 +47,7 @@ WebworkSection text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   children: children,
   content: {
     'format': webworkDocFormat,
@@ -67,7 +67,7 @@ WebworkSection text(
 WebworkSection sheet(String id, Map<String, Object?> a1) => WebworkSection(
   id: id,
   headline: 'Sheet $id',
-  type: WebworkSectionType.spreadsheet,
+  type: WebworkBodyKind.spreadsheet,
   content: {
     'columns': [
       {'key': 'A'},
@@ -79,7 +79,7 @@ WebworkSection sheet(String id, Map<String, Object?> a1) => WebworkSection(
 WebworkSection script(String id, String source) => WebworkSection(
   id: id,
   headline: 'Script $id',
-  type: WebworkSectionType.script,
+  type: WebworkBodyKind.script,
   content: {'source': source},
 );
 
@@ -99,7 +99,7 @@ WebworkDocument mainDocument() {
       WebworkSection(
         id: idMain,
         headline: 'Main',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: idChapter)),
           WebworkChild(ref: WebworkRef(sectionId: idSheet)),
@@ -139,7 +139,7 @@ WebworkDocument handbook(String place) {
       WebworkSection(
         id: idHbRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: idHb)),
           WebworkChild(ref: WebworkRef(sectionId: idHbSheet)),

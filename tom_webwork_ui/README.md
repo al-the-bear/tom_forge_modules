@@ -67,7 +67,7 @@ more than one document at once:
   Flutter text field. The Forge adapter's action set rests on it (D12 §3.1).
 - **`WebworkContentViewRegistry`** — the seam that keeps this package on
   `tom_webwork_core` alone. A content package registers a body builder per
-  `WebworkSectionType`; the shell owns the section frame (headline, breadcrumb,
+  `WebworkBodyKind`; the shell owns the section frame (headline, breadcrumb,
   view-mode toggle, category chips, annotation counts) and the §1.3 source view,
   and never hard-depends on `appflowy_editor`, `pluto_grid`
   or `table_calendar`. Unregistered types get a read-only fallback
@@ -1842,7 +1842,7 @@ void main() {
   // A content package registers its body editor here; without one, the
   // section renders through the built-in read-only fallback.
   state.registry.register(
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     (context, data) => Text(data.section.headline),
   );
 

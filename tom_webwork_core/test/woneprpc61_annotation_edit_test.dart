@@ -31,7 +31,7 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
       children: [const WebworkChild(ref: WebworkRef(sectionId: idText))],
     ),
@@ -40,7 +40,7 @@ WebworkDocument doc() {
     WebworkSection(
       id: idText,
       headline: 'Chapter 1',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
       content: {'text': 'body'},
     ),

@@ -35,14 +35,12 @@ const boardCodec = WebworkBoardCodec();
 WebworkSection todoSection() => WebworkSection(
       id: idTodos,
       headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
           {'id': 'i2', 'title': 'Ship it', 'status': 'not-started'},
           {'id': 'i3', 'title': 'Celebrate', 'status': 'completed'},
-        ],
-      },
+        ]),
     );
 
 /// A board with one condition column per status, plus a manual column the drop
@@ -51,7 +49,7 @@ WebworkSection todoSection() => WebworkSection(
 WebworkSection boardSection() => WebworkSection(
       id: idBoard,
       headline: 'Sprint board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           {
@@ -65,7 +63,7 @@ WebworkSection boardSection() => WebworkSection(
           {
             'name': 'Focus',
             'manual': true,
-            'order': ['#$idTodos!i1'],
+            'order': ['#i1'],
           },
         ],
       },
@@ -76,7 +74,7 @@ WebworkDocument documentWith(List<WebworkSection> sections) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   // Slotted under the root: a board projects what the tree reaches (§6.1).
@@ -200,7 +198,7 @@ void main() {
       final statusBefore = itemsOf(todos).first.status;
       final pinnedBefore =
           boardOf(board).columns.last.order.map((a) => a.encode()).toList();
-      expect(pinnedBefore, ['#$idTodos!i1'],
+      expect(pinnedBefore, ['#i1'],
           reason: 'the card starts pinned, so the drop has a second body to '
               'write — without it this test would pass on a one-body gesture');
 
@@ -266,7 +264,7 @@ void main() {
       final board = WebworkSection(
         id: idBoard,
         headline: 'Sprint board',
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
         content: {
           'columns': [
             {
@@ -322,7 +320,7 @@ void main() {
       final text = WebworkSection(
         id: idText,
         headline: 'Chapter 1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
       );
       final document = documentWith([todoSection(), board, text]);
       final stack = WebworkUndoStack(document);
@@ -441,13 +439,13 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
       document: WebworkDocument(rootId: 'host'),
       registry: WebworkContentViewRegistry()
         ..register(
-          WebworkSectionType.todo,
+          WebworkBodyKind.list,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final item in const WebworkTodoCodec()
-                  .listFromContent(data.section.content)
+                  .listFromSection(data.section)
                   .items)
                 Text(item.headline),
             ],

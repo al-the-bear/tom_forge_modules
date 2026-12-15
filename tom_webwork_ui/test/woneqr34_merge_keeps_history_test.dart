@@ -27,7 +27,7 @@ WebworkDocument seed() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef.section(idIntro)),
           WebworkChild(ref: WebworkRef.section(idNotes)),
@@ -36,11 +36,11 @@ WebworkDocument seed() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idIntro,
         headline: 'Intro',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: const {'text': 'base'},
       ),
       WebworkSection(
-          id: idNotes, headline: 'Notes', type: WebworkSectionType.container),
+          id: idNotes, headline: 'Notes', type: WebworkBodyKind.container),
     ]);
 
 WebworkAppState buildState() {

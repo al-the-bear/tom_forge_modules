@@ -28,13 +28,13 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idScript))],
     ),
     WebworkSection(
       id: idScript,
       headline: 'Tidy up',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: const {'language': 'dart', 'source': 'int main() => 1;'},
     ),
   ]);

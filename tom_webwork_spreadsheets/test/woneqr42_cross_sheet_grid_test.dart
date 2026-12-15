@@ -26,10 +26,10 @@ WebworkSection sheet(
   ],
 }) => WebworkSection(
   id: id,
-  type: WebworkSectionType.spreadsheet,
+  type: WebworkBodyKind.spreadsheet,
   headline: id.substring(id.length - 2),
   created: DateTime.utc(2026),
-  modified: DateTime.utc(2026),
+  updated: DateTime.utc(2026),
   content: {'columns': columns, 'cells': cells},
 );
 
@@ -40,7 +40,7 @@ WebworkDocument documentOf(String rootId, List<WebworkSection> sheets) =>
         WebworkSection(
           id: rootId,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: [
             for (final s in sheets)
               WebworkChild(ref: WebworkRef(sectionId: s.id)),

@@ -134,7 +134,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idText)),
         WebworkChild(ref: WebworkRef(sectionId: idPassword)),
@@ -145,31 +145,29 @@ WebworkDocument _doc() {
     WebworkSection(
       id: idText,
       headline: 'Chapter 1',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       categories: ['handbook'],
       content: {'format': webworkDocFormat, 'blocks': <Object?>[]},
     ),
     WebworkSection(
       id: idPassword,
       headline: 'Router login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {'username': 'admin', 'password': TomProtectedValue.of('hunter2-not-for-a-model')},
     ),
     WebworkSection(
       id: idSheet,
       headline: 'Budget',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {'cells': <String, Object?>{}},
     ),
     WebworkSection(
       id: idTodo,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'item-1', 'title': 'Draft the release note'},
-        ],
-      },
+        ]),
     ),
   ]);
   return d;
@@ -762,7 +760,7 @@ void main() {
       // idText is the root's FIRST child, so the summary must be the second.
       expect(children[1].ref.sectionId, isNot(idText));
       final created = document.sections[children[1].ref.sectionId]!;
-      expect(created.type, WebworkSectionType.text,
+      expect(created.type, WebworkBodyKind.richtext,
           reason: '§5.5 inserts the summary as a text section');
       expect(created.headline, 'Summary of Chapter 1');
       expect(

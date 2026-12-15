@@ -24,15 +24,14 @@ WebworkDocument documentWith({Map<String, Object?> firstItem = const {}}) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   final todos = WebworkSection(
     id: idTodos,
     headline: 'Launch',
-    type: WebworkSectionType.todo,
-    content: {
-      'items': [
+    type: WebworkBodyKind.list,
+    children: webworkInlineItems([
         {
           'id': 'plan',
           'title': 'Plan the launch',
@@ -40,8 +39,7 @@ WebworkDocument documentWith({Map<String, Object?> firstItem = const {}}) {
           ...firstItem,
         },
         {'id': 'legal', 'title': 'Legal review', 'status': 'not-started'},
-      ],
-    },
+      ]),
   );
   document
     ..attachSection(todos)

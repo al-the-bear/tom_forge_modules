@@ -40,7 +40,7 @@ WebworkDocument _doc() {
       WebworkSection(
         id: _idRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef.section(_idText)),
           WebworkChild(ref: WebworkRef.section(_idTodos)),
@@ -51,7 +51,7 @@ WebworkDocument _doc() {
       WebworkSection(
         id: _idText,
         headline: 'Chapter 1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'format': webworkDocFormat,
           'blocks': [
@@ -64,22 +64,20 @@ WebworkDocument _doc() {
       WebworkSection(
         id: _idTodos,
         headline: 'Tasks',
-        type: WebworkSectionType.todo,
-        content: {
-          'items': [
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
             {'id': 'one', 'title': 'Write the report', 'status': 'not-started'},
-          ],
-        },
+          ]),
       ),
       WebworkSection(
         id: _idSecret,
         headline: 'Logins',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
       ),
       WebworkSection(
         id: _idBoard,
         headline: 'Board',
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
       ),
     ],
   );
@@ -312,7 +310,7 @@ void main() {
       await t.pumpAndSettle();
 
       final active = app.workspace.activeTab!;
-      expect(section(app, active.sectionId).type, WebworkSectionType.script);
+      expect(section(app, active.sectionId).type, WebworkBodyKind.script);
     });
 
     testWidgets('WONEPRPD13-U10: the targets offered are the matrix row', (
@@ -322,10 +320,10 @@ void main() {
       await press(t, 'webwork.extract');
       await t.tap(find.byKey(const Key('webwork-extract-target')));
       await t.pumpAndSettle();
-      for (final type in WebworkSectionType.values) {
+      for (final type in WebworkBodyKind.values) {
         expect(
           find.byKey(Key('webwork-extract-target-${type.name}')),
-          webworkExtractionTargets(WebworkSectionType.todo).contains(type)
+          webworkExtractionTargets(WebworkBodyKind.list).contains(type)
               ? findsWidgets
               : findsNothing,
           reason: type.name,
@@ -497,7 +495,7 @@ void main() {
           WebworkSection(
             id: 'r2',
             headline: 'Appendix',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
           ),
         ],
       );

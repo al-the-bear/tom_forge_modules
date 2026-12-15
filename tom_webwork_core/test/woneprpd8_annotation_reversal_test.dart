@@ -47,11 +47,11 @@ void main() {
   setUp(() async {
     doc = WebworkDocument(rootId: idRoot)
       ..createSection(
-          id: idRoot, headline: 'Root', type: WebworkSectionType.container)
+          id: idRoot, headline: 'Root', type: WebworkBodyKind.container)
       ..createSection(
           id: idText,
           headline: 'Notes',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           parentId: idRoot);
     store = _Store(const TomAnnotationScope(names: webworkCollaborationNames, '/folder'));
     await store.load();

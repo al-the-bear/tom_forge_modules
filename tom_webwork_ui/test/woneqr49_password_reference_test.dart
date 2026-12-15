@@ -44,7 +44,7 @@ WebworkSection text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   children: children,
   content: {'format': webworkDocFormat, 'blocks': const []},
 );
@@ -53,7 +53,7 @@ WebworkSection container(String id, String headline, List<String> children) =>
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         for (final c in children) WebworkChild(ref: WebworkRef.section(c)),
       ],
@@ -62,7 +62,7 @@ WebworkSection container(String id, String headline, List<String> children) =>
 WebworkSection login(String id, String headline) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.password,
+  type: WebworkBodyKind.password,
   content: {
     'username': secretUser,
     'password': TomProtectedValue.of(secretPassword),
@@ -104,13 +104,13 @@ WebworkDocument remoteVaultDocument() => document(idRemote, [
 
 WebworkContentViewRegistry registry() => WebworkContentViewRegistry()
   ..register(
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     (context, data) => const SizedBox.shrink(),
   )
   // Were a password body registered and drawn, the secrets would show: the
   // projection must not depend on what the registry holds.
   ..register(
-    WebworkSectionType.password,
+    WebworkBodyKind.password,
     (context, data) => Text(
       '${data.section.content['username']} '
       '${WebworkPasswordFields.of(data.section).revealPassword()}',

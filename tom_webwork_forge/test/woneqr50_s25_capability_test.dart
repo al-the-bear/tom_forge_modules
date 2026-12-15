@@ -78,7 +78,7 @@ void main() {
         WebworkSection(
           id: _idRoot,
           headline: 'Notes',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
         ),
       ]),
     ));

@@ -29,7 +29,7 @@ WebworkDocument sampleDoc({bool withPassword = false}) {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: ['project-alpha', 'documentation'],
       created: t0,
       children: [
@@ -49,7 +49,7 @@ WebworkDocument sampleDoc({bool withPassword = false}) {
     WebworkSection(
       id: idIntro,
       headline: 'Introduction',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
       content: {
         'text': 'Hello **world**!\nSecond line: with colons & "quotes".',
@@ -60,14 +60,12 @@ WebworkDocument sampleDoc({bool withPassword = false}) {
     WebworkSection(
       id: idTasks,
       headline: 'Open Tasks',
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
       created: t0,
-      content: {
-        'items': [
+      children: webworkInlineItems([
           {'id': 't1', 'title': 'Write spec', 'status': 'completed'},
           {'id': 't2', 'title': 'Ship it', 'status': 'not-started'},
-        ],
-      },
+        ]),
     ),
   );
   if (withPassword) {
@@ -75,7 +73,7 @@ WebworkDocument sampleDoc({bool withPassword = false}) {
       WebworkSection(
         id: idLogin,
         headline: 'GitHub Login',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         created: t0,
         content: {
           'username': 'al-the-bear',
@@ -94,7 +92,7 @@ WebworkDocument externalLibraryDoc() {
     WebworkSection(
       id: idExtA,
       headline: 'Shared Chapter',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idExtB)),
@@ -108,7 +106,7 @@ WebworkDocument externalLibraryDoc() {
     WebworkSection(
       id: idExtB,
       headline: 'Shared Detail',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
       content: {'text': 'shared detail body'},
     ),
@@ -144,13 +142,11 @@ void main() async {
         extracted: WebworkSection(
           id: extractedId,
           headline: 'Extracted Todo',
-          type: WebworkSectionType.todo,
+          type: WebworkBodyKind.list,
           created: t0,
-          content: {
-            'items': [
+          children: webworkInlineItems([
               {'id': 'x1', 'title': 'From the text', 'status': 'not-started'},
-            ],
-          },
+            ]),
         ),
       );
       final reloaded = await store.load(
@@ -159,7 +155,7 @@ void main() async {
       final host = reloaded.sections[idIntro]!;
       expect(host.children.single.ref.encode(), '#$extractedId');
       expect(host.children.single.embedded, isTrue);
-      expect(reloaded.sections[extractedId]!.type, WebworkSectionType.todo);
+      expect(reloaded.sections[extractedId]!.type, WebworkBodyKind.list);
       expect(reloaded.sections[extractedId]!.id, extractedId);
     });
   });

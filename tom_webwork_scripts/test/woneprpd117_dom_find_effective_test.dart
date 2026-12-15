@@ -25,7 +25,7 @@ void main() {
           WebworkSection(
             id: idRoot,
             headline: 'Root',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             categories: const ['team'],
             children: const [
               WebworkChild(ref: WebworkRef(sectionId: idChild)),
@@ -37,14 +37,14 @@ void main() {
           WebworkSection(
             id: idChild,
             headline: 'Child',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
           ),
         )
         ..attachSection(
           WebworkSection(
             id: idRemoved,
             headline: 'Opted out',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             categories: const ['-team'],
           ),
         );

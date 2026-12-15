@@ -38,27 +38,25 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   );
   d.attachSection(
     WebworkSection(
       id: _idTodo,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
-          {'id': 'a', 'title': 'First', 'status': 'not-started'},
-          {'id': 'b', 'title': 'Second', 'status': 'in-progress'},
-        ],
-      },
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
+        {'id': 'a', 'title': 'First', 'status': 'not-started'},
+        {'id': 'b', 'title': 'Second', 'status': 'in-progress'},
+      ]),
     ),
   );
   d.attachSection(
     WebworkSection(
       id: _idSheet,
       headline: 'Numbers',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': [
           {'key': 'A'},
@@ -76,7 +74,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idPassword,
       headline: 'Bank',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       // A body as a *stored* password section has one. Inside a run the snapshot
       // withholds it entirely; here it is present so the test can show that the
       // view never turns it into a value.
@@ -91,7 +89,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idText,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           {
@@ -112,7 +110,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idCalendar,
       headline: 'Dates',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
       content: {
         'appointments': [
           {
@@ -129,13 +127,13 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idKanban,
       headline: 'Board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           {
             'name': 'Inbox',
             'manual': true,
-            'order': ['#$_idTodo!a'],
+            'order': ['#a'],
           },
           {
             'name': 'Doing',
@@ -152,7 +150,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idScript,
       headline: 'Automation',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: {'language': 'dart', 'source': 'int main() => 1;'},
     ),
   );
@@ -160,7 +158,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idDataset,
       headline: 'Table',
-      type: WebworkSectionType.dataset,
+      type: WebworkBodyKind.dataset,
       content: {
         'schema': [
           {'name': 'Name', 'type': 'text'},
@@ -181,7 +179,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idContainer,
       headline: 'Folder',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   );
   d.markClean();
@@ -224,7 +222,7 @@ void main() {
         // with nothing, which reads exactly like a body that has nothing in it.
         expect(
           webworkContentViewBuilders.keys.toSet(),
-          WebworkSectionType.values.toSet(),
+          WebworkBodyKind.values.toSet(),
           reason:
               'every section type has a view, and no view is registered '
               'for a type that does not exist',
@@ -250,19 +248,19 @@ void main() {
           section.type: section.view.runtimeType,
       };
       expect(byType, {
-        WebworkSectionType.container: WebworkBodylessContentView,
-        WebworkSectionType.todo: WebworkTodoContentView,
-        WebworkSectionType.spreadsheet: WebworkSheetContentView,
-        WebworkSectionType.password: WebworkPasswordContentView,
-        WebworkSectionType.text: WebworkTextContentView,
-        WebworkSectionType.calendar: WebworkCalendarContentView,
-        WebworkSectionType.kanban: WebworkKanbanContentView,
-        WebworkSectionType.script: WebworkScriptContentView,
-        WebworkSectionType.dataset: WebworkDatasetContentView,
+        WebworkBodyKind.container: WebworkBodylessContentView,
+        WebworkBodyKind.list: WebworkTodoContentView,
+        WebworkBodyKind.spreadsheet: WebworkSheetContentView,
+        WebworkBodyKind.password: WebworkPasswordContentView,
+        WebworkBodyKind.richtext: WebworkTextContentView,
+        WebworkBodyKind.calendar: WebworkCalendarContentView,
+        WebworkBodyKind.kanban: WebworkKanbanContentView,
+        WebworkBodyKind.script: WebworkScriptContentView,
+        WebworkBodyKind.dataset: WebworkDatasetContentView,
       });
     });
 
-    test('WONEPRPC104-3: a todo tick is one updateContent, and reads back '
+    test('WONEPRPC104-3: a todo tick is one list write, and reads back '
         '[0922]', () {
       final document = _doc();
       final h = _dom(document);
@@ -282,8 +280,11 @@ void main() {
       );
       expect(
         h.commands.single.kind,
-        WebworkDomCommandKind.updateContent,
-        reason: 'S27: a view adds no command kind of its own',
+        WebworkDomCommandKind.updateListItems,
+        reason:
+            'S27: a view adds no command kind of its own — a list\'s '
+            'items are its inline children, written by the command '
+            '`setListItems` sends too',
       );
       expect(
         view.item('a')!.status,
@@ -292,7 +293,11 @@ void main() {
             'the view is a live projection, so it reads back its own '
             'write',
       );
-      expect(document.sections[_idTodo]!.content['items'], isA<List>());
+      expect(
+        document.sections[_idTodo]!.content,
+        isEmpty,
+        reason: 'a list keeps its items in its children, not its body',
+      );
       expect(document.dirty, isTrue);
     });
 
@@ -353,8 +358,8 @@ void main() {
       expect(view.items.map((i) => i.id), ['c', 'b']);
 
       expect(h.commands.map((c) => c.kind).toSet(), {
-        WebworkDomCommandKind.updateContent,
-      }, reason: 'four edits, four whole-body writes, no second write path');
+        WebworkDomCommandKind.updateListItems,
+      }, reason: 'four edits, four whole-list writes, no second write path');
 
       expect(
         () => view.add(id: 'c', title: 'Duplicate'),
@@ -622,11 +627,11 @@ void main() {
         // list to the scalar — the shape the body stores and the shape a script
         // would write back.
         expect(view.matchOf(1), {'status': 'in-progress'});
-        expect(view.orderOf(0), ['#$_idTodo!a']);
+        expect(view.orderOf(0), ['#a']);
 
         view.moveCard(fromColumn: 0, fromIndex: 0, toColumn: 2, toIndex: 0);
         expect(view.orderOf(0), isEmpty);
-        expect(view.orderOf(2), ['#$_idTodo!a']);
+        expect(view.orderOf(2), ['#a']);
 
         view.renameColumn(2, 'Done');
         expect(view.columnNames, ['Inbox', 'Doing', 'Done']);
@@ -693,7 +698,7 @@ void main() {
           section.view.plainText,
           // D32 §2.4: a password view says its Title, and the projection
           // says nothing at all of it.
-          section.type == WebworkSectionType.password
+          section.type == WebworkBodyKind.password
               ? section.headline
               : webworkSectionPlainText(section.rawSection),
           reason: '${section.type.name} view derives its own plain text',

@@ -748,7 +748,7 @@ void _editText(WebworkDocument doc, String body, DateTime when) {
       headline: section.headline,
       type: section.type,
       created: section.created,
-      modified: when,
+      updated: when,
       content: section.content,
     ),
   );

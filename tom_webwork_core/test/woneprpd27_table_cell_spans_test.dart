@@ -66,13 +66,13 @@ WebworkTableBlock blockOf(Map<String, Object?> content) =>
 String textOf(Map<String, Object?> content) =>
     plain.emitText(codec.project(content));
 
-WebworkSection section(WebworkSectionType type, Map<String, Object?> content) =>
+WebworkSection section(WebworkBodyKind type, Map<String, Object?> content) =>
     WebworkSection(
       id: '7f3c9e21-1111-4a5b-8c6d-000000000001',
       headline: 'Figures',
       type: type,
       created: DateTime.utc(2026, 9, 29),
-      modified: DateTime.utc(2026, 9, 29),
+      updated: DateTime.utc(2026, 9, 29),
       content: content,
     );
 
@@ -168,7 +168,7 @@ void main() {
         '[0929]', () {
       final blocks = const WebworkDatasetCodec().project(
         WebworkDataset.fromSection(
-          section(WebworkSectionType.dataset, {
+          section(WebworkBodyKind.dataset, {
             'schema': [
               {'name': 'title', 'type': 'text'},
               {'name': 'count', 'type': 'number'},

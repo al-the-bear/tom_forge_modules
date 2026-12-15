@@ -3,7 +3,7 @@
 ///
 /// D5 §7 already has the read direction — every section type contributes its
 /// own projection to plain text through a registry that is *total* over
-/// `WebworkSectionType.values`, so a missing type raises rather than emitting
+/// `WebworkBodyKind.values`, so a missing type raises rather than emitting
 /// an empty section. Generation needs the inverse, and it gets the same
 /// treatment for the same reason: a default branch here would silently write
 /// text into a body shape it does not fit.
@@ -37,7 +37,7 @@ import '../model/todo_list.dart';
 
 /// Appends [text] to [section]'s text-bearing body, in the body's own shape,
 /// returning the D2 §7 inverse the §2.3 write recorded.
-typedef WebworkGeneratedTextApplier = WebworkSectionEdit? Function(
+typedef WebworkGeneratedTextApplier = WebworkMutation? Function(
   WebworkSection section,
   String text,
 );
@@ -48,21 +48,26 @@ const _uuid = Uuid();
 /// one action however many body shapes it has to reach.
 const _label = 'Generate content';
 
-/// The per-type appliers, **total** over [WebworkSectionType.values]. A null
+/// The per-type appliers, **total** over [WebworkBodyKind.values]. A null
 /// value means the type has no text-bearing body (see the library doc).
-Map<WebworkSectionType, WebworkGeneratedTextApplier?>
+Map<WebworkBodyKind, WebworkGeneratedTextApplier?>
     webworkDefaultGeneratedTextAppliers() => const {
-          WebworkSectionType.text: _applyToRichText,
-          WebworkSectionType.todo: _applyToTodo,
-          WebworkSectionType.script: _applyToScript,
-          WebworkSectionType.spreadsheet: null,
-          WebworkSectionType.kanban: null,
-          WebworkSectionType.calendar: null,
-          WebworkSectionType.container: null,
-          WebworkSectionType.dataset: null,
-          WebworkSectionType.password: null,
+          WebworkBodyKind.richtext: _applyToRichText,
+          WebworkBodyKind.list: _applyToTodo,
+          WebworkBodyKind.script: _applyToScript,
+          WebworkBodyKind.md: _applyToMarkdown,
+          WebworkBodyKind.journal: null,
+          WebworkBodyKind.mindmap: null,
+          WebworkBodyKind.smartlist: null,
+          WebworkBodyKind.contacts: null,
+          WebworkBodyKind.spreadsheet: null,
+          WebworkBodyKind.kanban: null,
+          WebworkBodyKind.calendar: null,
+          WebworkBodyKind.container: null,
+          WebworkBodyKind.dataset: null,
+          WebworkBodyKind.password: null,
           // An opaque section is never edited (D6 §1).
-          WebworkSectionType.unknown: null,
+          WebworkBodyKind.foreign: null,
         };
 
 /// Whether generated text has anywhere to land in a [type] body.
@@ -70,7 +75,7 @@ Map<WebworkSectionType, WebworkGeneratedTextApplier?>
 /// The shell's gate for offering §5.1 at all. Raises on a type the registry
 /// does not name, because a new section type that nobody decided about is a
 /// bug, not a default.
-bool webworkSectionAcceptsGeneratedText(WebworkSectionType type) {
+bool webworkSectionAcceptsGeneratedText(WebworkBodyKind type) {
   final appliers = webworkDefaultGeneratedTextAppliers();
   if (!appliers.containsKey(type)) {
     throw StateError('No generated-text rule for section type ${type.name}');
@@ -83,7 +88,7 @@ bool webworkSectionAcceptsGeneratedText(WebworkSectionType type) {
 /// Throws when the type accepts none — callers gate on
 /// [webworkSectionAcceptsGeneratedText] first, and reaching here without it is
 /// a programming error rather than a user-facing condition.
-WebworkSectionEdit? webworkApplyGeneratedText(
+WebworkMutation? webworkApplyGeneratedText(
   WebworkSection section,
   String text,
 ) {
@@ -137,18 +142,32 @@ WebworkSectionEdit? _applyToRichText(WebworkSection section, String text) {
   );
 }
 
-/// C3 `todo` (D8): one item per line, appended to `content.items`.
+/// A `list` (D8): one item per line, appended as inline items.
 ///
 /// Built through [WebworkTodoCodec] rather than as raw maps so the wire shape
 /// is the codec's — a hand-written item map would be a second encoding of the
 /// D8 §2.1 schema, and the first one to drift.
-WebworkSectionEdit? _applyToTodo(WebworkSection section, String text) {
+WebworkMutation? _applyToTodo(WebworkSection section, String text) {
   const codec = WebworkTodoCodec();
   final list = codec.listFromSection(section);
   for (final line in webworkGeneratedTextLines(text)) {
     list.items.add(TomItem(id: _uuid.v4(), headline: line));
   }
   return codec.storeListInSection(section, list, label: _label);
+}
+
+/// `md` (format spec §7.8): the text appended as paragraphs, one per line.
+WebworkSectionEdit? _applyToMarkdown(WebworkSection section, String text) {
+  final existing = (section.content[WebworkTextBody.key] as String?) ?? '';
+  final added = webworkGeneratedTextLines(text).join('\n\n');
+  final joined = existing.trim().isEmpty
+      ? '$added\n'
+      : '${existing.trimRight()}\n\n$added\n';
+  return webworkWriteContent(
+    section,
+    WebworkTextBody.of(joined),
+    label: _label,
+  );
 }
 
 /// C9 `script` (D33): appended to `content.source`, then normalized (§2.4) —

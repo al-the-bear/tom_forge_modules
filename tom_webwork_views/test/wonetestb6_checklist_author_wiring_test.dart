@@ -34,11 +34,11 @@ Future<WebworkTodoSectionView> checklistFor(
   final todo = WebworkSection(
     id: idTodo,
     headline: 'Tasks',
-    type: WebworkSectionType.todo,
+    type: WebworkBodyKind.list,
   );
   final document = WebworkDocument(rootId: idRoot)
     ..attachSection(WebworkSection(
-        id: idRoot, headline: 'Root', type: WebworkSectionType.container))
+        id: idRoot, headline: 'Root', type: WebworkBodyKind.container))
     ..attachSection(todo);
   await tester.pumpWidget(MaterialApp(
     home: Scaffold(

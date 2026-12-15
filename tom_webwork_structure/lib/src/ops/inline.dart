@@ -15,7 +15,6 @@ library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_formula/tom_formula.dart';
-import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'extraction.dart';
 
@@ -32,15 +31,15 @@ enum WebworkInlineMode {
 /// Why a [part]-typed section cannot be inlined into a [host]-typed one, or
 /// null when it can.
 String? webworkInlineRefusal({
-  required WebworkSectionType host,
-  required WebworkSectionType part,
+  required WebworkBodyKind host,
+  required WebworkBodyKind part,
 }) {
   if (webworkTypeWithholdsContent(host) || webworkTypeWithholdsContent(part)) {
     return 'a password section is never inlined: protected content is not '
         'moved between sections.';
   }
-  if (host == WebworkSectionType.unknown ||
-      part == WebworkSectionType.unknown) {
+  if (host == WebworkBodyKind.foreign ||
+      part == WebworkBodyKind.foreign) {
     return 'a section of a type this build does not know is kept as it was '
         'read: nothing is inlined into it or out of it.';
   }
@@ -49,15 +48,15 @@ String? webworkInlineRefusal({
         ? null
         : 'a ${host.name} section has no inline.';
   }
-  if (part == WebworkSectionType.spreadsheet) {
+  if (part == WebworkBodyKind.spreadsheet) {
     return 'a spreadsheet inlined into a ${host.name} section would have its '
         'formulas replaced by their values. It stays an embedded section.';
   }
-  if (host == WebworkSectionType.script) {
+  if (host == WebworkBodyKind.script) {
     return 'a ${part.name} section inlined into a script would put prose into '
         'source that runs. It stays an embedded section.';
   }
-  if (part == WebworkSectionType.kanban) {
+  if (part == WebworkBodyKind.kanban) {
     return 'a board holds no items of its own to inline.';
   }
   if (!webworkExtractionTargets(part).contains(host)) {
@@ -69,8 +68,8 @@ String? webworkInlineRefusal({
 
 /// Raised when an inline is refused. Nothing has been written.
 class WebworkInlineRefused implements Exception {
-  final WebworkSectionType host;
-  final WebworkSectionType? part;
+  final WebworkBodyKind host;
+  final WebworkBodyKind? part;
   final String reason;
   final List<String> itemIds;
 
@@ -119,7 +118,7 @@ WebworkInline webworkInlineEmbedded({
     throw StateError('Section ${host.id} has no document');
   }
   Never refuse(
-    WebworkSectionType? part,
+    WebworkBodyKind? part,
     String reason, {
     List<String> itemIds = const [],
   }) => throw WebworkInlineRefused(host.type, part, reason, itemIds: itemIds);
@@ -159,20 +158,25 @@ WebworkInline webworkInlineEmbedded({
   }
 
   final slot = host.children.indexWhere((child) => child.ref == ref);
+  // A list's items are inline children (format spec §7.3): they take the
+  // part's place among the host's children rather than going into a body.
+  final incoming = host.type == WebworkBodyKind.list
+      ? _incomingItems(document, host, part, body, copying, newId)
+      : const <WebworkChild>[];
   final Map<String, Object?>? hostContent;
   try {
     hostContent = switch (host.type) {
-      WebworkSectionType.text => _intoText(host, ref, body, copying, newId),
-      WebworkSectionType.todo => _intoTodo(host, body, copying, newId),
-      WebworkSectionType.calendar => _intoCalendar(host, body, copying, newId),
-      WebworkSectionType.spreadsheet => _intoSheet(
+      WebworkBodyKind.richtext => _intoText(host, ref, body, copying, newId),
+      WebworkBodyKind.list => null,
+      WebworkBodyKind.calendar => _intoCalendar(host, body, copying, newId),
+      WebworkBodyKind.spreadsheet => _intoSheet(
         host,
         ref,
         part,
         body,
         copying,
       ),
-      WebworkSectionType.script => _intoScript(host, ref, body),
+      WebworkBodyKind.script => _intoScript(host, ref, body),
       _ => null,
     };
   } on _Occupied catch (e) {
@@ -184,8 +188,9 @@ WebworkInline webworkInlineEmbedded({
   final children = [...host.children];
   if (slot >= 0) children.removeAt(slot);
   children.insertAll(slot >= 0 ? slot : children.length, [
+    ...incoming,
     for (final child in part.children)
-      if (!children.contains(child)) child,
+      if (!child.isInline && !children.contains(child)) child,
   ]);
 
   final external = !ref.isInternal;
@@ -226,7 +231,7 @@ WebworkInline webworkInlineEmbedded({
 
 ({Map<String, Object?> content, List<String> lossy}) _convert(
   WebworkSection part,
-  WebworkSectionType target,
+  WebworkBodyKind target,
   String Function() newId,
 ) {
   final selection = _everything(part);
@@ -244,6 +249,10 @@ WebworkInline webworkInlineEmbedded({
         headline: part.headline,
         type: part.type,
         content: part.content,
+        children: [
+          for (final child in part.children)
+            if (child.isInline) child,
+        ],
       ),
     ],
   );
@@ -254,28 +263,38 @@ WebworkInline webworkInlineEmbedded({
     newSectionId: scratchId,
     newId: newId,
   );
-  return (content: result.section.content, lossy: result.lossyItems);
+  final made = result.section;
+  return (
+    // A list's items are its inline children; carried on as an `items` body.
+    content: made.type == WebworkBodyKind.list
+        ? {
+            ...made.content,
+            'items': const WebworkTodoCodec().listFromSection(made).items,
+          }
+        : made.content,
+    lossy: result.lossyItems,
+  );
 }
 
 /// The selection that is all of [part]'s body, or null when it has none.
 WebworkSelection? _everything(WebworkSection part) {
   switch (part.type) {
-    case WebworkSectionType.text:
+    case WebworkBodyKind.richtext:
       final blocks = part.content['blocks'];
       return blocks is List && blocks.isNotEmpty
           ? WebworkBlockRange(0, blocks.length)
           : null;
-    case WebworkSectionType.todo:
+    case WebworkBodyKind.list:
       final items = const WebworkTodoCodec().listFromSection(part).items;
       return items.isEmpty
           ? null
           : WebworkItemSelection([for (final item in items) item.id]);
-    case WebworkSectionType.calendar:
+    case WebworkBodyKind.calendar:
       final all = const WebworkCalendarCodec().appointmentsFromSection(part);
       return all.isEmpty
           ? null
           : WebworkAppointmentSelection([for (final a in all) a.id]);
-    case WebworkSectionType.script:
+    case WebworkBodyKind.script:
       final source = (part.content['source'] as String?) ?? '';
       return source.trim().isEmpty
           ? null
@@ -345,24 +364,38 @@ Map<String, Object?> _intoText(
   return {...host.content, 'format': webworkDocFormat, 'blocks': blocks};
 }
 
-Map<String, Object?> _intoTodo(
+/// The items a part brings into a list host: its own inline items when it
+/// is a list, else the items its body was converted into — each under a fresh
+/// id when copying or when the document already has the id.
+List<WebworkChild> _incomingItems(
+  WebworkDocument document,
   WebworkSection host,
+  WebworkSection part,
   Map<String, Object?> body,
   bool copying,
   String Function() newId,
 ) {
-  const codec = WebworkTodoCodec();
-  final items = codec.listFromSection(host).items;
-  final taken = {for (final item in items) item.id};
-  for (final item in codec.listFromContent(body).items) {
-    final map = item.toMap();
-    if (copying || !taken.add(item.id)) map['id'] = newId();
-    items.add(TomItem.fromMap(map));
-  }
-  return {
-    ...host.content,
-    ...codec.contentFromList(WebworkTodoList(items: items)),
+  final items = part.type == WebworkBodyKind.list
+      ? const WebworkTodoCodec().listFromSection(part).items
+      : [
+          for (final child in webworkInlineItems(
+            body['items'] as List? ?? const [],
+          ))
+            child.item!,
+        ];
+  final taken = {
+    ...document.sections.keys,
+    for (final child in host.children)
+      if (child.isInline) child.ref.sectionId,
   };
+  return [
+    for (final item in items)
+      WebworkChild.inline(
+        copying || part.type != WebworkBodyKind.list || !taken.add(item.id)
+            ? webworkItemWithId(item, newId())
+            : item,
+      ),
+  ];
 }
 
 Map<String, Object?> _intoCalendar(

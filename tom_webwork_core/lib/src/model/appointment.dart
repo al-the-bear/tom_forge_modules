@@ -18,7 +18,7 @@ class WebworkCalendarCodec {
   const WebworkCalendarCodec();
 
   List<CalendarAppointment> appointmentsFromSection(WebworkSection section) {
-    if (section.type != WebworkSectionType.calendar) {
+    if (section.type != WebworkBodyKind.calendar) {
       throw ArgumentError(
           'Section ${section.id} is ${section.type.name}, not calendar');
     }
@@ -51,7 +51,7 @@ class WebworkCalendarCodec {
     List<CalendarAppointment> appointments, {
     String label = 'Edit appointments',
   }) {
-    if (section.type != WebworkSectionType.calendar) {
+    if (section.type != WebworkBodyKind.calendar) {
       throw ArgumentError(
           'Section ${section.id} is ${section.type.name}, not calendar');
     }

@@ -36,7 +36,7 @@ WebworkDocument seedDoc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
     children: [
       WebworkChild(ref: WebworkRef(sectionId: idIntro)),
@@ -46,14 +46,14 @@ WebworkDocument seedDoc() {
   doc.attachSection(WebworkSection(
     id: idIntro,
     headline: 'Introduction',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
     content: {'text': 'base intro'},
   ));
   doc.attachSection(WebworkSection(
     id: idTasks,
     headline: 'Open Tasks',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
     content: {'text': 'base tasks'},
   ));
@@ -63,7 +63,7 @@ WebworkDocument seedDoc() {
 /// [seedDoc] with one section edited — the ordinary "this side changed it".
 WebworkDocument edited(String id, String text, DateTime when) {
   final doc = seedDoc();
-  restateSection(doc, id, content: {'text': text}, modified: when);
+  restateSection(doc, id, content: {'text': text}, updated: when);
   return doc;
 }
 
@@ -125,17 +125,17 @@ Future<Settled> raceOn(String locator) async {
 
   restateSection(deviceOne.document, idIntro,
       content: {'text': 'one intro'},
-      modified: DateTime.utc(2026, 8, 9, 12, 10));
+      updated: DateTime.utc(2026, 8, 9, 12, 10));
   await one.save(deviceOne, now: DateTime.utc(2026, 8, 9, 12, 11));
 
   // Device two edits the same section later, and a second section nobody else
   // touched — the case that must stay conflict-free.
   restateSection(deviceTwo.document, idIntro,
       content: {'text': 'two intro'},
-      modified: DateTime.utc(2026, 8, 9, 12, 20));
+      updated: DateTime.utc(2026, 8, 9, 12, 20));
   restateSection(deviceTwo.document, idTasks,
       content: {'text': 'two tasks'},
-      modified: DateTime.utc(2026, 8, 9, 12, 21));
+      updated: DateTime.utc(2026, 8, 9, 12, 21));
   final result =
       await two.save(deviceTwo, now: DateTime.utc(2026, 8, 9, 12, 22));
 

@@ -32,13 +32,13 @@ WebworkDocument doc({String language = 'dart'}) {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idScript))],
     ),
     WebworkSection(
       id: idScript,
       headline: 'Tidy up',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: {'language': language, 'source': 'int main() => 1;'},
     ),
   ]);
@@ -66,7 +66,7 @@ WebworkAppState buildState({
   // The one registration under test — the same call both composition roots
   // make, minus the four content packages this package may not name.
   state.registry.register(
-    WebworkSectionType.script,
+    WebworkBodyKind.script,
     (context, data) => WebworkScriptSectionBody(
       key: ValueKey(data.section.id),
       data: data,

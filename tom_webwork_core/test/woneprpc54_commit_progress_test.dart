@@ -227,9 +227,9 @@ void main() {
         ..attachSection(WebworkSection(
           id: rootId,
           headline: 'Root',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           created: DateTime.utc(2026),
-          modified: DateTime.utc(2026),
+          updated: DateTime.utc(2026),
           content: {'text': 'hello'},
         ));
       final seen = <TomCommitProgress>[];

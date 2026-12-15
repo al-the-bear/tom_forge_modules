@@ -38,13 +38,13 @@ WebworkDocument _handbook() => WebworkDocument.of(
     WebworkSection(
       id: _root,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: const WebworkRef(sectionId: _notes))],
     ),
     WebworkSection(
       id: _notes,
       headline: 'Overview',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': 'Body.'},
     ),
   ],
@@ -56,7 +56,7 @@ WebworkDocument _notesDocument() => WebworkDocument.of(
     WebworkSection(
       id: _other,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': 'Other.'},
     ),
   ],
@@ -505,7 +505,7 @@ void main() {
       WebworkSection side(String body) => WebworkSection(
         id: _notes,
         headline: 'Overview',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {'text': body},
       );
       state.sync.recordConflicts(_kdbx, [

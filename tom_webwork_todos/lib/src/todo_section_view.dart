@@ -77,7 +77,7 @@ class _WebworkTodoSectionViewState extends State<WebworkTodoSectionView>
 
   /// Applies [edit] to the section's list as one §2.3 write. The inverse
   /// reaches the document's recorder on its own; the write owns the
-  /// `modified` stamp.
+  /// `updated` stamp.
   void _apply(TomChecklistEdit edit) {
     if (widget.readOnly) return;
     final list = _list;

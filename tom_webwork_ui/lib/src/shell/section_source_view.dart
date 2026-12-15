@@ -32,7 +32,7 @@ String webworkSectionSourceText(WebworkSection section) {
   final map = const WebworkSectionCodec().toMap(section)..remove('id');
   return tomEmitYamlDocument(
     map,
-    blockScalarPath: section.type == WebworkSectionType.script
+    blockScalarPath: section.type == WebworkBodyKind.script
         ? WebworkSectionCodec.scriptSourcePath
         : null,
   );
@@ -49,7 +49,7 @@ String webworkSectionSourceText(WebworkSection section) {
 ///   it (a missing or wrongly shaped field, a `$ref` outside the §4.1
 ///   grammar, a tab in a block scalar's indentation);
 /// * it names an `id` other than the section's own, or changes `type`,
-///   `created`, `modified` or `source`;
+///   `created`, `updated` or `source`;
 /// * a category name breaks the D2 §3.2 rule;
 /// * the result would not survive the §3.4 round trip, which is the test a
 ///   writer applies before persisting a part.
@@ -70,7 +70,7 @@ void webworkApplySectionSource(
       (throw const WebworkSourceEditRefused(
         'This section is no longer in the document.',
       ));
-  if (section.type == WebworkSectionType.password) {
+  if (section.type == WebworkBodyKind.password) {
     throw const WebworkSourceEditRefused(
       'A password section has no source view.',
     );
@@ -102,16 +102,16 @@ void webworkApplySectionSource(
       );
     }
   }
-  if (edited['type'] != section.type.name) {
+  if (edited['body_type'] != section.bodyType) {
     throw WebworkSourceEditRefused(
-      'The type cannot be changed here (it is ${section.type.name}). '
+      'The body type cannot be changed here (it is ${section.type.name}). '
       'Changing a section\'s type converts its content, which the '
       'structure actions do.',
     );
   }
   for (final (key, stamp) in [
     ('created', section.created),
-    ('modified', section.modified),
+    ('updated', section.updated),
   ]) {
     final value = edited[key];
     if (value is! String || DateTime.tryParse(value) != stamp) {
@@ -150,8 +150,9 @@ void webworkApplySectionSource(
         ..updateCategories(section.id, candidate.categories)
         ..updateContent(section.id, candidate.content)
         ..setChildren(section.id, candidate.children)
-        ..updatePresentation(section.id, candidate.presentation)
-        ..updateTemplate(section.id, candidate.template);
+        ..updatePresentation(section.id, candidate.presentationView)
+        ..updateTemplate(section.id, candidate.template)
+        ..updateRecord(section.id, candidate);
     });
   } on ArgumentError catch (e) {
     throw WebworkSourceEditRefused(_sentence('${e.message}'));

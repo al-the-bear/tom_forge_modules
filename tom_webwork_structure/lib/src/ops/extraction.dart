@@ -32,7 +32,7 @@ sealed class WebworkSelection {
   const WebworkSelection();
 
   /// The section type this selection is a selection *of*.
-  WebworkSectionType get sourceType;
+  WebworkBodyKind get sourceType;
 }
 
 /// `text`: a contiguous range of **top-level** blocks.
@@ -44,7 +44,7 @@ class WebworkBlockRange extends WebworkSelection {
   const WebworkBlockRange(this.start, this.count);
 
   @override
-  WebworkSectionType get sourceType => WebworkSectionType.text;
+  WebworkBodyKind get sourceType => WebworkBodyKind.richtext;
 }
 
 /// `spreadsheet`: a rectangular cell range.
@@ -54,7 +54,7 @@ class WebworkCellRange extends WebworkSelection {
   const WebworkCellRange(this.rect);
 
   @override
-  WebworkSectionType get sourceType => WebworkSectionType.spreadsheet;
+  WebworkBodyKind get sourceType => WebworkBodyKind.spreadsheet;
 }
 
 /// `todo`: one or more items, by id. They need not be contiguous.
@@ -64,7 +64,7 @@ class WebworkItemSelection extends WebworkSelection {
   const WebworkItemSelection(this.itemIds);
 
   @override
-  WebworkSectionType get sourceType => WebworkSectionType.todo;
+  WebworkBodyKind get sourceType => WebworkBodyKind.list;
 }
 
 /// `calendar`: one or more appointments, by id. A series moves whole.
@@ -74,7 +74,7 @@ class WebworkAppointmentSelection extends WebworkSelection {
   const WebworkAppointmentSelection(this.appointmentIds);
 
   @override
-  WebworkSectionType get sourceType => WebworkSectionType.calendar;
+  WebworkBodyKind get sourceType => WebworkBodyKind.calendar;
 }
 
 /// `container`: a contiguous range of child slots.
@@ -85,7 +85,7 @@ class WebworkChildRange extends WebworkSelection {
   const WebworkChildRange(this.start, this.count);
 
   @override
-  WebworkSectionType get sourceType => WebworkSectionType.container;
+  WebworkBodyKind get sourceType => WebworkBodyKind.container;
 }
 
 /// `script`: a contiguous range of source lines, **1-based**.
@@ -96,7 +96,7 @@ class WebworkLineRange extends WebworkSelection {
   const WebworkLineRange(this.firstLine, this.count);
 
   @override
-  WebworkSectionType get sourceType => WebworkSectionType.script;
+  WebworkBodyKind get sourceType => WebworkBodyKind.script;
 }
 
 // ---------------------------------------------------------------------------
@@ -108,51 +108,58 @@ class WebworkLineRange extends WebworkSelection {
 ///
 /// Exhaustive over the section types, so a type added later has to be given a
 /// row rather than inheriting "nothing" by accident.
-Set<WebworkSectionType> webworkExtractionTargets(WebworkSectionType source) =>
+Set<WebworkBodyKind> webworkExtractionTargets(WebworkBodyKind source) =>
     switch (source) {
-      WebworkSectionType.text => const {
-        WebworkSectionType.text,
-        WebworkSectionType.todo,
-        WebworkSectionType.spreadsheet,
-        WebworkSectionType.calendar,
-        WebworkSectionType.container,
-        WebworkSectionType.script,
+      WebworkBodyKind.richtext => const {
+        WebworkBodyKind.richtext,
+        WebworkBodyKind.list,
+        WebworkBodyKind.spreadsheet,
+        WebworkBodyKind.calendar,
+        WebworkBodyKind.container,
+        WebworkBodyKind.script,
       },
-      WebworkSectionType.spreadsheet => const {
-        WebworkSectionType.text,
-        WebworkSectionType.todo,
-        WebworkSectionType.spreadsheet,
+      WebworkBodyKind.spreadsheet => const {
+        WebworkBodyKind.richtext,
+        WebworkBodyKind.list,
+        WebworkBodyKind.spreadsheet,
       },
       // A board card is the todo item behind it (§1.2), so the board's row is
       // the todo row.
-      WebworkSectionType.todo || WebworkSectionType.kanban => const {
-        WebworkSectionType.text,
-        WebworkSectionType.todo,
-        WebworkSectionType.calendar,
+      WebworkBodyKind.list || WebworkBodyKind.kanban => const {
+        WebworkBodyKind.richtext,
+        WebworkBodyKind.list,
+        WebworkBodyKind.calendar,
       },
-      WebworkSectionType.calendar => const {
-        WebworkSectionType.text,
-        WebworkSectionType.todo,
-        WebworkSectionType.calendar,
+      WebworkBodyKind.calendar => const {
+        WebworkBodyKind.richtext,
+        WebworkBodyKind.list,
+        WebworkBodyKind.calendar,
       },
-      WebworkSectionType.container => const {WebworkSectionType.container},
-      WebworkSectionType.script => const {
-        WebworkSectionType.text,
-        WebworkSectionType.script,
+      WebworkBodyKind.container => const {WebworkBodyKind.container},
+      WebworkBodyKind.script => const {
+        WebworkBodyKind.richtext,
+        WebworkBodyKind.script,
       },
       // Protected content is never moved by selection (§1.2).
-      WebworkSectionType.password => const {},
+      WebworkBodyKind.password => const {},
       // D25 gives the dataset no extraction adapter.
-      WebworkSectionType.dataset => const {},
+      WebworkBodyKind.dataset => const {},
+      // The wave-1b bodies get their editors later; until then nothing is
+      // extracted from them and nothing becomes one.
+      WebworkBodyKind.md ||
+      WebworkBodyKind.journal ||
+      WebworkBodyKind.mindmap ||
+      WebworkBodyKind.smartlist ||
+      WebworkBodyKind.contacts => const {},
       // An opaque section is kept as it was read and never edited (D6 §1);
       // nothing is extracted from it and nothing becomes one.
-      WebworkSectionType.unknown => const {},
+      WebworkBodyKind.foreign => const {},
     };
 
 /// Why [source] → [target] is not offered, or null when it is.
 String? webworkExtractionRefusal(
-  WebworkSectionType source,
-  WebworkSectionType target,
+  WebworkBodyKind source,
+  WebworkBodyKind target,
 ) {
   if (webworkTypeWithholdsContent(source) ||
       webworkTypeWithholdsContent(target)) {
@@ -192,8 +199,8 @@ class WebworkExtraction {
 /// Raised when a selection cannot be extracted — §2's "a programmatic attempt
 /// MUST be refused with the reason named". Nothing has been written.
 class WebworkExtractionRefused implements Exception {
-  final WebworkSectionType source;
-  final WebworkSectionType target;
+  final WebworkBodyKind source;
+  final WebworkBodyKind target;
   final String reason;
 
   /// The units the refusal is about, so a caller can point at them.
@@ -225,7 +232,7 @@ class WebworkExtractionRefused implements Exception {
 WebworkExtraction webworkExtractSelection({
   required WebworkSection host,
   required WebworkSelection selection,
-  required WebworkSectionType target,
+  required WebworkBodyKind target,
   required String newSectionId,
   required String Function() newId,
   String label = 'Extract to section',
@@ -242,7 +249,7 @@ WebworkExtraction webworkExtractSelection({
     throw WebworkExtractionRefused(
       host.type,
       target,
-      host.type == WebworkSectionType.kanban
+      host.type == WebworkBodyKind.kanban
           ? 'a card is extracted from the section that holds its item, not '
                 'from the board.'
           : 'the selection is a ${selection.sourceType.name} selection and '
@@ -262,7 +269,7 @@ WebworkExtraction webworkExtractSelection({
 
 class _Job {
   final WebworkSection host;
-  final WebworkSectionType target;
+  final WebworkBodyKind target;
   final String newSectionId;
   final String Function() newId;
   final String label;
@@ -293,12 +300,27 @@ class _Job {
     bool opensEditor = false,
   }) {
     final document = host.document!;
+    // A list's items are its inline children (format spec §7.3); the
+    // transforms below build them as an `items` body, split off here.
+    final made = _splitListItems(target, content, const []);
+    if (host.type == WebworkBodyKind.list && hostContent != null) {
+      final hostSplit = _splitListItems(
+        host.type,
+        hostContent,
+        hostChildren ?? host.children,
+      );
+      // The list's own settings stay unless the transform restated them.
+      hostContent = hostSplit.content.isEmpty
+          ? null
+          : {...host.content, ...hostSplit.content};
+      hostChildren = hostSplit.children ?? hostChildren;
+    }
     final section = WebworkSection(
       id: newSectionId,
       headline: webworkDerivedHeadline(headline),
       type: target,
-      content: content,
-      children: children,
+      content: made.content,
+      children: [...?made.children, ...?children],
     );
     document.runGroup(label, () {
       if (hostContent != null) {
@@ -415,8 +437,40 @@ DateTime? _dateIn(String text) {
 Map<String, Object?> _calendarBody(List<CalendarAppointment> appointments) =>
     const WebworkCalendarCodec().contentFromAppointments(appointments);
 
-Map<String, Object?> _todoBody(List<TomItem> items) =>
-    const WebworkTodoCodec().contentFromList(WebworkTodoList(items: items));
+/// A list's items as the transforms carry them, `{items: [...]}`; [commit]
+/// turns them into the list's inline children.
+Map<String, Object?> _todoBody(List<TomItem> items) => {
+  _itemsKey: [for (final item in items) item],
+};
+
+const _itemsKey = 'items';
+
+/// [content] split into a list's body and its inline children, the slots of
+/// [existing] kept in place; for any other [type], [content] as it is.
+({Map<String, Object?> content, List<WebworkChild>? children})
+_splitListItems(
+  WebworkBodyKind type,
+  Map<String, Object?> content,
+  List<WebworkChild> existing,
+) {
+  if (type != WebworkBodyKind.list || !content.containsKey(_itemsKey)) {
+    return (content: content, children: null);
+  }
+  final items = [
+    for (final child in webworkInlineItems(content[_itemsKey] as List))
+      child.item!,
+  ];
+  return (
+    content: {
+      for (final e in content.entries)
+        if (e.key != _itemsKey) e.key: e.value,
+    },
+    children: const WebworkTodoCodec().childrenFromList(
+      WebworkTodoList(items: items),
+      existing: existing,
+    ),
+  );
+}
 
 // ---------------------------------------------------------------------------
 // text blocks
@@ -497,14 +551,14 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
   };
 
   switch (job.target) {
-    case WebworkSectionType.text:
+    case WebworkBodyKind.richtext:
       return job.commit(
         headline: headline,
         content: _textBody(selected),
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.todo:
+    case WebworkBodyKind.list:
       // One item per top-level block: its first line is the title, and what
       // is nested under it is the description rather than lost.
       return job.commit(
@@ -528,7 +582,7 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.spreadsheet:
+    case WebworkBodyKind.spreadsheet:
       final rows = <List<String>>[];
       for (var i = 0; i < selected.length; i++) {
         if (selected[i]['type'] == WebworkBlockType.table.wire) {
@@ -548,7 +602,7 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.calendar:
+    case WebworkBodyKind.calendar:
       final undated = [
         for (var i = 0; i < selected.length; i++)
           if (_dateIn(lines[i].join(' ')) == null) '${selection.start + i}',
@@ -580,13 +634,13 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.container:
+    case WebworkBodyKind.container:
       // "Blocks become one text child": the container is the new part and the
       // blocks live in a text section under it.
       final child = WebworkSection(
         id: job.newId(),
         headline: webworkDerivedHeadline(headline),
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: _textBody(selected),
       );
       return job.commit(
@@ -597,7 +651,7 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.script:
+    case WebworkBodyKind.script:
       return job.commit(
         headline: headline,
         content: const WebworkScriptCodec().contentFromScript(
@@ -737,7 +791,7 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
   };
 
   switch (job.target) {
-    case WebworkSectionType.spreadsheet:
+    case WebworkBodyKind.spreadsheet:
       final moved = Sheet(
         columns: [
           for (var column = 0; column < rect.width; column++)
@@ -781,14 +835,14 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.text:
+    case WebworkBodyKind.richtext:
       return job.commit(
         headline: headline,
         content: _textBody([_tableBlock(rows, job.newId)]),
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.todo:
+    case WebworkBodyKind.list:
       // One item per row; the first column is the title, and the rest of the
       // row is kept as the description rather than dropped.
       final empty = [
@@ -833,8 +887,8 @@ WebworkExtraction _fromTodo(_Job job, WebworkItemSelection selection) =>
       itemIds: selection.itemIds,
       newSectionId: job.newSectionId,
       target: switch (job.target) {
-        WebworkSectionType.text => WebworkTodoExtractionTarget.text,
-        WebworkSectionType.calendar => WebworkTodoExtractionTarget.calendar,
+        WebworkBodyKind.richtext => WebworkTodoExtractionTarget.text,
+        WebworkBodyKind.calendar => WebworkTodoExtractionTarget.calendar,
         _ => WebworkTodoExtractionTarget.todo,
       },
       label: job.label,
@@ -875,14 +929,14 @@ WebworkExtraction _fromCalendar(
   final headline = selected.first.title;
 
   switch (job.target) {
-    case WebworkSectionType.calendar:
+    case WebworkBodyKind.calendar:
       return job.commit(
         headline: headline,
         content: _calendarBody(selected),
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.text:
+    case WebworkBodyKind.richtext:
       // Title and date text, as the type's own §7 projection words it.
       return job.commit(
         headline: headline,
@@ -899,7 +953,7 @@ WebworkExtraction _fromCalendar(
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.todo:
+    case WebworkBodyKind.list:
       // A todo has a due date and nothing else a series or a time of day
       // could go into; what it cannot hold is named rather than dropped
       // quietly.
@@ -1060,7 +1114,7 @@ WebworkExtraction _fromScript(_Job job, WebworkLineRange selection) {
   };
 
   switch (job.target) {
-    case WebworkSectionType.script:
+    case WebworkBodyKind.script:
       return job.commit(
         headline: _scriptHeadline(dedented.lines),
         content: const WebworkScriptCodec().contentFromScript(
@@ -1069,7 +1123,7 @@ WebworkExtraction _fromScript(_Job job, WebworkLineRange selection) {
         hostContent: hostContent,
       );
 
-    case WebworkSectionType.text:
+    case WebworkBodyKind.richtext:
       // Non-executable prose (D6 §2.2): one code block, which does not run.
       return job.commit(
         headline: _scriptHeadline(dedented.lines),

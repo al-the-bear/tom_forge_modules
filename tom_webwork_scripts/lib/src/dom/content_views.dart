@@ -25,7 +25,7 @@
 ///
 /// ## The dispatch is total
 ///
-/// [webworkContentViewFor] is total over `WebworkSectionType.values`, asserted
+/// [webworkContentViewFor] is total over `WebworkBodyKind.values`, asserted
 /// on every run, for the reason the §5.2 extractors and the §7 projections are:
 /// a type absent from the table would answer with *nothing*, which reads
 /// exactly like a body that has nothing in it. A tenth section type is a
@@ -550,12 +550,9 @@ class WebworkSheetContentView extends WebworkContentView {
 class WebworkTodoContentView extends WebworkContentView {
   WebworkTodoContentView(super.section);
 
-  static const _codec = WebworkTodoCodec();
+  WebworkTodoList get _list => WebworkTodoList(items: section.inlineItems);
 
-  WebworkTodoList get _list => _codec.listFromContent(section.content);
-
-  void _store(WebworkTodoList list) =>
-      section.setContent(_codec.contentFromList(list));
+  void _store(WebworkTodoList list) => section.setListItems(list.items);
 
   /// The items, in stored order. Detached: editing one changes nothing until it
   /// is handed back through [update].
@@ -1009,25 +1006,33 @@ class WebworkDatasetContentView extends WebworkContentView {
 // the dispatch
 // ---------------------------------------------------------------------------
 
-/// The per-type view constructors, **total over `WebworkSectionType.values`**.
+/// The per-type view constructors, **total over `WebworkBodyKind.values`**.
 ///
 /// Listed rather than switched so the totality can be asserted as a fact about
 /// the map instead of trusted as a property of a `switch` somebody might add a
 /// `default:` to.
-final Map<WebworkSectionType, WebworkContentView Function(WebworkSectionHandle)>
+final Map<WebworkBodyKind, WebworkContentView Function(WebworkSectionHandle)>
 webworkContentViewBuilders = {
-  WebworkSectionType.text: WebworkTextContentView.new,
-  WebworkSectionType.spreadsheet: WebworkSheetContentView.new,
-  WebworkSectionType.todo: WebworkTodoContentView.new,
-  WebworkSectionType.kanban: WebworkKanbanContentView.new,
-  WebworkSectionType.calendar: WebworkCalendarContentView.new,
-  WebworkSectionType.password: WebworkPasswordContentView.new,
-  WebworkSectionType.script: WebworkScriptContentView.new,
-  WebworkSectionType.dataset: WebworkDatasetContentView.new,
-  WebworkSectionType.container: WebworkBodylessContentView.new,
+  WebworkBodyKind.richtext: WebworkTextContentView.new,
+  WebworkBodyKind.spreadsheet: WebworkSheetContentView.new,
+  WebworkBodyKind.list: WebworkTodoContentView.new,
+  WebworkBodyKind.kanban: WebworkKanbanContentView.new,
+  WebworkBodyKind.calendar: WebworkCalendarContentView.new,
+  WebworkBodyKind.password: WebworkPasswordContentView.new,
+  WebworkBodyKind.script: WebworkScriptContentView.new,
+  WebworkBodyKind.dataset: WebworkDatasetContentView.new,
+  WebworkBodyKind.container: WebworkBodylessContentView.new,
+  // The format-2.0 bodies have no typed view yet: a script reads their
+  // section's record and its inline items, and edits the body through
+  // `setContent`.
+  WebworkBodyKind.md: WebworkBodylessContentView.new,
+  WebworkBodyKind.journal: WebworkBodylessContentView.new,
+  WebworkBodyKind.mindmap: WebworkBodylessContentView.new,
+  WebworkBodyKind.smartlist: WebworkBodylessContentView.new,
+  WebworkBodyKind.contacts: WebworkBodylessContentView.new,
   // An opaque section (D6 §1): a body this build cannot read is shown as
   // none, and the section stays readable by its headline and type name.
-  WebworkSectionType.unknown: WebworkBodylessContentView.new,
+  WebworkBodyKind.foreign: WebworkBodylessContentView.new,
 };
 
 /// The typed view of [section].
@@ -1042,7 +1047,7 @@ WebworkContentView webworkContentViewFor(WebworkSectionHandle section) {
     throw StateError(
       'No content view is registered for section type '
       '"${section.type.name}". The table in content_views.dart is total over '
-      'WebworkSectionType.values; a new type is a hole there, not a silent '
+      'WebworkBodyKind.values; a new type is a hole there, not a silent '
       'no-op.',
     );
   }

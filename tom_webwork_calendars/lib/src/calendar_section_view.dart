@@ -213,7 +213,7 @@ class WebworkCalendarSectionViewState
   }
 
   /// Applies [transform] to the section's appointment list as one §2.3
-  /// write: the inverse and the `modified` stamp come from the mutation the
+  /// write: the inverse and the `updated` stamp come from the mutation the
   /// codec performs, and the followed index folds the emitted change in.
   void _edit(
     String label,

@@ -53,7 +53,7 @@ WebworkDocument documentWith({
   document.attachSection(WebworkSection(
     id: _idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: [
       const WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
       if (todoSection) const WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
@@ -62,13 +62,13 @@ WebworkDocument documentWith({
   document.attachSection(WebworkSection(
     id: _idCalendar,
     headline: 'Team calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
   ));
   if (todoSection) {
     final section = WebworkSection(
       id: _idTodos,
       headline: 'Team tasks',
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
     );
     document.attachSection(section);
     const WebworkTodoCodec()
@@ -223,7 +223,7 @@ void main() {
         destination: const WebworkICalNewTodoSection(sectionId: _idNew),
       );
 
-      expect(document.sections[_idNew]!.type, WebworkSectionType.todo);
+      expect(document.sections[_idNew]!.type, WebworkBodyKind.list);
       expect(
         document.root.children.map((c) => c.ref.sectionId),
         [_idCalendar, _idNew],
@@ -249,7 +249,7 @@ void main() {
       final draft = WebworkSection(
         id: _idCalendar,
         headline: 'Detached',
-        type: WebworkSectionType.calendar,
+        type: WebworkBodyKind.calendar,
       );
       final plan = WebworkICalImportPlan.compute(
         import: const WebworkICalendarCodec().decode(_mixedIcs),

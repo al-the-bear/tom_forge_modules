@@ -67,7 +67,7 @@ WebworkDocument _doc() {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           const WebworkChild(ref: WebworkRef(sectionId: idText)),
           const WebworkChild(ref: WebworkRef(sectionId: idPassword)),
@@ -76,12 +76,12 @@ WebworkDocument _doc() {
       WebworkSection(
         id: idText,
         headline: 'Chapter 1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
       ),
       WebworkSection(
         id: idPassword,
         headline: 'Router login',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
       ),
     ],
   );

@@ -41,14 +41,14 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idRoot,
       headline: 'Programmable Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
       children: [WebworkChild(ref: WebworkRef(sectionId: idNote))],
     ),
     WebworkSection(
       id: idNote,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
       content: {'text': 'A note.'},
     ),
@@ -121,9 +121,9 @@ int main() {
 import 'package:webwork/webwork.dart';
 
 void main() {
-  document.createSection(id: '$idNew1', type: 'text', headline: 'One',
+  document.createSection(id: '$idNew1', type: 'richtext', headline: 'One',
       parentId: '$idRoot');
-  document.createSection(id: '$idNew2', type: 'text', headline: 'Two',
+  document.createSection(id: '$idNew2', type: 'richtext', headline: 'Two',
       parentId: '$idRoot');
 }
 ''');
@@ -165,7 +165,7 @@ void main() {
 import 'package:webwork/webwork.dart';
 
 void main() {
-  document.createSection(id: '$idNew1', type: 'text', headline: 'One',
+  document.createSection(id: '$idNew1', type: 'richtext', headline: 'One',
       parentId: '$idRoot');
   document.require('$idNote').headline = 'Half-done';
   throw StateError('after two writes');
@@ -279,9 +279,9 @@ void main() {
 import 'package:webwork/webwork.dart';
 
 void main() {
-  document.createSection(id: '$idNew1', type: 'text', headline: 'One',
+  document.createSection(id: '$idNew1', type: 'richtext', headline: 'One',
       parentId: '$idRoot');
-  document.createSection(id: '$idNew2', type: 'text', headline: 'Two',
+  document.createSection(id: '$idNew2', type: 'richtext', headline: 'Two',
       parentId: '$idRoot');
   var n = 0;
   while (true) {
@@ -448,7 +448,7 @@ int main() {
       doc.attachSection(WebworkSection(
         id: idPassword,
         headline: 'Bank',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         created: t0,
         content: {'username': 'alexis', 'password': TomProtectedValue.of('hunter2')},
       ));

@@ -22,7 +22,7 @@ WebworkDocument _document() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: const [
       WebworkChild(ref: WebworkRef(sectionId: idTodos)),
       WebworkChild(ref: WebworkRef(sectionId: idBoard)),
@@ -31,18 +31,16 @@ WebworkDocument _document() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idTodos,
     headline: 'Tasks',
-    type: WebworkSectionType.todo,
-    content: const {
-      'items': [
+    type: WebworkBodyKind.list,
+    children: webworkInlineItems([
         {'id': 'i1', 'title': 'Write it', 'status': 'not-started'},
         {'id': 'i2', 'title': 'Shipped', 'status': 'completed'},
-      ],
-    },
+      ]),
   ),
   WebworkSection(
     id: idBoard,
     headline: 'Board',
-    type: WebworkSectionType.kanban,
+    type: WebworkBodyKind.kanban,
     content: const {
       'columns': [
         {

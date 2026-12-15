@@ -106,19 +106,19 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: _idChapter))],
     ),
     WebworkSection(
       id: _idChapter,
       headline: 'Chapter one',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: _idSection))],
     ),
     WebworkSection(
       id: _idSection,
       headline: 'Section 1.1',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   ]);
   return d;

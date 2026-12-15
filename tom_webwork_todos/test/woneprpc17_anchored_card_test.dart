@@ -50,19 +50,17 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 WebworkSection _todoSection() => WebworkSection(
       id: _idTodos,
       headline: 'Sprint items',
-      type: WebworkSectionType.todo,
-      content: const {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'body-1', 'title': 'From the body', 'status': 'not-started'},
-        ],
-      },
+        ]),
     );
 
 WebworkSection _boardSection({List<String> pinned = const []}) =>
     WebworkSection(
       id: _idBoard,
       headline: 'Sprint board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           {
@@ -83,7 +81,7 @@ WebworkDocument _document(List<WebworkSection> sections) {
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   // Slotted under the root: a board projects what the tree reaches (§6.1).
@@ -349,13 +347,13 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
       document: WebworkDocument(rootId: 'host'),
       registry: WebworkContentViewRegistry()
         ..register(
-          WebworkSectionType.todo,
+          WebworkBodyKind.list,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final item in const WebworkTodoCodec()
-                  .listFromContent(data.section.content)
+                  .listFromSection(data.section)
                   .items)
                 Text(item.headline),
             ],

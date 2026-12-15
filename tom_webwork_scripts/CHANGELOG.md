@@ -2,6 +2,12 @@
 
 ## 0.1.0
 
+- Format 2.0 (webwork 05a_woneb1): section kinds are `WebworkBodyKind`
+  (`richtext`, `list`, … — what `webwork_create_section` and the DOM's
+  `createSection` take); the section handle has `inlineItems` and
+  `setListItems` (DOM command `updateListItems`, which the list view writes
+  with); `md`, `journal`, `mindmap`, `smartlist` and `contacts` have the
+  bodyless typed view; `script_api` regenerated.
 - The board model is `tom_board`'s (webwork 04e_woneb2).
 - The DOM's template instantiation and sheet row and column commands call
   `tom_webwork_structure` (W3; webwork 04d_woneb3).

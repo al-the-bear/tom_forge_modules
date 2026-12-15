@@ -3,6 +3,8 @@ import 'package:tom_core_sync/tom_core_sync.dart';
 
 import 'change_event.dart';
 import 'document.dart';
+import 'package:tom_todo_model/tom_todo_model.dart';
+
 import 'section.dart';
 
 /// The inverse of one applied step of the D2 §2.3 mutation API.
@@ -61,7 +63,7 @@ sealed class WebworkMutation {
 /// and existence itself — which have their own variants below, because
 /// "this section, before" cannot express a section that did not exist.
 ///
-/// [previousModified] is part of the capture because a restored body with a
+/// [previousUpdated] is part of the capture because a restored body with a
 /// bumped stamp is a section that still looks edited: the state and the stamp
 /// are one fact and are restored as one.
 class WebworkSectionEdit extends WebworkMutation {
@@ -72,13 +74,18 @@ class WebworkSectionEdit extends WebworkMutation {
   final String label;
 
   final String previousHeadline;
-  final WebworkSectionType previousType;
+  final WebworkBodyKind previousType;
   final List<String> previousCategories;
   final Map<String, Object?> previousContent;
   final WebworkPresentation? previousPresentation;
   final bool previousTemplate;
   final String? previousSource;
-  final DateTime previousModified;
+  final DateTime previousUpdated;
+
+  /// The item fields beyond the ones above (the `planning:` and
+  /// `dependencies:` groups, `summary`, `description`, `tags`, links,
+  /// people, the extensions …), as a record; null captures nothing.
+  final TomItem? previousRecord;
 
   WebworkSectionEdit({
     required this.sectionId,
@@ -90,10 +97,12 @@ class WebworkSectionEdit extends WebworkMutation {
     required this.previousPresentation,
     required this.previousTemplate,
     this.previousSource,
-    required DateTime previousModified,
-  })  : previousCategories = webworkFreezeList(previousCategories),
+    required DateTime previousUpdated,
+    TomItem? previousRecord,
+  })  : previousRecord = previousRecord?.copy(),
+        previousCategories = webworkFreezeList(previousCategories),
         previousContent = webworkFreezeMap(previousContent),
-        previousModified = previousModified.toUtc();
+        previousUpdated = previousUpdated.toUtc();
 
   /// Captures [section]'s current field state, to be taken *before* a write.
   factory WebworkSectionEdit.capture({
@@ -109,10 +118,11 @@ class WebworkSectionEdit extends WebworkMutation {
         // unmodifiable view, not a second deep walk.
         previousCategories: section.categories,
         previousContent: section.content,
-        previousPresentation: section.presentation,
+        previousPresentation: section.presentationView,
         previousTemplate: section.template,
         previousSource: section.source,
-        previousModified: section.modified,
+        previousUpdated: section.updated,
+        previousRecord: section,
       );
 
   /// True when nothing actually differs — the mutation API drops these rather
@@ -126,9 +136,10 @@ class WebworkSectionEdit extends WebworkMutation {
       section.headline == previousHeadline &&
       section.type == previousType &&
       _sameStrings(section.categories, previousCategories) &&
-      section.presentation == previousPresentation &&
+      section.presentationView == previousPresentation &&
       section.template == previousTemplate &&
-      section.source == previousSource;
+      section.source == previousSource &&
+      (previousRecord == null || webworkSameItemFields(section, previousRecord!));
 
   /// True when the body a `contentChanged` event reports does not differ.
   bool contentMatches(WebworkSection section) =>
@@ -154,15 +165,15 @@ class WebworkChildrenEdit extends WebworkMutation {
   final String label;
 
   final List<WebworkChild> previousChildren;
-  final DateTime previousModified;
+  final DateTime previousUpdated;
 
   WebworkChildrenEdit({
     required this.parentId,
     required this.label,
     required List<WebworkChild> previousChildren,
-    required DateTime previousModified,
+    required DateTime previousUpdated,
   })  : previousChildren = List.unmodifiable(previousChildren),
-        previousModified = previousModified.toUtc();
+        previousUpdated = previousUpdated.toUtc();
 
   factory WebworkChildrenEdit.capture({
     required WebworkSection parent,
@@ -172,7 +183,7 @@ class WebworkChildrenEdit extends WebworkMutation {
         parentId: parent.id,
         label: label,
         previousChildren: parent.children,
-        previousModified: parent.modified,
+        previousUpdated: parent.updated,
       );
 
   /// True when nothing actually differs — see [WebworkSectionEdit.matches].

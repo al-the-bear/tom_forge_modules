@@ -38,12 +38,12 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
     WebworkSection(
       id: idText,
       headline: 'A note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           paragraph('blk-one', 'Hello world'),
@@ -54,7 +54,7 @@ WebworkDocument doc() {
     WebworkSection(
       id: idOther,
       headline: 'Another note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [paragraph('blk-x', 'Elsewhere')],
       },
@@ -86,7 +86,7 @@ Future<Rig> open(WidgetTester tester, {Size size = const Size(1600, 900)}) async
   );
   addTearDown(state.dispose);
   state.registry.register(
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     (context, data) => WebworkDocumentEditor(data: data),
   );
   await tester.pumpWidget(MaterialApp(

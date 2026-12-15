@@ -30,7 +30,7 @@ class WebworkTemplateRefused implements Exception {
 ///   deep-copied (D27 §2.2/§4.4), so a slot naming one stays pointing at the
 ///   original.
 /// * **One fresh UUID per copied section**, from [newId]; `created` and
-///   `modified` are [now]. The instance shares no UUID with the template —
+///   `updated` are [now]. The instance shares no UUID with the template —
 ///   which is the whole difference from `$ref` transclusion.
 /// * **The remap rule (§3.3)**: a reference is rewritten iff it is internal
 ///   and its target was copied. That holds wherever a section holds a
@@ -145,15 +145,16 @@ String webworkInstantiateTemplate({
   final stamp = (now ?? DateTime.now()).toUtc();
   final copies = [
     for (final id in order)
-      _copy(
-        from.sections[id]!,
-        id: ids[id]!,
-        at: stamp,
-        template: id == templateId && clearTemplateFlag
-            ? false
-            : from.sections[id]!.template,
-        remap: remap,
-      ),
+      if (from.sections.containsKey(id))
+        _copy(
+          from.sections[id]!,
+          id: ids[id]!,
+          at: stamp,
+          template: id == templateId && clearTemplateFlag
+              ? false
+              : from.sections[id]!.template,
+          remap: remap,
+        ),
   ];
 
   final rootId = ids[templateId]!;
@@ -191,6 +192,12 @@ List<String> webworkTemplateSubtree(
     if (!seen.add(id)) return;
     order.add(id);
     for (final child in document.sections[id]!.children) {
+      // An inline light item is copied with its holder, under a fresh id of
+      // its own (format spec §3.7: an id is unique in the document).
+      if (child.isInline) {
+        if (seen.add(child.ref.sectionId)) order.add(child.ref.sectionId);
+        continue;
+      }
       if (!child.ref.isInternal) continue;
       final target = document.sections[child.ref.sectionId];
       if (target == null) continue;
@@ -218,12 +225,18 @@ WebworkSection _copy(
   categories: original.categories,
   content: webworkRemapBodyRefs(original, remap),
   children: [
-    for (final child in original.children) child.withRef(remap(child.ref)),
+    for (final child in original.children)
+      child.isInline
+          ? WebworkChild.inline(
+              webworkItemWithId(child.item!, remap(child.ref).sectionId),
+            )
+          : child.withRef(remap(child.ref)),
   ],
   created: at,
-  modified: at,
-  presentation: original.presentation,
+  updated: at,
+  presentation: original.presentationView,
   template: template,
+  record: original,
   // No `source` (§3.1 field 11): an anchor names one external object, and a
   // stamped copy is a new section that was ingested from nowhere.
 );

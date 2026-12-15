@@ -821,26 +821,36 @@ class _TreeRowState extends State<_TreeRow> {
     }
     if (node.unresolved) return Icons.link_off;
     switch (node.type) {
-      case WebworkSectionType.container:
+      case WebworkBodyKind.container:
         return Icons.folder_outlined;
-      case WebworkSectionType.text:
+      case WebworkBodyKind.richtext:
         return Icons.description_outlined;
-      case WebworkSectionType.spreadsheet:
+      case WebworkBodyKind.spreadsheet:
         return Icons.grid_on_outlined;
-      case WebworkSectionType.todo:
+      case WebworkBodyKind.list:
         return Icons.checklist_outlined;
-      case WebworkSectionType.kanban:
+      case WebworkBodyKind.kanban:
         return Icons.view_kanban_outlined;
-      case WebworkSectionType.calendar:
+      case WebworkBodyKind.calendar:
         return Icons.calendar_month_outlined;
-      case WebworkSectionType.password:
+      case WebworkBodyKind.password:
         return Icons.lock_outline;
-      case WebworkSectionType.dataset:
+      case WebworkBodyKind.dataset:
         return Icons.table_chart_outlined;
-      case WebworkSectionType.script:
+      case WebworkBodyKind.script:
         return Icons.code_outlined;
+      case WebworkBodyKind.md:
+        return Icons.notes;
+      case WebworkBodyKind.journal:
+        return Icons.menu_book_outlined;
+      case WebworkBodyKind.mindmap:
+        return Icons.account_tree_outlined;
+      case WebworkBodyKind.smartlist:
+        return Icons.filter_list;
+      case WebworkBodyKind.contacts:
+        return Icons.contacts_outlined;
       // An opaque section (D6 §1): a type this build does not know.
-      case WebworkSectionType.unknown:
+      case WebworkBodyKind.foreign:
         return Icons.extension_off_outlined;
       case null:
         return Icons.help_outline;

@@ -23,20 +23,20 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idA)),
         WebworkChild(ref: WebworkRef(sectionId: idEmbed), embedded: true),
         WebworkChild(ref: WebworkRef(sectionId: idBranch)),
       ],
     ),
-    WebworkSection(id: idA, headline: 'A', type: WebworkSectionType.text),
+    WebworkSection(id: idA, headline: 'A', type: WebworkBodyKind.richtext),
     WebworkSection(
-    id: idEmbed, headline: 'Embedded', type: WebworkSectionType.text),
+    id: idEmbed, headline: 'Embedded', type: WebworkBodyKind.richtext),
     WebworkSection(
       id: idBranch,
       headline: 'Branch',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idRoot)), // cycle
         WebworkChild(ref: WebworkRef(sectionId: idMissing)), // unresolved
@@ -51,7 +51,7 @@ WebworkDocument doc() {
 Map<String, WebworkDocument> externals() {
   final other = WebworkDocument.of(rootId: idExt, sections: [
     WebworkSection(
-    id: idExt, headline: 'External', type: WebworkSectionType.text),
+    id: idExt, headline: 'External', type: WebworkBodyKind.richtext),
   ]);
   return {otherLocator: other};
 }

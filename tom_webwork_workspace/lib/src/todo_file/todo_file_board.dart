@@ -114,20 +114,20 @@ class _TodoFileBoardState extends State<WebworkTodoFileBoard> {
       WebworkSection(
         id: _rootId,
         headline: widget.controller.fileName,
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     ]);
     document.attachSection(WebworkSection(
       id: _todosId,
       headline: widget.controller.fileName,
-      type: WebworkSectionType.todo,
-      content: const WebworkTodoCodec()
-          .contentFromList(WebworkTodoList(items: file.items.toList())),
+      type: WebworkBodyKind.list,
+      children: const WebworkTodoCodec()
+          .childrenFromList(WebworkTodoList(items: file.items.toList())),
     ));
     document.attachSection(WebworkSection(
       id: _boardId,
       headline: 'Board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: _copy(widget.board) ?? webworkTodoFileDefaultBoard(),
     ));
     // In the tree, as a section of a document would be: the board's index

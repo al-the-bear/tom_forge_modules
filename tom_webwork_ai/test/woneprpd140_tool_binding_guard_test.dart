@@ -72,7 +72,7 @@ void main() {
           WebworkSection(
             id: 'root',
             headline: 'Root',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
           ),
         ],
       );

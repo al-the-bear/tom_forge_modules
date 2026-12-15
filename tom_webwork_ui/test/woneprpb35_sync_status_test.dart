@@ -56,11 +56,11 @@ const resetLabel = 'Paused until 14:20';
 WebworkDocument doc() {
   final d = WebworkDocument.of(rootId: idRoot, sections: [
     WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkSectionType.container),
+    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
     WebworkSection(
       id: idIntro,
       headline: 'Intro',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': 'live'},
     ),
   ]);

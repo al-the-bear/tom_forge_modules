@@ -28,7 +28,7 @@ WebworkDocument _document() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: idApi)),
           WebworkChild(ref: WebworkRef(sectionId: idOps)),
@@ -37,35 +37,31 @@ WebworkDocument _document() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idApi,
         headline: 'API chapter',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         categories: const ['docs/api'],
         children: const [WebworkChild(ref: WebworkRef(sectionId: idApiTodos))],
       ),
       WebworkSection(
         id: idApiTodos,
         headline: 'API tasks',
-        type: WebworkSectionType.todo,
-        content: const {
-          'items': [
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
             {'id': 'api-1', 'title': 'Document the endpoints'},
             {
               'id': 'api-2',
               'title': 'Pick the auth scheme',
               'status': 'decision-needed',
             },
-          ],
-        },
+          ]),
       ),
       WebworkSection(
         id: idOps,
         headline: 'Ops tasks',
-        type: WebworkSectionType.todo,
+        type: WebworkBodyKind.list,
         categories: const ['ops'],
-        content: const {
-          'items': [
+        children: webworkInlineItems([
             {'id': 'ops-1', 'title': 'Rotate the keys'},
-          ],
-        },
+          ]),
       ),
     ]);
 

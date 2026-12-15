@@ -22,7 +22,7 @@ WebworkSection sectionWith(List<CalendarAppointment> appointments) {
   final section = WebworkSection(
     id: idCal,
     headline: 'Team calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
     content:
         const WebworkCalendarCodec().contentFromAppointments(appointments),
   );

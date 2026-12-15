@@ -42,7 +42,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idNote)),
         WebworkChild(ref: WebworkRef(sectionId: idLogin)),
@@ -51,12 +51,12 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idNote,
       headline: 'Notes $contentMarker',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
     WebworkSection(
       id: idLogin,
       headline: 'Mail login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {
         'username': 'alexis',
         'password': TomProtectedValue.of(secretMarker),

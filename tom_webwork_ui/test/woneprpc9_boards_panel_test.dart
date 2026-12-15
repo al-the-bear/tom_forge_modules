@@ -50,7 +50,7 @@ WebworkDocument _documentA() => WebworkDocument.of(rootId: idRootA, sections: [
   WebworkSection(
     id: idRootA,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: [
       const WebworkChild(ref: WebworkRef(sectionId: idBoardA)),
       const WebworkChild(ref: WebworkRef(sectionId: idTodosA)),
@@ -61,7 +61,7 @@ WebworkDocument _documentA() => WebworkDocument.of(rootId: idRootA, sections: [
   WebworkSection(
     id: idCalA,
     headline: 'A calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
     content: {
       'appointments': [
         {
@@ -76,7 +76,7 @@ WebworkDocument _documentA() => WebworkDocument.of(rootId: idRootA, sections: [
   WebworkSection(
     id: idBoardA,
     headline: 'Sprint board',
-    type: WebworkSectionType.kanban,
+    type: WebworkBodyKind.kanban,
     content: {
       'columns': [
         {
@@ -89,18 +89,16 @@ WebworkDocument _documentA() => WebworkDocument.of(rootId: idRootA, sections: [
   WebworkSection(
     id: idTodosA,
     headline: 'Sprint tasks',
-    type: WebworkSectionType.todo,
-    content: {
-      'items': [
+    type: WebworkBodyKind.list,
+    children: webworkInlineItems([
         {'id': 'a-1', 'title': 'Write the spec', 'status': 'not-started'},
         {'id': 'a-2', 'title': 'Ship it', 'status': 'completed'},
-      ],
-    },
+      ]),
   ),
   WebworkSection(
     id: idTextA,
     headline: 'Chapter 1',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
   ),
 ]);
 
@@ -108,7 +106,7 @@ WebworkDocument _documentB() => WebworkDocument.of(rootId: idRootB, sections: [
   WebworkSection(
     id: idRootB,
     headline: 'Runbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: [
       const WebworkChild(ref: WebworkRef(sectionId: idBoardB)),
       const WebworkChild(ref: WebworkRef(sectionId: idCalB)),
@@ -117,12 +115,12 @@ WebworkDocument _documentB() => WebworkDocument.of(rootId: idRootB, sections: [
   WebworkSection(
     id: idBoardB,
     headline: 'Ops board',
-    type: WebworkSectionType.kanban,
+    type: WebworkBodyKind.kanban,
   ),
   WebworkSection(
     id: idCalB,
     headline: 'B calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
     content: {
       'appointments': [
         {

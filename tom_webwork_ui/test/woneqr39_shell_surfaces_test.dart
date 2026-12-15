@@ -37,7 +37,7 @@ WebworkDocument _document() => WebworkDocument.of(
     WebworkSection(
       id: _root,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: ['project-alpha'],
       children: [
         WebworkChild(ref: const WebworkRef(sectionId: _notes)),
@@ -48,7 +48,7 @@ WebworkDocument _document() => WebworkDocument.of(
     WebworkSection(
       id: _notes,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       // Modify mode: adds one, keeps what is inherited.
       categories: ['+urgent'],
       content: {'text': 'Body.'},
@@ -56,7 +56,7 @@ WebworkDocument _document() => WebworkDocument.of(
     WebworkSection(
       id: _solo,
       headline: 'Solo',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       // Replace mode: cuts the inheritance.
       categories: ['solo'],
       content: {'text': 'Alone.'},
@@ -64,7 +64,7 @@ WebworkDocument _document() => WebworkDocument.of(
     WebworkSection(
       id: _secret,
       headline: 'Secret',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
     ),
   ],
 );
@@ -371,10 +371,10 @@ void main() {
           reason: 'the rejected text stays for the user to fix',
         );
 
-        await _type(tester, before.replaceFirst('type: text', 'type: todo'));
+        await _type(tester, before.replaceFirst('richtext+yaml', 'list+yaml'));
         await _apply(tester);
         expect(find.textContaining('type cannot be changed'), findsOneWidget);
-        expect(open.document.sections[_notes]!.type, WebworkSectionType.text);
+        expect(open.document.sections[_notes]!.type, WebworkBodyKind.richtext);
       },
     );
 
@@ -395,7 +395,7 @@ void main() {
 
       refused('id: $_solo\n$text', 'id is read-only');
       refused(
-        text.replaceFirst('type: text', 'type: kanban'),
+        text.replaceFirst('richtext+yaml', 'kanban+yaml'),
         'type cannot be changed',
       );
       refused(
@@ -508,7 +508,7 @@ void main() {
         expect(find.byKey(const Key('webwork-status-locked')), findsOneWidget);
         expect(
           text('webwork-status-section').data,
-          'Notes · text · …--${tomShortId(_notes)}',
+          'Notes · richtext · …--${tomShortId(_notes)}',
         );
         expect(text('webwork-status-view-mode').data, 'rendered');
         expect(find.textContaining('docs ·'), findsNothing);

@@ -25,7 +25,7 @@ WebworkDocument doc() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idSheet)),
         WebworkChild(ref: WebworkRef(sectionId: idOther)),
@@ -36,7 +36,7 @@ WebworkDocument doc() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idSheet,
       headline: 'Sheet',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': [
           {'key': 'A'},
@@ -57,7 +57,7 @@ WebworkDocument doc() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idOther,
       headline: 'Other',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   );
 

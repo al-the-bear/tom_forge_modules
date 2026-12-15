@@ -33,13 +33,13 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idNote))],
     ),
     WebworkSection(
       id: idNote,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   ]);
   d.markClean();

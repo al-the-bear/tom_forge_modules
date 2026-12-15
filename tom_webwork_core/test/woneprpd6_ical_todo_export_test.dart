@@ -27,7 +27,7 @@ WebworkDocument document({bool filled = true}) {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: const [
       WebworkChild(ref: WebworkRef(sectionId: idCalendar)),
       WebworkChild(ref: WebworkRef(sectionId: idTodos)),
@@ -36,10 +36,10 @@ WebworkDocument document({bool filled = true}) {
     ],
   ));
   for (final (id, type) in [
-    (idCalendar, WebworkSectionType.calendar),
-    (idTodos, WebworkSectionType.todo),
-    (idOtherTodos, WebworkSectionType.todo),
-    (idText, WebworkSectionType.text),
+    (idCalendar, WebworkBodyKind.calendar),
+    (idTodos, WebworkBodyKind.list),
+    (idOtherTodos, WebworkBodyKind.list),
+    (idText, WebworkBodyKind.richtext),
   ]) {
     doc.attachSection(WebworkSection(id: id, headline: id, type: type));
   }

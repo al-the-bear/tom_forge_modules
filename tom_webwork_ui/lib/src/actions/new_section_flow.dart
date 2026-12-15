@@ -19,14 +19,14 @@ import '../structure/structure_dialogs.dart' show webworkSectionTypeLabel;
 /// The types a new section may have, in the picker's order. `dataset` waits
 /// for its wave-2 editor, and an opaque section is loaded, never made.
 const webworkCreatableSectionTypes = [
-  WebworkSectionType.container,
-  WebworkSectionType.text,
-  WebworkSectionType.spreadsheet,
-  WebworkSectionType.todo,
-  WebworkSectionType.kanban,
-  WebworkSectionType.calendar,
-  WebworkSectionType.script,
-  WebworkSectionType.password,
+  WebworkBodyKind.container,
+  WebworkBodyKind.richtext,
+  WebworkBodyKind.spreadsheet,
+  WebworkBodyKind.list,
+  WebworkBodyKind.kanban,
+  WebworkBodyKind.calendar,
+  WebworkBodyKind.script,
+  WebworkBodyKind.password,
 ];
 
 /// D10 §3's explainer for a password section outside a KDBX document.
@@ -43,7 +43,7 @@ const webworkPasswordReadOnly =
 
 /// Why [parent] takes no new section, or null when it does.
 String? webworkNewSectionUnavailable(WebworkSection parent) =>
-    parent.type == WebworkSectionType.container
+    parent.type == WebworkBodyKind.container
     ? null
     : 'New sections are created inside a container section; use Insert '
           'reference to place one in this ${webworkSectionTypeLabel(parent.type).toLowerCase()} section.';
@@ -59,7 +59,7 @@ bool webworkIsKdbxLocator(String locator) {
 }
 
 /// What the new-section dialog returns.
-typedef WebworkNewSectionRequest = ({WebworkSectionType type, String headline});
+typedef WebworkNewSectionRequest = ({WebworkBodyKind type, String headline});
 
 /// Asks for a type and a headline, then appends the section to [parent] and
 /// says so (D4 §6.1: the view stays where it is, a notice names what was
@@ -120,7 +120,7 @@ class _NewSectionDialog extends StatefulWidget {
 
 class _NewSectionDialogState extends State<_NewSectionDialog> {
   final TextEditingController _headline = TextEditingController();
-  WebworkSectionType _type = WebworkSectionType.text;
+  WebworkBodyKind _type = WebworkBodyKind.richtext;
 
   @override
   void dispose() {
@@ -148,7 +148,7 @@ class _NewSectionDialogState extends State<_NewSectionDialog> {
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<WebworkSectionType>(
+          DropdownButtonFormField<WebworkBodyKind>(
             key: const Key('webwork-new-section-type'),
             initialValue: _type,
             isExpanded: true,
@@ -157,9 +157,9 @@ class _NewSectionDialogState extends State<_NewSectionDialog> {
               for (final type in webworkCreatableSectionTypes)
                 DropdownMenuItem(
                   value: type,
-                  enabled: type != WebworkSectionType.password,
+                  enabled: type != WebworkBodyKind.password,
                   child: Text(
-                    type != WebworkSectionType.password
+                    type != WebworkBodyKind.password
                         ? webworkSectionTypeLabel(type)
                         : '${webworkSectionTypeLabel(type)} — ${widget.kdbx ? webworkPasswordReadOnly : webworkPasswordNeedsKdbx}',
                     overflow: TextOverflow.ellipsis,

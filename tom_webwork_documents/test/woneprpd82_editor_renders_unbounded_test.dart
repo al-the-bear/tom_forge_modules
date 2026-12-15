@@ -25,7 +25,7 @@ void main() {
     final section = WebworkSection(
       id: idText,
       headline: 'A note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           for (var i = 1; i <= 60; i++)

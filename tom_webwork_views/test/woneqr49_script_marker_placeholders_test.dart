@@ -45,7 +45,7 @@ WebworkSection script(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.script,
+  type: WebworkBodyKind.script,
   content: {'language': 'dart', 'source': source},
   children: children,
 );
@@ -60,7 +60,7 @@ WebworkDocument document({bool embedInText = false}) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     ],
   );
@@ -81,7 +81,7 @@ WebworkDocument document({bool embedInText = false}) {
       WebworkSection(
         id: idDoc,
         headline: 'Doc',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: const {'blocks': []},
       ),
   ];

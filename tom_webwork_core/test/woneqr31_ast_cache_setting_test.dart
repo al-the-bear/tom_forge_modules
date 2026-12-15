@@ -72,7 +72,7 @@ void main() {
     test('WONEQR31-S5: a document cannot size the cache [1002]', () {
       final document = WebworkDocument(rootId: idRoot)
         ..attachSection(WebworkSection(
-            id: idRoot, headline: 'Root', type: WebworkSectionType.container));
+            id: idRoot, headline: 'Root', type: WebworkBodyKind.container));
       document.updatePreferences(
           WebworkPreferences.scriptingGroup, {'astCacheCapacity': 4});
       expect(
@@ -88,7 +88,7 @@ void main() {
         'capacity [1002]', () {
       final document = WebworkDocument(rootId: idRoot)
         ..attachSection(WebworkSection(
-            id: idRoot, headline: 'Root', type: WebworkSectionType.container));
+            id: idRoot, headline: 'Root', type: WebworkBodyKind.container));
       document.setScriptingPermissions(ScriptingPermissionSet.fromMap({
         'astCacheCapacity': 4,
         'agent': {'timeoutMs': 5000},

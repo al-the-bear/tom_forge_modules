@@ -51,7 +51,7 @@ final class WebworkSheetReferences implements FormulaReferenceResolver {
     final holder = document;
     if (ref == null || holder == null) return null;
     final section = holder.resolveRef(ref, resolver: documents);
-    if (section == null || section.type != WebworkSectionType.spreadsheet) {
+    if (section == null || section.type != WebworkBodyKind.spreadsheet) {
       return null;
     }
     final home = section.document;

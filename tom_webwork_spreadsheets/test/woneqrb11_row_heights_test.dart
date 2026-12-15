@@ -36,13 +36,13 @@ WebworkDocument documentOf() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: idSheet))],
     ),
     WebworkSection(
       id: idSheet,
       headline: 'Budget',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': [
           {'key': 'A'},
@@ -66,7 +66,7 @@ WebworkDocument documentOf() => WebworkDocument.of(
     WebworkSection(
       id: idText,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'format': webworkDocFormat,
         'blocks': [

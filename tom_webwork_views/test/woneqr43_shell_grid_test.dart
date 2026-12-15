@@ -35,7 +35,7 @@ WebworkSection _sheet(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.spreadsheet,
+  type: WebworkBodyKind.spreadsheet,
   content: {
     'columns': [
       {'key': 'A'},
@@ -54,7 +54,7 @@ WebworkDocument _homeDocument() => WebworkDocument.of(
     WebworkSection(
       id: _idHomeRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: _idSheet)),
         WebworkChild(ref: WebworkRef(sectionId: _idNote)),
@@ -75,7 +75,7 @@ WebworkDocument _homeDocument() => WebworkDocument.of(
     WebworkSection(
       id: _idNote,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'format': webworkDocFormat,
         'blocks': [
@@ -110,7 +110,7 @@ WebworkDocument _otherDocument() => WebworkDocument.of(
     WebworkSection(
       id: _idOtherRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: _idOtherSheet))],
     ),
     _sheet(_idOtherSheet, 'Rates', {

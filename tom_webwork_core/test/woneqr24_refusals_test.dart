@@ -40,9 +40,9 @@ WebworkDocument doc({String rootId = idRoot, String text = 'hello'}) =>
         WebworkSection(
           id: rootId,
           headline: 'Notes',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           created: t0,
-          modified: t0,
+          updated: t0,
           children: [WebworkChild(ref: WebworkRef(sectionId: idText))],
         ),
       )
@@ -50,9 +50,9 @@ WebworkDocument doc({String rootId = idRoot, String text = 'hello'}) =>
         WebworkSection(
           id: idText,
           headline: 'Intro',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           created: t0,
-          modified: t0,
+          updated: t0,
           content: {'text': text},
         ),
       );
@@ -95,61 +95,61 @@ class _NoCompareCodec extends WebworkSectionCodec {
 
 Matcher refusesVersion(String found) => isA<WebworkVersionException>()
     .having((e) => e.found, 'found', found)
-    .having((e) => e.supported, 'supported', '1.0')
+    .having((e) => e.supported, 'supported', '2.0')
     .having(
       (e) => e.message,
       'message',
-      allOf(contains(found), contains('1.0'), contains(locator)),
+      allOf(contains(found), contains('2.0'), contains(locator)),
     );
 
 void main() {
   group('woneqr24 format version (§10)', () {
-    test('WONEQR24-R1: a bundle stamped 2.0 is refused naming both versions '
+    test('WONEQR24-R1: a bundle stamped 3.0 is refused naming both versions '
         'and the container [1002]', () async {
-      final medium = await bundleStamped('2.0');
+      final medium = await bundleStamped('3.0');
       await expectLater(
         const WebworkBundleStore().load(medium, locator: locator),
-        throwsA(refusesVersion('2.0')),
+        throwsA(refusesVersion('3.0')),
       );
     });
 
-    test('WONEQR24-R2: a KDBX container stamped 2.0 is refused naming both '
+    test('WONEQR24-R2: a KDBX container stamped 3.0 is refused naming both '
         'versions and the container [1002]', () async {
-      final file = await kdbxStamped('2.0');
+      final file = await kdbxStamped('3.0');
       expect(
         () => WebworkKdbxStore().read(file, locator: locator),
-        throwsA(refusesVersion('2.0')),
+        throwsA(refusesVersion('3.0')),
       );
     });
 
-    test('WONEQR24-R3: a newer minor (1.9) loads in both serializations '
+    test('WONEQR24-R3: a newer minor (2.9) loads in both serializations '
         '[1002]', () async {
       final fromBundle = await const WebworkBundleStore().load(
-        await bundleStamped('1.9'),
+        await bundleStamped('2.9'),
         locator: locator,
       );
-      expect(fromBundle.formatVersion, '1.9');
+      expect(fromBundle.formatVersion, '2.9');
       expect(fromBundle.sections[idText]!.content['text'], 'hello');
 
       final fromKdbx = WebworkKdbxStore().read(
-        await kdbxStamped('1.9'),
+        await kdbxStamped('2.9'),
         locator: locator,
       );
-      expect(fromKdbx.formatVersion, '1.9');
+      expect(fromKdbx.formatVersion, '2.9');
       expect(fromKdbx.sections[idText]!.content['text'], 'hello');
     });
 
     test('WONEQR24-R4: a save writes the current version, not the loaded '
         'one, in both serializations [1002]', () async {
       const bundles = WebworkBundleStore();
-      final medium = await bundleStamped('1.9');
+      final medium = await bundleStamped('2.9');
       final loaded = await bundles.load(medium);
       await bundles.save(loaded, medium, now: t0.add(const Duration(hours: 1)));
-      expect(await manifestVersion(medium), contains('1.0'));
+      expect(await manifestVersion(medium), contains('2.0'));
       expect(loaded.formatVersion, WebworkDocument.currentFormatVersion);
 
       final kdbx = WebworkKdbxStore();
-      final file = await kdbxStamped('1.9');
+      final file = await kdbxStamped('2.9');
       final fromKdbx = kdbx.read(file);
       kdbx.writeInto(fromKdbx, file);
       expect(
@@ -161,7 +161,7 @@ void main() {
 
     test('WONEQR24-R5: a save over a newer-major container is refused and '
         'leaves it as it was [1002]', () async {
-      final medium = await bundleStamped('2.0');
+      final medium = await bundleStamped('3.0');
       final before = {
         for (final f in await medium.listFiles()) f: await medium.readString(f),
       };
@@ -171,24 +171,24 @@ void main() {
           medium,
           locator: locator,
         ),
-        throwsA(refusesVersion('2.0')),
+        throwsA(refusesVersion('3.0')),
       );
       expect({
         for (final f in await medium.listFiles()) f: await medium.readString(f),
       }, before);
 
-      final file = await kdbxStamped('2.0');
+      final file = await kdbxStamped('3.0');
       expect(
         () => WebworkKdbxStore().writeInto(
           doc(text: 'mine'),
           file,
           locator: locator,
         ),
-        throwsA(refusesVersion('2.0')),
+        throwsA(refusesVersion('3.0')),
       );
       expect(
         file.body.meta.customData[WebworkKdbxStore.keyFormatVersion],
-        '2.0',
+        '3.0',
       );
     });
 
@@ -204,7 +204,7 @@ void main() {
 
     test('WONEQR24-R7: the open-failure sentence is the refusal itself '
         '[1002]', () async {
-      final medium = await bundleStamped('2.0');
+      final medium = await bundleStamped('3.0');
       Object? error;
       try {
         await const WebworkBundleStore().load(medium, locator: locator);
@@ -244,7 +244,7 @@ void main() {
 
     test('WONEQR24-R9: different majors are refused; different minors merge '
         '[1002]', () {
-      final newer = doc()..formatVersion = '2.0';
+      final newer = doc()..formatVersion = '3.0';
       expect(
         () => webworkMergeDocuments(
           doc(),
@@ -256,11 +256,11 @@ void main() {
           isA<TomMergeRefusedException>().having(
             (e) => e.message,
             'message',
-            allOf(contains('1.0'), contains('2.0')),
+            allOf(contains('2.0'), contains('3.0')),
           ),
         ),
       );
-      final minor = doc(text: 'theirs')..formatVersion = '1.9';
+      final minor = doc(text: 'theirs')..formatVersion = '2.9';
       final merged = webworkMergeDocuments(doc(), minor, base: doc()).merged;
       expect(merged.sections[idText]!.content['text'], 'theirs');
     });
@@ -332,9 +332,9 @@ void main() {
           WebworkSection(
             id: idTextTwin,
             headline: 'Intro',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             created: t0,
-            modified: t0,
+            updated: t0,
             content: {'text': 'twin'},
           ),
         );
@@ -366,9 +366,9 @@ void main() {
           WebworkSection(
             id: idTextTwin,
             headline: 'Outro',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             created: t0,
-            modified: t0,
+            updated: t0,
             content: {'text': 'twin'},
           ),
         );

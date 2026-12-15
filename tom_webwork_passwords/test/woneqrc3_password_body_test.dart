@@ -48,7 +48,7 @@ WebworkSection login({
     WebworkSection(
       id: id,
       headline: 'Bank',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: WebworkPasswordFields(
         username: 'ada',
         password: TomProtectedValue.of(password),
@@ -291,7 +291,7 @@ void main() {
     final broken = WebworkSection(
       id: idLogin,
       headline: 'Bank',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: const {'password': secret},
     );
     await tester.pumpWidget(host(broken));

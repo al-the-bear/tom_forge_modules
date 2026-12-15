@@ -29,7 +29,7 @@ List<TomTodoReferrer> webworkTodoItemReferences(
   final found = <TomTodoReferrer>[];
   for (final section in document.sections.values) {
     switch (section.type) {
-      case WebworkSectionType.todo:
+      case WebworkBodyKind.list:
         final WebworkTodoList list;
         try {
           list = todoCodec.listFromSection(section);
@@ -46,7 +46,7 @@ List<TomTodoReferrer> webworkTodoItemReferences(
             );
           }
         }
-      case WebworkSectionType.kanban:
+      case WebworkBodyKind.kanban:
         final Board board;
         try {
           board = boardCodec.boardFromSection(section);
@@ -55,7 +55,11 @@ List<TomTodoReferrer> webworkTodoItemReferences(
         }
         for (final column in board.columns) {
           final pinned = column.order.any(
-            (anchor) => anchor.recordId == host.id && anchor.itemId == itemId,
+            (anchor) => webworkBoardPinNamesItem(
+              anchor,
+              holderId: host.id,
+              itemId: itemId,
+            ),
           );
           if (pinned) {
             found.add(
@@ -79,7 +83,7 @@ List<TomTodoCandidate> webworkTodoCandidates(WebworkDocument? document) {
   const codec = WebworkTodoCodec();
   return [
     for (final section in document.sections.values)
-      if (section.type == WebworkSectionType.todo)
+      if (section.type == WebworkBodyKind.list)
         for (final todo in _itemsOf(codec, section))
           TomTodoCandidate(
             id: todo.id,

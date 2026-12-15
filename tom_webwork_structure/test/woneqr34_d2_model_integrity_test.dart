@@ -55,10 +55,10 @@ WebworkSection container(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.container,
+  type: WebworkBodyKind.container,
   categories: categories,
   created: t0,
-  modified: t0,
+  updated: t0,
   children: [
     for (final c in children) WebworkChild(ref: WebworkRef.section(c)),
   ],
@@ -67,9 +67,9 @@ WebworkSection container(
 WebworkSection textSection(String id, String headline) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: {
     'format': webworkDocFormat,
     'blocks': [paragraph('p1', 'One'), paragraph('p2', 'Two')],
@@ -147,10 +147,10 @@ Future<void> expectSerializable(WebworkDocument doc, String after) async {
     );
     for (final s in doc.sections.values) {
       final back = sectionCodec.toMap(reloaded.sections[s.id]!)
-        ..remove('modified')
+        ..remove('updated')
         ..remove('created');
       final here = sectionCodec.toMap(s)
-        ..remove('modified')
+        ..remove('updated')
         ..remove('created');
       expect(back, here, reason: '$after: section ${s.id}');
     }
@@ -178,9 +178,9 @@ void main() {
           WebworkSection(
             id: idA,
             headline: 'Host',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             created: t0,
-            modified: t0,
+            updated: t0,
             children: [
               const WebworkChild(
                 ref: WebworkRef(documentLocator: other, sectionId: idC),
@@ -236,7 +236,7 @@ void main() {
       final steps = <String, void Function()>{
         'createSection': () => doc.createSection(
           id: idC,
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           headline: 'C',
           parentId: idRoot,
         ),
@@ -262,11 +262,11 @@ void main() {
           idB,
           const WebworkPresentation(slide: true, notes: 'n'),
         ),
-        'updateType': () => doc.updateType(idC, WebworkSectionType.text),
+        'updateType': () => doc.updateType(idC, WebworkBodyKind.richtext),
         'extractToSection': () => webworkExtractSelection(
           host: doc.sections[idText]!,
           selection: const WebworkBlockRange(0, 1),
-          target: WebworkSectionType.text,
+          target: WebworkBodyKind.richtext,
           newSectionId: idExtracted,
           newId: () => 'x${doc.sections.length}',
         ),

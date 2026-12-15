@@ -20,14 +20,15 @@ const webworkTodoTagsProperty = 'tags';
 /// The inverse of one write through [WebworkTodoIndex] (D8 §3.3).
 ///
 /// Two origins mean two inverses, and there is no honest way to collapse them
-/// into one. A section item's inverse is a **section body** — the existing
-/// [WebworkSectionEdit], which is the single encoding every in-place editor
-/// already emits — while a collaboration todo has no body at all: its inverse
-/// is the previous annotation, restored through the store. So this is a union
-/// *over* the existing encoding rather than a replacement for it, and
-/// [contentEdit] hands the section variant's [WebworkSectionEdit] straight
-/// back, for the one caller that needs to know whether a write reached a
-/// *body* — the document's recorder already holds it either way.
+/// into one. A section item's inverse is its **list's children** — the
+/// existing [WebworkChildrenEdit], the encoding the checklist editor emits
+/// too, a list's items being its inline children (format 2.0) — while a
+/// collaboration todo has no list at all: its inverse is the previous
+/// annotation, restored through the store. So this is a union *over* the
+/// existing encoding rather than a replacement for it, and [contentEdit] hands
+/// the section variant's mutation straight back, for the one caller that needs
+/// to know whether a write reached a *list* — the document's recorder already
+/// holds it either way.
 sealed class WebworkTodoEdit {
   /// A short, user-facing label — one per undo group.
   final String label;
@@ -46,8 +47,8 @@ sealed class WebworkTodoEdit {
 
   WebworkIndexSource get source;
 
-  /// The section-body inverse, or null when the write touched no body.
-  WebworkSectionEdit? get contentEdit => null;
+  /// The list section's inverse, or null when the write touched no list.
+  WebworkMutation? get contentEdit => null;
 
   /// Restores the todo to its pre-write value **in its own origin store**.
   ///
@@ -59,14 +60,14 @@ sealed class WebworkTodoEdit {
   String toString() => 'WebworkTodoEdit($label on ${source.name} $todoId)';
 }
 
-/// The inverse of a write to a C3 section body.
+/// The inverse of a write to a list section's items.
 final class WebworkSectionTodoEdit extends WebworkTodoEdit {
-  /// The section that was written — held because [WebworkSectionEdit.undo]
-  /// restores *into* a section and the index's own entries are snapshots.
+  /// The section that was written — held because the inverse restores
+  /// *into* a section and the index's own entries are snapshots.
   final WebworkSection section;
 
   @override
-  final WebworkSectionEdit contentEdit;
+  final WebworkMutation contentEdit;
 
   WebworkSectionTodoEdit({
     required this.section,
@@ -78,7 +79,7 @@ final class WebworkSectionTodoEdit extends WebworkTodoEdit {
   WebworkIndexSource get source => WebworkIndexSource.section;
 
   @override
-  Future<void> undo() async => webworkUndoSectionEdit(section, contentEdit);
+  Future<void> undo() async => webworkUndoMutation(section, contentEdit);
 }
 
 /// The inverse of a write to a collaboration bucket.
@@ -300,7 +301,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     [...sections],
     {
       for (final section in sections)
-        if (section.type == WebworkSectionType.todo)
+        if (section.type == WebworkBodyKind.list)
           section.id: _codec.listFromSection(section).items,
     },
     {
@@ -366,7 +367,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
       _sections.add(section);
     }
 
-    if (section.type != WebworkSectionType.todo) {
+    if (section.type != WebworkBodyKind.list) {
       return _items.remove(id) != null;
     }
     _items[id] = _codec.listFromSection(section).items;
@@ -438,7 +439,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
   /// status it already has, which a UI does routinely. That is the same
   /// convention the D2 §2.3 API uses (`updateContent` and its siblings all
   /// return a nullable inverse), and it is load-bearing rather than tidy on
-  /// both routes. A section write that changed nothing leaves `modified` alone
+  /// both routes. A section write that changed nothing leaves `updated` alone
   /// and records nothing, so an inverse for it would be an undo entry that
   /// reverses a write nobody made. A **collaboration** write is worse: the
   /// envelope's `updated` stamp is what D11 §7.2 merges on, so bumping it for a
@@ -507,7 +508,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     // The inverse comes back **from the write**, never captured here
     // beforehand. The write goes through the type's codec into
     // `webworkWriteContent`, which routes to the owning document's §2.3
-    // `updateContent` — so the inverse, the `modified` bump, the dirty flag,
+    // `updateContent` — so the inverse, the `updated` bump, the dirty flag,
     // the §8.2 event and the recorder entry are all the API's, computed once.
     // A capture taken here would be a second encoding of the same inverse, and
     // the moment the two disagreed only one of them would be the truth.

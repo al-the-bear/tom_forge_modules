@@ -25,7 +25,7 @@ WebworkSection textSection(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   children: children,
   content: {
     'blocks': [
@@ -201,7 +201,7 @@ void main() {
           WebworkSection(
             id: idPassword,
             headline: 'My login',
-            type: WebworkSectionType.password,
+            type: WebworkBodyKind.password,
             content: {
               'username': 'admin',
               'password': TomProtectedValue.of('hunter2'),
@@ -242,7 +242,7 @@ void main() {
           WebworkSection(
             id: idPassword,
             headline: 'My login',
-            type: WebworkSectionType.password,
+            type: WebworkBodyKind.password,
             content: {'password': TomProtectedValue.of('hunter2')},
           ),
         );
@@ -261,7 +261,7 @@ void main() {
             WebworkSection(
               id: idPassword,
               headline: 'My login',
-              type: WebworkSectionType.password,
+              type: WebworkBodyKind.password,
               content: {
                 'username': 'admin',
                 'password': TomProtectedValue.of('hunter2'),

@@ -18,14 +18,14 @@ WebworkDocument _doc() {
   final todos = WebworkSection(
     id: _list,
     headline: 'Tasks',
-    type: WebworkSectionType.todo,
+    type: WebworkBodyKind.list,
     content: const {},
   );
   final document = WebworkDocument.of(rootId: _root, sections: [
     WebworkSection(
       id: _root,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: _list)),
         WebworkChild(ref: WebworkRef(sectionId: _board)),
@@ -35,7 +35,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _board,
       headline: 'Board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           {

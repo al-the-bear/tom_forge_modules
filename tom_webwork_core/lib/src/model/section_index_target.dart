@@ -27,10 +27,12 @@ typedef WebworkSectionIndexTarget = ({String id, WebworkSection? section});
 ///    question as "does this carry a section": `conflictsChanged` is
 ///    document-scoped *and* names one, because a §8.4 record is anchored on a
 ///    section while nothing about that section changed.
-///  * **`childrenChanged` moves nothing a body-parsing index holds.** C3
-///    items and C5 appointments live in `content`; `children` carries
-///    structure (D1 §3.2). It is also the event a large document emits most,
-///    so skipping it is the difference between converging and re-parsing.
+///  * **`childrenChanged` moves only a list's items.** A list's items are its
+///    inline children (format spec §7.3), so an edit to them is a
+///    `childrenChanged` of the list; every other section's `children` carry
+///    structure (D1 §3.2), and C5 appointments live in `content`. It is also
+///    the event a large document emits most, so skipping it everywhere but on
+///    a list is the difference between converging and re-parsing.
 ///  * **The document is the authority.** The event says which section changed
 ///    and nothing about what it now holds, so the answer is a lookup rather
 ///    than anything derived from the mutation. That is what keeps an index
@@ -42,6 +44,10 @@ WebworkSectionIndexTarget? webworkSectionIndexTarget(
   if (!event.isSectionScoped) return null;
   final id = event.sectionId;
   if (id == null) return null;
-  if (event.kind == WebworkChangeKind.childrenChanged) return null;
-  return (id: id, section: document.sections[id]);
+  final section = document.sections[id];
+  if (event.kind == WebworkChangeKind.childrenChanged &&
+      section?.type != WebworkBodyKind.list) {
+    return null;
+  }
+  return (id: id, section: section);
 }

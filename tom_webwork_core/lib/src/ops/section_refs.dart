@@ -17,8 +17,9 @@ import '../model/ref_resolver.dart';
 import '../model/section.dart';
 
 /// The D33 §6.3 marker: a `//` line comment carrying a reference string.
-final RegExp webworkScriptEmbedMarker =
-    RegExp(r'^(\s*)//\s*webwork:embed\s+(\S+)\s*$');
+final RegExp webworkScriptEmbedMarker = RegExp(
+  r'^(\s*)//\s*webwork:embed\s+(\S+)\s*$',
+);
 
 /// The marker line for [ref], indented by [indent].
 String webworkScriptEmbedMarkerLine(WebworkRef ref, {String indent = ''}) =>
@@ -70,8 +71,9 @@ class WebworkScriptEmbedMismatch {
 /// The mismatches between [section]'s markers and its child slots. Empty for
 /// a section that is not a script.
 WebworkScriptEmbedMismatch webworkScriptEmbedMismatches(
-    WebworkSection section) {
-  if (section.type != WebworkSectionType.script) {
+  WebworkSection section,
+) {
+  if (section.type != WebworkBodyKind.script) {
     return const WebworkScriptEmbedMismatch([], []);
   }
   final source = section.content['source'];
@@ -125,11 +127,13 @@ String webworkScriptUnmarkedSlotLabel(WebworkRef ref) =>
     'Embedded section with no marker in the source: ${ref.encode()}';
 
 /// Every reference [section] holds: its child slots first, then the ones in
-/// its body, in body order. A reference held twice appears twice.
+/// its body, in body order. A reference held twice appears twice. An inline
+/// light item is held, not referenced, so it is none.
 List<WebworkRef> webworkOutgoingRefs(WebworkSection section) => [
-      for (final child in section.children) child.ref,
-      ...webworkBodyRefs(section),
-    ];
+  for (final child in section.children)
+    if (!child.isInline) child.ref,
+  ...webworkBodyRefs(section),
+];
 
 /// The embedded child slots of [section] that its body does **not** place.
 ///
@@ -171,16 +175,16 @@ List<WebworkRef> webworkBodyRefs(WebworkSection section) {
   }
 
   switch (section.type) {
-    case WebworkSectionType.text:
+    case WebworkBodyKind.richtext:
       out.addAll(_textBodyRefs(section.content['blocks']));
-    case WebworkSectionType.spreadsheet:
+    case WebworkBodyKind.spreadsheet:
       final cells = section.content['cells'];
       if (cells is Map) {
         for (final cell in cells.values) {
           if (cell is Map) add(cell[r'$ref']);
         }
       }
-    case WebworkSectionType.script:
+    case WebworkBodyKind.script:
       final source = section.content['source'];
       if (source is String) {
         for (final line in source.split('\n')) {
@@ -205,7 +209,9 @@ List<WebworkRef> _textBodyRefs(Object? blocks) {
       if (node is! Map) continue;
       if (node['type'] == webworkEmbedBlockType) {
         final data = node['data'] ?? node['attributes'];
-        final ref = data is Map ? webworkEmbedRef(data[webworkEmbedRefKey]) : null;
+        final ref = data is Map
+            ? webworkEmbedRef(data[webworkEmbedRefKey])
+            : null;
         if (ref != null) out.add(ref);
         continue;
       }
@@ -267,10 +273,18 @@ bool webworkWriteTextBody(
   }
 
   bool write() {
-    final body = webworkWriteContent(section, content,
-        label: label, origin: origin);
-    final slots = webworkWriteChildren(section, children,
-        label: label, origin: origin);
+    final body = webworkWriteContent(
+      section,
+      content,
+      label: label,
+      origin: origin,
+    );
+    final slots = webworkWriteChildren(
+      section,
+      children,
+      label: label,
+      origin: origin,
+    );
     return body != null || slots != null;
   }
 
@@ -303,7 +317,7 @@ Map<String, Object?> webworkRemapBodyRefs(
 
   final content = _thaw(section.content) as Map<String, Object?>;
   switch (section.type) {
-    case WebworkSectionType.text:
+    case WebworkBodyKind.richtext:
       void walk(Object? nodes) {
         if (nodes is! List) return;
         for (final node in nodes) {
@@ -318,7 +332,7 @@ Map<String, Object?> webworkRemapBodyRefs(
         }
       }
       walk(content['blocks']);
-    case WebworkSectionType.spreadsheet:
+    case WebworkBodyKind.spreadsheet:
       final cells = content['cells'];
       if (cells is Map) {
         for (final cell in cells.values) {
@@ -338,7 +352,7 @@ Map<String, Object?> webworkRemapBodyRefs(
           }
         }
       }
-    case WebworkSectionType.script:
+    case WebworkBodyKind.script:
       final source = content['source'];
       if (source is String) {
         content['source'] = [
@@ -368,10 +382,10 @@ String _remapMarker(RegExpMatch match, WebworkRef Function(WebworkRef) remap) {
 
 /// A mutable deep copy of a frozen content value.
 Object? _thaw(Object? value) => switch (value) {
-      Map() => {for (final e in value.entries) '${e.key}': _thaw(e.value)},
-      List() => [for (final v in value) _thaw(v)],
-      _ => value,
-    };
+  Map() => {for (final e in value.entries) '${e.key}': _thaw(e.value)},
+  List() => [for (final v in value) _thaw(v)],
+  _ => value,
+};
 
 /// One place a section is referenced from.
 class WebworkReferenceSite {
@@ -413,36 +427,43 @@ List<WebworkReferenceSite> webworkReferenceSites({
 }) {
   final sites = <WebworkReferenceSite>[];
   for (final holder in document.sections.values) {
-    final count = webworkOutgoingRefs(holder)
-        .where((ref) => ref.isInternal && ref.sectionId == sectionId)
-        .length;
+    final count = webworkOutgoingRefs(
+      holder,
+    ).where((ref) => ref.isInternal && ref.sectionId == sectionId).length;
     if (count > 0) {
-      sites.add(WebworkReferenceSite(
-        documentLocator: null,
-        sectionId: holder.id,
-        headline: holder.headline,
-        count: count,
-      ));
+      sites.add(
+        WebworkReferenceSite(
+          documentLocator: null,
+          sectionId: holder.id,
+          headline: holder.headline,
+          count: count,
+        ),
+      );
     }
   }
   for (final entry in others.entries) {
     if (identical(entry.value, document)) continue;
     for (final holder in entry.value.sections.values) {
       final count = webworkOutgoingRefs(holder)
-          .where((ref) =>
-              !ref.isInternal &&
-              ref.sectionId == sectionId &&
-              identical(
+          .where(
+            (ref) =>
+                !ref.isInternal &&
+                ref.sectionId == sectionId &&
+                identical(
                   resolver.documentFrom(entry.value, ref.documentLocator!),
-                  document))
+                  document,
+                ),
+          )
           .length;
       if (count > 0) {
-        sites.add(WebworkReferenceSite(
-          documentLocator: entry.key,
-          sectionId: holder.id,
-          headline: holder.headline,
-          count: count,
-        ));
+        sites.add(
+          WebworkReferenceSite(
+            documentLocator: entry.key,
+            sectionId: holder.id,
+            headline: holder.headline,
+            count: count,
+          ),
+        );
       }
     }
   }

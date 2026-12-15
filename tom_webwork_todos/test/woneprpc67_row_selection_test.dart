@@ -26,19 +26,17 @@ WebworkDocument documentWith() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: [WebworkChild(ref: WebworkRef(sectionId: idTodos))],
   ),
   WebworkSection(
     id: idTodos,
     headline: 'Sprint',
-    type: WebworkSectionType.todo,
-    content: {
-      'items': [
+    type: WebworkBodyKind.list,
+    children: webworkInlineItems([
         {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
         {'id': 'i2', 'title': 'Ship it', 'status': 'not-started'},
-      ],
-    },
+      ]),
   ),
 ]);
 

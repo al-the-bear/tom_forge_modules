@@ -59,7 +59,7 @@ String bulkId(int i) =>
 Future<Device> seedWide(TomMemoryRemote remote, {int count = 40}) async {
   final device = await seedRemote(remote);
   for (var i = 0; i < count; i++) {
-    device.addSection(text(bulkId(i), 'body $i', modified: t0));
+    device.addSection(text(bulkId(i), 'body $i', updated: t0));
   }
   await device.engine.syncNow();
   return device;
@@ -300,7 +300,7 @@ void main() {
 
       b.open.document.updateContent(
           idTasks, {...b.document.sections[idTasks]!.content, 'text': 'b body'});
-      restateSection(b.open.document, idTasks, modified: at(9));
+      restateSection(b.open.document, idTasks, updated: at(9));
       final result = await b.store.save(b.open);
 
       expect(result.attempts, 2, reason: 'the race was genuinely lost');
@@ -330,7 +330,7 @@ void main() {
       await a.engine.syncNow();
       b.open.document.updateContent(
           idTasks, {...b.document.sections[idTasks]!.content, 'text': 'b body'});
-      restateSection(b.open.document, idTasks, modified: at(9));
+      restateSection(b.open.document, idTasks, updated: at(9));
       await b.store.save(b.open);
 
       // The minimality must not have cost anything: the container holds both
@@ -355,7 +355,7 @@ void main() {
 
       b.open.document.updateContent(
           idTasks, {...b.document.sections[idTasks]!.content, 'text': 'b body'});
-      restateSection(b.open.document, idTasks, modified: at(9));
+      restateSection(b.open.document, idTasks, updated: at(9));
       final result = await b.store.save(b.open);
 
       // Two attempts, one landing. A rejected attempt uploads blobs but never

@@ -194,7 +194,7 @@ List<WebworkIntegrationSource> webworkIntegrationSources(
 /// 2. **Dedupe.** A collected UUID *S* already holds — or an earlier
 ///    integration in the same set copied — is not copied: the existing copy
 ///    wins and is never overwritten, and a deep walk stops there.
-/// 3. **Copy**, retaining UUIDs, `created` and `modified`, content unchanged
+/// 3. **Copy**, retaining UUIDs, `created` and `updated`, content unchanged
 ///    except for rewritten references. A copy arrives with no history.
 /// 4. **Rewrite**, in every slot and every body reference alike: a reference
 ///    to a collected section becomes `#<uuid>`; from a copy, a reference to a
@@ -427,10 +427,11 @@ void _apply(
               child.withRef(remap(child.ref)),
           ],
           created: original.created,
-          modified: original.modified,
-          presentation: original.presentation,
+          updated: original.updated,
+          presentation: original.presentationView,
           template: original.template,
           source: original.source,
+          record: original,
         ),
       );
     }
@@ -475,7 +476,7 @@ void _apply(
 
 /// The section types whose body can hold a reference ([webworkRemapBodyRefs]).
 const _bodyCanHoldRefs = {
-  WebworkSectionType.text,
-  WebworkSectionType.spreadsheet,
-  WebworkSectionType.script,
+  WebworkBodyKind.richtext,
+  WebworkBodyKind.spreadsheet,
+  WebworkBodyKind.script,
 };

@@ -14,7 +14,7 @@
 /// * the undo of a composed group restores the exact pre-mutation state.
 ///
 /// The third is the one worth being pedantic about. "Exact" includes
-/// `modified`: a restored body under a fresh stamp is a section that still
+/// `updated`: a restored body under a fresh stamp is a section that still
 /// looks edited, and the next §8.3 merge believes stamps.
 library;
 
@@ -52,7 +52,7 @@ WebworkDocument documentWithRoot({String rootId = 'root'}) {
     WebworkSection(
       id: rootId,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   );
   doc.markClean();
@@ -65,9 +65,9 @@ void main() {
       final doc = documentWithRoot();
       final events = observe(doc);
 
-      doc.createSection(id: 's1', type: WebworkSectionType.text);
+      doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
       doc.attachSection(
-        WebworkSection(id: 's2', headline: '', type: WebworkSectionType.text),
+        WebworkSection(id: 's2', headline: '', type: WebworkBodyKind.richtext),
       );
 
       final added = events
@@ -82,7 +82,7 @@ void main() {
       final doc = documentWithRoot();
       doc.createSection(
         id: 's1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         parentId: 'root',
       );
       final events = observe(doc);
@@ -100,7 +100,7 @@ void main() {
 
     test('WONEPRPB27-3: contentChanged [0810]', () {
       final doc = documentWithRoot();
-      doc.createSection(id: 's1', type: WebworkSectionType.text);
+      doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
       final events = observe(doc);
 
       doc.updateContent('s1', {'blocks': <Object?>[]});
@@ -114,12 +114,12 @@ void main() {
       'WONEPRPB27-4: metaChanged, from every field that carries it [0810]',
       () {
         final doc = documentWithRoot();
-        doc.createSection(id: 's1', type: WebworkSectionType.text);
+        doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
         final events = observe(doc);
 
         doc.updateHeadline('s1', 'Renamed');
         doc.updateCategories('s1', ['docs']);
-        doc.updateType('s1', WebworkSectionType.todo);
+        doc.updateType('s1', WebworkBodyKind.list);
         doc.updateTemplate('s1', true);
 
         expect(events, hasLength(4));
@@ -137,7 +137,7 @@ void main() {
         '[0810]', () {
       final doc = documentWithRoot();
       doc.attachSection(
-        WebworkSection(id: 's1', headline: '', type: WebworkSectionType.text),
+        WebworkSection(id: 's1', headline: '', type: WebworkBodyKind.richtext),
       );
       final events = observe(doc);
 
@@ -172,7 +172,7 @@ void main() {
 
     test('WONEPRPB27-7: conflictsChanged, on record and on resolve [0810]', () {
       final doc = documentWithRoot();
-      doc.createSection(id: 's1', type: WebworkSectionType.text);
+      doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
       final events = observe(doc);
 
       doc.recordConflict(TomConflictRecord<WebworkSection>(key: 's1'));
@@ -203,7 +203,7 @@ void main() {
         final doc = documentWithRoot();
         final events = observe(doc);
 
-        doc.createSection(id: 's1', type: WebworkSectionType.text); // added
+        doc.createSection(id: 's1', type: WebworkBodyKind.richtext); // added
         doc.updateContent('s1', {'blocks': <Object?>[]}); // contentChanged
         doc.updateHeadline('s1', 'One'); // metaChanged
         doc.insertChild(
@@ -232,7 +232,7 @@ void main() {
       final doc = documentWithRoot();
       final recorder = _Recorder();
       doc.recorder = recorder;
-      doc.createSection(id: 's1', type: WebworkSectionType.text);
+      doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
       doc.updateHeadline('s1', 'Renamed');
       final events = observe(doc);
 
@@ -247,7 +247,7 @@ void main() {
       final doc = documentWithRoot();
       doc.createSection(
         id: 's1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Same',
       );
       final recorder = _Recorder();
@@ -279,9 +279,9 @@ void main() {
           WebworkSection(
             id: root,
             headline: 'Root',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
           ),
-          WebworkSection(id: s1, headline: '', type: WebworkSectionType.text),
+          WebworkSection(id: s1, headline: '', type: WebworkBodyKind.richtext),
         ],
       );
       expect(built.dirty, isFalse);
@@ -301,10 +301,10 @@ void main() {
       expect(loaded.unsavedSectionIds, isEmpty);
     });
 
-    test('WONEPRPB27-12: a field mutation stamps modified; preferences do not '
+    test('WONEPRPB27-12: a field mutation stamps updated; preferences do not '
         '[0810]', () {
       final doc = documentWithRoot();
-      // Stamped a minute ago, not by the clock: the write must move `modified`
+      // Stamped a minute ago, not by the clock: the write must move `updated`
       // off a stamp the clock has passed. A section created a statement
       // before the write can carry the write's own clock reading where the
       // clock ticks coarsely (Windows, ~16 ms), which says nothing about the
@@ -313,12 +313,12 @@ void main() {
         WebworkSection(
           id: 's1',
           headline: '',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           created: DateTime.now().subtract(const Duration(minutes: 1)),
         ),
       );
-      final before = doc.sections['s1']!.modified;
-      final rootBefore = doc.sections['root']!.modified;
+      final before = doc.sections['s1']!.updated;
+      final rootBefore = doc.sections['root']!.updated;
 
       doc.updateHeadline('s1', 'Renamed');
       doc.updatePreferences(WebworkPreferences.scriptingGroup, {
@@ -326,17 +326,17 @@ void main() {
       });
 
       expect(
-        doc.sections['s1']!.modified.isAfter(before) ||
-            doc.sections['s1']!.modified == before,
+        doc.sections['s1']!.updated.isAfter(before) ||
+            doc.sections['s1']!.updated == before,
         isTrue,
       );
       expect(
-        doc.sections['s1']!.modified,
+        doc.sections['s1']!.updated,
         isNot(equals(before)),
-        reason: 'a field write is what `modified` measures',
+        reason: 'a field write is what `updated` measures',
       );
       expect(
-        doc.sections['root']!.modified,
+        doc.sections['root']!.updated,
         rootBefore,
         reason: 'preferences belong to the document; no section changed',
       );
@@ -349,7 +349,7 @@ void main() {
       final doc = documentWithRoot();
       doc.createSection(
         id: 's1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Before',
         categories: ['docs'],
         content: {'blocks': <Object?>[]},
@@ -363,14 +363,14 @@ void main() {
       final beforeType = section.type;
       final beforeCategories = [...section.categories];
       final beforeContent = {...section.content};
-      final beforeModified = section.modified;
+      final beforeModified = section.updated;
       final beforeRootChildren = [...doc.sections['root']!.children];
-      final beforeRootModified = doc.sections['root']!.modified;
+      final beforeRootModified = doc.sections['root']!.updated;
 
       doc.runGroup('Restructure', () {
         doc.updateHeadline('s1', 'After');
         doc.updateCategories('s1', ['+api']);
-        doc.updateType('s1', WebworkSectionType.todo);
+        doc.updateType('s1', WebworkBodyKind.list);
         doc.updateContent('s1', {
           'items': [
             {'id': 't1', 'title': 'x', 'status': 'not-started'},
@@ -378,7 +378,7 @@ void main() {
         });
         doc.createSection(
           id: 's2',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           parentId: 'root',
         );
       });
@@ -396,7 +396,7 @@ void main() {
       expect(after.categories, beforeCategories);
       expect(after.content, beforeContent);
       expect(
-        after.modified,
+        after.updated,
         beforeModified,
         reason:
             'a restored body under a fresh stamp is a section that still '
@@ -404,12 +404,12 @@ void main() {
       );
       expect(doc.sections.containsKey('s2'), isFalse);
       expect(doc.sections['root']!.children, beforeRootChildren);
-      expect(doc.sections['root']!.modified, beforeRootModified);
+      expect(doc.sections['root']!.updated, beforeRootModified);
     });
 
     test('WONEPRPB27-21: a group is undone newest-first [0810]', () {
       final doc = documentWithRoot();
-      doc.createSection(id: 's1', type: WebworkSectionType.text);
+      doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
       final recorder = _Recorder();
       doc.recorder = recorder;
 
@@ -437,21 +437,21 @@ void main() {
         final doc = documentWithRoot();
         doc.createSection(
           id: 's1',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           headline: 'Intact',
           parentId: 'root',
         );
         final recorder = _Recorder();
         doc.recorder = recorder;
         final beforeChildren = [...doc.sections['root']!.children];
-        final beforeModified = doc.sections['s1']!.modified;
+        final beforeModified = doc.sections['s1']!.updated;
 
         expect(
           () => doc.runGroup<void>('Script run', () {
             doc.updateHeadline('s1', 'Half-written');
             doc.createSection(
               id: 's2',
-              type: WebworkSectionType.text,
+              type: WebworkBodyKind.richtext,
               parentId: 'root',
             );
             throw StateError('script threw');
@@ -460,7 +460,7 @@ void main() {
         );
 
         expect(doc.sections['s1']!.headline, 'Intact');
-        expect(doc.sections['s1']!.modified, beforeModified);
+        expect(doc.sections['s1']!.updated, beforeModified);
         expect(doc.sections.containsKey('s2'), isFalse);
         expect(doc.sections['root']!.children, beforeChildren);
         expect(
@@ -477,7 +477,7 @@ void main() {
       'WONEPRPB27-23: a failed run leaves the group stack balanced [0810]',
       () {
         final doc = documentWithRoot();
-        doc.createSection(id: 's1', type: WebworkSectionType.text);
+        doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
         final recorder = _Recorder();
         doc.recorder = recorder;
 
@@ -513,7 +513,7 @@ void main() {
       final doc = documentWithRoot();
       doc.createSection(
         id: 's1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Deleted',
         parentId: 'root',
       );
@@ -540,7 +540,7 @@ void main() {
     test('WONEPRPB27-26: a restored section is owned again, so its next write '
         'goes through the document [0810]', () {
       final doc = documentWithRoot();
-      doc.createSection(id: 's1', type: WebworkSectionType.text);
+      doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
       final recorder = _Recorder();
       doc.recorder = recorder;
 

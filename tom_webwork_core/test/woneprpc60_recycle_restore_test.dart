@@ -48,7 +48,7 @@ WebworkDocument docWith(Iterable<int> indexes, {String body = 'base'}) {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
       children: [
         for (final id in ids) WebworkChild(ref: WebworkRef(sectionId: id)),
@@ -60,7 +60,7 @@ WebworkDocument docWith(Iterable<int> indexes, {String body = 'base'}) {
       WebworkSection(
         id: id,
         headline: 'Section $id',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0,
         content: {'text': '$body $id'},
       ),

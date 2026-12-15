@@ -25,15 +25,15 @@ const idElsewhere = '44550000-0000-4000-8000-000000000006';
 const idDiagram = '44550000-0000-4000-8000-000000000007';
 
 const diagramFragment = 'id: $idDiagram\n'
-    'type: diagram\n'
+    'body_type: application/vnd.example.diagram+yaml\n'
     'headline: Flow chart\n'
     'created: 2026-09-01T10:00:00.000Z\n'
-    'modified: 2026-09-01T10:00:00.000Z\n'
+    'updated: 2026-09-01T10:00:00.000Z\n'
     'content: {nodes: []}\n';
 
 WebworkSection section(
   String id,
-  WebworkSectionType type, {
+  WebworkBodyKind type, {
   String headline = '',
   List<String> categories = const [],
   List<WebworkChild> children = const [],
@@ -61,8 +61,8 @@ WebworkRenderScope scopeOver(
     WebworkRenderScope.over(
       doc,
       registry: WebworkContentViewRegistry()
-        ..register(WebworkSectionType.text, embeddingBody)
-        ..register(WebworkSectionType.container, embeddingBody),
+        ..register(WebworkBodyKind.richtext, embeddingBody)
+        ..register(WebworkBodyKind.container, embeddingBody),
       documents: documents,
       categoryDefaults: categoryDefaults,
     );
@@ -74,7 +74,7 @@ void main() {
   group('WONEQR44-1: an opaque section is a placeholder (D6 §1)', () {
     WebworkDocument withDiagram() {
       final doc = WebworkDocument(rootId: idRoot)
-        ..attachSection(section(idRoot, WebworkSectionType.container,
+        ..attachSection(section(idRoot, WebworkBodyKind.container,
             headline: 'Root',
             children: [
               WebworkChild(ref: WebworkRef.section(idDiagram), embedded: true),
@@ -97,7 +97,7 @@ void main() {
         scope: scope,
       )));
       expect(find.byKey(const Key('webwork-unsupported-type')), findsOneWidget);
-      expect(find.text('[unsupported section type "diagram"]'), findsOneWidget);
+      expect(find.text('[unsupported section type "application/vnd.example.diagram+yaml"]'), findsOneWidget);
       expect(find.text('Flow chart'), findsOneWidget,
           reason: 'its headline is a §3.1 field and is shown');
       expect(find.text('FALLBACK'), findsNothing);
@@ -123,10 +123,13 @@ void main() {
       final field = tester.widget<TextField>(
           find.byKey(const Key('webwork-source-editor')));
       expect(field.readOnly, isTrue);
-      expect(field.controller!.text, contains('type: diagram'));
+      expect(field.controller!.text, contains('diagram+yaml'));
       expect(
         () => webworkApplySectionSource(
-            doc, idDiagram, 'type: diagram\nheadline: Renamed\n'),
+            doc,
+            idDiagram,
+            'body_type: "application/vnd.example.diagram+yaml"\n'
+                'headline: Renamed\n'),
         throwsA(isA<WebworkSourceEditRefused>().having(
             (e) => e.reason, 'reason', contains('does not know'))),
       );
@@ -139,7 +142,7 @@ void main() {
         'each with the raw reference and a retry [1004]', (tester) async {
       final open = <String, WebworkDocument>{};
       final doc = WebworkDocument(rootId: idHost)
-        ..attachSection(section(idHost, WebworkSectionType.text,
+        ..attachSection(section(idHost, WebworkBodyKind.richtext,
             headline: 'Host'));
       final scope = scopeOver(doc, documents: WebworkOpenDocuments(open));
 
@@ -164,10 +167,10 @@ void main() {
 
       // Both arrive — a merge brings the section, the document is opened —
       // and a retry draws each.
-      doc.attachSection(section(idMissing, WebworkSectionType.text,
+      doc.attachSection(section(idMissing, WebworkBodyKind.richtext,
           headline: 'Arrived here'));
       open['other.webwork'] = WebworkDocument(rootId: idElsewhere)
-        ..attachSection(section(idElsewhere, WebworkSectionType.text,
+        ..attachSection(section(idElsewhere, WebworkBodyKind.richtext,
             headline: 'Arrived there'));
       await tester.tap(find.byKey(const Key('webwork-embed-retry')).first);
       await tester.pump();
@@ -181,7 +184,7 @@ void main() {
     testWidgets('WONEQR44-6e: a malformed reference is a marker, not an '
         'exception during build [1004]', (tester) async {
       final doc = WebworkDocument(rootId: idHost)
-        ..attachSection(section(idHost, WebworkSectionType.text));
+        ..attachSection(section(idHost, WebworkBodyKind.richtext));
       final scope = scopeOver(doc);
       await tester.pumpWidget(host(Column(children: [
         WebworkEmbedView(refString: 'no fragment', scope: scope, depth: 1),
@@ -202,24 +205,24 @@ void main() {
     /// document also holds `Part` under `Archive [archived]` (replace mode),
     /// which is its first path in the document's own tree.
     WebworkDocument doc() => WebworkDocument(rootId: idRoot)
-      ..attachSection(section(idRoot, WebworkSectionType.container,
+      ..attachSection(section(idRoot, WebworkBodyKind.container,
           headline: 'Root',
           categories: ['team'],
           children: [
             WebworkChild(ref: WebworkRef.section(idArchive)),
             WebworkChild(ref: WebworkRef.section(idHost), embedded: true),
           ]))
-      ..attachSection(section(idArchive, WebworkSectionType.container,
+      ..attachSection(section(idArchive, WebworkBodyKind.container,
           headline: 'Archive',
           categories: ['archived'],
           children: [WebworkChild(ref: WebworkRef.section(idPart))]))
-      ..attachSection(section(idHost, WebworkSectionType.text,
+      ..attachSection(section(idHost, WebworkBodyKind.richtext,
           headline: 'Host',
           categories: ['+draft'],
           children: [
             WebworkChild(ref: WebworkRef.section(idPart), embedded: true),
           ]))
-      ..attachSection(section(idPart, WebworkSectionType.text,
+      ..attachSection(section(idPart, WebworkBodyKind.richtext,
           headline: 'Part', categories: ['+review']));
 
     Finder chip(String section, String name) =>

@@ -56,17 +56,17 @@ WebworkDocument documentWith(List<Object?> blocks) {
       WebworkSection(
         id: idHost,
         headline: 'Host',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: {'format': webworkDocFormat, 'blocks': blocks},
       ),
       WebworkSection(
         id: idPart,
         headline: 'Part',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: {
           'format': webworkDocFormat,
           'blocks': [paragraph('pp', 'Part body')],
@@ -142,7 +142,7 @@ class _HostState extends State<Host> {
         document: widget.document,
         registry: WebworkContentViewRegistry()
           ..register(
-            WebworkSectionType.text,
+            WebworkBodyKind.richtext,
             (context, data) => WebworkTextSectionBody(data: data),
           ),
         resolver: (ref) => widget.document.resolveRef(ref),

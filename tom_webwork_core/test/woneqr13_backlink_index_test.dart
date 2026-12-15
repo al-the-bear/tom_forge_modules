@@ -29,15 +29,17 @@ final t0 = DateTime.utc(2026, 10, 1, 9);
 WebworkSection section(
   String id,
   String headline, {
-  WebworkSectionType type = WebworkSectionType.text,
+  WebworkBodyKind type = WebworkBodyKind.richtext,
   List<WebworkChild> children = const [],
 }) => WebworkSection(
   id: id,
   headline: headline,
   type: type,
+  // Containers carry a category, so a query can tell the sources apart.
+  categories: type == WebworkBodyKind.container ? const ['outline'] : null,
   created: t0,
   children: children,
-  content: type == WebworkSectionType.text
+  content: type == WebworkBodyKind.richtext
       ? {'format': webworkDocFormat, 'blocks': []}
       : null,
 );
@@ -49,7 +51,7 @@ WebworkDocument docA() => WebworkDocument(rootId: idRootA)
     section(
       idRootA,
       'A',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef.section(idNote), alias: 'the note'),
         WebworkChild(ref: WebworkRef.section(idPlan), embedded: true),
@@ -65,7 +67,7 @@ WebworkDocument docA() => WebworkDocument(rootId: idRootA)
     section(
       idPlan,
       'Plan',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef.section(idRootA))],
     ),
   )
@@ -76,7 +78,7 @@ WebworkDocument docB() => WebworkDocument(rootId: idRootB)
     section(
       idRootB,
       'B',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef.section(idTarget))],
     ),
   )
@@ -183,7 +185,7 @@ void main() {
 
       a.createSection(
         id: 'e0000000-0000-4000-8000-000000000009',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'New',
         parentId: idPlan,
       );
@@ -254,9 +256,7 @@ void main() {
         'edges by their source section [1001]', () {
       final index = WebworkBacklinkIndex.build(documents: {locA: docA()});
       final fromContainers = index.query(
-        webworkMatchCondition(
-          types: [WebworkSectionType.container],
-        ).lower(today: t0),
+        webworkMatchCondition(categories: ['outline']).lower(today: t0),
       );
       expect(fromContainers.map((e) => e.ownerId).toSet(), {idRootA, idPlan});
     });

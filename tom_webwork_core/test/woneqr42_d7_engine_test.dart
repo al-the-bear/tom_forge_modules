@@ -26,7 +26,7 @@ WebworkSection sheet(String id, Map<String, Object?> cells,
     WebworkSection(
       id: id,
       headline: id.substring(id.length - 4),
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {'columns': columns, 'cells': cells},
     );
 
@@ -35,7 +35,7 @@ WebworkDocument document(String rootId, List<WebworkSection> sheets) =>
       WebworkSection(
         id: rootId,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           for (final s in sheets) WebworkChild(ref: WebworkRef(sectionId: s.id)),
         ],

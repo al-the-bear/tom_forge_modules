@@ -280,7 +280,7 @@ section field, so seam S27 holds by construction rather than by review. The
 inverse of any view operation is the previous body, which the mutation API
 already computes, so a script's tenth todo tick reverses exactly like its first.
 
-The dispatch is **total over `WebworkSectionType.values`** and asserted on every
+The dispatch is **total over `WebworkBodyKind.values`** and asserted on every
 run, for the reason the §5.2 search extractors and the §7 print projections are:
 a type absent from the table answers with *nothing*, which reads exactly like a
 body that has nothing in it.

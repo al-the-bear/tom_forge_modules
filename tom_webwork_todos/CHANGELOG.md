@@ -2,6 +2,11 @@
 
 ## 0.1.0
 
+- Format 2.0 (webwork 05a_woneb1): the checklist writes a list's items as its
+  inline children; a board edit starts from the board with its pins resolved
+  (`webworkResolvedBoard`), so moving or unpinning a card finds a pin stored
+  as `#<item>`; the condition editor's `type` row offers item types; the
+  delete warning finds `#<item>` pins.
 - The annotation panel's todo slot is `tom_annotations_ui`'s
   (`TomAnnotationTodoContext`): `WebworkAnnotationTodoRow` reads the section
   from the context's `subject` (webwork 04e_woneb10).

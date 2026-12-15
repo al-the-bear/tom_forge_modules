@@ -61,7 +61,7 @@ Map<String, Object?> get emptyBody => {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: t0,
         children: [WebworkChild(ref: WebworkRef(sectionId: idText))],
       ),
@@ -75,7 +75,7 @@ Map<String, Object?> get emptyBody => {
     WebworkSection(
       id: idText,
       headline: 'Picture',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
       content: imageBody(asset: asset.id),
     ),
@@ -416,7 +416,7 @@ void main() {
           WebworkSection(
             id: idText,
             headline: 'Linked',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             created: t0,
             content: imageBody(url: 'https://example.com/a.png'),
           ),

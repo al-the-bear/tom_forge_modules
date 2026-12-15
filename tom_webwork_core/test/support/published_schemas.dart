@@ -158,7 +158,7 @@ const datasetIntrinsics = <String>{
   'tag',
   'category',
   'created',
-  'modified',
+  'updated',
 };
 
 /// Fails if a `dataset` fragment names a property that resolves to nothing.

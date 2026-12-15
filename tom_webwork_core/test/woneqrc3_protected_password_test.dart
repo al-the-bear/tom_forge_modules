@@ -34,10 +34,10 @@ final t0 = DateTime.utc(2026, 10, 6, 9);
 WebworkSection login({Object? password}) => WebworkSection(
       id: idLogin,
       headline: 'Bank',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       categories: const ['finance'],
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {
         'username': 'ada',
         'password': password ?? TomProtectedValue.of(secret),
@@ -51,9 +51,9 @@ WebworkDocument doc({Object? password}) =>
       WebworkSection(
         id: idRoot,
         headline: 'Vault',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: t0,
-        modified: t0,
+        updated: t0,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: idLogin)),
           WebworkChild(ref: WebworkRef(sectionId: idNote)),
@@ -63,9 +63,9 @@ WebworkDocument doc({Object? password}) =>
       WebworkSection(
         id: idNote,
         headline: 'Note',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: const {'text': 'original'},
       ),
     ]);
@@ -117,7 +117,7 @@ void main() {
       final back = WebworkPasswordFields.of(WebworkSection(
         id: idLogin,
         headline: 'x',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: content,
       ));
       expect(back.foreignFields, fields.foreignFields);

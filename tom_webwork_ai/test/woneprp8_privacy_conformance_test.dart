@@ -67,7 +67,7 @@ WebworkSection _text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   children: children,
   content: {
     'blocks': [
@@ -100,7 +100,7 @@ WebworkDocument _documentWithASecret() => WebworkDocument.of(
     WebworkSection(
       id: _idPassword,
       headline: 'Deployment vault',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {
         'username': _secretUser,
         'password': TomProtectedValue.of(_secretPassword),

@@ -36,7 +36,7 @@ class WebworkAgentDefaultScope {
   /// The section types a minted invocation may touch; null is every type
   /// (opaque sections included). A narrowed set names format types, and gate
   /// 3 refuses every other with `E_OUT_OF_SCOPE`.
-  final Set<WebworkSectionType>? allowedTypes;
+  final Set<WebworkBodyKind>? allowedTypes;
 
   const WebworkAgentDefaultScope({this.allowWrite = true, this.allowedTypes});
 
@@ -44,8 +44,8 @@ class WebworkAgentDefaultScope {
 
   /// The types a user may name in the setting: the format's types, less any
   /// whose content is withheld.
-  static List<WebworkSectionType> get nameableTypes => [
-        for (final type in WebworkSectionType.authorable)
+  static List<WebworkBodyKind> get nameableTypes => [
+        for (final type in WebworkBodyKind.authorable)
           if (!webworkTypeWithholdsContent(type)) type,
       ];
 
@@ -80,7 +80,7 @@ class WebworkAgentDefaultScope {
       );
     }
     final rawTypes = raw[_keyAllowedTypes];
-    Set<WebworkSectionType>? allowedTypes;
+    Set<WebworkBodyKind>? allowedTypes;
     if (rawTypes != null) {
       if (rawTypes is! List) {
         throw WebworkFormatException(
@@ -91,7 +91,7 @@ class WebworkAgentDefaultScope {
       }
       allowedTypes = {};
       for (final name in rawTypes) {
-        final type = name is String ? WebworkSectionType.tryParse(name) : null;
+        final type = name is String ? WebworkBodyKind.tryParse(name) : null;
         if (type == null || webworkTypeWithholdsContent(type)) {
           throw WebworkFormatException(
             'agentTools.defaultScope.allowedTypes holds "$name", which is not '
@@ -114,7 +114,7 @@ class WebworkAgentDefaultScope {
         if (!allowWrite) _keyAllowWrite: allowWrite,
         if (allowedTypes != null)
           _keyAllowedTypes: [
-            for (final type in WebworkSectionType.values)
+            for (final type in WebworkBodyKind.values)
               if (allowedTypes!.contains(type)) type.name,
           ],
       };

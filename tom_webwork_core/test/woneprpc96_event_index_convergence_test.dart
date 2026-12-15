@@ -35,7 +35,7 @@ WebworkSection calendarSection(
     WebworkSection(
       id: id,
       headline: 'Calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
       content: {
         'appointments': [
           for (var i = 0; i < titles.length; i++)
@@ -53,7 +53,7 @@ WebworkSection calendarSection(
 WebworkDocument documentWith(List<WebworkSection> sections) {
   final d = WebworkDocument(rootId: idRoot);
   d.attachSection(WebworkSection(
-      id: idRoot, headline: 'Root', type: WebworkSectionType.container));
+      id: idRoot, headline: 'Root', type: WebworkBodyKind.container));
   for (final section in sections) {
     d.attachSection(section);
   }
@@ -140,12 +140,12 @@ void main() {
       follow(index, document);
       expect(shapeOf(index), isNotEmpty);
 
-      document.updateType(idCal, WebworkSectionType.text);
+      document.updateType(idCal, WebworkBodyKind.richtext);
       await pumpEventQueue();
       expect(shapeOf(index), fromScratch(document));
       expect(shapeOf(index), isEmpty);
 
-      document.updateType(idCal, WebworkSectionType.calendar);
+      document.updateType(idCal, WebworkBodyKind.calendar);
       await pumpEventQueue();
       expect(shapeOf(index), fromScratch(document));
       expect(shapeOf(index), ['$idCal/Standup'],

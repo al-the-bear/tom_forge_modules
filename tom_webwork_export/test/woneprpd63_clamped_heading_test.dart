@@ -20,7 +20,7 @@ WebworkDocument chain(int depth) {
       WebworkSection(
         id: id(n),
         headline: 'Level $n',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           if (n < depth) WebworkChild(ref: WebworkRef(sectionId: id(n + 1))),
         ],

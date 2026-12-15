@@ -51,7 +51,7 @@ WebworkDocument handbook({bool withPasswords = false}) => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         if (withPasswords) ...const [
           WebworkChild(ref: WebworkRef(sectionId: idPwA)),
@@ -63,13 +63,13 @@ WebworkDocument handbook({bool withPasswords = false}) => WebworkDocument.of(
       WebworkSection(
         id: idPwA,
         headline: 'GitHub token',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: {'password': TomProtectedValue.of('ghp')},
       ),
       WebworkSection(
         id: idPwB,
         headline: 'Server root',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: {'password': TomProtectedValue.of('hunter2')},
       ),
     ],

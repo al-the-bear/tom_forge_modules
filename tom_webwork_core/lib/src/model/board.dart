@@ -29,9 +29,9 @@ abstract final class WebworkBoardSortKeys {
   static const due = MatchSortKey('due');
   static const priority = MatchSortKey('priority', descending: true);
   static const created = MatchSortKey('created', descending: true);
-  static const modified = MatchSortKey('modified', descending: true);
+  static const updated = MatchSortKey('updated', descending: true);
 
-  static const values = [headline, due, priority, created, modified];
+  static const values = [headline, due, priority, created, updated];
 
   static MatchSortKey parse(String name) => MatchSortKey.parse(name, values);
 }
@@ -60,16 +60,20 @@ abstract final class WebworkMatchKey {
 /// [MatchGrammar], which parses, validates, re-encodes and lowers them.
 ///
 /// What is Webwork's is only this table: which facets there are, in the §5.1
-/// order with D19's `tag` last; that a `type` names a section type and a
+/// order with D19's `tag` last; that a `type` names an item type and a
 /// `status` / `priority` a todo's; that `category` matches below a path; that
-/// `status`, `priority`, `due` and `tag` filter a section's todo items (what
+/// `type`, `status`, `priority`, `due` and `tag` filter a section's items (what
 /// makes a column an item-card column, §6.2); and that `due: overdue` holds
 /// only on items not in the done group — the open statuses, a todo group
 /// being no work.
 final MatchGrammar webworkMatchGrammar = MatchGrammar([
   MatchValueFacet(
     WebworkMatchKey.type,
-    check: (v) => WebworkSectionType.parse(v).name,
+    item: true,
+    check: (v) =>
+        (TomItemType.tryWire(v) ??
+                (throw FormatException('Unknown item type: "$v"')))
+            .wire,
   ),
   const MatchValueFacet(WebworkMatchKey.category, hierarchical: true),
   MatchValueFacet(
@@ -104,7 +108,7 @@ final MatchGrammar webworkMatchGrammar = MatchGrammar([
 
 /// A `match:` condition built from typed values rather than read from YAML.
 MatchCondition webworkMatchCondition({
-  List<WebworkSectionType> types = const [],
+  List<TomItemType> types = const [],
   List<String> categories = const [],
   List<TomTodoStatus> statuses = const [],
   List<TomTodoPriority> priorities = const [],
@@ -114,7 +118,7 @@ MatchCondition webworkMatchCondition({
   List<String> tags = const [],
 }) => webworkMatchGrammar.condition(
   values: {
-    WebworkMatchKey.type: [for (final t in types) t.name],
+    WebworkMatchKey.type: [for (final t in types) t.wire],
     WebworkMatchKey.category: categories,
     WebworkMatchKey.status: [for (final s in statuses) s.wire],
     WebworkMatchKey.priority: [for (final p in priorities) p.wire],
@@ -130,8 +134,8 @@ MatchCondition webworkMatchCondition({
 
 /// The facets of a Webwork `match:` condition, typed.
 extension WebworkMatchFacets on MatchCondition {
-  List<WebworkSectionType> get types => [
-    for (final v in values(WebworkMatchKey.type)) WebworkSectionType.parse(v),
+  List<TomItemType> get types => [
+    for (final v in values(WebworkMatchKey.type)) TomItemType.tryWire(v)!,
   ];
   List<String> get categories => values(WebworkMatchKey.category);
   List<TomTodoStatus> get statuses => [
@@ -158,8 +162,27 @@ Map<String, Object?> _columnToMap(BoardColumn column) => {
   if (column.milestone != null)
     'milestone': {'target': TomItem.encodeDate(column.milestone!.target)},
   if (column.sort != null) 'sort': column.sort!.name,
-  if (column.manual) 'order': column.order.map((a) => a.encode()).toList(),
+  if (column.manual)
+    'order': [for (final a in column.order) webworkEncodeBoardAnchor(a)],
 };
+
+/// Whether the stored pin [anchor] names the light item [itemId] held by
+/// [holderId]: written `#<item>` (format spec §7.4), or `#<holder>!<item>` as
+/// format 1 wrote it.
+bool webworkBoardPinNamesItem(
+  BoardAnchor anchor, {
+  required String holderId,
+  required String itemId,
+}) => anchor.itemId == null
+    ? anchor.recordId == itemId
+    : anchor.recordId == holderId && anchor.itemId == itemId;
+
+/// A manual column's pin as format 2.0 writes it (format spec §7.4): `#<id>`
+/// for a section and for an item alike, since an id is unique across a
+/// document's sections and its light items (§3.7). Format 1's
+/// `#<section>!<item>` is read as the item and written in the new form.
+String webworkEncodeBoardAnchor(BoardAnchor anchor) =>
+    '#${anchor.itemId ?? anchor.recordId}';
 
 const _columnKeyOrder = ['name', 'match', 'manual', 'milestone', 'sort', 'order'];
 
@@ -290,7 +313,7 @@ class WebworkBoardCodec {
   }
 
   Board boardFromSection(WebworkSection section) {
-    if (section.type != WebworkSectionType.kanban) {
+    if (section.type != WebworkBodyKind.kanban) {
       throw StateError(
         'Section ${section.id} is a ${section.type.name} section, not a kanban '
         'board.',
@@ -316,7 +339,7 @@ class WebworkBoardCodec {
     Board board, {
     String label = 'Edit board',
   }) {
-    if (section.type != WebworkSectionType.kanban) {
+    if (section.type != WebworkBodyKind.kanban) {
       throw StateError(
         'Cannot store a board in ${section.id}: it is a ${section.type.name} '
         'section.',

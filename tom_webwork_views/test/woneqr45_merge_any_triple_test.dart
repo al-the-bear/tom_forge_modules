@@ -36,22 +36,20 @@ final t0 = DateTime.utc(2026, 10, 4, 9);
 WebworkSection todo(String side) => WebworkSection(
   id: idTodo,
   headline: 'Tasks',
-  type: WebworkSectionType.todo,
+  type: WebworkBodyKind.list,
   created: t0,
-  modified: t0,
-  content: {
-    'items': [
+  updated: t0,
+  children: webworkInlineItems([
       {'id': 'i1', 'title': 'Task $side', 'status': 'not-started'},
-    ],
-  },
+    ]),
 );
 
 WebworkSection sheet(String side, int value) => WebworkSection(
   id: idSheet,
   headline: 'Budget',
-  type: WebworkSectionType.spreadsheet,
+  type: WebworkBodyKind.spreadsheet,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: {
     'cells': {
       'A1': {'value': 'Rent $side'},
@@ -63,9 +61,9 @@ WebworkSection sheet(String side, int value) => WebworkSection(
 WebworkSection calendar(String side) => WebworkSection(
   id: idCalendar,
   headline: 'Dates',
-  type: WebworkSectionType.calendar,
+  type: WebworkBodyKind.calendar,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: {
     'appointments': [
       {
@@ -85,9 +83,9 @@ WebworkDocument document() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
-      modified: t0,
+      updated: t0,
       children: const [
         WebworkChild(ref: WebworkRef.section(idTodo)),
         WebworkChild(ref: WebworkRef.section(idSheet)),

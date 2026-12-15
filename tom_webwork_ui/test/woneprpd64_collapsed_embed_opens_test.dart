@@ -23,7 +23,7 @@ const otherLocator = '/docs/other.webwork';
 WebworkSection container(String id, String headline) => WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     );
 
 WebworkDocument document(String rootId, List<WebworkSection> sections) {

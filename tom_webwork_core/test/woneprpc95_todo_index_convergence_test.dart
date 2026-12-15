@@ -30,19 +30,17 @@ const idOther = '00000000-0000-4000-8000-000000000303';
 WebworkSection todoSection(String id, List<String> titles) => WebworkSection(
       id: id,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           for (var i = 0; i < titles.length; i++)
             {'id': '$id-item-$i', 'title': titles[i], 'status': 'not-started'},
-        ],
-      },
+        ]),
     );
 
 WebworkDocument documentWith(List<WebworkSection> sections) {
   final d = WebworkDocument(rootId: idRoot);
   d.attachSection(WebworkSection(
-      id: idRoot, headline: 'Root', type: WebworkSectionType.container));
+      id: idRoot, headline: 'Root', type: WebworkBodyKind.container));
   for (final section in sections) {
     d.attachSection(section);
   }
@@ -79,12 +77,14 @@ void main() {
       follow(index, document);
       expect(shapeOf(index), ['$idTodos/Alpha', '$idTodos/Beta']);
 
-      document.updateContent(idTodos, {
-        'items': [
+      // A list's items are its inline children (format 2.0).
+      document.setChildren(
+        idTodos,
+        webworkInlineItems([
           {'id': '$idTodos-item-0', 'title': 'Renamed', 'status': 'completed'},
           {'id': '$idTodos-item-1', 'title': 'Beta', 'status': 'not-started'},
-        ],
-      });
+        ]),
+      );
       await pumpEventQueue();
 
       expect(shapeOf(index), fromScratch(document));
@@ -118,12 +118,12 @@ void main() {
       follow(index, document);
       expect(shapeOf(index), isNotEmpty);
 
-      document.updateType(idTodos, WebworkSectionType.text);
+      document.updateType(idTodos, WebworkBodyKind.richtext);
       await pumpEventQueue();
       expect(shapeOf(index), fromScratch(document));
       expect(shapeOf(index), isEmpty);
 
-      document.updateType(idTodos, WebworkSectionType.todo);
+      document.updateType(idTodos, WebworkBodyKind.list);
       await pumpEventQueue();
       expect(shapeOf(index), fromScratch(document));
       expect(shapeOf(index), ['$idTodos/Alpha'],
@@ -133,17 +133,18 @@ void main() {
 
     test('WONEPRPC95-4: events that cannot move a todo are not re-parsed '
         '[0922]', () {
-      // `childrenChanged` is the event a large document emits most, and C3
-      // items live in `content` rather than `children` (D1 §3.2). Asserted
-      // through the return value rather than by counting parses, because the
-      // claim is "this index did not change", which is the observable one.
+      // `childrenChanged` is the event a large document emits most, and only
+      // a list's children are items (format spec §7.3): on any other section
+      // they are structure. Asserted through the return value rather than by
+      // counting parses, because the claim is "this index did not change",
+      // which is the observable one.
       final document = documentWith([todoSection(idTodos, ['Alpha'])]);
       final index = indexOf(document);
 
       expect(
         index.applyEvent(
           const WebworkChangeEvent(
-            sectionId: idTodos,
+            sectionId: idRoot,
             kind: WebworkChangeKind.childrenChanged,
             origin: WebworkChangeOrigin.user,
           ),

@@ -25,6 +25,10 @@ enum WebworkDomCommandKind {
   deleteSection,
   updateHeadline,
   updateContent,
+
+  /// A list's items (format spec §7.3: its inline children), whole, as
+  /// records in the flat todo-file form; the slots stay where they are.
+  updateListItems,
   updateCategories,
   updateType,
   updateTemplate,
@@ -157,8 +161,8 @@ void _applyCommand(
   // the worker's replica and the UI document normalize identically.
   Map<String, Object?>? scriptBody(
     Map<String, Object?>? content,
-    WebworkSectionType? type,
-  ) => content != null && type == WebworkSectionType.script
+    WebworkBodyKind? type,
+  ) => content != null && type == WebworkBodyKind.script
       ? webworkNormalizeScriptContent(content)
       : content;
 
@@ -184,7 +188,7 @@ void _applyCommand(
       // Not a mutation — see [WebworkDomCommandKind.save].
       return;
     case WebworkDomCommandKind.createSection:
-      final type = WebworkSectionType.parse(str('type'));
+      final type = WebworkBodyKind.parse(str('type'));
       document.createSection(
         id: str('id'),
         type: type,
@@ -219,6 +223,25 @@ void _applyCommand(
         label: 'Script: edit content',
         origin: origin,
       );
+    case WebworkDomCommandKind.updateListItems:
+      final section = document.sections[str('id')];
+      if (section == null || section.type != WebworkBodyKind.list) {
+        throw WebworkDomException(
+          'Section ${str('id')} is not a list: it holds no items.',
+        );
+      }
+      const WebworkTodoCodec().storeListInSection(
+        section,
+        WebworkTodoList(
+          items: [
+            for (final child in webworkInlineItems(
+              command.args['items'] as List? ?? const [],
+            ))
+              child.item!,
+          ],
+        ),
+        label: 'Script: edit list',
+      );
     case WebworkDomCommandKind.updateCategories:
       document.updateCategories(
         str('id'),
@@ -229,7 +252,7 @@ void _applyCommand(
     case WebworkDomCommandKind.updateType:
       document.updateType(
         str('id'),
-        WebworkSectionType.parse(str('type')),
+        WebworkBodyKind.parse(str('type')),
         label: 'Script: change section type',
         origin: origin,
       );

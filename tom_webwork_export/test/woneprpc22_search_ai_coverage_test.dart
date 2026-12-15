@@ -32,7 +32,7 @@ const locator = '/docs/handbook.webwork';
 WebworkSection scriptSection() => WebworkSection(
   id: idScript,
   headline: 'Nightly rebuild',
-  type: WebworkSectionType.script,
+  type: WebworkBodyKind.script,
   content: const {
     'language': 'dart',
     'source': 'void main() {\n  dom.sections.where(isStale).forEach(touch);\n}',
@@ -42,7 +42,7 @@ WebworkSection scriptSection() => WebworkSection(
 WebworkSection datasetSection() => WebworkSection(
   id: idDataset,
   headline: 'Clients',
-  type: WebworkSectionType.dataset,
+  type: WebworkBodyKind.dataset,
   content: const {
     'schema': [
       {'name': 'name', 'type': 'text'},
@@ -61,7 +61,7 @@ WebworkSection datasetSection() => WebworkSection(
 WebworkSection passwordSection() => WebworkSection(
   id: idPassword,
   headline: 'Deploy login',
-  type: WebworkSectionType.password,
+  type: WebworkBodyKind.password,
   content: {
     'username': 'admin',
     'password': TomProtectedValue.of('hunter2'),
@@ -76,7 +76,7 @@ WebworkDocument buildDoc() {
       WebworkSection(
         id: idRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: idScript)),
           WebworkChild(ref: WebworkRef(sectionId: idDataset)),
@@ -179,7 +179,7 @@ void main() {
       // default map: both spread the defaults and then the overrides, so a
       // caller-supplied partial map narrows nothing.
       final search = WebworkSearch(
-        extractors: {WebworkSectionType.text: (section) => 'REPLACED'},
+        extractors: {WebworkBodyKind.richtext: (section) => 'REPLACED'},
       )..addDocument(locator, buildDoc());
       expect(hits(search, 'isStale'), [idScript]);
       expect(hits(search, 'Acme'), [idDataset]);
@@ -249,7 +249,7 @@ void main() {
       );
       expect(
         webworkDefaultSectionTextExtractors().keys.toSet(),
-        WebworkSectionType.values.toSet(),
+        WebworkBodyKind.values.toSet(),
       );
     });
   });

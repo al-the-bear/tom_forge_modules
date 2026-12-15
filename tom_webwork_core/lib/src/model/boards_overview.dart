@@ -268,7 +268,7 @@ class WebworkBoardsOverview {
     for (final document in documents.entries) {
       final locator = document.key;
       for (final section in document.value.sections.values) {
-        if (section.type == WebworkSectionType.kanban) {
+        if (section.type == WebworkBodyKind.kanban) {
           boards.add(
             WebworkBoardListing(
               documentLocator: locator,

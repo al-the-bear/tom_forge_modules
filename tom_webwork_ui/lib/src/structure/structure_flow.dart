@@ -44,12 +44,12 @@ String _newId() => _uuid.v4();
 /// Why the active section offers no extraction, or null when it does.
 String? webworkExtractUnavailable(WebworkSection? section) {
   if (section == null) return 'Nothing is open.';
-  if (section.type == WebworkSectionType.kanban) {
+  if (section.type == WebworkBodyKind.kanban) {
     return 'A card is extracted from the board itself: use "Promote to '
         'section" on the card.';
   }
   if (webworkExtractionTargets(section.type).isEmpty) {
-    return section.type == WebworkSectionType.password
+    return section.type == WebworkBodyKind.password
         ? 'A password section is never extracted from.'
         : 'A ${section.type.name} section has no extraction.';
   }
@@ -68,7 +68,7 @@ String? webworkInlineUnavailable(WebworkSection? section) {
 /// Why the active section takes no reference, or null when it does.
 String? webworkReferenceUnavailable(WebworkSection? section) {
   if (section == null) return 'Nothing is open.';
-  if (section.type == WebworkSectionType.password) {
+  if (section.type == WebworkBodyKind.password) {
     return 'A password section holds no references.';
   }
   return null;
@@ -461,7 +461,7 @@ Future<bool> _insertReference(
 
 /// The block index just after the block the editor reported, or null.
 int? _blockAfter(WebworkSection host, String? anchor) {
-  if (anchor == null || host.type != WebworkSectionType.text) return null;
+  if (anchor == null || host.type != WebworkBodyKind.richtext) return null;
   final blocks = host.content['blocks'];
   if (blocks is! List) return null;
   final at = blocks.indexWhere((b) => b is Map && b['id'] == anchor);
@@ -470,7 +470,7 @@ int? _blockAfter(WebworkSection host, String? anchor) {
 
 /// The cell the editor reported, when it is empty; null otherwise.
 CellAddress? _emptyCell(WebworkSection host, String? anchor) {
-  if (anchor == null || host.type != WebworkSectionType.spreadsheet) {
+  if (anchor == null || host.type != WebworkBodyKind.spreadsheet) {
     return null;
   }
   final cells = host.content['cells'];

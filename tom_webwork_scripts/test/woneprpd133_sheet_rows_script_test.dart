@@ -23,7 +23,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idSheet)),
         WebworkChild(ref: WebworkRef(sectionId: idReader)),
@@ -32,7 +32,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
     WebworkSection(
       id: idSheet,
       headline: 'Numbers',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': [
           {'key': 'A'},
@@ -48,7 +48,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
     WebworkSection(
       id: idReader,
       headline: 'Reader',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': [
           {'key': 'A'},

@@ -47,7 +47,7 @@ void main() {
     await t.tap(_open);
     await t.pumpAndSettle();
     final section = shown(state)!;
-    expect(section.type, WebworkSectionType.todo);
+    expect(section.type, WebworkBodyKind.list);
     expect(section.headline, 'Imported tasks');
     expect(
         const WebworkTodoCodec()

@@ -33,9 +33,9 @@ WebworkSection scriptSection(String source, {String id = idScript}) =>
     WebworkSection(
       id: id,
       headline: 'Script',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {'language': 'dart', 'source': source},
     );
 
@@ -45,9 +45,9 @@ WebworkDocument docWith(String source) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
-      modified: t0,
+      updated: t0,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idScript)),
         WebworkChild(ref: WebworkRef(sectionId: idOther)),
@@ -59,9 +59,9 @@ WebworkDocument docWith(String source) {
     WebworkSection(
       id: idOther,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {'text': 'untouched'},
     ),
   );
@@ -166,7 +166,7 @@ void main() {
 
       dom.currentDocument.createSection(
         id: idNew,
-        type: WebworkSectionType.script,
+        type: WebworkBodyKind.script,
         content: {'language': 'dart', 'source': 'd();\t\n\n'},
         parentId: idRoot,
       );

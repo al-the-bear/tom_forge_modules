@@ -82,7 +82,7 @@ WebworkDocument documentWith(WebworkSection host) =>
         WebworkSection(
           id: idRoot,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: [WebworkChild(ref: WebworkRef.section(host.id))],
         ),
       )
@@ -91,7 +91,7 @@ WebworkDocument documentWith(WebworkSection host) =>
 WebworkSection textHost() => WebworkSection(
   id: idHost,
   headline: 'Host',
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   content: {
     'format': webworkDocFormat,
     'blocks': [
@@ -105,7 +105,7 @@ WebworkSection textHost() => WebworkSection(
 WebworkSection sheetHost() => WebworkSection(
   id: idHost,
   headline: 'Sheet',
-  type: WebworkSectionType.spreadsheet,
+  type: WebworkBodyKind.spreadsheet,
   content: {
     'cells': {
       'A1': {'value': 'Label'},
@@ -147,7 +147,7 @@ Future<(WebworkExtraction, WebworkAnnotationFollow)> extractAndFollow(
   WebworkDocument d,
   MemoryStore store,
   WebworkSelection selection, {
-  WebworkSectionType target = WebworkSectionType.text,
+  WebworkBodyKind target = WebworkBodyKind.richtext,
   WebworkUndoStack? history,
 }) async {
   final host = d.sections[idHost]!;
@@ -303,7 +303,7 @@ void main() {
           d,
           store,
           WebworkCellRange(CellRect.parse('B2:C3')),
-          target: WebworkSectionType.spreadsheet,
+          target: WebworkBodyKind.spreadsheet,
         );
 
         // B2 is the range's top-left and lands on A1.
@@ -336,7 +336,7 @@ void main() {
         d,
         store,
         const WebworkBlockRange(1, 1),
-        target: WebworkSectionType.todo,
+        target: WebworkBodyKind.list,
       );
       expect(ids(store, idNew), ['on-go']);
       expect(anchors(store, idNew), [
@@ -351,7 +351,7 @@ void main() {
         sheet,
         other,
         WebworkCellRange(CellRect.parse('B2:C3')),
-        target: WebworkSectionType.text,
+        target: WebworkBodyKind.richtext,
       );
       expect(anchors(other, idNew), [null], reason: 'a table has no cells');
     });
@@ -364,7 +364,7 @@ void main() {
         d,
         store,
         const WebworkBlockRange(1, 1),
-        target: WebworkSectionType.container,
+        target: WebworkBodyKind.container,
       );
       final child = d.sections[idNew]!.children.single.ref.sectionId;
       expect(ids(store, child), ['on-go']);
@@ -511,7 +511,7 @@ void main() {
         d,
         store,
         WebworkCellRange(CellRect.parse('B2:C3')),
-        target: WebworkSectionType.spreadsheet,
+        target: WebworkBodyKind.spreadsheet,
       );
       expect(anchors(store, idNew), ['B2']);
 

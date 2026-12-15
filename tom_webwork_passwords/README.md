@@ -61,7 +61,7 @@ mapping are all in `tom_webwork_core`.
 ## Registration
 
 The body is registered into the shell's `WebworkContentViewRegistry` for
-`WebworkSectionType.password` by the **composition roots**, through
+`WebworkBodyKind.password` by the **composition roots**, through
 `tom_webwork_views`, not by `tom_webwork_ui` — that seam is what keeps the
 shell on `tom_webwork_core` alone. A password section drawn *inside* a host —
 an embed, a sub-section frame — is still its D10 §1 projection (the headline,
@@ -89,7 +89,7 @@ void main() {
   final login = WebworkSection(
     id: '11111111-1111-4111-8111-111111111111',
     headline: 'Bank',
-    type: WebworkSectionType.password,
+    type: WebworkBodyKind.password,
     content: {
       'username': 'ada',
       'password': TomProtectedValue.of('correct horse battery staple'),

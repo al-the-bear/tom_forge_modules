@@ -48,17 +48,17 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   d.createSection(
     id: idChild,
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     headline: 'Plain',
   );
   d.createSection(
     id: idOwn,
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     headline: 'Own',
     categories: const ['private'],
   );
@@ -127,7 +127,7 @@ void main() {
       // subscription itself resolves later edits, so it must hold the new set.
       document.createSection(
         id: idLater,
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Later',
       );
       expect(
@@ -163,13 +163,11 @@ void main() {
 
       document.createSection(
         id: idLater,
-        type: WebworkSectionType.todo,
+        type: WebworkBodyKind.list,
         headline: 'Tasks',
-        content: const {
-          'items': [
+        children: webworkInlineItems([
             {'id': 'task-1', 'title': 'Write it', 'status': 'not-started'},
-          ],
-        },
+          ]),
       );
       final overview = WebworkBoardsOverview.build(
         documents: state.workspace.documents,

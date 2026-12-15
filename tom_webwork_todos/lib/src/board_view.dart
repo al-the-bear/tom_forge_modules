@@ -231,7 +231,14 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     bool notify = true,
   }) {
     if (widget.readOnly) return;
-    final board = _boardCodec.boardFromSection(widget.section);
+    // Resolved as the projection resolves it, so an edit that names a card's
+    // anchor finds the pin the card came from.
+    final board = webworkResolvedBoard(
+      document: widget.document,
+      boardSection: widget.section,
+      annotations: widget.annotations,
+      documents: widget.scope.documents,
+    );
     mutate(board);
     final undo = _boardCodec.storeBoardInSection(
       widget.section,
@@ -288,7 +295,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
   /// or pasted on the board can go.
   List<(String, String)> get _todoSections => [
     for (final s in widget.document.sections.values)
-      if (s.type == WebworkSectionType.todo) (s.id, s.headline),
+      if (s.type == WebworkBodyKind.list) (s.id, s.headline),
   ];
 
   Future<void> _copyCard(
@@ -624,10 +631,12 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
 
   /// The §5.2 grammar's facets as the condition editor's rows.
   static final List<TomBoardFacetRow> _facetRows = [
+    // `type` names item types (format spec §3.1 field 2), the stored ones and
+    // those computed from a membership or an extension alike.
     TomBoardFacetRow(
       facet: WebworkMatchKey.type,
-      label: 'Section type',
-      choices: [for (final type in WebworkSectionType.authorable) type.name],
+      label: 'Item type',
+      choices: [for (final type in TomItemType.values) type.wire],
     ),
     const TomBoardFacetRow(
       facet: WebworkMatchKey.category,
@@ -677,7 +686,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
           categories.add(parts.take(i).join('/'));
         }
       }
-      if (section.type == WebworkSectionType.todo) {
+      if (section.type == WebworkBodyKind.list) {
         for (final item in todoCodec.listFromSection(section).items) {
           tags.addAll(item.tags);
         }
@@ -690,7 +699,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
   /// left out.
   List<BoardRecord> _pinCandidates() => [
     for (final section in _scope.values)
-      if (section.type != WebworkSectionType.password)
+      if (section.type != WebworkBodyKind.password)
         webworkBoardRecord(section, const {}),
   ];
 
@@ -873,16 +882,21 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     );
   }
 
-  static IconData _typeIcon(WebworkSectionType type) => switch (type) {
-    WebworkSectionType.text => Icons.article_outlined,
-    WebworkSectionType.spreadsheet => Icons.grid_on,
-    WebworkSectionType.todo => Icons.checklist,
-    WebworkSectionType.kanban => Icons.view_column_outlined,
-    WebworkSectionType.calendar => Icons.calendar_month,
-    WebworkSectionType.password => Icons.lock_outline,
-    WebworkSectionType.container => Icons.folder_outlined,
-    WebworkSectionType.script => Icons.code,
-    WebworkSectionType.dataset => Icons.table_rows_outlined,
-    WebworkSectionType.unknown => Icons.extension_off_outlined,
+  static IconData _typeIcon(WebworkBodyKind type) => switch (type) {
+    WebworkBodyKind.richtext => Icons.article_outlined,
+    WebworkBodyKind.spreadsheet => Icons.grid_on,
+    WebworkBodyKind.list => Icons.checklist,
+    WebworkBodyKind.kanban => Icons.view_column_outlined,
+    WebworkBodyKind.calendar => Icons.calendar_month,
+    WebworkBodyKind.password => Icons.lock_outline,
+    WebworkBodyKind.container => Icons.folder_outlined,
+    WebworkBodyKind.script => Icons.code,
+    WebworkBodyKind.dataset => Icons.table_rows_outlined,
+    WebworkBodyKind.md => Icons.notes,
+    WebworkBodyKind.journal => Icons.menu_book_outlined,
+    WebworkBodyKind.mindmap => Icons.account_tree_outlined,
+    WebworkBodyKind.smartlist => Icons.filter_list,
+    WebworkBodyKind.contacts => Icons.contacts_outlined,
+    WebworkBodyKind.foreign => Icons.extension_off_outlined,
   };
 }

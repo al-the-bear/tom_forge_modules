@@ -14,7 +14,7 @@ const idCalendar = 'c0000000-0000-4000-8000-000000000001';
 const idAlpha = 'b0000000-0000-4000-8000-00000000000a';
 const idBeta = 'b0000000-0000-4000-8000-00000000000b';
 
-WebworkSection section(String id, String headline, WebworkSectionType type,
+WebworkSection section(String id, String headline, WebworkBodyKind type,
         [List<String> children = const []]) =>
     WebworkSection(
       id: id,
@@ -37,11 +37,11 @@ void main() {
   test('WONEPRPD5-1: a headline that names one section is the whole label',
       () {
     final targets = targetsOf([
-      section(idRoot, 'Handbook', WebworkSectionType.container,
+      section(idRoot, 'Handbook', WebworkBodyKind.container,
           [idCalendar, 'd1', 'd2']),
-      section(idCalendar, 'Calendar', WebworkSectionType.calendar),
-      section('d1', 'Team tasks', WebworkSectionType.todo),
-      section('d2', 'Release tasks', WebworkSectionType.todo),
+      section(idCalendar, 'Calendar', WebworkBodyKind.calendar),
+      section('d1', 'Team tasks', WebworkBodyKind.list),
+      section('d2', 'Release tasks', WebworkBodyKind.list),
     ]);
     expect(targets.map((t) => t.label), ['Team tasks', 'Release tasks']);
   });
@@ -49,14 +49,14 @@ void main() {
   test('WONEPRPD5-2: two sections with one headline are told apart by where '
       'they sit', () {
     final targets = targetsOf([
-      section(idRoot, 'Handbook', WebworkSectionType.container,
+      section(idRoot, 'Handbook', WebworkBodyKind.container,
           [idCalendar, idAlpha, idBeta, 'd3']),
-      section(idCalendar, 'Calendar', WebworkSectionType.calendar),
-      section(idAlpha, 'Alpha', WebworkSectionType.container, ['d1']),
-      section(idBeta, 'Beta', WebworkSectionType.container, ['d2']),
-      section('d1', 'Tasks', WebworkSectionType.todo),
-      section('d2', 'Tasks', WebworkSectionType.todo),
-      section('d3', 'Other', WebworkSectionType.todo),
+      section(idCalendar, 'Calendar', WebworkBodyKind.calendar),
+      section(idAlpha, 'Alpha', WebworkBodyKind.container, ['d1']),
+      section(idBeta, 'Beta', WebworkBodyKind.container, ['d2']),
+      section('d1', 'Tasks', WebworkBodyKind.list),
+      section('d2', 'Tasks', WebworkBodyKind.list),
+      section('d3', 'Other', WebworkBodyKind.list),
     ]);
     expect(targets.map((t) => t.label), [
       'Tasks — Handbook / Alpha',
@@ -70,16 +70,16 @@ void main() {
   test('WONEPRPD5-3: with the same parent too, the start of the id settles '
       'it', () {
     final targets = targetsOf([
-      section(idRoot, 'Handbook', WebworkSectionType.container, [
+      section(idRoot, 'Handbook', WebworkBodyKind.container, [
         idCalendar,
         'd1000000-0000-4000-8000-000000000001',
         'd2000000-0000-4000-8000-000000000002',
       ]),
-      section(idCalendar, 'Calendar', WebworkSectionType.calendar),
+      section(idCalendar, 'Calendar', WebworkBodyKind.calendar),
       section('d1000000-0000-4000-8000-000000000001', 'Tasks',
-          WebworkSectionType.todo),
+          WebworkBodyKind.list),
       section('d2000000-0000-4000-8000-000000000002', 'Tasks',
-          WebworkSectionType.todo),
+          WebworkBodyKind.list),
     ]);
     expect(targets.map((t) => t.label), [
       'Tasks — Handbook (d1000000)',

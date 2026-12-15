@@ -15,7 +15,7 @@ import '../shell/section_source_view.dart';
 /// The shell owns the section-frame chrome (headline, breadcrumb, view-mode
 /// toggle) and the §1.3 source view, which is the section's canonical fragment
 /// for every type alike; a registered [WebworkContentViewBuilder] supplies only
-/// the rendered *body* for the section's [WebworkSectionType].
+/// the rendered *body* for the section's [WebworkBodyKind].
 class WebworkContentViewContext {
   /// Where this rendering is rooted, which registry dispatches it, and how a
   /// `$ref` resolves — see [WebworkRenderScope].
@@ -81,7 +81,6 @@ class WebworkContentViewContext {
   /// its result pane is hand-editable and the *resolution* has to record that
   /// the user touched it.
   final VoidCallback? onChanged;
-
 
   /// Renders the section without any editing affordance.
   ///
@@ -205,7 +204,8 @@ class WebworkContentViewContext {
   ///
   /// The returned callback withdraws exactly this registration, so a body that
   /// is replaced cannot withdraw the commands of the body replacing it.
-  final VoidCallback Function(WebworkFrameCommandSource source)? onFrameCommands;
+  final VoidCallback Function(WebworkFrameCommandSource source)?
+  onFrameCommands;
 
   /// Reports where the user is inside this body, and the `webwork.*` actions
   /// the body performs itself, for the D12 §3.3 action table — or withdraws
@@ -283,7 +283,8 @@ Set<String> webworkEffectiveCategories(
   } on FormatException {
     return {
       for (final name in section.categories)
-        if (!name.startsWith('-')) name.startsWith('+') ? name.substring(1) : name,
+        if (!name.startsWith('-'))
+          name.startsWith('+') ? name.substring(1) : name,
     };
   }
 }
@@ -339,17 +340,15 @@ void _discardActionFocus(WebworkBodyFocus? focus) {}
 /// so the shell never hard-depends on `appflowy_editor` / `pluto_grid` /
 /// `table_calendar` — the seam that keeps `tom_webwork_ui` on
 /// `tom_webwork_core` alone.
-typedef WebworkContentViewBuilder = Widget Function(
-  BuildContext context,
-  WebworkContentViewContext data,
-);
+typedef WebworkContentViewBuilder =
+    Widget Function(BuildContext context, WebworkContentViewContext data);
 
 /// A registry of per-type body editors (spec_app_shell §1.2). Types without a
 /// registered builder fall back to a read-only YAML/plain view so the shell is
 /// always functional, even before a content package is wired in.
 class WebworkContentViewRegistry {
-  final Map<WebworkSectionType, WebworkContentViewBuilder> _builders = {};
-  final Set<WebworkSectionType> _placesEmbeds = {};
+  final Map<WebworkBodyKind, WebworkContentViewBuilder> _builders = {};
+  final Set<WebworkBodyKind> _placesEmbeds = {};
   WebworkContentViewBuilder? _fallback;
 
   /// Registers [builder] for [type], replacing any previous registration.
@@ -359,7 +358,7 @@ class WebworkContentViewRegistry {
   /// [WebworkSectionBody] draws no slot list below it. Every other body
   /// places only the references it marks in its content (D5 §1.1).
   void register(
-    WebworkSectionType type,
+    WebworkBodyKind type,
     WebworkContentViewBuilder builder, {
     bool placesEmbeds = false,
   }) {
@@ -372,13 +371,13 @@ class WebworkContentViewRegistry {
   }
 
   /// Whether the body registered for [type] draws its embedded child slots.
-  bool placesEmbeds(WebworkSectionType type) => _placesEmbeds.contains(type);
+  bool placesEmbeds(WebworkBodyKind type) => _placesEmbeds.contains(type);
 
   /// Overrides the built-in read-only fallback used for unregistered types.
   set fallback(WebworkContentViewBuilder builder) => _fallback = builder;
 
   @visibleForTesting
-  bool hasBuilderFor(WebworkSectionType type) => _builders.containsKey(type);
+  bool hasBuilderFor(WebworkBodyKind type) => _builders.containsKey(type);
 
   /// Builds the body for [data], using the registered builder for its type or
   /// the fallback.
@@ -389,17 +388,15 @@ class WebworkContentViewRegistry {
   /// editor — an opaque section is never edited.
   Widget build(BuildContext context, WebworkContentViewContext data) {
     if (data.section.isOpaque) return WebworkUnsupportedTypeBody(data: data);
-    final builder = _builders[data.section.type] ??
-        _fallback ??
-        _defaultFallback;
+    final builder =
+        _builders[data.section.type] ?? _fallback ?? _defaultFallback;
     return builder(context, data);
   }
 
   static Widget _defaultFallback(
     BuildContext context,
     WebworkContentViewContext data,
-  ) =>
-      WebworkFallbackSectionBody(data: data);
+  ) => WebworkFallbackSectionBody(data: data);
 }
 
 /// The body of an opaque section (D6 §1): the "unsupported type" placeholder.
@@ -418,44 +415,50 @@ class WebworkUnsupportedTypeBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final section = data.section;
-    return Container(
-      key: const Key('webwork-unsupported-type'),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.extension_off_outlined,
-            size: 18,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  webworkUnsupportedTypeLabel(section.typeName),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'This section was written by a version of Webwork that '
-                  'knows the type "${section.typeName}". It is kept exactly '
-                  'as it was read, and saved unchanged.',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
+    // It scrolls, as the fallback body does: the notice names the full MIME
+    // type, which wraps over several lines in a narrow tab at a large text
+    // scale.
+    return SingleChildScrollView(
+      child: Container(
+        key: const Key('webwork-unsupported-type'),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.extension_off_outlined,
+              size: 18,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    webworkUnsupportedTypeLabel(section.typeName),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'This section was written by a version of Webwork that '
+                    'knows the type "${section.typeName}". It is kept exactly '
+                    'as it was read, and saved unchanged.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -484,7 +487,7 @@ class WebworkFallbackSectionBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final section = data.section;
     final theme = Theme.of(context);
-    final isPassword = section.type == WebworkSectionType.password;
+    final isPassword = section.type == WebworkBodyKind.password;
     // Everything scrolls, including the notice — a pinned header above an
     // `Expanded` body is an irreducible ~70 px this body does not always have.
     // The D5 §5 merge view stacks three of these plus a decision bar in one
@@ -507,8 +510,9 @@ class WebworkFallbackSectionBody extends StatelessWidget {
             isPassword
                 ? 'This build cannot open encrypted documents.'
                 : 'No editor registered for "${section.type.name}" sections.',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(fontStyle: FontStyle.italic),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontStyle: FontStyle.italic,
+            ),
           ),
           const SizedBox(height: 12),
           if (isPassword)
@@ -525,8 +529,9 @@ class WebworkFallbackSectionBody extends StatelessWidget {
             SelectableText(
               webworkSectionSourceText(section),
               key: const Key('webwork-fallback-source'),
-              style:
-                  theme.textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontFamily: 'monospace',
+              ),
             ),
         ],
       ),

@@ -331,7 +331,7 @@ final class _SectionRow extends _SectionScopedRow {
   @override
   String get subtitle =>
       '${representative?.type.name ?? '?'} · '
-      '${_ConflictRow._when(representative?.modified)}';
+      '${_ConflictRow._when(representative?.updated)}';
 
   @override
   List<TomMergeSide> get sides => [
@@ -405,7 +405,7 @@ final class _RecordRow extends _SectionScopedRow {
   @override
   String get subtitle =>
       '${kept?.type.name ?? conflict.retained?.type.name ?? '?'}'
-      ' · ${_ConflictRow._when(kept?.modified)}'
+      ' · ${_ConflictRow._when(kept?.updated)}'
       ' · unresolved from an earlier session'
       '${conflict.retained == null ? ' · nothing to compare' : ''}';
 
@@ -538,7 +538,7 @@ class WebworkMergeSectionBody extends StatelessWidget {
     if (section == null) {
       return const Center(child: Text('(deleted on this side)'));
     }
-    if (section.type == WebworkSectionType.password) {
+    if (section.type == WebworkBodyKind.password) {
       return _PasswordMergeTable(section: section, counterpart: counterpart);
     }
 

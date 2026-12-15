@@ -31,16 +31,16 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idNote)),
         WebworkChild(ref: WebworkRef(sectionId: idOther)),
       ],
     ),
     WebworkSection(
-    id: idNote, headline: 'Notes', type: WebworkSectionType.text),
+    id: idNote, headline: 'Notes', type: WebworkBodyKind.richtext),
     WebworkSection(
-    id: idOther, headline: 'Other', type: WebworkSectionType.text),
+    id: idOther, headline: 'Other', type: WebworkBodyKind.richtext),
   ]);
   d.markClean();
   return d;

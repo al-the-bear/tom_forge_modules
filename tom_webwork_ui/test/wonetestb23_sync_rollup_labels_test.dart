@@ -74,11 +74,11 @@ WebworkOpenDocument _opened(String locator) => WebworkOpenDocument(
       head: 'h0',
       document: WebworkDocument.of(rootId: idRoot, sections: [
         WebworkSection(
-            id: idRoot, headline: 'Root', type: WebworkSectionType.container),
+            id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
         WebworkSection(
           id: idIntro,
           headline: 'Intro',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           content: {'text': 'live'},
         ),
       ]),

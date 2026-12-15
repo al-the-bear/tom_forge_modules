@@ -64,7 +64,7 @@ class WebworkSheetCodec {
   }
 
   Sheet sheetFromSection(WebworkSection section) {
-    if (section.type != WebworkSectionType.spreadsheet) {
+    if (section.type != WebworkBodyKind.spreadsheet) {
       throw StateError(
         'Section ${section.id} is ${section.type.name}, not spreadsheet',
       );
@@ -94,7 +94,7 @@ class WebworkSheetCodec {
     Sheet sheet, {
     String label = 'Edit sheet',
   }) {
-    if (section.type != WebworkSectionType.spreadsheet) {
+    if (section.type != WebworkBodyKind.spreadsheet) {
       throw StateError(
         'Section ${section.id} is ${section.type.name}, not spreadsheet',
       );

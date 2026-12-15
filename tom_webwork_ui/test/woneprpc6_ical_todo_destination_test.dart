@@ -91,7 +91,7 @@ WebworkDocument doc({bool todoSection = false}) {
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         const WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
         if (todoSection) const WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
@@ -100,14 +100,14 @@ WebworkDocument doc({bool todoSection = false}) {
     WebworkSection(
       id: _idCalendar,
       headline: 'Team calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
     ),
   ]);
   if (todoSection) {
     d.attachSection(WebworkSection(
       id: _idTodos,
       headline: 'Team tasks',
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
     ));
   }
   return d;
@@ -248,7 +248,7 @@ void main() {
     final created = documentOf(state)
         .sections
         .values
-        .where((s) => s.type == WebworkSectionType.todo)
+        .where((s) => s.type == WebworkBodyKind.list)
         .toList();
     expect(created, hasLength(1));
     expect(created.single.headline, 'Imported tasks');
@@ -276,7 +276,7 @@ void main() {
 
     expect(
       documentOf(state).sections.values.where(
-          (s) => s.type == WebworkSectionType.todo),
+          (s) => s.type == WebworkBodyKind.list),
       isEmpty,
       reason: 'the creation is a step of the import\'s group, so reversing the '
           'import reverses it',

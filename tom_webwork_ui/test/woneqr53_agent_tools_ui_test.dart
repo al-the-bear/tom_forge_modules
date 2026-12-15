@@ -80,7 +80,7 @@ class _WritingHost implements WebworkScriptHost {
   Future<WebworkScriptResult> run(WebworkScriptRun run) async {
     run.document.createSection(
       id: idMade,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       headline: 'Made by the script',
       parentId: idRoot,
     );
@@ -112,7 +112,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idText)),
         WebworkChild(ref: WebworkRef(sectionId: idScript)),
@@ -121,13 +121,13 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idText,
       headline: 'Chapter 1',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': webworkDocFormat, 'blocks': <Object?>[]},
     ),
     WebworkSection(
       id: idScript,
       headline: 'Make a section',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: const {'language': 'dart', 'source': 'void main() {}'},
     ),
   ],
@@ -140,7 +140,7 @@ WebworkDocument _offDoc() => WebworkDocument.of(
     WebworkSection(
       id: idRootOff,
       headline: 'Private diary',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ],
   preferences: WebworkPreferences.fromMap(const {

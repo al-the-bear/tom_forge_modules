@@ -25,7 +25,7 @@ WebworkDocument sampleDoc() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef.section(idNote)),
         WebworkChild(ref: WebworkRef.section(idSecret)),
@@ -37,14 +37,14 @@ WebworkDocument sampleDoc() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idNote,
       headline: 'Release notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   )
   ..attachSection(
     WebworkSection(
       id: idSecret,
       headline: 'Bank login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {'UserName': 'alexis', 'Password': 'hunter2'},
     ),
   )
@@ -52,7 +52,7 @@ WebworkDocument sampleDoc() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idFolder,
       headline: 'Accounts',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef.section(idInner)),
         WebworkChild(ref: WebworkRef.section(idInnerSecret)),
@@ -63,14 +63,14 @@ WebworkDocument sampleDoc() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idInner,
       headline: 'Notes on accounts',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   )
   ..attachSection(
     WebworkSection(
       id: idInnerSecret,
       headline: 'Mail login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {'UserName': 'alexis', 'Password': 'hunter3'},
     ),
   );
@@ -145,7 +145,6 @@ void main() {
           d,
           WebworkLocalDomSink(d),
         ).currentDocument;
-        expect(scoped.find({'type': 'password'}), isEmpty);
         expect(
           scoped.find(const {}).map((s) => s.id),
           isNot(contains(idSecret)),

@@ -29,8 +29,7 @@ W1 depends on none of the others.
 
 **Merging is one contract, not one per format.** `webworkMergeDocuments` (D1 §8.3) is
 the only document merge: both serializations read into the shared model,
-classify per section UUID against the common ancestor, and write the result
-back. The kdbx-native `KdbxFile.merge` is deliberately unused — it is two-way
+merge per item id against the common ancestor, and write the result back. The kdbx-native `KdbxFile.merge` is deliberately unused — it is two-way
 (so a deletion can outrank an edit, which §8.3 rule 3 forbids), it settles
 genuine disagreements silently (no conflict record, no merge view), and it
 reconciles *entries*, so document-scoped meta custom-data does not merge at all.
@@ -38,32 +37,43 @@ reconciles *entries*, so document-scoped meta custom-data does not merge at all.
 each mode contributes is *retention* of the losing version: `.history/` in mode
 a, entry history (or the recycle bin, for a deletion) in mode b.
 
-**The merge itself is `tom_core_sync`'s.** `webworkMergeDocuments` hands the
-three section maps to `tomMergeKeyed` through `WebworkSectionRecordCodec` — a
-section's UUID, its `modified` stamp and its canonical fragment — and settles
-only what is document-scoped itself: preferences and carried records taken
-whole from the winning manifest, assets as the union. The D11 §7.2 annotation
-merge is the same function with two options set (an edit against a deletion is
-reported; a tie goes to the later canonical text). Conflicts are
-`TomMergeConflict<WebworkSection>`, §8.4 records `TomConflictRecord<WebworkSection>`,
+**The unit is the item, the grain the field** (D1 §8.3, format 2.0). Every
+section and every light item inline in one is keyed by its id over the union
+of the three sides. A holder is compared with each inline item replaced by the
+stub `{id}`, so an edit to a light item is not an edit to its list and
+reordering a list is not an edit to its items. Two edited versions of one item
+are compared per top-level record key and, inside `planning`,
+`dependencies`, `links`, `people`, `mail` and `workflow`, per key of the group;
+`body`, `children`, `memberships` and `presentation` are taken whole. A field
+one side changed is taken from it; `updated` is the newer side's. A field both
+sides changed differently is a conflict: the side with the newer `updated`
+wins it (ours on a tie) and the other side's whole version is the loser,
+retained — for a light item, on its holder. Derived values (`blocking`,
+`parent`, computed item types) are never in the records and never merged.
+Preferences and carried records are taken whole from the winning manifest,
+assets are the union. Conflicts are
+`TomMergeConflict<WebworkSection>` (`webworkSectionConflict` builds one for a
+triple any caller holds, through `WebworkSectionRecordCodec`), §8.4 records
+`TomConflictRecord<WebworkSection>`,
 and both stores keep history through `tom_core_sync`'s history port — the
 bundle through `TomMediumHistoryStore`, the KDBX container through
 `tom_kdbx_store`'s `TomKdbxHistoryStore`, both at `tomHistoryDepth`.
 
-**Only two divergent edits surface.** Of the six per-UUID classes (D28 §5),
+**Only two divergent edits surface.** Of the six per-id classes (D28 §5),
 five settle silently: unchanged, taken from one side, the same change on both,
-and **a deletion on one side against an edit on the other**
-(`keepModifiedOverDelete`) — the edit stands, and since a deletion has no state
+and **a deletion on one side against an edit on the other** — the edit stands
+(a light item kept so goes back at the end of its holder), and since a
+deletion has no state
 to retain there is no loser for `.history/`, no §8.4 record and nothing a
 three-way view could compare, so the merge returns no conflict and the sync
 engine never moves the document to `conflicted`. A conflict, a §8.4 record and
-the D5 §5 view are for two edits that disagree, settled to the newer `modified`
-(ours on a tie) with the loser retained. `webworkSectionConflict` still
+the D5 §5 view are for two edits that disagree in one field, settled to the
+newer `updated` (ours on a tie) with the loser retained. `webworkSectionConflict` still
 accepts a missing side, for a caller outside the merge that holds such a triple.
 
 Only copies of one document merge (§8.3 rule 4): inputs whose root sections
 differ, or whose `formatVersion`s have different majors, are refused with
-`TomMergeRefusedException` before any section is compared. The store's
+`TomMergeRefusedException` before any item is compared. The store's
 save-time re-merge and the sync unit's pull pass the refusal on — a save fails
 with it, a sync cycle reports it as its error — and the working copy is left
 as it was.
@@ -273,7 +283,7 @@ section:
   `updateTemplate` / `setChildren` — the section keeps its identity, and a
   field that already agrees writes nothing — a chosen deletion through
   `deleteSection`, and the §8.4 record's retirement last, in the same group.
-  The written version takes the resolution's moment as its `modified`: a
+  The written version takes the resolution's moment as its `updated`: a
   resolution is an edit. `webworkSectionConflict` makes a conflict from
   any `(base, ours, theirs)` a caller holds, choosing the winner as the merge
   does (seam S13).
@@ -337,7 +347,8 @@ so a month grid wants it ~35 times in a frame. What the two share is
 `webworkSectionIndexTarget`, which answers *which* events matter and *where to
 look*: ask D2 §8.2's partition rather than testing `sectionId == null` (a
 `conflictsChanged` event is document-scoped **and** names a section), skip
-`childrenChanged` (items and appointments live in `content`), and let the
+`childrenChanged` except on a list (a list's items are its inline children;
+appointments live in the body), and let the
 document rather than the mutation say what the section now holds.
 
 **The change kinds.** `WebworkDocument.changes` emits one of these, and
@@ -359,9 +370,10 @@ The table is checked against events the mutation API emits
 (`test/woneprpc92_change_vocabulary_test.dart`), so a kind added without a row
 fails there.
 
-It **computes no inverse of its own**. A section write goes through the type's
-codec into `webworkWriteContent`, which routes to the owning document's §2.3
-`updateContent` — so the inverse, the `modified` bump, the dirty flag, the §8.2
+It **computes no inverse of its own**. A list item write goes through
+`WebworkTodoCodec.storeListInSection`, which writes the list's inline children
+through `webworkWriteChildren` into the owning document's §2.3 `setChildren` — so the inverse (a
+`WebworkChildrenEdit`), the `updated` bump, the dirty flag, the §8.2
 event and the recorder entry are all the API's, produced once where the write
 happens. The index passes that inverse on, and passes on **null** the same way:
 `apply` returns `WebworkTodoEdit?`, because "nothing changed" is an answer the
@@ -467,13 +479,14 @@ comment writes; a thread past one page is not tagged.
 ## Which section types have an anchorable unit (D2 §4.1)
 
 `webworkSectionHasBlock` is the predicate an editor asks before reporting a
-block selection, and it is **exhaustive over `WebworkSectionType`**, so a new
-type has to be decided rather than defaulted. Five types have a unit — a
-`text` block, a `spreadsheet` cell, a `todo` item, a `calendar` appointment of
-the section's own, a `dataset` record. Four have none, each for a reason
-stated on the predicate: `kanban` (a card is another section's todo, anchored
-there by D8 §5.4), `script` (one block scalar), `container` (its units are
-sections) and `password` (D10 §7). `webworkSectionPlainText(blockId:)`
+block selection, and it is **exhaustive over `WebworkBodyKind`**, so a new
+type has to be decided rather than defaulted. Five kinds have a unit — a
+`richtext` block, a `spreadsheet` cell, a `list` item (an inline light item),
+a `calendar` appointment of the section's own, a `dataset` record. The others
+have none: `kanban` (a card is another section's item, anchored there by
+D8 §5.4), `script` (one block scalar), `container` (its units are sections),
+`password` (D10 §7), the format-2.0 bodies `md`, `journal`, `mindmap`,
+`smartlist` and `contacts` until their editors define one, and `foreign`. `webworkSectionPlainText(blockId:)`
 resolves through the same lookups, so the two cannot disagree. A `dataset`
 record is a unit by **membership** — one whose cells are all empty still
 anchors. It is also the D2 §4.2 orphan check: the annotation panel asks it,
@@ -530,7 +543,7 @@ section's D1 §8.4 conflict record: `recordConflict` and `resolveConflict` are
 §2.3 writes like any other, so resolving a conflict is undone together with the
 section write it confirmed. A write that changes nothing returns `null`: it emits no event
 and records no history, since an undo entry that undoes nothing costs a keypress
-to discover, and §8.3 reconciles on `modified`, so a stamp bumped by a no-op is
+to discover, and §8.3 reconciles on `updated`, so a stamp bumped by a no-op is
 a merge outcome changed by a no-op.
 
 `WebworkUndoStack` (D2 §7) is a thin adapter over `tom_forge_core`'s
@@ -608,7 +621,7 @@ names, and for any reference — a call or a tear-off — to one of the
 non-recording writes outside its allowed files; it also requires
 `WebworkOpenDocument.document` to stay final. One test file is allowed the
 restore path: core's `test/support/section_fixtures.dart`, which restates a
-section with a pinned `modified` stamp, because a merge fixture describes a
+section with a pinned `updated` stamp, because a merge fixture describes a
 document as another device stored it and no mutation lets a caller choose the
 stamp. A pubspec or package-graph check cannot express "these identifiers, from
 these files only".
@@ -969,21 +982,28 @@ a `WebworkFormatException`, so every caller that reports a broken container
 reports it; its own type lets a host that claimed the file by name and bytes
 (Forge's `openUri`) decline it rather than report a failed open.
 
-## A script's source is a block scalar (D1 §3.4 rule 4, D33 §2)
+## Block scalars (D1 §3.4 rule 4, D33 §2)
 
 `WebworkSectionCodec.encode` writes every string by D1 §3.4 rule 4 — plain or
-double-quoted — except the one designated block-scalar key of format 1.0,
-`content.source` of a `script` section, which is a YAML literal block scalar
-(`tomEmitYamlDocument(blockScalarPath: WebworkSectionCodec.scriptSourcePath)`,
-`tomEmitLiteralBlock`):
+double-quoted — except the designated block-scalar keys of format 2.0, which
+are YAML literal block scalars (`WebworkSectionCodec.emit`, over
+`tomEmitYamlDocument(blockScalar: …)`):
 
-- `|` when the source ends with a newline, `|-` when it does not; never `|+`.
-- Every content line, an empty one included, sits two spaces deeper than the
-  `source:` key (column 4 under `content:`).
+- `description` and `notes` of the record, and of every light item inline in
+  its `children`, when the value holds a line break;
+- a text body (`body_type: text/markdown`, …), when it holds a line break;
+- the `script` body's `source` (`WebworkSectionCodec.scriptSourcePath`,
+  `body.source`) whenever it is not empty.
+
+Each is written the same way:
+
+- `|` when the value ends with a newline, `|-` when it does not; never `|+`.
+- Every content line, an empty one included, sits two spaces deeper than its
+  key.
 - An explicit indentation indicator when the first line is empty or begins
   with a space — `|2` / `|2-`, because YAML counts the indicator from the
   indentation of the mapping that holds the key, not from column 0.
-- `source: ""` for an empty or whitespace-only source.
+- `source: ""` for an empty or whitespace-only script source.
 
 Because the fragment is the same bytes in both modes, a script fragment is
 byte-identical in a bundle file and in a KDBX `webwork.content` field.
@@ -1032,39 +1052,41 @@ nothing, and a document read from one has an empty list.
 **A structural problem is a `WebworkFormatException` that says where.** A
 bundle with no manifest, a manifest that names no root, a section file whose
 `id` is not the one the manifest maps it to, a fragment that is not YAML or
-lacks `id` / `type` / `created` / `modified`, a bad `$ref`, a KDBX container
+lacks `id` / `created` / `updated`, a key the record does not define, a light
+item that carries a body, an id two items of the document share, a bad `$ref`, a KDBX container
 with no `webwork.rootEntry` or no `webwork.formatVersion`, and a section entry
 with no `webwork.content` are
 all refused on load with a `WebworkFormatException` whose `location` is the
 container's locator and whose `sectionId` names the section, where one applies
-(D2 §8.3). A KDBX entry with no `webwork.type` is not a section entry at all —
-the type is what makes it one — so it is skipped and kept, not refused.
+(D2 §8.3). A KDBX entry is a part when its `webwork.type` is `item` or
+`password`; an entry with no `webwork.type` is not a part at all, so it is
+skipped and kept, not refused. A container written in format 1 is refused
+(below): there is no migration to 2.0.
 
-**A type this build does not know is an opaque section, not an error** (D6 §1,
-D1 §2.2). A fragment whose `type:` is none of the nine loads as
-`WebworkSectionType.unknown`: `typeName` is the name it was read with,
+**A body type this build does not know is an opaque section, not an error**
+(D6 §1, D1 §2.2). A fragment whose `body_type:` is no MIME type Webwork has a
+kind for loads as `WebworkBodyKind.foreign`: `typeName` is the type it was
+read with,
 `opaqueFragment` the text it was read from, and the codec writes that text
 back **byte for byte** — so a section a later build wrote survives a load and a
 save, in a bundle and in a KDBX container, and across a §9 conversion. Only
 `id` is required of it; `headline`, `categories` and the stamps are read where
 they have the §3.1 shape, and `children` are not read at all. In a KDBX
-container the discriminator is the fragment: an entry of an unknown
-`webwork.type` whose `webwork.content` is a mapping with that `type` and the
-entry's own UUID as `id` is an opaque section; anything else under an unknown
-type (a later wave's reserved entry) stays a non-section, skipped and kept.
-`unknown` is an enum member, not a separate model, so every table keyed on the
+container an entry of an unknown `webwork.type` (a later wave's reserved
+entry) stays a non-part, skipped and kept.
+`foreign` is an enum member, not a separate model, so every table keyed on the
 type — projections, extractors, extraction targets, generated-text appliers,
 script views, the registry — answers for it at compile time, and the document
 carries an opaque section through merge, clone and save like any other. It is
 **never authored or edited**: `tryParse` never returns it,
-`WebworkSectionType.authorable` (what a picker or an agent offers) leaves it
+`WebworkBodyKind.authorable` (what a picker or an agent offers) leaves it
 out, `createSection` refuses it, and every field write and slot write the
 mutation API makes refuses it with a `StateError` and leaves the document as
 it was. It can be shown, moved (its slots belong to other sections), deleted
 and saved. It prints as `[unsupported section type "<name>"]`, contributes its
 headline and nothing else to search, and the published section schema
-(`.tom/json-schema/webwork-section.schema.json` of this repository) accepts any non-empty `type`,
-constraining the nine it knows.
+(`.tom/json-schema/webwork-section.schema.json` of this repository) accepts any
+`body_type`, constraining the bodies of the types it knows.
 
 **The root is a section.** A bundle manifest whose `root` is not a key of
 `sections`, or a KDBX container whose `webwork.rootEntry` names no root-group
@@ -1082,20 +1104,24 @@ touched. `WebworkRef.parse` splits at the **last** `#`, and rejects a missing
 `#` or an empty UUID with a `FormatException`; inside a fragment that rejection
 is a `WebworkFormatException` whose `sectionId` names the section (§4.1).
 
-**The fragment is emitted from a declared table.** `WebworkSectionCodec.fields` is
-the §3.1 field-order table (seam S1): one `WebworkFragmentField` per common
-field, `id` to `source`, a null value omitting the key;
-a private table of the same shape does it for a children entry (`$ref`,
-`embedded`, `alias`). The manifest's `sections:` map is sorted by id. Rule-4
+**The fragment is emitted from a declared table.** `WebworkSectionCodec
+.fieldOrder` is the §3.1 key order (seam S1): `TomItem.recordFields` — `id`,
+`item_types`, `headline`, …, the groups `planning`, `dependencies`, `links`,
+`people`, `mail` and `workflow` in their places, `body_type`, `body`,
+`children` — then `issue`; an absent or empty value omits the key, and inside
+a group the keys keep the order the group declares.
+`WebworkSectionCodec.childFieldOrder` does it for a reference slot (`$ref`,
+`embedded`, `alias`); a light item inline in `children` is a record of its
+own, in the same order. The manifest's `sections:` map is sorted by id. Rule-4
 quoting escapes `\\`, `\"`, `\n`, `\t` and `\r` by name and every other
 non-printable code point (C0 and C1 controls, DEL, U+2028, U+2029, U+FEFF, a
 lone surrogate) as `\uXXXX`, so any string round-trips in any field.
 
-**Field 11 is the external anchor** (`WebworkSection.source`, arc seam S18):
+**`source` is the external anchor** (`WebworkSection.source`, arc seam S18):
 one string in an open `<scheme>:<rest>` namespace — `mail:acct/INBOX/42#2`,
 `msg:…`, `web:https://…`, `ical:<UID>`, or a scheme no build knows yet — saying
-which external object a section was ingested from. It is emitted last, after
-`template`, and round-tripped verbatim in both containers (the KDBX
+which external object a section was ingested from. It is emitted in the record
+order, after `links` and before `notes`, and round-tripped verbatim in both containers (the KDBX
 `webwork.content` is the same fragment). It is validated only as a scheme (a
 letter, then letters, digits, `+`, `-`, `.`), a colon and at least one
 character (`webworkIsSectionSource`): the model and the D2 call refuse anything
@@ -1163,8 +1189,9 @@ only if `settle` answers, and is withdrawn otherwise — dirty state included,
 when nothing else wrote meanwhile.
 
 **An older major is migrated on load** (§10). Both stores take a
-`WebworkFormatMigrations` registry (`WebworkFormatMigrations.none` by default
-— 1.0 is the first major) of `WebworkFormatMigration`s, one per major step,
+`WebworkFormatMigrations` registry (`WebworkFormatMigrations.none` by default:
+format 2.0 is current and format 1 has no step to it, so a format-1 container
+is refused) of `WebworkFormatMigration`s, one per major step,
 each rewriting a decoded fragment mapping. A load of an older major applies the
 chain to every fragment it reads, returns the document in the current format
 with `WebworkDocument.migratedFrom` set, and writes nothing; a missing step
@@ -2115,7 +2142,7 @@ Future<void> main() async {
     ..createSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: const ['project-alpha'],
     );
 

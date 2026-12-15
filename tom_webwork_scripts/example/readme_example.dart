@@ -62,12 +62,12 @@ WebworkDocument openTheDocument() {
   return WebworkDocument(rootId: rootId)
     ..createSection(
       id: rootId,
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       headline: 'Handbook',
     )
     ..createSection(
       id: childId,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       headline: 'Chapter 1',
       parentId: rootId,
     );

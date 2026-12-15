@@ -32,7 +32,7 @@ final t0 = DateTime.utc(2026, 8, 2, 9);
 WebworkDocument doc() {
   final d = WebworkDocument.of(rootId: idRoot, sections: [
     WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkSectionType.container),
+    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
   ]);
   return d;
 }
@@ -73,7 +73,7 @@ TomSyncStatus status(
 
 TomMergeConflict<WebworkSection> conflict(String sectionId) {
   final section = WebworkSection(
-      id: sectionId, headline: 'S', type: WebworkSectionType.text);
+      id: sectionId, headline: 'S', type: WebworkBodyKind.richtext);
   return TomMergeConflict<WebworkSection>(
     key: sectionId,
     base: null,

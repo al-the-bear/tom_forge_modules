@@ -24,7 +24,7 @@ WebworkDocument doc() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idA)),
         WebworkChild(ref: WebworkRef(sectionId: idB)),
@@ -32,10 +32,10 @@ WebworkDocument doc() => WebworkDocument(rootId: idRoot)
     ),
   )
   ..attachSection(
-    WebworkSection(id: idA, headline: 'A', type: WebworkSectionType.text),
+    WebworkSection(id: idA, headline: 'A', type: WebworkBodyKind.richtext),
   )
   ..attachSection(
-    WebworkSection(id: idB, headline: 'B', type: WebworkSectionType.text),
+    WebworkSection(id: idB, headline: 'B', type: WebworkBodyKind.richtext),
   );
 
 /// What a merge does to a section it has decided is gone: takes it out with

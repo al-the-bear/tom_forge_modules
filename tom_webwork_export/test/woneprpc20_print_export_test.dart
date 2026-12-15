@@ -29,7 +29,7 @@ const idEmbedded = 'c2000000-0000-4a5b-8c6d-000000000006';
 WebworkSection text(String id, String headline, String body) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   content: {
     'format': webworkDocFormat,
     'blocks': [
@@ -76,7 +76,7 @@ WebworkDocument nestedDocument() => documentWith([
   WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: const [
       WebworkChild(ref: WebworkRef(sectionId: idChildA)),
       WebworkChild(ref: WebworkRef(sectionId: idChildB)),
@@ -85,7 +85,7 @@ WebworkDocument nestedDocument() => documentWith([
   WebworkSection(
     id: idChildA,
     headline: 'Chapter one',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: const [WebworkChild(ref: WebworkRef(sectionId: idGrandchild))],
   ),
   text(idChildB, 'Chapter two', 'The second chapter.'),
@@ -209,13 +209,13 @@ void main() {
       WebworkSection(
         id: idRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef(sectionId: idPassword))],
       ),
       WebworkSection(
         id: idPassword,
         headline: 'Mail account',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: {
           'username': 'alexis',
           'password': TomProtectedValue.of('hunter2'),
@@ -317,7 +317,7 @@ void main() {
           WebworkSection(
             id: idRoot,
             headline: 'Handbook',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: const [
               WebworkChild(
                 ref: WebworkRef(sectionId: idEmbedded),

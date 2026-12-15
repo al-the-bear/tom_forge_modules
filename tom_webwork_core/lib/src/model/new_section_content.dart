@@ -15,20 +15,25 @@ import 'package:tom_board/tom_board.dart';
 
 /// The content [createSection] gives a section of [type] when none is stated,
 /// or null for an empty body.
-Map<String, Object?>? webworkNewSectionContent(WebworkSectionType type) =>
+Map<String, Object?>? webworkNewSectionContent(WebworkBodyKind type) =>
     switch (type) {
-      WebworkSectionType.kanban => const WebworkBoardCodec().contentFromBoard(
+      WebworkBodyKind.kanban => const WebworkBoardCodec().contentFromBoard(
         webworkDefaultBoard(),
       ),
-      WebworkSectionType.container ||
-      WebworkSectionType.text ||
-      WebworkSectionType.spreadsheet ||
-      WebworkSectionType.todo ||
-      WebworkSectionType.calendar ||
-      WebworkSectionType.password ||
-      WebworkSectionType.dataset ||
-      WebworkSectionType.script ||
-      WebworkSectionType.unknown => null,
+      WebworkBodyKind.container ||
+      WebworkBodyKind.richtext ||
+      WebworkBodyKind.spreadsheet ||
+      WebworkBodyKind.list ||
+      WebworkBodyKind.calendar ||
+      WebworkBodyKind.password ||
+      WebworkBodyKind.dataset ||
+      WebworkBodyKind.script ||
+      WebworkBodyKind.md ||
+      WebworkBodyKind.journal ||
+      WebworkBodyKind.mindmap ||
+      WebworkBodyKind.smartlist ||
+      WebworkBodyKind.contacts ||
+      WebworkBodyKind.foreign => null,
     };
 
 /// A new board's columns (D8 §6): *To do*, *In progress* and *Done*, one

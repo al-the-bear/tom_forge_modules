@@ -21,7 +21,7 @@ Future<void> main() async {
     ..createSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: const ['project-alpha'],
     );
 

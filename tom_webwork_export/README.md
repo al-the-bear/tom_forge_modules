@@ -58,7 +58,7 @@ That negative claim is enforced rather than documented:
 `test/woneprpb7_serialize_visitor_test.dart` asserts line-for-line equality
 against each type's own projection, substitutes a sentinel projection to prove
 there is no second path, and guards the visitor's **source text** against any
-mention of `WebworkSectionType` — so a `switch (section.type)` fails the suite.
+mention of `WebworkBodyKind` — so a `switch (section.type)` fails the suite.
 
 **The IR carries inline runs, not just block structure.** §7 says "text → rich
 text verbatim"; it was verbatim in structure only, because the projection
@@ -369,7 +369,7 @@ void main() {
       WebworkSection(
         id: idRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'format': webworkDocFormat,
           'blocks': [

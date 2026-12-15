@@ -75,17 +75,17 @@ WebworkSection todoSection({WebworkTodoList? list}) {
   final section = WebworkSection(
     id: idTasks,
     headline: 'Open Tasks',
-    type: WebworkSectionType.todo,
+    type: WebworkBodyKind.list,
     created: t0,
-    modified: t0,
+    updated: t0,
   );
   codec.storeListInSection(section, list ?? sampleList());
-  // The store is a §2.3 mutation, so it stamps `modified` with now — right for
+  // The store is a §2.3 mutation, so it stamps `updated` with now — right for
   // an edit, wrong here. This fixture describes a todo section *as it sits on
   // disk*, and WONEPRP2-10 compares a KDBX body against a bundle body built
   // from a second call: two wall-clock stamps milliseconds apart would make the
   // fragments differ on the one field the test is not about.
-  return sectionWith(section, modified: t0);
+  return sectionWith(section, updated: t0);
 }
 
 WebworkDocument sampleDoc() {
@@ -93,9 +93,9 @@ WebworkDocument sampleDoc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Plan',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
-    modified: t0,
+    updated: t0,
     children: [WebworkChild(ref: WebworkRef(sectionId: idTasks))],
   ));
   doc.attachSection(todoSection());
@@ -112,14 +112,15 @@ void main() async {
       final keys = _itemKeyOrder(fragment).first;
       expect(keys, [
         'id',
-        'title',
+        'item_types',
+        'headline',
         'description',
-        'status',
-        'priority',
-        'due',
-        'estimate',
         'tags',
-        'dependencies',
+        'planning.status',
+        'planning.priority',
+        'planning.due',
+        'planning.estimate',
+        'dependencies.dependencies',
       ]);
     });
 
@@ -143,7 +144,12 @@ void main() async {
         ]),
       );
       final fragment = const WebworkSectionCodec().encode(section);
-      expect(_itemKeyOrder(fragment).single, ['id', 'title', 'status']);
+      expect(_itemKeyOrder(fragment).single, [
+        'id',
+        'item_types',
+        'headline',
+        'planning.status',
+      ]);
       expect(fragment, isNot(contains('[]')));
       expect(fragment, isNot(contains('priority')));
       expect(fragment, isNot(contains('due')));
@@ -189,7 +195,7 @@ void main() async {
           .firstWhere((f) => f.path.contains('open-tasks--'));
       final onDisk = file.readAsStringSync();
       expect(_itemKeyOrder(onDisk).first.first, 'id');
-      expect(_itemKeyOrder(onDisk).first[1], 'title');
+      expect(_itemKeyOrder(onDisk).first[2], 'headline');
 
       final reloaded = await bundleStore.load(TomDirectoryBundleMedium(dir));
       expect(const WebworkSectionCodec().encode(reloaded.sections[idTasks]!), onDisk);
@@ -243,7 +249,7 @@ void main() async {
       final loaded = kdbx.read(await kdbx.load(bytes, creds));
 
       final section = loaded.sections[idTasks]!;
-      expect(section.type, WebworkSectionType.todo);
+      expect(section.type, WebworkBodyKind.list);
       final items = codec.listFromSection(section).items;
       expect(items, sampleList().items);
       expect(items.first.estimate, 'P1D');
@@ -275,11 +281,9 @@ void main() async {
         'WONEPRP2-11: a record with `text` and no `title` is REJECTED by the '
         'real codec [0727]', () {
       expect(
-        () => codec.listFromContent({
-          'items': [
+        () => codec.listFromChildren(webworkInlineItems([
             {'id': idItemA, 'text': 'Legacy summary', 'status': 'not-started'},
-          ],
-        }),
+          ])),
         throwsFormatException,
       );
     });
@@ -288,27 +292,23 @@ void main() async {
         'WONEPRP2-12: `text` alongside a valid `title` is rejected too — no '
         'silent carry-through of an unknown field [0727]', () {
       expect(
-        () => codec.listFromContent({
-          'items': [
+        () => codec.listFromChildren(webworkInlineItems([
             {
               'id': idItemA,
               'title': 'Real summary',
               'text': 'Legacy summary',
               'status': 'not-started',
             },
-          ],
-        }),
+          ])),
         throwsFormatException,
       );
     });
 
     test('WONEPRP2-13: the enums are the single normative decode gate [0727]',
         () {
-      Object? decodeStatus(String status) => codec.listFromContent({
-            'items': [
+      Object? decodeStatus(String status) => codec.listFromChildren(webworkInlineItems([
               {'id': idItemA, 'title': 'x', 'status': status},
-            ],
-          });
+            ]));
       for (final status in const [
         'not-started',
         'in-progress',
@@ -326,16 +326,14 @@ void main() async {
         'WONEPRP2-14: a `due` carrying a time-of-day is REJECTED at the wire '
         'boundary, not truncated [0727]', () {
       expect(
-        () => codec.listFromContent({
-          'items': [
+        () => codec.listFromChildren(webworkInlineItems([
             {
               'id': idItemA,
               'title': 'x',
               'status': 'not-started',
               'due': '2026-08-01T10:30:00Z',
             },
-          ],
-        }),
+          ])),
         throwsFormatException,
       );
     });
@@ -344,17 +342,14 @@ void main() async {
         () {
       for (final estimate in const ['P1D', 'PT2H30M', 'P2W', 'P1DT6H', 'PT45M']) {
         expect(
-          codec
-              .listFromContent({
-                'items': [
+          codec.listFromChildren(webworkInlineItems([
                   {
                     'id': idItemA,
                     'title': 'x',
                     'status': 'not-started',
                     'estimate': estimate,
                   },
-                ],
-              })
+                ]))
               .items
               .single
               .estimate,
@@ -363,16 +358,14 @@ void main() async {
       }
       for (final bad in const ['2h', 'P', '', 'PT', 'tomorrow']) {
         expect(
-          () => codec.listFromContent({
-            'items': [
+          () => codec.listFromChildren(webworkInlineItems([
               {
                 'id': idItemA,
                 'title': 'x',
                 'status': 'not-started',
                 'estimate': bad,
               },
-            ],
-          }),
+            ])),
           throwsFormatException,
           reason: 'estimate "$bad" must be rejected',
         );
@@ -387,9 +380,9 @@ void main() async {
       final other = WebworkSection(
         id: idOther,
         headline: 'More Tasks',
-        type: WebworkSectionType.todo,
+        type: WebworkBodyKind.list,
         created: t0,
-        modified: t0,
+        updated: t0,
       );
       codec.storeListInSection(
         other,
@@ -466,7 +459,7 @@ void main() async {
     test(
         'WONEPRP2-20: the search extractor indexes item titles under the new '
         'name [0727]', () {
-      final text = webworkDefaultSectionTextExtractors()[WebworkSectionType.todo]!(
+      final text = webworkDefaultSectionTextExtractors()[WebworkBodyKind.list]!(
         todoSection(),
       );
       expect(text, contains('Ship the C3 body codec'));
@@ -475,16 +468,23 @@ void main() async {
   });
 }
 
-/// The emitted key order of each `items:` entry, read back out of the YAML
-/// text — the only way to assert *emission* order, since a parsed map would
-/// answer for the parser instead of the emitter.
+/// The emitted key order of each light item inline in `children:`, read back
+/// out of the YAML text — the only way to assert *emission* order, since a
+/// parsed map would answer for the parser instead of the emitter. A group's
+/// keys are listed as `<group>.<key>`.
 List<List<String>> _itemKeyOrder(String fragment) {
   final doc = yaml.loadYaml(fragment) as yaml.YamlMap;
-  final content = doc['content'] as yaml.YamlMap;
-  final items = content['items'] as yaml.YamlList;
+  final items = doc['children'] as yaml.YamlList;
   // package:yaml preserves mapping order, so entry order is emission order.
   return [
     for (final item in items)
-      [for (final key in (item as yaml.YamlMap).keys) key.toString()],
+      [
+        for (final entry in (item as yaml.YamlMap).entries)
+          if (entry.value is yaml.YamlMap)
+            for (final key in (entry.value as yaml.YamlMap).keys)
+              '${entry.key}.$key'
+          else
+            entry.key.toString(),
+      ],
   ];
 }

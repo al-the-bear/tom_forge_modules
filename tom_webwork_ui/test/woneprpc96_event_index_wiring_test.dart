@@ -55,11 +55,11 @@ Map<String, Object?> appointment(String id, String title, String day) => {
 WebworkDocument doc() {
   final d = WebworkDocument.of(rootId: idRoot, sections: [
     WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkSectionType.container),
+    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
     WebworkSection(
       id: idCal,
       headline: 'Calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
       content: {
         'appointments': [appointment('a1', 'Standup', '02')],
       },

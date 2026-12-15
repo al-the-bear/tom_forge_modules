@@ -52,11 +52,11 @@ class _WebworkContainerBodyState extends State<WebworkContainerBody> {
 
   /// The embedded children, then the sub-sections (the D5 §7 walk order).
   List<WebworkChild> get _ordered => [
-        for (final c in data.section.children)
-          if (c.embedded) c,
-        for (final c in data.section.children)
-          if (!c.embedded) c,
-      ];
+    for (final c in data.section.children)
+      if (c.embedded) c,
+    for (final c in data.section.children)
+      if (!c.embedded && !c.isInline) c,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -153,10 +153,9 @@ class _CollapsedChild extends StatelessWidget {
         name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: Theme.of(context)
-            .textTheme
-            .bodyMedium
-            ?.copyWith(fontWeight: FontWeight.bold),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
       ),
     );
   }

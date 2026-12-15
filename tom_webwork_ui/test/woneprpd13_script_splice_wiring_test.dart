@@ -36,13 +36,13 @@ WebworkDocument doc() {
       WebworkSection(
         id: idRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef.section(idScript))],
       ),
       WebworkSection(
         id: idScript,
         headline: 'Tidy up',
-        type: WebworkSectionType.script,
+        type: WebworkBodyKind.script,
         content: const {'language': 'dart', 'source': source},
       ),
     ],
@@ -60,7 +60,7 @@ void main() {
     webworkExtractSelection(
       host: document.sections[idScript]!,
       selection: const WebworkLineRange(2, 2),
-      target: WebworkSectionType.script,
+      target: WebworkBodyKind.script,
       newSectionId: idHelper,
       newId: () => 'n',
     );
@@ -89,7 +89,7 @@ void main() {
     webworkExtractSelection(
       host: document.sections[idScript]!,
       selection: const WebworkLineRange(2, 2),
-      target: WebworkSectionType.script,
+      target: WebworkBodyKind.script,
       newSectionId: idHelper,
       newId: () => 'n',
     );
@@ -170,7 +170,7 @@ void main() {
       );
       addTearDown(state.dispose);
       state.registry.register(
-        WebworkSectionType.script,
+        WebworkBodyKind.script,
         (context, data) => WebworkScriptSectionBody(
           key: ValueKey(data.section.id),
           data: data,
@@ -180,7 +180,7 @@ void main() {
       webworkExtractSelection(
         host: document.sections[idScript]!,
         selection: const WebworkLineRange(2, 3),
-        target: WebworkSectionType.script,
+        target: WebworkBodyKind.script,
         newSectionId: idHelper,
         newId: () => 'n',
       );

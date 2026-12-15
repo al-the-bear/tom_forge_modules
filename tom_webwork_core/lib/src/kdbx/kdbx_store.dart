@@ -3,6 +3,7 @@ import 'package:tom_basics/utilities.dart';
 import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
+import 'package:uuid/uuid.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:yaml/yaml.dart' as yaml;
 
@@ -22,9 +23,11 @@ import '../yaml/section_codec.dart';
 ///
 /// Section ↔ entry mapping (strategy §5.1, symmetric with the bundle):
 ///
-/// * entry UUID = section id; entry Title = headline; native Tags =
-///   categories; native Times = created/modified;
-/// * string field `webwork.type` = the node type;
+/// * entry UUID = section id (for an id that is not a UUID, its UUIDv5 with
+///   the id in string field `webwork.id`, §2.3); entry Title = headline;
+///   native Tags = categories; native Times = created/updated;
+/// * string field `webwork.type` = the part kind: `item`, or `password` for
+///   a password section (§6.2);
 /// * string field `webwork.content` = the **same YAML fragment** the bundle
 ///   would write to the section file — except for password sections, which
 ///   use only native KDBX fields (UserName/Password/URL) and carry **no**
@@ -43,6 +46,29 @@ import '../yaml/section_codec.dart';
 class WebworkKdbxStore {
   static final keyType = KdbxKey('webwork.type');
   static final keyContent = KdbxKey('webwork.content');
+
+  /// The id of a section whose id is not a UUID (§2.3); absent otherwise.
+  static final keyId = KdbxKey('webwork.id');
+
+  /// The part kinds of `webwork.type` (§6.2): every item part, and a
+  /// password item.
+  static const _partKindItem = 'item';
+  static const _partKindPassword = 'password';
+
+  /// The UUIDv5 namespace of §2.3's entry UUID for a non-UUID id.
+  static const _idNamespace = '3c1e8a47-6d2b-5f90-9e4a-7b1c0d2e3f45';
+
+  /// The entry UUID of section [id] (§2.3): the id when it is a UUID, else
+  /// UUIDv5(`_idNamespace`, id) over the id's UTF-8 bytes.
+  @visibleForTesting
+  static String entryUuidOf(String id) => webworkIsUuid(id)
+      ? webworkCanonicalSectionId(id)
+      : const Uuid().v5(_idNamespace, id);
+
+  /// The section id [entry] holds: its `webwork.id`, else its UUID.
+  @visibleForTesting
+  static String sectionIdOf(KdbxEntry entry) =>
+      entry.getString(keyId)?.getText() ?? tomCanonicalFromKdbxUuid(entry.uuid);
   @visibleForTesting
   static const keyRootEntry = 'webwork.rootEntry';
   static const keyFormatVersion = 'webwork.formatVersion';
@@ -127,7 +153,9 @@ class WebworkKdbxStore {
   static bool isNonSectionEntry(KdbxEntry entry) {
     final typeName = entry.getString(keyType)?.getText();
     if (typeName == null || typeName.isEmpty) return true;
-    if (WebworkSectionType.tryParse(typeName) != null) return false;
+    if (typeName == _partKindItem || typeName == _partKindPassword) {
+      return false;
+    }
     if (_reservedEntryTypes.contains(typeName)) return true;
     return !_isOpaqueSectionEntry(entry, typeName);
   }
@@ -145,10 +173,9 @@ class WebworkKdbxStore {
     }
     if (decoded is! Map) return false;
     final id = decoded['id'];
-    if (decoded['type'] != typeName || id is! String) return false;
+    if (id is! String) return false;
     try {
-      return webworkCanonicalSectionId(id) ==
-          tomCanonicalFromKdbxUuid(entry.uuid);
+      return webworkCanonicalSectionId(id) == sectionIdOf(entry);
     } on FormatException {
       return false;
     }
@@ -236,14 +263,15 @@ class WebworkKdbxStore {
     final existing = <String, KdbxEntry>{};
     KdbxEntry? preferencesEntry;
     for (final entry in group.entries) {
-      final entryId = tomCanonicalFromKdbxUuid(entry.uuid);
       if (isNonSectionEntry(entry)) {
         // The reserved entries this build owns; every other non-section entry
         // is left exactly where it is, and so survives the stale sweep below.
-        if (entryId == preferencesEntryUuid) preferencesEntry = entry;
+        if (tomCanonicalFromKdbxUuid(entry.uuid) == preferencesEntryUuid) {
+          preferencesEntry = entry;
+        }
         continue;
       }
-      existing[entryId] = entry;
+      existing[sectionIdOf(entry)] = entry;
     }
 
     final live = <String, KdbxEntry>{};
@@ -253,7 +281,8 @@ class WebworkKdbxStore {
       // edit must find the entry it recycled — which the record store restores
       // rather than minting a second entry with the same UUID.
       final entry =
-          existing.remove(section.id) ?? records.restoreOrCreate(section.id);
+          existing.remove(section.id) ??
+          records.restoreOrCreate(entryUuidOf(section.id));
       _writeSection(section, entry, fragment: fragments[section.id]);
       records.markLive(entry);
       live[section.id] = entry;
@@ -267,14 +296,23 @@ class WebworkKdbxStore {
     for (final retained in extraHistory.entries) {
       if (!live.containsKey(retained.key)) continue;
       retainedIndexes[retained.key] = history.retain(
-        retained.key,
-        _historySnapshot(retained.value, records,
-            fragment: fragments['history:${retained.key}']),
+        entryUuidOf(retained.key),
+        _historySnapshot(
+          retained.value,
+          records,
+          fragment: fragments['history:${retained.key}'],
+        ),
       );
     }
 
     _writeConflicts(
-        doc, records, history, live, retainedIndexes, warnings ?? <String>[]);
+      doc,
+      records,
+      history,
+      live,
+      retainedIndexes,
+      warnings ?? <String>[],
+    );
     _writePreferences(doc, records, preferencesEntry);
     // Every asset to be written must already be loaded
     // ([TomAssetStore.materialize]); the asset writer is synchronous, as the
@@ -322,21 +360,22 @@ class WebworkKdbxStore {
   ) {
     final stored = <String, String?>{
       for (final entry in file.body.rootGroup.entries)
-        tomCanonicalFromKdbxUuid(entry.uuid):
-            entry.getString(keyContent)?.getText(),
+        sectionIdOf(entry): entry.getString(keyContent)?.getText(),
     };
     final fragments = <String, String>{};
     for (final section in doc.sections.values) {
-      if (section.type == WebworkSectionType.password) continue;
+      if (section.type == WebworkBodyKind.password) continue;
       final fragment = codec.encode(section);
       fragments[section.id] = stored[section.id] == fragment
           ? fragment
           : codec.encodeChecked(section, location: locator);
     }
     for (final entry in extraHistory.entries) {
-      if (entry.value.type == WebworkSectionType.password) continue;
-      fragments['history:${entry.key}'] =
-          codec.encodeChecked(entry.value, location: locator);
+      if (entry.value.type == WebworkBodyKind.password) continue;
+      fragments['history:${entry.key}'] = codec.encodeChecked(
+        entry.value,
+        location: locator,
+      );
     }
     return fragments;
   }
@@ -344,12 +383,13 @@ class WebworkKdbxStore {
   /// §2.1: the refusal of a document whose root is not a section — the same
   /// sentence as the bundle store's.
   static WebworkFormatException _rootNotASection(
-          String rootId, String? locator) =>
-      WebworkFormatException(
-        'root $rootId is not a key of sections — a document\'s root must be '
-        'one of its sections',
-        location: locator,
-      );
+    String rootId,
+    String? locator,
+  ) => WebworkFormatException(
+    'root $rootId is not a key of sections — a document\'s root must be '
+    'one of its sections',
+    location: locator,
+  );
 
   /// Brings [doc]'s §8.4 records up to date against this file, and writes them
   /// to [keyConflicts].
@@ -380,8 +420,11 @@ class WebworkKdbxStore {
       // record for a section its manifest does not list.
       if (entry == null) continue;
       final stored = record.loser;
-      var index = retainedIndexes[record.key] ??
-          (stored != null && history.holds(record.key, stored) ? stored : null);
+      var index =
+          retainedIndexes[record.key] ??
+          (stored != null && history.holds(entryUuidOf(record.key), stored)
+              ? stored
+              : null);
       if (index == null) {
         final retained = record.retained;
         if (retained == null) {
@@ -393,10 +436,13 @@ class WebworkKdbxStore {
           warnings.add(_unwritableConflict(record.key));
           continue;
         }
-        index = history.retain(record.key, _historySnapshot(retained, records));
+        index = history.retain(
+          entryUuidOf(record.key),
+          _historySnapshot(retained, records),
+        );
       }
       record.loser = index;
-      conflictRecords.add({'section': record.key, 'loser': int.parse(index)});
+      conflictRecords.add({'item': record.key, 'loser': int.parse(index)});
     }
 
     final meta = records.meta;
@@ -439,16 +485,17 @@ class WebworkKdbxStore {
   ) {
     // A recycled entry cannot be named by a §8.4 record — a record anchors on
     // a section the document still has — so only live records are protected.
+    final byEntry = {for (final id in live.keys) entryUuidOf(id): id};
     final moved = history.prune(
       depth: depth,
       protected: {
         for (final record in doc.conflicts)
           if (live.containsKey(record.key) && record.loser != null)
-            record.key: record.loser!,
+            entryUuidOf(record.key): record.loser!,
       },
     );
     for (final entry in moved.entries) {
-      doc.conflictFor(entry.key)!.loser = entry.value;
+      doc.conflictFor(byEntry[entry.key] ?? entry.key)!.loser = entry.value;
     }
 
     // Written last so the key reflects the re-pointed indices rather than the
@@ -478,7 +525,7 @@ class WebworkKdbxStore {
       if (!live.containsKey(record.key)) continue;
       final index = int.tryParse(record.loser ?? '');
       if (index == null) continue;
-      conflictRecords.add({'section': record.key, 'loser': index});
+      conflictRecords.add({'item': record.key, 'loser': index});
     }
     final meta = records.meta;
     if (conflictRecords.isEmpty) {
@@ -533,7 +580,7 @@ class WebworkKdbxStore {
     TomKdbxRecordStore records, {
     String? fragment,
   }) {
-    final entry = records.historySnapshot(section.id);
+    final entry = records.historySnapshot(entryUuidOf(section.id));
     _writeSection(section, entry, fragment: fragment);
     return entry;
   }
@@ -545,7 +592,7 @@ class WebworkKdbxStore {
     KdbxEntry entry, {
     String? fragment,
   }) {
-    final isPassword = section.type == WebworkSectionType.password;
+    final isPassword = section.type == WebworkBodyKind.password;
     fragment = isPassword ? null : fragment ?? codec.encodeChecked(section);
 
     // An opaque section (D6 §1) whose entry already holds its fragment is not
@@ -571,7 +618,14 @@ class WebworkKdbxStore {
 
     entry.setString(KdbxKeyCommon.TITLE, PlainValue(section.headline));
     entry.tags.set(section.categories.join(';'));
-    entry.setString(keyType, PlainValue(section.typeName));
+    entry.setString(
+      keyType,
+      PlainValue(isPassword ? _partKindPassword : _partKindItem),
+    );
+    entry.setString(
+      keyId,
+      webworkIsUuid(section.id) ? null : PlainValue(section.id),
+    );
     if (fields != null) {
       // Only the five D10 §2.1 fields plus the common ones above (§6.2):
       // every other string field and every attachment on the entry is a
@@ -598,7 +652,7 @@ class WebworkKdbxStore {
       entry.setString(keyContent, PlainValue(fragment!));
     }
     entry.times.creationTime.set(section.created);
-    entry.times.lastModificationTime.set(section.modified);
+    entry.times.lastModificationTime.set(section.updated);
   }
 
   /// Whether [entry] already holds [section] exactly — Title, Tags, the four
@@ -613,16 +667,17 @@ class WebworkKdbxStore {
     String? text(KdbxKey key) => entry.getString(key)?.getText();
     if (text(KdbxKeyCommon.TITLE) != section.headline) return false;
     if ((entry.tags.get() ?? '') != section.categories.join(';')) return false;
-    if (text(keyType) != section.typeName) return false;
+    if (text(keyType) != _partKindPassword) return false;
     if (text(KdbxKeyCommon.USER_NAME) != fields.username) return false;
     if (text(KdbxKeyCommon.URL) != fields.url) return false;
     if (text(keyNotes) != fields.notes) return false;
     final stored = entry.getString(KdbxKeyCommon.PASSWORD);
-    final storedDigest =
-        stored == null ? null : tomSha256OfText(stored.getText() ?? '');
+    final storedDigest = stored == null
+        ? null
+        : tomSha256OfText(stored.getText() ?? '');
     if (storedDigest != fields.password?.digest) return false;
     return entry.times.creationTime.get() == section.created &&
-        entry.times.lastModificationTime.get() == section.modified;
+        entry.times.lastModificationTime.get() == section.updated;
   }
 
   // ── Read ────────────────────────────────────────────────────────────────
@@ -666,8 +721,9 @@ class WebworkKdbxStore {
     final plan = migrations.planFor(formatVersion, location: locator);
     final doc = WebworkDocument(
       rootId: rootId,
-      formatVersion:
-          plan == null ? formatVersion : WebworkDocument.currentFormatVersion,
+      formatVersion: plan == null
+          ? formatVersion
+          : WebworkDocument.currentFormatVersion,
       migratedFrom: plan?.from,
       version: int.tryParse(meta[keyVersion] ?? '') ?? 0,
     );
@@ -676,10 +732,12 @@ class WebworkKdbxStore {
       if (isNonSectionEntry(entry)) {
         final entryId = tomCanonicalFromKdbxUuid(entry.uuid);
         if (entryId == preferencesEntryUuid) {
-          doc.adoptPreferences(WebworkPreferences.decode(
-            entry.getString(keyContent)?.getText() ?? '',
-            location: 'KDBX entry $preferencesEntryUuid',
-          ));
+          doc.adoptPreferences(
+            WebworkPreferences.decode(
+              entry.getString(keyContent)?.getText() ?? '',
+              location: 'KDBX entry $preferencesEntryUuid',
+            ),
+          );
         }
         if (entryId == assetsEntryUuid) {
           try {
@@ -700,7 +758,7 @@ class WebworkKdbxStore {
         // document loads, and [writeInto] leaves the entry where it is. The
         // root entry is the exception: with no root there is nothing to open,
         // so the load is refused naming the container, the entry and the line.
-        final id = tomCanonicalFromKdbxUuid(entry.uuid);
+        final id = sectionIdOf(entry);
         final error = WebworkPartLoadError(
           container: locator,
           part: id,
@@ -718,8 +776,10 @@ class WebworkKdbxStore {
     if (!doc.sections.containsKey(rootId)) {
       throw _rootNotASection(rootId, locator);
     }
+    webworkCheckUniqueIds(doc, location: locator);
     doc.adoptConflicts(
-        _readConflicts(meta[keyConflicts], sectionEntries, plan, locator));
+      _readConflicts(meta[keyConflicts], sectionEntries, plan, locator),
+    );
     doc.markClean();
     return doc;
   }
@@ -756,18 +816,20 @@ class WebworkKdbxStore {
     }
     final records = <TomConflictRecord<WebworkSection>>[];
     for (final raw in decoded.cast<Map<String, Object?>>()) {
-      final sectionId = webworkCanonicalSectionId(raw['section'] as String);
+      final sectionId = webworkCanonicalSectionId(raw['item'] as String);
       final index = raw['loser'] as int;
       final entry = sectionEntries[sectionId];
       final resolves =
           entry != null && index >= 0 && index < entry.history.length;
-      records.add(TomConflictRecord<WebworkSection>(
-        key: sectionId,
-        loser: index.toString(),
-        retained: resolves
-            ? _readSection(entry.history[index], plan, locator)
-            : null,
-      ));
+      records.add(
+        TomConflictRecord<WebworkSection>(
+          key: sectionId,
+          loser: index.toString(),
+          retained: resolves
+              ? _readSection(entry.history[index], plan, locator)
+              : null,
+        ),
+      );
     }
     return records;
   }
@@ -782,7 +844,7 @@ class WebworkKdbxStore {
     WebworkMigrationPlan? plan,
     String? locator,
   ) {
-    final id = tomCanonicalFromKdbxUuid(entry.uuid);
+    final id = sectionIdOf(entry);
     try {
       return _readSectionOf(entry, id, plan);
     } on WebworkFormatException catch (e) {
@@ -795,28 +857,32 @@ class WebworkKdbxStore {
     String id,
     WebworkMigrationPlan? plan,
   ) {
-    final typeName = entry.getString(keyType)?.getText() ??
+    final typeName =
+        entry.getString(keyType)?.getText() ??
         (throw const WebworkFormatException(
-            'the entry has no webwork.type string field'));
+          'the entry has no webwork.type string field',
+        ));
     // An unknown name is an opaque section here — [isNonSectionEntry] has
     // already let through only the ones whose fragment is section-shaped — and
     // the fragment's own `type` says so to the codec.
-    if (WebworkSectionType.tryParse(typeName) == WebworkSectionType.password) {
+    if (typeName == _partKindPassword) {
       final tags = entry.tags.get() ?? '';
       return WebworkSection(
         id: id,
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         headline: entry.getString(KdbxKeyCommon.TITLE)?.getText() ?? '',
         categories: tags.isEmpty ? [] : tags.split(';'),
         created: entry.times.creationTime.get() ?? DateTime.now().toUtc(),
-        modified:
+        updated:
             entry.times.lastModificationTime.get() ?? DateTime.now().toUtc(),
         content: _readPasswordFields(entry).toContent(),
       );
     }
-    final fragment = entry.getString(keyContent)?.getText() ??
+    final fragment =
+        entry.getString(keyContent)?.getText() ??
         (throw const WebworkFormatException(
-            'the entry has no webwork.content string field'));
+          'the entry has no webwork.content string field',
+        ));
     final map = codec.decodeMap(fragment);
     // The text goes along: an opaque section (D6 §1) is kept as it was read.
     final section = plan == null
@@ -824,7 +890,7 @@ class WebworkKdbxStore {
         : codec.fromMap(plan.migrate(map));
     if (section.id != id) {
       throw WebworkFormatException(
-        'the entry UUID $id does not match section id ${section.id} in its '
+        'the entry id $id does not match section id ${section.id} in its '
         'webwork.content fragment',
       );
     }

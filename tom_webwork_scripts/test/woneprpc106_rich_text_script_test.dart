@@ -28,13 +28,13 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idRoot,
       headline: 'Programmable Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idText))],
     ),
     WebworkSection(
       id: idText,
       headline: 'Chapter',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           {

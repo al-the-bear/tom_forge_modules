@@ -37,10 +37,10 @@ final fixedCreated = DateTime.utc(2026, 7, 20, 10);
 /// section [idText], and an embed of the (non-text) todo section [idTodo].
 WebworkSection hostSection() => WebworkSection(
   id: idHost,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   headline: 'Host Document',
   created: fixedCreated,
-  modified: fixedCreated,
+  updated: fixedCreated,
   content: {
     'format': webworkDocFormat,
     'blocks': [
@@ -85,10 +85,10 @@ WebworkSection hostSection() => WebworkSection(
 /// Embedded `text` section, itself embedding the todo section (nesting).
 WebworkSection embeddedTextSection() => WebworkSection(
   id: idText,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   headline: 'Embedded Text',
   created: fixedCreated,
-  modified: fixedCreated,
+  updated: fixedCreated,
   content: {
     'format': webworkDocFormat,
     'blocks': [
@@ -121,16 +121,14 @@ WebworkSection embeddedTextSection() => WebworkSection(
 /// Embedded non-text (todo) section.
 WebworkSection todoSection() => WebworkSection(
   id: idTodo,
-  type: WebworkSectionType.todo,
+  type: WebworkBodyKind.list,
   headline: 'Tasks',
   created: fixedCreated,
-  modified: fixedCreated,
-  content: {
-    'items': [
+  updated: fixedCreated,
+  children: webworkInlineItems([
       {'id': 't1', 'title': 'Draft spec', 'status': 'not-started'},
       {'id': 't2', 'title': 'Review spec', 'status': 'completed'},
-    ],
-  },
+    ]),
 );
 
 WebworkDocument sampleDoc() {
@@ -149,7 +147,7 @@ WebworkRenderScope scopeFor(WebworkDocument doc) => WebworkRenderScope(
   document: doc,
   registry: WebworkContentViewRegistry()
     ..register(
-      WebworkSectionType.text,
+      WebworkBodyKind.richtext,
       (context, data) => WebworkTextSectionBody(data: data),
     )
     // A *stub* for the non-text embed, because seam ARC5-CT forbids this
@@ -159,14 +157,14 @@ WebworkRenderScope scopeFor(WebworkDocument doc) => WebworkRenderScope(
     // than by a switch inside the renderer that knew two types and
     // answered `[spreadsheet section <uuid>]` for the other seven.
     ..register(
-      WebworkSectionType.todo,
+      WebworkBodyKind.list,
       (context, data) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final item
               in const WebworkTodoCodec()
-                  .listFromContent(data.section.content)
+                  .listFromSection(data.section)
                   .items)
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -467,7 +465,7 @@ void main() {
             WebworkSection(
               id: idHost,
               headline: 'Host',
-              type: WebworkSectionType.text,
+              type: WebworkBodyKind.richtext,
               content: content,
             ),
           ),

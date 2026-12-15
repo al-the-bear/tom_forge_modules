@@ -42,18 +42,20 @@ class WebworkRefSource implements TomRefSource<WebworkDocument> {
     if (section == null) return const [];
     return [
       for (final (i, child) in section.children.indexed)
-        TomRefSlot(
-          childIndex: i,
-          embedded: child.embedded,
-          alias: child.alias,
-          targetLocator: child.ref.isInternal
-              ? locator
-              : webworkAbsoluteLocator(
-                  base: locator,
-                  ref: child.ref.documentLocator!,
-                ),
-          targetId: child.ref.sectionId,
-        ),
+        // An inline light item is held, not a slot (format spec §3.7).
+        if (!child.isInline)
+          TomRefSlot(
+            childIndex: i,
+            embedded: child.embedded,
+            alias: child.alias,
+            targetLocator: child.ref.isInternal
+                ? locator
+                : webworkAbsoluteLocator(
+                    base: locator,
+                    ref: child.ref.documentLocator!,
+                  ),
+            targetId: child.ref.sectionId,
+          ),
     ];
   }
 }

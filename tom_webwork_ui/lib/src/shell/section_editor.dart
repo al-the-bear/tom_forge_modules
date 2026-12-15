@@ -111,7 +111,7 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
             doc: doc,
             section: section,
             layout: layout,
-            showToggle: section.type != WebworkSectionType.password &&
+            showToggle: section.type != WebworkBodyKind.password &&
                 widget.onViewMode != null,
             commands: _frameCommands,
           ),
@@ -172,7 +172,7 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
           annotations: host.annotationsFor(target.documentLocator),
           author: host.authorId,
           // No stamp bump here any more: the body write itself went
-          // through the §2.3 mutation API, which owns `modified`. Stamping
+          // through the §2.3 mutation API, which owns `updated`. Stamping
           // again from the frame would be the second write path seam S8
           // exists to prevent — and would move the stamp even for a view
           // that reported a change it did not make.

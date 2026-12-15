@@ -17,9 +17,9 @@ WebworkDocument doc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
   ));
-  doc.createSection(id: idIntro, type: WebworkSectionType.text);
+  doc.createSection(id: idIntro, type: WebworkBodyKind.richtext);
   doc.updateContent(idIntro, {'text': 'the merge chose this'});
   doc.recordConflict(TomConflictRecord<WebworkSection>(
     key: idIntro,
@@ -27,7 +27,7 @@ WebworkDocument doc() {
     retained: WebworkSection(
       id: idIntro,
       headline: 'Intro',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': 'the side that lost'},
     ),
   ));

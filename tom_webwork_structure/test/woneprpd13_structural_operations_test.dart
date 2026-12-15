@@ -29,8 +29,8 @@ Map<String, Object?> paragraph(String id, String text) => {
   },
 };
 
-Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
-  WebworkSectionType.text => {
+Map<String, Object?> bodyOf(WebworkBodyKind type) => switch (type) {
+  WebworkBodyKind.richtext => {
     'format': webworkDocFormat,
     'blocks': [
       paragraph('b1', 'Kickoff 2026-08-10'),
@@ -38,7 +38,7 @@ Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
       paragraph('b3', 'No date here'),
     ],
   },
-  WebworkSectionType.spreadsheet => {
+  WebworkBodyKind.spreadsheet => {
     'columns': [
       {'key': 'A', 'width': 80.0},
       {'key': 'B'},
@@ -54,13 +54,13 @@ Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
       'C3': {'formula': '=SUM(B1:B2)+C1'},
     },
   },
-  WebworkSectionType.todo => {
+  WebworkBodyKind.list => {
     'items': [
       {'id': 'i1', 'title': 'Write', 'status': 'not-started'},
       {'id': 'i2', 'title': 'Ship', 'status': 'completed', 'due': '2026-08-10'},
     ],
   },
-  WebworkSectionType.calendar => {
+  WebworkBodyKind.calendar => {
     'appointments': [
       {
         'id': 'a1',
@@ -79,7 +79,7 @@ Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
       },
     ],
   },
-  WebworkSectionType.script => {
+  WebworkBodyKind.script => {
     'language': 'dart',
     'source':
         'int main() {\n'
@@ -91,18 +91,18 @@ Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
   _ => const {},
 };
 
-WebworkSelection? selectionOf(WebworkSectionType type) => switch (type) {
-  WebworkSectionType.text => const WebworkBlockRange(0, 2),
-  WebworkSectionType.spreadsheet => WebworkCellRange(CellRect.parse('A1:B2')),
-  WebworkSectionType.todo => const WebworkItemSelection(['i2']),
-  WebworkSectionType.calendar => const WebworkAppointmentSelection(['a1']),
-  WebworkSectionType.container => const WebworkChildRange(0, 1),
-  WebworkSectionType.script => const WebworkLineRange(2, 2),
+WebworkSelection? selectionOf(WebworkBodyKind type) => switch (type) {
+  WebworkBodyKind.richtext => const WebworkBlockRange(0, 2),
+  WebworkBodyKind.spreadsheet => WebworkCellRange(CellRect.parse('A1:B2')),
+  WebworkBodyKind.list => const WebworkItemSelection(['i2']),
+  WebworkBodyKind.calendar => const WebworkAppointmentSelection(['a1']),
+  WebworkBodyKind.container => const WebworkChildRange(0, 1),
+  WebworkBodyKind.script => const WebworkLineRange(2, 2),
   _ => null,
 };
 
 WebworkDocument documentWith(
-  WebworkSectionType type, {
+  WebworkBodyKind type, {
   Map<String, Object?>? content,
 }) {
   final document = WebworkDocument(rootId: idRoot)
@@ -110,7 +110,7 @@ WebworkDocument documentWith(
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [const WebworkChild(ref: WebworkRef.section(idHost))],
       ),
     )
@@ -119,8 +119,13 @@ WebworkDocument documentWith(
         id: idHost,
         headline: 'Host',
         type: type,
-        content: content ?? bodyOf(type),
-        children: type == WebworkSectionType.container
+        // A list's items are its inline children (format 2.0), not a body.
+        content: type == WebworkBodyKind.list ? null : content ?? bodyOf(type),
+        children: type == WebworkBodyKind.list
+            ? webworkInlineItems(
+                ((content ?? bodyOf(type))['items'] as List?) ?? const [],
+              )
+            : type == WebworkBodyKind.container
             ? [
                 const WebworkChild(ref: WebworkRef.section(idOther)),
                 const WebworkChild(
@@ -133,20 +138,20 @@ WebworkDocument documentWith(
             : null,
       ),
     );
-  if (type == WebworkSectionType.container) {
+  if (type == WebworkBodyKind.container) {
     document
       ..attachSection(
         WebworkSection(
           id: idOther,
           headline: 'First child',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
         ),
       )
       ..attachSection(
         WebworkSection(
           id: '44444444-4444-4444-8444-444444444444',
           headline: 'Second child',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
         ),
       );
   }
@@ -160,7 +165,7 @@ String Function() counter([String prefix = 'n']) {
 
 WebworkExtraction extract(
   WebworkDocument document,
-  WebworkSectionType target, {
+  WebworkBodyKind target, {
   WebworkSelection? selection,
 }) {
   final host = document.sections[idHost]!;
@@ -185,9 +190,9 @@ void main() {
       () {
         var performed = 0;
         var refused = 0;
-        for (final source in WebworkSectionType.values) {
+        for (final source in WebworkBodyKind.values) {
           final selection = selectionOf(source);
-          for (final target in WebworkSectionType.values) {
+          for (final target in WebworkBodyKind.values) {
             final offered = webworkExtractionTargets(source).contains(target);
             final reason = webworkExtractionRefusal(source, target);
             expect(
@@ -250,8 +255,7 @@ void main() {
         expect(performed, 18);
         expect(
           refused,
-          WebworkSectionType.values.length * WebworkSectionType.values.length -
-              18,
+          WebworkBodyKind.values.length * WebworkBodyKind.values.length - 18,
         );
       },
     );
@@ -259,8 +263,8 @@ void main() {
     test('WONEPRPD13-2: script and password are refused in both directions, '
         'and the reason says why', () {
       for (final pair in [
-        (WebworkSectionType.script, WebworkSectionType.password),
-        (WebworkSectionType.password, WebworkSectionType.script),
+        (WebworkBodyKind.script, WebworkBodyKind.password),
+        (WebworkBodyKind.password, WebworkBodyKind.script),
       ]) {
         expect(
           webworkExtractionRefusal(pair.$1, pair.$2),
@@ -272,12 +276,12 @@ void main() {
     test(
       'WONEPRPD13-3: a board refers a card to the section holding its item',
       () {
-        final document = documentWith(WebworkSectionType.kanban);
+        final document = documentWith(WebworkBodyKind.kanban);
         expect(
           () => webworkExtractSelection(
             host: document.sections[idHost]!,
             selection: const WebworkItemSelection(['i1']),
-            target: WebworkSectionType.todo,
+            target: WebworkBodyKind.list,
             newSectionId: idNew,
             newId: counter(),
           ),
@@ -295,8 +299,8 @@ void main() {
 
   group('WONEPRPD13 — text blocks', () {
     test('WONEPRPD13-4: verbatim moves the blocks and marks their place', () {
-      final document = documentWith(WebworkSectionType.text);
-      final result = extract(document, WebworkSectionType.text);
+      final document = documentWith(WebworkBodyKind.richtext);
+      final result = extract(document, WebworkBodyKind.richtext);
       expect(
         [for (final b in blocksOf(result.section)) b['id']],
         ['b1', 'b2'],
@@ -317,8 +321,8 @@ void main() {
 
     test('WONEPRPD13-5: → todo makes one item per block', () {
       final result = extract(
-        documentWith(WebworkSectionType.text),
-        WebworkSectionType.todo,
+        documentWith(WebworkBodyKind.richtext),
+        WebworkBodyKind.list,
       );
       final items = const WebworkTodoCodec()
           .listFromSection(result.section)
@@ -339,8 +343,8 @@ void main() {
 
     test('WONEPRPD13-6: → spreadsheet makes one row per block, one cell', () {
       final result = extract(
-        documentWith(WebworkSectionType.text),
-        WebworkSectionType.spreadsheet,
+        documentWith(WebworkBodyKind.richtext),
+        WebworkBodyKind.spreadsheet,
       );
       final sheet = const WebworkSheetCodec().sheetFromSection(result.section);
       expect(sheet.cells[CellAddress.parse('A1')]!.value, 'Kickoff 2026-08-10');
@@ -352,7 +356,7 @@ void main() {
       'WONEPRPD13-7: → spreadsheet turns a table block into rows and cells',
       () {
         final document = documentWith(
-          WebworkSectionType.text,
+          WebworkBodyKind.richtext,
           content: {
             'format': webworkDocFormat,
             'blocks': [
@@ -380,7 +384,7 @@ void main() {
         );
         final result = extract(
           document,
-          WebworkSectionType.spreadsheet,
+          WebworkBodyKind.spreadsheet,
           selection: const WebworkBlockRange(0, 1),
         );
         final sheet = const WebworkSheetCodec().sheetFromSection(
@@ -397,8 +401,8 @@ void main() {
 
     test('WONEPRPD13-8: → calendar takes the date written in the block', () {
       final result = extract(
-        documentWith(WebworkSectionType.text),
-        WebworkSectionType.calendar,
+        documentWith(WebworkBodyKind.richtext),
+        WebworkBodyKind.calendar,
       );
       final all = const WebworkCalendarCodec().appointmentsFromSection(
         result.section,
@@ -412,13 +416,13 @@ void main() {
 
     test('WONEPRPD13-9: → calendar refuses a block with no date, naming it, '
         'and writes nothing', () {
-      final document = documentWith(WebworkSectionType.text);
+      final document = documentWith(WebworkBodyKind.richtext);
       final host = document.sections[idHost]!;
       final before = Map<String, Object?>.of(host.content);
       expect(
         () => extract(
           document,
-          WebworkSectionType.calendar,
+          WebworkBodyKind.calendar,
           selection: const WebworkBlockRange(1, 2),
         ),
         throwsA(
@@ -432,11 +436,11 @@ void main() {
     });
 
     test('WONEPRPD13-10: → container puts the blocks in one text child', () {
-      final document = documentWith(WebworkSectionType.text);
-      final result = extract(document, WebworkSectionType.container);
+      final document = documentWith(WebworkBodyKind.richtext);
+      final result = extract(document, WebworkBodyKind.container);
       expect(result.section.children, hasLength(1));
       final child = document.resolveRef(result.section.children.single.ref)!;
-      expect(child.type, WebworkSectionType.text);
+      expect(child.type, WebworkBodyKind.richtext);
       expect([for (final b in blocksOf(child)) b['id']], ['b1', 'b2']);
     });
 
@@ -444,8 +448,8 @@ void main() {
       'WONEPRPD13-11: → script is the plain text, and asks for its editor',
       () {
         final result = extract(
-          documentWith(WebworkSectionType.text),
-          WebworkSectionType.script,
+          documentWith(WebworkBodyKind.richtext),
+          WebworkBodyKind.script,
         );
         expect(
           result.section.content['source'],
@@ -461,7 +465,7 @@ void main() {
 
     test('WONEPRPD13-12: a range spanning an embedded section is refused', () {
       final document = documentWith(
-        WebworkSectionType.text,
+        WebworkBodyKind.richtext,
         content: {
           'format': webworkDocFormat,
           'blocks': [
@@ -477,7 +481,7 @@ void main() {
       expect(
         () => extract(
           document,
-          WebworkSectionType.text,
+          WebworkBodyKind.richtext,
           selection: const WebworkBlockRange(0, 2),
         ),
         throwsA(
@@ -496,7 +500,7 @@ void main() {
 
     test('WONEPRPD13-13: verbatim keeps every formula pointing at the same '
         'cells, on both sides', () {
-      final document = documentWith(WebworkSectionType.spreadsheet);
+      final document = documentWith(WebworkBodyKind.spreadsheet);
       final host = document.sections[idHost]!;
       final before = {
         for (final a1 in ['B3', 'C1', 'C3']) a1: valueAt(host, a1),
@@ -505,7 +509,7 @@ void main() {
 
       final result = extract(
         document,
-        WebworkSectionType.spreadsheet,
+        WebworkBodyKind.spreadsheet,
         selection: WebworkCellRange(CellRect.parse('B1:B3')),
       );
 
@@ -534,11 +538,11 @@ void main() {
 
     test('WONEPRPD13-14: a formula that reads a cell left behind reads it '
         'through a cross-section reference', () {
-      final document = documentWith(WebworkSectionType.spreadsheet);
+      final document = documentWith(WebworkBodyKind.spreadsheet);
       final host = document.sections[idHost]!;
       final result = extract(
         document,
-        WebworkSectionType.spreadsheet,
+        WebworkBodyKind.spreadsheet,
         selection: WebworkCellRange(CellRect.parse('C1:C1')),
       );
       final moved = const WebworkSheetCodec().sheetFromSection(result.section);
@@ -552,11 +556,11 @@ void main() {
     });
 
     test('WONEPRPD13-15: a range read half from inside is refused', () {
-      final document = documentWith(WebworkSectionType.spreadsheet);
+      final document = documentWith(WebworkBodyKind.spreadsheet);
       expect(
         () => extract(
           document,
-          WebworkSectionType.spreadsheet,
+          WebworkBodyKind.spreadsheet,
           selection: WebworkCellRange(CellRect.parse('B1:B1')),
         ),
         throwsA(
@@ -569,8 +573,8 @@ void main() {
 
     test('WONEPRPD13-16: column widths travel with their columns', () {
       final result = extract(
-        documentWith(WebworkSectionType.spreadsheet),
-        WebworkSectionType.spreadsheet,
+        documentWith(WebworkBodyKind.spreadsheet),
+        WebworkBodyKind.spreadsheet,
       );
       final moved = const WebworkSheetCodec().sheetFromSection(result.section);
       expect(moved.columns.first.width, 80.0);
@@ -578,8 +582,8 @@ void main() {
 
     test('WONEPRPD13-17: → text is a table of computed values', () {
       final result = extract(
-        documentWith(WebworkSectionType.spreadsheet),
-        WebworkSectionType.text,
+        documentWith(WebworkBodyKind.spreadsheet),
+        WebworkBodyKind.richtext,
       );
       final projected = const WebworkRichTextCodec().project(
         result.section.content,
@@ -594,8 +598,8 @@ void main() {
     test('WONEPRPD13-18: → todo is one item per row, the first column its '
         'title', () {
       final result = extract(
-        documentWith(WebworkSectionType.spreadsheet),
-        WebworkSectionType.todo,
+        documentWith(WebworkBodyKind.spreadsheet),
+        WebworkBodyKind.list,
       );
       final items = const WebworkTodoCodec()
           .listFromSection(result.section)
@@ -612,8 +616,8 @@ void main() {
         'column', () {
       expect(
         () => extract(
-          documentWith(WebworkSectionType.spreadsheet),
-          WebworkSectionType.todo,
+          documentWith(WebworkBodyKind.spreadsheet),
+          WebworkBodyKind.list,
           selection: WebworkCellRange(CellRect.parse('A1:B3')),
         ),
         throwsA(
@@ -627,8 +631,8 @@ void main() {
 
   group('WONEPRPD13 — calendar, container, script', () {
     test('WONEPRPD13-20: calendar verbatim moves the appointment', () {
-      final document = documentWith(WebworkSectionType.calendar);
-      final result = extract(document, WebworkSectionType.calendar);
+      final document = documentWith(WebworkBodyKind.calendar);
+      final result = extract(document, WebworkBodyKind.calendar);
       const codec = WebworkCalendarCodec();
       expect(
         [for (final a in codec.appointmentsFromSection(result.section)) a.id],
@@ -648,8 +652,8 @@ void main() {
     test('WONEPRPD13-21: calendar → todo sets due to the start date and names '
         'what a todo cannot hold', () {
       final result = extract(
-        documentWith(WebworkSectionType.calendar),
-        WebworkSectionType.todo,
+        documentWith(WebworkBodyKind.calendar),
+        WebworkBodyKind.list,
         selection: const WebworkAppointmentSelection(['a1', 'a2']),
       );
       final items = const WebworkTodoCodec()
@@ -667,8 +671,8 @@ void main() {
     test('WONEPRPD13-22: calendar → text is one block per appointment, title '
         'and date', () {
       final result = extract(
-        documentWith(WebworkSectionType.calendar),
-        WebworkSectionType.text,
+        documentWith(WebworkBodyKind.calendar),
+        WebworkBodyKind.richtext,
       );
       final lines = const WebworkRichTextCodec().textLines(
         result.section.content,
@@ -679,10 +683,10 @@ void main() {
 
     test('WONEPRPD13-23: container moves the slots, ids and aliases intact, '
         'and takes their place', () {
-      final document = documentWith(WebworkSectionType.container);
+      final document = documentWith(WebworkBodyKind.container);
       final result = extract(
         document,
-        WebworkSectionType.container,
+        WebworkBodyKind.container,
         selection: const WebworkChildRange(1, 1),
       );
       expect(result.section.children.single.alias, 'Second');
@@ -696,8 +700,8 @@ void main() {
 
     test('WONEPRPD13-24: script verbatim dedents the lines and leaves a '
         'marker at their indentation', () {
-      final document = documentWith(WebworkSectionType.script);
-      final result = extract(document, WebworkSectionType.script);
+      final document = documentWith(WebworkBodyKind.script);
+      final result = extract(document, WebworkBodyKind.script);
       expect(result.section.content['source'], 'var a = 1;\nvar b = a + 1;');
       expect(result.section.headline, 'var a = 1;');
       expect(
@@ -711,8 +715,8 @@ void main() {
 
     test('WONEPRPD13-25: script → text is one code block, which is prose', () {
       final result = extract(
-        documentWith(WebworkSectionType.script),
-        WebworkSectionType.text,
+        documentWith(WebworkBodyKind.script),
+        WebworkBodyKind.richtext,
       );
       final block = blocksOf(result.section).single;
       expect(block['type'], 'code');
@@ -720,13 +724,13 @@ void main() {
     });
 
     test('WONEPRPD13-26: a line range spanning an embed marker is refused', () {
-      final document = documentWith(WebworkSectionType.script);
-      extract(document, WebworkSectionType.script);
+      final document = documentWith(WebworkBodyKind.script);
+      extract(document, WebworkBodyKind.script);
       expect(
         () => webworkExtractSelection(
           host: document.sections[idHost]!,
           selection: const WebworkLineRange(1, 3),
-          target: WebworkSectionType.script,
+          target: WebworkBodyKind.script,
           newSectionId: idOther,
           newId: counter(),
         ),
@@ -741,11 +745,11 @@ void main() {
 
   group('WONEPRPD13 — one undo entry', () {
     for (final source in [
-      WebworkSectionType.text,
-      WebworkSectionType.spreadsheet,
-      WebworkSectionType.calendar,
-      WebworkSectionType.container,
-      WebworkSectionType.script,
+      WebworkBodyKind.richtext,
+      WebworkBodyKind.spreadsheet,
+      WebworkBodyKind.calendar,
+      WebworkBodyKind.container,
+      WebworkBodyKind.script,
     ]) {
       test('WONEPRPD13-27 ${source.name}: undo restores the host and removes '
           'the part', () async {
@@ -770,11 +774,11 @@ void main() {
 
   group('WONEPRPD13 — inline is the inverse of extraction', () {
     for (final source in [
-      WebworkSectionType.text,
-      WebworkSectionType.spreadsheet,
-      WebworkSectionType.calendar,
-      WebworkSectionType.container,
-      WebworkSectionType.script,
+      WebworkBodyKind.richtext,
+      WebworkBodyKind.spreadsheet,
+      WebworkBodyKind.calendar,
+      WebworkBodyKind.container,
+      WebworkBodyKind.script,
     ]) {
       test('WONEPRPD13-28 ${source.name}: extract then inline returns the '
           'body it started from', () {
@@ -798,9 +802,9 @@ void main() {
     }
 
     test('WONEPRPD13-29: todo items come back with their ids', () {
-      final document = documentWith(WebworkSectionType.todo);
+      final document = documentWith(WebworkBodyKind.list);
       final host = document.sections[idHost]!;
-      extract(document, WebworkSectionType.todo);
+      extract(document, WebworkBodyKind.list);
       webworkInlineEmbedded(
         host: host,
         ref: const WebworkRef.section(idNew),
@@ -810,13 +814,17 @@ void main() {
         for (final i in const WebworkTodoCodec().listFromSection(host).items)
           i.id,
       ], unorderedEquals(['i1', 'i2']));
-      expect(host.children, isEmpty);
+      expect(
+        host.children.where((c) => !c.isInline),
+        isEmpty,
+        reason: 'the slot is gone; the items are inline again',
+      );
     });
 
     test('WONEPRPD13-30: it is one undo entry', () async {
-      final document = documentWith(WebworkSectionType.text);
+      final document = documentWith(WebworkBodyKind.richtext);
       final host = document.sections[idHost]!;
-      extract(document, WebworkSectionType.text);
+      extract(document, WebworkBodyKind.richtext);
       final extracted = Map<String, Object?>.of(host.content);
       final stack = WebworkUndoStack(document);
       addTearDown(stack.dispose);
@@ -840,9 +848,9 @@ void main() {
 
     test('WONEPRPD13-31: a copy is inlined under new identity and the part '
         'stays', () {
-      final document = documentWith(WebworkSectionType.text);
+      final document = documentWith(WebworkBodyKind.richtext);
       final host = document.sections[idHost]!;
-      extract(document, WebworkSectionType.text);
+      extract(document, WebworkBodyKind.richtext);
       final result = webworkInlineEmbedded(
         host: host,
         ref: const WebworkRef.section(idNew),
@@ -859,9 +867,9 @@ void main() {
     });
 
     test('WONEPRPD13-32: a part something else still references is kept', () {
-      final document = documentWith(WebworkSectionType.text);
+      final document = documentWith(WebworkBodyKind.richtext);
       final host = document.sections[idHost]!;
-      extract(document, WebworkSectionType.text);
+      extract(document, WebworkBodyKind.richtext);
       document.insertChild(idRoot, null, const WebworkRef.section(idNew));
       expect(
         webworkReferenceSites(
@@ -882,14 +890,16 @@ void main() {
     test(
       'WONEPRPD13-33: a part of another type is converted by the matrix',
       () {
-        final document = documentWith(WebworkSectionType.text);
+        final document = documentWith(WebworkBodyKind.richtext);
         final host = document.sections[idHost]!;
         document.attachSection(
           WebworkSection(
             id: idOther,
             headline: 'Tasks',
-            type: WebworkSectionType.todo,
-            content: bodyOf(WebworkSectionType.todo),
+            type: WebworkBodyKind.list,
+            children: webworkInlineItems(
+              bodyOf(WebworkBodyKind.list)['items'] as List,
+            ),
           ),
         );
         webworkInsertReference(
@@ -913,14 +923,14 @@ void main() {
 
     test('WONEPRPD13-34: what cannot be expressed inline is refused, the '
         'part kept, the reason named', () {
-      final document = documentWith(WebworkSectionType.text);
+      final document = documentWith(WebworkBodyKind.richtext);
       final host = document.sections[idHost]!;
       document.attachSection(
         WebworkSection(
           id: idOther,
           headline: 'Budget',
-          type: WebworkSectionType.spreadsheet,
-          content: bodyOf(WebworkSectionType.spreadsheet),
+          type: WebworkBodyKind.spreadsheet,
+          content: bodyOf(WebworkBodyKind.spreadsheet),
         ),
       );
       webworkInsertReference(
@@ -949,37 +959,37 @@ void main() {
 
     test('WONEPRPD13-35: the inline table is total, and a password is never '
         'in it', () {
-      for (final host in WebworkSectionType.values) {
-        for (final part in WebworkSectionType.values) {
+      for (final host in WebworkBodyKind.values) {
+        for (final part in WebworkBodyKind.values) {
           final reason = webworkInlineRefusal(host: host, part: part);
-          if (host == WebworkSectionType.password ||
-              part == WebworkSectionType.password) {
+          if (host == WebworkBodyKind.password ||
+              part == WebworkBodyKind.password) {
             expect(reason, contains('protected content'));
           }
         }
       }
       expect(
         {
-          for (final part in WebworkSectionType.values)
+          for (final part in WebworkBodyKind.values)
             if (webworkInlineRefusal(
-                  host: WebworkSectionType.script,
+                  host: WebworkBodyKind.script,
                   part: part,
                 ) ==
                 null)
               part,
         },
-        {WebworkSectionType.script},
+        {WebworkBodyKind.script},
         reason: 'only source goes into source',
       );
     });
 
     test('WONEPRPD13-36: a sheet range that would land on a filled cell is '
         'refused, naming the cell', () {
-      final document = documentWith(WebworkSectionType.spreadsheet);
+      final document = documentWith(WebworkBodyKind.spreadsheet);
       final host = document.sections[idHost]!;
       extract(
         document,
-        WebworkSectionType.spreadsheet,
+        WebworkBodyKind.spreadsheet,
         selection: WebworkCellRange(CellRect.parse('A1:A2')),
       );
       const codec = WebworkSheetCodec();
@@ -1003,12 +1013,12 @@ void main() {
 
   group('WONEPRPD13 — reference an existing part', () {
     WebworkDocument linked() {
-      final document = documentWith(WebworkSectionType.text);
+      final document = documentWith(WebworkBodyKind.richtext);
       document.attachSection(
         WebworkSection(
           id: idOther,
           headline: 'Appendix',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           content: {
             'format': webworkDocFormat,
             'blocks': [paragraph('x1', 'Appendix text')],
@@ -1131,7 +1141,7 @@ void main() {
           WebworkSection(
             id: 'r2',
             headline: 'Handbook',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
           ),
         );
       const ref = WebworkRef(
@@ -1174,7 +1184,7 @@ void main() {
           WebworkSection(
             id: 'r2',
             headline: 'Handbook',
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
           ),
         );
       final resolver = WebworkOpenDocuments({
@@ -1262,7 +1272,7 @@ void main() {
       test('WONEPRPD13-46: a reference into another sheet evaluates, is #REF! '
           'when it does not resolve, and #CYCLE! when it comes back', () {
         final document = documentWith(
-          WebworkSectionType.spreadsheet,
+          WebworkBodyKind.spreadsheet,
           content: {
             'columns': const [],
             'cells': {
@@ -1276,7 +1286,7 @@ void main() {
           WebworkSection(
             id: idOther,
             headline: 'Other',
-            type: WebworkSectionType.spreadsheet,
+            type: WebworkBodyKind.spreadsheet,
             content: {
               'columns': const [],
               'cells': {

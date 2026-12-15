@@ -17,7 +17,7 @@ class WebworkTreeNode {
   final String headline;
 
   /// The section type, or `null` when the reference could not be resolved.
-  final WebworkSectionType? type;
+  final WebworkBodyKind? type;
 
   /// Nesting depth; the root node is depth 0.
   final int depth;
@@ -155,63 +155,72 @@ class WebworkTreeBuilder {
       external: external,
     );
     for (final child in section.children) {
-      final resolved =
-          document.resolveRef(child.ref, resolver: resolver);
+      // An inline light item is part of its list, not a node of the tree.
+      if (child.isInline) continue;
+      final resolved = document.resolveRef(child.ref, resolver: resolver);
       final childDepth = depth + 1;
       final childPath = [...path, child.ref.sectionId];
       // External whenever the node's document is not the tree's: the slot
       // crosses, or the section holding it is already in another document.
-      final childExternal =
-          !child.ref.isInternal || !identical(document, root);
+      final childExternal = !child.ref.isInternal || !identical(document, root);
 
       if (resolved == null) {
-        final miss = resolver.unresolvedFrom(document, child.ref) ??
+        final miss =
+            resolver.unresolvedFrom(document, child.ref) ??
             WebworkUnresolvedReference(
-                child.ref, WebworkUnresolvedReason.missingSection);
-        node.children.add(WebworkTreeNode(
-          sectionId: child.ref.sectionId,
-          headline: '(${miss.label})',
-          type: null,
-          depth: childDepth,
-          path: List.unmodifiable(childPath),
-          embedded: child.embedded,
-          external: childExternal,
-          unresolved: true,
-          unresolvedReason: miss.reason,
-          unloadedLocator: miss.reason == WebworkUnresolvedReason.notLoaded
-              ? miss.locator
-              : null,
-          unresolvedMessage: miss.message,
-        ));
+              child.ref,
+              WebworkUnresolvedReason.missingSection,
+            );
+        node.children.add(
+          WebworkTreeNode(
+            sectionId: child.ref.sectionId,
+            headline: '(${miss.label})',
+            type: null,
+            depth: childDepth,
+            path: List.unmodifiable(childPath),
+            embedded: child.embedded,
+            external: childExternal,
+            unresolved: true,
+            unresolvedReason: miss.reason,
+            unloadedLocator: miss.reason == WebworkUnresolvedReason.notLoaded
+                ? miss.locator
+                : null,
+            unresolvedMessage: miss.message,
+          ),
+        );
         continue;
       }
       if (ancestors.contains(resolved.id)) {
-        node.children.add(WebworkTreeNode(
-          sectionId: resolved.id,
-          headline: resolved.headline,
-          type: resolved.type,
-          depth: childDepth,
-          path: List.unmodifiable(childPath),
-          embedded: child.embedded,
-          external: childExternal,
-          cycle: true,
-        ));
+        node.children.add(
+          WebworkTreeNode(
+            sectionId: resolved.id,
+            headline: resolved.headline,
+            type: resolved.type,
+            depth: childDepth,
+            path: List.unmodifiable(childPath),
+            embedded: child.embedded,
+            external: childExternal,
+            cycle: true,
+          ),
+        );
         continue;
       }
       // A reference is relative to the document holding it (format spec
       // §4.1): past a cross-document edge, the next level resolves from the
       // referenced document, not from the one the tree started in.
-      node.children.add(_node(
-        root: root,
-        document: resolved.document ?? document,
-        section: resolved,
-        depth: childDepth,
-        path: childPath,
-        ancestors: {...ancestors, resolved.id},
-        embedded: child.embedded,
-        external: childExternal,
-        resolver: resolver,
-      ));
+      node.children.add(
+        _node(
+          root: root,
+          document: resolved.document ?? document,
+          section: resolved,
+          depth: childDepth,
+          path: childPath,
+          ancestors: {...ancestors, resolved.id},
+          embedded: child.embedded,
+          external: childExternal,
+          resolver: resolver,
+        ),
+      );
     }
     return node;
   }

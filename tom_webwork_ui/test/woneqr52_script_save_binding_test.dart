@@ -92,13 +92,13 @@ void main() {
       WebworkSection(
         id: _idRoot,
         headline: 'Home',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef(sectionId: _idScript))],
       ),
       WebworkSection(
         id: _idScript,
         headline: 'Save me',
-        type: WebworkSectionType.script,
+        type: WebworkBodyKind.script,
         content: {'language': 'dart', 'source': 'void main() {}'},
       ),
     ]);
@@ -111,7 +111,7 @@ void main() {
           WebworkSection(
             id: _idRoot,
             headline: 'Other',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
           ),
         ]),
       ));

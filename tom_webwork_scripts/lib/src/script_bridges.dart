@@ -476,7 +476,7 @@ BridgedClass _documentBridge() => BridgedClass(
     'createSection': (_, target, positional, named, typeArgs) =>
         (target as WebworkDocumentHandle).createSection(
           id: _requiredString(named, positional, 'id', 0),
-          type: WebworkSectionType.parse(
+          type: WebworkBodyKind.parse(
             _requiredString(named, positional, 'type', 1),
           ),
           headline: named['headline'] as String? ?? '',
@@ -609,7 +609,7 @@ BridgedClass _sectionBridge() => BridgedClass(
   getters: {
     'id': (_, target) => (target as WebworkSectionHandle).id,
     'headline': (_, target) => (target as WebworkSectionHandle).headline,
-    // A **string**, not a bridged enum. `WebworkSectionType` is a closed
+    // A **string**, not a bridged enum. `WebworkBodyKind` is a closed
     // core enum, and bridging it would put a second name for every section
     // type into the script surface — one the D1 §3.1 `type:` key already
     // names. `section.type == 'todo'` reads the way the document does.
@@ -625,7 +625,7 @@ BridgedClass _sectionBridge() => BridgedClass(
         Map<String, Object?>.of((target as WebworkSectionHandle).content),
     'template': (_, target) => (target as WebworkSectionHandle).template,
     'created': (_, target) => (target as WebworkSectionHandle).created,
-    'modified': (_, target) => (target as WebworkSectionHandle).modified,
+    'updated': (_, target) => (target as WebworkSectionHandle).updated,
     'children': (_, target) => (target as WebworkSectionHandle).children,
     // §2.4 — the typed reading of this section's body. One getter rather
     // than a per-type family, because a script that has a section has not
@@ -636,7 +636,7 @@ BridgedClass _sectionBridge() => BridgedClass(
     'headline': (_, target, value) =>
         (target as WebworkSectionHandle).headline = value! as String,
     'type': (_, target, value) => (target as WebworkSectionHandle).type =
-        WebworkSectionType.parse(value! as String),
+        WebworkBodyKind.parse(value! as String),
     'template': (_, target, value) =>
         (target as WebworkSectionHandle).template = value! as bool,
   },

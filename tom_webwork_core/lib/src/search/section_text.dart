@@ -1,6 +1,8 @@
 import 'package:tom_formula/tom_formula.dart';
 import '../model/dataset.dart';
 import '../model/rich_text.dart';
+import 'package:tom_todo_model/tom_todo_model.dart';
+
 import '../model/section.dart';
 
 /// Extracts the plain, searchable text of a section's body (spec_core_model
@@ -19,7 +21,7 @@ typedef WebworkSectionTextExtractor = String Function(WebworkSection section);
 /// contribute no body text (only their headline is indexed); passwords MUST
 /// never expose UserName/Password/URL to the index.
 ///
-/// **Total over `WebworkSectionType.values`**, and asserted as such, for the
+/// **Total over `WebworkBodyKind.values`**, and asserted as such, for the
 /// reason the §7 projection registry is: a type absent from the map indexes as
 /// the empty string, which is indistinguishable from a body that genuinely has
 /// no text. `dataset` and `script` were absent exactly that way — D2 §5.2's
@@ -28,23 +30,50 @@ typedef WebworkSectionTextExtractor = String Function(WebworkSection section);
 /// two parts of a document that search could not reach. Contributing *nothing*
 /// stays a legitimate answer (`container`, `password`); it is now a decision
 /// spelled `_extractNone` rather than an omission.
-Map<WebworkSectionType, WebworkSectionTextExtractor>
+Map<WebworkBodyKind, WebworkSectionTextExtractor>
 webworkDefaultSectionTextExtractors() => {
-  WebworkSectionType.text: _extractText,
-  WebworkSectionType.spreadsheet: _extractSpreadsheet,
-  WebworkSectionType.todo: _extractTodo,
-  WebworkSectionType.kanban: _extractKanban,
-  WebworkSectionType.calendar: _extractCalendar,
-  WebworkSectionType.dataset: _extractDataset,
-  WebworkSectionType.script: _extractScript,
-  WebworkSectionType.container: _extractNone,
-  WebworkSectionType.password: _extractNone,
+  WebworkBodyKind.richtext: _extractText,
+  WebworkBodyKind.spreadsheet: _extractSpreadsheet,
+  WebworkBodyKind.list: _extractTodo,
+  WebworkBodyKind.kanban: _extractKanban,
+  WebworkBodyKind.calendar: _extractCalendar,
+  WebworkBodyKind.dataset: _extractDataset,
+  WebworkBodyKind.script: _extractScript,
+  WebworkBodyKind.md: _extractMarkdown,
+  WebworkBodyKind.mindmap: _extractInlineHeadlines,
+  WebworkBodyKind.contacts: _extractContacts,
+  // A journal's entries and a smart list's matches are items of their own,
+  // found under their own ids; the body holds references and a condition.
+  WebworkBodyKind.journal: _extractNone,
+  WebworkBodyKind.smartlist: _extractNone,
+  WebworkBodyKind.container: _extractNone,
+  WebworkBodyKind.password: _extractNone,
   // An opaque section (D6 §1): this build cannot say what its body means, so
   // it says nothing, and the headline is what search finds it by.
-  WebworkSectionType.unknown: _extractNone,
+  WebworkBodyKind.foreign: _extractNone,
 };
 
 String _extractNone(WebworkSection section) => '';
+
+/// Markdown: the text (format spec §7.8).
+String _extractMarkdown(WebworkSection section) =>
+    (section.content[WebworkTextBody.key] as String?) ?? '';
+
+/// Mindmap: the headlines of the ideas at home in it (§7.10).
+String _extractInlineHeadlines(WebworkSection section) => [
+  for (final child in section.children)
+    if (child.isInline) child.item!.headline,
+].join(' ');
+
+/// Contacts: each contact's formatted name (§7.12).
+String _extractContacts(WebworkSection section) {
+  final contacts = section.content['contacts'];
+  if (contacts is! List) return '';
+  return [
+    for (final contact in contacts)
+      if (contact is Map && contact['fn'] is String) contact['fn'] as String,
+  ].join(' ');
+}
 
 /// Dataset: the stored table — column names and cell values (D25 §2.1).
 ///
@@ -89,27 +118,29 @@ String webworkSectionPlainText(WebworkSection section, {String? blockId}) {
     return extractor == null ? '' : extractor(section);
   }
   return switch (section.type) {
-    WebworkSectionType.text => _textBlockRun(section, blockId),
-    WebworkSectionType.spreadsheet => _cellText(section, blockId),
-    WebworkSectionType.todo => _listEntryText(section, 'items', blockId, const [
-      'title',
-      'description',
-    ]),
-    WebworkSectionType.calendar => _listEntryText(
+    WebworkBodyKind.richtext => _textBlockRun(section, blockId),
+    WebworkBodyKind.spreadsheet => _cellText(section, blockId),
+    WebworkBodyKind.list => _inlineItemText(section, blockId),
+    WebworkBodyKind.calendar => _listEntryText(
       section,
       'appointments',
       blockId,
       const ['title', 'description', 'location'],
     ),
-    WebworkSectionType.dataset => _datasetRecordText(section, blockId),
+    WebworkBodyKind.dataset => _datasetRecordText(section, blockId),
     // The four types with no anchorable unit — see [webworkSectionHasBlock],
     // which is where each is decided. Named rather than defaulted so that a
     // tenth type is a compile-time hole here and there alike.
-    WebworkSectionType.kanban ||
-    WebworkSectionType.script ||
-    WebworkSectionType.container ||
-    WebworkSectionType.password ||
-    WebworkSectionType.unknown => '',
+    WebworkBodyKind.kanban ||
+    WebworkBodyKind.script ||
+    WebworkBodyKind.container ||
+    WebworkBodyKind.password ||
+    WebworkBodyKind.md ||
+    WebworkBodyKind.journal ||
+    WebworkBodyKind.mindmap ||
+    WebworkBodyKind.smartlist ||
+    WebworkBodyKind.contacts ||
+    WebworkBodyKind.foreign => '',
   };
 }
 
@@ -151,21 +182,30 @@ String webworkSectionPlainText(WebworkSection section, {String? blockId}) {
 ///  * `container` — its units are its child *sections*, and a section anchors
 ///    as itself (`sectionId` alone).
 ///  * `password` — D10 §7: section-level annotations only, and never a field.
-///  * `unknown` — an opaque section (D6 §1): its units are a later build's.
+///  * `md` — a Markdown text: a line is a position in a string, as in a
+///    script, until its editor gives the text blocks with ids.
+///  * `journal`, `mindmap`, `smartlist` — their entries and nodes are items
+///    of their own, anchored as themselves; a smart list holds none.
+///  * `contacts` — a contact is not an item and takes no annotation.
+///  * `foreign` — its units are a later build's or another program's (D6 §1).
 bool webworkSectionHasBlock(WebworkSection section, String blockId) =>
     switch (section.type) {
-      WebworkSectionType.text => _findTextBlock(section, blockId) != null,
-      WebworkSectionType.spreadsheet => _findCell(section, blockId) != null,
-      WebworkSectionType.todo =>
-        _findListEntry(section, 'items', blockId) != null,
-      WebworkSectionType.calendar =>
+      WebworkBodyKind.richtext => _findTextBlock(section, blockId) != null,
+      WebworkBodyKind.spreadsheet => _findCell(section, blockId) != null,
+      WebworkBodyKind.list => _findInlineItem(section, blockId) != null,
+      WebworkBodyKind.calendar =>
         _findListEntry(section, 'appointments', blockId) != null,
-      WebworkSectionType.dataset => _findDatasetRecord(section, blockId) != null,
-      WebworkSectionType.kanban ||
-      WebworkSectionType.script ||
-      WebworkSectionType.container ||
-      WebworkSectionType.password ||
-      WebworkSectionType.unknown => false,
+      WebworkBodyKind.dataset => _findDatasetRecord(section, blockId) != null,
+      WebworkBodyKind.kanban ||
+      WebworkBodyKind.script ||
+      WebworkBodyKind.container ||
+      WebworkBodyKind.password ||
+      WebworkBodyKind.md ||
+      WebworkBodyKind.journal ||
+      WebworkBodyKind.mindmap ||
+      WebworkBodyKind.smartlist ||
+      WebworkBodyKind.contacts ||
+      WebworkBodyKind.foreign => false,
     };
 
 /// Text: the delta runs of the block with [blockId] and of its descendants.
@@ -218,6 +258,22 @@ Map<Object?, Object?>? _findCell(WebworkSection section, String cellRef) {
   if (cells is! Map) return null;
   final cell = cells[cellRef];
   return cell is Map ? cell : null;
+}
+
+/// The inline light item of [section] whose id is [id], or null (format
+/// spec §3.7: a list's items are its inline children).
+TomItem? _findInlineItem(WebworkSection section, String id) {
+  for (final child in section.children) {
+    if (child.isInline && child.ref.sectionId == id) return child.item;
+  }
+  return null;
+}
+
+/// A list item's headline and description.
+String _inlineItemText(WebworkSection section, String id) {
+  final item = _findInlineItem(section, id);
+  if (item == null) return '';
+  return [item.headline, ?item.description].join(' ');
 }
 
 /// The entry of `content[key]` whose `id` is [id], or null.
@@ -354,24 +410,12 @@ String _extractSpreadsheet(WebworkSection section) {
   ].join('\n');
 }
 
-/// Todo: the title of each item (`content.items[].title`) — D8 §3.1 indexes
-/// item titles and the section headline, not the other facets.
-///
-/// This reads the raw body rather than going through [WebworkTodoCodec] on
-/// purpose: an indexer must stay lenient. The codec is a validating wire
-/// boundary and throws on a malformed item, which is right on load and wrong
-/// while building a search index over sections that may be mid-edit.
-String _extractTodo(WebworkSection section) {
-  final items = section.content['items'];
-  if (items is! List) return '';
-  final parts = <String>[];
-  for (final item in items) {
-    if (item is Map && item['title'] is String) {
-      parts.add(item['title'] as String);
-    }
-  }
-  return parts.join(' ');
-}
+/// List: the headline of each inline item — D8 §3.1 indexes item titles and
+/// the section headline, not the other facets.
+String _extractTodo(WebworkSection section) => [
+  for (final child in section.children)
+    if (child.isInline) child.item!.headline,
+].join(' ');
 
 /// Kanban: column names (`content.columns[].name`).
 String _extractKanban(WebworkSection section) {

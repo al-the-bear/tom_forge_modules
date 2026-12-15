@@ -35,7 +35,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _root,
       headline: 'Harbour',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: _text)),
         WebworkChild(ref: WebworkRef(sectionId: _notes)),
@@ -44,7 +44,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _text,
       headline: 'Arrivals',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: const {
         'blocks': [
           {
@@ -61,7 +61,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _notes,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   ],
 );

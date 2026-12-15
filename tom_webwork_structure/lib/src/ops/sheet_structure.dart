@@ -41,7 +41,7 @@ void webworkRestructureSheet(
   SheetShift shift, {
   String? label,
 }) {
-  if (host.type != WebworkSectionType.spreadsheet) {
+  if (host.type != WebworkBodyKind.spreadsheet) {
     throw StateError(
       'Section ${host.id} is ${host.type.name}, not a spreadsheet',
     );
@@ -98,7 +98,7 @@ void _rewriteReaders(
   const codec = WebworkSheetCodec();
   for (final section in sections.toList()) {
     if (section.id == hostId ||
-        section.type != WebworkSectionType.spreadsheet) {
+        section.type != WebworkBodyKind.spreadsheet) {
       continue;
     }
     final sheet = codec.sheetFromSection(section);

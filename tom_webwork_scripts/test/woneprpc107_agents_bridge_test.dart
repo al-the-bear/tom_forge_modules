@@ -25,13 +25,13 @@ WebworkDocument sampleDoc() {
     WebworkSection(
       id: idRoot,
       headline: 'Programmable Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idNote))],
     ),
     WebworkSection(
       id: idNote,
       headline: 'Chapter One',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           {
@@ -255,7 +255,7 @@ List<String> main() {
       // And the refused call created nothing: the consent gate is checked
       // before the section exists.
       final scripts = doc.sections.values
-          .where((s) => s.type == WebworkSectionType.script)
+          .where((s) => s.type == WebworkBodyKind.script)
           .toList();
       expect(scripts, hasLength(1));
       expect(scripts.single.id, out[0]);
@@ -323,7 +323,7 @@ String main() {
     'headline': 'Renamed by a tool',
   });
   var made = agents.invoke('webwork_create_section', {
-    'type': 'todo',
+    'type': 'list',
     'headline': 'Chores',
     'parentId': '$idRoot',
   });
@@ -334,7 +334,7 @@ String main() {
       expect(result.error?.message, isNull);
       expect(doc.sections[idNote]!.headline, 'Renamed by a tool');
       expect(doc.sections[result.value! as String]!.type,
-          WebworkSectionType.todo);
+          WebworkBodyKind.list);
       expect(result.record.mutationCount, 2);
       expect(undo.undoCount, 1, reason: 'the run is one composite entry');
 

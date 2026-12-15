@@ -36,7 +36,7 @@ WebworkSection container(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.container,
+  type: WebworkBodyKind.container,
   children: children,
 );
 
@@ -81,7 +81,7 @@ WebworkDocument hostDoc({
       WebworkSection(
         id: idSecret,
         headline: 'Mail login',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: const {'username': 'me'},
       ),
     );
@@ -558,7 +558,7 @@ void main() {
           WebworkSection(
             id: idPw,
             headline: 'Vault login',
-            type: WebworkSectionType.password,
+            type: WebworkBodyKind.password,
             content: const {'username': 'me'},
           ),
         );

@@ -34,9 +34,9 @@ WebworkDocument seedDoc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
-    modified: t0,
+    updated: t0,
     children: [
       WebworkChild(ref: WebworkRef(sectionId: idIntro)),
       WebworkChild(ref: WebworkRef(sectionId: idTasks)),
@@ -46,9 +46,9 @@ WebworkDocument seedDoc() {
     doc.attachSection(WebworkSection(
       id: id,
       headline: id == idIntro ? 'Introduction' : 'Open Tasks',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {'text': 'original ${id == idIntro ? 'intro' : 'tasks'}'},
     ));
   }
@@ -69,7 +69,7 @@ void editInPlace(WebworkOpenDocument open, String id, String body,
     headline: doc.sections[id]!.headline,
     type: doc.sections[id]!.type,
     created: doc.sections[id]!.created,
-    modified: when,
+    updated: when,
     content: doc.sections[id]!.content,
   ));
 }

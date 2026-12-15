@@ -19,7 +19,7 @@ void main() {
   final section = WebworkSection(
     id: '22222222-2222-4222-8222-222222222222',
     headline: 'Note',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     content: {
       'format': 'appflowy-doc/1',
       'blocks': [

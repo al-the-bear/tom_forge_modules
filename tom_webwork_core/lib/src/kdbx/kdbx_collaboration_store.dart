@@ -53,7 +53,7 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
 
   /// The `webwork.type` an annotation bucket carries.
   ///
-  /// Distinct from every `WebworkSectionType`, so a bucket entry can never be
+  /// Distinct from every `WebworkBodyKind`, so a bucket entry can never be
   /// mistaken for a section entry even if the two containers were merged by
   /// hand — and so any *other* entry in the file (a foreign one, a future
   /// reserved one) is skipped on read and left untouched on write.

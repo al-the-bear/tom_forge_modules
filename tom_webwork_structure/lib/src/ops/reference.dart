@@ -191,7 +191,7 @@ void webworkInsertReference({
   Map<String, Object?>? content;
   if (embedded) {
     switch (host.type) {
-      case WebworkSectionType.text:
+      case WebworkBodyKind.richtext:
         final blocks = [...(host.content['blocks'] as List? ?? const [])];
         final at = blockIndex == null || blockIndex > blocks.length
             ? blocks.length
@@ -206,7 +206,7 @@ void webworkInsertReference({
           'format': webworkDocFormat,
           'blocks': blocks,
         };
-      case WebworkSectionType.spreadsheet:
+      case WebworkBodyKind.spreadsheet:
         if (cell == null) break;
         const codec = WebworkSheetCodec();
         final sheet = codec.sheetFromSection(host);
@@ -219,7 +219,7 @@ void webworkInsertReference({
         }
         sheet.cells[cell] = FormulaCell.embedded(ref);
         content = {...host.content, ...codec.contentFromSheet(sheet)};
-      case WebworkSectionType.script:
+      case WebworkBodyKind.script:
         if (line == null) break;
         const codec = WebworkScriptCodec();
         final script = codec.scriptFromSection(host);

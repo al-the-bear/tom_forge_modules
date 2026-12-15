@@ -31,13 +31,13 @@ WebworkDocument _doc(String title) => WebworkDocument.of(rootId: idRoot, section
   WebworkSection(
     id: idRoot,
     headline: title,
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: const [WebworkChild(ref: WebworkRef(sectionId: idChild))],
   ),
   WebworkSection(
     id: idChild,
     headline: 'Chapter',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
   ),
 ]);
 

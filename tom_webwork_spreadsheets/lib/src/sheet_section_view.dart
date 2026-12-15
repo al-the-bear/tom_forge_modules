@@ -76,7 +76,7 @@ class WebworkSheetSectionView extends StatefulWidget {
     this.onContextMenu,
   });
 
-  /// The spreadsheet section (type must be [WebworkSectionType.spreadsheet]).
+  /// The spreadsheet section (type must be [WebworkBodyKind.spreadsheet]).
   final WebworkSection section;
 
   /// Resolves `$ref`s for section-in-cell rendering.
@@ -445,7 +445,7 @@ class WebworkSheetSectionViewState extends State<WebworkSheetSectionView>
 
   @override
   bool storeCellEdit(CellAddress address) {
-    // Neither captures an inverse nor stamps `modified` — the §2.3 mutation
+    // Neither captures an inverse nor stamps `updated` — the §2.3 mutation
     // the codec performs owns both.
     final undo = _codec.storeSheetInSection(
       widget.section,

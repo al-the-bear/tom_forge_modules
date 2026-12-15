@@ -49,7 +49,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idNote)),
         WebworkChild(ref: WebworkRef(sectionId: idTodo)),
@@ -61,17 +61,17 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
     WebworkSection(
       id: idNote,
       headline: 'Release notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
     WebworkSection(
       id: idTodo,
       headline: 'Chores',
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
     ),
     WebworkSection(
       id: idVault,
       headline: 'Router login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {
         'username': 'admin',
         'password': TomProtectedValue.of('hunter2'),
@@ -80,19 +80,19 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
     WebworkSection(
       id: idScript,
       headline: 'Tidy',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: const {'language': 'dart', 'source': 'void main() {}'},
     ),
     WebworkSection(
       id: idFolder,
       headline: 'Archive',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: idInFolder))],
     ),
     WebworkSection(
       id: idInFolder,
       headline: 'Old notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   ],
 );
@@ -178,10 +178,10 @@ void main() {
       expect(webworkScopeTypesOf(scope), webworkScopeTypes);
       expect(scope.allowWrite, isTrue);
       expect(webworkScopeCoversWholeHandle(scope), isTrue);
-      expect(webworkScopeTypes, isNot(contains(WebworkSectionType.password)));
-      expect(webworkScopeTypes, contains(WebworkSectionType.unknown));
+      expect(webworkScopeTypes, isNot(contains(WebworkBodyKind.password)));
+      expect(webworkScopeTypes, contains(WebworkBodyKind.foreign));
       expect(
-        () => webworkScope(allowedTypes: {WebworkSectionType.password}),
+        () => webworkScope(allowedTypes: {WebworkBodyKind.password}),
         throwsArgumentError,
       );
       final ids = {idNote};
@@ -200,18 +200,18 @@ void main() {
       const settings = WebworkAgentToolSettings(
         defaultScope: WebworkAgentDefaultScope(
           allowWrite: false,
-          allowedTypes: {WebworkSectionType.text},
+          allowedTypes: {WebworkBodyKind.richtext},
         ),
       );
       final minted = webworkAgentInvocation(settings: settings).scope;
       expect(minted.allowWrite, isFalse);
-      expect(webworkScopeTypesOf(minted), {WebworkSectionType.text});
+      expect(webworkScopeTypesOf(minted), {WebworkBodyKind.richtext});
       expect(minted.allowedIds, isNull);
       final granted = webworkAgentInvocationWithScriptExecution(
         residualRiskShown: webworkAgentResidualRiskStatement,
         settings: settings,
       ).scope;
-      expect(webworkScopeTypesOf(granted), {WebworkSectionType.text});
+      expect(webworkScopeTypesOf(granted), {WebworkBodyKind.richtext});
     });
   });
 
@@ -243,12 +243,12 @@ void main() {
       // Gate 3 before gate 4: a target outside both reports the type.
       final textOnly = webworkScope(
         allowedIds: {idNote},
-        allowedTypes: {WebworkSectionType.text},
+        allowedTypes: {WebworkBodyKind.richtext},
       );
       expect(agentGuard(textOnly, todo, write: false), AgentScopeGate.kind);
       // Gate 2 before gate 3.
       final readTextOnly = webworkScope(
-        allowedTypes: {WebworkSectionType.text},
+        allowedTypes: {WebworkBodyKind.richtext},
         allowWrite: false,
       );
       expect(agentGuard(readTextOnly, todo, write: true), AgentScopeGate.write);
@@ -268,7 +268,7 @@ void main() {
       expect(
         agentGuard(
           noteOnly,
-          webworkCreatingTarget(WebworkSectionType.text, parentId: idNote),
+          webworkCreatingTarget(WebworkBodyKind.richtext, parentId: idNote),
           write: true,
         ),
         isNull,
@@ -276,7 +276,7 @@ void main() {
       expect(
         agentGuard(
           noteOnly,
-          webworkCreatingTarget(WebworkSectionType.text),
+          webworkCreatingTarget(WebworkBodyKind.richtext),
           write: true,
         ),
         AgentScopeGate.id,
@@ -328,9 +328,9 @@ void main() {
         ('webwork_delete_section', {'sectionId': idNote}),
         (
           'webwork_create_section',
-          {'type': 'text', 'headline': 'x', 'parentId': idRoot},
+          {'type': 'richtext', 'headline': 'x', 'parentId': idRoot},
         ),
-        ('webwork_create_section', {'type': 'text', 'headline': 'x'}),
+        ('webwork_create_section', {'type': 'richtext', 'headline': 'x'}),
         (
           'webwork_move_section',
           {
@@ -363,7 +363,7 @@ void main() {
         'naming the gate and never the type, on reads and writes', () async {
       final h = harness(
         scope: webworkScope(
-          allowedTypes: {WebworkSectionType.container, WebworkSectionType.text},
+          allowedTypes: {WebworkBodyKind.container, WebworkBodyKind.richtext},
         ),
       );
       for (final (tool, args) in [
@@ -378,7 +378,7 @@ void main() {
         final e = await refusal(h.context, tool, args);
         expect(e.code, AgentToolErrorCode.outOfScope, reason: tool);
         expect(e.message, contains('gate 3'));
-        for (final type in WebworkSectionType.values) {
+        for (final type in WebworkBodyKind.values) {
           expect(e.message, isNot(contains(type.name)), reason: '$tool §3.6');
         }
         expect(lastEntry(h.audit).gate, 3, reason: tool);
@@ -398,10 +398,10 @@ void main() {
       for (final (tool, args) in [
         ('webwork_get_section', {'sectionId': idTodo}),
         ('webwork_update_section', {'sectionId': idTodo, 'headline': 'x'}),
-        ('webwork_create_section', {'type': 'text', 'headline': 'x'}),
+        ('webwork_create_section', {'type': 'richtext', 'headline': 'x'}),
         (
           'webwork_create_section',
-          {'type': 'text', 'headline': 'x', 'parentId': idRoot},
+          {'type': 'richtext', 'headline': 'x', 'parentId': idRoot},
         ),
         // A move writes three targets: the section and both child lists.
         (
@@ -423,7 +423,7 @@ void main() {
       final made = await webworkAgentTools.invoke(
         h.context,
         'webwork_create_section',
-        {'type': 'text', 'headline': 'Under the folder', 'parentId': idFolder},
+        {'type': 'richtext', 'headline': 'Under the folder', 'parentId': idFolder},
       );
       final id = (made! as Map)['sectionId'] as String;
       expect(h.document.sections[idFolder]!.children.last.ref.sectionId, id);
@@ -458,7 +458,7 @@ void main() {
       expect(lastEntry(h.audit).gate, 4);
 
       final typed = harness(
-        scope: webworkScope(allowedTypes: {WebworkSectionType.container}),
+        scope: webworkScope(allowedTypes: {WebworkBodyKind.container}),
       );
       final none = await webworkAgentTools.invoke(
         typed.context,
@@ -471,7 +471,7 @@ void main() {
     test('WONEQR56-3h: a script run reaches the whole handle, so a narrowed '
         'scope refuses it at the gate it narrows — before consent', () async {
       final byType = harness(
-        scope: webworkScope(allowedTypes: {WebworkSectionType.script}),
+        scope: webworkScope(allowedTypes: {WebworkBodyKind.script}),
       );
       var e = await refusal(byType.context, 'webwork_run_script', {
         'sectionId': idScript,
@@ -539,7 +539,7 @@ void main() {
           'categories': ['+a'],
         });
         await webworkAgentTools.invoke(h.context, 'webwork_create_section', {
-          'type': 'todo',
+          'type': 'list',
           'headline': 'B',
           'parentId': idRoot,
         });
@@ -597,7 +597,7 @@ void main() {
         invocation: webworkAgentInvocation(
           settings: const WebworkAgentToolSettings(
             defaultScope: WebworkAgentDefaultScope(
-              allowedTypes: {WebworkSectionType.text},
+              allowedTypes: {WebworkBodyKind.richtext},
             ),
           ),
         ),

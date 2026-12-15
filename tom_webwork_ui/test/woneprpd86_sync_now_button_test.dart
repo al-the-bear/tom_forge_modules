@@ -27,7 +27,7 @@ WebworkDocument doc() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
   ),
 ]);
 

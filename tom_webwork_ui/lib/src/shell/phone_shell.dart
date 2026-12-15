@@ -396,7 +396,7 @@ class _DetailsSheet extends StatelessWidget {
                           size: 8,
                         ),
                         SizedBox(width: 4),
-                        Text('modified'),
+                        Text('updated'),
                       ],
                     )
                   : null,
@@ -443,7 +443,7 @@ class _ViewRow extends StatelessWidget {
             WebworkLayoutMode.phone,
           );
     final toggles =
-        section != null && section.type != WebworkSectionType.password;
+        section != null && section.type != WebworkBodyKind.password;
     // The control sits under the title, not beside it: as a trailing widget
     // it took the whole tile at double text scale, which `ListTile` refuses
     // (woneqrc7). Under the title it has the row's width, and scrolls

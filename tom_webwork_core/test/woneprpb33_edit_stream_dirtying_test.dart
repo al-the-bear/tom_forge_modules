@@ -68,7 +68,7 @@ void main() {
       addTearDown(device.engine.dispose);
 
       // What every store's read path and every fixture does.
-      restateSection(device.document, idIntro, modified: at(4));
+      restateSection(device.document, idIntro, updated: at(4));
 
       expect(device.engine.state, TomSyncState.clean);
     });
@@ -174,7 +174,7 @@ void main() {
       addTearDown(b.engine.dispose);
 
       a.edit(idIntro, 'a intro', when: at(1));
-      a.addSection(text(idNotes, 'a notes', modified: at(1)));
+      a.addSection(text(idNotes, 'a notes', updated: at(1)));
       await a.engine.syncNow();
 
       // B has no local work at all: everything the cycle writes into B's

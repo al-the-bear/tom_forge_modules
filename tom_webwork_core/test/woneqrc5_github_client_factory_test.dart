@@ -50,7 +50,7 @@ void main() {
         WebworkSection(
           id: _root,
           headline: 'Plan',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
         ),
       ]),
     ));

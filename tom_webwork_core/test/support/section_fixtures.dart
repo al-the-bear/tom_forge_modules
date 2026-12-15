@@ -2,10 +2,10 @@
 /// to *become* it.
 ///
 /// Since woneprpb27 every section field is written through the D2 §2.3 mutation
-/// API (seam S8), and that API stamps `modified` with now, emits a §8.2 event
+/// API (seam S8), and that API stamps `updated` with now, emits a §8.2 event
 /// and records a §7 inverse — correct for an edit, wrong for a fixture. A merge
 /// or sync test is not editing a document; it is describing a document *as
-/// another device stored it*, and §8.3 reconciles on the `modified` stamp, so
+/// another device stored it*, and §8.3 reconciles on the `updated` stamp, so
 /// the stamp **is** the fixture. Pinning it through a mutation would assert
 /// against the wall clock instead of against the contract.
 ///
@@ -33,11 +33,11 @@ WebworkSection restateSection(
   WebworkDocument document,
   String id, {
   String? headline,
-  WebworkSectionType? type,
+  WebworkBodyKind? type,
   List<String>? categories,
   Map<String, Object?>? content,
   List<WebworkChild>? children,
-  DateTime? modified,
+  DateTime? updated,
   WebworkPresentation? presentation,
   bool? template,
 }) {
@@ -45,14 +45,14 @@ WebworkSection restateSection(
   if (old == null) {
     throw ArgumentError.value(id, 'id', 'No such section in the document');
   }
-  final stamp = modified ?? old.modified;
+  final stamp = updated ?? old.updated;
   if (children != null) {
     document.restoreChildren(
       WebworkChildrenEdit(
         parentId: id,
         label: 'Restate section',
         previousChildren: children,
-        previousModified: stamp,
+        previousUpdated: stamp,
       ),
       origin: WebworkChangeOrigin.load,
     );
@@ -65,9 +65,9 @@ WebworkSection restateSection(
       previousType: type ?? old.type,
       previousCategories: categories ?? old.categories,
       previousContent: content ?? old.content,
-      previousPresentation: presentation ?? old.presentation,
+      previousPresentation: presentation ?? old.presentationView,
       previousTemplate: template ?? old.template,
-      previousModified: stamp,
+      previousUpdated: stamp,
     ),
     origin: WebworkChangeOrigin.load,
   );
@@ -95,8 +95,8 @@ extension WebworkFixtureDocument on WebworkDocument {
       categories: section.categories,
       content: section.content,
       children: section.children,
-      modified: section.modified,
-      presentation: section.presentation,
+      updated: section.updated,
+      presentation: section.presentationView,
       template: section.template,
     );
   }
@@ -111,11 +111,11 @@ extension WebworkFixtureDocument on WebworkDocument {
 WebworkSection sectionWith(
   WebworkSection section, {
   String? headline,
-  WebworkSectionType? type,
+  WebworkBodyKind? type,
   List<String>? categories,
   Map<String, Object?>? content,
   List<WebworkChild>? children,
-  DateTime? modified,
+  DateTime? updated,
   WebworkPresentation? presentation,
   bool? template,
 }) =>
@@ -127,7 +127,9 @@ WebworkSection sectionWith(
       content: content ?? section.content,
       children: children ?? section.children,
       created: section.created,
-      modified: modified ?? section.modified,
-      presentation: presentation ?? section.presentation,
+      updated: updated ?? section.updated,
+      presentation: presentation ?? section.presentationView,
       template: template ?? section.template,
+      source: section.source,
+      record: section,
     );

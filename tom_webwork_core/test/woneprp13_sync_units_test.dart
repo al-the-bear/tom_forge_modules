@@ -50,9 +50,9 @@ WebworkDocument seedDoc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
-    modified: t0,
+    updated: t0,
     children: [
       WebworkChild(ref: WebworkRef(sectionId: idIntro)),
       WebworkChild(ref: WebworkRef(sectionId: idTasks)),
@@ -61,17 +61,17 @@ WebworkDocument seedDoc() {
   doc.attachSection(WebworkSection(
     id: idIntro,
     headline: 'Introduction',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
-    modified: t0,
+    updated: t0,
     content: {'text': 'original intro'},
   ));
   doc.attachSection(WebworkSection(
     id: idTasks,
     headline: 'Tasks',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
-    modified: t0,
+    updated: t0,
     content: {'text': 'original tasks'},
   ));
   return doc;
@@ -102,7 +102,7 @@ void editInPlace(
   final doc = open.document;
   doc.updateContent(
       sectionId, {...doc.sections[sectionId]!.content, 'text': body});
-  restateSection(doc, sectionId, modified: when);
+  restateSection(doc, sectionId, updated: when);
 }
 
 /// A second device saving a document behind our back.

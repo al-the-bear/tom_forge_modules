@@ -417,7 +417,7 @@ WebworkRecordRef? webworkFindRecord(
   WebworkRef ref,
 ) {
   for (final section in sections) {
-    if (section.type != WebworkSectionType.dataset) continue;
+    if (section.type != WebworkBodyKind.dataset) continue;
     final record =
         WebworkDataset.fromSection(section).recordById(ref.sectionId);
     if (record != null) {

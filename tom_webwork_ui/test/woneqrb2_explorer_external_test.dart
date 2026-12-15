@@ -29,7 +29,7 @@ WebworkSection text(String id, String headline,
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       children: children,
       content: {'format': webworkDocFormat, 'blocks': const []},
     );
@@ -44,7 +44,7 @@ WebworkDocument mainDocument() => WebworkDocument.of(rootId: idMain, sections: [
       WebworkSection(
         id: idMain,
         headline: 'Main',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [slot(null, idChapter), slot(null, idNote)],
       ),
       text(idChapter, 'Chapter', children: [slot('../handbook.webwork', idHb)]),
@@ -59,7 +59,7 @@ WebworkDocument handbook(String place) =>
       WebworkSection(
         id: idHbRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [slot(null, idHb)],
       ),
       text(idHb, 'Handbook part $place', children: [

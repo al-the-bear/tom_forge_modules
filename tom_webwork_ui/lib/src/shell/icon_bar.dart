@@ -51,7 +51,7 @@ class WebworkIconBar extends StatelessWidget {
     // disabled; an affordance that is never enabled teaches nothing about
     // when it would be. WONEQRC6-1 pins the set to exactly these two.
     final active = tab == null ? null : app.workspace.sectionFor(tab);
-    final onCalendar = active?.type == WebworkSectionType.calendar;
+    final onCalendar = active?.type == WebworkBodyKind.calendar;
     // The export also appears with a task list, which has items to write and
     // no calendar to import into.
     final canExport =
@@ -332,7 +332,7 @@ class _ToggleSourceButton extends StatelessWidget {
     final app = WebworkAppState.of(context);
     final tab = this.tab;
     final section = this.section;
-    final password = section?.type == WebworkSectionType.password;
+    final password = section?.type == WebworkBodyKind.password;
     final showing = tab != null &&
         section != null &&
         webworkEffectiveViewMode(

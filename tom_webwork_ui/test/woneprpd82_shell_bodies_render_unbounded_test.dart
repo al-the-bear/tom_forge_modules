@@ -36,7 +36,7 @@ void main() {
     final section = WebworkSection(
       id: id,
       headline: 'Script',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: const {'language': 'dart', 'source': 'print(8206);\n'},
     );
     await tester.pumpWidget(
@@ -52,7 +52,7 @@ void main() {
     final section = WebworkSection(
       id: id,
       headline: 'Clients',
-      type: WebworkSectionType.dataset,
+      type: WebworkBodyKind.dataset,
       content: const {
         'schema': [
           {'name': 'name', 'type': 'text'},

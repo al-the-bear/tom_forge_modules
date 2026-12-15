@@ -50,9 +50,9 @@ WebworkAppState _buildApp() {
 WebworkDocument _doc() {
   final d = WebworkDocument.of(rootId: _idRoot, sections: [
     WebworkSection(
-    id: _idRoot, headline: 'Root', type: WebworkSectionType.container),
+    id: _idRoot, headline: 'Root', type: WebworkBodyKind.container),
     WebworkSection(
-    id: _idText, headline: 'start', type: WebworkSectionType.text),
+    id: _idText, headline: 'start', type: WebworkBodyKind.richtext),
   ]);
   d.markClean();
   return d;

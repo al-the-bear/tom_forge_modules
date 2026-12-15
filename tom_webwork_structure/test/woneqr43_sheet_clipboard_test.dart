@@ -30,7 +30,7 @@ WebworkSection sheet(
 }) => WebworkSection(
   id: id,
   headline: 'Sheet ${id.substring(id.length - 2)}',
-  type: WebworkSectionType.spreadsheet,
+  type: WebworkBodyKind.spreadsheet,
   content: {
     'columns': [
       for (var c = 0; c < columns; c++)
@@ -43,7 +43,7 @@ WebworkSection sheet(
 WebworkSection note() => WebworkSection(
   id: _text,
   headline: 'Note',
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   content: {
     'format': webworkDocFormat,
     'blocks': [
@@ -70,7 +70,7 @@ WebworkDocument document(
     WebworkSection(
       id: rootId,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         for (final s in sections)
           WebworkChild(ref: WebworkRef(sectionId: s.id)),

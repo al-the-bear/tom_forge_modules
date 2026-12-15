@@ -31,9 +31,9 @@ const locA = '/ws/a.webwork';
 WebworkSection losing() => WebworkSection(
       id: harness.idIntro,
       headline: 'Intro',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: DateTime.utc(2026),
-      modified: DateTime.utc(2026),
+      updated: DateTime.utc(2026),
       content: {'text': 'the superseded text'},
     );
 
@@ -164,9 +164,9 @@ Future<WebworkAppState> openMixed(WidgetTester tester) async {
       retained: WebworkSection(
         id: harness.idRoot,
         headline: 'Older root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: DateTime.utc(2026),
-        modified: DateTime.utc(2026),
+        updated: DateTime.utc(2026),
       ),
     ),
   ]);

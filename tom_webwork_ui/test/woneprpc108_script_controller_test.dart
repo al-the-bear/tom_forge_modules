@@ -36,7 +36,7 @@ WebworkDocument doc({String language = 'dart'}) {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idScript)),
         WebworkChild(ref: WebworkRef(sectionId: idText)),
@@ -45,11 +45,11 @@ WebworkDocument doc({String language = 'dart'}) {
     WebworkSection(
       id: idScript,
       headline: 'Tidy up',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: {'language': language, 'source': 'int main() => 1;'},
     ),
     WebworkSection(
-    id: idText, headline: 'Notes', type: WebworkSectionType.text),
+    id: idText, headline: 'Notes', type: WebworkBodyKind.richtext),
   ]);
   d.markClean();
   return d;

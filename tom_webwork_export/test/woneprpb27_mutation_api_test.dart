@@ -14,7 +14,7 @@
 /// * the undo of a composed group restores the exact pre-mutation state.
 ///
 /// The third is the one worth being pedantic about. "Exact" includes
-/// `modified`: a restored body under a fresh stamp is a section that still
+/// `updated`: a restored body under a fresh stamp is a section that still
 /// looks edited, and the next §8.3 merge believes stamps.
 library;
 
@@ -52,7 +52,7 @@ WebworkDocument documentWithRoot({String rootId = 'root'}) {
     WebworkSection(
       id: rootId,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   );
   doc.markClean();
@@ -70,7 +70,7 @@ void main() {
 
       doc.createSection(
         id: 's1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Notes',
         parentId: 'root',
       );
@@ -101,7 +101,7 @@ void main() {
       final doc = documentWithRoot();
       doc.createSection(
         id: 's1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Ephemeral',
         parentId: 'root',
       );
@@ -125,13 +125,13 @@ void main() {
       final doc = documentWithRoot();
       doc.createSection(
         id: 'parent',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         headline: 'Chapter',
         parentId: 'root',
       );
       doc.createSection(
         id: 'child',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Leaf',
         parentId: 'parent',
       );
@@ -158,19 +158,19 @@ void main() {
       final doc = documentWithRoot();
       doc.createSection(
         id: 'a',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         categories: ['alpha'],
         parentId: 'root',
       );
       doc.createSection(
         id: 'b',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         categories: ['beta'],
         parentId: 'root',
       );
       doc.createSection(
         id: 'leaf',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Leaf',
         parentId: 'a',
       );
@@ -208,7 +208,7 @@ void main() {
       final doc = documentWithRoot();
       doc.createSection(
         id: 's1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Original',
         parentId: 'root',
       );
@@ -244,7 +244,7 @@ void main() {
       final doc = documentWithRoot();
       doc.createSection(
         id: 's1',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         headline: 'Stable',
         parentId: 'root',
       );
@@ -270,7 +270,7 @@ void main() {
 
         doc.createSection(
           id: 's1',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           headline: 'Late',
           parentId: 'root',
         );

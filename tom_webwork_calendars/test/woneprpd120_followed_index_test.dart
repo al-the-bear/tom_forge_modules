@@ -32,7 +32,7 @@ WebworkDocument _document() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: const [
       WebworkChild(ref: WebworkRef(sectionId: idCal)),
       WebworkChild(ref: WebworkRef(sectionId: idOther)),
@@ -41,13 +41,13 @@ WebworkDocument _document() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idCal,
     headline: 'Calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
     content: const {'appointments': <Object?>[]},
   ),
   WebworkSection(
     id: idOther,
     headline: 'Another calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
     content: const {'appointments': <Object?>[]},
   ),
 ]);

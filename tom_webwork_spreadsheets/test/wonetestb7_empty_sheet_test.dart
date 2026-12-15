@@ -43,14 +43,14 @@ Future<Rig> pumpEmpty(
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     )
     ..attachSection(
       WebworkSection(
         id: idSheet,
         headline: 'Budget',
-        type: WebworkSectionType.spreadsheet,
+        type: WebworkBodyKind.spreadsheet,
         content: content,
       ),
     )

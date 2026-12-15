@@ -47,7 +47,7 @@ WebworkSection text(String id, String headline, List<Map<String, Object?>> b,
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': webworkDocFormat, 'blocks': b},
       children: [
         if (embeds != null)
@@ -82,7 +82,7 @@ Future<void> frame(WidgetTester tester, WebworkDocument doc) async {
           scope: WebworkRenderScope(
             document: doc,
             registry: WebworkContentViewRegistry()
-              ..register(WebworkSectionType.text,
+              ..register(WebworkBodyKind.richtext,
                   (context, data) => WebworkTextSectionBody(data: data)),
             resolver: doc.resolveRef,
           ),

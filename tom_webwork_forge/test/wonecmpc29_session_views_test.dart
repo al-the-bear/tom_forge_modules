@@ -34,7 +34,7 @@ const _locatorB = 'mem:/vault/beta.webwork.zip';
       WebworkSection(
         id: root,
         headline: '$name root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           WebworkChild(ref: WebworkRef(sectionId: text)),
           WebworkChild(ref: WebworkRef(sectionId: board)),
@@ -43,7 +43,7 @@ const _locatorB = 'mem:/vault/beta.webwork.zip';
       WebworkSection(
         id: text,
         headline: 'Harbour $name',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: const {
           'blocks': [
             {
@@ -60,7 +60,7 @@ const _locatorB = 'mem:/vault/beta.webwork.zip';
       WebworkSection(
         id: board,
         headline: '$name board',
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
         content: const {
           'columns': [
             {

@@ -40,7 +40,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
       WebworkSection(
         id: _idRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     ]);
 

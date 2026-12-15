@@ -261,7 +261,7 @@ class WebworkAgentToolContext extends AgentToolContext {
   /// [admit] for a section about to be created as [type] under [parentId]:
   /// gates 1 to 4 against the new section. Gate 4 admits it through its
   /// parent — a new section has no id a scope could have named.
-  void admitCreating(WebworkSectionType type, {String? parentId}) =>
+  void admitCreating(WebworkBodyKind type, {String? parentId}) =>
       _refuse(guard(webworkCreatingTarget(type, parentId: parentId)));
 
   /// Whether a read may return the section [id] of [document] — the guard,

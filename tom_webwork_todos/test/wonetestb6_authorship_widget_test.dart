@@ -25,9 +25,8 @@ DateTime get today {
 WebworkSection todoSection() => WebworkSection(
       id: idTodos,
       headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
           {
             'id': 'i2',
@@ -36,14 +35,13 @@ WebworkSection todoSection() => WebworkSection(
             'completed_date': '2026-10-01',
             'completed_by': 'kim',
           },
-        ],
-      },
+        ]),
     );
 
 WebworkSection boardSection() => WebworkSection(
       id: idBoard,
       headline: 'Board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           {
@@ -63,7 +61,7 @@ WebworkDocument documentWith(List<WebworkSection> sections) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   for (final section in sections) {

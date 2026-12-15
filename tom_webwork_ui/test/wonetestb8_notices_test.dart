@@ -26,9 +26,9 @@ void main() {
     final context = tester.element(find.byType(SizedBox));
     final document = WebworkDocument.of(rootId: _root, sections: [
       WebworkSection(
-          id: _root, headline: 'Root', type: WebworkSectionType.container),
-      WebworkSection(id: _a, headline: 'Plan', type: WebworkSectionType.text),
-      WebworkSection(id: _b, headline: 'Budget', type: WebworkSectionType.text),
+          id: _root, headline: 'Root', type: WebworkBodyKind.container),
+      WebworkSection(id: _a, headline: 'Plan', type: WebworkBodyKind.richtext),
+      WebworkSection(id: _b, headline: 'Budget', type: WebworkBodyKind.richtext),
     ]);
 
     showWebworkCreatedSectionNotice(context, null,

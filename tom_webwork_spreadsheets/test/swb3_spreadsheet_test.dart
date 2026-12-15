@@ -42,10 +42,10 @@ final fixedCreated = DateTime.utc(2026, 7, 20, 10);
 WebworkSection sheetSection({Map<String, Object?> cells = const {}}) {
   final section = WebworkSection(
     id: idSheet,
-    type: WebworkSectionType.spreadsheet,
+    type: WebworkBodyKind.spreadsheet,
     headline: 'Budget',
     created: fixedCreated,
-    modified: fixedCreated,
+    updated: fixedCreated,
     content: {
       'columns': [
         {'key': 'A', 'width': 120.0},
@@ -76,25 +76,23 @@ WebworkSection sheetSection({Map<String, Object?> cells = const {}}) {
 /// Non-text section embedded in cell A2.
 WebworkSection todoSection() => WebworkSection(
   id: idTodo,
-  type: WebworkSectionType.todo,
+  type: WebworkBodyKind.list,
   headline: 'Sheet Todos',
   created: fixedCreated,
-  modified: fixedCreated,
-  content: {
-    'items': [
+  updated: fixedCreated,
+  children: webworkInlineItems([
       {'id': 't1', 'title': 'Check numbers', 'status': 'not-started'},
       {'id': 't2', 'title': 'File report', 'status': 'completed'},
-    ],
-  },
+    ]),
 );
 
 /// Text section embedded in cell B3.
 WebworkSection textSection() => WebworkSection(
   id: idText,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   headline: 'Cell Note',
   created: fixedCreated,
-  modified: fixedCreated,
+  updated: fixedCreated,
   content: {
     'format': webworkDocFormat,
     'blocks': [
@@ -125,21 +123,21 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
       document: WebworkDocument(rootId: 'sheet-host'),
       registry: WebworkContentViewRegistry()
         ..register(
-          WebworkSectionType.todo,
+          WebworkBodyKind.list,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final item
                   in const WebworkTodoCodec()
-                      .listFromContent(data.section.content)
+                      .listFromSection(data.section)
                       .items)
                 Text(item.headline),
             ],
           ),
         )
         ..register(
-          WebworkSectionType.text,
+          WebworkBodyKind.richtext,
           (context, data) => Text(
             ((data.section.content['blocks'] as List?) ?? const [])
                 .cast<Map>()

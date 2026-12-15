@@ -19,7 +19,7 @@ class WebworkSearchPanel extends StatefulWidget {
 
 class _WebworkSearchPanelState extends State<WebworkSearchPanel> {
   final _controller = TextEditingController();
-  WebworkSectionType? _type;
+  WebworkBodyKind? _type;
 
   @override
   void dispose() {
@@ -98,7 +98,7 @@ class _WebworkSearchPanelState extends State<WebworkSearchPanel> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: DropdownButton<WebworkSectionType?>(
+                child: DropdownButton<WebworkBodyKind?>(
                   key: const Key('webwork-search-type'),
                   isExpanded: true,
                   value: _type,
@@ -109,7 +109,7 @@ class _WebworkSearchPanelState extends State<WebworkSearchPanel> {
                       value: null,
                       child: Text('Any type', overflow: TextOverflow.ellipsis),
                     ),
-                    for (final type in WebworkSectionType.authorable)
+                    for (final type in WebworkBodyKind.authorable)
                       DropdownMenuItem(
                         value: type,
                         child:
@@ -166,7 +166,7 @@ class _HitDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     // D10 §7: a password section is indexed by its Title and nothing else, and
     // W16 says so rather than showing a blank where a snippet would be.
-    final password = hit.type == WebworkSectionType.password;
+    final password = hit.type == WebworkBodyKind.password;
     final snippet = password ? null : webworkSearchSnippet(hit.text, text);
     final note = password && text != null ? '(Title match only)' : null;
     return Column(

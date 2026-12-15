@@ -196,7 +196,7 @@ class WebworkRichTextCodec {
   /// registry binds.
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) {
     final section = context.section;
-    if (section.type != WebworkSectionType.text) {
+    if (section.type != WebworkBodyKind.richtext) {
       throw StateError('Section ${section.id} is ${section.type.name}, not text');
     }
     return project(

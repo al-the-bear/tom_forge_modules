@@ -60,10 +60,10 @@ WebworkSection container(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.container,
+  type: WebworkBodyKind.container,
   categories: categories,
   created: t0,
-  modified: t0,
+  updated: t0,
   children: [
     for (final c in children) WebworkChild(ref: WebworkRef.section(c)),
   ],
@@ -72,9 +72,9 @@ WebworkSection container(
 WebworkSection textSection(String id, String headline) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: {
     'format': webworkDocFormat,
     'blocks': [paragraph('p1', 'One'), paragraph('p2', 'Two')],
@@ -152,10 +152,10 @@ Future<void> expectSerializable(WebworkDocument doc, String after) async {
     );
     for (final s in doc.sections.values) {
       final back = sectionCodec.toMap(reloaded.sections[s.id]!)
-        ..remove('modified')
+        ..remove('updated')
         ..remove('created');
       final here = sectionCodec.toMap(s)
-        ..remove('modified')
+        ..remove('updated')
         ..remove('created');
       expect(back, here, reason: '$after: section ${s.id}');
     }
@@ -176,7 +176,7 @@ void main() {
       expect(
         () => doc.createSection(
           id: '340000ff-0000-4000-8000-0000000000ff',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           parentId: '3400dead-0000-4000-8000-00000000dead',
         ),
         throwsArgumentError,
@@ -197,13 +197,13 @@ void main() {
         expect(
           () => doc.createSection(
             id: idB,
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             parentId: idRoot,
           ),
           throwsArgumentError,
         );
         expect(events, isEmpty);
-        expect(doc.sections[idB]!.type, WebworkSectionType.container);
+        expect(doc.sections[idB]!.type, WebworkBodyKind.container);
       },
     );
 
@@ -381,7 +381,7 @@ void main() {
           rootId: sync.idRoot,
           sections: [
             sync.rootSection([sync.idIntro, sync.idTasks]),
-            sync.text(sync.idIntro, 'theirs', modified: DateTime.utc(2100)),
+            sync.text(sync.idIntro, 'theirs', updated: DateTime.utc(2100)),
             sync.text(sync.idTasks, 'original tasks'),
           ],
         );
@@ -680,17 +680,19 @@ void main() {
       );
     });
 
-    test('WONEQR34-23: a fragment with no type field [1002]', () async {
+    test('WONEQR34-23: a fragment with no created field [1002]', () async {
+      // Format 2.0 has no `type` field (an item's kind is its `body_type`,
+      // optional); `created` is one of the fields every record must state.
       final medium = await saved();
       final file = await fileOf(medium, idB);
       final text = await medium.readString(file);
       await medium.writeString(
         file,
-        text.split('\n').where((l) => !l.startsWith('type:')).join('\n'),
+        text.split('\n').where((l) => !l.startsWith('created:')).join('\n'),
       );
       await expectLater(
         bundles.load(medium, locator: locator),
-        throwsA(formatError(sectionId: idB, message: '"type"')),
+        throwsA(formatError(sectionId: idB, message: '"created"')),
       );
     });
 
@@ -766,7 +768,7 @@ void main() {
         'setChildren of an unknown parent': () =>
             doc.setChildren(missing, const []),
         'createSection with a held id': () =>
-            doc.createSection(id: idB, type: WebworkSectionType.text),
+            doc.createSection(id: idB, type: WebworkBodyKind.richtext),
         'attachSection with a held id': () =>
             doc.attachSection(container(idB, 'x')),
         'deleteSection of the root': () => doc.deleteSection(idRoot),

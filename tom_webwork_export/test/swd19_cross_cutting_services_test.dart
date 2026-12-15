@@ -23,7 +23,7 @@ WebworkSection container(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.container,
+  type: WebworkBodyKind.container,
   categories: categories,
   children: children,
 );
@@ -116,7 +116,7 @@ void main() {
         WebworkSection(
           id: idA,
           headline: 'Intro',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           categories: ['+api'],
           content: {
             'format': 'appflowy-doc/1',
@@ -141,7 +141,7 @@ void main() {
         WebworkSection(
           id: idB,
           headline: 'Budget',
-          type: WebworkSectionType.spreadsheet,
+          type: WebworkBodyKind.spreadsheet,
           content: {
             'cells': {
               'A1': {'value': 'Salaries'},
@@ -155,7 +155,7 @@ void main() {
         WebworkSection(
           id: idC,
           headline: 'Secret Login',
-          type: WebworkSectionType.password,
+          type: WebworkBodyKind.password,
           content: {
             'username': 'admin',
             'password': TomProtectedValue.of('hunter2'),
@@ -172,7 +172,7 @@ void main() {
 
       final intro = search.entries.firstWhere((e) => e.sectionId == idA);
       expect(intro.headline, 'Intro');
-      expect(intro.type, WebworkSectionType.text);
+      expect(intro.type, WebworkBodyKind.richtext);
       expect(intro.categoriesEffective, {'docs', 'api'});
       expect(intro.text, contains('Welcome'));
       expect(intro.text, contains('handbook'));
@@ -213,7 +213,7 @@ void main() {
       final search = WebworkSearch();
       search.addDocument('doc.webwork', buildDoc());
       final results = search.query(
-        const WebworkSearchQuery(type: WebworkSectionType.spreadsheet),
+        const WebworkSearchQuery(type: WebworkBodyKind.spreadsheet),
       );
       expect(results, hasLength(1));
       expect(results.first.sectionId, idB);
@@ -262,7 +262,7 @@ void main() {
         WebworkSection(
           id: idA,
           headline: 'Intro Reloaded',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
         ),
       );
       expect(

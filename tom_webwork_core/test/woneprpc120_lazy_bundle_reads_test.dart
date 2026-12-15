@@ -80,14 +80,14 @@ void main() {
       doc.attachSection(WebworkSection(
         id: idRoot,
         headline: 'Aged',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [for (final id in ids) WebworkChild(ref: WebworkRef.section(id))],
       ));
       for (var i = 0; i < sections; i++) {
         doc.putSection(WebworkSection(
           id: ids[i],
           headline: 'S$i',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           content: const {'text': 'v0'},
         ));
       }

@@ -75,7 +75,7 @@ class WebworkLifecycleController {
       WebworkSection(
         id: rootId,
         headline: title,
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         categories: categories,
       ),
     ]);

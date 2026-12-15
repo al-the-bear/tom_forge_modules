@@ -79,18 +79,18 @@ WebworkDocument documentWith(TomItem todo) {
       WebworkSection(
         id: idRoot,
         headline: 'Plan',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: t0,
-        modified: t0,
+        updated: t0,
         children: const [WebworkChild(ref: WebworkRef(sectionId: idTasks))],
       ),
     );
   final section = WebworkSection(
     id: idTasks,
     headline: 'Tasks',
-    type: WebworkSectionType.todo,
+    type: WebworkBodyKind.list,
     created: t0,
-    modified: t0,
+    updated: t0,
   );
   doc.attachSection(section);
   codec.storeListInSection(section, WebworkTodoList(items: [todo]));

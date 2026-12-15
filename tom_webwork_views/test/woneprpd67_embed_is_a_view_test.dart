@@ -49,12 +49,12 @@ WebworkDocument doc() {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
       WebworkSection(
         id: idHost,
         headline: 'Host',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'format': webworkDocFormat,
           'blocks': [block('blk-host', 'paragraph', 'Host text')],
@@ -63,7 +63,7 @@ WebworkDocument doc() {
       WebworkSection(
         id: idPart,
         headline: 'Part',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'format': webworkDocFormat,
           'blocks': [

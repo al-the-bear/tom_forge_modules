@@ -43,9 +43,9 @@ WebworkSection container(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.container,
+  type: WebworkBodyKind.container,
   created: t0,
-  modified: t0,
+  updated: t0,
   children: children,
 );
 
@@ -57,9 +57,9 @@ WebworkSection textWithEmbed(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: {
     'format': webworkDocFormat,
     'blocks': [
@@ -107,9 +107,9 @@ WebworkDocument library() => WebworkDocument.of(
     WebworkSection(
       id: idPw,
       headline: 'Library login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {'username': 'me', 'password': TomProtectedValue.of('hunter2')},
     ),
   ],
@@ -143,9 +143,9 @@ WebworkDocument hostDoc() => WebworkDocument.of(
     WebworkSection(
       id: idSheet,
       headline: 'Sheet',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {
         'cells': {
           'A1': {r'$ref': '../lib/library.webwork#$idC'},
@@ -156,9 +156,9 @@ WebworkDocument hostDoc() => WebworkDocument.of(
     WebworkSection(
       id: idScript,
       headline: 'Script',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {
         'language': 'dart',
         'source':
@@ -472,7 +472,7 @@ void main() {
       expect(f.host.sections[idB]!.headline, 'Our B');
       final a = f.host.sections[idA]!;
       expect(a.created, t0);
-      expect(a.modified, t0);
+      expect(a.updated, t0);
       expect(a.headline, 'Chapter A');
       // The host's own references to B resolve to the kept copy.
       expect(
@@ -554,7 +554,7 @@ void main() {
               resolver: f.resolver,
             )
             ?.type,
-        WebworkSectionType.password,
+        WebworkBodyKind.password,
       );
     });
 
@@ -582,7 +582,7 @@ void main() {
           hostEncrypted: true,
         );
         expect(result.keptExternal, isEmpty);
-        expect(kdbxHost.sections[idPw]!.type, WebworkSectionType.password);
+        expect(kdbxHost.sections[idPw]!.type, WebworkBodyKind.password);
         expect(refs(kdbxHost.sections[idC]!), ['#$idPw']);
       },
     );

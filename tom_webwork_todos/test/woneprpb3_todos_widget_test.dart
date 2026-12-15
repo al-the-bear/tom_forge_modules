@@ -47,10 +47,8 @@ WebworkSection todoSection({List<Map<String, Object?>>? items}) {
   final section = WebworkSection(
     id: idTodos,
     headline: 'Sprint',
-    type: WebworkSectionType.todo,
-    content: {
-      'items':
-          items ??
+    type: WebworkBodyKind.list,
+    children: webworkInlineItems(items ??
           [
             {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
             {
@@ -61,8 +59,7 @@ WebworkSection todoSection({List<Map<String, Object?>>? items}) {
               'due': '2026-08-10',
             },
             {'id': 'i3', 'title': 'Celebrate', 'status': 'completed'},
-          ],
-    },
+          ]),
   );
   return section;
 }
@@ -84,7 +81,7 @@ WebworkDocument documentWith(List<WebworkSection> sections) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   for (final section in sections) {
@@ -326,7 +323,7 @@ void main() {
         WebworkSection(
           id: idBoard,
           headline: 'Sprint board',
-          type: WebworkSectionType.kanban,
+          type: WebworkBodyKind.kanban,
           content: {
             'columns':
                 columns ??
@@ -397,7 +394,7 @@ void main() {
           {
             'name': 'Focus',
             'manual': true,
-            'order': ['#$idTodos!i1'],
+            'order': ['#i1'],
           },
         ],
       );
@@ -656,7 +653,7 @@ void main() {
             {
               'name': 'Focus',
               'manual': true,
-              'order': <String>['#$idTodos!i3'],
+              'order': <String>['#i3'],
             },
           ],
         );
@@ -685,7 +682,7 @@ void main() {
               .columns[1]
               .order
               .map((a) => a.encode()),
-          containsAll(<String>['#$idTodos!i1', '#$idTodos!i3']),
+          containsAll(<String>['#i1', '#i3']),
         );
         expect(itemsOf(todos).first.status, TomTodoStatus.notStarted);
       },
@@ -700,7 +697,7 @@ void main() {
       final board = WebworkSection(
         id: idBoard,
         headline: 'Sprint board',
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
         content: {
           'columns': [
             {
@@ -710,7 +707,7 @@ void main() {
             {
               'name': 'Focus',
               'manual': true,
-              'order': ['#$idTodos!i2', '#$idTodos!i1'],
+              'order': ['#i2', '#i1'],
             },
           ],
         },
@@ -725,7 +722,7 @@ void main() {
       final reloaded = WebworkSection(
         id: idBoard,
         headline: board.headline,
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
         content: encoded,
       );
 
@@ -766,13 +763,13 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
       document: WebworkDocument(rootId: 'host'),
       registry: WebworkContentViewRegistry()
         ..register(
-          WebworkSectionType.todo,
+          WebworkBodyKind.list,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final item in const WebworkTodoCodec()
-                  .listFromContent(data.section.content)
+                  .listFromSection(data.section)
                   .items)
                 Text(item.headline),
             ],

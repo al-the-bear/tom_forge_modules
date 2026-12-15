@@ -17,7 +17,7 @@ const a = WebworkChild(ref: WebworkRef(sectionId: idA), embedded: true);
 const b = WebworkChild(ref: WebworkRef(sectionId: idB), embedded: true);
 
 WebworkSection section(
-  WebworkSectionType type,
+  WebworkBodyKind type,
   Map<String, Object?> content, {
   List<WebworkChild> children = const [a, b],
 }) =>
@@ -36,10 +36,10 @@ void main() {
   test('WONEQR24-C1: a body with no place for a reference leaves every '
       'embedded slot to the frame, in slot order [1002]', () {
     for (final type in [
-      WebworkSectionType.todo,
-      WebworkSectionType.calendar,
-      WebworkSectionType.container,
-      WebworkSectionType.kanban,
+      WebworkBodyKind.list,
+      WebworkBodyKind.calendar,
+      WebworkBodyKind.container,
+      WebworkBodyKind.kanban,
     ]) {
       expect(unplaced(section(type, const {})), [idA, idB],
           reason: type.name);
@@ -48,7 +48,7 @@ void main() {
 
   test('WONEQR24-C2: a text body places the slot its embed block names, and '
       'only that one [1002]', () {
-    final s = section(WebworkSectionType.text, {
+    final s = section(WebworkBodyKind.richtext, {
       'blocks': [
         {
           'id': 'blk',
@@ -63,7 +63,7 @@ void main() {
   test('WONEQR24-C3: a sheet places a section cell, a script its marker '
       '[1002]', () {
     expect(
-      unplaced(section(WebworkSectionType.spreadsheet, {
+      unplaced(section(WebworkBodyKind.spreadsheet, {
         'cells': {
           'A1': {r'$ref': '#$idB'},
         },
@@ -71,7 +71,7 @@ void main() {
       [idA],
     );
     expect(
-      unplaced(section(WebworkSectionType.script, {
+      unplaced(section(WebworkBodyKind.script, {
         'language': 'dart',
         'source': 'void main() {\n'
             '${webworkScriptEmbedMarkerLine(WebworkRef.section(idA), indent: '  ')}\n'
@@ -84,7 +84,7 @@ void main() {
   test('WONEQR24-C4: an ordinary child is traversal, not an embed [1002]',
       () {
     final s = section(
-      WebworkSectionType.todo,
+      WebworkBodyKind.list,
       const {},
       children: const [WebworkChild(ref: WebworkRef(sectionId: idA)), b],
     );

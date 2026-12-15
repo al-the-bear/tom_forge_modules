@@ -160,7 +160,7 @@ void main() {
         WebworkSection(
           id: 'r',
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
         ),
       ]);
       final unit = WebworkDocumentSyncUnit(

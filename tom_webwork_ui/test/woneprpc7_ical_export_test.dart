@@ -131,7 +131,7 @@ WebworkDocument _doc() {
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         const WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
         const WebworkChild(ref: WebworkRef(sectionId: _idText)),
@@ -141,13 +141,13 @@ WebworkDocument _doc() {
   final calendar = WebworkSection(
     id: _idCalendar,
     headline: 'Team calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
   );
   d.attachSection(calendar);
   d.attachSection(WebworkSection(
     id: _idText,
     headline: 'Chapter 1',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
   ));
   const WebworkCalendarCodec().storeAppointmentsInSection(calendar, _stored());
   return d;

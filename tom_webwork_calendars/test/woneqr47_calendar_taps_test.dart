@@ -48,7 +48,7 @@ WebworkSection sectionWith(List<Map<String, Object?>> appointments) {
   final section = WebworkSection(
     id: idCal,
     headline: 'Team calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
     content: {'appointments': appointments},
   );
   document.attachSection(section);

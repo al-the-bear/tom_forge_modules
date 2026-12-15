@@ -47,11 +47,11 @@ const keyReason = 'the default key was rejected';
 WebworkDocument doc() {
   final d = WebworkDocument.of(rootId: idRoot, sections: [
     WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkSectionType.container),
+    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
     WebworkSection(
       id: idIntro,
       headline: 'Intro',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': 'live'},
     ),
   ]);
@@ -72,7 +72,7 @@ void edit(WebworkOpenDocument open, String headline) =>
 WebworkSection text(String id, String headline, String body) => WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': body},
     );
 
@@ -729,13 +729,13 @@ void main() {
       final ours = WebworkSection(
         id: idSecret,
         headline: 'Bank',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: {'username': 'ada', 'url': 'https://b', 'password': TomProtectedValue.of('red')},
       );
       final theirs = WebworkSection(
         id: idSecret,
         headline: 'Bank',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: {'username': 'ada', 'url': 'https://b', 'password': TomProtectedValue.of('blue')},
       );
       await tester.pumpWidget(hostWidget(state, const WebworkMergeView()));

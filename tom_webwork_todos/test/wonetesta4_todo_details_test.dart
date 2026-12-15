@@ -29,15 +29,14 @@ WebworkDocument documentWith({Map<String, Object?> firstItem = const {}}) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   final todos = WebworkSection(
     id: idTodos,
     headline: 'Sprint',
-    type: WebworkSectionType.todo,
-    content: {
-      'items': [
+    type: WebworkBodyKind.list,
+    children: webworkInlineItems([
         {
           'id': 'i1',
           'title': 'Write the spec',
@@ -45,13 +44,12 @@ WebworkDocument documentWith({Map<String, Object?> firstItem = const {}}) {
           ...firstItem,
         },
         {'id': 'i2', 'title': 'Review it', 'status': 'not-started'},
-      ],
-    },
+      ]),
   );
   final board = WebworkSection(
     id: idBoard,
     headline: 'Sprint board',
-    type: WebworkSectionType.kanban,
+    type: WebworkBodyKind.kanban,
     content: {
       'columns': [
         {
@@ -269,7 +267,7 @@ void main() {
       document: document,
       registry: WebworkContentViewRegistry()
         ..register(
-          WebworkSectionType.todo,
+          WebworkBodyKind.list,
           (context, data) => WebworkTodoSectionView(section: data.section),
         ),
       resolver: (ref) => document.resolveRef(ref),

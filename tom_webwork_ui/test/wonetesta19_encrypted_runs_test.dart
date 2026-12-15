@@ -21,7 +21,7 @@ WebworkDocument _doc(String root, [String? child]) =>
       WebworkSection(
         id: root,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           if (child != null) WebworkChild(ref: WebworkRef(sectionId: child)),
         ],
@@ -30,7 +30,7 @@ WebworkDocument _doc(String root, [String? child]) =>
         WebworkSection(
           id: child,
           headline: 'Note',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           content: {'text': 'x'},
         ),
     ]);

@@ -42,7 +42,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
   WebworkSection(
     id: _idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: const [
       WebworkChild(ref: WebworkRef(sectionId: _idText)),
       WebworkChild(ref: WebworkRef(sectionId: _idSheet)),
@@ -52,7 +52,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
   WebworkSection(
     id: _idText,
     headline: 'Notes',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     content: const {
       'blocks': [
         {
@@ -69,7 +69,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
   WebworkSection(
     id: _idSheet,
     headline: 'Numbers',
-    type: WebworkSectionType.spreadsheet,
+    type: WebworkBodyKind.spreadsheet,
     content: const {
       'columns': [
         {'key': 'A'},
@@ -82,7 +82,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
   WebworkSection(
     id: _idSecret,
     headline: 'Vault',
-    type: WebworkSectionType.password,
+    type: WebworkBodyKind.password,
   ),
 ]);
 
@@ -99,7 +99,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
   registerWebworkContentViews(app);
   // The password body: a field the host must treat as a password surface.
   app.registry.register(
-    WebworkSectionType.password,
+    WebworkBodyKind.password,
     (context, data) => TomEditingSurface(
       kind: TomEditingSurfaceKind.password,
       perform: tomPerformFocusedTextCommand,

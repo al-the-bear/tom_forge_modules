@@ -60,13 +60,13 @@ abstract final class Section {
   dynamic get effectiveCategories;
   dynamic get headline;
   dynamic get id;
-  dynamic get modified;
   dynamic get parent;
   dynamic get path;
   dynamic get setCategories;
   dynamic get setContent;
   dynamic get template;
   dynamic get type;
+  dynamic get updated;
   dynamic get view;
   set headline(dynamic value);
   set template(dynamic value);

@@ -21,14 +21,14 @@ const _text = 'c3100000-0000-4000-8000-000000000002';
     WebworkSection(
       id: _root,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   );
   doc.attachSection(
     WebworkSection(
       id: _text,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   );
   doc.markClean();

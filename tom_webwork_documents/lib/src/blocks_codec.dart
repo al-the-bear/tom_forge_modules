@@ -59,7 +59,7 @@ class WebworkBlocksCodec {
 
   /// Rebuilds the editor [Document] from a Webwork `text` [section].
   Document documentFromSection(WebworkSection section) {
-    if (section.type != WebworkSectionType.text) {
+    if (section.type != WebworkBodyKind.richtext) {
       throw StateError(
         'Section ${section.id} is ${section.type.name}, not text',
       );

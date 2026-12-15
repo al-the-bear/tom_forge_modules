@@ -23,7 +23,7 @@ const idText = 'd8100000-0000-4000-8000-000000000007';
 
 WebworkSection section(
   String id,
-  WebworkSectionType type,
+  WebworkBodyKind type,
   Map<String, Object?> content, {
   List<WebworkChild> children = const [],
 }) => WebworkSection(
@@ -34,11 +34,19 @@ WebworkSection section(
   children: children,
 );
 
+/// A list section holding [items] (todo-file records) inline.
+WebworkSection listSection(String id, List<Object?> items) => WebworkSection(
+  id: id,
+  headline: 'H',
+  type: WebworkBodyKind.list,
+  children: webworkInlineItems(items),
+);
+
 void main() {
   group('woneprpd81 every type states whether it has an anchorable unit', () {
     test('D81-01: a board resolves neither a column nor a pinned card [0930]',
         () {
-      final board = section(idBoard, WebworkSectionType.kanban, {
+      final board = section(idBoard, WebworkBodyKind.kanban, {
         'columns': [
           {
             'name': 'Open',
@@ -59,17 +67,15 @@ void main() {
         expect(webworkSectionPlainText(board, blockId: candidate), isEmpty);
       }
       // …while the todo that owns the card anchors it as its own item.
-      final todo = section(idTodo, WebworkSectionType.todo, {
-        'items': [
+      final todo = listSection(idTodo, [
           {'id': 'i1', 'title': 'Ship it', 'status': 'not-started'},
-        ],
-      });
+        ]);
       expect(webworkSectionHasBlock(todo, 'i1'), isTrue);
       expect(webworkSectionPlainText(todo, blockId: 'i1'), 'Ship it');
     });
 
     test('D81-02: a script has no unit — a line is a position [0930]', () {
-      final script = section(idScript, WebworkSectionType.script, {
+      final script = section(idScript, WebworkBodyKind.script, {
         'language': 'dart',
         'source': 'void main() {\n  print(1);\n}\n',
       });
@@ -85,7 +91,7 @@ void main() {
         '[0930]', () {
       final container = section(
         idContainer,
-        WebworkSectionType.container,
+        WebworkBodyKind.container,
         const {},
         children: const [WebworkChild(ref: WebworkRef(sectionId: idText))],
       );
@@ -95,7 +101,7 @@ void main() {
     });
 
     test('D81-04: a password never anchors a field (D10 §7) [0930]', () {
-      final password = section(idPassword, WebworkSectionType.password, {
+      final password = section(idPassword, WebworkBodyKind.password, {
         'fields': {'UserName': 'alice', 'Password': 'hunter2'},
       });
       for (final field in ['UserName', 'Password', 'URL', 'Notes']) {
@@ -110,7 +116,7 @@ void main() {
       // editor that offers it (D25 is wave 2). The fallback body that draws a
       // dataset today has no selection and so reports nothing — which is a
       // fact about the body, not about the type.
-      final dataset = section(idDataset, WebworkSectionType.dataset, {
+      final dataset = section(idDataset, WebworkBodyKind.dataset, {
         'schema': [
           {'name': 'name', 'type': 'text'},
           {'name': 'tier', 'type': 'select'},
@@ -127,25 +133,30 @@ void main() {
     test('D81-06: the decision is total over the section types [0930]', () {
       // The map is the statement; the switches in core are exhaustive, so a
       // tenth type fails to compile there and fails here until it is listed.
-      const hasUnit = <WebworkSectionType, bool>{
-        WebworkSectionType.text: true,
-        WebworkSectionType.spreadsheet: true,
-        WebworkSectionType.todo: true,
-        WebworkSectionType.calendar: true,
-        WebworkSectionType.dataset: true,
-        WebworkSectionType.kanban: false,
-        WebworkSectionType.script: false,
-        WebworkSectionType.container: false,
-        WebworkSectionType.password: false,
+      const hasUnit = <WebworkBodyKind, bool>{
+        WebworkBodyKind.richtext: true,
+        WebworkBodyKind.spreadsheet: true,
+        WebworkBodyKind.list: true,
+        WebworkBodyKind.calendar: true,
+        WebworkBodyKind.dataset: true,
+        WebworkBodyKind.kanban: false,
+        WebworkBodyKind.script: false,
+        WebworkBodyKind.container: false,
+        WebworkBodyKind.password: false,
+        WebworkBodyKind.md: false,
+        WebworkBodyKind.journal: false,
+        WebworkBodyKind.mindmap: false,
+        WebworkBodyKind.smartlist: false,
+        WebworkBodyKind.contacts: false,
         // An opaque section (D6 §1): its units are a later build's.
-        WebworkSectionType.unknown: false,
+        WebworkBodyKind.foreign: false,
       };
-      expect(hasUnit.keys.toSet(), WebworkSectionType.values.toSet());
+      expect(hasUnit.keys.toSet(), WebworkBodyKind.values.toSet());
       // A type with no unit answers no for *any* id; one with a unit answers
       // yes for some id — asserted through fixtures that hold one.
-      final withUnit = <WebworkSectionType, (WebworkSection, String)>{
-        WebworkSectionType.text: (
-          section(idText, WebworkSectionType.text, {
+      final withUnit = <WebworkBodyKind, (WebworkSection, String)>{
+        WebworkBodyKind.richtext: (
+          section(idText, WebworkBodyKind.richtext, {
             'blocks': [
               {
                 'id': 'b1',
@@ -160,32 +171,30 @@ void main() {
           }),
           'b1',
         ),
-        WebworkSectionType.spreadsheet: (
-          section(idText, WebworkSectionType.spreadsheet, {
+        WebworkBodyKind.spreadsheet: (
+          section(idText, WebworkBodyKind.spreadsheet, {
             'cells': {
               'A1': {'value': 1},
             },
           }),
           'A1',
         ),
-        WebworkSectionType.todo: (
-          section(idTodo, WebworkSectionType.todo, {
-            'items': [
+        WebworkBodyKind.list: (
+          listSection(idTodo, [
               {'id': 'i1', 'title': 't', 'status': 'not-started'},
-            ],
-          }),
+            ]),
           'i1',
         ),
-        WebworkSectionType.calendar: (
-          section(idText, WebworkSectionType.calendar, {
+        WebworkBodyKind.calendar: (
+          section(idText, WebworkBodyKind.calendar, {
             'appointments': [
               {'id': 'a1', 'title': 'a'},
             ],
           }),
           'a1',
         ),
-        WebworkSectionType.dataset: (
-          section(idDataset, WebworkSectionType.dataset, {
+        WebworkBodyKind.dataset: (
+          section(idDataset, WebworkBodyKind.dataset, {
             'schema': [
               {'name': 'name', 'type': 'text'},
             ],
@@ -196,7 +205,7 @@ void main() {
           '00000000-0000-4000-8000-0000000000e1',
         ),
       };
-      for (final type in WebworkSectionType.values) {
+      for (final type in WebworkBodyKind.values) {
         if (hasUnit[type]!) {
           final (fixture, id) = withUnit[type]!;
           expect(webworkSectionHasBlock(fixture, id), isTrue, reason: '$type');

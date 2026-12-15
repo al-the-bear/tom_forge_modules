@@ -15,12 +15,10 @@ const _id = 'b9000000-0000-4000-8000-000000000002';
 WebworkSection _section() => WebworkSection(
       id: _id,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'i1', 'title': 'Ship it', 'status': 'not-started'},
-        ],
-      },
+        ]),
     );
 
 List<String> _titles(WebworkSection section) => const WebworkTodoCodec()
@@ -33,7 +31,7 @@ Future<(WebworkSection, WebworkUndoStack)> _pump(WidgetTester tester) async {
   final section = _section();
   final document = WebworkDocument.of(rootId: _root, sections: [
     WebworkSection(
-        id: _root, headline: 'Root', type: WebworkSectionType.container),
+        id: _root, headline: 'Root', type: WebworkBodyKind.container),
     section,
   ]);
   final stack = WebworkUndoStack(document);

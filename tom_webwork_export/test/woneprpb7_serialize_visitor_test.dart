@@ -12,7 +12,7 @@
 ///   sentinel and the visitor's output for that type becomes the sentinel and
 ///   nothing else. There is no second path by which a body could reach the
 ///   stream.
-/// * **Totality.** The table covers all nine `WebworkSectionType` values, and a
+/// * **Totality.** The table covers all nine `WebworkBodyKind` values, and a
 ///   visitor handed an incomplete table throws rather than printing a section
 ///   as nothing.
 ///
@@ -71,7 +71,7 @@ WebworkSection container(String id, String headline, List<WebworkChild> kids) =>
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: kids,
     );
 
@@ -125,7 +125,7 @@ WebworkSection textSection() {
   return WebworkSection(
     id: idText,
     headline: 'Notes',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     content: content,
   );
 }
@@ -135,7 +135,7 @@ WebworkSection textSection() {
 WebworkSection datasetSection() => WebworkSection(
   id: idDataset,
   headline: 'Clients',
-  type: WebworkSectionType.dataset,
+  type: WebworkBodyKind.dataset,
   content: const {
     'schema': [
       {'name': 'name', 'type': 'text'},
@@ -164,7 +164,7 @@ WebworkSection todoSection() {
   final section = WebworkSection(
     id: idTodo,
     headline: 'Tasks',
-    type: WebworkSectionType.todo,
+    type: WebworkBodyKind.list,
   );
   todoCodec.storeListInSection(
     section,
@@ -202,7 +202,7 @@ WebworkSection sheetSection() {
   final section = WebworkSection(
     id: idSheet,
     headline: 'Budget',
-    type: WebworkSectionType.spreadsheet,
+    type: WebworkBodyKind.spreadsheet,
   );
   sheetCodec.storeSheetInSection(section, sampleSheet());
   return section;
@@ -228,7 +228,7 @@ WebworkSection calendarSection() {
   final section = WebworkSection(
     id: idCalendar,
     headline: 'Schedule',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
   );
   calendarCodec.storeAppointmentsInSection(section, sampleAppointments());
   return section;
@@ -240,7 +240,7 @@ WebworkSection scriptSection() {
   final section = WebworkSection(
     id: idScript,
     headline: 'Build',
-    type: WebworkSectionType.script,
+    type: WebworkBodyKind.script,
   );
   scriptCodec.storeScriptInSection(section, sampleScript);
   return section;
@@ -251,7 +251,7 @@ WebworkSection scriptSection() {
   final board = WebworkSection(
     id: idBoard,
     headline: 'Board',
-    type: WebworkSectionType.kanban,
+    type: WebworkBodyKind.kanban,
   );
   boardCodec.storeBoardInSection(
     board,
@@ -271,7 +271,7 @@ WebworkSection scriptSection() {
   final tasks = WebworkSection(
     id: idTasks,
     headline: 'Tasks',
-    type: WebworkSectionType.todo,
+    type: WebworkBodyKind.list,
   );
   todoCodec.storeListInSection(
     tasks,
@@ -395,7 +395,7 @@ void main() {
       final section = WebworkSection(
         id: idPassword,
         headline: 'Mail account',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: {
           'username': 'alexis',
           'password': TomProtectedValue.of('hunter2'),
@@ -411,9 +411,9 @@ void main() {
   });
 
   group('the visitor owns no per-type formatting', () {
-    test('the projection table is total over WebworkSectionType', () {
+    test('the projection table is total over WebworkBodyKind', () {
       final table = webworkDefaultSectionProjections();
-      expect(table.keys.toSet(), WebworkSectionType.values.toSet());
+      expect(table.keys.toSet(), WebworkBodyKind.values.toSet());
     });
 
     test('overriding one entry replaces that type\'s body entirely', () {
@@ -423,7 +423,7 @@ void main() {
       final visitor = WebworkSerializeVisitor(
         projections: {
           ...webworkDefaultSectionProjections(),
-          WebworkSectionType.todo: (context) => const [
+          WebworkBodyKind.list: (context) => const [
             WebworkParagraphBlock('SENTINEL'),
           ],
         },
@@ -440,7 +440,7 @@ void main() {
       final section = todoSection();
       final document = documentWith([section]);
       final table = webworkDefaultSectionProjections()
-        ..remove(WebworkSectionType.todo);
+        ..remove(WebworkBodyKind.list);
 
       expect(
         () => WebworkSerializeVisitor(
@@ -455,9 +455,9 @@ void main() {
         'lib/src/serialize/serialize_visitor.dart',
       ).readAsStringSync();
       // A `switch (section.type)` cannot be written without naming a member,
-      // so the absence of any `WebworkSectionType.` reference is the whole
+      // so the absence of any `WebworkBodyKind.` reference is the whole
       // claim, checkable by grep and by CI.
-      expect(source, isNot(contains('WebworkSectionType.')));
+      expect(source, isNot(contains('WebworkBodyKind.')));
     });
   });
 
@@ -480,13 +480,13 @@ void main() {
       final embedded = WebworkSection(
         id: idEmbedded,
         headline: 'Embedded',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: embeddedContent,
       );
       final host = WebworkSection(
         id: idText,
         headline: 'Host',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         children: [
           WebworkChild(
             ref: const WebworkRef(sectionId: idEmbedded),
@@ -585,7 +585,7 @@ void main() {
           WebworkSection(
             id: ids[i],
             headline: 'E$i',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: i + 1 < ids.length
                 ? [
                     WebworkChild(
@@ -619,7 +619,7 @@ void main() {
       WebworkSection(
         id: idText,
         headline: 'Page',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           WebworkChild(
             ref: const WebworkRef(sectionId: idEmbedded),
@@ -662,7 +662,7 @@ void main() {
       WebworkSection(
         id: idPassword,
         headline: 'Mail account',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         content: {
           'username': 'alexis',
           'password': TomProtectedValue.of('hunter2'),
@@ -699,7 +699,7 @@ void main() {
       final host = WebworkSection(
         id: idText,
         headline: 'Host',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           WebworkChild(
             ref: const WebworkRef(sectionId: idEmbedded),

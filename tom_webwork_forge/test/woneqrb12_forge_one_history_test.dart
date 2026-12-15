@@ -34,13 +34,13 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
       WebworkSection(
         id: _idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef(sectionId: _idText))],
       ),
       WebworkSection(
         id: _idText,
         headline: 'Notes',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: const {
           'blocks': [
             {

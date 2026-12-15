@@ -199,11 +199,10 @@ void main() {
     expect(find.text('In progress'), findsWidgets);
     final board = tester.widget<WebworkBoardView>(find.byType(WebworkBoardView));
     final todos = board.document.sections.values
-        .firstWhere((s) => s.type == WebworkSectionType.todo);
+        .firstWhere((s) => s.type == WebworkBodyKind.list);
     final list = const WebworkTodoCodec().listFromSection(todos);
     list.byId('gx1_ajka-plant')!.status = TomTodoStatus.inProgress;
-    board.document.updateContent(
-        todos.id, const WebworkTodoCodec().contentFromList(list));
+    const WebworkTodoCodec().storeListInSection(todos, list);
     await _real(tester);
     final tab = state.workspace.activeItem! as WebworkFileTab;
     final session = host.openSessionFor(tab)!;

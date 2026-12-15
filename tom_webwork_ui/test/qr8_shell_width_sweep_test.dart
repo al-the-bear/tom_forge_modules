@@ -181,26 +181,26 @@ WebworkDocument deepDocument() {
       WebworkSection(
         id: idRoot,
         headline: 'The Distributed Systems Handbook, Second Edition',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [WebworkChild(ref: const WebworkRef(sectionId: idPart))],
       ),
       WebworkSection(
         id: idPart,
         headline: 'Part III — Replication, Consistency and Recovery',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [WebworkChild(ref: const WebworkRef(sectionId: idChapter))],
       ),
       WebworkSection(
         id: idChapter,
         headline: longHeadline,
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [WebworkChild(ref: const WebworkRef(sectionId: idLeaf))],
       ),
       WebworkSection(
         id: idLeaf,
         headline:
             'Worked example — a three-way merge over a partitioned replica',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {'text': 'The body of the section.'},
       ),
     ],
@@ -214,7 +214,7 @@ WebworkOpenDocument opened(String locator, [WebworkDocument? document]) =>
 WebworkSection text(String id, String headline, String body) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   content: {'text': body},
 );
 
@@ -615,7 +615,7 @@ WebworkDocument tallDocument() {
       WebworkSection(
         id: idRoot,
         headline: 'The Distributed Systems Handbook, Second Edition',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           for (var n = 0; n < tallCount; n++)
             WebworkChild(ref: WebworkRef(sectionId: tallId(n))),
@@ -639,15 +639,14 @@ WebworkDocument taskDocument() {
       WebworkSection(
         id: idRoot,
         headline: 'Operations',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef(sectionId: idTasks))],
       ),
       WebworkSection(
         id: idTasks,
         headline: 'Everything that has to happen before the release',
-        type: WebworkSectionType.todo,
-        content: {
-          'items': [
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
             for (var n = 0; n < tallCount; n++)
               {
                 // Padded, so the order of the ids is the order of the numbers.
@@ -658,8 +657,7 @@ WebworkDocument taskDocument() {
                 'status': 'not-started',
                 'priority': 'high',
               },
-          ],
-        },
+          ]),
       ),
     ],
   );
@@ -1786,7 +1784,7 @@ void main() {
               WebworkSection(
                 id: idRoot,
                 headline: 'Notes',
-                type: WebworkSectionType.container,
+                type: WebworkBodyKind.container,
                 children: const [
                   WebworkChild(
                     ref: WebworkRef(
@@ -2134,7 +2132,7 @@ WebworkICalImportPlan _noisyImportPlan() {
   final target = WebworkSection(
     id: idLeaf,
     headline: 'Team calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
   );
   return WebworkICalImportPlan.compute(
     import: const WebworkICalendarCodec().decode(ics.toString()),

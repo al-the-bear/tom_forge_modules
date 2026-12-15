@@ -24,23 +24,21 @@ WebworkDocument doc() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
     WebworkSection(
       id: idTodo,
       headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           for (var i = 1; i <= 30; i++)
             {'id': 'i$i', 'title': 'Item $i', 'status': 'not-started'},
-        ],
-      },
+        ]),
     ),
     WebworkSection(
       id: idBoard,
       headline: 'Board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           {

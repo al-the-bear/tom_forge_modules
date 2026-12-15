@@ -32,7 +32,7 @@ const _sectionCodec = WebworkSectionCodec();
 /// object the same surface then refuses to show — and §3.3 names exactly this
 /// as `E_INVALID_ARGUMENT` ("unknown or non-permitted type").
 final List<String> webworkAgentCreatableTypes = [
-  for (final type in WebworkSectionType.authorable)
+  for (final type in WebworkBodyKind.authorable)
     if (!webworkTypeWithholdsContent(type)) type.name,
 ];
 
@@ -179,7 +179,7 @@ final _findSections = _Tool(
     final typeName = arguments['type'] as String?;
     final type = typeName == null
         ? null
-        : WebworkSectionType.tryParse(typeName);
+        : WebworkBodyKind.tryParse(typeName);
     if (typeName != null && type == null) {
       throw AgentToolException(
         AgentToolErrorCode.invalidArgument,
@@ -357,7 +357,7 @@ final _createSection = _Tool(
   invoke: (context, arguments) {
     final document = context.resolve(arguments['documentLocator'] as String?);
     final parentId = arguments['parentId'] as String?;
-    final type = WebworkSectionType.parse(arguments['type']! as String);
+    final type = WebworkBodyKind.parse(arguments['type']! as String);
     if (parentId != null) _admitted(context, document, parentId);
     context.admitCreating(type, parentId: parentId);
     final id = _uuid.v4();
@@ -519,7 +519,7 @@ final _createScriptSection = _Tool(
     // create that succeeded and a run that was then refused would leave the
     // caller holding a section it did not ask to exist on its own.
     if (parentId != null) _admitted(context, document, parentId);
-    context.admitCreating(WebworkSectionType.script, parentId: parentId);
+    context.admitCreating(WebworkBodyKind.script, parentId: parentId);
     if (wantsRun) context.admitWholeHandle();
     if (wantsRun && !context.allowExecution) {
       throw const AgentToolException(
@@ -533,7 +533,7 @@ final _createScriptSection = _Tool(
       'Agent: create script section',
       () => document.dom.currentDocument.createSection(
         id: id,
-        type: WebworkSectionType.script,
+        type: WebworkBodyKind.script,
         headline: arguments['headline']! as String,
         content: const WebworkScriptCodec().contentFromScript(
           WebworkScript(source: arguments['source']! as String),
@@ -579,7 +579,7 @@ final _runScript = _Tool(
     final handle = _admitted(context, document, sectionId);
     // §3.4: the target is a section, never inline source — so a target of the
     // wrong type is a malformed call rather than something to coerce.
-    if (handle.type != WebworkSectionType.script) {
+    if (handle.type != WebworkBodyKind.script) {
       throw const AgentToolException(
         AgentToolErrorCode.invalidArgument,
         'The target section is not a script section.',

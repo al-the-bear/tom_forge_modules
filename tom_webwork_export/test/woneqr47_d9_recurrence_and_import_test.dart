@@ -40,14 +40,14 @@ WebworkSection _calendarIn(List<CalendarAppointment> appointments) {
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: const WebworkRef(sectionId: _idCal))],
     ),
   );
   final section = WebworkSection(
     id: _idCal,
     headline: 'Team',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
     content: _calendars.contentFromAppointments(appointments),
   );
   document.attachSection(section);

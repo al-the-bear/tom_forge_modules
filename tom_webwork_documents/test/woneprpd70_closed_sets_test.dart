@@ -34,12 +34,12 @@ WebworkContentViewContext contextFor(List<Object?> blocks) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
     WebworkSection(
       id: idText,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': webworkDocFormat, 'blocks': blocks},
     ),
   ]);

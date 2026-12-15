@@ -25,13 +25,13 @@ WebworkDocument sampleDoc() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: [WebworkChild(ref: WebworkRef(sectionId: idHost))],
   ),
   WebworkSection(
     id: idHost,
     headline: 'Host',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     content: {
       'format': webworkDocFormat,
       'blocks': [
@@ -51,7 +51,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idInner,
     headline: 'Inner',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     content: {
       'format': webworkDocFormat,
       'blocks': [paragraph('i1', 'Embedded words.')],

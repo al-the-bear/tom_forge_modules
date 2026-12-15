@@ -23,7 +23,7 @@ WebworkDocument sample() {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: idNote)),
           WebworkChild(ref: WebworkRef(sectionId: idFolder)),
@@ -32,13 +32,13 @@ WebworkDocument sample() {
       WebworkSection(
         id: idNote,
         headline: 'Note',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: const {'blocks': []},
       ),
       WebworkSection(
         id: idFolder,
         headline: 'Folder',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     ],
   );
@@ -114,7 +114,7 @@ void main() {
               as Map;
       final created = result['sectionId']! as String;
       expect((result['runResult']! as Map)['returnValue'], 'ok');
-      expect(doc.sections[created]!.type, WebworkSectionType.script);
+      expect(doc.sections[created]!.type, WebworkBodyKind.script);
       expect(doc.sections[idNote]!.headline, 'Renamed by script');
       expect(undo.undoCount, 1, reason: 'one call, one group (§3.3)');
 
@@ -242,7 +242,7 @@ void main() {
         // delete it is about to send.
         onOutput: (_) => doc.createSection(
           id: idLate,
-          type: WebworkSectionType.password,
+          type: WebworkBodyKind.password,
           headline: 'Arrived late',
           content: const {'UserName': 'alexis', 'Password': 'hunter2'},
           parentId: idFolder,

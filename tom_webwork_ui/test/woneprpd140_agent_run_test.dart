@@ -76,13 +76,13 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: idText))],
     ),
     WebworkSection(
       id: idText,
       headline: 'Chapter 1',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': webworkDocFormat, 'blocks': <Object?>[]},
     ),
   ],

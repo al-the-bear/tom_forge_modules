@@ -28,8 +28,8 @@ Map<String, Object?> paragraph(String id, String text) => {
   },
 };
 
-Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
-  WebworkSectionType.text => {
+Map<String, Object?> bodyOf(WebworkBodyKind type) => switch (type) {
+  WebworkBodyKind.richtext => {
     'format': webworkDocFormat,
     'blocks': [
       paragraph('b1', 'Kickoff 2026-08-10'),
@@ -37,7 +37,7 @@ Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
       paragraph('b3', 'No date here'),
     ],
   },
-  WebworkSectionType.spreadsheet => {
+  WebworkBodyKind.spreadsheet => {
     'columns': [
       {'key': 'A', 'width': 80.0},
       {'key': 'B'},
@@ -53,13 +53,13 @@ Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
       'C3': {'formula': '=SUM(B1:B2)+C1'},
     },
   },
-  WebworkSectionType.todo => {
+  WebworkBodyKind.list => {
     'items': [
       {'id': 'i1', 'title': 'Write', 'status': 'not-started'},
       {'id': 'i2', 'title': 'Ship', 'status': 'completed', 'due': '2026-08-10'},
     ],
   },
-  WebworkSectionType.calendar => {
+  WebworkBodyKind.calendar => {
     'appointments': [
       {
         'id': 'a1',
@@ -78,7 +78,7 @@ Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
       },
     ],
   },
-  WebworkSectionType.script => {
+  WebworkBodyKind.script => {
     'language': 'dart',
     'source':
         'int main() {\n'
@@ -90,18 +90,18 @@ Map<String, Object?> bodyOf(WebworkSectionType type) => switch (type) {
   _ => const {},
 };
 
-WebworkSelection? selectionOf(WebworkSectionType type) => switch (type) {
-  WebworkSectionType.text => const WebworkBlockRange(0, 2),
-  WebworkSectionType.spreadsheet => WebworkCellRange(CellRect.parse('A1:B2')),
-  WebworkSectionType.todo => const WebworkItemSelection(['i2']),
-  WebworkSectionType.calendar => const WebworkAppointmentSelection(['a1']),
-  WebworkSectionType.container => const WebworkChildRange(0, 1),
-  WebworkSectionType.script => const WebworkLineRange(2, 2),
+WebworkSelection? selectionOf(WebworkBodyKind type) => switch (type) {
+  WebworkBodyKind.richtext => const WebworkBlockRange(0, 2),
+  WebworkBodyKind.spreadsheet => WebworkCellRange(CellRect.parse('A1:B2')),
+  WebworkBodyKind.list => const WebworkItemSelection(['i2']),
+  WebworkBodyKind.calendar => const WebworkAppointmentSelection(['a1']),
+  WebworkBodyKind.container => const WebworkChildRange(0, 1),
+  WebworkBodyKind.script => const WebworkLineRange(2, 2),
   _ => null,
 };
 
 WebworkDocument documentWith(
-  WebworkSectionType type, {
+  WebworkBodyKind type, {
   Map<String, Object?>? content,
 }) {
   final document = WebworkDocument(rootId: idRoot)
@@ -109,7 +109,7 @@ WebworkDocument documentWith(
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [const WebworkChild(ref: WebworkRef.section(idHost))],
       ),
     )
@@ -119,7 +119,7 @@ WebworkDocument documentWith(
         headline: 'Host',
         type: type,
         content: content ?? bodyOf(type),
-        children: type == WebworkSectionType.container
+        children: type == WebworkBodyKind.container
             ? [
                 const WebworkChild(ref: WebworkRef.section(idOther)),
                 const WebworkChild(
@@ -132,20 +132,20 @@ WebworkDocument documentWith(
             : null,
       ),
     );
-  if (type == WebworkSectionType.container) {
+  if (type == WebworkBodyKind.container) {
     document
       ..attachSection(
         WebworkSection(
           id: idOther,
           headline: 'First child',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
         ),
       )
       ..attachSection(
         WebworkSection(
           id: '44444444-4444-4444-8444-444444444444',
           headline: 'Second child',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
         ),
       );
   }
@@ -159,7 +159,7 @@ String Function() counter([String prefix = 'n']) {
 
 WebworkExtraction extract(
   WebworkDocument document,
-  WebworkSectionType target, {
+  WebworkBodyKind target, {
   WebworkSelection? selection,
 }) {
   final host = document.sections[idHost]!;
@@ -181,10 +181,10 @@ void main() {
   group('WONEPRPD13 — a placed embed renders once', () {
     test('WONEPRPD13-50: a text host that holds the reference in a block and '
         'in a slot expands it one time', () {
-      final document = documentWith(WebworkSectionType.text);
+      final document = documentWith(WebworkBodyKind.richtext);
       extract(
         document,
-        WebworkSectionType.text,
+        WebworkBodyKind.richtext,
         selection: const WebworkBlockRange(0, 1),
       );
       final text = webworkRenderClipboard(

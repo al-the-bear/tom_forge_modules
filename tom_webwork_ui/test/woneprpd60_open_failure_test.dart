@@ -82,7 +82,7 @@ Future<Rig> rig(WidgetTester tester) async {
         WebworkSection(
           id: idRoot,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
         ),
       ],
     ),
@@ -305,14 +305,14 @@ void main() {
         'webwork.yaml',
         manifest.replaceFirst(
           RegExp(r'formatVersion: .*'),
-          "formatVersion: '2.0'",
+          "formatVersion: '3.0'",
         ),
       );
       await open(tester);
 
       expect(failure(), findsOneWidget);
+      expect(why(tester), contains('format 3.0'));
       expect(why(tester), contains('format 2.0'));
-      expect(why(tester), contains('format 1.0'));
       expect(why(tester), contains(locator));
       expect(retry(), findsNothing);
       expect(r.log.events.last.fields['error'], 'WebworkVersionException');

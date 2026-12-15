@@ -76,7 +76,7 @@ Future<Uint8List> _zip() async {
       WebworkSection(
         id: _root,
         headline: 'Plan',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     ]),
     medium,

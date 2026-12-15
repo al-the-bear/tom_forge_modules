@@ -38,17 +38,17 @@ WebworkDocument _doc() {
   d.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
-    modified: t0,
+    updated: t0,
     children: [WebworkChild(ref: WebworkRef(sectionId: idIntro))],
   ));
   d.attachSection(WebworkSection(
     id: idIntro,
     headline: 'Introduction',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
-    modified: t0,
+    updated: t0,
     content: {'text': 'before the re-key'},
   ));
   return d;

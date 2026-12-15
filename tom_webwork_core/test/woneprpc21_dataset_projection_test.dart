@@ -29,7 +29,7 @@ WebworkSection dataset(
 }) => WebworkSection(
   id: idDataset,
   headline: headline,
-  type: WebworkSectionType.dataset,
+  type: WebworkBodyKind.dataset,
   content: content,
 );
 
@@ -86,14 +86,14 @@ void main() {
 
   group('both total registries cover every type', () {
     test('WONEPRPC21-13: the §5.2 search extractors are total over '
-        'WebworkSectionType [0918]', () {
+        'WebworkBodyKind [0918]', () {
       // The same assertion woneprpb7 makes of the §7 table, and it was the
       // missing one: D2 §5.2's table predates D25 and D33, so `dataset` and
       // `script` were absent and indexed as the empty string — which is
       // indistinguishable from a body with no text.
       expect(
         webworkDefaultSectionTextExtractors().keys.toSet(),
-        WebworkSectionType.values.toSet(),
+        WebworkBodyKind.values.toSet(),
       );
     });
 
@@ -155,7 +155,7 @@ void main() {
         WebworkSection(
           id: idScript,
           headline: 'Build',
-          type: WebworkSectionType.script,
+          type: WebworkBodyKind.script,
           content: const {
             'language': 'dart',
             'source': 'void main() { formula.rangeSum(); }',

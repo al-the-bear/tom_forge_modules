@@ -32,7 +32,7 @@ WebworkDocument fixture() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         categories: const ['team'],
         created: t0,
         children: const [
@@ -52,7 +52,7 @@ WebworkDocument fixture() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idA,
         headline: 'beta-headed A',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         categories: const ['alpha'],
         created: t0.add(const Duration(hours: 1)),
         children: const [WebworkChild(ref: WebworkRef(sectionId: idShared))],
@@ -60,7 +60,7 @@ WebworkDocument fixture() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idB,
         headline: 'Alpha-headed B',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         categories: const ['beta'],
         created: t0.add(const Duration(hours: 2)),
         children: const [
@@ -73,32 +73,32 @@ WebworkDocument fixture() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idShared,
         headline: 'Shared',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0.add(const Duration(hours: 3)),
       ),
       WebworkSection(
         id: idSheet,
         headline: 'Sheet',
-        type: WebworkSectionType.spreadsheet,
+        type: WebworkBodyKind.spreadsheet,
         created: t0.add(const Duration(hours: 4)),
       ),
       WebworkSection(
         id: idPassword,
         headline: 'Bank',
-        type: WebworkSectionType.password,
+        type: WebworkBodyKind.password,
         created: t0.add(const Duration(hours: 5)),
         content: {'username': 'alexis', 'password': TomProtectedValue.of('hunter2')},
       ),
       WebworkSection(
         id: idProse,
         headline: 'Prose',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0.add(const Duration(hours: 6)),
       ),
       WebworkSection(
         id: idScript,
         headline: 'The script',
-        type: WebworkSectionType.script,
+        type: WebworkBodyKind.script,
         created: t0.add(const Duration(hours: 7)),
       ),
     ]);
@@ -247,7 +247,7 @@ void main() {
 void main() {
   document.require('$idProse').headline = 'Changed';
   document.createSection(id: '7f3c9e21-52aa-4a5b-8c6d-0000000000aa',
-      type: 'text', headline: 'New', parentId: '$idRoot');
+      type: 'richtext', headline: 'New', parentId: '$idRoot');
   throw StateError('failed');
 }
 ''');
@@ -445,9 +445,11 @@ List<Object?> main() {
     test('WONEQR52-S6: D8 §5.3 order from a script', () async {
       final result = await run(fixture(), '''
 List<Object> main() {
-  var byHeadline = document.find({'type': 'container'}, sort: ['headline']);
-  var newest = document.find({'type': 'text'}, sort: ['created']);
-  var tree = document.find({'type': 'text'});
+  var byHeadline = document.find({}, sort: ['headline'])
+      .where((s) => s.type == 'container');
+  var newest = document.find({}, sort: ['created'])
+      .where((s) => s.type == 'richtext');
+  var tree = document.find({}).where((s) => s.type == 'richtext');
   return [
     byHeadline.map((s) => s.id).join(','),
     newest.map((s) => s.id).join(','),
@@ -580,7 +582,7 @@ import 'package:webwork/webwork.dart';
 Object? main() {
   final ref = dom.parseRef('#00000000-0000-4000-8000-000000000001');
   final other = dom.document('x.webwork', openIfNeeded: false);
-  final hits = document.find({'type': 'text'}, sort: ['headline']);
+  final hits = document.find({}, sort: ['headline']);
   final meta = document.metadata;
   document.deleteSection(ref.sectionId);
   document.save();

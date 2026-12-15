@@ -335,7 +335,7 @@ class _DirtyField extends StatelessWidget {
     final dirty = document.dirty;
     final savedAt = open.savedAt;
     final label = savedAt == null
-        ? (dirty ? 'modified' : 'not saved yet')
+        ? (dirty ? 'updated' : 'not saved yet')
         : (dirty
               ? 'modified · saved ${webworkStatusClock(savedAt)}'
               : 'saved ${webworkStatusClock(savedAt)}');
@@ -407,7 +407,7 @@ class _ViewModeField extends StatelessWidget {
     );
     // A password section has no source view (§1.3): the field still says
     // what the tab shows, and has nothing to switch to.
-    if (section == null || section.type == WebworkSectionType.password) {
+    if (section == null || section.type == WebworkBodyKind.password) {
       return Tooltip(
         message: 'A password section has no source view',
         child: KeyedSubtree(

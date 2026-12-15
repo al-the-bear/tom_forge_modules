@@ -79,13 +79,13 @@ void main() {
           WebworkSection(
             id: idRoot,
             headline: 'Root',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: const [WebworkChild(ref: WebworkRef.section(idScript))],
           ),
           WebworkSection(
             id: idScript,
             headline: 'Tidy',
-            type: WebworkSectionType.script,
+            type: WebworkBodyKind.script,
             content: const {'language': 'dart', 'source': 'void main() {}'},
           ),
         ],

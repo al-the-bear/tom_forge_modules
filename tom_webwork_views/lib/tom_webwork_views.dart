@@ -125,18 +125,18 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
         );
 
   host.registry
-    ..register(WebworkSectionType.text, documentBody)
+    ..register(WebworkBodyKind.richtext, documentBody)
     // A container's children are its content (D4 §3.7): each through the
     // §3.7 frame, embedded children first, then sub-sections — the D5 §7
     // walk order print uses. The body places the embedded children itself.
     ..register(
-      WebworkSectionType.container,
+      WebworkBodyKind.container,
       (context, data) =>
           WebworkContainerBody(key: ValueKey(data.section.id), data: data),
       placesEmbeds: true,
     )
     ..register(
-      WebworkSectionType.todo,
+      WebworkBodyKind.list,
       (context, data) => WebworkTodoSectionView(
         key: ValueKey(data.section.id),
         onBlockSelected: data.onBlockSelected,
@@ -150,7 +150,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
       ),
     )
     ..register(
-      WebworkSectionType.kanban,
+      WebworkBodyKind.kanban,
       (context, data) => WebworkBoardView(
         key: ValueKey(data.section.id),
         document: data.document,
@@ -175,7 +175,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
       ),
     )
     ..register(
-      WebworkSectionType.spreadsheet,
+      WebworkBodyKind.spreadsheet,
       (context, data) => WebworkSheetSectionView(
         // Rebuild the grid when the tab switches to a different section.
         key: ValueKey(data.section.id),
@@ -205,7 +205,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
     // — `tom_webwork_scripts` is plain Dart so a run can happen in a worker
     // isolate — so D33's UI already lives in the shell beside the §5.4 panel.
     ..register(
-      WebworkSectionType.script,
+      WebworkBodyKind.script,
       (context, data) =>
           WebworkScriptSectionBody(key: ValueKey(data.section.id), data: data),
     )
@@ -213,7 +213,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
     // is what every copy goes through — handed in here rather than looked up
     // by the body, so a body drawn outside the shell has no copy at all.
     ..register(
-      WebworkSectionType.password,
+      WebworkBodyKind.password,
       (context, data) => WebworkPasswordSectionBody(
         key: ValueKey(data.section.id),
         data: data,
@@ -221,7 +221,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
       ),
     )
     ..register(
-      WebworkSectionType.calendar,
+      WebworkBodyKind.calendar,
       (context, data) => WebworkCalendarSectionView(
         key: ValueKey(data.section.id),
         onBlockSelected: data.onBlockSelected,

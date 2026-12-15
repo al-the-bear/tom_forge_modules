@@ -229,7 +229,7 @@ void main() {
       final section = WebworkSection(
         id: idTasks,
         headline: 'Tasks',
-        type: WebworkSectionType.todo,
+        type: WebworkBodyKind.list,
       );
       expect(
         () => boardCodec.boardFromSection(section),
@@ -439,9 +439,10 @@ void main() {
     });
 
     test('hasItemFacets distinguishes item columns from section columns', () {
+      // `type` names an item type (format 2.0), so it filters items too.
       expect(
         webworkMatchGrammar.parse({'type': 'todo'}).hasItemFacets,
-        isFalse,
+        isTrue,
       );
       expect(
         webworkMatchGrammar.parse({'category': 'docs'}).hasItemFacets,
@@ -532,7 +533,7 @@ void main() {
       // critical > high > medium > low, newest first.
       expect(WebworkBoardSortKeys.priority.descending, isTrue);
       expect(WebworkBoardSortKeys.created.descending, isTrue);
-      expect(WebworkBoardSortKeys.modified.descending, isTrue);
+      expect(WebworkBoardSortKeys.updated.descending, isTrue);
     });
   });
 
@@ -541,7 +542,7 @@ void main() {
       final root = WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         categories: ['project'],
         children: [
           WebworkChild(ref: WebworkRef(sectionId: idBoard)),
@@ -553,15 +554,15 @@ void main() {
       final board = WebworkSection(
         id: idBoard,
         headline: 'Board',
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
       );
       final tasks = WebworkSection(
         id: idTasks,
         headline: 'Tasks',
-        type: WebworkSectionType.todo,
+        type: WebworkBodyKind.list,
         categories: ['+docs'],
         created: DateTime.utc(2026, 8, 1),
-        modified: DateTime.utc(2026, 8, 1),
+        updated: DateTime.utc(2026, 8, 1),
       );
       todoCodec.storeListInSection(
         tasks,
@@ -591,16 +592,16 @@ void main() {
       final notes = WebworkSection(
         id: idNotes,
         headline: 'Notes',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: DateTime.utc(2026, 8, 2),
-        modified: DateTime.utc(2026, 8, 3),
+        updated: DateTime.utc(2026, 8, 3),
       );
       final other = WebworkSection(
         id: idOther,
         headline: 'Archive',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: DateTime.utc(2026, 8, 4),
-        modified: DateTime.utc(2026, 8, 4),
+        updated: DateTime.utc(2026, 8, 4),
       );
       return WebworkDocument(
         rootId: idRoot,
@@ -635,14 +636,14 @@ void main() {
           'columns': [
             {
               'name': 'All',
-              'match': {'type': 'text'},
+              'match': {'category': 'docs'},
             },
           ],
         });
         final cards = projection.columns.single.cards;
-        expect(cards.map((c) => c.sectionId), [idNotes, idOther]);
+        expect(cards.map((c) => c.sectionId), [idTasks]);
         expect(cards.every((c) => c.kind == BoardCardKind.record), isTrue);
-        expect(cards.map((c) => c.title), ['Notes', 'Archive']);
+        expect(cards.map((c) => c.title), ['Tasks']);
       },
     );
 
@@ -650,13 +651,11 @@ void main() {
       final projection = project({
         'columns': [
           {
-            // Every type, the kanban one included: an empty `match: {}`
-            // selects nothing on a board (D8 §5.2), so "everything" has to be
-            // said.
+            // Every section inherits `project` from the root, the board
+            // included: an empty `match: {}` selects nothing on a board
+            // (D8 §5.2), so "everything" has to be said.
             'name': 'Everything',
-            'match': {
-              'type': [for (final t in WebworkSectionType.authorable) t.name],
-            },
+            'match': {'category': 'project'},
           },
         ],
       });
@@ -685,12 +684,12 @@ void main() {
       expect(cards.first.originTitle, 'Tasks');
     });
 
-    test('item facets on a non-todo section facet match nothing', () {
+    test('item facets no item meets match nothing', () {
       final projection = project({
         'columns': [
           {
             'name': 'Impossible',
-            'match': {'type': 'text', 'status': 'not-started'},
+            'match': {'type': 'issue', 'status': 'not-started'},
           },
         ],
       });
@@ -702,12 +701,15 @@ void main() {
         'columns': [
           {
             'name': 'Project',
-            'match': {'type': 'todo', 'category': 'project'},
+            'match': {'category': 'docs', 'status': 'completed'},
           },
         ],
       });
-      // `tasks` declares `+docs` in modify mode → inherits `project` too.
-      expect(projection.columns.single.cards.single.sectionId, idTasks);
+      // `tasks` declares `+docs` in modify mode → inherits `project` too;
+      // its items carry the section's effective categories.
+      final card = projection.columns.single.cards.single;
+      expect(card.sectionId, idTasks);
+      expect(card.itemId, idItemC);
     });
 
     test('per-column sort overrides the board default', () {
@@ -777,12 +779,13 @@ void main() {
 
     test('an unresolvable anchor renders a placeholder, never a removal', () {
       const missing = 'ffffffff-0000-4a5b-8c6d-00000000ffff';
+      const missingItem = 'gone-item';
       final projection = project({
         'columns': [
           {
             'name': 'Waiting',
             'manual': true,
-            'order': ['#$missing', '#$idTasks!$missing'],
+            'order': ['#$missing', '#$idTasks!$missingItem'],
           },
         ],
       });
@@ -790,7 +793,8 @@ void main() {
       expect(cards.length, 2);
       expect(cards.every((c) => c.kind == BoardCardKind.placeholder), isTrue);
       expect(cards[0].rawReference, '#$missing');
-      expect(cards[1].rawReference, '#$idTasks!$missing');
+      // A format-1 `#<section>!<item>` pin is read as the item.
+      expect(cards[1].rawReference, '#$missingItem');
     });
 
     test('a pinned card leaves every condition column of the same board', () {
@@ -836,7 +840,7 @@ void main() {
     final tasks = WebworkSection(
       id: idTasks,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
     );
 
     BoardColumn column(Map<String, Object?> match) => BoardColumn.condition(
@@ -992,7 +996,7 @@ void main() {
         final root = WebworkSection(
           id: idRoot,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: [
             WebworkChild(ref: WebworkRef(sectionId: idBoard)),
             WebworkChild(ref: WebworkRef(sectionId: idTasks)),
@@ -1001,12 +1005,12 @@ void main() {
         final board = WebworkSection(
           id: idBoard,
           headline: 'Board',
-          type: WebworkSectionType.kanban,
+          type: WebworkBodyKind.kanban,
         );
         final tasks = WebworkSection(
           id: idTasks,
           headline: 'Tasks',
-          type: WebworkSectionType.todo,
+          type: WebworkBodyKind.list,
         );
         todoCodec.storeListInSection(
           tasks,

@@ -57,17 +57,17 @@ WebworkDocument seedDoc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
-    modified: t0,
+    updated: t0,
     children: [WebworkChild(ref: WebworkRef(sectionId: idIntro))],
   ));
   doc.attachSection(WebworkSection(
     id: idIntro,
     headline: 'Introduction',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
-    modified: t0,
+    updated: t0,
     content: {'text': 'original'},
   ));
   return doc;
@@ -142,7 +142,7 @@ class Workspace {
     final doc = opens[n - 1].document;
     doc.updateContent(
         idIntro, {...doc.sections[idIntro]!.content, 'text': body});
-    restateSection(doc, idIntro, modified: when);
+    restateSection(doc, idIntro, updated: when);
   }
 
   Future<void> dispose() async {

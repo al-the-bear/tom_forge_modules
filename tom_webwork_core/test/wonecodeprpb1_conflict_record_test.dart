@@ -29,7 +29,7 @@ WebworkDocument sampleDoc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
     children: [
       WebworkChild(ref: WebworkRef(sectionId: idIntro)),
@@ -39,14 +39,14 @@ WebworkDocument sampleDoc() {
   doc.attachSection(WebworkSection(
     id: idIntro,
     headline: 'Introduction',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
     content: {'text': 'base intro'},
   ));
   doc.attachSection(WebworkSection(
     id: idNotes,
     headline: 'Notes',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
     content: {'text': 'base notes'},
   ));
@@ -61,10 +61,10 @@ WebworkMergeResult conflictingMerge(WebworkDocument stored) {
   final theirs = stored.clone();
   restateSection(ours, idIntro,
       content: {'text': 'our intro edit'},
-      modified: DateTime.utc(2026, 8, 2, 9, 10, 0));
+      updated: DateTime.utc(2026, 8, 2, 9, 10, 0));
   restateSection(theirs, idIntro,
       content: {'text': 'their intro edit'},
-      modified: DateTime.utc(2026, 8, 2, 9, 20, 0));
+      updated: DateTime.utc(2026, 8, 2, 9, 20, 0));
   return webworkMergeDocuments(ours, theirs, base: ancestor);
 }
 
@@ -99,7 +99,7 @@ void main() async {
       // class silently: nothing surfaces and nothing is recorded.
       restateSection(ours, idIntro,
           content: {'text': 'our intro edit'},
-          modified: DateTime.utc(2026, 8, 2, 9, 10, 0));
+          updated: DateTime.utc(2026, 8, 2, 9, 10, 0));
       theirs.detachSection(idIntro);
 
       final result = webworkMergeDocuments(ours, theirs, base: ancestor);
@@ -124,7 +124,7 @@ void main() async {
 
       final manifest = await medium.readString(WebworkBundleStore.manifestFileName);
       expect(manifest, contains('conflicts:'));
-      expect(manifest, contains('section: $idIntro'));
+      expect(manifest, contains('item: $idIntro'));
 
       final reloaded = await store.load(medium);
       expect(reloaded.hasConflicts, isTrue);

@@ -15,12 +15,12 @@ void main() {
     ..createSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     )
     ..createSection(
       id: idNotes,
       headline: 'Notes',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     );
   final root = document.sections[idRoot]!;
   final notes = document.sections[idNotes]!;

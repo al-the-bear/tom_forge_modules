@@ -25,7 +25,7 @@ WebworkDocument holder({List<WebworkChild> children = const []}) {
       WebworkSection(
         id: idRoot,
         headline: 'Plan',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef(sectionId: idHost))],
       ),
     )
@@ -33,7 +33,7 @@ WebworkDocument holder({List<WebworkChild> children = const []}) {
       WebworkSection(
         id: idHost,
         headline: 'Host',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: const {'text': 'host'},
         children: children,
       ),
@@ -46,7 +46,7 @@ WebworkDocument target() => WebworkDocument(rootId: idTarget)
     WebworkSection(
       id: idTarget,
       headline: 'Guide',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: const {'text': 'guide'},
     ),
   );

@@ -17,13 +17,13 @@ Future<Scrollbar> _pump(WidgetTester tester, {required bool readOnly}) async {
     WebworkSection(
       id: _root,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: _board))],
     ),
     WebworkSection(
       id: _board,
       headline: 'Board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           for (final s in ['not-started', 'in-progress', 'completed'])

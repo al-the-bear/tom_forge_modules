@@ -26,7 +26,7 @@ Future<void> main() async {
     ..createSection(
       id: sectionId,
       headline: 'Release notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'format': 'appflowy-doc/1',
         'blocks': [

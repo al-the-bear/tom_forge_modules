@@ -20,7 +20,7 @@ void main() {
   final login = WebworkSection(
     id: '11111111-1111-4111-8111-111111111111',
     headline: 'Bank',
-    type: WebworkSectionType.password,
+    type: WebworkBodyKind.password,
     content: {
       'username': 'ada',
       'password': TomProtectedValue.of('correct horse battery staple'),

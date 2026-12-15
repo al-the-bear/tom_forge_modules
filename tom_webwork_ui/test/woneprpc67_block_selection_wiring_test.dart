@@ -40,13 +40,13 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: idText))],
     ),
     WebworkSection(
       id: idText,
       headline: 'A note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           {
@@ -120,7 +120,7 @@ WebworkAppState _harness({String? reportDuringBuild}) {
     keys: keys,
   );
   app.registry.register(
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     (context, data) =>
         _ReportingBody(data: data, reportDuringBuild: reportDuringBuild),
   );

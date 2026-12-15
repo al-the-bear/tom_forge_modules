@@ -51,7 +51,7 @@ WebworkSection text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   children: children,
   content: {
     'format': webworkDocFormat,
@@ -68,7 +68,7 @@ WebworkSection text(
 WebworkSection sheet(String id, Map<String, Object?> a1) => WebworkSection(
   id: id,
   headline: 'Sheet $id',
-  type: WebworkSectionType.spreadsheet,
+  type: WebworkBodyKind.spreadsheet,
   content: {
     'columns': [
       {'key': 'A'},
@@ -89,7 +89,7 @@ WebworkDocument mainDocument() => WebworkDocument.of(
     WebworkSection(
       id: idMain,
       headline: 'Main',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         slot(null, idMeetings),
         slot(null, idMainNote),
@@ -99,7 +99,7 @@ WebworkDocument mainDocument() => WebworkDocument.of(
     WebworkSection(
       id: idMeetings,
       headline: 'Meetings',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
     text(idMainNote, 'Main note'),
     sheet(idSheet, {'value': 7}),
@@ -115,7 +115,7 @@ WebworkDocument handbook(String place) => WebworkDocument.of(
     WebworkSection(
       id: idHbRoot,
       headline: 'Handbook $place',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         slot(null, idTemplate),
         slot(null, idHbShared),
@@ -125,7 +125,7 @@ WebworkDocument handbook(String place) => WebworkDocument.of(
     WebworkSection(
       id: idTemplate,
       headline: 'Meeting',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       template: true,
       children: [
         slot(null, idTplNote), // copied

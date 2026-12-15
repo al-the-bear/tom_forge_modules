@@ -103,7 +103,7 @@ class WebworkSheetEngines {
     final followed = _Followed(document);
     _followed[locator] = followed;
     for (final section in document.sections.values) {
-      if (section.type != WebworkSectionType.spreadsheet) continue;
+      if (section.type != WebworkBodyKind.spreadsheet) continue;
       final entry = _build(section);
       if (entry != null) followed.engines[section.id] = entry;
     }
@@ -202,7 +202,7 @@ class WebworkSheetEngines {
     if (id == null) return;
     final section = followed.document.sections[id];
     final entry = followed.engines[id];
-    if (section == null || section.type != WebworkSectionType.spreadsheet) {
+    if (section == null || section.type != WebworkBodyKind.spreadsheet) {
       if (followed.engines.remove(id) != null) _propagate({id: null});
       return;
     }

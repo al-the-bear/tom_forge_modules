@@ -47,7 +47,7 @@ WebworkSection calendarSection({List<CalendarAppointment> appointments = const [
   final section = WebworkSection(
     id: _idCalendar,
     headline: 'Team calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
   );
   document.attachSection(section);
   const WebworkCalendarCodec().storeAppointmentsInSection(section, appointments);
@@ -205,14 +205,14 @@ void main() {
               'value is different');
     });
 
-    test('applying bumps modified', () {
+    test('applying bumps updated', () {
       final target = calendarSection();
-      final before = target.modified;
+      final before = target.updated;
       planFor(_foreignIcs, target).applyTo(target);
 
-      expect(target.modified.isAfter(before) || target.modified == before,
+      expect(target.updated.isAfter(before) || target.updated == before,
           isTrue);
-      expect(target.modified.isUtc, isTrue);
+      expect(target.updated.isUtc, isTrue);
     });
 
     test('revert restores the exact prior content and timestamp', () {
@@ -225,7 +225,7 @@ void main() {
         ),
       ]);
       final contentBefore = Map<String, Object?>.from(target.content);
-      final modifiedBefore = target.modified;
+      final updatedBefore = target.updated;
 
       final undo = planFor(_foreignIcs, target).applyTo(target);
       expect(const WebworkCalendarCodec().appointmentsFromSection(target),
@@ -236,7 +236,7 @@ void main() {
       expect(target.content, equals(contentBefore),
           reason: 'the inverse of a single updateContent is the previous '
               'content — one step, restored exactly');
-      expect(target.modified, modifiedBefore);
+      expect(target.updated, updatedBefore);
       expect(const WebworkCalendarCodec().appointmentsFromSection(target),
           hasLength(1));
     });
@@ -254,7 +254,7 @@ void main() {
       final text = WebworkSection(
         id: 't0000000-0000-4000-8000-000000000002',
         headline: 'Notes',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
       );
 
       expect(

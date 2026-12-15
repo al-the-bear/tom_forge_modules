@@ -26,9 +26,9 @@ const _idText = '00000000-0000-4000-8000-000000000802';
 WebworkDocument _doc() {
   final d = WebworkDocument(rootId: _idRoot);
   d.attachSection(WebworkSection(
-      id: _idRoot, headline: 'Root', type: WebworkSectionType.container));
+      id: _idRoot, headline: 'Root', type: WebworkBodyKind.container));
   d.attachSection(WebworkSection(
-      id: _idText, headline: 'start', type: WebworkSectionType.text));
+      id: _idText, headline: 'start', type: WebworkBodyKind.richtext));
   d.markClean();
   return d;
 }

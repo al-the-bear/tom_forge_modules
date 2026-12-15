@@ -42,7 +42,7 @@ const idIntro = '00000000-0000-4000-8000-000000000002';
 WebworkSection text(String id, String headline, String body) => WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': body},
     );
 
@@ -53,7 +53,7 @@ WebworkDocument seed() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idIntro))],
     ),
     text(idIntro, 'Intro', 'base'),

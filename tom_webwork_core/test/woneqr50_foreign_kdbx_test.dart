@@ -43,7 +43,7 @@ Future<KdbxFile> _webworkWithout(String drop) async {
     WebworkSection(
       id: _root,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   final file =

@@ -19,7 +19,7 @@ Future<PlutoGridScrollbarConfig> _pump(
   final section = WebworkSection(
     id: _idSheet,
     headline: 'Budget',
-    type: WebworkSectionType.spreadsheet,
+    type: WebworkBodyKind.spreadsheet,
     content: {
       'columns': [
         for (final k in ['A', 'B', 'C', 'D', 'E', 'F']) {'key': k},

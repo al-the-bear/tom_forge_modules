@@ -2,7 +2,7 @@
 /// left open, as far as they live in core.
 ///
 /// - D6 §1 / D1 §2.2 (item 1): a section of a `type:` this build does not know
-///   loads as an **opaque** section — [WebworkSectionType.unknown], its
+///   loads as an **opaque** section — [WebworkBodyKind.foreign], its
 ///   fragment kept verbatim — in a bundle and in a KDBX container, round-trips
 ///   byte-for-byte, prints as a placeholder, and is never edited or authored.
 /// - §2.3 / S20 (item 3): the stored delta is normalized on write through the
@@ -15,7 +15,7 @@
 /// - §5 (item 8, 9): an embed contributes its headline only, to plain text and
 ///   to search; heading blocks never reach the TOC.
 ///
-/// The decision behind item 1 is recorded on [WebworkSectionType.unknown] and
+/// The decision behind item 1 is recorded on [WebworkBodyKind.foreign] and
 /// in D6 §1's woneqr44 amendment: an enum member, so every table keyed on the
 /// type has to answer for it, holding the type name and the fragment in its
 /// content, so every path that carries a section carries it.
@@ -46,12 +46,12 @@ Credentials get key => Credentials(ProtectedValue.fromString('woneqr44'));
 const diagramFragment =
     '# written by a build that knows diagrams\n'
     'id: $idDiagram\n'
-    'type: diagram\n'
+    'body_type: application/vnd.example.diagram+yaml\n'
     'headline: "Flow chart"\n'
-    'modified: 2026-09-01T10:00:00.000Z\n'
+    'updated: 2026-09-01T10:00:00.000Z\n'
     'created: 2026-09-01T10:00:00.000Z\n'
     'categories: [design]\n'
-    'content:\n'
+    'body:\n'
     '  nodes: [{shape: box, label: \'Start\'}, {shape: diamond}]\n'
     '  edges:   []\n'
     'layout: {direction: LR}\n';
@@ -63,9 +63,9 @@ WebworkSection textSection({
 }) => WebworkSection(
   id: idText,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: {'format': webworkDocFormat, 'blocks': blocks},
   children: children,
 );
@@ -75,9 +75,9 @@ WebworkDocument baseDocument() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
-      modified: t0,
+      updated: t0,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idText)),
         WebworkChild(ref: WebworkRef(sectionId: idDiagram)),
@@ -91,9 +91,9 @@ WebworkDocument baseDocument() => WebworkDocument(rootId: idRoot)
       // The later build's headline, so the bundle's file name (§5.2) is the
       // one that build would have chosen.
       headline: 'Flow chart',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: const {'format': webworkDocFormat, 'blocks': []},
     ),
   )
@@ -140,24 +140,27 @@ void main() {
         final opaque = doc.sections[idDiagram]!;
 
         // Never parsed into, never offered.
-        expect(WebworkSectionType.tryParse('unknown'), isNull);
+        expect(WebworkBodyKind.tryParse('unknown'), isNull);
         expect(
-          WebworkSectionType.authorable,
-          isNot(contains(WebworkSectionType.unknown)),
+          WebworkBodyKind.authorable,
+          isNot(contains(WebworkBodyKind.foreign)),
         );
-        expect(WebworkSectionType.authorable, hasLength(9));
+        expect(
+          WebworkBodyKind.authorable,
+          hasLength(WebworkBodyKind.values.length - 1),
+          reason: 'every kind but foreign',
+        );
         expect(webworkAgentCreatableTypes, isNot(contains('unknown')));
-        expect(webworkExtractionTargets(WebworkSectionType.unknown), isEmpty);
+        expect(webworkExtractionTargets(WebworkBodyKind.foreign), isEmpty);
         expect(
           webworkInlineRefusal(
-            host: WebworkSectionType.text,
-            part: WebworkSectionType.unknown,
+            host: WebworkBodyKind.richtext,
+            part: WebworkBodyKind.foreign,
           ),
           isNotNull,
         );
         expect(
-          () =>
-              doc.createSection(id: idOther, type: WebworkSectionType.unknown),
+          () => doc.createSection(id: idOther, type: WebworkBodyKind.foreign),
           throwsArgumentError,
         );
 
@@ -168,14 +171,14 @@ void main() {
         );
         expect(() => doc.updateContent(idDiagram, const {}), throwsStateError);
         expect(
-          () => doc.updateType(idDiagram, WebworkSectionType.text),
+          () => doc.updateType(idDiagram, WebworkBodyKind.richtext),
           throwsStateError,
         );
         expect(
-          () => doc.updateType(idText, WebworkSectionType.unknown),
+          () => doc.updateType(idText, WebworkBodyKind.foreign),
           throwsStateError,
         );
-        expect(doc.sections[idText]!.type, WebworkSectionType.text);
+        expect(doc.sections[idText]!.type, WebworkBodyKind.richtext);
         expect(opaque.opaqueFragment, diagramFragment);
         expect(doc.dirty, isFalse);
 
@@ -184,7 +187,12 @@ void main() {
         final text = const WebworkPlainTextEmitter().emitText([
           for (final p in stream.pages) ...p.blocks,
         ]);
-        expect(text, contains('[unsupported section type "diagram"]'));
+        expect(
+          text,
+          contains(
+            '[unsupported section type "application/vnd.example.diagram+yaml"]',
+          ),
+        );
         expect(
           text,
           isNot(contains('diamond')),

@@ -57,13 +57,13 @@ WebworkDocument _doc() {
   d.attachSection(WebworkSection(
     id: _idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: const [WebworkChild(ref: WebworkRef(sectionId: _idText))],
   ));
   d.attachSection(WebworkSection(
     id: _idText,
     headline: 'Introduction',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     content: const {'blocks': <Object?>[]},
   ));
   return d;

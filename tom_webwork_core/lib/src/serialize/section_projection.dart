@@ -10,6 +10,8 @@ import '../model/section.dart';
 import '../model/sheet.dart';
 import '../model/todo_list.dart';
 import '../model/web_embed.dart';
+import 'package:tom_todo_model/tom_todo_model.dart';
+
 import 'serialized_block.dart';
 
 /// Everything a content type may need to project one section's body.
@@ -87,23 +89,88 @@ typedef WebworkSectionProjection = List<WebworkSerializedBlock> Function(
 /// override story, one more reason a content type has exactly one place to put
 /// its rendering.
 ///
-/// **Totality is the point.** The map covers all nine [WebworkSectionType]
-/// values. A missing entry would not be a compile error — it would be a
+/// **Totality is the point.** The map covers every [WebworkBodyKind]
+/// value. A missing entry would not be a compile error — it would be a
 /// section that silently prints as nothing — so the visitor treats a lookup
 /// miss as a programming error rather than as an empty body.
-Map<WebworkSectionType, WebworkSectionProjection> webworkDefaultSectionProjections() =>
+Map<WebworkBodyKind, WebworkSectionProjection> webworkDefaultSectionProjections() =>
     {
-      WebworkSectionType.text: const WebworkRichTextCodec().projectBody,
-      WebworkSectionType.spreadsheet: const WebworkSheetCodec().projectBody,
-      WebworkSectionType.todo: const WebworkTodoCodec().projectBody,
-      WebworkSectionType.kanban: webworkProjectBoardBody,
-      WebworkSectionType.calendar: const WebworkCalendarCodec().projectBody,
-      WebworkSectionType.password: const WebworkPasswordCodec().projectBody,
-      WebworkSectionType.script: const WebworkScriptCodec().projectBody,
-      WebworkSectionType.container: _projectContainer,
-      WebworkSectionType.dataset: const WebworkDatasetCodec().projectBody,
-      WebworkSectionType.unknown: _projectOpaque,
+      WebworkBodyKind.richtext: const WebworkRichTextCodec().projectBody,
+      WebworkBodyKind.spreadsheet: const WebworkSheetCodec().projectBody,
+      WebworkBodyKind.list: const WebworkTodoCodec().projectBody,
+      WebworkBodyKind.kanban: webworkProjectBoardBody,
+      WebworkBodyKind.calendar: const WebworkCalendarCodec().projectBody,
+      WebworkBodyKind.password: const WebworkPasswordCodec().projectBody,
+      WebworkBodyKind.script: const WebworkScriptCodec().projectBody,
+      WebworkBodyKind.container: _projectContainer,
+      WebworkBodyKind.dataset: const WebworkDatasetCodec().projectBody,
+      WebworkBodyKind.md: _projectMarkdown,
+      WebworkBodyKind.mindmap: _projectMindmap,
+      WebworkBodyKind.contacts: _projectContacts,
+      WebworkBodyKind.journal: _projectLater,
+      WebworkBodyKind.smartlist: _projectLater,
+      WebworkBodyKind.foreign: _projectOpaque,
     };
+
+/// Markdown (format spec §7.8): one paragraph per block of the text, as it is
+/// written — the reader sees the source until a Markdown renderer prints it.
+List<WebworkSerializedBlock> _projectMarkdown(
+  WebworkProjectionContext context,
+) {
+  final text = (context.section.content[WebworkTextBody.key] as String?) ?? '';
+  return [
+    for (final paragraph in text.split(RegExp(r'\n\s*\n')))
+      if (paragraph.trim().isNotEmpty) WebworkParagraphBlock(paragraph.trim()),
+  ];
+}
+
+/// Mindmap (§7.10): its ideas as a nested list, the authored branches of the
+/// items inline in it.
+List<WebworkSerializedBlock> _projectMindmap(
+  WebworkProjectionContext context,
+) {
+  final blocks = <WebworkSerializedBlock>[];
+  void ideas(List<TomItemChild> children, int indent) {
+    for (final child in children) {
+      if (child is! TomItemInline) continue;
+      blocks.add(WebworkListItemBlock(child.item.headline, indent: indent));
+      ideas(child.item.container?.children ?? const [], indent + 1);
+    }
+  }
+
+  ideas(context.section.container?.children ?? const [], 0);
+  return blocks;
+}
+
+/// Contacts (§7.12): one line per contact, its formatted name.
+List<WebworkSerializedBlock> _projectContacts(
+  WebworkProjectionContext context,
+) {
+  final contacts = context.section.content['contacts'];
+  return [
+    if (contacts is List)
+      for (final contact in contacts)
+        if (contact is Map && contact['fn'] is String)
+          WebworkListItemBlock(contact['fn'] as String),
+  ];
+}
+
+/// A journal or a smart list: what it shows is computed over other items by
+/// its view, which prints it; the body alone is a condition or a list of
+/// references, so the print says where the content is instead.
+List<WebworkSerializedBlock> _projectLater(WebworkProjectionContext context) {
+  final kind = context.section.type.name;
+  context.warn(
+    'Section "${context.section.headline}" is a $kind: its entries are '
+    'printed from its view, not from its body.',
+  );
+  return [
+    WebworkMarkerBlock(
+      WebworkMarkerKind.unsupportedContent,
+      '[$kind: its entries are printed from its view]',
+    ),
+  ];
+}
 
 /// D6 §1: an opaque section prints as the placeholder it renders as — a
 /// marker naming the type this build does not know, never an empty body that

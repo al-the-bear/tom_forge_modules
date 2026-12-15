@@ -19,7 +19,7 @@ WebworkDocument documentWith(String source) => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idNote)),
         WebworkChild(ref: WebworkRef(sectionId: idScript)),
@@ -28,13 +28,13 @@ WebworkDocument documentWith(String source) => WebworkDocument.of(
     WebworkSection(
       id: idNote,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: const {'blocks': []},
     ),
     WebworkSection(
       id: idScript,
       headline: 'Tidy',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: {'language': 'dart', 'source': source},
     ),
   ],
@@ -136,7 +136,7 @@ void main() {
       drive: overMcp([
         (
           'webwork_create_section',
-          {'type': 'text', 'headline': 'Added first', 'parentId': idRoot},
+          {'type': 'richtext', 'headline': 'Added first', 'parentId': idRoot},
         ),
         ('webwork_run_script', {'sectionId': idScript}),
       ]),

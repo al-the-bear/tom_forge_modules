@@ -31,7 +31,7 @@ const idTodo = '22222222-6767-4222-8222-222222222222';
 WebworkSection calendarSection() => WebworkSection(
   id: idCal,
   headline: 'Team calendar',
-  type: WebworkSectionType.calendar,
+  type: WebworkBodyKind.calendar,
   content: {
     'appointments': [
       {
@@ -47,8 +47,8 @@ WebworkSection calendarSection() => WebworkSection(
 WebworkSection todoSection() => WebworkSection(
   id: idTodo,
   headline: 'Launch',
-  type: WebworkSectionType.todo,
-  content: const {'items': []},
+  type: WebworkBodyKind.list,
+  children: webworkInlineItems([]),
 );
 
 /// A §6.1 sidecar appointment, anchored on the **todo** section — the case a

@@ -37,7 +37,7 @@ import '../model/section.dart';
 ///   field by field, only kept, moved, deleted or replaced whole, so it is
 ///   replaced: `detachSection` then `attachSection`.
 ///
-/// The written version takes the moment of resolution as its `modified`: a
+/// The written version takes the moment of resolution as its `updated`: a
 /// resolution is an edit like any other (D5 §5), and the next merge compares it
 /// as one.
 void webworkResolveSectionConflict(
@@ -62,7 +62,8 @@ void webworkResolveSectionConflict(
         ..updateHeadline(sectionId, version.headline, label: label)
         ..updateCategories(sectionId, version.categories, label: label)
         ..updateContent(sectionId, version.content, label: label)
-        ..updatePresentation(sectionId, version.presentation, label: label)
+        ..updatePresentation(sectionId, version.presentationView, label: label)
+        ..updateRecord(sectionId, version, label: label)
         ..updateTemplate(sectionId, version.template, label: label)
         ..updateSource(sectionId, version.source, label: label)
         ..setChildren(sectionId, version.children, label: label);

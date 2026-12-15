@@ -49,7 +49,7 @@ Map<String, Object?> embed(String id, String ref) => {
 WebworkSection section(
   String id,
   String headline,
-  WebworkSectionType type,
+  WebworkBodyKind type,
   Map<String, Object?> content, {
   List<WebworkChild> children = const [],
 }) => WebworkSection(
@@ -57,7 +57,7 @@ WebworkSection section(
   headline: headline,
   type: type,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: content,
   children: children,
 );
@@ -67,7 +67,7 @@ WebworkSection text(
   String headline,
   List<Map<String, Object?>> b, {
   List<WebworkChild> children = const [],
-}) => section(id, headline, WebworkSectionType.text, {
+}) => section(id, headline, WebworkBodyKind.richtext, {
   'format': webworkDocFormat,
   'blocks': b,
 }, children: children);
@@ -77,7 +77,7 @@ WebworkSection notes() =>
 
 /// A sheet with a value in A1, a section cell in B1 and a value in A2.
 WebworkSection sheet(String cellRef, {List<WebworkChild>? children}) =>
-    section(idSheet, 'Budget', WebworkSectionType.spreadsheet, {
+    section(idSheet, 'Budget', WebworkBodyKind.spreadsheet, {
       'cells': {
         'A1': {'value': 2},
         'B1': {r'$ref': cellRef},
@@ -93,7 +93,7 @@ WebworkSection script(
   String headline,
   String source, {
   List<WebworkChild> children = const [],
-}) => section(id, headline, WebworkSectionType.script, {
+}) => section(id, headline, WebworkBodyKind.script, {
   'language': 'dart',
   'source': source,
 }, children: children);
@@ -105,9 +105,9 @@ WebworkDocument documentWith(List<WebworkSection> sections, {String? rootId}) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: t0,
-        modified: t0,
+        updated: t0,
         children: [
           for (final s in sections) WebworkChild(ref: WebworkRef.section(s.id)),
         ],
@@ -202,7 +202,7 @@ void main() {
     test('WONEQRB6-1d: the projection alone places the cell — the label and '
         'an unexpanded embed block after the table, in row-major cell order '
         '[1005]', () {
-      final s = section(idSheet, 'Budget', WebworkSectionType.spreadsheet, {
+      final s = section(idSheet, 'Budget', WebworkBodyKind.spreadsheet, {
         'cells': {
           'B2': {r'$ref': '#$idOther'},
           'A1': {r'$ref': '#$idNotes'},
@@ -465,7 +465,7 @@ void main() {
         section(
           idSheet,
           'Budget',
-          WebworkSectionType.spreadsheet,
+          WebworkBodyKind.spreadsheet,
           {
             'cells': {
               'A1': {r'$ref': '#$idMissing'},

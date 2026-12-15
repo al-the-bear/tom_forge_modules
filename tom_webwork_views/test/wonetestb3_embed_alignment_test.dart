@@ -31,13 +31,13 @@ Map<String, Object?> embed(String id, String target) => {
 WebworkDocument document() {
   final d = WebworkDocument.of(rootId: idRoot, sections: [
     WebworkSection(id: idRoot, headline: 'Root',
-        type: WebworkSectionType.container),
+        type: WebworkBodyKind.container),
   ]);
   d
     ..attachSection(WebworkSection(
       id: idHost,
       headline: 'Host',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           {
@@ -57,12 +57,12 @@ WebworkDocument document() {
     // Narrow body: an empty container says one short line.
     ..attachSection(WebworkSection(
         id: idEmpty, headline: 'Empty part',
-        type: WebworkSectionType.container))
+        type: WebworkBodyKind.container))
     // Wide body: text.
     ..attachSection(WebworkSection(
       id: idNote,
       headline: 'Wide part',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           {

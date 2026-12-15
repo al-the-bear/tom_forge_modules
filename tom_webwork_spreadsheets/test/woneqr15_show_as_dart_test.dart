@@ -16,10 +16,10 @@ const idSheet = '44444444-1500-4444-8444-444444444444';
 WebworkSection sheetSection() {
   final section = WebworkSection(
     id: idSheet,
-    type: WebworkSectionType.spreadsheet,
+    type: WebworkBodyKind.spreadsheet,
     headline: 'Budget',
     created: DateTime.utc(2026),
-    modified: DateTime.utc(2026),
+    updated: DateTime.utc(2026),
     content: {
       'columns': [
         {'key': 'A'},

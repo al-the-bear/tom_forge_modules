@@ -43,7 +43,7 @@ WebworkSection text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   children: children,
   content: {
     'format': webworkDocFormat,
@@ -73,7 +73,7 @@ WebworkDocument documentA({List<WebworkChild>? hostChildren}) {
       WebworkSection(
         id: idRootA,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef(sectionId: idHostA))],
       ),
     )

@@ -153,7 +153,7 @@ class _SectionPickerState extends State<_SectionPicker> {
           // and the content stays where it is. The frame draws it as its
           // projection, the headline alone (`WebworkSectionView`).
           if ((!widget.sheetsOnly ||
-                  section.type == WebworkSectionType.spreadsheet) &&
+                  section.type == WebworkBodyKind.spreadsheet) &&
               !identical(section, widget.host) &&
               (needle.isEmpty ||
                   section.headline.toLowerCase().contains(needle)))

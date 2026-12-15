@@ -98,14 +98,14 @@ class _AgentToolFieldsState extends State<_AgentToolFields> {
 
   /// The types a minted invocation may touch (D31 gate 3), as the chips show
   /// them: every nameable type when the setting does not narrow it.
-  Set<WebworkSectionType> get _shownTypes =>
+  Set<WebworkBodyKind> get _shownTypes =>
       _settings.defaultScope.allowedTypes ??
       WebworkAgentDefaultScope.nameableTypes.toSet();
 
   /// Toggles [type]. Ticking every type stores no restriction at all — which
   /// also admits a section of a type this build does not know — rather than a
   /// list that happens to name them all.
-  void _toggleType(WebworkSectionType type, bool on) {
+  void _toggleType(WebworkBodyKind type, bool on) {
     final types = {..._shownTypes};
     on ? types.add(type) : types.remove(type);
     final every = WebworkAgentDefaultScope.nameableTypes.every(types.contains);

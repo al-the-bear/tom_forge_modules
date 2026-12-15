@@ -27,7 +27,7 @@ WebworkDocument docA() => WebworkDocument.of(
     WebworkSection(
       id: idRootA,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idNoteA)),
         WebworkChild(ref: WebworkRef(sectionId: idScriptA)),
@@ -36,12 +36,12 @@ WebworkDocument docA() => WebworkDocument.of(
     WebworkSection(
       id: idNoteA,
       headline: 'Shared plans',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
     WebworkSection(
       id: idScriptA,
       headline: 'Tidy',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       content: const {'language': 'dart', 'source': 'void main() {}'},
     ),
   ],
@@ -53,13 +53,13 @@ WebworkDocument docB() => WebworkDocument.of(
     WebworkSection(
       id: idRootB,
       headline: 'Private diary',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: idNoteB))],
     ),
     WebworkSection(
       id: idNoteB,
       headline: 'Secret plans',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   ],
 );

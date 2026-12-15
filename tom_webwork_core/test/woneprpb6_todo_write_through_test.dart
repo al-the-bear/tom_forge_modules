@@ -43,9 +43,9 @@ WebworkSection todoSection() {
   final section = WebworkSection(
     id: idTasks,
     headline: 'Open Tasks',
-    type: WebworkSectionType.todo,
+    type: WebworkBodyKind.list,
     created: t0,
-    modified: t0,
+    updated: t0,
   );
   codec.storeListInSection(
     section,
@@ -130,7 +130,7 @@ void main() {
 
     test(
         'WONEPRPB6-02: the section write is undoable, and its inverse is the '
-        'same WebworkSectionEdit every in-place editor emits [0803]', () async {
+        'same WebworkChildrenEdit every list editor emits [0803]', () async {
       final section = todoSection();
       final before = codec.listFromSection(section).items.map((i) => i.toMap());
       final index = WebworkTodoIndex.build(sections: [section]);
@@ -143,10 +143,10 @@ void main() {
       expect(storedItem(section, idItemA).priority,
           TomTodoPriority.critical);
 
-      // The union hands the existing encoding straight back, so a caller
-      // that needs to know a write reached a *body* reads exactly what it read
-      // before.
-      expect(edit.contentEdit, isA<WebworkSectionEdit>());
+      // The union hands the existing encoding straight back: a list's items
+      // are its inline children (format 2.0), so the inverse is the children
+      // edit the checklist editor emits too.
+      expect(edit.contentEdit, isA<WebworkChildrenEdit>());
       expect(edit.contentEdit!.label, 'Set priority');
 
       await edit.undo();

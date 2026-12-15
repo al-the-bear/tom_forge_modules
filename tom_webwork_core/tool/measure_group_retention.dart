@@ -24,11 +24,11 @@ const _body = '00000000-0000-4000-8000-000000000002';
 
 WebworkDocument _document() => WebworkDocument.of(rootId: _root, sections: [
       WebworkSection(
-          id: _root, headline: 'Root', type: WebworkSectionType.container),
+          id: _root, headline: 'Root', type: WebworkBodyKind.container),
       WebworkSection(
           id: _body,
           headline: 'Body',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           content: const {'text': ''}),
     ]);
 

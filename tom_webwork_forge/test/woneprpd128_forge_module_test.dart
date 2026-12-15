@@ -28,7 +28,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ],
 );

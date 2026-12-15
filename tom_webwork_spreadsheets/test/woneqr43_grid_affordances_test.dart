@@ -33,7 +33,7 @@ WebworkDocument documentOf() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idSheet)),
         WebworkChild(ref: WebworkRef(sectionId: idOther)),
@@ -42,7 +42,7 @@ WebworkDocument documentOf() => WebworkDocument.of(
     WebworkSection(
       id: idSheet,
       headline: 'Budget',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': [
           {'key': 'A'},
@@ -63,7 +63,7 @@ WebworkDocument documentOf() => WebworkDocument.of(
     WebworkSection(
       id: idText,
       headline: 'Note',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'format': webworkDocFormat,
         'blocks': [
@@ -82,7 +82,7 @@ WebworkDocument documentOf() => WebworkDocument.of(
     WebworkSection(
       id: idOther,
       headline: 'Other sheet',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: {
         'columns': [
           {'key': 'A'},
@@ -425,7 +425,7 @@ void main() {
         final holder = WebworkSection(
           id: '44444444-0043-4444-8444-0000000000d1',
           headline: 'Holder',
-          type: WebworkSectionType.spreadsheet,
+          type: WebworkBodyKind.spreadsheet,
           content: {
             'columns': [
               {'key': 'A'},

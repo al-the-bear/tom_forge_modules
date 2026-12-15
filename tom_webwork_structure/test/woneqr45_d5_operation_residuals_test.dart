@@ -71,9 +71,9 @@ WebworkSection text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   created: t0,
-  modified: t0,
+  updated: t0,
   content: {'format': webworkDocFormat, 'blocks': b},
   children: children,
 );
@@ -84,9 +84,9 @@ WebworkDocument documentWith(List<WebworkSection> sections) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: t0,
-        modified: t0,
+        updated: t0,
         children: [
           for (final s in sections) WebworkChild(ref: WebworkRef.section(s.id)),
         ],
@@ -196,9 +196,9 @@ WebworkSection _versionOf(
 }) => WebworkSection(
   id: idHost,
   headline: headline ?? d.sections[idHost]!.headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   created: t0,
-  modified: t0,
+  updated: t0,
   categories: categories ?? d.sections[idHost]!.categories,
   content: body == null
       ? d.sections[idHost]!.content
@@ -231,7 +231,7 @@ final _rows = <_Row>[
     (d) => webworkExtractSelection(
       host: d.sections[idHost]!,
       selection: const WebworkBlockRange(1, 1),
-      target: WebworkSectionType.text,
+      target: WebworkBodyKind.richtext,
       newSectionId: idNew,
       newId: counter(),
     ),
@@ -245,7 +245,7 @@ final _rows = <_Row>[
     (d) => webworkExtractSelection(
       host: d.sections[idHost]!,
       selection: const WebworkBlockRange(1, 1),
-      target: WebworkSectionType.todo,
+      target: WebworkBodyKind.list,
       newSectionId: idNew,
       newId: counter(),
     ),
@@ -278,9 +278,9 @@ final _rows = <_Row>[
       WebworkSection(
         id: idHost,
         headline: 'Host',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         created: t0,
-        modified: t0,
+        updated: t0,
       ),
       text(idPart, 'Part', [paragraph('p1', 'Shown twice')]),
     ]),
@@ -336,9 +336,9 @@ final _rows = <_Row>[
             WebworkSection(
               id: idLibRoot,
               headline: 'Library',
-              type: WebworkSectionType.container,
+              type: WebworkBodyKind.container,
               created: t0,
-              modified: t0,
+              updated: t0,
               children: [const WebworkChild(ref: WebworkRef.section(idLibA))],
             ),
             text(idLibA, 'Chapter', [paragraph('a1', 'From the library')]),
@@ -379,9 +379,9 @@ void main() {
         WebworkSection(
           id: idHost,
           headline: 'Budget',
-          type: WebworkSectionType.spreadsheet,
+          type: WebworkBodyKind.spreadsheet,
           created: t0,
-          modified: t0,
+          updated: t0,
           content: {
             'cells': {
               'A1': {'value': 'Rent'},
@@ -415,7 +415,7 @@ void main() {
         () => webworkExtractSelection(
           host: host,
           selection: WebworkCellRange(CellRect.parse('A1:B2')),
-          target: WebworkSectionType.spreadsheet,
+          target: WebworkBodyKind.spreadsheet,
           newSectionId: idNew,
           newId: counter(),
         ),
@@ -436,7 +436,7 @@ void main() {
       'WONEQR45-1b: is refused for every target, not only a sheet [1004]',
       () {
         for (final target in webworkExtractionTargets(
-          WebworkSectionType.spreadsheet,
+          WebworkBodyKind.spreadsheet,
         )) {
           expect(
             () => webworkExtractSelection(
@@ -460,7 +460,7 @@ void main() {
       webworkExtractSelection(
         host: host,
         selection: WebworkCellRange(CellRect.parse('B1:B2')),
-        target: WebworkSectionType.spreadsheet,
+        target: WebworkBodyKind.spreadsheet,
         newSectionId: idNew,
         newId: counter(),
       );
@@ -557,9 +557,9 @@ void main() {
         final newer = WebworkSection(
           id: idHost,
           headline: 'Host',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           created: t0,
-          modified: t0.add(const Duration(hours: 1)),
+          updated: t0.add(const Duration(hours: 1)),
           content: _versionOf(d, body: 'newer').content,
         );
         expect(

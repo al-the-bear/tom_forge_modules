@@ -39,7 +39,7 @@ WebworkSection text(
 }) => WebworkSection(
   id: id,
   headline: headline,
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   children: children,
   content: {
     'blocks': [
@@ -66,7 +66,7 @@ WebworkDocument single(
     WebworkSection(
       id: rootId,
       headline: '$headline root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef.section(chapterId))],
     ),
   );
@@ -88,7 +88,7 @@ fixture() {
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef.section(idLocal)),
         WebworkChild(
@@ -210,12 +210,10 @@ void main() {
           WebworkSection(
             id: idRoot,
             headline: 'Tasks',
-            type: WebworkSectionType.todo,
-            content: {
-              'items': [
+            type: WebworkBodyKind.list,
+            children: webworkInlineItems([
                 {'id': 'kept', 'title': 'Existing'},
-              ],
-            },
+              ]),
           ),
         );
         final undo = WebworkUndoStack(d);
@@ -245,7 +243,7 @@ void main() {
         WebworkSection(
           id: idRoot,
           headline: 'Tidy',
-          type: WebworkSectionType.script,
+          type: WebworkBodyKind.script,
           content: {'language': 'dart', 'source': 'int a() => 1;'},
         ),
       );

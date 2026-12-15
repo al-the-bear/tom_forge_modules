@@ -220,7 +220,7 @@ List<WebworkTodoTransferPin> webworkTodoTransferPins(
   const codec = WebworkBoardCodec();
   final pins = <WebworkTodoTransferPin>[];
   for (final section in document.sections.values) {
-    if (section.type != WebworkSectionType.kanban) continue;
+    if (section.type != WebworkBodyKind.kanban) continue;
     final Board board;
     try {
       board = codec.boardFromSection(section);
@@ -230,14 +230,17 @@ List<WebworkTodoTransferPin> webworkTodoTransferPins(
     for (final column in board.columns) {
       if (!column.manual) continue;
       for (final anchor in column.order) {
-        final item = anchor.itemId;
-        if (anchor.recordId == sectionId &&
-            item != null &&
-            itemIds.contains(item)) {
-          pins.add(WebworkTodoTransferPin(
-              boardHeadline: section.headline,
-              column: column.name,
-              itemId: item));
+        for (final item in itemIds) {
+          if (webworkBoardPinNamesItem(
+            anchor,
+            holderId: sectionId,
+            itemId: item,
+          )) {
+            pins.add(WebworkTodoTransferPin(
+                boardHeadline: section.headline,
+                column: column.name,
+                itemId: item));
+          }
         }
       }
     }

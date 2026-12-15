@@ -129,14 +129,14 @@ Map<WebworkChangeKind, WebworkChangeEvent> _emitAll() {
   doc.attachSection(WebworkSection(
     id: 'root',
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
   ));
   doc.markClean();
 
   final seen = <WebworkChangeKind, WebworkChangeEvent>{};
   final subscription = doc.changes.listen((e) => seen.putIfAbsent(e.kind, () => e));
 
-  doc.createSection(id: 's1', type: WebworkSectionType.text);
+  doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
   doc.updateContent('s1', {'blocks': <Object?>[]});
   doc.updateHeadline('s1', 'One');
   doc.insertChild('root', null, const WebworkRef(sectionId: 's1'));

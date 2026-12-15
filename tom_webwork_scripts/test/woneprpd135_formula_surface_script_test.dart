@@ -14,13 +14,13 @@ WebworkDocument sampleDoc() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: [WebworkChild(ref: WebworkRef(sectionId: idSheet))],
   ),
   WebworkSection(
     id: idSheet,
     headline: 'Numbers',
-    type: WebworkSectionType.spreadsheet,
+    type: WebworkBodyKind.spreadsheet,
     content: {
       'columns': [
         {'key': 'A'},

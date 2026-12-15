@@ -38,7 +38,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _idRoot,
       headline: 'Plan',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: _idText)),
         WebworkChild(ref: WebworkRef(sectionId: _idSheet)),
@@ -50,7 +50,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _idText,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: const {
         'blocks': [
           {
@@ -67,7 +67,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _idSheet,
       headline: 'Numbers',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       content: const {
         'columns': [
           {'key': 'A'},
@@ -81,17 +81,15 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _idTodos,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
-      content: const {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'i1', 'title': 'Write it', 'status': 'not-started'},
-        ],
-      },
+        ]),
     ),
     WebworkSection(
       id: _idBoard,
       headline: 'Board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: const {
         'columns': [
           {
@@ -108,7 +106,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _idCalendar,
       headline: 'Dates',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
     ),
   ],
 );
@@ -607,12 +605,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('webwork-new-section-type')));
       await tester.pumpAndSettle();
-      final password = tester.widget<DropdownMenuItem<WebworkSectionType>>(
+      final password = tester.widget<DropdownMenuItem<WebworkBodyKind>>(
         find
             .byWidgetPredicate(
               (w) =>
-                  w is DropdownMenuItem<WebworkSectionType> &&
-                  w.value == WebworkSectionType.password,
+                  w is DropdownMenuItem<WebworkBodyKind> &&
+                  w.value == WebworkBodyKind.password,
             )
             .last,
       );
@@ -631,7 +629,7 @@ void main() {
         document.sections[_idRoot]!.children.last.ref,
       )!;
       expect(created.headline, 'Budget');
-      expect(created.type, WebworkSectionType.spreadsheet);
+      expect(created.type, WebworkBodyKind.spreadsheet);
       expect(app.undoFor(_locator)!.undoCount, 1);
       expect(
         find.byKey(const Key('webwork-created-section-notice')),

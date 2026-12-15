@@ -18,17 +18,17 @@ WebworkDocument sampleDoc() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: [
       WebworkChild(ref: WebworkRef(sectionId: idNote)),
       WebworkChild(ref: WebworkRef(sectionId: idSecret)),
     ],
   ),
-  WebworkSection(id: idNote, headline: 'Note', type: WebworkSectionType.text),
+  WebworkSection(id: idNote, headline: 'Note', type: WebworkBodyKind.richtext),
   WebworkSection(
     id: idSecret,
     headline: 'Bank',
-    type: WebworkSectionType.password,
+    type: WebworkBodyKind.password,
     content: {'UserName': 'alexis', 'Password': 'hunter2'},
   ),
 ]);

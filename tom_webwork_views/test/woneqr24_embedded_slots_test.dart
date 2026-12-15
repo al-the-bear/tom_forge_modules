@@ -42,7 +42,7 @@ WebworkSection textSection(String id, String headline, String text) =>
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [paragraph('blk-$id', text)],
       },
@@ -56,7 +56,7 @@ WebworkDocument document(List<WebworkSection> sections) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     ],
   );
@@ -123,13 +123,11 @@ void main() {
     final host = WebworkSection(
       id: idHost,
       headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'i1', 'title': 'Keep me here', 'status': 'not-started'},
           {'id': 'i2', 'title': 'Promote me', 'status': 'not-started'},
-        ],
-      },
+        ]),
     );
     final d = document([host]);
     webworkPromoteTodoItems(
@@ -137,7 +135,8 @@ void main() {
       itemIds: const ['i2'],
       newSectionId: idPart,
     );
-    expect(host.children.single.embedded, isTrue);
+    // A list's children are its items (format 2.0) and the new slot.
+    expect(host.children.singleWhere((c) => !c.isInline).embedded, isTrue);
 
     await open(tester, d, idHost);
 
@@ -181,7 +180,7 @@ void main() {
     final host = WebworkSection(
       id: idHost,
       headline: 'Chapter',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     );
     final d = document([host])
       ..attachSection(textSection(idPart, 'Extracted', 'Contained text'));
@@ -204,7 +203,7 @@ void main() {
     final host = WebworkSection(
       id: idHost,
       headline: 'Planner',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
       content: const {'appointments': []},
     );
     final d = document([host])
@@ -228,7 +227,7 @@ void main() {
       final host = WebworkSection(
         id: idHost,
         headline: 'Program',
-        type: WebworkSectionType.script,
+        type: WebworkBodyKind.script,
         content: {
           'language': 'dart',
           'source':
@@ -243,7 +242,7 @@ void main() {
       webworkExtractSelection(
         host: host,
         selection: const WebworkLineRange(3, 1),
-        target: WebworkSectionType.script,
+        target: WebworkBodyKind.script,
         newSectionId: idPart,
         newId: () => 'unused',
       );
@@ -354,13 +353,11 @@ void main() {
     final host = WebworkSection(
       id: idHost,
       headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'i1', 'title': 'Keep me here', 'status': 'not-started'},
           {'id': 'i2', 'title': 'Promote me', 'status': 'not-started'},
-        ],
-      },
+        ]),
     );
     final d = document([host, textSection(idDoc, 'Doc', 'Doc text')]);
     webworkPromoteTodoItems(

@@ -35,13 +35,13 @@ WebworkDocument doc({String headline = 'Note'}) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idNote))],
     ),
     WebworkSection(
       id: idNote,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': 'A note.'},
     ),
   ]);

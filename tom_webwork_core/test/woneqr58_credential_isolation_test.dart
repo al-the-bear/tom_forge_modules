@@ -207,7 +207,7 @@ void main() {
             WebworkSection(
               id: idRoot,
               headline: 'Root',
-              type: WebworkSectionType.container,
+              type: WebworkBodyKind.container,
             ),
           );
         for (final group in credentialGroups) {

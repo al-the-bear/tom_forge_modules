@@ -21,7 +21,7 @@ const idCal = '45450000-0000-4000-8000-000000000001';
 WebworkSection calendarSection() => WebworkSection(
       id: idCal,
       headline: 'Team calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
       content: {
         'appointments': [
           {

@@ -24,7 +24,7 @@ WebworkDocument docA() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef.section(idNote)),
         WebworkChild(ref: WebworkRef.section(idSecret)),
@@ -35,14 +35,14 @@ WebworkDocument docA() => WebworkDocument(rootId: idRoot)
     WebworkSection(
       id: idNote,
       headline: 'Release notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   )
   ..attachSection(
     WebworkSection(
       id: idSecret,
       headline: 'Bank login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: {'UserName': 'alexis', 'Password': 'hunter2'},
     ),
   );
@@ -52,7 +52,7 @@ WebworkDocument docB() => WebworkDocument(rootId: idRootB)
     WebworkSection(
       id: idRootB,
       headline: 'Journal',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef.section(idNoteB))],
     ),
   )
@@ -60,7 +60,7 @@ WebworkDocument docB() => WebworkDocument(rootId: idRootB)
     WebworkSection(
       id: idNoteB,
       headline: 'Monday',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   );
 
@@ -434,7 +434,7 @@ void main() {
           drive: script([
             (
               'webwork_create_section',
-              {'type': 'text', 'headline': 'Draft', 'parentId': idRoot},
+              {'type': 'richtext', 'headline': 'Draft', 'parentId': idRoot},
             ),
           ]),
           confirm: (_) async => false,

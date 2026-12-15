@@ -18,7 +18,7 @@ const idSheet = 'd8200000-0000-4000-8000-000000000001';
 WebworkSection sheet(int rows) => WebworkSection(
   id: idSheet,
   headline: 'Budget',
-  type: WebworkSectionType.spreadsheet,
+  type: WebworkBodyKind.spreadsheet,
   content: {
     'columns': [
       {'key': 'A'},

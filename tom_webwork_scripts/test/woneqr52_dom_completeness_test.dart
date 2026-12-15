@@ -33,7 +33,7 @@ WebworkDocument fixture() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: const ['team'],
       created: t0,
       children: const [
@@ -47,7 +47,7 @@ WebworkDocument fixture() => WebworkDocument.of(
     WebworkSection(
       id: idA,
       headline: 'beta-headed A',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: const ['alpha'],
       created: t0.add(const Duration(hours: 1)),
       children: const [WebworkChild(ref: WebworkRef(sectionId: idShared))],
@@ -55,7 +55,7 @@ WebworkDocument fixture() => WebworkDocument.of(
     WebworkSection(
       id: idB,
       headline: 'Alpha-headed B',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: const ['beta'],
       created: t0.add(const Duration(hours: 2)),
       children: const [
@@ -68,19 +68,19 @@ WebworkDocument fixture() => WebworkDocument.of(
     WebworkSection(
       id: idShared,
       headline: 'Shared',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0.add(const Duration(hours: 3)),
     ),
     WebworkSection(
       id: idSheet,
       headline: 'Sheet',
-      type: WebworkSectionType.spreadsheet,
+      type: WebworkBodyKind.spreadsheet,
       created: t0.add(const Duration(hours: 4)),
     ),
     WebworkSection(
       id: idPassword,
       headline: 'Bank',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       created: t0.add(const Duration(hours: 5)),
       content: {
         'username': 'alexis',
@@ -90,7 +90,7 @@ WebworkDocument fixture() => WebworkDocument.of(
     WebworkSection(
       id: idProse,
       headline: 'Prose',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0.add(const Duration(hours: 6)),
     ),
   ],
@@ -209,7 +209,7 @@ void main() {
           document.updateHeadline(idProse, 'Changed');
           document.createSection(
             id: idMissing,
-            type: WebworkSectionType.text,
+            type: WebworkBodyKind.richtext,
             parentId: idRoot,
           );
           await Future<void>.delayed(Duration.zero);
@@ -291,7 +291,9 @@ void main() {
         (s) => s.id == idPassword,
       );
       final viaSlot = dom.currentDocument.root.children[3].target!;
-      final viaFind = dom.currentDocument.find({'type': 'password'}).single;
+      final viaFind = dom.currentDocument
+          .find(const {})
+          .singleWhere((s) => s.id == idPassword);
       for (final handle in [viaList, viaSlot, viaFind]) {
         expect(handle.content, isEmpty);
         expect(handle.rawSection.content, isEmpty);
@@ -323,7 +325,7 @@ void main() {
           'rawSection': () => prose.rawSection,
           'view': () => prose.view,
           'created': () => prose.created,
-          'modified': () => prose.modified,
+          'updated': () => prose.updated,
           'template': () => prose.template,
           'children': () => prose.children.length,
           'effectiveCategories': () => prose.effectiveCategories,
@@ -491,6 +493,15 @@ void main() {
     List<String> ids(List<WebworkSectionHandle> hits) => [
       for (final h in hits) h.id,
     ];
+    const container = WebworkBodyKind.container;
+    const richtext = WebworkBodyKind.richtext;
+    List<WebworkSectionHandle> ofKind(
+      List<WebworkSectionHandle> hits,
+      WebworkBodyKind kind,
+    ) => [
+      for (final h in hits)
+        if (h.type == kind) h,
+    ];
 
     test('WONEQR52-6a: no sort is source order — tree order', () {
       final hits = domOver(fixture()).currentDocument.find({});
@@ -506,14 +517,16 @@ void main() {
     });
 
     test('WONEQR52-6b: headline is case-insensitive ascending; created and '
-        'modified newest first', () {
+        'updated newest first', () {
       final document = domOver(fixture()).currentDocument;
-      expect(ids(document.find({'type': 'container'}, sort: ['headline'])), [
+      // `type:` names item types (format 2.0), so a body kind is selected
+      // after the walk; filtering keeps the sorted order.
+      expect(ids(ofKind(document.find({}, sort: ['headline']), container)), [
         idB,
         idA,
         idRoot,
       ]);
-      expect(ids(document.find({'type': 'text'}, sort: ['created'])), [
+      expect(ids(ofKind(document.find({}, sort: ['created']), richtext)), [
         idProse,
         idShared,
       ]);
@@ -522,14 +535,14 @@ void main() {
     test('WONEQR52-6c: an item facet is unset on a section, so the order '
         'falls to the next key and then to the UUID', () {
       final document = domOver(fixture()).currentDocument;
-      expect(ids(document.find({'type': 'container'}, sort: ['due'])), [
+      expect(ids(ofKind(document.find({}, sort: ['due']), container)), [
         idRoot,
         idA,
         idB,
       ]);
       expect(
         ids(
-          document.find({'type': 'container'}, sort: ['priority', 'created']),
+          ofKind(document.find({}, sort: ['priority', 'created']), container),
         ),
         [idB, idA, idRoot],
       );
@@ -599,7 +612,7 @@ void main() {
       expect(
         () => domOver(document).currentDocument.createSection(
           id: idMissing,
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           categories: const ['bad,name'],
         ),
         throwsA(isA<WebworkDomException>()),
@@ -638,7 +651,7 @@ void main() {
           WebworkSection(
             id: idRoot,
             headline: 'Root',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: const [
               WebworkChild(ref: WebworkRef(sectionId: idMissing)),
               WebworkChild(

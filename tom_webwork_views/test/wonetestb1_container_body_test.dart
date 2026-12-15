@@ -27,7 +27,7 @@ WebworkSection textSection(String id, String headline, String text) =>
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           {
@@ -49,24 +49,24 @@ WebworkSection textSection(String id, String headline, String text) =>
 WebworkDocument document() {
   final d = WebworkDocument.of(rootId: idRoot, sections: [
     WebworkSection(id: idRoot, headline: 'Root',
-        type: WebworkSectionType.container),
+        type: WebworkBodyKind.container),
   ]);
   d
     ..attachSection(WebworkSection(
         id: idChapter, headline: 'Chapter',
-        type: WebworkSectionType.container))
+        type: WebworkBodyKind.container))
     ..attachSection(textSection(idNote, 'Chapter note', 'Note text'))
     ..attachSection(textSection(idEmbedded, 'Quoted', 'Quoted text'))
     ..attachSection(WebworkSection(
         id: idInner, headline: 'Inner',
-        type: WebworkSectionType.container))
+        type: WebworkBodyKind.container))
     ..attachSection(WebworkSection(
         id: idEmpty, headline: 'Empty',
-        type: WebworkSectionType.container))
+        type: WebworkBodyKind.container))
     ..attachSection(WebworkSection(
       id: idHost,
       headline: 'Host',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [
           {

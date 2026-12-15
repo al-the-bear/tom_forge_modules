@@ -15,7 +15,7 @@ WebworkDocument withPassword() {
   d.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     children: [
       WebworkChild(ref: WebworkRef(sectionId: idNotes)),
       WebworkChild(ref: WebworkRef(sectionId: idBank)),
@@ -24,13 +24,13 @@ WebworkDocument withPassword() {
   d.attachSection(WebworkSection(
     id: idNotes,
     headline: 'Notes',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     content: {'text': 'plain'},
   ));
   d.attachSection(WebworkSection(
     id: idBank,
     headline: 'Bank',
-    type: WebworkSectionType.password,
+    type: WebworkBodyKind.password,
   ));
   return d;
 }

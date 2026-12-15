@@ -12,7 +12,7 @@ const _todos = 'b1000000-0000-4000-8000-0000000000a2';
 
 WebworkDocument _document() => WebworkDocument.of(rootId: _root, sections: [
       WebworkSection(
-          id: _root, headline: 'Root', type: WebworkSectionType.container),
+          id: _root, headline: 'Root', type: WebworkBodyKind.container),
     ]);
 
 void main() {
@@ -20,7 +20,7 @@ void main() {
       'status each [1013]', () {
     final document = _document();
     final board = document.createSection(
-        id: _board, type: WebworkSectionType.kanban, parentId: _root);
+        id: _board, type: WebworkBodyKind.kanban, parentId: _root);
     final columns = const WebworkBoardCodec().boardFromSection(board).columns;
     expect(columns.map((c) => c.name), ['To do', 'In progress', 'Done']);
     expect(columns.map((c) => c.match!.statuses.single), [
@@ -37,7 +37,7 @@ void main() {
     final stack = WebworkUndoStack(document);
     addTearDown(stack.dispose);
     document.createSection(
-        id: _board, type: WebworkSectionType.kanban, parentId: _root);
+        id: _board, type: WebworkBodyKind.kanban, parentId: _root);
     expect(stack.undoCount, 1);
     await stack.undo();
     expect(document.sections.containsKey(_board), isFalse);
@@ -48,19 +48,17 @@ void main() {
     final document = _document();
     final todos = document.createSection(
       id: _todos,
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
       parentId: _root,
-      content: {
-        'items': [
+      children: webworkInlineItems([
           {'id': 'a', 'title': 'Plan', 'status': 'not-started'},
           {'id': 'b', 'title': 'Build', 'status': 'in-progress'},
           {'id': 'c', 'title': 'Ship', 'status': 'completed'},
-        ],
-      },
+        ]),
     );
-    expect(todos.type, WebworkSectionType.todo);
+    expect(todos.type, WebworkBodyKind.list);
     final board = document.createSection(
-        id: _board, type: WebworkSectionType.kanban, parentId: _root);
+        id: _board, type: WebworkBodyKind.kanban, parentId: _root);
     final projection =
         webworkBoardProjection(document: document, boardSection: board);
     expect(
@@ -81,13 +79,13 @@ void main() {
     final document = _document();
     final board = document.createSection(
       id: _board,
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       parentId: _root,
       content: {'columns': <Object?>[]},
     );
     expect(const WebworkBoardCodec().boardFromSection(board).columns, isEmpty);
-    for (final type in WebworkSectionType.values) {
-      if (type == WebworkSectionType.kanban) continue;
+    for (final type in WebworkBodyKind.values) {
+      if (type == WebworkBodyKind.kanban) continue;
       expect(webworkNewSectionContent(type), isNull, reason: '$type');
     }
   });

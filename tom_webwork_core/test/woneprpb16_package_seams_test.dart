@@ -836,34 +836,34 @@ void main() {
         passwordExclusionHome: home,
         // The two spellings of the comparison, and the string form.
         'tom_webwork_core/lib/src/serialize/by_enum.dart':
-            'bool a(s) => s.type == WebworkSectionType.password;\n',
+            'bool a(s) => s.type == WebworkBodyKind.password;\n',
         'tom_webwork_export/pubspec.yaml': pubspec('tom_webwork_export'),
         'tom_webwork_export/lib/src/search/by_enum_reversed.dart':
-            'bool b(s) => WebworkSectionType.password != s.type;\n',
+            'bool b(s) => WebworkBodyKind.password != s.type;\n',
         'tom_webwork_core/lib/src/search/by_name.dart':
             "bool c(s) => s.type.name == 'password';\n",
         'tom_webwork_scripts/pubspec.yaml': pubspec('tom_webwork_scripts'),
         'tom_webwork_scripts/lib/src/host.dart':
-            'bool d(s) =>\n    s.type ==\n        WebworkSectionType.password;\n',
+            'bool d(s) =>\n    s.type ==\n        WebworkBodyKind.password;\n',
         // Asking the predicate is the design.
         'tom_webwork_core/lib/src/yaml/codec.dart':
             'bool e(s) => webworkWithholdsPasswordContent(s);\n',
         // A total table and an exhaustive switch state the type's projection.
         'tom_webwork_core/lib/src/search/table.dart':
-            'final t = {WebworkSectionType.password: none};\n',
+            'final t = {WebworkBodyKind.password: none};\n',
         'tom_webwork_core/lib/src/yaml/arms.dart':
             'Object f(s) => switch (s.type) {\n'
-            '  WebworkSectionType.password => const {},\n};\n',
+            '  WebworkBodyKind.password => const {},\n};\n',
         // A comment may explain the rule.
         'tom_webwork_core/lib/src/ai/explained.dart':
-            '// never write type == WebworkSectionType.password here\n'
+            '// never write type == WebworkBodyKind.password here\n'
             'void g() {}\n',
         // Outside the projecting trees the question is a different one.
         'tom_webwork_core/lib/src/kdbx/store.dart':
-            'bool h(s) => s.type == WebworkSectionType.password;\n',
+            'bool h(s) => s.type == WebworkBodyKind.password;\n',
         'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
         'tom_webwork_ui/lib/src/shell/icon.dart':
-            'bool i(s) => s.type == WebworkSectionType.password;\n',
+            'bool i(s) => s.type == WebworkBodyKind.password;\n',
       });
 
       final violations = auditPasswordExclusion(offending);
@@ -930,7 +930,7 @@ void main() {
             'bool webworkWithholdsPasswordContent(s) => true;\n',
         'tom_webwork_structure/pubspec.yaml': pubspec('tom_webwork_structure'),
         'tom_webwork_structure/lib/src/ops/instantiate.dart':
-            'bool a(t) => t.type == WebworkSectionType.password;\n',
+            'bool a(t) => t.type == WebworkBodyKind.password;\n',
         'tom_webwork_structure/lib/src/ops/integrate.dart':
             'bool b(s) => webworkWithholdsPasswordContent(s);\n',
       });
@@ -1127,7 +1127,7 @@ void main() {
         'tom_webwork_todos/lib/src/board_view.dart':
             'void f(s) { s.${apply('Content')} = {}; }\n',
         'tom_webwork_core/test/some_test.dart':
-            'void main() { s.${apply('Modified')} = DateTime.now(); }\n',
+            'void main() { s.${apply('Updated')} = DateTime.now(); }\n',
         // A doc comment naming the setter is prose about the seam, not a
         // crossing of it — the mutation API's own documentation has to be able
         // to say what it wraps.

@@ -128,14 +128,14 @@ class WebworkAiActionButton extends StatelessWidget {
     final doc = app.workspace.documentAt(target.documentLocator);
     final section = app.workspace.sectionAt(target);
     if (doc == null || section == null) return const SizedBox.shrink();
-    if (section.type == WebworkSectionType.password) {
+    if (section.type == WebworkBodyKind.password) {
       return const SizedBox.shrink();
     }
 
     final actions = <WebworkAiAction>[
       if (webworkSectionAcceptsGeneratedText(section.type))
         WebworkAiAction.generate,
-      if (section.type == WebworkSectionType.todo)
+      if (section.type == WebworkBodyKind.list)
         WebworkAiAction.todoExecution,
       WebworkAiAction.categorize,
       WebworkAiAction.summarize,
@@ -368,7 +368,7 @@ class WebworkAiActionRun extends TomDockedAiRun {
 
   WebworkTodoList? get todos {
     final s = section;
-    if (s == null || s.type != WebworkSectionType.todo) return null;
+    if (s == null || s.type != WebworkBodyKind.list) return null;
     return const WebworkTodoCodec().listFromSection(s);
   }
 
@@ -593,7 +593,7 @@ class WebworkAiActionRun extends TomDockedAiRun {
     final headline = section.headline.trim();
     final made = document.createSection(
       id: const Uuid().v4(),
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       headline: headline.isEmpty ? 'Summary' : 'Summary of $headline',
       parentId: slot.parentId,
       // After the section it describes, not before it.

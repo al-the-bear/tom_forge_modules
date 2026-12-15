@@ -40,9 +40,9 @@ final DateTime noon = () {
 /// One section per type, each holding something visible, plus the marker text
 /// the case looks for once the embed has rendered.
 ({Map<String, Object?> content, String marker}) fixture(
-  WebworkSectionType type,
+  WebworkBodyKind type,
 ) => switch (type) {
-  WebworkSectionType.text => (
+  WebworkBodyKind.richtext => (
     content: {
       'blocks': [
         {
@@ -58,7 +58,7 @@ final DateTime noon = () {
     },
     marker: 'Part text',
   ),
-  WebworkSectionType.spreadsheet => (
+  WebworkBodyKind.spreadsheet => (
     content: {
       'columns': [
         {'key': 'A'},
@@ -69,7 +69,7 @@ final DateTime noon = () {
     },
     marker: '4242',
   ),
-  WebworkSectionType.todo => (
+  WebworkBodyKind.list => (
     content: {
       'items': [
         {'id': 'i1', 'title': 'Embedded item', 'status': 'not-started'},
@@ -77,7 +77,7 @@ final DateTime noon = () {
     },
     marker: 'Embedded item',
   ),
-  WebworkSectionType.kanban => (
+  WebworkBodyKind.kanban => (
     content: {
       'columns': [
         {
@@ -88,7 +88,7 @@ final DateTime noon = () {
     },
     marker: 'Open column',
   ),
-  WebworkSectionType.calendar => (
+  WebworkBodyKind.calendar => (
     content: {
       'appointments': [
         {
@@ -103,7 +103,7 @@ final DateTime noon = () {
     },
     marker: 'Embedded review',
   ),
-  WebworkSectionType.dataset => (
+  WebworkBodyKind.dataset => (
     content: {
       'schema': [
         {'name': 'name', 'type': 'text'},
@@ -114,29 +114,38 @@ final DateTime noon = () {
     },
     marker: 'Acme Embedded',
   ),
-  WebworkSectionType.script => (
+  WebworkBodyKind.script => (
     content: {'language': 'dart', 'source': 'void main() => print(4243);\n'},
     marker: '4243',
   ),
-  WebworkSectionType.container => (content: {}, marker: 'Child section'),
-  WebworkSectionType.password => (
+  WebworkBodyKind.container => (content: {}, marker: 'Child section'),
+  WebworkBodyKind.password => (
     content: {
       'fields': {'UserName': 'alice'},
     },
     // The D10 projection (woneqr49): the headline, and where the fields are.
     marker: 'its fields are shown in its own tab',
   ),
+  // The wave-1b bodies have no editor yet: each embeds as the fallback.
+  WebworkBodyKind.md ||
+  WebworkBodyKind.journal ||
+  WebworkBodyKind.mindmap ||
+  WebworkBodyKind.smartlist ||
+  WebworkBodyKind.contacts => (
+    content: const {},
+    marker: 'No editor registered for "${type.name}" sections.',
+  ),
   // An opaque section (D6 §1) embeds as its "unsupported type" placeholder.
-  WebworkSectionType.unknown => (
+  WebworkBodyKind.foreign => (
     content: WebworkOpaqueBody.of(
-      'diagram',
-      'id: $idPart\ntype: diagram\nheadline: Part\n',
+      'application/vnd.example.diagram+yaml',
+      'id: $idPart\nheadline: Part\nbody_type: application/vnd.example.diagram+yaml\n',
     ),
-    marker: 'unsupported section type "diagram"',
+    marker: 'unsupported section type "application/vnd.example.diagram+yaml"',
   ),
 };
 
-WebworkDocument doc(WebworkSectionType type) {
+WebworkDocument doc(WebworkBodyKind type) {
   final part = fixture(type);
   final d = WebworkDocument.of(
     rootId: idRoot,
@@ -144,12 +153,12 @@ WebworkDocument doc(WebworkSectionType type) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
       WebworkSection(
         id: idHost,
         headline: 'Host',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'blocks': [
             {
@@ -168,25 +177,26 @@ WebworkDocument doc(WebworkSectionType type) {
         id: idPart,
         headline: 'Part',
         type: type,
-        content: part.content,
-        children: type == WebworkSectionType.container
+        // A list's items are its inline children (D1 §7.3).
+        content: type == WebworkBodyKind.list ? null : part.content,
+        children: type == WebworkBodyKind.list
+            ? webworkInlineItems(part.content['items']! as List)
+            : type == WebworkBodyKind.container
             ? const [WebworkChild(ref: WebworkRef(sectionId: idChild))]
             : const [],
       ),
       WebworkSection(
         id: idChild,
         headline: 'Child section',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
       ),
       WebworkSection(
         id: idTodoForBoard,
         headline: 'Sprint',
-        type: WebworkSectionType.todo,
-        content: {
-          'items': [
-            {'id': 'b1', 'title': 'Board card', 'status': 'not-started'},
-          ],
-        },
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
+          {'id': 'b1', 'title': 'Board card', 'status': 'not-started'},
+        ]),
       ),
     ],
   );
@@ -202,10 +212,7 @@ WebworkDocument doc(WebworkSectionType type) {
   return d;
 }
 
-Future<WebworkAppState> open(
-  WidgetTester tester,
-  WebworkSectionType type,
-) async {
+Future<WebworkAppState> open(WidgetTester tester, WebworkBodyKind type) async {
   tester.view.physicalSize = const Size(1600, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -242,7 +249,7 @@ Future<WebworkAppState> open(
 void main() {
   // Total over the enum: a tenth type is a case here on the day it is added,
   // because `fixture` is an exhaustive switch.
-  for (final type in WebworkSectionType.values) {
+  for (final type in WebworkBodyKind.values) {
     testWidgets('D81-12/${type.name}: a ${type.name} section embedded in a '
         'text host renders without a layout assertion [0930]', (tester) async {
       await open(tester, type);
@@ -251,9 +258,7 @@ void main() {
       // of its children inside it (wonetestb1).
       expect(
         find.byType(WebworkSectionView),
-        type == WebworkSectionType.container
-            ? findsNWidgets(2)
-            : findsOneWidget,
+        type == WebworkBodyKind.container ? findsNWidgets(2) : findsOneWidget,
       );
       expect(
         find.textContaining(fixture(type).marker),

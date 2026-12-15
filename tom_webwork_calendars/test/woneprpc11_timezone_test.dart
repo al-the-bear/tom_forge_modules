@@ -36,7 +36,7 @@ void main() {
       final section = WebworkSection(
         id: idCal,
         headline: 'Team calendar',
-        type: WebworkSectionType.calendar,
+        type: WebworkBodyKind.calendar,
       );
       document.attachSection(section);
       const WebworkCalendarCodec()
@@ -187,13 +187,13 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
       document: WebworkDocument(rootId: 'host'),
       registry: WebworkContentViewRegistry()
         ..register(
-          WebworkSectionType.todo,
+          WebworkBodyKind.list,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final item in const WebworkTodoCodec()
-                  .listFromContent(data.section.content)
+                  .listFromSection(data.section)
                   .items)
                 Text(item.headline),
             ],

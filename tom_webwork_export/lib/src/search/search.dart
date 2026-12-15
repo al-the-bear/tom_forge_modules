@@ -13,7 +13,7 @@ class WebworkSearchEntry {
   final String documentLocator;
   final String sectionId;
   final String headline;
-  final WebworkSectionType type;
+  final WebworkBodyKind type;
 
   /// The stored, verbatim category list.
   final List<String> categoriesVerbatim;
@@ -42,7 +42,7 @@ class WebworkSearchQuery {
   final String? text;
 
   /// Restrict to a single section type.
-  final WebworkSectionType? type;
+  final WebworkBodyKind? type;
 
   /// Restrict to a category and its descendants (hierarchy-expanding, §3.2),
   /// matched against `categoriesEffective`.
@@ -70,14 +70,14 @@ class WebworkSearchQuery {
 /// merge all converge it the same way.
 class WebworkSearch {
   final WebworkCategoryResolver _resolver;
-  final Map<WebworkSectionType, WebworkSectionTextExtractor> _extractors;
+  final Map<WebworkBodyKind, WebworkSectionTextExtractor> _extractors;
 
   /// Entries keyed by `documentLocator` → `sectionId`.
   final Map<String, Map<String, WebworkSearchEntry>> _byDocument = {};
 
   WebworkSearch({
     WebworkCategoryResolver resolver = const WebworkCategoryResolver(),
-    Map<WebworkSectionType, WebworkSectionTextExtractor>? extractors,
+    Map<WebworkBodyKind, WebworkSectionTextExtractor>? extractors,
   })  : _resolver = resolver,
         _extractors = {
           ...webworkDefaultSectionTextExtractors(),

@@ -43,7 +43,7 @@ WebworkSection text(String id, String headline, List<Object?> blocks) =>
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': webworkDocFormat, 'blocks': blocks},
     );
 
@@ -55,7 +55,7 @@ WebworkDocument doc() {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
       text(idNote, 'A note', [
         paragraph('blk-one', 'First'),
@@ -85,7 +85,7 @@ WebworkDocument farDoc() {
       WebworkSection(
         id: idFarRoot,
         headline: 'Far root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
       text(idFar, 'Far away', [paragraph('blk-f', 'Distant')]),
     ],
@@ -115,7 +115,7 @@ Future<Rig> open(WidgetTester tester, {bool withFar = false}) async {
   );
   addTearDown(state.dispose);
   state.registry.register(
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     (context, data) => data.depth == 0
         ? WebworkDocumentEditor(data: data)
         : WebworkTextSectionBody(data: data),

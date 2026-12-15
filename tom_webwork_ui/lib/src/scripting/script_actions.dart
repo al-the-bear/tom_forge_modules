@@ -48,7 +48,7 @@ class WebworkScriptActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
     final section = app.workspace.sectionAt(target);
-    if (section == null || section.type != WebworkSectionType.script) {
+    if (section == null || section.type != WebworkBodyKind.script) {
       return const SizedBox.shrink();
     }
     final scripts = app.scripts;

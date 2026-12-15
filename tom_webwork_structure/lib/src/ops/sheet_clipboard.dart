@@ -223,7 +223,7 @@ bool webworkSetSheetColumnWidth(
 }
 
 WebworkDocument _documentOf(WebworkSection host) {
-  if (host.type != WebworkSectionType.spreadsheet) {
+  if (host.type != WebworkBodyKind.spreadsheet) {
     throw StateError(
       'Section ${host.id} is ${host.type.name}, not spreadsheet',
     );

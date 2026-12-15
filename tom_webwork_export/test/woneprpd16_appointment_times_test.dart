@@ -30,7 +30,7 @@ void main() {
         WebworkSection(
           id: 'c',
           headline: 'Team calendar',
-          type: WebworkSectionType.calendar,
+          type: WebworkBodyKind.calendar,
           content: const WebworkCalendarCodec().contentFromAppointments([
             meeting(),
           ]),

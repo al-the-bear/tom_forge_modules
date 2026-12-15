@@ -39,7 +39,7 @@ const idChild = '7f3c9e21-2222-4a5b-8c6d-000000000002';
 
 WebworkSection section(
   String id,
-  WebworkSectionType type, {
+  WebworkBodyKind type, {
   String headline = '',
   Map<String, dynamic> content = const {},
 }) =>
@@ -48,7 +48,7 @@ WebworkSection section(
       headline: headline,
       type: type,
       created: DateTime.utc(2026),
-      modified: DateTime.utc(2026),
+      updated: DateTime.utc(2026),
       content: content,
     );
 
@@ -82,7 +82,7 @@ void main() {
     testWidgets(
         'C55-01: an unregistered type reaches the registry fallback, not a '
         'second placeholder [0921]', (tester) async {
-      final host_ = section(idHost, WebworkSectionType.spreadsheet,
+      final host_ = section(idHost, WebworkBodyKind.spreadsheet,
           headline: 'Budget');
       final doc = documentOf([host_]);
 
@@ -102,7 +102,7 @@ void main() {
 
     testWidgets('C55-02: a registered type is drawn by its builder [0921]',
         (tester) async {
-      final host_ = section(idHost, WebworkSectionType.spreadsheet,
+      final host_ = section(idHost, WebworkBodyKind.spreadsheet,
           headline: 'Budget');
       final doc = documentOf([host_]);
 
@@ -110,7 +110,7 @@ void main() {
         section: host_,
         depth: 1,
         scope: scopeOf(doc,
-            register: (r) => r.register(WebworkSectionType.spreadsheet,
+            register: (r) => r.register(WebworkBodyKind.spreadsheet,
                 (context, data) => const Text('the grid'))),
       )));
 
@@ -122,7 +122,7 @@ void main() {
 
     testWidgets('C55-03: the frame hands its depth to the body [0921]',
         (tester) async {
-      final host_ = section(idHost, WebworkSectionType.text, headline: 'H');
+      final host_ = section(idHost, WebworkBodyKind.richtext, headline: 'H');
       final doc = documentOf([host_]);
       final seen = <int>[];
 
@@ -130,7 +130,7 @@ void main() {
         section: host_,
         depth: 3,
         scope: scopeOf(doc,
-            register: (r) => r.register(WebworkSectionType.text,
+            register: (r) => r.register(WebworkBodyKind.richtext,
                 (context, data) {
               seen.add(data.depth);
               return const SizedBox.shrink();
@@ -148,9 +148,9 @@ void main() {
     testWidgets(
         'C55-04: the recursion carries the registry, so a nested embed of a '
         'third type is dispatched too [0921]', (tester) async {
-      final child = section(idChild, WebworkSectionType.calendar,
+      final child = section(idChild, WebworkBodyKind.calendar,
           headline: 'Sprint');
-      final host_ = section(idHost, WebworkSectionType.text, headline: 'Host');
+      final host_ = section(idHost, WebworkBodyKind.richtext, headline: 'Host');
       final doc = documentOf([host_, child]);
 
       await tester.pumpWidget(host(WebworkSectionView(
@@ -158,7 +158,7 @@ void main() {
         depth: 1,
         scope: scopeOf(doc, register: (r) {
           r.register(
-            WebworkSectionType.text,
+            WebworkBodyKind.richtext,
             // A body that draws an embed the way the D6 blocks body does.
             (context, data) => WebworkEmbedView(
               refString: '#$idChild',
@@ -166,7 +166,7 @@ void main() {
               depth: data.depth + 1,
             ),
           );
-          r.register(WebworkSectionType.calendar,
+          r.register(WebworkBodyKind.calendar,
               (context, data) => Text('calendar @${data.depth}'));
         }),
       )));
@@ -179,7 +179,7 @@ void main() {
     });
 
     testWidgets('C55-05: an unresolvable ref says so [0921]', (tester) async {
-      final doc = documentOf([section(idHost, WebworkSectionType.text)]);
+      final doc = documentOf([section(idHost, WebworkBodyKind.richtext)]);
       await tester.pumpWidget(host(WebworkEmbedView(
         refString: '#00000000-0000-4000-8000-000000000000',
         scope: scopeOf(doc),
@@ -207,7 +207,7 @@ void main() {
       // memory at all. A `$ref` cycle is *legal* — refs are transclusion, not
       // containment — so the renderer has to decline to follow one rather than
       // the format having to forbid it.
-      final selfRef = section(idHost, WebworkSectionType.text,
+      final selfRef = section(idHost, WebworkBodyKind.richtext,
           headline: 'Ouroboros');
       final doc = documentOf([selfRef]);
 
@@ -216,7 +216,7 @@ void main() {
         depth: 1,
         scope: scopeOf(doc,
             register: (r) =>
-                r.register(WebworkSectionType.text, embedding(idHost))),
+                r.register(WebworkBodyKind.richtext, embedding(idHost))),
       )));
 
       expect(tester.takeException(), isNull);
@@ -226,8 +226,8 @@ void main() {
     testWidgets(
         'C55-11: two sections embedding each other stop at the repeat [0921]',
         (tester) async {
-      final a = section(idHost, WebworkSectionType.text, headline: 'A');
-      final b = section(idChild, WebworkSectionType.text, headline: 'B');
+      final a = section(idHost, WebworkBodyKind.richtext, headline: 'A');
+      final b = section(idChild, WebworkBodyKind.richtext, headline: 'B');
       final doc = documentOf([a, b]);
 
       await tester.pumpWidget(host(WebworkSectionView(
@@ -235,7 +235,7 @@ void main() {
         depth: 1,
         scope: scopeOf(doc, register: (r) {
           r.register(
-            WebworkSectionType.text,
+            WebworkBodyKind.richtext,
             (context, data) => WebworkEmbedView(
               refString: data.section.id == idHost ? '#$idChild' : '#$idHost',
               scope: data.scope,
@@ -266,7 +266,7 @@ void main() {
       ];
       final sections = [
         for (var i = 0; i < ids.length; i++)
-          section(ids[i], WebworkSectionType.text, headline: 'S$i'),
+          section(ids[i], WebworkBodyKind.richtext, headline: 'S$i'),
       ];
       final doc = documentOf(sections);
       final next = {
@@ -278,7 +278,7 @@ void main() {
         depth: 1,
         scope: scopeOf(doc,
             register: (r) => r.register(
-                  WebworkSectionType.text,
+                  WebworkBodyKind.richtext,
                   (context, data) {
                     final target = next[data.section.id];
                     if (target == null) return const SizedBox.shrink();
@@ -307,7 +307,7 @@ void main() {
       // Without the seed a self-embedding tab renders one pointless round
       // before the guard notices. Asserted on the context rather than through
       // the shell, because it is the seeding that is the claim.
-      final host_ = section(idHost, WebworkSectionType.text);
+      final host_ = section(idHost, WebworkBodyKind.richtext);
       final doc = documentOf([host_]);
       final data = WebworkContentViewContext(
         scope: scopeOf(doc),
@@ -316,7 +316,7 @@ void main() {
         ancestors: {host_.id},
       );
       expect(data.ancestors, {idHost});
-      expect(data.embed(section(idChild, WebworkSectionType.text)).ancestors,
+      expect(data.embed(section(idChild, WebworkBodyKind.richtext)).ancestors,
           {idHost});
       return Future<void>.value();
     });
@@ -324,7 +324,7 @@ void main() {
 
   group('WONEPRPC55 depth 0 is "as itself"', () {
     test('C55-06: a context defaults to depth 0 [0921]', () {
-      final host_ = section(idHost, WebworkSectionType.text);
+      final host_ = section(idHost, WebworkBodyKind.richtext);
       final doc = documentOf([host_]);
       final data = WebworkContentViewContext(
         scope: scopeOf(doc),
@@ -342,8 +342,8 @@ void main() {
     test(
         'C55-07: `embed` steps one level down and is read-only and '
         'annotation-free [0921]', () {
-      final host_ = section(idHost, WebworkSectionType.text);
-      final child = section(idChild, WebworkSectionType.todo);
+      final host_ = section(idHost, WebworkBodyKind.richtext);
+      final child = section(idChild, WebworkBodyKind.list);
       final doc = documentOf([host_, child]);
       final data = WebworkContentViewContext(
         scope: scopeOf(doc),
@@ -391,11 +391,11 @@ void main() {
       for (final file in Directory('lib').listSync(recursive: true)) {
         if (file is! File || !file.path.endsWith('.dart')) continue;
         final source = file.readAsStringSync();
-        if (!source.contains('WebworkSectionType')) continue;
+        if (!source.contains('WebworkBodyKind')) continue;
         for (final match in dispatch.allMatches(source)) {
           dispatches++;
           final body = match.group(1)!;
-          if (!body.contains('WebworkSectionType')) continue;
+          if (!body.contains('WebworkBodyKind')) continue;
           if (RegExp(r'^\s*(default:|_\s*=>)', multiLine: true)
               .hasMatch(body)) {
             offenders.add(file.path);

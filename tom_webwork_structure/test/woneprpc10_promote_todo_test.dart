@@ -25,7 +25,7 @@ WebworkDocument documentWith({List<Map<String, Object?>>? items}) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [const WebworkChild(ref: WebworkRef(sectionId: idTodos))],
       ),
     )
@@ -33,10 +33,9 @@ WebworkDocument documentWith({List<Map<String, Object?>>? items}) {
       WebworkSection(
         id: idTodos,
         headline: 'Sprint',
-        type: WebworkSectionType.todo,
-        content: {
-          'items':
-              items ??
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems(
+          items ??
               [
                 {
                   'id': 'i1',
@@ -53,7 +52,7 @@ WebworkDocument documentWith({List<Map<String, Object?>>? items}) {
                 },
                 {'id': 'i3', 'title': 'Celebrate', 'status': 'not-started'},
               ],
-        },
+        ),
       ),
     );
   return document;
@@ -122,7 +121,8 @@ void main() {
         newSectionId: idNew,
       );
 
-      final child = hostOf(document).children.single;
+      // A list's children are its items (format 2.0) and the new slot.
+      final child = hostOf(document).children.singleWhere((c) => !c.isInline);
       expect(child.ref.sectionId, idNew);
       expect(child.ref.isInternal, isTrue);
       expect(
@@ -204,7 +204,7 @@ void main() {
       () async {
         final document = documentWith();
         final host = hostOf(document);
-        final before = Map<String, Object?>.of(host.content);
+        final before = [for (final i in itemsOf(host)) i.toMap()];
         final stack = WebworkUndoStack(document);
         addTearDown(stack.dispose);
 
@@ -218,11 +218,15 @@ void main() {
         await stack.undo();
 
         expect(
-          host.content,
+          [for (final i in itemsOf(host)) i.toMap()],
           before,
           reason: 'the item is back where it was, in the order it was in',
         );
-        expect(host.children, isEmpty, reason: 'and the slot is gone');
+        expect(
+          host.children.where((c) => !c.isInline),
+          isEmpty,
+          reason: 'and the slot is gone',
+        );
         expect(
           document.sections.containsKey(idNew),
           isFalse,
@@ -243,7 +247,7 @@ void main() {
         newSectionId: idNew,
       );
 
-      expect(result.section.type, WebworkSectionType.todo);
+      expect(result.section.type, WebworkBodyKind.list);
       expect(result.lossyItems, isEmpty);
     });
 
@@ -258,7 +262,7 @@ void main() {
         newBlockId: () => 'b',
       );
 
-      expect(result.section.type, WebworkSectionType.text);
+      expect(result.section.type, WebworkBodyKind.richtext);
       final blocks = result.section.content['blocks'] as List;
       expect(blocks, hasLength(2));
       expect(
@@ -296,7 +300,7 @@ void main() {
           target: WebworkTodoExtractionTarget.calendar,
         );
 
-        expect(result.section.type, WebworkSectionType.calendar);
+        expect(result.section.type, WebworkBodyKind.calendar);
         final appointment = const WebworkCalendarCodec()
             .appointmentsFromSection(result.section)
             .single;
@@ -316,7 +320,7 @@ void main() {
       () {
         final document = documentWith();
         final host = hostOf(document);
-        final before = Map<String, Object?>.of(host.content);
+        final before = [for (final i in itemsOf(host)) i.toMap()];
 
         expect(
           () => webworkPromoteTodoItems(
@@ -337,7 +341,7 @@ void main() {
               'and extracting only the dated half would be a partial operation',
         );
         expect(
-          host.content,
+          [for (final i in itemsOf(host)) i.toMap()],
           before,
           reason: 'the refusal is decided before anything is written',
         );
@@ -353,7 +357,7 @@ void main() {
         WebworkSection(
           id: idNew,
           headline: 'Notes',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
         ),
       );
 

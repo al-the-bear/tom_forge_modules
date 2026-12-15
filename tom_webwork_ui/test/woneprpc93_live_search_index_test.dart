@@ -48,10 +48,10 @@ WebworkAppState buildState() {
 WebworkDocument doc() {
   final d = WebworkDocument.of(rootId: idRoot, sections: [
     WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkSectionType.container),
+    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
   ]);
   d.createSection(
-      id: idChild, type: WebworkSectionType.text, headline: 'Untouched');
+      id: idChild, type: WebworkBodyKind.richtext, headline: 'Untouched');
   d.markClean();
   return d;
 }
@@ -65,7 +65,7 @@ Widget host(WebworkAppState state) => MaterialApp(
 
 /// How many index entries the search holds for [locator].
 int indexedUnder(WebworkAppState state, String locator) => state.search
-    .query(const WebworkSearchQuery(type: WebworkSectionType.text))
+    .query(const WebworkSearchQuery(type: WebworkBodyKind.richtext))
     .where((e) => e.documentLocator == locator)
     .length;
 
@@ -179,7 +179,7 @@ void main() {
       // The superseded model still emits. Nothing must be listening to it.
       first.createSection(
           id: '00000000-0000-4000-8000-000000000104',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           headline: 'From the model nobody is editing');
       expect(indexedUnder(state, 'a.webwork'), 1,
           reason: 'a surviving subscription on the superseded model answers '
@@ -213,7 +213,7 @@ void main() {
       expect(
           () => document.createSection(
               id: '00000000-0000-4000-8000-000000000103',
-              type: WebworkSectionType.text,
+              type: WebworkBodyKind.richtext,
               headline: 'After disposal'),
           returnsNormally);
       expect(indexedUnder(state, 'a.webwork'), before,

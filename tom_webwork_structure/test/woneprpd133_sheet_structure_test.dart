@@ -47,7 +47,7 @@ WebworkDocument documentWith({Map<String, Object?>? reader}) {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [
           const WebworkChild(ref: WebworkRef.section(idHost)),
           if (reader != null)
@@ -59,7 +59,7 @@ WebworkDocument documentWith({Map<String, Object?>? reader}) {
       WebworkSection(
         id: idHost,
         headline: 'Host',
-        type: WebworkSectionType.spreadsheet,
+        type: WebworkBodyKind.spreadsheet,
         content: hostBody(),
       ),
     );
@@ -68,7 +68,7 @@ WebworkDocument documentWith({Map<String, Object?>? reader}) {
       WebworkSection(
         id: idReader,
         headline: 'Reader',
-        type: WebworkSectionType.spreadsheet,
+        type: WebworkBodyKind.spreadsheet,
         content: reader,
       ),
     );
@@ -249,7 +249,7 @@ void main() {
           WebworkSection(
             id: idRoot,
             headline: 'Other root',
-            type: WebworkSectionType.container,
+            type: WebworkBodyKind.container,
             children: [const WebworkChild(ref: WebworkRef.section(idReader))],
           ),
         )
@@ -257,7 +257,7 @@ void main() {
           WebworkSection(
             id: idReader,
             headline: 'Reader',
-            type: WebworkSectionType.spreadsheet,
+            type: WebworkBodyKind.spreadsheet,
             content: {
               'columns': [
                 {'key': 'A'},

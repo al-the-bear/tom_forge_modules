@@ -105,7 +105,7 @@ WebworkSection _text(String id, String headline, String body,
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       children: children,
       categories: categories,
       content: {
@@ -127,7 +127,7 @@ WebworkDocument _handbook() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: idText)),
           WebworkChild(ref: WebworkRef(sectionId: idTodo)),
@@ -143,12 +143,10 @@ WebworkDocument _handbook() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idTodo,
         headline: 'Tasks',
-        type: WebworkSectionType.todo,
-        content: {
-          'items': [
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
             {'id': 'item-1', 'title': 'Draft the release note'},
-          ],
-        },
+          ]),
       ),
     ]);
 
@@ -158,7 +156,7 @@ WebworkDocument _single(String rootId, String chapterId, String headline,
       WebworkSection(
         id: rootId,
         headline: '$headline root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: [WebworkChild(ref: WebworkRef(sectionId: chapterId))],
       ),
       _text(chapterId, headline, body, categories: categories),

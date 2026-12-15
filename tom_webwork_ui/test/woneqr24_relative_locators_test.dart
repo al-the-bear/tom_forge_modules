@@ -32,7 +32,7 @@ WebworkSection text(String id, String headline,
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       children: children,
       content: {'format': webworkDocFormat, 'blocks': const []},
     );
@@ -57,7 +57,7 @@ WebworkDocument mainDocument() => document(idMain, [
       WebworkSection(
         id: idMain,
         headline: 'Main',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef.section(idChapter))],
       ),
       text(idChapter, 'Chapter',
@@ -69,7 +69,7 @@ WebworkDocument handbook(String place) => document(idHbRoot, [
       WebworkSection(
         id: idHbRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef.section(idHb))],
       ),
       text(idHb, 'Handbook part $place', children: [
@@ -87,7 +87,7 @@ WebworkDocument appendix(String place) =>
 /// enough to make the recursion through the frame observable.
 WebworkContentViewRegistry registry() => WebworkContentViewRegistry()
   ..register(
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     (context, data) => const SizedBox.shrink(),
   );
 

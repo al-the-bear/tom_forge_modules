@@ -73,7 +73,7 @@ WebworkDocument handbook() => WebworkDocument.of(
     WebworkSection(
       id: a0,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: a1)),
         WebworkChild(ref: WebworkRef(sectionId: a2)),
@@ -83,13 +83,13 @@ WebworkDocument handbook() => WebworkDocument.of(
     WebworkSection(
       id: a1,
       headline: 'Intro',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: body('Welcome.'),
     ),
     WebworkSection(
       id: a2,
       headline: 'Guide',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       categories: const ['guide'],
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: a3)),
@@ -99,14 +99,14 @@ WebworkDocument handbook() => WebworkDocument.of(
     WebworkSection(
       id: a3,
       headline: 'Pricing',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       categories: const ['docs/api'],
       content: body('Prices.'),
     ),
     WebworkSection(
       id: a4,
       headline: 'Terms',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       // Modify mode: keeps `guide`, adds `docs`.
       categories: const ['+docs'],
       content: body('Thirty days.'),
@@ -114,7 +114,7 @@ WebworkDocument handbook() => WebworkDocument.of(
     WebworkSection(
       id: a5,
       headline: 'Appendix',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: body('Tables.'),
     ),
   ],
@@ -126,13 +126,13 @@ WebworkDocument notes() => WebworkDocument.of(
     WebworkSection(
       id: b0,
       headline: 'Notes',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: b1))],
     ),
     WebworkSection(
       id: b1,
       headline: 'Ideas',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       categories: const ['work'],
       content: body('Draft.'),
     ),
@@ -145,7 +145,7 @@ WebworkDocument vault() => WebworkDocument.of(
     WebworkSection(
       id: k0,
       headline: 'Vault',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ],
 );

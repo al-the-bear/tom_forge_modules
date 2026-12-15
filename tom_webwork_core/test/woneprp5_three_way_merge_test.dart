@@ -29,9 +29,9 @@ WebworkDocument ancestorDoc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
-    modified: t0,
+    updated: t0,
     children: [
       WebworkChild(ref: WebworkRef(sectionId: idIntro)),
       WebworkChild(ref: WebworkRef(sectionId: idTasks)),
@@ -40,17 +40,17 @@ WebworkDocument ancestorDoc() {
   doc.attachSection(WebworkSection(
     id: idIntro,
     headline: 'Introduction',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
-    modified: t0,
+    updated: t0,
     content: {'text': 'original intro'},
   ));
   doc.attachSection(WebworkSection(
     id: idTasks,
     headline: 'Open Tasks',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
-    modified: t0,
+    updated: t0,
     content: {'text': 'original tasks'},
   ));
   return doc;
@@ -71,7 +71,7 @@ WebworkDocument withEdit(
     type: section.type,
     categories: section.categories,
     created: section.created,
-    modified: at,
+    updated: at,
     children: section.children,
     content: {'text': text},
   ));

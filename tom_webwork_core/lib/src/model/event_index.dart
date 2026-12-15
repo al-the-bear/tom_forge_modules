@@ -179,7 +179,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
       _sections.add(section);
     }
 
-    if (section.type != WebworkSectionType.calendar) {
+    if (section.type != WebworkBodyKind.calendar) {
       if (_stored.remove(id) == null) return false;
       _events = null;
       return true;
@@ -243,7 +243,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
       [...sections],
       {
         for (final section in sections)
-          if (section.type == WebworkSectionType.calendar)
+          if (section.type == WebworkBodyKind.calendar)
             section.id: _codec.appointmentsFromSection(section),
       },
       {

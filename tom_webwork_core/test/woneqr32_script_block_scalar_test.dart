@@ -33,9 +33,9 @@ WebworkSection scriptSection(String source, {String id = idScript}) =>
     WebworkSection(
       id: id,
       headline: 'Script',
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       created: t0,
-      modified: t0,
+      updated: t0,
       content: {'language': 'dart', 'source': source},
     );
 
@@ -45,9 +45,9 @@ WebworkDocument docWith(String source) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
-      modified: t0,
+      updated: t0,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idScript)),
         WebworkChild(ref: WebworkRef(sectionId: idOther)),
@@ -59,10 +59,10 @@ WebworkDocument docWith(String source) {
     WebworkSection(
       id: idOther,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.md,
       created: t0,
-      modified: t0,
-      content: {'text': 'untouched'},
+      updated: t0,
+      content: WebworkTextBody.of('untouched'),
     ),
   );
   doc.markClean();
@@ -71,13 +71,13 @@ WebworkDocument docWith(String source) {
 
 const codec = WebworkSectionCodec();
 
-/// The `content:` block of [fragment] — the last key of a script fragment
+/// The `body:` block of [fragment] — the last key of a script fragment
 /// with no children.
 String contentOf(String fragment) =>
-    fragment.substring(fragment.indexOf('content:\n'));
+    fragment.substring(fragment.indexOf('body:\n'));
 
 /// One D33 §2.3 round-trip fixture: the source as the model holds it, and
-/// the `content:` block it must emit.
+/// the `body:` block it must emit.
 typedef Fixture = ({String name, String source, String content});
 
 final List<Fixture> fixtures = [
@@ -85,53 +85,53 @@ final List<Fixture> fixtures = [
     name: 'leading-space first line, trailing newline',
     source: '  indented();\nfoo();\n',
     content:
-        'content:\n  language: dart\n  source: |2\n'
+        'body:\n  language: dart\n  source: |2\n'
         '      indented();\n    foo();\n',
   ),
   (
     name: 'leading-space first line, no trailing newline',
     source: '  x\ny',
-    content: 'content:\n  language: dart\n  source: |2-\n      x\n    y\n',
+    content: 'body:\n  language: dart\n  source: |2-\n      x\n    y\n',
   ),
   (
     name: 'empty first line',
     source: '\nfoo();\n',
-    content: 'content:\n  language: dart\n  source: |2\n    \n    foo();\n',
+    content: 'body:\n  language: dart\n  source: |2\n    \n    foo();\n',
   ),
   (
     name: 'trailing newline',
     source: 'a();\nb();\n',
-    content: 'content:\n  language: dart\n  source: |\n    a();\n    b();\n',
+    content: 'body:\n  language: dart\n  source: |\n    a();\n    b();\n',
   ),
   (
     name: 'no trailing newline',
     source: 'a();',
-    content: 'content:\n  language: dart\n  source: |-\n    a();\n',
+    content: 'body:\n  language: dart\n  source: |-\n    a();\n',
   ),
   (
     name: 'empty',
     source: '',
-    content: 'content:\n  language: dart\n  source: ""\n',
+    content: 'body:\n  language: dart\n  source: ""\n',
   ),
   (
     name: 'lines that look like YAML',
     source: '---\n...\n# x\nkey: value\n- item\n',
     content:
-        'content:\n  language: dart\n  source: |\n'
+        'body:\n  language: dart\n  source: |\n'
         '    ---\n    ...\n    # x\n    key: value\n    - item\n',
   ),
   (
     name: 'embedded blank lines',
     source: 'a();\n\n\nb();\n',
     content:
-        'content:\n  language: dart\n  source: |\n'
+        'body:\n  language: dart\n  source: |\n'
         '    a();\n    \n    \n    b();\n',
   ),
   (
     name: 'non-leading tabs',
     source: "var s = 'a\tb';\t// c\n",
     content:
-        "content:\n  language: dart\n  source: |\n"
+        "body:\n  language: dart\n  source: |\n"
         "    var s = 'a\tb';\t// c\n",
   ),
 ];
@@ -179,7 +179,7 @@ void main() {
 
     test('WONEQR32-2: a whitespace-only source is written as "" [1002]', () {
       final fragment = codec.encode(scriptSection('   \n\t\n  '));
-      expect(contentOf(fragment), 'content:\n  language: dart\n  source: ""\n');
+      expect(contentOf(fragment), 'body:\n  language: dart\n  source: ""\n');
       expect(webworkNormalizeScriptSource('   \n\t\n  '), '');
     });
 
@@ -198,14 +198,14 @@ void main() {
       );
     });
 
-    test('WONEQR32-4: only content.source of a script section is a block '
+    test('WONEQR32-4: only body.source of a script section is a block '
         '[1002]', () {
       final text = WebworkSection(
         id: idOther,
         headline: 'Notes',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         created: t0,
-        modified: t0,
+        updated: t0,
         content: {'source': 'a\nb\n'},
       );
       expect(codec.encode(text), contains('source: "a\\nb\\n"'));
@@ -274,7 +274,7 @@ void main() {
         await store.save(doc, medium);
         expect(
           contentOf(bundleFragment(medium)),
-          'content:\n  language: dart\n  source: |\n'
+          'body:\n  language: dart\n  source: |\n'
           '    a();\n    \n    b();\n',
         );
       });
@@ -329,11 +329,11 @@ void main() {
     test('WONEQR32-13: reading never normalizes [1002]', () {
       const fragment =
           'id: $idScript\n'
-          'type: script\n'
           'headline: Script\n'
           'created: 2026-10-02T09:00:00.000Z\n'
-          'modified: 2026-10-02T09:00:00.000Z\n'
-          'content:\n'
+          'updated: 2026-10-02T09:00:00.000Z\n'
+          'body_type: "application/vnd.tom.webwork.script+yaml"\n'
+          'body:\n'
           '  language: dart\n'
           '  source: "a();  \\n\\n\\n"\n';
       expect(codec.decode(fragment).content['source'], 'a();  \n\n\n');

@@ -44,16 +44,14 @@ WebworkAppState buildState() {
 WebworkDocument doc() {
   final d = WebworkDocument.of(rootId: idRoot, sections: [
     WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkSectionType.container),
+    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
     WebworkSection(
       id: idTodos,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'i1', 'title': 'Alpha', 'status': 'not-started'},
-        ],
-      },
+        ]),
     ),
   ]);
   d.markClean();
@@ -84,12 +82,10 @@ void main() {
 
       // No re-index call, no rebuild, no widget: the write emits and the
       // shell's one subscription folds it in.
-      document.updateContent(idTodos, {
-        'items': [
+      document.setChildren(idTodos, webworkInlineItems([
           {'id': 'i1', 'title': 'Renamed', 'status': 'completed'},
           {'id': 'i2', 'title': 'Beta', 'status': 'not-started'},
-        ],
-      });
+        ]));
 
       expect(state.todoIndexFor('a.webwork')!.entries.map((e) => e.payload.headline),
           ['Renamed', 'Beta']);
@@ -129,11 +125,9 @@ void main() {
       // The document is still alive and still emitting. The dropped index must
       // not keep converging from it — a subscription outliving its index is
       // work done for a document nobody has open.
-      document.updateContent(idTodos, {
-        'items': [
+      document.setChildren(idTodos, webworkInlineItems([
           {'id': 'i1', 'title': 'After the close', 'status': 'not-started'},
-        ],
-      });
+        ]));
       expect(held.entries.map((e) => e.payload.headline), ['Alpha']);
     });
 
@@ -149,11 +143,9 @@ void main() {
           WebworkOpenDocument(locator: 'a.webwork', document: first));
 
       final merged = doc();
-      merged.updateContent(idTodos, {
-        'items': [
+      merged.setChildren(idTodos, webworkInlineItems([
           {'id': 'i9', 'title': 'Converged', 'status': 'not-started'},
-        ],
-      });
+        ]));
       state.workspace.openDocument(
           WebworkOpenDocument(locator: 'a.webwork', document: merged));
 
@@ -161,11 +153,9 @@ void main() {
           ['Converged']);
 
       // And the superseded model no longer reaches it.
-      first.updateContent(idTodos, {
-        'items': [
+      first.setChildren(idTodos, webworkInlineItems([
           {'id': 'i1', 'title': 'From the old model', 'status': 'not-started'},
-        ],
-      });
+        ]));
       expect(state.todoIndexFor('a.webwork')!.entries.map((e) => e.payload.headline),
           ['Converged']);
     });
@@ -184,12 +174,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Alpha'), findsOneWidget);
 
-      document.updateContent(idTodos, {
-        'items': [
+      document.setChildren(idTodos, webworkInlineItems([
           {'id': 'i1', 'title': 'Alpha', 'status': 'not-started'},
           {'id': 'i2', 'title': 'Beta', 'status': 'not-started'},
-        ],
-      });
+        ]));
       await tester.pumpAndSettle();
 
       expect(find.text('Beta'), findsOneWidget,

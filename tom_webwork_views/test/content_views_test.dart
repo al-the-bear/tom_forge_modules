@@ -52,14 +52,14 @@ WebworkDocument doc() {
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
       ),
     )
     ..attachSection(
       WebworkSection(
         id: idText,
         headline: 'A note',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'blocks': [
             {
@@ -78,7 +78,7 @@ WebworkDocument doc() {
       WebworkSection(
         id: idSheet,
         headline: 'Numbers',
-        type: WebworkSectionType.spreadsheet,
+        type: WebworkBodyKind.spreadsheet,
         content: {
           'columns': [
             {'key': 'A'},
@@ -91,7 +91,7 @@ WebworkDocument doc() {
       WebworkSection(
         id: idCalendar,
         headline: 'Schedule',
-        type: WebworkSectionType.calendar,
+        type: WebworkBodyKind.calendar,
         content: {'appointments': <Object?>[]},
       ),
     )
@@ -99,19 +99,17 @@ WebworkDocument doc() {
       WebworkSection(
         id: idTodo,
         headline: 'Sprint',
-        type: WebworkSectionType.todo,
-        content: {
-          'items': [
+        type: WebworkBodyKind.list,
+        children: webworkInlineItems([
             {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
-          ],
-        },
+          ]),
       ),
     )
     ..attachSection(
       WebworkSection(
         id: idBoard,
         headline: 'Sprint board',
-        type: WebworkSectionType.kanban,
+        type: WebworkBodyKind.kanban,
         content: {
           'columns': [
             {
@@ -145,19 +143,19 @@ void main() {
   ) async {
     final state = buildState();
     addTearDown(state.dispose);
-    expect(state.registry.hasBuilderFor(WebworkSectionType.text), isTrue);
+    expect(state.registry.hasBuilderFor(WebworkBodyKind.richtext), isTrue);
     expect(
-      state.registry.hasBuilderFor(WebworkSectionType.spreadsheet),
+      state.registry.hasBuilderFor(WebworkBodyKind.spreadsheet),
       isTrue,
     );
-    expect(state.registry.hasBuilderFor(WebworkSectionType.calendar), isTrue);
-    expect(state.registry.hasBuilderFor(WebworkSectionType.todo), isTrue);
-    expect(state.registry.hasBuilderFor(WebworkSectionType.kanban), isTrue);
+    expect(state.registry.hasBuilderFor(WebworkBodyKind.calendar), isTrue);
+    expect(state.registry.hasBuilderFor(WebworkBodyKind.list), isTrue);
+    expect(state.registry.hasBuilderFor(WebworkBodyKind.kanban), isTrue);
     // C8 (woneqrc3): the D10 read-only body.
-    expect(state.registry.hasBuilderFor(WebworkSectionType.password), isTrue);
+    expect(state.registry.hasBuilderFor(WebworkBodyKind.password), isTrue);
     // wonetestb1: a container draws its children, and places its embeds.
-    expect(state.registry.hasBuilderFor(WebworkSectionType.container), isTrue);
-    expect(state.registry.placesEmbeds(WebworkSectionType.container), isTrue);
+    expect(state.registry.hasBuilderFor(WebworkBodyKind.container), isTrue);
+    expect(state.registry.placesEmbeds(WebworkBodyKind.container), isTrue);
   });
 
   testWidgets('a text section renders the D6 editor', (tester) async {

@@ -35,7 +35,7 @@ dependencies:
     path: ../../core_extension/tom_core_sync
   # The structured diagnostics port (package:tom_basics/diagnostics.dart) and,
   # in an io build, its rolling file sink.
-  tom_basics: ">=3.3.0"
+  tom_basics: ">=3.6.0"
   archive: ^4.0.0
   # `@internal` on `WebworkSection`'s apply-hand: the D2 §2.3 write path is
   # unreachable from outside this package by analyzer warning, and unreachable

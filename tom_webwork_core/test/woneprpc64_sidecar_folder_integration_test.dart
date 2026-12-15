@@ -53,7 +53,7 @@ WebworkDocument document({String headline = 'Handbook'}) {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: headline,
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
     children: const [
       WebworkChild(ref: WebworkRef(sectionId: idIntro)),
@@ -63,14 +63,14 @@ WebworkDocument document({String headline = 'Handbook'}) {
   doc.attachSection(WebworkSection(
     id: idIntro,
     headline: 'Introduction',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
     content: {'text': 'base intro'},
   ));
   doc.attachSection(WebworkSection(
     id: idTasks,
     headline: 'Open Tasks',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
     content: {'text': 'base tasks'},
   ));
@@ -376,7 +376,7 @@ void main() {
       doc.attachSection(WebworkSection(
         id: 'c6400000-4444-4000-8000-000000000001',
         headline: 'Schedule',
-        type: WebworkSectionType.calendar,
+        type: WebworkBodyKind.calendar,
         created: t0,
         content: {
           'appointments': [

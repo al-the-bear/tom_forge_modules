@@ -66,7 +66,7 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: idText)),
         WebworkChild(ref: WebworkRef(sectionId: idTodo)),
@@ -75,14 +75,14 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: idText,
       headline: 'Re: plans',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'format': webworkDocFormat, 'blocks': <Object?>[]},
       source: 'mail:acct/INBOX/42#2',
     ),
     WebworkSection(
       id: idTodo,
       headline: 'Chores',
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
     ),
   ],
 );
@@ -174,7 +174,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    FilterChip chip(WidgetTester tester, WebworkSectionType type) =>
+    FilterChip chip(WidgetTester tester, WebworkBodyKind type) =>
         tester.widget<FilterChip>(
           find.byKey(Key('webwork-agent-scope-type-${type.name}')),
         );
@@ -195,18 +195,18 @@ void main() {
         findsNothing,
       );
 
-      await tester.tap(find.byKey(const Key('webwork-agent-scope-type-todo')));
+      await tester.tap(find.byKey(const Key('webwork-agent-scope-type-list')));
       await tester.pumpAndSettle();
       final narrowed = h.app.ai.agentToolSettings.defaultScope.allowedTypes!;
-      expect(narrowed, isNot(contains(WebworkSectionType.todo)));
-      expect(narrowed, contains(WebworkSectionType.text));
+      expect(narrowed, isNot(contains(WebworkBodyKind.list)));
+      expect(narrowed, contains(WebworkBodyKind.richtext));
       expect(
         webworkScopeTypesOf(h.app.ai.mintInvocation().scope),
-        isNot(contains(WebworkSectionType.todo)),
+        isNot(contains(WebworkBodyKind.list)),
       );
-      expect(chip(tester, WebworkSectionType.todo).selected, isFalse);
+      expect(chip(tester, WebworkBodyKind.list).selected, isFalse);
 
-      await tester.tap(find.byKey(const Key('webwork-agent-scope-type-todo')));
+      await tester.tap(find.byKey(const Key('webwork-agent-scope-type-list')));
       await tester.pumpAndSettle();
       expect(h.app.ai.agentToolSettings.defaultScope.allowedTypes, isNull);
       expect(
@@ -221,15 +221,15 @@ void main() {
       final h = _harness(
         agentTools: const WebworkAgentToolSettings(
           defaultScope: WebworkAgentDefaultScope(
-            allowedTypes: {WebworkSectionType.text},
+            allowedTypes: {WebworkBodyKind.richtext},
           ),
         ),
       );
       addTearDown(h.app.dispose);
       await mountSettings(tester, h.app);
-      expect(chip(tester, WebworkSectionType.text).selected, isTrue);
-      expect(chip(tester, WebworkSectionType.text).onSelected, isNull);
-      expect(chip(tester, WebworkSectionType.todo).onSelected, isNotNull);
+      expect(chip(tester, WebworkBodyKind.richtext).selected, isTrue);
+      expect(chip(tester, WebworkBodyKind.richtext).onSelected, isNull);
+      expect(chip(tester, WebworkBodyKind.list).onSelected, isNotNull);
     });
 
     testWidgets('WONEQR56-6-Uc: a narrowed default scope reaches the run — a '
@@ -240,8 +240,8 @@ void main() {
         agentTools: const WebworkAgentToolSettings(
           defaultScope: WebworkAgentDefaultScope(
             allowedTypes: {
-              WebworkSectionType.container,
-              WebworkSectionType.text,
+              WebworkBodyKind.container,
+              WebworkBodyKind.richtext,
             },
           ),
         ),

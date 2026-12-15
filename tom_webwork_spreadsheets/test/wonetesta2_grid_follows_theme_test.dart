@@ -36,7 +36,7 @@ Future<PlutoGridStyleConfig> _pump(WidgetTester tester, ThemeData theme) async {
   final section = WebworkSection(
     id: _idSheet,
     headline: 'Budget',
-    type: WebworkSectionType.spreadsheet,
+    type: WebworkBodyKind.spreadsheet,
     content: {
       'columns': [
         {'key': 'A'},

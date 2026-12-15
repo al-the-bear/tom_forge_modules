@@ -47,7 +47,7 @@ WebworkDocument handbook({bool withPassword = false, String? external}) =>
         WebworkSection(
           id: idRoot,
           headline: 'Handbook',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: [
             const WebworkChild(ref: WebworkRef(sectionId: idIntro)),
             if (withPassword)
@@ -58,13 +58,13 @@ WebworkDocument handbook({bool withPassword = false, String? external}) =>
         WebworkSection(
           id: idIntro,
           headline: 'Intro',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
         ),
         if (withPassword)
           WebworkSection(
             id: idPw,
             headline: 'Server root',
-            type: WebworkSectionType.password,
+            type: WebworkBodyKind.password,
             content: {
               'username': 'root',
               'password': TomProtectedValue.of('hunter2'),
@@ -79,7 +79,7 @@ WebworkDocument other() => WebworkDocument.of(
     WebworkSection(
       id: idOther,
       headline: 'Other',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef.parse('handbook.webwork#$idIntro')),
       ],
@@ -322,7 +322,7 @@ void main() {
         WebworkSection(
           id: idPw,
           headline: 'Server root',
-          type: WebworkSectionType.password,
+          type: WebworkBodyKind.password,
         ),
       );
       d.app.actions = _Actions((_) => null);

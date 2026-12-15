@@ -93,7 +93,7 @@ class WebworkAction {
   final Set<WebworkFocusKind> focuses;
 
   /// The one section type the action belongs to, or null for any.
-  final WebworkSectionType? sectionType;
+  final WebworkBodyKind? sectionType;
 
   /// Why the action cannot run at [focus], or null when it can. Shown as the
   /// disabled entry's explanation.
@@ -227,7 +227,7 @@ WebworkAction _sheet(String id, String label, IconData icon) => WebworkAction(
   icon: icon,
   group: WebworkActionGroup.sheet,
   focuses: const {WebworkFocusKind.cell},
-  sectionType: WebworkSectionType.spreadsheet,
+  sectionType: WebworkBodyKind.spreadsheet,
   unavailable: (app, focus) =>
       focus.cell == null ? 'Select a cell first.' : null,
   run: (context, app, focus) async {
@@ -380,7 +380,7 @@ final List<WebworkAction> webworkActions = List.unmodifiable(<WebworkAction>[
     icon: Icons.drive_file_move_outline,
     group: WebworkActionGroup.board,
     focuses: const {WebworkFocusKind.card},
-    sectionType: WebworkSectionType.kanban,
+    sectionType: WebworkBodyKind.kanban,
     unavailable: (app, focus) {
       if (focus.unit == null) return 'Select a card first.';
       if (!focus.perform.containsKey(webworkBoardMoveCardId)) {
@@ -397,7 +397,7 @@ final List<WebworkAction> webworkActions = List.unmodifiable(<WebworkAction>[
     icon: Icons.event_outlined,
     group: WebworkActionGroup.calendar,
     focuses: const {WebworkFocusKind.section},
-    sectionType: WebworkSectionType.calendar,
+    sectionType: WebworkBodyKind.calendar,
     unavailable: (app, focus) =>
         focus.perform.containsKey(webworkCalendarAddAppointmentId)
         ? null

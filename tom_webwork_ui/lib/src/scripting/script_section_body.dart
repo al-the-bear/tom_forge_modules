@@ -215,7 +215,7 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
     final locator = host.locatorOf(widget.data.document);
     if (locator == null) return false;
     final target = widget.data.document.sections[sectionId];
-    if (target == null || target.type != WebworkSectionType.script) {
+    if (target == null || target.type != WebworkBodyKind.script) {
       return false;
     }
     host.scripts.requestReveal(

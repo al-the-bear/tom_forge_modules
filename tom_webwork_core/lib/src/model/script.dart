@@ -109,7 +109,7 @@ class WebworkScriptCodec {
       );
 
   WebworkScript scriptFromSection(WebworkSection section) {
-    if (section.type != WebworkSectionType.script) {
+    if (section.type != WebworkBodyKind.script) {
       throw StateError(
           'Section ${section.id} is ${section.type.name}, not script');
     }
@@ -132,7 +132,7 @@ class WebworkScriptCodec {
     WebworkScript script, {
     String label = 'Edit script',
   }) {
-    if (section.type != WebworkSectionType.script) {
+    if (section.type != WebworkBodyKind.script) {
       throw StateError(
           'Section ${section.id} is ${section.type.name}, not script');
     }

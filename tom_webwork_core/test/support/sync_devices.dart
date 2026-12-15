@@ -35,21 +35,21 @@ WebworkSection rootSection([List<String> childIds = const []]) =>
     WebworkSection(
       id: idRoot,
       headline: 'Handbook',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       created: t0,
-      modified: t0,
+      updated: t0,
       children: [
         for (final id in childIds) WebworkChild(ref: WebworkRef(sectionId: id)),
       ],
     );
 
-WebworkSection text(String id, String body, {DateTime? modified}) =>
+WebworkSection text(String id, String body, {DateTime? updated}) =>
     WebworkSection(
       id: id,
       headline: 'Section ${id.substring(id.length - 1)}',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: t0,
-      modified: modified ?? t0,
+      updated: updated ?? t0,
       content: {'text': body},
     );
 
@@ -177,7 +177,7 @@ class Device {
   /// engine by hand would prove the state machine and not the wiring.
   ///
   /// The stamp is then pinned through the restore path ([restateSection]),
-  /// because §8.3 reconciles on `modified` and a sync test that took the wall
+  /// because §8.3 reconciles on `updated` and a sync test that took the wall
   /// clock would be asserting against the machine it runs on rather than
   /// against the ordering contract. Only the stamp differs by then, so that
   /// second write emits nothing and records nothing — the `user` event from
@@ -188,7 +188,7 @@ class Device {
       ...doc.sections[sectionId]!.content,
       'text': body,
     });
-    restateSection(doc, sectionId, modified: when);
+    restateSection(doc, sectionId, updated: when);
   }
 
   /// Adds a pre-stamped section through §2.3 `attachSection`, which is the
@@ -197,7 +197,7 @@ class Device {
   /// Not the load path: that one is the stores' alone (S8), it emits origin
   /// `load`, and a section added that way would leave the document dirty in
   /// fact and clean to the loop. `attachSection` takes the section as given,
-  /// so the fixture's `modified` stamp survives.
+  /// so the fixture's `updated` stamp survives.
   void addSection(WebworkSection section) {
     open.document.attachSection(section);
   }
@@ -250,7 +250,7 @@ Future<(Device a, Device b)> divergedWithOfflineB(
 
   b.storage.goOffline();
   b.edit(idTasks, 'b tasks', when: at(2));
-  b.addSection(text(idNotes, 'b notes', modified: at(2)));
+  b.addSection(text(idNotes, 'b notes', updated: at(2)));
   await b.engine.syncNow();
 
   return (a, b);

@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import '../serialize/plain_text_emitter.dart';
 import '../serialize/section_projection.dart';
 import '../serialize/serialized_block.dart';
@@ -6,7 +7,8 @@ import 'mutation.dart';
 import 'section.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
-/// The C3 `todo` body (D8 §2.1): an **ordered** item list.
+/// The items of a `list` section (D8 §2.1, format spec §7.3): an **ordered**
+/// item list.
 ///
 /// List order is user-meaningful — it is the display order — so the codec
 /// preserves it verbatim and never sorts.
@@ -30,52 +32,88 @@ class WebworkTodoList {
   Iterable<TomItem> get open => items.where((i) => !i.isDone);
 }
 
-/// Codec between [WebworkTodoList] and the C3 `todo` `content` map
-/// (format spec §7.3).
+/// [items] — records in the workspace todo schema's flat form, or
+/// `TomItem`s — as inline children of a list (format spec §7.3).
+List<WebworkChild> webworkInlineItems(Iterable<Object?> items) => [
+  for (final item in items)
+    WebworkChild.inline(switch (item) {
+      final TomItem item => item,
+      final Map<Object?, Object?> map => TomItem.fromMap(map),
+      _ => throw FormatException('A list item is not a record: $item'),
+    }),
+];
+
+/// Codec between [WebworkTodoList] and a `list` section (format spec §7.3).
 ///
-/// Emission is deterministic: items in stored order, each item's fields in the
-/// D8 §2.1 order, absent optionals omitted. That is what lets history
-/// snapshots and per-UUID merge compare section fragments byte-wise.
+/// A list is a container whose items are its `children`: light items inline,
+/// in the user's order, between the reference slots of the items that grew
+/// into sections of their own. [WebworkTodoList] holds the inline items; the
+/// slots stay where they are when a list is stored back.
 class WebworkTodoCodec {
   const WebworkTodoCodec();
 
-  WebworkTodoList listFromContent(Map<String, Object?> content) {
-    final raw = content['items'];
-    if (raw == null) return WebworkTodoList();
-    if (raw is! List) {
-      throw const FormatException('Todo body "items" must be a list');
-    }
-    return WebworkTodoList(items: [
-      for (final item in raw)
-        if (item is Map)
-          TomItem.fromMap(item)
-        else
-          throw FormatException('Todo item is not a map: $item'),
-    ]);
-  }
+  /// The inline items of [children], in their order.
+  @visibleForTesting
+  WebworkTodoList listFromChildren(List<WebworkChild> children) =>
+      WebworkTodoList(
+        items: [
+          for (final child in children)
+            if (child.isInline) child.item!,
+        ],
+      );
 
   WebworkTodoList listFromSection(WebworkSection section) {
-    if (section.type != WebworkSectionType.todo) {
-      throw StateError('Section ${section.id} is ${section.type.name}, not todo');
+    if (section.type != WebworkBodyKind.list) {
+      throw StateError(
+        'Section ${section.id} is ${section.type.name}, not a list',
+      );
     }
-    return listFromContent(section.content);
+    return listFromChildren(section.children);
   }
 
-  Map<String, Object?> contentFromList(WebworkTodoList list) => {
-        'items': [for (final item in list.items) item.toMap()],
-      };
+  /// [list]'s items as children, with the reference slots of [existing] kept
+  /// where they stood: each slot after the inline item it followed, and a
+  /// slot whose item is gone after the nearest earlier one that remains.
+  List<WebworkChild> childrenFromList(
+    WebworkTodoList list, {
+    List<WebworkChild> existing = const [],
+  }) {
+    final after = <String?, List<WebworkChild>>{};
+    final kept = {for (final item in list.items) item.id};
+    String? anchor;
+    for (final child in existing) {
+      if (child.isInline) {
+        if (kept.contains(child.ref.sectionId)) anchor = child.ref.sectionId;
+        continue;
+      }
+      (after[anchor] ??= []).add(child);
+    }
+    return [
+      ...?after[null],
+      for (final item in list.items) ...[
+        WebworkChild.inline(item),
+        ...?after[item.id],
+      ],
+    ];
+  }
 
-  /// Replaces [section]'s body with [list]'s, through the D2 §2.3 mutation
-  /// API. Returns the inverse, or null when the body was already this.
-  WebworkSectionEdit? storeListInSection(
+  /// Replaces [section]'s items with [list]'s, through the D2 §2.3 mutation
+  /// API. Returns the inverse, or null when the items were already these.
+  WebworkMutation? storeListInSection(
     WebworkSection section,
     WebworkTodoList list, {
     String label = 'Edit todo list',
   }) {
-    if (section.type != WebworkSectionType.todo) {
-      throw StateError('Section ${section.id} is ${section.type.name}, not todo');
+    if (section.type != WebworkBodyKind.list) {
+      throw StateError(
+        'Section ${section.id} is ${section.type.name}, not a list',
+      );
     }
-    return webworkWriteContent(section, contentFromList(list), label: label);
+    return webworkWriteChildren(
+      section,
+      childrenFromList(list, existing: section.children),
+      label: label,
+    );
   }
 
   /// The D8 §3.1 / D5 §7 projection: one checkbox list item per todo, whose
@@ -86,8 +124,9 @@ class WebworkTodoCodec {
   /// serialize visitor delegates here rather than formatting a todo itself —
   /// the copy in a visitor would be the one nobody's type tests cover, so
   /// print output would drift from copy-paste output unnoticed.
-  List<WebworkSerializedBlock> project(WebworkTodoList list) =>
-      [for (final item in list.items) projectItem(item)];
+  List<WebworkSerializedBlock> project(WebworkTodoList list) => [
+    for (final item in list.items) projectItem(item),
+  ];
 
   /// [project] over a `todo` section's stored body — the
   /// [WebworkSectionProjection] the §7 registry binds.
@@ -101,7 +140,9 @@ class WebworkTodoCodec {
       if (item.estimate != null) item.estimate!,
     ];
     return WebworkListItemBlock(
-      facets.isEmpty ? item.headline : '${item.headline} (${facets.join(', ')})',
+      facets.isEmpty
+          ? item.headline
+          : '${item.headline} (${facets.join(', ')})',
       checked: item.isDone,
     );
   }

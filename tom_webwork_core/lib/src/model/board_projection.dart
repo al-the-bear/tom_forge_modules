@@ -7,7 +7,7 @@
 /// **over**: the sections the document renders (§6.1, [webworkBoardScope]),
 /// each a [BoardRecord] whose items are its C3 body items and the D11 todos
 /// anchored on it ([webworkBoardRecord]); the section facets `type` and
-/// `category`; the `created` / `modified` sort values a section supplies; and
+/// `category`; the `created` / `updated` sort values a section supplies; and
 /// the print projection (§8.1).
 library;
 
@@ -83,7 +83,7 @@ TomPropertyLookup webworkSectionLookup(
   Set<String> categories,
 ) =>
     (key) => switch (key) {
-      WebworkMatchKey.type => section.typeName,
+      WebworkMatchKey.type => [for (final t in section.types()) t.wire],
       WebworkMatchKey.category => categories,
       _ => null,
     };
@@ -114,7 +114,7 @@ BoardRecord webworkBoardRecord(
   labels: categories,
   payload: section,
   items: [
-    if (section.type == WebworkSectionType.todo)
+    if (section.type == WebworkBodyKind.list)
       for (final item in _todoCodec.listFromSection(section).items)
         BoardItem(item, origin: WebworkIndexSource.section),
     if (annotations != null)
@@ -132,12 +132,12 @@ TomPropertyLookup webworkItemLookup(
 ) => webworkBoardRecord(section, categories).itemLookup(item);
 
 /// Webwork's sort values: `headline`, `due` and `priority` as every item board
-/// has them; `created` and `modified` the section's — an item card borrows its
+/// has them; `created` and `updated` the section's — an item card borrows its
 /// owning section's timestamps, which is what §5.3 specifies (§2.2).
 Object? webworkBoardSortValue(BoardCard card, MatchSortKey key) =>
     switch (key) {
       WebworkBoardSortKeys.created => card.section?.created,
-      WebworkBoardSortKeys.modified => card.section?.modified,
+      WebworkBoardSortKeys.updated => card.section?.updated,
       _ => boardSortValue(card, key),
     };
 
@@ -178,7 +178,11 @@ BoardProjection webworkBoardProjection({
           ))[section.id] ??
       const <String>{};
   return BoardProjection.build(
-    board: board ?? _boardCodec.boardFromSection(boardSection),
+    board: _resolveItemPins(
+      board ?? _boardCodec.boardFromSection(boardSection),
+      scope.values,
+      annotations,
+    ),
     source: InMemoryBoardSource([
       for (final section in scope.values)
         webworkBoardRecord(
@@ -189,6 +193,78 @@ BoardProjection webworkBoardProjection({
     ]),
     today: today,
     sortValue: webworkBoardSortValue,
+  );
+}
+
+/// The board [boardSection] stores (or [board]), with every pin resolved as
+/// the projection resolves it: a pin `#<id>` naming an item of the board's
+/// scope (§6.1) becomes the item anchor of the section holding it.
+///
+/// What an edit of the board must start from: a card carries its resolved
+/// anchor, so moving or unpinning it compares against resolved pins; the codec
+/// writes an item anchor back as `#<id>` (format spec §7.4).
+Board webworkResolvedBoard({
+  required WebworkDocument document,
+  required WebworkSection boardSection,
+  Board? board,
+  TomAnnotationStore? annotations,
+  WebworkDocumentResolver documents = const WebworkNoExternalDocuments(),
+}) => _resolveItemPins(
+  board ?? _boardCodec.boardFromSection(boardSection),
+  webworkBoardScope(
+    document: document,
+    boardSection: boardSection,
+    documents: documents,
+  ).values,
+  annotations,
+);
+
+/// [board] with each pin `#<id>` that names an item rather than a section
+/// given the section that holds the item (format spec §7.4: a pin names a
+/// section and a light item alike), so `tom_board` resolves it as an item pin.
+/// An item is a list's inline item or a D11 todo [annotations] anchors on a
+/// section of the scope; an id both name is the inline item's (§6.2's
+/// body-first rule). A copy: the caller's board is left as it is.
+Board _resolveItemPins(
+  Board board,
+  Iterable<WebworkSection> scope,
+  TomAnnotationStore? annotations,
+) {
+  final holders = <String, String>{};
+  final sections = <String>{};
+  for (final section in scope) {
+    sections.add(section.id);
+    for (final child in section.children) {
+      if (child.isInline) holders[child.ref.sectionId] = section.id;
+    }
+  }
+  if (annotations != null) {
+    for (final section in scope) {
+      for (final annotated in annotations.annotationsFor(section.id).todos) {
+        holders.putIfAbsent(annotated.todo.id, () => section.id);
+      }
+    }
+  }
+  BoardAnchor resolve(BoardAnchor anchor) {
+    if (anchor.isItem || sections.contains(anchor.recordId)) return anchor;
+    final holder = holders[anchor.recordId];
+    return holder == null
+        ? anchor
+        : BoardAnchor(recordId: holder, itemId: anchor.recordId);
+  }
+
+  return Board(
+    sort: board.sort,
+    columns: [
+      for (final column in board.columns)
+        column.manual
+            ? BoardColumn.manual(
+                name: column.name,
+                milestone: column.milestone,
+                order: [for (final a in column.order) resolve(a)],
+              )
+            : column,
+    ],
   );
 }
 

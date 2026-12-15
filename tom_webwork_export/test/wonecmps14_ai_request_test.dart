@@ -65,13 +65,13 @@ void main() {
         WebworkSection(
           id: idRoot,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: const [WebworkChild(ref: WebworkRef(sectionId: idChild))],
         ),
         WebworkSection(
           id: idChild,
           headline: 'Child',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           content: {'format': webworkDocFormat, 'blocks': <Object?>[]},
         ),
       ],

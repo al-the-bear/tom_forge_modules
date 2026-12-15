@@ -26,7 +26,7 @@ WebworkDocument doc() => WebworkDocument.of(rootId: idRoot, sections: [
   WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
   ),
 ])
   ..markClean();

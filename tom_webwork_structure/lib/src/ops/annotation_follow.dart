@@ -112,7 +112,7 @@ Future<WebworkAnnotationFollow> webworkFollowExtraction(
       if (!rect.contains(address)) return null;
       return (
         sectionId: section.id,
-        blockId: section.type == WebworkSectionType.spreadsheet
+        blockId: section.type == WebworkBodyKind.spreadsheet
             ? rect.rebase(address, const CellAddress(0, 1)).encode()
             : null,
       );
@@ -168,8 +168,8 @@ Future<WebworkAnnotationFollow> webworkFollowInline(
   if (!result.partDeleted) return const WebworkAnnotationFollow(edits: []);
 
   CellAddress? held;
-  if (part.type == WebworkSectionType.spreadsheet &&
-      host.type == WebworkSectionType.spreadsheet) {
+  if (part.type == WebworkBodyKind.spreadsheet &&
+      host.type == WebworkBodyKind.spreadsheet) {
     final sheet = const WebworkSheetCodec().sheetFromSection(hostBefore);
     for (final entry in sheet.cells.entries) {
       if (entry.value.ref == ref) held = entry.key;

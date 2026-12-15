@@ -34,9 +34,9 @@ WebworkSection script(String id, String headline,
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.script,
+      type: WebworkBodyKind.script,
       created: t0,
-      modified: t0,
+      updated: t0,
       children: children,
       content: {'language': 'dart', 'source': 'a();\n'},
     );
@@ -52,9 +52,9 @@ WebworkDocument fixture() {
   doc.attachSection(WebworkSection(
     id: idOther,
     headline: 'Notes',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
-    modified: t0,
+    updated: t0,
     content: {'text': 'untouched'},
   ));
   doc.markClean();
@@ -247,7 +247,7 @@ void main() {
         WebworkSection(
           id: idOther,
           headline: 'Holder',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: [
             WebworkChild(ref: WebworkRef.parse('mydoc.webwork#$idScript')),
           ],

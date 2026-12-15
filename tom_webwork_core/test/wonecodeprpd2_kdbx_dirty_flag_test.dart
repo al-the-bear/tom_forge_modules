@@ -39,7 +39,7 @@ WebworkDocument _doc({String bodyA = 'alpha', String bodyB = 'beta'}) {
   doc.attachSection(WebworkSection(
     id: _idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: _t0,
     children: const [
       WebworkChild(ref: WebworkRef(sectionId: _idA)),
@@ -50,7 +50,7 @@ WebworkDocument _doc({String bodyA = 'alpha', String bodyB = 'beta'}) {
     doc.attachSection(WebworkSection(
       id: id,
       headline: 'Section $id',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       created: _t0,
       content: {'text': body},
     ));

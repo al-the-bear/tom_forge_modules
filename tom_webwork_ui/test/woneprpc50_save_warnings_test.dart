@@ -79,7 +79,7 @@ class _WarningCodec extends WebworkDocumentCodec {
 WebworkSection text(String id, String headline, String body) => WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {'text': body},
     );
 
@@ -88,7 +88,7 @@ WebworkDocument seed({bool withPassword = false}) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [
         WebworkChild(ref: WebworkRef(sectionId: idIntro)),
         if (withPassword) WebworkChild(ref: WebworkRef(sectionId: idSecret)),
@@ -100,7 +100,7 @@ WebworkDocument seed({bool withPassword = false}) {
     d.attachSection(WebworkSection(
       id: idSecret,
       headline: 'Mail login',
-      type: WebworkSectionType.password,
+      type: WebworkBodyKind.password,
       content: const {'username': 'me'},
     ));
   }

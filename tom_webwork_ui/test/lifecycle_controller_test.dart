@@ -42,11 +42,11 @@ WebworkDocument docWithPassword() {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: [WebworkChild(ref: WebworkRef(sectionId: idPass))],
     ),
     WebworkSection(
-    id: idPass, headline: 'Login', type: WebworkSectionType.password),
+    id: idPass, headline: 'Login', type: WebworkBodyKind.password),
   ]);
   return d;
 }
@@ -85,7 +85,7 @@ void main() {
     test('builds a single root container titled as requested', () {
       final doc = controller().newDocument(title: 'Notes', rootId: idRoot, categories: const []);
       expect(doc.rootId, idRoot);
-      expect(doc.root.type, WebworkSectionType.container);
+      expect(doc.root.type, WebworkBodyKind.container);
       expect(doc.root.headline, 'Notes');
     });
 
@@ -227,7 +227,7 @@ void main() {
       theirs.document.attachSection(WebworkSection(
         id: '00000000-0000-4000-8000-00000000000b',
         headline: 'Theirs',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
       ));
       await c.save(theirs);
 
@@ -235,7 +235,7 @@ void main() {
       mine.document.attachSection(WebworkSection(
         id: '00000000-0000-4000-8000-00000000000a',
         headline: 'Mine',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
       ));
       final result = await c.save(mine);
 

@@ -41,7 +41,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: idText)),
           WebworkChild(ref: WebworkRef(sectionId: idDataset)),
@@ -50,7 +50,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idText,
         headline: 'Chapter',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'format': webworkDocFormat,
           'blocks': [
@@ -69,7 +69,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: idRoot, sections: [
       WebworkSection(
         id: idDataset,
         headline: 'Customers',
-        type: WebworkSectionType.dataset,
+        type: WebworkBodyKind.dataset,
         content: {
           'schema': [
             {'name': 'name', 'type': 'text'},

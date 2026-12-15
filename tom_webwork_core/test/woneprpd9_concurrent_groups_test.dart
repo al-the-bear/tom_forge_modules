@@ -43,12 +43,12 @@ void main() {
   setUp(() {
     doc = WebworkDocument(rootId: idRoot)
       ..createSection(
-          id: idRoot, headline: 'Root', type: WebworkSectionType.container);
+          id: idRoot, headline: 'Root', type: WebworkBodyKind.container);
     for (final id in [idA, idB, idC]) {
       doc.createSection(
           id: id,
           headline: 'before',
-          type: WebworkSectionType.text,
+          type: WebworkBodyKind.richtext,
           parentId: idRoot);
     }
     history = _Recorder();

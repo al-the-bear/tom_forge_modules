@@ -37,13 +37,13 @@ WebworkDocument _doc() => WebworkDocument.of(
     WebworkSection(
       id: _root,
       headline: 'Garden',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [WebworkChild(ref: WebworkRef(sectionId: _text))],
     ),
     WebworkSection(
       id: _text,
       headline: 'Planting plan',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: const {
         'blocks': [
           {

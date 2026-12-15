@@ -25,22 +25,34 @@ const _group = {
 };
 
 void main() {
-  test('TDMGROUPS2-1: a C3 item round-trips the status and comprised_of '
-      'through the body codec', () {
-    final list = _todoCodec.listFromContent({
-      'items': [_group],
-    });
+  test('TDMGROUPS2-1: a list item round-trips the status and comprised_of '
+      'through the item record', () {
+    final list = _todoCodec.listFromChildren(webworkInlineItems([_group]));
     final item = list.items.single;
     expect(item.status, TomTodoStatus.group);
     expect(item.isGroup, isTrue);
     expect(item.comprisedOf, ['build', 'publish']);
 
-    final content = _todoCodec.contentFromList(list);
-    final written = (content['items']! as List).single as Map;
-    expect(written['status'], 'group');
-    expect(written['comprised_of'], ['build', 'publish']);
+    final section = WebworkSection(
+      id: '0b000000-0000-4000-8000-000000000001',
+      headline: 'Plan',
+      type: WebworkBodyKind.list,
+      children: _todoCodec.childrenFromList(list),
+      created: _today,
+    );
+    const codec = WebworkSectionCodec();
+    final written = (codec.toMap(section)['children']! as List).single as Map;
+    expect((written['planning'] as Map)['status'], 'group');
+    expect((written['dependencies'] as Map)['comprised_of'], [
+      'build',
+      'publish',
+    ]);
     expect(
-      _todoCodec.listFromContent(content).items.single.toMap(),
+      _todoCodec
+          .listFromSection(codec.decode(codec.encode(section)))
+          .items
+          .single
+          .toMap(),
       item.toMap(),
     );
   });

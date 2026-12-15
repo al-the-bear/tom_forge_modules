@@ -30,13 +30,13 @@ class _Subject extends ForgeUndoSubject {
         WebworkSection(
           id: _root,
           headline: 'Root',
-          type: WebworkSectionType.container,
+          type: WebworkBodyKind.container,
           children: const [WebworkChild(ref: WebworkRef(sectionId: _script))],
         ),
         WebworkSection(
           id: _script,
           headline: 'Report',
-          type: WebworkSectionType.script,
+          type: WebworkBodyKind.script,
           content: {'language': 'dart', 'source': savedText},
         ),
       ],

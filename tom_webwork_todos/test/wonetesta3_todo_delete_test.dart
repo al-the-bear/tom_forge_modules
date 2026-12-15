@@ -28,15 +28,14 @@ WebworkDocument documentWith({bool referenced = false}) {
     WebworkSection(
       id: idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ]);
   final todos = WebworkSection(
     id: idTodos,
     headline: 'Sprint',
-    type: WebworkSectionType.todo,
-    content: {
-      'items': [
+    type: WebworkBodyKind.list,
+    children: webworkInlineItems([
         {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
         {
           'id': 'i2',
@@ -45,8 +44,7 @@ WebworkDocument documentWith({bool referenced = false}) {
           if (referenced) 'dependencies': ['i1'],
         },
         {'id': 'i3', 'title': 'Celebrate', 'status': 'not-started'},
-      ],
-    },
+      ]),
   );
   document
     ..attachSection(todos)
@@ -55,13 +53,13 @@ WebworkDocument documentWith({bool referenced = false}) {
     final board = WebworkSection(
       id: idBoard,
       headline: 'Sprint board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           {
             'name': 'Focus',
             'manual': true,
-            'order': ['#$idTodos!i1'],
+            'order': ['#i1'],
           },
         ],
       },
@@ -229,7 +227,7 @@ void main() {
         reason: 'another todo\'s content is not rewritten by a delete');
     expect(
       (document.sections[idBoard]!.content['columns'] as List).first,
-      containsPair('order', ['#$idTodos!i1']),
+      containsPair('order', ['#i1']),
     );
   });
 

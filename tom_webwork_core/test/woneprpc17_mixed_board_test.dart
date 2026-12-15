@@ -46,12 +46,10 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 WebworkSection _todoSection() => WebworkSection(
       id: _idTodos,
       headline: 'Sprint items',
-      type: WebworkSectionType.todo,
-      content: const {
-        'items': [
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
           {'id': 'body-1', 'title': 'From the body', 'status': 'not-started'},
-        ],
-      },
+        ]),
     );
 
 /// A plain text section, so an anchored todo has somewhere to live that is not
@@ -60,14 +58,14 @@ WebworkSection _todoSection() => WebworkSection(
 WebworkSection _textSection() => WebworkSection(
       id: _idText,
       headline: 'Chapter 1',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     );
 
 WebworkSection _boardSection({List<String> pinned = const []}) =>
     WebworkSection(
       id: _idBoard,
       headline: 'Sprint board',
-      type: WebworkSectionType.kanban,
+      type: WebworkBodyKind.kanban,
       content: {
         'columns': [
           {
@@ -84,7 +82,7 @@ WebworkDocument _document(List<WebworkSection> sections) {
     ..attachSection(WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ));
   // Each section hangs off the root: a board projects over what the tree
   // reaches (D8 §6.1), so an attached-but-unslotted section is not in scope.

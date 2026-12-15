@@ -2,6 +2,10 @@
 
 ## 0.1.0
 
+- Format 2.0 (webwork 05a_woneb1): the source view compares `body_type`
+  (an edit no longer fails on the absent `type:` key); the Explorer tree and
+  a container's body skip a list's inline items; a foreign section's notice
+  scrolls; the status line names the kind (`richtext`, `list`, …).
 - The annotation surfaces are `tom_annotations_ui`'s (webwork 04e_woneb10),
   re-exported here: `TomAnnotationController` (with `scopeFor`),
   `TomAnnotationPanel`, `TomBackendMigrationPanel`, `showTomBackendMigration`,

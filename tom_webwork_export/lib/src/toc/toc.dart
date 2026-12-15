@@ -98,27 +98,31 @@ class WebworkHeadlineTocGenerator
 
   @override
   void onSection(WebworkSection section, WebworkTocPlace place) {
-    _entries.add(WebworkTocEntry(
-      sectionId: section.id,
-      headline: section.headline,
-      depth: place.depth,
-      path: place.path,
-      heading: place.heading,
-      embedded: place.embedded,
-    ));
+    _entries.add(
+      WebworkTocEntry(
+        sectionId: section.id,
+        headline: section.headline,
+        depth: place.depth,
+        path: place.path,
+        heading: place.heading,
+        embedded: place.embedded,
+      ),
+    );
   }
 
   @override
   void onUnresolved(WebworkRef ref, WebworkTocPlace place) {
-    _entries.add(WebworkTocEntry(
-      sectionId: ref.sectionId,
-      headline: '(unresolved reference: ${ref.encode()})',
-      depth: place.depth,
-      path: place.path,
-      heading: place.heading,
-      embedded: place.embedded,
-      unresolved: true,
-    ));
+    _entries.add(
+      WebworkTocEntry(
+        sectionId: ref.sectionId,
+        headline: '(unresolved reference: ${ref.encode()})',
+        depth: place.depth,
+        path: place.path,
+        heading: place.heading,
+        embedded: place.embedded,
+        unresolved: true,
+      ),
+    );
   }
 }
 
@@ -129,11 +133,10 @@ class WebworkHeadlineTocGenerator
 extension WebworkTocGeneratorKindCreate on WebworkTocGeneratorKind {
   /// A fresh generator of this kind, or null for a declared-but-deferred one.
   WebworkTocGenerator<Object?>? create() => switch (this) {
-        WebworkTocGeneratorKind.headlines => WebworkHeadlineTocGenerator(),
-        WebworkTocGeneratorKind.figures ||
-        WebworkTocGeneratorKind.citations =>
-          null,
-      };
+    WebworkTocGeneratorKind.headlines => WebworkHeadlineTocGenerator(),
+    WebworkTocGeneratorKind.figures ||
+    WebworkTocGeneratorKind.citations => null,
+  };
 }
 
 /// Walks the rendered document tree depth-first, pre-order, driving a
@@ -225,6 +228,8 @@ class WebworkTocVisitor {
     final children = section.children;
     for (var index = 0; index < children.length; index++) {
       final child = children[index];
+      // An inline light item is no section: it has no TOC entry.
+      if (child.isInline) continue;
       // An embed carries its embeds, not its children (see the class doc).
       if (place.embedded && !child.embedded) continue;
 

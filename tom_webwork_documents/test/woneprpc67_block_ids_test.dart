@@ -33,9 +33,9 @@ const codec = WebworkBlocksCodec();
 WebworkSection textSection({Map<String, Object?>? content}) => WebworkSection(
   id: idText,
   headline: 'A note',
-  type: WebworkSectionType.text,
+  type: WebworkBodyKind.richtext,
   created: DateTime.utc(2026),
-  modified: DateTime.utc(2026),
+  updated: DateTime.utc(2026),
   content:
       content ??
       {

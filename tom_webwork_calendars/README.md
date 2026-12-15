@@ -112,7 +112,7 @@ void main() {
   final section = WebworkSection(
     id: '11111111-1111-4111-8111-111111111111',
     headline: 'Team calendar',
-    type: WebworkSectionType.calendar,
+    type: WebworkBodyKind.calendar,
     content: {
       'appointments': [
         {

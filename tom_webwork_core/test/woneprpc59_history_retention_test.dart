@@ -45,14 +45,14 @@ WebworkDocument sampleDoc() {
   doc.attachSection(WebworkSection(
     id: idRoot,
     headline: 'Handbook',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
     created: t0,
     children: [WebworkChild(ref: WebworkRef.section(idIntro))],
   ));
   doc.attachSection(WebworkSection(
     id: idIntro,
     headline: 'Introduction',
-    type: WebworkSectionType.text,
+    type: WebworkBodyKind.richtext,
     created: t0,
     content: {'text': 'v0'},
   ));
@@ -64,9 +64,9 @@ WebworkMergeResult conflictingMerge(WebworkDocument stored) {
   final ours = stored.clone();
   final theirs = stored.clone();
   restateSection(ours, idIntro,
-      content: {'text': 'ours'}, modified: DateTime.utc(2026, 9, 21, 9, 10));
+      content: {'text': 'ours'}, updated: DateTime.utc(2026, 9, 21, 9, 10));
   restateSection(theirs, idIntro,
-      content: {'text': 'theirs'}, modified: DateTime.utc(2026, 9, 21, 9, 20));
+      content: {'text': 'theirs'}, updated: DateTime.utc(2026, 9, 21, 9, 20));
   return webworkMergeDocuments(ours, theirs, base: ancestor);
 }
 

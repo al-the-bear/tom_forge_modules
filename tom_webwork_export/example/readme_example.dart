@@ -15,7 +15,7 @@ void main() {
       WebworkSection(
         id: idRoot,
         headline: 'Handbook',
-        type: WebworkSectionType.text,
+        type: WebworkBodyKind.richtext,
         content: {
           'format': webworkDocFormat,
           'blocks': [

@@ -12,7 +12,7 @@
 /// * undo after a preference change restores the previous mapping
 ///   byte-identically, **including the absent-key case** (`null`);
 /// * redo re-applies it;
-/// * neither touches any section's `modified`.
+/// * neither touches any section's `updated`.
 ///
 /// Around that sit the §7 properties the stack has to hold for every other
 /// client that will follow: one gesture is one entry, a group is one entry, the
@@ -30,7 +30,7 @@ WebworkDocument documentWithRoot() {
   doc.attachSection(WebworkSection(
     id: 'root',
     headline: 'Root',
-    type: WebworkSectionType.container,
+    type: WebworkBodyKind.container,
   ));
   doc.markClean();
   return doc;
@@ -130,17 +130,17 @@ void main() {
       }
     });
 
-    test('WONEPRPB28-7: neither direction touches a section modified [0810]',
+    test('WONEPRPB28-7: neither direction touches a section updated [0810]',
         () async {
       final doc = documentWithRoot();
       final stack = WebworkUndoStack(doc);
-      final stamp = doc.root.modified;
+      final stamp = doc.root.updated;
 
       doc.updatePreferences(_scripting, {'timeout': 5});
       await stack.undo();
       await stack.redo();
 
-      expect(doc.root.modified, stamp);
+      expect(doc.root.updated, stamp);
     });
 
     test('WONEPRPB28-8: a no-op write pushes no entry [0810]', () {
@@ -229,21 +229,21 @@ void main() {
         () async {
       final doc = documentWithRoot();
       doc.createSection(
-          id: 's1', type: WebworkSectionType.text, headline: 'One');
+          id: 's1', type: WebworkBodyKind.richtext, headline: 'One');
       final stack = WebworkUndoStack(doc);
-      final before = doc.sections['s1']!.modified;
+      final before = doc.sections['s1']!.updated;
 
       doc.updateHeadline('s1', 'Two');
-      final after = doc.sections['s1']!.modified;
+      final after = doc.sections['s1']!.updated;
 
       await stack.undo();
       expect(doc.sections['s1']!.headline, 'One');
-      expect(doc.sections['s1']!.modified, before,
+      expect(doc.sections['s1']!.updated, before,
           reason: 'a restored body under a fresh stamp still looks edited');
 
       await stack.redo();
       expect(doc.sections['s1']!.headline, 'Two');
-      expect(doc.sections['s1']!.modified, after,
+      expect(doc.sections['s1']!.updated, after,
           reason: 'the redo restores the stamp the edit produced, not a new '
               'one — otherwise undo/redo would drift the document forward');
     });
@@ -253,7 +253,7 @@ void main() {
       final stack = WebworkUndoStack(doc);
 
       doc.createSection(
-          id: 's1', type: WebworkSectionType.text, parentId: 'root', index: 0);
+          id: 's1', type: WebworkBodyKind.richtext, parentId: 'root', index: 0);
       expect(doc.sections.containsKey('s1'), isTrue);
       expect(doc.root.children, hasLength(1));
 

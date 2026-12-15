@@ -122,7 +122,7 @@ Future<WebworkAppState> openCalendar(
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
         WebworkChild(ref: WebworkRef(sectionId: _idText)),
@@ -131,12 +131,12 @@ Future<WebworkAppState> openCalendar(
     WebworkSection(
       id: _idCalendar,
       headline: 'Team calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
     ),
     WebworkSection(
       id: _idText,
       headline: 'Notes',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
     ),
   ]);
   state.workspace

@@ -1,5 +1,5 @@
-import 'package:tom_basics/utilities.dart';
 import 'package:meta/meta.dart';
+import 'package:tom_basics/utilities.dart';
 import 'package:yaml/yaml.dart' as yaml;
 
 import '../model/errors.dart';
@@ -8,193 +8,214 @@ import '../model/ref.dart';
 import '../model/script.dart';
 import '../model/section.dart';
 import '../model/dataset.dart';
+import 'package:tom_todo_model/tom_todo_model.dart';
 
-/// Section ↔ YAML fragment codec.
+import 'item_record.dart';
+
+/// Section ↔ YAML fragment codec (format spec §3, format 2.0).
 ///
-/// The same YAML fragment is used verbatim as the bundle section-file content
-/// and as the KDBX entry's `webwork.content` value — the section ↔ part
-/// mapping is symmetric across both modes.
+/// A section's fragment is its item record (§3.1): the item's fields in their
+/// groups, its `body_type` and body, how it is shown, and its `children` —
+/// reference slots and the light items at home in it, inline (§3.7). The same
+/// fragment is the bundle section file and the KDBX entry's `webwork.content`
+/// (§2.4).
 class WebworkSectionCodec {
   const WebworkSectionCodec();
 
-  /// Canonical map form of a section (what the YAML fragment contains).
+  /// Canonical map form of a section (what the YAML fragment contains), keys
+  /// in §3.1 order (§3.4 rule 1): history diffing and merge equality compare
+  /// fragments byte-wise, so a reordering is a spurious change.
   ///
-  /// Built from [fields], the declared §3.1 order table (seam S1): one row per
-  /// common field, in the order §3.4 rule 1 makes normative — history
-  /// diffing and merge equality compare fragments byte-wise, so a reordering is
-  /// a spurious change. A row that yields null is omitted. Children entries
-  /// come from [_childFields] the same way.
+  /// A **password section** is reduced to what §3.9 lets it carry — `id`,
+  /// `headline`, `categories`, the stamps and its `body_type` — and never its
+  /// body: its secrets live in native KDBX fields (§7.6), and "never
+  /// serialized to a fragment" has to hold on every path that can write one,
+  /// a mode-b entry, a history snapshot and a merge comparison alike.
   ///
-  /// Four fields are **withheld from a password section** — `content`,
-  /// `presentation`, `template` and `source` (§7.6, §3.1 fields 9–11). The withholding
-  /// is done here, at the one place a fragment is produced, rather than by
-  /// each caller: a password section's secrets live in native KDBX fields and
-  /// "never serialized to a fragment" has to hold on every path that can
-  /// write one, including a mode-b entry, a history snapshot and a merge
-  /// comparison. Withheld rather than rejected, so a section that acquired a
-  /// marker before its type changed still saves.
-  ///
-  /// An opaque section (D6 §1) is the mapping its stored fragment decodes to:
-  /// this build cannot rebuild what it did not understand, so what it compares
-  /// and hands on is what it read.
+  /// A foreign section (D6 §1) is the mapping its stored fragment decodes to:
+  /// this build cannot rebuild what it did not understand, so what it
+  /// compares and hands on is what it read.
   Map<String, Object?> toMap(WebworkSection section) {
     if (section.isOpaque) return decodeMap(section.opaqueFragment ?? '');
-    final map = <String, Object?>{};
-    for (final field in fields) {
-      final value = field.emit(this, section);
-      if (value != null) map[field.key] = value;
-    }
-    return map;
-  }
-
-  /// The §3.1 common fields, in emission order — the declared field-order
-  /// table seam S1 requires in place of a hand-written map. The later fields
-  /// (`presentation`, `template`, `source`) hold their positions; a section
-  /// that does not carry them emits nothing for them.
-  static final List<WebworkFragmentField<WebworkSection>> fields = [
-    WebworkFragmentField('id', (_, s) => s.id),
-    WebworkFragmentField('type', (_, s) => s.type.name),
-    WebworkFragmentField('headline', (_, s) => s.headline),
-    WebworkFragmentField(
-        'categories', (_, s) => s.categories.isEmpty ? null : s.categories),
-    WebworkFragmentField('created', (_, s) => s.created.toIso8601String()),
-    WebworkFragmentField('modified', (_, s) => s.modified.toIso8601String()),
-    WebworkFragmentField(
-      'content',
-      (codec, s) => webworkWithholdsPasswordContent(s) || s.content.isEmpty
-          ? null
-          : codec._canonicalContent(s),
-    ),
-    WebworkFragmentField(
-      'children',
-      (_, s) => s.children.isEmpty
-          ? null
-          : [for (final child in s.children) _childMap(child)],
-    ),
-    WebworkFragmentField(
-      'presentation',
-      (_, s) => webworkWithholdsPasswordContent(s) ||
-              s.presentation == null ||
-              s.presentation!.isEmpty
-          ? null
-          : s.presentation!.toMap(),
-    ),
-    WebworkFragmentField(
-      'template',
-      (_, s) => !webworkWithholdsPasswordContent(s) && s.template ? true : null,
-    ),
-    // §3.1 field 11 (arc S18): the external anchor, verbatim.
-    WebworkFragmentField(
-      'source',
-      (_, s) => webworkWithholdsPasswordContent(s) ? null : s.source,
-    ),
-  ];
-
-  /// The keys of [fields], in order.
-  @visibleForTesting
-  static List<String> get fieldOrder => [for (final f in fields) f.key];
-
-  /// A children entry's fields (§3.2): `$ref`, `embedded` (omitted when
-  /// false), `alias` (omitted when absent).
-  static final List<WebworkFragmentField<WebworkChild>> _childFields = [
-    WebworkFragmentField(r'$ref', (_, c) => c.ref.encode()),
-    WebworkFragmentField('embedded', (_, c) => c.embedded ? true : null),
-    WebworkFragmentField('alias', (_, c) => c.alias),
-  ];
-
-  /// The keys of [_childFields], in order.
-  @visibleForTesting
-  static List<String> get childFieldOrder => [for (final f in _childFields) f.key];
-
-  static Map<String, Object?> _childMap(WebworkChild child) {
-    final map = <String, Object?>{};
-    for (final field in _childFields) {
-      final value = field.emit(const WebworkSectionCodec(), child);
-      if (value != null) map[field.key] = value;
-    }
-    return map;
-  }
-
-  /// [section]'s `content`, in the order §3.4 rule 1 requires of it.
-  ///
-  /// Rule 1 fixes the key order inside `content` to "the key order defined by
-  /// the per-type schema (§7)", and §7 says the same from its side: "keys
-  /// appear in the listed order". History diffing, change detection and merge
-  /// equality compare fragments byte-wise, so a body whose order followed
-  /// insertion order was deterministic only while one writer built it — an
-  /// editor and an import, or an agent tool and the UI, assembling the same
-  /// body in different orders produced two files for one document, read as an
-  /// edit on every save.
-  ///
-  /// Each body-bearing type therefore has its §7 list here: known keys in the
-  /// listed order, then anything the list does not name **sorted by code
-  /// point** (§3.4's woneprp9 rule — a reader that does not know a key must
-  /// still preserve it, and insertion order would make the bytes depend on the
-  /// order a writer happened to learn it). The same rule orders the item
-  /// mappings §7 lists beneath a body (a todo item, a kanban column, an
-  /// appointment, a column or row definition) and sorts the open mappings
-  /// (`cells`, keyed by address; a column's `match`, whose vocabulary D8 owns).
-  /// `text.blocks` is the dialect's own list and is left opaque, as §7.1 says.
-  ///
-  /// Total by construction: a value that is not the shape its schema describes
-  /// is passed through untouched, so a wave-1 build re-saves a section it does
-  /// not fully understand rather than corrupting one it could have preserved.
-  /// `container` has no body and `password` never serializes one (§7.6).
-  Map<String, Object?> _canonicalContent(WebworkSection section) =>
-      switch (section.type) {
-        WebworkSectionType.dataset => _canonicalDatasetBody(section.content),
-        WebworkSectionType.text =>
-          tomOrderedMapping(section.content, const ['format', 'blocks']),
-        WebworkSectionType.spreadsheet =>
-          _canonicalSpreadsheetBody(section.content),
-        WebworkSectionType.todo => tomOrderedMapping(
-            section.content,
-            const ['items'],
-            nested: {'items': (v) => _orderedItems(v, _todoItemKeys)},
-          ),
-        WebworkSectionType.kanban => tomOrderedMapping(
-            section.content,
-            const ['sort', 'columns'],
-            nested: {'columns': _canonicalKanbanColumns},
-          ),
-        WebworkSectionType.calendar => tomOrderedMapping(
-            section.content,
-            const ['appointments'],
-            nested: {
-              'appointments': (v) => _orderedItems(v, _appointmentKeys),
-            },
-          ),
-        // D33 §2.4 normalization is a writer's duty, and every writer in this
-        // codebase does it; running it here as well makes "no `\r` survives
-        // into a fragment" hold for a caller that built a body by hand.
-        WebworkSectionType.script => tomOrderedMapping(
-            webworkNormalizeScriptContent(section.content),
-            const ['language', 'source']),
-        WebworkSectionType.container ||
-        WebworkSectionType.password =>
-          section.content,
-        // Never reached: [encode] and [toMap] answer for an opaque section
-        // from its stored fragment before a body is canonicalized.
-        WebworkSectionType.unknown => section.content,
+    if (webworkWithholdsPasswordContent(section)) {
+      return {
+        'id': section.id,
+        'headline': section.headline,
+        if (section.categories.isNotEmpty) 'categories': section.categories,
+        'created': webworkRecordTimestamp(section.created),
+        'updated': webworkRecordTimestamp(section.updated),
+        'body_type': section.bodyType,
       };
+    }
+    final presentation = section.presentationView;
+    final body = _canonicalBody(section);
+    return webworkItemRecord(
+      section,
+      body: {
+        'body_type': ?section.bodyType,
+        'body': ?body,
+        if (presentation != null && !presentation.isEmpty)
+          'presentation': presentation.toMap(),
+        if (section.template) 'template': true,
+      },
+      children: [
+        for (final child in section.children) webworkSectionChildEntry(child),
+      ],
+    );
+  }
+
+  /// The record keys of a section, in §3.1 order (seam S1: the declared
+  /// field-order table a fragment is emitted by).
+  static const List<String> fieldOrder = [...TomItem.recordFields, 'issue'];
+
+  /// The keys of a `children` reference slot, in order (§3.2) — the table
+  /// the conformance suites hold [WebworkChild]'s emission to.
+  @visibleForTesting
+  static const List<String> childFieldOrder = [r'$ref', 'embedded', 'alias'];
+
+  /// The designated block-scalar key of the `script` body (D33 §2.3).
+  static const List<String> scriptSourcePath = ['body', 'source'];
+
+  /// [section]'s body as the fragment writes it, or null when there is none:
+  /// a vendor type's mapping in the order §3.4 rule 1 requires of it (§7), a
+  /// text type's string, nothing for a plain container.
+  ///
+  /// Each body-bearing type has its §7 list here: known keys in the listed
+  /// order, then anything the list does not name **sorted by code point**
+  /// (§3.4's woneprp9 rule — a reader that does not know a key must still
+  /// preserve it, and insertion order would make the bytes depend on the
+  /// order a writer happened to learn it). The same rule orders the item
+  /// mappings §7 lists beneath a body and sorts the open mappings (`cells`, a
+  /// mindmap's `layout`, a column's `match`). `richtext.blocks` is the
+  /// dialect's own list and is left opaque, as §7.1 says.
+  ///
+  /// Total by construction: a value that is not the shape its schema
+  /// describes is passed through untouched, so a build re-saves a section it
+  /// does not fully understand rather than corrupting one it could have
+  /// preserved. An empty mapping is no body (§3.1 field 20).
+  Object? _canonicalBody(WebworkSection section) {
+    if (section.type.isText) {
+      final text = section.content[WebworkTextBody.key];
+      return text is String && text.isNotEmpty ? text : null;
+    }
+    final content = section.content;
+    final Map<String, Object?>? body = switch (section.type) {
+      WebworkBodyKind.dataset => _canonicalDatasetBody(content),
+      WebworkBodyKind.richtext => tomOrderedMapping(content, const [
+        'format',
+        'blocks',
+      ]),
+      WebworkBodyKind.spreadsheet => _canonicalSpreadsheetBody(content),
+      WebworkBodyKind.list => tomOrderedMapping(content, const ['sort']),
+      WebworkBodyKind.kanban => tomOrderedMapping(
+        content,
+        const ['sort', 'columns'],
+        nested: {'columns': _canonicalKanbanColumns},
+      ),
+      WebworkBodyKind.calendar => tomOrderedMapping(
+        content,
+        const ['appointments'],
+        nested: {'appointments': (v) => _orderedItems(v, _appointmentKeys)},
+      ),
+      // D33 §2.4 normalization is a writer's duty, and every writer in this
+      // codebase does it; running it here as well makes "no `\r` survives
+      // into a fragment" hold for a caller that built a body by hand.
+      WebworkBodyKind.script => tomOrderedMapping(
+        webworkNormalizeScriptContent(content),
+        const ['language', 'source'],
+      ),
+      WebworkBodyKind.journal => tomOrderedMapping(
+        content,
+        const ['sort', 'icon', 'members'],
+        nested: {'members': (v) => _orderedItems(v, _membershipKeys)},
+      ),
+      WebworkBodyKind.mindmap => tomOrderedMapping(
+        content,
+        const ['central', 'layout', 'members'],
+        nested: {
+          'layout': (v) => _sortedMapping(
+            v,
+            nested: (node) => node is Map<Object?, Object?>
+                ? tomOrderedMapping(node, const ['x', 'y', 'collapsed'])
+                : node,
+          ),
+          'members': (v) => _orderedItems(v, _membershipKeys),
+        },
+      ),
+      WebworkBodyKind.smartlist => tomOrderedMapping(
+        content,
+        const ['match', 'filters', 'sort'],
+        nested: {
+          'match': (v) => _sortedMapping(v),
+          'filters': (v) => v is Map<Object?, Object?>
+              ? tomOrderedMapping(v, _smartlistFilterKeys)
+              : v,
+        },
+      ),
+      WebworkBodyKind.contacts => tomOrderedMapping(
+        content,
+        const ['contacts'],
+        nested: {'contacts': (v) => _orderedItems(v, _contactKeys)},
+      ),
+      WebworkBodyKind.container => null,
+      // A password body is never written (§7.6); a foreign one is held in
+      // its fragment, which [toMap] answers from before a body is read.
+      WebworkBodyKind.password || WebworkBodyKind.foreign => null,
+      WebworkBodyKind.md => null,
+    };
+    return body == null || body.isEmpty ? null : body;
+  }
 
   /// Serializes a section to its canonical YAML fragment.
   ///
-  /// A `script` section's `content.source` is the one designated block-scalar
-  /// key of §3.4 rule 4 and is written as a literal block scalar (D33 §2.3,
-  /// [tomEmitLiteralBlock]); every other string follows rule 4.
+  /// The designated block-scalar keys of §3.4 rule 4 are written as literal
+  /// block scalars ([emit]); every other string follows rule 4.
   ///
-  /// An opaque section (D6 §1) encodes to the fragment it was read from, byte
-  /// for byte — the format-compatibility half of extensibility: a section of a
-  /// type this build does not know survives a load and a save unchanged.
-  String encode(WebworkSection section) => section.isOpaque
-      ? section.opaqueFragment ?? ''
-      : tomEmitYamlDocument(
-        toMap(section),
-        blockScalarPath: section.type == WebworkSectionType.script
-            ? scriptSourcePath
-            : null,
-      );
+  /// A foreign section (D6 §1) encodes to the fragment it was read from, byte
+  /// for byte — the format-compatibility half of extensibility: a section of
+  /// a type this build does not know survives a load and a save unchanged.
+  String encode(WebworkSection section) =>
+      section.isOpaque ? section.opaqueFragment ?? '' : emit(toMap(section));
+
+  /// [record] — a fragment's mapping, [toMap]'s form — as YAML, with the
+  /// designated block-scalar keys of §3.4 rule 4 written as literal blocks:
+  /// `description` and `notes` of the record and of every light item inline
+  /// in it, when they hold a line break; a text body, when it holds one; and
+  /// the `script` body's `source` whenever it is not empty.
+  String emit(Map<String, Object?> record) {
+    final script = record['body_type'] == WebworkBodyTypes.script;
+    return tomEmitYamlDocument(
+      record,
+      blockScalar: (path, value) => _isBlockScalar(path, value, script: script),
+    );
+  }
+
+  static bool _isBlockScalar(
+    List<Object> path,
+    String value, {
+    required bool script,
+  }) {
+    if (script && _isScriptSource(path)) return true;
+    final key = path.last;
+    final recordPath = path.sublist(0, path.length - 1);
+    if (!_isRecordPath(recordPath)) return false;
+    if (key == 'description' || key == 'notes') return value.contains('\n');
+    if (recordPath.isEmpty && key == 'body') return value.contains('\n');
+    return false;
+  }
+
+  static bool _isScriptSource(List<Object> path) =>
+      path.length == 2 && path[0] == 'body' && path[1] == 'source';
+
+  /// Whether [path] leads to an item record: the top, or a light item inline
+  /// in a record's `children`, at any depth.
+  static bool _isRecordPath(List<Object> path) {
+    if (path.length.isOdd) return false;
+    for (var i = 0; i < path.length; i += 2) {
+      if (path[i] != 'children' || path[i + 1] is! int) return false;
+    }
+    return true;
+  }
 
   /// [encode], verified against the §3.4 round-trip requirement: the fragment
   /// is decoded and re-encoded, and a fragment whose bytes do not survive is
@@ -205,7 +226,7 @@ class WebworkSectionCodec {
   /// KDBX `webwork.content`), not on every comparison: a part left untouched
   /// because its stored bytes already equal the fragment passed when it was
   /// written. Values the emitter has no round-trippable spelling for — a NaN, a
-  /// non-string key, a `DateTime` inside `content` — are what this catches.
+  /// non-string key, a `DateTime` inside a body — are what this catches.
   String encodeChecked(WebworkSection section, {String? location}) {
     final fragment = encode(section);
     String? reread;
@@ -225,24 +246,20 @@ class WebworkSectionCodec {
     return fragment;
   }
 
-  /// The designated block-scalar key of format 1.0 (§3.4 rule 4, D33 §2.3).
-  static const List<String> scriptSourcePath = ['content', 'source'];
-
   /// Parses a YAML fragment back into a section.
   ///
   /// Lenient, as D33 §2.3 rule 5 requires: any representation that decodes to
   /// the string is accepted — a quoted, folded or differently indented
-  /// `source` loads, and is rewritten canonically by the next [encode]. A
-  /// fragment the parser rejects because a tab sits in a block scalar's
-  /// indentation throws [WebworkBlockScalarTabException] naming the line
-  /// (§2.5), so the store can report the cause against the part; any other
-  /// parse failure is a [WebworkFormatException] (D2 §8.3).
+  /// block-scalar value loads, and is rewritten canonically by the next
+  /// [encode]. A fragment the parser rejects because a tab sits in a block
+  /// scalar's indentation throws [WebworkBlockScalarTabException] naming the
+  /// line (§2.5), so the store can report the cause against the part; any
+  /// other parse failure is a [WebworkFormatException] (D2 §8.3).
   WebworkSection decode(String yamlText) =>
       fromMap(decodeMap(yamlText), fragment: yamlText);
 
   /// The YAML fragment [yamlText] as a plain mapping, before it becomes a
-  /// section — the form a §10 migration rewrites. Same error contract as
-  /// [decode].
+  /// section. Same error contract as [decode].
   Map<String, Object?> decodeMap(String yamlText) {
     final Object? parsed;
     try {
@@ -252,8 +269,10 @@ class WebworkSectionCodec {
       if (line != null) {
         throw WebworkBlockScalarTabException(line, parserMessage: e.message);
       }
-      throw WebworkFormatException('fragment is not well-formed YAML: '
-          '${e.message}');
+      throw WebworkFormatException(
+        'fragment is not well-formed YAML: '
+        '${e.message}',
+      );
     }
     final plain = tomYamlToPlain(parsed);
     if (plain is! Map<String, Object?>) {
@@ -264,33 +283,38 @@ class WebworkSectionCodec {
 
   /// Builds a section from its decoded fragment.
   ///
-  /// The `id` and every `$ref` UUID come back in canonical lower case (§2.3).
-  /// A fragment that lacks a required field (`id`, `type`, `created`,
-  /// `modified`), names an unknown type, holds a field of the wrong shape, or
-  /// carries a `$ref` that breaks the §4.1 grammar is rejected with a
-  /// [WebworkFormatException] naming the section (D2 §8.3). The container is
-  /// not known here; the store that read the fragment adds it
-  /// ([WebworkFormatException.at]).
+  /// UUID-shaped ids come back in canonical lower case (§2.3), the id and
+  /// every `$ref` alike. A fragment that lacks a required field (`id`,
+  /// `created`, `updated`), holds a key §3.1 does not define or a field of
+  /// the wrong shape, carries a `$ref` that breaks the §4.1 grammar, or gives
+  /// a light item a body is rejected with a [WebworkFormatException] naming
+  /// the section (D2 §8.3). The container is not known here; the store that
+  /// read the fragment adds it ([WebworkFormatException.at]).
   ///
-  /// A `type` this build does not know is **not** rejected: the section loads
-  /// opaque (D6 §1, D1 §2.2) — [WebworkSectionType.unknown], holding the type
-  /// name and [fragment], the text it was decoded from, which [encode] writes
-  /// back verbatim. A caller with no text (a migrated mapping) passes none,
-  /// and the fragment is the mapping re-emitted. An opaque section is read
-  /// leniently — only `id` is required — because its other fields are a later
-  /// format's, and a reader that cannot judge them must not refuse them.
+  /// A `body_type` this build has no kind for is **not** rejected: the
+  /// section loads opaque (D6 §1, D1 §2.2) — [WebworkBodyKind.foreign],
+  /// holding the type and [fragment], the text it was decoded from, which
+  /// [encode] writes back verbatim. A caller with no text passes none, and the
+  /// fragment is the mapping re-emitted. A foreign section is read leniently —
+  /// only `id` is required — because its other fields are a later format's or
+  /// another program's, and a reader that cannot judge them must not refuse
+  /// them.
   WebworkSection fromMap(Map<String, Object?> map, {String? fragment}) {
     final rawId = map['id'];
     if (rawId is! String || rawId.isEmpty) {
       throw const WebworkFormatException('fragment has no string "id" field');
     }
     final id = webworkCanonicalSectionId(rawId);
-    final typeName = map['type'];
-    if (typeName is String &&
-        typeName.isNotEmpty &&
-        WebworkSectionType.tryParse(typeName) == null) {
-      return _opaqueFromMap(
-          map, id, typeName, fragment ?? tomEmitYamlDocument(map));
+    final bodyType = map['body_type'];
+    if (bodyType != null && bodyType is! String) {
+      throw WebworkFormatException(
+        '"body_type" must be a MIME type string',
+        sectionId: id,
+      );
+    }
+    if (bodyType is String &&
+        WebworkBodyKind.ofBodyType(bodyType) == WebworkBodyKind.foreign) {
+      return _opaqueFromMap(map, id, bodyType, fragment ?? emit(map));
     }
     try {
       return _fromMap(map, id);
@@ -299,20 +323,23 @@ class WebworkSectionCodec {
     } on FormatException catch (e) {
       throw WebworkFormatException(e.message, sectionId: id);
     } on TypeError catch (e) {
-      throw WebworkFormatException('a field has the wrong shape ($e)',
-          sectionId: id);
+      throw WebworkFormatException(
+        'a field has the wrong shape ($e)',
+        sectionId: id,
+      );
     }
   }
 
-  /// The opaque section (D6 §1) [map] describes. The common fields are read
-  /// where they have the §3.1 shape, for the tree and the placeholder to show,
-  /// and default where they do not; `children` are not read, because the
-  /// section's structure is as opaque as its body — nothing this build holds
-  /// can rewrite a slot it would then have to write back.
+  /// The foreign section (D6 §1) [map] describes. The headline, categories
+  /// and stamps are read where they have the §3.1 shape, for the tree and the
+  /// placeholder to show, and default where they do not; `children` are not
+  /// read, because the section's structure is as opaque as its body —
+  /// nothing this build holds can rewrite a slot it would then have to write
+  /// back.
   WebworkSection _opaqueFromMap(
     Map<String, Object?> map,
     String id,
-    String typeName,
+    String bodyType,
     String fragment,
   ) {
     DateTime stamp(String key) {
@@ -325,7 +352,7 @@ class WebworkSectionCodec {
     final headline = map['headline'];
     return WebworkSection(
       id: id,
-      type: WebworkSectionType.unknown,
+      type: WebworkBodyKind.foreign,
       headline: headline is String ? headline : '',
       categories: [
         if (categories is List)
@@ -333,49 +360,84 @@ class WebworkSectionCodec {
             if (category is String) category,
       ],
       created: stamp('created'),
-      modified: stamp('modified'),
-      content: WebworkOpaqueBody.of(typeName, fragment),
+      updated: stamp('updated'),
+      content: WebworkOpaqueBody.of(bodyType, fragment),
     );
   }
 
   WebworkSection _fromMap(Map<String, Object?> map, String id) {
-    final childrenRaw = (map['children'] as List?) ?? const [];
-    final typeName = map['type'];
-    if (typeName is! String) {
-      throw const WebworkFormatException('fragment has no string "type" field');
+    final bodyType = map['body_type'] as String?;
+    final children = map['children'];
+    final type = WebworkBodyKind.ofBodyType(bodyType);
+    if (type == WebworkBodyKind.container && map.containsKey('body')) {
+      throw const WebworkFormatException('a "body" needs a "body_type"');
     }
-    final type = WebworkSectionType.parse(typeName);
-    // D22 §2.3 / D27 §2.2 / §3.1 field 11: a reader ignores `presentation`,
-    // `template` and `source` on a password section, as a writer drops them —
-    // a password is never a slide, never stamped and never an ingest.
-    final readsMarkers = !webworkTypeWithholdsContent(type);
+    if (children != null && children is! List) {
+      throw const WebworkFormatException('"children" must be a list');
+    }
+    if (type == WebworkBodyKind.journal && children != null) {
+      throw const WebworkFormatException(
+        'a journal holds no "children": its entries are memberships (§7.9)',
+      );
+    }
+    // §3.9: a reader ignores on a password section what a writer drops.
+    final password = webworkTypeWithholdsContent(type);
+    final record = webworkItemFromRecord({
+      for (final e in map.entries)
+        if (!webworkSectionRecordKeys.contains(e.key) &&
+            (!password || _passwordRecordKeys.contains(e.key)))
+          e.key: e.value,
+    });
     return WebworkSection(
       id: id,
       type: type,
-      headline: (map['headline'] as String?) ?? '',
-      categories: ((map['categories'] as List?) ?? const []).cast<String>().toList(),
+      headline: record.headline,
+      categories: record.categories,
       created: DateTime.parse(_requiredString(map, 'created')),
-      modified: DateTime.parse(_requiredString(map, 'modified')),
-      content: (map['content'] as Map<String, Object?>?) ?? {},
-      children: [
-        for (final raw in childrenRaw.cast<Map<String, Object?>>())
-          WebworkChild(
-            ref: _parseRef(_requiredString(raw, r'$ref'), id),
-            embedded: (raw['embedded'] as bool?) ?? false,
-            alias: raw['alias'] as String?,
-          ),
-      ],
-      presentation: !readsMarkers || map['presentation'] == null
+      updated: DateTime.parse(_requiredString(map, 'updated')),
+      content: password ? const {} : _contentFromBody(type, map['body']),
+      children: password || children == null
+          ? const []
+          : [
+              for (final entry in children as List)
+                webworkSectionChildFromEntry(
+                  entry,
+                  id,
+                  parseRef: (ref) => _parseRef(ref, id),
+                ),
+            ],
+      presentation: password || map['presentation'] == null
           ? null
           : WebworkPresentation.fromMap(
               (map['presentation'] as Map).cast<String, Object?>(),
             ),
-      template: readsMarkers && ((map['template'] as bool?) ?? false),
-      source: readsMarkers ? _source(map['source']) : null,
+      template: !password && ((map['template'] as bool?) ?? false),
+      source: password ? null : _source(map['source']),
+      record: password ? null : record,
     );
   }
 
-  /// §3.1 field 11, checked against its one rule and nothing else: a scheme,
+  /// The section's in-memory body ([WebworkSection.content]) for [raw], the
+  /// fragment's `body`: a vendor type's mapping, a text type's string under
+  /// [WebworkTextBody.key].
+  static Map<String, Object?> _contentFromBody(
+    WebworkBodyKind type,
+    Object? raw,
+  ) {
+    if (raw == null) return const {};
+    if (type.isText) {
+      if (raw is! String) {
+        throw const WebworkFormatException('a text "body" must be a string');
+      }
+      return WebworkTextBody.of(raw);
+    }
+    if (raw is! Map) {
+      throw const WebworkFormatException('"body" must be a mapping');
+    }
+    return raw.cast<String, Object?>();
+  }
+
+  /// §3.1 field 13, checked against its one rule and nothing else: a scheme,
   /// a colon, at least one character. The scheme is not interpreted — the
   /// namespace is open (arc S18).
   static String? _source(Object? raw) {
@@ -389,6 +451,15 @@ class WebworkSectionCodec {
     return raw;
   }
 }
+
+/// The keys a password section's record carries (§3.9).
+const Set<String> _passwordRecordKeys = {
+  'id',
+  'headline',
+  'categories',
+  'created',
+  'updated',
+};
 
 /// The string under [key], or the §8.3 rejection naming the field.
 String _requiredString(Map<String, Object?> map, String key) {
@@ -406,15 +477,6 @@ WebworkRef _parseRef(String ref, String sectionId) {
   }
 }
 
-/// One row of a declared fragment field-order table (§3.4 rule 1, seam S1):
-/// the key, and how its value is taken from a [T]. A null value omits the key.
-final class WebworkFragmentField<T> {
-  final String key;
-  final Object? Function(WebworkSectionCodec codec, T value) emit;
-
-  const WebworkFragmentField(this.key, this.emit);
-}
-
 /// The 1-based line of the first tab that sits in a block scalar's
 /// **indentation** in [text], or null when there is none (D33 §2.5).
 ///
@@ -424,7 +486,8 @@ final class WebworkFragmentField<T> {
 /// else the first non-empty line's — as YAML infers it.
 int? webworkBlockScalarTabLine(String text) {
   final header = RegExp(
-      r'^( *)(?:- +)*[^#\s].*?:[ \t]+[|>]([1-9]?)[+-]?([1-9]?)[ \t]*(?:#.*)?$');
+    r'^( *)(?:- +)*[^#\s].*?:[ \t]+[|>]([1-9]?)[+-]?([1-9]?)[ \t]*(?:#.*)?$',
+  );
   final lines = text.split('\n');
   int? parent; // the header line's indentation, while inside a block
   int? content; // the block's content indentation, once known
@@ -455,25 +518,50 @@ int? webworkBlockScalarTabLine(String text) {
     final match = header.firstMatch(line);
     if (match != null) {
       parent = match.group(1)!.length;
-      final digit =
-          match.group(2)!.isNotEmpty ? match.group(2)! : match.group(3)!;
+      final digit = match.group(2)!.isNotEmpty
+          ? match.group(2)!
+          : match.group(3)!;
       content = digit.isEmpty ? null : parent + int.parse(digit);
     }
   }
   return null;
 }
 
-/// §7.3's shared todo field set, "emitted in exactly this order".
-const _todoItemKeys = [
-  'id',
-  'title',
-  'description',
-  'status',
-  'priority',
-  'due',
-  'estimate',
+/// A membership's keys (§3.8), as a journal's or a mindmap's `members`
+/// list them.
+const _membershipKeys = [r'$ref', 'order'];
+
+/// §7.11's filter keys, in order.
+const _smartlistFilterKeys = [
+  'types',
+  'lists',
+  'stores',
+  'categories',
   'tags',
-  'dependencies',
+  'priorities',
+  'flagged',
+];
+
+/// §7.12's contact record keys, in D41 §3.1's order.
+const _contactKeys = [
+  'uid',
+  'kind',
+  'fn',
+  'n',
+  'nickname',
+  'photo',
+  'bday',
+  'adr',
+  'tel',
+  'email',
+  'org',
+  'title',
+  'role',
+  'url',
+  'note',
+  'categories',
+  'rev',
+  'extra',
 ];
 
 /// §7.5's appointment keys, in the order the three examples list them.
@@ -499,7 +587,10 @@ Object? _orderedItems(Object? items, List<String> keys) {
   if (items is! List) return items;
   return [
     for (final item in items)
-      if (item is Map<Object?, Object?>) tomOrderedMapping(item, keys) else item,
+      if (item is Map<Object?, Object?>)
+        tomOrderedMapping(item, keys)
+      else
+        item,
   ];
 }
 
@@ -512,7 +603,10 @@ Object? _sortedMapping(Object? value, {Object? Function(Object?)? nested}) {
     const [],
     nested: nested == null
         ? const {}
-        : {for (final key in value.keys) if (key is String) key: nested},
+        : {
+            for (final key in value.keys)
+              if (key is String) key: nested,
+          },
   );
 }
 
@@ -542,11 +636,11 @@ Map<String, Object?> _canonicalSpreadsheetBody(Map<String, Object?> content) =>
         'columns': (v) => _orderedItems(v, const ['key', 'width']),
         'rows': (v) => _orderedItems(v, const ['key', 'height']),
         'cells': (v) => _sortedMapping(
-              v,
-              nested: (cell) => cell is Map<Object?, Object?>
-                  ? tomOrderedMapping(cell, const ['value', 'formula', r'$ref'])
-                  : cell,
-            ),
+          v,
+          nested: (cell) => cell is Map<Object?, Object?>
+              ? tomOrderedMapping(cell, const ['value', 'formula', r'$ref'])
+              : cell,
+        ),
       },
     );
 
@@ -635,11 +729,11 @@ Map<String, Object?> _canonicalDatasetBody(Map<String, Object?> content) {
   }
 
   Object? valueOf(String key) => switch (key) {
-        'schema' => canonicalSchema(content[key]),
-        'records' => canonicalRecords(content[key]),
-        'views' => canonicalViews(content[key]),
-        _ => content[key],
-      };
+    'schema' => canonicalSchema(content[key]),
+    'records' => canonicalRecords(content[key]),
+    'views' => canonicalViews(content[key]),
+    _ => content[key],
+  };
 
   return {
     for (final key in declaredOrder)
@@ -678,7 +772,9 @@ bool webworkDeepEquals(Object? a, Object? b) {
   if (a is Map && b is Map) {
     if (a.length != b.length) return false;
     for (final key in a.keys) {
-      if (!b.containsKey(key) || !webworkDeepEquals(a[key], b[key])) return false;
+      if (!b.containsKey(key) || !webworkDeepEquals(a[key], b[key])) {
+        return false;
+      }
     }
     return true;
   }

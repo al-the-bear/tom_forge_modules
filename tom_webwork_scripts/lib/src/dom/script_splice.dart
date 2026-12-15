@@ -102,7 +102,7 @@ WebworkSplicedScript webworkSpliceScript(
           target = null;
         }
       }
-      if (target == null || target.type != WebworkSectionType.script) {
+      if (target == null || target.type != WebworkBodyKind.script) {
         // A comment, a documentation embed, or a marker that resolves to
         // nothing: it compiles as the comment it is.
         lines.add(line.isEmpty ? '' : '$indent$line');

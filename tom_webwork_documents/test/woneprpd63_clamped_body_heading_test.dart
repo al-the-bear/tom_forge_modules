@@ -31,7 +31,7 @@ void main() {
     final section = WebworkSection(
       id: idText,
       headline: 'Text',
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       content: {
         'blocks': [heading(2, 'Lands on six'), heading(3, 'Deeper than six')],
       },
@@ -40,7 +40,7 @@ void main() {
       section,
     ]);
     final registry = WebworkContentViewRegistry()
-      ..register(WebworkSectionType.text,
+      ..register(WebworkBodyKind.richtext,
           (context, data) => WebworkTextSectionBody(data: data));
 
     await tester.pumpWidget(MaterialApp(

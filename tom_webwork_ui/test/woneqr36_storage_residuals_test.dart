@@ -38,7 +38,7 @@ WebworkSection text(String id, String headline,
     WebworkSection(
       id: id,
       headline: headline,
-      type: WebworkSectionType.text,
+      type: WebworkBodyKind.richtext,
       children: children,
       content: {'format': webworkDocFormat, 'blocks': const []},
     );
@@ -62,7 +62,7 @@ WebworkDocument mainDocument({List<WebworkChild>? chapterChildren}) =>
       WebworkSection(
         id: idMain,
         headline: 'Main',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef.section(idChapter))],
       ),
       text(idChapter, 'Chapter',
@@ -73,7 +73,7 @@ WebworkDocument guideDocument() => document(idGuide, [
       WebworkSection(
         id: idGuide,
         headline: 'Guide',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef.section(idGuidePart))],
       ),
       text(idGuidePart, 'Guide part', children: [embed('far.webwork', idFar)]),
@@ -107,7 +107,7 @@ class MapStore extends WebworkDocumentStore {
 
 WebworkContentViewRegistry registry() => WebworkContentViewRegistry()
   ..register(
-    WebworkSectionType.text,
+    WebworkBodyKind.richtext,
     (context, data) => const SizedBox.shrink(),
   );
 
@@ -211,7 +211,7 @@ WebworkOpenDocument tracked(String locator) => WebworkOpenDocument(
       locator: locator,
       document: document(idMain, [
         WebworkSection(
-            id: idMain, headline: 'Root', type: WebworkSectionType.container),
+            id: idMain, headline: 'Root', type: WebworkBodyKind.container),
       ]),
       head: 'h0',
     );

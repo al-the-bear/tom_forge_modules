@@ -37,7 +37,7 @@ WebworkDocument _document({List<TomItem> stored = const []}) {
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
       children: const [
         WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
         WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
@@ -48,13 +48,13 @@ WebworkDocument _document({List<TomItem> stored = const []}) {
     WebworkSection(
       id: _idCalendar,
       headline: 'Calendar',
-      type: WebworkSectionType.calendar,
+      type: WebworkBodyKind.calendar,
     ),
   );
   final todos = WebworkSection(
     id: _idTodos,
     headline: 'Tasks',
-    type: WebworkSectionType.todo,
+    type: WebworkBodyKind.list,
   );
   document.attachSection(todos);
   const WebworkTodoCodec().storeListInSection(
@@ -139,7 +139,7 @@ void main() {
     final section = WebworkSection(
       id: _idTodos,
       headline: 'Tasks',
-      type: WebworkSectionType.todo,
+      type: WebworkBodyKind.list,
     );
     final item = TomItem(id: 't', headline: 'T');
     final plan = BoardDrop.plan(

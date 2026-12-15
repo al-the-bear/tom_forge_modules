@@ -19,7 +19,7 @@ WebworkDocument _document() => WebworkDocument.of(
     WebworkSection(
       id: _idRoot,
       headline: 'Root',
-      type: WebworkSectionType.container,
+      type: WebworkBodyKind.container,
     ),
   ],
 );
@@ -40,7 +40,7 @@ void main() {
         expect(
           () => dom.currentDocument.createSection(
             id: '00000000-0000-4000-8000-0000000000aa',
-            type: WebworkSectionType.password,
+            type: WebworkBodyKind.password,
             headline: 'Bank',
             parentId: _idRoot,
           ),
@@ -69,7 +69,7 @@ void main() {
         context: const WebworkDomContext(locator: 'vault.webwork.kdbx'),
       );
       var n = 0;
-      for (final type in WebworkSectionType.authorable) {
+      for (final type in WebworkBodyKind.authorable) {
         if (webworkTypeWithholdsContent(type)) continue;
         n++;
         final id =

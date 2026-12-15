@@ -124,7 +124,7 @@ Future<WebworkAppState> openTwo(
       WebworkSection(
         id: _idRoot,
         headline: 'Root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [
           WebworkChild(ref: WebworkRef(sectionId: _idHost)),
           WebworkChild(ref: WebworkRef(sectionId: _idScript)),
@@ -133,7 +133,7 @@ Future<WebworkAppState> openTwo(
       WebworkSection(
         id: _idHost,
         headline: 'Budget',
-        type: WebworkSectionType.spreadsheet,
+        type: WebworkBodyKind.spreadsheet,
         content: {
           'columns': [
             {'key': 'A'},
@@ -149,7 +149,7 @@ Future<WebworkAppState> openTwo(
       WebworkSection(
         id: _idScript,
         headline: 'Tidy',
-        type: WebworkSectionType.script,
+        type: WebworkBodyKind.script,
         content: {'language': 'dart', 'source': 'int main() => 0;'},
       ),
     ],
@@ -160,13 +160,13 @@ Future<WebworkAppState> openTwo(
       WebworkSection(
         id: _idRoot,
         headline: 'Other root',
-        type: WebworkSectionType.container,
+        type: WebworkBodyKind.container,
         children: const [WebworkChild(ref: WebworkRef(sectionId: _idReader))],
       ),
       WebworkSection(
         id: _idReader,
         headline: 'Reader',
-        type: WebworkSectionType.spreadsheet,
+        type: WebworkBodyKind.spreadsheet,
         content: {
           'columns': [
             {'key': 'A'},
