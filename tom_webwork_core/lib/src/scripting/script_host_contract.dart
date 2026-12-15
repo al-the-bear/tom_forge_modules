@@ -8,7 +8,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'dart:async';
 
 import '../model/document.dart';
-import '../ops/sheet_structure.dart';
+import '../model/sheet_shift.dart';
 import '../storage/document_store.dart' show WebworkSaveResult;
 import 'script_permissions.dart';
 import 'script_run_record.dart';

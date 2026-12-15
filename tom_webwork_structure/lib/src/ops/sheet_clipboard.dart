@@ -15,17 +15,8 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
-import '../model/document.dart';
-import '../model/locator.dart';
-import '../model/ref.dart';
-import '../model/ref_resolver.dart';
-import '../model/section.dart';
-import '../model/sheet.dart';
-import '../ops/reference.dart';
-import '../search/section_text.dart';
-import '../serialize/plain_text_emitter.dart';
-import '../serialize/serialized_block.dart';
-import 'sheet_references.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'reference.dart';
 
 /// [formula] as it reads after being copied [columns] to the right and [rows]
 /// down (either may be negative): every relative row or column moves, every
@@ -64,8 +55,9 @@ FormulaNode _shift(
   int rows,
   String? Function(String sheet)? rebase,
 ) {
-  String? sheetOf(String? written) =>
-      written == null || rebase == null ? written : (rebase(written) ?? written);
+  String? sheetOf(String? written) => written == null || rebase == null
+      ? written
+      : (rebase(written) ?? written);
   int? column(int at, bool absolute) {
     final moved = absolute ? at : at + columns;
     return moved < 0 ? null : moved;
@@ -100,7 +92,12 @@ FormulaNode _shift(
       // back in order with its `$` marker travelling with its coordinate.
       final (left, leftAbs, right, rightAbs) = c1 <= c2
           ? (c1, reference.startAbsoluteColumn, c2, reference.endAbsoluteColumn)
-          : (c2, reference.endAbsoluteColumn, c1, reference.startAbsoluteColumn);
+          : (
+              c2,
+              reference.endAbsoluteColumn,
+              c1,
+              reference.startAbsoluteColumn,
+            );
       final (top, topAbs, bottom, bottomAbs) = r1 <= r2
           ? (r1, reference.startAbsoluteRow, r2, reference.endAbsoluteRow)
           : (r2, reference.endAbsoluteRow, r1, reference.startAbsoluteRow);
@@ -156,12 +153,16 @@ class WebworkSheetClip {
 /// reads a typed entry (D7 §5.1): a leading `=` is a formula, numeric text a
 /// number, anything else a string, and an empty cell is empty. Formulas are
 /// taken as written and not shifted: text carries no position to shift from.
-WebworkSheetClip webworkSheetClipFromText(String text, {required CellAddress at}) {
+WebworkSheetClip webworkSheetClipFromText(
+  String text, {
+  required CellAddress at,
+}) {
   final lines = text.replaceAll('\r\n', '\n').split('\n');
   while (lines.isNotEmpty && lines.last.isEmpty) {
     lines.removeLast();
   }
-  final table = lines.isNotEmpty &&
+  final table =
+      lines.isNotEmpty &&
       lines.every((line) {
         final t = line.trim();
         return t.length >= 2 && t.startsWith('|') && t.endsWith('|');
@@ -293,9 +294,11 @@ CellRect webworkPasteSheetCells({
   final rows = at.row - clip.source.topLeft.row;
   final writes = <CellAddress, FormulaCell?>{};
   for (var r = clip.source.topLeft.row; r <= clip.source.bottomRight.row; r++) {
-    for (var c = clip.source.topLeft.column;
-        c <= clip.source.bottomRight.column;
-        c++) {
+    for (
+      var c = clip.source.topLeft.column;
+      c <= clip.source.bottomRight.column;
+      c++
+    ) {
       final cell = clip.cells[CellAddress(c, r)];
       writes[CellAddress(c + columns, r + rows)] = cell == null
           ? null
@@ -364,7 +367,8 @@ bool webworkFillSheetCells({
     host,
     writes,
     resolver: resolver,
-    label: label ??
+    label:
+        label ??
         (direction == WebworkSheetFill.down ? 'Fill down' : 'Fill right'),
   );
 }
@@ -379,16 +383,11 @@ bool webworkClearSheetCells(
   WebworkSection host,
   CellRect range, {
   String label = 'Clear cells',
-}) =>
-    _write(
-      host,
-      {
-        for (var r = range.topLeft.row; r <= range.bottomRight.row; r++)
-          for (var c = range.topLeft.column; c <= range.bottomRight.column; c++)
-            CellAddress(c, r): null,
-      },
-      label: label,
-    );
+}) => _write(host, {
+  for (var r = range.topLeft.row; r <= range.bottomRight.row; r++)
+    for (var c = range.topLeft.column; c <= range.bottomRight.column; c++)
+      CellAddress(c, r): null,
+}, label: label);
 
 /// Writes [height] as row [row]'s D7 §1.1 `rows:` override in [host] — what
 /// dragging the row divider sets. Null removes the override, so the row goes
@@ -442,7 +441,9 @@ bool webworkSetSheetColumnWidth(
 
 WebworkDocument _documentOf(WebworkSection host) {
   if (host.type != WebworkSectionType.spreadsheet) {
-    throw StateError('Section ${host.id} is ${host.type.name}, not spreadsheet');
+    throw StateError(
+      'Section ${host.id} is ${host.type.name}, not spreadsheet',
+    );
   }
   final document = host.document;
   if (document == null) throw StateError('Section ${host.id} has no document');
@@ -456,30 +457,29 @@ FormulaCell _moved(
   required int columns,
   required int rows,
   WebworkRef Function(WebworkRef ref)? rebase,
-}) =>
-    switch (cell.kind) {
-      FormulaCellKind.value => cell,
-      FormulaCellKind.embedded =>
-        rebase == null ? cell : FormulaCell.embedded(rebase(cell.ref!)),
-      FormulaCellKind.formula => FormulaCell.formula(
-          webworkShiftFormula(
-            cell.formula!,
-            columns: columns,
-            rows: rows,
-            sheet: rebase == null
-                ? null
-                : (written) {
-                    final WebworkRef ref;
-                    try {
-                      ref = WebworkRef.parse(written);
-                    } on FormatException {
-                      return null;
-                    }
-                    return rebase(ref).encode();
-                  },
-          ),
-        ),
-    };
+}) => switch (cell.kind) {
+  FormulaCellKind.value => cell,
+  FormulaCellKind.embedded =>
+    rebase == null ? cell : FormulaCell.embedded(rebase(cell.ref!)),
+  FormulaCellKind.formula => FormulaCell.formula(
+    webworkShiftFormula(
+      cell.formula!,
+      columns: columns,
+      rows: rows,
+      sheet: rebase == null
+          ? null
+          : (written) {
+              final WebworkRef ref;
+              try {
+                ref = WebworkRef.parse(written);
+              } on FormatException {
+                return null;
+              }
+              return rebase(ref).encode();
+            },
+    ),
+  ),
+};
 
 /// How a reference copied in [clip]'s document is written in [target], or
 /// null when nothing changes: the same document, or a document pair whose
@@ -496,8 +496,9 @@ WebworkRef Function(WebworkRef ref)? _rebaser(
   if (from == null || to == null) return null;
   return (ref) {
     final written = ref.documentLocator;
-    final named =
-        written == null ? from : webworkAbsoluteLocator(base: from, ref: written);
+    final named = written == null
+        ? from
+        : webworkAbsoluteLocator(base: from, ref: written);
     if (named == to) return ref.toInternal();
     return ref.toExternal(webworkRelativeLocator(from: to, to: named));
   };
@@ -522,9 +523,16 @@ bool _write(
     if (ref == null || slotted.contains(ref) || newSlots.contains(ref)) {
       continue;
     }
-    webworkCheckReferenceBackend(holder: document, ref: ref, resolver: resolver);
-    final cycle =
-        webworkReferenceCycle(host: host, ref: ref, resolver: resolver);
+    webworkCheckReferenceBackend(
+      holder: document,
+      ref: ref,
+      resolver: resolver,
+    );
+    final cycle = webworkReferenceCycle(
+      host: host,
+      ref: ref,
+      resolver: resolver,
+    );
     if (cycle != null) {
       final names = [
         for (final section in cycle)

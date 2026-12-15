@@ -23,6 +23,7 @@
 /// | [auditAnnotationBackendChoice] | Only a composition root builds a store or a container codec | D11 §5, §4.2, §2 |
 /// | [auditSingleWalk] | Only the §7 visitor's own directory starts a serialize walk | S10, D5 §7 |
 /// | [auditExportReach] | W2 depends on W1, the basics and `meta` only | W2 |
+/// | [auditStructureReach] | W3 depends on W1, W2, the basics and the body models only | W3 |
 /// | [auditFormulaCatalogDispatch] | No second dispatch on a catalog name | S28, D34 §5 |
 /// | [auditScriptToolSet] | A script's tool set is derived, not listed | D35 §2, D32 §4.3.1 |
 /// | [auditToolRegistryClosure] | The D35 registry is constructed once and only narrowed | D35 §3.1, §7.1 |
@@ -119,6 +120,21 @@ const exportPackage = 'tom_webwork_export';
 /// What W2 may depend on besides W1 and the packages of `tom_ai/basics/`: the
 /// pure-Dart language annotations.
 const exportReachExtras = <String>{'meta'};
+
+/// W3 of the Webwork modules: the structural operations over documents.
+const structurePackage = 'tom_webwork_structure';
+
+/// What W3 may depend on besides W1, W2 and the packages of `tom_ai/basics/`:
+/// the shared models a section body is made of, and `meta`.
+const structureReachExtras = <String>{
+  'meta',
+  // `tom_basics` is a package of tom_ai/basics/ taken from pub.dev, so the
+  // path test does not see it.
+  'tom_basics',
+  'tom_formula',
+  'tom_calendar_model',
+  'tom_todo_model',
+};
 
 /// The one package permitted to depend on an interpreter (arc §5 rule 4).
 const interpreterHostPackage = 'tom_webwork_scripts';
@@ -365,6 +381,26 @@ const entryPointRules = <EntryPointRule>[
       'package:tom_webwork_core/tom_webwork_io.dart',
     },
   ),
+  // W3 changes a document's structure through the mutation API: plain Dart
+  // over the model, linked by every root.
+  EntryPointRule(
+    package: structurePackage,
+    entryPoint: 'lib/tom_webwork_structure.dart',
+    banned: {
+      'tom_kpasslib',
+      'tom_kdbx_store',
+      'tom_github_api',
+      'http',
+      'flutter',
+      'dart:io',
+      ...interpreterPackages,
+    },
+    bannedUris: {
+      'package:tom_webwork_core/tom_webwork_kdbx.dart',
+      'package:tom_webwork_core/tom_webwork_github.dart',
+      'package:tom_webwork_core/tom_webwork_io.dart',
+    },
+  ),
   EntryPointRule(
     package: 'tom_webwork_core',
     entryPoint: 'lib/tom_webwork_io.dart',
@@ -473,8 +509,9 @@ List<SeamViolation> auditInterpreterConfinement(String webworkRoot) {
     if (!lib.existsSync()) continue;
     for (final file in lib.listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
-      if (!directiveUris(file.readAsStringSync())
-          .contains(interpreterSideEntryPoint)) {
+      if (!directiveUris(
+        file.readAsStringSync(),
+      ).contains(interpreterSideEntryPoint)) {
         continue;
       }
       violations.add(
@@ -2096,42 +2133,79 @@ List<SeamViolation> auditSingleWalk(String webworkRoot) {
 /// entry-point rule keeps the imports to that set; this rule keeps the
 /// pubspec's runtime dependencies to it, so a declared edge nobody imports
 /// yet is caught too.
-List<SeamViolation> auditExportReach(String webworkRoot) {
-  final directory = webworkJoin(webworkRoot, exportPackage);
+List<SeamViolation> auditExportReach(String webworkRoot) => _moduleReach(
+  webworkRoot,
+  seam: 'W2-REACH',
+  module: 'W2',
+  package: exportPackage,
+  modules: const {'tom_webwork_core'},
+  extras: exportReachExtras,
+);
+
+/// **W3-REACH** — W3 reaches W1, W2, the basics and the models W1 builds on.
+///
+/// `tom_webwork_structure` holds the operations that change a document's
+/// structure across sections and documents. Like W2 it is plain Dart over the
+/// model: it may build on W1, on W2 (an operation that needs the serialize
+/// walk), on the packages of `tom_ai/basics/`, and on [structureReachExtras] —
+/// the shared models a section body is made of (formulas, appointments,
+/// todos), which W1's default entry point already links. Another Webwork
+/// module above it, Flutter, or the KDBX and GitHub layers would make every
+/// caller of an operation link them; the entry-point rule holds the imports
+/// and this rule the pubspec.
+List<SeamViolation> auditStructureReach(String webworkRoot) => _moduleReach(
+  webworkRoot,
+  seam: 'W3-REACH',
+  module: 'W3',
+  package: structurePackage,
+  modules: const {'tom_webwork_core', exportPackage},
+  extras: structureReachExtras,
+);
+
+/// The reach rule of one module: its pubspec's runtime dependencies are among
+/// [modules] (the lower modules it builds on; the first is W1, which it must
+/// depend on), the packages of `tom_ai/basics/` and [extras].
+List<SeamViolation> _moduleReach(
+  String webworkRoot, {
+  required String seam,
+  required String module,
+  required String package,
+  required Set<String> modules,
+  required Set<String> extras,
+}) {
+  final directory = webworkJoin(webworkRoot, package);
   final pubspec = Pubspec.read(directory);
   if (pubspec == null) {
     return [
       SeamViolation(
-        'W2-REACH',
-        '$exportPackage has no pubspec under $webworkRoot; the rule has '
-            'nothing to check.',
+        seam,
+        '$package has no pubspec under $webworkRoot; the rule has '
+        'nothing to check.',
       ),
     ];
   }
   final basics = p.normalize(p.join(p.dirname(webworkRoot), 'basics'));
   final violations = <SeamViolation>[];
   for (final name in pubspec.runtimeDependencies) {
-    if (name == 'tom_webwork_core' || exportReachExtras.contains(name)) {
-      continue;
-    }
+    if (modules.contains(name) || extras.contains(name)) continue;
     final path = pubspec.pathDependencies[name];
     if (path != null && p.isWithin(basics, p.normalize(path))) continue;
     violations.add(
       SeamViolation(
-        'W2-REACH',
-        '$exportPackage depends on $name. W2 builds on W1 '
-            '(tom_webwork_core), the packages of tom_ai/basics/ and '
-            '${exportReachExtras.join(', ')} only; what needs more belongs '
-            'in a module above it.',
+        seam,
+        '$package depends on $name. $module builds on '
+        '${modules.join(', ')}, the packages of tom_ai/basics/ and '
+        '${extras.join(', ')} only; what needs more belongs in a module '
+        'above it.',
       ),
     );
   }
   if (!pubspec.runtimeDependencies.contains('tom_webwork_core')) {
     violations.add(
       SeamViolation(
-        'W2-REACH',
-        '$exportPackage does not depend on tom_webwork_core; the reach rule '
-            'no longer describes the package it was written for.',
+        seam,
+        '$package does not depend on tom_webwork_core; the reach rule '
+        'no longer describes the package it was written for.',
       ),
     );
   }
@@ -2146,11 +2220,13 @@ List<SeamViolation> auditExportReach(String webworkRoot) {
 ///
 /// Relative to the libraries' directory. Five directories of core, the whole
 /// of W2 (`tom_webwork_export`: search, the table of contents, the serialize
-/// visitor and its emitters, the AI context), and the two packages whose whole
-/// business is to hand a document's content to something outside it. `ops` is among them because the structure
-/// operations copy, inline, extract and integrate section content: a
-/// template instantiation that deep-copies a password section would be a
-/// projection by another name.
+/// visitor and its emitters, the AI context), the whole of W3
+/// (`tom_webwork_structure`), and the two packages whose whole business is to
+/// hand a document's content to something outside it. W3 is among them
+/// because the structural operations copy, inline, extract and integrate
+/// section content: a template instantiation that deep-copies a password
+/// section would be a projection by another name. Core's `ops` keeps the
+/// references a body holds, which the operations read.
 const List<String> passwordProjectingTrees = [
   'tom_webwork_core/lib/src/serialize',
   'tom_webwork_core/lib/src/search',
@@ -2158,6 +2234,7 @@ const List<String> passwordProjectingTrees = [
   'tom_webwork_core/lib/src/ai',
   'tom_webwork_core/lib/src/ops',
   'tom_webwork_export/lib',
+  'tom_webwork_structure/lib',
   'tom_webwork_scripts/lib',
   'tom_webwork_ai/lib',
 ];
@@ -4043,8 +4120,12 @@ List<SeamViolation> auditD4rtHostHome(
 /// is what makes the survey unavoidable if the sites are spread out.
 ///
 /// `tom_webwork_core` is exempt because it **declares** the types: the model
-/// layer, the YAML codec and the D5 §2 extraction all legitimately assemble a
-/// reference from parts. What a consumer wants is almost always
+/// layer and the YAML codec legitimately assemble a reference from parts.
+/// `tom_webwork_structure` (W3) is exempt for the reason the D5 §2 extraction
+/// was while it lived in core: an operation that moves content into a new
+/// section builds the slot that points at it, which is a reference assembled
+/// from parts, not a consumer naming one. The diff D26 needs is still in those
+/// two packages only. What a consumer wants is almost always
 /// `WebworkRef.section(id)`, and the one site that did not use it —
 /// `tom_webwork_calendars` resolving an event's section — is what this check
 /// was written against.
@@ -4054,12 +4135,12 @@ List<SeamViolation> auditReferenceConstruction(String webworkRoot) {
   // and not a type annotation: `WebworkRef(` / `WebworkChild(` followed by a
   // named argument. `WebworkRef.section(id)` is the factory and is the point.
   final literal = RegExp(r'\b(WebworkRef|WebworkChild)\s*\(\s*\w+\s*:');
-  const home = 'tom_webwork_core';
+  const homes = {'tom_webwork_core', structurePackage};
 
   var scanned = 0;
   for (final pubspec in auditedPackagesIn(webworkRoot)) {
     if (!pubspec.name.startsWith('tom_webwork_')) continue;
-    if (pubspec.name == home) continue;
+    if (homes.contains(pubspec.name)) continue;
     final lib = Directory(p.join(pubspec.directory, 'lib'));
     if (!lib.existsSync()) continue;
     scanned++;
@@ -5712,8 +5793,7 @@ const consentFactory = 'webworkAgentInvocationWithScriptExecution';
 const consentConstructor = 'withExecution';
 
 /// The file that declares the invocation record, relative to [webworkRoot].
-const consentHome =
-    'tom_webwork_scripts/lib/src/agents/agent_invocation.dart';
+const consentHome = 'tom_webwork_scripts/lib/src/agents/agent_invocation.dart';
 
 /// The one affordance that may mint a grant, relative to [webworkRoot].
 const consentGrantSite = 'tom_webwork_ui/lib/src/ai/agent_grant_dialog.dart';
@@ -6327,6 +6407,10 @@ final List<SeamAudit> seamAudits = [
   (
     label: 'W2-REACH W2 reaches W1, tom_query and the basics',
     run: (w, _) => auditExportReach(w),
+  ),
+  (
+    label: 'W3-REACH W3 reaches W1, W2, the basics and the body models',
+    run: (w, _) => auditStructureReach(w),
   ),
   (
     label: 'S7       the formula engine lives in tom_formula',

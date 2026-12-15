@@ -24,6 +24,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// Shows the W12 dialog and returns the integrations the user chose.
 ///

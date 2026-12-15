@@ -11,6 +11,7 @@ library;
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idHost = '11111111-1111-4111-8111-111111111111';

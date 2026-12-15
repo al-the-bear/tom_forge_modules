@@ -12,6 +12,10 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # W3: the structural operations — extraction, inlining, references,
+  # integration, templates, relocation, ingestion, sections in cells.
+  tom_webwork_structure:
+    path: ../tom_webwork_structure
   flutter:
     sdk: flutter
   # The al-the-bear fork of pluto_grid 8.1.0 with per-row heights (D7 §6 —

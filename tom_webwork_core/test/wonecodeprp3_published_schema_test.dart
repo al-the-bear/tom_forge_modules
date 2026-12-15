@@ -59,234 +59,229 @@ WebworkSection _section(
   List<String> categories = const [],
   WebworkPresentation? presentation,
   bool template = false,
-}) =>
-    WebworkSection(
-      id: id,
-      headline: '${type.name} section',
-      type: type,
-      categories: List.of(categories),
-      content: Map.of(content),
-      children: List.of(children),
-      created: t0,
-      modified: t0,
-      presentation: presentation,
-      template: template,
-    );
+}) => WebworkSection(
+  id: id,
+  headline: '${type.name} section',
+  type: type,
+  categories: List.of(categories),
+  content: Map.of(content),
+  children: List.of(children),
+  created: t0,
+  modified: t0,
+  presentation: presentation,
+  template: template,
+);
 
 /// One representative section per §2.2 type, each carrying a body that
 /// exercises the schema's branch for that type rather than the minimum that
 /// would pass.
 Map<WebworkSectionType, WebworkSection> _oneOfEachType() => {
-      WebworkSectionType.text: _section(
-        idText,
-        WebworkSectionType.text,
-        content: {
-          'format': 'appflowy-doc/1',
-          'blocks': [
-            {'type': 'paragraph', 'delta': <Object?>[]},
-            {
-              'type': 'webwork_image',
-              'data': {
-                'asset':
-                    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-                'kind': 'bitmap',
-                'width': 320,
-                'align': 'center',
-                'alt': 'A diagram',
-              },
-            },
-          ],
-        },
-      ),
-      WebworkSectionType.spreadsheet: _section(
-        idSheet,
-        WebworkSectionType.spreadsheet,
-        content: {
-          'columns': [
-            {'key': 'A', 'width': 120},
-            {'key': 'B'},
-          ],
-          'rows': [
-            {'key': '2', 'height': 96},
-          ],
-          'cells': {
-            'A1': {'value': 42},
-            'B1': {'formula': '=A1*2'},
-            'A2': {r'$ref': '#$idText'},
+  WebworkSectionType.text: _section(
+    idText,
+    WebworkSectionType.text,
+    content: {
+      'format': 'appflowy-doc/1',
+      'blocks': [
+        {'type': 'paragraph', 'delta': <Object?>[]},
+        {
+          'type': 'webwork_image',
+          'data': {
+            'asset':
+                'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+            'kind': 'bitmap',
+            'width': 320,
+            'align': 'center',
+            'alt': 'A diagram',
           },
         },
-      ),
-      WebworkSectionType.todo: _section(
-        idTodo,
-        WebworkSectionType.todo,
-        content: {
-          'items': [
-            TomItem(
-              id: idItem,
-              headline: 'Ship the spec',
-              description: 'Wire the codec over the real serialization.',
-              status: TomTodoStatus.inProgress,
-              priority: TomTodoPriority.high,
-              due: DateTime.utc(2026, 9, 1),
-              estimate: 'P1D',
-              tags: const ['milestone-alpha'],
-              dependencies: const [idText],
-            ).toMap(),
-          ],
+      ],
+    },
+  ),
+  WebworkSectionType.spreadsheet: _section(
+    idSheet,
+    WebworkSectionType.spreadsheet,
+    content: {
+      'columns': [
+        {'key': 'A', 'width': 120},
+        {'key': 'B'},
+      ],
+      'rows': [
+        {'key': '2', 'height': 96},
+      ],
+      'cells': {
+        'A1': {'value': 42},
+        'B1': {'formula': '=A1*2'},
+        'A2': {r'$ref': '#$idText'},
+      },
+    },
+  ),
+  WebworkSectionType.todo: _section(
+    idTodo,
+    WebworkSectionType.todo,
+    content: {
+      'items': [
+        TomItem(
+          id: idItem,
+          headline: 'Ship the spec',
+          description: 'Wire the codec over the real serialization.',
+          status: TomTodoStatus.inProgress,
+          priority: TomTodoPriority.high,
+          due: DateTime.utc(2026, 9, 1),
+          estimate: 'P1D',
+          tags: const ['milestone-alpha'],
+          dependencies: const [idText],
+        ).toMap(),
+      ],
+    },
+  ),
+  WebworkSectionType.kanban: _section(
+    idKanban,
+    WebworkSectionType.kanban,
+    content: {
+      'sort': 'priority',
+      'columns': [
+        {
+          'name': 'Open',
+          'match': {'type': 'todo', 'status': 'not-started'},
+          'sort': 'due',
         },
-      ),
-      WebworkSectionType.kanban: _section(
-        idKanban,
-        WebworkSectionType.kanban,
-        content: {
-          'sort': 'priority',
-          'columns': [
-            {
-              'name': 'Open',
-              'match': {'type': 'todo', 'status': 'not-started'},
-              'sort': 'due',
-            },
-            {
-              'name': 'Waiting',
-              'manual': true,
-              'order': ['#$idTodo', '#$idTodo!$idItem'],
-            },
-          ],
+        {
+          'name': 'Waiting',
+          'manual': true,
+          'order': ['#$idTodo', '#$idTodo!$idItem'],
         },
-      ),
-      WebworkSectionType.calendar: _section(
-        idCalendar,
-        WebworkSectionType.calendar,
-        content: {
-          'appointments': [
-            {
-              'id': idItem,
-              'title': 'Review',
-              'start': '2026-07-22T09:00:00Z',
-              'end': '2026-07-22T10:00:00Z',
-              'description': 'Bring the demo build.',
-              'location': 'Room 2',
-            },
-            {
-              'id': idText,
-              'title': 'Conference',
-              'allDay': true,
-              'start': '2026-09-14',
-              'end': '2026-09-16',
-            },
-            {
-              'id': idSheet,
-              'title': 'Standup',
-              'start': '2026-07-21T08:30:00Z',
-              'end': '2026-07-21T08:45:00Z',
-              'recurrence': 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',
-              'exceptions': ['2026-07-24T08:30:00Z'],
-            },
-          ],
+      ],
+    },
+  ),
+  WebworkSectionType.calendar: _section(
+    idCalendar,
+    WebworkSectionType.calendar,
+    content: {
+      'appointments': [
+        {
+          'id': idItem,
+          'title': 'Review',
+          'start': '2026-07-22T09:00:00Z',
+          'end': '2026-07-22T10:00:00Z',
+          'description': 'Bring the demo build.',
+          'location': 'Room 2',
         },
+        {
+          'id': idText,
+          'title': 'Conference',
+          'allDay': true,
+          'start': '2026-09-14',
+          'end': '2026-09-16',
+        },
+        {
+          'id': idSheet,
+          'title': 'Standup',
+          'start': '2026-07-21T08:30:00Z',
+          'end': '2026-07-21T08:45:00Z',
+          'recurrence': 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',
+          'exceptions': ['2026-07-24T08:30:00Z'],
+        },
+      ],
+    },
+  ),
+  // §7.6: a password section has no YAML body at all. The in-memory model
+  // carries the KDBX fields, so the codec must drop them — that drop is
+  // exactly what the schema's `not: {required: [content]}` checks.
+  WebworkSectionType.password: _section(
+    idPassword,
+    WebworkSectionType.password,
+  ),
+  WebworkSectionType.container: _section(
+    idRoot,
+    WebworkSectionType.container,
+    children: [
+      WebworkChild(ref: WebworkRef.parse('#$idText')),
+      WebworkChild(ref: WebworkRef.parse('#$idSheet'), embedded: true),
+      WebworkChild(
+        ref: WebworkRef.parse('../handbook.webwork#$idTodo'),
+        alias: 'Employee Handbook',
       ),
-      // §7.6: a password section has no YAML body at all. The in-memory model
-      // carries the KDBX fields, so the codec must drop them — that drop is
-      // exactly what the schema's `not: {required: [content]}` checks.
-      WebworkSectionType.password: _section(
-        idPassword,
-        WebworkSectionType.password,
-      ),
-      WebworkSectionType.container: _section(
-        idRoot,
-        WebworkSectionType.container,
-        children: [
-          WebworkChild(ref: WebworkRef.parse('#$idText')),
-          WebworkChild(
-            ref: WebworkRef.parse('#$idSheet'),
-            embedded: true,
-          ),
-          WebworkChild(
-            ref: WebworkRef.parse('../handbook.webwork#$idTodo'),
-            alias: 'Employee Handbook',
-          ),
-        ],
-      ),
-      // The body is constrained from §2.2's D25 amendment and D25
-      // §2/§3/§8 — §7 has no dataset entry because the normative body lives
-      // in the wave-2 document. The fixture carries one property of each
-      // shape that changes the schema's behaviour (a plain scalar, an
-      // option list, a relation, and both computed kinds), inline records
-      // *and* the section-backed `source` alternative — §2.2 permits both
-      // when the record sets are disjoint — and a fully-populated view.
-      WebworkSectionType.dataset: _section(
-        idDataset,
-        WebworkSectionType.dataset,
-        content: {
-          'schema': [
-            {'name': 'name', 'type': 'text'},
-            {
-              'name': 'tier',
-              'type': 'select',
-              'options': ['gold', 'silver', 'bronze'],
-            },
-            {'name': 'amount', 'type': 'number'},
-            {'name': 'topics', 'type': 'multiSelect', 'source': 'categories'},
-            {
-              'name': 'invoices',
-              'type': 'relation',
-              'target': '#$idSheet',
-            },
-            {
-              'name': 'total',
-              'type': 'rollup',
-              'via': 'invoices',
-              'prop': 'amount',
-              'agg': 'sum',
-            },
-            {'name': 'vip', 'type': 'formula', 'expr': 'total > 1000'},
-          ],
-          // Keys follow the schema's listed order (D25 §10.2), and `total`
-          // and `vip` are absent because they are computed.
-          'records': [
-            {
-              'id': idItem,
-              'name': 'Acme',
-              'tier': 'gold',
-              'amount': 1400,
-              'topics': ['clients'],
-              'invoices': ['#$idTodo', '../ledger.webwork#$idCalendar'],
-            },
-          ],
-          'source': {
-            'root': '#$idRoot',
-            'match': {
-              'type': ['todo', 'text'],
-              'tier': 'gold',
-              'due': {'from': '2026-01-01', 'to': '2026-12-31'},
-            },
+    ],
+  ),
+  // The body is constrained from §2.2's D25 amendment and D25
+  // §2/§3/§8 — §7 has no dataset entry because the normative body lives
+  // in the wave-2 document. The fixture carries one property of each
+  // shape that changes the schema's behaviour (a plain scalar, an
+  // option list, a relation, and both computed kinds), inline records
+  // *and* the section-backed `source` alternative — §2.2 permits both
+  // when the record sets are disjoint — and a fully-populated view.
+  WebworkSectionType.dataset: _section(
+    idDataset,
+    WebworkSectionType.dataset,
+    content: {
+      'schema': [
+        {'name': 'name', 'type': 'text'},
+        {
+          'name': 'tier',
+          'type': 'select',
+          'options': ['gold', 'silver', 'bronze'],
+        },
+        {'name': 'amount', 'type': 'number'},
+        {'name': 'topics', 'type': 'multiSelect', 'source': 'categories'},
+        {'name': 'invoices', 'type': 'relation', 'target': '#$idSheet'},
+        {
+          'name': 'total',
+          'type': 'rollup',
+          'via': 'invoices',
+          'prop': 'amount',
+          'agg': 'sum',
+        },
+        {'name': 'vip', 'type': 'formula', 'expr': 'total > 1000'},
+      ],
+      // Keys follow the schema's listed order (D25 §10.2), and `total`
+      // and `vip` are absent because they are computed.
+      'records': [
+        {
+          'id': idItem,
+          'name': 'Acme',
+          'tier': 'gold',
+          'amount': 1400,
+          'topics': ['clients'],
+          'invoices': ['#$idTodo', '../ledger.webwork#$idCalendar'],
+        },
+      ],
+      'source': {
+        'root': '#$idRoot',
+        'match': {
+          'type': ['todo', 'text'],
+          'tier': 'gold',
+          'due': {'from': '2026-01-01', 'to': '2026-12-31'},
+        },
+      },
+      'views': [
+        {
+          'id': idText,
+          'name': 'By tier',
+          'renderer': 'board',
+          'groupBy': 'tier',
+          'filter': {
+            'tier': ['gold', 'silver'],
           },
-          'views': [
-            {
-              'id': idText,
-              'name': 'By tier',
-              'renderer': 'board',
-              'groupBy': 'tier',
-              'filter': {'tier': ['gold', 'silver']},
-              'sort': [
-                {'key': 'total', 'asc': false},
-                {'key': 'name'},
-              ],
-            },
+          'sort': [
+            {'key': 'total', 'asc': false},
+            {'key': 'name'},
           ],
         },
-      ),
-      WebworkSectionType.script: _section(
-        idScript,
-        WebworkSectionType.script,
-        content: {
-          'language': 'dart',
-          'source': 'for (final s in doc.root.children) {\n'
-              '  s.headline = s.headline.trim();\n'
-              '}\n',
-        },
-      ),
-    };
+      ],
+    },
+  ),
+  WebworkSectionType.script: _section(
+    idScript,
+    WebworkSectionType.script,
+    content: {
+      'language': 'dart',
+      'source':
+          'for (final s in doc.root.children) {\n'
+          '  s.headline = s.headline.trim();\n'
+          '}\n',
+    },
+  ),
+};
 
 void main() {
   group('WONECODEPRP3-1: every §2.2 section type conforms to the published '
@@ -317,16 +312,15 @@ void main() {
       final fragment = codec.encode(section);
       expectSectionConforms(section);
 
-      final children = (tomYamlToPlain(yaml.loadYaml(fragment))
-          as Map<String, Object?>)['children'] as List;
+      final children =
+          (tomYamlToPlain(yaml.loadYaml(fragment))
+                  as Map<String, Object?>)['children']
+              as List;
       expect(children, hasLength(3));
       // §3.4 rule 1 fixes the within-entry order `$ref, embedded, alias`, and
       // a canonical fragment is compared byte-wise — so the order is part of
       // the contract, not a rendering detail.
-      expect(
-        (children[2] as Map).keys.toList(),
-        [r'$ref', 'alias'],
-      );
+      expect((children[2] as Map).keys.toList(), [r'$ref', 'alias']);
       expect((children[1] as Map)['embedded'], isTrue);
       expect((children[2] as Map)['alias'], 'Employee Handbook');
     });
@@ -348,13 +342,18 @@ void main() {
       );
       expectSectionConforms(section);
 
-      final map = tomYamlToPlain(yaml.loadYaml(codec.encode(section)))
-          as Map<String, Object?>;
-      expect(
-        (map['presentation'] as Map).keys.toList(),
-        ['slide', 'layout', 'background', 'notes', 'deck', 'aspect', 'filter'],
-        reason: '§3.4 rule 1 fixes the presentation key order',
-      );
+      final map =
+          tomYamlToPlain(yaml.loadYaml(codec.encode(section)))
+              as Map<String, Object?>;
+      expect((map['presentation'] as Map).keys.toList(), [
+        'slide',
+        'layout',
+        'background',
+        'notes',
+        'deck',
+        'aspect',
+        'filter',
+      ], reason: '§3.4 rule 1 fixes the presentation key order');
     });
 
     test('an all-null presentation is omitted, not emitted as {}', () {
@@ -380,10 +379,11 @@ void main() {
         template: true,
       );
       expectSectionConforms(marked);
-      final keys = (tomYamlToPlain(yaml.loadYaml(codec.encode(marked)))
-              as Map<String, Object?>)
-          .keys
-          .toList();
+      final keys =
+          (tomYamlToPlain(yaml.loadYaml(codec.encode(marked)))
+                  as Map<String, Object?>)
+              .keys
+              .toList();
       expect(keys.last, 'template');
 
       final plain = _section(
@@ -402,7 +402,10 @@ void main() {
       final section = _section(
         idPassword,
         WebworkSectionType.password,
-        content: {'username': 'ada', 'password': TomProtectedValue.of('hunter2')},
+        content: {
+          'username': 'ada',
+          'password': TomProtectedValue.of('hunter2'),
+        },
         presentation: const WebworkPresentation(slide: true),
         template: true,
       );
@@ -468,25 +471,33 @@ void main() {
       );
     });
 
-    test('the optional keys validate in place: preferences and warnings', () async {
-      final doc = documentOfEachType()
-        ..updatePreferences('scripting', const {
-          'full': {'dcliBridges': false},
-          'agent': {'allowSave': false},
-        });
-      // The password section is stripped on export (P7, §9.3), which is what
-      // populates `warnings:` — so this one save exercises both keys.
-      final result = await bundleStore.save(doc, TomDirectoryBundleMedium(dir));
-      expect(result.warnings, isNotEmpty);
+    test(
+      'the optional keys validate in place: preferences and warnings',
+      () async {
+        final doc = documentOfEachType()
+          ..updatePreferences('scripting', const {
+            'full': {'dcliBridges': false},
+            'agent': {'allowSave': false},
+          });
+        // The password section is stripped on export (P7, §9.3), which is what
+        // populates `warnings:` — so this one save exercises both keys.
+        final result = await bundleStore.save(
+          doc,
+          TomDirectoryBundleMedium(dir),
+        );
+        expect(result.warnings, isNotEmpty);
 
-      final manifest = File('${dir.path}/webwork.yaml').readAsStringSync();
-      expectMatchesSchema(manifestSchema, manifest, what: 'Bundle manifest');
+        final manifest = File('${dir.path}/webwork.yaml').readAsStringSync();
+        expectMatchesSchema(manifestSchema, manifest, what: 'Bundle manifest');
 
-      final body = (tomYamlToPlain(yaml.loadYaml(manifest))
-          as Map<String, Object?>)['webwork'] as Map<String, Object?>;
-      expect(body['preferences'], isNotNull);
-      expect(body['warnings'], isNotEmpty);
-    });
+        final body =
+            (tomYamlToPlain(yaml.loadYaml(manifest))
+                    as Map<String, Object?>)['webwork']
+                as Map<String, Object?>;
+        expect(body['preferences'], isNotNull);
+        expect(body['warnings'], isNotEmpty);
+      },
+    );
 
     test('the optional conflicts: key validates in place, against a manifest '
         'that actually carries one', () async {
@@ -495,37 +506,56 @@ void main() {
       // validated perfectly for as long as it never wrote it. The key is only
       // guarded once an instance carries it, so this test manufactures a real
       // §8.4 conflict rather than asserting over an absent key.
-      await bundleStore.save(documentOfEachType(), TomDirectoryBundleMedium(dir));
+      await bundleStore.save(
+        documentOfEachType(),
+        TomDirectoryBundleMedium(dir),
+      );
 
       final ancestor = await bundleStore.load(TomDirectoryBundleMedium(dir));
       final ours = await bundleStore.load(TomDirectoryBundleMedium(dir));
       final theirs = await bundleStore.load(TomDirectoryBundleMedium(dir));
-      restateSection(ours, idText,
-          content: {'blocks': <Object?>[]},
-          modified: t0.add(const Duration(minutes: 10)));
-      restateSection(theirs, idText,
-          content: {'blocks': <Object?>[], 'version': 2},
-          modified: t0.add(const Duration(minutes: 20)));
+      restateSection(
+        ours,
+        idText,
+        content: {'blocks': <Object?>[]},
+        modified: t0.add(const Duration(minutes: 10)),
+      );
+      restateSection(
+        theirs,
+        idText,
+        content: {'blocks': <Object?>[], 'version': 2},
+        modified: t0.add(const Duration(minutes: 20)),
+      );
 
       final result = webworkMergeDocuments(ours, theirs, base: ancestor);
       expect(result.conflicts, hasLength(1));
-      await bundleStore.save(result.merged, TomDirectoryBundleMedium(dir),
-          extraHistory: result.losersForHistory);
+      await bundleStore.save(
+        result.merged,
+        TomDirectoryBundleMedium(dir),
+        extraHistory: result.losersForHistory,
+      );
 
       final manifest = File('${dir.path}/webwork.yaml').readAsStringSync();
       expectMatchesSchema(manifestSchema, manifest, what: 'Bundle manifest');
 
-      final body = (tomYamlToPlain(yaml.loadYaml(manifest))
-          as Map<String, Object?>)['webwork'] as Map<String, Object?>;
-      final conflicts = (body['conflicts'] as List).cast<Map<String, Object?>>();
+      final body =
+          (tomYamlToPlain(yaml.loadYaml(manifest))
+                  as Map<String, Object?>)['webwork']
+              as Map<String, Object?>;
+      final conflicts = (body['conflicts'] as List)
+          .cast<Map<String, Object?>>();
       expect(conflicts, hasLength(1));
       expect(conflicts.single['section'], idText);
       // The schema constrains `loser` to a `.history/` path; asserting it here
       // too keeps the failure legible when the store stops honouring it.
-      expect(conflicts.single['loser'],
-          startsWith('${WebworkBundleStore.historyDirName}/'));
-      expect(File('${dir.path}/${conflicts.single['loser']}').existsSync(),
-          isTrue);
+      expect(
+        conflicts.single['loser'],
+        startsWith('${WebworkBundleStore.historyDirName}/'),
+      );
+      expect(
+        File('${dir.path}/${conflicts.single['loser']}').existsSync(),
+        isTrue,
+      );
     });
 
     test('every section file in the bundle validates against the section '
@@ -534,9 +564,14 @@ void main() {
       // loop between the two schemas on one real save.
       final doc = documentOfEachType();
       await bundleStore.save(doc, TomDirectoryBundleMedium(dir));
-      final manifest = (tomYamlToPlain(yaml.loadYaml(
-        File('${dir.path}/webwork.yaml').readAsStringSync(),
-      )) as Map<String, Object?>)['webwork'] as Map<String, Object?>;
+      final manifest =
+          (tomYamlToPlain(
+                    yaml.loadYaml(
+                      File('${dir.path}/webwork.yaml').readAsStringSync(),
+                    ),
+                  )
+                  as Map<String, Object?>)['webwork']
+              as Map<String, Object?>;
       final files = (manifest['sections'] as Map).values.cast<String>();
 
       expect(files, isNotEmpty);
@@ -586,18 +621,18 @@ void main() {
         (
           type: 'spreadsheet',
           content: '{columns: [{}]}',
-          pointer: '/content/columns/0'
+          pointer: '/content/columns/0',
         ),
         (type: 'todo', content: '{items: [{}]}', pointer: '/content/items/0'),
         (
           type: 'kanban',
           content: '{columns: [{}]}',
-          pointer: '/content/columns/0'
+          pointer: '/content/columns/0',
         ),
         (
           type: 'calendar',
           content: '{appointments: [{}]}',
-          pointer: '/content/appointments/0'
+          pointer: '/content/appointments/0',
         ),
         (type: 'script', content: '{language: dart}', pointer: '/content'),
         (type: 'dataset', content: '{}', pointer: '/content'),
@@ -609,9 +644,13 @@ void main() {
         (type: 'password', content: '{}', pointer: '#'),
       ];
 
-      expect(cases.length, WebworkSectionType.authorable.length,
-          reason: 'every per-type branch is covered, or the sweep is a sample '
-              'wearing the name of a proof');
+      expect(
+        cases.length,
+        WebworkSectionType.authorable.length,
+        reason:
+            'every per-type branch is covered, or the sweep is a sample '
+            'wearing the name of a proof',
+      );
 
       for (final one in cases) {
         late Object error;
@@ -630,10 +669,16 @@ void main() {
         } catch (e) {
           error = e;
         }
-        expect(error.toString(), contains(one.pointer),
-            reason: '${one.type}: the branch failure must name a pointer');
-        expect(error.toString(), isNot(contains('allOf violated')),
-            reason: '${one.type}: the pathless summary is superseded');
+        expect(
+          error.toString(),
+          contains(one.pointer),
+          reason: '${one.type}: the branch failure must name a pointer',
+        );
+        expect(
+          error.toString(),
+          isNot(contains('allOf violated')),
+          reason: '${one.type}: the pathless summary is superseded',
+        );
       }
     });
 
@@ -722,15 +767,17 @@ void main() {
 
       final kdbxStore = WebworkKdbxStore();
       final creds = Credentials(ProtectedValue.fromString('schema-key'));
-      final bytes =
-          await kdbxStore.saveBytes(kdbxStore.create(doc.clone(), creds));
+      final bytes = await kdbxStore.saveBytes(
+        kdbxStore.create(doc.clone(), creds),
+      );
       final file = await kdbxStore.load(bytes, creds);
 
       var validated = 0;
       for (final entry in file.body.rootGroup.entries) {
         if (WebworkKdbxStore.isNonSectionEntry(entry)) continue;
-        final fragment =
-            entry.getString(WebworkKdbxStore.keyContent)?.getText();
+        final fragment = entry
+            .getString(WebworkKdbxStore.keyContent)
+            ?.getText();
         // A password entry carries no fragment at all (P7, §7.6) — its
         // absence is the format rule, not a gap in the fixture.
         final id = tomCanonicalFromKdbxUuid(entry.uuid);
@@ -743,10 +790,15 @@ void main() {
           fragment!,
           what: 'KDBX entry $id (${entry.label})',
         );
-        expectNoComputedValuesPersisted(fragment,
-            what: 'KDBX entry $id (${entry.label})');
-        expect(fragment, codec.encode(doc.sections[id]!),
-            reason: '§2.4: the fragment is byte-identical across modes');
+        expectNoComputedValuesPersisted(
+          fragment,
+          what: 'KDBX entry $id (${entry.label})',
+        );
+        expect(
+          fragment,
+          codec.encode(doc.sections[id]!),
+          reason: '§2.4: the fragment is byte-identical across modes',
+        );
         validated++;
       }
       expect(validated, WebworkSectionType.authorable.length - 1);
@@ -782,9 +834,13 @@ void main() {
       } catch (e) {
         error = e;
       }
-      expect(error.toString(), contains('published schema'),
-          reason: 'expected a schema rejection for $constraint, not a '
-              'harness failure');
+      expect(
+        error.toString(),
+        contains('published schema'),
+        reason:
+            'expected a schema rejection for $constraint, not a '
+            'harness failure',
+      );
     }
 
     test('§3.1: the encoder withholds a computed value instead of emitting '
@@ -799,18 +855,25 @@ void main() {
       // Both kinds in one pass: they share one rule, and guarding only the one
       // the fixture exercises first would leave the other open.
       final section = _oneOfEachType()[WebworkSectionType.dataset]!;
-      final polluted = sectionWith(section, content: {
-        ...section.content,
-        'records': [
-          for (final record
-              in (section.content['records']! as List).cast<Map<String, Object?>>())
-            {...record, 'total': 1400, 'vip': true},
-        ],
-      });
+      final polluted = sectionWith(
+        section,
+        content: {
+          ...section.content,
+          'records': [
+            for (final record
+                in (section.content['records']! as List)
+                    .cast<Map<String, Object?>>())
+              {...record, 'total': 1400, 'vip': true},
+          ],
+        },
+      );
 
       final fragment = codec.encode(polluted);
-      final row = ((tomYamlToPlain(yaml.loadYaml(fragment)) as Map<String, Object?>)
-          ['content']! as Map<String, Object?>)['records'] as List;
+      final row =
+          ((tomYamlToPlain(yaml.loadYaml(fragment))
+                      as Map<String, Object?>)['content']!
+                  as Map<String, Object?>)['records']
+              as List;
       expect(
         (row.first as Map<String, Object?>).keys,
         isNot(anyElement(anyOf('total', 'vip'))),
@@ -833,10 +896,17 @@ void main() {
       // Built as text rather than through [codec] on purpose: routing it
       // through the encoder is exactly what would strip the violation and
       // leave this asserting nothing.
-      final fragment = codec.encode(_oneOfEachType()[WebworkSectionType.dataset]!)
-          .replaceFirst('    - clients\n', '    - clients\n      total: 1400\n');
-      expect(fragment, contains('total: 1400'),
-          reason: 'the fixture must actually carry the violation');
+      final fragment = codec
+          .encode(_oneOfEachType()[WebworkSectionType.dataset]!)
+          .replaceFirst(
+            '    - clients\n',
+            '    - clients\n      total: 1400\n',
+          );
+      expect(
+        fragment,
+        contains('total: 1400'),
+        reason: 'the fixture must actually carry the violation',
+      );
       expectMatchesSchema(sectionSchema, fragment, what: 'Foreign dataset');
 
       late Object error;
@@ -849,7 +919,6 @@ void main() {
       expect(error.toString(), contains('/content/records/0/total'));
       expect(error.toString(), contains('never serialized'));
     });
-
 
     test('every §3.1 property type requires the keys that give it meaning', () {
       // One test over the five conditional shapes rather than five: they are
@@ -976,7 +1045,8 @@ void main() {
       expect(
         error.toString(),
         isNot(contains('allOf violated')),
-        reason: 'the pathless summary is superseded, not printed beside its '
+        reason:
+            'the pathless summary is superseded, not printed beside its '
             'own detail',
       );
     });
@@ -1009,28 +1079,32 @@ void main() {
       // and the byte-identity the merge layer compares on gone with it.
       final fixture = _oneOfEachType()[WebworkSectionType.dataset]!;
       final content = fixture.content;
-      final row =
-          (content['records']! as List).first as Map<String, Object?>;
+      final row = (content['records']! as List).first as Map<String, Object?>;
 
-      final scrambled = sectionWith(fixture, content: {
-        // Reverse of §10.2, and none of the four in alphabetical order either,
-        // so neither "kept as given" nor "sorted" can pass by accident.
-        'views': content['views'],
-        'source': content['source'],
-        'records': [
-          {
-            for (final key in row.keys.toList().reversed) key: row[key],
-          },
-        ],
-        'schema': content['schema'],
-      });
-      expect(scrambled.content.keys.toList(),
-          isNot(['schema', 'records', 'source', 'views']),
-          reason: 'the input must actually be out of order');
+      final scrambled = sectionWith(
+        fixture,
+        content: {
+          // Reverse of §10.2, and none of the four in alphabetical order either,
+          // so neither "kept as given" nor "sorted" can pass by accident.
+          'views': content['views'],
+          'source': content['source'],
+          'records': [
+            {for (final key in row.keys.toList().reversed) key: row[key]},
+          ],
+          'schema': content['schema'],
+        },
+      );
+      expect(
+        scrambled.content.keys.toList(),
+        isNot(['schema', 'records', 'source', 'views']),
+        reason: 'the input must actually be out of order',
+      );
 
       final fragment = codec.encode(scrambled);
-      final emitted = (tomYamlToPlain(yaml.loadYaml(fragment))
-          as Map<String, Object?>)['content'] as Map<String, Object?>;
+      final emitted =
+          (tomYamlToPlain(yaml.loadYaml(fragment))
+                  as Map<String, Object?>)['content']
+              as Map<String, Object?>;
       expect(emitted.keys.toList(), ['schema', 'records', 'source', 'views']);
 
       final declared = [
@@ -1043,13 +1117,15 @@ void main() {
       expect(
         emittedRow.keys.skip(1).toList(),
         declared.where(emittedRow.containsKey).toList(),
-        reason: 'D25 §10.2: property keys follow the schema order, and the '
+        reason:
+            'D25 §10.2: property keys follow the schema order, and the '
             'sorted-key rule for open mappings must not apply here',
       );
       expect(
         emittedRow.keys.toList(),
         isNot(emittedRow.keys.toList()..sort()),
-        reason: 'schema order and alphabetical order must differ here, or the '
+        reason:
+            'schema order and alphabetical order must differ here, or the '
             'assertion above would hold under a sorting emitter too',
       );
 
@@ -1137,25 +1213,27 @@ void main() {
       );
     });
 
-    test('§6.2: a rollup via-ing something that is not a relation is caught',
-        () {
-      // Two ways to be wrong, and the schema catches neither: a `via` naming
-      // nothing at all, and one naming a property that exists but cannot be
-      // traversed. The second is the one a reader would miss.
-      expectNameRejected(
-        datasetFragment((content) {
-          content['schema'] = [
-            for (final property
-                in (content['schema']! as List).cast<Map<String, Object?>>())
-              if (property['type'] == 'rollup')
-                {...property, 'via': 'amount'}
-              else
-                property,
-          ];
-        }),
-        '/content/schema/5/via',
-      );
-    });
+    test(
+      '§6.2: a rollup via-ing something that is not a relation is caught',
+      () {
+        // Two ways to be wrong, and the schema catches neither: a `via` naming
+        // nothing at all, and one naming a property that exists but cannot be
+        // traversed. The second is the one a reader would miss.
+        expectNameRejected(
+          datasetFragment((content) {
+            content['schema'] = [
+              for (final property
+                  in (content['schema']! as List).cast<Map<String, Object?>>())
+                if (property['type'] == 'rollup')
+                  {...property, 'via': 'amount'}
+                else
+                  property,
+            ];
+          }),
+          '/content/schema/5/via',
+        );
+      },
+    );
 
     test('a rollup\'s prop is deliberately NOT resolved here — that is the '
         'index boundary, not an oversight', () {
@@ -1184,14 +1262,14 @@ void main() {
       // on a purely lightweight one — which must declare `status` itself, as
       // the schema\'s own datasetMatch note observes.
       Map<String, Object?> withStatusFilter(Map<String, Object?> content) => {
-            ...content,
-            'views': [
-              {
-                ...(content['views']! as List).first as Map<String, Object?>,
-                'filter': {'status': 'open'},
-              },
-            ],
-          };
+        ...content,
+        'views': [
+          {
+            ...(content['views']! as List).first as Map<String, Object?>,
+            'filter': {'status': 'open'},
+          },
+        ],
+      };
 
       final backed = datasetFragment((content) {
         content.addAll(withStatusFilter(content));

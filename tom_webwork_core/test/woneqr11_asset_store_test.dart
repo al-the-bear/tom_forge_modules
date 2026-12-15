@@ -506,40 +506,5 @@ void main() {
       final merged = webworkMergeDocuments(ours, theirs, base: base).merged;
       expect(merged.assets.assets, contains(added.id));
     });
-
-    test('WONEQR11-19: integrating a section from another document copies '
-        'the asset it shows [1001]', () {
-      final (library, asset) = imageDoc(seed: 5);
-      final host = WebworkDocument(rootId: idOther)
-        ..attachSection(
-          WebworkSection(
-            id: idOther,
-            headline: 'Host',
-            type: WebworkSectionType.container,
-            created: t0,
-            children: [
-              WebworkChild(
-                ref: WebworkRef(
-                  documentLocator: 'lib.webwork',
-                  sectionId: idText,
-                ),
-              ),
-            ],
-          ),
-        );
-      webworkIntegrateReferences(
-        host: host,
-        integrations: const [
-          WebworkIntegration(
-            sourceLocator: 'lib.webwork',
-            mode: WebworkIntegrationMode.shallow,
-          ),
-        ],
-        resolver: WebworkOpenDocuments({'lib.webwork': library}),
-        hostEncrypted: false,
-      );
-      expect(host.sections, contains(idText));
-      expect(host.assets.assets, contains(asset.id));
-    });
   });
 }

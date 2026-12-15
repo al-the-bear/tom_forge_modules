@@ -15,28 +15,30 @@ import 'package:tom_core_storage/testing.dart';
 const _locator = 'mem:/device/device.webwork.yaml';
 
 Future<Map<String, Object?>> _onDisk(TomMemoryRemote remote) async {
-  final reread =
-      TomDeviceSettings(locator: _locator, storage: TomMemoryStorage(remote));
+  final reread = TomDeviceSettings(
+    locator: _locator,
+    storage: TomMemoryStorage(remote),
+  );
   await reread.load();
   return {for (final key in reread.keys) key: reread[key]};
 }
 
 void main() {
-
-
-  test(
-      'WONEQR41-B3: the device theme round-trips, states nothing by default, '
+  test('WONEQR41-B3: the device theme round-trips, states nothing by default, '
       'and a value naming no mode states nothing [1003]', () async {
     final remote = TomMemoryRemote();
-    final device =
-        TomDeviceSettings(locator: _locator, storage: TomMemoryStorage(remote));
+    final device = TomDeviceSettings(
+      locator: _locator,
+      storage: TomMemoryStorage(remote),
+    );
     await device.load();
     expect(device.appearanceThemeMode, isNull);
 
     device.appearanceThemeMode = WebworkThemeMode.dark;
     await device.save();
-    expect(await _onDisk(remote),
-        {WebworkDeviceKeys.appearanceThemeModeKey: 'dark'});
+    expect(await _onDisk(remote), {
+      WebworkDeviceKeys.appearanceThemeModeKey: 'dark',
+    });
 
     device.appearanceThemeMode = null;
     await device.save();
@@ -45,19 +47,21 @@ void main() {
     await TomMemoryStorage(remote).commit(
       _locator,
       TomChangeset.singleFile(
-          Uint8List.fromList(utf8.encode('appearanceThemeMode: purple\n'))),
+        Uint8List.fromList(utf8.encode('appearanceThemeMode: purple\n')),
+      ),
       expectedHead: remote.headOf(_locator),
     );
     await device.load();
     expect(device.appearanceThemeMode, isNull);
   });
 
-  test(
-      'WONEQR41-B4: the layout reset clears the five layout keys and nothing '
+  test('WONEQR41-B4: the layout reset clears the five layout keys and nothing '
       'else [1003]', () async {
     final remote = TomMemoryRemote();
-    final device =
-        TomDeviceSettings(locator: _locator, storage: TomMemoryStorage(remote));
+    final device = TomDeviceSettings(
+      locator: _locator,
+      storage: TomMemoryStorage(remote),
+    );
     await device.load();
     device
       ..sidePanelWidth = 320
@@ -87,8 +91,7 @@ void main() {
     });
   });
 
-  test(
-      'WONEQR41-B5: a token listing names host and account and carries no '
+  test('WONEQR41-B5: a token listing names host and account and carries no '
       'secret [1003]', () async {
     final tokens = TomInMemoryTokenSource([
       const TomToken(host: 'github.com', secret: 'ghp_s', account: 'me'),

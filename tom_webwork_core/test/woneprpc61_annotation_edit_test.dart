@@ -18,8 +18,6 @@ import 'package:tom_forge_core/tom_forge_undo.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
-
-
 const idRoot = 'c6100000-1111-4000-8000-000000000001';
 const idText = 'c6100000-1111-4000-8000-000000000002';
 const idComment = 'c6100000-1111-4000-8000-00000000000a';
@@ -29,20 +27,24 @@ final t0 = DateTime.utc(2026, 9, 21, 10);
 
 WebworkDocument doc() {
   final d = WebworkDocument(rootId: idRoot);
-  d.attachSection(WebworkSection(
-    id: idRoot,
-    headline: 'Root',
-    type: WebworkSectionType.container,
-    created: t0,
-    children: [const WebworkChild(ref: WebworkRef(sectionId: idText))],
-  ));
-  d.attachSection(WebworkSection(
-    id: idText,
-    headline: 'Chapter 1',
-    type: WebworkSectionType.text,
-    created: t0,
-    content: {'text': 'body'},
-  ));
+  d.attachSection(
+    WebworkSection(
+      id: idRoot,
+      headline: 'Root',
+      type: WebworkSectionType.container,
+      created: t0,
+      children: [const WebworkChild(ref: WebworkRef(sectionId: idText))],
+    ),
+  );
+  d.attachSection(
+    WebworkSection(
+      id: idText,
+      headline: 'Chapter 1',
+      type: WebworkSectionType.text,
+      created: t0,
+      content: {'text': 'body'},
+    ),
+  );
   return d;
 }
 
@@ -65,7 +67,6 @@ final class _Store extends WebworkAnnotationStoreBase {
   Future<void> retireSource() async {}
 }
 
-
 // ignore: library_private_types_in_public_api
 _Store store() => _Store();
 
@@ -86,26 +87,27 @@ WebworkAnnotatedTodo todo({String title = 'check this'}) =>
 
 void main() {
   group('A — the reversal itself', () {
-    test('WONEPRPC61-19: an add reverses to a removal, and back again [0921]',
-        () async {
-      final s = store();
-      final added = await WebworkCommentEdit.add(s, idText, comment());
-      expect(s.annotationsFor(idText).comments, hasLength(1));
-
-      final back = await added.undo();
-      expect(s.annotationsFor(idText).comments, isEmpty);
-
-      // The flip is what makes undo and redo one call: `undo()` returns the
-      // way back rather than mutating a direction flag, so a redo of a redo
-      // cannot drift from the undo it mirrors.
-      final again = await back.undo();
-      expect(s.annotationsFor(idText).comments.single.body, 'a remark');
-      await again.undo();
-      expect(s.annotationsFor(idText).comments, isEmpty);
-    });
-
     test(
-        'WONEPRPC61-20: a removal restores the annotation whole — payload and '
+      'WONEPRPC61-19: an add reverses to a removal, and back again [0921]',
+      () async {
+        final s = store();
+        final added = await WebworkCommentEdit.add(s, idText, comment());
+        expect(s.annotationsFor(idText).comments, hasLength(1));
+
+        final back = await added.undo();
+        expect(s.annotationsFor(idText).comments, isEmpty);
+
+        // The flip is what makes undo and redo one call: `undo()` returns the
+        // way back rather than mutating a direction flag, so a redo of a redo
+        // cannot drift from the undo it mirrors.
+        final again = await back.undo();
+        expect(s.annotationsFor(idText).comments.single.body, 'a remark');
+        await again.undo();
+        expect(s.annotationsFor(idText).comments, isEmpty);
+      },
+    );
+
+    test('WONEPRPC61-20: a removal restores the annotation whole — payload and '
         'envelope together [0921]', () async {
       final s = store();
       await s.addTodo(idText, todo());
@@ -128,22 +130,25 @@ void main() {
     });
 
     test(
-        'WONEPRPC61-21: an update that changes nothing is not a write [0921]',
-        () async {
-      final s = store();
-      await s.addComment(idText, comment());
-      final before = s.persists;
+      'WONEPRPC61-21: an update that changes nothing is not a write [0921]',
+      () async {
+        final s = store();
+        await s.addComment(idText, comment());
+        final before = s.persists;
 
-      expect(await WebworkCommentEdit.update(s, idText, comment()), isNull);
-      expect(
-          await WebworkTodoAnnotationEdit.update(s, idText, todo()), isNull,
-          reason: 'and an annotation that is not even there is not a write '
-              'either');
-      expect(s.persists, before);
-    });
+        expect(await WebworkCommentEdit.update(s, idText, comment()), isNull);
+        expect(
+          await WebworkTodoAnnotationEdit.update(s, idText, todo()),
+          isNull,
+          reason:
+              'and an annotation that is not even there is not a write '
+              'either',
+        );
+        expect(s.persists, before);
+      },
+    );
 
-    test(
-        'WONEPRPC61-22: the stamp is applied after the change is established, '
+    test('WONEPRPC61-22: the stamp is applied after the change is established, '
         'not before [0921]', () async {
       final s = store();
       await s.addComment(idText, comment());
@@ -152,31 +157,46 @@ void main() {
       // the stored one in exactly the field the stamp moved, and every
       // re-submitted body would read as a change.
       expect(
-        await WebworkCommentEdit.update(s, idText, comment(),
-            editedAt: DateTime.utc(2026, 9, 21, 12), editor: 'alexis'),
+        await WebworkCommentEdit.update(
+          s,
+          idText,
+          comment(),
+          editedAt: DateTime.utc(2026, 9, 21, 12),
+          editor: 'alexis',
+        ),
         isNull,
       );
       final real = await WebworkCommentEdit.update(
-          s, idText, comment(body: 'changed'),
-          editedAt: DateTime.utc(2026, 9, 21, 12), editor: 'alexis');
+        s,
+        idText,
+        comment(body: 'changed'),
+        editedAt: DateTime.utc(2026, 9, 21, 12),
+        editor: 'alexis',
+      );
       expect(real, isNotNull);
-      expect(s.annotationsFor(idText).comments.single.updated,
-          DateTime.utc(2026, 9, 21, 12));
+      expect(
+        s.annotationsFor(idText).comments.single.updated,
+        DateTime.utc(2026, 9, 21, 12),
+      );
     });
 
     test(
-        'WONEPRPC61-23: an annotation that is gone reverses to nothing, not to '
-        'an exception [0921]', () async {
-      final s = store();
-      await s.addComment(idText, comment());
-      expect(await WebworkCommentEdit.remove(s, idText, idComment), isNotNull);
-      expect(await WebworkCommentEdit.remove(s, idText, idComment), isNull);
-    });
+      'WONEPRPC61-23: an annotation that is gone reverses to nothing, not to '
+      'an exception [0921]',
+      () async {
+        final s = store();
+        await s.addComment(idText, comment());
+        expect(
+          await WebworkCommentEdit.remove(s, idText, idComment),
+          isNotNull,
+        );
+        expect(await WebworkCommentEdit.remove(s, idText, idComment), isNull);
+      },
+    );
   });
 
   group('B — where the reversal is kept', () {
-    test(
-        'WONEPRPC61-24: the history entry is named after the gesture, not the '
+    test('WONEPRPC61-24: the history entry is named after the gesture, not the '
         'store call [0921]', () async {
       final stack = WebworkUndoStack(doc());
       final s = store();
@@ -186,12 +206,14 @@ void main() {
           .listen((e) => labels.add(e.label));
 
       await s.addComment(idText, comment());
-      stack.recordAnnotation((await WebworkCommentEdit.update(
-        s,
-        idText,
-        comment().copyWith(resolved: true),
-        label: 'Resolve comment',
-      ))!);
+      stack.recordAnnotation(
+        (await WebworkCommentEdit.update(
+          s,
+          idText,
+          comment().copyWith(resolved: true),
+          label: 'Resolve comment',
+        ))!,
+      );
       await Future<void>.delayed(Duration.zero);
       await sub.cancel();
 
@@ -202,8 +224,7 @@ void main() {
       stack.dispose();
     });
 
-    test(
-        'WONEPRPC61-25: annotation and document reversals share one history, '
+    test('WONEPRPC61-25: annotation and document reversals share one history, '
         'in the order they happened [0921]', () async {
       final document = doc();
       final stack = WebworkUndoStack(document);
@@ -211,7 +232,8 @@ void main() {
 
       document.updateHeadline(idText, 'Chapter One');
       stack.recordAnnotation(
-          await WebworkCommentEdit.add(s, idText, comment()));
+        await WebworkCommentEdit.add(s, idText, comment()),
+      );
 
       expect(stack.undoCount, 2);
       // Newest first. Two stacks would need an ordering between them that
@@ -230,21 +252,25 @@ void main() {
       stack.dispose();
     });
 
-    test(
-        'WONEPRPC61-26: reversing an annotation flushes it, so an undo is as '
+    test('WONEPRPC61-26: reversing an annotation flushes it, so an undo is as '
         'durable as the write it reverses [0921]', () async {
       final stack = WebworkUndoStack(doc());
       final s = store();
       stack.recordAnnotation(
-          await WebworkCommentEdit.add(s, idText, comment()));
+        await WebworkCommentEdit.add(s, idText, comment()),
+      );
       await s.flush();
       final after = s.persists;
 
       await stack.undo();
-      expect(s.persists, greaterThan(after),
-          reason: 'an undo that only reached memory would come back on the '
-              'next load, which is the write-behind trap the panel already '
-              'guards on the forward path');
+      expect(
+        s.persists,
+        greaterThan(after),
+        reason:
+            'an undo that only reached memory would come back on the '
+            'next load, which is the write-behind trap the panel already '
+            'guards on the forward path',
+      );
       stack.dispose();
     });
   });

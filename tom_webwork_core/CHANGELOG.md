@@ -2,6 +2,14 @@
 
 ## 0.1.0
 
+- The structural operations moved to `tom_webwork_structure` (W3; webwork
+  04d_woneb3): extraction, inlining, todo promotion, the annotations that
+  follow them, section references, integration on save, template
+  instantiation, reference relocation, ingestion, the sheet row and column
+  operations across readers and anchors, and the cell clipboard. Stay here:
+  the references a body holds (`section_refs.dart`), conflict resolution, the
+  sheet shift as a value (`model/sheet_shift.dart`, with the new
+  `WebworkSheetShift.namesSheet`) and `webworkDropPasswordSections`.
 - W1 of the Webwork modules (webwork 04d_woneb2): the search index, the
   table of contents, the serialize visitor with its emitters, the slide list,
   the export backends' stream and the AI context moved to

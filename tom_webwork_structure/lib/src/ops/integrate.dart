@@ -10,16 +10,8 @@
 /// commits to it; [webworkIntegrationSources] lists what the dialog offers.
 library;
 
-import '../model/asset.dart';
-import '../model/change_event.dart';
-import '../model/document.dart';
-import '../model/locator.dart';
-import '../model/password_exclusion.dart';
-import '../model/ref.dart';
-import '../model/ref_resolver.dart';
-import '../model/section.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'reference.dart';
-import 'section_refs.dart';
 
 /// How much of a source document an integration brings in (D5 §4.2 step 1).
 enum WebworkIntegrationMode {
@@ -53,7 +45,8 @@ class WebworkIntegration {
   });
 
   @override
-  String toString() => 'WebworkIntegration($sourceLocator, ${mode.name}, '
+  String toString() =>
+      'WebworkIntegration($sourceLocator, ${mode.name}, '
       '${sectionIds ?? 'all'})';
 }
 
@@ -254,8 +247,7 @@ WebworkIntegrationResult webworkPreviewIntegration({
   required List<WebworkIntegration> integrations,
   required WebworkDocumentResolver resolver,
   required bool hostEncrypted,
-}) =>
-    _plan(host, integrations, resolver, hostEncrypted).result;
+}) => _plan(host, integrations, resolver, hostEncrypted).result;
 
 class _Plan {
   /// Source locator → the source document.
@@ -274,12 +266,10 @@ class _Plan {
   bool get isEmpty => satisfied.values.every((ids) => ids.isEmpty);
 
   WebworkIntegrationResult get result => WebworkIntegrationResult(
-        integratedIds: [
-          for (final ids in copiesBySource.values) ...ids,
-        ]..sort(),
-        dedupedIds: [...deduped]..sort(),
-        keptExternal: List.unmodifiable(keptExternal),
-      );
+    integratedIds: [for (final ids in copiesBySource.values) ...ids]..sort(),
+    dedupedIds: [...deduped]..sort(),
+    keptExternal: List.unmodifiable(keptExternal),
+  );
 }
 
 _Plan _plan(
@@ -298,9 +288,13 @@ _Plan _plan(
   for (final integration in integrations) {
     final locator = integration.sourceLocator;
     if (hostLocator != null) {
-      final crossing =
-          webworkCrossBackendReference(holder: hostLocator, written: locator);
-      if (crossing != null) throw WebworkReferenceRefused.crossingBackend(crossing);
+      final crossing = webworkCrossBackendReference(
+        holder: hostLocator,
+        written: locator,
+      );
+      if (crossing != null) {
+        throw WebworkReferenceRefused.crossingBackend(crossing);
+      }
     }
     final source = resolver.documentAt(locator);
     if (source == null) {
@@ -311,7 +305,9 @@ _Plan _plan(
     }
     if (identical(source, host)) {
       throw WebworkIntegrationRefused(
-          locator, 'a document cannot be integrated into itself.');
+        locator,
+        'a document cannot be integrated into itself.',
+      );
     }
     final held = referenced[locator] ?? const <String>[];
     final roots = integration.sectionIds?.toList() ?? held;
@@ -352,12 +348,14 @@ _Plan _plan(
       // the deep walk leaves it, and it stays a reference into the source.
       if (section == null) continue;
       if (webworkWithholdsPasswordContent(section) && !hostEncrypted) {
-        plan.keptExternal.add(WebworkKeptExternal(
-          sourceLocator: locator,
-          sectionId: id,
-          headline: section.headline,
-          reason: webworkPasswordKeptExternalReason,
-        ));
+        plan.keptExternal.add(
+          WebworkKeptExternal(
+            sourceLocator: locator,
+            sectionId: id,
+            headline: section.headline,
+            reason: webworkPasswordKeptExternalReason,
+          ),
+        );
         continue;
       }
       satisfied.add(id);
@@ -417,21 +415,24 @@ void _apply(
 
     for (final id in entry.value) {
       final original = source.sections[id]!;
-      copies.add(WebworkSection(
-        id: original.id,
-        headline: original.headline,
-        type: original.type,
-        categories: original.categories,
-        content: webworkRemapBodyRefs(original, remap),
-        children: [
-          for (final child in original.children) child.withRef(remap(child.ref)),
-        ],
-        created: original.created,
-        modified: original.modified,
-        presentation: original.presentation,
-        template: original.template,
-        source: original.source,
-      ));
+      copies.add(
+        WebworkSection(
+          id: original.id,
+          headline: original.headline,
+          type: original.type,
+          categories: original.categories,
+          content: webworkRemapBodyRefs(original, remap),
+          children: [
+            for (final child in original.children)
+              child.withRef(remap(child.ref)),
+          ],
+          created: original.created,
+          modified: original.modified,
+          presentation: original.presentation,
+          template: original.template,
+          source: original.source,
+        ),
+      );
     }
   }
 

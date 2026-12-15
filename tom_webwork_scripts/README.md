@@ -47,8 +47,9 @@ D4rt host that runs a script over them. W1 `tom_webwork_core` holds the
 document model and the script host contract (`WebworkScriptHost`,
 `ScriptPermissions`, `ScriptRunRecord`); W2 `tom_webwork_export` the reading
 and export walks the DOM's text view and the agents' read tools go through; W5
-`tom_webwork_documents` the section frame and the editors. The structural
-operations (W3) are still in `tom_webwork_core`.
+`tom_webwork_documents` the section frame and the editors; W3
+`tom_webwork_structure` the structural operations, which the DOM's
+template instantiation and sheet row and column commands call.
 
 The package has two halves, one entry point each, and the split is what lets
 the shell name the DOM without linking an interpreter:

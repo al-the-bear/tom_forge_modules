@@ -25,6 +25,7 @@ import 'open_flow.dart';
 import '../merge/merge_view.dart';
 import '../shell/app_state.dart';
 import '../shell/dialogs.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// The serializer's warnings that the pre-save dialog did **not** already make.
 ///
@@ -220,8 +221,10 @@ Future<WebworkIntegrationResult?> _integrate(
   WebworkOpenDocument open,
 ) async {
   const none = WebworkIntegrationResult(integratedIds: []);
-  final sources =
-      webworkIntegrationSources(open.document, resolver: app.resolver);
+  final sources = webworkIntegrationSources(
+    open.document,
+    resolver: app.resolver,
+  );
   if (sources.isEmpty) return none;
   if (!context.mounted) return null;
   final chosen = await showWebworkIntegrateDialog(

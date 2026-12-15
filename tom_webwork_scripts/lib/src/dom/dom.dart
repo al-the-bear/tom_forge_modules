@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import 'content_views.dart';
 import 'dom_command.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// Where a DOM write goes (D32 §3.1).
 ///
@@ -58,8 +59,11 @@ class WebworkLocalDomSink implements WebworkDomSink {
   /// is refused against (D3 §2.2, [webworkApplyDomCommand]).
   final String? documentLocator;
 
-  WebworkLocalDomSink(this.document,
-      {this.budget = 100000, this.documentLocator});
+  WebworkLocalDomSink(
+    this.document, {
+    this.budget = 100000,
+    this.documentLocator,
+  });
 
   @override
   int get mutationCount => _count;
@@ -89,18 +93,19 @@ class WebworkLocalDomSink implements WebworkDomSink {
       return;
     }
     if (_count >= budget) throw WebworkDomBudgetException(budget);
-    webworkApplyDomCommand(document, command,
-        documentLocator: documentLocator);
+    webworkApplyDomCommand(document, command, documentLocator: documentLocator);
     // Counted once it has applied, as the replica sink counts: a refused
     // command is not a mutation, and the meter is what names a failed step.
     _count++;
     if (command.kind == WebworkDomCommandKind.restructureSheet) {
-      _sheetShifts.add(WebworkSheetShiftRecord(
-        command.args['id']! as String,
-        WebworkSheetShift.fromMap(
-          Map<String, Object?>.from(command.args['shift']! as Map),
+      _sheetShifts.add(
+        WebworkSheetShiftRecord(
+          command.args['id']! as String,
+          WebworkSheetShift.fromMap(
+            Map<String, Object?>.from(command.args['shift']! as Map),
+          ),
         ),
-      ));
+      );
     }
   }
 }
@@ -145,8 +150,7 @@ class WebworkReplicaDomSink implements WebworkDomSink {
     // Apply first: a command the replica rejects (a missing parent, an id that
     // is already taken) must not reach the owner, or the two would diverge and
     // the owner's rollback would be undoing a write the script never made.
-    webworkApplyDomCommand(replica, command,
-        documentLocator: documentLocator);
+    webworkApplyDomCommand(replica, command, documentLocator: documentLocator);
     _count++;
     _onCommand(command);
   }
@@ -213,13 +217,13 @@ class WebworkDomContext {
   /// This context for a document open under [locator] — the same lending,
   /// rooted at another document.
   WebworkDomContext at(String locator) => WebworkDomContext(
-        locator: locator,
-        openDocuments: openDocuments,
-        documentAt: documentAt,
-        open: open,
-        save: save,
-        allowSave: allowSave,
-      );
+    locator: locator,
+    openDocuments: openDocuments,
+    documentAt: documentAt,
+    open: open,
+    save: save,
+    allowSave: allowSave,
+  );
 }
 
 /// The document object model a script sees (D32 §2).
@@ -241,21 +245,24 @@ class WebworkDom {
     WebworkDocument document,
     WebworkDomSink sink, {
     this.context = const WebworkDomContext(),
-  })  : _scope = null,
-        currentDocument =
-            WebworkDocumentHandle(document, sink, context: context);
+  }) : _scope = null,
+       currentDocument = WebworkDocumentHandle(
+         document,
+         sink,
+         context: context,
+       );
 
   WebworkDom._scoped(
     WebworkDocument document,
     WebworkDomSink sink,
     this.context,
-  )   : _scope = const WebworkDomScope(),
-        currentDocument = WebworkDocumentHandle(
-          document,
-          WebworkScopedDomSink(document, sink),
-          scope: const WebworkDomScope(),
-          context: context,
-        );
+  ) : _scope = const WebworkDomScope(),
+      currentDocument = WebworkDocumentHandle(
+        document,
+        WebworkScopedDomSink(document, sink),
+        scope: const WebworkDomScope(),
+        context: context,
+      );
 
   /// The sink's meter, which is what a run record reports.
   int get mutationCount => currentDocument._sink.mutationCount;
@@ -277,10 +284,10 @@ class WebworkDom {
   /// §2.1 — the locators of every open document, [currentDocument]'s first
   /// when the owner gave it one.
   List<String> get documents => [
-        if (context.locator != null) context.locator!,
-        for (final locator in context.openDocuments)
-          if (locator != context.locator) locator,
-      ];
+    if (context.locator != null) context.locator!,
+    for (final locator in context.openDocuments)
+      if (locator != context.locator) locator,
+  ];
 
   /// §2.1 — the document open under [locator], or null when [locator] does not
   /// resolve.
@@ -292,8 +299,7 @@ class WebworkDom {
   /// not exist. With [openIfNeeded], a document that is not open is loaded
   /// through the owner's [WebworkDomContext.open]; with no opener bound that
   /// is refused, for the same reason.
-  WebworkDocumentHandle? document(String locator,
-      {bool openIfNeeded = false}) {
+  WebworkDocumentHandle? document(String locator, {bool openIfNeeded = false}) {
     if (locator == context.locator) return currentDocument;
     final open = context.documentAt?.call(locator);
     if (open != null) return _handleOver(open, locator);
@@ -437,10 +443,9 @@ Map<String, WebworkTreePath> _primaryPaths(WebworkDocument document) {
 
   final root = document.sections[document.rootId];
   if (root != null) walk(root, WebworkTreePath.start(root.id));
-  final orphans = document.sections.keys
-      .where((id) => !paths.containsKey(id))
-      .toList()
-    ..sort();
+  final orphans =
+      document.sections.keys.where((id) => !paths.containsKey(id)).toList()
+        ..sort();
   for (final id in orphans) {
     paths[id] = WebworkTreePath.start(id);
   }
@@ -485,8 +490,8 @@ class WebworkDocumentHandle {
     this._sink, {
     WebworkDomScope? scope,
     WebworkDomContext context = const WebworkDomContext(),
-  })  : _scope = scope,
-        _context = context;
+  }) : _scope = scope,
+       _context = context;
 
   /// Where this document is open, or null when its owner gave no locator.
   String? get locator => _context.locator;
@@ -517,18 +522,27 @@ class WebworkDocumentHandle {
   String get rootId => _document.rootId;
 
   WebworkSectionHandle get root => WebworkSectionHandle._(
-      _document, _document.rootId, _sink, _scope,
-      WebworkTreePath.start(_document.rootId));
+    _document,
+    _document.rootId,
+    _sink,
+    _scope,
+    WebworkTreePath.start(_document.rootId),
+  );
 
   bool _present(WebworkSection section) => !(_scope?.hides(section) ?? false);
 
   /// Every section in the document, in tree order (D8 §5.3's source order).
   List<WebworkSectionHandle> get sections => [
-        for (final entry in _primaryPaths(_document).entries)
-          if (_present(_document.sections[entry.key]!))
-            WebworkSectionHandle._(
-                _document, entry.key, _sink, _scope, entry.value),
-      ];
+    for (final entry in _primaryPaths(_document).entries)
+      if (_present(_document.sections[entry.key]!))
+        WebworkSectionHandle._(
+          _document,
+          entry.key,
+          _sink,
+          _scope,
+          entry.value,
+        ),
+  ];
 
   /// The section with [id] on its **primary path**, or null. Null rather than a
   /// throw because "is there a section with this id" is a question a script
@@ -541,7 +555,12 @@ class WebworkDocumentHandle {
     final section = _document.sections[id];
     if (section == null || !_present(section)) return null;
     return WebworkSectionHandle._(
-        _document, id, _sink, _scope, _primaryPaths(_document)[id]!);
+      _document,
+      id,
+      _sink,
+      _scope,
+      _primaryPaths(_document)[id]!,
+    );
   }
 
   /// The section with [id] or a [WebworkDomException] — the form to use when
@@ -582,22 +601,31 @@ class WebworkDocumentHandle {
     ];
     final condition = WebworkMatchCondition.fromMap(match);
     final query = condition.lower(today: today ?? DateTime.now().toUtc());
-    final effective =
-        const WebworkCategoryResolver().effectiveByPrimaryPath(_document);
+    final effective = const WebworkCategoryResolver().effectiveByPrimaryPath(
+      _document,
+    );
     final paths = _primaryPaths(_document);
     final hits = [
       for (final entry in paths.entries)
         if (_present(_document.sections[entry.key]!) &&
-            query.matches(WebworkBoardProjection.sectionLookup(
+            query.matches(
+              WebworkBoardProjection.sectionLookup(
                 _document.sections[entry.key]!,
-                effective[entry.key] ?? const <String>{})))
+                effective[entry.key] ?? const <String>{},
+              ),
+            ))
           _document.sections[entry.key]!,
     ];
     if (keys.isNotEmpty) hits.sort(_sectionOrder(keys));
     return [
       for (final section in hits)
         WebworkSectionHandle._(
-            _document, section.id, _sink, _scope, paths[section.id]!),
+          _document,
+          section.id,
+          _sink,
+          _scope,
+          paths[section.id]!,
+        ),
     ];
   }
 
@@ -655,17 +683,19 @@ class WebworkDocumentHandle {
         'or another KeePass-family app.',
       );
     }
-    _sink.apply(WebworkDomCommand(WebworkDomCommandKind.createSection, {
-      'id': id,
-      'type': type.name,
-      'headline': headline,
-      'categories': categories,
-      'content': content,
-      'parentId': parentId,
-      'index': index,
-      'embedded': embedded,
-      'alias': alias,
-    }));
+    _sink.apply(
+      WebworkDomCommand(WebworkDomCommandKind.createSection, {
+        'id': id,
+        'type': type.name,
+        'headline': headline,
+        'categories': categories,
+        'content': content,
+        'parentId': parentId,
+        'index': index,
+        'embedded': embedded,
+        'alias': alias,
+      }),
+    );
     return require(id);
   }
 
@@ -673,8 +703,8 @@ class WebworkDocumentHandle {
   /// every internal child slot that names it. A handle to it then throws on
   /// any access (§2.3).
   void deleteSection(String id) => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.deleteSection, {'id': id}),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.deleteSection, {'id': id}),
+  );
 
   /// §2.2 `save()` — the owner's D3 save path, the shell's own.
   ///
@@ -710,19 +740,23 @@ class WebworkDocumentHandle {
   }) {
     final count = webworkTemplateSubtree(_document, templateId).length;
     if (count == 0) {
-      throw WebworkDomException('No section with id "$templateId" in this '
-          'document.');
+      throw WebworkDomException(
+        'No section with id "$templateId" in this '
+        'document.',
+      );
     }
     const uuid = Uuid();
     final ids = [for (var i = 0; i < count; i++) uuid.v4()];
-    _sink.apply(WebworkDomCommand(WebworkDomCommandKind.instantiateTemplate, {
-      'templateId': templateId,
-      'parentId': parentId,
-      'index': index,
-      'clearTemplateFlag': clearTemplateFlag,
-      'ids': ids,
-      'now': DateTime.now().toUtc().toIso8601String(),
-    }));
+    _sink.apply(
+      WebworkDomCommand(WebworkDomCommandKind.instantiateTemplate, {
+        'templateId': templateId,
+        'parentId': parentId,
+        'index': index,
+        'clearTemplateFlag': clearTemplateFlag,
+        'ids': ids,
+        'now': DateTime.now().toUtc().toIso8601String(),
+      }),
+    );
     return require(ids.first);
   }
 }
@@ -813,7 +847,12 @@ class WebworkSectionHandle {
       above = above.child(h.parentId, h.index);
     }
     return WebworkSectionHandle._(
-        _document, hop.parentId, _sink, _scope, above);
+      _document,
+      hop.parentId,
+      _sink,
+      _scope,
+      above,
+    );
   }
 
   WebworkChildList get children => WebworkChildList._(this);
@@ -863,60 +902,59 @@ class WebworkSectionHandle {
   }
 
   set headline(String value) => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.updateHeadline, {
-          'id': _section.id,
-          'headline': value,
-        }),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.updateHeadline, {
+      'id': _section.id,
+      'headline': value,
+    }),
+  );
 
   /// Applies a D7 §6 row/column operation to this spreadsheet — the whole
   /// rewrite, as one command. Reached through the `spreadsheet` view's four
   /// members; on any other section type the replay refuses and the run fails.
   void applySheetShift(WebworkSheetShift shift) => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.restructureSheet, {
-          'id': _section.id,
-          'shift': shift.toMap(),
-        }),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.restructureSheet, {
+      'id': _section.id,
+      'shift': shift.toMap(),
+    }),
+  );
 
   /// Replaces the whole body. Whole-body rather than per-key because §2.3's
   /// `updateContent` is whole-body, and a per-key setter would have to read,
   /// merge and write — three steps whose inverse is the same one write, but
   /// which a concurrent merge could interleave.
   void setContent(Map<String, Object?> content) => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.updateContent, {
-          'id': _section.id,
-          'content': content,
-        }),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.updateContent, {
+      'id': _section.id,
+      'content': content,
+    }),
+  );
 
   /// §2.3 `categories =` — stores the list **verbatim**. A name D2 §3.2
   /// forbids is refused (§7.4), and the run fails.
   void setCategories(List<String> categories) => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.updateCategories, {
-          'id': _section.id,
-          'categories': categories,
-        }),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.updateCategories, {
+      'id': _section.id,
+      'categories': categories,
+    }),
+  );
 
   set type(WebworkSectionType value) => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.updateType, {
-          'id': _section.id,
-          'type': value.name,
-        }),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.updateType, {
+      'id': _section.id,
+      'type': value.name,
+    }),
+  );
 
   set template(bool value) => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.updateTemplate, {
-          'id': _section.id,
-          'template': value,
-        }),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.updateTemplate, {
+      'id': _section.id,
+      'template': value,
+    }),
+  );
 
   void delete() => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.deleteSection,
-            {'id': _section.id}),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.deleteSection, {'id': _section.id}),
+  );
 
   @override
   String toString() => 'WebworkSectionHandle($id)';
@@ -945,8 +983,7 @@ class WebworkChildList {
     return WebworkChildSlot._(_owner, index);
   }
 
-  List<WebworkChildSlot> toList() =>
-      [for (var i = 0; i < length; i++) this[i]];
+  List<WebworkChildSlot> toList() => [for (var i = 0; i < length; i++) this[i]];
 
   /// Inserts an existing section as a child at [index] (append when null).
   void insert(
@@ -955,32 +992,33 @@ class WebworkChildList {
     String? documentLocator,
     bool embedded = false,
     String? alias,
-  }) =>
-      _sink.apply(WebworkDomCommand(WebworkDomCommandKind.insertChild, {
-        'parentId': _section.id,
-        'index': index,
-        'sectionId': sectionId,
-        'documentLocator': documentLocator,
-        'embedded': embedded,
-        'alias': alias,
-      }));
+  }) => _sink.apply(
+    WebworkDomCommand(WebworkDomCommandKind.insertChild, {
+      'parentId': _section.id,
+      'index': index,
+      'sectionId': sectionId,
+      'documentLocator': documentLocator,
+      'embedded': embedded,
+      'alias': alias,
+    }),
+  );
 
   void removeAt(int index) => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.removeChild, {
-          'parentId': _section.id,
-          'index': index,
-        }),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.removeChild, {
+      'parentId': _section.id,
+      'index': index,
+    }),
+  );
 
   /// Moves a slot within this section, or into [toParentId] when given.
   void move(int fromIndex, int toIndex, {String? toParentId}) => _sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.moveChild, {
-          'fromParentId': _section.id,
-          'fromIndex': fromIndex,
-          'toParentId': toParentId ?? _section.id,
-          'toIndex': toIndex,
-        }),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.moveChild, {
+      'fromParentId': _section.id,
+      'fromIndex': fromIndex,
+      'toParentId': toParentId ?? _section.id,
+      'toIndex': toIndex,
+    }),
+  );
 }
 
 /// §2.3 — one child slot.
@@ -1053,11 +1091,11 @@ class WebworkChildSlot {
   }
 
   void remove() => _owner._sink.apply(
-        WebworkDomCommand(WebworkDomCommandKind.removeChild, {
-          'parentId': _parent.id,
-          'index': index,
-        }),
-      );
+    WebworkDomCommand(WebworkDomCommandKind.removeChild, {
+      'parentId': _parent.id,
+      'index': index,
+    }),
+  );
 }
 
 /// Raised when a write through a scoped handle would reach a section the
@@ -1067,7 +1105,7 @@ class WebworkChildSlot {
 /// a refusal that said why would say what is there.
 class WebworkDomVisibilityException extends WebworkDomException {
   const WebworkDomVisibilityException()
-      : super('The target is not fully visible to this handle.');
+    : super('The target is not fully visible to this handle.');
 }
 
 /// The write half of the D35 §4 proxy: validates each command against the
@@ -1090,8 +1128,11 @@ class WebworkScopedDomSink implements WebworkDomSink {
   final WebworkDomSink inner;
   final WebworkDomScope scope;
 
-  WebworkScopedDomSink(this.document, this.inner,
-      [this.scope = const WebworkDomScope()]);
+  WebworkScopedDomSink(
+    this.document,
+    this.inner, [
+    this.scope = const WebworkDomScope(),
+  ]);
 
   @override
   int get mutationCount => inner.mutationCount;
@@ -1143,10 +1184,10 @@ class WebworkScopedDomSink implements WebworkDomSink {
         _reachable(_present(args['templateId']));
         _present(args['parentId']);
       case WebworkDomCommandKind.updateHeadline ||
-            WebworkDomCommandKind.updateContent ||
-            WebworkDomCommandKind.updateCategories ||
-            WebworkDomCommandKind.updateTemplate ||
-            WebworkDomCommandKind.restructureSheet:
+          WebworkDomCommandKind.updateContent ||
+          WebworkDomCommandKind.updateCategories ||
+          WebworkDomCommandKind.updateTemplate ||
+          WebworkDomCommandKind.restructureSheet:
         _present(args['id']);
       case WebworkDomCommandKind.updateType:
         _present(args['id']);

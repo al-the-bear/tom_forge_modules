@@ -38,6 +38,10 @@ dependencies:
     path: ../../modules/tom_ui_support
 
 dev_dependencies:
+  # W3: the structural operations — extraction, inlining, references,
+  # integration, templates, relocation, ingestion, sections in cells.
+  tom_webwork_structure:
+    path: ../tom_webwork_structure
   # The clipboard render a formatting test checks.
   tom_webwork_export:
     path: ../tom_webwork_export

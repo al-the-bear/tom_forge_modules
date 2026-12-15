@@ -20,6 +20,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../shell/app_state.dart';
 import 'structure_dialogs.dart';
 import 'structure_flow.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// What the picker returned.
 class WebworkPickedReference {

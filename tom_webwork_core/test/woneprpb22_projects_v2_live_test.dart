@@ -58,7 +58,6 @@
 @Timeout(Duration(minutes: 30))
 library;
 
-
 import 'dart:convert';
 
 import 'package:test/test.dart';
@@ -181,7 +180,8 @@ void main() {
         String probe(int copies) {
           final selections = List.generate(
             copies,
-            (i) => 'r$i: repository(owner: "$owner", name: "$repo") { '
+            (i) =>
+                'r$i: repository(owner: "$owner", name: "$repo") { '
                 'issues(first: 100) { nodes { '
                 'comments(first: 100) { nodes { id } } } } }',
           ).join(' ');
@@ -194,7 +194,8 @@ void main() {
           expect(
             rate['cost'],
             copies,
-            reason: 'the documented formula would charge $copies points for '
+            reason:
+                'the documented formula would charge $copies points for '
                 '$copies × issues(first:100){comments(first:100)}',
           );
           expect(rate['nodeCount'], 10100 * copies);
@@ -221,7 +222,8 @@ void main() {
         expect(
           body.fieldErrors.single.path,
           isNotNull,
-          reason: 'a field-scoped failure carries the path of the field that '
+          reason:
+              'a field-scoped failure carries the path of the field that '
               'failed; a query-fatal scope failure carries none',
         );
         expect(
@@ -243,11 +245,15 @@ void main() {
       // whose every field is null.
       await expectLater(
         github.graphql('mutation { rateLimit { cost } }'),
-        throwsA(isA<GitHubGraphQlException>().having(
-          (e) => e.errors.map((x) => (x as GitHubGraphQlError).message).join(' '),
-          'errors',
-          contains("doesn't exist on type 'Mutation'"),
-        )),
+        throwsA(
+          isA<GitHubGraphQlException>().having(
+            (e) => e.errors
+                .map((x) => (x as GitHubGraphQlError).message)
+                .join(' '),
+            'errors',
+            contains("doesn't exist on type 'Mutation'"),
+          ),
+        ),
       );
     });
   });
@@ -291,7 +297,8 @@ void main() {
         expect(
           fields.where((f) => f['__typename'] == 'ProjectV2IterationField'),
           isEmpty,
-          reason: '§3.1 — iterations are a question to ask, never a shape to '
+          reason:
+              '§3.1 — iterations are a question to ask, never a shape to '
               'assume; D19 milestones must not be mapped onto them',
         );
         expect(
@@ -302,29 +309,27 @@ void main() {
       },
     );
 
-    test(
-      'an explicitly created iteration field starts empty [0809]',
-      () async {
-        if (!hasProjectScope()) return;
+    test('an explicitly created iteration field starts empty [0809]', () async {
+      if (!hasProjectScope()) return;
 
-        projectId = await github.createProject('woneprpb22 iterations');
-        final created = await github.graphql(
-          'mutation { createProjectV2Field(input: {projectId: "$projectId", '
-          'dataType: ITERATION, name: "Sprint"}) { projectV2Field { '
-          '... on ProjectV2IterationField { id name '
-          'configuration { duration startDay iterations { id } } } } } }',
-        );
-        final field = created.data!['createProjectV2Field']
-            ['projectV2Field'] as Map<String, dynamic>;
-        expect(field['id'], startsWith('PVTIF_'));
-        final configuration = field['configuration'] as Map<String, dynamic>;
-        expect(
-          configuration['iterations'],
-          isEmpty,
-          reason: '§3.1 — a fresh iteration field carries no timeboxes',
-        );
-      },
-    );
+      projectId = await github.createProject('woneprpb22 iterations');
+      final created = await github.graphql(
+        'mutation { createProjectV2Field(input: {projectId: "$projectId", '
+        'dataType: ITERATION, name: "Sprint"}) { projectV2Field { '
+        '... on ProjectV2IterationField { id name '
+        'configuration { duration startDay iterations { id } } } } } }',
+      );
+      final field =
+          created.data!['createProjectV2Field']['projectV2Field']
+              as Map<String, dynamic>;
+      expect(field['id'], startsWith('PVTIF_'));
+      final configuration = field['configuration'] as Map<String, dynamic>;
+      expect(
+        configuration['iterations'],
+        isEmpty,
+        reason: '§3.1 — a fresh iteration field carries no timeboxes',
+      );
+    });
   });
 
   group('woneprpb22 attach/detach by issue node id', () {
@@ -335,10 +340,12 @@ void main() {
 
         final issue = await github.anOpenIssue(config.repo);
         final projectId = await github.createProject('woneprpb22 attach');
-        addTearDown(() => github.graphql(
-              'mutation { deleteProjectV2(input: {projectId: "$projectId"}) '
-              '{ projectV2 { id } } }',
-            ));
+        addTearDown(
+          () => github.graphql(
+            'mutation { deleteProjectV2(input: {projectId: "$projectId"}) '
+            '{ projectV2 { id } } }',
+          ),
+        );
 
         // §4.4 / D11 §6.5: the link unit is the issue the section already has.
         final first = await github.addItem(projectId, issue.nodeId);
@@ -348,7 +355,8 @@ void main() {
         expect(
           second,
           first,
-          reason: '§3.2 — a replayed attach returns the existing item, so the '
+          reason:
+              '§3.2 — a replayed attach returns the existing item, so the '
               'reconcile loop needs no pre-check',
         );
 
@@ -374,7 +382,8 @@ void main() {
         expect(
           again.errors.map((e) => e.type).toList(),
           contains('NOT_FOUND'),
-          reason: '§3.2 — detach is not idempotent, so the replay path must '
+          reason:
+              '§3.2 — detach is not idempotent, so the replay path must '
               'read NOT_FOUND as success',
         );
 
@@ -424,14 +433,16 @@ void main() {
         expect(
           await github.contentUnionArms(),
           {'DraftIssue', 'Issue', 'PullRequest'},
-          reason: '§3 — `content` is a three-arm union. woneprpc81 was filed '
+          reason:
+              '§3 — `content` is a three-arm union. woneprpc81 was filed '
               'believing the unseen arms were "a draft and a null"; the third '
               'is PullRequest, and it is the dangerous one',
         );
         expect(
           await github.itemTypeValues(),
           {'ISSUE', 'PULL_REQUEST', 'DRAFT_ISSUE', 'REDACTED'},
-          reason: '§3 — `type` is the discriminator, and it is TOTAL where the '
+          reason:
+              '§3 — `type` is the discriminator, and it is TOTAL where the '
               'union is not: REDACTED has no arm, because its content is null. '
               'A connector must branch on `type`, not sniff `content`',
         );
@@ -457,7 +468,8 @@ void main() {
         expect(
           content.containsKey('number'),
           isFalse,
-          reason: 'a draft has no issue number, so the D11 §6.5 link unit '
+          reason:
+              'a draft has no issue number, so the D11 §6.5 link unit '
               'cannot be formed from it',
         );
         expect(content.containsKey('repository'), isFalse);
@@ -516,7 +528,8 @@ void main() {
         expect(
           shape(prItem),
           shape(issueItem),
-          reason: 'THE POINT OF THIS TEST: the PR arm does not announce '
+          reason:
+              'THE POINT OF THIS TEST: the PR arm does not announce '
               'itself in the data. `type` is the only discriminator that '
               'works, which is why D15 §11.4 requires branching on it',
         );
@@ -527,107 +540,110 @@ void main() {
       timeout: const Timeout(Duration(minutes: 3)),
     );
 
-    test(
-      'WONEPRPC81-3: deleting the content leaves the item REDACTED with null '
-      'content — a tombstone GitHub removed within seconds on 2026-09-22 and '
-      'kept for over a minute on 2026-09-30 [0930]',
-      () async {
-        if (!hasProjectScope()) return;
+    test('WONEPRPC81-3: deleting the content leaves the item REDACTED with null '
+        'content — a tombstone GitHub removed within seconds on 2026-09-22 and '
+        'kept for over a minute on 2026-09-30 [0930]', () async {
+      if (!hasProjectScope()) return;
 
-        projectId = await github.createProject('woneprpc81 redacted');
+      projectId = await github.createProject('woneprpc81 redacted');
 
-        // REDACTED-by-deletion is a TRANSIENT of a few seconds, and it cannot
-        // be sampled through the PACED client — see [_GitHub.readItemRaw].
-        // Every GraphQL document goes over POST, POST is what the client's
-        // mutative gate keys on, and the gate serialises and spaces by a
-        // second. Twenty reads launched 250 ms apart came back twenty GONEs,
-        // including the one issued before the delete had even been sent,
-        // because none of them actually reached GitHub until the queue ahead
-        // of them had drained.
-        //
-        // So: the delete goes through the paced client, because it is a real
-        // content change and the pacing is what keeps this account off
-        // GitHub's secondary limits; the reads go through a second client
-        // with the pacing off (woneprpd95 — still the client, not a raw
-        // `http.Client`), on a fixed cadence, awaited together. The sampling
-        // resolution is then the cadence rather than the round-trip time.
-        //
-        // Forty samples, not twenty: the delete lands up to one pacing
-        // interval after it is sent, and the tombstone was measured standing
-        // at the twentieth sample (~5 s) on 2026-09-30 — the window has to
-        // outlast the transient, or the last sample says REDACTED about a
-        // tombstone that was going to go.
-        final doomed = await github.createDisposableIssue(
-          config.repo,
-          'woneprpc81 redacted probe',
-        );
-        final item = await github.addItemProjected(projectId!, doomed.nodeId);
-        expect(item['type'], 'ISSUE');
-        final itemId = item['id'] as String;
+      // REDACTED-by-deletion is a TRANSIENT of a few seconds, and it cannot
+      // be sampled through the PACED client — see [_GitHub.readItemRaw].
+      // Every GraphQL document goes over POST, POST is what the client's
+      // mutative gate keys on, and the gate serialises and spaces by a
+      // second. Twenty reads launched 250 ms apart came back twenty GONEs,
+      // including the one issued before the delete had even been sent,
+      // because none of them actually reached GitHub until the queue ahead
+      // of them had drained.
+      //
+      // So: the delete goes through the paced client, because it is a real
+      // content change and the pacing is what keeps this account off
+      // GitHub's secondary limits; the reads go through a second client
+      // with the pacing off (woneprpd95 — still the client, not a raw
+      // `http.Client`), on a fixed cadence, awaited together. The sampling
+      // resolution is then the cadence rather than the round-trip time.
+      //
+      // Forty samples, not twenty: the delete lands up to one pacing
+      // interval after it is sent, and the tombstone was measured standing
+      // at the twentieth sample (~5 s) on 2026-09-30 — the window has to
+      // outlast the transient, or the last sample says REDACTED about a
+      // tombstone that was going to go.
+      final doomed = await github.createDisposableIssue(
+        config.repo,
+        'woneprpc81 redacted probe',
+      );
+      final item = await github.addItemProjected(projectId!, doomed.nodeId);
+      expect(item['type'], 'ISSUE');
+      final itemId = item['id'] as String;
 
-        final deleting = github.deleteIssueNode(doomed.nodeId);
-        final reads = <Future<Map<String, dynamic>?>>[];
-        for (var i = 0; i < 40; i++) {
-          reads.add(github.readItemRaw(itemId));
-          await Future<void>.delayed(const Duration(milliseconds: 250));
-        }
-        await deleting;
-        final samples = await Future.wait(reads);
+      final deleting = github.deleteIssueNode(doomed.nodeId);
+      final reads = <Future<Map<String, dynamic>?>>[];
+      for (var i = 0; i < 40; i++) {
+        reads.add(github.readItemRaw(itemId));
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      await deleting;
+      final samples = await Future.wait(reads);
 
-        final observed = [
-          for (final sample in samples)
-            if (sample == null)
-              'GONE'
-            else
-              '${sample['type']}/'
-                  '${sample['content'] == null ? 'null' : (sample['content'] as Map)['__typename']}',
-        ];
-        // ignore: avoid_print
-        print('WONEPRPC81-3 redacted timeline (250 ms cadence): '
-            '${observed.join(' ')}');
+      final observed = [
+        for (final sample in samples)
+          if (sample == null)
+            'GONE'
+          else
+            '${sample['type']}/'
+                '${sample['content'] == null ? 'null' : (sample['content'] as Map)['__typename']}',
+      ];
+      // ignore: avoid_print
+      print(
+        'WONEPRPC81-3 redacted timeline (250 ms cadence): '
+        '${observed.join(' ')}',
+      );
 
-        expect(
-          observed,
-          contains('REDACTED/null'),
-          reason: 'REDACTED was never sampled across 40 reads at a 250 ms '
-              'cadence, which covers 10 s over a window measured at ~1-5 s. '
-              'A consistent miss at this resolution means GitHub now '
-              'removes the item atomically with its content, leaving REDACTED '
-              'reachable only by the permission-asymmetry cause this account '
-              'cannot produce — record that in research §3.8 rather than '
-              'loosening this. Observed: ${observed.join(' ')}',
-        );
-        // Whether the tombstone GOES is recorded, not demanded. On 2026-09-22
-        // every run saw GONE inside 5 s (a "self-erasing tombstone"); on
-        // 2026-09-30 four runs — 20, 40 and 120 samples, the last over 60 s —
-        // saw REDACTED at every sample after the transition, and a read
-        // through the PACED client afterwards agreed, so two transports say
-        // the same thing and the change is GitHub's. The connector guidance
-        // is unchanged either way: a REDACTED item has null content and there
-        // is nothing to reconcile against, so "skip it" is the only safe
-        // behaviour whether it goes in five seconds or stays for a minute.
-        // ignore: avoid_print
-        print('WONEPRPC81-3 tombstone at the last sample: ${observed.last}');
-        final afterwards = await github.readItem(itemId);
-        // ignore: avoid_print
-        print('WONEPRPC81-3 through the paced client afterwards: '
-            '${afterwards == null ? 'GONE' : '${afterwards['type']}/${afterwards['content'] == null ? 'null' : 'content'}'}');
-        expect(
-          {observed.last, afterwards == null ? 'GONE' : 'REDACTED/null'},
-          anyOf(equals({'GONE'}), equals({'REDACTED/null'})),
-          reason: 'the two transports must agree about the tombstone; '
-              'a disagreement would mean the sampling client saw something '
-              'the paced one did not, i.e. the measurement and not GitHub',
-        );
-        expect(
-          observed.toSet().difference({'REDACTED/null', 'GONE', 'ISSUE/Issue'}),
-          isEmpty,
-          reason: 'the only states a deleted content may leave behind are the '
-              'tombstone, the removal, and a lagging pre-delete read',
-        );
-      },
-      timeout: const Timeout(Duration(minutes: 5)),
-    );
+      expect(
+        observed,
+        contains('REDACTED/null'),
+        reason:
+            'REDACTED was never sampled across 40 reads at a 250 ms '
+            'cadence, which covers 10 s over a window measured at ~1-5 s. '
+            'A consistent miss at this resolution means GitHub now '
+            'removes the item atomically with its content, leaving REDACTED '
+            'reachable only by the permission-asymmetry cause this account '
+            'cannot produce — record that in research §3.8 rather than '
+            'loosening this. Observed: ${observed.join(' ')}',
+      );
+      // Whether the tombstone GOES is recorded, not demanded. On 2026-09-22
+      // every run saw GONE inside 5 s (a "self-erasing tombstone"); on
+      // 2026-09-30 four runs — 20, 40 and 120 samples, the last over 60 s —
+      // saw REDACTED at every sample after the transition, and a read
+      // through the PACED client afterwards agreed, so two transports say
+      // the same thing and the change is GitHub's. The connector guidance
+      // is unchanged either way: a REDACTED item has null content and there
+      // is nothing to reconcile against, so "skip it" is the only safe
+      // behaviour whether it goes in five seconds or stays for a minute.
+      // ignore: avoid_print
+      print('WONEPRPC81-3 tombstone at the last sample: ${observed.last}');
+      final afterwards = await github.readItem(itemId);
+      // ignore: avoid_print
+      print(
+        'WONEPRPC81-3 through the paced client afterwards: '
+        '${afterwards == null ? 'GONE' : '${afterwards['type']}/${afterwards['content'] == null ? 'null' : 'content'}'}',
+      );
+      expect(
+        {observed.last, afterwards == null ? 'GONE' : 'REDACTED/null'},
+        anyOf(equals({'GONE'}), equals({'REDACTED/null'})),
+        reason:
+            'the two transports must agree about the tombstone; '
+            'a disagreement would mean the sampling client saw something '
+            'the paced one did not, i.e. the measurement and not GitHub',
+      );
+      expect(
+        observed.toSet().difference({'REDACTED/null', 'GONE', 'ISSUE/Issue'}),
+        isEmpty,
+        reason:
+            'the only states a deleted content may leave behind are the '
+            'tombstone, the removal, and a lagging pre-delete read',
+      );
+    }, timeout: const Timeout(Duration(minutes: 5)));
   });
 
   group('woneprpb22 push signal', () {
@@ -660,8 +676,9 @@ void main() {
         );
         addTearDown(() => github.deleteHook(owner, repo, control.hookId!));
 
-        final refused =
-            await github.createHook(owner, repo, ['projects_v2_item']);
+        final refused = await github.createHook(owner, repo, [
+          'projects_v2_item',
+        ]);
         expect(refused.status, 422);
         expect(refused.body, contains('projects_v2_item'));
       },
@@ -723,19 +740,22 @@ class _GitHub {
   final GitHubApiClient unpaced;
 
   _GitHub(this.token)
-      : api = GitHubApiClient(token: token),
-        unpaced = GitHubApiClient(token: token, minMutativeInterval: Duration.zero);
+    : api = GitHubApiClient(token: token),
+      unpaced = GitHubApiClient(
+        token: token,
+        minMutativeInterval: Duration.zero,
+      );
 
   void close() {
     api.close();
     unpaced.close();
   }
+
   /// The comma-separated `x-oauth-scopes` header, empty for a fine-grained
   /// PAT — read through the client (`woneprpd95`), which is what removed the
   /// last raw `http.Client` from this file: no suite holds one now.
   Future<String> tokenScopes() async =>
       (await api.credential()).scopes.join(', ');
-
 
   /// Posts a GraphQL document through the client.
   ///
@@ -775,7 +795,8 @@ class _GitHub {
   /// an unmatched union member comes back as a bare `__typename` with no
   /// content and no error, so a projection that covers only the arm it expects
   /// cannot tell "wrong arm" from "empty item".
-  static const _itemProjection = 'id type content { __typename '
+  static const _itemProjection =
+      'id type content { __typename '
       '... on DraftIssue { id title } '
       '... on Issue { id number title repository { nameWithOwner } } '
       '... on PullRequest { id number title repository { nameWithOwner } } }';
@@ -799,7 +820,8 @@ class _GitHub {
   }
 
   Future<String> viewerLogin() async =>
-      ((await graphql('{ viewer { login } }'))).data!['viewer']['login'] as String;
+      ((await graphql('{ viewer { login } }'))).data!['viewer']['login']
+          as String;
 
   /// A pull request [login] authored, or null when the account has none.
   Future<Map<String, dynamic>?> anOwnPullRequest(String login) async {
@@ -957,13 +979,19 @@ class _GitHub {
   /// issue — only close it — so every run would seed the repository forever.
   Future<_Issue> anOpenIssue(String repoSlug) async {
     // The client already filters pull requests out of a listing.
-    final listed = await api.listIssues(repoSlug: repoSlug, state: 'open', perPage: 1);
-    if (listed.isNotEmpty) return _issueOf(listed.first);
-    return _issueOf(await api.createIssue(
+    final listed = await api.listIssues(
       repoSlug: repoSlug,
-      title: 'woneprpb22 Projects v2 wire check',
-      body: 'Attach target for the Projects v2 live suite. Safe to close.',
-    ));
+      state: 'open',
+      perPage: 1,
+    );
+    if (listed.isNotEmpty) return _issueOf(listed.first);
+    return _issueOf(
+      await api.createIssue(
+        repoSlug: repoSlug,
+        title: 'woneprpb22 Projects v2 wire check',
+        body: 'Attach target for the Projects v2 live suite. Safe to close.',
+      ),
+    );
   }
 
   Future<_Issue> issue(String repoSlug, int number) async =>
@@ -1001,11 +1029,11 @@ class _GitHub {
       api.deleteWebhook(owner: owner, repo: repo, id: id);
 
   static _Issue _issueOf(GitHubIssue issue) => _Issue(
-        number: issue.number,
-        nodeId: issue.nodeId!,
-        state: issue.state,
-        title: issue.title,
-      );
+    number: issue.number,
+    nodeId: issue.nodeId!,
+    state: issue.state,
+    title: issue.title,
+  );
 }
 
 (String, String) _splitSlug(String slug) {

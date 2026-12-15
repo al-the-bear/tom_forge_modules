@@ -15,6 +15,7 @@ import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idNotes = 'a4900000-0000-4000-8000-0000000000a1';
 const idChapter = 'a4900000-0000-4000-8000-0000000000a2';
@@ -36,15 +37,17 @@ const secretPassword = 'hunter2-correct-horse';
 const secretUrl = 'https://bank.example.org/login';
 const secretNotes = 'PIN is 4711';
 
-WebworkSection text(String id, String headline,
-        {List<WebworkChild> children = const []}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.text,
-      children: children,
-      content: {'format': webworkDocFormat, 'blocks': const []},
-    );
+WebworkSection text(
+  String id,
+  String headline, {
+  List<WebworkChild> children = const [],
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.text,
+  children: children,
+  content: {'format': webworkDocFormat, 'blocks': const []},
+);
 
 WebworkSection container(String id, String headline, List<String> children) =>
     WebworkSection(
@@ -57,16 +60,16 @@ WebworkSection container(String id, String headline, List<String> children) =>
     );
 
 WebworkSection login(String id, String headline) => WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.password,
-      content: {
-        'username': secretUser,
-        'password': TomProtectedValue.of(secretPassword),
-        'url': secretUrl,
-        'notes': secretNotes,
-      },
-    );
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.password,
+  content: {
+    'username': secretUser,
+    'password': TomProtectedValue.of(secretPassword),
+    'url': secretUrl,
+    'notes': secretNotes,
+  },
+);
 
 WebworkDocument document(String rootId, List<WebworkSection> sections) {
   final d = WebworkDocument(rootId: rootId);
@@ -78,26 +81,26 @@ WebworkDocument document(String rootId, List<WebworkSection> sections) {
 
 /// The plaintext document: a root and one text chapter.
 WebworkDocument notesDocument() => document(idNotes, [
-      container(idNotes, 'Notes', [idChapter]),
-      text(idChapter, 'Chapter'),
-    ]);
+  container(idNotes, 'Notes', [idChapter]),
+  text(idChapter, 'Chapter'),
+]);
 
 /// The KDBX document: a login and a text section that may reference it.
 WebworkDocument vaultDocument() => document(idVault, [
-      container(idVault, 'Vault', [idLogin, idSecrets]),
-      login(idLogin, 'Bank login'),
-      text(idSecrets, 'Secrets overview'),
-    ]);
+  container(idVault, 'Vault', [idLogin, idSecrets]),
+  login(idLogin, 'Bank login'),
+  text(idSecrets, 'Secrets overview'),
+]);
 
 WebworkDocument otherVaultDocument() => document(idOther, [
-      container(idOther, 'Other vault', [idOtherLogin]),
-      login(idOtherLogin, 'Mail login'),
-    ]);
+  container(idOther, 'Other vault', [idOtherLogin]),
+  login(idOtherLogin, 'Mail login'),
+]);
 
 WebworkDocument remoteVaultDocument() => document(idRemote, [
-      container(idRemote, 'Remote vault', [idRemoteLogin]),
-      login(idRemoteLogin, 'Remote login'),
-    ]);
+  container(idRemote, 'Remote vault', [idRemoteLogin]),
+  login(idRemoteLogin, 'Remote login'),
+]);
 
 WebworkContentViewRegistry registry() => WebworkContentViewRegistry()
   ..register(
@@ -109,8 +112,9 @@ WebworkContentViewRegistry registry() => WebworkContentViewRegistry()
   ..register(
     WebworkSectionType.password,
     (context, data) => Text(
-        '${data.section.content['username']} '
-        '${WebworkPasswordFields.of(data.section).revealPassword()}'),
+      '${data.section.content['username']} '
+      '${WebworkPasswordFields.of(data.section).revealPassword()}',
+    ),
   );
 
 WebworkAppState shell() {
@@ -142,10 +146,12 @@ Opened openAll() {
   state.workspace
     ..openDocument(WebworkOpenDocument(locator: notesAt, document: notes))
     ..openDocument(WebworkOpenDocument(locator: vaultAt, document: vault))
-    ..openDocument(WebworkOpenDocument(
-        locator: otherAt, document: otherVaultDocument()))
-    ..openDocument(WebworkOpenDocument(
-        locator: remoteAt, document: remoteVaultDocument()));
+    ..openDocument(
+      WebworkOpenDocument(locator: otherAt, document: otherVaultDocument()),
+    )
+    ..openDocument(
+      WebworkOpenDocument(locator: remoteAt, document: remoteVaultDocument()),
+    );
   return (state: state, notes: notes, vault: vault);
 }
 
@@ -156,24 +162,26 @@ Future<WebworkPickedReference? Function()> pickerHarness(
   required WebworkSection host,
 }) async {
   WebworkPickedReference? picked;
-  await tester.pumpWidget(MaterialApp(
-    home: WebworkAppScope(
-      state: state,
-      child: Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => picked = await showWebworkSectionPicker(
-              context,
-              app: state,
-              fromLocator: fromLocator,
-              host: host,
+  await tester.pumpWidget(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: state,
+        child: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => picked = await showWebworkSectionPicker(
+                context,
+                app: state,
+                fromLocator: fromLocator,
+                host: host,
+              ),
+              child: const Text('pick'),
             ),
-            child: const Text('pick'),
           ),
         ),
       ),
     ),
-  ));
+  );
   return () => picked;
 }
 
@@ -226,141 +234,182 @@ void expectNoSecret() {
 void main() {
   group('WONEQR49-1 — D10 §3.4 password reference targets', () {
     testWidgets(
-        'WONEQR49-1a: a plaintext document is offered a KDBX password section '
-        'and picks it as a relative reference', (tester) async {
-      final (:state, :notes, vault: _) = openAll();
-      final result = await pickerHarness(tester, state,
-          fromLocator: notesAt, host: notes.sections[idChapter]!);
-      await tester.tap(find.text('pick'));
-      await tester.pumpAndSettle();
-
-      await showTile(tester, idLogin);
-      final tile =
-          tester.widget<ListTile>(find.byKey(const Key('webwork-pick-$idLogin')));
-      expect(tile.enabled, isTrue);
-      expect(find.text('Bank login'), findsOneWidget);
-      expectNoSecret();
-
-      await tester.tap(find.byKey(const Key('webwork-pick-$idLogin')));
-      await tester.pumpAndSettle();
-      final picked = result();
-      expect(picked, isNotNull);
-      expect(picked!.ref.documentLocator, 'vault.webwork.kdbx');
-      expect(picked.ref.sectionId, idLogin);
-    });
-
-    testWidgets(
-        'WONEQR49-1b: the plaintext host takes the reference and draws the '
-        'password section as its projection — the headline, no field',
-        (tester) async {
-      final (:state, :notes, :vault) = openAll();
-      final chapter = notes.sections[idChapter]!;
-      var ids = 0;
-      webworkInsertReference(
-        host: chapter,
-        ref: const WebworkRef(
-            documentLocator: 'vault.webwork.kdbx', sectionId: idLogin),
-        newId: () => 'a4900000-0000-4000-8000-00000000f0${ids++}0',
-        resolver: state.resolver,
-        holderLocator: notesAt,
-      );
-      expect(chapter.children.single.ref.sectionId, idLogin);
-      expect(chapter.children.single.embedded, isTrue);
-      // The target's content stays where it is.
-      expect(notes.sections.containsKey(idLogin), isFalse);
-      expect(vault.sections[idLogin]!.content['password'],
-          TomProtectedValue.of(secretPassword));
-
-      await tester.pumpWidget(frame(state, notes, idChapter));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-embed-password-$idLogin')),
-          findsOneWidget);
-      expect(find.text('Bank login'), findsOneWidget);
-      expectNoSecret();
-    });
-
-    testWidgets(
-        'WONEQR49-1c: the other direction — a KDBX host is offered password '
-        'sections of its own and of another KDBX document, and draws them as '
-        'the same projection', (tester) async {
-      final (:state, notes: _, :vault) = openAll();
-      final secrets = vault.sections[idSecrets]!;
-      final result = await pickerHarness(tester, state,
-          fromLocator: vaultAt, host: secrets);
-      await tester.tap(find.text('pick'));
-      await tester.pumpAndSettle();
-      for (final id in [idLogin, idOtherLogin]) {
-        await showTile(tester, id);
-        expect(
-            tester.widget<ListTile>(find.byKey(Key('webwork-pick-$id'))).enabled,
-            isTrue,
-            reason: id);
-      }
-      await tester.tap(find.byKey(const Key('webwork-pick-$idOtherLogin')));
-      await tester.pumpAndSettle();
-      final picked = result();
-      expect(picked!.ref.documentLocator, 'other.webwork.kdbx');
-
-      var ids = 0;
-      String next() => 'a4900000-0000-4000-8000-00000000e0${ids++}0';
-      for (final ref in [
-        const WebworkRef.section(idLogin),
-        picked.ref,
-      ]) {
-        webworkInsertReference(
-          host: secrets,
-          ref: ref,
-          newId: next,
-          resolver: state.resolver,
-          holderLocator: vaultAt,
+      'WONEQR49-1a: a plaintext document is offered a KDBX password section '
+      'and picks it as a relative reference',
+      (tester) async {
+        final (:state, :notes, vault: _) = openAll();
+        final result = await pickerHarness(
+          tester,
+          state,
+          fromLocator: notesAt,
+          host: notes.sections[idChapter]!,
         );
-      }
-      await tester.pumpWidget(frame(state, vault, idSecrets));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('webwork-embed-password-$idLogin')),
-          findsOneWidget);
-      expect(find.byKey(const Key('webwork-embed-password-$idOtherLogin')),
-          findsOneWidget);
-      expect(find.text('Bank login'), findsOneWidget);
-      expect(find.text('Mail login'), findsOneWidget);
-      expectNoSecret();
-    });
+        await tester.tap(find.text('pick'));
+        await tester.pumpAndSettle();
+
+        await showTile(tester, idLogin);
+        final tile = tester.widget<ListTile>(
+          find.byKey(const Key('webwork-pick-$idLogin')),
+        );
+        expect(tile.enabled, isTrue);
+        expect(find.text('Bank login'), findsOneWidget);
+        expectNoSecret();
+
+        await tester.tap(find.byKey(const Key('webwork-pick-$idLogin')));
+        await tester.pumpAndSettle();
+        final picked = result();
+        expect(picked, isNotNull);
+        expect(picked!.ref.documentLocator, 'vault.webwork.kdbx');
+        expect(picked.ref.sectionId, idLogin);
+      },
+    );
 
     testWidgets(
-        'WONEQR49-1d: a password section on another storage backend is listed '
-        'and refused, and insert-reference refuses it too', (tester) async {
-      final (:state, :notes, vault: _) = openAll();
-      final chapter = notes.sections[idChapter]!;
-      final result = await pickerHarness(tester, state,
-          fromLocator: notesAt, host: chapter);
-      await tester.tap(find.text('pick'));
-      await tester.pumpAndSettle();
-      await showTile(tester, idRemoteLogin);
-      expect(find.byKey(const Key('webwork-pick-cross-backend-$remoteAt')),
-          findsOneWidget);
-      expect(
-          tester
-              .widget<ListTile>(
-                  find.byKey(const Key('webwork-pick-$idRemoteLogin')))
-              .enabled,
-          isFalse);
-      await tester.tap(find.byKey(const Key('webwork-pick-$idRemoteLogin')));
-      await tester.pumpAndSettle();
-      expect(result(), isNull);
-
-      expect(
-        () => webworkInsertReference(
+      'WONEQR49-1b: the plaintext host takes the reference and draws the '
+      'password section as its projection — the headline, no field',
+      (tester) async {
+        final (:state, :notes, :vault) = openAll();
+        final chapter = notes.sections[idChapter]!;
+        var ids = 0;
+        webworkInsertReference(
           host: chapter,
           ref: const WebworkRef(
-              documentLocator: remoteAt, sectionId: idRemoteLogin),
-          newId: () => 'a4900000-0000-4000-8000-00000000d0f0',
+            documentLocator: 'vault.webwork.kdbx',
+            sectionId: idLogin,
+          ),
+          newId: () => 'a4900000-0000-4000-8000-00000000f0${ids++}0',
           resolver: state.resolver,
           holderLocator: notesAt,
-        ),
-        throwsA(isA<WebworkReferenceRefused>().having((r) => r.kind, 'kind',
-            WebworkReferenceRefusal.crossBackend)),
-      );
-      expect(chapter.children, isEmpty);
-    });
+        );
+        expect(chapter.children.single.ref.sectionId, idLogin);
+        expect(chapter.children.single.embedded, isTrue);
+        // The target's content stays where it is.
+        expect(notes.sections.containsKey(idLogin), isFalse);
+        expect(
+          vault.sections[idLogin]!.content['password'],
+          TomProtectedValue.of(secretPassword),
+        );
+
+        await tester.pumpWidget(frame(state, notes, idChapter));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('webwork-embed-password-$idLogin')),
+          findsOneWidget,
+        );
+        expect(find.text('Bank login'), findsOneWidget);
+        expectNoSecret();
+      },
+    );
+
+    testWidgets(
+      'WONEQR49-1c: the other direction — a KDBX host is offered password '
+      'sections of its own and of another KDBX document, and draws them as '
+      'the same projection',
+      (tester) async {
+        final (:state, notes: _, :vault) = openAll();
+        final secrets = vault.sections[idSecrets]!;
+        final result = await pickerHarness(
+          tester,
+          state,
+          fromLocator: vaultAt,
+          host: secrets,
+        );
+        await tester.tap(find.text('pick'));
+        await tester.pumpAndSettle();
+        for (final id in [idLogin, idOtherLogin]) {
+          await showTile(tester, id);
+          expect(
+            tester
+                .widget<ListTile>(find.byKey(Key('webwork-pick-$id')))
+                .enabled,
+            isTrue,
+            reason: id,
+          );
+        }
+        await tester.tap(find.byKey(const Key('webwork-pick-$idOtherLogin')));
+        await tester.pumpAndSettle();
+        final picked = result();
+        expect(picked!.ref.documentLocator, 'other.webwork.kdbx');
+
+        var ids = 0;
+        String next() => 'a4900000-0000-4000-8000-00000000e0${ids++}0';
+        for (final ref in [const WebworkRef.section(idLogin), picked.ref]) {
+          webworkInsertReference(
+            host: secrets,
+            ref: ref,
+            newId: next,
+            resolver: state.resolver,
+            holderLocator: vaultAt,
+          );
+        }
+        await tester.pumpWidget(frame(state, vault, idSecrets));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('webwork-embed-password-$idLogin')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('webwork-embed-password-$idOtherLogin')),
+          findsOneWidget,
+        );
+        expect(find.text('Bank login'), findsOneWidget);
+        expect(find.text('Mail login'), findsOneWidget);
+        expectNoSecret();
+      },
+    );
+
+    testWidgets(
+      'WONEQR49-1d: a password section on another storage backend is listed '
+      'and refused, and insert-reference refuses it too',
+      (tester) async {
+        final (:state, :notes, vault: _) = openAll();
+        final chapter = notes.sections[idChapter]!;
+        final result = await pickerHarness(
+          tester,
+          state,
+          fromLocator: notesAt,
+          host: chapter,
+        );
+        await tester.tap(find.text('pick'));
+        await tester.pumpAndSettle();
+        await showTile(tester, idRemoteLogin);
+        expect(
+          find.byKey(const Key('webwork-pick-cross-backend-$remoteAt')),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<ListTile>(
+                find.byKey(const Key('webwork-pick-$idRemoteLogin')),
+              )
+              .enabled,
+          isFalse,
+        );
+        await tester.tap(find.byKey(const Key('webwork-pick-$idRemoteLogin')));
+        await tester.pumpAndSettle();
+        expect(result(), isNull);
+
+        expect(
+          () => webworkInsertReference(
+            host: chapter,
+            ref: const WebworkRef(
+              documentLocator: remoteAt,
+              sectionId: idRemoteLogin,
+            ),
+            newId: () => 'a4900000-0000-4000-8000-00000000d0f0',
+            resolver: state.resolver,
+            holderLocator: notesAt,
+          ),
+          throwsA(
+            isA<WebworkReferenceRefused>().having(
+              (r) => r.kind,
+              'kind',
+              WebworkReferenceRefusal.crossBackend,
+            ),
+          ),
+        );
+        expect(chapter.children, isEmpty);
+      },
+    );
   });
 }

@@ -18,6 +18,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idRoot = '37000000-0000-4000-9000-000000000001';
 const idNote = '37000000-0000-4000-9000-000000000002';
@@ -28,25 +29,29 @@ const idB = '37000000-0000-4000-9000-0000000000a2';
 const idC = '37000000-0000-4000-9000-0000000000a3';
 const idPw = '37000000-0000-4000-9000-0000000000a4';
 
-WebworkSection container(String id, String headline,
-        {List<WebworkChild> children = const []}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.container,
-      children: children,
-    );
+WebworkSection container(
+  String id,
+  String headline, {
+  List<WebworkChild> children = const [],
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.container,
+  children: children,
+);
 
 WebworkChild slot(String ref) => WebworkChild(ref: WebworkRef.parse(ref));
 
 /// The library: A → B; C stands alone.
-WebworkDocument library() => WebworkDocument.of(rootId: idLibRoot, sections: [
-      container(idLibRoot, 'Library',
-          children: [slot('#$idA'), slot('#$idC')]),
-      container(idA, 'Pricing', children: [slot('#$idB')]),
-      container(idB, 'Pricing detail'),
-      container(idC, 'Terms'),
-    ]);
+WebworkDocument library() => WebworkDocument.of(
+  rootId: idLibRoot,
+  sections: [
+    container(idLibRoot, 'Library', children: [slot('#$idA'), slot('#$idC')]),
+    container(idA, 'Pricing', children: [slot('#$idB')]),
+    container(idB, 'Pricing detail'),
+    container(idC, 'Terms'),
+  ],
+);
 
 /// The saving document: references A and C in the library, and holds a
 /// password section of its own when [withPassword].
@@ -55,22 +60,31 @@ WebworkDocument hostDoc({
   bool withPassword = false,
   String lib = 'lib.webwork',
 }) {
-  final doc = WebworkDocument.of(rootId: idRoot, sections: [
-    container(idRoot, 'Notes', children: [
-      slot('#$idNote'),
-      if (external) slot('$lib#$idA'),
-      if (external) slot('$lib#$idC'),
-      if (withPassword) slot('#$idSecret'),
-    ]),
-    container(idNote, 'Note'),
-  ]);
+  final doc = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      container(
+        idRoot,
+        'Notes',
+        children: [
+          slot('#$idNote'),
+          if (external) slot('$lib#$idA'),
+          if (external) slot('$lib#$idC'),
+          if (withPassword) slot('#$idSecret'),
+        ],
+      ),
+      container(idNote, 'Note'),
+    ],
+  );
   if (withPassword) {
-    doc.attachSection(WebworkSection(
-      id: idSecret,
-      headline: 'Mail login',
-      type: WebworkSectionType.password,
-      content: const {'username': 'me'},
-    ));
+    doc.attachSection(
+      WebworkSection(
+        id: idSecret,
+        headline: 'Mail login',
+        type: WebworkSectionType.password,
+        content: const {'username': 'me'},
+      ),
+    );
   }
   return doc;
 }
@@ -100,14 +114,15 @@ WebworkAppState buildState() {
 }
 
 Widget shell(WebworkAppState state) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
+  home: WebworkAppScope(
+    state: state,
+    child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  ),
+);
 
-List<String> rootRefs(WebworkDocument doc) =>
-    [for (final c in doc.sections[idRoot]!.children) c.ref.encode()];
+List<String> rootRefs(WebworkDocument doc) => [
+  for (final c in doc.sections[idRoot]!.children) c.ref.encode(),
+];
 
 void main() {
   late Directory dir;
@@ -150,7 +165,8 @@ void main() {
     await tester.tap(find.byKey(const Key('webwork-action-save')));
     for (var i = 0; i < 20; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump();
     }
     await tester.pumpAndSettle();
@@ -159,7 +175,8 @@ void main() {
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 20; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump();
     }
     await tester.pumpAndSettle();
@@ -168,10 +185,13 @@ void main() {
   /// Opens the section list of every source the dialog lists by locator
   /// only — the user's expand gesture, which reads it.
   Future<void> expandAll(WidgetTester tester) async {
-    final expand = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith(
-            'webwork-integrate-expand-'));
+    final expand = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith(
+            'webwork-integrate-expand-',
+          ),
+    );
     for (final element in expand.evaluate().toList()) {
       await tester.tap(find.byKey(element.widget.key!));
       await settle(tester);
@@ -180,8 +200,9 @@ void main() {
 
   group('woneqr37 W12 in the save flow', () {
     testWidgets('WONEQR37-W1: the dialog lists the referenced documents and '
-        'sections with nothing selected, and its default integrates nothing',
-        (tester) async {
+        'sections with nothing selected, and its default integrates nothing', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(shell(state));
@@ -203,7 +224,8 @@ void main() {
       }
       // Nothing ticked: Integrate + Save has nothing to do.
       final apply = tester.widget<FilledButton>(
-          find.byKey(const Key('webwork-integrate-apply')));
+        find.byKey(const Key('webwork-integrate-apply')),
+      );
       expect(apply.onPressed, isNull);
 
       await tester.tap(find.byKey(const Key('webwork-integrate-keep')));
@@ -212,8 +234,11 @@ void main() {
       final doc = state.workspace.documents[locator]!;
       expect(rootRefs(doc), contains('lib.webwork#$idA'));
       expect(doc.sections.containsKey(idA), isFalse);
-      expect(state.workspace.isDirty(locator), isFalse,
-          reason: 'Keep references saves the document as it is');
+      expect(
+        state.workspace.isDirty(locator),
+        isFalse,
+        reason: 'Keep references saves the document as it is',
+      );
     });
 
     testWidgets('WONEQR37-W2: a document with no external references is saved '
@@ -259,7 +284,11 @@ void main() {
       await tester.pump();
       expect(doc.sections.containsKey(idA), isFalse);
       expect(doc.sections.containsKey(idB), isFalse);
-      expect(rootRefs(doc), ['#$idNote', 'lib.webwork#$idA', 'lib.webwork#$idC']);
+      expect(rootRefs(doc), [
+        '#$idNote',
+        'lib.webwork#$idA',
+        'lib.webwork#$idC',
+      ]);
     });
 
     testWidgets('WONEQR37-W4: dismissing the dialog cancels the save and '
@@ -275,8 +304,10 @@ void main() {
 
       expect(find.byKey(const Key('webwork-integrate-dialog')), findsNothing);
       expect(state.workspace.isDirty(locator), isTrue);
-      expect(rootRefs(state.workspace.documents[locator]!),
-          contains('lib.webwork#$idA'));
+      expect(
+        rootRefs(state.workspace.documents[locator]!),
+        contains('lib.webwork#$idA'),
+      );
     });
 
     testWidgets('WONEQR37-W5: a save that stops after the integration keeps '
@@ -298,8 +329,10 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-strip-cancel')));
       await settle(tester);
 
-      expect(find.byKey(const Key('webwork-integrated-not-saved')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-integrated-not-saved')),
+        findsOneWidget,
+      );
       final doc = state.workspace.documents[locator]!;
       expect(doc.sections.keys, containsAll([idA, idC]));
       expect(state.workspace.isDirty(locator), isTrue);
@@ -315,18 +348,24 @@ void main() {
       await save(tester);
       // Listed by locator until the user asks; ticking it reads it, and the
       // read fails.
-      expect(find.byKey(const Key('webwork-integrate-unavailable-0')),
-          findsNothing);
+      expect(
+        find.byKey(const Key('webwork-integrate-unavailable-0')),
+        findsNothing,
+      );
       await tester.tap(find.byKey(const Key('webwork-integrate-doc-0')));
       await settle(tester);
-      expect(find.byKey(const Key('webwork-integrate-unavailable-0')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-integrate-unavailable-0')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('webwork-integrate-doc-0')), findsNothing);
       await tester.tap(find.byKey(const Key('webwork-integrate-keep')));
       await settle(tester);
       expect(state.workspace.isDirty(locator), isFalse);
-      expect(rootRefs(state.workspace.documents[locator]!),
-          contains('lib.webwork#$idA'));
+      expect(
+        rootRefs(state.workspace.documents[locator]!),
+        contains('lib.webwork#$idA'),
+      );
     });
   });
 
@@ -364,8 +403,10 @@ void main() {
       final locator = '${dir.path}/host.webwork';
       late WebworkOpenDocument open;
       await tester.runAsync(() async {
-        open = await state.lifecycle
-            .create(locator, hostDoc(lib: 'vault.webwork.kdbx'));
+        open = await state.lifecycle.create(
+          locator,
+          hostDoc(lib: 'vault.webwork.kdbx'),
+        );
       });
       state.workspace.openDocument(open);
       open.document.updateHeadline(idNote, 'Note, edited');
@@ -380,7 +421,8 @@ void main() {
     Future<void> settleRead(WidgetTester tester) async {
       for (var i = 0; i < 400; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 25)));
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
         await tester.pump();
         final reading = find.byKey(const Key('webwork-integrate-reading-0'));
         if (reading.evaluate().isEmpty || prompt().evaluate().isNotEmpty) {
@@ -402,8 +444,10 @@ void main() {
       expect(prompt(), findsNothing);
       // Listed by its locator, sections not expanded.
       expect(find.text('vault.webwork.kdbx'), findsOneWidget);
-      expect(find.byKey(const Key('webwork-integrate-expand-0')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-integrate-expand-0')),
+        findsOneWidget,
+      );
       expect(find.byKey(Key('webwork-integrate-section-$idA')), findsNothing);
 
       await tester.tap(find.byKey(const Key('webwork-integrate-keep')));
@@ -429,8 +473,9 @@ void main() {
 
       expect(prompt(), findsNothing);
       for (final id in [idA, idC]) {
-        final box = tester
-            .widget<Checkbox>(find.byKey(Key('webwork-integrate-section-$id')));
+        final box = tester.widget<Checkbox>(
+          find.byKey(Key('webwork-integrate-section-$id')),
+        );
         expect(box.value, isTrue, reason: id);
       }
       await tester.tap(find.byKey(const Key('webwork-integrate-apply')));
@@ -455,23 +500,25 @@ void main() {
       void Function(List<WebworkIntegration>?)? chosen,
     }) async {
       final resolver = WebworkOpenDocuments({hostLoc: host, libLoc: lib});
-      await tester.pumpWidget(MaterialApp(
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async {
-              final result = await showWebworkIntegrateDialog(
-                context,
-                host: host,
-                sources: webworkIntegrationSources(host, resolver: resolver),
-                resolver: resolver,
-                hostEncrypted: false,
-              );
-              chosen?.call(result);
-            },
-            child: const Text('open'),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                final result = await showWebworkIntegrateDialog(
+                  context,
+                  host: host,
+                  sources: webworkIntegrationSources(host, resolver: resolver),
+                  resolver: resolver,
+                  hostEncrypted: false,
+                );
+                chosen?.call(result);
+              },
+              child: const Text('open'),
+            ),
           ),
         ),
-      ));
+      );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
     }
@@ -479,8 +526,12 @@ void main() {
     testWidgets('WONEQR37-W7: the document box ticks every selectable section '
         'and reads mixed when only some are ticked', (tester) async {
       List<WebworkIntegration>? chosen;
-      await openDialog(tester,
-          host: hostDoc(), lib: library(), chosen: (c) => chosen = c);
+      await openDialog(
+        tester,
+        host: hostDoc(),
+        lib: library(),
+        chosen: (c) => chosen = c,
+      );
 
       Checkbox box(String key) => tester.widget<Checkbox>(find.byKey(Key(key)));
       await tester.tap(find.byKey(Key('webwork-integrate-section-$idC')));
@@ -503,12 +554,14 @@ void main() {
         'kept external in a plaintext document, with no checkbox; one reached '
         'only through the selection is listed below', (tester) async {
       final lib = library()
-        ..attachSection(WebworkSection(
-          id: idPw,
-          headline: 'Vault login',
-          type: WebworkSectionType.password,
-          content: const {'username': 'me'},
-        ));
+        ..attachSection(
+          WebworkSection(
+            id: idPw,
+            headline: 'Vault login',
+            type: WebworkSectionType.password,
+            content: const {'username': 'me'},
+          ),
+        );
       lib.setChildren(idB, [slot('#$idPw')]);
       final host = hostDoc();
       host.setChildren(idRoot, [
@@ -519,9 +572,12 @@ void main() {
 
       expect(find.byKey(Key('webwork-integrate-kept-$idPw')), findsOneWidget);
       expect(
-          find.textContaining('kept external: passwords cannot be integrated '
-              'into a plaintext document'),
-          findsOneWidget);
+        find.textContaining(
+          'kept external: passwords cannot be integrated '
+          'into a plaintext document',
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(Key('webwork-integrate-section-$idPw')), findsNothing);
 
       // A deep integration of A reaches the password through B: the host
@@ -547,7 +603,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('deep').last);
       await tester.pumpAndSettle();
-      expect(find.byKey(Key('webwork-integrate-reached-$idPw')), findsOneWidget);
+      expect(
+        find.byKey(Key('webwork-integrate-reached-$idPw')),
+        findsOneWidget,
+      );
     });
   });
 }

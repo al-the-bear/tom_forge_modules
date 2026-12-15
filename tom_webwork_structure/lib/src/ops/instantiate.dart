@@ -7,15 +7,7 @@
 /// hold without anything new for them to know about.
 library;
 
-import '../model/asset.dart';
-import '../model/change_event.dart';
-import '../model/document.dart';
-import '../model/locator.dart';
-import '../model/password_exclusion.dart';
-import '../model/ref.dart';
-import '../model/ref_resolver.dart';
-import '../model/section.dart';
-import 'section_refs.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// Why a template could not be stamped. Raised before anything is written.
 class WebworkTemplateRefused implements Exception {
@@ -123,7 +115,8 @@ String webworkInstantiateTemplate({
   //    Across documents, every locator is written as [document] reads it.
   String fromTarget(String absolute) {
     if (targetLocator == null) return absolute;
-    if (webworkLocatorBackend(absolute) != webworkLocatorBackend(targetLocator)) {
+    if (webworkLocatorBackend(absolute) !=
+        webworkLocatorBackend(targetLocator)) {
       throw WebworkTemplateRefused(
         templateId,
         'a reference it holds, into "$absolute", would cross into another '
@@ -148,7 +141,6 @@ String webworkInstantiateTemplate({
     if (webworkLocatorIsAbsolute(written)) return ref;
     return ref.toExternal(fromTarget(absolute));
   }
-
 
   final stamp = (now ?? DateTime.now()).toUtc();
   final copies = [

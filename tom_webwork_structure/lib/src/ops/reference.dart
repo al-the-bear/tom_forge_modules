@@ -6,17 +6,7 @@
 library;
 
 import 'package:tom_formula/tom_formula.dart';
-import '../model/rich_text_sets.dart';
-import '../model/ref.dart';
-import '../model/ref_resolver.dart';
-import '../model/rich_text.dart';
-import '../model/script.dart';
-import '../model/section.dart';
-import '../model/sheet.dart';
-import '../model/document.dart';
-import '../model/locator.dart';
-import '../model/password_exclusion.dart';
-import 'section_refs.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// Which rule refused a reference.
 enum WebworkReferenceRefusal {
@@ -61,11 +51,11 @@ class WebworkReferenceRefused implements Exception {
 
   /// The D3 §2.2 refusal of a reference that leaves its holder's backend.
   WebworkReferenceRefused.crossingBackend(WebworkCrossBackendReference crossing)
-      : this(
-          WebworkReferenceRefusal.crossBackend,
-          crossing.message,
-          crossBackend: crossing,
-        );
+    : this(
+        WebworkReferenceRefusal.crossBackend,
+        crossing.message,
+        crossBackend: crossing,
+      );
 
   @override
   String toString() => 'WebworkReferenceRefused(${kind.name}): $reason';
@@ -88,8 +78,7 @@ void webworkCheckReferenceBackend({
   if (written == null) return;
   final base = holderLocator ?? resolver.locatorOf(holder);
   if (base == null) return;
-  final crossing =
-      webworkCrossBackendReference(holder: base, written: written);
+  final crossing = webworkCrossBackendReference(holder: base, written: written);
   if (crossing != null) {
     throw WebworkReferenceRefused.crossingBackend(crossing);
   }
@@ -212,7 +201,11 @@ void webworkInsertReference({
           'type': webworkEmbedBlockType,
           'data': {webworkEmbedRefKey: ref.encode()},
         });
-        content = {...host.content, 'format': webworkDocFormat, 'blocks': blocks};
+        content = {
+          ...host.content,
+          'format': webworkDocFormat,
+          'blocks': blocks,
+        };
       case WebworkSectionType.spreadsheet:
         if (cell == null) break;
         const codec = WebworkSheetCodec();
@@ -234,15 +227,16 @@ void webworkInsertReference({
         final at = (line - 1).clamp(0, lines.length);
         final indent = at < lines.length
             ? lines[at].substring(
-                0, lines[at].length - lines[at].trimLeft().length)
+                0,
+                lines[at].length - lines[at].trimLeft().length,
+              )
             : '';
         lines.insert(at, webworkScriptEmbedMarkerLine(ref, indent: indent));
         content = {
           ...host.content,
-          ...codec.contentFromScript(WebworkScript(
-            language: script.language,
-            source: lines.join('\n'),
-          )),
+          ...codec.contentFromScript(
+            WebworkScript(language: script.language, source: lines.join('\n')),
+          ),
         };
       default:
         break;

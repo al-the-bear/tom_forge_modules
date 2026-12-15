@@ -9,8 +9,6 @@ import 'package:tom_basics/diagnostics_io.dart';
 import 'package:tom_test_support/roots.dart';
 
 void main() {
-
-
   test('WONEPRPD148-C3: the file sink keeps debug once told to, on the same '
       'instance [1001]', () {
     final scratch = Directory('${tomWorkspaceZtmp().path}/woneprpd148')

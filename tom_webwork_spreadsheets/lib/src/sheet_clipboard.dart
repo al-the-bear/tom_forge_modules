@@ -1,7 +1,7 @@
 import 'package:tom_formula/tom_formula.dart';
 import 'package:flutter/foundation.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart' show WebworkTextClipboard;
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// The grid's clipboard (D7 §5.4).
 ///

@@ -18,10 +18,14 @@ document format ("second brain") — with **dual serialization** over one model:
 and export — the search index, the table of contents, the serialize visitor
 with its emitters, the AI context — are W2, `tom_webwork_export`; the script
 DOM and the D35 agent document tools are W4, `tom_webwork_scripts`; the
-section frame and the editors W5, `tom_webwork_documents`. The structural
-operations (W3) are still here. What a section type contributes to a reading
-stays in W1: its projection into blocks, the block set and the plain-text
-emitter. W1 depends on none of the others.
+section frame and the editors W5, `tom_webwork_documents`; the structural
+operations — extraction, inlining, references, integration, templates,
+relocation, ingestion, sections in cells — are W3, `tom_webwork_structure`.
+What a section type contributes to a reading stays in W1: its projection into
+blocks, the block set and the plain-text emitter; so do the references a body
+holds (`webworkOutgoingRefs`, `webworkBodyRefs`, the script markers), a sheet
+shift as a value, and the resolution of a conflict, which writes one section.
+W1 depends on none of the others.
 
 **Merging is one contract, not one per format.** `webworkMergeDocuments` (D1 §8.3) is
 the only document merge: both serializations read into the shared model,
@@ -260,33 +264,9 @@ a test passes `CalendarTimeFrame.fixed(offset)`. `CalendarRecurrenceEditing.shif
 converts the days a rule names between the UTC days it is stored in and the
 days a frame reads.
 
-**Structural operations (D5 §1–§5)** are functions over the D2 mutation API,
-each one undo group and each refusing before it writes anything. Which D2
-calls each one is, D5 §9's table, is asserted against what each records
-(`WONEQR45-2m`):
+**Resolving a conflict** (D5 §5) stays here, being a write into one
+section:
 
-- `webworkExtractSelection` performs the whole D5 §2 matrix. A selection is
-  one of six shapes (`WebworkBlockRange`, `WebworkCellRange`,
-  `WebworkItemSelection`, `WebworkAppointmentSelection`, `WebworkChildRange`,
-  `WebworkLineRange`), and `webworkExtractionTargets` is the matrix itself —
-  exhaustive over the section types, so a type added later has to be given a
-  row. An unlisted pair raises `WebworkExtractionRefused` with its reason;
-  `webworkPromoteTodoItems` (D8 §3.4) is the todo row. A selection that holds
-  an embedded section is refused with the units named — an embed block in a
-  text range, an embed marker in a script range, a **section cell** in a sheet
-  range — since an embedded section is already a part (§1.2).
-- `webworkInlineEmbedded` is the inverse: extract-then-inline returns the body
-  it started from. A part of another type is converted by the same matrix,
-  read from the part's side, except where inlining would destroy what
-  extraction only sets aside — a sheet's formulas, or a script's source.
-  `webworkReferenceSites` answers who else references a part, which is the
-  sharing question a caller asks first.
-- `webworkInsertReference` adds a reference to a section that already exists
-  and refuses one that would make a section embed itself, naming the cycle
-  (`webworkReferenceCycle`). Every refusal is typed
-  (`WebworkReferenceRefused.kind`): a password host, a target on another
-  storage backend (D3 §2.2), one that does not resolve, a cycle, or an
-  occupied sheet cell.
 - `webworkResolveSectionConflict` writes a D5 §5 resolution into the open
   document: the chosen version through `updateType` / `updateHeadline` /
   `updateCategories` / `updateContent` / `updatePresentation` /
@@ -298,55 +278,12 @@ calls each one is, D5 §9's table, is asserted against what each records
   any `(base, ours, theirs)` a caller holds, choosing the winner as the merge
   does (seam S13).
 
-**Annotations follow the content** (D5 §1.1, §3.1). `webworkFollowExtraction`
-moves every annotation anchored on a moved unit into the bucket of the
-section the unit went to: a unit whose id survived keeps its anchor, a sheet
-cell moves by the range offset (top-left onto A1), a unit converted under a
-new id anchors on the new section as a whole; a reply goes where its thread
-root goes, and section-level annotations stay with the host.
-`webworkFollowInline` is the inverse when the inline deleted the part —
-everything on it, appointments included, comes to the host. Each move is an
-add and a remove through `WebworkAnnotationEdit`, returned for the caller to
-record in the same `WebworkUndoStack.group` as the operation, so one undo
-returns block and comment. A store write that fails stops the follow and is
-returned (`WebworkAnnotationFollow.error`), never thrown: the operation
-stands, a half-made move is taken back, and the rest stay where they were.
-`webworkAnnotationFollowNotice` is its D3 §7 finding.
-
-Every extraction leaves an **embedded child slot**. A host whose body is
-positional also marks the place in the body — a `webwork_embed` block in a
-text body, a section cell in a sheet, a `// webwork:embed` marker in a script
-— and `webworkOutgoingRefs` lists every reference a section holds, wherever it
-holds it. The serialize visitor expands an embed once, where the body places
-it.
-
-A calendar target refuses a selection containing an undated unit and names it
-(D5 §2 rule 1): `CalendarAppointment` requires `start` and `end`, so the
-extraction neither invents a date nor extracts only the dated half.
-
 Moving sheet cells needs formulas that can be **read and written back**, so
 the formula grammar of `tom_formula` carries D7 §2.2's `$` markers and §2.3's cross-section
 references (`='#<uuid>'!B2`), `formulaSource` prints an AST as source,
 and `rewriteFormulaReferences` moves references by rewriting nodes rather than
 text. A reference into another sheet evaluates through
 `webworkSheetEngine`; a cycle across sheets is a cycle of cells.
-
-Copy, paste and fill (D7 §2.2, §5.4) are the other consumer of the `$`
-markers, in `formula/sheet_clipboard.dart`. `webworkShiftFormula` moves every
-relative row and column by the offset and keeps every `$` part — where a
-structural rewrite keeps *every* reference on its cell — and a reference
-shifted off the sheet is `#REF!`. `webworkCopySheetCells` takes a rectangle's
-sources plus a plain-text flavor of its computed values (a section cell's
-text, a range as the projection's table); `webworkPasteSheetCells` writes
-them shifted, a section cell as another transclusion with the embedded slot
-it needs, rebasing locators into another document and refusing — before any
-write — a section that would make the sheet embed itself;
-`webworkSheetClipFromText` reads text copied elsewhere as typed entries.
-`webworkFillSheetCells`, `webworkClearSheetCells` (a section cell loses its
-`$ref`, the section and its slot stay), `webworkSetSheetRowHeight` and
-`webworkSetSheetColumnWidth` complete the set; each write is one undo group.
-`WebworkSheet.heightOf` is D7 §6's row height: the override, else 4× base for
-a row holding a section cell, else base.
 
 `webworkSpliceScript` (in `tom_webwork_scripts`, W4) is D33 §6.3: a script's source with the script sections
 extracted out of it put back in place, and a line map from every spliced line
@@ -642,7 +579,7 @@ cross-parent `moveChild` each run as one `runGroup`, so a step that throws — a
 parent that does not exist — rolls the others back and records nothing, and a
 synchronous group's rollback also restores `dirty` and `unsavedSectionIds`.
 The root cannot be deleted or detached, `attachSection` refuses an id the
-document already holds, and `webworkIntegrateReferences` plans every copy
+document already holds, and `webworkIntegrateReferences` (in `tom_webwork_structure`, W3) plans every copy
 against the host before it writes any, keeping a section the host already holds
 rather than copying over it (D2 §2.3: every mutation leaves a document that
 serializes).
@@ -710,7 +647,7 @@ encrypted form). The encrypted container keeps each bucket's newest
 `tomHistoryDepth` versions, recycled buckets included.
 
 `tool/check_package_seams.dart` is the command that runs the audit; it reports
-**forty-four** boundaries. Webwork's packages live in two repositories — the
+**forty-five** boundaries. Webwork's packages live in two repositories — the
 libraries here, in `tom_forge_modules`, beside Forge's, and the applications
 and their tooling in `app_webwork` — and the audit reads both: its root is
 this repository, its packages are the `tom_webwork_*` ones here and in the
@@ -849,7 +786,7 @@ README's packages table to the package directories
 (`_agent_guidelines/readme_claims.md`).
 
 ```bash
-dart run tool/check_package_seams.dart           # the forty-four boundaries
+dart run tool/check_package_seams.dart           # the forty-five boundaries
 dart run tom_build_kit:buildkit -p . :unreferenced   # every export has a consumer
 ```
 
@@ -909,74 +846,6 @@ the section's fields; dropping the later ones changes no undo, redo or failed
 run's rollback. Measured at a script run's mutation budget, one entry had held
 +451 MB (a rewrite loop) and +1.8 GB (an append loop); both now hold one body.
 `tool/measure_group_retention.dart` repeats the measurement.
-
-## Stamping a template (D27 §3)
-
-`webworkInstantiateTemplate` is the twelfth D2 §2.3 operation: a deep copy of a
-template's subtree under fresh UUIDs, slotted under a parent, returning the new
-root's id. It composes `attachSection` and `setChildren` inside one group, so it
-is one undo entry, emits the ordinary `added` / `childrenChanged` events, and
-adds no mutation kind.
-
-The subtree is what the template's internal **child slots** reach; a password
-section is never copied (its slot keeps pointing at the original). A reference
-is remapped iff it is internal and its target was copied — in child slots
-(keeping `embedded` and `alias`), `webwork_embed` blocks, sheet section cells,
-the sheet a formula names, and script embed markers — and everything else is
-copied verbatim, a broken reference included. The template is only read.
-`clearTemplateFlag` (default true) leaves the instance root an ordinary
-section. From another open document, pass it as `source` with a `resolver`
-that places both documents: every reference the copies hold is then written
-as the receiving document reads it (D1 §4.1) — one that leaves the copied
-subtree names the source document relative to the target, one the template
-held into a third document is re-relativized from the target, one back into
-the target becomes internal, an absolute one stays absolute, and one that never
-resolved from the source (another storage backend) is kept as written. A stamp
-whose references would have to cross into another backend is refused before
-anything is written (`WebworkTemplateRefused`); a resolver that cannot place
-the source is an `ArgumentError`. The copies bring their images (D21 §8).
-`webworkTemplateSubtree` answers which sections a stamp copies, in the order it
-mints their ids — what the D32 DOM uses to mint them before its command
-crosses an isolate, so a script's replica and the owner end up with the same
-sections. Placeholder substitution (D27 §4) is wave-2 work and not performed.
-
-## Integrating references on save (D5 §4)
-
-`webworkIntegrateReferences` turns external references into internal content.
-The save flow hands it a list of `WebworkIntegration`s — a source locator as
-the resolver keys it, the section UUIDs to bring in (null: every section the
-saving document references there), and `deep` or `shallow` per source — plus
-the resolver it reads the sources through and whether the saving document is
-encrypted.
-
-- **Collect.** `shallow` takes exactly the selected sections; `deep` follows
-  them through child slots **and** body references — `webwork_embed` blocks,
-  sheet section cells, script markers (`webworkOutgoingRefs`).
-- **Dedupe.** A UUID the saving document already holds, or one an earlier
-  integration in the same set copied, is kept as it is: the existing copy wins
-  and is never overwritten (`dedupedIds`).
-- **Rewrite.** Every reference is resolved from the document that holds it.
-  A reference to a collected section becomes `#<uuid>` — a slot and the body
-  reference beside it together (`webworkRemapBodyRefs`, the rewriter template
-  stamping uses too). From a copy, a reference to an uncollected section of
-  the source becomes `<source>#<uuid>`, and one into a third document stays
-  external with its locator re-relativized against the saving document
-  (`webworkRelativeLocator`); one back into the saving document becomes
-  internal.
-- **Passwords.** A plaintext document never takes a password section (D10
-  §3.4): it stays an external reference and is reported in `keptExternal` as
-  "kept external: passwords cannot be integrated into a plaintext document".
-- **One act.** The whole set is one undo group. Every source, selected section
-  and backend is checked before the first write — `WebworkIntegrationRefused`
-  for a source that cannot be read or a selection that is not referenced,
-  `WebworkReferenceRefused` for a source on another storage backend — and any
-  later failure rolls the whole set back.
-
-`webworkIntegrationSources` lists what a dialog offers: every external document
-the saving document references (across storage backends and self-references
-left out), with the sections it references there and the document when it is
-loaded. `webworkPreviewIntegration` runs the same plan without writing, so a
-dialog can say what a selection would keep external.
 
 ## Who points at a section (D26 §2)
 
@@ -1224,7 +1093,7 @@ it, `updateSource` refuses it — and a stamped template copy does not inherit
 one, because an anchor names one external object. `WebworkDocument.updateSource`
 is the D2 edit (an ordinary undoable `metaChanged` write, null clears it), for
 a connector that re-anchors an import; the shell's source view shows the field
-and refuses a change to it. **`webworkIngestGroup`** is S18's reusable ingest
+and refuses a change to it. **`webworkIngestGroup` (in `tom_webwork_structure`, W3)** is S18's reusable ingest
 operation: it creates a batch of `WebworkIngestItem`s — each slotted under an
 existing section or an earlier item, each with its anchor — as **one** D2 group
 over `runGroup`, so an import is one Undo and a batch that fails part-way
@@ -1271,7 +1140,7 @@ the model; then version, format version and asset history are the target's and
 the model is clean.
 
 The locator housekeeping is two operations, each one undo group and each
-rewriting slot and body references together. `webworkRelocateReferences`
+rewriting slot and body references together. `webworkRelocateReferences` (in `tom_webwork_structure`, W3)
 re-relativizes a document's own locators for a move (a locator naming the
 document itself follows it; one on another backend is left as written);
 `webworkRetargetReferences` points another document's references at the
@@ -1336,7 +1205,7 @@ while an asset that is simply **absent** resolves as `TomAssetMissing` —
 the §2.2 placeholder, never a load failure. `resolve` answers live, then
 historical, then missing.
 
-A section that arrives from another document — `webworkIntegrateReferences`, a
+A section that arrives from another document — `webworkIntegrateReferences` (in `tom_webwork_structure`, W3), a
 cross-document inline — brings the assets it names; a merge takes the union of
 both sides, which cannot conflict because one id is one byte sequence.
 
@@ -2148,32 +2017,6 @@ sections:
 The D34 §4.4 conformance corpus and the §4.5 benchmark are `tom_formula`'s
 (`package:tom_formula/testing.dart`); `tom_webwork_scripts` runs the corpus
 through both backends.
-
-## Row and column operations (D7 §6)
-
-`lib/src/ops/sheet_structure.dart`. A `WebworkSheetShift` is one insert or
-delete of rows or columns at a **0-based** index, and it moves everything that
-names a cell by address:
-
-- the sheet's cells, its column definitions (re-lettered, widths travel with
-  their columns) and its `rows:` heights;
-- every reference to a moved cell — `$`-absolute ones too, since `$` governs
-  copy and fill and not structure; the markers are kept. A reference to a
-  deleted cell becomes the `#REF!` literal, which the formula grammar reads
-  back. A range keeps what survives of it, and is `#REF!` only when nothing
-  does;
-- the annotation anchors (D7 §7): an anchor on a deleted cell is made
-  section-level rather than left naming whatever moved into its address.
-
-The halves live where their stores are. `webworkRestructureSheet` writes the
-sheet and every sheet **of the same document** that reads it, as one D2 §2.3
-group — this is what a script run performs. `webworkRewriteForeignSheetReferences`
-rewrites readers in **other documents** with their inverses *captured*, and
-`WebworkUndoStack.recordForeign` joins them to the history of the document the
-gesture was made in, so a reading document gains no entry of its own.
-`webworkReanchorSheetAnnotations` moves the anchors as D11 §3.5 edits. The
-shell's `runWebworkSheetShift` puts all three into one Undo. Sheets that are
-not loaded are not rewritten — the documented D7 §6 limitation.
 
 ## Entry points
 

@@ -2,6 +2,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'dart:async';
 
 import 'dom.dart' show WebworkDomException;
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// The closed set of writes a script can make (D32 §3.1).
 ///
@@ -53,12 +54,10 @@ enum WebworkDomCommandKind {
   /// Whether this command changes the model. Only [save] does not.
   bool get isMutation => this != save;
 
-  static WebworkDomCommandKind parse(String name) =>
-      values.firstWhere(
-        (v) => v.name == name,
-        orElse: () =>
-            throw FormatException('Unknown DOM command kind: "$name"'),
-      );
+  static WebworkDomCommandKind parse(String name) => values.firstWhere(
+    (v) => v.name == name,
+    orElse: () => throw FormatException('Unknown DOM command kind: "$name"'),
+  );
 }
 
 /// One write, as a value.
@@ -117,9 +116,8 @@ void webworkApplyDomCommand(
   // §6 audit recording is the observer: it installs itself for the duration
   // of one tool call, and this is the one function every DOM write runs
   // through on either side of the isolate boundary.
-  (Zone.current[webworkDomCommandObserverKey] as void Function(
-    WebworkDomCommand,
-  )?)
+  (Zone.current[webworkDomCommandObserverKey]
+          as void Function(WebworkDomCommand)?)
       ?.call(command);
 }
 
@@ -159,10 +157,9 @@ void _applyCommand(
   Map<String, Object?>? scriptBody(
     Map<String, Object?>? content,
     WebworkSectionType? type,
-  ) =>
-      content != null && type == WebworkSectionType.script
-          ? webworkNormalizeScriptContent(content)
-          : content;
+  ) => content != null && type == WebworkSectionType.script
+      ? webworkNormalizeScriptContent(content)
+      : content;
 
   // D32 §7.4: a script MUST NOT be able to store a category name D2 §3.2
   // forbids. Checked here, the one function every DOM write runs through, so
@@ -246,9 +243,11 @@ void _applyCommand(
         now: DateTime.parse(str('now')),
         newId: () => fresh.moveNext()
             ? fresh.current
-            : throw StateError('instantiateTemplate: the command carries fewer '
+            : throw StateError(
+                'instantiateTemplate: the command carries fewer '
                 'ids than the template has sections — it was minted against a '
-                'different document state'),
+                'different document state',
+              ),
         label: 'Script: instantiate template',
         origin: origin,
       );

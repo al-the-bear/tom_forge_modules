@@ -15,10 +15,7 @@
 /// in place as an embedded section" — not a stub item left in the list.
 library;
 
-import '../model/rich_text_sets.dart';
-import '../model/rich_text.dart';
-import '../model/section.dart';
-import '../model/todo_list.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'extract.dart';
 import 'extraction.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
@@ -77,8 +74,9 @@ WebworkExtraction webworkPromoteTodoItems({
 
   final lossy = <String>[];
   final content = switch (target) {
-    WebworkTodoExtractionTarget.todo =>
-      _todoCodec.contentFromList(WebworkTodoList(items: selected)),
+    WebworkTodoExtractionTarget.todo => _todoCodec.contentFromList(
+      WebworkTodoList(items: selected),
+    ),
     WebworkTodoExtractionTarget.text => _textContent(selected, newBlockId),
     WebworkTodoExtractionTarget.calendar => _calendarContent(selected, lossy),
   };
@@ -173,10 +171,7 @@ Map<String, Object?> _textContent(
 /// target — there is no appointment with an unset date to open an editor on.
 /// Inventing a date is forbidden, and extracting only the dated items is the
 /// partial operation `WebworkBoardDrop.plan` also refuses to be.
-Map<String, Object?> _calendarContent(
-  List<TomItem> items,
-  List<String> lossy,
-) {
+Map<String, Object?> _calendarContent(List<TomItem> items, List<String> lossy) {
   final undated = [
     for (final item in items)
       if (item.due == null) item.id,
@@ -186,8 +181,8 @@ Map<String, Object?> _calendarContent(
       WebworkSectionType.todo,
       WebworkSectionType.calendar,
       'an appointment needs a date, and ${undated.length} of the selected '
-          'item${undated.length == 1 ? ' has' : 's have'} no due date. Set one '
-          'first, or promote them to a todo or text section.',
+      'item${undated.length == 1 ? ' has' : 's have'} no due date. Set one '
+      'first, or promote them to a todo or text section.',
       itemIds: undated,
     );
   }

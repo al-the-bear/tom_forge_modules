@@ -17,6 +17,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 import 'woneprpc108_script_controller_test.dart' show FakeScriptHost;
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000d1301';
 const idScript = '00000000-0000-4000-8000-0000000d1302';
@@ -29,20 +30,23 @@ const source =
     '}';
 
 WebworkDocument doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Handbook',
-      type: WebworkSectionType.container,
-      children: const [WebworkChild(ref: WebworkRef.section(idScript))],
-    ),
-    WebworkSection(
-      id: idScript,
-      headline: 'Tidy up',
-      type: WebworkSectionType.script,
-      content: const {'language': 'dart', 'source': source},
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Handbook',
+        type: WebworkSectionType.container,
+        children: const [WebworkChild(ref: WebworkRef.section(idScript))],
+      ),
+      WebworkSection(
+        id: idScript,
+        headline: 'Tidy up',
+        type: WebworkSectionType.script,
+        content: const {'language': 'dart', 'source': source},
+      ),
+    ],
+  );
   return d;
 }
 

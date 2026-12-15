@@ -253,7 +253,11 @@ void main() {
     test('WONEQR13-7: it is an instance of the D2 §6a contract — query filters '
         'edges by their source section [1001]', () {
       final index = WebworkBacklinkIndex.build(documents: {locA: docA()});
-      final fromContainers = index.query(const WebworkMatchCondition(types: [WebworkSectionType.container]).lower(today: t0));
+      final fromContainers = index.query(
+        const WebworkMatchCondition(
+          types: [WebworkSectionType.container],
+        ).lower(today: t0),
+      );
       expect(fromContainers.map((e) => e.ownerId).toSet(), {idRootA, idPlan});
     });
 
@@ -332,39 +336,6 @@ void main() {
         key,
       );
       expect(codec.encode(kdbx.read(file).sections[idRootA]!), fragment);
-    });
-
-    test('WONEQR13-11: an alias survives integration and is never an '
-        'identity — the target resolves by \$ref alone [1001]', () {
-      final host = WebworkDocument(rootId: idRootA)
-        ..attachSection(
-          section(
-            idRootA,
-            'A',
-            type: WebworkSectionType.container,
-            children: [
-              WebworkChild(
-                ref: WebworkRef(documentLocator: locB, sectionId: idTarget),
-                alias: 'the target',
-              ),
-            ],
-          ),
-        );
-      webworkIntegrateReferences(
-        host: host,
-        integrations: const [
-          WebworkIntegration(
-            sourceLocator: locB,
-            mode: WebworkIntegrationMode.shallow,
-          ),
-        ],
-        resolver: WebworkOpenDocuments({locB: docB()}),
-        hostEncrypted: false,
-      );
-      final slot = host.sections[idRootA]!.children.single;
-      expect(slot.ref, WebworkRef.section(idTarget));
-      expect(slot.alias, 'the target');
-      expect(host.resolveRef(slot.ref)?.headline, 'Target');
     });
   });
 }

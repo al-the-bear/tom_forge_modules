@@ -18,15 +18,9 @@
 /// operation first and hands over what it needs to see.
 library;
 
-import '../collaboration/annotation_edit.dart';
-import '../collaboration/annotation_store.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_basics/diagnostics.dart';
-import '../model/comment.dart';
-import '../model/ref.dart';
-import '../model/section.dart';
-import '../model/sheet.dart';
-import '../search/section_text.dart';
 import 'extraction.dart';
 import 'inline.dart';
 
@@ -103,8 +97,7 @@ Future<WebworkAnnotationFollow> webworkFollowExtraction(
     section,
     // `text → container`: the blocks live in a text child of the new part.
     for (final child in section.children)
-      if (child.ref.isInternal)
-        ?document?.sections[child.ref.sectionId],
+      if (child.ref.isInternal) ?document?.sections[child.ref.sectionId],
   ];
 
   ({String sectionId, String? blockId})? targetOf(String? blockId) {
@@ -189,9 +182,10 @@ Future<WebworkAnnotationFollow> webworkFollowInline(
     if (at != null) {
       try {
         const origin = CellAddress(0, 1);
-        final moved = CellRect(origin, origin)
-            .rebase(CellAddress.parse(blockId), at)
-            .encode();
+        final moved = CellRect(
+          origin,
+          origin,
+        ).rebase(CellAddress.parse(blockId), at).encode();
         return (sectionId: host.id, blockId: moved);
       } on FormatException {
         return (sectionId: host.id, blockId: null);
@@ -228,21 +222,21 @@ TomDiagnosticNotice webworkAnnotationFollowNotice({
   required String label,
   required int moved,
   required Object error,
-}) =>
-    TomDiagnosticNotice(
-      operation: 'annotation.follow',
-      level: TomDiagnosticLevel.error,
-      fields: {
-        'scope': scope,
-        'section': sectionId,
-        'error': error.runtimeType.toString(),
-      },
-      message: '“$label” was done, but the collaboration store refused to move '
-          'an annotation on section $sectionId in $scope: $error. '
-          '${moved == 0 ? 'No annotation was moved' : '$moved annotation${moved == 1 ? ' was' : 's were'} moved'}; '
-          'the rest are still on the section they were on, shown at section '
-          'level. Undo reverses the whole step.',
-    );
+}) => TomDiagnosticNotice(
+  operation: 'annotation.follow',
+  level: TomDiagnosticLevel.error,
+  fields: {
+    'scope': scope,
+    'section': sectionId,
+    'error': error.runtimeType.toString(),
+  },
+  message:
+      '“$label” was done, but the collaboration store refused to move '
+      'an annotation on section $sectionId in $scope: $error. '
+      '${moved == 0 ? 'No annotation was moved' : '$moved annotation${moved == 1 ? ' was' : 's were'} moved'}; '
+      'the rest are still on the section they were on, shown at section '
+      'level. Undo reverses the whole step.',
+);
 
 typedef _Target = ({String sectionId, String? blockId});
 
@@ -260,7 +254,10 @@ Future<WebworkAnnotationFollow> _follow(
     await store.loadSection(from);
   } catch (error) {
     return WebworkAnnotationFollow(
-        edits: edits, error: error, failedSectionId: from);
+      edits: edits,
+      error: error,
+      failedSectionId: from,
+    );
   }
   final bucket = store.annotationsFor(from);
 
@@ -271,8 +268,9 @@ Future<WebworkAnnotationFollow> _follow(
     if (placed.containsKey(comment.id)) return placed[comment.id];
     placed[comment.id] = null; // a reply loop places nothing
     final root = comment.replyTo == null ? null : comments[comment.replyTo];
-    final target =
-        root == null ? targetOf(comment.blockId) : commentTarget(root);
+    final target = root == null
+        ? targetOf(comment.blockId)
+        : commentTarget(root);
     return placed[comment.id] = target;
   }
 
@@ -329,13 +327,15 @@ Future<WebworkAnnotationFollow> _follow(
       () => WebworkTodoAnnotationEdit.add(
         store,
         target.sectionId,
-        todo.withEnvelope(todo.envelope
-            .anchoredAt(target.blockId)
-            .editedAt(now, editor: author)),
+        todo.withEnvelope(
+          todo.envelope
+              .anchoredAt(target.blockId)
+              .editedAt(now, editor: author),
+        ),
         label: label,
       ),
-      () => WebworkTodoAnnotationEdit.remove(store, from, todo.id,
-          label: label),
+      () =>
+          WebworkTodoAnnotationEdit.remove(store, from, todo.id, label: label),
     );
     if (failed != null) return failed;
   }
@@ -344,11 +344,18 @@ Future<WebworkAnnotationFollow> _follow(
     for (final appointment in [...bucket.appointments]) {
       final failed = await move(
         to,
-        () => WebworkAppointmentAnnotationEdit.add(store, to, appointment,
-            label: label),
+        () => WebworkAppointmentAnnotationEdit.add(
+          store,
+          to,
+          appointment,
+          label: label,
+        ),
         () => WebworkAppointmentAnnotationEdit.remove(
-            store, from, appointment.id,
-            label: label),
+          store,
+          from,
+          appointment.id,
+          label: label,
+        ),
       );
       if (failed != null) return failed;
     }

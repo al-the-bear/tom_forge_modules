@@ -56,7 +56,8 @@ const documentWriterTrees = <String, String>{
   'tom_webwork_export/lib/src/serialize': 'the serialize visitor',
   'tom_webwork_core/lib/src/scripting': 'the script host contract',
   'tom_webwork_scripts/lib/src/dom': 'the DOM',
-  'tom_webwork_core/lib/src/ops': 'the document operations',
+  'tom_webwork_core/lib/src/ops': 'the references a body holds',
+  'tom_webwork_structure/lib/src/ops': 'the structural operations',
 };
 
 /// Every way this codebase hands a credential's secret out, and the types

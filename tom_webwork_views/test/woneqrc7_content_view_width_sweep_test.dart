@@ -40,6 +40,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_views/tom_webwork_views.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 // ── The axes ───────────────────────────────────────────────────────────────
 
@@ -96,10 +97,10 @@ final DateTime noon = () {
 }();
 
 Map<String, Object?> delta(String text) => {
-      'delta': [
-        {'insert': text},
-      ],
-    };
+  'delta': [
+    {'insert': text},
+  ],
+};
 
 /// The widest and tallest content a section of [type] can legitimately hold,
 /// plus the text the case requires to have been drawn — in the section's own
@@ -107,315 +108,318 @@ Map<String, Object?> delta(String text) => {
 /// projection instead of its fields (woneqr49).
 ({Map<String, Object?> content, String tabMarker, String embedMarker}) fixture(
   WebworkSectionType type,
-) =>
-    switch (type) {
-      WebworkSectionType.text => (
-          content: {
-            'blocks': [
-              {
-                'type': WebworkBlockType.heading.wire,
-                'data': {'level': 1, ...delta(longTitle(0))},
-              },
-              {
-                'type': WebworkBlockType.paragraph.wire,
-                'data': delta('${longTitle(1)} $unbreakable ${longTitle(2)}'),
-              },
-              {
-                'type': WebworkBlockType.heading.wire,
-                'data': {'level': 3, ...delta(longTitle(3))},
-              },
-              for (var n = 4; n < 10; n++)
-                {
-                  'type': WebworkBlockType.bulletedList.wire,
-                  'data': delta(longTitle(n)),
-                },
-              for (var n = 10; n < 14; n++)
-                {
-                  'type': WebworkBlockType.numberedList.wire,
-                  'data': delta(longTitle(n)),
-                },
-              {
-                'type': WebworkBlockType.quote.wire,
-                'data': delta(longTitle(14)),
-              },
-              {
-                'type': WebworkBlockType.todoList.wire,
-                'data': {'checked': false, ...delta(longTitle(15))},
-              },
-              {'type': WebworkBlockType.divider.wire, 'data': {}},
-              {
-                'type': WebworkBlockType.code.wire,
-                'data': {
-                  'language': 'dart',
-                  ...delta('void main() => print("$unbreakable");\n'
-                      'final x = ${longTitle(16)};\n'),
-                },
-              },
-              {'type': WebworkBlockType.pageBreak.wire, 'data': {}},
-              {
-                'type': WebworkBlockType.paragraph.wire,
-                'data': delta('Part text, after the break.'),
-              },
-            ],
+) => switch (type) {
+  WebworkSectionType.text => (
+    content: {
+      'blocks': [
+        {
+          'type': WebworkBlockType.heading.wire,
+          'data': {'level': 1, ...delta(longTitle(0))},
+        },
+        {
+          'type': WebworkBlockType.paragraph.wire,
+          'data': delta('${longTitle(1)} $unbreakable ${longTitle(2)}'),
+        },
+        {
+          'type': WebworkBlockType.heading.wire,
+          'data': {'level': 3, ...delta(longTitle(3))},
+        },
+        for (var n = 4; n < 10; n++)
+          {
+            'type': WebworkBlockType.bulletedList.wire,
+            'data': delta(longTitle(n)),
           },
-          tabMarker: 'Item 1 —',
-          embedMarker: 'Item 1 —',
-        ),
-      WebworkSectionType.spreadsheet => (
-          content: {
-            'columns': [
-              for (var c = 0; c < 12; c++)
-                {'key': String.fromCharCode(65 + c)},
-            ],
-            'cells': {
-              'A1': {'value': 4242},
-              'B1': {'value': unbreakable},
-              'C1': {'value': 1234567890.123456},
-              'D1': {'formula': '=A1*2'},
-              for (var r = 2; r <= 40; r++)
-                for (var c = 0; c < 12; c++)
-                  '${String.fromCharCode(65 + c)}$r': {
-                    'value': c.isEven ? longTitle(r) : r * c,
-                  },
-            },
+        for (var n = 10; n < 14; n++)
+          {
+            'type': WebworkBlockType.numberedList.wire,
+            'data': delta(longTitle(n)),
           },
-          tabMarker: '4242',
-          embedMarker: '4242',
-        ),
-      WebworkSectionType.todo => (
-          content: {
-            'items': [
-              for (var n = 0; n < 40; n++)
-                {
-                  'id': 'i${n.toString().padLeft(2, '0')}',
-                  'title': longTitle(n),
-                  'description': '${longTitle(n)} $unbreakable',
-                  'status': n % 3 == 0 ? 'completed' : 'not-started',
-                  'priority': n.isEven ? 'high' : 'low',
-                  'due': TomItem.encodeDate(
-                      DateTime.utc(2026, 12, 1 + n % 28)),
-                  'estimate': 'PT${n + 1}H',
-                  'tags': ['replication', 'recovery', 'release-${n + 1}'],
-                },
-            ],
-          },
-          tabMarker: 'Item 1 —',
-          embedMarker: 'Item 1 —',
-        ),
-      WebworkSectionType.kanban => (
-          content: {
-            'columns': [
-              {
-                'name': 'Not started — everything that has not been picked up',
-                'match': {'status': 'not-started'},
-              },
-              {
-                'name': 'In progress — being worked on right now by someone',
-                'match': {'status': 'in-progress'},
-              },
-              {
-                'name': 'Blocked — waiting on a decision or another team',
-                'match': {'status': 'blocked'},
-              },
-              {
-                'name': 'Completed — done and verified',
-                'match': {'status': 'completed'},
-              },
-              {
-                'name': 'Cancelled — will not be done',
-                'match': {'status': 'cancelled'},
-              },
-            ],
-          },
-          tabMarker: 'Not started —',
-          embedMarker: 'Not started —',
-        ),
-      WebworkSectionType.calendar => (
-          content: {
-            'appointments': [
-              for (var n = 0; n < 8; n++)
-                {
-                  'id': 'a$n',
-                  'title': longTitle(n),
-                  'start': CalendarAppointment.encodeTime(
-                      noon.add(Duration(minutes: 30 * n))),
-                  'end': CalendarAppointment.encodeTime(
-                      noon.add(Duration(minutes: 30 * n + 45))),
-                  'location': unbreakable,
-                  'description': longTitle(n + 8),
-                },
-              {
-                'id': 'allday',
-                'title': 'All-day review — ${longTitle(20)}',
-                'start': CalendarAppointment.encodeDate(noon),
-                'end': CalendarAppointment.encodeDate(
-                    noon.add(const Duration(days: 1))),
-                'allDay': true,
-              },
-            ],
-          },
-          // The all-day appointment heads the day list, and at 160 px its
-          // tile alone is taller than the list's viewport and cache
-          // together, so the second tile is not built. The first is the one
-          // whose presence proves the list drew.
-          tabMarker: 'All-day review',
-          embedMarker: 'All-day review',
-        ),
-      WebworkSectionType.dataset => (
-          content: {
-            'schema': [
-              for (var c = 0; c < 8; c++)
-                {'name': 'column_${c}_with_a_long_name', 'type': 'text'},
-            ],
-            'records': [
-              for (var r = 0; r < 20; r++)
-                {
-                  'id': 'c7000000-0000-4000-8000-0000000002'
-                      '${r.toString().padLeft(2, '0')}',
-                  'column_0_with_a_long_name': r == 0
-                      ? 'Acme Embedded'
-                      : '${longTitle(r)} $unbreakable',
-                  for (var c = 1; c < 8; c++)
-                    'column_${c}_with_a_long_name': longTitle(r + c),
-                },
-            ],
-          },
-          tabMarker: 'Acme Embedded',
-          embedMarker: 'Acme Embedded',
-        ),
-      WebworkSectionType.script => (
-          content: {
+        {'type': WebworkBlockType.quote.wire, 'data': delta(longTitle(14))},
+        {
+          'type': WebworkBlockType.todoList.wire,
+          'data': {'checked': false, ...delta(longTitle(15))},
+        },
+        {'type': WebworkBlockType.divider.wire, 'data': {}},
+        {
+          'type': WebworkBlockType.code.wire,
+          'data': {
             'language': 'dart',
-            'source': [
-              'void main() => print(4243);',
-              for (var n = 0; n < 40; n++)
-                '  // ${longTitle(n)} $unbreakable',
-            ].join('\n'),
+            ...delta(
+              'void main() => print("$unbreakable");\n'
+              'final x = ${longTitle(16)};\n',
+            ),
           },
-          tabMarker: '4243',
-          embedMarker: '4243',
-        ),
-      // A container draws its children (wonetestb1): thirty long-titled
-      // text sections, each in its own frame. The marker is the first
-      // child's body text, which only the container body draws.
-      WebworkSectionType.container => (
-          content: {},
-          tabMarker: 'Child body 1.',
-          embedMarker: 'Child body 1.',
-        ),
-      WebworkSectionType.password => (
-          content: {
-            WebworkPasswordFields.keyUsername:
-                'a-reviewer-with-a-long-account-name@'
-                    'git.a-very-long-enterprise-hostname.example.com',
-            WebworkPasswordFields.keyPassword:
-                TomProtectedValue.of('correct horse battery staple'),
-            WebworkPasswordFields.keyUrl: unbreakable,
-            WebworkPasswordFields.keyNotes:
-                '${longTitle(0)}\n${longTitle(1)}\n$unbreakable\n'
-                    '${longTitle(2)}',
-            WebworkPasswordFields.keyForeignFields: [
-              for (var n = 0; n < 6; n++)
-                {
-                  'name': 'Foreign field ${n + 1} with a long name',
-                  'protected': n.isEven,
-                },
-            ],
-            WebworkPasswordFields.keyAttachments: 3,
+        },
+        {'type': WebworkBlockType.pageBreak.wire, 'data': {}},
+        {
+          'type': WebworkBlockType.paragraph.wire,
+          'data': delta('Part text, after the break.'),
+        },
+      ],
+    },
+    tabMarker: 'Item 1 —',
+    embedMarker: 'Item 1 —',
+  ),
+  WebworkSectionType.spreadsheet => (
+    content: {
+      'columns': [
+        for (var c = 0; c < 12; c++) {'key': String.fromCharCode(65 + c)},
+      ],
+      'cells': {
+        'A1': {'value': 4242},
+        'B1': {'value': unbreakable},
+        'C1': {'value': 1234567890.123456},
+        'D1': {'formula': '=A1*2'},
+        for (var r = 2; r <= 40; r++)
+          for (var c = 0; c < 12; c++)
+            '${String.fromCharCode(65 + c)}$r': {
+              'value': c.isEven ? longTitle(r) : r * c,
+            },
+      },
+    },
+    tabMarker: '4242',
+    embedMarker: '4242',
+  ),
+  WebworkSectionType.todo => (
+    content: {
+      'items': [
+        for (var n = 0; n < 40; n++)
+          {
+            'id': 'i${n.toString().padLeft(2, '0')}',
+            'title': longTitle(n),
+            'description': '${longTitle(n)} $unbreakable',
+            'status': n % 3 == 0 ? 'completed' : 'not-started',
+            'priority': n.isEven ? 'high' : 'low',
+            'due': TomItem.encodeDate(DateTime.utc(2026, 12, 1 + n % 28)),
+            'estimate': 'PT${n + 1}H',
+            'tags': ['replication', 'recovery', 'release-${n + 1}'],
           },
-          tabMarker: 'Fields are read-only',
-          // The D10 projection (woneqr49): the headline, and where the
-          // fields are.
-          embedMarker: 'its fields are shown in its own tab',
-        ),
-      // An opaque section (D6 §1) draws its "unsupported type" placeholder,
-      // in a tab and in an embed alike.
-      WebworkSectionType.unknown => (
-          content: WebworkOpaqueBody.of(
-            'diagram',
-            'id: $idPart\ntype: diagram\nheadline: Part\n',
+      ],
+    },
+    tabMarker: 'Item 1 —',
+    embedMarker: 'Item 1 —',
+  ),
+  WebworkSectionType.kanban => (
+    content: {
+      'columns': [
+        {
+          'name': 'Not started — everything that has not been picked up',
+          'match': {'status': 'not-started'},
+        },
+        {
+          'name': 'In progress — being worked on right now by someone',
+          'match': {'status': 'in-progress'},
+        },
+        {
+          'name': 'Blocked — waiting on a decision or another team',
+          'match': {'status': 'blocked'},
+        },
+        {
+          'name': 'Completed — done and verified',
+          'match': {'status': 'completed'},
+        },
+        {
+          'name': 'Cancelled — will not be done',
+          'match': {'status': 'cancelled'},
+        },
+      ],
+    },
+    tabMarker: 'Not started —',
+    embedMarker: 'Not started —',
+  ),
+  WebworkSectionType.calendar => (
+    content: {
+      'appointments': [
+        for (var n = 0; n < 8; n++)
+          {
+            'id': 'a$n',
+            'title': longTitle(n),
+            'start': CalendarAppointment.encodeTime(
+              noon.add(Duration(minutes: 30 * n)),
+            ),
+            'end': CalendarAppointment.encodeTime(
+              noon.add(Duration(minutes: 30 * n + 45)),
+            ),
+            'location': unbreakable,
+            'description': longTitle(n + 8),
+          },
+        {
+          'id': 'allday',
+          'title': 'All-day review — ${longTitle(20)}',
+          'start': CalendarAppointment.encodeDate(noon),
+          'end': CalendarAppointment.encodeDate(
+            noon.add(const Duration(days: 1)),
           ),
-          tabMarker: 'unsupported section type "diagram"',
-          embedMarker: 'unsupported section type "diagram"',
-        ),
-    };
+          'allDay': true,
+        },
+      ],
+    },
+    // The all-day appointment heads the day list, and at 160 px its
+    // tile alone is taller than the list's viewport and cache
+    // together, so the second tile is not built. The first is the one
+    // whose presence proves the list drew.
+    tabMarker: 'All-day review',
+    embedMarker: 'All-day review',
+  ),
+  WebworkSectionType.dataset => (
+    content: {
+      'schema': [
+        for (var c = 0; c < 8; c++)
+          {'name': 'column_${c}_with_a_long_name', 'type': 'text'},
+      ],
+      'records': [
+        for (var r = 0; r < 20; r++)
+          {
+            'id':
+                'c7000000-0000-4000-8000-0000000002'
+                '${r.toString().padLeft(2, '0')}',
+            'column_0_with_a_long_name': r == 0
+                ? 'Acme Embedded'
+                : '${longTitle(r)} $unbreakable',
+            for (var c = 1; c < 8; c++)
+              'column_${c}_with_a_long_name': longTitle(r + c),
+          },
+      ],
+    },
+    tabMarker: 'Acme Embedded',
+    embedMarker: 'Acme Embedded',
+  ),
+  WebworkSectionType.script => (
+    content: {
+      'language': 'dart',
+      'source': [
+        'void main() => print(4243);',
+        for (var n = 0; n < 40; n++) '  // ${longTitle(n)} $unbreakable',
+      ].join('\n'),
+    },
+    tabMarker: '4243',
+    embedMarker: '4243',
+  ),
+  // A container draws its children (wonetestb1): thirty long-titled
+  // text sections, each in its own frame. The marker is the first
+  // child's body text, which only the container body draws.
+  WebworkSectionType.container => (
+    content: {},
+    tabMarker: 'Child body 1.',
+    embedMarker: 'Child body 1.',
+  ),
+  WebworkSectionType.password => (
+    content: {
+      WebworkPasswordFields.keyUsername:
+          'a-reviewer-with-a-long-account-name@'
+          'git.a-very-long-enterprise-hostname.example.com',
+      WebworkPasswordFields.keyPassword: TomProtectedValue.of(
+        'correct horse battery staple',
+      ),
+      WebworkPasswordFields.keyUrl: unbreakable,
+      WebworkPasswordFields.keyNotes:
+          '${longTitle(0)}\n${longTitle(1)}\n$unbreakable\n'
+          '${longTitle(2)}',
+      WebworkPasswordFields.keyForeignFields: [
+        for (var n = 0; n < 6; n++)
+          {
+            'name': 'Foreign field ${n + 1} with a long name',
+            'protected': n.isEven,
+          },
+      ],
+      WebworkPasswordFields.keyAttachments: 3,
+    },
+    tabMarker: 'Fields are read-only',
+    // The D10 projection (woneqr49): the headline, and where the
+    // fields are.
+    embedMarker: 'its fields are shown in its own tab',
+  ),
+  // An opaque section (D6 §1) draws its "unsupported type" placeholder,
+  // in a tab and in an embed alike.
+  WebworkSectionType.unknown => (
+    content: WebworkOpaqueBody.of(
+      'diagram',
+      'id: $idPart\ntype: diagram\nheadline: Part\n',
+    ),
+    tabMarker: 'unsupported section type "diagram"',
+    embedMarker: 'unsupported section type "diagram"',
+  ),
+};
 
 /// The document: a text host embedding the part, the part itself, a task list
 /// the board projects, and — for a container part — thirty long children.
 WebworkDocument doc(WebworkSectionType type) {
   final part = fixture(type);
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-    ),
-    WebworkSection(
-      id: idHost,
-      headline: longTitle(99),
-      type: WebworkSectionType.text,
-      content: {
-        'blocks': [
-          {
-            'id': 'blk-host',
-            'type': WebworkBlockType.paragraph.wire,
-            'data': delta('Host text'),
-          },
-        ],
-      },
-    ),
-    WebworkSection(
-      id: idPart,
-      headline: 'Part — ${longTitle(98)}',
-      type: type,
-      content: part.content,
-      children: type == WebworkSectionType.container
-          ? [
-              for (var n = 0; n < 30; n++)
-                WebworkChild(ref: WebworkRef(sectionId: childId(n))),
-            ]
-          : const [],
-    ),
-    if (type == WebworkSectionType.container)
-      for (var n = 0; n < 30; n++)
-        WebworkSection(
-          id: childId(n),
-          headline: longTitle(n),
-          type: WebworkSectionType.text,
-          content: {
-            'blocks': [
-              {
-                'type': WebworkBlockType.paragraph.wire,
-                'data': delta('Child body ${n + 1}.'),
-              },
-            ],
-          },
-        ),
-    WebworkSection(
-      id: idSprint,
-      headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
-          for (var n = 0; n < 20; n++)
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+      ),
+      WebworkSection(
+        id: idHost,
+        headline: longTitle(99),
+        type: WebworkSectionType.text,
+        content: {
+          'blocks': [
             {
-              'id': 'b${n.toString().padLeft(2, '0')}',
-              'title': longTitle(n),
-              'status': const [
-                'not-started',
-                'in-progress',
-                'blocked',
-                'completed',
-                'cancelled',
-              ][n % 5],
-              'priority': 'high',
-              'due': TomItem.encodeDate(DateTime.utc(2026, 12, 1 + n)),
-              'tags': ['replication'],
+              'id': 'blk-host',
+              'type': WebworkBlockType.paragraph.wire,
+              'data': delta('Host text'),
             },
-        ],
-      },
-    ),
-  ]);
+          ],
+        },
+      ),
+      WebworkSection(
+        id: idPart,
+        headline: 'Part — ${longTitle(98)}',
+        type: type,
+        content: part.content,
+        children: type == WebworkSectionType.container
+            ? [
+                for (var n = 0; n < 30; n++)
+                  WebworkChild(ref: WebworkRef(sectionId: childId(n))),
+              ]
+            : const [],
+      ),
+      if (type == WebworkSectionType.container)
+        for (var n = 0; n < 30; n++)
+          WebworkSection(
+            id: childId(n),
+            headline: longTitle(n),
+            type: WebworkSectionType.text,
+            content: {
+              'blocks': [
+                {
+                  'type': WebworkBlockType.paragraph.wire,
+                  'data': delta('Child body ${n + 1}.'),
+                },
+              ],
+            },
+          ),
+      WebworkSection(
+        id: idSprint,
+        headline: 'Sprint',
+        type: WebworkSectionType.todo,
+        content: {
+          'items': [
+            for (var n = 0; n < 20; n++)
+              {
+                'id': 'b${n.toString().padLeft(2, '0')}',
+                'title': longTitle(n),
+                'status': const [
+                  'not-started',
+                  'in-progress',
+                  'blocked',
+                  'completed',
+                  'cancelled',
+                ][n % 5],
+                'priority': 'high',
+                'due': TomItem.encodeDate(DateTime.utc(2026, 12, 1 + n)),
+                'tags': ['replication'],
+              },
+          ],
+        },
+      ),
+    ],
+  );
   d.insertChild(idRoot, null, const WebworkRef(sectionId: idHost));
   d.insertChild(idRoot, null, const WebworkRef(sectionId: idPart));
   d.insertChild(idRoot, null, const WebworkRef(sectionId: idSprint));
@@ -448,15 +452,15 @@ WebworkAppState buildState() {
 /// Hosts the shell the way `tom_webwork_app` hosts it, with [scaler] installed
 /// where every route — the shell's and a dialog's — reads it.
 Widget host(WebworkAppState state, TextScaler scaler) => MaterialApp(
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: scaler),
-        child: child!,
-      ),
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(textScaler: scaler),
+    child: child!,
+  ),
+  home: WebworkAppScope(
+    state: state,
+    child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  ),
+);
 
 /// Opens [type]'s document and reveals [sectionId] in a tab.
 Future<WebworkAppState> open(
@@ -500,7 +504,8 @@ void expectNothingReported(WidgetTester tester, SweepAxis axis, String at) {
   expect(
     error,
     isNull,
-    reason: 'overflowed at $at, ${axis.name} '
+    reason:
+        'overflowed at $at, ${axis.name} '
         '(${axis.size.width.toInt()}×${axis.size.height.toInt()}, '
         'text ×${axis.scaler.scale(1).toStringAsFixed(1)}):\n$details',
   );
@@ -571,8 +576,7 @@ void main() {
     );
   }
 
-  test(
-      'WONEQRC7-3: the sweep covers every key the real registration puts in '
+  test('WONEQRC7-3: the sweep covers every key the real registration puts in '
       'the registry', () {
     final state = buildState();
     addTearDown(state.dispose);
@@ -585,8 +589,11 @@ void main() {
         if (state.registry.hasBuilderFor(type)) type,
     };
     final missing = registered.difference(swept).map((t) => t.name).toList();
-    expect(missing, isEmpty,
-        reason: 'registered content views the sweep does not pump: $missing');
+    expect(
+      missing,
+      isEmpty,
+      reason: 'registered content views the sweep does not pump: $missing',
+    );
     // And the registration is the production one: the seven D6–D10 and D33
     // types are there. Nothing is asserted about a type beyond those — the
     // fallback is the registry's own and needs no builder.

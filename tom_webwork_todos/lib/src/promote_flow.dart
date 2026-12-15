@@ -12,6 +12,7 @@ import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:uuid/uuid.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// The label the picker shows for [target].
 ///
@@ -53,7 +54,8 @@ Future<WebworkSection?> runWebworkPromoteTodoItems(
     // an Open action. Silence here left the items simply gone from the list.
     if (context.mounted) {
       final n = itemIds.length;
-      final message = 'Moved $n item${n == 1 ? '' : 's'} to '
+      final message =
+          'Moved $n item${n == 1 ? '' : 's'} to '
           '${webworkQuotedHeadline(result.section)}.';
       // With a host the notice offers to open the new section; without one
       // the sentence is still said.

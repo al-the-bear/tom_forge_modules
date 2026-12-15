@@ -21,16 +21,14 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 
-
 void main() {
   final credentials = Credentials(ProtectedValue.fromString('settings-pw'));
 
-  TomKdbxSettingsStore newSettings() =>
-      TomKdbxSettingsStore.create(
-        KdbxFormat(),
-        credentials,
-        namespace: webworkSettingsNamespace,
-      );
+  TomKdbxSettingsStore newSettings() => TomKdbxSettingsStore.create(
+    KdbxFormat(),
+    credentials,
+    namespace: webworkSettingsNamespace,
+  );
 
   // ───────────────────────────────────────────────────────────────────────
   group('D the roaming `preferences` group', () {
@@ -45,17 +43,19 @@ void main() {
       expect(read.defaultCategories, ['documentation', 'project-alpha']);
     });
 
-    test('B31-15: the defaults encode to nothing, and nothing decodes to them',
-        () {
-      expect(WebworkRoamingPreferences.defaults.encode(), '');
-      expect(
-        WebworkRoamingPreferences.decode(null),
-        WebworkRoamingPreferences.defaults,
-      );
-      final settings = newSettings();
-      settings.roamingPreferences = WebworkRoamingPreferences.defaults;
-      expect(settings.entries(WebworkRoamingPreferences.groupName), isEmpty);
-    });
+    test(
+      'B31-15: the defaults encode to nothing, and nothing decodes to them',
+      () {
+        expect(WebworkRoamingPreferences.defaults.encode(), '');
+        expect(
+          WebworkRoamingPreferences.decode(null),
+          WebworkRoamingPreferences.defaults,
+        );
+        final settings = newSettings();
+        settings.roamingPreferences = WebworkRoamingPreferences.defaults;
+        expect(settings.entries(WebworkRoamingPreferences.groupName), isEmpty);
+      },
+    );
 
     test('B31-16: an unknown key is refused, as in every other group', () {
       // Consistency with `sync` and `collaboration` beats speculative
@@ -76,9 +76,14 @@ void main() {
         themeMode: WebworkThemeMode.light,
         defaultCategories: ['b', 'a'],
       );
-      expect(prefs.encode(), WebworkRoamingPreferences.decode(prefs.encode()).encode());
-      expect(prefs.encode().indexOf('defaultCategories'),
-          lessThan(prefs.encode().indexOf('themeMode')));
+      expect(
+        prefs.encode(),
+        WebworkRoamingPreferences.decode(prefs.encode()).encode(),
+      );
+      expect(
+        prefs.encode().indexOf('defaultCategories'),
+        lessThan(prefs.encode().indexOf('themeMode')),
+      );
     });
   });
 
@@ -87,19 +92,26 @@ void main() {
     test('B31-18: they coexist and survive a save/reopen cycle', () async {
       final settings = newSettings();
 
-      TomKdbxTokenStore(settings).put(const TomToken(
-        host: 'github.com',
-        secret: 'ghp_x',
-        account: 'al-the-bear',
-      ));
-      await TomKdbxKeyStore(settings)
-          .saveDefaultKey(const TomKeyMaterial(passphrase: 'doc-default'));
-      settings.identity =
-          const TomIdentity(displayName: 'Alexis', authorId: 'alexis');
-      TomKdbxLocationStore(settings).put(const TomStorageLocation(
-        displayName: 'Handbook',
-        locator: 'github:al-the-bear/handbook',
-      ));
+      TomKdbxTokenStore(settings).put(
+        const TomToken(
+          host: 'github.com',
+          secret: 'ghp_x',
+          account: 'al-the-bear',
+        ),
+      );
+      await TomKdbxKeyStore(
+        settings,
+      ).saveDefaultKey(const TomKeyMaterial(passphrase: 'doc-default'));
+      settings.identity = const TomIdentity(
+        displayName: 'Alexis',
+        authorId: 'alexis',
+      );
+      TomKdbxLocationStore(settings).put(
+        const TomStorageLocation(
+          displayName: 'Handbook',
+          locator: 'github:al-the-bear/handbook',
+        ),
+      );
       settings.roamingPreferences = const WebworkRoamingPreferences(
         themeMode: WebworkThemeMode.dark,
       );
@@ -134,13 +146,13 @@ void main() {
         'doc-default',
       );
       expect(reopened.identity.authorId, 'alexis');
-      expect(TomKdbxLocationStore(reopened).locations.single.displayName,
-          'Handbook');
+      expect(
+        TomKdbxLocationStore(reopened).locations.single.displayName,
+        'Handbook',
+      );
       expect(reopened.roamingPreferences.themeMode, WebworkThemeMode.dark);
       expect(
-        reopened.scriptingSettings
-            .forProfile(ScriptProfile.agent)
-            .timeout,
+        reopened.scriptingSettings.forProfile(ScriptProfile.agent).timeout,
         const Duration(milliseconds: 5000),
       );
     });
@@ -180,12 +192,19 @@ void main() {
     setUpAll(() async {
       // The store is tom_kdbx_store's; its source is found where the package
       // resolves.
-      final barrel = File.fromUri((await Isolate.resolvePackageUri(
-        Uri.parse('package:tom_kdbx_store/tom_kdbx_store.dart'),
-      ))!);
-      final file = File(p.join(barrel.parent.path, 'src', 'settings_store.dart'));
-      expect(file.existsSync(), isTrue,
-          reason: 'the settings store moved — this check must follow it');
+      final barrel = File.fromUri(
+        (await Isolate.resolvePackageUri(
+          Uri.parse('package:tom_kdbx_store/tom_kdbx_store.dart'),
+        ))!,
+      );
+      final file = File(
+        p.join(barrel.parent.path, 'src', 'settings_store.dart'),
+      );
+      expect(
+        file.existsSync(),
+        isTrue,
+        reason: 'the settings store moved — this check must follow it',
+      );
       source = stripDartComments(file.readAsStringSync());
     });
 
@@ -204,10 +223,16 @@ void main() {
         'sync',
         'conversion-service',
       ]) {
-        expect(source, isNot(contains("'$group'")),
-            reason: 'the store names the "$group" group — the registry closed');
-        expect(source, isNot(contains('"$group"')),
-            reason: 'the store names the "$group" group — the registry closed');
+        expect(
+          source,
+          isNot(contains("'$group'")),
+          reason: 'the store names the "$group" group — the registry closed',
+        );
+        expect(
+          source,
+          isNot(contains('"$group"')),
+          reason: 'the store names the "$group" group — the registry closed',
+        );
       }
     });
   });

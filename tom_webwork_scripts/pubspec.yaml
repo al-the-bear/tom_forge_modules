@@ -13,6 +13,10 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # W3: the structural operations — extraction, inlining, references,
+  # integration, templates, relocation, ingestion, sections in cells.
+  tom_webwork_structure:
+    path: ../tom_webwork_structure
   # W2: search, the table of contents, the serialize visitor and its emitters,
   # the AI context assembly and request.
   tom_webwork_export:

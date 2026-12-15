@@ -47,13 +47,11 @@ const statedExceptions = <String, ({String todo, Set<String> locks})>{};
 /// Packages that are tooling, not product: their dependencies ship nowhere.
 const _tooling = {'tom_webwork_build', 'tom_webwork_testkit'};
 
-
 /// Webwork's packages of both repositories — the libraries here and the
 /// applications in `app_webwork`, whose locks the shipped roots resolve — by
 /// directory name.
 final Map<String, String> _packageDirs = {
-  for (final entry in webworkPackageDirs().entries)
-    entry.key: entry.value.path,
+  for (final entry in webworkPackageDirs().entries) entry.key: entry.value.path,
 };
 
 /// Webwork's packages that carry a lock, by directory name.

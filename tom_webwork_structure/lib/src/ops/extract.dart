@@ -1,7 +1,4 @@
-import '../model/change_event.dart';
-import '../model/document.dart';
-import '../model/ref.dart';
-import '../model/section.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// "Extract to embedded section" (§3.1/§3.2): converts part of a host section
 /// into its own part — a new section with a **stable id** — leaving a `$ref`
@@ -29,7 +26,7 @@ WebworkSection webworkExtractToEmbedded({
     doc.insertChild(
       hostId,
       childIndex,
-      WebworkRef(sectionId: extracted.id),
+      WebworkRef.section(extracted.id),
       embedded: true,
       label: label,
       origin: origin,

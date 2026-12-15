@@ -151,7 +151,7 @@ void main() {
         '$codecBase {}\n',
   };
 
-  /// The five core entry points and W2's and W4's default ones, each
+  /// The five core entry points and W2's, W3's and W4's default ones, each
   /// importing nothing. The baseline every
   /// entry-point fixture starts from, so a test only has to state its own
   /// deviation.
@@ -168,6 +168,8 @@ void main() {
     'tom_webwork_export/lib/tom_webwork_export.dart': 'library;\n',
     'tom_webwork_scripts/pubspec.yaml': pubspec('tom_webwork_scripts'),
     'tom_webwork_scripts/lib/tom_webwork_scripts.dart': 'library;\n',
+    'tom_webwork_structure/pubspec.yaml': pubspec('tom_webwork_structure'),
+    'tom_webwork_structure/lib/tom_webwork_structure.dart': 'library;\n',
   };
 
   group('woneprpb16 package boundaries — the real tree', () {
@@ -919,23 +921,24 @@ void main() {
       );
     });
 
-    test('WONEQR49-5a: ops/ is a projecting tree — a comparison there fires, '
-        'and the real ops/ asks the predicate [1004]', () {
-      expect(passwordProjectingTrees, contains('tom_webwork_core/lib/src/ops'));
+    test('WONEQR49-5a: W3 is a projecting tree — a comparison there fires, '
+        'and the real operations ask the predicate [1004]', () {
+      expect(passwordProjectingTrees, contains('tom_webwork_structure/lib'));
       final offending = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
         passwordExclusionHome:
             'bool webworkWithholdsPasswordContent(s) => true;\n',
-        'tom_webwork_core/lib/src/ops/instantiate.dart':
+        'tom_webwork_structure/pubspec.yaml': pubspec('tom_webwork_structure'),
+        'tom_webwork_structure/lib/src/ops/instantiate.dart':
             'bool a(t) => t.type == WebworkSectionType.password;\n',
-        'tom_webwork_core/lib/src/ops/integrate.dart':
+        'tom_webwork_structure/lib/src/ops/integrate.dart':
             'bool b(s) => webworkWithholdsPasswordContent(s);\n',
       });
       final violations = auditPasswordExclusion(offending);
       expect(violations.single.message, contains('ops/instantiate.dart'));
 
       final ops = Directory(
-        p.join(webworkRoot, 'tom_webwork_core', 'lib', 'src', 'ops'),
+        p.join(webworkRoot, 'tom_webwork_structure', 'lib', 'src', 'ops'),
       );
       final instantiate = File(
         p.join(ops.path, 'instantiate.dart'),
@@ -1523,6 +1526,61 @@ void main() {
         auditExportReach(p.join(detached, 'tree')).single.message,
         contains('does not depend on tom_webwork_core'),
       );
+    });
+
+    test('WONEB3-R1: W3 depending on W1, W2, the basics and the body models '
+        'passes; a module above it, a core package or Flutter is caught', () {
+      final ok = fixture({
+        'tree/tom_webwork_structure/pubspec.yaml': pubspec(
+          'tom_webwork_structure',
+          hosted: {'meta': '^1.15.0', 'tom_todo_model': '^7.0.0'},
+          paths: {
+            'tom_webwork_core': '../tom_webwork_core',
+            'tom_webwork_export': '../tom_webwork_export',
+            'tom_formula': '../../modules/tom_formula',
+            'tom_basics': '../../basics/tom_basics',
+          },
+        ),
+      });
+      expect(auditStructureReach(p.join(ok, 'tree')), isEmpty);
+
+      final reaching = fixture({
+        'tree/tom_webwork_structure/pubspec.yaml': pubspec(
+          'tom_webwork_structure',
+          hosted: {'flutter_quill': '^1.0.0'},
+          paths: {
+            'tom_webwork_core': '../tom_webwork_core',
+            'tom_webwork_scripts': '../tom_webwork_scripts',
+            'tom_core_storage': '../../core/tom_core_storage',
+          },
+        ),
+      });
+      final messages = auditStructureReach(
+        p.join(reaching, 'tree'),
+      ).map((v) => v.message).join('\n');
+      expect(messages, contains('flutter_quill'));
+      expect(messages, contains('tom_webwork_scripts'));
+      expect(messages, contains('tom_core_storage'));
+      expect(
+        auditStructureReach(p.join(reaching, 'tree')).map((v) => v.seam),
+        everyElement('W3-REACH'),
+      );
+    });
+
+    test('WONEB3-R2: W3\'s entry point reaching Flutter, dart:io or the KDBX '
+        'layer is caught', () {
+      final offending = fixture({
+        ...coreEntryPoints(),
+        'tom_webwork_structure/lib/tom_webwork_structure.dart':
+            "library;\nimport 'dart:io';\n"
+            "import 'package:tom_webwork_core/tom_webwork_kdbx.dart';\n",
+      });
+      final messages = auditEntryPoints(
+        offending,
+      ).map((v) => v.message).join('\n');
+      expect(messages, contains('tom_webwork_structure'));
+      expect(messages, contains('dart:io'));
+      expect(messages, contains('tom_webwork_kdbx.dart'));
     });
 
     test('WONEB2-R3: W2 and W4\'s default entry points reaching an '

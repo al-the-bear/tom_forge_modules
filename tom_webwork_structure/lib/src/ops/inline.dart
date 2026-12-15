@@ -16,20 +16,8 @@ library;
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
-import '../model/asset.dart';
-import '../model/rich_text_sets.dart';
-import '../model/appointment.dart';
-import '../model/document.dart';
-import '../model/password_exclusion.dart';
-import '../model/ref.dart';
-import '../model/ref_resolver.dart';
-import '../model/rich_text.dart';
-import '../model/script.dart';
-import '../model/section.dart';
-import '../model/sheet.dart';
-import '../model/todo_list.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'extraction.dart';
-import 'section_refs.dart';
 
 /// Whether the part leaves with its content or a copy of it does.
 enum WebworkInlineMode {
@@ -47,8 +35,7 @@ String? webworkInlineRefusal({
   required WebworkSectionType host,
   required WebworkSectionType part,
 }) {
-  if (webworkTypeWithholdsContent(host) ||
-      webworkTypeWithholdsContent(part)) {
+  if (webworkTypeWithholdsContent(host) || webworkTypeWithholdsContent(part)) {
     return 'a password section is never inlined: protected content is not '
         'moved between sections.';
   }
@@ -131,9 +118,11 @@ WebworkInline webworkInlineEmbedded({
   if (document == null) {
     throw StateError('Section ${host.id} has no document');
   }
-  Never refuse(WebworkSectionType? part, String reason,
-          {List<String> itemIds = const []}) =>
-      throw WebworkInlineRefused(host.type, part, reason, itemIds: itemIds);
+  Never refuse(
+    WebworkSectionType? part,
+    String reason, {
+    List<String> itemIds = const [],
+  }) => throw WebworkInlineRefused(host.type, part, reason, itemIds: itemIds);
 
   if (!webworkOutgoingRefs(host).contains(ref)) {
     refuse(null, 'the section holds no reference ${ref.encode()}.');
@@ -176,8 +165,13 @@ WebworkInline webworkInlineEmbedded({
       WebworkSectionType.text => _intoText(host, ref, body, copying, newId),
       WebworkSectionType.todo => _intoTodo(host, body, copying, newId),
       WebworkSectionType.calendar => _intoCalendar(host, body, copying, newId),
-      WebworkSectionType.spreadsheet =>
-        _intoSheet(host, ref, part, body, copying),
+      WebworkSectionType.spreadsheet => _intoSheet(
+        host,
+        ref,
+        part,
+        body,
+        copying,
+      ),
       WebworkSectionType.script => _intoScript(host, ref, body),
       _ => null,
     };
@@ -189,13 +183,10 @@ WebworkInline webworkInlineEmbedded({
   // any other part's are the sub-sections that hung under it.
   final children = [...host.children];
   if (slot >= 0) children.removeAt(slot);
-  children.insertAll(
-    slot >= 0 ? slot : children.length,
-    [
-      for (final child in part.children)
-        if (!children.contains(child)) child,
-    ],
-  );
+  children.insertAll(slot >= 0 ? slot : children.length, [
+    for (final child in part.children)
+      if (!children.contains(child)) child,
+  ]);
 
   final external = !ref.isInternal;
   // A part from another document brings the bytes its images name (D21 §8);
@@ -245,14 +236,17 @@ WebworkInline webworkInlineEmbedded({
   // A scratch document, so the conversion runs through the one entrance and
   // writes nothing the caller's document will ever see.
   const scratchId = 'inline-scratch';
-  final scratch = WebworkDocument.of(rootId: part.id, sections: [
-    WebworkSection(
-      id: part.id,
-      headline: part.headline,
-      type: part.type,
-      content: part.content,
-    ),
-  ]);
+  final scratch = WebworkDocument.of(
+    rootId: part.id,
+    sections: [
+      WebworkSection(
+        id: part.id,
+        headline: part.headline,
+        type: part.type,
+        content: part.content,
+      ),
+    ],
+  );
   final result = webworkExtractSelection(
     host: scratch.sections[part.id]!,
     selection: selection,
@@ -296,30 +290,29 @@ WebworkSelection? _everything(WebworkSection part) {
 // ---------------------------------------------------------------------------
 
 Map<String, Object?> _thawMap(Map<Object?, Object?> map) => {
-      for (final entry in map.entries)
-        entry.key.toString(): switch (entry.value) {
-          final Map<Object?, Object?> m => _thawMap(m),
-          final List<Object?> l => [
-              for (final item in l)
-                item is Map<Object?, Object?> ? _thawMap(item) : item,
-            ],
-          final other => other,
-        },
-    };
+  for (final entry in map.entries)
+    entry.key.toString(): switch (entry.value) {
+      final Map<Object?, Object?> m => _thawMap(m),
+      final List<Object?> l => [
+        for (final item in l)
+          item is Map<Object?, Object?> ? _thawMap(item) : item,
+      ],
+      final other => other,
+    },
+};
 
 Map<String, Object?> _reidentified(
   Map<String, Object?> block,
   String Function() newId,
-) =>
-    {
-      ...block,
-      'id': newId(),
-      if (block['children'] is List)
-        'children': [
-          for (final child in block['children'] as List)
-            child is Map<String, Object?> ? _reidentified(child, newId) : child,
-        ],
-    };
+) => {
+  ...block,
+  'id': newId(),
+  if (block['children'] is List)
+    'children': [
+      for (final child in block['children'] as List)
+        child is Map<String, Object?> ? _reidentified(child, newId) : child,
+    ],
+};
 
 Map<String, Object?> _intoText(
   WebworkSection host,
@@ -422,10 +415,12 @@ Map<String, Object?> _intoSheet(
   }
 
   const origin = CellAddress(0, 1);
-  final corner = incoming.cells.keys.reduce((a, b) => CellAddress(
-        a.column > b.column ? a.column : b.column,
-        a.row > b.row ? a.row : b.row,
-      ));
+  final corner = incoming.cells.keys.reduce(
+    (a, b) => CellAddress(
+      a.column > b.column ? a.column : b.column,
+      a.row > b.row ? a.row : b.row,
+    ),
+  );
   final from = CellRect(origin, corner);
   final occupied = [
     for (final address in incoming.cells.keys)
@@ -452,35 +447,42 @@ Map<String, Object?> _intoSheet(
     for (final entry in sheet.cells.entries.toList()) {
       final formula = entry.value.formula;
       if (formula == null) continue;
-      sheet.cells[entry.key] = FormulaCell.formula(rewriteFormulaReferences(
-        formula,
-        (reference) => switch (reference) {
-          CellReference(:final sheet) ||
-          RangeReference(:final sheet) when namesPart(sheet) =>
-            moveFormulaReference(reference, from: from, to: at, sheet: null),
-          _ => reference,
-        },
-      ));
+      sheet.cells[entry.key] = FormulaCell.formula(
+        rewriteFormulaReferences(
+          formula,
+          (reference) => switch (reference) {
+            CellReference(:final sheet) || RangeReference(:final sheet)
+                when namesPart(sheet) =>
+              moveFormulaReference(reference, from: from, to: at, sheet: null),
+            _ => reference,
+          },
+        ),
+      );
     }
   }
   for (final entry in incoming.cells.entries) {
     final formula = entry.value.formula;
     sheet.cells[from.rebase(entry.key, at)] = formula == null
         ? entry.value
-        : FormulaCell.formula(rewriteFormulaReferences(
-            formula,
-            (reference) => switch (reference) {
-              // A reference back at the host comes home.
-              CellReference(:final sheet) ||
-              RangeReference(:final sheet) when namesHost(sheet) =>
-                formulaReferenceInSheet(reference, null),
-              CellReference(:final sheet) ||
-              RangeReference(:final sheet) when sheet != null =>
-                reference,
-              _ =>
-                moveFormulaReference(reference, from: from, to: at, sheet: null),
-            },
-          ));
+        : FormulaCell.formula(
+            rewriteFormulaReferences(
+              formula,
+              (reference) => switch (reference) {
+                // A reference back at the host comes home.
+                CellReference(:final sheet) || RangeReference(:final sheet)
+                    when namesHost(sheet) =>
+                  formulaReferenceInSheet(reference, null),
+                CellReference(:final sheet) ||
+                RangeReference(:final sheet) when sheet != null => reference,
+                _ => moveFormulaReference(
+                  reference,
+                  from: from,
+                  to: at,
+                  sheet: null,
+                ),
+              },
+            ),
+          );
   }
   return {...host.content, ...codec.contentFromSheet(sheet)};
 }

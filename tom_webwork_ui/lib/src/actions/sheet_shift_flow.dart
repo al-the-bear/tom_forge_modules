@@ -12,6 +12,7 @@ library;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../shell/app_state.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// Applies [shift] to the spreadsheet [section] with the whole D7 §6 rewrite,
 /// as **one** history entry.

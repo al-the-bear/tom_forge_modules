@@ -39,16 +39,18 @@ const idRemote = '38000000-0000-4000-8000-0000000000b1';
 
 final t0 = DateTime.utc(2026, 10, 3, 9);
 
-WebworkSection container(String id, String headline,
-        {List<WebworkChild> children = const []}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.container,
-      created: t0,
-      modified: t0,
-      children: children,
-    );
+WebworkSection container(
+  String id,
+  String headline, {
+  List<WebworkChild> children = const [],
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.container,
+  created: t0,
+  modified: t0,
+  children: children,
+);
 
 WebworkSection text(String id, String headline, {String? embed}) =>
     WebworkSection(
@@ -82,25 +84,35 @@ WebworkSection text(String id, String headline, {String? embed}) =>
 WebworkChild slot(String ref) => WebworkChild(ref: WebworkRef.parse(ref));
 
 WebworkDocument seed({bool withPassword = false, String? externalRef}) =>
-    WebworkDocument.of(rootId: idRoot, sections: [
-      container(idRoot, 'Handbook', children: [
-        slot('#$idIntro'),
-        slot('#$idNotes'),
-        if (withPassword) slot('#$idPw'),
-        if (externalRef != null) slot(externalRef),
-      ]),
-      text(idIntro, 'Intro'),
-      text(idNotes, 'Notes'),
-      if (withPassword)
-        WebworkSection(
-          id: idPw,
-          headline: 'Server root',
-          type: WebworkSectionType.password,
-          created: t0,
-          modified: t0,
-          content: {'username': 'root', 'password': TomProtectedValue.of('hunter2')},
+    WebworkDocument.of(
+      rootId: idRoot,
+      sections: [
+        container(
+          idRoot,
+          'Handbook',
+          children: [
+            slot('#$idIntro'),
+            slot('#$idNotes'),
+            if (withPassword) slot('#$idPw'),
+            if (externalRef != null) slot(externalRef),
+          ],
         ),
-    ]);
+        text(idIntro, 'Intro'),
+        text(idNotes, 'Notes'),
+        if (withPassword)
+          WebworkSection(
+            id: idPw,
+            headline: 'Server root',
+            type: WebworkSectionType.password,
+            created: t0,
+            modified: t0,
+            content: {
+              'username': 'root',
+              'password': TomProtectedValue.of('hunter2'),
+            },
+          ),
+      ],
+    );
 
 /// Every member of [locator]'s stored bundle as text.
 Map<String, String> filesOf(TomMemoryRemote remote, String locator) {
@@ -114,10 +126,10 @@ Map<String, String> filesOf(TomMemoryRemote remote, String locator) {
 
 /// The section fragments alone — what D1 §9.5's "every fragment byte" is.
 Map<String, String> fragmentsOf(TomMemoryRemote remote, String locator) => {
-      for (final e in filesOf(remote, locator).entries)
-        if (!e.key.startsWith('.history/') && e.key != 'webwork.yaml')
-          e.key: e.value,
-    };
+  for (final e in filesOf(remote, locator).entries)
+    if (!e.key.startsWith('.history/') && e.key != 'webwork.yaml')
+      e.key: e.value,
+};
 
 class Harness {
   final remote = TomMemoryRemote();
@@ -131,7 +143,10 @@ class Harness {
     ],
   );
 
-  Future<WebworkOpenDocument> created(String locator, WebworkDocument doc) async {
+  Future<WebworkOpenDocument> created(
+    String locator,
+    WebworkDocument doc,
+  ) async {
     await store.create(locator, doc, now: t0);
     return store.open(locator);
   }
@@ -168,8 +183,11 @@ void main() {
       final reopened = await h.store.open(zip);
       final toDir = await h.convert(reopened, back);
       expect(toDir.repackaged, isTrue);
-      expect(filesOf(h.remote, back), before,
-          reason: 'manifest, every fragment and .history/ byte-identical');
+      expect(
+        filesOf(h.remote, back),
+        before,
+        reason: 'manifest, every fragment and .history/ byte-identical',
+      );
       // Repackaging is not a save (D1 §9.2): the counter did not move.
       expect(toDir.version, open.document.version);
       // The source is untouched.
@@ -189,8 +207,11 @@ void main() {
       final toKdbx = await h.convert(open, kdbx);
       expect(toKdbx.repackaged, isFalse);
       final encrypted = await h.store.open(kdbx);
-      expect(encrypted.document.sections.keys.toSet(),
-          {idRoot, idIntro, idNotes});
+      expect(encrypted.document.sections.keys.toSet(), {
+        idRoot,
+        idIntro,
+        idNotes,
+      });
 
       await h.convert(encrypted, back);
       expect(fragmentsOf(h.remote, back), fragments);
@@ -265,16 +286,22 @@ void main() {
 
       final result = await open.document
           .runProvisionalGroup<WebworkConversionResult>(
-        'Save as',
-        prepare: () {},
-        settle: () => h.store.convert(open, dir, now: t0),
-        conclude: webworkConcludeConversion,
-      );
+            'Save as',
+            prepare: () {},
+            settle: () => h.store.convert(open, dir, now: t0),
+            conclude: webworkConcludeConversion,
+          );
       expect(result!.warnings, hasLength(1));
       expect(result.warnings.single, contains(idPw));
-      expect(filesOf(h.remote, dir)['webwork.yaml'], contains(idPw),
-          reason: 'D1 §9.3 step 3: the manifest records the warning');
-      expect(fragmentsOf(h.remote, dir).values.join(), isNot(contains('hunter2')));
+      expect(
+        filesOf(h.remote, dir)['webwork.yaml'],
+        contains(idPw),
+        reason: 'D1 §9.3 step 3: the manifest records the warning',
+      );
+      expect(
+        fragmentsOf(h.remote, dir).values.join(),
+        isNot(contains('hunter2')),
+      );
 
       // The model now matches what was written.
       expect(open.document.sections.containsKey(idPw), isFalse);
@@ -316,100 +343,11 @@ void main() {
         codecs: [WebworkKdbxDocumentCodec(keys: other)],
       );
       final reopened = await reader.open(kdbx);
-      expect(reopened.document.sections.keys.toSet(),
-          {idRoot, idIntro, idNotes});
-    });
-  });
-
-  group('WONEQR38 locators', () {
-    test('WONEQR38-7: a move re-relativizes the document\'s own locators', () {
-      final doc = WebworkDocument.of(rootId: idRoot, sections: [
-        container(idRoot, 'Root', children: [
-          slot('lib/other.webwork#$idOther'),
-          slot('/abs/elsewhere.webwork#$idOther'),
-          slot('handbook.webwork#$idIntro'),
-          slot('github:o/r/x.webwork#$idRemote'),
-          slot('#$idIntro'),
-        ]),
-        text(idIntro, 'Intro', embed: 'lib/other.webwork#$idOtherText'),
-      ]);
-      final changed = webworkRelocateReferences(
-        doc,
-        from: '/w/handbook.webwork',
-        to: '/w/archive/handbook.webwork.zip',
-      );
-      expect(changed, {idRoot, idIntro});
-      expect(
-        [for (final c in doc.root.children) c.ref.encode()],
-        [
-          '../lib/other.webwork#$idOther',
-          '/abs/elsewhere.webwork#$idOther',
-          // A locator naming the document itself names where it now is.
-          'handbook.webwork.zip#$idIntro',
-          // Another backend: left as written (D3 §2.2).
-          'github:o/r/x.webwork#$idRemote',
-          // Internal: never touched (D1 §9.1).
-          '#$idIntro',
-        ],
-      );
-      expect(webworkBodyRefs(doc.sections[idIntro]!).single.encode(),
-          '../lib/other.webwork#$idOtherText');
-
-      // A conversion in place changes nothing.
-      expect(
-        webworkRelocateReferences(doc,
-            from: '/w/a.webwork', to: '/w/a.webwork.zip'),
-        isEmpty,
-      );
-    });
-
-    test('WONEQR38-8: another open document follows the converted one, as one '
-        'undo group', () async {
-      final other = WebworkDocument.of(rootId: idOther, sections: [
-        container(idOther, 'Other', children: [
-          slot('../handbook.webwork#$idIntro'),
-          slot('/w/handbook.webwork#$idNotes'),
-          slot('../unrelated.webwork#$idNotes'),
-        ]),
-        text(idOtherText, 'Text', embed: '../handbook.webwork#$idNotes'),
-      ]);
-      other.markClean();
-      final undo = WebworkUndoStack(other);
-      final changed = webworkRetargetReferences(
-        other,
-        holderLocator: '/w/sub/other.webwork',
-        from: '/w/handbook.webwork',
-        to: '/w/handbook.webwork.kdbx',
-      );
-      expect(changed, {idOther, idOtherText});
-      expect([for (final c in other.root.children) c.ref.encode()], [
-        '../handbook.webwork.kdbx#$idIntro',
-        '/w/handbook.webwork.kdbx#$idNotes',
-        '../unrelated.webwork#$idNotes',
-      ]);
-      expect(webworkBodyRefs(other.sections[idOtherText]!).single.encode(),
-          '../handbook.webwork.kdbx#$idNotes');
-      expect(other.dirty, isTrue);
-
-      expect(undo.undoCount, 1);
-      expect(undo.manager.nextUndoLabel, webworkRetargetLabel);
-      await undo.undo();
-      expect([for (final c in other.root.children) c.ref.encode()], [
-        '../handbook.webwork#$idIntro',
-        '/w/handbook.webwork#$idNotes',
-        '../unrelated.webwork#$idNotes',
-      ]);
-      expect(webworkBodyRefs(other.sections[idOtherText]!).single.encode(),
-          '../handbook.webwork#$idNotes');
-
-      // A target on another backend is not followed.
-      expect(
-        webworkRetargetReferences(other,
-            holderLocator: '/w/sub/other.webwork',
-            from: '/w/handbook.webwork',
-            to: 'github:o/r/handbook.webwork'),
-        isEmpty,
-      );
+      expect(reopened.document.sections.keys.toSet(), {
+        idRoot,
+        idIntro,
+        idNotes,
+      });
     });
   });
 
@@ -422,18 +360,30 @@ void main() {
       await h.created('mem:/w/taken.webwork.zip', seed());
       final commits = h.remote.commits.length;
 
-      await expectLater(h.store.convert(open, dir),
-          throwsA(isA<TomStorageException>()));
+      await expectLater(
+        h.store.convert(open, dir),
+        throwsA(isA<TomStorageException>()),
+      );
       await expectLater(
         h.store.convert(open, 'mem:/w/taken.webwork.zip'),
-        throwsA(isA<TomStorageException>().having(
-            (e) => e.message, 'message', contains('already stored'))),
+        throwsA(
+          isA<TomStorageException>().having(
+            (e) => e.message,
+            'message',
+            contains('already stored'),
+          ),
+        ),
       );
       final plainOnly = WebworkDocumentStore(backends: [h.storage]);
       await expectLater(
         plainOnly.convert(open, 'mem:/w/handbook.webwork.kdbx'),
-        throwsA(isA<TomStorageException>().having(
-            (e) => e.message, 'message', contains('No document codec'))),
+        throwsA(
+          isA<TomStorageException>().having(
+            (e) => e.message,
+            'message',
+            contains('No document codec'),
+          ),
+        ),
       );
       expect(h.remote.commits.length, commits);
     });
@@ -442,22 +392,24 @@ void main() {
   group('WONEQR38 runProvisionalGroup', () {
     WebworkDocument clean() => seed()..markClean();
 
-    test('WONEQR38-10: null withdraws the preparation and restores dirty',
-        () async {
-      final doc = clean();
-      final undo = WebworkUndoStack(doc);
-      final result = await doc.runProvisionalGroup<String>(
-        'Save as',
-        prepare: () => doc.updateHeadline(idIntro, 'Prepared'),
-        settle: () async => null,
-      );
-      expect(result, isNull);
-      expect(doc.sections[idIntro]!.headline, 'Intro');
-      expect(doc.sections[idIntro]!.modified, t0);
-      expect(doc.dirty, isFalse);
-      expect(doc.unsavedSectionIds, isEmpty);
-      expect(undo.undoCount, 0);
-    });
+    test(
+      'WONEQR38-10: null withdraws the preparation and restores dirty',
+      () async {
+        final doc = clean();
+        final undo = WebworkUndoStack(doc);
+        final result = await doc.runProvisionalGroup<String>(
+          'Save as',
+          prepare: () => doc.updateHeadline(idIntro, 'Prepared'),
+          settle: () async => null,
+        );
+        expect(result, isNull);
+        expect(doc.sections[idIntro]!.headline, 'Intro');
+        expect(doc.sections[idIntro]!.modified, t0);
+        expect(doc.dirty, isFalse);
+        expect(doc.unsavedSectionIds, isEmpty);
+        expect(undo.undoCount, 0);
+      },
+    );
 
     test('WONEQR38-11: a throw withdraws and rethrows', () async {
       final doc = clean();
@@ -475,23 +427,25 @@ void main() {
       expect(undo.undoCount, 0);
     });
 
-    test('WONEQR38-12: a value keeps it, with conclude, as one entry',
-        () async {
-      final doc = clean();
-      final undo = WebworkUndoStack(doc);
-      final result = await doc.runProvisionalGroup<String>(
-        'Save as',
-        prepare: () => doc.updateHeadline(idIntro, 'Prepared'),
-        settle: () async => 'landed',
-        conclude: (_) => doc.updateHeadline(idNotes, 'Concluded'),
-      );
-      expect(result, 'landed');
-      expect(undo.undoCount, 1);
-      expect(undo.manager.nextUndoLabel, 'Save as');
-      await undo.undo();
-      expect(doc.sections[idIntro]!.headline, 'Intro');
-      expect(doc.sections[idNotes]!.headline, 'Notes');
-    });
+    test(
+      'WONEQR38-12: a value keeps it, with conclude, as one entry',
+      () async {
+        final doc = clean();
+        final undo = WebworkUndoStack(doc);
+        final result = await doc.runProvisionalGroup<String>(
+          'Save as',
+          prepare: () => doc.updateHeadline(idIntro, 'Prepared'),
+          settle: () async => 'landed',
+          conclude: (_) => doc.updateHeadline(idNotes, 'Concluded'),
+        );
+        expect(result, 'landed');
+        expect(undo.undoCount, 1);
+        expect(undo.manager.nextUndoLabel, 'Save as');
+        await undo.undo();
+        expect(doc.sections[idIntro]!.headline, 'Intro');
+        expect(doc.sections[idNotes]!.headline, 'Notes');
+      },
+    );
 
     test('WONEQR38-13: a write made while settling keeps dirty as the '
         'reversal left it', () async {

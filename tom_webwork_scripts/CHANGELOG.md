@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- The DOM's template instantiation and sheet row and column commands call
+  `tom_webwork_structure` (W3; webwork 04d_woneb3).
 - W4 of the Webwork modules (webwork 04d_woneb2): the script DOM, its
   content views, the splice, `WebworkScriptContext` and the D35 agent
   document tools moved here from `tom_webwork_core`. Two entry points: the

@@ -23,7 +23,7 @@ document is made of:
 | --- | --- | --- |
 | W1 | `tom_webwork_core` | the document model: sections, the mutation API, the stores and codecs, each section type's projection into blocks |
 | **W2** | **`tom_webwork_export`** | **reading and export: search, the table of contents, the serialize visitor and its emitters, the AI context** |
-| W3 | in `tom_webwork_core` until it is split out as `tom_webwork_structure` | the structural operations (extract, inline, references, templates, integrate on save) |
+| W3 | `tom_webwork_structure` | the structural operations (extract, inline, references, templates, integrate on save, sections in cells) |
 | W4 | `tom_webwork_scripts` | the script DOM and the D35 agent document tools, and behind `d4rt.dart` the D4rt host |
 | W5 | `tom_webwork_documents` | the section frame and the editors |
 
@@ -175,7 +175,7 @@ its scheme — `github`, `mem`, or the local filesystem for a path
 (`webworkLocatorBackend`) — and a reference whose locator, joined to its
 holder's, names another backend than the holder's
 (`webworkCrossBackendReference`) is refused at every authoring path
-(`webworkCheckReferenceBackend`: insert-reference, the section picker, a
+(`webworkCheckReferenceBackend` (in `tom_webwork_structure`, W3): insert-reference, the section picker, a
 script's DOM insert, whose sinks carry the run's document locator) and never
 resolves on load, whatever is open. Another GitHub repository is the same
 backend. `WebworkReferenceResolution.unresolvedFrom` says why any reference

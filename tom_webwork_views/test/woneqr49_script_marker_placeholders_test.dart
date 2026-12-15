@@ -19,6 +19,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_views/tom_webwork_views.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const locator = 'qr49.webwork';
 const idRoot = 'e4900000-0000-4000-8000-000000000001';
@@ -28,39 +29,51 @@ const idSlotOnly = 'e4900000-0000-4000-8000-000000000004';
 const idMarkerOnly = 'e4900000-0000-4000-8000-000000000005';
 const idDoc = 'e4900000-0000-4000-8000-000000000006';
 
-const hostSource = 'void main() {\n'
+const hostSource =
+    'void main() {\n'
     "  print('before');\n"
     '  // webwork:embed #$idPlaced\n'
     '  // webwork:embed #$idMarkerOnly\n'
     "  print('after');\n"
     '}\n';
 
-WebworkSection script(String id, String headline, String source,
-        {List<WebworkChild> children = const []}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.script,
-      content: {'language': 'dart', 'source': source},
-      children: children,
-    );
+WebworkSection script(
+  String id,
+  String headline,
+  String source, {
+  List<WebworkChild> children = const [],
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.script,
+  content: {'language': 'dart', 'source': source},
+  children: children,
+);
 
 /// A root holding the script host and, optionally, a text section that embeds
 /// it. The host's marker for [idPlaced] has its slot; [idMarkerOnly] has a
 /// marker and no slot; [idSlotOnly] has a slot and no marker.
 WebworkDocument document({bool embedInText = false}) {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+      ),
+    ],
+  );
   final sections = [
-    script(idHost, 'Program', hostSource, children: const [
-      WebworkChild(ref: WebworkRef.section(idPlaced), embedded: true),
-      WebworkChild(ref: WebworkRef.section(idSlotOnly), embedded: true),
-    ]),
+    script(
+      idHost,
+      'Program',
+      hostSource,
+      children: const [
+        WebworkChild(ref: WebworkRef.section(idPlaced), embedded: true),
+        WebworkChild(ref: WebworkRef.section(idSlotOnly), embedded: true),
+      ],
+    ),
     script(idPlaced, 'Placed helper', 'var placed = 1;'),
     script(idSlotOnly, 'Unmarked helper', 'var unmarked = 2;'),
     script(idMarkerOnly, 'Unslotted helper', 'var unslotted = 3;'),
@@ -134,55 +147,64 @@ const unmarkedSlot = Key('webwork-script-unmarked-slot-0');
 void expectUnchanged(WebworkDocument d) {
   final host = d.sections[idHost]!;
   expect(host.content['source'], hostSource);
-  expect([for (final c in host.children) c.ref.sectionId],
-      [idPlaced, idSlotOnly]);
+  expect(
+    [for (final c in host.children) c.ref.sectionId],
+    [idPlaced, idSlotOnly],
+  );
 }
 
 void main() {
   group('WONEQR49-4 — D33 §6.3 placeholders in the script body', () {
     testWidgets(
-        "WONEQR49-4e: the own editor's listing draws a placeholder for the "
-        'marker without a slot and for the slot without a marker',
-        (tester) async {
-      final d = document();
-      await open(tester, d, idHost);
+      "WONEQR49-4e: the own editor's listing draws a placeholder for the "
+      'marker without a slot and for the slot without a marker',
+      (tester) async {
+        final d = document();
+        await open(tester, d, idHost);
 
-      expect(tester.takeException(), isNull);
-      final listing = find.byKey(const Key('webwork-script-embeds'));
-      expect(listing, findsOneWidget);
-      // The matched marker draws its section under its line.
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('webwork-script-embed-line-3')),
-          matching: frameOf(idPlaced),
-        ),
-        findsOneWidget,
-      );
-      // The unslotted marker is a placeholder under its line, and the section
-      // its reference names is not drawn: the slot resolves, not the marker.
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('webwork-script-embed-line-4')),
-          matching: find.byKey(unmatchedMarker),
-        ),
-        findsOneWidget,
-      );
-      expect(frameOf(idMarkerOnly), findsNothing);
-      // The unmarked slot is a placeholder in the listing, not the section.
-      expect(find.descendant(of: listing, matching: find.byKey(unmarkedSlot)),
-          findsOneWidget);
-      expect(find.textContaining('#$idSlotOnly'), findsOneWidget);
-      expect(frameOf(idSlotOnly), findsNothing);
-      expect(find.byKey(const Key('webwork-embed-slots')), findsNothing,
-          reason: 'the script body shows the unmarked slot; the frame does '
-              'not add a copy');
-      expectUnchanged(d);
-    });
+        expect(tester.takeException(), isNull);
+        final listing = find.byKey(const Key('webwork-script-embeds'));
+        expect(listing, findsOneWidget);
+        // The matched marker draws its section under its line.
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('webwork-script-embed-line-3')),
+            matching: frameOf(idPlaced),
+          ),
+          findsOneWidget,
+        );
+        // The unslotted marker is a placeholder under its line, and the section
+        // its reference names is not drawn: the slot resolves, not the marker.
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('webwork-script-embed-line-4')),
+            matching: find.byKey(unmatchedMarker),
+          ),
+          findsOneWidget,
+        );
+        expect(frameOf(idMarkerOnly), findsNothing);
+        // The unmarked slot is a placeholder in the listing, not the section.
+        expect(
+          find.descendant(of: listing, matching: find.byKey(unmarkedSlot)),
+          findsOneWidget,
+        );
+        expect(find.textContaining('#$idSlotOnly'), findsOneWidget);
+        expect(frameOf(idSlotOnly), findsNothing);
+        expect(
+          find.byKey(const Key('webwork-embed-slots')),
+          findsNothing,
+          reason:
+              'the script body shows the unmarked slot; the frame does '
+              'not add a copy',
+        );
+        expectUnchanged(d);
+      },
+    );
 
-    testWidgets(
-        'WONEQR49-4f: inside a host the unslotted marker line is a '
-        'placeholder in place, and the unmarked slot follows the source',
-        (tester) async {
+    testWidgets('WONEQR49-4f: inside a host the unslotted marker line is a '
+        'placeholder in place, and the unmarked slot follows the source', (
+      tester,
+    ) async {
       final d = document(embedInText: true);
       await open(tester, d, idDoc);
 
@@ -203,7 +225,10 @@ void main() {
       );
       expect(marker, findsOneWidget);
       expect(frameOf(idMarkerOnly), findsNothing);
-      final slot = find.descendant(of: view, matching: find.byKey(unmarkedSlot));
+      final slot = find.descendant(
+        of: view,
+        matching: find.byKey(unmarkedSlot),
+      );
       expect(slot, findsOneWidget);
       expect(frameOf(idSlotOnly), findsNothing);
 

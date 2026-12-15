@@ -12,6 +12,7 @@ library;
 import 'package:test/test.dart';
 import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const hostLoc = '/w/notes/host.webwork';
 const libLoc = '/w/lib/library.webwork';
@@ -35,122 +36,146 @@ const idV = '37000000-0000-4000-8000-0000000000c1';
 
 final t0 = DateTime.utc(2026, 10, 3, 9);
 
-WebworkSection container(String id, String headline,
-        {List<WebworkChild> children = const []}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.container,
-      created: t0,
-      modified: t0,
-      children: children,
-    );
+WebworkSection container(
+  String id,
+  String headline, {
+  List<WebworkChild> children = const [],
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.container,
+  created: t0,
+  modified: t0,
+  children: children,
+);
 
-WebworkSection textWithEmbed(String id, String headline, String ref,
-        {List<WebworkChild> children = const []}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkSectionType.text,
-      created: t0,
-      modified: t0,
-      content: {
-        'format': webworkDocFormat,
-        'blocks': [
-          {
-            'id': 'p-$id',
-            'type': 'paragraph',
-            'data': {'delta': [{'insert': headline}]},
-          },
-          {
-            'id': 'e-$id',
-            'type': webworkEmbedBlockType,
-            'data': {webworkEmbedRefKey: ref},
-          },
-        ],
+WebworkSection textWithEmbed(
+  String id,
+  String headline,
+  String ref, {
+  List<WebworkChild> children = const [],
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkSectionType.text,
+  created: t0,
+  modified: t0,
+  content: {
+    'format': webworkDocFormat,
+    'blocks': [
+      {
+        'id': 'p-$id',
+        'type': 'paragraph',
+        'data': {
+          'delta': [
+            {'insert': headline},
+          ],
+        },
       },
-      children: children,
-    );
+      {
+        'id': 'e-$id',
+        'type': webworkEmbedBlockType,
+        'data': {webworkEmbedRefKey: ref},
+      },
+    ],
+  },
+  children: children,
+);
 
 WebworkChild slot(String ref, {bool embedded = false}) =>
     WebworkChild(ref: WebworkRef.parse(ref), embedded: embedded);
 
 /// The library: A → B by slot; A's body embeds C (no slot); B → the third
 /// document; C → a password section; D is never referenced from the host.
-WebworkDocument library() => WebworkDocument.of(rootId: idLibRoot, sections: [
-      container(idLibRoot, 'Library', children: [
-        slot('#$idA'),
-        slot('#$idD'),
-      ]),
-      textWithEmbed(idA, 'Chapter A', '#$idC', children: [slot('#$idB')]),
-      container(idB, 'Detail B', children: [
+WebworkDocument library() => WebworkDocument.of(
+  rootId: idLibRoot,
+  sections: [
+    container(idLibRoot, 'Library', children: [slot('#$idA'), slot('#$idD')]),
+    textWithEmbed(idA, 'Chapter A', '#$idC', children: [slot('#$idB')]),
+    container(
+      idB,
+      'Detail B',
+      children: [
         // Written relative to the library: /w/lib/third.webwork.
         slot('third.webwork#$idT'),
         // A reference back into the host, as the library writes it.
         slot('../notes/host.webwork#$idOwn'),
-      ]),
-      container(idC, 'Embedded C', children: [slot('#$idPw')]),
-      container(idD, 'Unreferenced D'),
-      WebworkSection(
-        id: idPw,
-        headline: 'Library login',
-        type: WebworkSectionType.password,
-        created: t0,
-        modified: t0,
-        content: {'username': 'me', 'password': TomProtectedValue.of('hunter2')},
-      ),
-    ]);
+      ],
+    ),
+    container(idC, 'Embedded C', children: [slot('#$idPw')]),
+    container(idD, 'Unreferenced D'),
+    WebworkSection(
+      id: idPw,
+      headline: 'Library login',
+      type: WebworkSectionType.password,
+      created: t0,
+      modified: t0,
+      content: {'username': 'me', 'password': TomProtectedValue.of('hunter2')},
+    ),
+  ],
+);
 
-WebworkDocument third() => WebworkDocument.of(rootId: idT, sections: [
-      container(idT, 'Third'),
-    ]);
+WebworkDocument third() =>
+    WebworkDocument.of(rootId: idT, sections: [container(idT, 'Third')]);
 
 /// The host refers into the library from a slot, a text embed block, a sheet
 /// section cell and a script marker — the four places D5 §4.2 has to follow.
-WebworkDocument hostDoc() => WebworkDocument.of(rootId: idRoot, sections: [
-      container(idRoot, 'Notes', children: [
+WebworkDocument hostDoc() => WebworkDocument.of(
+  rootId: idRoot,
+  sections: [
+    container(
+      idRoot,
+      'Notes',
+      children: [
         slot('../lib/library.webwork#$idA'),
         slot('#$idText'),
         slot('#$idSheet'),
         slot('#$idScript'),
         slot('#$idOwn'),
-      ]),
-      textWithEmbed(idText, 'Text', '../lib/library.webwork#$idB',
-          children: [slot('../lib/library.webwork#$idB', embedded: true)]),
-      WebworkSection(
-        id: idSheet,
-        headline: 'Sheet',
-        type: WebworkSectionType.spreadsheet,
-        created: t0,
-        modified: t0,
-        content: {
-          'cells': {
-            'A1': {r'$ref': '../lib/library.webwork#$idC'},
-          },
+      ],
+    ),
+    textWithEmbed(
+      idText,
+      'Text',
+      '../lib/library.webwork#$idB',
+      children: [slot('../lib/library.webwork#$idB', embedded: true)],
+    ),
+    WebworkSection(
+      id: idSheet,
+      headline: 'Sheet',
+      type: WebworkSectionType.spreadsheet,
+      created: t0,
+      modified: t0,
+      content: {
+        'cells': {
+          'A1': {r'$ref': '../lib/library.webwork#$idC'},
         },
-        children: [slot('../lib/library.webwork#$idC', embedded: true)],
-      ),
-      WebworkSection(
-        id: idScript,
-        headline: 'Script',
-        type: WebworkSectionType.script,
-        created: t0,
-        modified: t0,
-        content: {
-          'language': 'dart',
-          'source': "print('x');\n"
-              '${webworkScriptEmbedMarkerLine(WebworkRef.parse('../lib/library.webwork#$idA'))}\n',
-        },
-        children: [slot('../lib/library.webwork#$idA', embedded: true)],
-      ),
-      container(idOwn, 'Own'),
-    ]);
+      },
+      children: [slot('../lib/library.webwork#$idC', embedded: true)],
+    ),
+    WebworkSection(
+      id: idScript,
+      headline: 'Script',
+      type: WebworkSectionType.script,
+      created: t0,
+      modified: t0,
+      content: {
+        'language': 'dart',
+        'source':
+            "print('x');\n"
+            '${webworkScriptEmbedMarkerLine(WebworkRef.parse('../lib/library.webwork#$idA'))}\n',
+      },
+      children: [slot('../lib/library.webwork#$idA', embedded: true)],
+    ),
+    container(idOwn, 'Own'),
+  ],
+);
 
 const sectionCodec = WebworkSectionCodec();
 
 Map<String, Object?> snapshot(WebworkDocument doc) => {
-      for (final s in doc.sections.values) s.id: sectionCodec.toMap(s),
-    };
+  for (final s in doc.sections.values) s.id: sectionCodec.toMap(s),
+};
 
 class Fixture {
   final WebworkDocument host;
@@ -159,7 +184,7 @@ class Fixture {
   final Map<String, WebworkDocument> documents;
 
   Fixture._(this.host, this.lib, this.documents)
-      : resolver = WebworkOpenDocuments(documents);
+    : resolver = WebworkOpenDocuments(documents);
 
   factory Fixture({bool withThird = true}) {
     final host = hostDoc();
@@ -174,17 +199,17 @@ class Fixture {
   WebworkIntegrationResult integrate(
     List<WebworkIntegration> integrations, {
     bool hostEncrypted = false,
-  }) =>
-      webworkIntegrateReferences(
-        host: host,
-        integrations: integrations,
-        resolver: resolver,
-        hostEncrypted: hostEncrypted,
-      );
+  }) => webworkIntegrateReferences(
+    host: host,
+    integrations: integrations,
+    resolver: resolver,
+    hostEncrypted: hostEncrypted,
+  );
 }
 
-List<String> refs(WebworkSection s) =>
-    [for (final r in webworkOutgoingRefs(s)) r.encode()];
+List<String> refs(WebworkSection s) => [
+  for (final r in webworkOutgoingRefs(s)) r.encode(),
+];
 
 void main() {
   group('woneqr37 one act', () {
@@ -195,7 +220,9 @@ void main() {
       final before = snapshot(f.host);
       f.integrate(const [
         WebworkIntegration(
-            sourceLocator: libLoc, mode: WebworkIntegrationMode.deep),
+          sourceLocator: libLoc,
+          mode: WebworkIntegrationMode.deep,
+        ),
       ]);
       expect(stack.undoCount, 1);
       expect(f.host.sections, contains(idA));
@@ -213,13 +240,21 @@ void main() {
       expect(
         () => f.integrate(const [
           WebworkIntegration(
-              sourceLocator: libLoc, mode: WebworkIntegrationMode.deep),
+            sourceLocator: libLoc,
+            mode: WebworkIntegrationMode.deep,
+          ),
           WebworkIntegration(
-              sourceLocator: '/w/gone.webwork',
-              mode: WebworkIntegrationMode.shallow),
+            sourceLocator: '/w/gone.webwork',
+            mode: WebworkIntegrationMode.shallow,
+          ),
         ]),
-        throwsA(isA<WebworkIntegrationRefused>()
-            .having((e) => e.sourceLocator, 'source', '/w/gone.webwork')),
+        throwsA(
+          isA<WebworkIntegrationRefused>().having(
+            (e) => e.sourceLocator,
+            'source',
+            '/w/gone.webwork',
+          ),
+        ),
       );
       expect(snapshot(f.host), before);
       expect(f.host.dirty, isFalse);
@@ -260,8 +295,13 @@ void main() {
             sectionIds: {idD},
           ),
         ]),
-        throwsA(isA<WebworkIntegrationRefused>()
-            .having((e) => e.reason, 'reason', contains('not referenced'))),
+        throwsA(
+          isA<WebworkIntegrationRefused>().having(
+            (e) => e.reason,
+            'reason',
+            contains('not referenced'),
+          ),
+        ),
       );
       expect(f.host.dirty, isFalse);
     });
@@ -276,8 +316,13 @@ void main() {
             mode: WebworkIntegrationMode.shallow,
           ),
         ]),
-        throwsA(isA<WebworkReferenceRefused>().having(
-            (e) => e.kind, 'kind', WebworkReferenceRefusal.crossBackend)),
+        throwsA(
+          isA<WebworkReferenceRefused>().having(
+            (e) => e.kind,
+            'kind',
+            WebworkReferenceRefusal.crossBackend,
+          ),
+        ),
       );
     });
   });
@@ -320,7 +365,9 @@ void main() {
       final f = Fixture();
       f.integrate(const [
         WebworkIntegration(
-            sourceLocator: libLoc, mode: WebworkIntegrationMode.deep),
+          sourceLocator: libLoc,
+          mode: WebworkIntegrationMode.deep,
+        ),
       ]);
       for (final id in [idRoot, idText, idSheet, idScript, idOwn]) {
         final section = f.host.sections[id]!;
@@ -332,8 +379,10 @@ void main() {
         };
         expect(body, embedded, reason: section.headline);
       }
-      expect(f.host.sections[idScript]!.content['source'],
-          contains('// webwork:embed #$idA'));
+      expect(
+        f.host.sections[idScript]!.content['source'],
+        contains('// webwork:embed #$idA'),
+      );
     });
 
     test('WONEQR37-8: deep collect follows body references, not only slots '
@@ -348,8 +397,7 @@ void main() {
         ),
       ]);
       expect(result.integratedIds, [idA, idB, idC]);
-      expect(webworkBodyRefs(f.host.sections[idA]!),
-          [WebworkRef.section(idC)]);
+      expect(webworkBodyRefs(f.host.sections[idA]!), [WebworkRef.section(idC)]);
       // D was never reachable from A.
       expect(f.host.sections.containsKey(idD), isFalse);
     });
@@ -372,8 +420,11 @@ void main() {
         '#$idOwn',
       ]);
       expect(
-        f.host.resolveRef(f.host.sections[idB]!.children.first.ref,
-                resolver: f.resolver)
+        f.host
+            .resolveRef(
+              f.host.sections[idB]!.children.first.ref,
+              resolver: f.resolver,
+            )
             ?.headline,
         'Third',
       );
@@ -394,8 +445,11 @@ void main() {
         '../lib/library.webwork#$idC',
       ]);
       for (final ref in webworkOutgoingRefs(f.host.sections[idA]!)) {
-        expect(f.host.resolveRef(ref, resolver: f.resolver), isNotNull,
-            reason: ref.encode());
+        expect(
+          f.host.resolveRef(ref, resolver: f.resolver),
+          isNotNull,
+          reason: ref.encode(),
+        );
       }
     });
 
@@ -421,8 +475,10 @@ void main() {
       expect(a.modified, t0);
       expect(a.headline, 'Chapter A');
       // The host's own references to B resolve to the kept copy.
-      expect(f.host.sections[idText]!.children.single.ref,
-          WebworkRef.section(idB));
+      expect(
+        f.host.sections[idText]!.children.single.ref,
+        WebworkRef.section(idB),
+      );
     });
 
     test('WONEQR37-12: two integrations supplying one UUID copy it once; the '
@@ -430,10 +486,13 @@ void main() {
       final f = Fixture();
       // A second source holding a section with C's UUID.
       const otherLoc = '/w/other.webwork';
-      final other = WebworkDocument.of(rootId: idV, sections: [
-        container(idV, 'Other', children: [slot('#$idC')]),
-        container(idC, 'Their C'),
-      ]);
+      final other = WebworkDocument.of(
+        rootId: idV,
+        sections: [
+          container(idV, 'Other', children: [slot('#$idC')]),
+          container(idC, 'Their C'),
+        ],
+      );
       f.documents[otherLoc] = other;
       f.host.setChildren(idRoot, [
         ...f.host.sections[idRoot]!.children,
@@ -446,13 +505,17 @@ void main() {
           sectionIds: {idC},
         ),
         WebworkIntegration(
-            sourceLocator: otherLoc, mode: WebworkIntegrationMode.shallow),
+          sourceLocator: otherLoc,
+          mode: WebworkIntegrationMode.shallow,
+        ),
       ]);
       expect(result.integratedIds, [idC]);
       expect(result.dedupedIds, [idC]);
       expect(f.host.sections[idC]!.headline, 'Embedded C');
-      expect(f.host.sections[idRoot]!.children.last.ref,
-          WebworkRef.section(idC));
+      expect(
+        f.host.sections[idRoot]!.children.last.ref,
+        WebworkRef.section(idC),
+      );
     });
   });
 
@@ -466,52 +529,63 @@ void main() {
       ]);
       final result = f.integrate(const [
         WebworkIntegration(
-            sourceLocator: libLoc, mode: WebworkIntegrationMode.deep),
+          sourceLocator: libLoc,
+          mode: WebworkIntegrationMode.deep,
+        ),
       ]);
       expect(f.host.sections.containsKey(idPw), isFalse);
       expect(result.keptExternal.map((k) => k.sectionId), [idPw]);
-      expect(result.keptExternal.single.message,
-          'kept external: passwords cannot be integrated into a plaintext '
-          'document');
+      expect(
+        result.keptExternal.single.message,
+        'kept external: passwords cannot be integrated into a plaintext '
+        'document',
+      );
       // The host's own slot and C's onward slot both stay external, and
       // resolve.
-      expect(f.host.sections[idRoot]!.children.last.ref.encode(),
-          '../lib/library.webwork#$idPw');
+      expect(
+        f.host.sections[idRoot]!.children.last.ref.encode(),
+        '../lib/library.webwork#$idPw',
+      );
       expect(refs(f.host.sections[idC]!), ['../lib/library.webwork#$idPw']);
       expect(
-        f.host.resolveRef(f.host.sections[idC]!.children.single.ref,
-                resolver: f.resolver)
+        f.host
+            .resolveRef(
+              f.host.sections[idC]!.children.single.ref,
+              resolver: f.resolver,
+            )
             ?.type,
         WebworkSectionType.password,
       );
     });
 
-    test('WONEQR37-14: an encrypted host takes the password section [1003]',
-        () {
-      final f = Fixture();
-      final kdbxHost = hostDoc();
-      final documents = {
-        vaultLoc: kdbxHost,
-        '/w/lib/library.webwork': f.lib,
-        thirdLoc: third(),
-      };
-      // Seen from /w/, the library is lib/library.webwork.
-      kdbxHost.setChildren(idRoot, [
-        slot('lib/library.webwork#$idC'),
-      ]);
-      final result = webworkIntegrateReferences(
-        host: kdbxHost,
-        integrations: const [
-          WebworkIntegration(
-              sourceLocator: libLoc, mode: WebworkIntegrationMode.deep),
-        ],
-        resolver: WebworkOpenDocuments(documents),
-        hostEncrypted: true,
-      );
-      expect(result.keptExternal, isEmpty);
-      expect(kdbxHost.sections[idPw]!.type, WebworkSectionType.password);
-      expect(refs(kdbxHost.sections[idC]!), ['#$idPw']);
-    });
+    test(
+      'WONEQR37-14: an encrypted host takes the password section [1003]',
+      () {
+        final f = Fixture();
+        final kdbxHost = hostDoc();
+        final documents = {
+          vaultLoc: kdbxHost,
+          '/w/lib/library.webwork': f.lib,
+          thirdLoc: third(),
+        };
+        // Seen from /w/, the library is lib/library.webwork.
+        kdbxHost.setChildren(idRoot, [slot('lib/library.webwork#$idC')]);
+        final result = webworkIntegrateReferences(
+          host: kdbxHost,
+          integrations: const [
+            WebworkIntegration(
+              sourceLocator: libLoc,
+              mode: WebworkIntegrationMode.deep,
+            ),
+          ],
+          resolver: WebworkOpenDocuments(documents),
+          hostEncrypted: true,
+        );
+        expect(result.keptExternal, isEmpty);
+        expect(kdbxHost.sections[idPw]!.type, WebworkSectionType.password);
+        expect(refs(kdbxHost.sections[idC]!), ['#$idPw']);
+      },
+    );
 
     test('WONEQR37-15: the preview says what stays external and writes '
         'nothing [1003]', () {
@@ -526,7 +600,9 @@ void main() {
         host: f.host,
         integrations: const [
           WebworkIntegration(
-              sourceLocator: libLoc, mode: WebworkIntegrationMode.deep),
+            sourceLocator: libLoc,
+            mode: WebworkIntegrationMode.deep,
+          ),
         ],
         resolver: f.resolver,
         hostEncrypted: false,
@@ -552,21 +628,28 @@ void main() {
       expect(sources, hasLength(1));
       final lib = sources.single;
       expect(lib.locator, libLoc);
-      expect(lib.written,
-          ['../lib/library.webwork', './../lib/library.webwork']);
+      expect(lib.written, [
+        '../lib/library.webwork',
+        './../lib/library.webwork',
+      ]);
       expect(lib.sectionIds, [idA, idB, idC, idD]);
       expect(identical(lib.document, f.lib), isTrue);
     });
 
     test('WONEQR37-17: a document with no external references has no sources '
         '[1003]', () {
-      final doc = WebworkDocument.of(rootId: idRoot, sections: [
-        container(idRoot, 'Root', children: [slot('#$idOwn')]),
-        container(idOwn, 'Own'),
-      ]);
+      final doc = WebworkDocument.of(
+        rootId: idRoot,
+        sections: [
+          container(idRoot, 'Root', children: [slot('#$idOwn')]),
+          container(idOwn, 'Own'),
+        ],
+      );
       expect(
-        webworkIntegrationSources(doc,
-            resolver: WebworkOpenDocuments({hostLoc: doc})),
+        webworkIntegrationSources(
+          doc,
+          resolver: WebworkOpenDocuments({hostLoc: doc}),
+        ),
         isEmpty,
       );
     });

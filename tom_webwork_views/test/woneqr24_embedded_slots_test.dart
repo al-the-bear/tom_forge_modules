@@ -19,6 +19,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_views/tom_webwork_views.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const locator = 'qr24.webwork';
 const idRoot = 'e2400000-0000-4000-8000-000000000001';
@@ -49,13 +50,16 @@ WebworkSection textSection(String id, String headline, String text) =>
 
 /// A document whose root holds [sections] as ordinary children.
 WebworkDocument document(List<WebworkSection> sections) {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+      ),
+    ],
+  );
   for (final section in sections) {
     d
       ..attachSection(section)
@@ -140,8 +144,11 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('Keep me here'), findsWidgets);
     expect(frameOf(idPart), findsOneWidget);
-    expect(embedded('Promote me'), findsWidgets,
-        reason: 'D5 §1.1: the host looks as it did before the promotion');
+    expect(
+      embedded('Promote me'),
+      findsWidgets,
+      reason: 'D5 §1.1: the host looks as it did before the promotion',
+    );
   });
 
   testWidgets('WONEQR24-E2: a text host still draws its embed once, at its '
@@ -160,9 +167,13 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(WebworkSectionView), findsOneWidget);
     expect(frameOf(idPart), findsOneWidget);
-    expect(find.byKey(const Key('webwork-embed-slots')), findsNothing,
-        reason: 'the body placed it; a second copy below would be a '
-            'second embed');
+    expect(
+      find.byKey(const Key('webwork-embed-slots')),
+      findsNothing,
+      reason:
+          'the body placed it; a second copy below would be a '
+          'second embed',
+    );
   });
 
   testWidgets('WONEQR24-E3: a container host draws its embedded child '
@@ -263,8 +274,11 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byType(WebworkSectionView), findsOneWidget,
-          reason: 'the marker placed it; the frame does not add a copy');
+      expect(
+        find.byType(WebworkSectionView),
+        findsOneWidget,
+        reason: 'the marker placed it; the frame does not add a copy',
+      );
       expect(find.byKey(const Key('webwork-embed-slots')), findsNothing);
     });
 
@@ -273,15 +287,20 @@ void main() {
       await open(tester, scriptDoc(embedInText: true), idDoc);
 
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('webwork-script-source-view')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-script-source-view')),
+        findsOneWidget,
+      );
       final at = find.byKey(const Key('webwork-script-embed-line-3'));
       expect(
         find.descendant(of: at, matching: frameOf(idPart)),
         findsOneWidget,
       );
-      expect(find.textContaining('webwork:embed'), findsNothing,
-          reason: 'the renderer replaces the marker line (D33 §6.3)');
+      expect(
+        find.textContaining('webwork:embed'),
+        findsNothing,
+        reason: 'the renderer replaces the marker line (D33 §6.3)',
+      );
       final before = tester.getRect(find.textContaining("print('before')"));
       final after = tester.getRect(find.textContaining("print('after')"));
       final embed = tester.getRect(at);
@@ -367,13 +386,18 @@ void main() {
       findsOneWidget,
     );
     final inner = tester.widget<WebworkSectionView>(
-      find.ancestor(
-        of: frameOf(idPart),
-        matching: find.byType(WebworkSectionView),
-      ).first,
+      find
+          .ancestor(
+            of: frameOf(idPart),
+            matching: find.byType(WebworkSectionView),
+          )
+          .first,
     );
     final outerFrame = tester.widget<WebworkSectionView>(outer.first);
-    expect(inner.depth, outerFrame.depth + 1,
-        reason: 'D5 §6: one level below its host');
+    expect(
+      inner.depth,
+      outerFrame.depth + 1,
+      reason: 'D5 §6: one level below its host',
+    );
   });
 }

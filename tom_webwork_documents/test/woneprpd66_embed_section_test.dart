@@ -15,6 +15,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_documents/tom_webwork_documents.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const locator = 'd66.webwork';
 const otherLocator = 'd66-other.webwork';
@@ -26,14 +27,14 @@ const idFarRoot = 'd6600000-0000-4000-8000-000000000011';
 const idFar = 'd6600000-0000-4000-8000-000000000012';
 
 Map<String, Object?> paragraph(String id, String text) => {
-      'id': id,
-      'type': 'paragraph',
-      'data': {
-        'delta': [
-          {'insert': text},
-        ],
-      },
-    };
+  'id': id,
+  'type': 'paragraph',
+  'data': {
+    'delta': [
+      {'insert': text},
+    ],
+  },
+};
 
 WebworkSection text(String id, String headline, List<Object?> blocks) =>
     WebworkSection(
@@ -45,20 +46,23 @@ WebworkSection text(String id, String headline, List<Object?> blocks) =>
 
 /// `Holder` embeds `A note`, so embedding `Holder` into `A note` is a cycle.
 WebworkDocument doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-    ),
-    text(idNote, 'A note', [
-      paragraph('blk-one', 'First'),
-      paragraph('blk-two', 'Second'),
-      paragraph('blk-three', 'Third'),
-    ]),
-    text(idTarget, 'Target', [paragraph('blk-t', 'Shown')]),
-    text(idHolder, 'Holder', [paragraph('blk-h', 'Holds')]),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+      ),
+      text(idNote, 'A note', [
+        paragraph('blk-one', 'First'),
+        paragraph('blk-two', 'Second'),
+        paragraph('blk-three', 'Third'),
+      ]),
+      text(idTarget, 'Target', [paragraph('blk-t', 'Shown')]),
+      text(idHolder, 'Holder', [paragraph('blk-h', 'Holds')]),
+    ],
+  );
   for (final id in [idNote, idTarget, idHolder]) {
     d.insertChild(idRoot, null, WebworkRef(sectionId: id));
   }
@@ -72,14 +76,17 @@ WebworkDocument doc() {
 }
 
 WebworkDocument farDoc() {
-  final d = WebworkDocument.of(rootId: idFarRoot, sections: [
-    WebworkSection(
-      id: idFarRoot,
-      headline: 'Far root',
-      type: WebworkSectionType.container,
-    ),
-    text(idFar, 'Far away', [paragraph('blk-f', 'Distant')]),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idFarRoot,
+    sections: [
+      WebworkSection(
+        id: idFarRoot,
+        headline: 'Far root',
+        type: WebworkSectionType.container,
+      ),
+      text(idFar, 'Far away', [paragraph('blk-f', 'Distant')]),
+    ],
+  );
   d.insertChild(idFarRoot, null, WebworkRef(sectionId: idFar));
   d.markClean();
   return d;
@@ -110,19 +117,23 @@ Future<Rig> open(WidgetTester tester, {bool withFar = false}) async {
         ? WebworkDocumentEditor(data: data)
         : WebworkTextSectionBody(data: data),
   );
-  await tester.pumpWidget(MaterialApp(
-    home: WebworkAppScope(
-      state: state,
-      child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: state,
+        child: const Scaffold(body: SafeArea(child: WebworkShell())),
+      ),
     ),
-  ));
+  );
   final document = doc();
   if (withFar) {
     state.workspace.openDocument(
-        WebworkOpenDocument(locator: otherLocator, document: farDoc()));
+      WebworkOpenDocument(locator: otherLocator, document: farDoc()),
+    );
   }
-  state.workspace
-      .openDocument(WebworkOpenDocument(locator: locator, document: document));
+  state.workspace.openDocument(
+    WebworkOpenDocument(locator: locator, document: document),
+  );
   state.workspace.openSection(locator: locator, sectionId: idNote);
   await tester.pumpAndSettle();
   return (state: state, document: document);
@@ -141,8 +152,9 @@ Future<void> openMenu(WidgetTester tester, int block) async {
     Position(path: [block], offset: node.delta!.length),
   );
   await tester.pumpAndSettle();
-  final slash = editor.characterShortcutEvents
-      .singleWhere((event) => event.character == '/');
+  final slash = editor.characterShortcutEvents.singleWhere(
+    (event) => event.character == '/',
+  );
   expect(await slash.handler(state), isTrue);
   await tester.pumpAndSettle();
 }
@@ -170,200 +182,224 @@ List<Map> blocksOf(WebworkDocument document) =>
     (document.sections[idNote]!.content['blocks'] as List).cast<Map>();
 
 String textOf(Map block) => [
-      for (final run in ((block['data'] as Map)['delta'] as List? ?? const []))
-        (run as Map)['insert'],
-    ].join();
+  for (final run in ((block['data'] as Map)['delta'] as List? ?? const []))
+    (run as Map)['insert'],
+].join();
 
 List<String> embedsIn(WebworkDocument document) => [
-      for (final block in blocksOf(document))
-        if (block['type'] == webworkEmbedBlockType)
-          (block['data'] as Map)[webworkEmbedRefKey] as String,
-    ];
+  for (final block in blocksOf(document))
+    if (block['type'] == webworkEmbedBlockType)
+      (block['data'] as Map)[webworkEmbedRefKey] as String,
+];
 
 void main() {
   testWidgets(
-      'WONEPRPD66-1: the entry opens the picker, and the pick is embedded '
-      'after the caret\'s block as a bare #<uuid> [0930]', (tester) async {
-    final rig = await open(tester);
+    'WONEPRPD66-1: the entry opens the picker, and the pick is embedded '
+    'after the caret\'s block as a bare #<uuid> [0930]',
+    (tester) async {
+      final rig = await open(tester);
 
-    await openMenu(tester, 1);
-    await chooseEmbed(tester);
+      await openMenu(tester, 1);
+      await chooseEmbed(tester);
 
-    expect(find.byKey(const Key('webwork-section-picker')), findsOneWidget);
-    expect(find.text('Embed section'), findsOneWidget);
-    // The question has one answer here, so it is not put.
-    expect(find.byKey(const Key('webwork-pick-embedded')), findsNothing);
+      expect(find.byKey(const Key('webwork-section-picker')), findsOneWidget);
+      expect(find.text('Embed section'), findsOneWidget);
+      // The question has one answer here, so it is not put.
+      expect(find.byKey(const Key('webwork-pick-embedded')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('webwork-pick-$idTarget')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('webwork-pick-$idTarget')));
+      await tester.pumpAndSettle();
 
-    final blocks = blocksOf(rig.document);
-    expect([for (final b in blocks) b['type']],
-        ['paragraph', 'paragraph', webworkEmbedBlockType, 'paragraph']);
-    expect((blocks[2]['data'] as Map)[webworkEmbedRefKey], '#$idTarget');
-    // The slash that opened the menu is not left in the text.
-    expect(textOf(blocks[1]), 'Second');
-    // The slot and its place are one reference.
-    final slots = rig.document.sections[idNote]!.children;
-    expect(slots.single.ref.sectionId, idTarget);
-    expect(slots.single.embedded, isTrue);
-    // And the editor draws it.
-    expect(find.text('Shown'), findsOneWidget);
-  });
-
-  testWidgets(
-      'WONEPRPD66-2: one undo takes the slot and the block away together '
-      '[0930]', (tester) async {
-    final rig = await open(tester);
-    await openMenu(tester, 0);
-    await chooseEmbed(tester);
-    final history = rig.state.undoFor(locator)!;
-    final before = history.undoCount;
-    await tester.tap(find.byKey(const Key('webwork-pick-$idTarget')));
-    await tester.pumpAndSettle();
-    expect(embedsIn(rig.document), ['#$idTarget']);
-
-    expect(history.undoCount, before + 1);
-    expect(history.hasUnsaved('Insert reference'), isTrue);
-    await history.undo();
-    await tester.pumpAndSettle();
-
-    expect(embedsIn(rig.document), isEmpty);
-    expect(rig.document.sections[idNote]!.children, isEmpty);
-    expect(find.text('Shown'), findsNothing);
-  });
+      final blocks = blocksOf(rig.document);
+      expect(
+        [for (final b in blocks) b['type']],
+        ['paragraph', 'paragraph', webworkEmbedBlockType, 'paragraph'],
+      );
+      expect((blocks[2]['data'] as Map)[webworkEmbedRefKey], '#$idTarget');
+      // The slash that opened the menu is not left in the text.
+      expect(textOf(blocks[1]), 'Second');
+      // The slot and its place are one reference.
+      final slots = rig.document.sections[idNote]!.children;
+      expect(slots.single.ref.sectionId, idTarget);
+      expect(slots.single.embedded, isTrue);
+      // And the editor draws it.
+      expect(find.text('Shown'), findsOneWidget);
+    },
+  );
 
   testWidgets(
-      'WONEPRPD66-3: a pick that would make the section embed itself is '
-      'refused, with the cycle named [0930]', (tester) async {
-    final rig = await open(tester);
-    await openMenu(tester, 0);
-    await chooseEmbed(tester);
+    'WONEPRPD66-2: one undo takes the slot and the block away together '
+    '[0930]',
+    (tester) async {
+      final rig = await open(tester);
+      await openMenu(tester, 0);
+      await chooseEmbed(tester);
+      final history = rig.state.undoFor(locator)!;
+      final before = history.undoCount;
+      await tester.tap(find.byKey(const Key('webwork-pick-$idTarget')));
+      await tester.pumpAndSettle();
+      expect(embedsIn(rig.document), ['#$idTarget']);
 
-    final row = tester.widget<ListTile>(
-        find.byKey(const Key('webwork-pick-$idHolder')));
-    expect(row.enabled, isFalse);
-    expect(find.textContaining('Would embed itself: A note → Holder → A note'),
-        findsOneWidget);
+      expect(history.undoCount, before + 1);
+      expect(history.hasUnsaved('Insert reference'), isTrue);
+      await history.undo();
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('webwork-pick-$idHolder')),
-        warnIfMissed: false);
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('webwork-section-picker')), findsOneWidget);
-    expect(embedsIn(rig.document), isEmpty);
-    expect(rig.document.sections[idNote]!.children, isEmpty);
-  });
-
-  testWidgets(
-      'WONEPRPD66-4: a section of another open document is embedded with '
-      'that document\'s locator [0930]', (tester) async {
-    final rig = await open(tester, withFar: true);
-    await openMenu(tester, 2);
-    await chooseEmbed(tester);
-    await tester.tap(find.byKey(const Key('webwork-pick-$idFar')));
-    await tester.pumpAndSettle();
-
-    expect(embedsIn(rig.document), ['$otherLocator#$idFar']);
-    expect(find.text('Distant'), findsOneWidget);
-  });
+      expect(embedsIn(rig.document), isEmpty);
+      expect(rig.document.sections[idNote]!.children, isEmpty);
+      expect(find.text('Shown'), findsNothing);
+    },
+  );
 
   testWidgets(
-      'WONEPRPD66-5: cancelling the picker changes nothing but the slash '
-      '[0930]', (tester) async {
-    final rig = await open(tester);
-    await openMenu(tester, 1);
-    await chooseEmbed(tester);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    'WONEPRPD66-3: a pick that would make the section embed itself is '
+    'refused, with the cycle named [0930]',
+    (tester) async {
+      final rig = await open(tester);
+      await openMenu(tester, 0);
+      await chooseEmbed(tester);
 
-    expect([for (final b in blocksOf(rig.document)) textOf(b)],
-        ['First', 'Second', 'Third']);
-    expect(rig.document.sections[idNote]!.children, isEmpty);
-  });
+      final row = tester.widget<ListTile>(
+        find.byKey(const Key('webwork-pick-$idHolder')),
+      );
+      expect(row.enabled, isFalse);
+      expect(
+        find.textContaining('Would embed itself: A note → Holder → A note'),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const Key('webwork-pick-$idHolder')),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('webwork-section-picker')), findsOneWidget);
+      expect(embedsIn(rig.document), isEmpty);
+      expect(rig.document.sections[idNote]!.children, isEmpty);
+    },
+  );
 
   testWidgets(
-      'WONEPRPD66-7: from inside a nested list item the embed goes after '
-      'the outermost block, not to the end [0930]', (tester) async {
-    final rig = await open(tester);
-    rig.document.updateContent(idNote, {
-      'format': webworkDocFormat,
-      'blocks': [
-        paragraph('blk-one', 'First'),
-        {
-          'id': 'blk-list',
-          'type': 'bulleted_list',
-          'data': {
-            'delta': [
-              {'insert': 'Outer'},
+    'WONEPRPD66-4: a section of another open document is embedded with '
+    'that document\'s locator [0930]',
+    (tester) async {
+      final rig = await open(tester, withFar: true);
+      await openMenu(tester, 2);
+      await chooseEmbed(tester);
+      await tester.tap(find.byKey(const Key('webwork-pick-$idFar')));
+      await tester.pumpAndSettle();
+
+      expect(embedsIn(rig.document), ['$otherLocator#$idFar']);
+      expect(find.text('Distant'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'WONEPRPD66-5: cancelling the picker changes nothing but the slash '
+    '[0930]',
+    (tester) async {
+      final rig = await open(tester);
+      await openMenu(tester, 1);
+      await chooseEmbed(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(
+        [for (final b in blocksOf(rig.document)) textOf(b)],
+        ['First', 'Second', 'Third'],
+      );
+      expect(rig.document.sections[idNote]!.children, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'WONEPRPD66-7: from inside a nested list item the embed goes after '
+    'the outermost block, not to the end [0930]',
+    (tester) async {
+      final rig = await open(tester);
+      rig.document.updateContent(idNote, {
+        'format': webworkDocFormat,
+        'blocks': [
+          paragraph('blk-one', 'First'),
+          {
+            'id': 'blk-list',
+            'type': 'bulleted_list',
+            'data': {
+              'delta': [
+                {'insert': 'Outer'},
+              ],
+            },
+            'children': [
+              {
+                'id': 'blk-inner',
+                'type': 'bulleted_list',
+                'data': {
+                  'delta': [
+                    {'insert': 'Inner'},
+                  ],
+                },
+              },
             ],
           },
-          'children': [
-            {
-              'id': 'blk-inner',
-              'type': 'bulleted_list',
-              'data': {
-                'delta': [
-                  {'insert': 'Inner'},
-                ],
-              },
-            },
-          ],
-        },
-        paragraph('blk-three', 'Third'),
-      ],
-    });
-    await tester.pumpAndSettle();
+          paragraph('blk-three', 'Third'),
+        ],
+      });
+      await tester.pumpAndSettle();
 
-    final editor = editorWidget(tester);
-    editor.editorState.selection =
-        Selection.collapsed(Position(path: [1, 0], offset: 5));
-    await tester.pumpAndSettle();
-    final slash = editor.characterShortcutEvents
-        .singleWhere((event) => event.character == '/');
-    expect(await slash.handler(editor.editorState), isTrue);
-    await tester.pumpAndSettle();
-    await chooseEmbed(tester);
-    await tester.tap(find.byKey(const Key('webwork-pick-$idTarget')));
-    await tester.pumpAndSettle();
+      final editor = editorWidget(tester);
+      editor.editorState.selection = Selection.collapsed(
+        Position(path: [1, 0], offset: 5),
+      );
+      await tester.pumpAndSettle();
+      final slash = editor.characterShortcutEvents.singleWhere(
+        (event) => event.character == '/',
+      );
+      expect(await slash.handler(editor.editorState), isTrue);
+      await tester.pumpAndSettle();
+      await chooseEmbed(tester);
+      await tester.tap(find.byKey(const Key('webwork-pick-$idTarget')));
+      await tester.pumpAndSettle();
 
-    expect([for (final b in blocksOf(rig.document)) b['type']],
-        ['paragraph', 'bulleted_list', webworkEmbedBlockType, 'paragraph']);
-  });
+      expect(
+        [for (final b in blocksOf(rig.document)) b['type']],
+        ['paragraph', 'bulleted_list', webworkEmbedBlockType, 'paragraph'],
+      );
+    },
+  );
 
   testWidgets(
-      'WONEPRPD66-6: a read-only body, and one with no shell, offer no entry '
-      '[0930]', (tester) async {
-    final rig = await open(tester);
-    final section = rig.document.sections[idNote]!;
-    final scope = rig.state.renderScopeFor(rig.document);
+    'WONEPRPD66-6: a read-only body, and one with no shell, offer no entry '
+    '[0930]',
+    (tester) async {
+      final rig = await open(tester);
+      final section = rig.document.sections[idNote]!;
+      final scope = rig.state.renderScopeFor(rig.document);
 
-    final offered = WebworkDocumentEditor.menuItemsFor(
-      WebworkContentViewContext(
-        scope: scope,
-        section: section,
-        onEmbedSection: (_) async {},
-      ),
-    );
-    expect(offered.map((item) => item.name), contains(webworkEmbedMenuName));
-
-    for (final data in [
-      WebworkContentViewContext(
-        scope: scope,
-        section: section,
-        readOnly: true,
-        onEmbedSection: (_) async {},
-      ),
-      // No shell to ask.
-      WebworkContentViewContext(
-        scope: scope,
-        section: section,
-      ),
-    ]) {
-      expect(
-        WebworkDocumentEditor.menuItemsFor(data).map((item) => item.name),
-        isNot(contains(webworkEmbedMenuName)),
+      final offered = WebworkDocumentEditor.menuItemsFor(
+        WebworkContentViewContext(
+          scope: scope,
+          section: section,
+          onEmbedSection: (_) async {},
+        ),
       );
-    }
-  });
+      expect(offered.map((item) => item.name), contains(webworkEmbedMenuName));
+
+      for (final data in [
+        WebworkContentViewContext(
+          scope: scope,
+          section: section,
+          readOnly: true,
+          onEmbedSection: (_) async {},
+        ),
+        // No shell to ask.
+        WebworkContentViewContext(scope: scope, section: section),
+      ]) {
+        expect(
+          WebworkDocumentEditor.menuItemsFor(data).map((item) => item.name),
+          isNot(contains(webworkEmbedMenuName)),
+        );
+      }
+    },
+  );
 }

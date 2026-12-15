@@ -43,7 +43,7 @@ unreferenced:
     - package: tom_webwork_core
       symbol: WebworkEventIndex.eventsOn
       reason: "D9 §4.2/§5 states the index's question as `eventsOn(day)` per UTC day; the calendar view asks the day in its clock's frame, `eventsOnDayIn`"
-    - package: tom_webwork_core
+    - package: tom_webwork_structure
       symbol: webworkIngestGroup
       reason: "D1 seam S18 / D17: the reusable ingest operation the mail, message and web anchors of later waves create sections through"
     - package: tom_webwork_core

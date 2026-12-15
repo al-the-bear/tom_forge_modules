@@ -54,8 +54,7 @@ void main() {
     return root;
   }
 
-  String pubspec(String name) =>
-      'name: $name\nenvironment:\n  sdk: ^3.10.8\n';
+  String pubspec(String name) => 'name: $name\nenvironment:\n  sdk: ^3.10.8\n';
 
   group('WONEPRPC57 S7 — the formula engine lives in tom_formula', () {
     const engine = 'tom_ai/modules/tom_formula/lib/src/engine.dart';
@@ -129,9 +128,13 @@ void main() {
 
   group("WONEPRPC57 S2 — references go through core's factory", () {
     test('C57-05: the real tree holds [0921]', () {
-      expect(auditReferenceConstruction(webworkRoot), isEmpty,
-          reason: "D26 widens a reference to three fields; every literal field "
-              'list outside core is a site that survey has to find');
+      expect(
+        auditReferenceConstruction(webworkRoot),
+        isEmpty,
+        reason:
+            "D26 widens a reference to three fields; every literal field "
+            'list outside core is a site that survey has to find',
+      );
     });
 
     test('C57-06: a consumer building one from a field list fires [0921]', () {
@@ -163,9 +166,13 @@ void main() {
         'tom_webwork_todos/lib/board.dart':
             'void take(WebworkRef r) { r.toString(); }',
       });
-      expect(auditReferenceConstruction(clean), isEmpty,
-          reason: 'naming the type, and calling the named factory, are both '
-              'the design — only the field list is the crossing');
+      expect(
+        auditReferenceConstruction(clean),
+        isEmpty,
+        reason:
+            'naming the type, and calling the named factory, are both '
+            'the design — only the field list is the crossing',
+      );
     });
 
     test('C57-08: core itself is exempt, because it declares them [0921]', () {
@@ -178,9 +185,28 @@ void main() {
         'tom_webwork_todos/pubspec.yaml': pubspec('tom_webwork_todos'),
         'tom_webwork_todos/lib/board.dart': 'void ok() {}',
       });
-      expect(auditReferenceConstruction(clean), isEmpty,
-          reason: 'the model layer, the YAML codec and D5 §2 extraction all '
-              'legitimately assemble a reference from parts');
+      expect(
+        auditReferenceConstruction(clean),
+        isEmpty,
+        reason:
+            'the model layer and the YAML codec legitimately assemble '
+            'a reference from parts',
+      );
+    });
+
+    test('C57-08b: W3 is exempt too — the extraction builds the slot that '
+        'points at what it moved', () {
+      final clean = fixture({
+        'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
+        'tom_webwork_structure/pubspec.yaml': pubspec('tom_webwork_structure'),
+        'tom_webwork_structure/lib/extraction.dart':
+            'WebworkChild slot() => WebworkChild(ref: r, embedded: true);',
+        'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
+        'tom_webwork_ui/lib/shell.dart': 'void ok() {}',
+        'tom_webwork_todos/pubspec.yaml': pubspec('tom_webwork_todos'),
+        'tom_webwork_todos/lib/board.dart': 'void ok() {}',
+      });
+      expect(auditReferenceConstruction(clean), isEmpty);
     });
 
     test('C57-09: a tree with almost no consumers is reported [0921]', () {
@@ -202,8 +228,9 @@ void main() {
       final offending = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
         'tom_webwork_core/lib/engine.dart': 'class SheetEngine {}',
-        'tom_webwork_spreadsheets/pubspec.yaml':
-            pubspec('tom_webwork_spreadsheets'),
+        'tom_webwork_spreadsheets/pubspec.yaml': pubspec(
+          'tom_webwork_spreadsheets',
+        ),
         'tom_webwork_spreadsheets/lib/grid.dart': 'class FormulaParser {}',
         'tom_webwork_calendars/pubspec.yaml': pubspec('tom_webwork_calendars'),
         'tom_webwork_calendars/lib/view.dart':
@@ -217,8 +244,10 @@ void main() {
         'tom_webwork_core/test/support/workspace_roots.dart':
             'Object tomFindRepositoryRoot() => 1;',
         'tom_webwork_core/test/counting_test.dart':
-            "void main() { Directory('\u002e\u002e'); }"
-                .replaceAll(r'\u002e', '.'),
+            "void main() { Directory('\u002e\u002e'); }".replaceAll(
+              r'\u002e',
+              '.',
+            ),
       });
 
       final seams = auditAllSeams(
@@ -226,9 +255,13 @@ void main() {
         workspaceRoot: offending,
       ).map((v) => v.seam).toSet();
 
-      expect(seams, containsAll(<String>['S7', 'S2', 'D35-2', 'TEST-ROOT', 'S5']),
-          reason: 'a seam the aggregate does not call is a seam CI does not '
-              'run, whatever its own test says');
+      expect(
+        seams,
+        containsAll(<String>['S7', 'S2', 'D35-2', 'TEST-ROOT', 'S5']),
+        reason:
+            'a seam the aggregate does not call is a seam CI does not '
+            'run, whatever its own test says',
+      );
     });
   });
 }

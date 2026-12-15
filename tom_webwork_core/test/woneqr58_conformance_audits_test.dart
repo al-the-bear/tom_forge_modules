@@ -567,6 +567,7 @@ bool c(settings) => settings.agentTools().allowExecution;
         42: 'forty-two',
         43: 'forty-three',
         44: 'forty-four',
+        45: 'forty-five',
       };
       expect(
         cli,

@@ -2,8 +2,8 @@ import 'package:tom_core_sync/tom_core_sync.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import '../model/document.dart';
+import '../model/password_exclusion.dart';
 import '../model/section.dart';
-import '../ops/relocate.dart';
 import '../store/merge.dart';
 import 'document_codec.dart';
 import 'document_format.dart';
@@ -128,16 +128,16 @@ class WebworkDocumentStore {
     List<WebworkDocumentCodec> codecs = const [],
     this.diagnostics = const TomNullDiagnostics(),
   }) : codecs = codecs.isEmpty
-            ? const [WebworkBundleDocumentCodec()]
-            : List.unmodifiable(codecs);
+           ? const [WebworkBundleDocumentCodec()]
+           : List.unmodifiable(codecs);
 
   TomStorage storageFor(String locator) => backends.firstWhere(
-        (backend) => backend.handles(locator),
-        orElse: () => throw TomStorageException(
-          locator,
-          'No storage backend handles this locator',
-        ),
-      );
+    (backend) => backend.handles(locator),
+    orElse: () => throw TomStorageException(
+      locator,
+      'No storage backend handles this locator',
+    ),
+  );
 
   /// The per-object ceiling in force for [locator]'s **own** backend
   /// (D21 §3.4).
@@ -155,8 +155,7 @@ class WebworkDocumentStore {
   TomObjectCeiling objectCeilingFor(
     String locator, {
     int? configured = tomDefaultObjectCeilingBytes,
-  }) =>
-      TomObjectCeiling.of(storageFor(locator), configured: configured);
+  }) => TomObjectCeiling.of(storageFor(locator), configured: configured);
 
   WebworkDocumentCodec codecFor(String locator) {
     final format = WebworkDocumentFormat.fromLocator(locator);
@@ -185,15 +184,17 @@ class WebworkDocumentStore {
       locator,
       () => codecFor(locator).read(storage, locator),
     );
-    diagnostics.log(TomDiagnosticEvent(
-      operation: 'document.open',
-      fields: {
-        'locator': locator,
-        'format': WebworkDocumentFormat.fromLocator(locator).name,
-        'head': head,
-        'sections': document.sections.length,
-      },
-    ));
+    diagnostics.log(
+      TomDiagnosticEvent(
+        operation: 'document.open',
+        fields: {
+          'locator': locator,
+          'format': WebworkDocumentFormat.fromLocator(locator).name,
+          'head': head,
+          'sections': document.sections.length,
+        },
+      ),
+    );
     return WebworkOpenDocument(
       locator: locator,
       document: document,
@@ -209,12 +210,11 @@ class WebworkDocumentStore {
     String locator,
     WebworkDocument document, {
     DateTime? now,
-  }) =>
-      save(
-        WebworkOpenDocument(locator: locator, document: document),
-        now: now,
-        step: WebworkStorageStep.create,
-      );
+  }) => save(
+    WebworkOpenDocument(locator: locator, document: document),
+    now: now,
+    step: WebworkStorageStep.create,
+  );
 
   /// Saves [open] as one atomic commit, converging with concurrent saves.
   ///
@@ -260,24 +260,26 @@ class WebworkDocumentStore {
         // What we just committed is what the container now holds, so it is
         // the ancestor the *next* save merges against.
         open.base = open.document.clone();
-        diagnostics.log(TomDiagnosticEvent(
-          operation: 'document.${step.id}',
-          // A save that had to settle conflicts is one somebody should look
-          // at: D1 §8.4 recorded them, and the merge view is waiting.
-          level: conflicts.isEmpty
-              ? TomDiagnosticLevel.info
-              : TomDiagnosticLevel.warn,
-          fields: {
-            'locator': open.locator,
-            'version': change.version,
-            'head': head,
-            'attempts': attempt,
-            'warnings': change.warnings.length,
-            'conflicts': conflicts.length,
-            if (conflicts.isNotEmpty)
-              'conflictSections': [for (final c in conflicts) c.key],
-          },
-        ));
+        diagnostics.log(
+          TomDiagnosticEvent(
+            operation: 'document.${step.id}',
+            // A save that had to settle conflicts is one somebody should look
+            // at: D1 §8.4 recorded them, and the merge view is waiting.
+            level: conflicts.isEmpty
+                ? TomDiagnosticLevel.info
+                : TomDiagnosticLevel.warn,
+            fields: {
+              'locator': open.locator,
+              'version': change.version,
+              'head': head,
+              'attempts': attempt,
+              'warnings': change.warnings.length,
+              'conflicts': conflicts.length,
+              if (conflicts.isNotEmpty)
+                'conflictSections': [for (final c in conflicts) c.key],
+            },
+          ),
+        );
         return WebworkSaveResult(
           version: change.version,
           head: head,
@@ -314,10 +316,12 @@ class WebworkDocumentStore {
     try {
       return await read();
     } on TomKeyRequiredException {
-      diagnostics.log(TomDiagnosticEvent(
-        operation: 'document.key.required',
-        fields: {'locator': locator, 'step': step.id},
-      ));
+      diagnostics.log(
+        TomDiagnosticEvent(
+          operation: 'document.key.required',
+          fields: {'locator': locator, 'step': step.id},
+        ),
+      );
       rethrow;
     }
   }
@@ -506,8 +510,9 @@ class WebworkDocumentStore {
       warnings = const [];
       base = source.base.clone();
     } else {
-      final view =
-          seed == null ? storage : TomSeededStorage(storage, target, seed);
+      final view = seed == null
+          ? storage
+          : TomSeededStorage(storage, target, seed);
       final change = await _keyed(
         WebworkStorageStep.convert,
         target,
@@ -539,18 +544,20 @@ class WebworkDocumentStore {
         'was replaced; choose another name or place',
       );
     }
-    diagnostics.log(TomDiagnosticEvent(
-      operation: 'document.convert',
-      fields: {
-        'locator': source.locator,
-        'target': target,
-        'format': targetFormat.name,
-        'repackaged': repackaged,
-        'version': version,
-        'head': head,
-        'warnings': warnings.length,
-      },
-    ));
+    diagnostics.log(
+      TomDiagnosticEvent(
+        operation: 'document.convert',
+        fields: {
+          'locator': source.locator,
+          'target': target,
+          'format': targetFormat.name,
+          'repackaged': repackaged,
+          'version': version,
+          'head': head,
+          'warnings': warnings.length,
+        },
+      ),
+    );
     return WebworkConversionResult(
       handle: WebworkOpenDocument(
         locator: target,
@@ -571,16 +578,13 @@ class WebworkDocumentStore {
   /// A memory copy of [source]'s stored bundle, byte for byte, or null when the
   /// container is not the one [source] was read from — never saved, or moved
   /// on since.
-  Future<TomMemoryBundleMedium?> _storedCopy(
-    WebworkOpenDocument source,
-  ) async {
+  Future<TomMemoryBundleMedium?> _storedCopy(WebworkOpenDocument source) async {
     final head = source.head;
     if (head == null) return null;
     final storage = storageFor(source.locator);
     if (await storage.headOf(source.locator) != head) return null;
     final stored = source.format == WebworkDocumentFormat.zipBundle
-        ? TomMemoryBundleMedium.fromZip(
-            await storage.readBytes(source.locator))
+        ? TomMemoryBundleMedium.fromZip(await storage.readBytes(source.locator))
         : await storage.readBundle(source.locator);
     final copy = TomMemoryBundleMedium();
     await webworkRepackageBundle(stored, copy);

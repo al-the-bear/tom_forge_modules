@@ -64,6 +64,7 @@ import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 // ── The sizes ──────────────────────────────────────────────────────────────
 
@@ -1701,7 +1702,8 @@ void main() {
         (context, _) => showWebworkGitLocatorDialog(
           context,
           title: 'Open a document from a git repository on this computer',
-          initial: 'git:file:///Users/somebody/Documents/a-long-folder-name/'
+          initial:
+              'git:file:///Users/somebody/Documents/a-long-folder-name/'
               'another-folder/notes/#a-long-branch-name::plans/2026/'
               'a-document-with-a-long-name.webwork.zip',
           fixedRepository: true,
@@ -1715,7 +1717,8 @@ void main() {
         (context, _) => showWebworkGitPlaceDialog(
           context,
           title: 'Register a folder in a git repository as a place',
-          initial: 'git:https://git.example.org/a-team-with-a-long-name/'
+          initial:
+              'git:https://git.example.org/a-team-with-a-long-name/'
               'a-repository-with-a-long-name.git::',
           note: longReason,
         ),

@@ -22,6 +22,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_views/tom_webwork_views.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const locator = 'd81.webwork';
 const idRoot = 'd8100000-0000-4000-8000-000000000001';
@@ -137,55 +138,58 @@ final DateTime noon = () {
 
 WebworkDocument doc(WebworkSectionType type) {
   final part = fixture(type);
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-    ),
-    WebworkSection(
-      id: idHost,
-      headline: 'Host',
-      type: WebworkSectionType.text,
-      content: {
-        'blocks': [
-          {
-            'id': 'blk-host',
-            'type': 'paragraph',
-            'data': {
-              'delta': [
-                {'insert': 'Host text'},
-              ],
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+      ),
+      WebworkSection(
+        id: idHost,
+        headline: 'Host',
+        type: WebworkSectionType.text,
+        content: {
+          'blocks': [
+            {
+              'id': 'blk-host',
+              'type': 'paragraph',
+              'data': {
+                'delta': [
+                  {'insert': 'Host text'},
+                ],
+              },
             },
-          },
-        ],
-      },
-    ),
-    WebworkSection(
-      id: idPart,
-      headline: 'Part',
-      type: type,
-      content: part.content,
-      children: type == WebworkSectionType.container
-          ? const [WebworkChild(ref: WebworkRef(sectionId: idChild))]
-          : const [],
-    ),
-    WebworkSection(
-      id: idChild,
-      headline: 'Child section',
-      type: WebworkSectionType.text,
-    ),
-    WebworkSection(
-      id: idTodoForBoard,
-      headline: 'Sprint',
-      type: WebworkSectionType.todo,
-      content: {
-        'items': [
-          {'id': 'b1', 'title': 'Board card', 'status': 'not-started'},
-        ],
-      },
-    ),
-  ]);
+          ],
+        },
+      ),
+      WebworkSection(
+        id: idPart,
+        headline: 'Part',
+        type: type,
+        content: part.content,
+        children: type == WebworkSectionType.container
+            ? const [WebworkChild(ref: WebworkRef(sectionId: idChild))]
+            : const [],
+      ),
+      WebworkSection(
+        id: idChild,
+        headline: 'Child section',
+        type: WebworkSectionType.text,
+      ),
+      WebworkSection(
+        id: idTodoForBoard,
+        headline: 'Sprint',
+        type: WebworkSectionType.todo,
+        content: {
+          'items': [
+            {'id': 'b1', 'title': 'Board card', 'status': 'not-started'},
+          ],
+        },
+      ),
+    ],
+  );
   d.insertChild(idRoot, null, const WebworkRef(sectionId: idHost));
   d.insertChild(idRoot, null, const WebworkRef(sectionId: idPart));
   d.insertChild(idRoot, null, const WebworkRef(sectionId: idTodoForBoard));
@@ -198,7 +202,10 @@ WebworkDocument doc(WebworkSectionType type) {
   return d;
 }
 
-Future<WebworkAppState> open(WidgetTester tester, WebworkSectionType type) async {
+Future<WebworkAppState> open(
+  WidgetTester tester,
+  WebworkSectionType type,
+) async {
   tester.view.physicalSize = const Size(1600, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -242,10 +249,12 @@ void main() {
       expect(tester.takeException(), isNull);
       // One frame for the embedded part; a container part also frames each
       // of its children inside it (wonetestb1).
-      expect(find.byType(WebworkSectionView),
-          type == WebworkSectionType.container
-              ? findsNWidgets(2)
-              : findsOneWidget);
+      expect(
+        find.byType(WebworkSectionView),
+        type == WebworkSectionType.container
+            ? findsNWidgets(2)
+            : findsOneWidget,
+      );
       expect(
         find.textContaining(fixture(type).marker),
         findsWidgets,

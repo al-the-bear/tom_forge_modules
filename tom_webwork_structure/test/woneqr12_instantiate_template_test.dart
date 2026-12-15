@@ -13,6 +13,7 @@ import 'package:test/test.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idHome = 'b0000000-0000-4000-8000-000000000001';
 const idTemplate = 'b0000000-0000-4000-8000-000000000002';

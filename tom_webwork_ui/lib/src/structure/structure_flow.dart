@@ -23,6 +23,7 @@ import '../shell/app_state.dart';
 import '../shell/created_section_notice.dart';
 import 'section_picker.dart';
 import 'structure_dialogs.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const _uuid = Uuid();
 
@@ -37,11 +38,7 @@ String _newId() => _uuid.v4();
   final document = app.workspace.documentFor(tab);
   final section = app.workspace.sectionFor(tab);
   if (document == null || section == null) return null;
-  return (
-    document: document,
-    locator: tab.documentLocator,
-    section: section,
-  );
+  return (document: document, locator: tab.documentLocator, section: section);
 }
 
 /// Why the active section offers no extraction, or null when it does.
@@ -86,15 +83,19 @@ Future<WebworkSection?> runWebworkExtract(BuildContext context) async {
   if (active == null) return null;
   final unavailable = webworkExtractUnavailable(active.section);
   if (unavailable != null) {
-    await showWebworkStructureNotice(context,
-        title: 'Cannot extract', message: unavailable);
+    await showWebworkStructureNotice(
+      context,
+      title: 'Cannot extract',
+      message: unavailable,
+    );
     return null;
   }
   final reported = app.blockSelection;
   final request = await showWebworkExtractDialog(
     context,
     section: active.section,
-    anchor: reported != null &&
+    anchor:
+        reported != null &&
             reported.appliesTo(active.locator, active.section.id)
         ? reported.blockId
         : null,
@@ -143,8 +144,10 @@ Future<WebworkSection?> runWebworkExtract(BuildContext context) async {
     // will want, so its editor opens at once. The one exception to the rule
     // every other section-creating action follows (woneprpd107, D4 §6.1) —
     // and the spec's, because the next act here is to finish the section.
-    app.workspace
-        .openSection(locator: active.locator, sectionId: result.section.id);
+    app.workspace.openSection(
+      locator: active.locator,
+      sectionId: result.section.id,
+    );
   }
   final name = webworkQuotedHeadline(result.section);
   showWebworkCreatedSectionNotice(
@@ -154,8 +157,8 @@ Future<WebworkSection?> runWebworkExtract(BuildContext context) async {
     message: result.lossyItems.isEmpty
         ? 'Extracted to $name.'
         : 'Extracted to $name. ${result.lossyItems.length} '
-            'item${result.lossyItems.length == 1 ? '' : 's'} could not keep '
-            'every detail in a ${result.section.type.name} section.',
+              'item${result.lossyItems.length == 1 ? '' : 's'} could not keep '
+              'every detail in a ${result.section.type.name} section.',
   );
   return result.section;
 }
@@ -169,8 +172,11 @@ Future<bool> runWebworkInline(BuildContext context) async {
   if (active == null) return false;
   final unavailable = webworkInlineUnavailable(active.section);
   if (unavailable != null) {
-    await showWebworkStructureNotice(context,
-        title: 'Cannot inline', message: unavailable);
+    await showWebworkStructureNotice(
+      context,
+      title: 'Cannot inline',
+      message: unavailable,
+    );
     return false;
   }
   final resolver = app.resolver;
@@ -179,10 +185,12 @@ Future<bool> runWebworkInline(BuildContext context) async {
     final part = active.document.resolveRef(ref, resolver: resolver);
     // A positional body holds a reference in its slot *and* at its place in
     // the body, which is one holding. Two slots, or two places, is two.
-    final slots =
-        active.section.children.where((child) => child.ref == ref).length;
-    final places =
-        webworkBodyRefs(active.section).where((other) => other == ref).length;
+    final slots = active.section.children
+        .where((child) => child.ref == ref)
+        .length;
+    final places = webworkBodyRefs(
+      active.section,
+    ).where((other) => other == ref).length;
     final held = slots > places ? slots : places;
     // Every site but this one.
     final sites = part == null
@@ -200,15 +208,17 @@ Future<bool> runWebworkInline(BuildContext context) async {
                       : site.documentLocator == active.locator)))
                 site,
           ];
-    candidates.add(WebworkInlineCandidate(
-      ref: ref,
-      part: part,
-      refusal: part == null
-          ? 'The reference does not resolve.'
-          : webworkInlineRefusal(host: active.section.type, part: part.type),
-      sharedWith: sites,
-      heldTwice: held > 1,
-    ));
+    candidates.add(
+      WebworkInlineCandidate(
+        ref: ref,
+        part: part,
+        refusal: part == null
+            ? 'The reference does not resolve.'
+            : webworkInlineRefusal(host: active.section.type, part: part.type),
+        sharedWith: sites,
+        heldTwice: held > 1,
+      ),
+    );
   }
   final choice = await showWebworkInlineDialog(
     context,
@@ -299,7 +309,8 @@ Future<T> _withAnnotations<T>(
     WebworkAnnotationStore store,
     String author,
     T result,
-  ) follow,
+  )
+  follow,
 ) async {
   final store = app.annotationsFor(locator);
   final author = app.annotations?.author;
@@ -313,8 +324,9 @@ Future<T> _withAnnotations<T>(
     return (result, followed);
   }
 
-  final (result, followed) =
-      history == null ? await run() : await history.group(label, run);
+  final (result, followed) = history == null
+      ? await run()
+      : await history.group(label, run);
   void report(TomDiagnosticNotice notice) {
     if (history != null) {
       history.onFailure(notice);
@@ -324,24 +336,28 @@ Future<T> _withAnnotations<T>(
   }
 
   if (followed.failed) {
-    report(webworkAnnotationFollowNotice(
-      scope: store.scope.folder,
-      sectionId: followed.failedSectionId ?? '',
-      label: label,
-      moved: followed.moved,
-      error: followed.error!,
-    ));
+    report(
+      webworkAnnotationFollowNotice(
+        scope: store.scope.folder,
+        sectionId: followed.failedSectionId ?? '',
+        label: label,
+        moved: followed.moved,
+        error: followed.error!,
+      ),
+    );
   }
   if (followed.edits.isNotEmpty) {
     try {
       await store.flush();
     } catch (error) {
-      report(webworkAnnotationDeliveryNotice(
-        scope: store.scope.folder,
-        sectionId: followed.edits.first.sectionId,
-        label: label,
-        error: error,
-      ));
+      report(
+        webworkAnnotationDeliveryNotice(
+          scope: store.scope.folder,
+          sectionId: followed.edits.first.sectionId,
+          label: label,
+          error: error,
+        ),
+      );
     }
   }
   return result;
@@ -360,7 +376,8 @@ Future<bool> runWebworkInsertReference(BuildContext context) async {
     app: app,
     locator: active.locator,
     section: active.section,
-    anchor: reported != null &&
+    anchor:
+        reported != null &&
             reported.appliesTo(active.locator, active.section.id)
         ? reported.blockId
         : null,
@@ -383,15 +400,14 @@ Future<bool> runWebworkEmbedSection(
   required String locator,
   required WebworkSection section,
   String? afterBlockId,
-}) =>
-    _insertReference(
-      context,
-      app: WebworkAppState.of(context),
-      locator: locator,
-      section: section,
-      anchor: afterBlockId,
-      embedOnly: true,
-    );
+}) => _insertReference(
+  context,
+  app: WebworkAppState.of(context),
+  locator: locator,
+  section: section,
+  anchor: afterBlockId,
+  embedOnly: true,
+);
 
 Future<bool> _insertReference(
   BuildContext context, {
@@ -404,8 +420,11 @@ Future<bool> _insertReference(
   final active = (locator: locator, section: section);
   final unavailable = webworkReferenceUnavailable(active.section);
   if (unavailable != null) {
-    await showWebworkStructureNotice(context,
-        title: 'Cannot insert a reference', message: unavailable);
+    await showWebworkStructureNotice(
+      context,
+      title: 'Cannot insert a reference',
+      message: unavailable,
+    );
     return false;
   }
   final picked = await showWebworkSectionPicker(

@@ -25,7 +25,8 @@ const _codec = WebworkICalendarCodec();
 
 /// Wraps VEVENT/VTODO body lines in a foreign VCALENDAR envelope — the shape
 /// an import actually arrives in.
-String _ics(String body) => 'BEGIN:VCALENDAR\r\n'
+String _ics(String body) =>
+    'BEGIN:VCALENDAR\r\n'
     'VERSION:2.0\r\n'
     'PRODID:-//Test//EN\r\n'
     '$body\r\n'
@@ -34,19 +35,20 @@ String _ics(String body) => 'BEGIN:VCALENDAR\r\n'
 /// The same body inside Webwork's own envelope — what [
 /// WebworkICalendarCodec.encode] must produce. Only the PRODID differs, so a
 /// decode→encode round-trip is a fixed point on the component bodies.
-String _out(String body) => 'BEGIN:VCALENDAR\r\n'
+String _out(String body) =>
+    'BEGIN:VCALENDAR\r\n'
     'VERSION:2.0\r\n'
     'PRODID:${WebworkICalendarCodec.prodId}\r\n'
     '$body\r\n'
     'END:VCALENDAR\r\n';
 
 void main() {
-
   // ---------------------------------------------------------------------
   // Construct 5 — VTODO. swg4: 0 events, the whole component silently lost.
   // ---------------------------------------------------------------------
   group('construct 5 — VTODO ↔ D8 todo (D16 §4.2)', () {
-    const ics = 'BEGIN:VTODO\r\n'
+    const ics =
+        'BEGIN:VTODO\r\n'
         'UID:t-1\r\n'
         'DTSTAMP:19700101T000000Z\r\n'
         'SUMMARY:Write the report\r\n'
@@ -68,8 +70,10 @@ void main() {
       expect(t.status, TomTodoStatus.inProgress);
       expect(t.due, DateTime.utc(2026, 8, 1));
       expect(t.priority, TomTodoPriority.high);
-      expect(result.todos.single.sectionId,
-          '7f3c9e21-1111-4a5b-8c6d-000000000001');
+      expect(
+        result.todos.single.sectionId,
+        '7f3c9e21-1111-4a5b-8c6d-000000000001',
+      );
     });
 
     test('round-trips back to an equal VTODO', () {
@@ -86,8 +90,12 @@ void main() {
       };
       wire.forEach((value, expected) {
         final t = _codec
-            .decode(_ics('BEGIN:VTODO\r\nUID:s\r\nSUMMARY:S\r\n'
-                'STATUS:$value\r\nEND:VTODO'))
+            .decode(
+              _ics(
+                'BEGIN:VTODO\r\nUID:s\r\nSUMMARY:S\r\n'
+                'STATUS:$value\r\nEND:VTODO',
+              ),
+            )
             .todos
             .single
             .todo;
@@ -99,20 +107,28 @@ void main() {
       // D16 §4.2 — the exact level is restored from the correspondence
       // facet, which is a wave-3 connector concern; the codec must project
       // to a legal VTODO value rather than emit a non-standard one.
-      final out = _codec.encode(todos: [
-        WebworkICalTodo(
+      final out = _codec.encode(
+        todos: [
+          WebworkICalTodo(
             todo: TomItem(
-                id: 'b1',
-                headline: 'Blocked',
-                status: TomTodoStatus.blocked)),
-      ]);
+              id: 'b1',
+              headline: 'Blocked',
+              status: TomTodoStatus.blocked,
+            ),
+          ),
+        ],
+      );
       expect(out, contains('STATUS:NEEDS-ACTION\r\n'));
     });
 
     test('PERCENT-COMPLETE=100 implies completed even without STATUS', () {
       final t = _codec
-          .decode(_ics('BEGIN:VTODO\r\nUID:p\r\nSUMMARY:S\r\n'
-              'PERCENT-COMPLETE:100\r\nEND:VTODO'))
+          .decode(
+            _ics(
+              'BEGIN:VTODO\r\nUID:p\r\nSUMMARY:S\r\n'
+              'PERCENT-COMPLETE:100\r\nEND:VTODO',
+            ),
+          )
           .todos
           .single
           .todo;
@@ -121,8 +137,12 @@ void main() {
 
     test('PERCENT-COMPLETE between 0 and 100 implies in-progress', () {
       final t = _codec
-          .decode(_ics('BEGIN:VTODO\r\nUID:p\r\nSUMMARY:S\r\n'
-              'PERCENT-COMPLETE:40\r\nEND:VTODO'))
+          .decode(
+            _ics(
+              'BEGIN:VTODO\r\nUID:p\r\nSUMMARY:S\r\n'
+              'PERCENT-COMPLETE:40\r\nEND:VTODO',
+            ),
+          )
           .todos
           .single
           .todo;
@@ -131,24 +151,35 @@ void main() {
 
     test('every priority level round-trips through the 1–9 bands', () {
       for (final level in TomTodoPriority.values) {
-        final out = _codec.encode(todos: [
-          WebworkICalTodo(
+        final out = _codec.encode(
+          todos: [
+            WebworkICalTodo(
               todo: TomItem(
-                  id: 'p',
-                  headline: 'P',
-                  status: TomTodoStatus.notStarted,
-                  priority: level)),
-        ]);
+                id: 'p',
+                headline: 'P',
+                status: TomTodoStatus.notStarted,
+                priority: level,
+              ),
+            ),
+          ],
+        );
         final back = _codec.decode(out).todos.single.todo;
-        expect(back.priority, level,
-            reason: 'the band projection must be its own inverse');
+        expect(
+          back.priority,
+          level,
+          reason: 'the band projection must be its own inverse',
+        );
       }
     });
 
     test('PRIORITY:0 is "undefined" and leaves the level unset', () {
       final t = _codec
-          .decode(_ics('BEGIN:VTODO\r\nUID:p0\r\nSUMMARY:S\r\n'
-              'PRIORITY:0\r\nEND:VTODO'))
+          .decode(
+            _ics(
+              'BEGIN:VTODO\r\nUID:p0\r\nSUMMARY:S\r\n'
+              'PRIORITY:0\r\nEND:VTODO',
+            ),
+          )
           .todos
           .single
           .todo;
@@ -157,8 +188,12 @@ void main() {
 
     test('DUE is date-only: a timed DUE keeps only the date (D8 §2.1)', () {
       final t = _codec
-          .decode(_ics('BEGIN:VTODO\r\nUID:d\r\nSUMMARY:S\r\n'
-              'DUE:20260801T133000Z\r\nEND:VTODO'))
+          .decode(
+            _ics(
+              'BEGIN:VTODO\r\nUID:d\r\nSUMMARY:S\r\n'
+              'DUE:20260801T133000Z\r\nEND:VTODO',
+            ),
+          )
           .todos
           .single
           .todo;
@@ -166,10 +201,14 @@ void main() {
     });
 
     test('a VEVENT and a VTODO in one file are both decoded', () {
-      final result = _codec.decode(_ics('BEGIN:VEVENT\r\n'
+      final result = _codec.decode(
+        _ics(
+          'BEGIN:VEVENT\r\n'
           'UID:e\r\nDTSTART:20260101T090000Z\r\nDTEND:20260101T100000Z\r\n'
           'SUMMARY:E\r\nEND:VEVENT\r\n'
-          'BEGIN:VTODO\r\nUID:t\r\nSUMMARY:T\r\nEND:VTODO'));
+          'BEGIN:VTODO\r\nUID:t\r\nSUMMARY:T\r\nEND:VTODO',
+        ),
+      );
       expect(result.events, hasLength(1));
       expect(result.todos, hasLength(1));
     });
@@ -197,12 +236,13 @@ void main() {
       ];
       final content = codec.contentFromAppointments(appointments);
       final back = codec.appointmentsFromContent(content);
-      expect(back, [appointments[1], appointments[0]],
-          reason: 'sorted by (start, id)');
+      expect(back, [
+        appointments[1],
+        appointments[0],
+      ], reason: 'sorted by (start, id)');
       expect(codec.contentFromAppointments(back), content);
     });
   });
-
 
   // ---------------------------------------------------------------------
   // swg4 §5 item 7 — the real-provider corpus. Offline by construction:
@@ -212,28 +252,43 @@ void main() {
   group('real-provider .ics corpus (swg4 §5 item 7)', () {
     final dir = Directory('test/fixtures/provider_ics');
     final files = dir.existsSync()
-        ? (dir.listSync().whereType<File>().where((f) => f.path.endsWith('.ics')).toList()
-          ..sort((a, b) => a.path.compareTo(b.path)))
+        ? (dir
+              .listSync()
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.ics'))
+              .toList()
+            ..sort((a, b) => a.path.compareTo(b.path)))
         : <File>[];
 
     test('the corpus directory and its instructions are committed', () {
       expect(dir.existsSync(), isTrue);
-      expect(File('${dir.path}/README.md').existsSync(), isTrue,
-          reason: 'the README states which export produces which fixture');
+      expect(
+        File('${dir.path}/README.md').existsSync(),
+        isTrue,
+        reason: 'the README states which export produces which fixture',
+      );
     });
 
     if (files.isEmpty) {
-      test('corpus fixtures present', () {}, skip: 'No .ics fixtures yet — '
-          'drop real exports into test/fixtures/provider_ics/ (see its '
-          'README). Gated on live Google/Graph/iCloud/CalDAV accounts.');
+      test(
+        'corpus fixtures present',
+        () {},
+        skip:
+            'No .ics fixtures yet — '
+            'drop real exports into test/fixtures/provider_ics/ (see its '
+            'README). Gated on live Google/Graph/iCloud/CalDAV accounts.',
+      );
     }
 
     for (final file in files) {
       final name = file.uri.pathSegments.last;
       test('$name decodes without loss', () {
         final result = _codec.decode(file.readAsStringSync());
-        expect(result.events.isNotEmpty || result.todos.isNotEmpty, isTrue,
-            reason: 'a real export must yield at least one component');
+        expect(
+          result.events.isNotEmpty || result.todos.isNotEmpty,
+          isTrue,
+          reason: 'a real export must yield at least one component',
+        );
         for (final e in result.events) {
           expect(e.appointment.id, isNotEmpty);
           expect(e.appointment.title, isNotEmpty);
@@ -243,8 +298,9 @@ void main() {
         // may not drift, whatever the provider sent.
         final once = _codec.encode(events: result.events, todos: result.todos);
         final twice = _codec.encode(
-            events: _codec.decode(once).events,
-            todos: _codec.decode(once).todos);
+          events: _codec.decode(once).events,
+          todos: _codec.decode(once).todos,
+        );
         expect(twice, once);
       });
     }
@@ -269,16 +325,22 @@ void main() {
       late final String raw = read('caldav_radicale.ics');
 
       test('the export is bare-LF, not the CRLF RFC 5545 §3.1 mandates', () {
-        expect(raw.contains('\r\n'), isFalse,
-            reason: 'a real generic CalDAV server emits LF here; the decoder '
-                'has to accept it, so the fixture must keep it');
+        expect(
+          raw.contains('\r\n'),
+          isFalse,
+          reason:
+              'a real generic CalDAV server emits LF here; the decoder '
+              'has to accept it, so the fixture must keep it',
+        );
         expect(raw, contains('\n'));
       });
 
       test('the server hoisted a VTIMEZONE per TZID above the events', () {
         expect('BEGIN:VTIMEZONE'.allMatches(raw), hasLength(2));
-        expect(raw.indexOf('BEGIN:VTIMEZONE'),
-            lessThan(raw.indexOf('BEGIN:VEVENT')));
+        expect(
+          raw.indexOf('BEGIN:VTIMEZONE'),
+          lessThan(raw.indexOf('BEGIN:VEVENT')),
+        );
       });
 
       test('it decodes to the five components the client wrote', () {
@@ -286,13 +348,14 @@ void main() {
         expect(r.events, hasLength(4));
         expect(r.todos, hasLength(1));
         expect(
-            r.events.map((e) => e.appointment.title),
-            containsAll(<String>[
-              'Floating slot',
-              'Design review',
-              'Daily standup',
-              'Conference week',
-            ]));
+          r.events.map((e) => e.appointment.title),
+          containsAll(<String>[
+            'Floating slot',
+            'Design review',
+            'Daily standup',
+            'Conference week',
+          ]),
+        );
       });
 
       test('the TZID and floating events are taken as UTC — each warned', () {
@@ -316,8 +379,14 @@ void main() {
         expect(standup.recurrence, 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR');
         expect(standup.exceptions, hasLength(1));
         // 5 June 2026 is a Friday; the series would otherwise cover it.
-        expect(standup.occurrencesOn(DateTime.utc(2026, 6, 5)).isNotEmpty, isFalse);
-        expect(standup.occurrencesOn(DateTime.utc(2026, 6, 4)).isNotEmpty, isTrue);
+        expect(
+          standup.occurrencesOn(DateTime.utc(2026, 6, 5)).isNotEmpty,
+          isFalse,
+        );
+        expect(
+          standup.occurrencesOn(DateTime.utc(2026, 6, 4)).isNotEmpty,
+          isTrue,
+        );
       });
 
       test('the all-day span converts exclusive wire end to inclusive', () {
@@ -334,8 +403,9 @@ void main() {
 
       test('the VTIMEZONE blocks are reported, not silently swallowed', () {
         expect(
-            _codec.decode(raw).warnings.map((w) => w.message),
-            contains(contains('VTIMEZONE')));
+          _codec.decode(raw).warnings.map((w) => w.message),
+          contains(contains('VTIMEZONE')),
+        );
       });
     });
 
@@ -350,9 +420,13 @@ void main() {
 
       test('the export is CRLF throughout, where Radicale sent bare LF', () {
         expect(raw, contains('\r\n'));
-        expect(raw.replaceAll('\r\n', ''), isNot(contains('\n')),
-            reason: 'no bare LF anywhere: a re-save through an editor that '
-                'normalises line endings would show here');
+        expect(
+          raw.replaceAll('\r\n', ''),
+          isNot(contains('\n')),
+          reason:
+              'no bare LF anywhere: a re-save through an editor that '
+              'normalises line endings would show here',
+        );
       });
 
       test('the envelope is the server\'s own, not the writing client\'s', () {
@@ -362,8 +436,11 @@ void main() {
         expect(raw, contains('PRODID:-//SabreDAV//SabreDAV//EN\r\n'));
         expect(raw, contains('X-WR-CALNAME:Fixture Tasks\r\n'));
         expect(raw, isNot(contains('webwork fixture writer')));
-        expect('BEGIN:VCALENDAR'.allMatches(raw), hasLength(1),
-            reason: 'seven stored objects, one exported calendar');
+        expect(
+          'BEGIN:VCALENDAR'.allMatches(raw),
+          hasLength(1),
+          reason: 'seven stored objects, one exported calendar',
+        );
       });
 
       test('lines are folded mid-word at octet 75', () {
@@ -382,11 +459,15 @@ void main() {
         expect(raw, contains('DUE;TZID=Europe/Madrid:20261005T170000'));
         expect(raw, isNot(contains('BEGIN:VTIMEZONE')));
         expect(
-            result.warnings
-                .where((w) => w.kind == ICalendarWarningKind.assumedUtc),
-            hasLength(2));
-        expect(titled('Draft the release notes').due,
-            DateTime.utc(2026, 10, 5));
+          result.warnings.where(
+            (w) => w.kind == ICalendarWarningKind.assumedUtc,
+          ),
+          hasLength(2),
+        );
+        expect(
+          titled('Draft the release notes').due,
+          DateTime.utc(2026, 10, 5),
+        );
       });
 
       test('seven VTODOs and no VEVENT', () {
@@ -395,35 +476,57 @@ void main() {
       });
 
       test('all four wire statuses arrive as their D8 status', () {
-        expect(titled('Draft the release notes').status,
-            TomTodoStatus.notStarted);
-        expect(titled('Review the merge view').status,
-            TomTodoStatus.inProgress);
-        expect(titled('Archive the old fixtures').status,
-            TomTodoStatus.completed);
-        expect(titled('Rename the settings group').status,
-            TomTodoStatus.cancelled);
+        expect(
+          titled('Draft the release notes').status,
+          TomTodoStatus.notStarted,
+        );
+        expect(
+          titled('Review the merge view').status,
+          TomTodoStatus.inProgress,
+        );
+        expect(
+          titled('Archive the old fixtures').status,
+          TomTodoStatus.completed,
+        );
+        expect(
+          titled('Rename the settings group').status,
+          TomTodoStatus.cancelled,
+        );
       });
 
-      test('the 0–9 priority scale lands in its bands, and 0 is no priority',
-          () {
-        expect(titled('Draft the release notes').priority,
-            TomTodoPriority.critical); // 1
-        expect(titled('Order the test devices').priority,
-            TomTodoPriority.high); // 3
-        expect(titled('Review the merge view').priority,
-            TomTodoPriority.medium); // 5
-        expect(titled('Write the long summary').priority,
-            TomTodoPriority.low); // 7
-        expect(titled('Archive the old fixtures').priority,
-            TomTodoPriority.low); // 9
-        expect(titled('Rename the settings group').priority, isNull); // 0
-      });
+      test(
+        'the 0–9 priority scale lands in its bands, and 0 is no priority',
+        () {
+          expect(
+            titled('Draft the release notes').priority,
+            TomTodoPriority.critical,
+          ); // 1
+          expect(
+            titled('Order the test devices').priority,
+            TomTodoPriority.high,
+          ); // 3
+          expect(
+            titled('Review the merge view').priority,
+            TomTodoPriority.medium,
+          ); // 5
+          expect(
+            titled('Write the long summary').priority,
+            TomTodoPriority.low,
+          ); // 7
+          expect(
+            titled('Archive the old fixtures').priority,
+            TomTodoPriority.low,
+          ); // 9
+          expect(titled('Rename the settings group').priority, isNull); // 0
+        },
+      );
 
       test('DUE as a date, as a UTC instant and absent', () {
         expect(raw, contains('DUE;VALUE=DATE:20261012\r\n'));
-        expect(titled('Order the test devices').due,
-            DateTime.utc(2026, 10, 12));
+        expect(
+          titled('Order the test devices').due,
+          DateTime.utc(2026, 10, 12),
+        );
         expect(titled('Review the merge view').due, DateTime.utc(2026, 10, 7));
         expect(titled('Rename the settings group').due, isNull);
       });
@@ -431,20 +534,22 @@ void main() {
       test('a folded, escaped DESCRIPTION decodes to the text that was '
           'written', () {
         expect(
-            titled('Order the test devices').description,
-            'Two phones, one tablet; ask for the invoice, and check the '
-            'return policy.\nSecond line.');
+          titled('Order the test devices').description,
+          'Two phones, one tablet; ask for the invoice, and check the '
+          'return policy.\nSecond line.',
+        );
         expect(
-            titled('Write the long summary').headline,
-            'Write the long summary that is certainly going to be folded by '
-            'any server which folds at seventy-five octets, as the RFC asks');
+          titled('Write the long summary').headline,
+          'Write the long summary that is certainly going to be folded by '
+          'any server which folds at seventy-five octets, as the RFC asks',
+        );
       });
 
       test('foreign UIDs are kept verbatim', () {
         expect(
-            result.todos.map((t) => t.todo.id),
-            contains(
-                '41037968-c091-49e2-ad8f-180e7ec163e8@fixture.example.com'));
+          result.todos.map((t) => t.todo.id),
+          contains('41037968-c091-49e2-ad8f-180e7ec163e8@fixture.example.com'),
+        );
         expect(result.todos.map((t) => t.todo.id).toSet(), hasLength(7));
       });
 
@@ -461,13 +566,17 @@ void main() {
           'COMPLETED',
           'DTSTART',
         ]) {
-          expect(dropped.where((m) => m.contains(name)), hasLength(1),
-              reason: name);
+          expect(
+            dropped.where((m) => m.contains(name)),
+            hasLength(1),
+            reason: name,
+          );
         }
         // A recurring task is imported as one todo, and says so.
         expect(
-            result.todos.where((t) => t.todo.headline == 'Weekly backlog review'),
-            hasLength(1));
+          result.todos.where((t) => t.todo.headline == 'Weekly backlog review'),
+          hasLength(1),
+        );
       });
     });
 
@@ -475,19 +584,29 @@ void main() {
       late final String raw = read('apple_calendar_timezoned.ics');
       late final WebworkICalImport r = _codec.decode(raw);
       List<String> warnings(ICalendarWarningKind kind) => [
-            for (final w in r.warnings)
-              if (w.kind == kind) w.message,
-          ];
+        for (final w in r.warnings)
+          if (w.kind == kind) w.message,
+      ];
 
       test('WONEBLCKA2-A1: Apple-serialized CRLF, VTIMEZONE blocks first, one '
           'per TZID the events use [1013]', () {
-        expect(raw, startsWith('BEGIN:VCALENDAR\r\nCALSCALE:GREGORIAN\r\n'
-            'PRODID:-//Apple Inc.//macOS'));
-        expect(raw.contains('\n') && !raw.contains(RegExp('[^\r]\n')), isTrue,
-            reason: 'every line ends CRLF');
+        expect(
+          raw,
+          startsWith(
+            'BEGIN:VCALENDAR\r\nCALSCALE:GREGORIAN\r\n'
+            'PRODID:-//Apple Inc.//macOS',
+          ),
+        );
+        expect(
+          raw.contains('\n') && !raw.contains(RegExp('[^\r]\n')),
+          isTrue,
+          reason: 'every line ends CRLF',
+        );
         expect('BEGIN:VTIMEZONE'.allMatches(raw), hasLength(3));
-        expect(raw.lastIndexOf('END:VTIMEZONE'),
-            lessThan(raw.indexOf('BEGIN:VEVENT')));
+        expect(
+          raw.lastIndexOf('END:VTIMEZONE'),
+          lessThan(raw.indexOf('BEGIN:VEVENT')),
+        );
         for (final tz in ['Europe/Berlin', 'Europe/Madrid', 'Africa/Lagos']) {
           expect(raw, contains('TZID:$tz\r\n'));
         }
@@ -495,8 +614,10 @@ void main() {
 
       test('WONEBLCKA2-A2: Calendar.app writes a component\'s properties in '
           'alphabetical order, like Radicale [1013]', () {
-        final first = raw.substring(raw.indexOf('BEGIN:VEVENT'),
-            raw.indexOf('END:VEVENT'));
+        final first = raw.substring(
+          raw.indexOf('BEGIN:VEVENT'),
+          raw.indexOf('END:VEVENT'),
+        );
         final names = [
           for (final line in first.split('\r\n').skip(1))
             if (line.isNotEmpty && !line.startsWith(' '))
@@ -511,20 +632,23 @@ void main() {
         // ten reinterpretations, ten entries (D9 §6.2: a per-event list).
         expect(warnings(ICalendarWarningKind.assumedUtc), hasLength(10));
         for (final tz in ['Europe/Berlin', 'Europe/Madrid', 'Africa/Lagos']) {
-          expect(warnings(ICalendarWarningKind.assumedUtc),
-              contains(contains('TZID=$tz')));
+          expect(
+            warnings(ICalendarWarningKind.assumedUtc),
+            contains(contains('TZID=$tz')),
+          );
         }
       });
 
       test('WONEBLCKA2-A4: each RECURRENCE-ID override is detached the §4.4 '
           'way — its occurrence joins the series EXDATE [1013]', () {
-        expect(warnings(ICalendarWarningKind.detachedOccurrence),
-            hasLength(6));
+        expect(warnings(ICalendarWarningKind.detachedOccurrence), hasLength(6));
         final monthly = r.events
             .map((e) => e.appointment)
             .firstWhere((a) => a.id == '6BD9EF6F-B083-4086-A1D7-80C0F6A4BD45');
-        expect(monthly.recurrence,
-            'FREQ=MONTHLY;UNTIL=20131204T225959Z;BYDAY=1WE');
+        expect(
+          monthly.recurrence,
+          'FREQ=MONTHLY;UNTIL=20131204T225959Z;BYDAY=1WE',
+        );
         // Two EXDATEs on the wire and two overrides detached from it.
         expect(monthly.exceptions, hasLength(4));
         expect(monthly.occurrencesOn(DateTime.utc(2012, 12, 5)), isEmpty);
@@ -537,7 +661,10 @@ void main() {
         final weekly = r.events
             .map((e) => e.appointment)
             .firstWhere((a) => a.id == '2B9F207E-6C48-41E4-896E-818AA9B32857');
-        expect(weekly.recurrence, 'FREQ=WEEKLY;UNTIL=20121220T225959Z;BYDAY=TH');
+        expect(
+          weekly.recurrence,
+          'FREQ=WEEKLY;UNTIL=20121220T225959Z;BYDAY=TH',
+        );
         expect(weekly.exceptions, hasLength(7)); // 5 EXDATE + 2 overrides
         expect(weekly.occurrencesOn(DateTime.utc(2012, 2, 23)), isEmpty);
         expect(weekly.occurrencesOn(DateTime.utc(2012, 3, 1)), isNotEmpty);
@@ -550,9 +677,11 @@ void main() {
             .map((e) => e.appointment)
             .firstWhere((a) => a.id == '2AAD2C99-C678-4AB8-8617-695E89F7C8C3');
         expect(yearly.allDay, isTrue);
-        expect(yearly.recurrence,
-            'FREQ=YEARLY;UNTIL=21000826;BYMONTH=8;BYMONTHDAY=26',
-            reason: 'the rule is kept as Calendar.app wrote it (D9 §4.3)');
+        expect(
+          yearly.recurrence,
+          'FREQ=YEARLY;UNTIL=21000826;BYMONTH=8;BYMONTHDAY=26',
+          reason: 'the rule is kept as Calendar.app wrote it (D9 §4.3)',
+        );
         // wonetestb24: the month and day restate DTSTART, so the rule is
         // plain FREQ=YEARLY and the birthday appears every year, not once.
         expect(yearly.recurrenceRule, isNotNull);
@@ -561,18 +690,22 @@ void main() {
         for (final years in [1, 5, 40]) {
           expect(
             yearly.occurrencesOn(
-                DateTime.utc(first.year + years, first.month, first.day)),
+              DateTime.utc(first.year + years, first.month, first.day),
+            ),
             isNotEmpty,
             reason: '${first.year + years}',
           );
         }
         expect(
           yearly.occurrencesOn(
-              DateTime.utc(first.year + 1, first.month, first.day + 1)),
+            DateTime.utc(first.year + 1, first.month, first.day + 1),
+          ),
           isEmpty,
         );
-        expect(warnings(ICalendarWarningKind.unsupportedRecurrence),
-            isNot(contains(contains('BYMONTHDAY=26'))));
+        expect(
+          warnings(ICalendarWarningKind.unsupportedRecurrence),
+          isNot(contains(contains('BYMONTHDAY=26'))),
+        );
       });
 
       test('WONEBLCKA2-A7: Apple\'s placeholder alarm (ACTION:NONE) and the '
@@ -601,37 +734,40 @@ void main() {
       });
     });
 
-    group('google_calendar_export.ics (Google Calendar, Settings → Export)',
-        () {
-      late final String raw = read('google_calendar_export.ics');
-      late final WebworkICalImport r = _codec.decode(raw);
+    group(
+      'google_calendar_export.ics (Google Calendar, Settings → Export)',
+      () {
+        late final String raw = read('google_calendar_export.ics');
+        late final WebworkICalImport r = _codec.decode(raw);
 
-      test('WONEBLCKA2-G2: timed events are UTC, so nothing is reinterpreted '
-          '[1013]', () {
-        expect(r.events.where((e) => !e.appointment.allDay), hasLength(2));
-        expect(
+        test('WONEBLCKA2-G2: timed events are UTC, so nothing is reinterpreted '
+            '[1013]', () {
+          expect(r.events.where((e) => !e.appointment.allDay), hasLength(2));
+          expect(
             r.warnings.where((w) => w.kind == ICalendarWarningKind.assumedUtc),
-            isEmpty);
-      });
+            isEmpty,
+          );
+        });
 
-      test('WONEBLCKA2-G3: an event imported into Google keeps its own, '
-          'non-Google UID verbatim [1013]', () {
-        final ids = r.events.map((e) => e.appointment.id);
-        expect(ids, contains('397e96215509883b3b48816262ef1f11'));
-        expect(ids.where((id) => id.endsWith('@google.com')), hasLength(2));
-      });
+        test('WONEBLCKA2-G3: an event imported into Google keeps its own, '
+            'non-Google UID verbatim [1013]', () {
+          final ids = r.events.map((e) => e.appointment.id);
+          expect(ids, contains('397e96215509883b3b48816262ef1f11'));
+          expect(ids.where((id) => id.endsWith('@google.com')), hasLength(2));
+        });
 
-      test('WONEBLCKA2-G4: guests and the Meet link are dropped with a '
-          'report [1013]', () {
-        final dropped = [
-          for (final w in r.warnings)
-            if (w.kind == ICalendarWarningKind.droppedProperty) w.message,
-        ];
-        for (final name in ['ATTENDEE', 'ORGANIZER', 'X-GOOGLE-CONFERENCE']) {
-          expect(dropped.where((m) => m.contains(' $name ')), hasLength(1));
-        }
-      });
-    });
+        test('WONEBLCKA2-G4: guests and the Meet link are dropped with a '
+            'report [1013]', () {
+          final dropped = [
+            for (final w in r.warnings)
+              if (w.kind == ICalendarWarningKind.droppedProperty) w.message,
+          ];
+          for (final name in ['ATTENDEE', 'ORGANIZER', 'X-GOOGLE-CONFERENCE']) {
+            expect(dropped.where((m) => m.contains(' $name ')), hasLength(1));
+          }
+        });
+      },
+    );
 
     group('google_holidays_public.ics (Google Calendar public feed)', () {
       late final String raw = read('google_holidays_public.ics');
@@ -647,8 +783,10 @@ void main() {
 
       test('the fold is rejoined without the continuation space', () {
         final first = _codec.decode(raw).events.first.appointment;
-        expect(first.description,
-            contains('go to Google Calendar Settings > Holidays'));
+        expect(
+          first.description,
+          contains('go to Google Calendar Settings > Holidays'),
+        );
       });
 
       test('escaped commas and newlines are unescaped, once', () {
@@ -684,8 +822,11 @@ void main() {
             .map((w) => w.message)
             .toList();
         for (final name in ['CLASS', 'CREATED', 'LAST-MODIFIED', 'SEQUENCE']) {
-          expect(dropped.where((m) => m.contains(name)), hasLength(1),
-              reason: '10 events carry $name; the report names it once');
+          expect(
+            dropped.where((m) => m.contains(name)),
+            hasLength(1),
+            reason: '10 events carry $name; the report names it once',
+          );
         }
       });
     });

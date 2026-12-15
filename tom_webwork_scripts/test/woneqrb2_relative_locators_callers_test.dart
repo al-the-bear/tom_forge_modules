@@ -17,6 +17,7 @@ import 'package:tom_formula/tom_formula.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idMain = 'b2000000-0000-4000-8000-000000000001';
 const idMeetings = 'b2000000-0000-4000-8000-000000000002';

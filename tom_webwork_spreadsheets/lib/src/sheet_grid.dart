@@ -12,6 +12,7 @@ import 'package:tom_ui_support/tom_ui_support.dart';
 import 'formula_bar.dart';
 import 'grid_style.dart';
 import 'sheet_clipboard.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// Renders one Webwork spreadsheet cell.
 ///
@@ -829,8 +830,9 @@ class WebworkSheetGridState extends State<WebworkSheetGrid> {
   /// default for a column without one or not declared yet.
   double _widthOf(String key) {
     final index = CellAddress.columnIndexFromLetters(key);
-    final declared =
-        index < _sheet.columns.length ? _sheet.columns[index].width : null;
+    final declared = index < _sheet.columns.length
+        ? _sheet.columns[index].width
+        : null;
     return declared ?? PlutoGridSettings.columnWidth;
   }
 
@@ -851,11 +853,14 @@ class WebworkSheetGridState extends State<WebworkSheetGrid> {
     }
     final editable = !widget.readOnly;
     final rows =
-        widget.rowCount ?? WebworkSheetGrid.shownRows(_sheet, editable: editable);
+        widget.rowCount ??
+        WebworkSheetGrid.shownRows(_sheet, editable: editable);
     final keys = [
-      for (var c = 0;
-          c < WebworkSheetGrid.shownColumns(_sheet, editable: editable);
-          c++)
+      for (
+        var c = 0;
+        c < WebworkSheetGrid.shownColumns(_sheet, editable: editable);
+        c++
+      )
         CellAddress.lettersFromColumnIndex(c),
     ];
     // The §5.3 column `key` *is* the address letter(s) ("A", "B", "AA"), and
@@ -1308,10 +1313,10 @@ Future<void> showWebworkFormulaAsDart(
           if (lowered != null)
             TextButton(
               key: const Key('webwork-sheet-dart-copy'),
-              onPressed: () => (WebworkSectionEditorHost.maybeOf(context)
-                          ?.clipboard ??
-                      const WebworkSystemTextClipboard())
-                  .setText(lowered),
+              onPressed: () =>
+                  (WebworkSectionEditorHost.maybeOf(context)?.clipboard ??
+                          const WebworkSystemTextClipboard())
+                      .setText(lowered),
               child: const Text('Copy'),
             ),
           TextButton(

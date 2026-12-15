@@ -14,11 +14,7 @@
 /// save follows (D5 §4.2 step 4).
 library;
 
-import '../model/document.dart';
-import '../model/locator.dart';
-import '../model/password_exclusion.dart';
-import '../model/ref.dart';
-import 'section_refs.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// The undo label of the rewrite a Save as makes in another open document.
 const webworkRetargetLabel = 'Follow a converted document';
@@ -55,9 +51,11 @@ Set<String> webworkRelocateReferences(
     final named = absolute == from ? to : absolute;
     if (webworkLocatorBackend(named) != toBackend) return ref;
     if (webworkAbsoluteLocator(base: to, ref: written) == named) return ref;
-    return ref.toExternal(webworkLocatorIsAbsolute(written)
-        ? named
-        : webworkRelativeLocator(from: to, to: named));
+    return ref.toExternal(
+      webworkLocatorIsAbsolute(written)
+          ? named
+          : webworkRelativeLocator(from: to, to: named),
+    );
   });
 }
 
@@ -91,37 +89,12 @@ Set<String> webworkRetargetReferences(
     if (webworkAbsoluteLocator(base: holderLocator, ref: written) != from) {
       return ref;
     }
-    return ref.toExternal(webworkLocatorIsAbsolute(written)
-        ? to
-        : webworkRelativeLocator(from: holderLocator, to: to));
+    return ref.toExternal(
+      webworkLocatorIsAbsolute(written)
+          ? to
+          : webworkRelativeLocator(from: holderLocator, to: to),
+    );
   });
-}
-
-/// Removes every password section from [document] and every internal child
-/// slot naming one — D1 §9.3 steps 1 and 2 applied to the open model, once a
-/// plaintext container that could not hold them has been written.
-///
-/// Through the §2.3 API rather than by construction (the strip a serializer
-/// runs, `webworkStripPasswordSections`, builds a copy): this is the document
-/// the user goes on editing, so its removal is an undoable edit. The root is
-/// never removed. Answers the ids removed, in document order.
-List<String> webworkDropPasswordSections(
-  WebworkDocument document, {
-  String label = 'Save as',
-}) {
-  final removed = [
-    for (final section in document.sections.values)
-      if (section.id != document.rootId &&
-          webworkWithholdsPasswordContent(section))
-        section.id,
-  ];
-  if (removed.isEmpty) return const [];
-  document.runGroup(label, () {
-    for (final id in removed) {
-      document.deleteSection(id, label: label);
-    }
-  });
-  return removed;
 }
 
 /// Passes every slot and body reference of [document] through [remap], as one

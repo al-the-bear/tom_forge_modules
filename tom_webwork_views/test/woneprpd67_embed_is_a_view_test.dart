@@ -19,54 +19,61 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_documents/tom_webwork_documents.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_views/tom_webwork_views.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const locator = 'd67.webwork';
 const idRoot = 'd6700000-0000-4000-8000-000000000001';
 const idHost = 'd6700000-0000-4000-8000-000000000002';
 const idPart = 'd6700000-0000-4000-8000-000000000003';
 
-Map<String, Object?> block(String id, String type, String text,
-        [Map<String, Object?> more = const {}]) =>
-    {
-      'id': id,
-      'type': type,
-      'data': {
-        ...more,
-        'delta': [
-          {'insert': text},
-        ],
-      },
-    };
+Map<String, Object?> block(
+  String id,
+  String type,
+  String text, [
+  Map<String, Object?> more = const {},
+]) => {
+  'id': id,
+  'type': type,
+  'data': {
+    ...more,
+    'delta': [
+      {'insert': text},
+    ],
+  },
+};
 
 WebworkDocument doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-    ),
-    WebworkSection(
-      id: idHost,
-      headline: 'Host',
-      type: WebworkSectionType.text,
-      content: {
-        'format': webworkDocFormat,
-        'blocks': [block('blk-host', 'paragraph', 'Host text')],
-      },
-    ),
-    WebworkSection(
-      id: idPart,
-      headline: 'Part',
-      type: WebworkSectionType.text,
-      content: {
-        'format': webworkDocFormat,
-        'blocks': [
-          block('blk-h', 'heading', 'Inner heading', {'level': 2}),
-          block('blk-p', 'paragraph', 'Part text'),
-        ],
-      },
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+      ),
+      WebworkSection(
+        id: idHost,
+        headline: 'Host',
+        type: WebworkSectionType.text,
+        content: {
+          'format': webworkDocFormat,
+          'blocks': [block('blk-host', 'paragraph', 'Host text')],
+        },
+      ),
+      WebworkSection(
+        id: idPart,
+        headline: 'Part',
+        type: WebworkSectionType.text,
+        content: {
+          'format': webworkDocFormat,
+          'blocks': [
+            block('blk-h', 'heading', 'Inner heading', {'level': 2}),
+            block('blk-p', 'paragraph', 'Part text'),
+          ],
+        },
+      ),
+    ],
+  );
   d.insertChild(idRoot, null, WebworkRef(sectionId: idHost));
   d.insertChild(idRoot, null, WebworkRef(sectionId: idPart));
   webworkInsertReference(
@@ -98,29 +105,33 @@ Future<Rig> open(WidgetTester tester) async {
   );
   addTearDown(state.dispose);
   registerWebworkContentViews(state);
-  await tester.pumpWidget(MaterialApp(
-    home: WebworkAppScope(
-      state: state,
-      child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: state,
+        child: const Scaffold(body: SafeArea(child: WebworkShell())),
+      ),
     ),
-  ));
+  );
   final document = doc();
-  state.workspace
-      .openDocument(WebworkOpenDocument(locator: locator, document: document));
+  state.workspace.openDocument(
+    WebworkOpenDocument(locator: locator, document: document),
+  );
   state.workspace.openSection(locator: locator, sectionId: idHost);
   await tester.pumpAndSettle();
   return (state: state, document: document);
 }
 
 WebworkHeadline headline(WidgetTester tester, String text) =>
-    tester.widget<WebworkHeadline>(find.ancestor(
-      of: find.text(text),
-      matching: find.byType(WebworkHeadline),
-    ));
+    tester.widget<WebworkHeadline>(
+      find.ancestor(
+        of: find.text(text),
+        matching: find.byType(WebworkHeadline),
+      ),
+    );
 
 void main() {
-  testWidgets(
-      'WONEPRPD67-1: the embed is drawn as a view, with its headings '
+  testWidgets('WONEPRPD67-1: the embed is drawn as a view, with its headings '
       'rebased, and the only editor is the host\'s [0930]', (tester) async {
     await open(tester);
 
@@ -137,14 +148,14 @@ void main() {
     // The embed's own headline is drawn one level under the host's, and a
     // stored level-2 heading inside it that much further down.
     final frame = tester.widget<WebworkSectionView>(
-        find.byType(WebworkSectionView));
+      find.byType(WebworkSectionView),
+    );
     expect(headline(tester, 'Part').level, frame.depth);
     expect(headline(tester, 'Inner heading').level, frame.depth + 2);
     expect(frame.depth, greaterThan(0));
   });
 
-  testWidgets(
-      'WONEPRPD67-2: the embed shows the shared part: a change to the '
+  testWidgets('WONEPRPD67-2: the embed shows the shared part: a change to the '
       'section is seen in the host at once [0930]', (tester) async {
     final rig = await open(tester);
 
@@ -159,44 +170,51 @@ void main() {
   });
 
   testWidgets(
-      'WONEPRPD67-3: one control opens the embedded section in a tab, and '
-      'there it is the editor\'s [0930]', (tester) async {
-    final rig = await open(tester);
+    'WONEPRPD67-3: one control opens the embedded section in a tab, and '
+    'there it is the editor\'s [0930]',
+    (tester) async {
+      final rig = await open(tester);
 
-    await tester.tap(find.byKey(const Key('webwork-embed-edit-$idPart')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('webwork-embed-edit-$idPart')));
+      await tester.pumpAndSettle();
 
-    final tab = rig.state.workspace.activeTab!;
-    expect(tab.sectionId, idPart);
-    final editor = tester
-        .widget<WebworkDocumentEditor>(find.byType(WebworkDocumentEditor));
-    expect(editor.data.section.id, idPart);
-    expect(editor.data.readOnly, isFalse);
-    expect(editor.data.depth, 0);
-  });
+      final tab = rig.state.workspace.activeTab!;
+      expect(tab.sectionId, idPart);
+      final editor = tester.widget<WebworkDocumentEditor>(
+        find.byType(WebworkDocumentEditor),
+      );
+      expect(editor.data.section.id, idPart);
+      expect(editor.data.readOnly, isFalse);
+      expect(editor.data.depth, 0);
+    },
+  );
 
   testWidgets(
-      'WONEPRPD67-4: with no shell to open a tab in, the frame offers no '
-      'control [0930]', (tester) async {
-    final rig = await open(tester);
-    final scope = rig.state.renderScopeFor(rig.document);
+    'WONEPRPD67-4: with no shell to open a tab in, the frame offers no '
+    'control [0930]',
+    (tester) async {
+      final rig = await open(tester);
+      final scope = rig.state.renderScopeFor(rig.document);
 
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: WebworkSectionView(
-          section: rig.document.sections[idPart]!,
-          depth: 1,
-          scope: WebworkRenderScope(
-            document: scope.document,
-            registry: scope.registry,
-            resolver: scope.resolver,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: WebworkSectionView(
+              section: rig.document.sections[idPart]!,
+              depth: 1,
+              scope: WebworkRenderScope(
+                document: scope.document,
+                registry: scope.registry,
+                resolver: scope.resolver,
+              ),
+            ),
           ),
         ),
-      ),
-    ));
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Part text'), findsOneWidget);
-    expect(find.byKey(const Key('webwork-embed-edit-$idPart')), findsNothing);
-  });
+      expect(find.text('Part text'), findsOneWidget);
+      expect(find.byKey(const Key('webwork-embed-edit-$idPart')), findsNothing);
+    },
+  );
 }

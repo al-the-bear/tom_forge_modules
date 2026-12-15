@@ -17,6 +17,7 @@ import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idRoot = '45000000-0000-4000-8000-000000000001';
 const idHost = '45000000-0000-4000-8000-000000000002';

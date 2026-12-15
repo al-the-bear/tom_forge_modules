@@ -7,6 +7,7 @@ library;
 import 'package:tom_formula/tom_formula.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const _root1 = '00000000-0000-4000-8000-000000430001';
 const _sheetA = '00000000-0000-4000-8000-0000004300a1';
@@ -21,63 +22,71 @@ const _locator2 = 'books/two.webwork';
 CellAddress at(String a1) => CellAddress.parse(a1);
 CellRect rect(String text) => CellRect.parse(text);
 
-WebworkSection sheet(String id, Map<String, Object?> cells,
-        {int columns = 3}) =>
-    WebworkSection(
-      id: id,
-      headline: 'Sheet ${id.substring(id.length - 2)}',
-      type: WebworkSectionType.spreadsheet,
-      content: {
-        'columns': [
-          for (var c = 0; c < columns; c++)
-            {'key': CellAddress.lettersFromColumnIndex(c)},
-        ],
-        'cells': cells,
-      },
-    );
+WebworkSection sheet(
+  String id,
+  Map<String, Object?> cells, {
+  int columns = 3,
+}) => WebworkSection(
+  id: id,
+  headline: 'Sheet ${id.substring(id.length - 2)}',
+  type: WebworkSectionType.spreadsheet,
+  content: {
+    'columns': [
+      for (var c = 0; c < columns; c++)
+        {'key': CellAddress.lettersFromColumnIndex(c)},
+    ],
+    'cells': cells,
+  },
+);
 
 WebworkSection note() => WebworkSection(
-      id: _text,
-      headline: 'Note',
-      type: WebworkSectionType.text,
-      content: {
-        'format': webworkDocFormat,
-        'blocks': [
-          {
-            'id': 'p1',
-            'type': 'paragraph',
-            'data': {
-              'delta': [
-                {'insert': 'Shared words'},
-              ],
-            },
-          },
-        ],
+  id: _text,
+  headline: 'Note',
+  type: WebworkSectionType.text,
+  content: {
+    'format': webworkDocFormat,
+    'blocks': [
+      {
+        'id': 'p1',
+        'type': 'paragraph',
+        'data': {
+          'delta': [
+            {'insert': 'Shared words'},
+          ],
+        },
       },
-    );
+    ],
+  },
+);
 
-WebworkDocument document(String rootId, List<WebworkSection> sections,
-        {Map<String, List<WebworkChild>> children = const {}}) =>
-    WebworkDocument.of(rootId: rootId, sections: [
-      WebworkSection(
-        id: rootId,
-        headline: 'Root',
-        type: WebworkSectionType.container,
-        children: [
-          for (final s in sections) WebworkChild(ref: WebworkRef(sectionId: s.id)),
-        ],
-      ),
-      for (final s in sections)
-        children.containsKey(s.id)
-            ? WebworkSection(
-                id: s.id,
-                headline: s.headline,
-                type: s.type,
-                content: s.content,
-                children: children[s.id],
-              )
-            : s,
-    ]);
+WebworkDocument document(
+  String rootId,
+  List<WebworkSection> sections, {
+  Map<String, List<WebworkChild>> children = const {},
+}) => WebworkDocument.of(
+  rootId: rootId,
+  sections: [
+    WebworkSection(
+      id: rootId,
+      headline: 'Root',
+      type: WebworkSectionType.container,
+      children: [
+        for (final s in sections)
+          WebworkChild(ref: WebworkRef(sectionId: s.id)),
+      ],
+    ),
+    for (final s in sections)
+      children.containsKey(s.id)
+          ? WebworkSection(
+              id: s.id,
+              headline: s.headline,
+              type: s.type,
+              content: s.content,
+              children: children[s.id],
+            )
+          : s,
+  ],
+);
 
 Map<String, Object?>? cellOf(WebworkSection section, String a1) =>
     ((section.content['cells'] as Map?)?[a1] as Map?)?.cast<String, Object?>();
@@ -145,8 +154,11 @@ void main() {
       final range = webworkCopySheetCells(a, rect('A1:B2'));
       expect(range.text, '| 2 | 42 |\n| Shared words |  |');
       expect(range.cells.keys, unorderedEquals([at('A1'), at('B1'), at('A2')]));
-      expect(range.cells[at('B1')]!.formula, '=A1*21',
-          reason: 'the clip carries the source, not the value');
+      expect(
+        range.cells[at('B1')]!.formula,
+        '=A1*21',
+        reason: 'the clip carries the source, not the value',
+      );
     });
   });
 
@@ -160,9 +172,10 @@ void main() {
       expect(tsv.cells[at('B3')]!.value, 'x');
       expect(tsv.cells.containsKey(at('C3')), isFalse);
 
-      final table =
-          webworkSheetClipFromText('| 2 | a \\| b |\n| --- | --- |\n| 3 |  |',
-              at: at('A1'));
+      final table = webworkSheetClipFromText(
+        '| 2 | a \\| b |\n| --- | --- |\n| 3 |  |',
+        at: at('A1'),
+      );
       expect(table.source.encode(), 'A1:B2');
       expect(table.cells[at('A1')]!.value, 2);
       expect(table.cells[at('B1')]!.value, 'a | b');
@@ -192,8 +205,7 @@ void main() {
       addTearDown(stack.dispose);
       final clip = webworkCopySheetCells(a, rect('A1:B1'));
       // A1 is a value and B1 a formula; A1:B1 lands on A3:B3.
-      final written =
-          webworkPasteSheetCells(host: a, clip: clip, at: at('A3'));
+      final written = webworkPasteSheetCells(host: a, clip: clip, at: at('A3'));
       expect(written.encode(), 'A3:B3');
       expect(cellOf(a, 'A3'), {'value': 1});
       expect(cellOf(a, 'B3'), {'formula': r'=A3+$A$1'});
@@ -208,7 +220,10 @@ void main() {
 
     test('WONEQR43-7: undo takes the whole paste back [1003]', () async {
       final doc = document(_root1, [
-        sheet(_sheetA, {'A1': {'formula': '=B1'}, 'A2': {'value': 'x'}}),
+        sheet(_sheetA, {
+          'A1': {'formula': '=B1'},
+          'A2': {'value': 'x'},
+        }),
       ]);
       final a = doc.sections[_sheetA]!;
       final stack = WebworkUndoStack(doc);
@@ -232,13 +247,18 @@ void main() {
       final doc = document(
         _root1,
         [
-          sheet(_sheetA, {'A1': {r'$ref': '#$_text'}}),
+          sheet(_sheetA, {
+            'A1': {r'$ref': '#$_text'},
+          }),
           sheet(_sheetB, const {}),
           note(),
         ],
         children: {
           _sheetA: [
-            const WebworkChild(ref: WebworkRef(sectionId: _text), embedded: true),
+            const WebworkChild(
+              ref: WebworkRef(sectionId: _text),
+              embedded: true,
+            ),
           ],
         },
       );
@@ -255,8 +275,10 @@ void main() {
 
       webworkPasteSheetCells(host: b, clip: clip, at: at('C3'));
       expect(cellOf(b, 'C3'), {r'$ref': '#$_text'});
-      expect(b.children.single,
-          const WebworkChild(ref: WebworkRef(sectionId: _text), embedded: true));
+      expect(
+        b.children.single,
+        const WebworkChild(ref: WebworkRef(sectionId: _text), embedded: true),
+      );
       expect(stack.undoCount, 2);
       await stack.undo();
       expect(cellOf(b, 'C3'), isNull);
@@ -270,12 +292,16 @@ void main() {
         _root1,
         [
           sheet(_sheetA, const {}),
-          sheet(_sheetB, {'A1': {r'$ref': '#$_sheetA'}}),
+          sheet(_sheetB, {
+            'A1': {r'$ref': '#$_sheetA'},
+          }),
         ],
         children: {
           _sheetB: [
             const WebworkChild(
-                ref: WebworkRef(sectionId: _sheetA), embedded: true),
+              ref: WebworkRef(sectionId: _sheetA),
+              embedded: true,
+            ),
           ],
         },
       );
@@ -283,14 +309,21 @@ void main() {
       final b = doc.sections[_sheetB]!;
       final stack = WebworkUndoStack(doc);
       addTearDown(stack.dispose);
-      final holder = sheet(_sheetT, {'A1': {r'$ref': '#$_sheetB'}});
+      final holder = sheet(_sheetT, {
+        'A1': {r'$ref': '#$_sheetB'},
+      });
       final other = document(_root2, [holder]);
       final clip = webworkCopySheetCells(other.sections[_sheetT]!, rect('A1'));
       final before = Map.of(a.content);
       expect(
         () => webworkPasteSheetCells(host: a, clip: clip, at: at('A1')),
-        throwsA(isA<WebworkReferenceRefused>().having(
-            (r) => r.kind, 'kind', WebworkReferenceRefusal.cycle)),
+        throwsA(
+          isA<WebworkReferenceRefused>().having(
+            (r) => r.kind,
+            'kind',
+            WebworkReferenceRefusal.cycle,
+          ),
+        ),
       );
       expect(a.content, before);
       expect(a.children, isEmpty);
@@ -302,15 +335,22 @@ void main() {
         'reference names what it named [1003]', () {
       final one = document(_root1, [
         sheet(_sheetA, {
-          'A1': {'formula': "='#$_sheetB'!\$A\$1+'two.webwork#$_sheetT'!\$A\$1"},
+          'A1': {
+            'formula': "='#$_sheetB'!\$A\$1+'two.webwork#$_sheetT'!\$A\$1",
+          },
           'A2': {r'$ref': '#$_text'},
         }),
-        sheet(_sheetB, {'A1': {'value': 1}}),
+        sheet(_sheetB, {
+          'A1': {'value': 1},
+        }),
         note(),
       ]);
-      final two = document(_root2, [sheet(_sheetT, {'A1': {'value': 2}})]);
-      final open =
-          WebworkOpenDocuments({_locator1: one, _locator2: two});
+      final two = document(_root2, [
+        sheet(_sheetT, {
+          'A1': {'value': 2},
+        }),
+      ]);
+      final open = WebworkOpenDocuments({_locator1: one, _locator2: two});
       final clip = webworkCopySheetCells(
         one.sections[_sheetA]!,
         rect('A1:A2'),
@@ -338,7 +378,10 @@ void main() {
     test('WONEQR43-11: a paste past the last column brings the columns with '
         'it [1003]', () {
       final doc = document(_root1, [
-        sheet(_sheetA, {'A1': {'value': 1}, 'B1': {'value': 2}}, columns: 2),
+        sheet(_sheetA, {
+          'A1': {'value': 1},
+          'B1': {'value': 2},
+        }, columns: 2),
       ]);
       final a = doc.sections[_sheetA]!;
       webworkPasteSheetCells(
@@ -370,7 +413,10 @@ void main() {
 
       expect(
         webworkFillSheetCells(
-            host: a, range: rect('A1:B3'), direction: WebworkSheetFill.down),
+          host: a,
+          range: rect('A1:B3'),
+          direction: WebworkSheetFill.down,
+        ),
         isTrue,
       );
       expect(cellOf(a, 'A2'), {'value': 5});
@@ -381,7 +427,10 @@ void main() {
 
       expect(
         webworkFillSheetCells(
-            host: a, range: rect('B1:C1'), direction: WebworkSheetFill.right),
+          host: a,
+          range: rect('B1:C1'),
+          direction: WebworkSheetFill.right,
+        ),
         isTrue,
       );
       expect(cellOf(a, 'C1'), {'formula': r'=B1*$A$1'});
@@ -390,7 +439,10 @@ void main() {
       // Nothing to fill: one row filled down records nothing.
       expect(
         webworkFillSheetCells(
-            host: a, range: rect('A1:C1'), direction: WebworkSheetFill.down),
+          host: a,
+          range: rect('A1:C1'),
+          direction: WebworkSheetFill.down,
+        ),
         isFalse,
       );
       expect(stack.undoCount, 2);
@@ -408,12 +460,18 @@ void main() {
       final doc = document(
         _root1,
         [
-          sheet(_sheetA, {'A1': {r'$ref': '#$_text'}, 'B1': {'value': 1}}),
+          sheet(_sheetA, {
+            'A1': {r'$ref': '#$_text'},
+            'B1': {'value': 1},
+          }),
           note(),
         ],
         children: {
           _sheetA: [
-            const WebworkChild(ref: WebworkRef(sectionId: _text), embedded: true),
+            const WebworkChild(
+              ref: WebworkRef(sectionId: _text),
+              embedded: true,
+            ),
           ],
         },
       );
@@ -425,8 +483,11 @@ void main() {
       expect(cellOf(a, 'B1'), {'value': 1});
       expect(doc.sections[_text], isNotNull);
       expect(a.children.single.ref, const WebworkRef(sectionId: _text));
-      expect(webworkUnplacedEmbeds(a).single.ref.sectionId, _text,
-          reason: 'still drawn — after the body, where nothing places it');
+      expect(
+        webworkUnplacedEmbeds(a).single.ref.sectionId,
+        _text,
+        reason: 'still drawn — after the body, where nothing places it',
+      );
       expect(stack.undoCount, 1);
       expect(webworkClearSheetCells(a, rect('C5')), isFalse);
       expect(stack.undoCount, 1);
@@ -451,7 +512,11 @@ void main() {
 
     test('WONEQR43-15: a row height and a column width are written to the '
         'body, one undo entry each [1003]', () async {
-      final doc = document(_root1, [sheet(_sheetA, {'A1': {'value': 1}})]);
+      final doc = document(_root1, [
+        sheet(_sheetA, {
+          'A1': {'value': 1},
+        }),
+      ]);
       final a = doc.sections[_sheetA]!;
       final stack = WebworkUndoStack(doc);
       addTearDown(stack.dispose);
@@ -461,8 +526,11 @@ void main() {
       ]);
       expect(webworkSetSheetColumnWidth(a, 1, 180), isTrue);
       expect((a.content['columns']! as List)[1], {'key': 'B', 'width': 180.0});
-      expect(webworkSetSheetColumnWidth(a, 1, 180), isFalse,
-          reason: 'the same width is no edit');
+      expect(
+        webworkSetSheetColumnWidth(a, 1, 180),
+        isFalse,
+        reason: 'the same width is no edit',
+      );
       expect(stack.undoCount, 2);
       expect(webworkSetSheetRowHeight(a, 2, null), isTrue);
       expect(a.content.containsKey('rows'), isFalse);

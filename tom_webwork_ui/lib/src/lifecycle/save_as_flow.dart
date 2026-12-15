@@ -34,6 +34,7 @@ import '../shell/app_state.dart';
 import '../shell/dialogs.dart';
 import 'open_flow.dart';
 import 'save_flow.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// The undo label of the converted document's own Save-as entry.
 const webworkSaveAsLabel = 'Save as';
@@ -90,7 +91,8 @@ Future<WebworkConversionResult?> runWebworkSaveAs(
   required Future<String?> Function(
     BuildContext context,
     WebworkCreateRequest request,
-  ) pickLocator,
+  )
+  pickLocator,
   Future<void> Function(String locator)? onSaved,
   WebworkFailureExplainer? explain,
 }) async {
@@ -155,8 +157,7 @@ Future<WebworkConversionResult?> runWebworkSaveAs(
   final document = open.document;
   final result = await document.runProvisionalGroup<WebworkConversionResult>(
     webworkSaveAsLabel,
-    prepare: () =>
-        webworkRelocateReferences(document, from: from, to: target),
+    prepare: () => webworkRelocateReferences(document, from: from, to: target),
     settle: () => runWebworkStorageStep<WebworkConversionResult>(
       context,
       step: WebworkStorageStep.convert,
@@ -219,7 +220,7 @@ Future<WebworkConversionResult?> runWebworkSaveAs(
       key: const Key('webwork-save-as-followed'),
       message:
           '${count == 1 ? 'One other open document refers' : '$count other '
-              'open documents refer'} to "${webworkDocumentNameOf(target)}" '
+                    'open documents refer'} to "${webworkDocumentNameOf(target)}" '
           'now, and ${count == 1 ? 'is' : 'are'} unsaved. Undo in '
           '${count == 1 ? 'it' : 'each'} reverts the change.',
     );
@@ -297,19 +298,18 @@ Future<WebworkSaveAsRequest?> showWebworkSaveAsDialog(
   required int unreadableParts,
   required bool hasDefaultKey,
   TomKeyFilePicker? keyFiles,
-}) =>
-    showDialog<WebworkSaveAsRequest>(
-      context: context,
-      builder: (_) => _SaveAsDialog(
-        source: source,
-        formats: formats,
-        passwordSections: passwordSections,
-        unreadableParts: unreadableParts,
-        hasDefaultKey: hasDefaultKey,
-        keyFiles: keyFiles,
-        pickerContext: context,
-      ),
-    );
+}) => showDialog<WebworkSaveAsRequest>(
+  context: context,
+  builder: (_) => _SaveAsDialog(
+    source: source,
+    formats: formats,
+    passwordSections: passwordSections,
+    unreadableParts: unreadableParts,
+    hasDefaultKey: hasDefaultKey,
+    keyFiles: keyFiles,
+    pickerContext: context,
+  ),
+);
 
 class _SaveAsDialog extends StatefulWidget {
   final String source;
@@ -335,11 +335,11 @@ class _SaveAsDialog extends StatefulWidget {
 }
 
 class _SaveAsDialogState extends State<_SaveAsDialog> {
-  late final _name =
-      TextEditingController(text: webworkDocumentNameOf(widget.source));
-  late final _key = TomKeyStepController(
-    hasDefaultKey: widget.hasDefaultKey,
-  )..addListener(_changed);
+  late final _name = TextEditingController(
+    text: webworkDocumentNameOf(widget.source),
+  );
+  late final _key = TomKeyStepController(hasDefaultKey: widget.hasDefaultKey)
+    ..addListener(_changed);
   late WebworkDocumentFormat _format;
 
   void _changed() => setState(() {});
@@ -365,9 +365,9 @@ class _SaveAsDialogState extends State<_SaveAsDialog> {
   }
 
   List<WebworkDocumentFormat> get _offered => [
-        for (final f in WebworkDocumentFormat.values)
-          if (widget.formats.contains(f)) f,
-      ];
+    for (final f in WebworkDocumentFormat.values)
+      if (widget.formats.contains(f)) f,
+  ];
 
   @override
   void dispose() {
@@ -377,16 +377,14 @@ class _SaveAsDialogState extends State<_SaveAsDialog> {
   }
 
   bool get _ready =>
-      _name.text.trim().isNotEmpty &&
-      (!_format.isEncrypted || _key.ready);
+      _name.text.trim().isNotEmpty && (!_format.isEncrypted || _key.ready);
 
   @override
   Widget build(BuildContext context) {
     final small = Theme.of(context).textTheme.bodySmall;
     final source = _sourceFormat;
-    final keepsHistory = source != null &&
-        !source.isEncrypted &&
-        !_format.isEncrypted;
+    final keepsHistory =
+        source != null && !source.isEncrypted && !_format.isEncrypted;
     return AlertDialog(
       key: const Key('webwork-save-as-dialog'),
       scrollable: true,
@@ -435,8 +433,8 @@ class _SaveAsDialogState extends State<_SaveAsDialog> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   '⚠ ${widget.passwordSections == 1 ? 'One password section '
-                      'will' : '${widget.passwordSections} password sections '
-                      'will'} be stripped — you will be asked to confirm. The '
+                            'will' : '${widget.passwordSections} password sections '
+                            'will'} be stripped — you will be asked to confirm. The '
                   'original keeps ${widget.passwordSections == 1 ? 'it' : 'them'}'
                   '; converting back does not restore '
                   '${widget.passwordSections == 1 ? 'it' : 'them'}.',
@@ -449,13 +447,12 @@ class _SaveAsDialogState extends State<_SaveAsDialog> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   '⚠ ${widget.unreadableParts == 1 ? 'One part of this '
-                      'document could not be read, and the copy cannot carry '
-                      'it: its section will not be in the copy. The original '
-                      'keeps the part' : '${widget.unreadableParts} parts of '
-                      'this document could not be read, and the copy cannot '
-                      'carry them: their sections will not be in the copy. '
-                      'The original keeps the parts'} as ${widget
-                      .unreadableParts == 1 ? 'it is' : 'they are'}.',
+                            'document could not be read, and the copy cannot carry '
+                            'it: its section will not be in the copy. The original '
+                            'keeps the part' : '${widget.unreadableParts} parts of '
+                            'this document could not be read, and the copy cannot '
+                            'carry them: their sections will not be in the copy. '
+                            'The original keeps the parts'} as ${widget.unreadableParts == 1 ? 'it is' : 'they are'}.',
                   key: const Key('webwork-save-as-unreadable'),
                   style: small,
                 ),
@@ -473,7 +470,7 @@ class _SaveAsDialogState extends State<_SaveAsDialog> {
             Text(
               'Same sections, same UUIDs; references unchanged. '
               '${keepsHistory ? 'History carried over. ' : 'The new '
-                  'document\'s history starts here. '}'
+                        'document\'s history starts here. '}'
               'The original stays where it is, as last saved; the copy holds '
               'your unsaved changes and replaces it in the editor.',
               key: const Key('webwork-save-as-info'),
@@ -509,11 +506,10 @@ class _SaveAsDialogState extends State<_SaveAsDialog> {
   }
 
   static String _label(WebworkDocumentFormat f) => switch (f) {
-        WebworkDocumentFormat.folderBundle =>
-          'Folder bundle (.webwork/) — plaintext',
-        WebworkDocumentFormat.zipBundle =>
-          'ZIP bundle (.webwork.zip) — plaintext',
-        WebworkDocumentFormat.kdbx =>
-          'Encrypted KDBX (.webwork.kdbx) — holds passwords',
-      };
+    WebworkDocumentFormat.folderBundle =>
+      'Folder bundle (.webwork/) — plaintext',
+    WebworkDocumentFormat.zipBundle => 'ZIP bundle (.webwork.zip) — plaintext',
+    WebworkDocumentFormat.kdbx =>
+      'Encrypted KDBX (.webwork.kdbx) — holds passwords',
+  };
 }

@@ -11,10 +11,7 @@
 /// connector that has not been written yet.
 library;
 
-import '../model/change_event.dart';
-import '../model/document.dart';
-import '../model/password_exclusion.dart';
-import '../model/section.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// One section an ingest creates.
 final class WebworkIngestItem {
@@ -80,7 +77,7 @@ List<WebworkSection> webworkIngestGroup(
         item.type.name,
         'type',
         'an ingested section carries a source anchor, which this type may '
-        'not hold',
+            'not hold',
       );
     }
   }

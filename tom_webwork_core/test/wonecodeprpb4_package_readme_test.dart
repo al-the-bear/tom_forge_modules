@@ -37,7 +37,6 @@ import 'dart:isolate';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
-
 import 'support/webwork_roots.dart';
 
 /// The workspace's one BSD-3 text, as `tom_core_storage` carries it — read

@@ -30,10 +30,10 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 
-
 const idRoot = 'c6000000-1111-4a5b-8c6d-000000000000';
 
-String idAt(int i) => 'c6000000-2222-4a5b-8c6d-${i.toString().padLeft(12, '0')}';
+String idAt(int i) =>
+    'c6000000-2222-4a5b-8c6d-${i.toString().padLeft(12, '0')}';
 
 final t0 = DateTime.utc(2026, 9, 21, 12);
 
@@ -44,23 +44,27 @@ Credentials get testKey =>
 WebworkDocument docWith(Iterable<int> indexes, {String body = 'base'}) {
   final ids = indexes.map(idAt).toList();
   final doc = WebworkDocument(rootId: idRoot);
-  doc.attachSection(WebworkSection(
-    id: idRoot,
-    headline: 'Handbook',
-    type: WebworkSectionType.container,
-    created: t0,
-    children: [
-      for (final id in ids) WebworkChild(ref: WebworkRef(sectionId: id)),
-    ],
-  ));
-  for (final id in ids) {
-    doc.attachSection(WebworkSection(
-      id: id,
-      headline: 'Section $id',
-      type: WebworkSectionType.text,
+  doc.attachSection(
+    WebworkSection(
+      id: idRoot,
+      headline: 'Handbook',
+      type: WebworkSectionType.container,
       created: t0,
-      content: {'text': '$body $id'},
-    ));
+      children: [
+        for (final id in ids) WebworkChild(ref: WebworkRef(sectionId: id)),
+      ],
+    ),
+  );
+  for (final id in ids) {
+    doc.attachSection(
+      WebworkSection(
+        id: id,
+        headline: 'Section $id',
+        type: WebworkSectionType.text,
+        created: t0,
+        content: {'text': '$body $id'},
+      ),
+    );
   }
   return doc;
 }
@@ -72,11 +76,15 @@ WebworkDocument docWith(Iterable<int> indexes, {String body = 'base'}) {
 /// history snapshot and a history assertion would be measuring a container no
 /// user can ever have. Saving seals the seed.
 Future<KdbxFile> sealed(WebworkKdbxStore store, WebworkDocument doc) async =>
-    await store.load(await store.saveBytes(store.create(doc, testKey)), testKey);
+    await store.load(
+      await store.saveBytes(store.create(doc, testKey)),
+      testKey,
+    );
 
 /// Every entry anywhere in [file] carrying [sectionId].
 List<KdbxEntry> entriesFor(KdbxFile file, String sectionId) => file
-    .body.rootGroup
+    .body
+    .rootGroup
     .getAllEntries()
     .where((e) => tomCanonicalFromKdbxUuid(e.uuid) == sectionId)
     .toList();
@@ -84,13 +92,13 @@ List<KdbxEntry> entriesFor(KdbxFile file, String sectionId) => file
 String? bodyOf(KdbxEntry entry) {
   final fragment = entry.getString(WebworkKdbxStore.keyContent)?.getText();
   if (fragment == null) return null;
-  return const WebworkSectionCodec().decode(fragment).content['text'] as String?;
+  return const WebworkSectionCodec().decode(fragment).content['text']
+      as String?;
 }
 
 void main() {
   group('A — restore is a lookup in an index built once', () {
-    test(
-        'WONEPRPC60-01: several sections restored in one write are all '
+    test('WONEPRPC60-01: several sections restored in one write are all '
         'restored, not minted [0921]', () async {
       final store = WebworkKdbxStore();
       final file = await sealed(store, docWith([0, 1, 2, 3, 4]));
@@ -108,7 +116,8 @@ void main() {
         expect(
           entriesFor(file, idAt(i)),
           hasLength(1),
-          reason: 'a KDBX file with two entries sharing one UUID is malformed '
+          reason:
+              'a KDBX file with two entries sharing one UUID is malformed '
               'for every reader of the format',
         );
         expect(entriesFor(file, idAt(i)).single.parent, file.body.rootGroup);
@@ -120,46 +129,52 @@ void main() {
     });
 
     test(
-        'WONEPRPC60-02: a restored section keeps the history it had before the '
-        'deletion [0921]', () async {
-      final store = WebworkKdbxStore();
-      final file = await sealed(store, docWith([0, 1]));
-      store.writeInto(docWith(const <int>[]), file);
-      store.writeInto(docWith([0, 1], body: 'restored'), file);
+      'WONEPRPC60-02: a restored section keeps the history it had before the '
+      'deletion [0921]',
+      () async {
+        final store = WebworkKdbxStore();
+        final file = await sealed(store, docWith([0, 1]));
+        store.writeInto(docWith(const <int>[]), file);
+        store.writeInto(docWith([0, 1], body: 'restored'), file);
 
-      final entry = entriesFor(file, idAt(0)).single;
-      expect(
-        entry.history.map(bodyOf),
-        contains('base ${idAt(0)}'),
-        reason: 'minting a fresh entry would sever the section at the deletion',
-      );
-    });
-
-    test(
-        'WONEPRPC60-03: an entry moved out of the root group by some other '
-        'client is restored too, not only one in the recycle bin [0921]',
-        () async {
-      final store = WebworkKdbxStore();
-      final file = await sealed(store, docWith([0]));
-
-      // A foreign client filed our entry under a folder of its own. A Webwork
-      // section is an entry *of the root group*, so this is not a section any
-      // more however it got there — and it is recyclable by the same rule.
-      final group = file.body.rootGroup;
-      final folder = TomKdbxForeignClient(file)
-          .fileUnder(entriesFor(file, idAt(0)).single, 'Filed');
-      expect(group.entries.map((e) => tomCanonicalFromKdbxUuid(e.uuid)),
-          isNot(contains(idAt(0))));
-
-      store.writeInto(docWith([0], body: 'restored'), file);
-
-      expect(entriesFor(file, idAt(0)), hasLength(1));
-      expect(entriesFor(file, idAt(0)).single.parent, group);
-      expect(folder.entries, isEmpty);
-    });
+        final entry = entriesFor(file, idAt(0)).single;
+        expect(
+          entry.history.map(bodyOf),
+          contains('base ${idAt(0)}'),
+          reason:
+              'minting a fresh entry would sever the section at the deletion',
+        );
+      },
+    );
 
     test(
-        'WONEPRPC60-04: restored, minted and live sections settle in one pass '
+      'WONEPRPC60-03: an entry moved out of the root group by some other '
+      'client is restored too, not only one in the recycle bin [0921]',
+      () async {
+        final store = WebworkKdbxStore();
+        final file = await sealed(store, docWith([0]));
+
+        // A foreign client filed our entry under a folder of its own. A Webwork
+        // section is an entry *of the root group*, so this is not a section any
+        // more however it got there — and it is recyclable by the same rule.
+        final group = file.body.rootGroup;
+        final folder = TomKdbxForeignClient(
+          file,
+        ).fileUnder(entriesFor(file, idAt(0)).single, 'Filed');
+        expect(
+          group.entries.map((e) => tomCanonicalFromKdbxUuid(e.uuid)),
+          isNot(contains(idAt(0))),
+        );
+
+        store.writeInto(docWith([0], body: 'restored'), file);
+
+        expect(entriesFor(file, idAt(0)), hasLength(1));
+        expect(entriesFor(file, idAt(0)).single.parent, group);
+        expect(folder.entries, isEmpty);
+      },
+    );
+
+    test('WONEPRPC60-04: restored, minted and live sections settle in one pass '
         '[0921]', () async {
       final store = WebworkKdbxStore();
       final file = await sealed(store, docWith([0, 1, 2]));
@@ -178,8 +193,7 @@ void main() {
         reason: 'a section the document does not have must stay deleted',
       );
       final read = store.read(file);
-      expect(read.sections.keys.toSet(),
-          {idRoot, idAt(0), idAt(1), idAt(7)});
+      expect(read.sections.keys.toSet(), {idRoot, idAt(0), idAt(1), idAt(7)});
     });
   });
 
@@ -188,14 +202,18 @@ void main() {
     /// recycle bin purges it: removed, and tombstoned in `DeletedObjects`.
     KdbxEntry purge(KdbxFile file, String sectionId) {
       final entry = entriesFor(file, sectionId).single;
-      expect(entry.parent, file.recycleBin, reason: 'purging a live entry '
-          'would be a different scenario');
+      expect(
+        entry.parent,
+        file.recycleBin,
+        reason:
+            'purging a live entry '
+            'would be a different scenario',
+      );
       TomKdbxForeignClient(file).purge(entry);
       return entry;
     }
 
-    test(
-        'WONEPRPC60-05: a section whose recycled entry was purged restores as '
+    test('WONEPRPC60-05: a section whose recycled entry was purged restores as '
         'a NEW entry with the right UUID [0921]', () async {
       final store = WebworkKdbxStore();
       var file = await sealed(store, docWith([0, 1]));
@@ -217,8 +235,7 @@ void main() {
       );
     });
 
-    test(
-        'WONEPRPC60-06: its history legitimately starts fresh — the versions '
+    test('WONEPRPC60-06: its history legitimately starts fresh — the versions '
         'the other client destroyed are not conjured back [0921]', () async {
       final store = WebworkKdbxStore();
       var file = await sealed(store, docWith([0]));
@@ -232,13 +249,13 @@ void main() {
       expect(
         entry.history.map(bodyOf),
         isNot(contains('base ${idAt(0)}')),
-        reason: 'the pre-deletion versions are gone from the file; a writer '
+        reason:
+            'the pre-deletion versions are gone from the file; a writer '
             'that appeared to restore them would be inventing them',
       );
     });
 
-    test(
-        'WONEPRPC60-07: a section that returns after the bin was emptied is '
+    test('WONEPRPC60-07: a section that returns after the bin was emptied is '
         'no longer recorded as deleted, and the file says so after a reload '
         '[0930]', () async {
       final store = WebworkKdbxStore();
@@ -267,8 +284,7 @@ void main() {
       );
     });
 
-    test(
-        'WONEPRPC60-07b: a collaboration bucket that returns is not left '
+    test('WONEPRPC60-07b: a collaboration bucket that returns is not left '
         'recorded as deleted either [0930]', () async {
       final keys = TomKdbxKeyProvider(defaultKey: testKey);
       final format = KdbxFormat();
@@ -278,20 +294,24 @@ void main() {
         locator: 'mem:/notes/collaboration.webwork.kdbx',
       );
       WebworkCollaboration holding(String body) => WebworkCollaboration(
-            sections: {
-              idAt(0): WebworkSectionAnnotations(comments: [
-                WebworkComment(
-                  id: 'c',
-                  created: DateTime.utc(2026),
-                  author: 'alexis',
-                  body: body,
-                ),
-              ]),
-            },
-          );
+        sections: {
+          idAt(0): WebworkSectionAnnotations(
+            comments: [
+              WebworkComment(
+                id: 'c',
+                created: DateTime.utc(2026),
+                author: 'alexis',
+                body: body,
+              ),
+            ],
+          ),
+        },
+      );
       WebworkKdbxAnnotationStore.writeCollaboration(file, holding('first'));
       WebworkKdbxAnnotationStore.writeCollaboration(
-          file, WebworkCollaboration());
+        file,
+        WebworkCollaboration(),
+      );
       purge(file, idAt(0));
       expect(TomKdbxRecordStore(file).isRecordedDeleted(idAt(0)), isTrue);
 
@@ -300,8 +320,7 @@ void main() {
       expect(TomKdbxRecordStore(file).isRecordedDeleted(idAt(0)), isFalse);
     });
 
-    test(
-        'WONEPRPC60-08: a UUID genuinely new to the container mints one entry '
+    test('WONEPRPC60-08: a UUID genuinely new to the container mints one entry '
         'and throws nothing [0921]', () async {
       final store = WebworkKdbxStore();
       final file = await sealed(store, docWith([0]));

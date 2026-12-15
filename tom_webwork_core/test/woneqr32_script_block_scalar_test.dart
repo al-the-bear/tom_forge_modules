@@ -320,25 +320,6 @@ void main() {
       expect(section.content['source'], 'a();\n  b();\n');
     });
 
-    test('WONEQR32-9: D5 extraction normalizes the part and the host '
-        '[1002]', () {
-      final doc = docWith('void main() {   \n\ta();\t \n\tb();\n}\n\n\n');
-      final result = webworkExtractSelection(
-        host: doc.sections[idScript]!,
-        selection: const WebworkLineRange(2, 2),
-        target: WebworkSectionType.script,
-        newSectionId: idNew,
-        newId: () => 'x',
-      );
-      expect(result.section.content['source'], 'a();\nb();');
-      expect(
-        doc.sections[idScript]!.content['source'],
-        'void main() {\n'
-        '${webworkScriptEmbedMarkerLine(const WebworkRef.section(idNew), indent: '  ')}\n'
-        '}\n',
-      );
-    });
-
     test('WONEQR32-12: applying generated text normalizes [1002]', () {
       final doc = docWith('a();\n');
       webworkApplyGeneratedText(doc.sections[idScript]!, '\tb();  \r\n\r\n');

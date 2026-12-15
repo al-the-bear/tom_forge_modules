@@ -18,20 +18,9 @@ library;
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
-import '../model/rich_text_sets.dart';
-import '../model/appointment.dart';
-import '../model/password_exclusion.dart';
-import '../model/ref.dart';
-import '../model/rich_text.dart';
-import '../model/script.dart';
-import '../model/section.dart';
-import '../model/sheet.dart';
-import '../model/todo_list.dart';
-import '../serialize/serialized_block.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'extract.dart';
 import 'promote_todo.dart';
-import 'section_refs.dart';
-import '../formula/sheet_references.dart';
 
 // ---------------------------------------------------------------------------
 // Selections (D5 §1.2)
@@ -121,35 +110,35 @@ class WebworkLineRange extends WebworkSelection {
 Set<WebworkSectionType> webworkExtractionTargets(WebworkSectionType source) =>
     switch (source) {
       WebworkSectionType.text => const {
-          WebworkSectionType.text,
-          WebworkSectionType.todo,
-          WebworkSectionType.spreadsheet,
-          WebworkSectionType.calendar,
-          WebworkSectionType.container,
-          WebworkSectionType.script,
-        },
+        WebworkSectionType.text,
+        WebworkSectionType.todo,
+        WebworkSectionType.spreadsheet,
+        WebworkSectionType.calendar,
+        WebworkSectionType.container,
+        WebworkSectionType.script,
+      },
       WebworkSectionType.spreadsheet => const {
-          WebworkSectionType.text,
-          WebworkSectionType.todo,
-          WebworkSectionType.spreadsheet,
-        },
+        WebworkSectionType.text,
+        WebworkSectionType.todo,
+        WebworkSectionType.spreadsheet,
+      },
       // A board card is the todo item behind it (§1.2), so the board's row is
       // the todo row.
       WebworkSectionType.todo || WebworkSectionType.kanban => const {
-          WebworkSectionType.text,
-          WebworkSectionType.todo,
-          WebworkSectionType.calendar,
-        },
+        WebworkSectionType.text,
+        WebworkSectionType.todo,
+        WebworkSectionType.calendar,
+      },
       WebworkSectionType.calendar => const {
-          WebworkSectionType.text,
-          WebworkSectionType.todo,
-          WebworkSectionType.calendar,
-        },
+        WebworkSectionType.text,
+        WebworkSectionType.todo,
+        WebworkSectionType.calendar,
+      },
       WebworkSectionType.container => const {WebworkSectionType.container},
       WebworkSectionType.script => const {
-          WebworkSectionType.text,
-          WebworkSectionType.script,
-        },
+        WebworkSectionType.text,
+        WebworkSectionType.script,
+      },
       // Protected content is never moved by selection (§1.2).
       WebworkSectionType.password => const {},
       // D25 gives the dataset no extraction adapter.
@@ -254,9 +243,9 @@ WebworkExtraction webworkExtractSelection({
       target,
       host.type == WebworkSectionType.kanban
           ? 'a card is extracted from the section that holds its item, not '
-              'from the board.'
+                'from the board.'
           : 'the selection is a ${selection.sourceType.name} selection and '
-              'the section is ${host.type.name}.',
+                'the section is ${host.type.name}.',
     );
   }
   final job = _Job(host, target, newSectionId, newId, label);
@@ -282,8 +271,12 @@ class _Job {
   WebworkRef get ref => WebworkRef.section(newSectionId);
 
   Never refuse(String reason, {List<String> itemIds = const []}) =>
-      throw WebworkExtractionRefused(host.type, target, reason,
-          itemIds: itemIds);
+      throw WebworkExtractionRefused(
+        host.type,
+        target,
+        reason,
+        itemIds: itemIds,
+      );
 
   /// The structural half, in one group: the host's body changes, any further
   /// section arrives, and the new section is attached and referenced.
@@ -337,17 +330,19 @@ class _Job {
 // ---------------------------------------------------------------------------
 
 Map<String, Object?> _paragraph(String id, String text) => {
-      'id': id,
-      'type': WebworkBlockType.paragraph.wire,
-      'data': {
-        'delta': [
-          {'insert': text},
-        ],
-      },
-    };
+  'id': id,
+  'type': WebworkBlockType.paragraph.wire,
+  'data': {
+    'delta': [
+      {'insert': text},
+    ],
+  },
+};
 
-Map<String, Object?> _textBody(List<Map<String, Object?>> blocks) =>
-    {'format': webworkDocFormat, 'blocks': blocks};
+Map<String, Object?> _textBody(List<Map<String, Object?>> blocks) => {
+  'format': webworkDocFormat,
+  'blocks': blocks,
+};
 
 /// A D6 §2.2 `table` block over [rows], in the editor's stored dialect: the
 /// cells are children placed by position, each holding one paragraph.
@@ -391,8 +386,9 @@ Map<String, Object?> _sheetBody(List<List<String>> rows) {
     for (var column = 0; column < rows[row].length; column++) {
       final text = rows[row][column];
       if (text.isEmpty) continue;
-      sheet.cells[CellAddress(column, row + 1)] =
-          FormulaCell.value(num.tryParse(text) ?? text);
+      sheet.cells[CellAddress(column, row + 1)] = FormulaCell.value(
+        num.tryParse(text) ?? text,
+      );
     }
   }
   return const WebworkSheetCodec().contentFromSheet(sheet);
@@ -426,31 +422,31 @@ Map<String, Object?> _todoBody(List<TomItem> items) =>
 // ---------------------------------------------------------------------------
 
 List<Map<String, Object?>> _blocksOf(WebworkSection section) => [
-      for (final block in (section.content['blocks'] as List? ?? const []))
-        if (block is Map) _thaw(block),
-    ];
+  for (final block in (section.content['blocks'] as List? ?? const []))
+    if (block is Map) _thaw(block),
+];
 
 Map<String, Object?> _thaw(Map<Object?, Object?> map) => {
-      for (final entry in map.entries)
-        entry.key.toString(): switch (entry.value) {
-          final Map<Object?, Object?> m => _thaw(m),
-          final List<Object?> l => [
-              for (final item in l)
-                item is Map<Object?, Object?> ? _thaw(item) : item,
-            ],
-          final other => other,
-        },
-    };
+  for (final entry in map.entries)
+    entry.key.toString(): switch (entry.value) {
+      final Map<Object?, Object?> m => _thaw(m),
+      final List<Object?> l => [
+        for (final item in l)
+          item is Map<Object?, Object?> ? _thaw(item) : item,
+      ],
+      final other => other,
+    },
+};
 
 const _rich = WebworkRichTextCodec();
 
 /// The words of one stored block and everything nested in it, a line each.
 List<String> _linesOf(Map<String, Object?> block) => [
-      for (final line in _rich.textLines({
-        'blocks': [block],
-      }))
-        if (line.trim().isNotEmpty) line.trim(),
-    ];
+  for (final line in _rich.textLines({
+    'blocks': [block],
+  }))
+    if (line.trim().isNotEmpty) line.trim(),
+];
 
 bool _holdsEmbed(Object? node) {
   if (node is List) return node.any(_holdsEmbed);
@@ -463,11 +459,15 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
   if (selection.count < 1 ||
       selection.start < 0 ||
       selection.start + selection.count > blocks.length) {
-    job.refuse('the block range ${selection.start}+${selection.count} is '
-        'outside the section, which has ${blocks.length} blocks.');
+    job.refuse(
+      'the block range ${selection.start}+${selection.count} is '
+      'outside the section, which has ${blocks.length} blocks.',
+    );
   }
-  final selected =
-      blocks.sublist(selection.start, selection.start + selection.count);
+  final selected = blocks.sublist(
+    selection.start,
+    selection.start + selection.count,
+  );
   final spanning = [
     for (var i = 0; i < selected.length; i++)
       if (_holdsEmbed(selected[i])) '${selection.start + i}',
@@ -514,9 +514,11 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
               TomItem(
                 id: job.newId(),
                 headline: lines[i].first,
-                description:
-                    lines[i].length > 1 ? lines[i].skip(1).join('\n') : null,
-                status: selected[i]['type'] == WebworkBlockType.todoList.wire &&
+                description: lines[i].length > 1
+                    ? lines[i].skip(1).join('\n')
+                    : null,
+                status:
+                    selected[i]['type'] == WebworkBlockType.todoList.wire &&
                         (selected[i]['data'] as Map?)?['checked'] == true
                     ? TomTodoStatus.completed
                     : TomTodoStatus.notStarted,
@@ -566,8 +568,9 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
             CalendarAppointment(
               id: job.newId(),
               title: lines[i].first,
-              description:
-                  lines[i].length > 1 ? lines[i].skip(1).join('\n') : null,
+              description: lines[i].length > 1
+                  ? lines[i].skip(1).join('\n')
+                  : null,
               start: _dateIn(lines[i].join(' '))!,
               end: _dateIn(lines[i].join(' '))!,
               allDay: true,
@@ -596,9 +599,9 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
     case WebworkSectionType.script:
       return job.commit(
         headline: headline,
-        content: const WebworkScriptCodec().contentFromScript(WebworkScript(
-          source: lines.map((l) => l.join('\n')).join('\n'),
-        )),
+        content: const WebworkScriptCodec().contentFromScript(
+          WebworkScript(source: lines.map((l) => l.join('\n')).join('\n')),
+        ),
         hostContent: hostContent,
         opensEditor: true,
       );
@@ -627,11 +630,15 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
   // §1.2: a section cell is an embedded section, already a part. Moving it
   // would carry the reference into the new sheet and leave the host's slot
   // behind with nothing in its body placing it.
-  final embedded = [
-    for (final entry in inside.entries)
-      if (entry.value.kind == FormulaCellKind.embedded) entry.key,
-  ]..sort((a, b) =>
-      a.row != b.row ? a.row.compareTo(b.row) : a.column.compareTo(b.column));
+  final embedded =
+      [
+        for (final entry in inside.entries)
+          if (entry.value.kind == FormulaCellKind.embedded) entry.key,
+      ]..sort(
+        (a, b) => a.row != b.row
+            ? a.row.compareTo(b.row)
+            : a.column.compareTo(b.column),
+      );
   if (embedded.isNotEmpty) {
     final cells = [for (final address in embedded) address.encode()];
     job.refuse(
@@ -653,14 +660,17 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
   final rows = [
     for (var row = rect.topLeft.row; row <= rect.bottomRight.row; row++)
       [
-        for (var column = rect.topLeft.column;
-            column <= rect.bottomRight.column;
-            column++)
+        for (
+          var column = rect.topLeft.column;
+          column <= rect.bottomRight.column;
+          column++
+        )
           shown(CellAddress(column, row)),
       ],
   ];
-  final headline =
-      rows.expand((r) => r).firstWhere((c) => c.isNotEmpty, orElse: () => '');
+  final headline = rows
+      .expand((r) => r)
+      .firstWhere((c) => c.isNotEmpty, orElse: () => '');
 
   // A range that straddles the selection cannot be said to point at "the same
   // cells" from either side once half of them have moved.
@@ -688,12 +698,12 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
   }
 
   bool movedBy(FormulaNode reference) => switch (reference) {
-        CellReference(:final address, :final sheet) =>
-          sheet == null && rect.contains(address),
-        RangeReference(:final start, :final end, :final sheet) =>
-          sheet == null && rect.containsRect(start, end),
-        _ => false,
-      };
+    CellReference(:final address, :final sheet) =>
+      sheet == null && rect.contains(address),
+    RangeReference(:final start, :final end, :final sheet) =>
+      sheet == null && rect.containsRect(start, end),
+    _ => false,
+  };
 
   // What stays: every cell outside the range, its references to moved cells
   // now pointing into the new sheet, and the section cell holding the place.
@@ -705,17 +715,19 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
     final formula = entry.value.formula;
     remaining.cells[entry.key] = formula == null
         ? entry.value
-        : FormulaCell.formula(rewriteFormulaReferences(
-            formula,
-            (reference) => movedBy(reference)
-                ? moveFormulaReference(
-                    reference,
-                    from: rect,
-                    to: origin,
-                    sheet: job.ref.encode(),
-                  )
-                : reference,
-          ));
+        : FormulaCell.formula(
+            rewriteFormulaReferences(
+              formula,
+              (reference) => movedBy(reference)
+                  ? moveFormulaReference(
+                      reference,
+                      from: rect,
+                      to: origin,
+                      sheet: job.ref.encode(),
+                    )
+                  : reference,
+            ),
+          );
   }
   remaining.cells[rect.topLeft] = FormulaCell.embedded(job.ref);
   final hostContent = {
@@ -740,24 +752,27 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
         final formula = entry.value.formula;
         moved.cells[rect.rebase(entry.key, origin)] = formula == null
             ? entry.value
-            : FormulaCell.formula(rewriteFormulaReferences(
-                formula,
-                (reference) => switch (reference) {
-                  CellReference(:final sheet) ||
-                  RangeReference(:final sheet) when sheet != null =>
-                    reference,
-                  _ => movedBy(reference)
-                      ? moveFormulaReference(
-                          reference,
-                          from: rect,
-                          to: origin,
-                          sheet: null,
-                        )
-                      // D7 §8: a cell left behind is read through a
-                      // cross-section reference back at the host.
-                      : formulaReferenceInSheet(reference, hostRef),
-                },
-              ));
+            : FormulaCell.formula(
+                rewriteFormulaReferences(
+                  formula,
+                  (reference) => switch (reference) {
+                    CellReference(:final sheet) || RangeReference(:final sheet)
+                        when sheet != null =>
+                      reference,
+                    _ =>
+                      movedBy(reference)
+                          ? moveFormulaReference(
+                              reference,
+                              from: rect,
+                              to: origin,
+                              sheet: null,
+                            )
+                          // D7 §8: a cell left behind is read through a
+                          // cross-section reference back at the host.
+                          : formulaReferenceInSheet(reference, hostRef),
+                  },
+                ),
+              );
       }
       return job.commit(
         headline: headline,
@@ -927,11 +942,15 @@ WebworkExtraction _fromContainer(_Job job, WebworkChildRange selection) {
   if (selection.count < 1 ||
       selection.start < 0 ||
       selection.start + selection.count > children.length) {
-    job.refuse('the child range ${selection.start}+${selection.count} is '
-        'outside the section, which has ${children.length} children.');
+    job.refuse(
+      'the child range ${selection.start}+${selection.count} is '
+      'outside the section, which has ${children.length} children.',
+    );
   }
-  final moved =
-      children.sublist(selection.start, selection.start + selection.count);
+  final moved = children.sublist(
+    selection.start,
+    selection.start + selection.count,
+  );
   final first = job.host.document!.resolveRef(moved.first.ref);
   return job.commit(
     headline: first?.headline ?? '',
@@ -973,8 +992,8 @@ String _indentOf(String line) =>
         line.trim().isEmpty
             ? ''
             : (line.startsWith(indent)
-                ? line.substring(indent.length)
-                : line.trimLeft()),
+                  ? line.substring(indent.length)
+                  : line.trimLeft()),
     ],
     indent: indent,
   );
@@ -1000,10 +1019,14 @@ WebworkExtraction _fromScript(_Job job, WebworkLineRange selection) {
   final script = const WebworkScriptCodec().scriptFromSection(job.host);
   final lines = script.source.split('\n');
   final first = selection.firstLine - 1;
-  if (selection.count < 1 || first < 0 || first + selection.count > lines.length) {
-    job.refuse('lines ${selection.firstLine}–'
-        '${selection.firstLine + selection.count - 1} are outside the source, '
-        'which has ${lines.length} lines.');
+  if (selection.count < 1 ||
+      first < 0 ||
+      first + selection.count > lines.length) {
+    job.refuse(
+      'lines ${selection.firstLine}–'
+      '${selection.firstLine + selection.count - 1} are outside the source, '
+      'which has ${lines.length} lines.',
+    );
   }
   final selected = lines.sublist(first, first + selection.count);
   final markers = [
@@ -1026,11 +1049,13 @@ WebworkExtraction _fromScript(_Job job, WebworkLineRange selection) {
   // §2.4) like the extracted part, which the codec normalizes on its way in.
   final hostContent = {
     ...job.host.content,
-    'source': webworkNormalizeScriptSource([
-      ...lines.sublist(0, first),
-      webworkScriptEmbedMarkerLine(job.ref, indent: dedented.indent),
-      ...lines.sublist(first + selection.count),
-    ].join('\n')),
+    'source': webworkNormalizeScriptSource(
+      [
+        ...lines.sublist(0, first),
+        webworkScriptEmbedMarkerLine(job.ref, indent: dedented.indent),
+        ...lines.sublist(first + selection.count),
+      ].join('\n'),
+    ),
   };
 
   switch (job.target) {

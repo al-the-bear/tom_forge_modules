@@ -1,0 +1,51 @@
+name: tom_webwork_structure
+description: >-
+  W3 of the Webwork modules: the structural operations over documents of
+  sections — extracting a selection into an embedded section and inlining it
+  back, inserting and checking section references, integrating references on
+  save, instantiating templates, relocating references on Save as, ingesting
+  sections from outside, and sections in spreadsheet cells (row and column
+  shifts across readers and annotations, the cell clipboard). Plain Dart, over
+  the document model of tom_webwork_core (W1). License: BSD-3-Clause.
+publish_to: none
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_forge_modules
+
+environment:
+  sdk: ^3.10.8
+
+# Workspace packages are taken by relative path: the workspace is one tree,
+# always cloned whole, and its packages are developed together. A package
+# reaches pub.dev through the staged copy (`_bin/publishing/`), which writes
+# these paths as version constraints in the published pubspec.
+dependencies:
+  # W1: the document model every operation writes through.
+  tom_webwork_core:
+    path: ../tom_webwork_core
+  # The formula grammar a sheet's references are rewritten in.
+  tom_formula:
+    path: ../../modules/tom_formula
+  # Appointments and todos, which an extraction converts between.
+  tom_calendar_model:
+    path: ../../modules/tom_calendar_model
+  tom_todo_model: ^7.0.0
+  # The diagnostics port an annotation follow reports through.
+  tom_basics: ">=3.3.0"
+  meta: ^1.15.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
+  # W2, for the tests that print what an operation produced.
+  tom_webwork_export:
+    path: ../tom_webwork_export
+  # The stores, the sync contract and the password value the tests open
+  # documents in and build them from.
+  tom_core_storage:
+    path: ../../core/tom_core_storage
+  tom_kdbx_store:
+    path: ../../core_extension/tom_kdbx_store
+  tom_core_sync:
+    path: ../../core_extension/tom_core_sync
+  tom_crypto: ^1.6.1
+  path: ^1.9.0

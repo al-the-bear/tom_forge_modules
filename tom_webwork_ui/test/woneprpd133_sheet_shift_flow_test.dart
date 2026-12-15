@@ -16,6 +16,7 @@ import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const _idRoot = '00000000-0000-4000-8000-000000001330';
 const _idHost = '00000000-0000-4000-8000-000000001331';
@@ -115,60 +116,66 @@ Future<WebworkAppState> openTwo(
     ),
   );
 
-  final home = WebworkDocument.of(rootId: _idRoot, sections: [
-    WebworkSection(
-      id: _idRoot,
-      headline: 'Root',
-      type: WebworkSectionType.container,
-      children: const [
-        WebworkChild(ref: WebworkRef(sectionId: _idHost)),
-        WebworkChild(ref: WebworkRef(sectionId: _idScript)),
-      ],
-    ),
-    WebworkSection(
-      id: _idHost,
-      headline: 'Budget',
-      type: WebworkSectionType.spreadsheet,
-      content: {
-        'columns': [
-          {'key': 'A'},
-          {'key': 'B'},
+  final home = WebworkDocument.of(
+    rootId: _idRoot,
+    sections: [
+      WebworkSection(
+        id: _idRoot,
+        headline: 'Root',
+        type: WebworkSectionType.container,
+        children: const [
+          WebworkChild(ref: WebworkRef(sectionId: _idHost)),
+          WebworkChild(ref: WebworkRef(sectionId: _idScript)),
         ],
-        'cells': {
-          'A1': {'value': 2},
-          'A2': {'value': 3},
-          'B2': {'formula': '=A1+A2'},
+      ),
+      WebworkSection(
+        id: _idHost,
+        headline: 'Budget',
+        type: WebworkSectionType.spreadsheet,
+        content: {
+          'columns': [
+            {'key': 'A'},
+            {'key': 'B'},
+          ],
+          'cells': {
+            'A1': {'value': 2},
+            'A2': {'value': 3},
+            'B2': {'formula': '=A1+A2'},
+          },
         },
-      },
-    ),
-    WebworkSection(
-      id: _idScript,
-      headline: 'Tidy',
-      type: WebworkSectionType.script,
-      content: {'language': 'dart', 'source': 'int main() => 0;'},
-    ),
-  ]);
-  final other = WebworkDocument.of(rootId: _idRoot, sections: [
-    WebworkSection(
-      id: _idRoot,
-      headline: 'Other root',
-      type: WebworkSectionType.container,
-      children: const [WebworkChild(ref: WebworkRef(sectionId: _idReader))],
-    ),
-    WebworkSection(
-      id: _idReader,
-      headline: 'Reader',
-      type: WebworkSectionType.spreadsheet,
-      content: {
-        'columns': [
-          {'key': 'A'},
-        ],
-        'cells': {
-          'A1': {'formula': "='$_home#$_idHost'!B2*2"},
+      ),
+      WebworkSection(
+        id: _idScript,
+        headline: 'Tidy',
+        type: WebworkSectionType.script,
+        content: {'language': 'dart', 'source': 'int main() => 0;'},
+      ),
+    ],
+  );
+  final other = WebworkDocument.of(
+    rootId: _idRoot,
+    sections: [
+      WebworkSection(
+        id: _idRoot,
+        headline: 'Other root',
+        type: WebworkSectionType.container,
+        children: const [WebworkChild(ref: WebworkRef(sectionId: _idReader))],
+      ),
+      WebworkSection(
+        id: _idReader,
+        headline: 'Reader',
+        type: WebworkSectionType.spreadsheet,
+        content: {
+          'columns': [
+            {'key': 'A'},
+          ],
+          'cells': {
+            'A1': {'formula': "='$_home#$_idHost'!B2*2"},
+          },
         },
-      },
-    ),
-  ]);
+      ),
+    ],
+  );
   state.workspace
     ..openDocument(WebworkOpenDocument(locator: _home, document: home))
     ..openDocument(WebworkOpenDocument(locator: _other, document: other));

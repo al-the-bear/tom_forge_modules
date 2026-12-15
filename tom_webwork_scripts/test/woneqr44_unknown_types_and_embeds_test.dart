@@ -29,6 +29,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idRoot = '44000000-0000-4000-8000-000000000001';
 const idText = '44000000-0000-4000-8000-000000000002';

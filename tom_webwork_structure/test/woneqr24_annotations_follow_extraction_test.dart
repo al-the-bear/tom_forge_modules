@@ -19,6 +19,7 @@ import 'package:tom_formula/tom_formula.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idRoot = '24400000-0000-4000-8000-000000000001';
 const idHost = '24400000-0000-4000-8000-000000000002';
@@ -66,52 +67,54 @@ final class MemoryStore extends WebworkAnnotationStoreBase {
 }
 
 Map<String, Object?> paragraph(String id, String text) => {
-      'id': id,
-      'type': 'paragraph',
-      'data': {
-        'delta': [
-          {'insert': text},
-        ],
-      },
-    };
+  'id': id,
+  'type': 'paragraph',
+  'data': {
+    'delta': [
+      {'insert': text},
+    ],
+  },
+};
 
 WebworkDocument documentWith(WebworkSection host) =>
     WebworkDocument(rootId: idRoot)
-      ..attachSection(WebworkSection(
-        id: idRoot,
-        headline: 'Root',
-        type: WebworkSectionType.container,
-        children: [WebworkChild(ref: WebworkRef.section(host.id))],
-      ))
+      ..attachSection(
+        WebworkSection(
+          id: idRoot,
+          headline: 'Root',
+          type: WebworkSectionType.container,
+          children: [WebworkChild(ref: WebworkRef.section(host.id))],
+        ),
+      )
       ..attachSection(host);
 
 WebworkSection textHost() => WebworkSection(
-      id: idHost,
-      headline: 'Host',
-      type: WebworkSectionType.text,
-      content: {
-        'format': webworkDocFormat,
-        'blocks': [
-          paragraph('keep', 'Stays here'),
-          paragraph('go', 'Moves out'),
-          paragraph('go2', 'Moves out too'),
-        ],
-      },
-    );
+  id: idHost,
+  headline: 'Host',
+  type: WebworkSectionType.text,
+  content: {
+    'format': webworkDocFormat,
+    'blocks': [
+      paragraph('keep', 'Stays here'),
+      paragraph('go', 'Moves out'),
+      paragraph('go2', 'Moves out too'),
+    ],
+  },
+);
 
 WebworkSection sheetHost() => WebworkSection(
-      id: idHost,
-      headline: 'Sheet',
-      type: WebworkSectionType.spreadsheet,
-      content: {
-        'cells': {
-          'A1': {'value': 'Label'},
-          'B2': {'value': 1},
-          'C3': {'value': 2},
-          'D4': {'value': 3},
-        },
-      },
-    );
+  id: idHost,
+  headline: 'Sheet',
+  type: WebworkSectionType.spreadsheet,
+  content: {
+    'cells': {
+      'A1': {'value': 'Label'},
+      'B2': {'value': 1},
+      'C3': {'value': 2},
+      'D4': {'value': 3},
+    },
+  },
+);
 
 WebworkComment comment(String id, String? blockId, {String? replyTo}) =>
     WebworkComment(
@@ -174,12 +177,12 @@ Future<(WebworkExtraction, WebworkAnnotationFollow)> extractAndFollow(
 }
 
 List<String?> anchors(MemoryStore store, String sectionId) => [
-      for (final c in store.annotationsFor(sectionId).comments) c.blockId,
-    ];
+  for (final c in store.annotationsFor(sectionId).comments) c.blockId,
+];
 
 List<String> ids(MemoryStore store, String sectionId) => [
-      for (final c in store.annotationsFor(sectionId).comments) c.id,
-    ];
+  for (final c in store.annotationsFor(sectionId).comments) c.id,
+];
 
 void main() {
   late MemoryStore store;
@@ -198,16 +201,21 @@ void main() {
       await store.addComment(idHost, comment('on-section', null));
       await store.addTodo(idHost, anchoredTodo('t-go2', 'go2'));
 
-      final (_, followed) =
-          await extractAndFollow(d, store, const WebworkBlockRange(1, 2));
+      final (_, followed) = await extractAndFollow(
+        d,
+        store,
+        const WebworkBlockRange(1, 2),
+      );
 
       expect(followed.failed, isFalse);
       expect(followed.moved, 2);
       expect(ids(store, idNew), ['on-go']);
       expect(anchors(store, idNew), ['go']);
       expect(store.annotationsFor(idNew).todos.single.envelope.blockId, 'go2');
-      expect(ids(store, idHost), ['on-keep', 'on-section'],
-          reason: 'a kept block and the section itself stay (§1.1)');
+      expect(ids(store, idHost), [
+        'on-keep',
+        'on-section',
+      ], reason: 'a kept block and the section itself stay (§1.1)');
       expect(store.annotationsFor(idHost).todos, isEmpty);
     });
 
@@ -220,26 +228,34 @@ void main() {
 
       final moved = store.annotationsFor(idNew).comments.single;
       expect(moved.updated, later);
-      expect(moved.editedBy, 'grace',
-          reason: 'the move is an edit, so it names its editor (§8.1 rule 7)');
+      expect(
+        moved.editedBy,
+        'grace',
+        reason: 'the move is an edit, so it names its editor (§8.1 rule 7)',
+      );
       final todo = store.annotationsFor(idNew).todos.single;
       expect(todo.envelope.updated, later);
       expect(todo.envelope.editedBy, 'grace');
-      expect(todo.envelope.author, isNot('grace'),
-          reason: 'and the author stays who wrote it');
+      expect(
+        todo.envelope.author,
+        isNot('grace'),
+        reason: 'and the author stays who wrote it',
+      );
     });
 
-    test('WONEQR24-X3: a reply goes where its thread root goes [1004]',
-        () async {
-      final d = documentWith(textHost());
-      await store.addComment(idHost, comment('root', 'go'));
-      await store.addComment(idHost, comment('reply', null, replyTo: 'root'));
-      await extractAndFollow(d, store, const WebworkBlockRange(1, 1));
+    test(
+      'WONEQR24-X3: a reply goes where its thread root goes [1004]',
+      () async {
+        final d = documentWith(textHost());
+        await store.addComment(idHost, comment('root', 'go'));
+        await store.addComment(idHost, comment('reply', null, replyTo: 'root'));
+        await extractAndFollow(d, store, const WebworkBlockRange(1, 1));
 
-      expect(ids(store, idNew), ['root', 'reply']);
-      expect(anchors(store, idNew), ['go', 'go']);
-      expect(ids(store, idHost), isEmpty);
-    });
+        expect(ids(store, idNew), ['root', 'reply']);
+        expect(anchors(store, idNew), ['go', 'go']);
+        expect(ids(store, idHost), isEmpty);
+      },
+    );
 
     test('WONEQR24-X4: undo returns block and comment in one step; redo moves '
         'both again [1004]', () async {
@@ -248,16 +264,22 @@ void main() {
       addTearDown(history.dispose);
       await store.addComment(idHost, comment('on-go', 'go'));
 
-      await extractAndFollow(d, store, const WebworkBlockRange(1, 1),
-          history: history);
+      await extractAndFollow(
+        d,
+        store,
+        const WebworkBlockRange(1, 1),
+        history: history,
+      );
       expect(history.undoCount, 1, reason: 'one entry for the gesture');
 
       await history.undo();
       expect(d.sections.containsKey(idNew), isFalse);
       expect(
-          (d.sections[idHost]!.content['blocks'] as List)
-              .map((b) => (b as Map)['id']),
-          ['keep', 'go', 'go2']);
+        (d.sections[idHost]!.content['blocks'] as List).map(
+          (b) => (b as Map)['id'],
+        ),
+        ['keep', 'go', 'go2'],
+      );
       expect(ids(store, idHost), ['on-go']);
       expect(anchors(store, idHost), ['go']);
       expect(store.annotationsFor(idNew).isEmpty, isTrue);
@@ -268,42 +290,58 @@ void main() {
       expect(ids(store, idHost), isEmpty);
     });
 
-    test('WONEQR24-X5: a sheet anchor moves by the range offset [1004]',
-        () async {
-      final d = documentWith(sheetHost());
-      await store.addComment(idHost, comment('on-c3', 'C3'));
-      await store.addComment(idHost, comment('on-b2', 'B2'));
-      await store.addComment(idHost, comment('on-d4', 'D4'));
-      await store.addComment(idHost, comment('on-a1', 'A1'));
+    test(
+      'WONEQR24-X5: a sheet anchor moves by the range offset [1004]',
+      () async {
+        final d = documentWith(sheetHost());
+        await store.addComment(idHost, comment('on-c3', 'C3'));
+        await store.addComment(idHost, comment('on-b2', 'B2'));
+        await store.addComment(idHost, comment('on-d4', 'D4'));
+        await store.addComment(idHost, comment('on-a1', 'A1'));
 
-      await extractAndFollow(
-        d,
-        store,
-        WebworkCellRange(CellRect.parse('B2:C3')),
-        target: WebworkSectionType.spreadsheet,
-      );
+        await extractAndFollow(
+          d,
+          store,
+          WebworkCellRange(CellRect.parse('B2:C3')),
+          target: WebworkSectionType.spreadsheet,
+        );
 
-      // B2 is the range's top-left and lands on A1.
-      expect({
-        for (final c in store.annotationsFor(idNew).comments) c.id: c.blockId,
-      }, {'on-c3': 'B2', 'on-b2': 'A1'});
-      expect(ids(store, idHost), ['on-d4', 'on-a1'],
-          reason: 'cells outside the range stay, the section cell included');
-      for (final c in store.annotationsFor(idNew).comments) {
-        expect(webworkSectionHasBlock(d.sections[idNew]!, c.blockId!), isTrue,
-            reason: '${c.id} names a cell the new sheet holds');
-      }
-    });
+        // B2 is the range's top-left and lands on A1.
+        expect(
+          {
+            for (final c in store.annotationsFor(idNew).comments)
+              c.id: c.blockId,
+          },
+          {'on-c3': 'B2', 'on-b2': 'A1'},
+        );
+        expect(ids(store, idHost), [
+          'on-d4',
+          'on-a1',
+        ], reason: 'cells outside the range stay, the section cell included');
+        for (final c in store.annotationsFor(idNew).comments) {
+          expect(
+            webworkSectionHasBlock(d.sections[idNew]!, c.blockId!),
+            isTrue,
+            reason: '${c.id} names a cell the new sheet holds',
+          );
+        }
+      },
+    );
 
     test('WONEQR24-X6: a unit that changes type anchors on the new section '
         'as a whole [1004]', () async {
       final d = documentWith(textHost());
       await store.addComment(idHost, comment('on-go', 'go'));
-      await extractAndFollow(d, store, const WebworkBlockRange(1, 1),
-          target: WebworkSectionType.todo);
+      await extractAndFollow(
+        d,
+        store,
+        const WebworkBlockRange(1, 1),
+        target: WebworkSectionType.todo,
+      );
       expect(ids(store, idNew), ['on-go']);
-      expect(anchors(store, idNew), [null],
-          reason: 'the block became an item under a new id');
+      expect(anchors(store, idNew), [
+        null,
+      ], reason: 'the block became an item under a new id');
 
       final sheet = documentWith(sheetHost());
       final other = MemoryStore();
@@ -322,8 +360,12 @@ void main() {
         'that holds the blocks [1004]', () async {
       final d = documentWith(textHost());
       await store.addComment(idHost, comment('on-go', 'go'));
-      await extractAndFollow(d, store, const WebworkBlockRange(1, 1),
-          target: WebworkSectionType.container);
+      await extractAndFollow(
+        d,
+        store,
+        const WebworkBlockRange(1, 1),
+        target: WebworkSectionType.container,
+      );
       final child = d.sections[idNew]!.children.single.ref.sectionId;
       expect(ids(store, child), ['on-go']);
       expect(anchors(store, child), ['go']);
@@ -336,17 +378,24 @@ void main() {
       await store.addComment(idHost, comment('second', 'go2'));
       store.refuseRemoveOf.add('second');
 
-      final (result, followed) =
-          await extractAndFollow(d, store, const WebworkBlockRange(1, 2));
+      final (result, followed) = await extractAndFollow(
+        d,
+        store,
+        const WebworkBlockRange(1, 2),
+      );
 
-      expect(d.sections[idNew], same(result.section),
-          reason: 'the extraction stands');
+      expect(
+        d.sections[idNew],
+        same(result.section),
+        reason: 'the extraction stands',
+      );
       expect(followed.failed, isTrue);
       expect(followed.error, isA<StateError>());
       expect(followed.failedSectionId, idHost);
       expect(followed.moved, 1);
-      expect(ids(store, idNew), ['first'],
-          reason: 'the copy of "second" was taken back out');
+      expect(ids(store, idNew), [
+        'first',
+      ], reason: 'the copy of "second" was taken back out');
       expect(ids(store, idHost), ['second']);
 
       final notice = webworkAnnotationFollowNotice(
@@ -357,16 +406,22 @@ void main() {
         error: followed.error!,
       );
       expect(notice.message, contains('1 annotation was moved'));
-      expect(notice.message, isNot(contains('about second')),
-          reason: 'D3 §7.1: no annotation content in a log');
+      expect(
+        notice.message,
+        isNot(contains('about second')),
+        reason: 'D3 §7.1: no annotation content in a log',
+      );
     });
 
     test('WONEQR24-X9: a refused first write moves nothing [1004]', () async {
       final d = documentWith(textHost());
       await store.addComment(idHost, comment('first', 'go'));
       store.refuseAddTo.add(idNew);
-      final (_, followed) =
-          await extractAndFollow(d, store, const WebworkBlockRange(1, 1));
+      final (_, followed) = await extractAndFollow(
+        d,
+        store,
+        const WebworkBlockRange(1, 1),
+      );
       expect(followed.failed, isTrue);
       expect(followed.failedSectionId, idNew);
       expect(followed.edits, isEmpty);
@@ -421,23 +476,32 @@ void main() {
 
       expect(followed.failed, isFalse);
       expect(d.sections.containsKey(idNew), isFalse);
-      expect({
-        for (final c in store.annotationsFor(idHost).comments) c.id: c.blockId,
-      }, {'on-go': 'go', 'on-part': null});
-      expect(store.annotationsFor(idHost).appointments.single.id, 'ap',
-          reason: 'the section it was on is gone');
+      expect(
+        {
+          for (final c in store.annotationsFor(idHost).comments)
+            c.id: c.blockId,
+        },
+        {'on-go': 'go', 'on-part': null},
+      );
+      expect(
+        store.annotationsFor(idHost).appointments.single.id,
+        'ap',
+        reason: 'the section it was on is gone',
+      );
       expect(store.annotationsFor(idNew).isEmpty, isTrue);
     });
 
-    test('WONEQR24-X11: a part that stays keeps its annotations [1004]',
-        () async {
-      final d = documentWith(textHost());
-      await store.addComment(idHost, comment('on-go', 'go'));
-      await extractAndFollow(d, store, const WebworkBlockRange(1, 1));
-      final followed = await inline(d, mode: WebworkInlineMode.copy);
-      expect(followed.edits, isEmpty);
-      expect(ids(store, idNew), ['on-go']);
-    });
+    test(
+      'WONEQR24-X11: a part that stays keeps its annotations [1004]',
+      () async {
+        final d = documentWith(textHost());
+        await store.addComment(idHost, comment('on-go', 'go'));
+        await extractAndFollow(d, store, const WebworkBlockRange(1, 1));
+        final followed = await inline(d, mode: WebworkInlineMode.copy);
+        expect(followed.edits, isEmpty);
+        expect(ids(store, idNew), ['on-go']);
+      },
+    );
 
     test('WONEQR24-X12: a sheet anchor comes back by the offset of the cell '
         'that held the place [1004]', () async {
