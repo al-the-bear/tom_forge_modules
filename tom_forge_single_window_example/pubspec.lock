@@ -563,6 +563,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  tom_forge_kit_preferences:
+    dependency: "direct main"
+    description:
+      path: "../tom_forge_kit_preferences"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_forge_shared_ui:
     dependency: "direct main"
     description:

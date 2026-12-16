@@ -1,0 +1,37 @@
+name: tom_forge_kit_preferences
+description: >-
+  Forge preferences kept with shared_preferences: ForgeSharedPreferencesStateStore,
+  the state store a Forge application passes to the kit (ForgeKitPreferences,
+  DefaultKitApi) to keep its preferences under the forge.* keys of the
+  platform's preferences. In a package of its own, so the kit and an
+  application that only uses kit components carry no preferences plugin.
+  License: BSD-3-Clause.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/al-the-bear/tom_forge_modules
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The store contract (ForgeStateStore) it implements.
+  tom_forge_kit:
+    path: ../tom_forge_kit
+  # The platform's key-value preferences, with its native plugin.
+  shared_preferences: ^2.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # The values the tests store through the kit's preferences.
+  tom_editors_shared:
+    path: ../tom_editors_shared
+  tom_forge_core:
+    path: ../tom_forge_core
+
+flutter:
+  uses-material-design: true

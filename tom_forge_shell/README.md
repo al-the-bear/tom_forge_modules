@@ -10,7 +10,9 @@ terminals), `ForgeModule` (the kit's module contract plus the status bar
 items, settings sections and external tools the shell reads, also offered as
 module extras), `ForgeTabEditorHost` (`ForgeEditorHost` with tabs) and the
 panel shell's preferences (`ForgePreferencesService`, through a
-`ForgeStateStore`, by default shared_preferences with the keys as before). It
+`ForgeStateStore`, by default shared_preferences with the keys as before:
+`tom_forge_kit_preferences`' `ForgeSharedPreferencesStateStore`, which the
+shell re-exports). It
 re-exports the kit for one release so its consumers keep compiling; a
 component or adapter takes the kit, not the shell.
 

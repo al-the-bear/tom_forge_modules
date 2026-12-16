@@ -20,6 +20,10 @@ dependencies:
   # implements, the action registry and the menu and action bar models.
   tom_forge_kit:
     path: ../tom_forge_kit
+  # The example keeps its preferences with shared_preferences
+  # (ForgeSharedPreferencesStateStore) unless a store is given.
+  tom_forge_kit_preferences:
+    path: ../tom_forge_kit_preferences
   # Forge's look over the kit's models: the theme, the action bar, the menu
   # buttons and the editor surface.
   tom_forge_shared_ui:

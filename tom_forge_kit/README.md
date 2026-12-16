@@ -147,12 +147,12 @@ that implements `ForgeKitApiProvider` (the panel shell's own module does).
 Keyed documents the host persists — the workspace state, the layouts an
 application keeps, the preferences — through one interface the host
 implements: `read`, `write` (atomic per key, `null` removes), `keys` and
-`flushed`. The kit brings three:
+`flushed`. The kit brings two, and `tom_forge_kit_preferences` a third:
 
 | Store | For | Keys and values |
 | --- | --- | --- |
-| `ForgeMemoryStateStore` | tests, hosts that persist elsewhere (`initial:`, `snapshot()`) | any key; documents copied as JSON |
-| `ForgeSharedPreferencesStateStore` | the preferences (default) | the `forge.*` shared_preferences keys, each value encoded as before (bool, int, double, String, `List<String>` natively; maps and other lists as JSON text) |
+| `ForgeMemoryStateStore` | the preferences (default, for the run), tests, hosts that persist elsewhere (`initial:`, `snapshot()`) | any key; documents copied as JSON |
+| `ForgeSharedPreferencesStateStore` (`tom_forge_kit_preferences`) | the preferences of an application that keeps them with shared_preferences (the panel shell's default) | the `forge.*` shared_preferences keys, each value encoded as before (bool, int, double, String, `List<String>` natively; maps and other lists as JSON text) |
 | `ForgeFileStateStore` | the workspace state (default) | the path under the workspace's `.forge/`; `.json` keys as two-space-indented JSON, other keys as text; atomic writes in order per file |
 
 `ForgeKitPreferences` (and the panel shell's `ForgePreferencesService`) and

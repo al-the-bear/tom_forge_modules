@@ -6,6 +6,7 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
     show StandardEditingActions;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_kit_preferences/tom_forge_kit_preferences.dart';
 import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 
 import 'single_window_host.dart';

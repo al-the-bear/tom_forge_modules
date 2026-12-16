@@ -15,6 +15,10 @@ library;
 // is package:tom_forge_kit. Re-exported for one release so the shell's
 // consumers keep compiling; new code imports the kit itself.
 export 'package:tom_forge_kit/tom_forge_kit.dart';
+// The store the shell keeps its preferences in by default
+// (ForgePreferencesService): shared_preferences, outside the kit so a
+// kit-only application carries no preferences plugin.
+export 'package:tom_forge_kit_preferences/tom_forge_kit_preferences.dart';
 
 // ── Components the shell is assembled from ──
 export 'src/text/forge_shell_scope.dart';

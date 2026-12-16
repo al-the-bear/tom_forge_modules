@@ -42,9 +42,15 @@ dependencies:
   # TomScope, which the shell hands its components.
   tom_core_kernel:
     path: ../../core/tom_core_kernel
-  shared_preferences: ^2.2.0
+  # The preferences' default store (ForgePreferencesService): the forge.*
+  # keys in shared_preferences, as they always were.
+  tom_forge_kit_preferences:
+    path: ../tom_forge_kit_preferences
 
 dev_dependencies:
+  # The tests seed and read the platform's preferences
+  # (SharedPreferences.setMockInitialValues).
+  shared_preferences: ^2.2.0
   flutter_test:
     sdk: flutter
   # Texts installed under scopes (installTexts, runInScopePath).

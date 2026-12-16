@@ -7,7 +7,6 @@ import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
-import 'support/throwing_preferences_store.dart';
 
 /// An editor of one document.
 class _Editor extends ForgeEditor {
@@ -134,15 +133,10 @@ DefaultKitApi _api(ForgeStateStore store, TomFileSystem fileSystem) {
 }
 
 void main() {
-  late ThrowingPreferencesStore platform;
-
-  setUp(() => platform = ThrowingPreferencesStore.install());
-  tearDown(ThrowingPreferencesStore.uninstall);
-
   test(
     'a host over a memory store and a memory file system keeps the '
     'preferences and the workspace state across two DefaultKitApi '
-    'instances, without shared_preferences and without .forge files',
+    'instances, without .forge files',
     () async {
       final store = ForgeMemoryStateStore();
       final editorUri = Uri.file('/docs/notes.md');
@@ -214,7 +208,6 @@ void main() {
       expect(editorState?['_uri'], editorUri.toString());
       expect(await secondFs.exists(secondFs.uriOf('.forge/')), isFalse);
 
-      expect(platform.calls, 0, reason: 'no shared_preferences call');
     },
   );
 
@@ -230,7 +223,6 @@ void main() {
     expect(store.writes, isEmpty);
     await api.restore();
     expect(api.getFileTypeDefaults(), {'.md': 'markdown'});
-    expect(platform.calls, 0);
   });
 
   test('one gesture writes each key once, the last value', () async {
@@ -252,6 +244,5 @@ void main() {
       ['forge.editor.textSettings', 'forge.files.typeDefaults'],
     );
     expect(api.getTextSettings('md').fontSize, 14.0);
-    expect(platform.calls, 0);
   });
 }

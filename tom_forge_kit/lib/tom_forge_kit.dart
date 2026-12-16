@@ -21,7 +21,9 @@
 /// - **The API a component sees:** [ForgeKitApi] over a [ForgeKitState];
 ///   where editors appear is the application's [ForgeEditorHost]; what is
 ///   persisted goes through a [ForgeStateStore] ([ForgeMemoryStateStore],
-///   [ForgeSharedPreferencesStateStore], [ForgeFileStateStore]), written
+///   [ForgeFileStateStore]; `tom_forge_kit_preferences`'
+///   `ForgeSharedPreferencesStateStore` for an application that keeps its
+///   preferences with `shared_preferences`), written
 ///   once per gesture and never before the start's restore
 ///   ([ForgeCoalescedStateWriter]).
 /// - **Configuration:** the descriptions of what the components can be
@@ -102,7 +104,6 @@ export 'src/kit/forge_kit_modules_host.dart';
 export 'src/kit/forge_kit_state.dart';
 export 'src/kit/forge_memory_state_store.dart';
 export 'src/kit/forge_open_with_menu.dart';
-export 'src/kit/forge_shared_preferences_state_store.dart';
 export 'src/kit/forge_state_store.dart';
 export 'src/kit/forge_view_state_ports.dart';
 

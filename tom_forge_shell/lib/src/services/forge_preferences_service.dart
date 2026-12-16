@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_kit_preferences/tom_forge_kit_preferences.dart';
 
 /// Service for managing persistent preferences.
 ///
@@ -15,7 +16,8 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 ///
 /// Every key — the kit's and the shell's — is read and written **only**
 /// through the [stateStore] given to the constructor; the default is a
-/// [ForgeSharedPreferencesStateStore], under the `forge.*` keys and with the
+/// [ForgeSharedPreferencesStateStore] (`tom_forge_kit_preferences`; the bare
+/// kit's own default is a memory store), under the `forge.*` keys and with the
 /// value encodings the service always used (strings, bools, ints and
 /// doubles as such, maps and lists as JSON text), so an existing user's
 /// preferences load unchanged. With a store given, no shared_preferences
@@ -28,8 +30,10 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 /// (theme mode, high contrast, recent workspaces, ...) and [save] write each
 /// key once per microtask, the last value.
 class ForgePreferencesService extends ForgeKitPreferences {
-  /// A service over [stateStore] (default: shared_preferences).
-  ForgePreferencesService({super.stateStore});
+  /// A service over [stateStore] (default: shared_preferences, a
+  /// [ForgeSharedPreferencesStateStore]).
+  ForgePreferencesService({ForgeStateStore? stateStore})
+    : super(stateStore: stateStore ?? ForgeSharedPreferencesStateStore());
 
   /// The service of [store]: [instance] when [store] is its store, else one
   /// service per store (made on first use and kept), so a shell given its

@@ -1546,6 +1546,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  tom_forge_kit_preferences:
+    dependency: transitive
+    description:
+      path: "../tom_forge_kit_preferences"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_forge_md_editor:
     dependency: "direct main"
     description:

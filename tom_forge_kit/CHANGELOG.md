@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **No preferences plugin**: `ForgeSharedPreferencesStateStore` moved to the
+  package `tom_forge_kit_preferences`, and the kit no longer depends on
+  `shared_preferences`. Without a store, `ForgeKitPreferences` (and so
+  `DefaultKitApi`) keeps the preferences in a `ForgeMemoryStateStore` for the
+  run; an application that keeps them across starts gives its store (the
+  panel shell gives the shared_preferences store, under the same `forge.*`
+  keys). An application that only uses kit components carries no
+  preferences plugin.
 - **On the kernel's base**: the kit takes `tom_core_kernel_base` (1.2.0)
   instead of `tom_core_kernel`; the authorization catalogue
   (`TomCatalogueAuthorization`, its adapter and exception) is in the base

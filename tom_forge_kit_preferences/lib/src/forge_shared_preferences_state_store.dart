@@ -2,12 +2,13 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'forge_state_store.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeStateStore;
 
-/// A [ForgeStateStore] over `shared_preferences`, the default store of the
-/// preferences: a key is the shared_preferences key, and a value is stored
-/// as the Forge preferences always stored it, so an existing user's
-/// preferences load unchanged.
+/// A [ForgeStateStore] over `shared_preferences`, the store an application
+/// passes to keep the preferences across starts (the panel shell's default):
+/// a key is the shared_preferences key, and a value is stored as the Forge
+/// preferences always stored it, so an existing user's preferences load
+/// unchanged.
 ///
 /// | document                     | stored with                    |
 /// | ---------------------------- | ------------------------------ |

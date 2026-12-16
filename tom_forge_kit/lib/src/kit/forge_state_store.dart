@@ -5,13 +5,16 @@
 /// A document is a JSON-compatible value (null, bool, num, String, a List or
 /// a Map with String keys of such values). The kit's implementations:
 ///
-/// - `ForgeMemoryStateStore`: in memory, for tests and for hosts that
-///   persist elsewhere;
-/// - `ForgeSharedPreferencesStateStore`: the default for the preferences,
-///   over `shared_preferences`, each value encoded as the Forge preferences
-///   always were;
+/// - `ForgeMemoryStateStore`: in memory — the preferences' default, kept
+///   for the run only — for tests and for hosts that persist elsewhere;
 /// - `ForgeFileStateStore`: the default for the workspace state, the files
 ///   under a workspace's `.forge/` folder.
+///
+/// Beside them, `tom_forge_kit_preferences`' `ForgeSharedPreferencesStateStore`
+/// keeps the preferences with `shared_preferences`, each value encoded as the
+/// Forge preferences always were: the store the panel shell uses. It is a
+/// package of its own so the kit, and an application that only uses kit
+/// components, carries no preferences plugin.
 ///
 /// **Written once per gesture, never before the start's restore.** The
 /// kit's users of a store — the preferences (`ForgeKitPreferences`) and the

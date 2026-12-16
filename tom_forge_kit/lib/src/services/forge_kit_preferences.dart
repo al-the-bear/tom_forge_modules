@@ -11,7 +11,7 @@ import '../actions/forge_shortcut_binding.dart';
 import '../files/forge_content_item.dart';
 import '../kit/forge_coalesced_state_writer.dart';
 import '../kit/forge_editor_picker.dart';
-import '../kit/forge_shared_preferences_state_store.dart';
+import '../kit/forge_memory_state_store.dart';
 import '../kit/forge_state_store.dart';
 
 /// The preferences every Forge application keeps, whatever its layout: the
@@ -20,10 +20,12 @@ import '../kit/forge_state_store.dart';
 /// deleted bindings, the search configuration and the external tools' paths.
 ///
 /// Read and written **only** through [stateStore] (default: a
-/// [ForgeSharedPreferencesStateStore], the `forge.*` shared_preferences keys
-/// as they always were); with a store given, no shared_preferences call is
-/// made. Each key holds what it always held: the maps and lists as JSON
-/// text, the external tool paths (`forge.tools.<toolId>.path`) as strings.
+/// [ForgeMemoryStateStore], kept for the run only). An application that keeps
+/// its preferences across starts gives its store: the panel shell gives
+/// `tom_forge_kit_preferences`' `ForgeSharedPreferencesStateStore`, the
+/// `forge.*` shared_preferences keys as they always were. Each key holds what
+/// it always held: the maps and lists as JSON text, the external tool paths
+/// (`forge.tools.<toolId>.path`) as strings.
 ///
 /// **Restore, then write once per gesture.** [load] reads every key (the
 /// start's restore). A setter changes the value in memory and stores its key
@@ -41,9 +43,9 @@ import '../kit/forge_state_store.dart';
 /// [writePreference] / [persistPreference].
 class ForgeKitPreferences extends ChangeNotifier
     implements ForgeEditorDefaults {
-  /// Preferences over [stateStore] (default: shared_preferences).
+  /// Preferences over [stateStore] (default: in memory, for the run).
   ForgeKitPreferences({ForgeStateStore? stateStore})
-    : stateStore = stateStore ?? ForgeSharedPreferencesStateStore() {
+    : stateStore = stateStore ?? ForgeMemoryStateStore() {
     _writer = ForgeCoalescedStateWriter(this.stateStore);
   }
 

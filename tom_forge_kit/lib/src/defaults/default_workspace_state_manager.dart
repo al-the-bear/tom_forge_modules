@@ -328,7 +328,8 @@ class DefaultWorkspaceStateManager implements ForgeWorkspaceStateManager {
   }
 
   /// The JSON document of [key]: a store that keeps maps and lists as
-  /// their JSON text (shared_preferences) answers the text, decoded here.
+  /// their JSON text (`ForgeSharedPreferencesStateStore`) answers the text,
+  /// decoded here.
   static Future<Object?> _readJson(
     ForgeCoalescedStateWriter store,
     String key,

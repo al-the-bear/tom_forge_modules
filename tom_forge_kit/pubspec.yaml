@@ -28,7 +28,6 @@ dependencies:
   # the package's frame widget is tom_forge_shared_ui's to re-export).
   tom_file_session_ui:
     path: ../../modules/tom_file_session_ui
-  shared_preferences: ^2.2.0
   # The scopes (TomScope) and text resources (TomTextResourceProvider)
   # ForgeTextScope reads a module's texts under, and the authorization catalogue
   # (TomCatalogueAuthorization) the actions and elements are graded by: the
@@ -42,7 +41,4 @@ dev_dependencies:
     path: ../../core/tom_resource_testing
   flutter_test:
     sdk: flutter
-  # A shared_preferences platform the tests install, to prove that no
-  # shared_preferences call is made with a store given.
-  shared_preferences_platform_interface: ^2.4.0
   flutter_lints: ^6.0.0

@@ -66,11 +66,13 @@ import 'forge_state_store.dart';
 ///
 /// - a host that gives a store gets everything in it (the preferences under
 ///   their `forge.*` keys, the workspace documents under their `.forge/`
-///   paths — `state/editors/<hash>.json`, ...), and no shared_preferences
-///   call and no `.forge/` file is made;
-/// - without one, the preferences are kept with shared_preferences
-///   (`ForgeSharedPreferencesStateStore`, which [stateStore] answers) and
-///   the workspace state in the `.forge/` folder of [fileSystem].
+///   paths — `state/editors/<hash>.json`, ...), and no `.forge/` file is
+///   made;
+/// - without one, the preferences are kept in memory for the run
+///   (`ForgeMemoryStateStore`, which [stateStore] answers; a host that keeps
+///   them across starts gives `tom_forge_kit_preferences`'
+///   `ForgeSharedPreferencesStateStore`, or a store of its own) and the
+///   workspace state in the `.forge/` folder of [fileSystem].
 ///
 /// The host calls [restore] once at the start (before it, nothing is
 /// written: a setting changed earlier is kept in memory only and dropped by
