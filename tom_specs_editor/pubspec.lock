@@ -1702,6 +1702,13 @@ packages:
       relative: true
     source: path
     version: "0.0.1"
+  tom_spec_engine_scripting:
+    dependency: "direct main"
+    description:
+      path: "../../ai_build/tom_spec_engine_scripting"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_specs_document_editor:
     dependency: "direct main"
     description:

@@ -3,8 +3,8 @@ description: >-
   The TomSpecs document editor: the model-driven editor of a *.tomspecs.yaml
   specification (document controller with undo and change log, compact tree and
   field editors, root navigator, YAML codec, Markdown import and export, search
-  through tom_spec_engine), free of Forge's panel shell, for desktop, web, iOS
-  and Android. Hosted by tom_specs_editor and Webwork. License: BSD-3-Clause.
+  through tom_spec_engine_scripting), free of Forge's panel shell, for desktop,
+  web, iOS and Android. Hosted by tom_specs_editor and Webwork. License: BSD-3-Clause.
 version: 0.4.0
 publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
@@ -21,10 +21,11 @@ dependencies:
   # the model ("reflection") classes, the validator, the query engine.
   tom_som_dart_runtime:
     path: ../../ai_build/tom_som_dart_runtime
-  # Search and the engine bridge, through the memory-free `scripting.dart`
-  # door only (the RAG memory plane is never imported).
-  tom_spec_engine:
-    path: ../../ai_build/tom_spec_engine
+  # Search and the engine bridge: the scripting plane alone. Not
+  # tom_spec_engine, whose memory plane would resolve tom_brain_memory and
+  # tom_core_agentic into every host of this package.
+  tom_spec_engine_scripting:
+    path: ../../ai_build/tom_spec_engine_scripting
   # Rich Markdown (tables, math, mermaid, images) in labels and values
   # (`tom_specs_editor_specification.md` §4.5: the MD Browser component, not
   # tom_md_editor, which brings Forge's shell).

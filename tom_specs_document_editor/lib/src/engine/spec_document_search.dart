@@ -3,14 +3,14 @@
 
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show SpecQuery, SpecQueryEngine;
-import 'package:tom_spec_engine/scripting.dart'
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
     show DocSearchMatch, DocSearchPage, DocTools;
 
 import '../document/spec_document_controller.dart';
 import '../specs_document_editor_trail.dart';
 import 'engine_spec_controller.dart';
 
-/// Search in the document being edited through `tom_spec_engine`
+/// Search in the document being edited through `tom_spec_engine_scripting`
 /// (`llm_and_d4rt_tools.md` §6): a query over values, headlines, kinds,
 /// classes, section ids, paths and the value state, answered page by page
 /// from a cursor — the same engine a script's `search` facade and an

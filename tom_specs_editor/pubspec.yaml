@@ -105,14 +105,16 @@ dependencies:
   tom_som_dart_runtime:
     path: ../../ai_build/tom_som_dart_runtime
 
-  # TomSpecs scripting/engine plane (`llm_and_d4rt_tools.md` §3, plan step 18).
-  # Linked **in-process** so the agent can run sandboxed D4rt scripts that edit
-  # the live document. The editor imports only the Flutter-safe scripting facade
-  # (`package:tom_spec_engine/scripting.dart` — the `spec` scope + scope
-  # registry
-  # + script tools), never the RAG memory plane (`tom_brain_memory`,
-  #   server-only, `llm_and_d4rt_tools.md` §2), so the memory surface stays out
-  #   of the Flutter compile.
+  # The TomSpecs scripting plane (`llm_and_d4rt_tools.md` §3–§8), linked
+  # in-process so the agent runs sandboxed D4rt scripts that edit the live
+  # document: the scopes, the scope registry, search and the doc / file /
+  # script tools.
+  tom_spec_engine_scripting:
+    path: ../../ai_build/tom_spec_engine_scripting
+  # The memory plane and the agent substrate over it (`llm_and_d4rt_tools.md`
+  # §9–§11): the agent's RAG memory (`memory.dart`), its per-application
+  # context (`agent.dart`) and its run surface (`agent_runtime.dart`). It
+  # depends on the scripting plane above and re-exports it.
   tom_spec_engine:
     path: ../../ai_build/tom_spec_engine
 

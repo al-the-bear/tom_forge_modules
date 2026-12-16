@@ -1,6 +1,6 @@
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show SpecQueryEngine;
-import 'package:tom_spec_engine/scripting.dart'
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
     show
         FileScriptStore,
         ScopeRegistry,

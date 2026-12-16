@@ -9,7 +9,8 @@ import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
 import 'package:tom_md_browser_editor/tom_md_browser_editor.dart'
     show MdSearchHighlight;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
-import 'package:tom_spec_engine/scripting.dart' show DocSearchMatch;
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
+    show DocSearchMatch;
 
 import '../document/spec_search_hit.dart';
 import '../specs_document_editor_trail.dart';

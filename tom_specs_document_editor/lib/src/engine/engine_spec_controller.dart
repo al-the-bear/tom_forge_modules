@@ -1,4 +1,5 @@
-import 'package:tom_spec_engine/scripting.dart' show SpecController;
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
+    show SpecController;
 
 import '../document/spec_document_controller.dart';
 

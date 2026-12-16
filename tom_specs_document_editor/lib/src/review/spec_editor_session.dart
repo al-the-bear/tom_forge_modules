@@ -178,7 +178,7 @@ class SpecEditorSession extends ChangeNotifier {
     clock: clock,
   );
 
-  /// Search through `tom_spec_engine`.
+  /// Search through `tom_spec_engine_scripting`.
   late final SpecDocumentSearch search = SpecDocumentSearch(controller);
 
   /// The open review items, read again when the document changed.

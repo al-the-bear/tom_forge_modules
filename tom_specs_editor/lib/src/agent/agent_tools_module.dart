@@ -5,7 +5,8 @@ import 'package:tom_forge_shell/tom_forge_shell.dart'
     show ForgeModule, ForgeShellApi;
 import 'package:tom_spec_engine/agent.dart' show AgentToolGroup;
 import 'package:tom_spec_engine/agent_runtime.dart' show ConversationalDriver;
-import 'package:tom_spec_engine/scripting.dart' show SpecFileFacade;
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
+    show SpecFileFacade;
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
@@ -38,7 +39,7 @@ import '../document/document_editor_texts.dart';
 /// engine's D4rt scripting surface bound to the *same* [controller], so an
 /// agent script and a tool both mutate one document and land in the one change
 /// log / undo stack (`llm_and_d4rt_tools.md` §5). The engine is linked
-/// in-process via its Flutter-safe `package:tom_spec_engine/scripting.dart`
+/// in-process via its Flutter-safe `package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart`
 /// facade — no IPC.
 class AgentToolsModule extends ForgeModule {
   AgentToolsModule({

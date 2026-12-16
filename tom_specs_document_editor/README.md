@@ -6,7 +6,7 @@ renders a document from the TomSpecs model and edits it: the document
 controller with its undo stack and change log, the compact tree with chips for
 empty subtrees and the field editors of every field kind, the root navigator,
 the YAML codec, Markdown import and export, and search through
-`tom_spec_engine`.
+`tom_spec_engine_scripting`.
 
 It has no Forge shell in it and builds for desktop, web, iOS and Android. Two
 hosts use it: `tom_specs_editor` (its DocSpecs, CodeSpecs and Implementation
@@ -43,7 +43,7 @@ await controller.undo();
 await file.writeAsString(controller.encodeDocSpecs());
 controller.save();
 
-// Search through tom_spec_engine.
+// Search through tom_spec_engine_scripting.
 final page = await SpecDocumentSearch(controller).search(
   const SpecQuery(text: 'order'),
 );
@@ -147,12 +147,13 @@ through the reading view, and both leave the YAML the corpus records.
 
 ## Dependencies
 
-`tom_som_dart_runtime`, `tom_spec_engine` (its memory-free `scripting.dart`
-door only), `tom_md_browser_editor`, `tom_dart_editor` and `tom_dart_analysis`,
+`tom_som_dart_runtime`, `tom_spec_engine_scripting` (the scripting plane
+without the memory plane), `tom_md_browser_editor`, `tom_dart_editor` and `tom_dart_analysis`,
 `tom_editors_shared`, `tom_forge_core` (its platform-neutral
 `tom_forge_undo.dart` door only), `tom_file_system` and Flutter. Not
 `tom_forge_ui`, `tom_forge_shell`, `tom_forge_kit`, `tom_forge_agentic`, the
-terminal, Forge's editor adapters or a webview.
+terminal, Forge's editor adapters or a webview, and nothing that resolves
+`tom_core_agentic`, a `tom_brain_*` package or `tom_agentic_ui`.
 
 ## Debug mode
 

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:tom_spec_engine/memory.dart' show MemRecallMode, MemoryTools;
-import 'package:tom_spec_engine/scripting.dart'
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
     show DocTools, FileTools, ScriptTools, SpecFileFacade, specQueryFromArgs;
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 

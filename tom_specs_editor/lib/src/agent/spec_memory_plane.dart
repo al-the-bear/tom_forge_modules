@@ -4,7 +4,8 @@ import 'dart:typed_data';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show SpecNodeProjection, SpecQueryEngine;
 import 'package:tom_spec_engine/memory.dart';
-import 'package:tom_spec_engine/scripting.dart' show ScriptScope;
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
+    show ScriptScope;
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 

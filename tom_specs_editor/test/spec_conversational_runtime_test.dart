@@ -17,7 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_spec_engine/agent.dart' show AgentToolGroup;
 import 'package:tom_spec_engine/agent_runtime.dart'
     show ConversationalDecision, RecordingConversationalDriver;
-import 'package:tom_spec_engine/scripting.dart' show SpecFileFacade;
+import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
+    show SpecFileFacade;
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 
 import 'package:tom_specs_editor/src/agent/agent_tools_module.dart';

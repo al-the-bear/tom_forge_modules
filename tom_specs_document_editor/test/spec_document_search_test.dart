@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Peter Nicolai Alexis Kyaw
 // SPDX-License-Identifier: BSD-3-Clause
 
-/// Search in the document through tom_spec_engine (SpecDocumentSearch): the
+/// Search in the document through tom_spec_engine_scripting (SpecDocumentSearch): the
 /// engine's query over the bundled model's document, page by page.
 library;
 
