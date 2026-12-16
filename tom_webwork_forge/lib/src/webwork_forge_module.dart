@@ -102,6 +102,7 @@ class WebworkForgeHosting {
     this.auditLog,
     this.formulaBackend,
     this.deviceLocation,
+    this.fileDrop,
   });
 
   /// Hosting with keys of its own, a local-filesystem store, no sync loop, no
@@ -209,6 +210,11 @@ class WebworkForgeHosting {
   /// device" tab; null for a host that keeps none.
   final String? deviceLocation;
 
+  /// The drop target for files dragged in from the operating system (D2
+  /// §2.5), the host's: it needs a platform plugin, which this package does
+  /// not take. Null takes no drops.
+  final WebworkFileDropSource? fileDrop;
+
   /// The D3 §1.2 `collaboration` write, for a state that carries an
   /// annotation controller — pass it as `persistSettings`.
   Future<bool> persistCollaboration(TomCollaborationSettings value) async =>
@@ -297,6 +303,7 @@ WebworkAppState webworkForgeDefaultApp(WebworkForgeHosting hosting) {
           await settings()?.persistScripting(value) ?? false,
     ),
   );
+  app.fileDrop = hosting.fileDrop;
   app.preferences.persist = (value) async =>
       await settings()?.persistPreferences(value) ?? false;
   agentTools = () => app.ai.agentToolSettings.enabled;
@@ -482,6 +489,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     this.scriptEditor,
     this.auditLog,
     this.formulaBackend,
+    this.fileDrop,
   }) : _createApp = createApp ?? webworkForgeDefaultApp,
        _aiTransports = aiTransports,
        _scriptHostFor = scriptHost,
@@ -534,6 +542,10 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// The D34 §4.1 formula backend the host chose before the first frame;
   /// null offers no choice (S25).
   final WebworkFormulaBackendChoice? formulaBackend;
+
+  /// The drop target for files dragged in from the operating system (D2
+  /// §2.5): Webforge passes `tom_webwork_file_drop`'s; null takes no drops.
+  final WebworkFileDropSource? fileDrop;
 
   /// This activation's AI wiring, script host, Workspace browser, trail
   /// writer and device binding — what the standalone root builds in its
@@ -767,6 +779,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
         scriptEditor: scriptEditor,
         auditLog: auditLog,
         formulaBackend: formulaBackend,
+        fileDrop: fileDrop,
         deviceLocation: settingsLocation == null
             ? null
             : '$settingsLocation/${WebworkDeviceKeys.fileName}',
@@ -2230,9 +2243,7 @@ class WebworkForgeCollaboration {
 /// otherwise — the same builder the standalone root calls, so the two desktop
 /// hosts cannot drift into two refusal policies.
 typedef WebworkForgeAnnotationStores =
-    TomAnnotationStoreFactory Function(
-      WebworkForgeCollaboration collaboration,
-    );
+    TomAnnotationStoreFactory Function(WebworkForgeCollaboration collaboration);
 
 /// The production [WebworkForgeAnnotationStores]: `tom_webwork_desktop`'s
 /// factory over the module's transports.

@@ -201,8 +201,10 @@ the D36 Workspace browser. The host passes the process-level choices, as a
 standalone root makes them: `aiTransports` (the production pair is
 `webworkDesktopAiTransports`; none configures no AI, since probing a transport
 is a port scan), `scriptEditor` (the D33 analyzer-backed editor, whose summary
-bundles are the host's assets), `auditLog` and `formulaBackend`. The module
-forwards each and decides none.
+bundles are the host's assets), `auditLog`, `formulaBackend` and `fileDrop`
+(the drop target for files dragged in from the operating system, D2 §2.5,
+which needs a platform plugin this package does not take — Webforge passes
+`tom_webwork_file_drop`'s). The module forwards each and decides none.
 
 ## Webwork's editors and views in any Forge application
 

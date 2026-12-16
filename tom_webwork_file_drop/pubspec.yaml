@@ -14,10 +14,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # The drop target and the dropped files' readers. The pre-release, because
-  # the stable 0.9.x pins device_info_plus below 12 and so win32 5, while the
-  # rich-text editor's appflowy_editor fork needs win32 6.
-  super_drag_and_drop: ^0.10.0-dev.2
+  # The drop target and the dropped files' readers, from the Tom fork of
+  # the 0.10.0-dev.2 pre-release (tom_super_native_extensions): upstream's
+  # irondash_engine_context needs code_assets 1, which no graph holding
+  # Forge's PDFium viewer (code_assets 2) resolves; the fork takes
+  # tom_irondash, on code_assets 2. The stable 0.9.x pins device_info_plus
+  # below 12 and so win32 5, which the appflowy_editor fork cannot share.
+  super_drag_and_drop:
+    git:
+      url: https://github.com/al-the-bear/tom_super_native_extensions.git
+      ref: tom/0.10.0-dev.2-code-assets-2
+      path: super_drag_and_drop
   # The seam this fills (WebworkFileDropSource) and the file it hands on
   # (WebworkDroppedFile).
   tom_webwork_ui:
