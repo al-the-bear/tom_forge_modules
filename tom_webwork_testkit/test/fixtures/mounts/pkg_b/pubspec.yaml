@@ -1,0 +1,4 @@
+name: pkg_b
+dependencies:
+  flutter:
+    sdk: flutter

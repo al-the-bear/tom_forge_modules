@@ -6943,8 +6943,6 @@ const textsNotYetCovered = <String, String>{
   'tom_webwork_export': '05d_woneb3_alkm-core-texts',
   'tom_webwork_structure': '05d_woneb3_alkm-core-texts',
   'tom_webwork_scripts': '05d_woneb3_alkm-core-texts',
-  'tom_webwork_app': '05d_woneb2_alkm-roots-texts-and-authorization',
-  'tom_webwork_web': '05d_woneb2_alkm-roots-texts-and-authorization',
   'tom_webwork_webforge': '05d_woneb5_akßw-webforge-loads-shell-texts',
   'tom_webwork_forge': '05d_woneb7_alkm-webwork-forge-texts-authorization',
   'tom_webwork_ai': '11_woneb0_alkm-texts-authorization-sweep',

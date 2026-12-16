@@ -1,0 +1,7 @@
+tom-resources:
+  languages: [en]
+  mounts:
+    - scope: mounts_root
+      package: mounts_root
+    - scope: pkg_a
+      package: pkg_a

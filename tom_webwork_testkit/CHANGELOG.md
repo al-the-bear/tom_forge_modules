@@ -8,6 +8,9 @@
 - `text_coverage.dart`: the text and authorization coverage every Webwork
   package's tests run, with the carriers and the non-user calls defined once
   (webwork 05d_woneb1). Takes `tom_resource_testing` by path.
+- `resource_mounts.dart`: a composition root's `tom-resources:` mounts
+  against the packages of its graph with and without a resource file
+  (webwork 05d_woneb2). Takes `yaml`.
 
 ## 0.1.0
 

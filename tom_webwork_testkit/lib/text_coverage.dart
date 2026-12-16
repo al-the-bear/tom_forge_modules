@@ -10,6 +10,11 @@
 /// helper of its own, an allowed literal with its reason).
 library;
 
+// What a package hands in beside the shared carriers: an allowed literal
+// with its reason, a carrier of a helper of its own.
+export 'package:tom_resource_testing/tom_resource_testing.dart'
+    show AllowedLiteral, TextIdCarrier;
+
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// Where Webwork's code writes a text id, beside `tom_resource_testing`'s

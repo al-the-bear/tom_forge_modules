@@ -14,9 +14,12 @@
 ///
 /// * `script_editor_summaries.dart` — whether a composition root's committed
 ///   script-editor bundles are what the bundler builds now.
+/// * `resource_mounts.dart` — whether a composition root mounts every
+///   package of its graph that has a resource file.
 /// * `text_coverage.dart` — the text and authorization coverage every Webwork
 ///   package's tests run, with the carriers defined once.
 library;
 
+export 'resource_mounts.dart';
 export 'script_editor_summaries.dart';
 export 'text_coverage.dart';

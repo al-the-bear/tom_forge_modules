@@ -14,6 +14,8 @@ environment:
 
 dependencies:
   path: ^1.9.0
+  # The root's pubspec.lock and buildkit.yaml, read by resource_mounts.dart.
+  yaml: ^3.1.0
   # The Dart CLI the check spawns, and the workspace scratch folder it builds
   # in.
   tom_test_support:

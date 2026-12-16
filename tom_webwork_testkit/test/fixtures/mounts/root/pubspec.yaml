@@ -1,0 +1,4 @@
+name: mounts_root
+dependencies:
+  flutter:
+    sdk: flutter

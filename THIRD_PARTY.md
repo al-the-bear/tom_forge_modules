@@ -210,7 +210,7 @@ original authors published.
 | `url_launcher` | <https://pub.dev/packages/url_launcher>, the Flutter Authors | BSD-3-Clause | `tom_webwork_passwords` — the D10 §5 open-in-browser affordance on a password section's URL field |
 | `super_drag_and_drop` | see *Modified third-party work* | MIT | `tom_webwork_file_drop` — the drop target for files dragged in from the operating system (D2 §2.5) |
 | `uuid` | <https://pub.dev/packages/uuid>, Yulian Kuncheff | MIT | `tom_webwork_core`, `tom_webwork_forge`, `tom_webwork_scripts`, `tom_webwork_todos`, `tom_webwork_ui` |
-| `yaml` | <https://pub.dev/packages/yaml>, the Dart project authors and Kirill Simonov | MIT | `tom_webwork_core` |
+| `yaml` | <https://pub.dev/packages/yaml>, the Dart project authors and Kirill Simonov | MIT | `tom_webwork_core`, `tom_webwork_testkit` |
 | `tom_d4rt_dcli` | <https://github.com/al-the-bear/tom_d4rt>, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_scripts` |
 | `tom_d4rt_host` | Tom workspace, `tom_ai/d4rt/tom_d4rt_host`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_scripts` — the resident worker isolate a script runs in, one interpreter per bridge set, the parsed-program cache and the capture of what a run prints |
 | `tom_basics` | <https://pub.dev/packages/tom_basics>, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ai`, `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_documents`, `tom_webwork_forge`, `tom_webwork_passwords`, `tom_webwork_scripts`, `tom_webwork_structure`, `tom_webwork_ui`, `tom_webwork_workspace` — the structured diagnostics port and its file sink, and the small utilities (cancellation, hashing, YAML, globs, the protected clipboard, the output transcript a script run is shown with) |
