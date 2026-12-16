@@ -212,7 +212,43 @@
       "$ref": "todo/todo.schema.json#/$defs/todo/properties/role"
     },
     "guidelines": {
-      "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines"
+      "allOf": [
+        {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines"
+        },
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\+"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "not": {
+                    "pattern": "^\\+"
+                  }
+                },
+                "not": {
+                  "minItems": 2,
+                  "contains": {
+                    "const": "remove"
+                  }
+                }
+              }
+            ]
+          },
+          "description": "D1 §3.5.7: per aspect, every choice with a leading `+` (add) or none (replace); `remove` stands alone. The workspace todo schema states the shape; this states the modes, as the todo model checks them."
+        }
+      ]
     },
     "guidelines_text": {
       "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines_text"
@@ -1379,7 +1415,43 @@
           "$ref": "todo/todo.schema.json#/$defs/todo/properties/role"
         },
         "guidelines": {
-          "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines"
+          "allOf": [
+            {
+              "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines"
+            },
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\+"
+                    }
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "not": {
+                        "pattern": "^\\+"
+                      }
+                    },
+                    "not": {
+                      "minItems": 2,
+                      "contains": {
+                        "const": "remove"
+                      }
+                    }
+                  }
+                ]
+              },
+              "description": "D1 §3.5.7: per aspect, every choice with a leading `+` (add) or none (replace); `remove` stands alone. The workspace todo schema states the shape; this states the modes, as the todo model checks them."
+            }
+          ]
         },
         "guidelines_text": {
           "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines_text"
