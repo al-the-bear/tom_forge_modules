@@ -397,11 +397,10 @@ void main() {
       final misplaced =
           jsonDecode(jsonEncode(const WebworkSectionCodec().toMap(board)))
               as Map<String, Object?>;
-      ((misplaced['content']! as Map)['columns'] as List)[0]['milestone'] = {
+      ((misplaced['body']! as Map)['columns'] as List)[0]['milestone'] = {
         'target': '2026-12-01',
       };
       expect(sectionSchema.validate(misplaced).isValid, isFalse);
-    }, skip: 'The published schemas describe format 1.0 until webwork '
-        '05a_woneb7 rewrites them for format 2.0.');
+    });
   });
 }

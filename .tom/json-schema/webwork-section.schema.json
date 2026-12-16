@@ -1,72 +1,355 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "webwork-section/1.0",
-  "title": "Webwork section fragment",
-  "description": "Validates a Webwork section file (*.webwork.yaml) or a KDBX webwork.content fragment. Normative source: the Webwork file-format specification (D1) §3 (common fields) and §7 (per-type bodies).",
+  "$id": "webwork-section.schema.json",
+  "title": "Webwork item fragment (format 2.0)",
+  "description": "Validates a Webwork section file (*.webwork.yaml) or a KDBX webwork.content fragment of format 2.0. Normative source: the Webwork file-format specification (D1) §2.3 (ids), §3 (the item record: the todo model's flat form, keys in the order of TomItem.fields), §3.2 (children), §3.6 (body types) and §7 (the vendor bodies). The keys a workspace *.todo.yaml file shares are stated by the workspace todo schema beside this file (todo/todo.schema.json) and referenced, not restated.",
   "type": "object",
-  "required": ["id", "type", "headline", "created", "modified"],
+  "required": [
+    "id",
+    "title",
+    "created",
+    "updated"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "$ref": "#/$defs/uuid" },
-    "type": { "$ref": "#/$defs/sectionType" },
-    "headline": { "type": "string" },
-    "categories": {
-      "type": "array",
-      "items": { "type": "string", "minLength": 1 }
+    "id": {
+      "$ref": "#/$defs/id"
     },
-    "created": { "$ref": "#/$defs/timestamp" },
-    "modified": { "$ref": "#/$defs/timestamp" },
-    "content": { "type": "object" },
-    "children": {
+    "item_types": {
       "type": "array",
+      "description": "The STORED item types (D1 §3.1 field 2): `todo`, `reminder`, and any later stored type, kept verbatim. Absent means `[todo]`; `[]` an item that is no todo. The computed types (`journal-entry`, `mindmap-node`, `email`) are never written.",
       "items": {
-        "type": "object",
-        "required": ["$ref"],
-        "additionalProperties": false,
-        "properties": {
-          "$ref": { "$ref": "#/$defs/reference" },
-          "embedded": { "const": true },
-          "alias": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Wikilink-style display label for this reference slot (§3.2, D26). Purely presentational: not part of the reference string, never affects resolution or identity. Per slot, not per target."
-          }
+        "type": "string",
+        "minLength": 1,
+        "not": {
+          "enum": [
+            "journal-entry",
+            "mindmap-node",
+            "email"
+          ]
         }
       }
     },
-    "presentation": { "$ref": "#/$defs/presentation" },
-    "template": {
-      "const": true,
-      "description": "Template marker (§3.1 field 10, D27). Only ever `true` -- the flag is omitted when false, never serialized as `template: false`. Not inherited. MUST NOT appear on a password section (enforced below)."
+    "title": {
+      "type": "string",
+      "description": "The one-line title, shown as the headline (D1 §3.1 field 3). MAY be empty."
+    },
+    "summary": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/summary"
+    },
+    "description": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/description"
+    },
+    "work_analysis": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/work_analysis"
+    },
+    "status": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/status"
+    },
+    "priority": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/priority"
+    },
+    "flag": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/flag"
+    },
+    "start": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/start"
+    },
+    "due": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/due"
+    },
+    "estimate": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/estimate"
+    },
+    "reminders": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/reminders"
+    },
+    "tags": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/tags"
+    },
+    "categories": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/categories"
+    },
+    "product": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/product"
+    },
+    "release": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/release"
+    },
+    "release_phase": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/release_phase"
+    },
+    "change_item": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/change_item"
+    },
+    "scope": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/scope"
+    },
+    "decisions": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/decisions"
+    },
+    "references": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/references"
+    },
+    "related": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/related"
+    },
+    "dependencies": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/dependencies"
+    },
+    "blocked_by": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/blocked_by"
+    },
+    "comprised_of": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/comprised_of"
+    },
+    "phases": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/phases"
+    },
+    "generated": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/generated"
+    },
+    "group_kind": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/group_kind"
+    },
+    "work_type": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/work_type"
+    },
+    "blocked_until": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/blocked_until"
+    },
+    "assignees": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/assignees"
+    },
+    "memberships": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/memberships"
+    },
+    "user_action": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/user_action"
+    },
+    "repeat": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/repeat"
+    },
+    "next_repeat": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/next_repeat"
+    },
+    "repeat_count": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/repeat_count"
+    },
+    "remind": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/remind"
+    },
+    "next_remind": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/next_remind"
+    },
+    "remind_count": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/remind_count"
+    },
+    "remind_target": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/remind_target"
+    },
+    "remind_prompt": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/remind_prompt"
+    },
+    "due_reminded": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/due_reminded"
+    },
+    "notes": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/notes"
     },
     "source": {
-      "type": "string",
-      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[\\s\\S]+$",
-      "description": "External anchor (§3.1 field 11, arc S18, D17 §4.3): one anchor in an open `<scheme>:<rest>` namespace -- `mail:`, `msg:`, `web:`, `ical:` and any later scheme, with no format change. Validated only as a scheme, a colon and at least one character; the scheme is not interpreted. Omitted when absent. MUST NOT appear on a password section (enforced below)."
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/source"
+    },
+    "spec": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/spec"
+    },
+    "origin_correlation_id": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/origin_correlation_id"
+    },
+    "internal_correlation_id": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/internal_correlation_id"
+    },
+    "created": {
+      "$ref": "#/$defs/stamp"
+    },
+    "updated": {
+      "$ref": "#/$defs/stamp"
+    },
+    "completed_date": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/completed_date"
+    },
+    "author": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/author"
+    },
+    "edited_by": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/edited_by"
+    },
+    "completed_by": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/completed_by"
+    },
+    "last_answer": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/last_answer"
+    },
+    "archived": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/archived"
+    },
+    "deleted": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/deleted"
+    },
+    "execution_role": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/execution_role"
+    },
+    "qa_role": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/qa_role"
+    },
+    "orchestration_role": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/orchestration_role"
+    },
+    "bundle_id": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/bundle_id"
+    },
+    "role": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/role"
+    },
+    "guidelines": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines"
+    },
+    "guidelines_text": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines_text"
+    },
+    "profile": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/profile"
+    },
+    "chat_variables": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/chat_variables"
+    },
+    "revisioning_mode": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/revisioning_mode"
+    },
+    "review": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/review"
+    },
+    "review_round": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/review_round"
+    },
+    "rework_round": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/rework_round"
+    },
+    "derived_from": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/derived_from"
+    },
+    "feedback_source": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/feedback_source"
+    },
+    "on_done": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/on_done"
+    },
+    "on_event": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/on_event"
+    },
+    "migrated_from": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/migrated_from"
+    },
+    "processes": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/processes"
+    },
+    "filed_by": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/filed_by"
+    },
+    "resources": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/resources"
+    },
+    "claim_hold": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/claim_hold"
+    },
+    "claim_free": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/claim_free"
+    },
+    "body_type": {
+      "$ref": "#/$defs/mimeType"
+    },
+    "body": {
+      "type": [
+        "object",
+        "string"
+      ],
+      "description": "The content beyond the description, per `body_type` (D1 §3.6, §7): constrained by the branches below."
+    },
+    "presentation": {
+      "$ref": "#/$defs/presentation"
+    },
+    "template": {
+      "const": true,
+      "description": "Template marker (D1 §3.1 field 28, D27). Only ever `true`; omitted when false. Not on a password item."
+    },
+    "children": {
+      "type": "array",
+      "description": "The container extension (D1 §3.2): reference slots and inline (light) items in the user's order.",
+      "items": {
+        "$ref": "#/$defs/childEntry"
+      }
+    },
+    "people": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/people"
+    },
+    "mail": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/mail"
+    },
+    "issue": {
+      "$ref": "todo/todo.schema.json#/$defs/todo/properties/issue"
     }
   },
   "allOf": [
     {
-      "if": { "properties": { "type": { "const": "text" } } },
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.richtext+yaml"
+          }
+        }
+      },
       "then": {
         "properties": {
-          "content": {
+          "body": {
             "type": "object",
-            "required": ["format"],
+            "required": [
+              "format"
+            ],
             "properties": {
-              "format": { "type": "string" },
+              "format": {
+                "type": "string"
+              },
               "blocks": {
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "properties": { "type": { "type": "string" } },
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    }
+                  },
                   "if": {
-                    "required": ["type"],
-                    "properties": { "type": { "const": "webwork_image" } }
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "webwork_image"
+                      }
+                    }
                   },
                   "then": {
-                    "required": ["data"],
-                    "properties": { "data": { "$ref": "#/$defs/webworkImageData" } }
+                    "required": [
+                      "data"
+                    ],
+                    "properties": {
+                      "data": {
+                        "$ref": "#/$defs/webworkImageData"
+                      }
+                    }
                   }
                 }
               }
@@ -76,20 +359,36 @@
       }
     },
     {
-      "if": { "properties": { "type": { "const": "spreadsheet" } } },
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.spreadsheet+yaml"
+          }
+        }
+      },
       "then": {
         "properties": {
-          "content": {
+          "body": {
             "type": "object",
             "properties": {
               "columns": {
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["key"],
+                  "required": [
+                    "key"
+                  ],
                   "properties": {
-                    "key": { "type": "string", "minLength": 1 },
-                    "width": { "type": "number" }
+                    "key": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "width": {
+                      "type": "number"
+                    }
                   }
                 }
               },
@@ -97,10 +396,17 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["key"],
+                  "required": [
+                    "key"
+                  ],
                   "properties": {
-                    "key": { "type": "string", "pattern": "^[1-9][0-9]*$" },
-                    "height": { "type": "number" }
+                    "key": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    },
+                    "height": {
+                      "type": "number"
+                    }
                   }
                 }
               },
@@ -113,8 +419,13 @@
                     "maxProperties": 1,
                     "properties": {
                       "value": {},
-                      "formula": { "type": "string", "pattern": "^=" },
-                      "$ref": { "$ref": "#/$defs/reference" }
+                      "formula": {
+                        "type": "string",
+                        "pattern": "^="
+                      },
+                      "$ref": {
+                        "$ref": "#/$defs/reference"
+                      }
                     },
                     "additionalProperties": false
                   }
@@ -127,43 +438,25 @@
       }
     },
     {
-      "if": { "properties": { "type": { "const": "todo" } } },
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.list+yaml"
+          }
+        }
+      },
       "then": {
         "properties": {
-          "content": {
+          "body": {
             "type": "object",
+            "additionalProperties": false,
+            "description": "D1 §7.3: a list's items are its `children`; the body holds `sort` only and is absent when the list has no settings.",
             "properties": {
-              "items": {
-                "type": "array",
-                "description": "The shared todo field set (§7.3): the same nine keys as the workspace *.todo.yaml schema and the DeepWork task model. There is no `text` key -- the item's name is `title`.",
-                "items": {
-                  "type": "object",
-                  "required": ["id", "title", "status"],
-                  "additionalProperties": false,
-                  "properties": {
-                    "id": { "$ref": "#/$defs/uuid" },
-                    "title": { "type": "string" },
-                    "description": { "type": "string" },
-                    "status": { "$ref": "#/$defs/todoStatus" },
-                    "priority": { "$ref": "#/$defs/todoPriority" },
-                    "due": { "$ref": "#/$defs/date" },
-                    "estimate": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "ISO-8601 duration, stored as the authored string and never renormalized (§7.3): P1D and PT24H denote the same span but are different text."
-                    },
-                    "tags": {
-                      "type": "array",
-                      "minItems": 1,
-                      "items": { "type": "string", "minLength": 1 }
-                    },
-                    "dependencies": {
-                      "type": "array",
-                      "minItems": 1,
-                      "items": { "$ref": "#/$defs/uuid" }
-                    }
-                  }
-                }
+              "sort": {
+                "$ref": "#/$defs/sortKey"
               }
             }
           }
@@ -171,38 +464,105 @@
       }
     },
     {
-      "if": { "properties": { "type": { "const": "kanban" } } },
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.kanban+yaml"
+          }
+        }
+      },
       "then": {
         "properties": {
-          "content": {
+          "body": {
             "type": "object",
+            "additionalProperties": false,
             "properties": {
-              "sort": { "$ref": "#/$defs/kanbanSort" },
+              "sort": {
+                "$ref": "#/$defs/sortKey"
+              },
               "columns": {
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["name"],
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false,
                   "properties": {
-                    "name": { "type": "string" },
-                    "match": { "$ref": "#/$defs/kanbanMatch" },
-                    "manual": { "const": true },
+                    "name": {
+                      "type": "string"
+                    },
+                    "match": {
+                      "$ref": "#/$defs/match"
+                    },
+                    "manual": {
+                      "const": true
+                    },
                     "milestone": {
                       "type": "object",
-                      "description": "D19 \u00a73.1: a manual column carrying this block is a milestone. `target` is required and date-only.",
-                      "required": ["target"],
+                      "required": [
+                        "target"
+                      ],
                       "additionalProperties": false,
-                      "properties": { "target": { "$ref": "#/$defs/date" } }
+                      "description": "D19 §3.1: a manual column carrying this block is a milestone; `target` is required and date-only.",
+                      "properties": {
+                        "target": {
+                          "$ref": "#/$defs/date"
+                        }
+                      }
                     },
-                    "sort": { "$ref": "#/$defs/kanbanSort" },
+                    "sort": {
+                      "$ref": "#/$defs/sortKey"
+                    },
                     "order": {
                       "type": "array",
-                      "items": { "$ref": "#/$defs/anchorReference" }
+                      "items": {
+                        "$ref": "#/$defs/anchorReference"
+                      }
                     }
                   },
                   "oneOf": [
-                    { "required": ["match"], "not": { "anyOf": [ { "required": ["manual"] }, { "required": ["milestone"] } ] } },
-                    { "required": ["manual"], "not": { "anyOf": [ { "required": ["match"] }, { "required": ["sort"] } ] } }
+                    {
+                      "required": [
+                        "match"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "manual"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "milestone"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "manual"
+                      ],
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "match"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "sort"
+                            ]
+                          }
+                        ]
+                      }
+                    }
                   ]
                 }
               }
@@ -212,47 +572,97 @@
       }
     },
     {
-      "if": { "properties": { "type": { "const": "calendar" } } },
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.calendar+yaml"
+          }
+        }
+      },
       "then": {
         "properties": {
-          "content": {
+          "body": {
             "type": "object",
             "properties": {
               "appointments": {
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["id", "title", "start", "end"],
+                  "required": [
+                    "id",
+                    "title",
+                    "start",
+                    "end"
+                  ],
                   "additionalProperties": false,
                   "properties": {
-                    "id": { "type": "string", "minLength": 1 },
-                    "title": { "type": "string" },
-                    "allDay": { "const": true },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "allDay": {
+                      "const": true
+                    },
                     "start": {},
                     "end": {},
-                    "description": { "type": "string" },
-                    "location": { "type": "string" },
+                    "description": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "string"
+                    },
                     "createdIn": {
                       "type": "string",
                       "pattern": "^[+-][0-9]{2}:[0-9]{2}$",
                       "description": "UTC offset of the place the appointment was created in."
                     },
-                    "recurrence": { "type": "string", "minLength": 1 },
-                    "exceptions": { "type": "array" }
+                    "recurrence": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "exceptions": {
+                      "type": "array"
+                    }
                   },
-                  "if": { "required": ["allDay"] },
+                  "if": {
+                    "required": [
+                      "allDay"
+                    ]
+                  },
                   "then": {
                     "properties": {
-                      "start": { "$ref": "#/$defs/date" },
-                      "end": { "$ref": "#/$defs/date" },
-                      "exceptions": { "items": { "$ref": "#/$defs/date" } }
+                      "start": {
+                        "$ref": "#/$defs/date"
+                      },
+                      "end": {
+                        "$ref": "#/$defs/date"
+                      },
+                      "exceptions": {
+                        "items": {
+                          "$ref": "#/$defs/date"
+                        }
+                      }
                     }
                   },
                   "else": {
                     "properties": {
-                      "start": { "$ref": "#/$defs/timestamp" },
-                      "end": { "$ref": "#/$defs/timestamp" },
-                      "exceptions": { "items": { "$ref": "#/$defs/timestamp" } }
+                      "start": {
+                        "$ref": "#/$defs/timestamp"
+                      },
+                      "end": {
+                        "$ref": "#/$defs/timestamp"
+                      },
+                      "exceptions": {
+                        "items": {
+                          "$ref": "#/$defs/timestamp"
+                        }
+                      }
                     }
                   }
                 }
@@ -263,13 +673,27 @@
       }
     },
     {
-      "if": { "properties": { "type": { "const": "script" } } },
-      "then": {
-        "required": ["content"],
+      "if": {
+        "required": [
+          "body_type"
+        ],
         "properties": {
-          "content": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.script+yaml"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
             "type": "object",
-            "required": ["language", "source"],
+            "required": [
+              "language",
+              "source"
+            ],
             "additionalProperties": false,
             "properties": {
               "language": {
@@ -287,27 +711,48 @@
       }
     },
     {
-      "if": { "properties": { "type": { "const": "dataset" } } },
-      "then": {
-        "required": ["content"],
+      "if": {
+        "required": [
+          "body_type"
+        ],
         "properties": {
-          "content": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.dataset+yaml"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
             "type": "object",
-            "required": ["schema"],
+            "required": [
+              "schema"
+            ],
             "additionalProperties": false,
             "description": "§2.2's D25 amendment: a typed property schema, either inline record rows or a section-backed selection query (or both), and saved view descriptors. Normative source: wave2.spec_datasets_views.webwork.md §2/§3/§8/§10.",
             "properties": {
-              "schema": { "$ref": "#/$defs/datasetSchema" },
+              "schema": {
+                "$ref": "#/$defs/datasetSchema"
+              },
               "records": {
                 "type": "array",
                 "description": "Lightweight record rows, emitted ordered by `id` (D25 §2.2, §10.2). NOT mutually exclusive with `source`: D25 §2.2 permits a mixed dataset when the two record sets are disjoint, and 1.0's one-kind preference is authoring guidance, not a format rule -- so an `oneOf` here would be stricter than the format.",
-                "items": { "$ref": "#/$defs/datasetRecord" }
+                "items": {
+                  "$ref": "#/$defs/datasetRecord"
+                }
               },
-              "source": { "$ref": "#/$defs/datasetSource" },
+              "source": {
+                "$ref": "#/$defs/datasetSource"
+              },
               "views": {
                 "type": "array",
                 "description": "Saved view descriptors, emitted ordered by `id` (D25 §8.3, §10.2).",
-                "items": { "$ref": "#/$defs/datasetView" }
+                "items": {
+                  "$ref": "#/$defs/datasetView"
+                }
               }
             }
           }
@@ -315,27 +760,854 @@
       }
     },
     {
-      "if": { "properties": { "type": { "const": "container" } } },
-      "then": { "not": { "required": ["content"] } }
-    },
-    {
-      "if": { "properties": { "type": { "const": "password" } } },
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.journal+yaml"
+          }
+        }
+      },
       "then": {
         "not": {
-          "anyOf": [
-            { "required": ["content"] },
-            { "required": ["presentation"] },
-            { "required": ["template"] },
-            { "required": ["source"] }
+          "required": [
+            "children"
+          ]
+        },
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "D1 §7.9: a journal's entries are the items whose memberships name it; `members` lists those whose home cannot hold memberships.",
+            "properties": {
+              "sort": {
+                "enum": [
+                  "newest-first",
+                  "oldest-first"
+                ]
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "members": {
+                "$ref": "#/$defs/members"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.mindmap+yaml"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "D1 §7.10: the layout of the mindmap; its nodes are items.",
+            "properties": {
+              "central": {
+                "$ref": "#/$defs/anchorReference"
+              },
+              "layout": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "collapsed": {
+                      "const": true
+                    }
+                  }
+                }
+              },
+              "members": {
+                "$ref": "#/$defs/members"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.smartlist+yaml"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "object",
+            "required": [
+              "match"
+            ],
+            "additionalProperties": false,
+            "description": "D1 §7.11: a condition over every loaded store; holds no items.",
+            "properties": {
+              "match": {
+                "$ref": "#/$defs/match"
+              },
+              "filters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "lists": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/reference"
+                    }
+                  },
+                  "stores": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "priorities": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "todo/todo.schema.json#/$defs/todo/properties/priority"
+                    }
+                  },
+                  "flagged": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "sort": {
+                "$ref": "#/$defs/sortKey"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.contacts+yaml"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "D1 §7.12 and D41 §3.1: the contact records, vCard 4.0 property by property, each identified by its `uid`.",
+            "properties": {
+              "contacts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "uid"
+                  ],
+                  "properties": {
+                    "uid": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "value"
+                          ],
+                          "properties": {
+                            "value": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "const": "application/vnd.tom.webwork.password+yaml"
+          }
+        }
+      },
+      "then": {
+        "propertyNames": {
+          "enum": [
+            "id",
+            "item_types",
+            "title",
+            "categories",
+            "created",
+            "updated",
+            "body_type"
+          ]
+        },
+        "description": "D1 §3.9: a password item takes only these keys; its body lives in native KDBX fields and is never a fragment."
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "pattern": "^text/"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "body_type"
+        ],
+        "properties": {
+          "body_type": {
+            "not": {
+              "pattern": "^(text/|application/vnd\\.tom\\.webwork\\.)"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "description": "D1 §7.13: a foreign binary body is base64 of the exact bytes, or an `{asset}` mapping naming its asset-store entry.",
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "asset"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "asset": {
+                    "$ref": "#/$defs/assetId"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": [
+            "body_type"
           ]
         }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "body"
+          ]
+        },
+        "description": "D1 §3.1 field 26: a body is never present without its body_type."
       }
     }
   ],
   "$defs": {
-    "uuid": {
+    "id": {
       "type": "string",
-      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      "description": "An item id (D1 §2.3): opaque, unique in its document; one or more letters, digits, `_`, `-` and `.`, starting with a letter or a digit — never `#`, `/`, `!`, `:`, whitespace or quotes. A UUID for an item born in Webwork (lowercase), a date-code id for a workspace todo.",
+      "pattern": "^[^\\s#/!:\"'_.\\-][^\\s#/!:\"']*$"
+    },
+    "stamp": {
+      "type": "string",
+      "description": "A UTC time as the todo model writes it (D1 §3.1 fields 18, 19): `yyyy-MM-ddTHH:MM:SS[.fff]Z`, or the date alone at midnight UTC.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z)?$"
+    },
+    "mimeType": {
+      "type": "string",
+      "description": "A MIME type in lower case (D1 §3.6): a Webwork vendor type `application/vnd.tom.webwork.<name>+yaml`, a text type or any registered foreign type. Any non-empty type is accepted; an unknown one is kept byte for byte.",
+      "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+    },
+    "reference": {
+      "type": "string",
+      "description": "A reference (D1 §4): `[<document>]#<id>`.",
+      "pattern": "^[^#\\s]*#[^\\s#/!:\"']+$"
+    },
+    "anchorReference": {
+      "type": "string",
+      "description": "A fragment-only item reference `#<id>` (D1 §4, §7.4): a section or a light item, addressed alike.",
+      "pattern": "^#[^\\s#/!:\"']+$"
+    },
+    "members": {
+      "type": "array",
+      "description": "Memberships recorded on a journal or mindmap (D1 §3.8): members whose home cannot hold `memberships`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "$ref"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "$ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "order": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "childEntry": {
+      "description": "One entry of `children` (D1 §3.2): a reference slot (first key `$ref`) or an inline light item (first key `id`); an entry with both or neither is a format error.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/referenceSlot"
+        },
+        {
+          "$ref": "#/$defs/lightItem"
+        }
+      ]
+    },
+    "referenceSlot": {
+      "type": "object",
+      "required": [
+        "$ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "$ref": {
+          "$ref": "#/$defs/reference"
+        },
+        "embedded": {
+          "const": true
+        },
+        "alias": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Wikilink-style display label of this reference slot (D1 §3.2, D26); never part of the reference or its resolution."
+        }
+      }
+    },
+    "lightItem": {
+      "type": "object",
+      "description": "An inline (light) item (D1 §3.7): every key of the record but `body_type`, `body` and `presentation`, in the same order.",
+      "required": [
+        "id",
+        "title",
+        "created",
+        "updated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "item_types": {
+          "type": "array",
+          "description": "The STORED item types (D1 §3.1 field 2): `todo`, `reminder`, and any later stored type, kept verbatim. Absent means `[todo]`; `[]` an item that is no todo. The computed types (`journal-entry`, `mindmap-node`, `email`) are never written.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "enum": [
+                "journal-entry",
+                "mindmap-node",
+                "email"
+              ]
+            }
+          }
+        },
+        "title": {
+          "type": "string",
+          "description": "The one-line title, shown as the headline (D1 §3.1 field 3). MAY be empty."
+        },
+        "summary": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/summary"
+        },
+        "description": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/description"
+        },
+        "work_analysis": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/work_analysis"
+        },
+        "status": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/status"
+        },
+        "priority": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/priority"
+        },
+        "flag": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/flag"
+        },
+        "start": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/start"
+        },
+        "due": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/due"
+        },
+        "estimate": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/estimate"
+        },
+        "reminders": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/reminders"
+        },
+        "tags": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/tags"
+        },
+        "categories": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/categories"
+        },
+        "product": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/product"
+        },
+        "release": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/release"
+        },
+        "release_phase": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/release_phase"
+        },
+        "change_item": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/change_item"
+        },
+        "scope": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/scope"
+        },
+        "decisions": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/decisions"
+        },
+        "references": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/references"
+        },
+        "related": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/related"
+        },
+        "dependencies": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/dependencies"
+        },
+        "blocked_by": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/blocked_by"
+        },
+        "comprised_of": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/comprised_of"
+        },
+        "phases": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/phases"
+        },
+        "generated": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/generated"
+        },
+        "group_kind": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/group_kind"
+        },
+        "work_type": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/work_type"
+        },
+        "blocked_until": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/blocked_until"
+        },
+        "assignees": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/assignees"
+        },
+        "memberships": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/memberships"
+        },
+        "user_action": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/user_action"
+        },
+        "repeat": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/repeat"
+        },
+        "next_repeat": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/next_repeat"
+        },
+        "repeat_count": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/repeat_count"
+        },
+        "remind": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/remind"
+        },
+        "next_remind": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/next_remind"
+        },
+        "remind_count": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/remind_count"
+        },
+        "remind_target": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/remind_target"
+        },
+        "remind_prompt": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/remind_prompt"
+        },
+        "due_reminded": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/due_reminded"
+        },
+        "notes": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/notes"
+        },
+        "source": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/source"
+        },
+        "spec": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/spec"
+        },
+        "origin_correlation_id": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/origin_correlation_id"
+        },
+        "internal_correlation_id": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/internal_correlation_id"
+        },
+        "created": {
+          "$ref": "#/$defs/stamp"
+        },
+        "updated": {
+          "$ref": "#/$defs/stamp"
+        },
+        "completed_date": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/completed_date"
+        },
+        "author": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/author"
+        },
+        "edited_by": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/edited_by"
+        },
+        "completed_by": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/completed_by"
+        },
+        "last_answer": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/last_answer"
+        },
+        "archived": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/archived"
+        },
+        "deleted": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/deleted"
+        },
+        "execution_role": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/execution_role"
+        },
+        "qa_role": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/qa_role"
+        },
+        "orchestration_role": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/orchestration_role"
+        },
+        "bundle_id": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/bundle_id"
+        },
+        "role": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/role"
+        },
+        "guidelines": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines"
+        },
+        "guidelines_text": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/guidelines_text"
+        },
+        "profile": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/profile"
+        },
+        "chat_variables": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/chat_variables"
+        },
+        "revisioning_mode": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/revisioning_mode"
+        },
+        "review": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/review"
+        },
+        "review_round": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/review_round"
+        },
+        "rework_round": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/rework_round"
+        },
+        "derived_from": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/derived_from"
+        },
+        "feedback_source": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/feedback_source"
+        },
+        "on_done": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/on_done"
+        },
+        "on_event": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/on_event"
+        },
+        "migrated_from": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/migrated_from"
+        },
+        "processes": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/processes"
+        },
+        "filed_by": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/filed_by"
+        },
+        "resources": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/resources"
+        },
+        "claim_hold": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/claim_hold"
+        },
+        "claim_free": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/claim_free"
+        },
+        "template": {
+          "const": true,
+          "description": "Template marker (D1 §3.1 field 28, D27). Only ever `true`; omitted when false. Not on a password item."
+        },
+        "children": {
+          "type": "array",
+          "description": "The container extension (D1 §3.2): reference slots and inline (light) items in the user's order.",
+          "items": {
+            "$ref": "#/$defs/childEntry"
+          }
+        },
+        "people": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/people"
+        },
+        "mail": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/mail"
+        },
+        "issue": {
+          "$ref": "todo/todo.schema.json#/$defs/todo/properties/issue"
+        }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Presentation metadata (D1 §3.1 field 27, D22 §2.1; §7.3 for a list's colour and icon). All keys optional; the field is omitted when empty. Not on a password item.",
+      "properties": {
+        "slide": {
+          "type": "boolean"
+        },
+        "layout": {
+          "enum": [
+            "title",
+            "bullets",
+            "image",
+            "quote",
+            "blank"
+          ]
+        },
+        "background": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        },
+        "deck": {
+          "type": "boolean"
+        },
+        "aspect": {
+          "enum": [
+            "16:9",
+            "4:3"
+          ]
+        },
+        "filter": {
+          "enum": [
+            "all",
+            "slides"
+          ]
+        },
+        "colour": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "icon": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sortKey": {
+      "enum": [
+        "headline",
+        "due",
+        "priority",
+        "created",
+        "updated"
+      ],
+      "description": "A D8 §5.3 sort key; absent means the user's order."
+    },
+    "match": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "description": "A D8 §5.2 `match:` condition: a conjunction over the facets, each a value or a list of alternatives.",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/oneOrList-string"
+        },
+        "category": {
+          "$ref": "#/$defs/oneOrList-string"
+        },
+        "status": {
+          "oneOf": [
+            {
+              "$ref": "todo/todo.schema.json#/$defs/todo/properties/status"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "todo/todo.schema.json#/$defs/todo/properties/status"
+              }
+            }
+          ]
+        },
+        "priority": {
+          "oneOf": [
+            {
+              "$ref": "todo/todo.schema.json#/$defs/todo/properties/priority"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "todo/todo.schema.json#/$defs/todo/properties/priority"
+              }
+            }
+          ]
+        },
+        "tag": {
+          "$ref": "#/$defs/oneOrList-string"
+        },
+        "due": {
+          "oneOf": [
+            {
+              "enum": [
+                "overdue",
+                "today",
+                "this-week",
+                "this-month",
+                "none"
+              ]
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "$ref": "#/$defs/date"
+                },
+                "to": {
+                  "$ref": "#/$defs/date"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "oneOrList-string": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z?$"
     },
     "assetId": {
       "type": "string",
@@ -346,123 +1618,129 @@
       "type": "object",
       "description": "Attribute set of a webwork_image block (D21 §2.2). Exactly one of asset/url; a vector kind must be an embedded asset.",
       "additionalProperties": false,
-      "required": ["kind"],
+      "required": [
+        "kind"
+      ],
       "properties": {
-        "asset": { "$ref": "#/$defs/assetId" },
-        "url": { "type": "string", "pattern": "^https?://" },
-        "kind": { "enum": ["bitmap", "vector"] },
-        "width": { "type": "number", "exclusiveMinimum": 0 },
-        "height": { "type": "number", "exclusiveMinimum": 0 },
-        "align": { "enum": ["left", "center", "right"] },
-        "alt": { "type": "string" }
+        "asset": {
+          "$ref": "#/$defs/assetId"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "kind": {
+          "enum": [
+            "bitmap",
+            "vector"
+          ]
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "alt": {
+          "type": "string"
+        }
       },
       "oneOf": [
-        { "required": ["asset"], "not": { "required": ["url"] } },
-        { "required": ["url"], "not": { "required": ["asset"] } }
+        {
+          "required": [
+            "asset"
+          ],
+          "not": {
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "required": [
+            "url"
+          ],
+          "not": {
+            "required": [
+              "asset"
+            ]
+          }
+        }
       ],
       "if": {
-        "required": ["kind"],
-        "properties": { "kind": { "const": "vector" } }
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "vector"
+          }
+        }
       },
-      "then": { "required": ["asset"], "not": { "required": ["url"] } }
-    },
-    "presentation": {
-      "type": "object",
-      "description": "Presentation/deck marker (D1 §3.1 field 9, D22 §2.1). All keys optional; omit the whole field when absent (never serialize an empty mapping). MUST NOT appear on a password section (enforced above).",
-      "additionalProperties": false,
-      "minProperties": 1,
-      "properties": {
-        "slide": { "type": "boolean" },
-        "layout": { "enum": ["title", "bullets", "image", "quote", "blank"] },
-        "background": { "type": "string", "minLength": 1 },
-        "notes": { "type": "string" },
-        "deck": { "type": "boolean" },
-        "aspect": { "enum": ["16:9", "4:3"] },
-        "filter": { "enum": ["all", "slides"] }
-      }
-    },
-    "timestamp": {
-      "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z?$"
-    },
-    "reference": {
-      "type": "string",
-      "pattern": "^[^#]*#[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-    },
-    "date": {
-      "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-    },
-    "todoStatus": {
-      "enum": ["not-started", "in-progress", "blocked", "decision-needed", "completed", "cancelled"]
-    },
-    "todoPriority": {
-      "enum": ["low", "medium", "high", "critical"]
-    },
-    "kanbanSort": {
-      "enum": ["headline", "due", "priority", "created", "modified"]
-    },
-    "anchorReference": {
-      "type": "string",
-      "pattern": "^#[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(![0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$"
-    },
-    "kanbanMatch": {
-      "type": "object",
-      "minProperties": 1,
-      "additionalProperties": false,
-      "properties": {
-        "type": { "$ref": "#/$defs/oneOrList-sectionType" },
-        "category": { "$ref": "#/$defs/oneOrList-string" },
-        "status": { "$ref": "#/$defs/oneOrList-todoStatus" },
-        "priority": { "$ref": "#/$defs/oneOrList-todoPriority" },
-        "tag": { "$ref": "#/$defs/oneOrList-string" },
-        "due": {
-          "oneOf": [
-            { "enum": ["overdue", "today", "this-week", "this-month", "none"] },
-            {
-              "type": "object",
-              "minProperties": 1,
-              "additionalProperties": false,
-              "properties": {
-                "from": { "$ref": "#/$defs/date" },
-                "to": { "$ref": "#/$defs/date" }
-              }
-            }
+      "then": {
+        "required": [
+          "asset"
+        ],
+        "not": {
+          "required": [
+            "url"
           ]
         }
       }
-    },
-    "sectionType": {
-      "description": "A section's type: one of the nine of §2.2 (`knownSectionType`), or any other non-empty name. D6 §1 / D1 §2.2 (woneqr44): a type a reader does not know is not an invalid fragment -- it is a section a later build wrote, which loads as an OPAQUE section (kept byte-for-byte, shown as an 'unsupported type' placeholder). So the type is any non-empty string, the per-type branches below constrain the known ones, and an unknown one is held to the common fields alone.",
-      "type": "string",
-      "minLength": 1
-    },
-    "knownSectionType": {
-      "description": "The nine section types of §2.2, in the spec's order -- the ones this format version writes and whose bodies the branches constrain. `dataset` (D25) and `script` (D33) were decided by later specifications but belong to the format, so they are enumerated here. The `dataset` body is constrained from §2.2's D25 amendment and wave2.spec_datasets_views.webwork.md §2/§3/§8, not from §7 -- §7 has no dataset entry because the normative body lives in the wave-2 document, which is the source this branch mirrors.",
-      "enum": ["text", "spreadsheet", "todo", "kanban", "calendar", "password", "container", "dataset", "script"]
     },
     "datasetSchema": {
       "type": "array",
       "minItems": 1,
       "description": "Ordered typed property definitions (D25 §2.1/§3.1). Emitted in listed order, and the property keys of every record row follow that order (D25 §10.2). So a dataset body is a SCHEMA-ordered mapping, not one of §3.4 rule 1's open key sets: it is not sorted by code point.",
-      "items": { "$ref": "#/$defs/datasetProperty" }
+      "items": {
+        "$ref": "#/$defs/datasetProperty"
+      }
     },
     "datasetPropertyType": {
       "description": "D25 §3.1. `formula` and `rollup` are COMPUTED: the definition is stored, the per-record value never is.",
-      "enum": ["text", "number", "date", "select", "multiSelect", "relation", "formula", "rollup"]
+      "enum": [
+        "text",
+        "number",
+        "date",
+        "select",
+        "multiSelect",
+        "relation",
+        "formula",
+        "rollup"
+      ]
     },
     "datasetProperty": {
       "type": "object",
-      "required": ["name", "type"],
+      "required": [
+        "name",
+        "type"
+      ],
       "additionalProperties": false,
       "description": "One property definition. The key set is closed because D25 §3.1/§3.2/§6.1 enumerates it exhaustively per type -- matching the house treatment of todo items, appointments and spreadsheet cells.",
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "type": { "$ref": "#/$defs/datasetPropertyType" },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "$ref": "#/$defs/datasetPropertyType"
+        },
         "options": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "minLength": 1 },
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
           "description": "The option set of a select/multiSelect (§3.1)."
         },
         "source": {
@@ -477,50 +1755,157 @@
           "const": true,
           "description": "§6.1 authoring sugar: at most one target. The stored value is still a list (length <= 1)."
         },
-        "via": { "type": "string", "minLength": 1, "description": "§6.2: the relation property a rollup aggregates through." },
-        "prop": { "type": "string", "minLength": 1, "description": "§6.2: the target property a rollup extracts." },
-        "agg": { "enum": ["count", "sum", "avg", "min", "max"], "description": "§6.2: the aggregation function." },
-        "expr": { "type": "string", "minLength": 1, "description": "§7.1: the record-scope formula, in the C2 §2.1 grammar with property names in place of A1 addresses." }
+        "via": {
+          "type": "string",
+          "minLength": 1,
+          "description": "§6.2: the relation property a rollup aggregates through."
+        },
+        "prop": {
+          "type": "string",
+          "minLength": 1,
+          "description": "§6.2: the target property a rollup extracts."
+        },
+        "agg": {
+          "enum": [
+            "count",
+            "sum",
+            "avg",
+            "min",
+            "max"
+          ],
+          "description": "§6.2: the aggregation function."
+        },
+        "expr": {
+          "type": "string",
+          "minLength": 1,
+          "description": "§7.1: the record-scope formula, in the C2 §2.1 grammar with property names in place of A1 addresses."
+        }
       },
       "allOf": [
         {
-          "if": { "required": ["type"], "properties": { "type": { "const": "select" } } },
-          "then": { "required": ["options"] }
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "select"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "options"
+            ]
+          }
         },
         {
-          "if": { "required": ["type"], "properties": { "type": { "const": "multiSelect" } } },
-          "then": { "oneOf": [{ "required": ["options"] }, { "required": ["source"] }] }
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "multiSelect"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "options"
+                ]
+              },
+              {
+                "required": [
+                  "source"
+                ]
+              }
+            ]
+          }
         },
         {
-          "if": { "required": ["type"], "properties": { "type": { "const": "relation" } } },
-          "then": { "required": ["target"] }
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "relation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "target"
+            ]
+          }
         },
         {
-          "if": { "required": ["type"], "properties": { "type": { "const": "formula" } } },
-          "then": { "required": ["expr"] }
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "formula"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "expr"
+            ]
+          }
         },
         {
-          "if": { "required": ["type"], "properties": { "type": { "const": "rollup" } } },
-          "then": { "required": ["via", "prop", "agg"] }
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "rollup"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "via",
+              "prop",
+              "agg"
+            ]
+          }
         }
       ]
     },
     "datasetRecord": {
       "type": "object",
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "A lightweight record row: `id` plus one key per STORED property (D25 §2.2/§10.1). Property names are author-chosen, so the key set stays open here; a relation value is a list of §4 `$ref` strings. NOTE: D25 §3.1's rule that a `formula`/`rollup` value is never persisted is a cross-field dependency between `schema[].type` and this row's keys, and JSON Schema 2020-12 has no data reference (`$data` is an Ajv extension) with which to state it. The silence below is a limit of the language, not permission -- the rule is enforced where the fragment is produced, by `WebworkSectionCodec`, which withholds a computed key on every path that writes one.",
       "properties": {
-        "id": { "$ref": "#/$defs/uuid" }
+        "id": {
+          "$ref": "#/$defs/id"
+        }
       }
     },
     "datasetSource": {
       "type": "object",
-      "required": ["root"],
+      "required": [
+        "root"
+      ],
       "additionalProperties": false,
       "description": "Section-backed record selection (D25 §2.3): a §4 `$ref`-scoped `match:`.",
       "properties": {
-        "root": { "$ref": "#/$defs/reference" },
-        "match": { "$ref": "#/$defs/datasetMatch" }
+        "root": {
+          "$ref": "#/$defs/reference"
+        },
+        "match": {
+          "$ref": "#/$defs/datasetMatch"
+        }
       }
     },
     "datasetMatch": {
@@ -528,19 +1913,35 @@
       "description": "The C4 §5.2 `match:` grammar generalized to arbitrary property keys (D25 §4.1): a conjunction over keys, each value a scalar or a disjunction list; the intrinsic `due` additionally accepts a `{from?, to?}` window. The empty filter is legal. Keys are deliberately NOT narrowed to the C4 facet set -- §4.1 admits any declared property or intrinsic, and a lightweight dataset may legitimately declare `status` with values outside the todo enum, so reusing `kanbanMatch` here would reject conformant documents.",
       "additionalProperties": {
         "oneOf": [
-          { "type": ["string", "number", "boolean"] },
+          {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
           {
             "type": "array",
             "minItems": 1,
-            "items": { "type": ["string", "number", "boolean"] }
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
           },
           {
             "type": "object",
             "minProperties": 1,
             "additionalProperties": false,
             "properties": {
-              "from": { "$ref": "#/$defs/date" },
-              "to": { "$ref": "#/$defs/date" }
+              "from": {
+                "$ref": "#/$defs/date"
+              },
+              "to": {
+                "$ref": "#/$defs/date"
+              }
             }
           }
         ]
@@ -552,60 +1953,77 @@
       "description": "D25 §4.2: the C4 §5.3 sort keys lifted to any property column. An absent `sort` means source order, so an empty list is not the way to say it.",
       "items": {
         "type": "object",
-        "required": ["key"],
+        "required": [
+          "key"
+        ],
         "additionalProperties": false,
         "properties": {
-          "key": { "type": "string", "minLength": 1 },
-          "asc": { "type": "boolean" }
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asc": {
+            "type": "boolean"
+          }
         }
       }
     },
     "datasetView": {
       "type": "object",
-      "required": ["id", "name", "renderer"],
+      "required": [
+        "id",
+        "name",
+        "renderer"
+      ],
       "additionalProperties": false,
       "description": "A saved view descriptor (D25 §8.3): pure configuration, carrying no computed data. `filter`/`sort`/`groupBy` are marked optional by §8.3's notation; `id`/`name`/`renderer` are not.",
       "properties": {
-        "id": { "$ref": "#/$defs/uuid" },
-        "name": { "type": "string", "minLength": 1 },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
         "renderer": {
-          "enum": ["table", "board", "calendar", "gallery", "list", "timeline", "form", "chart"],
+          "enum": [
+            "table",
+            "board",
+            "calendar",
+            "gallery",
+            "list",
+            "timeline",
+            "form",
+            "chart"
+          ],
           "description": "The 1.0 renderer set (D25 §8.2)."
         },
-        "filter": { "$ref": "#/$defs/datasetMatch" },
-        "sort": { "$ref": "#/$defs/datasetSort" },
-        "groupBy": { "type": "string", "minLength": 1 }
+        "filter": {
+          "$ref": "#/$defs/datasetMatch"
+        },
+        "sort": {
+          "$ref": "#/$defs/datasetSort"
+        },
+        "groupBy": {
+          "type": "string",
+          "minLength": 1
+        }
       },
-      "if": { "required": ["groupBy"] },
+      "if": {
+        "required": [
+          "groupBy"
+        ]
+      },
       "then": {
         "properties": {
-          "renderer": { "enum": ["board", "chart"] }
+          "renderer": {
+            "enum": [
+              "board",
+              "chart"
+            ]
+          }
         }
       }
-    },
-    "oneOrList-sectionType": {
-      "oneOf": [
-        { "$ref": "#/$defs/sectionType" },
-        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sectionType" } }
-      ]
-    },
-    "oneOrList-string": {
-      "oneOf": [
-        { "type": "string", "minLength": 1 },
-        { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
-      ]
-    },
-    "oneOrList-todoStatus": {
-      "oneOf": [
-        { "$ref": "#/$defs/todoStatus" },
-        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/todoStatus" } }
-      ]
-    },
-    "oneOrList-todoPriority": {
-      "oneOf": [
-        { "$ref": "#/$defs/todoPriority" },
-        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/todoPriority" } }
-      ]
     }
   }
 }

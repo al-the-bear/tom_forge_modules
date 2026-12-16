@@ -1,68 +1,120 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "webwork-manifest/1.0",
-  "title": "Webwork bundle manifest (webwork.yaml)",
+  "$id": "webwork-manifest.schema.json",
+  "title": "Webwork bundle manifest (webwork.yaml, format 2.0)",
   "description": "Validates the root manifest of a Webwork plaintext YAML bundle. Normative source: the Webwork file-format specification (D1) §5.3, with §5.6 (assets), §5.7 (preferences), §8.4 (conflicts) and §9.3 (warnings) owning the optional keys.",
   "type": "object",
-  "required": ["webwork"],
+  "required": [
+    "webwork"
+  ],
   "additionalProperties": false,
   "properties": {
     "webwork": {
       "type": "object",
-      "required": ["formatVersion", "version", "root", "sections"],
+      "required": [
+        "formatVersion",
+        "version",
+        "root",
+        "sections"
+      ],
       "additionalProperties": false,
       "properties": {
         "formatVersion": {
-          "type": "string",
-          "pattern": "^[0-9]+\\.[0-9]+$"
+          "const": "2.0",
+          "description": "The format version this schema describes (D1 §10)."
         },
-        "version": { "type": "integer", "minimum": 0 },
-        "root": { "$ref": "#/$defs/uuid" },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "root": {
+          "$ref": "#/$defs/id"
+        },
         "sections": {
           "type": "object",
-          "propertyNames": { "$ref": "#/$defs/uuid" },
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
           "additionalProperties": {
             "type": "string",
-            "pattern": "^[a-z0-9-]+--[0-9a-f]{8}\\.webwork\\.yaml$"
+            "pattern": "^[a-z0-9-]+--[0-9a-f]{8}\\.webwork\\.yaml$",
+            "description": "The section file (D1 §5.2): `<slug>--<short-id>.webwork.yaml`, the short id the UUID's first 8 hex digits, or for another id the first 8 of the SHA-256 of its UTF-8 bytes."
           }
         },
         "assets": {
           "type": "object",
           "description": "Embedded graphics asset store (D21, spec §5.6). Maps the content-hash assetId to its bundle file + metadata. Optional; absent when the document embeds no assets.",
-          "propertyNames": { "$ref": "#/$defs/assetId" },
+          "propertyNames": {
+            "$ref": "#/$defs/assetId"
+          },
           "additionalProperties": {
             "type": "object",
-            "required": ["file", "mime", "kind", "bytes"],
+            "required": [
+              "file",
+              "mime",
+              "kind",
+              "bytes"
+            ],
             "additionalProperties": false,
             "properties": {
               "file": {
                 "type": "string",
-                "pattern": "^assets/[0-9a-f]{64}\\.(png|jpg|gif|bmp|webp|svg)$"
+                "pattern": "^assets/[0-9a-f]{64}\\.[a-z0-9]+$",
+                "description": "`assets/<assetId>.<ext>`: the graphics' extension, or a file asset's registered extension or `bin` (D1 §5.6)."
               },
-              "mime": { "type": "string", "minLength": 1 },
-              "kind": { "enum": ["bitmap", "vector"] },
-              "bytes": { "type": "integer", "minimum": 0 }
+              "mime": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "bitmap",
+                  "vector",
+                  "file"
+                ],
+                "description": "`bitmap` and `vector` are D21 graphics; `file` the bytes of a foreign body (D1 §5.6, §7.13), any MIME type."
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
             }
           }
         },
         "preferences": {
           "type": "object",
-          "description": "Document-scoped preferences (D1 §5.7). Group name -> mapping. An OPEN REGISTRY: format 1.0 defines only `scripting`, and a reader that does not know a group preserves it verbatim -- so unknown group names are permitted here by design, and the constraints below apply only to the group this format version defines. Optional; absent when the document states nothing.",
+          "description": "Document-scoped preferences (D1 §5.7). Group name -> mapping. An OPEN REGISTRY: format 2.0 defines only `scripting`, and a reader that does not know a group preserves it verbatim -- so unknown group names are permitted here by design, and the constraints below apply only to the group this format version defines. Optional; absent when the document states nothing.",
           "minProperties": 1,
-          "additionalProperties": { "type": "object" },
+          "additionalProperties": {
+            "type": "object"
+          },
           "properties": {
             "scripting": {
               "type": "object",
               "description": "Per-profile narrowing of the app's scripting permission ceiling (D32 §4.3.2). A document may only WITHHOLD a capability, never grant one -- which is a property of the resolver, not of this schema; the schema's job is to reject keys that could not narrow anything.",
-              "propertyNames": { "enum": ["full", "agent"] },
+              "propertyNames": {
+                "enum": [
+                  "full",
+                  "agent"
+                ]
+              },
               "additionalProperties": {
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "dcliBridges": { "type": "boolean" },
-                  "agentsApi": { "type": "boolean" },
-                  "allowSave": { "type": "boolean" },
-                  "timeoutMs": { "type": "integer", "minimum": 0 }
+                  "dcliBridges": {
+                    "type": "boolean"
+                  },
+                  "agentsApi": {
+                    "type": "boolean"
+                  },
+                  "allowSave": {
+                    "type": "boolean"
+                  },
+                  "timeoutMs": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
                 }
               }
             }
@@ -70,16 +122,24 @@
         },
         "warnings": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "conflicts": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["section", "loser"],
+            "required": [
+              "item",
+              "loser"
+            ],
             "additionalProperties": false,
+            "description": "An unresolved merge conflict (D1 §8.4): the conflicted item and the .history/ path of the auto-losing snapshot (for a light item, its holder's).",
             "properties": {
-              "section": { "$ref": "#/$defs/uuid" },
+              "item": {
+                "$ref": "#/$defs/id"
+              },
               "loser": {
                 "type": "string",
                 "pattern": "^\\.history/"
@@ -91,14 +151,15 @@
     }
   },
   "$defs": {
-    "uuid": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-    },
     "assetId": {
       "type": "string",
       "description": "Lowercase hex SHA-256 of the exact stored asset bytes (D21 §3.1).",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "id": {
+      "type": "string",
+      "description": "An item id (D1 §2.3): opaque; letters, digits, `_`, `-` and `.`, starting with a letter or a digit.",
+      "pattern": "^[^\\s#/!:\"'_.\\-][^\\s#/!:\"']*$"
     }
   }
 }

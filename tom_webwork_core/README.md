@@ -2116,8 +2116,11 @@ The machine-readable form of the D1 format is published in this repository,
 beside the library that implements it:
 `.tom/json-schema/webwork-section.schema.json` (a section fragment: a section
 file or a KDBX `webwork.content`) and
-`.tom/json-schema/webwork-manifest.schema.json` (a bundle's root manifest).
-They are no package and ship with none. The suite reads the same files
+`.tom/json-schema/webwork-manifest.schema.json` (a bundle's root manifest),
+with `.tom/json-schema/todo/todo.schema.json`, the workspace todo schema the
+section schema refers to for the keys an item shares with a `*.todo.yaml` file
+(held to the workspace's copy by the container check
+`_bin/check_todo_model.py`). They are no package and ship with none. The suite reads the same files
 (`test/support/published_schemas.dart`, found from the repository root by
 landmark) and validates the real codecs' output against them
 (`test/wonecodeprp3_published_schema_test.dart`), so a D1 amendment that lands

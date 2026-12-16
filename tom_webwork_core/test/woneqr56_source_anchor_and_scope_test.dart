@@ -152,13 +152,20 @@ void main() {
           expectMatchesSchema(sectionSchema, fragment, what: anchor);
         }
       },
-      skip:
-          'the published section schema is format 1 until '
-          '05a_woneb7_akrv-d1-json-schemas-format-2 rewrites it',
     );
 
     test('WONEQR56-1-B: it is validated only as a scheme, a colon and text — '
         'in the model, the reader and the published schema', () {
+      // The control: the same fragment without `source` conforms, so a
+      // rejection below is the anchor's and nothing else's.
+      expect(
+        sectionSchema
+            .validate(
+              tomYamlToPlain(codec.decodeMap(codec.encode(sourced(null)))),
+            )
+            .isValid,
+        isTrue,
+      );
       for (final bad in ['mail', ':rest', '1mail:x', 'mail:', 'ma il:x', '']) {
         expect(() => sourced(bad), throwsArgumentError, reason: bad);
         final fragment = codec
@@ -173,7 +180,13 @@ void main() {
           reason: bad,
         );
         final instance = tomYamlToPlain(codec.decodeMap(fragment));
-        expect(sectionSchema.validate(instance).isValid, isFalse, reason: bad);
+        final result = sectionSchema.validate(instance);
+        expect(result.isValid, isFalse, reason: bad);
+        expect(
+          result.errors.map((e) => e.instancePath),
+          everyElement('/source'),
+          reason: '$bad: the schema objects to the anchor alone',
+        );
       }
       final number = codec
           .encode(sourced(null))

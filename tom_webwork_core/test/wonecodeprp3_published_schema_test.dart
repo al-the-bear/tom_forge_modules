@@ -16,12 +16,9 @@
 ///    they actually wrote — including the YAML emitter. A hand-written
 ///    literal would prove only that the schema is self-consistent.
 ///
-/// Coverage is per **type**, all nine of §2.2, because the schema branches on
-/// `type` and a suite that exercised one branch would leave eight unguarded.
-@Skip(
-  'The published schemas describe format 1.0 until webwork 05a_woneb7 '
-  'rewrites them for format 2.0 and runs this suite again.',
-)
+/// Coverage is per **body kind**, every authorable one, because the schema
+/// branches on `body_type` and a suite that exercised one branch would leave
+/// the others unguarded.
 library;
 
 import 'dart:io';
@@ -33,6 +30,7 @@ import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
+import 'package:tom_test_support/roots.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:yaml/yaml.dart' as yaml;
 
@@ -49,6 +47,11 @@ const idPassword = 'aa000000-0000-4a5b-8c6d-000000000007';
 const idDataset = 'aa000000-0000-4a5b-8c6d-000000000008';
 const idScript = 'aa000000-0000-4a5b-8c6d-000000000009';
 const idItem = 'bb000000-0000-4a5b-8c6d-00000000000a';
+const idMd = 'aa000000-0000-4a5b-8c6d-00000000000b';
+const idJournal = 'aa000000-0000-4a5b-8c6d-00000000000c';
+const idMindmap = 'aa000000-0000-4a5b-8c6d-00000000000d';
+const idSmart = 'aa000000-0000-4a5b-8c6d-00000000000e';
+const idContacts = 'aa000000-0000-4a5b-8c6d-00000000000f';
 
 final t0 = DateTime.utc(2026, 8, 2, 10, 30);
 
@@ -76,7 +79,7 @@ WebworkSection _section(
   template: template,
 );
 
-/// One representative section per §2.2 type, each carrying a body that
+/// One representative item per authorable body kind, each carrying a body that
 /// exercises the schema's branch for that type rather than the minimum that
 /// would pass.
 Map<WebworkBodyKind, WebworkSection> _oneOfEachType() => {
@@ -123,18 +126,20 @@ Map<WebworkBodyKind, WebworkSection> _oneOfEachType() => {
     idTodo,
     WebworkBodyKind.list,
     children: webworkInlineItems([
-        TomItem(
-          id: idItem,
-          headline: 'Ship the spec',
-          description: 'Wire the codec over the real serialization.',
-          status: TomTodoStatus.inProgress,
-          priority: TomTodoPriority.high,
-          due: DateTime.utc(2026, 9, 1),
-          estimate: 'P1D',
-          tags: const ['milestone-alpha'],
-          dependencies: const [idText],
-        ).toMap(),
-      ]),
+      TomItem(
+        id: idItem,
+        headline: 'Ship the spec',
+        description: 'Wire the codec over the real serialization.',
+        status: TomTodoStatus.inProgress,
+        priority: TomTodoPriority.high,
+        due: DateTime.utc(2026, 9, 1),
+        estimate: 'P1D',
+        tags: const ['milestone-alpha'],
+        dependencies: const [idText],
+        created: t0,
+        updated: t0,
+      ).toMap(),
+    ]),
   ),
   WebworkBodyKind.kanban: _section(
     idKanban,
@@ -150,7 +155,7 @@ Map<WebworkBodyKind, WebworkSection> _oneOfEachType() => {
         {
           'name': 'Waiting',
           'manual': true,
-          'order': ['#$idTodo', '#$idTodo!$idItem'],
+          'order': ['#$idTodo', '#$idItem'],
         },
       ],
     },
@@ -186,13 +191,10 @@ Map<WebworkBodyKind, WebworkSection> _oneOfEachType() => {
       ],
     },
   ),
-  // §7.6: a password section has no YAML body at all. The in-memory model
+  // §3.9: a password item has no YAML body at all. The in-memory model
   // carries the KDBX fields, so the codec must drop them — that drop is
-  // exactly what the schema's `not: {required: [content]}` checks.
-  WebworkBodyKind.password: _section(
-    idPassword,
-    WebworkBodyKind.password,
-  ),
+  // exactly what the schema's password `propertyNames` checks.
+  WebworkBodyKind.password: _section(idPassword, WebworkBodyKind.password),
   WebworkBodyKind.container: _section(
     idRoot,
     WebworkBodyKind.container,
@@ -272,6 +274,65 @@ Map<WebworkBodyKind, WebworkSection> _oneOfEachType() => {
       ],
     },
   ),
+  WebworkBodyKind.md: _section(
+    idMd,
+    WebworkBodyKind.md,
+    content: WebworkTextBody.of('# Notes\n\nPlain *Markdown*.\n'),
+  ),
+  WebworkBodyKind.journal: _section(
+    idJournal,
+    WebworkBodyKind.journal,
+    content: const {
+      'sort': 'newest-first',
+      'members': [
+        {r'$ref': '#$idText', 'order': '2026-12-15T09:00+01:00'},
+      ],
+    },
+  ),
+  WebworkBodyKind.mindmap: _section(
+    idMindmap,
+    WebworkBodyKind.mindmap,
+    content: const {
+      'central': '#m1',
+      'layout': {
+        'm1': {'x': 0, 'y': 0, 'collapsed': true},
+        'm2': {'x': 120, 'y': -40},
+      },
+    },
+    children: [
+      WebworkChild.inline(
+        TomItem(
+          id: 'm1',
+          itemTypes: const [],
+          status: TomTodoStatus.none,
+          headline: 'Centre',
+          created: t0,
+          updated: t0,
+        ),
+      ),
+    ],
+  ),
+  WebworkBodyKind.smartlist: _section(
+    idSmart,
+    WebworkBodyKind.smartlist,
+    content: const {
+      'sort': 'due',
+      'filters': {
+        'flagged': true,
+        'types': ['todo'],
+      },
+      'match': {'status': 'not-started', 'due': 'this-week'},
+    },
+  ),
+  WebworkBodyKind.contacts: _section(
+    idContacts,
+    WebworkBodyKind.contacts,
+    content: const {
+      'contacts': [
+        {'uid': 'urn:uuid:4b2a', 'fn': 'Ada Lovelace'},
+      ],
+    },
+  ),
   WebworkBodyKind.script: _section(
     idScript,
     WebworkBodyKind.script,
@@ -286,20 +347,23 @@ Map<WebworkBodyKind, WebworkSection> _oneOfEachType() => {
 };
 
 void main() {
-  group('WONECODEPRP3-1: every §2.2 section type conforms to the published '
-      'section schema', () {
+  group('WONECODEPRP3-1: every authorable body kind conforms to the '
+      'published section schema', () {
     final sections = _oneOfEachType();
 
-    test('the fixture covers all nine types, with none invented', () {
-      // Guards the suite against the format growing past it: adding a tenth
-      // type without a fixture must fail here rather than quietly leave the
-      // new branch unvalidated.
-      expect(
-        sections.keys.toSet(),
-        WebworkBodyKind.authorable.toSet(),
-        reason: 'every §2.2 type needs a representative fragment',
-      );
-    });
+    test(
+      'the fixture covers every authorable body kind, with none invented',
+      () {
+        // Guards the suite against the format growing past it: adding a body
+        // kind without a fixture must fail here rather than quietly leave the
+        // new branch unvalidated.
+        expect(
+          sections.keys.toSet(),
+          WebworkBodyKind.authorable.toSet(),
+          reason: 'every body kind needs a representative fragment',
+        );
+      },
+    );
 
     for (final type in WebworkBodyKind.authorable) {
       test('${type.name} fragment validates', () {
@@ -309,6 +373,26 @@ void main() {
   });
 
   group('WONECODEPRP3-2: the §3.1 common fields the schema constrains', () {
+    test('the schema states exactly the codec\'s keys, in its order, and a '
+        'light item the same keys without a body', () {
+      // §3.4: the field order is the todo model's, and the schema is its
+      // published form — a key the codec writes and the schema lacks makes a
+      // valid fragment invalid, and one the schema has and the codec never
+      // writes is a format nobody implements.
+      final schema = publishedSchemaJson('webwork-section.schema.json');
+      expect(
+        (schema['properties']! as Map).keys.toList(),
+        WebworkSectionCodec.fieldOrder,
+      );
+      final light =
+          ((schema[r'$defs']! as Map)['lightItem']! as Map)['properties']!
+              as Map;
+      expect(light.keys.toList(), [
+        for (final key in WebworkSectionCodec.fieldOrder)
+          if (!const {'body_type', 'body', 'presentation'}.contains(key)) key,
+      ]);
+    });
+
     test('children carry \$ref, embedded and alias', () {
       final section = _oneOfEachType()[WebworkBodyKind.container]!;
       final fragment = codec.encode(section);
@@ -397,8 +481,8 @@ void main() {
       expectSectionConforms(plain);
     });
 
-    test('password sections drop content, presentation and template', () {
-      // All three are forbidden on a password section by §3.1/§7.6, and the
+    test('password items drop the body, presentation and template', () {
+      // All three are forbidden on a password item by §3.9, and the
       // writer is what enforces it. A section that acquired a marker before
       // changing type must serialize clean rather than fail the save.
       final section = _section(
@@ -412,7 +496,7 @@ void main() {
         template: true,
       );
       final fragment = codec.encode(section);
-      expect(fragment, isNot(contains('content')));
+      expect(fragment, isNot(contains('body:')));
       expect(fragment, isNot(contains('presentation')));
       expect(fragment, isNot(contains('template')));
       expectSectionConforms(section);
@@ -448,7 +532,7 @@ void main() {
     late Directory dir;
 
     setUp(() {
-      dir = Directory.systemTemp.createTempSync('wonecodeprp3_');
+      dir = tomWorkspaceZtmp().createTempSync('wonecodeprp3_');
     });
 
     tearDown(() {
@@ -547,7 +631,7 @@ void main() {
       final conflicts = (body['conflicts'] as List)
           .cast<Map<String, Object?>>();
       expect(conflicts, hasLength(1));
-      expect(conflicts.single['section'], idText);
+      expect(conflicts.single['item'], idText);
       // The schema constrains `loser` to a `.history/` path; asserting it here
       // too keeps the failure legible when the store stops honouring it.
       expect(
@@ -587,175 +671,181 @@ void main() {
 
   group('WONECODEPRP3-5: the harness fails on a violation, naming the '
       'pointer', () {
+    /// A format-2.0 fragment with the required keys and [rest] after them.
+    String fragment(String rest, {String id = idText}) =>
+        'id: $id\n'
+        'title: Broken\n'
+        'created: "2026-08-02T10:30:00Z"\n'
+        'updated: "2026-08-02T10:30:00Z"\n'
+        '$rest';
+
+    Object failure(String yamlText, String what) {
+      try {
+        expectMatchesSchema(sectionSchema, yamlText, what: what);
+      } catch (e) {
+        return e;
+      }
+      fail('expected the schema check to fail: $what');
+    }
+
     test('a bad section fragment reports its JSON pointer', () {
       // Without this, a broken validator would make every test above pass
       // vacuously — the one failure mode a conformance suite cannot detect
       // about itself.
-      late Object error;
-      try {
-        expectMatchesSchema(
-          sectionSchema,
-          'id: not-a-uuid\n'
-          'type: text\n'
-          'headline: Broken\n'
-          'created: 2026-08-02T10:30:00.000Z\n'
-          'updated: 2026-08-02T10:30:00.000Z\n',
-          what: 'Deliberately invalid fragment',
-        );
-        fail('expected the schema check to fail');
-      } catch (e) {
-        error = e;
-      }
+      final error = failure(
+        fragment('', id: 'not an id'),
+        'Deliberately invalid fragment',
+      );
       expect(error.toString(), contains('/id'));
       expect(error.toString(), contains('published schema'));
     });
 
     test('every per-type branch names a pointer, not just the two the other '
         'cases exercise', () {
-      // The collapse was a property of `allOf`, so it hid ALL NINE bodies
+      // The collapse was a property of `allOf`, so it hid every body
       // equally. Each case below is a violation the branch alone catches —
-      // the fragment's `content` is a well-formed object, so the top-level
-      // `properties` constraint passes and only the per-type branch can
-      // object. Without the branch re-run every row here reports `#: allOf
-      // violated` and nothing else.
-      const cases = <({String type, String content, String pointer})>[
-        (type: 'text', content: '{}', pointer: '/content'),
+      // the fragment's `body` is well-formed at the top level, so only the
+      // branch for its body type can object. Without the branch re-run every
+      // row here reports `#: allOf violated` and nothing else.
+      const v = 'application/vnd.tom.webwork';
+      const cases = <({WebworkBodyKind kind, String rest, String pointer})>[
         (
-          type: 'spreadsheet',
-          content: '{columns: [{}]}',
-          pointer: '/content/columns/0',
+          kind: WebworkBodyKind.richtext,
+          rest: 'body_type: $v.richtext+yaml\nbody: {}\n',
+          pointer: '/body',
         ),
-        (type: 'todo', content: '{items: [{}]}', pointer: '/content/items/0'),
+        // A `text/*` body is a string (§3.6); a mapping is the fault.
         (
-          type: 'kanban',
-          content: '{columns: [{}]}',
-          pointer: '/content/columns/0',
+          kind: WebworkBodyKind.md,
+          rest: 'body_type: text/markdown\nbody: {text: x}\n',
+          pointer: '/body',
         ),
         (
-          type: 'calendar',
-          content: '{appointments: [{}]}',
-          pointer: '/content/appointments/0',
+          kind: WebworkBodyKind.spreadsheet,
+          rest: 'body_type: $v.spreadsheet+yaml\nbody: {columns: [{}]}\n',
+          pointer: '/body/columns/0',
         ),
-        (type: 'script', content: '{language: dart}', pointer: '/content'),
-        (type: 'dataset', content: '{}', pointer: '/content'),
-        // `container` and `password` forbid a body outright (§7), so their
-        // branch is a `not` and the honest pointer is the section itself:
-        // there is no path inside `content` at fault, the fault is that
-        // `content` is there at all.
-        (type: 'container', content: '{}', pointer: '#'),
-        (type: 'password', content: '{}', pointer: '#'),
+        (
+          kind: WebworkBodyKind.list,
+          rest: 'body_type: $v.list+yaml\nbody: {sort: sideways}\n',
+          pointer: '/body/sort',
+        ),
+        (
+          kind: WebworkBodyKind.kanban,
+          rest: 'body_type: $v.kanban+yaml\nbody: {columns: [{}]}\n',
+          pointer: '/body/columns/0',
+        ),
+        (
+          kind: WebworkBodyKind.calendar,
+          rest: 'body_type: $v.calendar+yaml\nbody: {appointments: [{}]}\n',
+          pointer: '/body/appointments/0',
+        ),
+        (
+          kind: WebworkBodyKind.script,
+          rest: 'body_type: $v.script+yaml\nbody: {language: dart}\n',
+          pointer: '/body',
+        ),
+        (
+          kind: WebworkBodyKind.dataset,
+          rest: 'body_type: $v.dataset+yaml\nbody: {}\n',
+          pointer: '/body',
+        ),
+        (
+          kind: WebworkBodyKind.journal,
+          rest: 'body_type: $v.journal+yaml\nbody: {sort: sideways}\n',
+          pointer: '/body/sort',
+        ),
+        (
+          kind: WebworkBodyKind.mindmap,
+          rest: 'body_type: $v.mindmap+yaml\nbody: {layout: {m1: {x: 0}}}\n',
+          pointer: '/body/layout/m1',
+        ),
+        (
+          kind: WebworkBodyKind.smartlist,
+          rest: 'body_type: $v.smartlist+yaml\nbody: {sort: due}\n',
+          pointer: '/body',
+        ),
+        (
+          kind: WebworkBodyKind.contacts,
+          rest: 'body_type: $v.contacts+yaml\nbody: {contacts: [{fn: Ada}]}\n',
+          pointer: '/body/contacts/0',
+        ),
+        // A container has no body_type, so a body is forbidden outright
+        // (§3.1 field 26): the fault is that `body` is there, so the honest
+        // pointer is the item itself.
+        (kind: WebworkBodyKind.container, rest: 'body: {}\n', pointer: '#'),
+        // A password item takes only the §3.9 keys; `propertyNames` names
+        // the key that is not one of them.
+        (
+          kind: WebworkBodyKind.password,
+          rest: 'body_type: $v.password+yaml\nbody: {}\n',
+          pointer: '/body',
+        ),
       ];
 
       expect(
-        cases.length,
-        WebworkBodyKind.authorable.length,
+        cases.map((c) => c.kind).toSet(),
+        WebworkBodyKind.authorable.toSet(),
         reason:
             'every per-type branch is covered, or the sweep is a sample '
             'wearing the name of a proof',
       );
 
       for (final one in cases) {
-        late Object error;
-        try {
-          expectMatchesSchema(
-            sectionSchema,
-            'id: $idText\n'
-            'type: ${one.type}\n'
-            'headline: Broken\n'
-            'created: 2026-08-02T10:30:00.000Z\n'
-            'updated: 2026-08-02T10:30:00.000Z\n'
-            'content: ${one.content}\n',
-            what: 'Invalid ${one.type} body',
-          );
-          fail('expected the ${one.type} branch to reject its body');
-        } catch (e) {
-          error = e;
-        }
+        final error = failure(
+          fragment(one.rest),
+          'Invalid ${one.kind.name} body',
+        );
         expect(
           error.toString(),
-          contains(one.pointer),
-          reason: '${one.type}: the branch failure must name a pointer',
+          contains('${one.pointer}: '),
+          reason: '${one.kind.name}: the branch failure must name a pointer',
         );
         expect(
           error.toString(),
           isNot(contains('allOf violated')),
-          reason: '${one.type}: the pathless summary is superseded',
+          reason: '${one.kind.name}: the pathless summary is superseded',
         );
       }
     });
 
-    test('a fragment with no type at all keeps the root diagnosis, because '
-        'every branch matches it vacuously', () {
-      // Each `if` is `properties: {type: {const: …}}`, which says nothing
-      // about an instance that has no `type` — so all nine match, and nine
-      // branches' worth of errors would bury the fault the root already names.
-      // The refinement deliberately stands down there.
-      //
-      // The empty `content` is what gives this case teeth: it is a body the
-      // FIRST branch (`text`, which requires `format`) would reject, so a
-      // refinement that took any matching branch instead of insisting on a
-      // unique one would report `/content` here — diagnosing a typeless
-      // fragment as a malformed text section.
-      late Object error;
-      try {
-        expectMatchesSchema(
-          sectionSchema,
-          'id: $idText\n'
-          'headline: Typeless\n'
-          'created: 2026-08-02T10:30:00.000Z\n'
-          'updated: 2026-08-02T10:30:00.000Z\n'
-          'content: {}\n',
-          what: 'Typeless fragment',
-        );
-        fail('expected the schema check to fail');
-      } catch (e) {
-        error = e;
-      }
-      expect(error.toString(), contains('type'));
+    test('a body with no body_type is diagnosed by the one branch that '
+        'speaks about it, not as a malformed vendor body', () {
+      // Every vendor branch's `if` requires `body_type`, so a fragment
+      // without one matches none of them — only the branch that forbids a
+      // body without its type. A refinement that took any matching branch
+      // would otherwise be free to report a vendor body's pointer here.
+      final error = failure(fragment('body: {format: x}\n'), 'Typeless body');
+      expect(error.toString(), contains('#: '));
       expect(
         error.toString(),
-        isNot(contains('/content')),
-        reason: 'no branch was singled out, so no branch detail is invented',
+        isNot(contains('/body')),
+        reason:
+            'no vendor branch was singled out, so no body detail is '
+            'invented',
       );
     });
 
-    test('WONEQR44-1-D: an unknown section type validates as an opaque '
-        'section, held to the common fields alone [1004]', () {
-      // D6 §1 / D1 §2.2: a type this build does not know is a section a later
-      // build wrote. It loads opaque and round-trips byte-for-byte, so the
-      // published schema must not call its fragment invalid — this test used
-      // to assert the opposite. Its body is whatever the later build put
-      // there; the branches constrain only the nine known types.
+    test('WONEQR44-1-D: an unknown body type validates as an opaque item, '
+        'held to the common fields alone [1004]', () {
+      // D6 §1 / D1 §2.2: a body type this build does not know is one a later
+      // build wrote. It loads opaque and round-trips byte for byte, so the
+      // published schema must not call its fragment invalid. A vendor type
+      // the schema has no branch for keeps whatever body the later build put
+      // there.
       expectMatchesSchema(
         sectionSchema,
-        'id: $idText\n'
-        'type: diagram\n'
-        'headline: Not yet a type\n'
-        'created: 2026-08-02T10:30:00.000Z\n'
-        'updated: 2026-08-02T10:30:00.000Z\n'
-        'content: {nodes: [{shape: box}], edges: []}\n',
+        fragment(
+          'body_type: application/vnd.tom.webwork.diagram+yaml\n'
+          'body: {nodes: [{shape: box}], edges: []}\n',
+        ),
         what: 'A later build\'s diagram type',
       );
-      // The common fields still bind it: the type is a non-empty name.
-      late Object error;
-      try {
-        expectMatchesSchema(
-          sectionSchema,
-          'id: $idText\n'
-          'type: ""\n'
-          'headline: Typeless\n'
-          'created: 2026-08-02T10:30:00.000Z\n'
-          'updated: 2026-08-02T10:30:00.000Z\n',
-          what: 'Empty type',
-        );
-        fail('expected the schema check to fail');
-      } catch (e) {
-        error = e;
-      }
-      expect(error.toString(), contains('/type'));
+      // The common fields still bind it: the body type is a MIME type.
+      final error = failure(fragment('body_type: ""\n'), 'Empty body type');
+      expect(error.toString(), contains('/body_type'));
     });
   });
-
   group('WONECODEPRP3-6: the KDBX fragment conforms to the same schema', () {
     // §2.4 claims the canonical fragment is byte-identical across modes.
     // Validating only the bundle would leave that claim untested on the side
@@ -826,7 +916,7 @@ void main() {
     /// Deliberately asserts *rejection* and not a JSON pointer: `json_schema`
     /// reports every failure inside an `if`/`then` branch as one `allOf`
     /// violation at the document root, so a body error carries no path. That
-    /// is true of all nine per-type branches, not just this one — see the
+    /// is true of every per-type branch, not just this one — see the
     /// WONECODEPRPB2 test below that pins the behaviour down.
     void expectRejected(String fragment, String constraint) {
       late Object error;
@@ -873,7 +963,7 @@ void main() {
       final fragment = codec.encode(polluted);
       final row =
           ((tomYamlToPlain(yaml.loadYaml(fragment))
-                      as Map<String, Object?>)['content']!
+                      as Map<String, Object?>)['body']!
                   as Map<String, Object?>)['records']
               as List;
       expect(
@@ -918,7 +1008,7 @@ void main() {
       } catch (e) {
         error = e;
       }
-      expect(error.toString(), contains('/content/records/0/total'));
+      expect(error.toString(), contains('/body/records/0/total'));
       expect(error.toString(), contains('never serialized'));
     });
 
@@ -998,18 +1088,18 @@ void main() {
       expectMatchesSchema(sectionSchema, grouped, what: 'Grouped board view');
     });
 
-    test('the schema rejects a record without a UUID id', () {
-      // §2.2: record identity is a UUID in the same space as sections, so a
-      // relation `$ref` can address a row and a section identically. A row
-      // keyed `row-1` breaks that, and nothing downstream would notice until
-      // a reference failed to resolve.
+    test('the schema rejects a record whose id is no item id', () {
+      // §2.2: record identity is an item id (D1 §2.3) in the same space as
+      // items, so a relation `$ref` can address a row and an item
+      // identically. A row keyed `#row-1` is a reference, not an id, and
+      // nothing downstream would notice until a reference failed to resolve.
       expectRejected(
         datasetFragment((content) {
           content['records'] = [
-            {'id': 'row-1', 'name': 'Acme'},
+            {'id': '#row-1', 'name': 'Acme'},
           ];
         }),
-        '§2.2 UUID record identity',
+        '§2.2 item-id record identity',
       );
     });
 
@@ -1043,7 +1133,7 @@ void main() {
       } catch (e) {
         error = e;
       }
-      expect(error.toString(), contains('/content'));
+      expect(error.toString(), contains('/body'));
       expect(
         error.toString(),
         isNot(contains('allOf violated')),
@@ -1066,7 +1156,7 @@ void main() {
 
     test('§3.4: the encoder PRODUCES schema order from a body that is not in '
         'it, and round-trips byte-for-byte', () {
-      // §3.4 rule 1 orders `content` by the per-type schema, and D25 §10.2
+      // §3.4 rule 1 orders `body` by the per-type schema, and D25 §10.2
       // fixes that order as schema-then-records-then-source-then-views with
       // each row's keys following the schema list. Encoding the fixture proves
       // only that the fixture was already written that way — so the body here
@@ -1105,7 +1195,7 @@ void main() {
       final fragment = codec.encode(scrambled);
       final emitted =
           (tomYamlToPlain(yaml.loadYaml(fragment))
-                  as Map<String, Object?>)['content']
+                  as Map<String, Object?>)['body']
               as Map<String, Object?>;
       expect(emitted.keys.toList(), ['schema', 'records', 'source', 'views']);
 
@@ -1172,7 +1262,7 @@ void main() {
             },
           ];
         }),
-        '/content/views/0/filter/nosuchcolumn',
+        '/body/views/0/filter/nosuchcolumn',
       );
       expectNameRejected(
         datasetFragment((content) {
@@ -1181,7 +1271,7 @@ void main() {
             'match': {'nosuchfacet': 'x'},
           };
         }),
-        '/content/source/match/nosuchfacet',
+        '/body/source/match/nosuchfacet',
       );
     });
 
@@ -1197,7 +1287,7 @@ void main() {
             },
           ];
         }),
-        '/content/views/0/sort/0/key',
+        '/body/views/0/sort/0/key',
       );
     });
 
@@ -1211,7 +1301,7 @@ void main() {
             },
           ];
         }),
-        '/content/views/0/groupBy',
+        '/body/views/0/groupBy',
       );
     });
 
@@ -1232,7 +1322,7 @@ void main() {
                   property,
             ];
           }),
-          '/content/schema/5/via',
+          '/body/schema/5/via',
         );
       },
     );
@@ -1284,7 +1374,7 @@ void main() {
             ..addAll(withStatusFilter(content))
             ..remove('source');
         }),
-        '/content/views/0/filter/status',
+        '/body/views/0/filter/status',
       );
     });
   });

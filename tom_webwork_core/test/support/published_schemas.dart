@@ -32,6 +32,12 @@ final JsonSchema sectionSchema = _load('webwork-section.schema.json');
 /// The published bundle-manifest schema (`webwork-manifest.schema.json`).
 final JsonSchema manifestSchema = _load('webwork-manifest.schema.json');
 
+/// The published schema [fileName] as JSON, for assertions about what the
+/// schema itself states rather than about an instance.
+Map<String, Object?> publishedSchemaJson(String fileName) =>
+    jsonDecode(File(p.join(_schemaDir, fileName)).readAsStringSync())
+        as Map<String, Object?>;
+
 JsonSchema _load(String fileName) {
   final file = File(p.join(_schemaDir, fileName));
   if (!file.existsSync()) {
@@ -44,7 +50,28 @@ JsonSchema _load(String fileName) {
   return JsonSchema.create(
     jsonDecode(file.readAsStringSync()) as Object,
     schemaVersion: SchemaVersion.draft2020_12,
+    refProvider: RefProvider.sync(_publishedSchemaAt),
   );
+}
+
+/// The published schema a relative `$ref` names, read from the folder the
+/// schemas ship in: the section schema states the keys it shares with a
+/// workspace `*.todo.yaml` file by referring to the todo schema published
+/// beside it (`todo/todo.schema.json`), not by restating them.
+Map<String, dynamic>? _publishedSchemaAt(String ref) {
+  final path = Uri.parse(ref).removeFragment().path;
+  if (path.isEmpty) return null;
+  for (var depth = 1; depth <= 2; depth++) {
+    final segments = p.split(path);
+    if (segments.length < depth) break;
+    final file = File(
+      p.joinAll([_schemaDir, ...segments.sublist(segments.length - depth)]),
+    );
+    if (file.existsSync()) {
+      return jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    }
+  }
+  return null;
 }
 
 /// The published schemas' folder, `.tom/json-schema` of the libraries'
@@ -77,7 +104,9 @@ void expectMatchesSchema(
   String yamlText, {
   required String what,
 }) {
-  final instance = jsonDecode(jsonEncode(tomYamlToPlain(yaml.loadYaml(yamlText))));
+  final instance = jsonDecode(
+    jsonEncode(tomYamlToPlain(yaml.loadYaml(yamlText))),
+  );
   final result = schema.validate(instance);
   if (result.isValid) return;
   // A per-type body failure arrives as one pathless `allOf` violation; the
@@ -89,8 +118,11 @@ void expectMatchesSchema(
     ...refined,
   ];
   final lines = reported
-      .map((e) => '  ${e.instancePath.isEmpty ? '#' : e.instancePath}: '
-          '${e.message}  (schema ${e.schemaPath})')
+      .map(
+        (e) =>
+            '  ${e.instancePath.isEmpty ? '#' : e.instancePath}: '
+            '${e.message}  (schema ${e.schemaPath})',
+      )
       .join('\n');
   fail(
     '$what does not conform to the published schema '
@@ -100,27 +132,25 @@ void expectMatchesSchema(
 
 /// The errors of the one per-type branch [instance] selected, or empty.
 ///
-/// The published schema states each type's body as an `allOf` of `if`/`then`
-/// pairs keyed on `type`, and `json_schema` reports **every** failure inside
-/// one of them as a single `allOf` violation at the document root, with an
-/// empty instance path and the whole instance inlined into the message. So a
-/// malformed spreadsheet cell, todo item, appointment, script body and dataset
-/// property all failed identically, and WONECODEPRP3-5's promise that the
-/// harness names the pointer held only for top-level `properties` failures.
+/// The published schema states each body type's body as an `allOf` of
+/// `if`/`then` pairs keyed on `body_type`, and `json_schema` reports **every**
+/// failure inside one of them as a single `allOf` violation at the document
+/// root, with an empty instance path and the whole instance inlined into the
+/// message. So a malformed spreadsheet cell, kanban column, appointment, script
+/// body and dataset property all failed identically, and WONECODEPRP3-5's
+/// promise that the harness names the pointer held only for top-level
+/// `properties` failures.
 ///
 /// Re-validating against the selected branch alone recovers the pointer,
 /// because the collapse happens at the `allOf` and not below it: the same
 /// instance against the same sub-schema reports
-/// `/content/views/0/renderer  enum violated`. `$ref`s still resolve — the
+/// `/body/views/0/renderer  enum violated`. `$ref`s still resolve — the
 /// branch is a node of the loaded document, not a detached copy — so this costs
 /// nothing but a second validation pass on a test that is already failing.
 ///
-/// **Only when exactly one branch matched.** Each `if` is `properties: {type:
-/// {const: …}}`, which a fragment with **no** `type` at all satisfies
-/// vacuously — nine times over — and reporting nine branches' worth of errors
-/// would bury the real fault, which in that case is the missing `type` the root
-/// already names. Zero matches means an unknown `type`, where the root's own
-/// enum error already carries `/type`.
+/// **Only when exactly one branch matched.** Several conditions can hold at
+/// once for one instance, and reporting several branches' worth of errors would
+/// bury the real fault; the root's own errors stand then.
 List<ValidationError> _branchErrors(JsonSchema schema, Object? instance) {
   final matched = <JsonSchema>[];
   for (final branch in schema.allOf) {
@@ -195,9 +225,10 @@ const datasetIntrinsics = <String>{
 /// originally did — there is nothing else to put it in yet. Its home is
 /// `WebworkDatasetIndex`, which is also the only thing that can complete it.
 void expectDatasetNamesResolve(String yamlText, {required String what}) {
-  final fragment = tomYamlToPlain(yaml.loadYaml(yamlText)) as Map<String, Object?>;
-  if (fragment['type'] != 'dataset') return;
-  final content = fragment['content'] as Map<String, Object?>? ?? const {};
+  final fragment =
+      tomYamlToPlain(yaml.loadYaml(yamlText)) as Map<String, Object?>;
+  if (fragment['body_type'] != WebworkBodyTypes.dataset) return;
+  final content = fragment['body'] as Map<String, Object?>? ?? const {};
 
   final properties = (content['schema'] as List? ?? const [])
       .cast<Map<String, Object?>>();
@@ -227,19 +258,31 @@ void expectDatasetNamesResolve(String yamlText, {required String what}) {
     }
   }
 
-  checkMatch('/content/source/match',
-      (content['source'] as Map<String, Object?>?)?['match']);
+  checkMatch(
+    '/body/source/match',
+    (content['source'] as Map<String, Object?>?)?['match'],
+  );
 
   for (final (index, view)
-      in (content['views'] as List? ?? const []).cast<Map<String, Object?>>().indexed) {
-    final at = '/content/views/$index';
+      in (content['views'] as List? ?? const [])
+          .cast<Map<String, Object?>>()
+          .indexed) {
+    final at = '/body/views/$index';
     checkMatch('$at/filter', view['filter']);
-    check('$at/groupBy', view['groupBy'] as String?,
-        kind: 'declared property or intrinsic');
+    check(
+      '$at/groupBy',
+      view['groupBy'] as String?,
+      kind: 'declared property or intrinsic',
+    );
     for (final (sortIndex, entry)
-        in (view['sort'] as List? ?? const []).cast<Map<String, Object?>>().indexed) {
-      check('$at/sort/$sortIndex/key', entry['key'] as String?,
-          kind: 'declared property or intrinsic');
+        in (view['sort'] as List? ?? const [])
+            .cast<Map<String, Object?>>()
+            .indexed) {
+      check(
+        '$at/sort/$sortIndex/key',
+        entry['key'] as String?,
+        kind: 'declared property or intrinsic',
+      );
     }
   }
 
@@ -247,8 +290,10 @@ void expectDatasetNamesResolve(String yamlText, {required String what}) {
     if (property['type'] != 'rollup') continue;
     final via = property['via'] as String?;
     if (via == null || relations.contains(via)) continue;
-    offences.add('  /content/schema/$index/via: "$via" names no `relation` '
-        'property');
+    offences.add(
+      '  /body/schema/$index/via: "$via" names no `relation` '
+      'property',
+    );
   }
 
   if (offences.isEmpty) return;
@@ -275,24 +320,27 @@ void expectDatasetNamesResolve(String yamlText, {required String what}) {
 /// write time and produces a file that validates, loads, and quietly serves a
 /// stale computed value forever after the inputs change.
 void expectNoComputedValuesPersisted(String yamlText, {required String what}) {
-  final fragment = tomYamlToPlain(yaml.loadYaml(yamlText)) as Map<String, Object?>;
-  if (fragment['type'] != 'dataset') return;
-  final content = fragment['content'] as Map<String, Object?>? ?? const {};
+  final fragment =
+      tomYamlToPlain(yaml.loadYaml(yamlText)) as Map<String, Object?>;
+  if (fragment['body_type'] != WebworkBodyTypes.dataset) return;
+  final content = fragment['body'] as Map<String, Object?>? ?? const {};
 
   final computed = <String>{
     for (final property
-        in (content['schema'] as List? ?? const []).cast<Map<String, Object?>>())
+        in (content['schema'] as List? ?? const [])
+            .cast<Map<String, Object?>>())
       if (property['type'] == 'formula' || property['type'] == 'rollup')
         property['name'] as String,
   };
   if (computed.isEmpty) return;
 
   final offences = <String>[
-    for (final (index, record) in (content['records'] as List? ?? const [])
-        .cast<Map<String, Object?>>()
-        .indexed)
+    for (final (index, record)
+        in (content['records'] as List? ?? const [])
+            .cast<Map<String, Object?>>()
+            .indexed)
       for (final key in record.keys.where(computed.contains))
-        '  /content/records/$index/$key: '
+        '  /body/records/$index/$key: '
             '"$key" is declared computed, but the row persists ${record[key]}',
   ];
   if (offences.isEmpty) return;
