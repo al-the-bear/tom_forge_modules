@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+
+- Track changes: a stretch of the author's own changes against white space
+  alone (often just the space before an edit) is marked by the runtime's
+  `markChangeText` like any other stretch; `tom_som_dart_runtime` 1.32.1 marks
+  it, so the component's own marking of that case is gone.
+
 ## 0.6.0
 
 - A search hit's matched text highlighted: `MdSearchHighlight` (the terms,

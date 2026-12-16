@@ -6,7 +6,7 @@ description: >-
   chips, conflict blocks) rendered natively, with link navigation, back and
   forward to the reading position, live mode and a navigation API for an
   outline and a review-item list. No webview. License: BSD-3-Clause.
-version: 0.6.0
+version: 0.6.1
 publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
 
@@ -26,7 +26,7 @@ dependencies:
   path: ^1.9.0
   # The review annotations (questions, comments, marks, conflicts) and the
   # positions the navigation API addresses them by.
-  tom_som_dart_runtime: ^1.29.1
+  tom_som_dart_runtime: ^1.32.1
   # A review round's round.yaml (its team).
   yaml: ^3.1.2
   # The texts (Tom Core text resources) and the authorization grades; by

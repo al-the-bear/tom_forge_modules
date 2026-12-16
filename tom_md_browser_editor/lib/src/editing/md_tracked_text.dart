@@ -400,9 +400,7 @@ class MdTrackedText {
     final before = _join(units, MdTrackKind.inserted);
     final after = _join(units, MdTrackKind.deleted);
     if (before == after) return after;
-    final marked = before.trim().isEmpty || after.trim().isEmpty
-        ? _wholeChange(before, after)
-        : markChangeText(before, after).text;
+    final marked = markChangeText(before, after).text;
     if (token.isEmpty) return marked;
     final code = mdCodeMask(marked);
     final out = StringBuffer();
@@ -416,18 +414,6 @@ class MdTrackedText {
     }
     out.write(marked.substring(at));
     return out.toString();
-  }
-
-  /// Text added where there was only white space, or all text removed: one
-  /// mark, its white space outside (the runtime's `markChangeText` leaves
-  /// such a change unmarked when the text before is white space alone).
-  static String _wholeChange(String before, String after) {
-    final added = after.trim().isNotEmpty;
-    final text = added ? after : before;
-    final lead = RegExp(r'^\s*').firstMatch(text)!.group(0)!;
-    final trail = RegExp(r'\s*$').firstMatch(text)!.group(0)!;
-    final mark = added ? '{++ ${text.trim()} ++}' : '{-- ${text.trim()} --}';
-    return '$lead$mark$trail';
   }
 
   /// The text of [units] without those of [left] kind: where text is left
