@@ -42,6 +42,9 @@ dependencies:
   # area leads with, and the clipboard placement the copy flow reports.
   tom_webwork_ui:
     path: ../tom_webwork_ui
+  # The roles and guideline choices of a local document's workspace (D8 §4).
+  tom_todo_ui:
+    path: ../../modules/tom_todo_ui
   # The AI trail view.
   tom_ai_trail_ui:
     path: ../../modules/tom_ai_trail_ui

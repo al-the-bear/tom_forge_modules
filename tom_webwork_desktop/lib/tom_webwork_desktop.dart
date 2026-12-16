@@ -50,4 +50,5 @@ export 'src/device_cache.dart';
 export 'src/formula_backend.dart';
 export 'src/secret_store.dart';
 export 'src/storage_tiers.dart';
+export 'src/todo_agent_offers.dart';
 export 'src/trail_directory.dart';

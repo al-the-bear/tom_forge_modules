@@ -2,6 +2,7 @@ import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import '../collaboration/block_selection.dart';
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_query/tom_query.dart';
+import 'package:tom_todo_ui/tom_todo_ui.dart' show TomTodoAgentOffers;
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'dart:async';
@@ -980,6 +981,21 @@ class WebworkAppState extends ChangeNotifier
   /// (D2 §2.5); null where the application has none.
   @override
   WebworkFileDropSource? fileDrop;
+
+  /// The roles and guideline choices of the workspace a document's locator
+  /// sits in (D8 §4): set by a root that can look (a desktop root, over the
+  /// local file system); null offers nothing.
+  Future<TomTodoAgentOffers?> Function(String locator)? todoAgentOffers;
+
+  @override
+  Future<TomTodoAgentOffers?> todoAgentOffersFor(
+    WebworkDocument document,
+  ) async {
+    final locator = workspace.locatorOf(document);
+    final look = todoAgentOffers;
+    if (locator == null || look == null) return null;
+    return look(locator);
+  }
 
   @override
   TomObjectCeiling objectCeilingFor(WebworkDocument document) {

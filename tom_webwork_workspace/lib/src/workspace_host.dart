@@ -11,7 +11,7 @@ import 'package:tom_file_system/io.dart';
 import 'package:tom_file_session/tom_file_session.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 import 'package:tom_file_editors/tom_file_editors.dart';
-import 'package:tom_todo_ui/tom_todo_ui.dart';
+import 'package:tom_todo_ui/io.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_yaml_editor/tom_yaml_editor.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
@@ -42,9 +42,9 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
     TomFileSystem Function(String root)? treeFor,
     DateTime Function()? clock,
     TomSchemaReader? readSchema,
-  })  : _treeFor = treeFor ?? TomLocalFileSystem.new,
-        clock = clock ?? DateTime.now,
-        schemas = TomSchemaCache(read: readSchema ?? _readFile) {
+  }) : _treeFor = treeFor ?? TomLocalFileSystem.new,
+       clock = clock ?? DateTime.now,
+       schemas = TomSchemaCache(read: readSchema ?? _readFile) {
     app.workspace.addListener(_prune);
     browser.addListener(_onBrowser);
   }
@@ -62,11 +62,11 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
   final TomSchemaCache schemas;
 
   /// Validates every todo file the host opens (D36 §7.3).
-  late final TomTodoFileValidator validator =
-      TomTodoFileValidator(schemas: schemas);
+  late final TomTodoFileValidator validator = TomTodoFileValidator(
+    schemas: schemas,
+  );
 
-  late final TomTodoRelocator relocator =
-      TomTodoRelocator(clock: clock);
+  late final TomTodoRelocator relocator = TomTodoRelocator(clock: clock);
 
   final TomFileSystem Function(String root) _treeFor;
   final Map<String, TomFileSystem> _trees = {};
@@ -110,16 +110,19 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
   /// [tab]'s Markdown file in Forge's Markdown editor, bound on first use.
   WebworkEditorFile<MdEditorController> markdownFileFor(WebworkFileTab tab) =>
       _editorFiles.putIfAbsent(
-        _key(tab.root, tab.path),
-        () => WebworkEditorFile.markdown(fileSessionFor(tab), name: tab.name),
-      ) as WebworkEditorFile<MdEditorController>;
+            _key(tab.root, tab.path),
+            () =>
+                WebworkEditorFile.markdown(fileSessionFor(tab), name: tab.name),
+          )
+          as WebworkEditorFile<MdEditorController>;
 
   /// [tab]'s YAML file in Forge's YAML editor, bound on first use.
   WebworkEditorFile<YamlEditorController> yamlFileFor(WebworkFileTab tab) =>
       _editorFiles.putIfAbsent(
-        _key(tab.root, tab.path),
-        () => WebworkEditorFile.yaml(fileSessionFor(tab), name: tab.name),
-      ) as WebworkEditorFile<YamlEditorController>;
+            _key(tab.root, tab.path),
+            () => WebworkEditorFile.yaml(fileSessionFor(tab), name: tab.name),
+          )
+          as WebworkEditorFile<YamlEditorController>;
 
   WebworkEditorFile? _editorFileOf(WebworkFileTab tab) =>
       _editorFiles[_key(tab.root, tab.path)];
@@ -142,10 +145,10 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
       _pendingSelection.remove(_key(tab.root, tab.path));
 
   Iterable<WebworkFileTab> get _fileTabs => [
-        for (final pane in app.workspace.panes)
-          for (final tab in pane.tabs)
-            if (tab is WebworkFileTab) tab,
-      ];
+    for (final pane in app.workspace.panes)
+      for (final tab in pane.tabs)
+        if (tab is WebworkFileTab) tab,
+  ];
 
   /// Lets go of every session no tab shows any more.
   void _prune() {
@@ -219,8 +222,11 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
       case ForgeFileSaveOutcome.clean:
         return true;
       case ForgeFileSaveOutcome.conflict:
-        _say(context, '"${tab.name}" changed on disk. Choose in the bar above '
-            'the file before saving.');
+        _say(
+          context,
+          '"${tab.name}" changed on disk. Choose in the bar above '
+          'the file before saving.',
+        );
         return false;
       case ForgeFileSaveOutcome.refused:
         if (session.readOnlyReason != null) {
@@ -237,8 +243,11 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
     final labels = [
       for (final entry in session.history.reversed.take(10)) entry.label,
     ];
-    final choice =
-        await showWebworkDirtyFileDialog(context, tab.name, changes: labels);
+    final choice = await showWebworkDirtyFileDialog(
+      context,
+      tab.name,
+      changes: labels,
+    );
     if (!context.mounted) return false;
     switch (choice) {
       case WebworkDirtyChoice.cancel:
@@ -276,8 +285,11 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
   Future<void> redo(BuildContext context, WebworkFileTab tab) =>
       _step(context, tab, redo: true);
 
-  Future<void> _step(BuildContext context, WebworkFileTab tab,
-      {required bool redo}) async {
+  Future<void> _step(
+    BuildContext context,
+    WebworkFileTab tab, {
+    required bool redo,
+  }) async {
     if (_editorFileOf(tab) case final file?) {
       redo ? file.redo() : file.undo();
       return;
@@ -291,17 +303,20 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
     } on TomFileConflict catch (e) {
       if (context.mounted) {
         final path = session.fileSystem.pathOf(e.uri) ?? e.uri.path;
-        _say(context, '$path changed on disk since; the step was not '
-            '${redo ? 'redone' : 'undone'}.');
+        _say(
+          context,
+          '$path changed on disk since; the step was not '
+          '${redo ? 'redone' : 'undone'}.',
+        );
       }
     }
   }
 
   void _say(BuildContext context, String message) => tomShowNotice(
-        ScaffoldMessenger.maybeOf(context),
-        kind: 'workspace-history',
-        message: message,
-      );
+    ScaffoldMessenger.maybeOf(context),
+    kind: 'workspace-history',
+    message: message,
+  );
 
   /// The absolute path of [tab]'s file.
   String absolutePath(WebworkFileTab tab) =>
@@ -352,6 +367,9 @@ WebworkLocalWorkspaceHost registerWebworkWorkspace(
       WebworkFileKind.todoFile,
       (context, tab) => TomTodoFileEditor(
         host: WebworkTodoFileTabHost(workspace: host, tab: tab),
+        // D8 §4: the roles and choices of the root's workspace — the nearest
+        // one at or above the root (`tomFindTodoAgentOffers`).
+        agentOffers: () => tomFindTodoAgentOffers(tab.root),
       ),
     )
     ..register(
@@ -377,14 +395,17 @@ WebworkLocalWorkspaceHost registerWebworkWorkspace(
         host: WebworkFileTabHost(workspace: host, tab: tab),
       ),
     );
-  app.paneViews.register(WebworkPaneView(
-    id: webworkQuestViewId,
-    title: (tab) => 'Quest: ${p.basename(tab.path.isEmpty ? tab.root : tab.path)}',
-    build: (context, tab) => WebworkQuestTab(
-      key: ValueKey('quest-view-${tab.root}/${tab.path}'),
-      host: host,
-      tab: tab,
+  app.paneViews.register(
+    WebworkPaneView(
+      id: webworkQuestViewId,
+      title: (tab) =>
+          'Quest: ${p.basename(tab.path.isEmpty ? tab.root : tab.path)}',
+      build: (context, tab) => WebworkQuestTab(
+        key: ValueKey('quest-view-${tab.root}/${tab.path}'),
+        host: host,
+        tab: tab,
+      ),
     ),
-  ));
+  );
   return host;
 }

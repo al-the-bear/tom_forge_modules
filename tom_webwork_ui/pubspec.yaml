@@ -70,6 +70,10 @@ dependencies:
   # The file editors and the Markdown renderer.
   tom_file_editors:
     path: ../../modules/tom_file_editors
+  # The roles and guideline choices a todo's details editor offers (D8 §4),
+  # the type the section editor host answers them in.
+  tom_todo_ui:
+    path: ../../modules/tom_todo_ui
   # Copy with formatting, the protected-clipboard binding, printing.
   tom_host_ui:
     path: ../../modules/tom_host_ui

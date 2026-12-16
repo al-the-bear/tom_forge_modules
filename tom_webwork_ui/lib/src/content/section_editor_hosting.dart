@@ -21,6 +21,7 @@ import 'package:flutter/services.dart';
 import 'package:tom_basics/utilities.dart' show TomProtectedClipboard;
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_core_storage/tom_core_storage.dart' show TomObjectCeiling;
+import 'package:tom_todo_ui/tom_todo_ui.dart' show TomTodoAgentOffers;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../actions/action_focus.dart';
@@ -205,6 +206,12 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   /// null where the application has no drop target, and a tab then takes no
   /// drop.
   WebworkFileDropSource? get fileDrop;
+
+  /// The roles and guideline choices a todo of [document] may be given (D8
+  /// §4, 05a_woneb9): those of the workspace the document sits in, or null
+  /// where it sits in none or the application cannot look (both are then
+  /// typed).
+  Future<TomTodoAgentOffers?> todoAgentOffersFor(WebworkDocument document);
 
   /// The per-object ceiling in force for [document]'s own storage backend
   /// (D21 §4.3): what a file stored in the asset store (format spec §7.13)

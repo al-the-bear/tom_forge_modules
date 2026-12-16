@@ -304,6 +304,9 @@ WebworkAppState webworkForgeDefaultApp(WebworkForgeHosting hosting) {
     ),
   );
   app.fileDrop = hosting.fileDrop;
+  // D8 §4: a local document's todos are offered its workspace's roles and
+  // guideline choices.
+  app.todoAgentOffers = webworkDesktopTodoAgentOffers;
   app.preferences.persist = (value) async =>
       await settings()?.persistPreferences(value) ?? false;
   agentTools = () => app.ai.agentToolSettings.enabled;

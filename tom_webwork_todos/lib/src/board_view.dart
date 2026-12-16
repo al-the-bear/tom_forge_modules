@@ -23,6 +23,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 
+import 'agent_offers.dart';
 import 'promote_flow.dart';
 import 'todo_transfer_ui.dart';
 import 'package:tom_board/tom_board.dart';
@@ -557,6 +558,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     }
     final edited = await showTomTodoDetails(
       context,
+      agentOffers: webworkTodoAgentOffers(context, widget.document)(),
       todo: entry.payload,
       candidates: [
         for (final e in index.entries)

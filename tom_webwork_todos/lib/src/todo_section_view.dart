@@ -22,6 +22,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 
+import 'agent_offers.dart';
 import 'promote_flow.dart';
 import 'todo_references.dart';
 import 'todo_transfer_ui.dart';
@@ -232,6 +233,7 @@ class _WebworkTodoSectionViewState extends State<WebworkTodoSectionView>
       referrersOf: (id) => webworkTodoItemReferences(widget.section, id),
       onPromote: _promote,
       transfer: this,
+      agentOffers: webworkTodoAgentOffers(context, widget.section.document),
     ),
   );
 }

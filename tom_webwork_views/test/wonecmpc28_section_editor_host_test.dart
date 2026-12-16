@@ -12,6 +12,7 @@ import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_core_storage/tom_core_storage.dart'
     show TomObjectCeiling, tomDefaultObjectCeilingBytes;
 import 'package:tom_formula/tom_formula.dart' show CellRect;
+import 'package:tom_todo_ui/tom_todo_ui.dart' show TomTodoAgentOffers;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_spreadsheets/tom_webwork_spreadsheets.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
@@ -122,6 +123,11 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   WebworkAttachmentActions? get attachmentActions => null;
   @override
   WebworkFileDropSource? get fileDrop => null;
+
+  @override
+  Future<TomTodoAgentOffers?> todoAgentOffersFor(
+    WebworkDocument document,
+  ) async => null;
 
   @override
   TomObjectCeiling objectCeilingFor(WebworkDocument document) =>

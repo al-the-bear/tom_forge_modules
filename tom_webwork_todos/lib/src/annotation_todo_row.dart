@@ -16,6 +16,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart' show WebworkSection;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
 
+import 'agent_offers.dart';
 import 'todo_references.dart';
 
 /// One D11 annotated todo, rendered as the D8 §4 row.
@@ -35,5 +36,9 @@ class WebworkAnnotationTodoRow extends StatelessWidget {
       _ => null,
     }),
     onChanged: data.onChanged,
+    agentOffers: webworkTodoAgentOffers(context, switch (data.subject) {
+      final WebworkSection section => section.document,
+      _ => null,
+    }),
   );
 }
