@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:yaml/yaml.dart';
 
@@ -166,18 +167,24 @@ class ReviewStore extends ChangeNotifier {
 
   /// The review file's location: [overridePath] when given (the app passes
   /// `TOM_SPECS_REVIEW_FILE`), else `review/structure_review.yaml` in the
-  /// workspace [fileSystem].
+  /// workspace [fileSystem]. An absolute [overridePath] is a local file
+  /// (`C:\…` on Windows, `/…` elsewhere); a relative one lies below the
+  /// workspace.
   factory ReviewStore.resolveDefault(
     TomFileSystem fileSystem, {
     String? overridePath,
-  }) => ReviewStore(
-    fileSystem: fileSystem,
-    uri: fileSystem.uriOf(
-      overridePath != null && overridePath.isNotEmpty
-          ? overridePath
-          : 'review/structure_review.yaml',
-    ),
-  );
+  }) {
+    final path = overridePath != null && overridePath.isNotEmpty
+        ? overridePath
+        : 'review/structure_review.yaml';
+    return ReviewStore(
+      fileSystem: fileSystem,
+      // Why: [TomFileSystem.uriOf] takes a path relative to the root with `/`
+      // separators; a Windows drive path given to it lands inside a path
+      // segment (`…/C:%5CUsers…`), which no file system can open.
+      uri: p.isAbsolute(path) ? Uri.file(path) : fileSystem.uriOf(path),
+    );
+  }
 
   /// The file system the entries persist through; null for a store whose
   /// entries travel with the document they review ([ReviewStore.inDocument]).
