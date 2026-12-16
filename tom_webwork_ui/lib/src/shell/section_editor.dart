@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../content/attachment.dart';
 import '../content/content_view_registry.dart';
 import '../content/section_editor_hosting.dart';
 import '../content/section_renderer.dart';
@@ -71,10 +72,10 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
       if (mounted) _frameCommands.value = source;
     });
     return () => tomRunAfterBuild(() {
-          if (mounted && identical(_frameCommands.value, source)) {
-            _frameCommands.value = null;
-          }
-        });
+      if (mounted && identical(_frameCommands.value, source)) {
+        _frameCommands.value = null;
+      }
+    });
   }
 
   @override
@@ -86,8 +87,11 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
       return const Center(child: Text('This section is no longer available.'));
     }
     final layout = webworkLayoutModeFor(MediaQuery.sizeOf(context));
-    final mode =
-        webworkEffectiveViewMode(widget.viewMode, section.type, layout);
+    final mode = webworkEffectiveViewMode(
+      widget.viewMode,
+      section.type,
+      layout,
+    );
 
     final source = WebworkSectionSourceView(
       // Keyed on the section so a tab that is re-pointed starts a fresh
@@ -99,29 +103,39 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
     // D12 §3.3: a pointer that goes back into an editor ends the Explorer's
     // claim on the action focus, so the commands judge this section again.
     // A listener, not a gesture: it must not compete with the body's own.
-    return Listener(
-      onPointerDown: (_) => host.clearTreeFocus(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _FrameBar(
-            target: target,
-            viewMode: widget.viewMode,
-            onViewMode: widget.onViewMode,
-            doc: doc,
-            section: section,
-            layout: layout,
-            showToggle: section.type != WebworkBodyKind.password &&
-                widget.onViewMode != null,
-            commands: _frameCommands,
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: switch (mode) {
-              WebworkViewMode.rendered => _rendered(context, host, doc, section),
-              WebworkViewMode.source => source,
-              // Rendered where it was, the source opened beside it.
-              WebworkViewMode.split => Row(
+    // D2 §2.5: a file dragged in from the operating system becomes an item.
+    return WebworkFileDropRegion(
+      document: doc,
+      section: section,
+      child: Listener(
+        onPointerDown: (_) => host.clearTreeFocus(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _FrameBar(
+              target: target,
+              viewMode: widget.viewMode,
+              onViewMode: widget.onViewMode,
+              doc: doc,
+              section: section,
+              layout: layout,
+              showToggle:
+                  section.type != WebworkBodyKind.password &&
+                  widget.onViewMode != null,
+              commands: _frameCommands,
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: switch (mode) {
+                WebworkViewMode.rendered => _rendered(
+                  context,
+                  host,
+                  doc,
+                  section,
+                ),
+                WebworkViewMode.source => source,
+                // Rendered where it was, the source opened beside it.
+                WebworkViewMode.split => Row(
                   key: const Key('webwork-split-view'),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -130,9 +144,10 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
                     Expanded(child: source),
                   ],
                 ),
-            },
-          ),
-        ],
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -195,11 +210,8 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
           // the formatting group may command.
           // D6 §3.2: the body's own "Embed section…" runs the shell's
           // flow, for this tab's section and the block the body names.
-          onEmbedSection: (afterBlockId) => host.embedSection(
-            context,
-            target,
-            afterBlockId: afterBlockId,
-          ),
+          onEmbedSection: (afterBlockId) =>
+              host.embedSection(context, target, afterBlockId: afterBlockId),
           // D7 §5.3: a body's own commands in the frame's overflow menu too,
           // for a tablet, which has no right-click.
           onFrameCommands: _registerFrameCommands,
@@ -215,8 +227,10 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
           history: host.historyFor(target.documentLocator),
           onRichTextBody: (body) => tomRunAfterBuild(() {
             if (body == null) {
-              final held =
-                  host.richText.sinkFor(target.documentLocator, section.id);
+              final held = host.richText.sinkFor(
+                target.documentLocator,
+                section.id,
+              );
               if (held != null) host.richText.withdraw(held);
             } else {
               host.richText.register(
@@ -300,7 +314,8 @@ class _FrameBar extends StatelessWidget {
         builder: (context, constraints) {
           final overflowInBar = constraints.maxWidth >= _overflowFloor;
           final addInBar = !badges && constraints.maxWidth >= _addInBarFloor;
-          final labelled = constraints.maxWidth >=
+          final labelled =
+              constraints.maxWidth >=
               _labelledToggleFloor +
                   (overflowInBar ? _overflowWidth : 0) +
                   (addInBar ? _addWidth : 0);
@@ -319,7 +334,10 @@ class _FrameBar extends StatelessWidget {
                             onViewMode: onViewMode!,
                             modes: modes,
                             current: webworkEffectiveViewMode(
-                                viewMode, section.type, layout),
+                              viewMode,
+                              section.type,
+                              layout,
+                            ),
                           )
                         : SegmentedButton<WebworkViewMode>(
                             key: const Key('webwork-view-mode'),
@@ -336,12 +354,19 @@ class _FrameBar extends StatelessWidget {
                             ],
                             selected: {
                               webworkEffectiveViewMode(
-                                  viewMode, section.type, layout),
+                                viewMode,
+                                section.type,
+                                layout,
+                              ),
                             },
                             onSelectionChanged: (s) => onViewMode!(s.first),
                           ),
                   if (addInBar)
-                    _AddCategoryButton(doc: doc, section: section, compact: true),
+                    _AddCategoryButton(
+                      doc: doc,
+                      section: section,
+                      compact: true,
+                    ),
                   // The application's section actions — in Webwork's shell the
                   // D13 §5 AI menu and the D33 §5.1 Run button, which live in
                   // the section frame and never on the icon bar.
@@ -350,11 +375,11 @@ class _FrameBar extends StatelessWidget {
                     valueListenable: commands,
                     builder: (context, source, _) =>
                         source == null && !overflowInBar
-                            ? const SizedBox.shrink()
-                            : WebworkFrameOverflowMenu(
-                                target: target,
-                                source: source,
-                              ),
+                        ? const SizedBox.shrink()
+                        : WebworkFrameOverflowMenu(
+                            target: target,
+                            source: source,
+                          ),
                   ),
                 ],
               ),
@@ -373,10 +398,10 @@ class _FrameBar extends StatelessWidget {
   }
 
   static String _segmentLabel(WebworkViewMode mode) => switch (mode) {
-        WebworkViewMode.rendered => 'Rendered',
-        WebworkViewMode.source => 'Source',
-        WebworkViewMode.split => 'Split',
-      };
+    WebworkViewMode.rendered => 'Rendered',
+    WebworkViewMode.source => 'Source',
+    WebworkViewMode.split => 'Split',
+  };
 }
 
 /// The section frame's overflow menu (D7 §5.3, D12 §3.3): the shared
@@ -421,24 +446,29 @@ class WebworkFrameOverflowMenu extends StatelessWidget {
             final reason = entry.unavailable;
             shared.add(command.id);
             divide(command.group);
-            items.add(PopupMenuItem(
-              key: Key('webwork-frame-command-${command.id}'),
-              value: command.run,
-              enabled: reason == null,
-              child: reason == null
-                  ? Text(command.label)
-                  : Tooltip(message: reason, child: Text(command.label)),
-            ));
+            items.add(
+              PopupMenuItem(
+                key: Key('webwork-frame-command-${command.id}'),
+                value: command.run,
+                enabled: reason == null,
+                child: reason == null
+                    ? Text(command.label)
+                    : Tooltip(message: reason, child: Text(command.label)),
+              ),
+            );
           }
-          for (final command in source?.call() ?? const <WebworkFrameCommand>[]) {
+          for (final command
+              in source?.call() ?? const <WebworkFrameCommand>[]) {
             if (shared.contains(command.id)) continue;
             divide(command.group);
-            items.add(PopupMenuItem(
-              key: Key('webwork-frame-command-${command.id}'),
-              value: command.run,
-              enabled: command.enabled,
-              child: Text(command.label),
-            ));
+            items.add(
+              PopupMenuItem(
+                key: Key('webwork-frame-command-${command.id}'),
+                value: command.run,
+                enabled: command.enabled,
+                child: Text(command.label),
+              ),
+            );
           }
           return items;
         },
@@ -450,8 +480,8 @@ class WebworkFrameOverflowMenu extends StatelessWidget {
 /// no room for two editors, so it toggles rendered and source only.
 List<WebworkViewMode> webworkViewModesFor(WebworkLayoutMode layout) =>
     layout == WebworkLayoutMode.phone
-        ? const [WebworkViewMode.rendered, WebworkViewMode.source]
-        : WebworkViewMode.values;
+    ? const [WebworkViewMode.rendered, WebworkViewMode.source]
+    : WebworkViewMode.values;
 
 /// One category chip of the frame: its name, and whether it reached the
 /// section by inheritance rather than from the section's own list.
@@ -490,7 +520,8 @@ List<WebworkFrameCategory> webworkFrameCategories(
     final effective = resolver.apply(section.categories, parent);
     final own = section.categories;
     final replaces =
-        own.isNotEmpty && !own.any((c) => c.startsWith('+') || c.startsWith('-'));
+        own.isNotEmpty &&
+        !own.any((c) => c.startsWith('+') || c.startsWith('-'));
     final named = {
       for (final entry in own)
         if (!entry.startsWith('-'))
@@ -500,7 +531,8 @@ List<WebworkFrameCategory> webworkFrameCategories(
       for (final name in effective)
         (
           name: name,
-          inherited: !replaces && parent.contains(name) && !named.contains(name),
+          inherited:
+              !replaces && parent.contains(name) && !named.contains(name),
         ),
     ];
   } on FormatException {
@@ -541,9 +573,12 @@ class _FrameBadges extends StatelessWidget {
     WebworkSection section,
     List<WebworkTreeNode> trail,
   ) =>
-      webworkFrameCategories(doc, section, trail,
-              documentDefaults: host.categoryDefaults)
-          .isNotEmpty ||
+      webworkFrameCategories(
+        doc,
+        section,
+        trail,
+        documentDefaults: host.categoryDefaults,
+      ).isNotEmpty ||
       _counts(host, target, section).isNotEmpty;
 
   static List<(IconData, int, String, String)> _counts(
@@ -552,15 +587,24 @@ class _FrameBadges extends StatelessWidget {
     WebworkSection section,
   ) {
     // The folder's store when one is open; nothing to count otherwise.
-    final annotations =
-        host.annotationsFor(target.documentLocator)?.annotationsFor(section.id);
+    final annotations = host
+        .annotationsFor(target.documentLocator)
+        ?.annotationsFor(section.id);
     return [
       if (annotations != null) ...[
-        (Icons.chat_bubble_outline, annotations.comments.length, 'comments',
-            'comment'),
+        (
+          Icons.chat_bubble_outline,
+          annotations.comments.length,
+          'comments',
+          'comment',
+        ),
         (Icons.check_box_outlined, annotations.todos.length, 'todos', 'todo'),
-        (Icons.event_outlined, annotations.appointments.length,
-            'appointments', 'appointment'),
+        (
+          Icons.event_outlined,
+          annotations.appointments.length,
+          'appointments',
+          'appointment',
+        ),
       ],
     ].where((c) => c.$2 > 0).toList();
   }
@@ -598,11 +642,15 @@ class _FrameBadges extends StatelessWidget {
                       ? 'Inherited from an enclosing section'
                       : 'Set on this section',
                   child: Container(
-                    key: Key('webwork-frame-category-'
-                        '${category.inherited ? 'inherited' : 'own'}-'
-                        '${category.name}'),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                    key: Key(
+                      'webwork-frame-category-'
+                      '${category.inherited ? 'inherited' : 'own'}-'
+                      '${category.name}',
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 1,
+                    ),
                     decoration: BoxDecoration(
                       // Own chips are filled; inherited ones are an outline
                       // only, in the hint colour, so the eye reads them as
@@ -628,8 +676,7 @@ class _FrameBadges extends StatelessWidget {
                                   color: theme.hintColor,
                                 )
                               : style?.copyWith(
-                                  color:
-                                      theme.colorScheme.onSecondaryContainer,
+                                  color: theme.colorScheme.onSecondaryContainer,
                                 ),
                         ),
                         // W3's `×`, on the section's own chips only: an
@@ -637,8 +684,10 @@ class _FrameBadges extends StatelessWidget {
                         if (!category.inherited) ...[
                           const SizedBox(width: 2),
                           InkWell(
-                            key: Key('webwork-frame-category-remove-'
-                                '${category.name}'),
+                            key: Key(
+                              'webwork-frame-category-remove-'
+                              '${category.name}',
+                            ),
                             onTap: () => webworkEditSectionCategories(
                               doc,
                               {section.id},
@@ -831,7 +880,10 @@ class _Breadcrumb extends StatelessWidget {
             if (i > 0) const Icon(Icons.chevron_right, size: 14),
             InkWell(
               onTap: () => host.openSection(
-                WebworkSectionTarget(target.documentLocator, trail[i].sectionId),
+                WebworkSectionTarget(
+                  target.documentLocator,
+                  trail[i].sectionId,
+                ),
               ),
               child: Text(
                 trail[i].headline,
@@ -885,10 +937,10 @@ class _CompactViewModeToggle extends StatelessWidget {
 
 /// The icon a view mode is drawn with, wherever it is drawn.
 IconData webworkViewModeIcon(WebworkViewMode mode) => switch (mode) {
-      WebworkViewMode.rendered => Icons.article_outlined,
-      WebworkViewMode.source => Icons.code,
-      WebworkViewMode.split => Icons.vertical_split_outlined,
-    };
+  WebworkViewMode.rendered => Icons.article_outlined,
+  WebworkViewMode.source => Icons.code,
+  WebworkViewMode.split => Icons.vertical_split_outlined,
+};
 
 /// Hands a reported block selection to the shell, deferring it out of a build.
 ///
@@ -908,5 +960,4 @@ IconData webworkViewModeIcon(WebworkViewMode mode) => switch (mode) {
 void _reportBlockSelection(
   WebworkSectionEditorHost host,
   WebworkBlockSelection? value,
-) =>
-    tomRunAfterBuild(() => host.setBlockSelection(value));
+) => tomRunAfterBuild(() => host.setBlockSelection(value));

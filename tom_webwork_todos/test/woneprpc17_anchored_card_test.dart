@@ -385,8 +385,7 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
     WebworkRenderScope(
       document: WebworkDocument(rootId: 'host'),
       registry: WebworkContentViewRegistry()
-        ..register(
-          WebworkBodyKind.list,
+        ..register(WebworkBodyKind.list.bodyType,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

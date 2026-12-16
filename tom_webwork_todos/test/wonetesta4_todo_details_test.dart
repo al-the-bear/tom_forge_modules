@@ -266,8 +266,7 @@ void main() {
     final scope = WebworkRenderScope(
       document: document,
       registry: WebworkContentViewRegistry()
-        ..register(
-          WebworkBodyKind.list,
+        ..register(WebworkBodyKind.list.bodyType,
           (context, data) => WebworkTodoSectionView(section: data.section),
         ),
       resolver: (ref) => document.resolveRef(ref),

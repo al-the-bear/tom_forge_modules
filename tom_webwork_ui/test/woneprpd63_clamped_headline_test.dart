@@ -32,7 +32,7 @@ Future<WebworkHeadline> framed(WidgetTester tester, int depth) async {
           scope: WebworkRenderScope(
             document: doc,
             registry: WebworkContentViewRegistry()
-              ..register(WebworkBodyKind.container,
+              ..register(WebworkBodyKind.container.bodyType,
                   (context, data) => const Text('a paragraph of body text')),
             resolver: doc.resolveRef,
           ),

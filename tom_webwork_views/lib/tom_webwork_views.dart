@@ -104,6 +104,10 @@ import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 /// S8 exists to prevent. What a gesture spanning two bodies needs is a *group*
 /// on the document (`runGroupAsync`), not a collector in the host: a group is
 /// the only form the undo stack can observe.
+///
+/// Each editor is registered under its kind's MIME type
+/// (`WebworkBodyKind.bodyType`); a foreign type nothing registers opens in the
+/// shell's attachment view.
 void registerWebworkContentViews(WebworkSectionEditorHost host) {
   // The D6 editor at depth 0; the §3.7 read-only body inside a host.
   //
@@ -125,18 +129,18 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
         );
 
   host.registry
-    ..register(WebworkBodyKind.richtext, documentBody)
+    ..register(WebworkBodyKind.richtext.bodyType, documentBody)
     // A container's children are its content (D4 §3.7): each through the
     // §3.7 frame, embedded children first, then sub-sections — the D5 §7
     // walk order print uses. The body places the embedded children itself.
     ..register(
-      WebworkBodyKind.container,
+      WebworkBodyKind.container.bodyType,
       (context, data) =>
           WebworkContainerBody(key: ValueKey(data.section.id), data: data),
       placesEmbeds: true,
     )
     ..register(
-      WebworkBodyKind.list,
+      WebworkBodyKind.list.bodyType,
       (context, data) => WebworkTodoSectionView(
         key: ValueKey(data.section.id),
         onBlockSelected: data.onBlockSelected,
@@ -150,7 +154,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
       ),
     )
     ..register(
-      WebworkBodyKind.kanban,
+      WebworkBodyKind.kanban.bodyType,
       (context, data) => WebworkBoardView(
         key: ValueKey(data.section.id),
         document: data.document,
@@ -175,7 +179,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
       ),
     )
     ..register(
-      WebworkBodyKind.spreadsheet,
+      WebworkBodyKind.spreadsheet.bodyType,
       (context, data) => WebworkSheetSectionView(
         // Rebuild the grid when the tab switches to a different section.
         key: ValueKey(data.section.id),
@@ -205,7 +209,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
     // — `tom_webwork_scripts` is plain Dart so a run can happen in a worker
     // isolate — so D33's UI already lives in the shell beside the §5.4 panel.
     ..register(
-      WebworkBodyKind.script,
+      WebworkBodyKind.script.bodyType,
       (context, data) =>
           WebworkScriptSectionBody(key: ValueKey(data.section.id), data: data),
     )
@@ -213,7 +217,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
     // is what every copy goes through — handed in here rather than looked up
     // by the body, so a body drawn outside the shell has no copy at all.
     ..register(
-      WebworkBodyKind.password,
+      WebworkBodyKind.password.bodyType,
       (context, data) => WebworkPasswordSectionBody(
         key: ValueKey(data.section.id),
         data: data,
@@ -221,7 +225,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
       ),
     )
     ..register(
-      WebworkBodyKind.calendar,
+      WebworkBodyKind.calendar.bodyType,
       (context, data) => WebworkCalendarSectionView(
         key: ValueKey(data.section.id),
         onBlockSelected: data.onBlockSelected,

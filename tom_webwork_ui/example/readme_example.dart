@@ -30,14 +30,16 @@ void main() {
   // A content package registers its body editor here; without one, the
   // section renders through the built-in read-only fallback.
   state.registry.register(
-    WebworkBodyKind.richtext,
+    WebworkBodyKind.richtext.bodyType,
     (context, data) => Text(data.section.headline),
   );
 
-  runApp(MaterialApp(
-    home: WebworkAppScope(
-      state: state,
-      child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  runApp(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: state,
+        child: const Scaffold(body: SafeArea(child: WebworkShell())),
+      ),
     ),
-  ));
+  );
 }

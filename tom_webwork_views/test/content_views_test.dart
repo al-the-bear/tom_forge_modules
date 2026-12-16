@@ -101,8 +101,8 @@ WebworkDocument doc() {
         headline: 'Sprint',
         type: WebworkBodyKind.list,
         children: webworkInlineItems([
-            {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
-          ]),
+          {'id': 'i1', 'title': 'Write the spec', 'status': 'not-started'},
+        ]),
       ),
     )
     ..attachSection(
@@ -143,19 +143,63 @@ void main() {
   ) async {
     final state = buildState();
     addTearDown(state.dispose);
-    expect(state.registry.hasBuilderFor(WebworkBodyKind.richtext), isTrue);
     expect(
-      state.registry.hasBuilderFor(WebworkBodyKind.spreadsheet),
+      state.registry.hasBuilderFor(WebworkBodyKind.richtext.bodyType),
       isTrue,
     );
-    expect(state.registry.hasBuilderFor(WebworkBodyKind.calendar), isTrue);
-    expect(state.registry.hasBuilderFor(WebworkBodyKind.list), isTrue);
-    expect(state.registry.hasBuilderFor(WebworkBodyKind.kanban), isTrue);
+    expect(
+      state.registry.hasBuilderFor(WebworkBodyKind.spreadsheet.bodyType),
+      isTrue,
+    );
+    expect(
+      state.registry.hasBuilderFor(WebworkBodyKind.calendar.bodyType),
+      isTrue,
+    );
+    expect(state.registry.hasBuilderFor(WebworkBodyKind.list.bodyType), isTrue);
+    expect(
+      state.registry.hasBuilderFor(WebworkBodyKind.kanban.bodyType),
+      isTrue,
+    );
     // C8 (woneqrc3): the D10 read-only body.
-    expect(state.registry.hasBuilderFor(WebworkBodyKind.password), isTrue);
+    expect(
+      state.registry.hasBuilderFor(WebworkBodyKind.password.bodyType),
+      isTrue,
+    );
     // wonetestb1: a container draws its children, and places its embeds.
-    expect(state.registry.hasBuilderFor(WebworkBodyKind.container), isTrue);
-    expect(state.registry.placesEmbeds(WebworkBodyKind.container), isTrue);
+    expect(
+      state.registry.hasBuilderFor(WebworkBodyKind.container.bodyType),
+      isTrue,
+    );
+    expect(
+      state.registry.placesEmbeds(WebworkBodyKind.container.bodyType),
+      isTrue,
+    );
+  });
+
+  testWidgets('WONEBF14-7: every existing editor is reached by its MIME type, '
+      'the format-2.0 bodies without one fall back, and a foreign type with '
+      'none is an attachment', (tester) async {
+    final state = buildState();
+    addTearDown(state.dispose);
+    const withEditor = {
+      WebworkBodyKind.richtext,
+      WebworkBodyKind.spreadsheet,
+      WebworkBodyKind.list,
+      WebworkBodyKind.kanban,
+      WebworkBodyKind.calendar,
+      WebworkBodyKind.script,
+      WebworkBodyKind.password,
+      WebworkBodyKind.container,
+    };
+    for (final kind in WebworkBodyKind.values) {
+      if (kind == WebworkBodyKind.foreign) continue;
+      expect(
+        state.registry.hasBuilderFor(kind.bodyType),
+        withEditor.contains(kind),
+        reason: '${kind.name} (${kind.bodyType})',
+      );
+    }
+    expect(state.registry.hasBuilderFor('application/pdf'), isFalse);
   });
 
   testWidgets('a text section renders the D6 editor', (tester) async {

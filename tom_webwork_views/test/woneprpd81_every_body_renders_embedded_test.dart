@@ -135,13 +135,13 @@ final DateTime noon = () {
     content: const {},
     marker: 'No editor registered for "${type.name}" sections.',
   ),
-  // An opaque section (D6 §1) embeds as its "unsupported type" placeholder.
+  // An opaque section (D6 §1) embeds as the attachment view (D2 §2.5).
   WebworkBodyKind.foreign => (
     content: WebworkOpaqueBody.of(
       'application/vnd.example.diagram+yaml',
       'id: $idPart\nheadline: Part\nbody_type: application/vnd.example.diagram+yaml\n',
     ),
-    marker: 'unsupported section type "application/vnd.example.diagram+yaml"',
+    marker: 'application/vnd.example.diagram+yaml',
   ),
 };
 

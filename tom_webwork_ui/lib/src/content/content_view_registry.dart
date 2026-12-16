@@ -4,6 +4,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../actions/action_focus.dart';
 import '../actions/context_menu_seam.dart';
+import 'attachment.dart';
 import 'history_commands.dart';
 import 'render_scope.dart';
 import 'rich_text_commands.dart';
@@ -343,54 +344,86 @@ void _discardActionFocus(WebworkBodyFocus? focus) {}
 typedef WebworkContentViewBuilder =
     Widget Function(BuildContext context, WebworkContentViewContext data);
 
-/// A registry of per-type body editors (spec_app_shell §1.2). Types without a
-/// registered builder fall back to a read-only YAML/plain view so the shell is
-/// always functional, even before a content package is wired in.
+/// The registry of section bodies **per MIME type** (D2 §2.5): every
+/// composition root fills it through `tom_webwork_views`, each editor under
+/// the `body_type` it edits (`WebworkBodyKind.bodyType`; a container, which
+/// has none, under null).
+///
+/// A lookup is by exact type, then by the type's family — `text/*` for a text
+/// type, `<major>/*+<suffix>` for a suffixed one (`+yaml`), `<major>/*` — and
+/// then the fallback: a foreign section (a type this build has no kind for)
+/// is the attachment view ([WebworkAttachmentView]), any other the read-only
+/// body ([WebworkFallbackSectionBody]), which shows what a Webwork type
+/// without an editor holds. The registry also names each type's **short
+/// name** (Spreadsheet, Markdown, PDF), which the shell shows instead of the
+/// full type.
 class WebworkContentViewRegistry {
-  final Map<WebworkBodyKind, WebworkContentViewBuilder> _builders = {};
-  final Set<WebworkBodyKind> _placesEmbeds = {};
+  final Map<String?, WebworkContentViewBuilder> _builders = {};
+  final Map<String, String> _shortNames = {};
+  final Set<String?> _placesEmbeds = {};
   WebworkContentViewBuilder? _fallback;
 
-  /// Registers [builder] for [type], replacing any previous registration.
+  /// Registers [builder] for [bodyType] — a MIME type, a family
+  /// (`text/*`, `application/*+yaml`), or null for a container — replacing
+  /// any previous registration; [shortName] is what the shell shows for it.
   ///
   /// [placesEmbeds] says the body draws the section's embedded child slots
   /// itself — a container's body, whose children are its content — so
   /// [WebworkSectionBody] draws no slot list below it. Every other body
   /// places only the references it marks in its content (D5 §1.1).
   void register(
-    WebworkBodyKind type,
+    String? bodyType,
     WebworkContentViewBuilder builder, {
+    String? shortName,
     bool placesEmbeds = false,
   }) {
-    _builders[type] = builder;
+    _builders[bodyType] = builder;
+    if (shortName != null && bodyType != null) {
+      _shortNames[bodyType] = shortName;
+    }
     if (placesEmbeds) {
-      _placesEmbeds.add(type);
+      _placesEmbeds.add(bodyType);
     } else {
-      _placesEmbeds.remove(type);
+      _placesEmbeds.remove(bodyType);
     }
   }
 
-  /// Whether the body registered for [type] draws its embedded child slots.
-  bool placesEmbeds(WebworkBodyKind type) => _placesEmbeds.contains(type);
+  /// The builder for [bodyType]: by exact type, then by its family; null
+  /// when none is registered.
+  WebworkContentViewBuilder? builderFor(String? bodyType) {
+    final exact = _builders[bodyType];
+    if (exact != null || bodyType == null) return exact;
+    for (final family in webworkMimeFamilies(bodyType)) {
+      final builder = _builders[family];
+      if (builder != null) return builder;
+    }
+    return null;
+  }
 
-  /// Overrides the built-in read-only fallback used for unregistered types.
+  /// Whether the body registered for [bodyType] draws its embedded child
+  /// slots.
+  bool placesEmbeds(String? bodyType) => _placesEmbeds.contains(bodyType);
+
+  /// The short name shown for [bodyType]: the registered one, else one made
+  /// from the type ([webworkShortNameOf]).
+  String shortNameOf(String bodyType) =>
+      _shortNames[bodyType] ?? webworkShortNameOf(bodyType);
+
+  /// Overrides the built-in read-only fallback used for a Webwork type with no
+  /// registered body.
   set fallback(WebworkContentViewBuilder builder) => _fallback = builder;
 
   @visibleForTesting
-  bool hasBuilderFor(WebworkBodyKind type) => _builders.containsKey(type);
+  bool hasBuilderFor(String? bodyType) => builderFor(bodyType) != null;
 
-  /// Builds the body for [data], using the registered builder for its type or
-  /// the fallback.
-  ///
-  /// An opaque section (D6 §1) is always [WebworkUnsupportedTypeBody]: there
-  /// is no content package for a type this build does not know, and the
-  /// placeholder is not something a composition root may replace with an
-  /// editor — an opaque section is never edited.
+  /// Builds the body for [data]: the builder its body type has, else the
+  /// attachment view for a foreign section and the fallback for any other.
   Widget build(BuildContext context, WebworkContentViewContext data) {
-    if (data.section.isOpaque) return WebworkUnsupportedTypeBody(data: data);
-    final builder =
-        _builders[data.section.type] ?? _fallback ?? _defaultFallback;
-    return builder(context, data);
+    final type = webworkSectionBodyType(data.section);
+    final builder = builderFor(type);
+    if (builder != null) return builder(context, data);
+    if (data.section.isOpaque) return WebworkAttachmentView(data: data);
+    return (_fallback ?? _defaultFallback)(context, data);
   }
 
   static Widget _defaultFallback(
@@ -399,69 +432,36 @@ class WebworkContentViewRegistry {
   ) => WebworkFallbackSectionBody(data: data);
 }
 
-/// The body of an opaque section (D6 §1): the "unsupported type" placeholder.
-///
-/// It names the type it does not know and says the section is kept as it was
-/// read. It draws nothing of the stored fragment — a later build's fields mean
-/// what that build says, and a dump would invite reading them as this one's —
-/// and offers no editing affordance, in a tab or in an embed alike. The source
-/// view shows the fragment, read-only.
-class WebworkUnsupportedTypeBody extends StatelessWidget {
-  final WebworkContentViewContext data;
+/// [section]'s `body_type`: its kind's, or for a foreign section the type it
+/// was read with; null for a container.
+String? webworkSectionBodyType(WebworkSection section) =>
+    section.isOpaque ? section.typeName : section.type.bodyType;
 
-  const WebworkUnsupportedTypeBody({super.key, required this.data});
+/// The families [bodyType] belongs to, most specific first: `<major>/*+<suffix>`
+/// for a suffixed type, then `<major>/*`.
+List<String> webworkMimeFamilies(String bodyType) {
+  final slash = bodyType.indexOf('/');
+  if (slash < 0) return const [];
+  final major = bodyType.substring(0, slash);
+  final plus = bodyType.lastIndexOf('+');
+  return [if (plus > slash) '$major/*${bodyType.substring(plus)}', '$major/*'];
+}
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final section = data.section;
-    // It scrolls, as the fallback body does: the notice names the full MIME
-    // type, which wraps over several lines in a narrow tab at a large text
-    // scale.
-    return SingleChildScrollView(
-      child: Container(
-        key: const Key('webwork-unsupported-type'),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          border: Border.all(color: theme.colorScheme.outlineVariant),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              Icons.extension_off_outlined,
-              size: 18,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    webworkUnsupportedTypeLabel(section.typeName),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'This section was written by a version of Webwork that '
-                    'knows the type "${section.typeName}". It is kept exactly '
-                    'as it was read, and saved unchanged.',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+/// A short name made from [bodyType] when none is registered: a Webwork
+/// type's name capitalised (`journal` → Journal, `list` → List), another
+/// short subtype in capitals (PDF, PNG), any other subtype capitalised, its
+/// tree and suffix left out (`text/markdown` → Markdown).
+String webworkShortNameOf(String bodyType) {
+  final slash = bodyType.indexOf('/');
+  var subtype = slash < 0 ? bodyType : bodyType.substring(slash + 1);
+  final plus = subtype.indexOf('+');
+  if (plus >= 0) subtype = subtype.substring(0, plus);
+  final dot = subtype.lastIndexOf('.');
+  if (dot >= 0) subtype = subtype.substring(dot + 1);
+  if (subtype.isEmpty) return bodyType;
+  final webwork = bodyType.contains('.tom.webwork.');
+  if (!webwork && subtype.length <= 4) return subtype.toUpperCase();
+  return subtype[0].toUpperCase() + subtype.substring(1);
 }
 
 /// The built-in read-only body used when no content package has registered an

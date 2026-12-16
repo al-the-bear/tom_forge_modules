@@ -110,7 +110,7 @@ void main() {
         section: host_,
         depth: 1,
         scope: scopeOf(doc,
-            register: (r) => r.register(WebworkBodyKind.spreadsheet,
+            register: (r) => r.register(WebworkBodyKind.spreadsheet.bodyType,
                 (context, data) => const Text('the grid'))),
       )));
 
@@ -130,7 +130,7 @@ void main() {
         section: host_,
         depth: 3,
         scope: scopeOf(doc,
-            register: (r) => r.register(WebworkBodyKind.richtext,
+            register: (r) => r.register(WebworkBodyKind.richtext.bodyType,
                 (context, data) {
               seen.add(data.depth);
               return const SizedBox.shrink();
@@ -157,8 +157,7 @@ void main() {
         section: host_,
         depth: 1,
         scope: scopeOf(doc, register: (r) {
-          r.register(
-            WebworkBodyKind.richtext,
+          r.register(WebworkBodyKind.richtext.bodyType,
             // A body that draws an embed the way the D6 blocks body does.
             (context, data) => WebworkEmbedView(
               refString: '#$idChild',
@@ -166,7 +165,7 @@ void main() {
               depth: data.depth + 1,
             ),
           );
-          r.register(WebworkBodyKind.calendar,
+          r.register(WebworkBodyKind.calendar.bodyType,
               (context, data) => Text('calendar @${data.depth}'));
         }),
       )));
@@ -216,7 +215,7 @@ void main() {
         depth: 1,
         scope: scopeOf(doc,
             register: (r) =>
-                r.register(WebworkBodyKind.richtext, embedding(idHost))),
+                r.register(WebworkBodyKind.richtext.bodyType, embedding(idHost))),
       )));
 
       expect(tester.takeException(), isNull);
@@ -234,8 +233,7 @@ void main() {
         section: a,
         depth: 1,
         scope: scopeOf(doc, register: (r) {
-          r.register(
-            WebworkBodyKind.richtext,
+          r.register(WebworkBodyKind.richtext.bodyType,
             (context, data) => WebworkEmbedView(
               refString: data.section.id == idHost ? '#$idChild' : '#$idHost',
               scope: data.scope,
@@ -277,8 +275,7 @@ void main() {
         section: sections.first,
         depth: 1,
         scope: scopeOf(doc,
-            register: (r) => r.register(
-                  WebworkBodyKind.richtext,
+            register: (r) => r.register(WebworkBodyKind.richtext.bodyType,
                   (context, data) {
                     final target = next[data.section.id];
                     if (target == null) return const SizedBox.shrink();

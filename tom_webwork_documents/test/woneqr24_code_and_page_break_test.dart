@@ -87,8 +87,7 @@ Future<Rig> open(
     keys: keys,
   );
   addTearDown(state.dispose);
-  state.registry.register(
-    WebworkBodyKind.richtext,
+  state.registry.register(WebworkBodyKind.richtext.bodyType,
     (context, data) => WebworkDocumentEditor(data: data),
   );
   await tester.pumpWidget(MaterialApp(

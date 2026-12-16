@@ -13,6 +13,7 @@
 /// travels into embedded sections; the frame finds it with [of].
 library;
 
+import 'attachment.dart';
 import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import '../collaboration/block_selection.dart';
 import 'package:flutter/material.dart';
@@ -193,6 +194,16 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   /// Tells the user [message]; a newer notice of the same [kind] replaces an
   /// older one.
   void notice(BuildContext context, String message, {required String kind});
+
+  /// What the host does with an attachment (D2 §2.5): open it with the
+  /// platform's handler, save it where the user chooses; null where it can
+  /// do neither, and the attachment view then offers no action.
+  WebworkAttachmentActions? get attachmentActions;
+
+  /// What receives files dragged in from the operating system (D2 §2.5);
+  /// null where the application has no drop target, and a tab then takes no
+  /// drop.
+  WebworkFileDropSource? get fileDrop;
 
   /// Says that [section] was created or written into by an action, with a way
   /// to open it (D4 §6.1).

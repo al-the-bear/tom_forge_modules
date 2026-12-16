@@ -103,14 +103,12 @@ WebworkDocument remoteVaultDocument() => document(idRemote, [
 ]);
 
 WebworkContentViewRegistry registry() => WebworkContentViewRegistry()
-  ..register(
-    WebworkBodyKind.richtext,
+  ..register(WebworkBodyKind.richtext.bodyType,
     (context, data) => const SizedBox.shrink(),
   )
   // Were a password body registered and drawn, the secrets would show: the
   // projection must not depend on what the registry holds.
-  ..register(
-    WebworkBodyKind.password,
+  ..register(WebworkBodyKind.password.bodyType,
     (context, data) => Text(
       '${data.section.content['username']} '
       '${WebworkPasswordFields.of(data.section).revealPassword()}',

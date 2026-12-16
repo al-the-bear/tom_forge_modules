@@ -339,7 +339,7 @@ Map<String, Object?> delta(String text) => {
     tabMarker: 'No editor registered for "${type.name}" sections.',
     embedMarker: 'No editor registered for "${type.name}" sections.',
   ),
-  // An opaque section (D6 §1) draws its "unsupported type" placeholder,
+  // An opaque section (D6 §1) opens in the attachment view (D2 §2.5),
   // in a tab and in an embed alike.
   WebworkBodyKind.foreign => (
     content: WebworkOpaqueBody.of(
@@ -347,9 +347,9 @@ Map<String, Object?> delta(String text) => {
       'id: $idPart\nheadline: Part\nbody_type: application/vnd.example.diagram+yaml\n',
     ),
     tabMarker:
-        'unsupported section type "application/vnd.example.diagram+yaml"',
+        'application/vnd.example.diagram+yaml',
     embedMarker:
-        'unsupported section type "application/vnd.example.diagram+yaml"',
+        'application/vnd.example.diagram+yaml',
   ),
 };
 
@@ -599,7 +599,7 @@ void main() {
     final swept = {for (final type in WebworkBodyKind.values) type};
     final registered = {
       for (final type in WebworkBodyKind.values)
-        if (state.registry.hasBuilderFor(type)) type,
+        if (state.registry.hasBuilderFor(type.bodyType)) type,
     };
     final missing = registered.difference(swept).map((t) => t.name).toList();
     expect(

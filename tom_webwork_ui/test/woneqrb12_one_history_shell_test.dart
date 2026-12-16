@@ -109,7 +109,7 @@ void main() {
     addTearDown(node.dispose);
     var bodyKeys = 0;
     WebworkContentViewContext? bound;
-    state.registry.register(WebworkBodyKind.richtext, (context, data) {
+    state.registry.register(WebworkBodyKind.richtext.bodyType, (context, data) {
       bound = data;
       return Body(data: data, node: node, onKey: () => bodyKeys++);
     });

@@ -50,7 +50,11 @@ abstract interface class WebworkForgeLocations
 /// Nothing here writes to Forge's configuration, module storage or secret
 /// store (D12 §5): a written file is a file the user chose.
 class WebworkForgeShellActions
-    implements WebworkShellActions, WebworkLocationBrowser, WebworkLocationPicker {
+    implements
+        WebworkShellActions,
+        WebworkLocationBrowser,
+        WebworkLocationPicker,
+        WebworkAttachmentActions {
   WebworkForgeShellActions({
     required this.dialogs,
     required this.files,
@@ -184,6 +188,23 @@ class WebworkForgeShellActions
     );
     if (target == null) return null;
     await files.writeText(target, content);
+    return target.toFilePath();
+  }
+
+  @override
+  Future<void> openExternally(WebworkAttachmentFile file) =>
+      webworkDesktopOpenExternally(file);
+
+  /// Saves an attachment's exact bytes where the shell's save dialog points
+  /// (D2 §2.5), through the shell's file system.
+  @override
+  Future<String?> saveAs(WebworkAttachmentFile file) async {
+    final target = await dialogs.showSaveDialog(
+      title: file.name,
+      defaultUri: Uri.file(file.name),
+    );
+    if (target == null) return null;
+    await files.write(target, file.bytes);
     return target.toFilePath();
   }
 

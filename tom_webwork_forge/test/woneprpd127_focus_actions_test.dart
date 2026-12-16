@@ -98,8 +98,7 @@ WebworkDocument _doc() => WebworkDocument.of(rootId: _idRoot, sections: [
   );
   registerWebworkContentViews(app);
   // The password body: a field the host must treat as a password surface.
-  app.registry.register(
-    WebworkBodyKind.password,
+  app.registry.register(WebworkBodyKind.password.bodyType,
     (context, data) => TomEditingSurface(
       kind: TomEditingSurfaceKind.password,
       perform: tomPerformFocusedTextCommand,

@@ -67,7 +67,8 @@ more than one document at once:
   Flutter text field. The Forge adapter's action set rests on it (D12 §3.1).
 - **`WebworkContentViewRegistry`** — the seam that keeps this package on
   `tom_webwork_core` alone. A content package registers a body builder per
-  `WebworkBodyKind`; the shell owns the section frame (headline, breadcrumb,
+  MIME type, the section's `body_type` (a container under null, a family as
+  `<major>/*+<suffix>` or `<major>/*`), with an optional short name; the shell owns the section frame (headline, breadcrumb,
   view-mode toggle, category chips, annotation counts) and the §1.3 source view,
   and never hard-depends on `appflowy_editor`, `pluto_grid`
   or `table_calendar`. Unregistered types get a read-only fallback
@@ -160,11 +161,14 @@ more than one document at once:
   not carried into embeds: it answers one gesture, not every section drawn
   inside the one it was meant for.
 
-  **An opaque section** — a type this build does not know (D6 §1) — is drawn by
-  the registry as `WebworkUnsupportedTypeBody`, the "unsupported type"
-  placeholder, wherever it is drawn and whatever a composition root
-  registered; its source view shows the stored fragment read-only, and a
-  source edit is refused.
+  **A foreign section** with no editor — a file, or a type this build does not
+  know (D6 §1) — is drawn as `WebworkAttachmentView` (D2 §2.5): its name, type
+  and size, *Open externally* and *Save as*, which the host performs through
+  `WebworkAttachmentActions` (a `text/*`, base64 or `{asset}` body). Its
+  source view shows the stored fragment read-only, and a source edit is
+  refused. A file dropped on a tab becomes a section of its MIME type, one
+  undo step for the drop (`runWebworkAddFiles`), through the drop target a
+  root sets as `WebworkAppState.fileDrop`.
 
   `WebworkRenderScope` carries the rooting document, the registry and the `$ref`
   resolver as one value, because §3.7 rendering recurses and every level needs
@@ -944,7 +948,7 @@ tidiness — the failure would otherwise arrive later as `unreachable`, which
 reads as "the editor is not running". Two windows on one workspace contribute
 **one** row, since a pin selects a workspace and cannot tell them apart.
 
-### A page in the editing area (D4 §5 / W15)
+## A page in the editing area (D4 §5 / W15)
 
 Settings is a page, not a side panel. Choosing the Settings activity calls
 `WebworkWorkspaceController.openSettings`, which reveals the window's one
@@ -1842,16 +1846,18 @@ void main() {
   // A content package registers its body editor here; without one, the
   // section renders through the built-in read-only fallback.
   state.registry.register(
-    WebworkBodyKind.richtext,
+    WebworkBodyKind.richtext.bodyType,
     (context, data) => Text(data.section.headline),
   );
 
-  runApp(MaterialApp(
-    home: WebworkAppScope(
-      state: state,
-      child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  runApp(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: state,
+        child: const Scaffold(body: SafeArea(child: WebworkShell())),
+      ),
     ),
-  ));
+  );
 }
 ```
 

@@ -1,0 +1,29 @@
+name: tom_webwork_file_drop
+description: >-
+  Webwork's drop target for files dragged in from the operating system
+  (D2 §2.5), over super_drag_and_drop. A composition root sets it as the
+  shell's file-drop seam; every dropped file becomes an item of its own MIME
+  type. License: BSD-3-Clause.
+publish_to: none
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_app_webwork
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The drop target and the dropped files' readers. The pre-release, because
+  # the stable 0.9.x pins device_info_plus below 12 and so win32 5, while the
+  # rich-text editor's appflowy_editor fork needs win32 6.
+  super_drag_and_drop: ^0.10.0-dev.2
+  # The seam this fills (WebworkFileDropSource) and the file it hands on
+  # (WebworkDroppedFile).
+  tom_webwork_ui:
+    path: ../tom_webwork_ui
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

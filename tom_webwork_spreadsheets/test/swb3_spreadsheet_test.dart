@@ -122,8 +122,7 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
     WebworkRenderScope(
       document: WebworkDocument(rootId: 'sheet-host'),
       registry: WebworkContentViewRegistry()
-        ..register(
-          WebworkBodyKind.list,
+        ..register(WebworkBodyKind.list.bodyType,
           (context, data) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,8 +135,7 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
             ],
           ),
         )
-        ..register(
-          WebworkBodyKind.richtext,
+        ..register(WebworkBodyKind.richtext.bodyType,
           (context, data) => Text(
             ((data.section.content['blocks'] as List?) ?? const [])
                 .cast<Map>()

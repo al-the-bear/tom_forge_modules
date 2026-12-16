@@ -40,6 +40,7 @@
 library;
 
 export 'src/annotation_stores.dart';
+export 'src/attachments.dart';
 export 'src/app_settings.dart';
 export 'src/audit_log.dart';
 export 'src/clipboard_channel.dart';

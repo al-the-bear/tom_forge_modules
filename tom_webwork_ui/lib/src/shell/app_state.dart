@@ -19,6 +19,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../actions/action_focus.dart';
 import '../actions/context_menu_seam.dart';
 import '../ai/ai_controller.dart';
+import '../content/attachment.dart';
 import '../content/content_view_registry.dart';
 import '../content/history_commands.dart';
 import '../content/render_scope.dart';
@@ -545,8 +546,7 @@ class WebworkAppState extends ChangeNotifier
        tokens = tokens ?? signIn,
        _clipboardPort = clipboardPort,
        registry = registry ?? WebworkContentViewRegistry(),
-       annotationEditors =
-           annotationEditors ?? TomAnnotationEditorRegistry(),
+       annotationEditors = annotationEditors ?? TomAnnotationEditorRegistry(),
        search = search ?? WebworkSearch(),
        treeBuilder = treeBuilder ?? const WebworkTreeBuilder(),
        sync = sync ?? WebworkSyncController.unsynced(),
@@ -973,6 +973,17 @@ class WebworkAppState extends ChangeNotifier
         kind: kind,
         message: message,
       );
+
+  /// The root's drop target for files dragged in from the operating system
+  /// (D2 §2.5); null where the application has none.
+  @override
+  WebworkFileDropSource? fileDrop;
+
+  @override
+  WebworkAttachmentActions? get attachmentActions => switch (actions) {
+    final WebworkAttachmentActions a => a,
+    _ => null,
+  };
 
   @override
   void sectionCreated(

@@ -113,8 +113,7 @@ Future<(WebworkAppState, WebworkDocument, WebworkLocalWorkspaceHost)> _open(
     ),
     keys: keys,
   );
-  state.registry.register(
-    WebworkBodyKind.list,
+  state.registry.register(WebworkBodyKind.list.bodyType,
     (context, data) => WebworkTodoSectionView(
       key: ValueKey(data.section.id),
       section: data.section,

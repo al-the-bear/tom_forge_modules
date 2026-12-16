@@ -78,6 +78,7 @@ export 'src/model/section_index_target.dart';
 export 'src/model/sheet.dart';
 export 'src/model/sheet_shift.dart';
 export 'src/model/slug.dart';
+export 'src/model/file_section.dart';
 export 'src/model/item_index.dart';
 export 'src/model/item_stores.dart';
 export 'src/model/smart_list.dart';

@@ -106,8 +106,7 @@ class MapStore extends WebworkDocumentStore {
 }
 
 WebworkContentViewRegistry registry() => WebworkContentViewRegistry()
-  ..register(
-    WebworkBodyKind.richtext,
+  ..register(WebworkBodyKind.richtext.bodyType,
     (context, data) => const SizedBox.shrink(),
   );
 

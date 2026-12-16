@@ -75,8 +75,7 @@ WebworkAppState buildState(FakeScriptHost host) {
     keys: keys,
     scripts: WebworkScriptController(host: host),
   );
-  state.registry.register(
-    WebworkBodyKind.script,
+  state.registry.register(WebworkBodyKind.script.bodyType,
     (context, data) => WebworkScriptSectionBody(
       key: ValueKey(data.section.id),
       data: data,

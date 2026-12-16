@@ -65,8 +65,7 @@ WebworkAppState buildState({
   );
   // The one registration under test — the same call both composition roots
   // make, minus the four content packages this package may not name.
-  state.registry.register(
-    WebworkBodyKind.script,
+  state.registry.register(WebworkBodyKind.script.bodyType,
     (context, data) => WebworkScriptSectionBody(
       key: ValueKey(data.section.id),
       data: data,

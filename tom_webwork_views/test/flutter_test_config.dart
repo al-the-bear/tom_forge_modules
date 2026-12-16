@@ -23,6 +23,7 @@ const _modules = [
   'tom_sheet_ui',
   'tom_webwork_spreadsheets',
   'tom_annotations_ui',
+  'tom_webwork_ui',
 ];
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {

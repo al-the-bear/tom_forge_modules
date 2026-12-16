@@ -13,7 +13,7 @@ place both can depend on.
 ## What is here
 
 - **`registerWebworkContentViews(host)`** — registers the editors for the
-  seven section types that have one into a `WebworkSectionEditorHost`'s
+  section types that have one, each under its MIME type, into a `WebworkSectionEditorHost`'s
   registry (Webwork's `WebworkAppState` is one), and fills the annotation
   panel's two editor slots. What a body needs from the application at build
   time — the board's todo index, the calendar's clock, the password body's

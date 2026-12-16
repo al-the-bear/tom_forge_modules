@@ -86,8 +86,7 @@ WebworkDocument appendix(String place) =>
 /// the frame draws them after it (`WebworkSectionBody`, D5 §1.1), which is
 /// enough to make the recursion through the frame observable.
 WebworkContentViewRegistry registry() => WebworkContentViewRegistry()
-  ..register(
-    WebworkBodyKind.richtext,
+  ..register(WebworkBodyKind.richtext.bodyType,
     (context, data) => const SizedBox.shrink(),
   );
 

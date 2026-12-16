@@ -114,8 +114,7 @@ Future<Rig> open(WidgetTester tester, {bool withFar = false}) async {
     keys: keys,
   );
   addTearDown(state.dispose);
-  state.registry.register(
-    WebworkBodyKind.richtext,
+  state.registry.register(WebworkBodyKind.richtext.bodyType,
     (context, data) => data.depth == 0
         ? WebworkDocumentEditor(data: data)
         : WebworkTextSectionBody(data: data),

@@ -119,8 +119,7 @@ WebworkAppState _harness({String? reportDuringBuild}) {
     ),
     keys: keys,
   );
-  app.registry.register(
-    WebworkBodyKind.richtext,
+  app.registry.register(WebworkBodyKind.richtext.bodyType,
     (context, data) =>
         _ReportingBody(data: data, reportDuringBuild: reportDuringBuild),
   );

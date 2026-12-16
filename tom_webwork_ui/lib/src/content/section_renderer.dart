@@ -295,7 +295,11 @@ class WebworkSectionBody extends StatelessWidget {
     final body = data.scope.registry.build(context, data);
     // A body that places every embedded child itself (a container's) has
     // none left over.
-    if (data.scope.registry.placesEmbeds(data.section.type)) return body;
+    if (data.scope.registry.placesEmbeds(
+      webworkSectionBodyType(data.section),
+    )) {
+      return body;
+    }
     final slots = webworkUnplacedEmbeds(data.section)
       // D33 §6.3: a script's embedded slot is placed by its marker, and one
       // with no marker is the script body's to show — as the D5 §3.3
@@ -325,10 +329,10 @@ class WebworkSectionBody extends StatelessWidget {
       ],
     );
     Widget natural() => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [body, embeds],
-        );
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [body, embeds],
+    );
     if (!fillsHeight) return natural();
     return LayoutBuilder(
       builder: (context, constraints) => !constraints.hasBoundedHeight
@@ -465,11 +469,7 @@ class _EmbedMarker extends StatelessWidget {
     if (open == null) return marker;
     return Tooltip(
       message: openLabel ?? '',
-      child: InkWell(
-        key: actionKey,
-        onTap: open,
-        child: marker,
-      ),
+      child: InkWell(key: actionKey, onTap: open, child: marker),
     );
   }
 
@@ -585,7 +585,8 @@ class _WebworkEmbedViewState extends State<WebworkEmbedView> {
         key: const Key('webwork-embed-invalid'),
         icon: Icons.link_off,
         label: webworkInvalidEmbedLabel(
-            widget.refString.isEmpty ? null : widget.refString),
+          widget.refString.isEmpty ? null : widget.refString,
+        ),
         depth: widget.depth,
       );
     }
@@ -599,7 +600,8 @@ class _WebworkEmbedViewState extends State<WebworkEmbedView> {
         inheritedCategories: widget.inheritedCategories,
       );
     }
-    final miss = scope.documents.unresolvedFrom(scope.document, ref) ??
+    final miss =
+        scope.documents.unresolvedFrom(scope.document, ref) ??
         WebworkUnresolvedReference(ref, WebworkUnresolvedReason.missingSection);
     final references = scope.references;
     if (miss.reason == WebworkUnresolvedReason.notLoaded &&

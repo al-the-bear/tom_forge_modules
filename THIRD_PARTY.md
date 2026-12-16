@@ -184,6 +184,7 @@ original authors published.
 | `path` | <https://pub.dev/packages/path>, the Dart project authors | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_desktop`, `tom_webwork_workspace` |
 | `pluto_grid` | see *Modified third-party work* | MIT | `tom_webwork_spreadsheets` — the grid's state manager, which the view's test hook hands out (the grid itself is `tom_sheet_ui`'s) |
 | `url_launcher` | <https://pub.dev/packages/url_launcher>, the Flutter Authors | BSD-3-Clause | `tom_webwork_passwords` — the D10 §5 open-in-browser affordance on a password section's URL field |
+| `super_drag_and_drop` | <https://pub.dev/packages/super_drag_and_drop> (`super_native_extensions`), Superlist / Matej Knopp | MIT | `tom_webwork_file_drop` — the drop target for files dragged in from the operating system (D2 §2.5); the pre-release 0.10.0-dev.2 |
 | `uuid` | <https://pub.dev/packages/uuid>, Yulian Kuncheff | MIT | `tom_webwork_core`, `tom_webwork_forge`, `tom_webwork_scripts`, `tom_webwork_todos`, `tom_webwork_ui` |
 | `yaml` | <https://pub.dev/packages/yaml>, the Dart project authors and Kirill Simonov | MIT | `tom_webwork_core` |
 | `tom_d4rt_dcli` | <https://github.com/al-the-bear/tom_d4rt>, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_scripts` |

@@ -1,0 +1,36 @@
+// The package's texts and its code agree (the workspace guideline i18n.md
+// section 7) for the code that reads its texts from
+// lib/resources/tom_webwork_ui_en.json: the attachment view and the drop
+// target (D2 §2.5). Every id that code names is in the file, no entry is
+// unused, every element has its type suffix and keys, parameters match, and no
+// user-visible literal is left in it.
+//
+// The rest of the shell still words its texts in code; the webwork quest's
+// Webwork text migration (05d_woneb) moves them, and then this test checks
+// the whole package with expectTextCoverage.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
+
+/// The code that reads its texts from the resource file.
+bool migrated(String file) =>
+    file == 'lib/src/content/attachment.dart' ||
+    file.startsWith('lib/resources/');
+
+void main() {
+  test('texts and code agree', () {
+    final report = checkTextCoverage(
+      'tom_webwork_ui',
+      carriers: const [
+        ...TextIdCarrier.standard,
+        // Notices and the undo label, read through a TomTexts.
+        TextIdCarrier.call(r'\b_?texts\.text', includesKey: true),
+        TextIdCarrier.call(r'\b_?texts\.count'),
+      ],
+    );
+    final findings = [
+      for (final finding in report.findings)
+        if (migrated(finding.file)) finding,
+    ];
+    expect(findings, isEmpty, reason: findings.join('\n'));
+  });
+}

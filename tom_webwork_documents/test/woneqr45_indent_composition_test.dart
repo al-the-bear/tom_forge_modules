@@ -82,7 +82,7 @@ Future<void> frame(WidgetTester tester, WebworkDocument doc) async {
           scope: WebworkRenderScope(
             document: doc,
             registry: WebworkContentViewRegistry()
-              ..register(WebworkBodyKind.richtext,
+              ..register(WebworkBodyKind.richtext.bodyType,
                   (context, data) => WebworkTextSectionBody(data: data)),
             resolver: doc.resolveRef,
           ),

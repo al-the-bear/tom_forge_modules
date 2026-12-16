@@ -99,8 +99,7 @@ Widget editorFor(WebworkDocument doc, {ValueChanged<String?>? onBlock}) {
   final scope = WebworkRenderScope(
     document: doc,
     registry: WebworkContentViewRegistry()
-      ..register(
-        WebworkBodyKind.richtext,
+      ..register(WebworkBodyKind.richtext.bodyType,
         (context, data) => WebworkTextSectionBody(data: data),
       ),
     resolver: (ref) => doc.resolveRef(ref),

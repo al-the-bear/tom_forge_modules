@@ -117,6 +117,10 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   @override
   void notice(BuildContext c, String message, {required String kind}) {}
   @override
+  WebworkAttachmentActions? get attachmentActions => null;
+  @override
+  WebworkFileDropSource? get fileDrop => null;
+  @override
   void sectionCreated(
     BuildContext c,
     WebworkSection s, {

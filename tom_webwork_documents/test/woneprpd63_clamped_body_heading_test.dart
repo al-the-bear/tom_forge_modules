@@ -40,7 +40,7 @@ void main() {
       section,
     ]);
     final registry = WebworkContentViewRegistry()
-      ..register(WebworkBodyKind.richtext,
+      ..register(WebworkBodyKind.richtext.bodyType,
           (context, data) => WebworkTextSectionBody(data: data));
 
     await tester.pumpWidget(MaterialApp(

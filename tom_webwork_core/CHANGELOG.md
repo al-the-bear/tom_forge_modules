@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- A file as an item (webwork 05a_woneb14): `webworkMimeTypeOf`, `webworkExtensionOf`, `webworkAddFileSection` (one undo group) and `webworkFileBody` (a `text/*`, base64 or `{asset}` body).
 - The item index (webwork 05a_woneb13): `WebworkItemIndex` replaces
   `WebworkTodoIndex` — the document's todos, the folder's collaboration todos
   through `WebworkSidecarItemStore`, and further stores

@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The content-view registry is keyed by MIME type (webwork 05a_woneb14): `register(bodyType, …, {shortName, placesEmbeds})`, families, `shortNameOf`; a foreign section with no editor opens in `WebworkAttachmentView` (*Open externally*, *Save as* through `WebworkAttachmentActions`), replacing `WebworkUnsupportedTypeBody`; a dropped file becomes a section (`runWebworkAddFiles`, `WebworkFileDropRegion`, the `fileDrop` seam). Texts and grades in `lib/resources/`.
 - The shell holds a `WebworkItemIndex` per open document (`itemIndexFor`, webwork 05a_woneb13); `tom_query` from pub.dev.
 - Format 2.0 (webwork 05a_woneb1): the source view compares `body_type`
   (an edit no longer fails on the absent `type:` key); the Explorer tree and

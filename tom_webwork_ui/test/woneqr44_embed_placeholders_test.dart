@@ -1,7 +1,7 @@
 /// woneqr44 — the D6 residuals that live in the shell's frame and registry.
 ///
 /// - D6 §1 (item 1): an opaque section — a type this build does not know — is
-///   drawn as the "unsupported type" placeholder wherever it is drawn, and its
+///   drawn as the attachment view (D2 §2.5) wherever it is drawn, and its
 ///   source is shown, never edited.
 /// - D5 §3.3 / D6 §3.1 (item 6): an unresolved embed is a marker with the raw
 ///   reference and a retry, and says whether the document is **not loaded** or
@@ -61,8 +61,8 @@ WebworkRenderScope scopeOver(
     WebworkRenderScope.over(
       doc,
       registry: WebworkContentViewRegistry()
-        ..register(WebworkBodyKind.richtext, embeddingBody)
-        ..register(WebworkBodyKind.container, embeddingBody),
+        ..register(WebworkBodyKind.richtext.bodyType, embeddingBody)
+        ..register(WebworkBodyKind.container.bodyType, embeddingBody),
       documents: documents,
       categoryDefaults: categoryDefaults,
     );
@@ -96,10 +96,11 @@ void main() {
         depth: 1,
         scope: scope,
       )));
-      expect(find.byKey(const Key('webwork-unsupported-type')), findsOneWidget);
-      expect(find.text('[unsupported section type "application/vnd.example.diagram+yaml"]'), findsOneWidget);
-      expect(find.text('Flow chart'), findsOneWidget,
-          reason: 'its headline is a §3.1 field and is shown');
+      // D2 §2.5: a type no editor registers is an attachment.
+      expect(find.byKey(const Key('webwork-attachment')), findsOneWidget);
+      expect(find.text('Flow chart'), findsNWidgets(2),
+          reason: 'its headline is a §3.1 field, shown by the frame and as '
+              'the attachment\'s name');
       expect(find.text('FALLBACK'), findsNothing);
 
       await tester.pumpWidget(host(WebworkSectionBody(
@@ -108,7 +109,7 @@ void main() {
           section: doc.sections[idDiagram]!,
         ),
       )));
-      expect(find.byKey(const Key('webwork-unsupported-type')), findsOneWidget);
+      expect(find.byKey(const Key('webwork-attachment')), findsOneWidget);
     });
 
     testWidgets('WONEQR44-1h: its source is shown read-only, and an edit is '

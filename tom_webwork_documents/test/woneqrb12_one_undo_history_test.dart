@@ -141,8 +141,7 @@ class _HostState extends State<Host> {
       scope: WebworkRenderScope(
         document: widget.document,
         registry: WebworkContentViewRegistry()
-          ..register(
-            WebworkBodyKind.richtext,
+          ..register(WebworkBodyKind.richtext.bodyType,
             (context, data) => WebworkTextSectionBody(data: data),
           ),
         resolver: (ref) => widget.document.resolveRef(ref),

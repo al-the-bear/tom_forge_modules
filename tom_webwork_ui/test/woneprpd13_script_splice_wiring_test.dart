@@ -169,8 +169,7 @@ void main() {
         scripts: WebworkScriptController(host: host),
       );
       addTearDown(state.dispose);
-      state.registry.register(
-        WebworkBodyKind.script,
+      state.registry.register(WebworkBodyKind.script.bodyType,
         (context, data) => WebworkScriptSectionBody(
           key: ValueKey(data.section.id),
           data: data,
