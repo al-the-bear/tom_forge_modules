@@ -862,6 +862,10 @@
       "reviewOption": {
         "label": "Review"
       },
+      "trackChangesChip": {
+        "label": "Track changes",
+        "tooltip": "Write typed edits as tracked changes in this document"
+      },
       "searchIconButton": {
         "tooltip": "Search"
       },

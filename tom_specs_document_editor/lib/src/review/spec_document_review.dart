@@ -196,6 +196,27 @@ class SpecDocumentReview {
     typed: true,
   );
 
+  /// Writes [text] — a value whose tracked changes the editor marked itself
+  /// (`MdTrackedText.marked`, signed with the [author]'s token) — at [path] /
+  /// [field] as it is: the way a tracked edit is written where the value
+  /// holds another author's mark or a mark that is no change, which
+  /// [setMarked] would re-attribute (an edit inside another author's mark is
+  /// a mark of its own beside it).
+  void writeTracked({
+    required String path,
+    String? field,
+    required String text,
+  }) {
+    if (controller.isReadOnly) throw SpecDocumentReadOnlyError('tracked edit');
+    specsDocumentEditorTrail('review: tracked edit at $path');
+    controller.reviewEdit(
+      path,
+      (doc) => field == null
+          ? doc.setContent(path, text)
+          : doc.setFormField(path, field, text),
+    );
+  }
+
   /// Writes the decision of conflict [conflictId] on its `**Decision:**`
   /// line (SOM §11.9.8): an alternative `(a)`, the base `(base)`, a
   /// rewritten text, or `open: …` handed back. The runtime applies it when

@@ -172,10 +172,12 @@ void main() {
           _path('modes.searchIconButton'): TomAuthState.none,
           _path('modes.nextItemIconButton'): TomAuthState.disabled,
           _path('modes.collapseSelect'): TomAuthState.read,
+          _path('modes.trackChangesChip'): TomAuthState.none,
         },
         () async {
           await _pump(tester, SpecDocumentPane(controller: c));
           expect(_key('editor-search'), findsNothing);
+          expect(_key('editor-track-changes'), findsNothing);
           expect(
             tester.widget<IconButton>(_key('review-next')).onPressed,
             isNull,

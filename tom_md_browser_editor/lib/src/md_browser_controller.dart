@@ -12,6 +12,7 @@ import 'editing/md_review_text.dart';
 import 'md_browser_texts.dart';
 import 'md_browser_trail.dart';
 import 'model/md_browser_document.dart';
+import 'model/md_search_highlight.dart';
 import 'model/md_browser_target.dart';
 import 'model/md_review_round.dart';
 import 'navigation/md_browser_links.dart';
@@ -250,6 +251,47 @@ class MdBrowserController extends ChangeNotifier {
 
   /// The document shown.
   MdBrowserDocument get document => _document;
+
+  MdSearchHighlight? _searchHighlight;
+
+  /// The search hit's text highlighted in the document shown, or null.
+  MdSearchHighlight? get searchHighlight => _searchHighlight;
+
+  set searchHighlight(MdSearchHighlight? value) {
+    if (value == _searchHighlight) return;
+    _searchHighlight = value;
+    mdBrowserTrail(
+      value == null ? 'search highlight off' : 'search highlight $value',
+    );
+    notifyListeners();
+  }
+
+  /// Highlights [terms] in the section whose heading is on [line]: up to the
+  /// next heading at its level or above (a search hit in that section).
+  void highlightSection(
+    int line,
+    List<String> terms, {
+    bool caseSensitive = false,
+  }) {
+    final headings = _document.headings;
+    final at = headings.indexWhere((h) => h.line == line);
+    int? end;
+    if (at >= 0) {
+      final level = headings[at].level;
+      for (final h in headings.skip(at + 1)) {
+        if (h.level <= level) {
+          end = h.line;
+          break;
+        }
+      }
+    }
+    searchHighlight = MdSearchHighlight(
+      terms,
+      caseSensitive: caseSensitive,
+      fromLine: line,
+      toLine: end,
+    );
+  }
 
   /// Its text.
   String get text => _document.text;

@@ -99,7 +99,38 @@ class SpecEditorSession extends ChangeNotifier {
     if (value == _mode) return;
     _mode = value;
     specsDocumentEditorTrail('mode ${value.name}');
+    _syncBrowserTracking();
     notifyListeners();
+  }
+
+  bool? _trackOverride;
+
+  /// Whether a typed edit is written as a tracked change (DE4): as switched
+  /// for this document, else as the host remembers it ([trackingMemory]
+  /// under [documentKey]), else the mode's — on in review, off in authoring.
+  /// In authoring the tree's value fields then edit with the changes shown
+  /// as typed; in review the reading view's track-changes button is this
+  /// switch.
+  bool get trackChanges =>
+      _trackOverride ??
+      trackingMemory?.trackingOf(documentKey) ??
+      (_mode == SpecEditorMode.review);
+
+  /// Switches track changes for this document, overriding the mode's.
+  set trackChanges(bool value) {
+    _trackOverride = value;
+    trackingMemory?.rememberTracking(documentKey, value);
+    specsDocumentEditorTrail('track changes ${value ? 'on' : 'off'}');
+    _syncBrowserTracking();
+    notifyListeners();
+  }
+
+  /// Puts the reading view's switch to [trackChanges].
+  void _syncBrowserTracking() {
+    final browser = _reading?.browser;
+    if (browser != null && browser.tracking != trackChanges) {
+      browser.tracking = trackChanges;
+    }
   }
 
   /// The reading view (made when first asked for).
@@ -128,7 +159,16 @@ class SpecEditorSession extends ChangeNotifier {
         _position.value = made.readingPath.value;
       }
     });
-    return _reading = made;
+    _reading = made;
+    // One switch: the reading view's track-changes button switches it, and
+    // it starts as the document's.
+    _syncBrowserTracking();
+    made.browser.addListener(() {
+      if (made.browser.tracking != trackChanges) {
+        trackChanges = made.browser.tracking;
+      }
+    });
+    return made;
   }
 
   /// The review on the YAML form, signed as [author].

@@ -6,9 +6,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState;
+import 'package:tom_md_browser_editor/tom_md_browser_editor.dart'
+    show MdSearchHighlight;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_spec_engine/scripting.dart' show DocSearchMatch;
 
+import '../document/spec_search_hit.dart';
 import '../specs_document_editor_trail.dart';
 import 'spec_editor_session.dart';
 
@@ -42,6 +45,7 @@ class SpecSearchBarState extends State<SpecSearchBar> {
   SpecNodeKind? _kind;
   SpecStateFilter? _state;
   List<DocSearchMatch> _hits = const [];
+  bool _more = false;
   int _at = -1;
   String? _error;
   var _searched = false;
@@ -74,15 +78,17 @@ class SpecSearchBarState extends State<SpecSearchBar> {
   /// Runs the query and reveals the first hit.
   Future<void> search() async {
     final session = widget.session;
-    final hits = <DocSearchMatch>[];
+    var hits = <DocSearchMatch>[];
+    var more = false;
     String? error;
     try {
-      var page = await session.search.search(_query(), pageSize: 100);
-      hits.addAll(page.matches);
-      while (!page.done && hits.length < kSpecSearchMaxHits) {
-        page = await session.search.next(page.cursorId, pageSize: 100);
-        hits.addAll(page.matches);
-      }
+      final found = await session.search.searchAll(
+        _query(),
+        max: kSpecSearchMaxHits,
+        preferRoot: _activeRoot(),
+      );
+      hits = found.matches;
+      more = found.more;
     } on Object catch (e) {
       error = '$e';
     }
@@ -90,19 +96,50 @@ class SpecSearchBarState extends State<SpecSearchBar> {
     specsDocumentEditorTrail('search: ${hits.length} hit(s)');
     setState(() {
       _hits = hits;
+      _more = more;
       _error = error;
       _searched = true;
       _at = -1;
     });
-    if (hits.isNotEmpty) await go(0);
+    if (hits.isEmpty) {
+      session.controller.searchHit.value = null;
+    } else {
+      await go(0);
+    }
   }
 
-  /// Reveals hit [index].
+  /// The section id of the root the editor shows, or null.
+  String? _activeRoot() {
+    final controller = widget.session.controller;
+    if (!controller.isModelLoaded) return null;
+    final active = controller.activeRootType;
+    for (final r in controller.model.roots) {
+      if (r.type == active || r.sectionId == active) {
+        return r.sectionId ?? r.type;
+      }
+    }
+    return null;
+  }
+
+  /// Reveals hit [index], its matched text highlighted.
   Future<void> go(int index) async {
     if (_hits.isEmpty) return;
     final at = index % _hits.length;
     setState(() => _at = at < 0 ? at + _hits.length : at);
-    await widget.session.reveal(_hits[_at].path);
+    final hit = _hits[_at];
+    final snippet = hit.snippet;
+    widget.session.controller.searchHit.value = SpecSearchHit(
+      hit.path,
+      MdSearchHighlight([
+        if (snippet != null)
+          for (final span in hit.matchSpans)
+            if (span.start >= 0 &&
+                span.end <= snippet.length &&
+                span.start < span.end)
+              snippet.substring(span.start, span.end),
+      ], caseSensitive: !_caseInsensitive),
+    );
+    await widget.session.reveal(hit.path);
   }
 
   @override
@@ -289,7 +326,7 @@ class SpecSearchBarState extends State<SpecSearchBar> {
                     _error ??
                         (_hits.isEmpty
                             ? texts.text('search.noHitMessage.text')
-                            : _hits.length >= kSpecSearchMaxHits
+                            : _more
                             ? texts.text(
                                 'search.moreHitsMessage.text',
                                 params: {'at': _at + 1, 'count': _hits.length},

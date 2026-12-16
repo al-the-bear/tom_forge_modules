@@ -11,7 +11,12 @@ library;
 export 'src/editing/md_browser_editing.dart';
 export 'src/editing/md_browser_store.dart';
 export 'src/editing/md_inline_comments.dart'
-    show MdInlineThread, MdInlineReply, MdInlineRefusal, mdInlineThreads;
+    show
+        MdInlineThread,
+        MdInlineReply,
+        MdInlineRefusal,
+        mdInlineThreads,
+        mdInlineToken;
 export 'src/editing/md_review_text.dart'
     show MdLineEdit, MdEditRefusal, applyMdLineEdit;
 export 'src/editing/md_team_review.dart';
@@ -40,6 +45,7 @@ export 'src/model/md_browser_document.dart';
 export 'src/model/md_browser_syntaxes.dart' show MdAttribution;
 export 'src/model/md_browser_target.dart';
 export 'src/model/md_review_round.dart';
+export 'src/model/md_search_highlight.dart';
 export 'src/navigation/md_browser_links.dart';
 export 'src/view/md_block_renderer.dart'
     show MdBrowserImageBuilder, MdRenderLog;

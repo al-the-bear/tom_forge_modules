@@ -23,6 +23,7 @@ import '../md_browser_texts.dart';
 import '../md_browser_trail.dart';
 import '../model/md_browser_document.dart';
 import '../model/md_browser_target.dart';
+import '../model/md_search_highlight.dart';
 import '../navigation/md_browser_links.dart';
 import 'md_block_renderer.dart';
 import 'md_browser_style.dart';
@@ -89,6 +90,7 @@ class MdBrowserViewState extends State<MdBrowserView> {
   Brightness? _brightness;
   bool _editModeShown = false;
   String? _teamFilterShown;
+  MdSearchHighlight? _searchHighlightShown;
   bool _readOnlyShown = false;
   (int, int?)? _flash;
   MdBrowserTarget? _flashTarget;
@@ -493,10 +495,12 @@ class MdBrowserViewState extends State<MdBrowserView> {
         brightness == _brightness &&
         editMode == _editModeShown &&
         widget.controller.teamFilter == _teamFilterShown &&
+        widget.controller.searchHighlight == _searchHighlightShown &&
         widget.controller.readOnly == _readOnlyShown) {
       return;
     }
     _teamFilterShown = widget.controller.teamFilter;
+    _searchHighlightShown = widget.controller.searchHighlight;
     _readOnlyShown = widget.controller.readOnly;
     if (!editMode && _editor?.inPlace == true) _editor = null;
     _editModeShown = editMode;
@@ -533,6 +537,7 @@ class MdBrowserViewState extends State<MdBrowserView> {
       log: widget.debugRenderLog,
       actions: _actions(),
       teamFilter: widget.controller.teamFilter,
+      searchHighlight: widget.controller.searchHighlight,
     );
   }
 

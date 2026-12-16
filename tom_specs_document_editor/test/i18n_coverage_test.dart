@@ -39,6 +39,7 @@ void main() {
         r'^specsDocumentEditorTrail$',
         r'^ErrorDescription$',
         r'^_refuseWhileReadOnly$',
+        r'^SpecDocumentReadOnlyError$',
         r'^_write$',
       ],
       allowedLiterals: [

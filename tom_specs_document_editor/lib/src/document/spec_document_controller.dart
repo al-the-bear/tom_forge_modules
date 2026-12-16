@@ -23,6 +23,7 @@ import 'docspecs_file.dart';
 import 'markdown_document.dart';
 import 'spec_change_log.dart';
 import 'spec_document.dart';
+import 'spec_search_hit.dart';
 import '../specs_document_editor_texts.dart';
 import '../specs_document_editor_trail.dart';
 
@@ -1356,6 +1357,10 @@ class SpecDocumentController extends ChangeNotifier {
   /// (`tom_specs_editor_specification.md` §23.4, DE10): the tree expands what
   /// hides it, scrolls to it and emphasises it.
   final revealRequests = ValueNotifier<SpecRevealRequest?>(null);
+
+  /// The search hit shown, whose matched text the tree's fields and the
+  /// reading view highlight (§23.4); null when no hit is shown.
+  final searchHit = ValueNotifier<SpecSearchHit?>(null);
   var _revealSerial = 0;
 
   /// Asks the authoring tree to reveal the section at [path].
@@ -1533,6 +1538,7 @@ class SpecDocumentController extends ChangeNotifier {
     _undo.dispose();
     changeLog.dispose();
     revealRequests.dispose();
+    searchHit.dispose();
     super.dispose();
   }
 }

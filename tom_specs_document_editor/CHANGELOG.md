@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- Track changes in authoring under the per-document switch
+  (`SpecEditorSession.trackChanges`, the mode bar's chip, the reading view's
+  button the same switch): a value typed in the tree is shown as typed and
+  written as the reviewer's tracked change (`setMarked`, or
+  `SpecDocumentReview.writeTracked` beside another author's mark).
+- A search hit's matched text highlighted in the tree's value and in the
+  reading view (`SpecDocumentController.searchHit`, `SpecSearchHit`).
+- A search names each section a projection root shares with the Solution
+  Blueprint once (`SpecDocumentSearch.searchAll`, `distinctSections`).
+
 ## 0.3.0
 
 - Texts from Tom Core's text resources

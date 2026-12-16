@@ -11,6 +11,7 @@ import '../md_browser_texts.dart';
 import '../mermaid/mermaid_view.dart';
 import '../model/md_browser_document.dart';
 import '../model/md_browser_syntaxes.dart';
+import '../model/md_search_highlight.dart';
 import 'md_browser_style.dart';
 import 'md_review_actions.dart';
 
@@ -46,7 +47,11 @@ class MdRenderContext {
     this.log,
     this.actions,
     this.teamFilter,
+    this.searchHighlight,
   });
+
+  /// The search hit's text to highlight, or null.
+  final MdSearchHighlight? searchHighlight;
 
   /// The one member shown ("only Alice's"): the other members' marks,
   /// comments and answers are dimmed. Null shows everyone.
@@ -118,6 +123,7 @@ class MdRenderContext {
     log: log,
     actions: actions,
     teamFilter: teamFilter,
+    searchHighlight: searchHighlight,
   );
 
   /// This context emphasising [mark].
@@ -134,6 +140,7 @@ class MdRenderContext {
     log: log,
     actions: actions,
     teamFilter: teamFilter,
+    searchHighlight: searchHighlight,
   );
 }
 
@@ -624,21 +631,68 @@ class MdBlockRenderer {
             .replaceAll(_inlineHtml, '');
         if (text.isEmpty) continue;
         out.addAll(
-          linked || _tap != null
-              ? [
-                  TextSpan(
-                    text: text,
-                    style: style,
-                    recognizer: _tap,
-                    mouseCursor: _tap == null ? null : SystemMouseCursors.click,
-                  ),
-                ]
-              : _linkified(text, style),
+          _searchHits(
+            linked || _tap != null
+                ? [
+                    TextSpan(
+                      text: text,
+                      style: style,
+                      recognizer: _tap,
+                      mouseCursor: _tap == null
+                          ? null
+                          : SystemMouseCursors.click,
+                    ),
+                  ]
+                : _linkified(text, style),
+          ),
         );
         continue;
       }
       if (n is! md.Element) continue;
       out.addAll(_element(n, style, linked));
+    }
+    return out;
+  }
+
+  /// [spans] with the search hit's text highlighted (each plain text span
+  /// split where a term occurs), when the hit covers this block.
+  List<InlineSpan> _searchHits(List<InlineSpan> spans) {
+    final hit = ctx.searchHighlight;
+    final blocks = ctx.document?.blocks;
+    if (hit == null ||
+        blocks == null ||
+        blockIndex < 0 ||
+        blockIndex >= blocks.length ||
+        !hit.coversLine(blocks[blockIndex].startLine)) {
+      return spans;
+    }
+    final out = <InlineSpan>[];
+    for (final span in spans) {
+      final text = span is TextSpan && span.children == null ? span.text : null;
+      final ranges = text == null ? const <(int, int)>[] : hit.rangesIn(text);
+      if (text == null || ranges.isEmpty) {
+        out.add(span);
+        continue;
+      }
+      final s = span as TextSpan;
+      TextSpan piece(int start, int end, {bool hit = false}) => TextSpan(
+        text: text.substring(start, end),
+        style: hit
+            ? (s.style ?? const TextStyle()).copyWith(
+                backgroundColor: ctx.style.searchHitBackground,
+              )
+            : s.style,
+        recognizer: s.recognizer,
+        mouseCursor: s.mouseCursor,
+      );
+      var at = 0;
+      for (final (start, end) in ranges) {
+        if (start > at) out.add(piece(at, start));
+        out.add(piece(start, end, hit: true));
+        ctx.log?.add(['searchHit', text.substring(start, end)]);
+        at = end;
+      }
+      if (at < text.length) out.add(piece(at, text.length));
     }
     return out;
   }

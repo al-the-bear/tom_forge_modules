@@ -191,6 +191,7 @@ class SpecReadingController extends ChangeNotifier {
       ),
     );
     controller.addListener(_onDocument);
+    controller.searchHit.addListener(_highlightSearchHit);
     controller.readOnly.addListener(_onReadOnly);
     browser.addListener(_onBrowser);
     browser.readingPosition.addListener(_onReadingPosition);
@@ -393,6 +394,8 @@ class SpecReadingController extends ChangeNotifier {
     final root = _rootOfPath(browser.path) ?? _root();
     _render(root);
     browser.setText(_shown);
+    // Its sections may have moved: the hit's section is found again.
+    if (controller.searchHit.value != null) _highlightSearchHit();
   }
 
   void _onDocument() {
@@ -461,7 +464,25 @@ class SpecReadingController extends ChangeNotifier {
     final line = headingLineOf(path);
     if (line == null) return false;
     specsDocumentEditorTrail('reading: reveal $path (line $line)');
-    return browser.reveal(MdBrowserTarget.heading(line));
+    final shown = await browser.reveal(MdBrowserTarget.heading(line));
+    _highlightSearchHit();
+    return shown;
+  }
+
+  /// Highlights the search hit's matched text in its section of the
+  /// rendition (§23.4); nothing while no hit is shown or its section is not.
+  void _highlightSearchHit() {
+    final hit = controller.searchHit.value;
+    final line = hit == null ? null : headingLineOf(hit.path);
+    if (hit == null || line == null) {
+      browser.searchHighlight = null;
+      return;
+    }
+    browser.highlightSection(
+      line,
+      hit.terms.terms,
+      caseSensitive: hit.terms.caseSensitive,
+    );
   }
 
   /// Back to the place before the last jump.
@@ -562,6 +583,7 @@ class SpecReadingController extends ChangeNotifier {
   @override
   void dispose() {
     controller.removeListener(_onDocument);
+    controller.searchHit.removeListener(_highlightSearchHit);
     controller.readOnly.removeListener(_onReadOnly);
     browser
       ..removeListener(_onBrowser)

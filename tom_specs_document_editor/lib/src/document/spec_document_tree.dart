@@ -5,7 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:tom_dart_analysis/tom_dart_analysis.dart';
 import 'package:tom_dart_editor/tom_dart_editor.dart';
 import 'package:tom_md_browser_editor/tom_md_browser_editor.dart'
-    show MdBrowserLoader;
+    show
+        MdBrowserLoader,
+        MdBrowserReviewTeam,
+        MdBrowserStyle,
+        MdSearchHighlight,
+        MdTrackKind,
+        MdTrackedText,
+        MdTrackedTextController,
+        mdInlineToken;
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show ForgeEditorOwnsUndo;
 
@@ -145,7 +153,11 @@ class _SpecDocumentPaneState extends State<SpecDocumentPane> {
             session: session,
             rootSeg: _rootSeg,
             searching: _searching,
-            onSearch: () => setState(() => _searching = !_searching),
+            onSearch: () => setState(() {
+              _searching = !_searching;
+              // A closed search highlights nothing any more.
+              if (!_searching) widget.controller.searchHit.value = null;
+            }),
           ),
           if (_searching) SpecSearchBar(session: session),
           if (!review)
@@ -160,6 +172,7 @@ class _SpecDocumentPaneState extends State<SpecDocumentPane> {
                     controller: widget.controller,
                     rootType: widget.rootType,
                     readOnlyTooltip: widget.readOnlyTooltip,
+                    session: session,
                   ),
           ),
         ],
@@ -190,9 +203,10 @@ class _ModeBar extends StatelessWidget {
     final texts = controller.texts;
     final root = rootSeg;
     return ListenableBuilder(
-      listenable: Listenable.merge([controller, controller.review]),
+      listenable: Listenable.merge([controller, controller.review, session]),
       builder: (context, _) {
         final open = session.items.items.length;
+        final track = texts.auth('modes.trackChangesChip');
         final collapse = texts.auth('modes.collapseSelect');
         final search = texts.auth('modes.searchIconButton');
         final previous = texts.auth('modes.previousItemIconButton');
@@ -229,6 +243,19 @@ class _ModeBar extends StatelessWidget {
                   selected: {session.mode},
                   onSelectionChanged: (m) => session.mode = m.first,
                 ),
+                // The per-document track-changes switch (DE4): in authoring
+                // here; in review the reading view's own button is it.
+                if (session.mode == SpecEditorMode.authoring && track.isVisible)
+                  FilterChip(
+                    key: const ValueKey('editor-track-changes'),
+                    label: Text(texts.text('modes.trackChangesChip.label')),
+                    tooltip: texts.text('modes.trackChangesChip.tooltip'),
+                    selected: session.trackChanges,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: track.isInteractive
+                        ? (on) => session.trackChanges = on
+                        : null,
+                  ),
                 if (search.isVisible)
                   IconButton(
                     key: const ValueKey('editor-search'),
@@ -480,6 +507,7 @@ class SpecDocumentTreeView extends StatelessWidget {
     required this.controller,
     this.rootType,
     this.readOnlyTooltip,
+    this.session,
   });
 
   final SpecDocumentController controller;
@@ -488,6 +516,9 @@ class SpecDocumentTreeView extends StatelessWidget {
   /// The tooltip of a changing control while the document is read-only; null:
   /// the editor's own (`common.notPermittedTooltip`).
   final String? readOnlyTooltip;
+
+  /// The editor session (its track-changes switch and reviewer), or null.
+  final SpecEditorSession? session;
 
   @override
   Widget build(BuildContext context) {
@@ -518,6 +549,7 @@ class SpecDocumentTreeView extends StatelessWidget {
           model: model,
           rootType: rootType,
           readOnlyTooltip: readOnlyTooltip,
+          session: session,
         );
       },
     );
@@ -533,6 +565,7 @@ class SpecDocumentTree extends StatefulWidget {
     required this.model,
     this.rootType,
     this.readOnlyTooltip,
+    this.session,
   });
 
   final SpecDocumentController controller;
@@ -541,6 +574,11 @@ class SpecDocumentTree extends StatefulWidget {
 
   /// The tooltip of a changing control while the document is read-only.
   final String? readOnlyTooltip;
+
+  /// The editor session, or null. While its track-changes switch is on, a
+  /// value typed in the tree is written as a tracked change of its reviewer
+  /// (§23.1, DE4).
+  final SpecEditorSession? session;
 
   @override
   State<SpecDocumentTree> createState() => _SpecDocumentTreeState();
@@ -781,6 +819,90 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   /// inactive).
   bool _locked(String id) => _readOnly || !_grade(id).isInteractive;
 
+  /// Whether a value typed in the tree is written as a tracked change now:
+  /// the session's track-changes switch is on (§23.1, DE4).
+  bool get _tracking => widget.session?.trackChanges ?? false;
+
+  /// The search hit's text to highlight in the value at [path], or null.
+  MdSearchHighlight? _highlightFor(String path) {
+    final hit = _controller.searchHit.value;
+    return hit != null && hit.covers(path) ? hit.terms : null;
+  }
+
+  /// The editor of the value at [path] / [field]: while track changes is on
+  /// and it takes input, the tracked field (changes shown as typed, written
+  /// as the reviewer's marks); else the plain field over the stored text.
+  Widget _valueEditor({
+    required String key,
+    required String path,
+    String? field,
+    required String value,
+    required bool readOnly,
+    int minLines = 1,
+    int? maxLines,
+    String? hint,
+    required _TypedValue onTyped,
+    required int? Function() restoredCaret,
+  }) {
+    final session = widget.session;
+    if (_tracking && !readOnly && session != null) {
+      return _TrackedValueField(
+        key: ValueKey('tracked-$key'),
+        value: value,
+        author: session.author,
+        team: session.team,
+        minLines: minLines,
+        maxLines: maxLines,
+        hint: hint,
+        onCommit: (edited) => _writeTracked(session, path, field, edited),
+      );
+    }
+    return _ValueField(
+      key: ValueKey(key),
+      value: value,
+      minLines: minLines,
+      maxLines: maxLines,
+      hint: hint,
+      readOnly: readOnly,
+      document: _controller,
+      highlight: _highlightFor(path),
+      onTyped: onTyped,
+      restoredCaret: restoredCaret,
+    );
+  }
+
+  /// Writes a value edited under track changes (§23.1, DE4): through the
+  /// runtime's `setMarked`, signed with the reviewer's member id, while the
+  /// value holds only the reviewer's own marks; as the tracked text marks it
+  /// where another author's mark (or a mark that is no change) is in it, so
+  /// an edit inside that mark becomes a mark of the reviewer's beside it.
+  void _writeTracked(
+    SpecEditorSession session,
+    String path,
+    String? field,
+    MdTrackedText edited,
+  ) {
+    final key = _controller.storagePathFor(path);
+    final source = field == null
+        ? _controller.content(path) ?? ''
+        : _controller.formField(path, field) ?? '';
+    final author = session.author;
+    final foreign = MdTrackedText.parse(source, author: author).runs.any(
+      (r) =>
+          r.kind == MdTrackKind.opaque ||
+          (r.kind != MdTrackKind.plain && r.author != author),
+    );
+    if (foreign) {
+      session.review.writeTracked(
+        path: key,
+        field: field,
+        text: edited.marked(mdInlineToken(author, session.clock())),
+      );
+    } else {
+      session.review.setMarked(path: key, field: field, text: edited.accepted);
+    }
+  }
+
   /// The current per-section validation diagnostics (csmc9). Empty unless
   /// strict-mode validation is on; recomputed in [build] on every controller
   /// change so the overlay tracks edits live.
@@ -836,6 +958,8 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
         _controller.strictHeadlineEditing,
         _controller.strictValidation,
         _controller.readOnly,
+        _controller.searchHit,
+        ?widget.session,
       ]),
       builder: (context, _) {
         // csmc9: recompute the validation overlay for this frame. Only when
@@ -1034,13 +1158,13 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     }
     return _FieldBlock(
       header: _fieldHeader(field, path),
-      child: _ValueField(
-        key: ValueKey('content:$path'),
+      child: _valueEditor(
+        key: 'content:$path',
+        path: path,
         value: _controller.content(path) ?? '',
         minLines: prose ? 3 : 1,
         maxLines: prose ? 8 : null,
         readOnly: _locked('tree.valueField'),
-        document: _controller,
         onTyped: (v, before, caret) =>
             _controller.typeContent(path, v, caretBefore: before, caret: caret),
         restoredCaret: () => _controller.restoredCaretFor(path),
@@ -1120,13 +1244,13 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: _ValueField(
-                      key: ValueKey('form:$path/${ff.name}'),
+                    child: _valueEditor(
+                      key: 'form:$path/${ff.name}',
+                      path: path,
+                      field: ff.name,
                       value: _controller.formField(path, ff.name) ?? '',
                       hint: ff.hint,
-                      maxLines: null,
                       readOnly: _locked('tree.valueField'),
-                      document: _controller,
                       onTyped: (v, before, caret) => _controller.typeFormField(
                         path,
                         ff.name,
@@ -2040,9 +2164,13 @@ class _ValueField extends StatefulWidget {
     this.maxLines,
     this.hint,
     this.readOnly = false,
+    this.highlight,
   });
 
   final String value;
+
+  /// The search hit's text highlighted in the value, or null.
+  final MdSearchHighlight? highlight;
 
   /// Whether the field takes no input (the document is read-only); its text
   /// stays selectable and copyable.
@@ -2071,7 +2199,7 @@ class _ValueField extends StatefulWidget {
 }
 
 class _ValueFieldState extends State<_ValueField> {
-  late final TextEditingController _ctrl = TextEditingController(
+  late final _HighlightingController _ctrl = _HighlightingController(
     text: widget.value,
   )..addListener(_onControllerChanged);
   late final FocusNode _focus = FocusNode()..addListener(_onFocusChanged);
@@ -2141,6 +2269,10 @@ class _ValueFieldState extends State<_ValueField> {
 
   @override
   Widget build(BuildContext context) {
+    _ctrl.highlight = widget.highlight;
+    _ctrl.background = MdBrowserStyle.of(
+      Theme.of(context).colorScheme,
+    ).searchHitBackground;
     return ForgeEditorOwnsUndo(
       onUndo: () => unawaited(widget.document.undo()),
       onRedo: () => unawaited(widget.document.redo()),
@@ -2164,6 +2296,165 @@ class _ValueFieldState extends State<_ValueField> {
       ),
     );
   }
+}
+
+/// A value field's text with a search hit's matched text highlighted
+/// (§23.4); edited as plain text.
+class _HighlightingController extends TextEditingController {
+  _HighlightingController({super.text});
+
+  /// The search hit's text, or null.
+  MdSearchHighlight? highlight;
+
+  /// Behind the matched text.
+  Color background = const Color(0x99FFEB3B);
+
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
+    final hit = highlight;
+    final ranges = hit == null || value.isComposingRangeValid
+        ? const <(int, int)>[]
+        : hit.rangesIn(text);
+    if (ranges.isEmpty) {
+      return super.buildTextSpan(
+        context: context,
+        style: style,
+        withComposing: withComposing,
+      );
+    }
+    final children = <TextSpan>[];
+    var at = 0;
+    for (final (start, end) in ranges) {
+      if (start > at) children.add(TextSpan(text: text.substring(at, start)));
+      children.add(
+        TextSpan(
+          text: text.substring(start, end),
+          style: TextStyle(backgroundColor: background),
+        ),
+      );
+      at = end;
+    }
+    if (at < text.length) children.add(TextSpan(text: text.substring(at)));
+    return TextSpan(style: style, children: children);
+  }
+}
+
+/// A value edited under track changes (§23.1, DE4): what is typed is shown
+/// as typed — added text underlined, removed text struck through, each in
+/// its author's colour — and written when the field loses the focus
+/// ([onCommit]) as the reviewer's tracked change.
+class _TrackedValueField extends StatefulWidget {
+  const _TrackedValueField({
+    super.key,
+    required this.value,
+    required this.author,
+    required this.team,
+    required this.onCommit,
+    this.minLines = 1,
+    this.maxLines,
+    this.hint,
+  });
+
+  /// The value as stored, its marks written.
+  final String value;
+
+  /// The reviewer's member id, or null.
+  final String? author;
+
+  /// The review team the marks are coloured by.
+  final MdBrowserReviewTeam? team;
+
+  /// Writes the edited text.
+  final void Function(MdTrackedText edited) onCommit;
+
+  final int minLines;
+  final int? maxLines;
+  final String? hint;
+
+  @override
+  State<_TrackedValueField> createState() => _TrackedValueFieldState();
+}
+
+class _TrackedValueFieldState extends State<_TrackedValueField> {
+  late MdTrackedText _tracked = MdTrackedText.parse(
+    widget.value,
+    author: widget.author,
+  );
+  MdTrackedTextController? _ctrl;
+  late final FocusNode _focus = FocusNode()..addListener(_onFocus);
+
+  /// The text shown when the field adopted the stored value (set when the
+  /// field is made: read lazily it would see the edit already).
+  late String _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = _tracked.display;
+  }
+
+  MdTrackedTextController _controllerFor(BuildContext context) {
+    final style = MdBrowserStyle.of(Theme.of(context).colorScheme);
+    return _ctrl ??= MdTrackedTextController(
+      _tracked,
+      colorOf: (a) =>
+          a == null ? style.comment : style.memberColor(a, widget.team),
+    );
+  }
+
+  void _onFocus() {
+    if (!_focus.hasFocus) _commit();
+  }
+
+  /// Writes what was typed, once, when it changed anything.
+  void _commit() {
+    final ctrl = _ctrl;
+    if (ctrl == null || ctrl.text == _shown) return;
+    _shown = ctrl.text;
+    widget.onCommit(_tracked);
+  }
+
+  @override
+  void didUpdateWidget(_TrackedValueField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A value written (this field's commit, an undo, another editor): shown
+    // as stored now, unless the user is typing in it.
+    if (widget.value != oldWidget.value && !_focus.hasFocus) {
+      _tracked = MdTrackedText.parse(widget.value, author: widget.author);
+      _ctrl?.dispose();
+      _ctrl = null;
+      _shown = _tracked.display;
+    }
+  }
+
+  @override
+  void dispose() {
+    _focus
+      ..removeListener(_onFocus)
+      ..dispose();
+    _ctrl?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _controllerFor(context),
+    focusNode: _focus,
+    minLines: widget.minLines,
+    maxLines: widget.maxLines,
+    style: const TextStyle(fontSize: 13),
+    decoration: InputDecoration(
+      isDense: true,
+      hintText: widget.hint,
+      border: const OutlineInputBorder(),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+    ),
+    onEditingComplete: _commit,
+  );
 }
 
 /// The review-state badge of a section (`tom_specs_editor_specification.md`

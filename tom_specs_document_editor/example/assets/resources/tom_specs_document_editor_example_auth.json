@@ -8,6 +8,7 @@
         "rootTile": {}
       },
       "modes": {
+        "trackChangesChip": {},
         "searchIconButton": {},
         "collapseSelect": {},
         "collapseAllMenuItem": {},

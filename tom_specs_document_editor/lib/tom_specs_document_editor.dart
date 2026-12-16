@@ -24,6 +24,7 @@ export 'src/document/spec_document.dart';
 export 'src/document/spec_document_controller.dart';
 export 'src/document/spec_document_tree.dart';
 export 'src/document/spec_markdown.dart';
+export 'src/document/spec_search_hit.dart';
 export 'src/engine/engine_spec_controller.dart';
 export 'src/engine/spec_document_search.dart';
 export 'src/review/spec_document_review.dart';

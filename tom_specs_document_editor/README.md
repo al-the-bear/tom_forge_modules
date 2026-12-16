@@ -96,11 +96,20 @@ on every platform; `test/web_build_test.dart` builds it with dart2js.
   (`SpecReadingController`, `SpecReadingView`): the active root's rendition
   in the MD Browser component, which renders the review notation natively
   and takes answers and options, proposed answers, comment paragraphs,
-  inline comments, mark decisions (one, by author, all), tracked edits (on
-  while reviewing, the per-document switch in its toolbar) and conflict
-  decisions with the team bar. Every write lands in the document on its YAML
+  inline comments, mark decisions (one, by author, all), tracked edits and
+  conflict decisions with the team bar. Every write lands in the document on its YAML
   form: the edited rendition is read back by the runtime and applied to the
   root's values as one review step. No rendition is written to disk.
+- **Track changes** follows the mode — on in review, off in authoring — and
+  a per-document switch overrides it (`SpecEditorSession.trackChanges`,
+  remembered by the host's `MdBrowserTrackingMemory`): the reading view's
+  track-changes button in review, the *Track changes* chip of the mode bar in
+  authoring. While it is on in authoring, a value typed in the tree is shown
+  as typed (added text underlined, removed text struck through) and written,
+  when the field loses the focus, as the reviewer's tracked change: through
+  the runtime's `setMarked`, or, where the value holds another author's
+  mark, as the tracked text marks it, so an edit inside that mark is a mark
+  of the reviewer's beside it (`SpecDocumentReview.writeTracked`).
 - **The review API** on the YAML form, `SpecDocumentReview`: the runtime's
   `SpecReviewAnnotations` operations (answers, comments, mark decisions,
   `setMarked`, conflict decisions on their line, `removeAllAnnotations` to
@@ -113,7 +122,11 @@ on every platform; `test/web_build_test.dart` builds it with dart2js.
   annotations or secondary prose are hidden the view is read only.
 - **Search** (`SpecSearchBar` over `SpecDocumentSearch`): text (substring or
   pattern, case-insensitive), section id (exact or prefix), model class,
-  kind and empty state, combined; the hits are stepped through and revealed.
+  kind and empty state, combined; the hits are stepped through and revealed,
+  each with its matched text highlighted (`SpecDocumentController.searchHit`)
+  in the tree's value and in the reading view. A section a projection root
+  shares with the Solution Blueprint is one hit, under the root shown
+  (`SpecDocumentSearch.searchAll`).
 - **Collapsing** per section, to a level, all and none; kept with the
   review state in the document's `review:` pass and restored on open.
 - **Review badges** beside a section's headline (open questions, comments,

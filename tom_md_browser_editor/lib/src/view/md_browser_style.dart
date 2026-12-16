@@ -149,6 +149,9 @@ class MdBrowserStyle {
       deletion: dark ? const Color(0xFFE57373) : const Color(0xFFC62828),
       deletionBackground: tint(const Color(0xFFF44336)),
       highlightBackground: tint(const Color(0xFFFFC107)),
+      searchHitBackground: const Color(
+        0xFFFFEB3B,
+      ).withValues(alpha: dark ? 0.45 : 0.6),
       comment: scheme.tertiary,
       flash: scheme.primary.withValues(alpha: 0.35),
       open: const Color(0xFFFF9800),
@@ -178,6 +181,7 @@ class MdBrowserStyle {
     required this.deletion,
     required this.deletionBackground,
     required this.highlightBackground,
+    required this.searchHitBackground,
     required this.comment,
     required this.flash,
     required this.open,
@@ -202,6 +206,9 @@ class MdBrowserStyle {
 
   /// Behind highlighted text.
   final Color highlightBackground;
+
+  /// Behind the text a search hit matched.
+  final Color searchHitBackground;
 
   /// Comments.
   final Color comment;

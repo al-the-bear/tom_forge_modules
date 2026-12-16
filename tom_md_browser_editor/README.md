@@ -59,6 +59,11 @@ An item is addressed by the runtime's position of it (`MdBrowserTarget`): its
 line in the text, and for an inline mark its index among the marks starting
 on that line.
 
+A host's search hit shows its matched text: `controller.highlightSection(line,
+terms)` draws the terms on the search-hit background wherever they occur in
+the section whose heading is on `line` (`MdSearchHighlight`, ignoring case
+unless asked); `controller.searchHighlight = null` clears it.
+
 ## Editing, as the MD Browser edits
 
 With a store the browser changes the document as the VS Code extension's

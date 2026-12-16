@@ -6,7 +6,7 @@ description: >-
   chips, conflict blocks) rendered natively, with link navigation, back and
   forward to the reading position, live mode and a navigation API for an
   outline and a review-item list. No webview. License: BSD-3-Clause.
-version: 0.5.1
+version: 0.6.0
 publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
 

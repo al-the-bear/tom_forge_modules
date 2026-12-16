@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- A search hit's matched text highlighted: `MdSearchHighlight` (the terms,
+  their case, the lines), `MdBrowserController.searchHighlight` and
+  `highlightSection`, drawn on `MdBrowserStyle.searchHitBackground`.
+  `mdInlineToken` exported.
+
 ## 0.5.1
 
 - `MdBrowserController.setReadOnly` (a host switches read-only at run time;
