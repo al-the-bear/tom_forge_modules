@@ -17,7 +17,7 @@ The framework lives in `tom_forge_ui` (library) with a test/demo application in 
 ### Terminology
 
 | Term | Definition |
-|------|-----------|
+| --- | --- |
 | **Workspace** | The root folder opened by the user. Contains source files, configuration, and a `.forge/` folder for state and file revisions. |
 | **Application** | A named arrangement of panels, components, and shortcuts. References components from modules. Multiple applications can be open simultaneously. Switching between applications keeps the previous one alive in memory. |
 | **Component** | An editor or view that plugs into the shell. |
@@ -41,7 +41,7 @@ The framework lives in `tom_forge_ui` (library) with a test/demo application in 
 
 ## 2. Window Structure
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────┐
 │  ◀ ▶   │        🔍 Application Title              │ [Application ▾]│  Title Bar
 ├────┬────────────────────────────────────────────────────────┬───────┤
@@ -71,7 +71,7 @@ The framework lives in `tom_forge_ui` (library) with a test/demo application in 
 ### 2.1 Title Bar
 
 | Element | Position | Behavior |
-|---------|----------|----------|
+| --- | --- | --- |
 | **Back / Forward arrows** | Left | Go back and forward through the navigation history: the places left across editors, applications and jumps within a document (an editor's own history first). Disabled when there is nowhere to go. |
 | **Search field** | Center | Displays the application title centered with a search-lens icon prefix. Tapping activates search mode (command palette style, see §11). The field serves dual purpose: application title display and quick search/command entry. |
 | **Application dropdown** | Right of search | Dropdown selector to switch between configured applications. Shows the current application name. All applications remain alive in memory when switching (see §6). |
@@ -137,7 +137,7 @@ Each tab in the left, right, and bottom panels contains an **accordeon** — a v
 ### 3.2 Layout Rules
 
 | Rule | Description |
-|------|-------------|
+| --- | --- |
 | **Mutual exclusivity** | By default, opening one section collapses others in the same tab |
 | **Pinning** | Clicking the pin icon on a section keeps it open when another section opens |
 | **Space distribution** | When multiple sections are pinned open, they share space equally, respecting preferred height/width constraints |
@@ -180,7 +180,7 @@ class ForgeComponentSizeHints {
 ### 4.1 Component Types
 
 | Type | Closable | Multi-Render | Data State Sharing | UI State | Primary Location |
-|------|----------|--------------|--------------------|----------|------------------|
+| --- | --- | --- | --- | --- | --- |
 | **Editor** | Yes — all copies are equal, all are closable (× button) | Yes (SHIFT+drag creates UI copy) | By URI — all copies share one data model | Each copy has own scroll position, cursor, selection | Middle panels |
 | **View** | Main component: not closable. UI copies: closable (× button). | Yes (SHIFT+drag creates UI copy) | By type — all copies share one data model | Each copy has own scroll position, expansion state | Left / right / bottom panels |
 
@@ -852,7 +852,7 @@ class MiddleTabConfig {
 - Two applications of one kind show the same views bound to different contexts: the factory gets a `ForgeApplicationContext` per application and makes that application's view, editor and action instances for it (a PROCESS view per quest application, each showing its quest).
 - An application's `contributions` (`ForgeApplicationContributions`: actions, shortcuts, status-bar items, context-menu entries) follow the active application: the shell binds the active one's actions and shortcuts and unbinds the previous one's, the status bar shows its items and the context menu its entries. Two applications of one kind contribute the same action ids, so a keystroke or `executeAction` runs the action of the application on show. An application action id a module already registers is not bound, and the collision is reported as a Flutter error.
 - Each panel application has its own layout: the middle editor groups with their editors, the active group, the panels' sizes and visibility, and the side panels' active tabs and accordion sections are kept for it while another application is shown and put back when it is shown again. An application shown for the first time gets its `PanelLayout`'s declared middle groups with their editors opened and its declared panel sizes; the first application adopts the layout the shell has and opens its declared editors into it. A full-screen application leaves the panel layout to the panel application shown last.
-- An application's `ForgeApplicationLifecycle` hears created, activated, deactivated, closing and closed, in that order. `closing` may veto with a reason; the shell then asks "Close <title>?" with the reason (Keep open / Close anyway), and without an answer the application stays. File > Close Application closes the active one. An application with background work (`hasBackgroundWork`, e.g. a quest's running queue) is never evicted from memory by the application-state limit, and its `busy` label is a badge in the switcher's list and, while another application is shown, beside the switcher. Disposing the shell tells every open application `closed`, so it releases what it holds, without removing it from the file the next start restores. Quitting asks first: the platform's exit request (a window close — on macOS the window's close goes through `NSApp.terminate` so it can be refused — the macOS Quit item, File > Quit elsewhere on the desktop) is answered by `ForgeApplicationRegistry.quit`, which asks `closing` of every open application and collects each one's editors with unsaved changes. When nothing objects the app quits without a question; otherwise one dialog lists each objecting application with its reason and its unsaved editors (Cancel / Quit anyway), and Cancel keeps the window. Quitting closes no application: they are told `closed` by the shell's disposal and restored at the next start. An application whose content guards the exit on its own elsewhere (the Webwork shell) leaves that to this one question inside Forge and answers through `closing`.
+- An application's `ForgeApplicationLifecycle` hears created, activated, deactivated, closing and closed, in that order. `closing` may veto with a reason; the shell then asks `Close <title>?` with the reason (Keep open / Close anyway), and without an answer the application stays. File > Close Application closes the active one. An application with background work (`hasBackgroundWork`, e.g. a quest's running queue) is never evicted from memory by the application-state limit, and its `busy` label is a badge in the switcher's list and, while another application is shown, beside the switcher. Disposing the shell tells every open application `closed`, so it releases what it holds, without removing it from the file the next start restores. Quitting asks first: the platform's exit request (a window close — on macOS the window's close goes through `NSApp.terminate` so it can be refused — the macOS Quit item, File > Quit elsewhere on the desktop) is answered by `ForgeApplicationRegistry.quit`, which asks `closing` of every open application and collects each one's editors with unsaved changes. When nothing objects the app quits without a question; otherwise one dialog lists each objecting application with its reason and its unsaved editors (Cancel / Quit anyway), and Cancel keeps the window. Quitting closes no application: they are told `closed` by the shell's disposal and restored at the next start. An application whose content guards the exit on its own elsewhere (the Webwork shell) leaves that to this one question inside Forge and answers through `closing`.
 - At exit the restorable applications (those with a kind) and the active id are in `.forge/state/applications.json`, rewritten on every change and written atomically. At the next start the host adds its static applications, the modules register their factories, and `DefaultShellApi.restoreApplications()` has the factories recreate the rest and re-activates the one that was active. An entry whose kind has no factory this time is kept in the file, not lost. Per-application state (`.forge/state/apps/{hash of id}.json`) is keyed by id and deleted with the application. It holds the application's layout: at exit the shell writes it for every open panel application shown in the session — the one on show and the ones kept while another was shown — and at the next start every open application's is read; the one on show is laid out with it, every other on its first show instead of its declared layout: its middle groups with their files reopened by URI, the active group, the panels' sizes and visibility, its side-panel editor tabs and user-made tabs, its active side-panel tabs and accordion sections. An application never saved gets its declared layout; one not shown since its file was read keeps the file as it is.
 
 - Switching applications does **not** close the previous application. All applications remain alive in memory with their full layout state preserved.
@@ -880,7 +880,7 @@ The menu bar has a **fixed top-level structure** with menu items automatically p
 **Fixed top-level menus:**
 
 | Menu | Source | Contents |
-|------|--------|----------|
+| --- | --- | --- |
 | **File** | Shell + editors | New, Open, Save, Save All, Close, Recent, Quit |
 | **Edit** | Focused component | Undo, Redo, Cut, Copy, Paste, Find, Replace |
 | **View** | Shell | Toggle panels, zoom, appearance, layout |
@@ -941,7 +941,6 @@ enum ForgeMenuLocation {
 - The return value is the **undo object** — an opaque value containing whatever information the action needs to reverse itself. If the action returns `null`, it is not added to the undo stack.
 - `undo(undoInfo)` reverses the action using the previously returned undo object.
 - Actions are referenced as direct objects — `formEditorModule.addFieldAction` — not looked up by string ID.
-```
 
 ### 7.3 Menu Configurability
 
@@ -1238,7 +1237,7 @@ The left panel always contains a pinned **Configuration tab** (⚙ icon) at the 
 The Configuration tab contains these sections (as accordeon items):
 
 | Section | Description |
-|---------|-------------|
+| --- | --- |
 | **General** | Application-wide settings: auto-save, theme, font size, tab size |
 | **Menu** | Menu structure editor: reorder, hide, add custom entries (see §7.3) |
 | **Shortcuts** | Shortcut editor: view all bindings, rebind, detect conflicts (see §11.5) |
@@ -1279,7 +1278,7 @@ class AutoSaveConfig {
 
 **Startup configuration sequence:**
 
-```
+```text
 1. Code config
    ├─ TomForgeShell constructor receives ForgeConfig with all defaults
    ├─ Modules are instantiated (but not activated yet)
@@ -2434,7 +2433,7 @@ Tom Forge uses two complementary shortcut mechanisms:
 All actions use the naming pattern `<source>.<action>`:
 
 | Prefix | Source | Examples |
-|--------|--------|----------|
+| --- | --- | --- |
 | `forge.` | Shell (global operations) | `forge.toggleLeftPanel`, `forge.commandPalette`, `forge.saveAll` |
 | `forge.edit.` | Standard editing (all editors) | `forge.edit.cut`, `forge.edit.undo`, `forge.edit.moveLineUp` |
 | `dart.` | Dart editor | `dart.triggerCompletion`, `dart.toggleComment` |
@@ -2457,7 +2456,7 @@ The shell itself is a module (`TomForgeShellModule`, see §8) and exposes its ac
 Every text-based editor must implement a common set of editing actions using the `forge.edit.` prefix. These are not optional — they are required for any editor that handles text content. The shell assigns default shortcuts to these actions:
 
 | Action ID | Label | Default Shortcut | Context |
-|-----------|-------|------------------|---------|
+| --- | --- | --- | --- |
 | `forge.edit.cut` | Cut | `Cmd+X` | When text is selected |
 | `forge.edit.copy` | Copy | `Cmd+C` | When text is selected |
 | `forge.edit.paste` | Paste | `Cmd+V` | When text input is focused |
@@ -2496,7 +2495,7 @@ A bound key never opens a shortcut menu (§11.4): `Shift+Cmd+Z` redoes and `Shif
 These are **global shell shortcuts** using a single modifier key (CMD on macOS, CTRL on Windows/Linux). They control shell-level layout and navigation — not text editing. The shell registers these as `forge.` actions:
 
 | Shortcut | Action ID | Action | Context |
-|----------|-----------|--------|---------|
+| --- | --- | --- | --- |
 | `Cmd+P` | `forge.commandPalette` | Open command palette (search bar) | Global |
 | `Cmd+L` | `forge.toggleLeftPanel` | Toggle left panel | Global |
 | `Cmd+R` | `forge.toggleRightPanel` | Toggle right panel | Global |
@@ -2526,7 +2525,7 @@ In addition to the standard shortcuts, there can be **multiple custom shortcut m
 3. Use arrow keys + Enter to select an action
 4. Press **ESC** or click outside the popup to cancel
 
-```
+```text
 User presses Shift+Cmd+E (Explorer shortcut menu trigger)
     ↓
 Shortcut popup appears below the search bar:
@@ -2591,7 +2590,7 @@ Auto-save can be disabled globally or per file type in the Configuration tab.
 
 The `.forge/` folder in the **workspace root directory** stores workspace state (layout, open editors, revisions, undo history). It should typically be added to `.gitignore`.
 
-```
+```text
 <workspace>/.forge/
   config.json           # Runtime configuration overrides (only if project-local config mode)
   state/
@@ -2612,7 +2611,7 @@ The `.forge/` folder in the **workspace root directory** stores workspace state 
 
 When using global configuration mode, configuration lives in `~/.forge/`:
 
-```
+```text
 ~/.forge/
   config.json           # Global configuration overrides
   modules/
@@ -2642,7 +2641,7 @@ Undo/redo operates at two levels:
 Tom Forge uses one or two `.forge/` folders depending on the configuration mode chosen at startup (see §13):
 
 | Mode | Config location | State location | Use case |
-|------|----------------|----------------|----------|
+| --- | --- | --- | --- |
 | **Local** (default) | `<workspace>/.forge/config/` | `<workspace>/.forge/` | Everything in one place; simplest setup; config travels with the project |
 | **Split** | `~/.forge/config/` | `<workspace>/.forge/` | Shared configuration across workspaces; workspace state is always local |
 
@@ -2674,7 +2673,7 @@ The shell remembers both directories using **platform application preferences** 
 
 **UI:**
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                    Tom Forge Setup                       │
 │                                                         │
@@ -2703,7 +2702,7 @@ The shell remembers both directories using **platform application preferences** 
 **Options:**
 
 | Option | Config location | State location | Description |
-|--------|----------------|----------------|-------------|
+| --- | --- | --- | --- |
 | **Local** | `<workspace>/.forge/config/` | `<workspace>/.forge/` | Default. Config + state live together in the workspace. Good for teams or project-specific setups. |
 | **Split** | `~/.forge/config/` | `<workspace>/.forge/` | Config is shared across workspaces. Workspace state (revisions, layout, undo) is always local. |
 
@@ -2735,7 +2734,7 @@ Stored via `SharedPreferences` (Flutter) or equivalent platform key-value store,
 
 ### 13.5 Startup Flow
 
-```
+```text
 App launches
   ↓
 Load ForgeStartupPreferences
@@ -2764,7 +2763,7 @@ Activate modules, build shell, render
 
 The startup dialog can be bypassed via command-line arguments:
 
-```
+```text
 tom_forge --workspace /path/to/project
 tom_forge --workspace /path/to/project --config local
 tom_forge --workspace /path/to/project --config split
@@ -2781,7 +2780,7 @@ When `--workspace` is provided, the dialog is skipped and the shell opens direct
 These views ship with the panel shell framework as members of `TomForgeShellModule`:
 
 | View | Module Member | Description | Default Panel |
-|------|--------------|-------------|---------------|
+| --- | --- | --- | --- |
 | **Terminal** | `shellModule.terminal` | Embedded terminal emulator (pty-based on desktop). Multiple terminal instances managed as tabs within the view. | Bottom |
 | **Output** | `shellModule.output` | Read-only text output channel. Components can write to named output channels (dropdown to select channel). Shows timestamped, scrollable log output. | Bottom |
 | **Problems** | `shellModule.problems` | Aggregated diagnostics list (errors, warnings, info). Components register problem providers via `ForgeDiagnosticManager`. Click-to-navigate to source location. Filterable by severity and source. | Bottom |
@@ -2793,7 +2792,7 @@ These views ship with the panel shell framework as members of `TomForgeShellModu
 ### 14.2 Suggested for Later
 
 | View | Module Member | Description | Rationale |
-|------|--------------|-------------|-----------|
+| --- | --- | --- | --- |
 | **Debug Console** | `shellModule.debug` | Interactive debug output and evaluation | Needed once D4rt integration lands |
 | **Git / Source Control** | `shellModule.scm` | Git status, staging, commit, diff | Common development need |
 | **Notifications** | `shellModule.notifications` | System and component notifications with history | Better than toast-only |
@@ -2818,7 +2817,7 @@ Each built-in view is a self-contained package-level widget. The panel shell pro
 
 ### 15.1 Structure
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────────┐
 │ ⚡ Ready  │  main ↗  │  Ln 42, Col 17  │  UTF-8  │  Dart  │  2 ⚠  │
 └──────────────────────────────────────────────────────────────────────┘
@@ -2993,7 +2992,7 @@ void main() {
 
 ### 17.1 Package Structure
 
-```
+```text
 tom_forge_ui/
   lib/
     tom_forge_ui.dart               # Barrel export
@@ -3098,7 +3097,7 @@ tom_forge_ui/
 
 ### 17.3 Widget Tree (Simplified)
 
-```
+```text
 TomForgeShellApp
  └─ MaterialApp
      └─ ForgeShell (controller: ForgeShellController)
@@ -3236,7 +3235,7 @@ Per Tom Forge convention, the panel shell implements trail-based debug mode:
 For implementation-level details not covered in this concept document, see the companion [Implementation Specification](forge_panel_shell_spec.md):
 
 | Topic | Spec Section |
-|-------|-------------|
+| --- | --- |
 | Animation timing & curves | §2.1 |
 | Dimension constants | §2.2 |
 | Theme extension (`ForgeShellTheme`) | §2.3 |
