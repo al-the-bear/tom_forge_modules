@@ -458,11 +458,13 @@ void main() {
         // required the block would lose two due dates.
         expect(raw, contains('DUE;TZID=Europe/Madrid:20261005T170000'));
         expect(raw, isNot(contains('BEGIN:VTIMEZONE')));
+        // Two TZID dues and one UTC due, each kept as its wall clock: a
+        // task's due time is a wall clock (D9 §6.3, amended by 03a_woneb12).
         expect(
           result.warnings.where(
             (w) => w.kind == ICalendarWarningKind.assumedUtc,
           ),
-          hasLength(2),
+          hasLength(3),
         );
         expect(
           titled('Draft the release notes').due,
@@ -559,23 +561,37 @@ void main() {
             .where((w) => w.kind == ICalendarWarningKind.droppedProperty)
             .map((w) => w.message)
             .toList();
-        for (final name in [
-          'RRULE',
-          'VALARM',
-          'CATEGORIES',
-          'COMPLETED',
-          'DTSTART',
-        ]) {
+        for (final name in ['CATEGORIES', 'COMPLETED']) {
           expect(
             dropped.where((m) => m.contains(name)),
             hasLength(1),
             reason: name,
           );
         }
-        // A recurring task is imported as one todo, and says so.
+        // The start, the RRULE and the alarm are a task's own since the D9
+        // §6.3 amendment (03a_woneb12): none is dropped.
+        for (final name in ['RRULE', 'VALARM', 'DTSTART']) {
+          expect(dropped.where((m) => m.contains(name)), isEmpty, reason: name);
+        }
+        // A weekly RRULE without BYDAY is no rule an item states: the
+        // recurring task is imported as one todo, and says so.
+        final review = result.todos.where(
+          (t) => t.todo.headline == 'Weekly backlog review',
+        );
+        expect(review, hasLength(1));
+        expect(review.single.todo.repeat, isNull);
         expect(
-          result.todos.where((t) => t.todo.headline == 'Weekly backlog review'),
+          result.warnings.where(
+            (w) =>
+                w.kind == ICalendarWarningKind.unsupportedRecurrence &&
+                w.message.contains('FREQ=WEEKLY;COUNT=4'),
+          ),
           hasLength(1),
+        );
+        // Its alarm 15 minutes before DTSTART (10:00) is a reminder.
+        expect(
+          review.single.todo.reminders.map((r) => r.at),
+          contains('2026-10-09T09:45Z'),
         );
       });
     });
