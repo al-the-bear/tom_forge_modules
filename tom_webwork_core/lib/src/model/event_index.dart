@@ -34,7 +34,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   final Map<String, List<CalendarAppointment>> _stored;
 
   /// §6.1 sidecar appointments by the section they are anchored on, in the
-  /// store's own `allSections()` order.
+  /// store's own `allAnchors()` order.
   final Map<String, List<CalendarAppointment>> _anchored;
 
   final TomAnnotationStore? _annotations;
@@ -192,7 +192,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// Re-reads the §6.1 sidecar half from the store.
   ///
   /// Wholesale where [applyEvent] is per-section, and for the same reason
-  /// `WebworkItemIndex.refreshAnnotations` is: `allSections()` is a
+  /// `WebworkItemIndex.refreshAnnotations` is: `allAnchors()` is a
   /// read-through over buckets already in memory, so re-reading every bucket
   /// costs no parsing — which makes a per-change variant complexity with no
   /// payoff, and would oblige the holder to take a second subscription to a
@@ -233,7 +233,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// [annotations] is the D11 §3 interface, not a `TomCollaboration`: a
   /// GitHub-Issues-backed folder must aggregate exactly like a sidecar one
   /// (D11 §8), and the calendar has no business knowing which is in play. The
-  /// store must already be loaded — `allSections()` is read-through and
+  /// store must already be loaded — `allAnchors()` is read-through and
   /// synchronous by contract.
   factory WebworkEventIndex.build({
     List<WebworkSection> sections = const [],
