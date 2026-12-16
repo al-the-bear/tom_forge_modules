@@ -111,11 +111,18 @@ void main() {
     );
     expect(find.byKey(const ValueKey('md-mermaid-sequence')), findsOneWidget);
     expect(find.byKey(const ValueKey('md-mermaid-pie')), findsOneWidget);
+    for (final type in ['class', 'er', 'gantt']) {
+      expect(
+        find.byKey(ValueKey('md-mermaid-$type')),
+        findsOneWidget,
+        reason: type,
+      );
+    }
     expect(
-      find.text('Mermaid gantt diagrams are shown as their source.'),
+      find.text('Mermaid journey diagrams are shown as their source.'),
       findsOneWidget,
     );
-    expect(find.textContaining('title A plan'), findsOneWidget);
+    expect(find.textContaining('title A day'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('md-mermaid-toggle')).first);
     await tester.pumpAndSettle();
     expect(find.textContaining('A[Start] --> B{Valid?}'), findsOneWidget);

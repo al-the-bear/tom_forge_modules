@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../md_browser_texts.dart';
 import '../md_browser_trail.dart';
+import 'mermaid_box_painters.dart';
 import 'mermaid_layout.dart';
 import 'mermaid_model.dart';
 import 'mermaid_painters.dart';
@@ -195,6 +196,27 @@ class _MdMermaidDiagramState extends State<MdMermaidDiagram> {
         final painter = MermaidPiePainter(pie, style);
         return CustomPaint(
           key: const ValueKey('md-mermaid-pie'),
+          size: painter.size,
+          painter: painter,
+        );
+      case MermaidClassDiagram d:
+        final painter = MermaidClassPainter(d, style);
+        return CustomPaint(
+          key: const ValueKey('md-mermaid-class'),
+          size: painter.size,
+          painter: painter,
+        );
+      case MermaidErDiagram d:
+        final painter = MermaidErPainter(d, style);
+        return CustomPaint(
+          key: const ValueKey('md-mermaid-er'),
+          size: painter.size,
+          painter: painter,
+        );
+      case MermaidGantt gantt:
+        final painter = MermaidGanttPainter(gantt, style);
+        return CustomPaint(
+          key: const ValueKey('md-mermaid-gantt'),
           size: painter.size,
           painter: painter,
         );

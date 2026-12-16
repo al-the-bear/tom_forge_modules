@@ -33,7 +33,10 @@ void main() {
           tester,
           c,
           theme: theme,
-          size: large ? const Size(900, 900) : const Size(900, 2600),
+          size: large
+              ? const Size(900, 900)
+              // The diagrams fixture draws every mermaid type and the math.
+              : Size(900, name == 'diagrams_math' ? 3400 : 2600),
         );
         await expectLater(
           find.byType(MdBrowserView),

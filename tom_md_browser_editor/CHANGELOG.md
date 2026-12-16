@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0
+
+- Mermaid: class diagrams (classes with their annotation, attributes and
+  methods; inheritance, composition, aggregation, association, dependency,
+  realization and links with cardinalities and labels), entity-relationship
+  diagrams (entities with typed attributes, keys and comments; relationships
+  with crow's-foot cardinalities, dashed when not identifying) and gantt
+  charts (sections, tasks by date, duration or `after`, done / active /
+  critical tasks, milestones, a date axis) are drawn natively; class and
+  entity boxes are laid out by the flowchart layout (`MermaidFlowLayout.of`
+  takes a `nodeSize`). State diagrams gain composite states (a group entered
+  at its start and left at its end), notes, `<<choice>>`, `<<fork>>` and
+  `<<join>>`; an unreadable state line is reported.
+
 ## 0.7.0
 
 - Edits in a release in work, as the VS Code extension's host writes them:

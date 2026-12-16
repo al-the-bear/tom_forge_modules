@@ -9,8 +9,11 @@ natively: no webview, on desktop, the web, iOS and Android.
 - **Markdown:** headings (a SOM document's id badges and levels past six
   included), lists and task lists, tables (SOM form tables compact),
   code, quotes, images, links.
-- **Mermaid**, drawn in Dart: flowcharts, state diagrams, sequence diagrams
-  and pie charts; another diagram type shows its source with a note.
+- **Mermaid**, drawn in Dart: flowcharts, state diagrams (composite states,
+  notes, choices), sequence diagrams, pie charts, class diagrams (members,
+  relations with their markers and cardinalities), entity-relationship
+  diagrams (attributes, crow's feet) and gantt charts (sections, tasks on a
+  date axis, milestones); another diagram type shows its source with a note.
 - **Math** (`$…$`, `$$…$$`, ` ```math `) with `flutter_math_fork`.
 - **The review notation** (SOM §11.9): question blocks with their options
   (the recommended one starred, the chosen one checked), the members'

@@ -32,13 +32,17 @@ class MermaidFlowLayout {
   static const margin = 16.0;
 
   /// Lays [chart] out; [measure] answers a label's size (text only).
+  /// [nodeSize] answers a node's whole size where it is not its label's
+  /// (a class's or an entity's box with its members).
   static MermaidFlowLayout of(
     MermaidFlowchart chart,
-    Size Function(String label) measure,
-  ) {
+    Size Function(String label) measure, {
+    Size? Function(String id)? nodeSize,
+  }) {
     final ids = chart.nodes.keys.toList();
     final sizes = {
-      for (final id in ids) id: _nodeSize(chart.nodes[id]!, measure),
+      for (final id in ids)
+        id: nodeSize?.call(id) ?? _nodeSize(chart.nodes[id]!, measure),
     };
     final ranks = _ranks(ids, chart.edges);
     final layers = _order(ids, ranks, chart.edges);

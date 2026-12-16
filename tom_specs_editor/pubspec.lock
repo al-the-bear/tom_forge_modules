@@ -1615,7 +1615,7 @@ packages:
       path: "../tom_md_browser_editor"
       relative: true
     source: path
-    version: "0.7.0"
+    version: "0.8.0"
   tom_md_docspecs:
     dependency: transitive
     description:

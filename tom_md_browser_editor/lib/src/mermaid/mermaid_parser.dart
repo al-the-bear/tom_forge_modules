@@ -21,6 +21,9 @@ MermaidDiagram parseMermaid(String source) {
       'stateDiagram' || 'stateDiagram-v2' => _parseState(lines, first),
       'sequenceDiagram' => _parseSequence(lines, first),
       'pie' => _parsePie(lines, first, header),
+      'classDiagram' || 'classDiagram-v2' => _parseClass(lines, first),
+      'erDiagram' => _parseEr(lines, first),
+      'gantt' => _parseGantt(lines, first),
       _ => MermaidUnsupported(type),
     };
   } on _MermaidSyntax catch (e) {
@@ -289,36 +292,117 @@ class _FlowParser {
 }
 
 // ---------------------------------------------------------------------------
-// State diagrams, drawn as flowcharts.
+// State diagrams, drawn as flowcharts: a composite state is a group of its
+// states, entered at its start and left at its end; a note is a box joined
+// to its state by a dotted line.
 // ---------------------------------------------------------------------------
 
 final _transition = RegExp(r'^(\S+)\s*-->\s*(\S+)\s*(?::\s*(.*))?$');
-final _stateAs = RegExp(r'^state\s+"([^"]*)"\s+as\s+(\S+)');
+final _stateAs = RegExp(r'^state\s+"([^"]*)"\s+as\s+([^\s{]+)\s*(\{)?$');
+final _stateNamed = RegExp(r'^state\s+([^\s{"]+)\s*(<<(\w+)>>)?\s*(\{)?$');
 final _stateDesc = RegExp(r'^([^\s:]+)\s*:\s*(.+)$');
+final _stateNote = RegExp(
+  r'^note\s+(left of|right of)\s+(\S+)\s*(?::\s*(.*))?$',
+  caseSensitive: false,
+);
 
 MermaidDiagram _parseState(List<String> lines, int first) {
   final chart = MermaidFlowchart(MermaidDirection.topDown);
-  var starts = 0, ends = 0;
+  var starts = 0, ends = 0, notes = 0;
+  final groups = <MermaidSubgraph>[];
+  // Per composite state: its group, its start and end dots.
+  final composites = <String, MermaidSubgraph>{};
+  final entries = <String, String>{}, exits = <String, String>{};
+
+  void enter(String id) {
+    if (groups.isNotEmpty && !groups.last.nodes.contains(id)) {
+      groups.last.nodes.add(id);
+    }
+  }
+
   MermaidNode state(String id, {required bool from}) {
     if (id == '[*]') {
       final pid = from ? '[*]start${starts++}' : '[*]end${ends++}';
+      enter(pid);
+      // The dots of a composite state are where its transitions enter and
+      // leave it.
+      if (groups.isNotEmpty) {
+        final group = groups.last.id;
+        if (from) {
+          entries.putIfAbsent(group, () => pid);
+        } else {
+          exits.putIfAbsent(group, () => pid);
+        }
+      }
       return chart.nodes[pid] = MermaidNode(
         pid,
         label: '',
         shape: MermaidNodeShape.point,
       );
     }
-    return chart.nodes.putIfAbsent(
+    final node = chart.nodes.putIfAbsent(
       id,
       () => MermaidNode(id, shape: MermaidNodeShape.rounded),
+    );
+    if (!composites.containsKey(id)) enter(id);
+    return node;
+  }
+
+  void composite(String id, String title) {
+    final group = MermaidSubgraph(id, title);
+    chart.subgraphs.add(group);
+    composites[id] = group;
+    chart.nodes.remove(id);
+    for (final g in chart.subgraphs) {
+      g.nodes.remove(id);
+    }
+    groups.add(group);
+  }
+
+  void note(String state, String text) {
+    final id = 'note${notes++}';
+    chart.nodes[id] = MermaidNode(
+      id,
+      label: _label(text),
+      shape: MermaidNodeShape.note,
+    );
+    enter(id);
+    chart.edges.add(
+      MermaidEdge(
+        id,
+        state,
+        style: MermaidLineStyle.dotted,
+        end: MermaidEdgeEnd.none,
+      ),
     );
   }
 
   for (var i = first + 1; i < lines.length; i++) {
     if (_skip(lines[i])) continue;
     final s = lines[i].trim();
-    if (s.startsWith('direction')) continue;
-    if (s == '}' || s.startsWith('note') || s.startsWith('end note')) continue;
+    if (s.startsWith('direction') || s == '--' || s.startsWith('classDef')) {
+      continue;
+    }
+    if (s == '}') {
+      if (groups.isNotEmpty) groups.removeLast();
+      continue;
+    }
+    final n = _stateNote.firstMatch(s);
+    if (n != null) {
+      final target = n.group(2)!;
+      var text = n.group(3);
+      if (text == null) {
+        // A note of several lines, to `end note`.
+        final body = <String>[];
+        while (++i < lines.length && lines[i].trim() != 'end note') {
+          body.add(lines[i].trim());
+        }
+        text = body.join('\n');
+      }
+      state(target, from: false);
+      note(target, text);
+      continue;
+    }
     final t = _transition.firstMatch(s);
     if (t != null) {
       final a = state(t.group(1)!, from: true);
@@ -331,7 +415,31 @@ MermaidDiagram _parseState(List<String> lines, int first) {
     }
     final as = _stateAs.firstMatch(s);
     if (as != null) {
-      state(as.group(2)!, from: false).label = as.group(1)!;
+      if (as.group(3) != null) {
+        composite(as.group(2)!, as.group(1)!);
+      } else {
+        state(as.group(2)!, from: false).label = as.group(1)!;
+      }
+      continue;
+    }
+    final named = _stateNamed.firstMatch(s);
+    if (named != null) {
+      final id = named.group(1)!;
+      if (named.group(4) != null) {
+        composite(id, id);
+        continue;
+      }
+      final node = state(id, from: false);
+      switch (named.group(3)) {
+        case 'choice':
+          node
+            ..shape = MermaidNodeShape.diamond
+            ..label = '';
+        case 'fork' || 'join':
+          node
+            ..shape = MermaidNodeShape.point
+            ..label = '';
+      }
       continue;
     }
     final desc = _stateDesc.firstMatch(s);
@@ -340,9 +448,47 @@ MermaidDiagram _parseState(List<String> lines, int first) {
           '${desc.group(1)}\n${desc.group(2)}';
       continue;
     }
-    if (s.startsWith('state ')) {
-      state(s.substring(6).replaceAll('{', '').trim(), from: false);
+    throw _MermaidSyntax(i, MermaidProblem.unreadable, s);
+  }
+  // A transition to or from a composite state enters it at its start and
+  // leaves it at its end (else its first or last state).
+  if (composites.isNotEmpty) {
+    String into(String id) {
+      final g = composites[id];
+      if (g == null) return id;
+      return entries[id] ?? (g.nodes.isEmpty ? id : g.nodes.first);
     }
+
+    String outOf(String id) {
+      final g = composites[id];
+      if (g == null) return id;
+      return exits[id] ?? (g.nodes.isEmpty ? id : g.nodes.last);
+    }
+
+    final edges = [
+      for (final e in chart.edges)
+        MermaidEdge(
+          outOf(e.from),
+          into(e.to),
+          label: e.label,
+          style: e.style,
+          end: e.end,
+          start: e.start,
+        ),
+    ];
+    // A composite state with states inside is its group, not a box of its
+    // own (a transition named it before or after its block).
+    for (final MapEntry(key: id, value: g) in composites.entries) {
+      if (g.nodes.isNotEmpty) chart.nodes.remove(id);
+    }
+    chart.edges
+      ..clear()
+      ..addAll(
+        edges.where(
+          (e) =>
+              chart.nodes.containsKey(e.from) && chart.nodes.containsKey(e.to),
+        ),
+      );
   }
   return chart;
 }
@@ -463,4 +609,341 @@ MermaidDiagram _parsePie(List<String> lines, int first, String header) {
     rows.add((m.group(1)!, double.parse(m.group(2)!)));
   }
   return MermaidPieChart(title)..slices.addAll(rows);
+}
+
+// ---------------------------------------------------------------------------
+// Class diagrams.
+// ---------------------------------------------------------------------------
+
+final _className = RegExp(r'^class\s+([^\s{\[]+)(?:\["[^"]*"\])?\s*(\{)?\s*$');
+final _classAnnotation = RegExp(r'^<<\s*([^>]+?)\s*>>\s*(\S+)?$');
+final _classMember = RegExp(r'^([^\s:]+)\s*:\s*(.+)$');
+final _classRelation = RegExp(
+  r'^([^\s"]+)\s*(?:"([^"]*)")?\s*(<\||\*|o|<)?(--|\.\.)(\|>|\*|o|>)?\s*'
+  r'(?:"([^"]*)")?\s*([^\s"]+)\s*(?::\s*(.*))?$',
+);
+
+/// A class name as shown: generics `~T~` as `<T>`.
+String _className0(String raw) =>
+    raw.replaceAllMapped(RegExp(r'~([^~]*)~'), (m) => '<${m.group(1)}>');
+
+MermaidDiagram _parseClass(List<String> lines, int first) {
+  final d = MermaidClassDiagram();
+  MermaidClass cls(String id) {
+    final name = _className0(id);
+    return d.classes.putIfAbsent(name, () => MermaidClass(name));
+  }
+
+  void member(MermaidClass c, String m) {
+    final t = m.trim();
+    if (t.isEmpty) return;
+    final shown = _className0(t);
+    (t.contains('(') ? c.methods : c.attributes).add(shown);
+  }
+
+  var namespaces = 0;
+  for (var i = first + 1; i < lines.length; i++) {
+    if (_skip(lines[i])) continue;
+    final s = lines[i].trim();
+    final word = s.split(RegExp(r'\s+')).first;
+    if (word == 'direction') {
+      d.direction = _FlowParser._direction(s.substring(9).trim());
+      continue;
+    }
+    if (const {
+      'note',
+      'classDef',
+      'style',
+      'cssClass',
+      'click',
+      'callback',
+      'link',
+    }.contains(word)) {
+      continue;
+    }
+    if (word == 'namespace') {
+      namespaces++;
+      continue;
+    }
+    if (s == '}') {
+      if (namespaces > 0) namespaces--;
+      continue;
+    }
+    final named = _className.firstMatch(s);
+    if (named != null) {
+      final c = cls(named.group(1)!);
+      if (named.group(2) != null) {
+        // The class's block, to its `}`.
+        while (++i < lines.length && lines[i].trim() != '}') {
+          final m = lines[i].trim();
+          if (m.isEmpty || m.startsWith('%%')) continue;
+          final a = _classAnnotation.firstMatch(m);
+          if (a != null && a.group(2) == null) {
+            c.annotation = a.group(1);
+          } else {
+            member(c, m);
+          }
+        }
+      }
+      continue;
+    }
+    final a = _classAnnotation.firstMatch(s);
+    if (a != null && a.group(2) != null) {
+      cls(a.group(2)!).annotation = a.group(1);
+      continue;
+    }
+    final r = _classRelation.firstMatch(s);
+    if (r != null) {
+      final left = r.group(3), right = r.group(5);
+      final dashed = r.group(4) == '..';
+      final marker = left ?? right;
+      final kind = switch (marker) {
+        '<|' || '|>' =>
+          dashed
+              ? MermaidRelationKind.realization
+              : MermaidRelationKind.inheritance,
+        '*' => MermaidRelationKind.composition,
+        'o' => MermaidRelationKind.aggregation,
+        '<' || '>' =>
+          dashed
+              ? MermaidRelationKind.dependency
+              : MermaidRelationKind.association,
+        _ => dashed ? MermaidRelationKind.dashedLink : MermaidRelationKind.link,
+      };
+      final from = cls(r.group(1)!).name, to = cls(r.group(7)!).name;
+      d.relations.add(
+        MermaidRelation(
+          from,
+          to,
+          kind,
+          atFrom: left != null,
+          fromCardinality: r.group(2),
+          toCardinality: r.group(6),
+          label: r.group(8) == null ? null : _label(r.group(8)!),
+        ),
+      );
+      continue;
+    }
+    final m = _classMember.firstMatch(s);
+    if (m != null) {
+      member(cls(m.group(1)!), m.group(2)!);
+      continue;
+    }
+    throw _MermaidSyntax(i, MermaidProblem.unreadable, s);
+  }
+  return d;
+}
+
+// ---------------------------------------------------------------------------
+// Entity-relationship diagrams.
+// ---------------------------------------------------------------------------
+
+final _erRelationship = RegExp(
+  r'^([^\s{]+)\s*(\|o|\|\||\}o|\}\|)(--|\.\.)(o\||\|\||o\{|\|\{)\s*'
+  r'([^\s:]+)\s*:\s*(.+)$',
+);
+final _erEntity = RegExp(r'^([^\s{]+)\s*(\{)?$');
+final _erAttribute = RegExp(
+  r'^(\S+)\s+(\S+)((?:\s+(?:PK|FK|UK)\s*,?)*)\s*(?:"([^"]*)")?$',
+);
+
+MermaidCardinality _cardinality(String marks) => switch (marks) {
+  '|o' || 'o|' => MermaidCardinality.zeroOrOne,
+  '||' => MermaidCardinality.exactlyOne,
+  '}o' || 'o{' => MermaidCardinality.zeroOrMore,
+  _ => MermaidCardinality.oneOrMore,
+};
+
+MermaidDiagram _parseEr(List<String> lines, int first) {
+  final d = MermaidErDiagram();
+  MermaidEntity entity(String name) =>
+      d.entities.putIfAbsent(name, () => MermaidEntity(name));
+  for (var i = first + 1; i < lines.length; i++) {
+    if (_skip(lines[i])) continue;
+    final s = lines[i].trim();
+    final word = s.split(RegExp(r'\s+')).first;
+    if (word == 'direction') {
+      d.direction = _FlowParser._direction(s.substring(9).trim());
+      continue;
+    }
+    if (word == 'title' || word == 'classDef' || word == 'style') continue;
+    final r = _erRelationship.firstMatch(s);
+    if (r != null) {
+      final from = entity(r.group(1)!).name, to = entity(r.group(5)!).name;
+      d.relationships.add(
+        MermaidRelationship(
+          from,
+          to,
+          _cardinality(r.group(2)!),
+          _cardinality(r.group(4)!),
+          _label(r.group(6)!),
+          identifying: r.group(3) == '--',
+        ),
+      );
+      continue;
+    }
+    final e = _erEntity.firstMatch(s);
+    if (e != null) {
+      final ent = entity(e.group(1)!);
+      if (e.group(2) != null) {
+        // Its attributes, to the `}`.
+        while (++i < lines.length && lines[i].trim() != '}') {
+          final a = lines[i].trim();
+          if (a.isEmpty || a.startsWith('%%')) continue;
+          final m = _erAttribute.firstMatch(a);
+          if (m == null) {
+            throw _MermaidSyntax(i, MermaidProblem.unreadable, a);
+          }
+          ent.attributes.add(
+            MermaidAttribute(
+              m.group(1)!,
+              m.group(2)!,
+              keys: [
+                for (final k in RegExp(r'PK|FK|UK').allMatches(m.group(3)!))
+                  k.group(0)!,
+              ],
+              comment: m.group(4),
+            ),
+          );
+        }
+      }
+      continue;
+    }
+    throw _MermaidSyntax(i, MermaidProblem.unreadable, s);
+  }
+  return d;
+}
+
+// ---------------------------------------------------------------------------
+// Gantt charts.
+// ---------------------------------------------------------------------------
+
+final _duration = RegExp(r'^(\d+(?:\.\d+)?)\s*(ms|s|m|h|d|w|y)$');
+const _taskTags = {'done', 'active', 'crit', 'milestone'};
+
+/// A date of a gantt chart: `YYYY-MM-DD`, with a time (`HH:mm`, `HH:mm:ss`)
+/// when written; read as UTC, so a day is always 24 hours. Null when it is
+/// none.
+DateTime? _ganttDate(String s) {
+  final m = RegExp(
+    r'^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$',
+  ).firstMatch(s.trim());
+  if (m == null) return null;
+  int at(int g) => int.parse(m.group(g) ?? '0');
+  return DateTime.utc(at(1), at(2), at(3), at(4), at(5), at(6));
+}
+
+/// A duration (`3d`, `2w`, `12h`), or null.
+Duration? _ganttDuration(String s) {
+  final m = _duration.firstMatch(s.trim());
+  if (m == null) return null;
+  final n = double.parse(m.group(1)!);
+  final ms = switch (m.group(2)!) {
+    'ms' => n,
+    's' => n * 1000,
+    'm' => n * 60000,
+    'h' => n * 3600000,
+    'd' => n * 86400000,
+    'w' => n * 7 * 86400000,
+    _ => n * 365 * 86400000,
+  };
+  return Duration(milliseconds: ms.round());
+}
+
+MermaidDiagram _parseGantt(List<String> lines, int first) {
+  final d = MermaidGantt();
+  final byId = <String, MermaidTask>{};
+  MermaidTask? last;
+  MermaidGanttSection section() {
+    if (d.sections.isEmpty) d.sections.add(MermaidGanttSection(''));
+    return d.sections.last;
+  }
+
+  for (var i = first + 1; i < lines.length; i++) {
+    if (_skip(lines[i])) continue;
+    final s = lines[i].trim();
+    final word = s.split(RegExp(r'\s+')).first;
+    switch (word) {
+      case 'title':
+        d.title = s.substring(5).trim();
+        continue;
+      case 'section':
+        d.sections.add(MermaidGanttSection(s.substring(7).trim()));
+        continue;
+      case 'dateFormat' ||
+          'axisFormat' ||
+          'tickInterval' ||
+          'excludes' ||
+          'includes' ||
+          'todayMarker' ||
+          'weekday' ||
+          'inclusiveEndDates' ||
+          'topAxis' ||
+          'displayMode' ||
+          'click':
+        continue;
+    }
+    final colon = s.indexOf(':');
+    if (colon <= 0) throw _MermaidSyntax(i, MermaidProblem.unreadable, s);
+    final name = s.substring(0, colon).trim();
+    final items = s
+        .substring(colon + 1)
+        .split(',')
+        .map((x) => x.trim())
+        .where((x) => x.isNotEmpty)
+        .toList();
+    final tags = <String>{};
+    while (items.isNotEmpty && _taskTags.contains(items.first)) {
+      tags.add(items.removeAt(0));
+    }
+    String? id;
+    if (items.length == 3) id = items.removeAt(0);
+    DateTime? start;
+    String endText;
+    if (items.length == 2) {
+      final from = items[0];
+      if (from.startsWith('after ')) {
+        DateTime? latest;
+        for (final ref in from.substring(6).trim().split(RegExp(r'\s+'))) {
+          final t = byId[ref];
+          if (t != null && (latest == null || t.end.isAfter(latest))) {
+            latest = t.end;
+          }
+        }
+        start = latest;
+      } else {
+        start = _ganttDate(from);
+      }
+      endText = items[1];
+    } else if (items.length == 1) {
+      // One item: an id-less duration or end after the task before.
+      start = last?.end;
+      endText = items[0];
+    } else {
+      throw _MermaidSyntax(i, MermaidProblem.unreadable, s);
+    }
+    if (start == null) throw _MermaidSyntax(i, MermaidProblem.unreadable, s);
+    final milestone = tags.contains('milestone');
+    final duration = _ganttDuration(endText);
+    final end = milestone
+        ? start
+        : duration != null
+        ? start.add(duration)
+        : _ganttDate(endText);
+    if (end == null) throw _MermaidSyntax(i, MermaidProblem.unreadable, s);
+    final task = MermaidTask(
+      name,
+      start,
+      end,
+      id: id,
+      done: tags.contains('done'),
+      active: tags.contains('active'),
+      critical: tags.contains('crit'),
+      milestone: milestone,
+    );
+    if (id != null) byId[id] = task;
+    section().tasks.add(task);
+    last = task;
+  }
+  return d;
 }

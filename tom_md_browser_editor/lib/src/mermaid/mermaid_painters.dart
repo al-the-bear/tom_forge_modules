@@ -166,7 +166,12 @@ class MermaidFlowPainter extends CustomPainter {
         continue;
       }
       canvas
-        ..drawPath(path, _filled(style.fill))
+        ..drawPath(
+          path,
+          _filled(
+            node.shape == MermaidNodeShape.note ? style.noteFill : style.fill,
+          ),
+        )
         ..drawPath(path, _stroke(style.line));
       if (node.shape == MermaidNodeShape.subroutine) {
         canvas
@@ -250,6 +255,16 @@ class MermaidFlowPainter extends CustomPainter {
             false,
           )
           ..lineTo(r.right, r.top + e);
+      case MermaidNodeShape.note:
+        // A sheet with its corner turned down.
+        const k = 8.0;
+        return Path()
+          ..moveTo(r.left, r.top)
+          ..lineTo(r.right - k, r.top)
+          ..lineTo(r.right, r.top + k)
+          ..lineTo(r.right, r.bottom)
+          ..lineTo(r.left, r.bottom)
+          ..close();
       case MermaidNodeShape.rectangle || MermaidNodeShape.subroutine:
         return Path()..addRect(r);
     }

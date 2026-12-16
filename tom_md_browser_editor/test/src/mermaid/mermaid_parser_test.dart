@@ -146,8 +146,8 @@ sequenceDiagram
       expect(pie.title, 'Shares');
       expect(pie.slices, [('A', 40.0), ('B', 60.5)]);
       expect(
-        (parseMermaid('gantt\ntitle x') as MermaidUnsupported).type,
-        'gantt',
+        (parseMermaid('journey\ntitle x') as MermaidUnsupported).type,
+        'journey',
       );
       final bad =
           parseMermaid('sequenceDiagram\nA->>B: ok\nthis is no message')

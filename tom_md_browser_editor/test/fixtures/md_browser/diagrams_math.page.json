@@ -22,6 +22,18 @@
     ],
     [
       2,
+      "Class"
+    ],
+    [
+      2,
+      "Entity relationship"
+    ],
+    [
+      2,
+      "Gantt"
+    ],
+    [
+      2,
       "Other types"
     ],
     [
@@ -37,7 +49,7 @@
   "conflicts": 0,
   "proposals": 0,
   "chips": [],
-  "mermaid": 5,
+  "mermaid": 8,
   "code": 0,
   "tables": 0,
   "links": [],

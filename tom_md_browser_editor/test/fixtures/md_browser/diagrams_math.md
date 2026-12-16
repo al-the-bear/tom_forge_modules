@@ -28,6 +28,12 @@ sequenceDiagram
 stateDiagram-v2
     [*] --> Draft
     Draft --> Review : submit
+    state Review {
+        [*] --> Reading
+        Reading --> Commenting
+        Commenting --> [*]
+    }
+    note right of Draft : editable
     Review --> [*]
 ```
 
@@ -39,13 +45,53 @@ pie title Shares
     "B" : 60
 ```
 
-## Other types
+## Class
+
+```mermaid
+classDiagram
+    class Animal {
+        <<abstract>>
+        +String name
+        +move(int distance) void
+    }
+    Animal <|-- Dog
+    Dog "1" *-- "4" Leg : has
+    Dog : +bark() void
+```
+
+## Entity relationship
+
+```mermaid
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ LINE_ITEM : contains
+    CUSTOMER {
+        string id PK
+        string name
+    }
+```
+
+## Gantt
 
 ```mermaid
 gantt
     title A plan
+    dateFormat YYYY-MM-DD
     section One
-    Task :a1, 2026-01-01, 3d
+    Task :done, a1, 2026-01-01, 3d
+    Next :active, a2, after a1, 4d
+    section Two
+    Check :crit, 2026-01-05, 2d
+    Release :milestone, 2026-01-09, 0d
+```
+
+## Other types
+
+```mermaid
+journey
+    title A day
+    section Morning
+      Wake up: 3: Me
 ```
 
 ## Math
