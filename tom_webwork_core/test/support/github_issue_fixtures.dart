@@ -56,7 +56,7 @@ TomAnnotatedTodo fullTodo({
   TomTodoStatus status = TomTodoStatus.inProgress,
   DateTime? updated,
 }) => TomAnnotatedTodo(
-  todo: TomItem(
+  item: TomItem(
     id: id,
     headline: title,
     description: 'Two paragraphs, no more.',
@@ -66,13 +66,11 @@ TomAnnotatedTodo fullTodo({
     estimate: 'PT2H',
     tags: const ['docs', 'wave1'],
     dependencies: const ['d0000000-0000-4000-8000-000000000099'],
-  ),
-  envelope: TomAnnotationEnvelope(
     created: t0,
     updated: updated,
     author: 'alexis',
-    blockId: 'block-7',
   ),
+  blockId: 'block-7',
 );
 
 CalendarAppointment appointment({String id = idAppointment, DateTime? end}) =>
@@ -136,7 +134,10 @@ TomGitHubIssueAnnotationStore storeOn(
     client: apiClient(server, httpClient: httpClient, retryPolicy: retryPolicy),
     owner: parts[0],
     repo: parts[1],
-    scope: TomAnnotationScope(names: webworkCollaborationNames, 'github:$repoSlug/handbook'),
+    scope: TomAnnotationScope(
+      names: webworkCollaborationNames,
+      'github:$repoSlug/handbook',
+    ),
     journal: journal,
     clock: fixedNow,
     headlineOf: headlineOf,
@@ -158,7 +159,6 @@ FakeGitHubServer serverWithRepos([List<String> slugs = const [slug]]) {
 /// The one issue in [repoSlug] — every fixture here annotates a single section.
 FakeIssue onlyIssue(FakeGitHubServer server, [String repoSlug = slug]) =>
     server.repo(repoSlug).issues.values.single;
-
 
 /// [n] section ids of one fixed shape, in order.
 List<String> sectionIds(int n) => [

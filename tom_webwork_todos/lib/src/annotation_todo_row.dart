@@ -2,8 +2,8 @@
 ///
 /// The panel cannot name this package (seam S26), so `tom_webwork_ui` declares
 /// [TomAnnotationTodoBuilder] and this widget satisfies it with
-/// `tom_todo_ui`'s [TomTodoCopyRow]. An annotated todo lives in an envelope in
-/// the collaboration container and has to be handed back for
+/// `tom_todo_ui`'s [TomTodoCopyRow]. An annotated todo lives in the
+/// collaboration container and has to be handed back for
 /// `TomAnnotationStore.updateTodo` to write, so the row **reports a
 /// copy** and never mutates what it was given — a row that mutated in place
 /// would have applied the edit before the store learned of it, and the

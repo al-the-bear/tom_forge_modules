@@ -67,7 +67,7 @@ is scoped to exactly what needs a widget tree.
   the content package fills a slot the shell declared, and the composition root
   registers it. The one behavioural difference from the checklist host is that
   this row reports an **edited copy** and an emptied title does *not* delete —
-  an anchored todo is one annotation with its own envelope, and D11 §7.2 keeps
+  an anchored todo is one annotation with its own provenance, and D11 §7.2 keeps
   deletion an explicit act that the panel owns.
 
 - **`WebworkBoardView`** — the §7 board: `tom_board_ui`'s `TomBoardView`
@@ -167,12 +167,10 @@ is scoped to exactly what needs a widget tree.
   equals a body item's on the same section — different subsystems mint them —
   and the anchor cannot say which was meant.)
 
-  A drop on an anchored card also writes the D11 **envelope**, so the board
-  takes an `author` beside the store — the two are one capability. Without it
-  `TomAnnotationEnvelope.editedAt` keeps the author it was not given, so the
-  edit goes out under whoever touched the todo last: a *wrong* name rather than
-  a missing one, which a §7.2 merge view then shows as the answer to "who
-  changed this".
+  A drop on an anchored card also stamps the item's `updated` and
+  `edited_by` (D11 §1.3), so the board takes an `author` beside the store —
+  the two are one capability. Without it the edit goes out unattributed, which
+  a §7.2 merge view then shows as the answer to "who changed this".
 
   The card still carries its `WebworkIndexSource`, because two things depend on
   it and neither can be guessed from the section. **Promotion** moves an item
@@ -184,7 +182,7 @@ is scoped to exactly what needs a widget tree.
   history instead — the board records the annotation edit on the document's
   undo stack inside one history group — so a drop is one `Move card` entry
   whichever store the todo lives in, and one Undo reverses pin, facets and
-  envelope together. A failure is shown in a dialog that says what was
+  provenance together. A failure is shown in a dialog that says what was
   attempted, why it failed and what it left behind: a move that could not be
   made, and a move made here that could not be delivered.
 

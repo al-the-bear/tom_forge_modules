@@ -53,7 +53,10 @@ WebworkDocument doc() {
 /// flushed" is one of the properties under test.
 final class _Store extends TomAnnotationStoreBase {
   @override
-  final TomAnnotationScope scope = const TomAnnotationScope(names: webworkCollaborationNames, '/docs');
+  final TomAnnotationScope scope = const TomAnnotationScope(
+    names: webworkCollaborationNames,
+    '/docs',
+  );
 
   int persists = 0;
 
@@ -70,20 +73,17 @@ final class _Store extends TomAnnotationStoreBase {
 // ignore: library_private_types_in_public_api
 _Store store() => _Store();
 
-TomComment comment({String body = 'a remark', DateTime? updated}) =>
-    TomComment(
-      id: idComment,
-      created: t0,
-      updated: updated,
-      author: 'alexis',
-      body: body,
-    );
+TomComment comment({String body = 'a remark', DateTime? updated}) => TomComment(
+  id: idComment,
+  created: t0,
+  updated: updated,
+  author: 'alexis',
+  body: body,
+);
 
-TomAnnotatedTodo todo({String title = 'check this'}) =>
-    TomAnnotatedTodo(
-      todo: TomItem(id: idTodo, headline: title),
-      envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
-    );
+TomAnnotatedTodo todo({String title = 'check this'}) => TomAnnotatedTodo(
+  item: TomItem(id: idTodo, headline: title, created: t0, author: 'alexis'),
+);
 
 void main() {
   group('A — the reversal itself', () {
@@ -108,7 +108,7 @@ void main() {
     );
 
     test('WONEPRPC61-20: a removal restores the annotation whole — payload and '
-        'envelope together [0921]', () async {
+        'provenance together [0921]', () async {
       final s = store();
       await s.addTodo(idText, todo());
       final edited = await TomTodoAnnotationEdit.update(
@@ -121,12 +121,12 @@ void main() {
 
       await edited!.undo();
       final restored = s.annotationsFor(idText).todos.single;
-      expect(restored.todo.headline, 'check this');
-      // D11 §7.2 reconciles on the envelope stamp, so restoring the payload
+      expect(restored.item.headline, 'check this');
+      // D11 §7.2 reconciles on the provenance stamp, so restoring the payload
       // and leaving a newer `updated` behind would let an undone edit win a
       // later merge against the very value it was undone back to.
-      expect(restored.envelope.updated, isNull);
-      expect(restored.envelope.author, 'alexis');
+      expect(restored.item.updated, isNull);
+      expect(restored.item.author, 'alexis');
     });
 
     test(
@@ -186,10 +186,7 @@ void main() {
       () async {
         final s = store();
         await s.addComment(idText, comment());
-        expect(
-          await TomCommentEdit.remove(s, idText, idComment),
-          isNotNull,
-        );
+        expect(await TomCommentEdit.remove(s, idText, idComment), isNotNull);
         expect(await TomCommentEdit.remove(s, idText, idComment), isNull);
       },
     );
@@ -231,9 +228,7 @@ void main() {
       final s = store();
 
       document.updateHeadline(idText, 'Chapter One');
-      stack.recordAnnotation(
-        await TomCommentEdit.add(s, idText, comment()),
-      );
+      stack.recordAnnotation(await TomCommentEdit.add(s, idText, comment()));
 
       expect(stack.undoCount, 2);
       // Newest first. Two stacks would need an ordering between them that
@@ -256,9 +251,7 @@ void main() {
         'durable as the write it reverses [0921]', () async {
       final stack = WebworkUndoStack(doc());
       final s = store();
-      stack.recordAnnotation(
-        await TomCommentEdit.add(s, idText, comment()),
-      );
+      stack.recordAnnotation(await TomCommentEdit.add(s, idText, comment()));
       await s.flush();
       final after = s.persists;
 

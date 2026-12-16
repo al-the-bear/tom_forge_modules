@@ -182,7 +182,7 @@ void main() {
     tearDown(() => annotations.dispose());
 
     test('WONEBF3-S1: a new todo goes into its section\'s bucket, its '
-        'envelope stamped; the item carries the provenance', () async {
+        'item stamped with its provenance', () async {
       final stored = await store.write(
         TomItem(id: 't1', headline: 'Review the intro'),
         container: idNote,
@@ -194,7 +194,7 @@ void main() {
       expect(stored.item.author, 'ann');
       expect(stored.item.created, now);
       expect(
-        annotations.annotationsFor(idNote).todos.single.todo.headline,
+        annotations.annotationsFor(idNote).todos.single.item.headline,
         'Review the intro',
       );
       expect(edits.single, isA<TomTodoAnnotationEdit>());

@@ -7,7 +7,7 @@
 /// widget can get wrong:
 ///
 /// * the row **reports an edited copy** rather than mutating the todo it was
-///   given — a D11 todo is stored in an envelope and written back through
+///   given — a D11 todo is stored with its provenance and written back through
 ///   `TomAnnotationStore.updateTodo`, so an in-place mutation would already
 ///   have "happened" before the store ever saw it, and the store's own
 ///   dirty-tracking would never fire;
@@ -30,18 +30,20 @@ void main() {
     Future<void> Function(WidgetTester tester)? act,
   }) async {
     TomItem? reported;
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: WebworkAnnotationTodoRow(
-          data: TomAnnotationTodoContext(
-            anchor: 'anchor',
-            todo: todo,
-            readOnly: readOnly,
-            onChanged: (edited) => reported = edited,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WebworkAnnotationTodoRow(
+            data: TomAnnotationTodoContext(
+              anchor: 'anchor',
+              todo: todo,
+              readOnly: readOnly,
+              onChanged: (edited) => reported = edited,
+            ),
           ),
         ),
       ),
-    ));
+    );
     if (act != null) await act(tester);
     return reported;
   }
@@ -60,38 +62,51 @@ void main() {
     expect(find.byType(TomTodoBadges), findsOneWidget);
   });
 
-  testWidgets('completing reports an edited copy, leaving the original alone',
-      (tester) async {
+  testWidgets('completing reports an edited copy, leaving the original alone', (
+    tester,
+  ) async {
     final todo = TomItem(id: 'a', headline: 'Check the merge');
 
-    final reported = await pumpRow(tester, todo, act: (tester) async {
-      await tester.tap(find.byType(Checkbox));
-      await tester.pumpAndSettle();
-    });
+    final reported = await pumpRow(
+      tester,
+      todo,
+      act: (tester) async {
+        await tester.tap(find.byType(Checkbox));
+        await tester.pumpAndSettle();
+      },
+    );
 
     expect(reported, isNotNull);
     expect(reported!.status, TomTodoStatus.completed);
     expect(identical(reported, todo), isFalse);
-    expect(todo.status, TomTodoStatus.notStarted,
-        reason: 'the store, not the row, decides when the edit lands');
+    expect(
+      todo.status,
+      TomTodoStatus.notStarted,
+      reason: 'the store, not the row, decides when the edit lands',
+    );
   });
 
-  testWidgets('a priority changed in the details editor is reported',
-      (tester) async {
+  testWidgets('a priority changed in the details editor is reported', (
+    tester,
+  ) async {
     final todo = TomItem(id: 'a', headline: 'Check the merge');
 
-    final reported = await pumpRow(tester, todo, act: (tester) async {
-      await tester.tap(find.byIcon(Icons.more_horiz));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('tom-todo-details')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('tom-todo-details-priority')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('critical').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('tom-todo-details-save')));
-      await tester.pumpAndSettle();
-    });
+    final reported = await pumpRow(
+      tester,
+      todo,
+      act: (tester) async {
+        await tester.tap(find.byIcon(Icons.more_horiz));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('tom-todo-details')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('tom-todo-details-priority')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('critical').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('tom-todo-details-save')));
+        await tester.pumpAndSettle();
+      },
+    );
 
     expect(reported?.priority, TomTodoPriority.critical);
     expect(todo.priority, isNull);
@@ -100,11 +115,15 @@ void main() {
   testWidgets('an edited title is reported on commit', (tester) async {
     final todo = TomItem(id: 'a', headline: 'Check the merge');
 
-    final reported = await pumpRow(tester, todo, act: (tester) async {
-      await tester.enterText(find.byType(TextField), 'Check the rebase');
-      await tester.tapAt(const Offset(5, 5));
-      await tester.pumpAndSettle();
-    });
+    final reported = await pumpRow(
+      tester,
+      todo,
+      act: (tester) async {
+        await tester.enterText(find.byType(TextField), 'Check the rebase');
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+      },
+    );
 
     expect(reported?.headline, 'Check the rebase');
     expect(todo.headline, 'Check the merge');

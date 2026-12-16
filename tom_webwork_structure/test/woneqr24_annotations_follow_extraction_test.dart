@@ -29,7 +29,11 @@ final t0 = DateTime.utc(2026, 10, 4, 9);
 final later = DateTime.utc(2026, 10, 4, 10);
 
 final class MemoryStore extends TomAnnotationStoreBase {
-  MemoryStore() : scope = const TomAnnotationScope(names: webworkCollaborationNames, '/folder');
+  MemoryStore()
+    : scope = const TomAnnotationScope(
+        names: webworkCollaborationNames,
+        '/folder',
+      );
 
   @override
   final TomAnnotationScope scope;
@@ -116,25 +120,19 @@ WebworkSection sheetHost() => WebworkSection(
   },
 );
 
-TomComment comment(String id, String? blockId, {String? replyTo}) =>
-    TomComment(
-      id: id,
-      created: t0,
-      author: 'ada',
-      blockId: blockId,
-      body: 'about $id',
-      replyTo: replyTo,
-    );
+TomComment comment(String id, String? blockId, {String? replyTo}) => TomComment(
+  id: id,
+  created: t0,
+  author: 'ada',
+  blockId: blockId,
+  body: 'about $id',
+  replyTo: replyTo,
+);
 
-TomAnnotatedTodo anchoredTodo(String id, String? blockId) =>
-    TomAnnotatedTodo(
-      todo: TomItem(id: id, headline: 'Check $id'),
-      envelope: TomAnnotationEnvelope(
-        created: t0,
-        author: 'ada',
-        blockId: blockId,
-      ),
-    );
+TomAnnotatedTodo anchoredTodo(String id, String? blockId) => TomAnnotatedTodo(
+  item: TomItem(id: id, headline: 'Check $id', created: t0, author: 'ada'),
+  blockId: blockId,
+);
 
 String Function() counter() {
   var next = 0;
@@ -211,7 +209,7 @@ void main() {
       expect(followed.moved, 2);
       expect(ids(store, idNew), ['on-go']);
       expect(anchors(store, idNew), ['go']);
-      expect(store.annotationsFor(idNew).todos.single.envelope.blockId, 'go2');
+      expect(store.annotationsFor(idNew).todos.single.blockId, 'go2');
       expect(ids(store, idHost), [
         'on-keep',
         'on-section',
@@ -234,10 +232,10 @@ void main() {
         reason: 'the move is an edit, so it names its editor (§8.1 rule 7)',
       );
       final todo = store.annotationsFor(idNew).todos.single;
-      expect(todo.envelope.updated, later);
-      expect(todo.envelope.editedBy, 'grace');
+      expect(todo.item.updated, later);
+      expect(todo.item.editedBy, 'grace');
       expect(
-        todo.envelope.author,
+        todo.item.author,
         isNot('grace'),
         reason: 'and the author stays who wrote it',
       );

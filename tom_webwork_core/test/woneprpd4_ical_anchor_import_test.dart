@@ -42,17 +42,19 @@ String ics(List<String> components) =>
 
 WebworkDocument document() {
   final doc = WebworkDocument(rootId: idRoot);
-  doc.attachSection(WebworkSection(
-    id: idRoot,
-    headline: 'Root',
-    type: WebworkBodyKind.container,
-    children: const [
-      WebworkChild(ref: WebworkRef(sectionId: idCalendar)),
-      WebworkChild(ref: WebworkRef(sectionId: idOtherCalendar)),
-      WebworkChild(ref: WebworkRef(sectionId: idTodos)),
-      WebworkChild(ref: WebworkRef(sectionId: idText)),
-    ],
-  ));
+  doc.attachSection(
+    WebworkSection(
+      id: idRoot,
+      headline: 'Root',
+      type: WebworkBodyKind.container,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: idCalendar)),
+        WebworkChild(ref: WebworkRef(sectionId: idOtherCalendar)),
+        WebworkChild(ref: WebworkRef(sectionId: idTodos)),
+        WebworkChild(ref: WebworkRef(sectionId: idText)),
+      ],
+    ),
+  );
   for (final (id, type) in [
     (idCalendar, WebworkBodyKind.calendar),
     (idOtherCalendar, WebworkBodyKind.calendar),
@@ -68,28 +70,29 @@ WebworkICalImportPlan plan(
   WebworkDocument doc,
   List<String> components, {
   TomAnnotationStore? annotations,
-}) =>
-    WebworkICalImportPlan.compute(
-      import: const WebworkICalendarCodec().decode(ics(components)),
-      target: doc.sections[idCalendar]!,
-      annotations: annotations,
-    );
+}) => WebworkICalImportPlan.compute(
+  import: const WebworkICalendarCodec().decode(ics(components)),
+  target: doc.sections[idCalendar]!,
+  annotations: annotations,
+);
 
 List<String> appointmentIds(WebworkDocument doc, String sectionId) => [
-      for (final a in const WebworkCalendarCodec()
-          .appointmentsFromSection(doc.sections[sectionId]!))
-        a.id,
-    ];
+  for (final a in const WebworkCalendarCodec().appointmentsFromSection(
+    doc.sections[sectionId]!,
+  ))
+    a.id,
+];
 
 List<String> todoIds(WebworkDocument doc, String sectionId) => [
-      for (final t in const WebworkTodoCodec()
+  for (final t
+      in const WebworkTodoCodec()
           .listFromSection(doc.sections[sectionId]!)
           .items)
-        t.id,
-    ];
+    t.id,
+];
 
-Iterable<ICalendarWarning> lost(WebworkICalImportPlan p) => p.warnings
-    .where((w) => w.message.contains('X-WEBWORK-SECTION'));
+Iterable<ICalendarWarning> lost(WebworkICalImportPlan p) =>
+    p.warnings.where((w) => w.message.contains('X-WEBWORK-SECTION'));
 
 void main() {
   late WebworkDocument doc;
@@ -98,7 +101,9 @@ void main() {
 
   setUp(() async {
     doc = document();
-    store = InMemoryAnnotationStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
+    store = InMemoryAnnotationStore(
+      const TomAnnotationScope(names: webworkCollaborationNames, '/docs'),
+    );
     await store.load();
     history = WebworkUndoStack(doc);
   });
@@ -106,15 +111,21 @@ void main() {
   group('woneprpd4 where an anchored component goes', () {
     test('WONEPRPD4-1: an appointment anchored on a section that cannot hold '
         'one becomes an annotation on that section', () async {
-      final p = plan(doc, [event('a@x', 'Review', anchor: idText)],
-          annotations: store);
+      final p = plan(doc, [
+        event('a@x', 'Review', anchor: idText),
+      ], annotations: store);
 
       expect(p.added, isEmpty, reason: 'it is not the target\'s');
       expect(p.annotatedAppointments.single.anchor, idText);
       expect(lost(p), isEmpty);
 
-      await p.apply(doc.sections[idCalendar]!,
-          annotations: store, author: 'ada', now: now, history: history);
+      await p.apply(
+        doc.sections[idCalendar]!,
+        annotations: store,
+        author: 'ada',
+        now: now,
+        history: history,
+      );
 
       expect(appointmentIds(doc, idCalendar), isEmpty);
       expect(store.annotationsFor(idText).appointments.single.id, 'a@x');
@@ -122,20 +133,29 @@ void main() {
 
     test('WONEPRPD4-2: a todo anchored on a section that cannot hold one '
         'becomes an annotation, under the importing author', () async {
-      final p = plan(doc, [todo('t@x', 'Fix the wording', anchor: idText)],
-          annotations: store);
+      final p = plan(doc, [
+        todo('t@x', 'Fix the wording', anchor: idText),
+      ], annotations: store);
 
-      expect(p.unplacedTodos, isEmpty,
-          reason: 'it has a place, so the picker is not asked about it');
+      expect(
+        p.unplacedTodos,
+        isEmpty,
+        reason: 'it has a place, so the picker is not asked about it',
+      );
       expect(p.annotatedTodos.single.sectionId, idText);
 
-      await p.apply(doc.sections[idCalendar]!,
-          annotations: store, author: 'ada', now: now, history: history);
+      await p.apply(
+        doc.sections[idCalendar]!,
+        annotations: store,
+        author: 'ada',
+        now: now,
+        history: history,
+      );
 
       final landed = store.annotationsFor(idText).todos.single;
-      expect(landed.todo.headline, 'Fix the wording');
-      expect(landed.envelope.author, 'ada');
-      expect(landed.envelope.created, now);
+      expect(landed.item.headline, 'Fix the wording');
+      expect(landed.item.author, 'ada');
+      expect(landed.item.created, now);
       expect(todoIds(doc, idTodos), isEmpty);
     });
 
@@ -150,8 +170,13 @@ void main() {
       expect(p.annotatedTodos, isEmpty);
       expect(p.unplacedTodos, isEmpty);
 
-      await p.apply(doc.sections[idCalendar]!,
-          annotations: store, author: 'ada', now: now, history: history);
+      await p.apply(
+        doc.sections[idCalendar]!,
+        annotations: store,
+        author: 'ada',
+        now: now,
+        history: history,
+      );
 
       expect(appointmentIds(doc, idOtherCalendar), ['b@x']);
       expect(appointmentIds(doc, idCalendar), isEmpty);
@@ -162,23 +187,32 @@ void main() {
     test('WONEPRPD4-4: an id the store already holds on that section is '
         'updated there, even where the body could hold it', () async {
       await store.addAppointment(
-          idOtherCalendar,
-          CalendarAppointment(
-            id: 'b@x',
-            title: 'Old title',
-            start: DateTime.utc(2026, 6, 1, 9),
-            end: DateTime.utc(2026, 6, 1, 10),
-          ));
+        idOtherCalendar,
+        CalendarAppointment(
+          id: 'b@x',
+          title: 'Old title',
+          start: DateTime.utc(2026, 6, 1, 9),
+          end: DateTime.utc(2026, 6, 1, 10),
+        ),
+      );
 
-      final p = plan(doc, [event('b@x', 'Offsite', anchor: idOtherCalendar)],
-          annotations: store);
+      final p = plan(doc, [
+        event('b@x', 'Offsite', anchor: idOtherCalendar),
+      ], annotations: store);
       expect(p.annotatedAppointments.single.appointment.id, 'b@x');
 
-      await p.apply(doc.sections[idCalendar]!,
-          annotations: store, author: 'ada', now: now, history: history);
+      await p.apply(
+        doc.sections[idCalendar]!,
+        annotations: store,
+        author: 'ada',
+        now: now,
+        history: history,
+      );
 
-      expect(store.annotationsFor(idOtherCalendar).appointments.single.title,
-          'Offsite');
+      expect(
+        store.annotationsFor(idOtherCalendar).appointments.single.title,
+        'Offsite',
+      );
       expect(appointmentIds(doc, idOtherCalendar), isEmpty);
     });
 
@@ -227,10 +261,13 @@ void main() {
 
     test('WONEPRPD4-8: the report is in the plan, so it is shown before '
         'anything is written', () {
-      final p = plan(doc, [event('e@x', 'Elsewhere', anchor: idGone)],
-          annotations: store);
-      expect(p.warningsByKind[ICalendarWarningKind.droppedProperty],
-          isNotEmpty);
+      final p = plan(doc, [
+        event('e@x', 'Elsewhere', anchor: idGone),
+      ], annotations: store);
+      expect(
+        p.warningsByKind[ICalendarWarningKind.droppedProperty],
+        isNotEmpty,
+      );
       expect(appointmentIds(doc, idCalendar), isEmpty);
     });
   });
@@ -245,8 +282,13 @@ void main() {
         todo('t@x', 'Fix the wording', anchor: idText),
       ], annotations: store);
 
-      await p.apply(doc.sections[idCalendar]!,
-          annotations: store, author: 'ada', now: now, history: history);
+      await p.apply(
+        doc.sections[idCalendar]!,
+        annotations: store,
+        author: 'ada',
+        now: now,
+        history: history,
+      );
 
       expect(history.undoCount, 1);
       expect(appointmentIds(doc, idCalendar), ['d@x']);
@@ -276,81 +318,97 @@ void main() {
         event('d@x', 'Retro'),
       ];
       await plan(doc, components, annotations: store).apply(
-          doc.sections[idCalendar]!,
-          annotations: store, author: 'ada', now: now, history: history);
-      final stamped = store.annotationsFor(idText).todos.single.envelope;
+        doc.sections[idCalendar]!,
+        annotations: store,
+        author: 'ada',
+        now: now,
+        history: history,
+      );
+      final stamped = store.annotationsFor(idText).todos.single;
 
       await plan(doc, components, annotations: store).apply(
-          doc.sections[idCalendar]!,
-          annotations: store,
-          author: 'grace',
-          now: now.add(const Duration(hours: 1)),
-          history: history);
+        doc.sections[idCalendar]!,
+        annotations: store,
+        author: 'grace',
+        now: now.add(const Duration(hours: 1)),
+        history: history,
+      );
 
       expect(history.undoCount, 1, reason: 'a no-op import leaves no entry');
-      expect(store.annotationsFor(idText).todos.single.envelope, stamped,
-          reason: 'an unchanged annotation is not re-stamped');
+      expect(
+        store.annotationsFor(idText).todos.single,
+        stamped,
+        reason: 'an unchanged annotation is not re-stamped',
+      );
     });
 
     test('WONEPRPD4-11: a file of nothing but anchored annotations is worth '
         'importing', () {
-      final p = plan(doc, [todo('t@x', 'Fix the wording', anchor: idText)],
-          annotations: store);
+      final p = plan(doc, [
+        todo('t@x', 'Fix the wording', anchor: idText),
+      ], annotations: store);
       expect(p.isEmpty, isTrue, reason: 'the target itself is untouched');
       expect(p.wouldWrite(const WebworkICalTodoDeclined()), isTrue);
     });
   });
 
   group('woneprpd4 the round trip', () {
-    test('WONEPRPD4-12: what the exporter wrote comes back where it was',
-        () async {
-      // A calendar with one body appointment, and one appointment annotated
-      // on a text section — exported as the document's whole view.
-      const WebworkCalendarCodec().storeAppointmentsInSection(
-        doc.sections[idCalendar]!,
-        [
-          CalendarAppointment(
-            id: 'body@x',
-            title: 'Standup',
-            start: DateTime.utc(2026, 6, 10, 9),
-            end: DateTime.utc(2026, 6, 10, 10),
-          ),
-        ],
-      );
-      await store.addAppointment(
+    test(
+      'WONEPRPD4-12: what the exporter wrote comes back where it was',
+      () async {
+        // A calendar with one body appointment, and one appointment annotated
+        // on a text section — exported as the document's whole view.
+        const WebworkCalendarCodec()
+            .storeAppointmentsInSection(doc.sections[idCalendar]!, [
+              CalendarAppointment(
+                id: 'body@x',
+                title: 'Standup',
+                start: DateTime.utc(2026, 6, 10, 9),
+                end: DateTime.utc(2026, 6, 10, 10),
+              ),
+            ]);
+        await store.addAppointment(
           idText,
           CalendarAppointment(
             id: 'note@x',
             title: 'Review this paragraph',
             start: DateTime.utc(2026, 6, 11, 9),
             end: DateTime.utc(2026, 6, 11, 10),
-          ));
-      final exported = const WebworkICalendarCodec().encode(
-        events: WebworkEventIndex.build(
-          sections: doc.sections.values.toList(),
-          annotations: store,
-        ).toICalEvents(),
-      );
+          ),
+        );
+        final exported = const WebworkICalendarCodec().encode(
+          events: WebworkEventIndex.build(
+            sections: doc.sections.values.toList(),
+            annotations: store,
+          ).toICalEvents(),
+        );
 
-      // Into an empty copy of the same document and an empty store.
-      final fresh = document();
-      final freshStore = InMemoryAnnotationStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
-      await freshStore.load();
-      final p = WebworkICalImportPlan.compute(
-        import: const WebworkICalendarCodec().decode(exported),
-        target: fresh.sections[idCalendar]!,
-        annotations: freshStore,
-      );
-      await p.apply(fresh.sections[idCalendar]!,
+        // Into an empty copy of the same document and an empty store.
+        final fresh = document();
+        final freshStore = InMemoryAnnotationStore(
+          const TomAnnotationScope(names: webworkCollaborationNames, '/docs'),
+        );
+        await freshStore.load();
+        final p = WebworkICalImportPlan.compute(
+          import: const WebworkICalendarCodec().decode(exported),
+          target: fresh.sections[idCalendar]!,
+          annotations: freshStore,
+        );
+        await p.apply(
+          fresh.sections[idCalendar]!,
           annotations: freshStore,
           author: 'ada',
           now: now,
-          history: WebworkUndoStack(fresh));
+          history: WebworkUndoStack(fresh),
+        );
 
-      expect(appointmentIds(fresh, idCalendar), ['body@x']);
-      expect(freshStore.annotationsFor(idText).appointments.single.id,
-          'note@x');
-      expect(lost(p), isEmpty);
-    });
+        expect(appointmentIds(fresh, idCalendar), ['body@x']);
+        expect(
+          freshStore.annotationsFor(idText).appointments.single.id,
+          'note@x',
+        );
+        expect(lost(p), isEmpty);
+      },
+    );
   });
 }

@@ -305,7 +305,10 @@ void main() {
     Future<TomSidecarAnnotationStore> storeWith() async {
       final store = TomSidecarAnnotationStore(
         medium: TomMemoryBundleMedium(),
-        scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
+        scope: const TomAnnotationScope(
+          names: webworkCollaborationNames,
+          '/folder',
+        ),
       );
       await store.load();
       await store.addComment(
@@ -340,12 +343,13 @@ void main() {
       await store.addTodo(
         idHost,
         TomAnnotatedTodo(
-          todo: TomItem(id: 't-a3', headline: 'check'),
-          envelope: TomAnnotationEnvelope(
+          item: TomItem(
+            id: 't-a3',
+            headline: 'check',
             created: t0,
             author: 'ana',
-            blockId: 'A3',
           ),
+          blockId: 'A3',
         ),
       );
       return store;
@@ -357,7 +361,7 @@ void main() {
         if (c.id == id) return c.blockId;
       }
       for (final t in a.todos) {
-        if (t.id == id) return t.envelope.blockId;
+        if (t.id == id) return t.blockId;
       }
       throw StateError('no annotation $id');
     }

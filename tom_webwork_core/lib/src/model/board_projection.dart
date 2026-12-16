@@ -119,7 +119,7 @@ BoardRecord webworkBoardRecord(
         BoardItem(item, origin: WebworkIndexSource.section),
     if (annotations != null)
       for (final annotated in annotations.annotationsFor(section.id).todos)
-        BoardItem(annotated.todo, origin: WebworkIndexSource.collaboration),
+        BoardItem(annotated.item, origin: WebworkIndexSource.collaboration),
   ],
 );
 
@@ -241,7 +241,7 @@ Board _resolveItemPins(
   if (annotations != null) {
     for (final section in scope) {
       for (final annotated in annotations.annotationsFor(section.id).todos) {
-        holders.putIfAbsent(annotated.todo.id, () => section.id);
+        holders.putIfAbsent(annotated.item.id, () => section.id);
       }
     }
   }

@@ -78,48 +78,44 @@ import 'support/github_live.dart';
 final _uuid = const Uuid();
 final t0 = DateTime.utc(2026, 7, 27, 9);
 
-TomComment comment(String id, String body, {DateTime? updated}) =>
-    TomComment(
-      id: id,
-      created: t0,
-      updated: updated,
-      author: 'webwork-live-test',
-      body: body,
-    );
+TomComment comment(String id, String body, {DateTime? updated}) => TomComment(
+  id: id,
+  created: t0,
+  updated: updated,
+  author: 'webwork-live-test',
+  body: body,
+);
 
 TomAnnotatedTodo todo(
   String id, {
   String title = 'Draft the migration note',
   TomTodoStatus status = TomTodoStatus.inProgress,
   DateTime? updated,
-}) =>
-    TomAnnotatedTodo(
-      todo: TomItem(
-        id: id,
-        headline: title,
-        description: 'Two paragraphs, no more.',
-        status: status,
-        priority: TomTodoPriority.high,
-        due: DateTime.utc(2026, 8, 3),
-        estimate: 'PT2H',
-        tags: const ['docs', 'wave1'],
-        dependencies: const ['d0000000-0000-4000-8000-000000000099'],
-      ),
-      envelope: TomAnnotationEnvelope(
-        created: t0,
-        updated: updated,
-        author: 'webwork-live-test',
-        blockId: 'block-7',
-      ),
-    );
+}) => TomAnnotatedTodo(
+  item: TomItem(
+    id: id,
+    headline: title,
+    description: 'Two paragraphs, no more.',
+    status: status,
+    priority: TomTodoPriority.high,
+    due: DateTime.utc(2026, 8, 3),
+    estimate: 'PT2H',
+    tags: const ['docs', 'wave1'],
+    dependencies: const ['d0000000-0000-4000-8000-000000000099'],
+    created: t0,
+    updated: updated,
+    author: 'webwork-live-test',
+  ),
+  blockId: 'block-7',
+);
 
 CalendarAppointment appointment(String id) => CalendarAppointment(
-      id: id,
-      title: 'Review call',
-      start: DateTime.utc(2026, 8, 4, 14),
-      end: DateTime.utc(2026, 8, 4, 15),
-      location: 'Meet',
-    );
+  id: id,
+  title: 'Review call',
+  start: DateTime.utc(2026, 8, 4, 14),
+  end: DateTime.utc(2026, 8, 4, 15),
+  location: 'Meet',
+);
 
 void main() {
   final config = TomGitHubLiveConfig.fromEnvironment();
@@ -160,7 +156,10 @@ void main() {
       client: api(),
       owner: parts[0],
       repo: parts[1],
-      scope: TomAnnotationScope(names: webworkCollaborationNames, 'github:$slug/handbook'),
+      scope: TomAnnotationScope(
+        names: webworkCollaborationNames,
+        'github:$slug/handbook',
+      ),
       headlineOf: headlineOf,
     );
     stores.add(store);
@@ -227,13 +226,14 @@ void main() {
       stores.remove(clone);
       await Future<void>.delayed(Duration(seconds: attempt));
     }
-    fail('no clone resolved an issue for section $sectionId within 36s'
-        '${lastFailure == null ? '' : ' (last transport error: $lastFailure)'}');
+    fail(
+      'no clone resolved an issue for section $sectionId within 36s'
+      '${lastFailure == null ? '' : ' (last transport error: $lastFailure)'}',
+    );
   }
 
   group('woneprp6 live GitHub-Issues annotations', () {
-    test(
-        'WONEPRP6-L1: annotating a section creates one labelled, marked issue '
+    test('WONEPRP6-L1: annotating a section creates one labelled, marked issue '
         'carrying the comment thread and the fenced block [0727]', () async {
       final section = freshSection();
       final store = storeOn(repo, headlineOf: (_) => 'Open Tasks');
@@ -247,10 +247,16 @@ void main() {
       final client = api();
       addTearDown(client.close);
 
-      final issue =
-          await client.getIssue(owner: owner, repo: name, number: number);
-      expect(issue.title, 'Open Tasks',
-          reason: 'the headline is the human hint');
+      final issue = await client.getIssue(
+        owner: owner,
+        repo: name,
+        number: number,
+      );
+      expect(
+        issue.title,
+        'Open Tasks',
+        reason: 'the headline is the human hint',
+      );
       expect(
         TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body),
         section,
@@ -262,51 +268,70 @@ void main() {
           webworkCollaborationNames.issueLabel,
           TomIssueFormat(webworkCollaborationNames).anchorLabel(section),
         ]),
-        reason: 'GitHub creates labels named at issue creation on demand — the '
+        reason:
+            'GitHub creates labels named at issue creation on demand — the '
             'backend never provisions them itself',
       );
-      expect(issue.body, contains('```webwork-collaboration'),
-          reason: 'todos and appointments are canonical in the fence');
+      expect(
+        issue.body,
+        contains('```webwork-collaboration'),
+        reason: 'todos and appointments are canonical in the fence',
+      );
 
       final thread = await client.listAllComments(
-          owner: owner, repo: name, issueNumber: number);
-      expect(thread.single.body, contains('Looks good.'),
-          reason: 'comments are canonical in the native thread');
+        owner: owner,
+        repo: name,
+        issueNumber: number,
+      );
+      expect(
+        thread.single.body,
+        contains('Looks good.'),
+        reason: 'comments are canonical in the native thread',
+      );
     }, timeout: const Timeout(Duration(minutes: 2)));
 
     test(
-        'WONEPRP6-L2: a second clone sees every annotation, with GitHub as the '
-        'author of record [0727]', () async {
-      final section = freshSection();
-      final first = storeOn(repo, headlineOf: (_) => 'Open Tasks');
-      final commentId = _uuid.v4();
-      final todoId = _uuid.v4();
-      final appointmentId = _uuid.v4();
+      'WONEPRP6-L2: a second clone sees every annotation, with GitHub as the '
+      'author of record [0727]',
+      () async {
+        final section = freshSection();
+        final first = storeOn(repo, headlineOf: (_) => 'Open Tasks');
+        final commentId = _uuid.v4();
+        final todoId = _uuid.v4();
+        final appointmentId = _uuid.v4();
 
-      await first.addComment(section, comment(commentId, 'Looks good.'));
-      await first.addTodo(section, todo(todoId));
-      await first.addAppointment(section, appointment(appointmentId));
-      await first.flush();
-      track(first, section);
+        await first.addComment(section, comment(commentId, 'Looks good.'));
+        await first.addTodo(section, todo(todoId));
+        await first.addAppointment(section, appointment(appointmentId));
+        await first.flush();
+        track(first, section);
 
-      final second = await cloneSeeing(repo, section);
-      final seen = second.annotationsFor(section);
+        final second = await cloneSeeing(repo, section);
+        final seen = second.annotationsFor(section);
 
-      expect(seen.comments.single.id, commentId);
-      expect(seen.comments.single.body, 'Looks good.');
-      expect(seen.comments.single.author, isNotEmpty,
-          reason: 'GitHub owns authorship — the marker never carries it');
-      expect(seen.todos.single.id, todoId);
-      expect(seen.todos.single.todo.estimate, 'PT2H',
-          reason: 'the fields GitHub has no column for survive the round trip');
-      expect(seen.todos.single.todo.tags, ['docs', 'wave1']);
-      expect(seen.todos.single.todo.dependencies,
-          ['d0000000-0000-4000-8000-000000000099']);
-      expect(seen.appointments.single.id, appointmentId);
-    }, timeout: const Timeout(Duration(minutes: 2)));
+        expect(seen.comments.single.id, commentId);
+        expect(seen.comments.single.body, 'Looks good.');
+        expect(
+          seen.comments.single.author,
+          isNotEmpty,
+          reason: 'GitHub owns authorship — the marker never carries it',
+        );
+        expect(seen.todos.single.id, todoId);
+        expect(
+          seen.todos.single.item.estimate,
+          'PT2H',
+          reason: 'the fields GitHub has no column for survive the round trip',
+        );
+        expect(seen.todos.single.item.tags, ['docs', 'wave1']);
+        expect(seen.todos.single.item.dependencies, [
+          'd0000000-0000-4000-8000-000000000099',
+        ]);
+        expect(seen.appointments.single.id, appointmentId);
+      },
+      timeout: const Timeout(Duration(minutes: 2)),
+    );
 
-    test(
-        'WONEPRP6-L3: create → edit → resolve → delete lands on GitHub and a '
+    test('WONEPRP6-L3: create → edit → resolve → delete lands on GitHub and a '
         'fresh clone agrees at every step [0727]', () async {
       final section = freshSection();
       final commentId = _uuid.v4();
@@ -321,36 +346,58 @@ void main() {
       final client = api();
       addTearDown(client.close);
       expect(
-        ((await client.getIssue(owner: owner, repo: name, number: number))).state,
+        ((await client.getIssue(
+          owner: owner,
+          repo: name,
+          number: number,
+        ))).state,
         'open',
         reason: 'an outstanding todo projects onto an open issue',
       );
 
       // Edit.
       await store.updateComment(
-          section,
-          comment(commentId, 'Second pass, with detail.',
-              updated: t0.add(const Duration(hours: 1))));
+        section,
+        comment(
+          commentId,
+          'Second pass, with detail.',
+          updated: t0.add(const Duration(hours: 1)),
+        ),
+      );
       await store.flush();
 
       final afterEdit = await cloneSeeing(repo, section);
-      expect(afterEdit.annotationsFor(section).comments.single.body,
-          'Second pass, with detail.');
+      expect(
+        afterEdit.annotationsFor(section).comments.single.body,
+        'Second pass, with detail.',
+      );
       final thread = await client.listAllComments(
-          owner: owner, repo: name, issueNumber: number);
-      expect(thread, hasLength(1),
-          reason: 'an edit patches the comment; it does not post another');
+        owner: owner,
+        repo: name,
+        issueNumber: number,
+      );
+      expect(
+        thread,
+        hasLength(1),
+        reason: 'an edit patches the comment; it does not post another',
+      );
 
       // Resolve.
       await store.updateTodo(
         section,
-        todo(todoId,
-            status: TomTodoStatus.completed,
-            updated: t0.add(const Duration(hours: 2))),
+        todo(
+          todoId,
+          status: TomTodoStatus.completed,
+          updated: t0.add(const Duration(hours: 2)),
+        ),
       );
       await store.flush();
       expect(
-        ((await client.getIssue(owner: owner, repo: name, number: number))).state,
+        ((await client.getIssue(
+          owner: owner,
+          repo: name,
+          number: number,
+        ))).state,
         'closed',
         reason: 'no outstanding todo and no future appointment closes it',
       );
@@ -366,14 +413,16 @@ void main() {
       expect(left.todos, isEmpty);
       expect(
         await client.listAllComments(
-            owner: owner, repo: name, issueNumber: number),
+          owner: owner,
+          repo: name,
+          issueNumber: number,
+        ),
         isEmpty,
         reason: 'a deleted annotation is a deleted GitHub comment',
       );
     }, timeout: const Timeout(Duration(minutes: 3)));
 
-    test(
-        'WONEPRP6-L4: the correspondence survives a human renaming the issue '
+    test('WONEPRP6-L4: the correspondence survives a human renaming the issue '
         '[0727]', () async {
       final section = freshSection();
       final todoId = _uuid.v4();
@@ -393,101 +442,117 @@ void main() {
         title: 'Renamed by a human being',
       );
 
-      final clone =
-          await cloneSeeing(repo, section, headlineOf: (_) => 'Open Tasks');
-      expect(clone.issueNumberFor(section), number,
-          reason: 'resolved by label + marker, never by title');
+      final clone = await cloneSeeing(
+        repo,
+        section,
+        headlineOf: (_) => 'Open Tasks',
+      );
+      expect(
+        clone.issueNumberFor(section),
+        number,
+        reason: 'resolved by label + marker, never by title',
+      );
       expect(clone.annotationsFor(section).todos.single.id, todoId);
 
       await clone.addComment(section, comment(_uuid.v4(), 'Still here.'));
       await clone.flush();
       expect(
-        ((await client.getIssue(owner: owner, repo: name, number: number))).title,
+        ((await client.getIssue(
+          owner: owner,
+          repo: name,
+          number: number,
+        ))).title,
         'Renamed by a human being',
         reason: 'the title is the human’s; Webwork never writes it back',
       );
     }, timeout: const Timeout(Duration(minutes: 3)));
 
     test(
-        'WONEPRP6-L5: the correspondence survives an issue transfer — new '
-        'number, dropped labels, body copied verbatim [0727]', () async {
-      final section = freshSection();
-      final todoId = _uuid.v4();
-      final commentId = _uuid.v4();
-      final store = storeOn(repo, headlineOf: (_) => 'Open Tasks');
-      await store.addTodo(section, todo(todoId));
-      await store.addComment(section, comment(commentId, 'Travelling.'));
-      await store.flush();
-      final before = track(store, section);
+      'WONEPRP6-L5: the correspondence survives an issue transfer — new '
+      'number, dropped labels, body copied verbatim [0727]',
+      () async {
+        final section = freshSection();
+        final todoId = _uuid.v4();
+        final commentId = _uuid.v4();
+        final store = storeOn(repo, headlineOf: (_) => 'Open Tasks');
+        await store.addTodo(section, todo(todoId));
+        await store.addComment(section, comment(commentId, 'Travelling.'));
+        await store.flush();
+        final before = track(store, section);
 
-      final client = api();
-      addTearDown(client.close);
-      final after = await client.transferIssue(
-        owner: owner,
-        repo: name,
-        number: before,
-        targetRepoSlug: repo2!,
-      );
-      opened.remove(before); // It no longer lives in the source repository.
+        final client = api();
+        addTearDown(client.close);
+        final after = await client.transferIssue(
+          owner: owner,
+          repo: name,
+          number: before,
+          targetRepoSlug: repo2!,
+        );
+        opened.remove(before); // It no longer lives in the source repository.
 
-      final target = await client.getIssue(
-        owner: repo2.split('/')[0],
-        repo: repo2.split('/')[1],
-        number: after,
-      );
-      expect(
-        TomIssueFormat(webworkCollaborationNames).anchorOf(target.body),
-        section,
-        reason: 'the body — and therefore the marker — is copied verbatim',
-      );
-      expect(
-        target.labels.map((l) => l.name),
-        isNot(contains(
-            TomIssueFormat(webworkCollaborationNames).anchorLabel(section))),
-        reason: 'GitHub drops labels the target repository does not have; this '
-            'is the assumption the marker exists to survive',
-      );
+        final target = await client.getIssue(
+          owner: repo2.split('/')[0],
+          repo: repo2.split('/')[1],
+          number: after,
+        );
+        expect(
+          TomIssueFormat(webworkCollaborationNames).anchorOf(target.body),
+          section,
+          reason: 'the body — and therefore the marker — is copied verbatim',
+        );
+        expect(
+          target.labels.map((l) => l.name),
+          isNot(
+            contains(
+              TomIssueFormat(webworkCollaborationNames).anchorLabel(section),
+            ),
+          ),
+          reason:
+              'GitHub drops labels the target repository does not have; this '
+              'is the assumption the marker exists to survive',
+        );
 
-      // A clone pointed at the target repository finds it by marker alone, and
-      // heals the labels so the next lookup is a cheap label query again.
-      final moved = await cloneSeeing(repo2, section);
-      expect(moved.issueNumberFor(section), after);
-      expect(moved.annotationsFor(section).todos.single.id, todoId);
-      expect(moved.annotationsFor(section).comments.single.id, commentId);
+        // A clone pointed at the target repository finds it by marker alone, and
+        // heals the labels so the next lookup is a cheap label query again.
+        final moved = await cloneSeeing(repo2, section);
+        expect(moved.issueNumberFor(section), after);
+        expect(moved.annotationsFor(section).todos.single.id, todoId);
+        expect(moved.annotationsFor(section).comments.single.id, commentId);
 
-      final healed = await client.getIssue(
-        owner: repo2.split('/')[0],
-        repo: repo2.split('/')[1],
-        number: after,
-      );
-      expect(
-        healed.labels.map((l) => l.name),
-        containsAll([
-          webworkCollaborationNames.issueLabel,
-          TomIssueFormat(webworkCollaborationNames).anchorLabel(section),
-        ]),
-        reason: 'found by marker, then repaired',
-      );
+        final healed = await client.getIssue(
+          owner: repo2.split('/')[0],
+          repo: repo2.split('/')[1],
+          number: after,
+        );
+        expect(
+          healed.labels.map((l) => l.name),
+          containsAll([
+            webworkCollaborationNames.issueLabel,
+            TomIssueFormat(webworkCollaborationNames).anchorLabel(section),
+          ]),
+          reason: 'found by marker, then repaired',
+        );
 
-      // Tidy up in the *target* repository, where the issue now lives.
-      addTearDown(() async {
-        final c = api();
-        try {
-          await c.closeIssue(
-            owner: repo2.split('/')[0],
-            repo: repo2.split('/')[1],
-            number: after,
-          );
-        } on GitHubException {
-          // Best effort.
-        }
-        c.close();
-      });
-    },
-        timeout: const Timeout(Duration(minutes: 3)),
-        skip: repo2 == null
-            ? 'set $tomGitHubRepo2Var (a second repo owned by the same account) '
+        // Tidy up in the *target* repository, where the issue now lives.
+        addTearDown(() async {
+          final c = api();
+          try {
+            await c.closeIssue(
+              owner: repo2.split('/')[0],
+              repo: repo2.split('/')[1],
+              number: after,
+            );
+          } on GitHubException {
+            // Best effort.
+          }
+          c.close();
+        });
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+      skip: repo2 == null
+          ? 'set $tomGitHubRepo2Var (a second repo owned by the same account) '
                 'to exercise the transfer half of the definition of done'
-            : null);
+          : null,
+    );
   });
 }

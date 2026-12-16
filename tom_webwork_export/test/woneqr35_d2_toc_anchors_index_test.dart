@@ -175,12 +175,8 @@ TomComment comment(String id, {String? blockId}) => TomComment(
 );
 
 TomAnnotatedTodo todo(String id) => TomAnnotatedTodo(
-  todo: TomItem(id: id, headline: 'todo $id'),
-  envelope: TomAnnotationEnvelope(
-    created: t0,
-    author: 'alexis',
-    blockId: 'blk-1',
-  ),
+  item: TomItem(id: id, headline: 'todo $id', created: t0, author: 'alexis'),
+  blockId: 'blk-1',
 );
 
 CalendarAppointment appointment(String id) => CalendarAppointment(

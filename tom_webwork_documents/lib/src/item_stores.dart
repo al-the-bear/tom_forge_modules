@@ -139,10 +139,10 @@ class WebworkDocumentItemStore implements TomItemStore {
 /// A folder's collaboration todos (D11 §1.3) as an item store: each todo of
 /// [annotations] is an item at home in the section its bucket is keyed by.
 ///
-/// It holds the base fields. Its provenance is the annotation envelope's:
-/// an item read here carries `author`, `edited_by`, `created` and `updated`
-/// from it, and a write stamps the envelope — a new todo created by
-/// [author] now, an edit made by [author] now. Every write is a
+/// It holds the base fields. A collaboration todo is the item itself (D11
+/// §1.3), its provenance its own: a new todo is created by [author] now
+/// unless the item says otherwise, and an edit stamps the item's `updated`
+/// and `edited_by` with now and [author], keeping who raised it. Every write is a
 /// `TomTodoAnnotationEdit` (D11 §3.5), handed to [onEdit] so the host
 /// records it on the document's history: an edit made here is undone with
 /// the user's other edits. The backend — a sidecar file or GitHub Issues
@@ -187,20 +187,9 @@ class WebworkSidecarItemStore implements TomItemStore {
     return null;
   }
 
-  /// The todo as an item, its provenance from the envelope.
-  TomItem _itemOf(TomAnnotatedTodo annotated) {
-    final item = annotated.todo.copy();
-    final envelope = annotated.envelope;
-    item.author = envelope.author;
-    item.editedBy = envelope.editedBy;
-    item.created = envelope.created;
-    item.updated = envelope.updated ?? envelope.created;
-    return item;
-  }
-
   TomStoredItem _stored(String anchor, TomAnnotatedTodo annotated) =>
       TomStoredItem(
-        _itemOf(annotated),
+        annotated.item.copy(),
         TomItemHome(store: storeId, container: anchor),
       );
 
@@ -214,7 +203,7 @@ class WebworkSidecarItemStore implements TomItemStore {
   Stream<TomItem> readAll() async* {
     for (final MapEntry(value: bucket) in annotations.allAnchors().toList()) {
       for (final todo in bucket.todos) {
-        yield _itemOf(todo);
+        yield todo.item.copy();
       }
     }
   }
@@ -239,8 +228,9 @@ class WebworkSidecarItemStore implements TomItemStore {
         );
       }
       final added = TomAnnotatedTodo(
-        todo: item.copy(),
-        envelope: TomAnnotationEnvelope(created: now, author: author),
+        item: item.copy()
+          ..created = item.created ?? now
+          ..author = item.author ?? author,
       );
       final edit = await TomTodoAnnotationEdit.add(
         annotations,
@@ -255,7 +245,7 @@ class WebworkSidecarItemStore implements TomItemStore {
     final edit = await TomTodoAnnotationEdit.update(
       annotations,
       anchor,
-      current.withTodo(item.copy()),
+      current.withItem(item),
       label: 'Edit todo',
       editedAt: now,
       editor: author,

@@ -43,26 +43,21 @@ TomComment comment({
   String body = 'Looks good.',
   DateTime? created,
   String author = 'alexis',
-}) =>
-    TomComment(
-      id: id,
-      created: created ?? t0,
-      author: author,
-      body: body,
-    );
+}) => TomComment(id: id, created: created ?? t0, author: author, body: body);
 
 TomAnnotatedTodo annotatedTodo({String id = idTodo}) => TomAnnotatedTodo(
-      todo: TomItem(
-        id: id,
-        headline: 'Draft the migration note',
-        status: TomTodoStatus.inProgress,
-        priority: TomTodoPriority.high,
-        due: DateTime.utc(2026, 8, 3),
-        estimate: 'PT2H',
-        tags: const ['docs', 'wave1'],
-      ),
-      envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
-    );
+  item: TomItem(
+    id: id,
+    headline: 'Draft the migration note',
+    status: TomTodoStatus.inProgress,
+    priority: TomTodoPriority.high,
+    due: DateTime.utc(2026, 8, 3),
+    estimate: 'PT2H',
+    tags: const ['docs', 'wave1'],
+    created: t0,
+    author: 'alexis',
+  ),
+);
 
 CalendarAppointment appointment({String id = idAppointment}) =>
     CalendarAppointment(
@@ -76,10 +71,10 @@ CalendarAppointment appointment({String id = idAppointment}) =>
 /// A bucket carrying all three kinds, so the §1.5 field order is exercised
 /// rather than asserted on a bucket that only ever holds one of them.
 TomAnchorAnnotations fullBucket() => TomAnchorAnnotations(
-      comments: [comment()],
-      todos: [annotatedTodo()],
-      appointments: [appointment()],
-    );
+  comments: [comment()],
+  todos: [annotatedTodo()],
+  appointments: [appointment()],
+);
 
 Credentials key(String pass) => Credentials(ProtectedValue.fromString(pass));
 
@@ -109,7 +104,8 @@ class RacingStorage extends TomStorage {
   Future<Uint8List> readBytes(String locator) => _inner.readBytes(locator);
 
   @override
-  Future<TomBundleMedium> readBundle(String locator) => _inner.readBundle(locator);
+  Future<TomBundleMedium> readBundle(String locator) =>
+      _inner.readBundle(locator);
 
   @override
   Future<void> delete(String locator) => _inner.delete(locator);
@@ -131,8 +127,12 @@ class RacingStorage extends TomStorage {
     // the number of setup commits.
     commits++;
     await onCommit?.call(commits);
-    return _inner.commit(locator, changeset,
-        expectedHead: expectedHead, message: message);
+    return _inner.commit(
+      locator,
+      changeset,
+      expectedHead: expectedHead,
+      message: message,
+    );
   }
 }
 
@@ -142,17 +142,17 @@ void main() {
   const storage = TomLocalFileSystemStorage();
   const scopeless = TomAnnotationScope(names: webworkCollaborationNames, '');
 
-  TomAnnotationScope scope() => TomAnnotationScope(names: webworkCollaborationNames, folder);
+  TomAnnotationScope scope() =>
+      TomAnnotationScope(names: webworkCollaborationNames, folder);
 
   WebworkKdbxAnnotationStore store({
     Credentials? defaultKey,
     TomKdbxKeyProvider? keys,
-  }) =>
-      WebworkKdbxAnnotationStore(
-        storage: storage,
-        scope: scope(),
-        keys: keys ?? TomKdbxKeyProvider(defaultKey: defaultKey ?? key('c')),
-      );
+  }) => WebworkKdbxAnnotationStore(
+    storage: storage,
+    scope: scope(),
+    keys: keys ?? TomKdbxKeyProvider(defaultKey: defaultKey ?? key('c')),
+  );
 
   String path(String name) => '$folder/$name';
 
@@ -173,25 +173,30 @@ void main() {
 
   group('woneprpb5 collaboration container discovery (D11 §4.1/§4.2)', () {
     test(
-        'WONEPRPB5-01: a folder with no collaboration file discovers none, and '
-        'reports no diagnostic [0803]', () async {
-      final found =
-          await tomDiscoverCollaboration(storage: storage, scope: scope());
-      expect(found.exists, isFalse);
-      expect(found.form, isNull);
-      expect(found.locator, isNull);
-      expect(found.bothPresent, isFalse);
-      expect(found.warnings, isEmpty);
-    });
+      'WONEPRPB5-01: a folder with no collaboration file discovers none, and '
+      'reports no diagnostic [0803]',
+      () async {
+        final found = await tomDiscoverCollaboration(
+          storage: storage,
+          scope: scope(),
+        );
+        expect(found.exists, isFalse);
+        expect(found.form, isNull);
+        expect(found.locator, isNull);
+        expect(found.bothPresent, isFalse);
+        expect(found.warnings, isEmpty);
+      },
+    );
 
-    test(
-        'WONEPRPB5-02: discovery prefers the KDBX file and warns when both '
+    test('WONEPRPB5-02: discovery prefers the KDBX file and warns when both '
         'exist — §4.1 never merges them [0803]', () async {
       write(webworkCollaborationNames.yaml, codec.encode(TomCollaboration()));
       write(webworkCollaborationNames.kdbx, 'not-really-kdbx');
 
-      final found =
-          await tomDiscoverCollaboration(storage: storage, scope: scope());
+      final found = await tomDiscoverCollaboration(
+        storage: storage,
+        scope: scope(),
+      );
       expect(found.form, TomCollaborationForm.kdbx);
       expect(found.locator, path(webworkCollaborationNames.kdbx));
       expect(found.bothPresent, isTrue);
@@ -200,21 +205,23 @@ void main() {
       // and a payload for the D3 §7 sink. The sentence names both files so a
       // reader can act; the payload says which one lost so a caller can branch
       // without matching on prose.
-      expect(found.warnings.single.message,
-          contains(webworkCollaborationNames.kdbx));
-      expect(found.warnings.single.message,
-          contains(webworkCollaborationNames.yaml));
+      expect(
+        found.warnings.single.message,
+        contains(webworkCollaborationNames.kdbx),
+      );
+      expect(
+        found.warnings.single.message,
+        contains(webworkCollaborationNames.yaml),
+      );
       expect(found.warnings.single.fields['using'], 'kdbx');
       expect(found.warnings.single.fields['ignored'], ['yaml']);
 
       // The precedence *is* the enum's declaration order, so nothing else has
       // to be kept in step with it.
-      expect(TomCollaborationForm.values.first,
-          TomCollaborationForm.kdbx);
+      expect(TomCollaborationForm.values.first, TomCollaborationForm.kdbx);
     });
 
-    test(
-        'WONEPRPB5-03: an existing file wins over the configured form — §4.2 '
+    test('WONEPRPB5-03: an existing file wins over the configured form — §4.2 '
         'fixes the form at creation [0803]', () async {
       write(webworkCollaborationNames.yaml, codec.encode(TomCollaboration()));
       expect(
@@ -222,22 +229,19 @@ void main() {
           storage: storage,
           scope: scope(),
           configured: TomCollaborationForm.kdbx,
-        ))
-            .form,
+        )).form,
         TomCollaborationForm.yaml,
       );
     });
 
-    test(
-        'WONEPRPB5-04: with no file, the configured form decides; failing that '
+    test('WONEPRPB5-04: with no file, the configured form decides; failing that '
         'a folder holding a KDBX document defaults to KDBX [0803]', () async {
       expect(
         (await tomCollaborationFormFor(
           storage: storage,
           scope: scope(),
           configured: TomCollaborationForm.kdbx,
-        ))
-            .form,
+        )).form,
         TomCollaborationForm.kdbx,
       );
 
@@ -259,45 +263,56 @@ void main() {
           storage: storage,
           scope: scope(),
           configured: TomCollaborationForm.yaml,
-        ))
-            .form,
+        )).form,
         TomCollaborationForm.yaml,
       );
     });
 
-    test(
-        'WONEPRPB5-05: the collaboration file does not count as a KDBX '
+    test('WONEPRPB5-05: the collaboration file does not count as a KDBX '
         'document [0803]', () async {
       write(webworkCollaborationNames.kdbx, 'bytes');
       expect(
         await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope()),
         isFalse,
-        reason: 'otherwise an encrypted sidecar would justify its own form, '
+        reason:
+            'otherwise an encrypted sidecar would justify its own form, '
             'which makes the §4.2 default unfalsifiable',
       );
     });
 
-    test(
-        'WONEPRPB5-06: a folder that does not exist yet holds nothing — the '
+    test('WONEPRPB5-06: a folder that does not exist yet holds nothing — the '
         'first-annotation-in-a-new-folder case [0803]', () async {
-      const missing = TomAnnotationScope(names: webworkCollaborationNames, '/no/such/folder');
+      const missing = TomAnnotationScope(
+        names: webworkCollaborationNames,
+        '/no/such/folder',
+      );
       expect(
         await tomFolderHoldsEncryptedDocument(storage: storage, scope: missing),
         isFalse,
       );
       expect(
-        (await tomDiscoverCollaboration(storage: storage, scope: missing)).exists,
+        (await tomDiscoverCollaboration(
+          storage: storage,
+          scope: missing,
+        )).exists,
         isFalse,
       );
     });
 
-    test(
-        'WONEPRPB5-07: an empty folder locator names the files at the root, '
+    test('WONEPRPB5-07: an empty folder locator names the files at the root, '
         'not as "/collaboration.webwork.kdbx" [0803]', () {
-      expect(TomCollaborationForm.kdbx.locatorIn(TomAnnotationScope('', names: webworkCollaborationNames)),
-          webworkCollaborationNames.kdbx);
-      expect(TomCollaborationForm.yaml.locatorIn(TomAnnotationScope('a/b/', names: webworkCollaborationNames)),
-          'a/b/${webworkCollaborationNames.yaml}');
+      expect(
+        TomCollaborationForm.kdbx.locatorIn(
+          TomAnnotationScope('', names: webworkCollaborationNames),
+        ),
+        webworkCollaborationNames.kdbx,
+      );
+      expect(
+        TomCollaborationForm.yaml.locatorIn(
+          TomAnnotationScope('a/b/', names: webworkCollaborationNames),
+        ),
+        'a/b/${webworkCollaborationNames.yaml}',
+      );
       expect(scopeless.folder, isEmpty);
       expect(TomCollaborationForm.kdbx.isEncrypted, isTrue);
       expect(TomCollaborationForm.yaml.isEncrypted, isFalse);
@@ -307,30 +322,28 @@ void main() {
   // ── §1.5 determinism of the bucket fragment ──────────────────────────────
 
   group('woneprpb5 bucket fragment (D11 §1.5)', () {
-    test(
-        'WONEPRPB5-08: a bucket fragment keeps the §1.5 field order and '
+    test('WONEPRPB5-08: a bucket fragment keeps the §1.5 field order and '
         'round-trips byte-identically [0803]', () {
       final fragment = codec.encodeBucket(fullBucket());
 
       // Not `tomEmitCanonicalFragment`: that sorts keys and would give
       // "appointments, comments, todos", which is not the §1.5 order.
       expect(
-        RegExp(r'^(comments|todos|appointments):', multiLine: true)
-            .allMatches(fragment)
-            .map((m) => m.group(1))
-            .toList(),
+        RegExp(
+          r'^(comments|todos|appointments):',
+          multiLine: true,
+        ).allMatches(fragment).map((m) => m.group(1)).toList(),
         ['comments', 'todos', 'appointments'],
       );
 
       final decoded = codec.decodeBucket(fragment);
       expect(codec.encodeBucket(decoded), fragment);
       expect(decoded.comments.single.body, 'Looks good.');
-      expect(decoded.todos.single.todo.headline, 'Draft the migration note');
+      expect(decoded.todos.single.item.headline, 'Draft the migration note');
       expect(decoded.appointments.single.title, 'Review call');
     });
 
-    test(
-        'WONEPRPB5-09: an absent bucket and one that states nothing decode the '
+    test('WONEPRPB5-09: an absent bucket and one that states nothing decode the '
         'same [0803]', () {
       // A bucket may be absent from a container for three reasons — the entry
       // was never written, its fragment is blank, or it is the empty map an
@@ -348,8 +361,7 @@ void main() {
   // ── §2.2 the encrypted container ─────────────────────────────────────────
 
   group('woneprpb5 encrypted collaboration container (D11 §2.2)', () {
-    test(
-        'WONEPRPB5-10: a bucket round-trips through the container '
+    test('WONEPRPB5-10: a bucket round-trips through the container '
         'byte-identically under the §1.5 contract [0803]', () async {
       final writer = store();
       await writer.load();
@@ -369,15 +381,16 @@ void main() {
       // plaintext form writes, so equality here is the claim that the two
       // containers hold the same document.
       expect(codec.encode(reader.state), codec.encode(writer.state));
-      expect(codec.encodeBucket(reader.annotationsFor(idIntro)),
-          codec.encodeBucket(fullBucket()));
+      expect(
+        codec.encodeBucket(reader.annotationsFor(idIntro)),
+        codec.encodeBucket(fullBucket()),
+      );
       expect(reader.annotationsFor(idTasks).comments.single.body, 'Ack.');
       await reader.dispose();
       await writer.dispose();
     });
 
-    test(
-        'WONEPRPB5-11: one entry per bucket, entry UUID == section UUID, and '
+    test('WONEPRPB5-11: one entry per bucket, entry UUID == section UUID, and '
         'the bucket type marks it [0803]', () async {
       final writer = store();
       await writer.load();
@@ -391,73 +404,82 @@ void main() {
       );
       final entries = file.body.rootGroup.entries.toList();
       expect(entries, hasLength(2));
-      expect(
-        entries.map((e) => tomCanonicalFromKdbxUuid(e.uuid)).toSet(),
-        {idIntro, idTasks},
-      );
+      expect(entries.map((e) => tomCanonicalFromKdbxUuid(e.uuid)).toSet(), {
+        idIntro,
+        idTasks,
+      });
       for (final entry in entries) {
         final sectionId = tomCanonicalFromKdbxUuid(entry.uuid);
-        expect(entry.getString(KdbxKeyCommon.TITLE)?.getText(), sectionId,
-            reason: 'a bucket has no headline; the UUID is what identifies it '
-                'in a KDBX browser');
+        expect(
+          entry.getString(KdbxKeyCommon.TITLE)?.getText(),
+          sectionId,
+          reason:
+              'a bucket has no headline; the UUID is what identifies it '
+              'in a KDBX browser',
+        );
         expect(WebworkKdbxAnnotationStore.isBucketEntry(entry), isTrue);
         expect(
-          entry
-              .getString(WebworkKdbxAnnotationStore.keyContent)
-              ?.getText(),
+          entry.getString(WebworkKdbxAnnotationStore.keyContent)?.getText(),
           codec.encodeBucket(writer.annotationsFor(sectionId)),
         );
       }
 
       final meta = file.body.meta.customData;
-      expect(meta[WebworkKdbxAnnotationStore.keyCollaboration],
-          TomCollaboration.formatVersion);
-      expect(meta[WebworkKdbxAnnotationStore.keyFormatVersion],
-          TomCollaboration.formatVersion);
+      expect(
+        meta[WebworkKdbxAnnotationStore.keyCollaboration],
+        TomCollaboration.formatVersion,
+      );
+      expect(
+        meta[WebworkKdbxAnnotationStore.keyFormatVersion],
+        TomCollaboration.formatVersion,
+      );
       await writer.dispose();
     });
 
     test(
-        'WONEPRPB5-12: a foreign entry is read-skipped and write-untouched — a '
-        'build that cannot interpret it must not destroy it [0803]', () async {
-      final writer = store();
-      await writer.load();
-      await writer.addComment(idIntro, comment());
-      await writer.flush();
+      'WONEPRPB5-12: a foreign entry is read-skipped and write-untouched — a '
+      'build that cannot interpret it must not destroy it [0803]',
+      () async {
+        final writer = store();
+        await writer.load();
+        await writer.addComment(idIntro, comment());
+        await writer.flush();
 
-      // Somebody else's entry, sitting in the same container.
-      final file = await KdbxFormat().read(
-        await storage.readBytes(writer.locator),
-        key('c'),
-      );
-      final foreign = KdbxEntry.create(file, file.body.rootGroup)
-        ..setString(KdbxKeyCommon.TITLE, PlainValue('a password'));
-      file.body.rootGroup.addEntry(foreign);
-      final foreignUuid = tomCanonicalFromKdbxUuid(foreign.uuid);
-      await storage.commit(
-        writer.locator,
-        TomChangeset.singleFile(await file.save()),
-        expectedHead: await storage.headOf(writer.locator),
-      );
+        // Somebody else's entry, sitting in the same container.
+        final file = await KdbxFormat().read(
+          await storage.readBytes(writer.locator),
+          key('c'),
+        );
+        final foreign = KdbxEntry.create(file, file.body.rootGroup)
+          ..setString(KdbxKeyCommon.TITLE, PlainValue('a password'));
+        file.body.rootGroup.addEntry(foreign);
+        final foreignUuid = tomCanonicalFromKdbxUuid(foreign.uuid);
+        await storage.commit(
+          writer.locator,
+          TomChangeset.singleFile(await file.save()),
+          expectedHead: await storage.headOf(writer.locator),
+        );
 
-      final second = store();
-      await second.load();
-      expect(second.state.buckets.keys, [idIntro]);
-      await second.addComment(idTasks, comment(id: idComment2));
-      await second.flush();
+        final second = store();
+        await second.load();
+        expect(second.state.buckets.keys, [idIntro]);
+        await second.addComment(idTasks, comment(id: idComment2));
+        await second.flush();
 
-      final after = await KdbxFormat().read(
-        await storage.readBytes(second.locator),
-        key('c'),
-      );
-      expect(sectionIdsOf(after.body.rootGroup.entries).toSet(),
-          contains(foreignUuid));
-      await writer.dispose();
-      await second.dispose();
-    });
+        final after = await KdbxFormat().read(
+          await storage.readBytes(second.locator),
+          key('c'),
+        );
+        expect(
+          sectionIdsOf(after.body.rootGroup.entries).toSet(),
+          contains(foreignUuid),
+        );
+        await writer.dispose();
+        await second.dispose();
+      },
+    );
 
-    test(
-        'WONEPRPB5-13: an emptied bucket goes to the recycle bin, not to a '
+    test('WONEPRPB5-13: an emptied bucket goes to the recycle bin, not to a '
         'hard delete [0803]', () async {
       final writer = store();
       await writer.load();
@@ -482,8 +504,7 @@ void main() {
       await reader.dispose();
     });
 
-    test(
-        'WONEPRPB5-14: an unchanged bucket pushes no history snapshot; a '
+    test('WONEPRPB5-14: an unchanged bucket pushes no history snapshot; a '
         'changed one does [0803]', () async {
       final writer = store();
       await writer.load();
@@ -503,11 +524,18 @@ void main() {
         for (final e in file.body.rootGroup.entries)
           tomCanonicalFromKdbxUuid(e.uuid): e,
       };
-      expect(byId[idIntro]!.history, hasLength(1),
-          reason: 'the bucket changed once, so it has one prior version');
-      expect(byId[idTasks]!.history, isEmpty,
-          reason: 'writing an untouched entry would push a snapshot of a '
-              'version identical to the current one');
+      expect(
+        byId[idIntro]!.history,
+        hasLength(1),
+        reason: 'the bucket changed once, so it has one prior version',
+      );
+      expect(
+        byId[idTasks]!.history,
+        isEmpty,
+        reason:
+            'writing an untouched entry would push a snapshot of a '
+            'version identical to the current one',
+      );
 
       // The snapshot is the *previous* content, which is what makes it useful.
       expect(bucketOf(byId[idIntro]!.history.single).comments, hasLength(1));
@@ -518,8 +546,7 @@ void main() {
   // ── §2.3 per-file keys (P8) ──────────────────────────────────────────────
 
   group('woneprpb5 collaboration keys (D11 §2.3, P8)', () {
-    test(
-        'WONEPRPB5-15: a wrong key prompts rather than throwing a KDBX '
+    test('WONEPRPB5-15: a wrong key prompts rather than throwing a KDBX '
         'exception, and a per-file override then opens it [0803]', () async {
       final writer = store(defaultKey: key('the-real-key'));
       await writer.load();
@@ -529,11 +556,13 @@ void main() {
       final wrong = store(defaultKey: key('not-the-key'));
       await expectLater(
         wrong.load(),
-        throwsA(isA<TomKeyRequiredException>().having(
-          (e) => e.toString(),
-          'message',
-          contains('default key was rejected'),
-        )),
+        throwsA(
+          isA<TomKeyRequiredException>().having(
+            (e) => e.toString(),
+            'message',
+            contains('default key was rejected'),
+          ),
+        ),
       );
 
       // The prompt's answer is a per-file override — which is the whole point
@@ -547,8 +576,7 @@ void main() {
       await prompted.dispose();
     });
 
-    test(
-        'WONEPRPB5-16: with no key configured, creation prompts instead of '
+    test('WONEPRPB5-16: with no key configured, creation prompts instead of '
         'writing an unencrypted file [0803]', () async {
       final none = WebworkKdbxAnnotationStore(
         storage: storage,
@@ -567,61 +595,74 @@ void main() {
     });
 
     test(
-        'WONEPRPB5-17: a KDBX file without the collaboration marker is refused '
-        'rather than read as buckets [0803]', () async {
-      // Somebody else's password database, sitting under the canonical name.
-      final foreign = KdbxFormat().create(key('c'), 'passwords');
-      final entry = KdbxEntry.create(foreign, foreign.body.rootGroup)
-        ..setString(KdbxKeyCommon.TITLE, PlainValue('bank'));
-      foreign.body.rootGroup.addEntry(entry);
-      File(path(webworkCollaborationNames.kdbx))
-          .writeAsBytesSync(await foreign.save());
+      'WONEPRPB5-17: a KDBX file without the collaboration marker is refused '
+      'rather than read as buckets [0803]',
+      () async {
+        // Somebody else's password database, sitting under the canonical name.
+        final foreign = KdbxFormat().create(key('c'), 'passwords');
+        final entry = KdbxEntry.create(foreign, foreign.body.rootGroup)
+          ..setString(KdbxKeyCommon.TITLE, PlainValue('bank'));
+        foreign.body.rootGroup.addEntry(entry);
+        File(
+          path(webworkCollaborationNames.kdbx),
+        ).writeAsBytesSync(await foreign.save());
 
-      await expectLater(
-        store().load(),
-        throwsA(isA<StateError>().having((e) => e.message, 'message',
-            contains(WebworkKdbxAnnotationStore.keyCollaboration))),
-      );
-    });
+        await expectLater(
+          store().load(),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains(WebworkKdbxAnnotationStore.keyCollaboration),
+            ),
+          ),
+        );
+      },
+    );
   });
 
   // ── §7.2 merge ───────────────────────────────────────────────────────────
 
   group('woneprpb5 collaboration merge (D11 §7.2)', () {
     test(
-        'WONEPRPB5-18: two devices adding to the same bucket union rather than '
-        'one winning — merge is not KDBX-native [0803]', () async {
-      final seed = store();
-      await seed.load();
-      await seed.addComment(idIntro, comment(body: 'Seed.'));
-      await seed.flush();
+      'WONEPRPB5-18: two devices adding to the same bucket union rather than '
+      'one winning — merge is not KDBX-native [0803]',
+      () async {
+        final seed = store();
+        await seed.load();
+        await seed.addComment(idIntro, comment(body: 'Seed.'));
+        await seed.flush();
 
-      final a = store();
-      final b = store();
-      await a.load();
-      await b.load();
+        final a = store();
+        final b = store();
+        await a.load();
+        await b.load();
 
-      await a.addComment(idIntro, comment(id: idComment2, body: 'From A.'));
-      await b.addTodo(idIntro, annotatedTodo());
-      await a.flush();
-      await b.flush();
+        await a.addComment(idIntro, comment(id: idComment2, body: 'From A.'));
+        await b.addTodo(idIntro, annotatedTodo());
+        await a.flush();
+        await b.flush();
 
-      final reader = store();
-      await reader.load();
-      final bucket = reader.annotationsFor(idIntro);
-      expect(bucket.comments.map((c) => c.body).toSet(), {'Seed.', 'From A.'},
-          reason: 'KdbxFile.merge reconciles at entry granularity, which here '
-              'is the whole bucket — A\'s comment would have been lost');
-      expect(bucket.todos, hasLength(1));
+        final reader = store();
+        await reader.load();
+        final bucket = reader.annotationsFor(idIntro);
+        expect(
+          bucket.comments.map((c) => c.body).toSet(),
+          {'Seed.', 'From A.'},
+          reason:
+              'KdbxFile.merge reconciles at entry granularity, which here '
+              'is the whole bucket — A\'s comment would have been lost',
+        );
+        expect(bucket.todos, hasLength(1));
 
-      await seed.dispose();
-      await a.dispose();
-      await b.dispose();
-      await reader.dispose();
-    });
+        await seed.dispose();
+        await a.dispose();
+        await b.dispose();
+        await reader.dispose();
+      },
+    );
 
-    test(
-        'WONEPRPB5-19: a compare-and-swap lost inside the commit window is '
+    test('WONEPRPB5-19: a compare-and-swap lost inside the commit window is '
         'retried, and the retry merges [0803]', () async {
       final racing = RacingStorage();
       final racer = WebworkKdbxAnnotationStore(
@@ -641,7 +682,9 @@ void main() {
         final interloper = store();
         await interloper.load();
         await interloper.addComment(
-            idIntro, comment(id: idComment2, body: 'Interloper.'));
+          idIntro,
+          comment(id: idComment2, body: 'Interloper.'),
+        );
         await interloper.flush();
         await interloper.dispose();
       };
@@ -663,31 +706,37 @@ void main() {
     });
 
     test(
-        'WONEPRPB5-20: a backend that rejects every commit gives up instead of '
-        'spinning [0803]', () async {
-      final racing = RacingStorage();
-      final racer = WebworkKdbxAnnotationStore(
-        storage: racing,
-        scope: scope(),
-        keys: TomKdbxKeyProvider(defaultKey: key('c')),
-      );
-      await racer.load();
-      await racer.addComment(idIntro, comment());
+      'WONEPRPB5-20: a backend that rejects every commit gives up instead of '
+      'spinning [0803]',
+      () async {
+        final racing = RacingStorage();
+        final racer = WebworkKdbxAnnotationStore(
+          storage: racing,
+          scope: scope(),
+          keys: TomKdbxKeyProvider(defaultKey: key('c')),
+        );
+        await racer.load();
+        await racer.addComment(idIntro, comment());
 
-      racing.onCommit = (_) async => throw TomCasConflictException(
-            racer.locator,
-            expectedHead: null,
-            actualHead: 'somebody-else',
-          );
+        racing.onCommit = (_) async => throw TomCasConflictException(
+          racer.locator,
+          expectedHead: null,
+          actualHead: 'somebody-else',
+        );
 
-      await expectLater(
-          racer.flush(), throwsA(isA<TomCasConflictException>()));
-      expect(racing.commits,
-          WebworkKdbxAnnotationStore.maxCommitAttempts);
-      expect(racer.hasPendingWrites, isTrue,
-          reason: 'a failed flush stays retryable');
-      await racer.dispose();
-    });
+        await expectLater(
+          racer.flush(),
+          throwsA(isA<TomCasConflictException>()),
+        );
+        expect(racing.commits, WebworkKdbxAnnotationStore.maxCommitAttempts);
+        expect(
+          racer.hasPendingWrites,
+          isTrue,
+          reason: 'a failed flush stays retryable',
+        );
+        await racer.dispose();
+      },
+    );
   });
 
   // ── §4.2 explicit conversion ─────────────────────────────────────────────
@@ -696,25 +745,27 @@ void main() {
     Future<TomCollaborationForm> convert(
       TomCollaborationForm target, {
       Credentials? credentials,
-    }) =>
-        webworkConvertCollaborationContainer(
-          storage: storage,
-          scope: scope(),
-          target: target,
-          keys: TomKdbxKeyProvider(defaultKey: credentials ?? key('c')),
-        );
+    }) => webworkConvertCollaborationContainer(
+      storage: storage,
+      scope: scope(),
+      target: target,
+      keys: TomKdbxKeyProvider(defaultKey: credentials ?? key('c')),
+    );
 
-    test(
-        'WONEPRPB5-21: yaml → kdbx carries the content across unchanged and '
+    test('WONEPRPB5-21: yaml → kdbx carries the content across unchanged and '
         'removes the source [0803]', () async {
-      final content = TomCollaboration(buckets: {
-        idIntro: fullBucket(),
-        idTasks: TomAnchorAnnotations(comments: [comment(id: idComment2)]),
-      });
+      final content = TomCollaboration(
+        buckets: {
+          idIntro: fullBucket(),
+          idTasks: TomAnchorAnnotations(comments: [comment(id: idComment2)]),
+        },
+      );
       write(webworkCollaborationNames.yaml, codec.encode(content));
 
-      expect(await convert(TomCollaborationForm.kdbx),
-          TomCollaborationForm.kdbx);
+      expect(
+        await convert(TomCollaborationForm.kdbx),
+        TomCollaborationForm.kdbx,
+      );
 
       expect(File(path(webworkCollaborationNames.yaml)).existsSync(), isFalse);
       final reader = store();
@@ -723,23 +774,30 @@ void main() {
       await reader.dispose();
     });
 
-    test(
-        'WONEPRPB5-22: yaml → kdbx turns whole-file history into per-entry '
+    test('WONEPRPB5-22: yaml → kdbx turns whole-file history into per-entry '
         'history, oldest first [0803]', () async {
-      final past = TomCollaboration(buckets: {
-        idIntro: TomAnchorAnnotations(comments: [comment(body: 'v1.')]),
-      });
-      final current = TomCollaboration(buckets: {
-        idIntro: TomAnchorAnnotations(
-          comments: [comment(body: 'v2.'), comment(id: idComment2)],
-        ),
-      });
-      final historyDir =
-          Directory('$folder/${TomCollaborationNames.historyDir}')
-            ..createSync(recursive: true);
-      File('${historyDir.path}/'
-              '${tomHistoryStamp(t0)}.webwork.yaml')
-          .writeAsStringSync(codec.encode(past));
+      final past = TomCollaboration(
+        buckets: {
+          idIntro: TomAnchorAnnotations(comments: [comment(body: 'v1.')]),
+        },
+      );
+      final current = TomCollaboration(
+        buckets: {
+          idIntro: TomAnchorAnnotations(
+            comments: [
+              comment(body: 'v2.'),
+              comment(id: idComment2),
+            ],
+          ),
+        },
+      );
+      final historyDir = Directory(
+        '$folder/${TomCollaborationNames.historyDir}',
+      )..createSync(recursive: true);
+      File(
+        '${historyDir.path}/'
+        '${tomHistoryStamp(t0)}.webwork.yaml',
+      ).writeAsStringSync(codec.encode(past));
       write(webworkCollaborationNames.yaml, codec.encode(current));
 
       await convert(TomCollaborationForm.kdbx);
@@ -748,15 +806,15 @@ void main() {
         await storage.readBytes(path(webworkCollaborationNames.kdbx)),
         key('c'),
       );
-      final entry = file.body.rootGroup.entries
-          .singleWhere((e) => tomCanonicalFromKdbxUuid(e.uuid) == idIntro);
+      final entry = file.body.rootGroup.entries.singleWhere(
+        (e) => tomCanonicalFromKdbxUuid(e.uuid) == idIntro,
+      );
       expect(entry.history, hasLength(1));
       expect(bucketOf(entry.history.single).comments.single.body, 'v1.');
       expect(bucketOf(entry).comments, hasLength(2));
     });
 
-    test(
-        'WONEPRPB5-23: kdbx → yaml carries the content across and writes the '
+    test('WONEPRPB5-23: kdbx → yaml carries the content across and writes the '
         'per-entry history back into .history/ [0803]', () async {
       final writer = store();
       await writer.load();
@@ -766,57 +824,84 @@ void main() {
       await writer.flush();
       await writer.dispose();
 
-      expect(await convert(TomCollaborationForm.yaml),
-          TomCollaborationForm.yaml);
+      expect(
+        await convert(TomCollaborationForm.yaml),
+        TomCollaborationForm.yaml,
+      );
 
       expect(File(path(webworkCollaborationNames.kdbx)).existsSync(), isFalse);
-      final text =
-          File(path(webworkCollaborationNames.yaml)).readAsStringSync();
+      final text = File(
+        path(webworkCollaborationNames.yaml),
+      ).readAsStringSync();
       expect(codec.decode(text).buckets[idIntro]!.comments, hasLength(2));
 
-      final snapshots =
-          Directory('$folder/${TomCollaborationNames.historyDir}')
-              .listSync()
-              .whereType<File>()
-              .toList();
+      final snapshots = Directory(
+        '$folder/${TomCollaborationNames.historyDir}',
+      ).listSync().whereType<File>().toList();
       expect(snapshots, hasLength(1));
-      expect(codec.decode(snapshots.single.readAsStringSync())
-          .buckets[idIntro]!.comments, hasLength(1));
-    });
-
-    test(
-        'WONEPRPB5-24: conversion refuses rather than guessing when both files '
-        'exist or neither does [0803]', () async {
-      await expectLater(
-        convert(TomCollaborationForm.kdbx),
-        throwsA(isA<StateError>()
-            .having((e) => e.message, 'message', contains('has none'))),
-      );
-
-      write(webworkCollaborationNames.yaml, codec.encode(TomCollaboration()));
-      write(webworkCollaborationNames.kdbx, 'bytes');
-      await expectLater(
-        convert(TomCollaborationForm.yaml),
-        throwsA(isA<StateError>()
-            .having((e) => e.message, 'message', contains('both'))),
+      expect(
+        codec
+            .decode(snapshots.single.readAsStringSync())
+            .buckets[idIntro]!
+            .comments,
+        hasLength(1),
       );
     });
 
     test(
-        'WONEPRPB5-25: converting to the form already in place changes nothing '
-        '[0803]', () async {
-      final content = codec.encode(TomCollaboration(
-        buckets: {idIntro: TomAnchorAnnotations(comments: [comment()])},
-      ));
-      write(webworkCollaborationNames.yaml, content);
-      expect(await convert(TomCollaborationForm.yaml),
-          TomCollaborationForm.yaml);
-      expect(File(path(webworkCollaborationNames.yaml)).readAsStringSync(),
-          content);
-    });
+      'WONEPRPB5-24: conversion refuses rather than guessing when both files '
+      'exist or neither does [0803]',
+      () async {
+        await expectLater(
+          convert(TomCollaborationForm.kdbx),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('has none'),
+            ),
+          ),
+        );
+
+        write(webworkCollaborationNames.yaml, codec.encode(TomCollaboration()));
+        write(webworkCollaborationNames.kdbx, 'bytes');
+        await expectLater(
+          convert(TomCollaborationForm.yaml),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('both'),
+            ),
+          ),
+        );
+      },
+    );
 
     test(
-        'WONEPRPB5-26: yaml → kdbx with no key configured prompts rather than '
+      'WONEPRPB5-25: converting to the form already in place changes nothing '
+      '[0803]',
+      () async {
+        final content = codec.encode(
+          TomCollaboration(
+            buckets: {
+              idIntro: TomAnchorAnnotations(comments: [comment()]),
+            },
+          ),
+        );
+        write(webworkCollaborationNames.yaml, content);
+        expect(
+          await convert(TomCollaborationForm.yaml),
+          TomCollaborationForm.yaml,
+        );
+        expect(
+          File(path(webworkCollaborationNames.yaml)).readAsStringSync(),
+          content,
+        );
+      },
+    );
+
+    test('WONEPRPB5-26: yaml → kdbx with no key configured prompts rather than '
         'discarding the plaintext file [0803]', () async {
       write(webworkCollaborationNames.yaml, codec.encode(TomCollaboration()));
       await expectLater(
@@ -828,24 +913,28 @@ void main() {
         ),
         throwsA(isA<TomKeyRequiredException>()),
       );
-      expect(File(path(webworkCollaborationNames.yaml)).existsSync(), isTrue,
-          reason: 'the source is removed only after the target is committed');
+      expect(
+        File(path(webworkCollaborationNames.yaml)).existsSync(),
+        isTrue,
+        reason: 'the source is removed only after the target is committed',
+      );
     });
   });
 
   // ── The local backend the rest of this file stands on ────────────────────
 
   group('woneprpb5 local backend, non-document locators (D3 §2.3)', () {
-    test(
-        'WONEPRPB5-27: a locator that is not a document classifies from the '
+    test('WONEPRPB5-27: a locator that is not a document classifies from the '
         'filesystem, not from its suffix [0803]', () async {
       write(webworkCollaborationNames.yaml, 'x: 1\n');
 
       // Every one of these threw `FormatException` while the backend derived
       // "file or directory?" from `WebworkDocumentFormat`, which only knows
       // document suffixes.
-      expect(await storage.headOf(path(webworkCollaborationNames.yaml)),
-          isNotNull);
+      expect(
+        await storage.headOf(path(webworkCollaborationNames.yaml)),
+        isNotNull,
+      );
       expect(await storage.headOf(folder), isNotNull);
       expect(await storage.headOf(path('nothing-here')), isNull);
       expect(
@@ -855,12 +944,14 @@ void main() {
 
       await storage.delete(path(webworkCollaborationNames.yaml));
       expect(File(path(webworkCollaborationNames.yaml)).existsSync(), isFalse);
-      expect(Directory(folder).existsSync(), isTrue,
-          reason: 'deleting a file must not take its folder with it');
+      expect(
+        Directory(folder).existsSync(),
+        isTrue,
+        reason: 'deleting a file must not take its folder with it',
+      );
     });
 
-    test(
-        'WONEPRPB5-28: a directory head changes when any member changes, so '
+    test('WONEPRPB5-28: a directory head changes when any member changes, so '
         'CAS still sees a concurrent write [0803]', () async {
       write('a.txt', 'one');
       final before = await storage.headOf(folder);
@@ -872,8 +963,7 @@ void main() {
       expect(before, isNot(startsWith('-')));
     });
 
-    test(
-        'WONEPRPB5-29: a single-file commit is head-guarded [0803]', () async {
+    test('WONEPRPB5-29: a single-file commit is head-guarded [0803]', () async {
       final bytes = Uint8List.fromList(utf8.encode('hello'));
       final locator = path('note.txt');
       final head = await storage.commit(
@@ -883,8 +973,11 @@ void main() {
       );
       expect(File(locator).readAsStringSync(), 'hello');
       await expectLater(
-        storage.commit(locator, TomChangeset.singleFile(bytes),
-            expectedHead: null),
+        storage.commit(
+          locator,
+          TomChangeset.singleFile(bytes),
+          expectedHead: null,
+        ),
         throwsA(isA<TomCasConflictException>()),
       );
       expect(
@@ -908,4 +1001,5 @@ Iterable<String> sectionIdsOf(Iterable<KdbxEntry> entries) =>
 /// so a test cannot pass because it decoded the fragment more leniently than
 /// production does.
 TomAnchorAnnotations bucketOf(KdbxEntry entry) => codec.decodeBucket(
-    entry.getString(WebworkKdbxAnnotationStore.keyContent)?.getText() ?? '');
+  entry.getString(WebworkKdbxAnnotationStore.keyContent)?.getText() ?? '',
+);

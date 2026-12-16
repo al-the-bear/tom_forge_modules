@@ -94,17 +94,20 @@ void main() {
 
   setUp(() async {
     doc = document();
-    store = InMemoryAnnotationStore(const TomAnnotationScope(names: webworkCollaborationNames, '/folder'));
+    store = InMemoryAnnotationStore(
+      const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
+    );
     await store.load();
     await store.addTodo(
       idText,
       TomAnnotatedTodo(
-        todo: TomItem(
+        item: TomItem(
           id: 'note',
           headline: 'Fix the wording',
           priority: TomTodoPriority.high,
+          created: today,
+          author: 'ada',
         ),
-        envelope: TomAnnotationEnvelope(created: today, author: 'ada'),
       ),
     );
     await store.addAppointment(
@@ -165,8 +168,9 @@ void main() {
       expect(todos.valueOf(one, 'priority'), 'high');
       expect(todos.valueOf(one, 'due'), DateTime.utc(2026, 9, 20));
       expect(todos.valueOf(one, 'tags'), ['release']);
-      expect(todos.valueOf(one, 'type'), ['todo'],
-          reason: 'its item types (format 2.0)');
+      expect(todos.valueOf(one, 'type'), [
+        'todo',
+      ], reason: 'its item types (format 2.0)');
       expect(
         todos.valueOf(one, 'category'),
         containsAll(['project-alpha', 'docs']),

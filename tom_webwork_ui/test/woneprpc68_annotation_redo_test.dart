@@ -56,20 +56,23 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 }
 
 WebworkDocument _doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkBodyKind.container,
-      children: [const WebworkChild(ref: WebworkRef(sectionId: idText))],
-    ),
-    WebworkSection(
-      id: idText,
-      headline: 'Chapter 1',
-      type: WebworkBodyKind.richtext,
-      content: {'text': 'body'},
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+        children: [const WebworkChild(ref: WebworkRef(sectionId: idText))],
+      ),
+      WebworkSection(
+        id: idText,
+        headline: 'Chapter 1',
+        type: WebworkBodyKind.richtext,
+        content: {'text': 'body'},
+      ),
+    ],
+  );
   return d;
 }
 
@@ -262,14 +265,12 @@ void main() {
       await tester.pumpAndSettle();
       final todo = store.annotationsFor(idText).todos.single;
       expect(
-        todo.envelope.author,
+        todo.item.author,
         identity.authorId,
-        reason: 'a redone todo carries its envelope, not a fresh one',
+        reason: 'a redone todo carries its provenance, not a fresh one',
       );
 
-      await tester.tap(
-        find.byKey(const Key('tom-annotation-add-appointment')),
-      );
+      await tester.tap(find.byKey(const Key('tom-annotation-add-appointment')));
       await tester.pumpAndSettle();
       expect(store.annotationsFor(idText).appointments, hasLength(1));
 

@@ -151,15 +151,14 @@ class WebworkBoardView extends StatefulWidget {
   /// Who a write to an **anchored** todo is attributed to (D11 §1.2).
   ///
   /// Beside [annotations] for the reason the two are a pair: a drop on an
-  /// anchored card writes the D11 envelope, and §7.2 merges on the `updated`
-  /// stamp with `author` as the human-readable answer to *who*. A board given
-  /// the store and not the author writes an edit nobody can be attributed with
-  /// — and because [TomAnnotationEnvelope.editedAt] keeps the previous
-  /// author when handed none, the edit is silently attributed to whoever
-  /// happened to write it last.
+  /// anchored card stamps the item's `updated` and `edited_by`, and §7.2
+  /// merges on the stamp with `edited_by` as the human-readable answer to
+  /// *who*. A board given the store and not the author writes an edit nobody
+  /// can be attributed with.
   ///
-  /// Unused for a **section** card: a C3 body item carries no envelope, which
-  /// is the same asymmetry the card's `WebworkIndexSource` exists for.
+  /// Unused for a **section** card, whose write is a body mutation of the
+  /// document — the same asymmetry the card's `WebworkIndexSource` exists
+  /// for.
   final String author;
 
   /// The `kanban` section holding the board body.

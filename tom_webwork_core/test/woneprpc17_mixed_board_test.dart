@@ -44,22 +44,22 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 }
 
 WebworkSection _todoSection() => WebworkSection(
-      id: _idTodos,
-      headline: 'Sprint items',
-      type: WebworkBodyKind.list,
-      children: webworkInlineItems([
-          {'id': 'body-1', 'title': 'From the body', 'status': 'not-started'},
-        ]),
-    );
+  id: _idTodos,
+  headline: 'Sprint items',
+  type: WebworkBodyKind.list,
+  children: webworkInlineItems([
+    {'id': 'body-1', 'title': 'From the body', 'status': 'not-started'},
+  ]),
+);
 
 /// A plain text section, so an anchored todo has somewhere to live that is not
 /// a todo list — the case §6.2's "a non-todo section has no items" is *not*
 /// about.
 WebworkSection _textSection() => WebworkSection(
-      id: _idText,
-      headline: 'Chapter 1',
-      type: WebworkBodyKind.richtext,
-    );
+  id: _idText,
+  headline: 'Chapter 1',
+  type: WebworkBodyKind.richtext,
+);
 
 WebworkSection _boardSection({List<String> pinned = const []}) =>
     WebworkSection(
@@ -79,11 +79,13 @@ WebworkSection _boardSection({List<String> pinned = const []}) =>
 
 WebworkDocument _document(List<WebworkSection> sections) {
   final d = WebworkDocument(rootId: _idRoot)
-    ..attachSection(WebworkSection(
-      id: _idRoot,
-      headline: 'Root',
-      type: WebworkBodyKind.container,
-    ));
+    ..attachSection(
+      WebworkSection(
+        id: _idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+    );
   // Each section hangs off the root: a board projects over what the tree
   // reaches (D8 §6.1), so an attached-but-unslotted section is not in scope.
   for (final s in sections) {
@@ -95,17 +97,20 @@ WebworkDocument _document(List<WebworkSection> sections) {
 }
 
 TomAnnotatedTodo _anchored(String id, String title) => TomAnnotatedTodo(
-      todo: TomItem(id: id, headline: title),
-      envelope: TomAnnotationEnvelope(
-        author: 'tester',
-        created: DateTime.utc(2026, 9, 18),
-      ),
-    );
+  item: TomItem(
+    id: id,
+    headline: title,
+    created: DateTime.utc(2026, 9, 18),
+    author: 'tester',
+  ),
+);
 
 Future<_MemoryStore> _storeWith(
   Map<String, List<TomAnnotatedTodo>> todos,
 ) async {
-  final store = _MemoryStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
+  final store = _MemoryStore(
+    const TomAnnotationScope(names: webworkCollaborationNames, '/docs'),
+  );
   await store.load();
   for (final entry in todos.entries) {
     for (final todo in entry.value) {
@@ -119,13 +124,12 @@ BoardProjection _project(
   WebworkDocument document,
   WebworkSection board, {
   TomAnnotationStore? annotations,
-}) =>
-    webworkBoardProjection(
-      document: document,
-      boardSection: board,
-      annotations: annotations,
-      today: DateTime.utc(2026, 9, 18),
-    );
+}) => webworkBoardProjection(
+  document: document,
+  boardSection: board,
+  annotations: annotations,
+  today: DateTime.utc(2026, 9, 18),
+);
 
 final DateTime _today = DateTime.utc(2026, 10, 13);
 
@@ -145,13 +149,12 @@ void main() {
       expect(
         open.cards.map((c) => c.title).toSet(),
         {'From the body', 'Anchored on prose', 'Anchored on the list'},
-        reason: 'an anchored todo hangs off any section type — applying the '
+        reason:
+            'an anchored todo hangs off any section type — applying the '
             'body rule to it would hide every one on a non-todo section',
       );
       expect(
-        {
-          for (final card in open.cards) card.title: card.source,
-        },
+        {for (final card in open.cards) card.title: card.source},
         {
           'From the body': WebworkIndexSource.section,
           'Anchored on prose': WebworkIndexSource.collaboration,
@@ -180,8 +183,11 @@ void main() {
         BoardCardKind.record,
         BoardCardKind.placeholder,
       ]);
-      expect(focus.cards.every((c) => c.source == null), isTrue,
-          reason: 'neither stands for a todo, so neither has an origin');
+      expect(
+        focus.cards.every((c) => c.source == null),
+        isTrue,
+        reason: 'neither stands for a todo, so neither has an origin',
+      );
     });
   });
 
@@ -201,8 +207,10 @@ void main() {
 
       // Both resolve to real cards — an unresolved pin degrades to a
       // placeholder, which reads as "this card is gone".
-      expect(focus.cards.map((c) => c.title),
-          ['From the body', 'Anchored on prose']);
+      expect(focus.cards.map((c) => c.title), [
+        'From the body',
+        'Anchored on prose',
+      ]);
       expect(focus.cards.map((c) => c.source), [
         WebworkIndexSource.section,
         WebworkIndexSource.collaboration,
@@ -210,8 +218,10 @@ void main() {
 
       // And the anchor each card reports is the one that pinned it: the
       // grammar has no marker for the store, and needs none.
-      expect(focus.cards.map((c) => c.anchor.encode()),
-          ['#$_idTodos!body-1', '#$_idText!anch-1']);
+      expect(focus.cards.map((c) => c.anchor.encode()), [
+        '#$_idTodos!body-1',
+        '#$_idText!anch-1',
+      ]);
 
       // §6.4: a pinned card leaves the condition columns.
       expect(projection.columns.first.cards, isEmpty);
@@ -228,8 +238,7 @@ void main() {
         _idTodos: [_anchored('body-1', 'Impostor')],
       });
 
-      final focus =
-          _project(document, board, annotations: store).columns.last;
+      final focus = _project(document, board, annotations: store).columns.last;
       expect(focus.cards.single.title, 'From the body');
       expect(focus.cards.single.source, WebworkIndexSource.section);
     });
@@ -254,61 +263,86 @@ void main() {
       // Non-null by assertion, not by type: both of these are real changes, so
       // a null here would mean the write-through silently did nothing — which
       // is exactly what the nullable return exists to make visible.
-      final bodyEdit =
-          (await index.setStatus('body-1', TomTodoStatus.completed, on: _today))!;
-      final anchoredEdit =
-          (await index.setStatus('anch-1', TomTodoStatus.completed, on: _today))!;
+      final bodyEdit = (await index.setStatus(
+        'body-1',
+        TomTodoStatus.completed,
+        on: _today,
+      ))!;
+      final anchoredEdit = (await index.setStatus(
+        'anch-1',
+        TomTodoStatus.completed,
+        on: _today,
+      ))!;
 
       expect(bodyEdit.source, WebworkIndexSource.section);
-      expect(bodyEdit.contentEdit, isNotNull,
-          reason: 'a body write is a section write, so the document records it');
+      expect(
+        bodyEdit.contentEdit,
+        isNotNull,
+        reason: 'a body write is a section write, so the document records it',
+      );
       expect(anchoredEdit.source, WebworkIndexSource.collaboration);
-      expect(anchoredEdit.contentEdit, isNull,
-          reason: 'a store write touches no section body — which is why the '
-              "document's recorder never sees it (woneprpd21)");
+      expect(
+        anchoredEdit.contentEdit,
+        isNull,
+        reason:
+            'a store write touches no section body — which is why the '
+            "document's recorder never sees it (woneprpd21)",
+      );
 
       expect(
-        _todoCodec.listFromSection(document.sections[_idTodos]!).byId('body-1')!
+        _todoCodec
+            .listFromSection(document.sections[_idTodos]!)
+            .byId('body-1')!
             .status,
         TomTodoStatus.completed,
       );
-      expect(store.annotationsFor(_idText).todos.single.todo.status,
-          TomTodoStatus.completed);
+      expect(
+        store.annotationsFor(_idText).todos.single.item.status,
+        TomTodoStatus.completed,
+      );
 
       // "Undoes through its own store", both of them.
       await bodyEdit.undo();
       await anchoredEdit.undo();
 
       expect(
-        _todoCodec.listFromSection(document.sections[_idTodos]!).byId('body-1')!
+        _todoCodec
+            .listFromSection(document.sections[_idTodos]!)
+            .byId('body-1')!
             .status,
         TomTodoStatus.notStarted,
       );
       final restored = store.annotationsFor(_idText).todos.single;
-      expect(restored.todo.status, TomTodoStatus.notStarted);
-      // Envelope **and** payload: §7.2 merges on `editedAt`, so restoring the
+      expect(restored.item.status, TomTodoStatus.notStarted);
+      // Item **and** provenance: §7.2 merges on `editedAt`, so restoring the
       // payload under a newer stamp would let an undone edit win a later merge
       // against the value it was undone back to.
-      expect(restored.envelope.updated, isNull);
+      expect(restored.item.updated, isNull);
     });
 
-    test('WONEPRPC17-7: the projection is recomputed, never patched [0918]',
-        () async {
-      final board = _boardSection();
-      final document = _document([_todoSection(), board]);
-      final store = await _storeWith({
-        _idTodos: [_anchored('anch-1', 'Anchored')],
-      });
+    test(
+      'WONEPRPC17-7: the projection is recomputed, never patched [0918]',
+      () async {
+        final board = _boardSection();
+        final document = _document([_todoSection(), board]);
+        final store = await _storeWith({
+          _idTodos: [_anchored('anch-1', 'Anchored')],
+        });
 
-      expect(_project(document, board, annotations: store).columns.first.cards,
-          hasLength(2));
+        expect(
+          _project(document, board, annotations: store).columns.first.cards,
+          hasLength(2),
+        );
 
-      await store.removeTodo(_idTodos, 'anch-1');
+        await store.removeTodo(_idTodos, 'anch-1');
 
-      // No invalidation call anywhere: a fresh build over the same inputs is
-      // the only way a card appears or disappears.
-      expect(_project(document, board, annotations: store).columns.first.cards,
-          hasLength(1));
-    });
+        // No invalidation call anywhere: a fresh build over the same inputs is
+        // the only way a card appears or disappears.
+        expect(
+          _project(document, board, annotations: store).columns.first.cards,
+          hasLength(1),
+        );
+      },
+    );
   });
 }

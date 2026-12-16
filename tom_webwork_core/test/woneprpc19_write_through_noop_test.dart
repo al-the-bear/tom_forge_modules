@@ -14,7 +14,7 @@
 ///
 /// The **collaboration** side was worse than untidy. It had no no-op guard at
 /// all, so setting an anchored todo to the value it already had rewrote the
-/// envelope and moved `updated` — the stamp D11 §7.2 reconciles on. A device
+/// provenance and moved `updated` — the stamp D11 §7.2 reconciles on. A device
 /// could win a merge it should have lost by touching a todo and changing
 /// nothing, and the store's change event would then cost a sync cycle for a
 /// write with no content.
@@ -48,41 +48,43 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 }
 
 WebworkSection _todoSection() => WebworkSection(
-      id: _idSection,
-      headline: 'Sprint',
-      type: WebworkBodyKind.list,
-      children: webworkInlineItems([
-          {'id': 'body-1', 'title': 'In the body', 'status': 'not-started'},
-        ]),
-    );
+  id: _idSection,
+  headline: 'Sprint',
+  type: WebworkBodyKind.list,
+  children: webworkInlineItems([
+    {'id': 'body-1', 'title': 'In the body', 'status': 'not-started'},
+  ]),
+);
 
 /// A document owning [section], so writes route through the §2.3 API rather
 /// than the draft path.
 WebworkDocument _documentWith(WebworkSection section) {
   final d = WebworkDocument(rootId: _idRoot)
-    ..attachSection(WebworkSection(
-      id: _idRoot,
-      headline: 'Root',
-      type: WebworkBodyKind.container,
-    ))
+    ..attachSection(
+      WebworkSection(
+        id: _idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+    )
     ..attachSection(section);
   return d;
 }
 
 Future<_MemoryStore> _storeWithAnchored() async {
-  final store = _MemoryStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
+  final store = _MemoryStore(
+    const TomAnnotationScope(names: webworkCollaborationNames, '/docs'),
+  );
   await store.load();
   await store.addTodo(
     _idSection,
     TomAnnotatedTodo(
-      todo: TomItem(
+      item: TomItem(
         id: 'anch-1',
         headline: 'Anchored',
         status: TomTodoStatus.notStarted,
-      ),
-      envelope: TomAnnotationEnvelope(
-        author: 'alexis',
         created: DateTime.utc(2026, 9, 1),
+        author: 'alexis',
       ),
     ),
   );
@@ -103,8 +105,9 @@ void main() {
       final before = section.updated;
       await Future<void>.delayed(const Duration(milliseconds: 2));
 
-      final edit = await WebworkTodoIndex.build(sections: [section])
-          .setStatus('body-1', TomTodoStatus.completed, on: _today);
+      final edit = await WebworkTodoIndex.build(
+        sections: [section],
+      ).setStatus('body-1', TomTodoStatus.completed, on: _today);
 
       expect(edit, isNotNull);
       expect(edit!.contentEdit, isNotNull);
@@ -114,7 +117,10 @@ void main() {
       expect(document.dirty, isTrue);
       await Future<void>.delayed(Duration.zero);
       // A list's items are its inline children (format 2.0).
-      expect(events.map((e) => e.kind), contains(WebworkChangeKind.childrenChanged));
+      expect(
+        events.map((e) => e.kind),
+        contains(WebworkChangeKind.childrenChanged),
+      );
     });
 
     test('WONEPRPC19-2: a write that changed nothing returns null and touches '
@@ -127,13 +133,18 @@ void main() {
       final before = section.updated;
       await Future<void>.delayed(const Duration(milliseconds: 2));
 
-      final edit = await WebworkTodoIndex.build(sections: [section])
-          .setStatus('body-1', TomTodoStatus.notStarted, on: _today);
+      final edit = await WebworkTodoIndex.build(
+        sections: [section],
+      ).setStatus('body-1', TomTodoStatus.notStarted, on: _today);
 
-      expect(edit, isNull,
-          reason: 'the API answers "nothing changed" with null, and the '
-              'write-through passes that through rather than synthesising an '
-              'inverse for a write nobody made');
+      expect(
+        edit,
+        isNull,
+        reason:
+            'the API answers "nothing changed" with null, and the '
+            'write-through passes that through rather than synthesising an '
+            'inverse for a write nobody made',
+      );
       expect(section.updated, before);
       expect(document.dirty, isFalse);
       await Future<void>.delayed(Duration.zero);
@@ -158,8 +169,12 @@ void main() {
       // inverse the index hands back and the one the stack holds are the
       // *same* object, which is the property that stops them drifting.
       await stack.undo();
-      expect(WebworkTodoIndex.build(sections: [section]).byId('body-1')!.payload
-          .status, TomTodoStatus.notStarted);
+      expect(
+        WebworkTodoIndex.build(
+          sections: [section],
+        ).byId('body-1')!.payload.status,
+        TomTodoStatus.notStarted,
+      );
     });
   });
 
@@ -173,11 +188,17 @@ void main() {
         clock: () => DateTime.utc(2026, 9, 18, 12),
       );
 
-      final edit = await index.setStatus('anch-1', TomTodoStatus.completed, on: _today);
+      final edit = await index.setStatus(
+        'anch-1',
+        TomTodoStatus.completed,
+        on: _today,
+      );
 
       expect(edit, isNotNull);
-      expect(store.annotationsFor(_idSection).todos.single.envelope.updated,
-          DateTime.utc(2026, 9, 18, 12));
+      expect(
+        store.annotationsFor(_idSection).todos.single.item.updated,
+        DateTime.utc(2026, 9, 18, 12),
+      );
     });
 
     test('WONEPRPC19-5: a write that changed nothing leaves the stamp alone '
@@ -190,15 +211,20 @@ void main() {
         clock: () => DateTime.utc(2026, 9, 18, 12),
       );
 
-      final edit =
-          await index.setStatus('anch-1', TomTodoStatus.notStarted, on: _today);
+      final edit = await index.setStatus(
+        'anch-1',
+        TomTodoStatus.notStarted,
+        on: _today,
+      );
 
       expect(edit, isNull);
       // The one that matters. §7.2 reconciles on `updated`, so bumping it for a
       // write with no content would move this device ahead of a remote edit it
       // never saw — a merge won by touching something and changing nothing.
-      expect(store.annotationsFor(_idSection).todos.single.envelope.updated,
-          isNull);
+      expect(
+        store.annotationsFor(_idSection).todos.single.item.updated,
+        isNull,
+      );
     });
 
     test('WONEPRPC19-6: and does not dirty the store, so it costs no sync '
@@ -217,10 +243,16 @@ void main() {
 
       await store.flush();
       await Future<void>.delayed(Duration.zero);
-      expect(store.persists, persistsBefore,
-          reason: 'nothing was dirtied, so there was nothing to persist');
-      expect(changes, isEmpty,
-          reason: 'the change event is what wakes the D28 §9 sync unit');
+      expect(
+        store.persists,
+        persistsBefore,
+        reason: 'nothing was dirtied, so there was nothing to persist',
+      );
+      expect(
+        changes,
+        isEmpty,
+        reason: 'the change event is what wakes the D28 §9 sync unit',
+      );
     });
   });
 }

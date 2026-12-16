@@ -20,7 +20,8 @@ const _idCalendar = '00000000-0000-4000-8000-000000000002';
 const _idText = '00000000-0000-4000-8000-000000000003';
 const _locator = 'a.webwork';
 
-const _ics = 'BEGIN:VCALENDAR\r\n'
+const _ics =
+    'BEGIN:VCALENDAR\r\n'
     'VERSION:2.0\r\n'
     'BEGIN:VEVENT\r\n'
     'UID:standup@example.com\r\n'
@@ -111,36 +112,42 @@ Future<WebworkAppState> openCalendar(
           ),
   );
   addTearDown(state.dispose);
-  await tester.pumpWidget(MaterialApp(
-    home: WebworkAppScope(
-      state: state,
-      child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: state,
+        child: const Scaffold(body: SafeArea(child: WebworkShell())),
+      ),
     ),
-  ));
+  );
 
-  final d = WebworkDocument.of(rootId: _idRoot, sections: [
-    WebworkSection(
-      id: _idRoot,
-      headline: 'Root',
-      type: WebworkBodyKind.container,
-      children: const [
-        WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
-        WebworkChild(ref: WebworkRef(sectionId: _idText)),
-      ],
-    ),
-    WebworkSection(
-      id: _idCalendar,
-      headline: 'Team calendar',
-      type: WebworkBodyKind.calendar,
-    ),
-    WebworkSection(
-      id: _idText,
-      headline: 'Notes',
-      type: WebworkBodyKind.richtext,
-    ),
-  ]);
-  state.workspace
-      .openDocument(WebworkOpenDocument(locator: _locator, document: d));
+  final d = WebworkDocument.of(
+    rootId: _idRoot,
+    sections: [
+      WebworkSection(
+        id: _idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+        children: const [
+          WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
+          WebworkChild(ref: WebworkRef(sectionId: _idText)),
+        ],
+      ),
+      WebworkSection(
+        id: _idCalendar,
+        headline: 'Team calendar',
+        type: WebworkBodyKind.calendar,
+      ),
+      WebworkSection(
+        id: _idText,
+        headline: 'Notes',
+        type: WebworkBodyKind.richtext,
+      ),
+    ],
+  );
+  state.workspace.openDocument(
+    WebworkOpenDocument(locator: _locator, document: d),
+  );
   state.workspace.openSection(locator: _locator, sectionId: _idCalendar);
   await tester.pumpAndSettle();
   return state;
@@ -148,7 +155,9 @@ Future<WebworkAppState> openCalendar(
 
 Future<void> reachReview(WidgetTester tester) async {
   // The bar scrolls, and this button sits after the formatting group.
-  await tester.ensureVisible(find.byKey(const Key('webwork-action-import-ical')));
+  await tester.ensureVisible(
+    find.byKey(const Key('webwork-action-import-ical')),
+  );
   await tester.pump();
   await tester.tap(find.byKey(const Key('webwork-action-import-ical')));
   await tester.pumpAndSettle();
@@ -157,10 +166,11 @@ Future<void> reachReview(WidgetTester tester) async {
 }
 
 List<String> appointmentsIn(WebworkAppState state) => [
-      for (final a in const WebworkCalendarCodec().appointmentsFromSection(
-          state.workspace.documents[_locator]!.sections[_idCalendar]!))
-        a.id,
-    ];
+  for (final a in const WebworkCalendarCodec().appointmentsFromSection(
+    state.workspace.documents[_locator]!.sections[_idCalendar]!,
+  ))
+    a.id,
+];
 
 void main() {
   testWidgets('anchored components return to the section they name, as one '
@@ -169,8 +179,11 @@ void main() {
     await reachReview(t);
 
     expect(find.textContaining('Returning 2 anchored items'), findsOneWidget);
-    expect(find.textContaining('X-WEBWORK-SECTION'), findsNothing,
-        reason: 'both anchors can be honoured, so nothing is reported lost');
+    expect(
+      find.textContaining('X-WEBWORK-SECTION'),
+      findsNothing,
+      reason: 'both anchors can be honoured, so nothing is reported lost',
+    );
 
     await t.tap(find.byKey(const Key('webwork-ical-review-apply')));
     await t.pumpAndSettle();
@@ -178,7 +191,7 @@ void main() {
     final bucket = state.annotationsFor(_locator)!.annotationsFor(_idText);
     expect(appointmentsIn(state), ['standup@example.com']);
     expect(bucket.appointments.single.id, 'review@example.com');
-    expect(bucket.todos.single.todo.headline, 'Fix the wording');
+    expect(bucket.todos.single.item.headline, 'Fix the wording');
     expect(state.undoFor(_locator)!.undoCount, 1);
 
     // The import scrolled the bar to its own button; bring this one back.
@@ -205,8 +218,9 @@ void main() {
     await t.tap(find.byKey(const Key('webwork-ical-review-apply')));
     await t.pumpAndSettle();
 
-    expect(appointmentsIn(state),
-        ['standup@example.com', 'review@example.com'],
-        reason: 're-homed into the calendar it was imported into');
+    expect(appointmentsIn(state), [
+      'standup@example.com',
+      'review@example.com',
+    ], reason: 're-homed into the calendar it was imported into');
   });
 }

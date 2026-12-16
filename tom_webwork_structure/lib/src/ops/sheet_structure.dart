@@ -97,8 +97,7 @@ void _rewriteReaders(
 ) {
   const codec = WebworkSheetCodec();
   for (final section in sections.toList()) {
-    if (section.id == hostId ||
-        section.type != WebworkBodyKind.spreadsheet) {
+    if (section.id == hostId || section.type != WebworkBodyKind.spreadsheet) {
       continue;
     }
     final sheet = codec.sheetFromSection(section);
@@ -165,14 +164,14 @@ Future<List<TomAnnotationEdit>> webworkReanchorSheetAnnotations(
     if (edit != null) edits.add(edit);
   }
   for (final todo in [...annotations.todos]) {
-    final anchor = todo.envelope.blockId;
+    final anchor = todo.blockId;
     if (anchor == null) continue;
     final moved = shift.moveAnchor(anchor);
     if (moved == anchor) continue;
     final edit = await TomTodoAnnotationEdit.update(
       store,
       sectionId,
-      todo.withEnvelope(todo.envelope.anchoredAt(moved)),
+      todo.anchoredAt(moved),
       label: label ?? shift.label,
       editedAt: now,
       editor: author,

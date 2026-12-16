@@ -67,8 +67,9 @@ TomComment _comment(String id, String body) => TomComment(
 );
 
 TomAnnotatedTodo _todo(String id) => TomAnnotatedTodo(
-  todo: TomItem(id: id, headline: 'ship it'),
-  envelope: TomAnnotationEnvelope(
+  item: TomItem(
+    id: id,
+    headline: 'ship it',
     created: DateTime.utc(2026),
     author: 'alexis',
   ),

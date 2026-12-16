@@ -1,6 +1,6 @@
 /// woneprpc18 — who a D11 annotation says wrote it.
 ///
-/// `author` is REQUIRED in every annotation envelope (D11 §1.2, §1.3) and it is
+/// `author` is REQUIRED on every annotation (D11 §1.2, §1.3) and it is
 /// what §7.2's merge shows a human when two devices disagree. The hole this
 /// closes is that `WebworkTodoIndex` took the identity as an **optional**
 /// parameter and nothing filled it, so a write-through to an anchored todo went
@@ -37,34 +37,34 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 }
 
 WebworkSection _todoSection() => WebworkSection(
-      id: _idSection,
-      headline: 'Sprint',
-      type: WebworkBodyKind.list,
-      children: webworkInlineItems([
-          {'id': 'body-1', 'title': 'In the body', 'status': 'not-started'},
-        ]),
-    );
+  id: _idSection,
+  headline: 'Sprint',
+  type: WebworkBodyKind.list,
+  children: webworkInlineItems([
+    {'id': 'body-1', 'title': 'In the body', 'status': 'not-started'},
+  ]),
+);
 
 Future<_MemoryStore> _storeWith(String author) async {
-  final store = _MemoryStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
+  final store = _MemoryStore(
+    const TomAnnotationScope(names: webworkCollaborationNames, '/docs'),
+  );
   await store.load();
   await store.addTodo(
     _idSection,
     TomAnnotatedTodo(
-      todo: TomItem(id: 'anch-1', headline: 'Anchored'),
-      envelope: TomAnnotationEnvelope(
-        author: author,
+      item: TomItem(
+        id: 'anch-1',
+        headline: 'Anchored',
         created: DateTime.utc(2026, 9, 1),
+        author: author,
       ),
     ),
   );
   return store;
 }
 
-WebworkTodoIndex _index(
-  _MemoryStore store, {
-  String? author,
-}) =>
+WebworkTodoIndex _index(_MemoryStore store, {String? author}) =>
     WebworkTodoIndex.build(
       sections: [_todoSection()],
       annotations: store,
@@ -72,8 +72,8 @@ WebworkTodoIndex _index(
       clock: () => DateTime.utc(2026, 9, 18, 12),
     );
 
-TomAnnotationEnvelope _envelopeOf(_MemoryStore store) =>
-    store.annotationsFor(_idSection).todos.single.envelope;
+TomAnnotatedTodo _storedOf(_MemoryStore store) =>
+    store.annotationsFor(_idSection).todos.single;
 
 final DateTime _today = DateTime.utc(2026, 10, 13);
 
@@ -82,68 +82,92 @@ void main() {
     test('WONEPRPC18-1: an edit carries the index\'s author as its editor, '
         'and the annotation keeps its own author [0918]', () async {
       final store = await _storeWith('someone-else');
-      await _index(store, author: 'alexis')
-          .setStatus('anch-1', TomTodoStatus.completed, on: _today);
+      await _index(
+        store,
+        author: 'alexis',
+      ).setStatus('anch-1', TomTodoStatus.completed, on: _today);
 
-      final envelope = _envelopeOf(store);
-      expect(envelope.editedBy, 'alexis');
-      expect(envelope.author, 'someone-else',
-          reason: 'D11 §8.1 rule 7: the person who wrote it stays its author');
-      expect(envelope.updated, DateTime.utc(2026, 9, 18, 12),
-          reason: '§7.2 merges on this stamp, so it moves with the author');
-      expect(envelope.created, DateTime.utc(2026, 9, 1),
-          reason: 'an edit is not a creation');
+      final stored = _storedOf(store);
+      expect(stored.item.editedBy, 'alexis');
+      expect(
+        stored.item.author,
+        'someone-else',
+        reason: 'D11 §8.1 rule 7: the person who wrote it stays its author',
+      );
+      expect(
+        stored.item.updated,
+        DateTime.utc(2026, 9, 18, 12),
+        reason: '§7.2 merges on this stamp, so it moves with the author',
+      );
+      expect(
+        stored.item.created,
+        DateTime.utc(2026, 9, 1),
+        reason: 'an edit is not a creation',
+      );
     });
 
     test('WONEPRPC18-2: with no author the edit is unattributed, never '
         'credited to somebody else [0918]', () async {
       final store = await _storeWith('someone-else');
-      await _index(store).setStatus('anch-1', TomTodoStatus.completed, on: _today);
+      await _index(
+        store,
+      ).setStatus('anch-1', TomTodoStatus.completed, on: _today);
 
       // An unattributed index clears `editedBy` rather than leaving a previous
       // editor's name on an edit they did not make. The shell still supplies
       // an identity, so "unknown" is the spelling it writes (WONEPRPC18-4).
-      expect(_envelopeOf(store).author, 'someone-else');
-      expect(_envelopeOf(store).editedBy, isNull);
-      expect(_envelopeOf(store).updated, isNotNull,
-          reason: 'the edit happened; only the attribution was wrong');
+      expect(_storedOf(store).item.author, 'someone-else');
+      expect(_storedOf(store).item.editedBy, isNull);
+      expect(
+        _storedOf(store).item.updated,
+        isNotNull,
+        reason: 'the edit happened; only the attribution was wrong',
+      );
     });
 
-    test('WONEPRPC18-3: a body item is untouched by the identity [0918]',
-        () async {
-      // A C3 item carries no envelope, so there is nothing to stamp. The index
-      // must not invent one, and the two origins must not diverge in what a
-      // caller has to pass.
-      final store = await _storeWith('someone-else');
-      final edit = (await _index(store, author: 'alexis')
-          .setStatus('body-1', TomTodoStatus.completed, on: _today))!;
+    test(
+      'WONEPRPC18-3: a body item is untouched by the identity [0918]',
+      () async {
+        // A C3 item is a body item, so there is nothing to stamp. The index
+        // must not invent one, and the two origins must not diverge in what a
+        // caller has to pass.
+        final store = await _storeWith('someone-else');
+        final edit = (await _index(
+          store,
+          author: 'alexis',
+        ).setStatus('body-1', TomTodoStatus.completed, on: _today))!;
 
-      expect(edit.source, WebworkIndexSource.section);
-      expect(edit.contentEdit, isNotNull);
-      expect(_envelopeOf(store).author, 'someone-else',
-          reason: 'the anchored todo was not the one edited');
-    });
+        expect(edit.source, WebworkIndexSource.section);
+        expect(edit.contentEdit, isNotNull);
+        expect(
+          _storedOf(store).item.author,
+          'someone-else',
+          reason: 'the anchored todo was not the one edited',
+        );
+      },
+    );
   });
 
   group('woneprpc18 the sentinel is a value, not an absence', () {
     test('WONEPRPC18-4: an unconfigured identity stamps `unknown` rather than '
         'an empty string [0918]', () async {
       final store = await _storeWith('someone-else');
-      await _index(store, author: TomIdentity.unknownAuthorId)
-          .setStatus('anch-1', TomTodoStatus.completed, on: _today);
+      await _index(
+        store,
+        author: TomIdentity.unknownAuthorId,
+      ).setStatus('anch-1', TomTodoStatus.completed, on: _today);
 
       // D11 §1.2 makes `author` REQUIRED, so "nobody said" needs a spelling.
       // One spelling: an empty string beside a sentinel would give a §7.2
       // merge two ways to say the same thing.
-      expect(_envelopeOf(store).editedBy, 'unknown');
+      expect(_storedOf(store).item.editedBy, 'unknown');
       expect(TomIdentity.unknown.authorId, 'unknown');
       expect(TomIdentity.unknown.isUnknown, isTrue);
     });
 
     test('WONEPRPC18-5: the id and the display name are separate, and only the '
         'id travels [0918]', () {
-      const before =
-          TomIdentity(displayName: 'Alexis K', authorId: 'alexis');
+      const before = TomIdentity(displayName: 'Alexis K', authorId: 'alexis');
       final renamed = before.copyWith(displayName: 'A. Kyaw');
 
       // The whole reason the group has two fields: a rename must not orphan

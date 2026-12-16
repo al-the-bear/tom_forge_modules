@@ -60,16 +60,20 @@ Future<bool> journalSaysPresent(
 
 TomAnnotatedTodo anchoredTodo({String title = 'Review the draft'}) =>
     TomAnnotatedTodo(
-      todo: TomItem(
+      item: TomItem(
         id: 'c6800000-0000-4000-8000-0000000000aa',
         headline: title,
+        created: t0,
+        author: 'alexis',
       ),
-      envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
     );
 
 final class _Store extends TomAnnotationStoreBase {
   @override
-  final TomAnnotationScope scope = const TomAnnotationScope(names: webworkCollaborationNames, '/docs');
+  final TomAnnotationScope scope = const TomAnnotationScope(
+    names: webworkCollaborationNames,
+    '/docs',
+  );
 
   @override
   Future<void> loadAll() async {}
@@ -213,73 +217,70 @@ void main() {
       },
     );
 
-    test(
-      'C68-13: another writer\'s entry, queued after our drain, is still '
-      'applied [0921]',
-      () async {
-        // The other half of scoping the skip. Until woneprpd85 the journal
-        // numbered an entry `max(existing) + 1`, so a drained queue started
-        // again at 1 and a store that remembered every number it had ever
-        // queued would skip *someone else's* entry 1. Keys are minted now and
-        // never come round again, so the collision cannot happen — what this
-        // case still holds is the property the collision would have broken: a
-        // store must apply an entry it did not queue itself, because the
-        // replay is the only thing that can.
-        final server = gh.serverWithRepos();
-        final medium = TomMemoryBundleMedium();
-        final journal = TomMediumAnnotationJournal(
-          medium: medium,
-          path: '.webwork/annotation-journal',
-        );
+    test('C68-13: another writer\'s entry, queued after our drain, is still '
+        'applied [0921]', () async {
+      // The other half of scoping the skip. Until woneprpd85 the journal
+      // numbered an entry `max(existing) + 1`, so a drained queue started
+      // again at 1 and a store that remembered every number it had ever
+      // queued would skip *someone else's* entry 1. Keys are minted now and
+      // never come round again, so the collision cannot happen — what this
+      // case still holds is the property the collision would have broken: a
+      // store must apply an entry it did not queue itself, because the
+      // replay is the only thing that can.
+      final server = gh.serverWithRepos();
+      final medium = TomMemoryBundleMedium();
+      final journal = TomMediumAnnotationJournal(
+        medium: medium,
+        path: '.webwork/annotation-journal',
+      );
 
-        final mineHttp = gh.SwitchableClient(server.client);
-        final mine = gh.storeOn(server, httpClient: mineHttp, journal: journal);
-        addTearDown(mine.dispose);
-        await mine.load();
+      final mineHttp = gh.SwitchableClient(server.client);
+      final mine = gh.storeOn(server, httpClient: mineHttp, journal: journal);
+      addTearDown(mine.dispose);
+      await mine.load();
 
-        mineHttp.offline = true;
-        await mine.addComment(gh.idTasks, gh.comment());
-        await mine.flush();
-        final ours = ((await journal.pending())).single.key;
+      mineHttp.offline = true;
+      await mine.addComment(gh.idTasks, gh.comment());
+      await mine.flush();
+      final ours = ((await journal.pending())).single.key;
 
-        mineHttp.offline = false;
-        await mine.retryUndelivered();
-        expect(await journal.pending(), isEmpty, reason: 'the queue drained');
+      mineHttp.offline = false;
+      await mine.retryUndelivered();
+      expect(await journal.pending(), isEmpty, reason: 'the queue drained');
 
-        // Another writer over the same folder queues while we are idle, and the
-        // empty file hands it the number we have just finished with.
-        final theirsHttp = gh.SwitchableClient(server.client);
-        final theirs = gh.storeOn(
-          server,
-          httpClient: theirsHttp,
-          journal: journal,
-        );
-        await theirs.load();
-        theirsHttp.offline = true;
-        await theirs.addComment(gh.idTasks, gh.comment(id: idTheirComment));
-        await theirs.flush();
-        expect(
-          ((await journal.pending())).single.key,
-          isNot(ours),
-          reason: 'a key is never reused, even after a drain',
-        );
-        await theirs.dispose();
+      // Another writer over the same folder queues while we are idle, and the
+      // empty file hands it the number we have just finished with.
+      final theirsHttp = gh.SwitchableClient(server.client);
+      final theirs = gh.storeOn(
+        server,
+        httpClient: theirsHttp,
+        journal: journal,
+      );
+      await theirs.load();
+      theirsHttp.offline = true;
+      await theirs.addComment(gh.idTasks, gh.comment(id: idTheirComment));
+      await theirs.flush();
+      expect(
+        ((await journal.pending())).single.key,
+        isNot(ours),
+        reason: 'a key is never reused, even after a drain',
+      );
+      await theirs.dispose();
 
-        await mine.replayJournal();
+      await mine.replayJournal();
 
-        expect(
-          mine
-              .annotationsFor(gh.idTasks)
-              .comments
-              .map((c) => c.id)
-              .contains(idTheirComment),
-          isTrue,
-          reason:
-              'this store never applied that entry itself, so the replay '
-              'is the only thing that can — a stale sequence must not veto it',
-        );
-      },
-    );
+      expect(
+        mine
+            .annotationsFor(gh.idTasks)
+            .comments
+            .map((c) => c.id)
+            .contains(idTheirComment),
+        isTrue,
+        reason:
+            'this store never applied that entry itself, so the replay '
+            'is the only thing that can — a stale sequence must not veto it',
+      );
+    });
   });
 
   group('woneprpc68 the write-through produces a real reversal', () {
@@ -333,20 +334,20 @@ void main() {
         on: _today,
       );
       expect(
-        store.annotationsFor(idSection).todos.single.todo.status,
+        store.annotationsFor(idSection).todos.single.item.status,
         TomTodoStatus.completed,
       );
 
       await edit!.undo();
       expect(
-        store.annotationsFor(idSection).todos.single.todo.status,
+        store.annotationsFor(idSection).todos.single.item.status,
         TomTodoStatus.notStarted,
         reason: 'undo restores the previous status',
       );
 
       await edit.undo();
       expect(
-        store.annotationsFor(idSection).todos.single.todo.status,
+        store.annotationsFor(idSection).todos.single.item.status,
         TomTodoStatus.completed,
         reason:
             'and the same call again is the redo — the reversal it '
@@ -354,34 +355,31 @@ void main() {
       );
     });
 
-    test(
-      'C68-06: undo restores payload and envelope together [0921]',
-      () async {
-        final before = store.annotationsFor(idSection).todos.single;
-        final edit = await index.setStatus(
-          anchoredTodo().id,
-          TomTodoStatus.completed,
+    test('C68-06: undo restores item and provenance together [0921]', () async {
+      final before = store.annotationsFor(idSection).todos.single;
+      final edit = await index.setStatus(
+        anchoredTodo().id,
+        TomTodoStatus.completed,
         on: _today,
-        );
-        expect(
-          store.annotationsFor(idSection).todos.single.envelope.editedAt,
-          isNot(before.envelope.editedAt),
-          reason: 'the premise: a write moves the stamp §7.2 merges on',
-        );
+      );
+      expect(
+        store.annotationsFor(idSection).todos.single.item.updated,
+        isNot(before.item.updated),
+        reason: 'the premise: a write moves the stamp §7.2 merges on',
+      );
 
-        await edit!.undo();
-        final after = store.annotationsFor(idSection).todos.single;
-        expect(after.todo, before.todo);
-        expect(
-          after.envelope.editedAt,
-          before.envelope.editedAt,
-          reason:
-              'restoring the payload while leaving a newer stamp behind '
-              'would let the undone edit win a later merge against the value '
-              'it was undone back to',
-        );
-      },
-    );
+      await edit!.undo();
+      final after = store.annotationsFor(idSection).todos.single;
+      expect(after.item, before.item);
+      expect(
+        after.item.updated,
+        before.item.updated,
+        reason:
+            'restoring the payload while leaving a newer stamp behind '
+            'would let the undone edit win a later merge against the value '
+            'it was undone back to',
+      );
+    });
 
     test(
       'C68-07: a write that changes nothing is still not a write [0921]',
@@ -390,12 +388,12 @@ void main() {
         final edit = await index.setStatus(
           anchoredTodo().id,
           TomTodoStatus.notStarted,
-        on: _today,
+          on: _today,
         );
         expect(edit, isNull);
         expect(
-          store.annotationsFor(idSection).todos.single.envelope.editedAt,
-          before.envelope.editedAt,
+          store.annotationsFor(idSection).todos.single.item.updated,
+          before.item.updated,
           reason:
               'the guard has to survive the move onto the shared path: '
               'stamping here would move this device ahead of a remote edit it '

@@ -76,19 +76,22 @@ class _Actions implements WebworkShellActions {
 }
 
 WebworkDocument _doc() {
-  final d = WebworkDocument.of(rootId: _idRoot, sections: [
-    WebworkSection(
-      id: _idRoot,
-      headline: 'Handbook',
-      type: WebworkBodyKind.container,
-      children: const [
-        WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
-        WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
-        WebworkChild(ref: WebworkRef(sectionId: _idOtherTodos)),
-        WebworkChild(ref: WebworkRef(sectionId: _idText)),
-      ],
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: _idRoot,
+    sections: [
+      WebworkSection(
+        id: _idRoot,
+        headline: 'Handbook',
+        type: WebworkBodyKind.container,
+        children: const [
+          WebworkChild(ref: WebworkRef(sectionId: _idCalendar)),
+          WebworkChild(ref: WebworkRef(sectionId: _idTodos)),
+          WebworkChild(ref: WebworkRef(sectionId: _idOtherTodos)),
+          WebworkChild(ref: WebworkRef(sectionId: _idText)),
+        ],
+      ),
+    ],
+  );
   for (final (id, headline, type) in [
     (_idCalendar, 'Team calendar', WebworkBodyKind.calendar),
     (_idTodos, 'Team tasks', WebworkBodyKind.list),
@@ -97,27 +100,29 @@ WebworkDocument _doc() {
   ]) {
     d.attachSection(WebworkSection(id: id, headline: headline, type: type));
   }
-  const WebworkCalendarCodec().storeAppointmentsInSection(
-    d.sections[_idCalendar]!,
-    [
-      CalendarAppointment(
-        id: 'standup',
-        title: 'Standup',
-        start: DateTime.utc(2026, 6, 10, 9),
-        end: DateTime.utc(2026, 6, 10, 10),
-      ),
-    ],
-  );
+  const WebworkCalendarCodec()
+      .storeAppointmentsInSection(d.sections[_idCalendar]!, [
+        CalendarAppointment(
+          id: 'standup',
+          title: 'Standup',
+          start: DateTime.utc(2026, 6, 10, 9),
+          end: DateTime.utc(2026, 6, 10, 10),
+        ),
+      ]);
   const WebworkTodoCodec().storeListInSection(
     d.sections[_idTodos]!,
-    WebworkTodoList(items: [
-      TomItem(id: 'one', headline: 'Write the report'),
-      TomItem(id: 'two', headline: 'Book the room'),
-    ]),
+    WebworkTodoList(
+      items: [
+        TomItem(id: 'one', headline: 'Write the report'),
+        TomItem(id: 'two', headline: 'Book the room'),
+      ],
+    ),
   );
   const WebworkTodoCodec().storeListInSection(
     d.sections[_idOtherTodos]!,
-    WebworkTodoList(items: [TomItem(id: 'three', headline: 'Tag the build')]),
+    WebworkTodoList(
+      items: [TomItem(id: 'three', headline: 'Tag the build')],
+    ),
   );
   return d;
 }
@@ -147,23 +152,32 @@ Future<({WebworkAppState app, _Actions actions})> open(
     ),
   );
   addTearDown(app.dispose);
-  await tester.pumpWidget(MaterialApp(
-    home: WebworkAppScope(
-      state: app,
-      child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: app,
+        child: const Scaffold(body: SafeArea(child: WebworkShell())),
+      ),
     ),
-  ));
-  app.workspace
-      .openDocument(WebworkOpenDocument(locator: _locator, document: _doc()));
+  );
+  app.workspace.openDocument(
+    WebworkOpenDocument(locator: _locator, document: _doc()),
+  );
   app.workspace.openSection(locator: _locator, sectionId: sectionId);
   await tester.pumpAndSettle();
-  await app.annotationsFor(_locator)!.addTodo(
-      _idText,
-      TomAnnotatedTodo(
-        todo: TomItem(id: 'note', headline: 'Fix the wording'),
-        envelope: TomAnnotationEnvelope(
-            created: DateTime.utc(2026, 9, 29), author: 'ada'),
-      ));
+  await app
+      .annotationsFor(_locator)!
+      .addTodo(
+        _idText,
+        TomAnnotatedTodo(
+          item: TomItem(
+            id: 'note',
+            headline: 'Fix the wording',
+            created: DateTime.utc(2026, 9, 29),
+            author: 'ada',
+          ),
+        ),
+      );
   await tester.pumpAndSettle();
   return (app: app, actions: actions);
 }
@@ -187,13 +201,17 @@ WebworkICalImport decoded(String ics) =>
     const WebworkICalendarCodec().decode(ics);
 
 void main() {
-  testWidgets('the export appears with a task list, and the import does not',
-      (t) async {
+  testWidgets('the export appears with a task list, and the import does not', (
+    t,
+  ) async {
     await open(t, _idTodos);
 
     expect(find.byKey(const Key('webwork-action-export-ical')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-action-import-ical')), findsNothing,
-        reason: 'a task list has no calendar to import into');
+    expect(
+      find.byKey(const Key('webwork-action-import-ical')),
+      findsNothing,
+      reason: 'a task list has no calendar to import into',
+    );
   });
 
   testWidgets('a task list is offered its own scope and the document, and '
@@ -226,8 +244,9 @@ void main() {
     expect(scopeTile(WebworkICalExportScope.tasks), findsNothing);
   });
 
-  testWidgets('the task scope writes that list\'s items and nothing else',
-      (t) async {
+  testWidgets('the task scope writes that list\'s items and nothing else', (
+    t,
+  ) async {
     final built = await open(t, _idTodos);
 
     await exportWith(t, WebworkICalExportScope.tasks);
@@ -238,9 +257,13 @@ void main() {
     expect(file.events, isEmpty);
     expect(built.actions.fileName, 'Team-tasks.ics');
     expect(find.textContaining('2 tasks exported'), findsOneWidget);
-    expect(find.textContaining('appointment'), findsNothing,
-        reason: 'a task-list export does not report appointments it could '
-            'not have held');
+    expect(
+      find.textContaining('appointment'),
+      findsNothing,
+      reason:
+          'a task-list export does not report appointments it could '
+          'not have held',
+    );
   });
 
   testWidgets('the document scope writes every appointment and every task, '
@@ -251,17 +274,29 @@ void main() {
       await exportWith(t, WebworkICalExportScope.document);
 
       final file = decoded(built.actions.ics!);
-      expect(file.events.map((e) => e.appointment.id), ['standup'],
-          reason: 'started on $start');
-      expect(file.todos.map((e) => e.todo.id).toSet(),
-          {'one', 'two', 'three', 'note'});
+      expect(file.events.map((e) => e.appointment.id), [
+        'standup',
+      ], reason: 'started on $start');
+      expect(file.todos.map((e) => e.todo.id).toSet(), {
+        'one',
+        'two',
+        'three',
+        'note',
+      });
       expect(
-          file.todos.singleWhere((e) => e.todo.id == 'note').sectionId, _idText,
-          reason: 'an annotation leaves with the section it is anchored on');
-      expect(built.actions.fileName, 'Handbook-document.ics',
-          reason: 'the same file whichever section it was started on');
-      expect(find.textContaining('1 appointment and 4 tasks exported'),
-          findsOneWidget);
+        file.todos.singleWhere((e) => e.todo.id == 'note').sectionId,
+        _idText,
+        reason: 'an annotation leaves with the section it is anchored on',
+      );
+      expect(
+        built.actions.fileName,
+        'Handbook-document.ics',
+        reason: 'the same file whichever section it was started on',
+      );
+      expect(
+        find.textContaining('1 appointment and 4 tasks exported'),
+        findsOneWidget,
+      );
     }
   });
 

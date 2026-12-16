@@ -381,7 +381,7 @@ API already gives and synthesising an edit to avoid it would hand a caller an
 undo entry for a write nobody made.
 
 The collaboration route carries the same guard, and there it is not tidiness. A
-D11 envelope's `updated` stamp is what §7.2 reconciles on, so rewriting an
+collaboration todo's `updated` stamp is what §7.2 reconciles on, so rewriting an
 unchanged todo would move the device ahead of a remote edit it never saw — a
 merge won by touching something and changing nothing — and the store's change
 event would cost a D28 sync cycle for a write with no content.
@@ -458,9 +458,9 @@ A comment's `id` is a UUID, checked on read: `TomComment.fromMap` refuses
 any other shape (and lower-cases the id), so a sidecar or KDBX bucket holding
 one is refused whole; on the Issues backend a marker naming a non-UUID id is
 refused as a marker and the comment is read as an unmarked one. An edit keeps
-`author` and records the editor in `editedBy`, on a comment and on a todo
-envelope alike (`TomComment.editedAt`,
-`TomAnnotationEnvelope.editedAt`); the Issues backend carries it in the
+`author` and records the editor, on a comment in `editedBy` and on a todo
+in the item's `edited_by` (`TomComment.editedAt`,
+`TomAnnotatedTodo.editedAt`); the Issues backend carries it in the
 comment marker, percent-encoded (D11 §1.2, §8.1 rule 7).
 The Issues store also **reports** the one fact it holds that nothing else can
 see: a marker enumeration (D11 §6.1.1) that could not complete logs one

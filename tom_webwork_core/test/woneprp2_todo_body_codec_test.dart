@@ -46,30 +46,32 @@ const bundleStore = WebworkBundleStore();
 /// An item carrying **every** shared field (§2.2) — the round-trip is only
 /// meaningful if nothing is left unexercised.
 TomItem fullItem() => TomItem(
-      id: idItemA,
-      headline: 'Ship the C3 body codec',
-      description: 'Wire the real codec over the real serialization.',
-      status: TomTodoStatus.inProgress,
-      priority: TomTodoPriority.high,
-      due: DateTime.utc(2026, 8, 1),
-      // Deliberately the form a Duration round-trip would destroy.
-      estimate: 'P1D',
-      tags: ['milestone-alpha', 'codec'],
-      dependencies: [idItemB, idItemC],
-    );
+  id: idItemA,
+  headline: 'Ship the C3 body codec',
+  description: 'Wire the real codec over the real serialization.',
+  status: TomTodoStatus.inProgress,
+  priority: TomTodoPriority.high,
+  due: DateTime.utc(2026, 8, 1),
+  // Deliberately the form a Duration round-trip would destroy.
+  estimate: 'P1D',
+  tags: ['milestone-alpha', 'codec'],
+  dependencies: [idItemB, idItemC],
+);
 
 /// A list mixing the full item with two sparse ones, so "absent optionals are
 /// omitted" is exercised alongside "every field survives".
-WebworkTodoList sampleList() => WebworkTodoList(items: [
-      fullItem(),
-      TomItem(id: idItemB, headline: 'Second', status: TomTodoStatus.blocked),
-      TomItem(
-        id: idItemC,
-        headline: 'Third',
-        status: TomTodoStatus.completed,
-        estimate: 'PT2H30M',
-      ),
-    ]);
+WebworkTodoList sampleList() => WebworkTodoList(
+  items: [
+    fullItem(),
+    TomItem(id: idItemB, headline: 'Second', status: TomTodoStatus.blocked),
+    TomItem(
+      id: idItemC,
+      headline: 'Third',
+      status: TomTodoStatus.completed,
+      estimate: 'PT2H30M',
+    ),
+  ],
+);
 
 WebworkSection todoSection({WebworkTodoList? list}) {
   final section = WebworkSection(
@@ -90,22 +92,23 @@ WebworkSection todoSection({WebworkTodoList? list}) {
 
 WebworkDocument sampleDoc() {
   final doc = WebworkDocument(rootId: idRoot);
-  doc.attachSection(WebworkSection(
-    id: idRoot,
-    headline: 'Plan',
-    type: WebworkBodyKind.container,
-    created: t0,
-    updated: t0,
-    children: [WebworkChild(ref: WebworkRef(sectionId: idTasks))],
-  ));
+  doc.attachSection(
+    WebworkSection(
+      id: idRoot,
+      headline: 'Plan',
+      type: WebworkBodyKind.container,
+      created: t0,
+      updated: t0,
+      children: [WebworkChild(ref: WebworkRef(sectionId: idTasks))],
+    ),
+  );
   doc.attachSection(todoSection());
   return doc;
 }
 
 void main() async {
   group('WONEPRP2-A field order through the real emitter', () {
-    test(
-        'WONEPRP2-01: an item carrying every shared field emits the §2.1 key '
+    test('WONEPRP2-01: an item carrying every shared field emits the §2.1 key '
         'order [0727]', () {
       final fragment = const WebworkSectionCodec().encode(todoSection());
       // The emitted keys of the first item, in emission order.
@@ -124,8 +127,7 @@ void main() async {
       ]);
     });
 
-    test(
-        'WONEPRP2-02: re-encode is idempotent — encode(decode(encode(x))) is '
+    test('WONEPRP2-02: re-encode is idempotent — encode(decode(encode(x))) is '
         'byte-identical [0727]', () {
       const sectionCodec = WebworkSectionCodec();
       final once = sectionCodec.encode(todoSection());
@@ -135,13 +137,18 @@ void main() async {
       expect(thrice, once);
     });
 
-    test(
-        'WONEPRP2-03: absent optionals are omitted — empty tags/dependencies '
+    test('WONEPRP2-03: absent optionals are omitted — empty tags/dependencies '
         'are not emitted as [] [0727]', () {
       final section = todoSection(
-        list: WebworkTodoList(items: [
-          TomItem(id: idItemB, headline: 'Bare', status: TomTodoStatus.notStarted),
-        ]),
+        list: WebworkTodoList(
+          items: [
+            TomItem(
+              id: idItemB,
+              headline: 'Bare',
+              status: TomTodoStatus.notStarted,
+            ),
+          ],
+        ),
       );
       final fragment = const WebworkSectionCodec().encode(section);
       expect(_itemKeyOrder(fragment).single, [
@@ -157,11 +164,25 @@ void main() async {
 
     test('WONEPRP2-04: item order is verbatim, never sorted [0727]', () {
       // Ids descend while titles ascend: any sort on either key reorders.
-      final list = WebworkTodoList(items: [
-        TomItem(id: idItemC, headline: 'Aaa', status: TomTodoStatus.notStarted),
-        TomItem(id: idItemA, headline: 'Bbb', status: TomTodoStatus.notStarted),
-        TomItem(id: idItemB, headline: 'Ccc', status: TomTodoStatus.notStarted),
-      ]);
+      final list = WebworkTodoList(
+        items: [
+          TomItem(
+            id: idItemC,
+            headline: 'Aaa',
+            status: TomTodoStatus.notStarted,
+          ),
+          TomItem(
+            id: idItemA,
+            headline: 'Bbb',
+            status: TomTodoStatus.notStarted,
+          ),
+          TomItem(
+            id: idItemB,
+            headline: 'Ccc',
+            status: TomTodoStatus.notStarted,
+          ),
+        ],
+      );
       final decoded = codec.listFromSection(todoSection(list: list));
       expect(decoded.items.map((i) => i.id), [idItemC, idItemA, idItemB]);
     });
@@ -175,40 +196,50 @@ void main() async {
     });
     tearDown(() => dir.deleteSync(recursive: true));
 
-    test(
-        'WONEPRP2-05: a todo section round-trips through a real bundle '
+    test('WONEPRP2-05: a todo section round-trips through a real bundle '
         'directory unchanged [0727]', () async {
-      await bundleStore.save(sampleDoc(), TomDirectoryBundleMedium(dir), now: t0);
+      await bundleStore.save(
+        sampleDoc(),
+        TomDirectoryBundleMedium(dir),
+        now: t0,
+      );
       final loaded = await bundleStore.load(TomDirectoryBundleMedium(dir));
       final items = codec.listFromSection(loaded.sections[idTasks]!).items;
       expect(items, sampleList().items);
       expect(items.first, fullItem());
     });
 
-    test(
-        'WONEPRP2-06: the on-disk section file itself carries the §2.1 order '
+    test('WONEPRP2-06: the on-disk section file itself carries the §2.1 order '
         'and re-saving it is byte-identical [0727]', () async {
-      await bundleStore.save(sampleDoc(), TomDirectoryBundleMedium(dir), now: t0);
-      final file = dir
-          .listSync()
-          .whereType<File>()
-          .firstWhere((f) => f.path.contains('open-tasks--'));
+      await bundleStore.save(
+        sampleDoc(),
+        TomDirectoryBundleMedium(dir),
+        now: t0,
+      );
+      final file = dir.listSync().whereType<File>().firstWhere(
+        (f) => f.path.contains('open-tasks--'),
+      );
       final onDisk = file.readAsStringSync();
       expect(_itemKeyOrder(onDisk).first.first, 'id');
       expect(_itemKeyOrder(onDisk).first[2], 'headline');
 
       final reloaded = await bundleStore.load(TomDirectoryBundleMedium(dir));
-      expect(const WebworkSectionCodec().encode(reloaded.sections[idTasks]!), onDisk);
+      expect(
+        const WebworkSectionCodec().encode(reloaded.sections[idTasks]!),
+        onDisk,
+      );
     });
 
-    test(
-        'WONEPRP2-07: `estimate` survives the real YAML emitter VERBATIM — '
+    test('WONEPRP2-07: `estimate` survives the real YAML emitter VERBATIM — '
         'P1D stays P1D, never PT24H [0727]', () async {
-      await bundleStore.save(sampleDoc(), TomDirectoryBundleMedium(dir), now: t0);
-      final file = dir
-          .listSync()
-          .whereType<File>()
-          .firstWhere((f) => f.path.contains('open-tasks--'));
+      await bundleStore.save(
+        sampleDoc(),
+        TomDirectoryBundleMedium(dir),
+        now: t0,
+      );
+      final file = dir.listSync().whereType<File>().firstWhere(
+        (f) => f.path.contains('open-tasks--'),
+      );
       final onDisk = file.readAsStringSync();
       expect(onDisk, contains('estimate: P1D'));
       expect(onDisk, isNot(contains('PT24H')));
@@ -219,29 +250,34 @@ void main() async {
       expect(items.last.estimate, 'PT2H30M');
     });
 
-    test(
-        'WONEPRP2-08: `due` stays date-only through the real serialization '
+    test('WONEPRP2-08: `due` stays date-only through the real serialization '
         '[0727]', () async {
-      await bundleStore.save(sampleDoc(), TomDirectoryBundleMedium(dir), now: t0);
-      final file = dir
-          .listSync()
-          .whereType<File>()
-          .firstWhere((f) => f.path.contains('open-tasks--'));
+      await bundleStore.save(
+        sampleDoc(),
+        TomDirectoryBundleMedium(dir),
+        now: t0,
+      );
+      final file = dir.listSync().whereType<File>().firstWhere(
+        (f) => f.path.contains('open-tasks--'),
+      );
       final onDisk = file.readAsStringSync();
       expect(onDisk, contains('due: 2026-08-01'));
       // No time-of-day, no timezone marker smuggled onto the date.
       expect(onDisk, isNot(contains('2026-08-01T')));
 
       final loaded = await bundleStore.load(TomDirectoryBundleMedium(dir));
-      final due = codec.listFromSection(loaded.sections[idTasks]!).items.first.due!;
+      final due = codec
+          .listFromSection(loaded.sections[idTasks]!)
+          .items
+          .first
+          .due!;
       expect(due, DateTime.utc(2026, 8, 1));
       expect(due.isUtc, isTrue);
     });
   });
 
   group('WONEPRP2-C KDBX section round-trip', () {
-    test(
-        'WONEPRP2-09: a todo section round-trips through a real KDBX entry '
+    test('WONEPRP2-09: a todo section round-trips through a real KDBX entry '
         'unchanged, estimate verbatim [0727]', () async {
       final kdbx = WebworkKdbxStore();
       final creds = Credentials(ProtectedValue.fromString('todo-key'));
@@ -256,8 +292,7 @@ void main() async {
       expect(items.first.due, DateTime.utc(2026, 8, 1));
     });
 
-    test(
-        'WONEPRP2-10: the KDBX entry body is the same YAML fragment as the '
+    test('WONEPRP2-10: the KDBX entry body is the same YAML fragment as the '
         'bundle file [0727]', () async {
       final kdbx = WebworkKdbxStore();
       final creds = Credentials(ProtectedValue.fromString('todo-key'));
@@ -277,105 +312,124 @@ void main() async {
   });
 
   group('WONEPRP2-D the rename is enforced, not aliased', () {
-    test(
-        'WONEPRP2-11: a record with `text` and no `title` is REJECTED by the '
+    test('WONEPRP2-11: a record with `text` and no `title` is REJECTED by the '
         'real codec [0727]', () {
       expect(
-        () => codec.listFromChildren(webworkInlineItems([
+        () => codec.listFromChildren(
+          webworkInlineItems([
             {'id': idItemA, 'text': 'Legacy summary', 'status': 'not-started'},
-          ])),
+          ]),
+        ),
         throwsFormatException,
       );
     });
 
-    test(
-        'WONEPRP2-12: `text` alongside a valid `title` is rejected too — no '
+    test('WONEPRP2-12: `text` alongside a valid `title` is rejected too — no '
         'silent carry-through of an unknown field [0727]', () {
       expect(
-        () => codec.listFromChildren(webworkInlineItems([
+        () => codec.listFromChildren(
+          webworkInlineItems([
             {
               'id': idItemA,
               'title': 'Real summary',
               'text': 'Legacy summary',
               'status': 'not-started',
             },
-          ])),
+          ]),
+        ),
         throwsFormatException,
       );
     });
 
-    test('WONEPRP2-13: the enums are the single normative decode gate [0727]',
-        () {
-      Object? decodeStatus(String status) => codec.listFromChildren(webworkInlineItems([
-              {'id': idItemA, 'title': 'x', 'status': status},
-            ]));
-      for (final status in const [
-        'not-started',
-        'in-progress',
-        'blocked',
-        'completed',
-        'cancelled',
-      ]) {
-        expect(decodeStatus(status), isA<WebworkTodoList>());
-      }
-      expect(() => decodeStatus('done'), throwsFormatException);
-      expect(() => decodeStatus('open'), throwsFormatException);
-    });
-
     test(
-        'WONEPRP2-14: a `due` carrying a time-of-day is REJECTED at the wire '
+      'WONEPRP2-13: the enums are the single normative decode gate [0727]',
+      () {
+        Object? decodeStatus(String status) => codec.listFromChildren(
+          webworkInlineItems([
+            {'id': idItemA, 'title': 'x', 'status': status},
+          ]),
+        );
+        for (final status in const [
+          'not-started',
+          'in-progress',
+          'blocked',
+          'completed',
+          'cancelled',
+        ]) {
+          expect(decodeStatus(status), isA<WebworkTodoList>());
+        }
+        expect(() => decodeStatus('done'), throwsFormatException);
+        expect(() => decodeStatus('open'), throwsFormatException);
+      },
+    );
+
+    test('WONEPRP2-14: a `due` carrying a time-of-day is REJECTED at the wire '
         'boundary, not truncated [0727]', () {
       expect(
-        () => codec.listFromChildren(webworkInlineItems([
+        () => codec.listFromChildren(
+          webworkInlineItems([
             {
               'id': idItemA,
               'title': 'x',
               'status': 'not-started',
               'due': '2026-08-01T10:30:00Z',
             },
-          ])),
+          ]),
+        ),
         throwsFormatException,
       );
     });
 
-    test('WONEPRP2-15: `estimate` is validated as an ISO-8601 duration [0727]',
-        () {
-      for (final estimate in const ['P1D', 'PT2H30M', 'P2W', 'P1DT6H', 'PT45M']) {
-        expect(
-          codec.listFromChildren(webworkInlineItems([
-                  {
-                    'id': idItemA,
-                    'title': 'x',
-                    'status': 'not-started',
-                    'estimate': estimate,
-                  },
-                ]))
-              .items
-              .single
-              .estimate,
-          estimate,
-        );
-      }
-      for (final bad in const ['2h', 'P', '', 'PT', 'tomorrow']) {
-        expect(
-          () => codec.listFromChildren(webworkInlineItems([
-              {
-                'id': idItemA,
-                'title': 'x',
-                'status': 'not-started',
-                'estimate': bad,
-              },
-            ])),
-          throwsFormatException,
-          reason: 'estimate "$bad" must be rejected',
-        );
-      }
-    });
+    test(
+      'WONEPRP2-15: `estimate` is validated as an ISO-8601 duration [0727]',
+      () {
+        for (final estimate in const [
+          'P1D',
+          'PT2H30M',
+          'P2W',
+          'P1DT6H',
+          'PT45M',
+        ]) {
+          expect(
+            codec
+                .listFromChildren(
+                  webworkInlineItems([
+                    {
+                      'id': idItemA,
+                      'title': 'x',
+                      'status': 'not-started',
+                      'estimate': estimate,
+                    },
+                  ]),
+                )
+                .items
+                .single
+                .estimate,
+            estimate,
+          );
+        }
+        for (final bad in const ['2h', 'P', '', 'PT', 'tomorrow']) {
+          expect(
+            () => codec.listFromChildren(
+              webworkInlineItems([
+                {
+                  'id': idItemA,
+                  'title': 'x',
+                  'status': 'not-started',
+                  'estimate': bad,
+                },
+              ]),
+            ),
+            throwsFormatException,
+            reason: 'estimate "$bad" must be rejected',
+          );
+        }
+      },
+    );
   });
 
   group('WONEPRP2-E WebworkTodoIndex over the shared field set', () {
-    test(
-        'WONEPRP2-16: the index aggregates section items and sidecar todos '
+    test('WONEPRP2-16: the index aggregates section items and sidecar todos '
         'across documents [0727]', () async {
       final other = WebworkSection(
         id: idOther,
@@ -386,24 +440,34 @@ void main() async {
       );
       codec.storeListInSection(
         other,
-        WebworkTodoList(items: [
-          TomItem(
-              id: idItemB, headline: 'From another doc', status: TomTodoStatus.notStarted),
-        ]),
+        WebworkTodoList(
+          items: [
+            TomItem(
+              id: idItemB,
+              headline: 'From another doc',
+              status: TomTodoStatus.notStarted,
+            ),
+          ],
+        ),
       );
 
       final annotations = TomSidecarAnnotationStore(
         medium: TomMemoryBundleMedium(),
-        scope: const TomAnnotationScope(names: webworkCollaborationNames, 'memory://folder'),
+        scope: const TomAnnotationScope(
+          names: webworkCollaborationNames,
+          'memory://folder',
+        ),
       );
       await annotations.addTodo(
         idOther,
         TomAnnotatedTodo(
-          todo: TomItem(
-              id: idItemC,
-              headline: 'Anchored note',
-              status: TomTodoStatus.notStarted),
-          envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
+          item: TomItem(
+            id: idItemC,
+            headline: 'Anchored note',
+            status: TomTodoStatus.notStarted,
+            created: t0,
+            author: 'alexis',
+          ),
         ),
       );
 
@@ -414,17 +478,19 @@ void main() async {
 
       expect(index.entries.length, 5);
       expect(
-        index.entries.where((e) => e.origin == WebworkIndexSource.collaboration).length,
+        index.entries
+            .where((e) => e.origin == WebworkIndexSource.collaboration)
+            .length,
         1,
       );
-      final anchored =
-          index.entries.firstWhere((e) => e.origin == WebworkIndexSource.collaboration);
+      final anchored = index.entries.firstWhere(
+        (e) => e.origin == WebworkIndexSource.collaboration,
+      );
       expect(anchored.ownerId, idOther);
       expect(anchored.payload.headline, 'Anchored note');
     });
 
-    test(
-        'WONEPRP2-17: the index exposes the full shared field set, verbatim '
+    test('WONEPRP2-17: the index exposes the full shared field set, verbatim '
         'estimate included [0727]', () {
       final index = WebworkTodoIndex.build(sections: [todoSection()]);
       final entry = index.entries.firstWhere((e) => e.payload.id == idItemA);
@@ -436,17 +502,18 @@ void main() async {
       expect(entry.origin, WebworkIndexSource.section);
     });
 
-    test('WONEPRP2-18: the done group is identified by the shared enums [0727]',
-        () {
-      final index = WebworkTodoIndex.build(sections: [todoSection()]);
-      expect(index.open.map((e) => e.payload.id), [idItemA, idItemB]);
-      expect(index.done.map((e) => e.payload.id), [idItemC]);
-    });
+    test(
+      'WONEPRP2-18: the done group is identified by the shared enums [0727]',
+      () {
+        final index = WebworkTodoIndex.build(sections: [todoSection()]);
+        expect(index.open.map((e) => e.payload.id), [idItemA, idItemB]);
+        expect(index.done.map((e) => e.payload.id), [idItemC]);
+      },
+    );
   });
 
   group('WONEPRP2-F cross-cutting projection', () {
-    test(
-        'WONEPRP2-19: the §3.1 plain-text projection renders facets only when '
+    test('WONEPRP2-19: the §3.1 plain-text projection renders facets only when '
         'set [0727]', () {
       final lines = codec.plainTextLines(sampleList());
       expect(lines, [
@@ -456,8 +523,7 @@ void main() async {
       ]);
     });
 
-    test(
-        'WONEPRP2-20: the search extractor indexes item titles under the new '
+    test('WONEPRP2-20: the search extractor indexes item titles under the new '
         'name [0727]', () {
       final text = webworkDefaultSectionTextExtractors()[WebworkBodyKind.list]!(
         todoSection(),

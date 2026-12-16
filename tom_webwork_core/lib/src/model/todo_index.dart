@@ -103,9 +103,8 @@ final class WebworkCollaborationTodoEdit extends WebworkTodoEdit {
 
   /// The reversal to hand to `WebworkUndoStack.recordAnnotation`.
   ///
-  /// Carries payload **and** envelope together, because
-  /// [TomAnnotationEnvelope.editedAt] moves on every write and D11 §7.2
-  /// merges on that stamp: restoring the payload while leaving a newer
+  /// Carries the item with its provenance, because its `updated` moves on
+  /// every write and D11 §7.2 merges on that stamp: restoring the payload while leaving a newer
   /// `updated` behind would make an undone edit win a later merge against the
   /// value it was undone back to.
   ///
@@ -288,8 +287,8 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
   /// synchronous by contract, and an index that awaited a fetch could not be
   /// rebuilt synchronously from a change event.
   ///
-  /// [author] and [clock] are the **write-side** inputs: the D11 §1.3 envelope
-  /// records who edited an anchored todo and when. A null [author] keeps the
+  /// [author] and [clock] are the **write-side** inputs: an anchored todo's
+  /// item records who edited it and when (D11 §1.3). A null [author] keeps the
   /// annotation's existing author, which is the honest default while the shell
   /// has no signed-in identity to offer.
   factory WebworkTodoIndex.build({
@@ -307,7 +306,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     {
       if (annotations != null)
         for (final bucket in annotations.allAnchors())
-          bucket.key: [for (final t in bucket.value.todos) t.todo],
+          bucket.key: [for (final t in bucket.value.todos) t.item],
     },
     annotations,
     author,
@@ -390,7 +389,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
       ..addEntries(
         annotations.allAnchors().map(
           (bucket) => MapEntry(bucket.key, [
-            for (final t in bucket.value.todos) t.todo,
+            for (final t in bucket.value.todos) t.item,
           ]),
         ),
       );
@@ -442,7 +441,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
   /// both routes. A section write that changed nothing leaves `updated` alone
   /// and records nothing, so an inverse for it would be an undo entry that
   /// reverses a write nobody made. A **collaboration** write is worse: the
-  /// envelope's `updated` stamp is what D11 §7.2 merges on, so bumping it for a
+  /// item's `updated` stamp is what D11 §7.2 merges on, so bumping it for a
   /// no-op would let a device win a merge it should have lost by touching a
   /// todo and changing nothing.
   ///
@@ -554,7 +553,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     // A copy, not the stored payload: `annotationsFor` freezes the *lists*, not
     // the items in them, so editing in place would destroy the very value the
     // inverse is made of — and would skip the store's change event besides.
-    final draft = previous.todo.copy();
+    final draft = previous.item.copy();
     mutate(draft);
     // Written through the D11 §3.5 authoring path, not straight at the store's
     // mutator (seam S8-A). That is what gives this write an inverse the shell's
@@ -563,7 +562,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     // the same reversal rather than two that resemble each other.
     //
     // `update` carries the no-op guard, and here it is not merely tidiness: the
-    // envelope's `updated` stamp is what D11 §7.2 reconciles on, so writing an
+    // item's `updated` stamp is what D11 §7.2 reconciles on, so writing an
     // unchanged todo would move this device ahead of a remote edit it never saw
     // — a merge won by touching something and changing nothing — and the
     // store's change event and the unit's dirty flag would follow it, costing a
@@ -573,7 +572,7 @@ class WebworkTodoIndex with TomIndexQuery<TomItem> {
     final edit = await TomTodoAnnotationEdit.update(
       store,
       entry.ownerId,
-      previous.withTodo(draft),
+      previous.withItem(draft),
       label: label,
       editedAt: _clock(),
       editor: _author,

@@ -186,9 +186,9 @@ class WebworkICalImportPlan {
     required this.annotatedAppointments,
     required this.annotatedTodos,
     required List<ICalendarWarning> lostAnchors,
-  })  : _appointmentsElsewhere = appointmentsElsewhere,
-        _todosElsewhere = todosElsewhere,
-        _lostAnchors = lostAnchors;
+  }) : _appointmentsElsewhere = appointmentsElsewhere,
+       _todosElsewhere = todosElsewhere,
+       _lostAnchors = lostAnchors;
 
   /// Everything the decode reinterpreted or discarded (D9 §6.2), followed by
   /// the anchors this document could not honour.
@@ -276,17 +276,23 @@ class WebworkICalImportPlan {
       if (anchor == null || anchor == target.id) return null;
       final section = document?.sections[anchor];
       if (section == null) {
-        lostAnchors.add(_lostAnchor(uid, anchor,
-            'which is not in this document'));
+        lostAnchors.add(
+          _lostAnchor(uid, anchor, 'which is not in this document'),
+        );
         return null;
       }
       final inStore =
           annotations != null && held(annotations.annotationsFor(anchor));
       if (section.type == bodyType && !inStore) return _Route.body;
       if (annotations == null) {
-        lostAnchors.add(_lostAnchor(uid, anchor,
+        lostAnchors.add(
+          _lostAnchor(
+            uid,
+            anchor,
             'and no collaboration store is open for this folder to hold an '
-            'annotation on it'));
+            'annotation on it',
+          ),
+        );
         return null;
       }
       return _Route.annotation;
@@ -302,16 +308,21 @@ class WebworkICalImportPlan {
     for (final event in import.events) {
       final appointment = event.appointment;
       final anchor = event.anchor;
-      switch (route(anchor, appointment.id, WebworkBodyKind.calendar,
-          (b) => b.appointments.any((a) => a.id == appointment.id))) {
+      switch (route(
+        anchor,
+        appointment.id,
+        WebworkBodyKind.calendar,
+        (b) => b.appointments.any((a) => a.id == appointment.id),
+      )) {
         case _Route.body:
           final list = appointmentsElsewhere.putIfAbsent(anchor!, () => []);
           list.removeWhere((a) => a.id == appointment.id);
           list.add(appointment);
           continue;
         case _Route.annotation:
-          annotatedAppointments
-              .removeWhere((e) => e.appointment.id == appointment.id);
+          annotatedAppointments.removeWhere(
+            (e) => e.appointment.id == appointment.id,
+          );
           annotatedAppointments.add(event);
           continue;
         case null:
@@ -365,8 +376,12 @@ class WebworkICalImportPlan {
     final annotatedTodos = <WebworkICalTodo>[];
     for (final entry in import.todos) {
       final anchor = entry.sectionId;
-      switch (route(anchor, entry.todo.id, WebworkBodyKind.list,
-          (b) => b.todos.any((t) => t.id == entry.todo.id))) {
+      switch (route(
+        anchor,
+        entry.todo.id,
+        WebworkBodyKind.list,
+        (b) => b.todos.any((t) => t.id == entry.todo.id),
+      )) {
         case _Route.body:
           final list = todosElsewhere.putIfAbsent(anchor!, () => []);
           list.removeWhere((t) => t.id == entry.todo.id);
@@ -394,12 +409,12 @@ class WebworkICalImportPlan {
     );
   }
 
-  static ICalendarWarning _lostAnchor(
-          String uid, String anchor, String why) =>
+  static ICalendarWarning _lostAnchor(String uid, String anchor, String why) =>
       ICalendarWarning(
         kind: ICalendarWarningKind.droppedProperty,
         uid: uid,
-        message: 'X-WEBWORK-SECTION anchors this on section $anchor, $why; '
+        message:
+            'X-WEBWORK-SECTION anchors this on section $anchor, $why; '
             'it is imported without the anchor',
       );
 
@@ -442,8 +457,8 @@ class WebworkICalImportPlan {
         s.id: byHeadline[headlineOf(s)] == 1
             ? headlineOf(s)
             : pathOf(s).isEmpty
-                ? headlineOf(s)
-                : '${headlineOf(s)} — ${pathOf(s)}',
+            ? headlineOf(s)
+            : '${headlineOf(s)} — ${pathOf(s)}',
     };
     final byLabel = <String, int>{};
     for (final label in withPath.values) {
@@ -497,14 +512,16 @@ class WebworkICalImportPlan {
     );
     if (target.id != targetId) {
       throw ArgumentError(
-          'plan was computed for section $targetId, not ${target.id}');
+        'plan was computed for section $targetId, not ${target.id}',
+      );
     }
     final document = target.document;
     if (document == null) {
       if (destination is! WebworkICalTodoDeclined) {
         throw StateError(
-            'a todo destination needs a document; section $targetId has no '
-            'owner');
+          'a todo destination needs a document; section $targetId has no '
+          'owner',
+        );
       }
       // A draft has no group to open and no recorder to hand one to, so its
       // single write *is* the operation and its own inverse is the handle.
@@ -550,8 +567,11 @@ class WebworkICalImportPlan {
         author: TomIdentity.attributionOf(author),
       );
       if (annotations == null) return const <TomAnnotationEdit>[];
-      final edits =
-          await _applyAnnotations(annotations, author: author, now: now);
+      final edits = await _applyAnnotations(
+        annotations,
+        author: author,
+        now: now,
+      );
       edits.forEach(history.recordAnnotation);
       return edits;
     });
@@ -559,12 +579,14 @@ class WebworkICalImportPlan {
     try {
       await annotations!.flush();
     } catch (error) {
-      history.onFailure(webworkAnnotationDeliveryNotice(
-        scope: annotations!.scope.folder,
-        sectionId: edits.first.anchor,
-        label: 'Import calendar',
-        error: error,
-      ));
+      history.onFailure(
+        webworkAnnotationDeliveryNotice(
+          scope: annotations!.scope.folder,
+          sectionId: edits.first.anchor,
+          label: 'Import calendar',
+          error: error,
+        ),
+      );
     }
   }
 
@@ -576,8 +598,8 @@ class WebworkICalImportPlan {
   /// added; one that is already equal to what the file says produces no edit
   /// and is **not re-stamped**, so re-importing a file moves nothing.
   ///
-  /// An imported todo has no envelope of its own — the file carries none — so
-  /// a new one is created by [author] at [now], and an updated one keeps its
+  /// A new collaboration todo keeps the creation facts the file states and
+  /// is otherwise created by [author] at [now]; an updated one keeps its
   /// creation and is stamped as edited by [author].
   Future<List<TomAnnotationEdit>> _applyAnnotations(
     TomAnnotationStore annotations, {
@@ -594,11 +616,17 @@ class WebworkICalImportPlan {
           .any((a) => a.id == event.appointment.id);
       final edit = held
           ? await TomAppointmentAnnotationEdit.update(
-              annotations, section, event.appointment,
-              label: label)
+              annotations,
+              section,
+              event.appointment,
+              label: label,
+            )
           : await TomAppointmentAnnotationEdit.add(
-              annotations, section, event.appointment,
-              label: label);
+              annotations,
+              section,
+              event.appointment,
+              label: label,
+            );
       if (edit != null) edits.add(edit);
     }
     for (final entry in annotatedTodos) {
@@ -612,20 +640,24 @@ class WebworkICalImportPlan {
           ? await TomTodoAnnotationEdit.add(
               annotations,
               section,
+              // A collaboration todo's provenance is its item's (D11 §1.3):
+              // what the file states, else this import, to the second, since
+              // §7.2 merges on it.
               TomAnnotatedTodo(
-                todo: _Stamp(
-                  now,
-                  TomIdentity.attributionOf(author),
-                  foreign: !import.writtenByWebwork,
-                ).created(entry.todo),
-                envelope:
-                    TomAnnotationEnvelope(created: now, author: author),
+                item: entry.todo.copy()
+                  ..created = entry.todo.created ?? now
+                  ..author = entry.todo.author ?? author,
               ),
-              label: label)
+              label: label,
+            )
           : await TomTodoAnnotationEdit.update(
-              annotations, section,
-              held.withTodo(_Stamp.replacing(held.todo, entry.todo)),
-              label: label, editedAt: now, editor: author);
+              annotations,
+              section,
+              held.withItem(_Stamp.replacing(held.item, entry.todo)),
+              label: label,
+              editedAt: now,
+              editor: author,
+            );
       if (edit != null) edits.add(edit);
     }
     return edits;
@@ -638,15 +670,11 @@ class WebworkICalImportPlan {
     for (final entry in _appointmentsElsewhere.entries) {
       final section = document.sections[entry.key]!;
       final incoming = {for (final a in entry.value) a.id: a};
-      calendars.storeAppointmentsInSection(
-        section,
-        [
-          for (final stored in calendars.appointmentsFromSection(section))
-            incoming.remove(stored.id) ?? stored,
-          ...incoming.values,
-        ],
-        label: 'Import calendar',
-      );
+      calendars.storeAppointmentsInSection(section, [
+        for (final stored in calendars.appointmentsFromSection(section))
+          incoming.remove(stored.id) ?? stored,
+        ...incoming.values,
+      ], label: 'Import calendar');
     }
     const todos = WebworkTodoCodec();
     for (final entry in _todosElsewhere.entries) {
@@ -654,14 +682,16 @@ class WebworkICalImportPlan {
       final incoming = {for (final t in entry.value) t.id: t};
       todos.storeListInSection(
         section,
-        WebworkTodoList(items: [
-          for (final stored in todos.listFromSection(section).items)
-            switch (incoming.remove(stored.id)) {
-              final replacement? => _Stamp.replacing(stored, replacement),
-              null => stored,
-            },
-          for (final added in incoming.values) stamp.created(added),
-        ]),
+        WebworkTodoList(
+          items: [
+            for (final stored in todos.listFromSection(section).items)
+              switch (incoming.remove(stored.id)) {
+                final replacement? => _Stamp.replacing(stored, replacement),
+                null => stored,
+              },
+            for (final added in incoming.values) stamp.created(added),
+          ],
+        ),
         label: 'Import calendar',
       );
     }
@@ -675,7 +705,9 @@ class WebworkICalImportPlan {
     // all produced by an import that imported nothing.
     if (isEmpty) return null;
     const codec = WebworkCalendarCodec();
-    final incoming = {for (final a in [...updated, ...added]) a.id: a};
+    final incoming = {
+      for (final a in [...updated, ...added]) a.id: a,
+    };
     final merged = <CalendarAppointment>[
       for (final stored in codec.appointmentsFromSection(target))
         incoming.remove(stored.id) ?? stored,
@@ -704,8 +736,10 @@ class WebworkICalImportPlan {
     if (unplacedTodos.isEmpty) return;
     final section = switch (destination) {
       WebworkICalTodoDeclined() => null,
-      WebworkICalTodoSection(:final sectionId) =>
-        _existingTodoSection(document, sectionId),
+      WebworkICalTodoSection(:final sectionId) => _existingTodoSection(
+        document,
+        sectionId,
+      ),
       WebworkICalNewTodoSection(:final headline, :final sectionId) =>
         document.createSection(
           id: sectionId ?? const Uuid().v4(),
@@ -737,18 +771,20 @@ class WebworkICalImportPlan {
   }
 
   static WebworkSection _existingTodoSection(
-      WebworkDocument document, String sectionId) {
+    WebworkDocument document,
+    String sectionId,
+  ) {
     final section = document.sections[sectionId];
     if (section == null) {
       throw ArgumentError('no section $sectionId in this document');
     }
     if (section.type != WebworkBodyKind.list) {
       throw ArgumentError(
-          'Section $sectionId is ${section.type.name}, not todo');
+        'Section $sectionId is ${section.type.name}, not todo',
+      );
     }
     return section;
   }
-
 }
 
 /// Where an anchor sends a component.
@@ -768,9 +804,10 @@ class _Stamp {
   /// [todo] as added: from a foreign file, recorded as created, keeping what
   /// the file says.
   TomItem created(TomItem todo) => foreign
-      ? (todo.copy()
-        ..recordCreation(
-            on: todo.created ?? on, author: todo.author ?? author))
+      ? (todo.copy()..recordCreation(
+          on: todo.created ?? on,
+          author: todo.author ?? author,
+        ))
       : todo;
 
   /// [incoming] replacing [stored]: the stored creation facts survive where

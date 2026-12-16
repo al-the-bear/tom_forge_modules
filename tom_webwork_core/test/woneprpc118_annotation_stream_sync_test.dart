@@ -36,11 +36,11 @@ const folder = 'mem:/library';
 const section = '7f3c9e21-1111-4a5b-8c6d-000000000118';
 
 TomComment comment(String id) => TomComment(
-      id: id,
-      author: 'ada',
-      body: 'hello',
-      created: DateTime.utc(2026, 9, 23),
-    );
+  id: id,
+  author: 'ada',
+  body: 'hello',
+  created: DateTime.utc(2026, 9, 23),
+);
 
 void main() {
   late InMemoryAnnotationStore annotations;
@@ -58,8 +58,7 @@ void main() {
       storage: storage,
       folder: folder,
     );
-    engine =
-        TomSyncEngine(unit: unit, journal: TomMemoryCommitJournal());
+    engine = TomSyncEngine(unit: unit, journal: TomMemoryCommitJournal());
   });
 
   tearDown(() async {
@@ -78,8 +77,11 @@ void main() {
       // The B33-2 assertion, on the sidecar side. Nothing between the write
       // and the read — no `pumpEventQueue`, no second await. With the async
       // controller this line read `clean`.
-      expect(engine.state, TomSyncState.dirty,
-          reason: 'the store emits synchronously, as D2 §8.2 does');
+      expect(
+        engine.state,
+        TomSyncState.dirty,
+        reason: 'the store emits synchronously, as D2 §8.2 does',
+      );
 
       // …and the *unit* agrees, in the same turn. Asserted beside the engine
       // rather than trusted, because the two read different things: the
@@ -102,8 +104,9 @@ void main() {
       await annotations.addTodo(
         section,
         TomAnnotatedTodo(
-          todo: TomItem(id: 't1', headline: 'Write it down'),
-          envelope: TomAnnotationEnvelope(
+          item: TomItem(
+            id: 't1',
+            headline: 'Write it down',
             created: DateTime.utc(2026, 9, 23),
             author: 'ada',
           ),
@@ -130,9 +133,13 @@ void main() {
       unawaited(write.then((_) => order.add('completed')));
       await write;
 
-      expect(order, ['listener', 'completed'],
-          reason: 'an async broadcast produced [completed] alone — the '
-              'listener had not run when the caller resumed');
+      expect(
+        order,
+        ['listener', 'completed'],
+        reason:
+            'an async broadcast produced [completed] alone — the '
+            'listener had not run when the caller resumed',
+      );
     });
 
     test('WONEPRPC118-4: `onMutation` runs before any external listener '
@@ -159,9 +166,9 @@ void main() {
       // *after* the mutation has been applied, so the store a listener sees
       // inside somebody's write is already the new one.
       int? seen;
-      final sub = annotations.changes
-          .listen((_) => seen = annotations.annotationsFor(section).comments
-              .length);
+      final sub = annotations.changes.listen(
+        (_) => seen = annotations.annotationsFor(section).comments.length,
+      );
       addTearDown(sub.cancel);
 
       await annotations.addComment(section, comment('c1'));
@@ -196,8 +203,10 @@ void main() {
 
       await pumpEventQueue();
 
-      expect(seen, ['c1', 'from-listener'],
-          reason: 'the deferred write lands as its own mutation, after');
+      expect(seen, [
+        'c1',
+        'from-listener',
+      ], reason: 'the deferred write lands as its own mutation, after');
       expect(annotations.annotationsFor(section).comments, hasLength(2));
     });
   });
@@ -214,9 +223,13 @@ void main() {
 
       annotations.adoptMerged(TomCollaboration());
 
-      expect(engine.state, TomSyncState.clean,
-          reason: 'a pull re-dirtying its own engine is a loop that never '
-              'reaches clean');
+      expect(
+        engine.state,
+        TomSyncState.clean,
+        reason:
+            'a pull re-dirtying its own engine is a loop that never '
+            'reaches clean',
+      );
     });
   });
 }
@@ -231,7 +244,10 @@ final class _RecordingStore extends TomAnnotationStoreBase {
   _RecordingStore(this.onRecord);
 
   @override
-  final TomAnnotationScope scope = const TomAnnotationScope(names: webworkCollaborationNames, folder);
+  final TomAnnotationScope scope = const TomAnnotationScope(
+    names: webworkCollaborationNames,
+    folder,
+  );
 
   @override
   void onMutation(TomAnnotationChange change) => onRecord();

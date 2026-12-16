@@ -359,12 +359,10 @@ void main() {
         await h.store.addTodo(
           idText,
           TomAnnotatedTodo(
-            todo: TomItem(
+            item: TomItem(
               id: '48480000-0000-4000-8000-0000000000d1',
               headline: 'zebratodo',
               description: 'zebradescription',
-            ),
-            envelope: TomAnnotationEnvelope(
               created: DateTime.utc(2026, 10, 4),
               author: 'ada',
             ),
@@ -856,7 +854,11 @@ void main() {
           type: WebworkBodyKind.container,
           children: [WebworkChild(ref: WebworkRef.section(child))],
         ),
-        WebworkSection(id: child, headline: 'C', type: WebworkBodyKind.richtext),
+        WebworkSection(
+          id: child,
+          headline: 'C',
+          type: WebworkBodyKind.richtext,
+        ),
       ],
     );
     app.workspace.openDocument(

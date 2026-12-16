@@ -295,12 +295,13 @@ void main() {
     final h = _harness();
     addTearDown(h.app.dispose);
     TomAnnotatedTodo todo(String id, String? blockId) => TomAnnotatedTodo(
-      todo: TomItem(id: id, headline: 'task $id'),
-      envelope: TomAnnotationEnvelope(
+      item: TomItem(
+        id: id,
+        headline: 'task $id',
         created: DateTime.utc(2026, 1, 1),
         author: 'alexis',
-        blockId: blockId,
       ),
+      blockId: blockId,
     );
     await h.store.addTodo(idText, todo('t-block', 'blk-b'));
     await h.store.addTodo(idText, todo('t-gone', 'blk-gone'));

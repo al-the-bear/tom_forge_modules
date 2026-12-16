@@ -87,8 +87,8 @@ beside the generic ones of that package:
   of the document's change stream, so a change made anywhere is reported once.
 - **`WebworkSidecarItemStore`** — a folder's collaboration todos over its
   `TomAnnotationStore`, each at home in the section it is anchored on. It
-  holds the base fields; an item read here carries the envelope's author,
-  editor and dates as its provenance; every write is a
+  holds the base fields; a collaboration todo is the item itself, its
+  author, editor and dates its own; every write is a
   `TomTodoAnnotationEdit` handed to `onEdit` for the host's history. The
   annotation backend (a sidecar file or GitHub Issues) is the annotation
   store's.

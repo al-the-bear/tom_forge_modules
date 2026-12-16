@@ -46,93 +46,99 @@ final class _MemoryStore extends TomAnnotationStoreBase {
   Future<void> retireSource() async {}
 }
 
-WebworkDocument _documentA() => WebworkDocument.of(rootId: idRootA, sections: [
-  WebworkSection(
-    id: idRootA,
-    headline: 'Handbook',
-    type: WebworkBodyKind.container,
-    children: [
-      const WebworkChild(ref: WebworkRef(sectionId: idBoardA)),
-      const WebworkChild(ref: WebworkRef(sectionId: idTodosA)),
-      const WebworkChild(ref: WebworkRef(sectionId: idTextA)),
-      const WebworkChild(ref: WebworkRef(sectionId: idCalA)),
-    ],
-  ),
-  WebworkSection(
-    id: idCalA,
-    headline: 'A calendar',
-    type: WebworkBodyKind.calendar,
-    content: {
-      'appointments': [
-        {
-          'id': 'standup',
-          'title': 'Standup',
-          'start': '2026-07-22T09:00:00Z',
-          'end': '2026-07-22T10:00:00Z',
-        },
+WebworkDocument _documentA() => WebworkDocument.of(
+  rootId: idRootA,
+  sections: [
+    WebworkSection(
+      id: idRootA,
+      headline: 'Handbook',
+      type: WebworkBodyKind.container,
+      children: [
+        const WebworkChild(ref: WebworkRef(sectionId: idBoardA)),
+        const WebworkChild(ref: WebworkRef(sectionId: idTodosA)),
+        const WebworkChild(ref: WebworkRef(sectionId: idTextA)),
+        const WebworkChild(ref: WebworkRef(sectionId: idCalA)),
       ],
-    },
-  ),
-  WebworkSection(
-    id: idBoardA,
-    headline: 'Sprint board',
-    type: WebworkBodyKind.kanban,
-    content: {
-      'columns': [
-        {
-          'name': 'Open',
-          'match': {'status': 'not-started'},
-        },
-      ],
-    },
-  ),
-  WebworkSection(
-    id: idTodosA,
-    headline: 'Sprint tasks',
-    type: WebworkBodyKind.list,
-    children: webworkInlineItems([
+    ),
+    WebworkSection(
+      id: idCalA,
+      headline: 'A calendar',
+      type: WebworkBodyKind.calendar,
+      content: {
+        'appointments': [
+          {
+            'id': 'standup',
+            'title': 'Standup',
+            'start': '2026-07-22T09:00:00Z',
+            'end': '2026-07-22T10:00:00Z',
+          },
+        ],
+      },
+    ),
+    WebworkSection(
+      id: idBoardA,
+      headline: 'Sprint board',
+      type: WebworkBodyKind.kanban,
+      content: {
+        'columns': [
+          {
+            'name': 'Open',
+            'match': {'status': 'not-started'},
+          },
+        ],
+      },
+    ),
+    WebworkSection(
+      id: idTodosA,
+      headline: 'Sprint tasks',
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
         {'id': 'a-1', 'title': 'Write the spec', 'status': 'not-started'},
         {'id': 'a-2', 'title': 'Ship it', 'status': 'completed'},
       ]),
-  ),
-  WebworkSection(
-    id: idTextA,
-    headline: 'Chapter 1',
-    type: WebworkBodyKind.richtext,
-  ),
-]);
+    ),
+    WebworkSection(
+      id: idTextA,
+      headline: 'Chapter 1',
+      type: WebworkBodyKind.richtext,
+    ),
+  ],
+);
 
-WebworkDocument _documentB() => WebworkDocument.of(rootId: idRootB, sections: [
-  WebworkSection(
-    id: idRootB,
-    headline: 'Runbook',
-    type: WebworkBodyKind.container,
-    children: [
-      const WebworkChild(ref: WebworkRef(sectionId: idBoardB)),
-      const WebworkChild(ref: WebworkRef(sectionId: idCalB)),
-    ],
-  ),
-  WebworkSection(
-    id: idBoardB,
-    headline: 'Ops board',
-    type: WebworkBodyKind.kanban,
-  ),
-  WebworkSection(
-    id: idCalB,
-    headline: 'B calendar',
-    type: WebworkBodyKind.calendar,
-    content: {
-      'appointments': [
-        {
-          'id': 'retro',
-          'title': 'Retro',
-          'start': '2026-07-23T09:00:00Z',
-          'end': '2026-07-23T10:00:00Z',
-        },
+WebworkDocument _documentB() => WebworkDocument.of(
+  rootId: idRootB,
+  sections: [
+    WebworkSection(
+      id: idRootB,
+      headline: 'Runbook',
+      type: WebworkBodyKind.container,
+      children: [
+        const WebworkChild(ref: WebworkRef(sectionId: idBoardB)),
+        const WebworkChild(ref: WebworkRef(sectionId: idCalB)),
       ],
-    },
-  ),
-]);
+    ),
+    WebworkSection(
+      id: idBoardB,
+      headline: 'Ops board',
+      type: WebworkBodyKind.kanban,
+    ),
+    WebworkSection(
+      id: idCalB,
+      headline: 'B calendar',
+      type: WebworkBodyKind.calendar,
+      content: {
+        'appointments': [
+          {
+            'id': 'retro',
+            'title': 'Retro',
+            'start': '2026-07-23T09:00:00Z',
+            'end': '2026-07-23T10:00:00Z',
+          },
+        ],
+      },
+    ),
+  ],
+);
 
 ({WebworkAppState app, _MemoryStore? store}) _buildState({
   bool annotations = false,
@@ -162,11 +168,11 @@ WebworkDocument _documentB() => WebworkDocument.of(rootId: idRootB, sections: [
 }
 
 Widget _host(WebworkAppState state) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
+  home: WebworkAppScope(
+    state: state,
+    child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  ),
+);
 
 /// Opens both documents, then reveals the Boards area.
 Future<WebworkAppState> openBoth(
@@ -176,10 +182,12 @@ Future<WebworkAppState> openBoth(
   final built = _buildState(annotations: annotations);
   addTearDown(built.app.dispose);
   await tester.pumpWidget(_host(built.app));
-  built.app.workspace
-      .openDocument(WebworkOpenDocument(locator: locatorA, document: _documentA()));
-  built.app.workspace
-      .openDocument(WebworkOpenDocument(locator: locatorB, document: _documentB()));
+  built.app.workspace.openDocument(
+    WebworkOpenDocument(locator: locatorA, document: _documentA()),
+  );
+  built.app.workspace.openDocument(
+    WebworkOpenDocument(locator: locatorB, document: _documentB()),
+  );
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('webwork-activity-boards')));
   await tester.pumpAndSettle();
@@ -189,38 +197,49 @@ Future<WebworkAppState> openBoth(
 /// Scrolls the lazy Boards list until [key] is built: the filters take their
 /// height first, and how much depends on the font.
 Future<void> _scrollTo(WidgetTester t, String key) => t.scrollUntilVisible(
-      find.byKey(Key(key)),
-      48,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const Key('webwork-boards-list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+  find.byKey(Key(key)),
+  48,
+  scrollable: find
+      .descendant(
+        of: find.byKey(const Key('webwork-boards-list')),
+        matching: find.byType(Scrollable),
+      )
+      .first,
+);
 
 void main() {
-  testWidgets('WONEPRPC9-9: the Boards area is reachable and renders a list',
-      (t) async {
+  testWidgets('WONEPRPC9-9: the Boards area is reachable and renders a list', (
+    t,
+  ) async {
     await openBoth(t);
 
-    expect(find.byKey(const Key('webwork-boards-list')), findsOneWidget,
-        reason: 'the area was a placeholder before woneprpc9; the activity bar '
-            'button has always been there');
+    expect(
+      find.byKey(const Key('webwork-boards-list')),
+      findsOneWidget,
+      reason:
+          'the area was a placeholder before woneprpc9; the activity bar '
+          'button has always been there',
+    );
   });
 
-  testWidgets('WONEPRPC9-10: it lists boards from EVERY open document',
-      (t) async {
+  testWidgets('WONEPRPC9-10: it lists boards from EVERY open document', (
+    t,
+  ) async {
     final app = await openBoth(t);
     // The active tab is document B's root — document A is open and not showing.
     expect(app.workspace.activeTab!.documentLocator, locatorB);
 
-    expect(find.byKey(const Key('webwork-boards-board-$idBoardA')),
-        findsOneWidget,
-        reason: 'a board in a document that is open but not active is the '
-            'whole reason this panel exists');
-    expect(find.byKey(const Key('webwork-boards-board-$idBoardB')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('webwork-boards-board-$idBoardA')),
+      findsOneWidget,
+      reason:
+          'a board in a document that is open but not active is the '
+          'whole reason this panel exists',
+    );
+    expect(
+      find.byKey(const Key('webwork-boards-board-$idBoardB')),
+      findsOneWidget,
+    );
     expect(find.text('Sprint board'), findsOneWidget);
     expect(find.text('Ops board'), findsOneWidget);
   });
@@ -233,10 +252,14 @@ void main() {
     await t.pumpAndSettle();
 
     final tab = app.workspace.activeTab!;
-    expect(tab.documentLocator, locatorA,
-        reason: 'the right section *of the right document* — a panel that kept '
-            'only the section id would open whichever document happened to be '
-            'active');
+    expect(
+      tab.documentLocator,
+      locatorA,
+      reason:
+          'the right section *of the right document* — a panel that kept '
+          'only the section id would open whichever document happened to be '
+          'active',
+    );
     expect(tab.sectionId, idBoardA);
   });
 
@@ -252,8 +275,11 @@ void main() {
 
     final tab = app.workspace.activeTab!;
     expect(tab.documentLocator, locatorA);
-    expect(tab.sectionId, idTodosA,
-        reason: 'a section todo opens the C3 section that holds it');
+    expect(
+      tab.sectionId,
+      idTodosA,
+      reason: 'a section todo opens the C3 section that holds it',
+    );
   });
 
   testWidgets('WONEPRPD10-1: a todo row is a way to the todo, not a way to '
@@ -274,17 +300,21 @@ void main() {
     // are not rows and change nothing but what is listed.
     final rows = find.descendant(
       of: panel,
-      matching: find.byWidgetPredicate((w) =>
-          w.key is ValueKey<String> &&
-          (w.key! as ValueKey<String>)
-              .value
-              .startsWith('webwork-boards-todo-')),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith(
+              'webwork-boards-todo-',
+            ),
+      ),
     );
     expect(rows, findsWidgets, reason: 'anti-vacuity: there are rows to check');
     for (final control in [Checkbox, CheckboxListTile, TextField, Switch]) {
-      expect(find.descendant(of: rows, matching: find.byType(control)),
-          findsNothing,
-          reason: '$control inside a todo row');
+      expect(
+        find.descendant(of: rows, matching: find.byType(control)),
+        findsNothing,
+        reason: '$control inside a todo row',
+      );
     }
 
     await t.tap(find.byKey(const Key('webwork-boards-todo-a-1')));
@@ -301,18 +331,26 @@ void main() {
         reason: 'selecting a row navigates; $locator is as it was',
       );
       expect(app.workspace.isDirty(locator), isFalse);
-      expect(app.undoFor(locator)!.undoCount, 0,
-          reason: 'navigation is not an edit and leaves no history entry');
+      expect(
+        app.undoFor(locator)!.undoCount,
+        0,
+        reason: 'navigation is not an edit and leaves no history entry',
+      );
     }
   });
 
-  testWidgets('WONEPRPC9-13: the done group is shown by default and hideable',
-      (t) async {
+  testWidgets('WONEPRPC9-13: the done group is shown by default and hideable', (
+    t,
+  ) async {
     await openBoth(t);
 
-    expect(find.byKey(const Key('webwork-boards-todo-a-2')), findsOneWidget,
-        reason: 'D8 §2.2 makes the done group part of what a board shows; a '
-            'panel that opened already filtered would under-report itself');
+    expect(
+      find.byKey(const Key('webwork-boards-todo-a-2')),
+      findsOneWidget,
+      reason:
+          'D8 §2.2 makes the done group part of what a board shows; a '
+          'panel that opened already filtered would under-report itself',
+    );
 
     await t.tap(find.byKey(const Key('webwork-boards-open-only')));
     await t.pumpAndSettle();
@@ -328,8 +366,9 @@ void main() {
     await store.addTodo(
       idTextA,
       TomAnnotatedTodo(
-        todo: TomItem(id: 'anchored-1', headline: 'Review the draft'),
-        envelope: TomAnnotationEnvelope(
+        item: TomItem(
+          id: 'anchored-1',
+          headline: 'Review the draft',
           created: DateTime.utc(2026, 7, 1),
           author: 'alexis',
         ),
@@ -338,20 +377,27 @@ void main() {
     await t.pumpAndSettle();
 
     await _scrollTo(t, 'webwork-boards-todo-anchored-1');
-    expect(find.byKey(const Key('webwork-boards-todo-anchored-1')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('webwork-boards-todo-anchored-1')),
+      findsOneWidget,
+    );
 
     await t.tap(find.byKey(const Key('webwork-boards-todo-anchored-1')));
     await t.pumpAndSettle();
 
     final tab = app.workspace.activeTab!;
-    expect(tab.sectionId, idTextA,
-        reason: 'an anchored todo opens the section it annotates, which is not '
-            'a todo section — which is why the row names its origin');
+    expect(
+      tab.sectionId,
+      idTextA,
+      reason:
+          'an anchored todo opens the section it annotates, which is not '
+          'a todo section — which is why the row names its origin',
+    );
   });
 
-  testWidgets('WONEPRPC9-14a: the §5.2 status filter narrows the list',
-      (t) async {
+  testWidgets('WONEPRPC9-14a: the §5.2 status filter narrows the list', (
+    t,
+  ) async {
     await openBoth(t);
     expect(find.byKey(const Key('webwork-boards-todo-a-1')), findsOneWidget);
 
@@ -361,20 +407,28 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.byKey(const Key('webwork-boards-todo-a-2')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-boards-todo-a-1')), findsNothing,
-        reason: 'the panel says what it wants in the §5.2 vocabulary and the '
-            'index answers — there is no second evaluator here');
+    expect(
+      find.byKey(const Key('webwork-boards-todo-a-1')),
+      findsNothing,
+      reason:
+          'the panel says what it wants in the §5.2 vocabulary and the '
+          'index answers — there is no second evaluator here',
+    );
   });
 
-  testWidgets('WONEPRPC9-14b: todos are grouped under their document',
-      (t) async {
+  testWidgets('WONEPRPC9-14b: todos are grouped under their document', (
+    t,
+  ) async {
     await openBoth(t);
 
     // The locator is the group heading; a row under it names its *section*,
     // so the document is not repeated on every line.
     expect(find.text(locatorA), findsOneWidget);
-    expect(find.textContaining('Sprint tasks'), findsWidgets,
-        reason: 'the row subtitle names the section the todo lives in');
+    expect(
+      find.textContaining('Sprint tasks'),
+      findsWidgets,
+      reason: 'the row subtitle names the section the todo lives in',
+    );
   });
 
   testWidgets('WONEPRPC12-10: the Events group lists appointments from every '
@@ -382,13 +436,20 @@ void main() {
     final app = await openBoth(t);
 
     await _scrollTo(t, 'webwork-boards-event-standup');
-    expect(find.byKey(const Key('webwork-boards-event-standup')), findsOneWidget,
-        reason: 'document A\'s calendar section');
+    expect(
+      find.byKey(const Key('webwork-boards-event-standup')),
+      findsOneWidget,
+      reason: 'document A\'s calendar section',
+    );
     // The list is lazy, so the last event is scrolled to, not assumed.
     await _scrollTo(t, 'webwork-boards-event-retro');
-    expect(find.byKey(const Key('webwork-boards-event-retro')), findsOneWidget,
-        reason: 'and document B\'s — D9 §5 gives the workspace view the full '
-            'index, which the section editor deliberately does not have');
+    expect(
+      find.byKey(const Key('webwork-boards-event-retro')),
+      findsOneWidget,
+      reason:
+          'and document B\'s — D9 §5 gives the workspace view the full '
+          'index, which the section editor deliberately does not have',
+    );
 
     await t.ensureVisible(find.byKey(const Key('webwork-boards-event-retro')));
     await t.pumpAndSettle();

@@ -50,56 +50,63 @@ final t0 = DateTime.utc(2026, 9, 21, 9);
 
 WebworkDocument document({String headline = 'Handbook'}) {
   final doc = WebworkDocument(rootId: idRoot);
-  doc.attachSection(WebworkSection(
-    id: idRoot,
-    headline: headline,
-    type: WebworkBodyKind.container,
-    created: t0,
-    children: const [
-      WebworkChild(ref: WebworkRef(sectionId: idIntro)),
-      WebworkChild(ref: WebworkRef(sectionId: idTasks)),
-    ],
-  ));
-  doc.attachSection(WebworkSection(
-    id: idIntro,
-    headline: 'Introduction',
-    type: WebworkBodyKind.richtext,
-    created: t0,
-    content: {'text': 'base intro'},
-  ));
-  doc.attachSection(WebworkSection(
-    id: idTasks,
-    headline: 'Open Tasks',
-    type: WebworkBodyKind.richtext,
-    created: t0,
-    content: {'text': 'base tasks'},
-  ));
+  doc.attachSection(
+    WebworkSection(
+      id: idRoot,
+      headline: headline,
+      type: WebworkBodyKind.container,
+      created: t0,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: idIntro)),
+        WebworkChild(ref: WebworkRef(sectionId: idTasks)),
+      ],
+    ),
+  );
+  doc.attachSection(
+    WebworkSection(
+      id: idIntro,
+      headline: 'Introduction',
+      type: WebworkBodyKind.richtext,
+      created: t0,
+      content: {'text': 'base intro'},
+    ),
+  );
+  doc.attachSection(
+    WebworkSection(
+      id: idTasks,
+      headline: 'Open Tasks',
+      type: WebworkBodyKind.richtext,
+      created: t0,
+      content: {'text': 'base tasks'},
+    ),
+  );
   return doc;
 }
 
 TomComment comment() => TomComment(
-      id: idComment,
-      created: t0,
-      author: 'woneprpc64',
-      body: 'Read from a real folder.',
-    );
+  id: idComment,
+  created: t0,
+  author: 'woneprpc64',
+  body: 'Read from a real folder.',
+);
 
 TomAnnotatedTodo annotatedTodo() => TomAnnotatedTodo(
-      todo: TomItem(
-        id: idTodo,
-        headline: 'Check the folder',
-        status: TomTodoStatus.inProgress,
-        priority: TomTodoPriority.high,
-      ),
-      envelope: TomAnnotationEnvelope(created: t0, author: 'woneprpc64'),
-    );
+  item: TomItem(
+    id: idTodo,
+    headline: 'Check the folder',
+    status: TomTodoStatus.inProgress,
+    priority: TomTodoPriority.high,
+    created: t0,
+    author: 'woneprpc64',
+  ),
+);
 
 CalendarAppointment sidecarAppointment() => CalendarAppointment(
-      id: idAppointment,
-      title: 'Review call',
-      start: DateTime.utc(2026, 9, 22, 14),
-      end: DateTime.utc(2026, 9, 22, 15),
-    );
+  id: idAppointment,
+  title: 'Review call',
+  start: DateTime.utc(2026, 9, 22, 14),
+  end: DateTime.utc(2026, 9, 22, 15),
+);
 
 void main() {
   late Directory folder;
@@ -110,11 +117,12 @@ void main() {
   TomKdbxKeyProvider keys() => TomKdbxKeyProvider(defaultKey: key);
 
   setUp(() {
-    folder = Directory(p.join(
-      tomWorkspaceZtmp().path,
-      'woneprpc64-${DateTime.now().microsecondsSinceEpoch}',
-    ))
-      ..createSync(recursive: true);
+    folder = Directory(
+      p.join(
+        tomWorkspaceZtmp().path,
+        'woneprpc64-${DateTime.now().microsecondsSinceEpoch}',
+      ),
+    )..createSync(recursive: true);
     scope = TomAnnotationScope(names: webworkCollaborationNames, folder.path);
   });
 
@@ -126,7 +134,10 @@ void main() {
   Future<void> writeBundleDocument() async {
     final dir = Directory(p.join(folder.path, 'notes.webwork'))
       ..createSync(recursive: true);
-    await WebworkBundleStore().save(document(headline: 'Notes'), TomDirectoryBundleMedium(dir));
+    await WebworkBundleStore().save(
+      document(headline: 'Notes'),
+      TomDirectoryBundleMedium(dir),
+    );
   }
 
   /// A real single-file KDBX **document** in the folder.
@@ -136,17 +147,13 @@ void main() {
     File(p.join(folder.path, 'handbook.webwork.kdbx')).writeAsBytesSync(bytes);
   }
 
-  TomSidecarAnnotationStore plaintextStore() =>
-      TomSidecarAnnotationStore(
-        scope: scope,
-        medium: TomDirectoryBundleMedium(folder),
-      );
+  TomSidecarAnnotationStore plaintextStore() => TomSidecarAnnotationStore(
+    scope: scope,
+    medium: TomDirectoryBundleMedium(folder),
+  );
 
-  WebworkKdbxAnnotationStore encryptedStore() => WebworkKdbxAnnotationStore(
-        scope: scope,
-        storage: storage,
-        keys: keys(),
-      );
+  WebworkKdbxAnnotationStore encryptedStore() =>
+      WebworkKdbxAnnotationStore(scope: scope, storage: storage, keys: keys());
 
   /// Writes one of each annotation kind into [store] and flushes.
   Future<void> seed(TomAnnotationStore store) async {
@@ -158,8 +165,7 @@ void main() {
   }
 
   group('A — the §4.2 ladder on one real folder', () {
-    test(
-        'WONEPRPC64-01: each rule overrides the one below it, as the folder '
+    test('WONEPRPC64-01: each rule overrides the one below it, as the folder '
         'gains files [0921]', () async {
       // Three separate tests can each hold while the ladder does not compose,
       // because each starts from a folder shaped for its own rule. This is one
@@ -186,8 +192,7 @@ void main() {
           storage: storage,
           scope: scope,
           configured: TomCollaborationForm.yaml,
-        ))
-            .form,
+        )).form,
         TomCollaborationForm.yaml,
       );
 
@@ -200,20 +205,20 @@ void main() {
           storage: storage,
           scope: scope,
           configured: TomCollaborationForm.kdbx,
-        ))
-            .form,
+        )).form,
         TomCollaborationForm.yaml,
       );
     });
 
-    test(
-        'WONEPRPC64-02: a `.webwork` directory bundle is not a KDBX document, '
+    test('WONEPRPC64-02: a `.webwork` directory bundle is not a KDBX document, '
         'and neither is the collaboration file [0921]', () async {
       // A bundle is a *directory*, and it is not named `.webwork.kdbx`, so
       // the name rule alone already rejects it.
       await writeBundleDocument();
-      expect(await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
-          isFalse);
+      expect(
+        await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
+        isFalse,
+      );
 
       // The shape the name rule alone does NOT reject, and the reason
       // `tomFolderHoldsEncryptedDocument` asks `isFile`: a *directory* whose name ends
@@ -221,48 +226,62 @@ void main() {
       // a single file by definition — but the folder is a user's, and a
       // synced or hand-made directory can be called anything. Without the
       // check, its mere presence would make every later folder encrypted.
-      Directory(p.join(folder.path, 'imposter.webwork.kdbx'))
-          .createSync(recursive: true);
-      expect(await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
-          isFalse);
+      Directory(
+        p.join(folder.path, 'imposter.webwork.kdbx'),
+      ).createSync(recursive: true);
+      expect(
+        await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
+        isFalse,
+      );
 
       // The sidecar itself ends in `.webwork.kdbx` and must not count, or the
       // first encrypted sidecar would make every later folder encrypted by
       // its own existence.
       await seed(encryptedStore());
-      expect(await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
-          isFalse);
+      expect(
+        await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
+        isFalse,
+      );
 
       await writeKdbxDocument();
-      expect(await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
-          isTrue);
+      expect(
+        await tomFolderHoldsEncryptedDocument(storage: storage, scope: scope),
+        isTrue,
+      );
     });
   });
 
   group('B — the plaintext sidecar on a filesystem', () {
-    test(
-        'WONEPRPC64-03: annotations land in collaboration.webwork.yaml and '
+    test('WONEPRPC64-03: annotations land in collaboration.webwork.yaml and '
         'reload in a fresh store [0921]', () async {
       await seed(plaintextStore());
 
-      final file =
-          File(p.join(folder.path, webworkCollaborationNames.yaml));
-      expect(file.existsSync(), isTrue,
-          reason: 'every sidecar test before this used TomMemoryBundleMedium, so '
-              'the binding a desktop build gets had no coverage');
+      final file = File(p.join(folder.path, webworkCollaborationNames.yaml));
+      expect(
+        file.existsSync(),
+        isTrue,
+        reason:
+            'every sidecar test before this used TomMemoryBundleMedium, so '
+            'the binding a desktop build gets had no coverage',
+      );
 
       final reopened = plaintextStore();
       await reopened.load();
-      expect(reopened.annotationsFor(idIntro).comments.single.body,
-          'Read from a real folder.');
-      expect(reopened.annotationsFor(idTasks).todos.single.todo.headline,
-          'Check the folder');
-      expect(reopened.annotationsFor(idTasks).appointments.single.title,
-          'Review call');
+      expect(
+        reopened.annotationsFor(idIntro).comments.single.body,
+        'Read from a real folder.',
+      );
+      expect(
+        reopened.annotationsFor(idTasks).todos.single.item.headline,
+        'Check the folder',
+      );
+      expect(
+        reopened.annotationsFor(idTasks).appointments.single.title,
+        'Review call',
+      );
     });
 
-    test(
-        'WONEPRPC64-04: a second save snapshots the previous file into '
+    test('WONEPRPC64-04: a second save snapshots the previous file into '
         '.history/collaboration on the real filesystem [0921]', () async {
       await seed(plaintextStore());
       final store = plaintextStore();
@@ -279,50 +298,65 @@ void main() {
       await store.flush();
 
       final history = Directory(
-          p.join(folder.path, TomCollaborationNames.historyDir));
+        p.join(folder.path, TomCollaborationNames.historyDir),
+      );
       expect(history.existsSync(), isTrue);
       final snapshots = history.listSync().whereType<File>().toList();
-      expect(snapshots, hasLength(1),
-          reason: 'one displaced version, not one per write');
-      expect(snapshots.single.readAsStringSync(),
-          contains('Read from a real folder.'));
-      expect(snapshots.single.readAsStringSync(),
-          isNot(contains('A second remark.')),
-          reason: 'the snapshot is what was replaced, not what replaced it');
+      expect(
+        snapshots,
+        hasLength(1),
+        reason: 'one displaced version, not one per write',
+      );
+      expect(
+        snapshots.single.readAsStringSync(),
+        contains('Read from a real folder.'),
+      );
+      expect(
+        snapshots.single.readAsStringSync(),
+        isNot(contains('A second remark.')),
+        reason: 'the snapshot is what was replaced, not what replaced it',
+      );
     });
   });
 
   group('C — the encrypted sidecar on the same folder', () {
-    test(
-        'WONEPRPC64-05: annotations land in a real KDBX container and reload '
+    test('WONEPRPC64-05: annotations land in a real KDBX container and reload '
         'in a fresh store [0921]', () async {
       await seed(encryptedStore());
 
-      final file =
-          File(p.join(folder.path, webworkCollaborationNames.kdbx));
+      final file = File(p.join(folder.path, webworkCollaborationNames.kdbx));
       expect(file.existsSync(), isTrue);
-      expect(file.readAsBytesSync().length, greaterThan(100),
-          reason: 'a real container, not a placeholder');
+      expect(
+        file.readAsBytesSync().length,
+        greaterThan(100),
+        reason: 'a real container, not a placeholder',
+      );
 
       final reopened = encryptedStore();
       await reopened.load();
-      expect(reopened.annotationsFor(idIntro).comments.single.body,
-          'Read from a real folder.');
-      expect(reopened.annotationsFor(idTasks).todos.single.todo.priority,
-          TomTodoPriority.high);
-      expect(reopened.annotationsFor(idTasks).appointments.single.start,
-          DateTime.utc(2026, 9, 22, 14));
+      expect(
+        reopened.annotationsFor(idIntro).comments.single.body,
+        'Read from a real folder.',
+      );
+      expect(
+        reopened.annotationsFor(idTasks).todos.single.item.priority,
+        TomTodoPriority.high,
+      );
+      expect(
+        reopened.annotationsFor(idTasks).appointments.single.start,
+        DateTime.utc(2026, 9, 22, 14),
+      );
     });
 
-    test(
-        'WONEPRPC64-06: the wrong key is refused rather than read as empty '
+    test('WONEPRPC64-06: the wrong key is refused rather than read as empty '
         '[0921]', () async {
       await seed(encryptedStore());
       final wrong = WebworkKdbxAnnotationStore(
         scope: scope,
         storage: storage,
         keys: TomKdbxKeyProvider(
-            defaultKey: Credentials(ProtectedValue.fromString('not it'))),
+          defaultKey: Credentials(ProtectedValue.fromString('not it')),
+        ),
       );
       // An empty bucket would be indexed as "this section has no annotations",
       // which is a claim a store that could not open the file cannot make.
@@ -344,8 +378,7 @@ void main() {
       );
     }
 
-    test(
-        'WONEPRPC64-07: an anchored todo and a §6.1 sidecar appointment reach '
+    test('WONEPRPC64-07: an anchored todo and a §6.1 sidecar appointment reach '
         'the two indexes from the plaintext file [0921]', () async {
       await seed(plaintextStore());
       final built = await indexesOver(plaintextStore());
@@ -363,8 +396,7 @@ void main() {
       expect(event.ownerId, idTasks);
     });
 
-    test(
-        'WONEPRPC64-09: the event index takes a mixed section list and keeps '
+    test('WONEPRPC64-09: the event index takes a mixed section list and keeps '
         'the calendars, as the todo index does [0921]', () async {
       // Found by writing WONEPRPC64-07, which is what an integration test is
       // for. `WebworkEventIndex.build` used to hand every section to the
@@ -373,22 +405,24 @@ void main() {
       // (asking a container for its appointments is a caller error); asking
       // an *aggregator* for a document's events is not.
       final doc = document();
-      doc.attachSection(WebworkSection(
-        id: 'c6400000-4444-4000-8000-000000000001',
-        headline: 'Schedule',
-        type: WebworkBodyKind.calendar,
-        created: t0,
-        content: {
-          'appointments': [
-            {
-              'id': 'c6400000-5555-4000-8000-000000000001',
-              'title': 'Standup',
-              'start': '2026-09-23T09:00:00Z',
-              'end': '2026-09-23T09:15:00Z',
-            },
-          ],
-        },
-      ));
+      doc.attachSection(
+        WebworkSection(
+          id: 'c6400000-4444-4000-8000-000000000001',
+          headline: 'Schedule',
+          type: WebworkBodyKind.calendar,
+          created: t0,
+          content: {
+            'appointments': [
+              {
+                'id': 'c6400000-5555-4000-8000-000000000001',
+                'title': 'Standup',
+                'start': '2026-09-23T09:00:00Z',
+                'end': '2026-09-23T09:15:00Z',
+              },
+            ],
+          },
+        ),
+      );
 
       final index = WebworkEventIndex.build(
         sections: doc.sections.values.toList(),
@@ -396,8 +430,7 @@ void main() {
       expect(index.entries.single.payload.title, 'Standup');
     });
 
-    test(
-        'WONEPRPC64-08: and from the encrypted one, so the indexes are blind '
+    test('WONEPRPC64-08: and from the encrypted one, so the indexes are blind '
         'to the container form [0921]', () async {
       await seed(encryptedStore());
       final built = await indexesOver(encryptedStore());

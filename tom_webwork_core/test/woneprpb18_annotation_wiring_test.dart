@@ -29,13 +29,11 @@ void main() {
   group('woneprpb18 scope derivation (D11 §4.1)', () {
     test('a single-file document scopes to the folder holding it', () {
       expect(
-        webworkAnnotationScopeFor('/Users/a/docs/handbook.webwork.kdbx')
-            .folder,
+        webworkAnnotationScopeFor('/Users/a/docs/handbook.webwork.kdbx').folder,
         '/Users/a/docs',
       );
       expect(
-        webworkAnnotationScopeFor('/Users/a/docs/handbook.webwork.zip')
-            .folder,
+        webworkAnnotationScopeFor('/Users/a/docs/handbook.webwork.zip').folder,
         '/Users/a/docs',
       );
     });
@@ -44,32 +42,32 @@ void main() {
       // The bundle directory *is* the document; its sibling documents live
       // beside it, so the shared collaboration file does too.
       expect(
-        webworkAnnotationScopeFor('/Users/a/docs/handbook.webwork')
-            .folder,
+        webworkAnnotationScopeFor('/Users/a/docs/handbook.webwork').folder,
         '/Users/a/docs',
       );
       expect(
-        webworkAnnotationScopeFor('/Users/a/docs/handbook.webwork/')
-            .folder,
+        webworkAnnotationScopeFor('/Users/a/docs/handbook.webwork/').folder,
         '/Users/a/docs',
       );
     });
 
-    test('a github locator keeps its scheme and drops the last path segment',
-        () {
-      expect(
-        webworkAnnotationScopeFor(
-                'github:al-the-bear/docs/notes/handbook.webwork.kdbx')
-            .folder,
-        'github:al-the-bear/docs/notes',
-      );
-      expect(
-        webworkAnnotationScopeFor(
-                'github:al-the-bear/docs@main/handbook.webwork.kdbx')
-            .folder,
-        'github:al-the-bear/docs@main',
-      );
-    });
+    test(
+      'a github locator keeps its scheme and drops the last path segment',
+      () {
+        expect(
+          webworkAnnotationScopeFor(
+            'github:al-the-bear/docs/notes/handbook.webwork.kdbx',
+          ).folder,
+          'github:al-the-bear/docs/notes',
+        );
+        expect(
+          webworkAnnotationScopeFor(
+            'github:al-the-bear/docs@main/handbook.webwork.kdbx',
+          ).folder,
+          'github:al-the-bear/docs@main',
+        );
+      },
+    );
 
     test('WONEPRPB18-1: a Windows path is cut at its last separator, `\\` or '
         '`/`; a drive root stays the root', () {
@@ -77,34 +75,28 @@ void main() {
       // folder on the machine shared the scope `.` (qim_fleet-1).
       expect(
         webworkAnnotationScopeFor(
-                r'C:\Users\a\docs\handbook.webwork.kdbx')
-            .folder,
+          r'C:\Users\a\docs\handbook.webwork.kdbx',
+        ).folder,
         r'C:\Users\a\docs',
       );
       expect(
-        webworkAnnotationScopeFor(r'C:\Users\a\docs\handbook.webwork\')
-            .folder,
+        webworkAnnotationScopeFor(r'C:\Users\a\docs\handbook.webwork\').folder,
         r'C:\Users\a\docs',
       );
       expect(
         webworkAnnotationScopeFor(
-                r'C:\Users\a/ztmp\docs/handbook.webwork.zip')
-            .folder,
+          r'C:\Users\a/ztmp\docs/handbook.webwork.zip',
+        ).folder,
         r'C:\Users\a/ztmp\docs',
       );
       expect(
-        webworkAnnotationScopeFor(r'\\server\share\h.webwork.zip')
-            .folder,
+        webworkAnnotationScopeFor(r'\\server\share\h.webwork.zip').folder,
         r'\\server\share',
       );
-      expect(
-        webworkAnnotationScopeFor(r'C:\h.webwork.zip').folder,
-        r'C:\',
-      );
+      expect(webworkAnnotationScopeFor(r'C:\h.webwork.zip').folder, r'C:\');
       // Elsewhere a backslash is a character of a name, not a separator.
       expect(
-        webworkAnnotationScopeFor(r'/Users/a/odd\name.webwork.zip')
-            .folder,
+        webworkAnnotationScopeFor(r'/Users/a/odd\name.webwork.zip').folder,
         '/Users/a',
       );
     });
@@ -118,27 +110,44 @@ void main() {
   });
 
   group('woneprpb18 github repo extraction', () {
-    test('reads owner/repo/branch off a folder scope with no document path',
-        () {
-      final repo =
-          tomGitHubRepoOf(const TomAnnotationScope(names: webworkCollaborationNames, 'github:al-the-bear/docs'));
-      expect(repo, isNotNull);
-      expect(repo!.owner, 'al-the-bear');
-      expect(repo.repo, 'docs');
-      expect(repo.branch, isNull);
-    });
+    test(
+      'reads owner/repo/branch off a folder scope with no document path',
+      () {
+        final repo = tomGitHubRepoOf(
+          const TomAnnotationScope(
+            names: webworkCollaborationNames,
+            'github:al-the-bear/docs',
+          ),
+        );
+        expect(repo, isNotNull);
+        expect(repo!.owner, 'al-the-bear');
+        expect(repo.repo, 'docs');
+        expect(repo.branch, isNull);
+      },
+    );
 
     test('reads them off a folder scope that still has a path', () {
       final repo = tomGitHubRepoOf(
-          const TomAnnotationScope(names: webworkCollaborationNames, 'github:al-the-bear/docs@main/notes'));
+        const TomAnnotationScope(
+          names: webworkCollaborationNames,
+          'github:al-the-bear/docs@main/notes',
+        ),
+      );
       expect(repo!.owner, 'al-the-bear');
       expect(repo.repo, 'docs');
       expect(repo.branch, 'main');
     });
 
     test('is null for a local scope', () {
-      expect(tomGitHubRepoOf(const TomAnnotationScope(names: webworkCollaborationNames, '/Users/a/docs')),
-          isNull);
+      expect(
+        tomGitHubRepoOf(
+          const TomAnnotationScope(
+            names: webworkCollaborationNames,
+            '/Users/a/docs',
+          ),
+        ),
+        isNull,
+      );
     });
   });
 
@@ -148,20 +157,28 @@ void main() {
           .withBackend('github:al-the-bear', TomAnnotationBackend.sidecar)
           .withForm('/Users/a', TomCollaborationForm.kdbx);
       final decoded = TomCollaborationSettings.decode(settings.encode());
-      expect(decoded.backendFor('github:al-the-bear/docs'),
-          TomAnnotationBackend.sidecar);
+      expect(
+        decoded.backendFor('github:al-the-bear/docs'),
+        TomAnnotationBackend.sidecar,
+      );
       expect(decoded.formFor('/Users/a/docs'), TomCollaborationForm.kdbx);
     });
 
     test('longest-prefix wins, exactly as the form map does', () {
       final settings = TomCollaborationSettings()
           .withBackend('github:al-the-bear', TomAnnotationBackend.sidecar)
-          .withBackend('github:al-the-bear/docs',
-              TomAnnotationBackend.githubIssues);
-      expect(settings.backendFor('github:al-the-bear/docs/notes'),
-          TomAnnotationBackend.githubIssues);
-      expect(settings.backendFor('github:al-the-bear/other'),
-          TomAnnotationBackend.sidecar);
+          .withBackend(
+            'github:al-the-bear/docs',
+            TomAnnotationBackend.githubIssues,
+          );
+      expect(
+        settings.backendFor('github:al-the-bear/docs/notes'),
+        TomAnnotationBackend.githubIssues,
+      );
+      expect(
+        settings.backendFor('github:al-the-bear/other'),
+        TomAnnotationBackend.sidecar,
+      );
     });
 
     test('a null backend removes the entry', () {
@@ -180,15 +197,26 @@ void main() {
     });
 
     test('the settings feed tomResolveAnnotationBackend', () {
-      const scope = TomAnnotationScope(names: webworkCollaborationNames, 'github:al-the-bear/docs/notes');
-      final settings = TomCollaborationSettings()
-          .withBackend('github:al-the-bear', TomAnnotationBackend.sidecar);
+      const scope = TomAnnotationScope(
+        names: webworkCollaborationNames,
+        'github:al-the-bear/docs/notes',
+      );
+      final settings = TomCollaborationSettings().withBackend(
+        'github:al-the-bear',
+        TomAnnotationBackend.sidecar,
+      );
       expect(
-        tomResolveAnnotationBackend(scope, configured: settings.backendFor(scope.folder)),
+        tomResolveAnnotationBackend(
+          scope,
+          configured: settings.backendFor(scope.folder),
+        ),
         TomAnnotationBackend.sidecar,
       );
       // With nothing configured a GitHub scope defaults to its issues backend.
-      expect(tomResolveAnnotationBackend(scope), TomAnnotationBackend.githubIssues);
+      expect(
+        tomResolveAnnotationBackend(scope),
+        TomAnnotationBackend.githubIssues,
+      );
     });
   });
 
@@ -197,7 +225,10 @@ void main() {
       final medium = TomMemoryBundleMedium();
       final TomAnnotationStore store = TomSidecarAnnotationStore(
         medium: medium,
-        scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
+        scope: const TomAnnotationScope(
+          names: webworkCollaborationNames,
+          '/folder',
+        ),
       );
       await store.load();
       expect(store.offlineFailures, isEmpty);
@@ -211,42 +242,49 @@ void main() {
 
     setUp(() async {
       document = WebworkDocument(rootId: _sectionA)
-        ..attachSection(WebworkSection(
-          id: _sectionA,
-          headline: 'Handbook',
-          type: WebworkBodyKind.richtext,
-          children: const [WebworkChild(ref: WebworkRef(sectionId: _boardId))],
-        ))
-        ..attachSection(WebworkSection(
-          id: _boardId,
-          headline: 'Board',
-          type: WebworkBodyKind.kanban,
-          content: {
-            'columns': [
-              {
-                'name': 'Open',
-                'match': {'status': 'not-started'},
-              },
+        ..attachSection(
+          WebworkSection(
+            id: _sectionA,
+            headline: 'Handbook',
+            type: WebworkBodyKind.richtext,
+            children: const [
+              WebworkChild(ref: WebworkRef(sectionId: _boardId)),
             ],
-          },
-        ));
+          ),
+        )
+        ..attachSection(
+          WebworkSection(
+            id: _boardId,
+            headline: 'Board',
+            type: WebworkBodyKind.kanban,
+            content: {
+              'columns': [
+                {
+                  'name': 'Open',
+                  'match': {'status': 'not-started'},
+                },
+              ],
+            },
+          ),
+        );
 
       store = TomSidecarAnnotationStore(
         medium: TomMemoryBundleMedium(),
-        scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
+        scope: const TomAnnotationScope(
+          names: webworkCollaborationNames,
+          '/folder',
+        ),
       );
       await store.load();
       await store.addTodo(
         _sectionA,
         TomAnnotatedTodo(
-          todo: TomItem(
+          item: TomItem(
             id: 'a1',
             headline: 'Review the intro',
             status: TomTodoStatus.notStarted,
-          ),
-          envelope: TomAnnotationEnvelope(
-            author: 'alexis',
             created: DateTime.utc(2026, 1, 1),
+            author: 'alexis',
           ),
         ),
       );
@@ -281,8 +319,10 @@ void main() {
       final board = document.sections[_boardId]!;
       const codec = WebworkBoardCodec();
       final model = codec.boardFromSection(board);
-      model.columns.add(BoardColumn.manual(name: 'Pinned')
-        ..order.add(const BoardAnchor(recordId: _sectionA, itemId: 'a1')));
+      model.columns.add(
+        BoardColumn.manual(name: 'Pinned')
+          ..order.add(const BoardAnchor(recordId: _sectionA, itemId: 'a1')),
+      );
       codec.storeBoardInSection(board, model);
 
       final projection = webworkBoardProjection(

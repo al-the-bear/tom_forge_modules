@@ -320,22 +320,17 @@ Future<WebworkAnnotationFollow> _follow(
     if (failed != null) return failed;
   }
   for (final todo in [...bucket.todos]) {
-    final target = targetOf(todo.envelope.blockId);
+    final target = targetOf(todo.blockId);
     if (target == null) continue;
     final failed = await move(
       target.sectionId,
       () => TomTodoAnnotationEdit.add(
         store,
         target.sectionId,
-        todo.withEnvelope(
-          todo.envelope
-              .anchoredAt(target.blockId)
-              .editedAt(now, editor: author),
-        ),
+        todo.anchoredAt(target.blockId).editedAt(now, editor: author),
         label: label,
       ),
-      () =>
-          TomTodoAnnotationEdit.remove(store, from, todo.id, label: label),
+      () => TomTodoAnnotationEdit.remove(store, from, todo.id, label: label),
     );
     if (failed != null) return failed;
   }

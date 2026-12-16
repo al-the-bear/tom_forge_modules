@@ -58,16 +58,17 @@ TomComment comment({String id = idComment, String body = 'Looks good.'}) =>
     TomComment(id: id, created: t0, author: 'alexis', body: body);
 
 TomAnnotatedTodo annotatedTodo({String id = idTodo}) => TomAnnotatedTodo(
-      todo: TomItem(
-        id: id,
-        headline: 'Draft the migration note',
-        status: TomTodoStatus.inProgress,
-        priority: TomTodoPriority.high,
-        estimate: 'PT2H',
-        tags: const ['docs', 'wave1'],
-      ),
-      envelope: TomAnnotationEnvelope(created: t0, author: 'alexis'),
-    );
+  item: TomItem(
+    id: id,
+    headline: 'Draft the migration note',
+    status: TomTodoStatus.inProgress,
+    priority: TomTodoPriority.high,
+    estimate: 'PT2H',
+    tags: const ['docs', 'wave1'],
+    created: t0,
+    author: 'alexis',
+  ),
+);
 
 CalendarAppointment appointment({String id = idAppointment}) =>
     CalendarAppointment(
@@ -83,12 +84,11 @@ TomSidecarAnnotationStore sidecar(
   TomBundleMedium medium, {
   String folder = '/folder',
   DateTime Function()? clock,
-}) =>
-    TomSidecarAnnotationStore(
-      medium: medium,
-      scope: TomAnnotationScope(names: webworkCollaborationNames, folder),
-      clock: clock,
-    );
+}) => TomSidecarAnnotationStore(
+  medium: medium,
+  scope: TomAnnotationScope(names: webworkCollaborationNames, folder),
+  clock: clock,
+);
 
 /// A sidecar carrying all three annotation kinds across two sections, flushed.
 ///
@@ -107,12 +107,12 @@ Future<TomSidecarAnnotationStore> populatedSidecar(
 }
 
 GitHubApiClient apiClient(FakeGitHubServer server) => GitHubApiClient(
-      token: 'test-token',
-      httpClient: server.client,
-      baseUrl: FakeGitHubServer.baseUrl,
-      retryPolicy: GitHubRetryPolicy.none,
-      minMutativeInterval: Duration.zero,
-    );
+  token: 'test-token',
+  httpClient: server.client,
+  baseUrl: FakeGitHubServer.baseUrl,
+  retryPolicy: GitHubRetryPolicy.none,
+  minMutativeInterval: Duration.zero,
+);
 
 TomGitHubIssueAnnotationStore issueStore(
   FakeGitHubServer server, {
@@ -123,7 +123,10 @@ TomGitHubIssueAnnotationStore issueStore(
     client: apiClient(server),
     owner: parts[0],
     repo: parts[1],
-    scope: const TomAnnotationScope(names: webworkCollaborationNames, 'github:$slug/handbook'),
+    scope: const TomAnnotationScope(
+      names: webworkCollaborationNames,
+      'github:$slug/handbook',
+    ),
     clock: fixedNow,
     headlineOf: headlineOf,
     listConsistencyWindow: Duration.zero,
@@ -140,8 +143,7 @@ void main() {
   // ── The sidecar (D11 §2.1) ───────────────────────────────────────────────
 
   group('woneprpb21 sidecar retirement (D11 §5)', () {
-    test(
-        'WONEPRPB21-01: retiring deletes the sidecar and snapshots it into '
+    test('WONEPRPB21-01: retiring deletes the sidecar and snapshots it into '
         '.history/collaboration [0809]', () async {
       final medium = TomMemoryBundleMedium();
       final store = await populatedSidecar(medium, clock: () => t0);
@@ -149,20 +151,26 @@ void main() {
 
       await store.retire();
 
-      expect(await medium.exists(webworkCollaborationNames.yaml), isFalse,
-          reason: 'an emptied file would still claim the folder for §4.1');
+      expect(
+        await medium.exists(webworkCollaborationNames.yaml),
+        isFalse,
+        reason: 'an emptied file would still claim the folder for §4.1',
+      );
       final stamp = tomHistoryStamp(t0);
-      final snapshot = '${TomCollaborationNames.historyDir}/'
+      final snapshot =
+          '${TomCollaborationNames.historyDir}/'
           '$stamp.retired.webwork.yaml';
       expect(await medium.exists(snapshot), isTrue);
-      expect(await medium.readString(snapshot), before,
-          reason: 'retirement preserves; only the copy loses its claim');
+      expect(
+        await medium.readString(snapshot),
+        before,
+        reason: 'retirement preserves; only the copy loses its claim',
+      );
 
       await store.dispose();
     });
 
-    test(
-        'WONEPRPB21-02: a fresh store on a retired folder loads nothing, and '
+    test('WONEPRPB21-02: a fresh store on a retired folder loads nothing, and '
         'the folder discovers no container [0809]', () async {
       final medium = TomMemoryBundleMedium();
       final store = await populatedSidecar(medium);
@@ -176,8 +184,7 @@ void main() {
       await reader.dispose();
     });
 
-    test(
-        'WONEPRPB21-03: a retired store is spent — it holds no buckets and a '
+    test('WONEPRPB21-03: a retired store is spent — it holds no buckets and a '
         'stray flush writes nothing back [0809]', () async {
       final medium = TomMemoryBundleMedium();
       final store = await populatedSidecar(medium);
@@ -194,8 +201,7 @@ void main() {
       await store.dispose();
     });
 
-    test(
-        'WONEPRPB21-04: retiring a folder that has no sidecar is a no-op, not '
+    test('WONEPRPB21-04: retiring a folder that has no sidecar is a no-op, not '
         'an error [0809]', () async {
       final medium = TomMemoryBundleMedium();
       final store = sidecar(medium);
@@ -203,8 +209,11 @@ void main() {
 
       await store.retire();
 
-      expect(await medium.listFiles(), isEmpty,
-          reason: 'nothing to snapshot, so nothing is written');
+      expect(
+        await medium.listFiles(),
+        isEmpty,
+        reason: 'nothing to snapshot, so nothing is written',
+      );
       await store.dispose();
     });
   });
@@ -226,16 +235,16 @@ void main() {
 
     setUp(() {
       root = Directory.systemTemp.createTempSync('woneprpb21');
-      folder = (Directory('${root.path}/notes')..createSync(recursive: true))
-          .path;
+      folder = (Directory(
+        '${root.path}/notes',
+      )..createSync(recursive: true)).path;
     });
 
     tearDown(() {
       if (root.existsSync()) root.deleteSync(recursive: true);
     });
 
-    test(
-        'WONEPRPB21-05: retiring deletes the container and snapshots its bytes '
+    test('WONEPRPB21-05: retiring deletes the container and snapshots its bytes '
         'into .history/collaboration [0809]', () async {
       final s = store(clock: () => t0);
       await s.addComment(idIntro, comment());
@@ -246,11 +255,15 @@ void main() {
       await s.retire();
       await s.dispose();
 
-      expect(File('$folder/${webworkCollaborationNames.kdbx}').existsSync(),
-          isFalse);
+      expect(
+        File('$folder/${webworkCollaborationNames.kdbx}').existsSync(),
+        isFalse,
+      );
       final stamp = tomHistoryStamp(t0);
-      final snapshot = File('$folder/${TomCollaborationNames.historyDir}/'
-          '$stamp.retired.webwork.kdbx');
+      final snapshot = File(
+        '$folder/${TomCollaborationNames.historyDir}/'
+        '$stamp.retired.webwork.kdbx',
+      );
       expect(snapshot.existsSync(), isTrue);
       // Bytes, not decoded content: the per-bucket KDBX history lives *inside*
       // the container, and a decoded snapshot would keep only the newest
@@ -258,8 +271,7 @@ void main() {
       expect(snapshot.readAsBytesSync(), before);
     });
 
-    test(
-        'WONEPRPB21-06: the snapshot still opens as a KDBX file, so a '
+    test('WONEPRPB21-06: the snapshot still opens as a KDBX file, so a '
         'mis-targeted migration is recoverable [0809]', () async {
       final s = store(clock: () => t0);
       await s.addComment(idIntro, comment(body: 'Recoverable.'));
@@ -268,20 +280,21 @@ void main() {
       await s.dispose();
 
       final stamp = tomHistoryStamp(t0);
-      final bytes = File('$folder/${TomCollaborationNames.historyDir}/'
-              '$stamp.retired.webwork.kdbx')
-          .readAsBytesSync();
+      final bytes = File(
+        '$folder/${TomCollaborationNames.historyDir}/'
+        '$stamp.retired.webwork.kdbx',
+      ).readAsBytesSync();
       final file = await KdbxFormat().read(Uint8List.fromList(bytes), key('c'));
       expect(
-        file.body.rootGroup.getAllEntries().any((e) =>
-            (e.getString(KdbxKey('webwork.content'))?.getText() ?? '')
-                .contains('Recoverable.')),
+        file.body.rootGroup.getAllEntries().any(
+          (e) => (e.getString(KdbxKey('webwork.content'))?.getText() ?? '')
+              .contains('Recoverable.'),
+        ),
         isTrue,
       );
     });
 
-    test(
-        'WONEPRPB21-07: a retired folder discovers no container and a fresh '
+    test('WONEPRPB21-07: a retired folder discovers no container and a fresh '
         'store loads nothing [0809]', () async {
       final s = store();
       await s.addComment(idIntro, comment());
@@ -290,7 +303,9 @@ void main() {
       await s.dispose();
 
       final found = await tomDiscoverCollaboration(
-          storage: storage, scope: TomAnnotationScope(names: webworkCollaborationNames, folder));
+        storage: storage,
+        scope: TomAnnotationScope(names: webworkCollaborationNames, folder),
+      );
       expect(found.exists, isFalse);
 
       final reader = store();
@@ -299,8 +314,7 @@ void main() {
       await reader.dispose();
     });
 
-    test(
-        'WONEPRPB21-08: a folder holding a retired .webwork.kdbx snapshot still '
+    test('WONEPRPB21-08: a folder holding a retired .webwork.kdbx snapshot still '
         'converts YAML→KDBX [0809]', () async {
       // The regression this pins: the conversion collects the folder's history
       // snapshots to carry them across, and used to take every file under
@@ -316,8 +330,10 @@ void main() {
 
       // On disk, not `readBundle`'s detached copy: the conversion reads the
       // folder itself.
-      final plain =
-          sidecar(TomDirectoryBundleMedium(Directory(folder)), folder: folder);
+      final plain = sidecar(
+        TomDirectoryBundleMedium(Directory(folder)),
+        folder: folder,
+      );
       await plain.addComment(idTasks, comment(body: 'Plaintext era.'));
       await plain.flush();
       await plain.dispose();
@@ -332,8 +348,10 @@ void main() {
 
       final reader = store();
       await reader.load();
-      expect(reader.annotationsFor(idTasks).comments.single.body,
-          'Plaintext era.');
+      expect(
+        reader.annotationsFor(idTasks).comments.single.body,
+        'Plaintext era.',
+      );
       await reader.dispose();
     });
   });
@@ -342,50 +360,56 @@ void main() {
 
   group('woneprpb21 GitHub-Issues retirement (D11 §5/§6)', () {
     test(
-        'WONEPRPB21-09: retiring neutralises the marker and drops both labels, '
-        'and touches nothing else [0809]', () async {
-      final server = serverWithRepo();
-      final store = issueStore(server, headlineOf: (_) => 'Open Tasks');
-      await store.addTodo(idTasks, annotatedTodo());
-      await store.addComment(idTasks, comment());
-      await store.flush();
+      'WONEPRPB21-09: retiring neutralises the marker and drops both labels, '
+      'and touches nothing else [0809]',
+      () async {
+        final server = serverWithRepo();
+        final store = issueStore(server, headlineOf: (_) => 'Open Tasks');
+        await store.addTodo(idTasks, annotatedTodo());
+        await store.addComment(idTasks, comment());
+        await store.flush();
 
-      final issue = server.repo(slug).issues.values.single;
-      final title = issue.title;
-      final comments = issue.comments.map((c) => c.body).toList();
-      final fenced = issue.body
-          .split('\n')
-          .where((l) => !l.trim().startsWith('<!-- webwork:'))
-          .join('\n');
-      final state = issue.state;
-
-      await store.retire();
-
-      expect(TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body), isNull,
-          reason: 'the marker is what makes the issue findable');
-      expect(TomIssueFormat(webworkCollaborationNames).retiredAnchorOf(issue.body),
-          idTasks,
-          reason: 'the id survives, so un-retiring is a reverse not a rebuild');
-      expect(issue.labels, isEmpty);
-
-      // Nothing but the marker line moved: the thread and the §6.2 block are
-      // the annotations themselves, and §5 forbids destroying them.
-      expect(issue.title, title);
-      expect(issue.comments.map((c) => c.body).toList(), comments);
-      expect(issue.state, state);
-      expect(
-        issue.body
+        final issue = server.repo(slug).issues.values.single;
+        final title = issue.title;
+        final comments = issue.comments.map((c) => c.body).toList();
+        final fenced = issue.body
             .split('\n')
             .where((l) => !l.trim().startsWith('<!-- webwork:'))
-            .join('\n'),
-        fenced,
-      );
+            .join('\n');
+        final state = issue.state;
 
-      await store.dispose();
-    });
+        await store.retire();
 
-    test(
-        'WONEPRPB21-10: after retirement a second store finds nothing, and '
+        expect(
+          TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body),
+          isNull,
+          reason: 'the marker is what makes the issue findable',
+        );
+        expect(
+          TomIssueFormat(webworkCollaborationNames).retiredAnchorOf(issue.body),
+          idTasks,
+          reason: 'the id survives, so un-retiring is a reverse not a rebuild',
+        );
+        expect(issue.labels, isEmpty);
+
+        // Nothing but the marker line moved: the thread and the §6.2 block are
+        // the annotations themselves, and §5 forbids destroying them.
+        expect(issue.title, title);
+        expect(issue.comments.map((c) => c.body).toList(), comments);
+        expect(issue.state, state);
+        expect(
+          issue.body
+              .split('\n')
+              .where((l) => !l.trim().startsWith('<!-- webwork:'))
+              .join('\n'),
+          fenced,
+        );
+
+        await store.dispose();
+      },
+    );
+
+    test('WONEPRPB21-10: after retirement a second store finds nothing, and '
         'looking for a section does not re-label the issue [0809]', () async {
       final server = serverWithRepo();
       final store = issueStore(server);
@@ -411,8 +435,7 @@ void main() {
       await reader.dispose();
     });
 
-    test(
-        'WONEPRPB21-11: a retired store is spent — a stray flush creates no '
+    test('WONEPRPB21-11: a retired store is spent — a stray flush creates no '
         'issue [0809]', () async {
       final server = serverWithRepo();
       final store = issueStore(server);
@@ -423,14 +446,17 @@ void main() {
       await store.retire();
       await store.flush();
 
-      expect(server.repo(slug).issues.keys.toSet(), numbers,
-          reason: 'a spent store must not write annotations back into issues '
-              'it just retired');
+      expect(
+        server.repo(slug).issues.keys.toSet(),
+        numbers,
+        reason:
+            'a spent store must not write annotations back into issues '
+            'it just retired',
+      );
       await store.dispose();
     });
 
-    test(
-        'WONEPRPB21-12: retirement resumes cleanly after an interruption '
+    test('WONEPRPB21-12: retirement resumes cleanly after an interruption '
         '[0809]', () async {
       final server = serverWithRepo();
       final store = issueStore(server);
@@ -442,8 +468,9 @@ void main() {
       // label that is already gone, so the store consults `issue.labels` first
       // — and this is the case that proves it.
       final issue = server.repo(slug).issues.values.single;
-      issue.body = TomIssueFormat(webworkCollaborationNames).retireIssueBody(
-          issue.body, idIntro);
+      issue.body = TomIssueFormat(
+        webworkCollaborationNames,
+      ).retireIssueBody(issue.body, idIntro);
 
       await store.retire();
       expect(issue.labels, isEmpty);
@@ -461,8 +488,7 @@ void main() {
   // ── Migration then retirement (D11 §5, both halves) ──────────────────────
 
   group('woneprpb21 migrate-then-retire (D11 §5)', () {
-    test(
-        'WONEPRPB21-13: retiring against a report from a different source is '
+    test('WONEPRPB21-13: retiring against a report from a different source is '
         'refused [0809]', () async {
       final from = await populatedSidecar(TomMemoryBundleMedium());
       final to = sidecar(TomMemoryBundleMedium());
@@ -484,15 +510,17 @@ void main() {
         ),
         throwsArgumentError,
       );
-      expect(to.annotationsFor(idTasks).todos, hasLength(1),
-          reason: 'the refusal is before the act, not after it');
+      expect(
+        to.annotationsFor(idTasks).todos,
+        hasLength(1),
+        reason: 'the refusal is before the act, not after it',
+      );
 
       await from.dispose();
       await to.dispose();
     });
 
-    test(
-        'WONEPRPB21-14: sidecar → issues: the report is readable first, then '
+    test('WONEPRPB21-14: sidecar → issues: the report is readable first, then '
         'the source is retired and the target is intact [0809]', () async {
       final medium = TomMemoryBundleMedium();
       final from = await populatedSidecar(medium);
@@ -508,8 +536,11 @@ void main() {
       expect(report.anchorCount, 2);
       expect(report.total, 3);
       expect(report.skipped, isEmpty);
-      expect(await medium.exists(webworkCollaborationNames.yaml), isTrue,
-          reason: 'the copy retires nothing — that is the second step');
+      expect(
+        await medium.exists(webworkCollaborationNames.yaml),
+        isTrue,
+        reason: 'the copy retires nothing — that is the second step',
+      );
 
       await tomRetireMigrationSource(
         source: from,
@@ -526,15 +557,17 @@ void main() {
       // request per section and §6 fetches it on demand. So asking for the
       // section is part of reading a comment, not a workaround.
       await reader.loadAnchor(idIntro);
-      expect(reader.annotationsFor(idIntro).comments.single.body, 'Looks good.');
+      expect(
+        reader.annotationsFor(idIntro).comments.single.body,
+        'Looks good.',
+      );
 
       await reader.dispose();
       await from.dispose();
       await to.dispose();
     });
 
-    test(
-        'WONEPRPB21-15: issues → sidecar: the same sequence in the other '
+    test('WONEPRPB21-15: issues → sidecar: the same sequence in the other '
         'direction [0809]', () async {
       final server = serverWithRepo();
       final author = issueStore(server);
@@ -570,8 +603,11 @@ void main() {
 
       final reader = issueStore(server);
       await reader.load();
-      expect(reader.state.buckets, isEmpty,
-          reason: 'the folder no longer answers on the Issues backend');
+      expect(
+        reader.state.buckets,
+        isEmpty,
+        reason: 'the folder no longer answers on the Issues backend',
+      );
       await reader.dispose();
 
       final plain = sidecar(medium);
@@ -589,8 +625,7 @@ void main() {
       await to.dispose();
     });
 
-    test(
-        'WONEPRPB21-16: re-running an interrupted migration before retirement '
+    test('WONEPRPB21-16: re-running an interrupted migration before retirement '
         'reports the overlap and changes nothing [0809]', () async {
       final medium = TomMemoryBundleMedium();
       final from = await populatedSidecar(medium);

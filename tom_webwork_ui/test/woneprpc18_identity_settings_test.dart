@@ -8,7 +8,7 @@
 ///
 /// Two properties are worth more than the plumbing. The section edits **both**
 /// fields, because they are not interchangeable and the difference is invisible
-/// everywhere else — the id travels into every envelope and a rename must not
+/// everywhere else — the id travels into every annotation's author and a rename must not
 /// touch it. And a refused write is *reported*, because D3 §1.3 permits no
 /// plaintext settings copy, so on a build with no key the identity is live and
 /// will not survive a restart — which the user is entitled to know now rather
@@ -76,26 +76,29 @@ final class _Store extends TomAnnotationStoreBase {
 }
 
 Widget _host(WebworkAppState app) => MaterialApp(
-      home: WebworkAppScope(
-        state: app,
-        child: const Scaffold(
-          body: SafeArea(child: WebworkSettingsPanel()),
-        ),
-      ),
-    );
+  home: WebworkAppScope(
+    state: app,
+    child: const Scaffold(body: SafeArea(child: WebworkSettingsPanel())),
+  ),
+);
 
 Future<void> _fill(WidgetTester tester, String id, String name) async {
   await tester.enterText(
-      find.byKey(const Key('webwork-settings-identity-id')), id);
+    find.byKey(const Key('webwork-settings-identity-id')),
+    id,
+  );
   await tester.enterText(
-      find.byKey(const Key('webwork-settings-identity-name')), name);
+    find.byKey(const Key('webwork-settings-identity-name')),
+    name,
+  );
   await tester.tap(find.byKey(const Key('webwork-settings-identity-apply')));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('WONEPRPC18-10: the group is in the panel, showing what is set',
-      (tester) async {
+  testWidgets('WONEPRPC18-10: the group is in the panel, showing what is set', (
+    tester,
+  ) async {
     final built = _state(
       identity: const TomIdentity(displayName: 'Alexis K', authorId: 'alexis'),
     );
@@ -106,7 +109,8 @@ void main() {
     expect(
       tester
           .widget<TextField>(
-              find.byKey(const Key('webwork-settings-identity-id')))
+            find.byKey(const Key('webwork-settings-identity-id')),
+          )
           .controller!
           .text,
       'alexis',
@@ -114,7 +118,8 @@ void main() {
     expect(
       tester
           .widget<TextField>(
-              find.byKey(const Key('webwork-settings-identity-name')))
+            find.byKey(const Key('webwork-settings-identity-name')),
+          )
           .controller!
           .text,
       'Alexis K',
@@ -133,15 +138,17 @@ void main() {
     expect(
       tester
           .widget<TextField>(
-              find.byKey(const Key('webwork-settings-identity-id')))
+            find.byKey(const Key('webwork-settings-identity-id')),
+          )
           .controller!
           .text,
       isEmpty,
     );
   });
 
-  testWidgets('WONEPRPC18-12: applying both fields adopts and persists them',
-      (tester) async {
+  testWidgets('WONEPRPC18-12: applying both fields adopts and persists them', (
+    tester,
+  ) async {
     final built = _state();
     addTearDown(built.app.dispose);
     await tester.pumpWidget(_host(built.app));
@@ -155,10 +162,14 @@ void main() {
     // The panel is a list and three of its sections are off stage on this
     // surface, where a finder cannot see them. The section this is about is
     // on stage, so its missing notice is missing and not merely unseen.
-    expect(find.byKey(const Key('webwork-settings-identity-id')),
-        findsOneWidget);
-    expect(find.byKey(const Key('webwork-settings-identity-unsaved')),
-        findsNothing);
+    expect(
+      find.byKey(const Key('webwork-settings-identity-id')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('webwork-settings-identity-unsaved')),
+      findsNothing,
+    );
   });
 
   testWidgets('WONEPRPC18-13: an empty id falls back to the sentinel rather '
@@ -188,8 +199,10 @@ void main() {
     // somebody who has just said who they are would be the worse answer — and
     // the warning says it will not survive a restart.
     expect(built.app.annotations!.author, 'alexis');
-    expect(find.byKey(const Key('webwork-settings-identity-unsaved')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('webwork-settings-identity-unsaved')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('WONEPRPD22-1: the field says where the name is shown, and '
@@ -199,7 +212,8 @@ void main() {
     await tester.pumpWidget(_host(built.app));
 
     final field = tester.widget<TextField>(
-        find.byKey(const Key('webwork-settings-identity-name')));
+      find.byKey(const Key('webwork-settings-identity-name')),
+    );
     expect(field.decoration!.helperText, webworkDisplayNameHelp);
     expect(webworkDisplayNameHelp, contains('shown only here'));
     expect(webworkDisplayNameHelp, contains("author's id"));
@@ -216,12 +230,16 @@ void main() {
     await _fill(tester, 'alexis', 'Alexis K');
 
     expect(built.app.annotations!.identity.displayName, 'Alexis K');
-    expect(built.app.annotations!.author, 'alexis',
-        reason: 'what is stamped, and therefore what is shown, is the id');
+    expect(
+      built.app.annotations!.author,
+      'alexis',
+      reason: 'what is stamped, and therefore what is shown, is the id',
+    );
   });
 
-  testWidgets('WONEPRPC18-15: no annotation controller, no identity section',
-      (tester) async {
+  testWidgets('WONEPRPC18-15: no annotation controller, no identity section', (
+    tester,
+  ) async {
     final built = _state(withAnnotations: false);
     addTearDown(built.app.dispose);
     await tester.pumpWidget(_host(built.app));

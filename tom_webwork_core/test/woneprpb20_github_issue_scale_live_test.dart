@@ -130,31 +130,28 @@ final _t0 = DateTime.utc(2026, 8, 9, 9);
 /// thread's place (in the fence, so seeding costs one request per section
 /// rather than two) and one todo, which is what makes the issue's open/closed
 /// projection meaningful.
-TomAnchorAnnotations seedBucket(String sectionId) =>
-    TomAnchorAnnotations(
-      todos: [
-        TomAnnotatedTodo(
-          todo: TomItem(
-            id: _uuid.v4(),
-            headline: 'Corpus todo for $sectionId',
-            status: TomTodoStatus.inProgress,
-            priority: TomTodoPriority.medium,
-          ),
-          envelope: TomAnnotationEnvelope(
-            created: _t0,
-            author: 'webwork-scale-fixture',
-          ),
-        ),
-      ],
-      appointments: [
-        CalendarAppointment(
-          id: _uuid.v4(),
-          title: 'Corpus appointment',
-          start: DateTime.utc(2026, 8, 10, 14),
-          end: DateTime.utc(2026, 8, 10, 15),
-        ),
-      ],
-    );
+TomAnchorAnnotations seedBucket(String sectionId) => TomAnchorAnnotations(
+  todos: [
+    TomAnnotatedTodo(
+      item: TomItem(
+        id: _uuid.v4(),
+        headline: 'Corpus todo for $sectionId',
+        status: TomTodoStatus.inProgress,
+        priority: TomTodoPriority.medium,
+        created: _t0,
+        author: 'webwork-scale-fixture',
+      ),
+    ),
+  ],
+  appointments: [
+    CalendarAppointment(
+      id: _uuid.v4(),
+      title: 'Corpus appointment',
+      start: DateTime.utc(2026, 8, 10, 14),
+      end: DateTime.utc(2026, 8, 10, 15),
+    ),
+  ],
+);
 
 /// Accumulates the report so a failure part way through still leaves the
 /// measurements that did complete.
@@ -225,7 +222,8 @@ class Measurement {
   });
 
   @override
-  String toString() => '$what: $requests requests '
+  String toString() =>
+      '$what: $requests requests '
       '($searches search, $throttled throttled'
       '${throttled > 0 ? ', $throttledSearches of them searches' : ''}) '
       'in ${(elapsed.inMilliseconds / 1000).toStringAsFixed(1)} s';
@@ -239,7 +237,8 @@ void main() {
       'WONEPRPB20-SCALE: skipped — set $tomGitHubTokenVar and $scaleOptInVar to '
       'run the GitHub-Issues scale measurement [0809]',
       () {},
-      skip: 'set $tomGitHubTokenVar and $scaleOptInVar=1 (and optionally '
+      skip:
+          'set $tomGitHubTokenVar and $scaleOptInVar=1 (and optionally '
           '$scaleRepoVar, default $defaultScaleRepo) to enable. This suite '
           'permanently seeds hundreds of issues and spends most of an hour of '
           'core quota.',
@@ -250,14 +249,15 @@ void main() {
   final slug = Platform.environment[scaleRepoVar]?.isNotEmpty == true
       ? Platform.environment[scaleRepoVar]!
       : defaultScaleRepo;
-  final target = int.tryParse(Platform.environment[scaleSizeVar] ?? '') ??
+  final target =
+      int.tryParse(Platform.environment[scaleSizeVar] ?? '') ??
       defaultScaleSections;
   final arms = scaleArms(Platform.environment[scaleArmsVar]);
   // The retirement's own opt-in: never implied by the suite's.
   final retire = Platform.environment[scaleRetireVar] == '1';
   final retireBudget = Duration(
-    minutes: int.tryParse(Platform.environment[scaleRetireBudgetVar] ?? '') ??
-        0,
+    minutes:
+        int.tryParse(Platform.environment[scaleRetireBudgetVar] ?? '') ?? 0,
   );
   final owner = slug.split('/')[0];
   final repo = slug.split('/')[1];
@@ -315,8 +315,10 @@ void main() {
             case final String id)
           id,
     ];
-    report.line('- observed corpus: ${ids.length} annotated sections '
-        '(${issues.length} family-labelled issues)');
+    report.line(
+      '- observed corpus: ${ids.length} annotated sections '
+      '(${issues.length} family-labelled issues)',
+    );
     return observed = ids;
   }
 
@@ -346,9 +348,11 @@ void main() {
           .length,
       throttled: counter.throttled,
       throttledSearches: counter.requests
-          .where((r) =>
-              r.shape.startsWith('/search/') &&
-              (r.status == 403 || r.status == 429))
+          .where(
+            (r) =>
+                r.shape.startsWith('/search/') &&
+                (r.status == 403 || r.status == 429),
+          )
           .length,
       elapsed: elapsed,
       byShape: counter.byShape,
@@ -373,12 +377,16 @@ void main() {
         client: GitHubApiClient(token: token, httpClient: counter.shared),
         owner: owner,
         repo: repo,
-        scope: TomAnnotationScope(names: webworkCollaborationNames, 'github:$slug/handbook'),
+        scope: TomAnnotationScope(
+          names: webworkCollaborationNames,
+          'github:$slug/handbook',
+        ),
         // The shipped default unless a caller says otherwise: the point of a
         // scale run is to measure what a user's store actually does, and the
         // window is the one setting a test would be most tempted to make
         // convenient.
-        listConsistencyWindow: window ??
+        listConsistencyWindow:
+            window ??
             TomGitHubIssueAnnotationStore.defaultListConsistencyWindow,
       );
 
@@ -390,9 +398,11 @@ void main() {
     report.file.parent.createSync(recursive: true);
     report.line('# woneprpb20 — GitHub-Issues backend at scale');
     report.line('');
-    report.line('Repository: `$slug` · target corpus: $target sections · '
-        'arms: ${arms.join(', ')} · '
-        'run at ${startedAt.toUtc().toIso8601String()}');
+    report.line(
+      'Repository: `$slug` · target corpus: $target sections · '
+      'arms: ${arms.join(', ')} · '
+      'run at ${startedAt.toUtc().toIso8601String()}',
+    );
   });
 
   tearDownAll(() async {
@@ -400,16 +410,18 @@ void main() {
     for (final m in measurements) {
       report.line('- $m');
     }
-    report.recordRun(scaleLedgerRow(
-      at: startedAt,
-      repository: slug,
-      corpus: observed?.length ?? 0,
-      worst: worstLag,
-      window: TomGitHubIssueAnnotationStore.defaultListConsistencyWindow,
-      verdict: verdict,
-      retired: retiredThisRun,
-      after: corpusAfter ?? observed?.length ?? 0,
-    ));
+    report.recordRun(
+      scaleLedgerRow(
+        at: startedAt,
+        repository: slug,
+        corpus: observed?.length ?? 0,
+        worst: worstLag,
+        window: TomGitHubIssueAnnotationStore.defaultListConsistencyWindow,
+        verdict: verdict,
+        retired: retiredThisRun,
+        after: corpusAfter ?? observed?.length ?? 0,
+      ),
+    );
     client.close();
     counter.close();
     await lock.release();
@@ -417,65 +429,70 @@ void main() {
 
   group('woneprpb20 GitHub-Issues at scale', () {
     test(
-        'WONEPRPB20-S1: the corpus holds $target annotated sections, topped up '
-        'idempotently, and creation backs off rather than refusing [0809]',
-        () async {
-      report.heading('S1 — corpus seed / top-up');
+      'WONEPRPB20-S1: the corpus holds $target annotated sections, topped up '
+      'idempotently, and creation backs off rather than refusing [0809]',
+      () async {
+        report.heading('S1 — corpus seed / top-up');
 
-      // The existing corpus, read through the same paginated family-label walk
-      // the store uses. Reading it here rather than trusting a marker file is
-      // what makes the seed resumable: whatever survived a previous run counts.
-      final corpus = await observedCorpus();
-      final missing = target - corpus.length;
-      if (missing <= 0) {
-        report.line('- nothing to seed');
-        return;
-      }
-
-      // Seeded through `createIssue` + `encodeIssueBody` rather than through a
-      // store flush, deliberately: a flush would pay the §6.1 search per
-      // section, which is the *measurement* (S4), not the fixture. The fixture
-      // has to be cheap enough to be affordable at all.
-      // Read before the loop, because the loop extends `corpus`: numbering off
-      // a list that is growing under it numbered the second issue 3.
-      final alreadyHeld = corpus.length;
-      final m = await measure('seed $missing sections', () async {
-        for (var i = 0; i < missing; i++) {
-          final sectionId = _uuid.v4();
-          final issue = await client.createIssue(
-            owner: owner,
-            repo: repo,
-            title: 'Webwork corpus section ${alreadyHeld + i + 1}',
-            body: TomIssueFormat(webworkCollaborationNames).encodeIssueBody(
-              sectionId,
-              null,
-              seedBucket(sectionId),
-            ),
-            labels: [
-              webworkCollaborationNames.issueLabel,
-              TomIssueFormat(webworkCollaborationNames).anchorLabel(sectionId),
-            ],
-          );
-          expect(issue.number, greaterThan(0));
-          corpus.add(sectionId);
+        // The existing corpus, read through the same paginated family-label walk
+        // the store uses. Reading it here rather than trusting a marker file is
+        // what makes the seed resumable: whatever survived a previous run counts.
+        final corpus = await observedCorpus();
+        final missing = target - corpus.length;
+        if (missing <= 0) {
+          report.line('- nothing to seed');
+          return;
         }
-      });
 
-      report.line('- ${(m.elapsed.inMilliseconds / missing).round()} ms per '
-          'created issue, end to end');
-      if (m.throttled > 0) {
-        report.line('- **${m.throttled} requests were throttled and retried** '
+        // Seeded through `createIssue` + `encodeIssueBody` rather than through a
+        // store flush, deliberately: a flush would pay the §6.1 search per
+        // section, which is the *measurement* (S4), not the fixture. The fixture
+        // has to be cheap enough to be affordable at all.
+        // Read before the loop, because the loop extends `corpus`: numbering off
+        // a list that is growing under it numbered the second issue 3.
+        final alreadyHeld = corpus.length;
+        final m = await measure('seed $missing sections', () async {
+          for (var i = 0; i < missing; i++) {
+            final sectionId = _uuid.v4();
+            final issue = await client.createIssue(
+              owner: owner,
+              repo: repo,
+              title: 'Webwork corpus section ${alreadyHeld + i + 1}',
+              body: TomIssueFormat(
+                webworkCollaborationNames,
+              ).encodeIssueBody(sectionId, null, seedBucket(sectionId)),
+              labels: [
+                webworkCollaborationNames.issueLabel,
+                TomIssueFormat(
+                  webworkCollaborationNames,
+                ).anchorLabel(sectionId),
+              ],
+            );
+            expect(issue.number, greaterThan(0));
+            corpus.add(sectionId);
+          }
+        });
+
+        report.line(
+          '- ${(m.elapsed.inMilliseconds / missing).round()} ms per '
+          'created issue, end to end',
+        );
+        if (m.throttled > 0) {
+          report.line(
+            '- **${m.throttled} requests were throttled and retried** '
             '(${m.throttledSearches} of them searches) — '
             'the secondary-limit backoff completed the seed rather than '
-            'refusing it');
-      } else {
-        report.line('- no throttling observed at this rate');
-      }
-      expect(corpus.length, greaterThanOrEqualTo(target));
-    }, timeout: const Timeout(Duration(hours: 2)));
+            'refusing it',
+          );
+        } else {
+          report.line('- no throttling observed at this rate');
+        }
+        expect(corpus.length, greaterThanOrEqualTo(target));
+      },
+      timeout: const Timeout(Duration(hours: 2)),
+    );
 
-    test(
-        'WONEPRPB20-S2: a cold whole-scope load is O(pages), not O(sections), '
+    test('WONEPRPB20-S2: a cold whole-scope load is O(pages), not O(sections), '
         'and the index catches up with a burst [0809]', () async {
       final corpus = await observedCorpus();
       report.heading('S2 — cold whole-scope load at ${corpus.length} sections');
@@ -484,11 +501,15 @@ void main() {
       // nothing, derives its page budget from zero, finds "the index was
       // already complete", and passes — a green that means the repository was
       // not seeded, which is the one thing it must not be able to say silently.
-      expect(corpus, isNotEmpty,
-          reason: 'S2 measures a cold load over a seeded corpus and `$slug` '
-              'holds no annotated sections. Run S1 first (or the whole suite: '
-              '`dart run tool/run_live_tests.dart --scale`), or point '
-              '$scaleRepoVar at the seeded repository.');
+      expect(
+        corpus,
+        isNotEmpty,
+        reason:
+            'S2 measures a cold load over a seeded corpus and `$slug` '
+            'holds no annotated sections. Run S1 first (or the whole suite: '
+            '`dart run tool/run_live_tests.dart --scale`), or point '
+            '$scaleRepoVar at the seeded repository.',
+      );
 
       /// One fresh store, loaded and measured. Handed back rather than
       /// reduced to a count, because what a load leaves behind — the number
@@ -505,8 +526,9 @@ void main() {
           corpus.where((s) => store.issueNumberFor(s) != null).length;
 
       final before = counter.count;
-      final probe =
-          await freshLoad('cold loadAll() over ${corpus.length} sections');
+      final probe = await freshLoad(
+        'cold loadAll() over ${corpus.length} sections',
+      );
       final resolved = resolvedBy(probe);
       final m = measurements.last;
       report.line('- resolved $resolved of ${corpus.length} sections');
@@ -519,19 +541,30 @@ void main() {
       // answer, and §6.1.1's skip is licensed only by the former — so every
       // later stage's cost depends on which of the two this line reports.
       final coverage = probe.markerIndexCoverage;
-      report.line('- marker index: ${coverage?.indexed} indexed of '
-          '${coverage?.known} known — '
-          '${probe.markerIndexComplete ? 'complete' : '**behind**'}');
-      expect(coverage, isNotNull,
-          reason: 'a load must always leave a coverage figure, or the stages '
-              'after it cannot say which regime they measured');
-      expect(probe.markerIndexComplete,
-          coverage!.indexed >= coverage.known,
-          reason: 'the flag and the figures it was derived from must agree, '
-              'or one of the two is being reported for decoration');
-      report.line('- ${(m.requests / (corpus.length / 100)).toStringAsFixed(2)} '
-          'requests per 100 sections — the family label is doing its job iff '
-          'this stays near 1');
+      report.line(
+        '- marker index: ${coverage?.indexed} indexed of '
+        '${coverage?.known} known — '
+        '${probe.markerIndexComplete ? 'complete' : '**behind**'}',
+      );
+      expect(
+        coverage,
+        isNotNull,
+        reason:
+            'a load must always leave a coverage figure, or the stages '
+            'after it cannot say which regime they measured',
+      );
+      expect(
+        probe.markerIndexComplete,
+        coverage!.indexed >= coverage.known,
+        reason:
+            'the flag and the figures it was derived from must agree, '
+            'or one of the two is being reported for decoration',
+      );
+      report.line(
+        '- ${(m.requests / (corpus.length / 100)).toStringAsFixed(2)} '
+        'requests per 100 sections — the family label is doing its job iff '
+        'this stays near 1',
+      );
       expect(counter.count, greaterThan(before - 1)); // instrument is live
 
       // The cost shape is what this test asserts. *Completeness* is a
@@ -547,11 +580,18 @@ void main() {
       // repository, in place of the 2 searches per new section a create-flush
       // used to pay. That is the trade the amendment records.
       final pages = (corpus.length / 100).ceil();
-      expect(m.searchesMade, lessThanOrEqualTo(pages + 1),
-          reason: 'the marker enumeration is one search per page of 100, not '
-              'one per section');
-      expect(m.requests, lessThanOrEqualTo(pages * 2 + 3),
-          reason: 'one label page and one marker page per 100, plus slack');
+      expect(
+        m.searchesMade,
+        lessThanOrEqualTo(pages + 1),
+        reason:
+            'the marker enumeration is one search per page of 100, not '
+            'one per section',
+      );
+      expect(
+        m.requests,
+        lessThanOrEqualTo(pages * 2 + 3),
+        reason: 'one label page and one marker page per 100, plus slack',
+      );
 
       if (resolved == corpus.length) {
         report.line('- the index was already complete at the first load');
@@ -561,49 +601,66 @@ void main() {
       // The shortfall is the burst-lag measurement the todo asks for, and it is
       // the one the quiet-repo numbers in D11 §6.1 cannot produce: those
       // measure a *single* create, this measures the tail of 237.
-      report.line('- **the index lagged the seed by ${corpus.length - resolved} '
-          'sections** — measuring catch-up');
+      report.line(
+        '- **the index lagged the seed by ${corpus.length - resolved} '
+        'sections** — measuring catch-up',
+      );
       final started = DateTime.now();
       var caughtUp = false;
       for (var attempt = 1; attempt <= 12; attempt++) {
         await Future<void>.delayed(const Duration(seconds: 5));
-        final now = resolvedBy(await freshLoad(
+        final now = resolvedBy(
+          await freshLoad(
             'catch-up load $attempt (${DateTime.now().difference(started).inSeconds} s '
-            'after the first)'));
+            'after the first)',
+          ),
+        );
         report.line('  - attempt $attempt: $now of ${corpus.length}');
         if (now == corpus.length) {
           caughtUp = true;
-          report.line('- **index caught up after '
-              '${DateTime.now().difference(started).inSeconds} s**');
+          report.line(
+            '- **index caught up after '
+            '${DateTime.now().difference(started).inSeconds} s**',
+          );
           break;
         }
       }
-      expect(caughtUp, isTrue,
-          reason: 'the family-label index must eventually hold every issue '
-              'that was created — if it does not, the whole-scope load is not '
-              'a complete answer and §6.1 is wrong about it');
+      expect(
+        caughtUp,
+        isTrue,
+        reason:
+            'the family-label index must eventually hold every issue '
+            'that was created — if it does not, the whole-scope load is not '
+            'a complete answer and §6.1 is wrong about it',
+      );
     }, timeout: const Timeout(Duration(minutes: 15)));
 
-    test(
-        'WONEPRPB20-S3: an edit-flush costs per-section requests, and a loaded '
+    test('WONEPRPB20-S3: an edit-flush costs per-section requests, and a loaded '
         'store pays none of the resolution [0809]', () async {
       final corpus = await observedCorpus();
       report.heading(
-          'S3 — edit-flush over existing sections (corpus: ${corpus.length})');
+        'S3 — edit-flush over existing sections (corpus: ${corpus.length})',
+      );
 
-      expect(corpus, isNotEmpty,
-          reason: 'S3 measures a flush over sections that already have issues '
-              'and `$slug` holds none. Run S1 first (or the whole suite: '
-              '`dart run tool/run_live_tests.dart --scale`), or point '
-              '$scaleRepoVar at the seeded repository.');
+      expect(
+        corpus,
+        isNotEmpty,
+        reason:
+            'S3 measures a flush over sections that already have issues '
+            'and `$slug` holds none. Run S1 first (or the whole suite: '
+            '`dart run tool/run_live_tests.dart --scale`), or point '
+            '$scaleRepoVar at the seeded repository.',
+      );
 
       for (final n in arms) {
         if (corpus.length < n) {
           // Said, not skipped. An arm that vanishes from the report leaves a
           // reader comparing two runs that measured different things without
           // either of them mentioning it.
-          report.line('- **the $n-section arm did not run**: the corpus holds '
-              'only ${corpus.length}');
+          report.line(
+            '- **the $n-section arm did not run**: the corpus holds '
+            'only ${corpus.length}',
+          );
           continue;
         }
         final sections = corpus.take(n).toList();
@@ -614,21 +671,23 @@ void main() {
         // the *default*, since `flush()` does not call `load()`.
         final cold = storeOn();
         addTearDown(cold.dispose);
-        await measure('edit-flush of $n existing sections, cold store',
-            () async {
-          for (final sectionId in sections) {
-            await cold.addComment(
-              sectionId,
-              TomComment(
-                id: _uuid.v4(),
-                created: DateTime.now().toUtc(),
-                author: 'webwork-scale',
-                body: 'cold edit-flush of $n',
-              ),
-            );
-          }
-          await cold.flush();
-        });
+        await measure(
+          'edit-flush of $n existing sections, cold store',
+          () async {
+            for (final sectionId in sections) {
+              await cold.addComment(
+                sectionId,
+                TomComment(
+                  id: _uuid.v4(),
+                  created: DateTime.now().toUtc(),
+                  author: 'webwork-scale',
+                  body: 'cold edit-flush of $n',
+                ),
+              );
+            }
+            await cold.flush();
+          },
+        );
 
         // (b) A **loaded** store: `load()` has filled the number cache, so
         // resolution is free and the only cost is the write itself. The gap
@@ -644,26 +703,27 @@ void main() {
         final warm = storeOn();
         addTearDown(warm.dispose);
         await warm.load();
-        await measure('edit-flush of $n existing sections, loaded store',
-            () async {
-          for (final sectionId in sections) {
-            await warm.addComment(
-              sectionId,
-              TomComment(
-                id: _uuid.v4(),
-                created: DateTime.now().toUtc(),
-                author: 'webwork-scale',
-                body: 'warm edit-flush of $n',
-              ),
-            );
-          }
-          await warm.flush();
-        });
+        await measure(
+          'edit-flush of $n existing sections, loaded store',
+          () async {
+            for (final sectionId in sections) {
+              await warm.addComment(
+                sectionId,
+                TomComment(
+                  id: _uuid.v4(),
+                  created: DateTime.now().toUtc(),
+                  author: 'webwork-scale',
+                  body: 'warm edit-flush of $n',
+                ),
+              );
+            }
+            await warm.flush();
+          },
+        );
       }
     }, timeout: const Timeout(Duration(hours: 1)));
 
-    test(
-        'WONEPRPB20-S4: a create-flush pays the search budget twice per new '
+    test('WONEPRPB20-S4: a create-flush pays the search budget twice per new '
         'section when cold, and nothing at all when loaded [0809]', () async {
       // Extended, not read: S4 does not measure against the corpus, it ADDS
       // to it — 122 issues across the two arms — and the stage after it
@@ -672,8 +732,10 @@ void main() {
       // would understate the thing being measured by a quarter, which is the
       // same defect as reading a stale list, one stage later.
       final corpus = await observedCorpus();
-      report.heading('S4 — create-flush of new sections '
-          '(corpus at entry: ${corpus.length})');
+      report.heading(
+        'S4 — create-flush of new sections '
+        '(corpus at entry: ${corpus.length})',
+      );
 
       // Both arms, because woneprpc70 made them differ — though less than the
       // names suggest, and the reason is worth recording. A store that has not
@@ -693,34 +755,42 @@ void main() {
           if (loaded) await store.load();
 
           final m = await measure(
-              'create-flush of $n new sections (${loaded ? 'loaded' : 'cold'})',
-              () async {
-            for (final sectionId in sections) {
-              await store.addComment(
-                sectionId,
-                TomComment(
-                  id: _uuid.v4(),
-                  created: DateTime.now().toUtc(),
-                  author: 'webwork-scale',
-                  body: 'create-flush of $n',
-                ),
-              );
-            }
-            await store.flush();
-          });
+            'create-flush of $n new sections (${loaded ? 'loaded' : 'cold'})',
+            () async {
+              for (final sectionId in sections) {
+                await store.addComment(
+                  sectionId,
+                  TomComment(
+                    id: _uuid.v4(),
+                    created: DateTime.now().toUtc(),
+                    author: 'webwork-scale',
+                    body: 'create-flush of $n',
+                  ),
+                );
+              }
+              await store.flush();
+            },
+          );
 
           for (final sectionId in sections) {
             final number = store.issueNumberFor(sectionId);
-            expect(number, isNotNull,
-                reason: 'every new section must have got an issue');
+            expect(
+              number,
+              isNotNull,
+              reason: 'every new section must have got an issue',
+            );
             createdHere.add(sectionId);
             corpus.add(sectionId);
           }
 
-          report.line('- ${(m.searches / n).toStringAsFixed(1)} searches per '
-              'new section (the 30/minute budget is the binding one)');
-          report.line('- ${(m.requests / n).toStringAsFixed(1)} requests per '
-              'new section');
+          report.line(
+            '- ${(m.searches / n).toStringAsFixed(1)} searches per '
+            'new section (the 30/minute budget is the binding one)',
+          );
+          report.line(
+            '- ${(m.requests / n).toStringAsFixed(1)} requests per '
+            'new section',
+          );
           if (!store.markerIndexComplete) {
             // The incomplete-index regime: one search when the edit loads the
             // section and one confirming negative after the shared wait, and
@@ -730,9 +800,13 @@ void main() {
             // Counted as searches MADE: a search GitHub's secondary limit
             // refused and the retry policy sent again is one search, not two
             // (2026-11-04: 102 requests for fifty, two of them refusals).
-            expect(m.searchesMade, lessThanOrEqualTo(2 * n + (loaded ? 0 : 10)),
-                reason: 'more than two searches per new section with the '
-                    'index behind');
+            expect(
+              m.searchesMade,
+              lessThanOrEqualTo(2 * n + (loaded ? 0 : 10)),
+              reason:
+                  'more than two searches per new section with the '
+                  'index behind',
+            );
           }
           if (loaded) {
             // Asserted BOTH ways, on the regime the load actually reached.
@@ -743,27 +817,36 @@ void main() {
             // correct behaviour; one that asserted nothing when the index was
             // behind would pass without checking the flag was honoured at all.
             final coverage = store.markerIndexCoverage!;
-            report.line('- marker index: ${coverage.indexed} indexed of '
-                '${coverage.known} known — '
-                '${store.markerIndexComplete ? 'complete' : '**behind**'}');
+            report.line(
+              '- marker index: ${coverage.indexed} indexed of '
+              '${coverage.known} known — '
+              '${store.markerIndexComplete ? 'complete' : '**behind**'}',
+            );
             if (store.markerIndexComplete) {
-              expect(m.searchesMade, 0,
-                  reason: 'the load enumerated every marker, so a create '
-                      'resolves without asking the search index anything');
+              expect(
+                m.searchesMade,
+                0,
+                reason:
+                    'the load enumerated every marker, so a create '
+                    'resolves without asking the search index anything',
+              );
             } else {
-              expect(m.searchesMade, greaterThan(0),
-                  reason: 'the index was behind, so the per-section search is '
-                      'the transfer-recovery path and MUST still run — a zero '
-                      'here would mean the incomplete flag was ignored, which '
-                      'is how a section acquires a second issue');
+              expect(
+                m.searchesMade,
+                greaterThan(0),
+                reason:
+                    'the index was behind, so the per-section search is '
+                    'the transfer-recovery path and MUST still run — a zero '
+                    'here would mean the incomplete flag was ignored, which '
+                    'is how a section acquires a second issue',
+              );
             }
           }
         }
       }
     }, timeout: const Timeout(Duration(hours: 2)));
 
-    test(
-        'WONEPRPB20-S5: the index lag at corpus scale, measured the same way '
+    test('WONEPRPB20-S5: the index lag at corpus scale, measured the same way '
         'as the quiet-repo numbers in D11 §6.1 [0809]', () async {
       final corpus = await observedCorpus();
       report.heading('S5 — index-consistency lag at ${corpus.length} sections');
@@ -775,11 +858,9 @@ void main() {
           owner: owner,
           repo: repo,
           title: 'Webwork lag probe $sample',
-          body: TomIssueFormat(webworkCollaborationNames).encodeIssueBody(
-            sectionId,
-            null,
-            seedBucket(sectionId),
-          ),
+          body: TomIssueFormat(
+            webworkCollaborationNames,
+          ).encodeIssueBody(sectionId, null, seedBucket(sectionId)),
           labels: [
             webworkCollaborationNames.issueLabel,
             TomIssueFormat(webworkCollaborationNames).anchorLabel(sectionId),
@@ -798,7 +879,7 @@ void main() {
             repo: repo,
             state: 'all',
             labels: [
-              TomIssueFormat(webworkCollaborationNames).anchorLabel(sectionId)
+              TomIssueFormat(webworkCollaborationNames).anchorLabel(sectionId),
             ],
           );
           if (found.any((i) => i.number == created.number)) {
@@ -807,27 +888,38 @@ void main() {
           }
           await Future<void>.delayed(const Duration(milliseconds: 500));
         }
-        expect(lag, isNotNull,
-            reason: 'the label-filtered list never showed issue '
-                '#${created.number} within 30 s');
+        expect(
+          lag,
+          isNotNull,
+          reason:
+              'the label-filtered list never showed issue '
+              '#${created.number} within 30 s',
+        );
         lags.add(lag!);
-        report.line('- sample $sample: issue #${created.number} appeared in '
-            'the label-filtered list after '
-            '${(lag.inMilliseconds / 1000).toStringAsFixed(1)} s');
+        report.line(
+          '- sample $sample: issue #${created.number} appeared in '
+          'the label-filtered list after '
+          '${(lag.inMilliseconds / 1000).toStringAsFixed(1)} s',
+        );
       }
 
       final worst = lags.reduce((a, b) => a > b ? a : b);
-      const window =
-          TomGitHubIssueAnnotationStore.defaultListConsistencyWindow;
+      const window = TomGitHubIssueAnnotationStore.defaultListConsistencyWindow;
       worstLag = worst;
-      report.line('- worst of ${lags.length} samples at corpus scale: '
-          '${(worst.inMilliseconds / 1000).toStringAsFixed(1)} s');
+      report.line(
+        '- worst of ${lags.length} samples at corpus scale: '
+        '${(worst.inMilliseconds / 1000).toStringAsFixed(1)} s',
+      );
       report.line('- quiet-repo baseline recorded in D11 §6.1: 5.7 s worst');
-      report.line('- shipped default `listConsistencyWindow`: '
-          '${window.inSeconds} s');
-      report.line('- margin: '
-          '${marginOf(worst: worst, window: window).toStringAsFixed(2)}× '
-          '(D11 §6.1 asks for 2×)');
+      report.line(
+        '- shipped default `listConsistencyWindow`: '
+        '${window.inSeconds} s',
+      );
+      report.line(
+        '- margin: '
+        '${marginOf(worst: worst, window: window).toStringAsFixed(2)}× '
+        '(D11 §6.1 asks for 2×)',
+      );
 
       // The margin is the assertion, not the bare comparison. D11 §6.1 sets the
       // window at "roughly double the worst measurement" precisely because the
@@ -846,18 +938,21 @@ void main() {
           : ScaleVerdict.amend;
       if (verdict == ScaleVerdict.amend) {
         report.line('');
-        report.line(amendmentRequest(
-          corpus: corpus.length,
-          samples: lags.length,
-          worst: worst,
-          window: window,
-        ));
+        report.line(
+          amendmentRequest(
+            corpus: corpus.length,
+            samples: lags.length,
+            worst: worst,
+            window: window,
+          ),
+        );
       }
 
       expect(
         marginHolds(worst: worst, window: window),
         isTrue,
-        reason: 'D11 §6.1 keeps the window at roughly double the worst observed '
+        reason:
+            'D11 §6.1 keeps the window at roughly double the worst observed '
             'lag; at ${(worst.inMilliseconds / 1000).toStringAsFixed(1)} s over '
             '${corpus.length} sections it no longer is. Raise '
             '`TomGitHubIssueAnnotationStore.defaultListConsistencyWindow` '
@@ -870,8 +965,7 @@ void main() {
       );
     }, timeout: const Timeout(Duration(minutes: 30)));
 
-    test(
-        'WONEPRPB20-S6: no section anywhere in the corpus has two issues '
+    test('WONEPRPB20-S6: no section anywhere in the corpus has two issues '
         '[0809]', () async {
       report.heading('S6 — duplicate check across the whole family label');
 
@@ -883,8 +977,9 @@ void main() {
       );
       final bySection = <String, List<int>>{};
       for (final issue in all) {
-        final sectionId =
-            TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body);
+        final sectionId = TomIssueFormat(
+          webworkCollaborationNames,
+        ).anchorOf(issue.body);
         if (sectionId == null) continue;
         bySection.putIfAbsent(sectionId, () => []).add(issue.number);
       }
@@ -892,17 +987,27 @@ void main() {
         for (final e in bySection.entries)
           if (e.value.length > 1) e.key: e.value,
       };
-      report.line('- ${all.length} family-labelled issues over '
-          '${bySection.length} distinct sections');
-      report.line('- ${createdHere.length} of them were created by a flush in '
-          'this run');
-      report.line(duplicates.isEmpty
-          ? '- **no duplicates**'
-          : '- **DUPLICATES: $duplicates**');
+      report.line(
+        '- ${all.length} family-labelled issues over '
+        '${bySection.length} distinct sections',
+      );
+      report.line(
+        '- ${createdHere.length} of them were created by a flush in '
+        'this run',
+      );
+      report.line(
+        duplicates.isEmpty
+            ? '- **no duplicates**'
+            : '- **DUPLICATES: $duplicates**',
+      );
 
-      expect(duplicates, isEmpty,
-          reason: 'a duplicate is the failure mode of a too-short consistency '
-              'window, and nothing merges it');
+      expect(
+        duplicates,
+        isEmpty,
+        reason:
+            'a duplicate is the failure mode of a too-short consistency '
+            'window, and nothing merges it',
+      );
     }, timeout: const Timeout(Duration(minutes: 15)));
 
     // **After S6, and the order is load-bearing.** S4 and S5 measure a create
@@ -912,67 +1017,83 @@ void main() {
     // would hide from the duplicate check exactly the issues most likely to
     // be duplicates (woneprpd91).
     test(
-        'WONEPRPB20-S7: the corpus is brought back to its target — the newest '
-        'surplus issues retired and closed (opt-in, $scaleRetireVar=1) [0930]',
-        () async {
-      report.heading('S7 — retirement of the surplus');
-      if (!retire) {
-        report.line('- not requested: set $scaleRetireVar=1 to retire the '
-            'surplus. A retirement is as irreversible as a create.');
-        return;
-      }
-      final all = await client.listAllIssues(
-        owner: owner,
-        repo: repo,
-        state: 'all',
-        labels: [webworkCollaborationNames.issueLabel],
-      );
-      final sectionOf = <int, String>{
-        for (final issue in all)
-          if (TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body)
-              case final String id)
-            issue.number: id,
-      };
-      final surplus =
-          surplusToRetire(numbers: sectionOf.keys, target: target);
-      report.line('- ${sectionOf.length} annotated sections, target $target: '
-          '${surplus.length} to retire'
-          '${retireBudget > Duration.zero ? ', budget $retireBudget' : ''}');
-      if (surplus.isEmpty) {
-        corpusAfter = sectionOf.length;
-        return;
-      }
-
-      final store = storeOn();
-      addTearDown(store.dispose);
-      final deadline =
-          retireBudget > Duration.zero ? DateTime.now().add(retireBudget) : null;
-      final m = await measure('retire ${surplus.length} issues', () async {
-        for (final number in surplus) {
-          if (deadline != null && DateTime.now().isAfter(deadline)) break;
-          // The same steps a folder retirement performs (D11 §5), per issue,
-          // then closed — closing is the corpus's decision, not the store's.
-          await store.retireIssue(anchor: sectionOf[number]!, number: number);
-          await client.closeIssue(owner: owner, repo: repo, number: number);
-          retiredThisRun++;
+      'WONEPRPB20-S7: the corpus is brought back to its target — the newest '
+      'surplus issues retired and closed (opt-in, $scaleRetireVar=1) [0930]',
+      () async {
+        report.heading('S7 — retirement of the surplus');
+        if (!retire) {
+          report.line(
+            '- not requested: set $scaleRetireVar=1 to retire the '
+            'surplus. A retirement is as irreversible as a create.',
+          );
+          return;
         }
-      });
-      report.line('- retired $retiredThisRun of ${surplus.length} '
-          '(${retiredThisRun == 0 ? 0 : (m.elapsed.inMilliseconds / retiredThisRun).round()} ms each)');
-      if (retiredThisRun < surplus.length) {
-        report.line('- **${surplus.length - retiredThisRun} still surplus**: '
-            'the budget ran out; the next run resumes, since a retired issue '
-            'is no longer family-labelled');
-      }
+        final all = await client.listAllIssues(
+          owner: owner,
+          repo: repo,
+          state: 'all',
+          labels: [webworkCollaborationNames.issueLabel],
+        );
+        final sectionOf = <int, String>{
+          for (final issue in all)
+            if (TomIssueFormat(webworkCollaborationNames).anchorOf(issue.body)
+                case final String id)
+              issue.number: id,
+        };
+        final surplus = surplusToRetire(
+          numbers: sectionOf.keys,
+          target: target,
+        );
+        report.line(
+          '- ${sectionOf.length} annotated sections, target $target: '
+          '${surplus.length} to retire'
+          '${retireBudget > Duration.zero ? ', budget $retireBudget' : ''}',
+        );
+        if (surplus.isEmpty) {
+          corpusAfter = sectionOf.length;
+          return;
+        }
 
-      // Re-observed, not computed: the walk is what every later run trusts.
-      observed = null;
-      corpusAfter = (await observedCorpus()).length;
-      report.line('- corpus after: $corpusAfter');
-      if (retiredThisRun == surplus.length) {
-        expect(corpusAfter, target,
-            reason: 'a full retirement leaves the corpus at its target');
-      }
-    }, timeout: const Timeout(Duration(hours: 2)));
+        final store = storeOn();
+        addTearDown(store.dispose);
+        final deadline = retireBudget > Duration.zero
+            ? DateTime.now().add(retireBudget)
+            : null;
+        final m = await measure('retire ${surplus.length} issues', () async {
+          for (final number in surplus) {
+            if (deadline != null && DateTime.now().isAfter(deadline)) break;
+            // The same steps a folder retirement performs (D11 §5), per issue,
+            // then closed — closing is the corpus's decision, not the store's.
+            await store.retireIssue(anchor: sectionOf[number]!, number: number);
+            await client.closeIssue(owner: owner, repo: repo, number: number);
+            retiredThisRun++;
+          }
+        });
+        report.line(
+          '- retired $retiredThisRun of ${surplus.length} '
+          '(${retiredThisRun == 0 ? 0 : (m.elapsed.inMilliseconds / retiredThisRun).round()} ms each)',
+        );
+        if (retiredThisRun < surplus.length) {
+          report.line(
+            '- **${surplus.length - retiredThisRun} still surplus**: '
+            'the budget ran out; the next run resumes, since a retired issue '
+            'is no longer family-labelled',
+          );
+        }
+
+        // Re-observed, not computed: the walk is what every later run trusts.
+        observed = null;
+        corpusAfter = (await observedCorpus()).length;
+        report.line('- corpus after: $corpusAfter');
+        if (retiredThisRun == surplus.length) {
+          expect(
+            corpusAfter,
+            target,
+            reason: 'a full retirement leaves the corpus at its target',
+          );
+        }
+      },
+      timeout: const Timeout(Duration(hours: 2)),
+    );
   });
 }

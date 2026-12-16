@@ -58,9 +58,9 @@ WebworkDocument documentA() {
         headline: 'Sprint tasks',
         type: WebworkBodyKind.list,
         children: webworkInlineItems([
-            {'id': 'a-1', 'title': 'Write the spec', 'status': 'not-started'},
-            {'id': 'a-2', 'title': 'Ship it', 'status': 'completed'},
-          ]),
+          {'id': 'a-1', 'title': 'Write the spec', 'status': 'not-started'},
+          {'id': 'a-2', 'title': 'Ship it', 'status': 'completed'},
+        ]),
       ),
     )
     ..attachSection(
@@ -103,27 +103,29 @@ WebworkDocument documentB() {
         headline: 'Ops tasks',
         type: WebworkBodyKind.list,
         children: webworkInlineItems([
-            {'id': 'b-1', 'title': 'Rotate the key', 'status': 'blocked'},
-          ]),
+          {'id': 'b-1', 'title': 'Rotate the key', 'status': 'blocked'},
+        ]),
       ),
     );
   return d;
 }
 
 /// One folder store shared by both documents — which is what a D11 store is.
-Future<TomAnnotationStore> folderStore({
-  bool onAbsentSection = false,
-}) async {
+Future<TomAnnotationStore> folderStore({bool onAbsentSection = false}) async {
   final store = TomSidecarAnnotationStore(
     medium: TomMemoryBundleMedium(),
-    scope: const TomAnnotationScope(names: webworkCollaborationNames, '/folder'),
+    scope: const TomAnnotationScope(
+      names: webworkCollaborationNames,
+      '/folder',
+    ),
   );
   await store.load();
   await store.addTodo(
     idTextA,
     TomAnnotatedTodo(
-      todo: TomItem(id: 'anchored-1', headline: 'Review the draft'),
-      envelope: TomAnnotationEnvelope(
+      item: TomItem(
+        id: 'anchored-1',
+        headline: 'Review the draft',
         created: DateTime.utc(2026, 7, 1),
         author: 'alexis',
       ),
@@ -133,8 +135,9 @@ Future<TomAnnotationStore> folderStore({
     await store.addTodo(
       idAbsent,
       TomAnnotatedTodo(
-        todo: TomItem(id: 'anchored-2', headline: 'Elsewhere'),
-        envelope: TomAnnotationEnvelope(
+        item: TomItem(
+          id: 'anchored-2',
+          headline: 'Elsewhere',
           created: DateTime.utc(2026, 7, 1),
           author: 'alexis',
         ),
@@ -497,10 +500,10 @@ void main() {
             headline: 'Tasks',
             type: WebworkBodyKind.list,
             children: webworkInlineItems([
-                {'id': 'soon', 'title': 'Soon', 'due': '2026-07-03'},
-                {'id': 'later', 'title': 'Later', 'due': '2026-09-30'},
-                {'id': 'undated', 'title': 'Undated'},
-              ]),
+              {'id': 'soon', 'title': 'Soon', 'due': '2026-07-03'},
+              {'id': 'later', 'title': 'Later', 'due': '2026-09-30'},
+              {'id': 'undated', 'title': 'Undated'},
+            ]),
           ),
         );
 
@@ -554,8 +557,8 @@ void main() {
             headline: 'Tasks',
             type: WebworkBodyKind.list,
             children: webworkInlineItems([
-                {'id': 'x', 'title': 'Inherited'},
-              ]),
+              {'id': 'x', 'title': 'Inherited'},
+            ]),
           ),
         );
 

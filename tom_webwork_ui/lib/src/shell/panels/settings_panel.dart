@@ -95,7 +95,11 @@ class WebworkSettingsPanel extends StatefulWidget {
       section: WebworkDeviceLocationsSettingsSection(),
     ),
     (id: 'layout', title: 'Layout', section: WebworkLayoutSettingsSection()),
-    (id: 'ai-trail', title: 'AI trail', section: WebworkAiTrailSettingsSection()),
+    (
+      id: 'ai-trail',
+      title: 'AI trail',
+      section: WebworkAiTrailSettingsSection(),
+    ),
     (id: 'logs', title: 'Logs', section: WebworkDiagnosticsSettingsSection()),
     (
       id: 'formula',
@@ -108,13 +112,21 @@ class WebworkSettingsPanel extends StatefulWidget {
   static const List<WebworkSettingsEntry> _userSections = [
     // First, because it decides what every section below can promise.
     (id: 'storage', title: null, section: WebworkSettingsStorageBanner()),
-    (id: 'identity', title: 'Identity', section: WebworkIdentitySettingsSection()),
+    (
+      id: 'identity',
+      title: 'Identity',
+      section: WebworkIdentitySettingsSection(),
+    ),
     (
       id: 'preferences',
       title: 'Preferences',
       section: WebworkPreferencesSettingsSection(),
     ),
-    (id: 'locations', title: 'Locations', section: WebworkLocationsSettingsSection()),
+    (
+      id: 'locations',
+      title: 'Locations',
+      section: WebworkLocationsSettingsSection(),
+    ),
     (id: 'tokens', title: 'Tokens', section: WebworkTokensSettingsSection()),
     (id: 'keys', title: 'Keys', section: WebworkKeysSettingsSection()),
     (id: 'sync', title: 'Sync', section: WebworkSyncSettingsSection()),
@@ -124,7 +136,11 @@ class WebworkSettingsPanel extends StatefulWidget {
       section: WebworkCollaborationSettingsSection(),
     ),
     (id: 'ai', title: 'AI', section: WebworkAiSettingsSection()),
-    (id: 'scripting', title: 'Scripting', section: WebworkScriptingSettingsSection()),
+    (
+      id: 'scripting',
+      title: 'Scripting',
+      section: WebworkScriptingSettingsSection(),
+    ),
     (
       id: 'agent-tools',
       title: 'Agent tools',
@@ -177,9 +193,11 @@ class _WebworkSettingsPanelState extends State<WebworkSettingsPanel>
     super.initState();
     _tabs.addListener(() {
       if (_tabs.indexIsChanging) return;
-      _navigator?.showScope(_tabs.index == 0
-          ? WebworkSettingsScope.device
-          : WebworkSettingsScope.synced);
+      _navigator?.showScope(
+        _tabs.index == 0
+            ? WebworkSettingsScope.device
+            : WebworkSettingsScope.synced,
+      );
     });
   }
 
@@ -196,8 +214,11 @@ class _WebworkSettingsPanelState extends State<WebworkSettingsPanel>
   /// Scrolls section [id] into view once it is built. A section of the other
   /// tab is built only when the tab's switch has settled, so this looks again
   /// on the next frames, a bounded number of times.
-  void _reveal(WebworkSettingsNavigator navigator, String id,
-      {required int attempts}) {
+  void _reveal(
+    WebworkSettingsNavigator navigator,
+    String id, {
+    required int attempts,
+  }) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || navigator.pendingSection != id) return;
       final target = navigator.keyFor(id).currentContext;
@@ -209,10 +230,12 @@ class _WebworkSettingsPanelState extends State<WebworkSettingsPanel>
         return;
       }
       navigator.revealed(id);
-      unawaited(Scrollable.ensureVisible(
-        target,
-        duration: const Duration(milliseconds: 200),
-      ));
+      unawaited(
+        Scrollable.ensureVisible(
+          target,
+          duration: const Duration(milliseconds: 200),
+        ),
+      );
     });
   }
 
@@ -225,60 +248,58 @@ class _WebworkSettingsPanelState extends State<WebworkSettingsPanel>
 
   @override
   Widget build(BuildContext context) => Column(
-        key: const Key('webwork-settings-panel'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-            child: Text(
-              'Settings',
-              style: Theme.of(context).textTheme.titleSmall,
+    key: const Key('webwork-settings-panel'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+        child: Text('Settings', style: Theme.of(context).textTheme.titleSmall),
+      ),
+      // On a page too narrow for both labels at the user's text size (a
+      // phone at a large scale) the tabs scroll rather than cutting a
+      // label to "My settin…".
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final scroll =
+              constraints.maxWidth <
+              _labelsFitFrom * MediaQuery.textScalerOf(context).scale(1);
+          return TabBar(
+            key: const Key('webwork-settings-tabs'),
+            controller: _tabs,
+            isScrollable: scroll,
+            tabAlignment: scroll ? TabAlignment.start : null,
+            tabs: const [
+              Tab(
+                key: Key('webwork-settings-tab-device'),
+                child: _TabLabel('This device', Icons.computer_outlined),
+              ),
+              Tab(
+                key: Key('webwork-settings-tab-user'),
+                child: _TabLabel('My settings', Icons.sync),
+              ),
+            ],
+          );
+        },
+      ),
+      Expanded(
+        child: TabBarView(
+          controller: _tabs,
+          children: [
+            _ScopedTab(
+              key: const Key('webwork-settings-device'),
+              scope: WebworkSettingsScope.device,
+              navigator: _navigator,
             ),
-          ),
-          // On a page too narrow for both labels at the user's text size (a
-          // phone at a large scale) the tabs scroll rather than cutting a
-          // label to "My settin…".
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final scroll = constraints.maxWidth <
-                  _labelsFitFrom * MediaQuery.textScalerOf(context).scale(1);
-              return TabBar(
-                key: const Key('webwork-settings-tabs'),
-                controller: _tabs,
-                isScrollable: scroll,
-                tabAlignment: scroll ? TabAlignment.start : null,
-                tabs: const [
-                  Tab(
-                    key: Key('webwork-settings-tab-device'),
-                    child: _TabLabel('This device', Icons.computer_outlined),
-                  ),
-                  Tab(
-                    key: Key('webwork-settings-tab-user'),
-                    child: _TabLabel('My settings', Icons.sync),
-                  ),
-                ],
-              );
-            },
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabs,
-              children: [
-                _ScopedTab(
-                  key: const Key('webwork-settings-device'),
-                  scope: WebworkSettingsScope.device,
-                  navigator: _navigator,
-                ),
-                _ScopedTab(
-                  key: const Key('webwork-settings-user'),
-                  scope: WebworkSettingsScope.synced,
-                  navigator: _navigator,
-                ),
-              ],
+            _ScopedTab(
+              key: const Key('webwork-settings-user'),
+              scope: WebworkSettingsScope.synced,
+              navigator: _navigator,
             ),
-          ),
-        ],
-      );
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 /// The Settings area of the side panel and the phone's drawer (D4 §5): the
@@ -335,8 +356,11 @@ class WebworkSettingsContents extends StatelessWidget {
           child: Text('Settings', style: theme.textTheme.titleSmall),
         ),
         group(WebworkSettingsScope.synced, 'My settings', Icons.sync),
-        group(WebworkSettingsScope.device, 'This device',
-            Icons.computer_outlined),
+        group(
+          WebworkSettingsScope.device,
+          'This device',
+          Icons.computer_outlined,
+        ),
       ],
     );
   }
@@ -379,10 +403,8 @@ class _ScopedTab extends StatelessWidget {
 
   const _ScopedTab({super.key, required this.scope, this.navigator});
 
-  Widget _keyed(WebworkSettingsEntry entry) => KeyedSubtree(
-        key: navigator?.keyFor(entry.id),
-        child: entry.section,
-      );
+  Widget _keyed(WebworkSettingsEntry entry) =>
+      KeyedSubtree(key: navigator?.keyFor(entry.id), child: entry.section);
 
   @override
   Widget build(BuildContext context) {
@@ -400,15 +422,21 @@ class _ScopedTab extends StatelessWidget {
               children: [for (final e in entries) _keyed(e)],
             );
           } else {
-            final lead = [for (final e in entries) if (e.title == null) e];
-            final rest = [for (final e in entries) if (e.title != null) e];
+            final lead = [
+              for (final e in entries)
+                if (e.title == null) e,
+            ];
+            final rest = [
+              for (final e in entries)
+                if (e.title != null) e,
+            ];
             final half = (rest.length / 2).ceil();
             Widget column(Iterable<WebworkSettingsEntry> part) => Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [for (final e in part) _keyed(e)],
-                  ),
-                );
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final e in part) _keyed(e)],
+              ),
+            );
             body = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -443,7 +471,7 @@ class _ScopedTab extends StatelessWidget {
 /// The one place in the product where a person says who they are, and the only
 /// consumer of the group's `displayName`. Both fields are editable because they
 /// are not interchangeable and the difference is invisible anywhere else: the
-/// **id** is what travels into every D11 annotation envelope and what a §7.2
+/// **id** is what travels into every D11 annotation as its `author` and what a §7.2
 /// merge shows for *who*, so a rename must not touch it; the **display name**
 /// is local prose. The section says which is which, because a user who renames
 /// the wrong one will not find out until somebody reads a merge view.
@@ -1196,12 +1224,11 @@ class _BackoffFieldsState extends State<_BackoffFields> {
 /// locator the user cannot currently see is one they cannot meaningfully judge.
 /// Overrides for closed documents survive untouched — [_apply] edits one key.
 /// The words the settings say for [direction] — never the enum's identifier.
-String _syncDirectionLabel(TomSyncDirection direction) =>
-    switch (direction) {
-      TomSyncDirection.twoWay => 'Both ways',
-      TomSyncDirection.pullOnly => 'Receive only',
-      TomSyncDirection.pushOnly => 'Send only',
-    };
+String _syncDirectionLabel(TomSyncDirection direction) => switch (direction) {
+  TomSyncDirection.twoWay => 'Both ways',
+  TomSyncDirection.pullOnly => 'Receive only',
+  TomSyncDirection.pushOnly => 'Send only',
+};
 
 class _DirectionList extends StatelessWidget {
   final WebworkSyncSettings settings;
@@ -1379,7 +1406,10 @@ class _LocationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scope = TomAnnotationScope(names: webworkCollaborationNames, location);
+    final scope = TomAnnotationScope(
+      names: webworkCollaborationNames,
+      location,
+    );
     final pinned = controller.settings.forms[location];
     final actual = controller.collaborationFormOf(scope);
     final backend = controller.backendOf(scope);

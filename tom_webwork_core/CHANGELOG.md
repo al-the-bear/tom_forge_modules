@@ -2,6 +2,10 @@
 
 ## 0.1.0
 
+- A collaboration todo is the item (webwork 05a_woneb12): the write-through,
+  the iCalendar import and the board's anchored-card writes stamp the item's
+  `updated` and `edited_by`; an imported todo keeps the creation facts the
+  file states, else this import's.
 - The document as an item store's backing (webwork 05a_woneb3):
   `WebworkItemOperations.itemIds` (every item, in document order),
   `containerOf(id)` (a section's parent, a light item's holder) and

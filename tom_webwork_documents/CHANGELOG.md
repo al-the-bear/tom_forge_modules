@@ -6,8 +6,8 @@
   05a_woneb3): `WebworkDocumentItemStore` over an open document (every field;
   a write is `WebworkDocument.writeItem`, one undo step; `watch` from the
   document's change stream, item by item) and `WebworkSidecarItemStore` over
-  a folder's `TomAnnotationStore` (the base fields; the envelope read as the
-  item's provenance; every write a `TomTodoAnnotationEdit` handed to
+  a folder's `TomAnnotationStore` (the base fields; the collaboration todo is the item,
+  its provenance its own; every write a `TomTodoAnnotationEdit` handed to
   `onEdit` for the host's history). Depends on `tom_todo_model`.
 - The editor, its state and style, the `code` and page-break blocks, the block codec's id keeping, the formatting sink and the Markdown file editor moved to the new module `tom_rich_text_editor` (`tom_ai/modules`), which also pins the `appflowy_editor` fork. This package keeps the section binding: `WebworkBlocksCodec` over the module's codec, `WebworkDocumentEditor` over `TomRichTextEditor`, the read-only `WebworkTextSectionBody`, and the `webwork-embed` block as the editor's plugin (`webworkEmbedPlugin`). The embed entry's name is a text in `lib/resources`.
 

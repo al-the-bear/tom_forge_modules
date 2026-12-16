@@ -200,8 +200,9 @@ TomComment _comment(
 );
 
 TomAnnotatedTodo _todo(String id, String title) => TomAnnotatedTodo(
-  todo: TomItem(id: id, headline: title),
-  envelope: TomAnnotationEnvelope(
+  item: TomItem(
+    id: id,
+    headline: title,
     created: DateTime.utc(2026, 1, 1),
     author: 'alexis',
   ),
@@ -447,7 +448,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(
-        h.store.annotationsFor(idText).todos.single.todo.headline,
+        h.store.annotationsFor(idText).todos.single.item.headline,
         'chase the reviewer',
       );
 
@@ -468,12 +469,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        h.store.annotationsFor(idText).todos.single.todo.status,
+        h.store.annotationsFor(idText).todos.single.item.status,
         TomTodoStatus.completed,
       );
-      // The envelope records the edit; the payload identity does not change.
+      // The provenance records the edit; the payload identity does not change.
       expect(
-        h.store.annotationsFor(idText).todos.single.envelope.updated,
+        h.store.annotationsFor(idText).todos.single.item.updated,
         isNotNull,
       );
       h.app.dispose();

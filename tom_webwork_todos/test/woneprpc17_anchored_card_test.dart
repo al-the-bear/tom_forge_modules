@@ -48,13 +48,13 @@ final class _MemoryStore extends TomAnnotationStoreBase {
 /// A todo section holding one body item, so both origins sit on the **same**
 /// section — the arrangement the old `section.type` guard got wrong.
 WebworkSection _todoSection() => WebworkSection(
-      id: _idTodos,
-      headline: 'Sprint items',
-      type: WebworkBodyKind.list,
-      children: webworkInlineItems([
-          {'id': 'body-1', 'title': 'From the body', 'status': 'not-started'},
-        ]),
-    );
+  id: _idTodos,
+  headline: 'Sprint items',
+  type: WebworkBodyKind.list,
+  children: webworkInlineItems([
+    {'id': 'body-1', 'title': 'From the body', 'status': 'not-started'},
+  ]),
+);
 
 WebworkSection _boardSection({List<String> pinned = const []}) =>
     WebworkSection(
@@ -77,13 +77,16 @@ WebworkSection _boardSection({List<String> pinned = const []}) =>
     );
 
 WebworkDocument _document(List<WebworkSection> sections) {
-  final d = WebworkDocument.of(rootId: _idRoot, sections: [
-    WebworkSection(
-      id: _idRoot,
-      headline: 'Root',
-      type: WebworkBodyKind.container,
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: _idRoot,
+    sections: [
+      WebworkSection(
+        id: _idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+    ],
+  );
   // Slotted under the root: a board projects what the tree reaches (§6.1).
   for (final s in sections) {
     d
@@ -94,15 +97,18 @@ WebworkDocument _document(List<WebworkSection> sections) {
 }
 
 Future<_MemoryStore> _storeWith(String title) async {
-  final store = _MemoryStore(const TomAnnotationScope(names: webworkCollaborationNames, '/docs'));
+  final store = _MemoryStore(
+    const TomAnnotationScope(names: webworkCollaborationNames, '/docs'),
+  );
   await store.load();
   await store.addTodo(
     _idTodos,
     TomAnnotatedTodo(
-      todo: TomItem(id: 'anch-1', headline: title),
-      envelope: TomAnnotationEnvelope(
-        author: 'tester',
+      item: TomItem(
+        id: 'anch-1',
+        headline: title,
         created: DateTime.utc(2026, 9, 18),
+        author: 'tester',
       ),
     ),
   );
@@ -110,8 +116,8 @@ Future<_MemoryStore> _storeWith(String title) async {
 }
 
 Widget _host(Widget child) => MaterialApp(
-      home: Scaffold(body: SizedBox(width: 1200, height: 900, child: child)),
-    );
+  home: Scaffold(body: SizedBox(width: 1200, height: 900, child: child)),
+);
 
 /// Drops [card] into the body of the column headed [header].
 ///
@@ -135,12 +141,16 @@ void main() {
     final document = _document([_todoSection(), board]);
     final store = await _storeWith('Anchored on the list');
 
-    await t.pumpWidget(_host(WebworkBoardView(
-      document: document,
-      section: board,
-      annotations: store,
-      scope: testScope((ref) => document.resolveRef(ref)),
-    )));
+    await t.pumpWidget(
+      _host(
+        WebworkBoardView(
+          document: document,
+          section: board,
+          annotations: store,
+          scope: testScope((ref) => document.resolveRef(ref)),
+        ),
+      ),
+    );
 
     await t.tap(find.text('From the body'));
     await t.pumpAndSettle();
@@ -164,17 +174,21 @@ void main() {
     addTearDown(stack.dispose);
     final store = await _storeWith('Anchored on the list');
 
-    await t.pumpWidget(_host(WebworkBoardView(
-      document: document,
-      section: board,
-      annotations: store,
-      scope: testScope((ref) => document.resolveRef(ref)),
-    )));
+    await t.pumpWidget(
+      _host(
+        WebworkBoardView(
+          document: document,
+          section: board,
+          annotations: store,
+          scope: testScope((ref) => document.resolveRef(ref)),
+        ),
+      ),
+    );
 
     await _dragOnto(t, find.text('Anchored on the list'), find.text('Done'));
 
     expect(
-      store.annotationsFor(_idTodos).todos.single.todo.status,
+      store.annotationsFor(_idTodos).todos.single.item.status,
       TomTodoStatus.completed,
       reason: 'the write-through routes it to its own store',
     );
@@ -186,7 +200,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(
-      store.annotationsFor(_idTodos).todos.single.todo.status,
+      store.annotationsFor(_idTodos).todos.single.item.status,
       TomTodoStatus.notStarted,
     );
   });
@@ -206,16 +220,20 @@ void main() {
     stack.manager.onUndoEvent.listen((e) => labels.add(e.label));
     final store = await _storeWith('Anchored on the list');
 
-    await t.pumpWidget(_host(WebworkBoardView(
-      document: document,
-      section: board,
-      annotations: store,
-      scope: testScope((ref) => document.resolveRef(ref)),
-    )));
+    await t.pumpWidget(
+      _host(
+        WebworkBoardView(
+          document: document,
+          section: board,
+          annotations: store,
+          scope: testScope((ref) => document.resolveRef(ref)),
+        ),
+      ),
+    );
 
     await _dragOnto(t, find.text('Anchored on the list'), find.text('Done'));
     expect(
-      store.annotationsFor(_idTodos).todos.single.todo.status,
+      store.annotationsFor(_idTodos).todos.single.item.status,
       TomTodoStatus.completed,
     );
     expect(stack.undoCount, 1);
@@ -229,7 +247,7 @@ void main() {
     expect(labels, isNotEmpty);
     expect(labels.every((l) => l == 'Move card'), isTrue);
     expect(
-      store.annotationsFor(_idTodos).todos.single.todo.status,
+      store.annotationsFor(_idTodos).todos.single.item.status,
       TomTodoStatus.notStarted,
       reason: 'one Undo reverses the whole gesture',
     );
@@ -259,12 +277,16 @@ void main() {
     stack.manager.onUndoEvent.listen((e) => labels.add(e.label));
     final store = await _storeWith('Anchored on the list');
 
-    await t.pumpWidget(_host(WebworkBoardView(
-      document: document,
-      section: board,
-      annotations: store,
-      scope: testScope((ref) => document.resolveRef(ref)),
-    )));
+    await t.pumpWidget(
+      _host(
+        WebworkBoardView(
+          document: document,
+          section: board,
+          annotations: store,
+          scope: testScope((ref) => document.resolveRef(ref)),
+        ),
+      ),
+    );
 
     await _dragOnto(t, find.text('From the body'), find.text('Done'));
     expect(stack.undoCount, 1);
@@ -277,7 +299,8 @@ void main() {
     // Both halves came back: the facet edit and the un-pin are both the
     // document's, so one entry genuinely reverses the gesture.
     expect(
-      _todoCodec.listFromSection(document.sections[_idTodos]!)
+      _todoCodec
+          .listFromSection(document.sections[_idTodos]!)
           .byId('body-1')!
           .status,
       TomTodoStatus.notStarted,
@@ -290,24 +313,36 @@ void main() {
     final document = _document([_todoSection(), board]);
     final store = await _storeWith('Anchored on the list');
 
-    await t.pumpWidget(_host(WebworkBoardView(
-      document: document,
-      section: board,
-      annotations: store,
-      author: 'alexis',
-      scope: testScope((ref) => document.resolveRef(ref)),
-    )));
+    await t.pumpWidget(
+      _host(
+        WebworkBoardView(
+          document: document,
+          section: board,
+          annotations: store,
+          author: 'alexis',
+          scope: testScope((ref) => document.resolveRef(ref)),
+        ),
+      ),
+    );
 
     await _dragOnto(t, find.text('Anchored on the list'), find.text('Done'));
 
-    final envelope = store.annotationsFor(_idTodos).todos.single.envelope;
-    expect(envelope.editedBy, 'alexis',
-        reason: 'the D11 §7.2 merge shows this as the answer to "who changed '
-            'it"; without it the edit goes out under the previous editor');
-    expect(envelope.author, 'tester',
-        reason: 'D11 §8.1 rule 7: an edit never re-attributes the todo — the '
-            'person who raised it stays its author');
-    expect(envelope.updated, isNotNull);
+    final stored = store.annotationsFor(_idTodos).todos.single;
+    expect(
+      stored.item.editedBy,
+      'alexis',
+      reason:
+          'the D11 §7.2 merge shows this as the answer to "who changed '
+          'it"; without it the edit goes out under the previous editor',
+    );
+    expect(
+      stored.item.author,
+      'tester',
+      reason:
+          'D11 §8.1 rule 7: an edit never re-attributes the todo — the '
+          'person who raised it stays its author',
+    );
+    expect(stored.item.updated, isNotNull);
   });
 
   testWidgets('WONEPRPC18-7: a board given no author writes the sentinel '
@@ -316,21 +351,25 @@ void main() {
     final document = _document([_todoSection(), board]);
     final store = await _storeWith('Anchored on the list');
 
-    await t.pumpWidget(_host(WebworkBoardView(
-      document: document,
-      section: board,
-      annotations: store,
-      scope: testScope((ref) => document.resolveRef(ref)),
-    )));
+    await t.pumpWidget(
+      _host(
+        WebworkBoardView(
+          document: document,
+          section: board,
+          annotations: store,
+          scope: testScope((ref) => document.resolveRef(ref)),
+        ),
+      ),
+    );
 
     await _dragOnto(t, find.text('Anchored on the list'), find.text('Done'));
 
     // The default is the D3 §1.2 sentinel, so an unconfigured installation
     // still records an editor a merge can read — and does **not** silently
     // credit the edit to whoever touched the todo last. The author stays.
-    final envelope = store.annotationsFor(_idTodos).todos.single.envelope;
-    expect(envelope.editedBy, TomIdentity.unknownAuthorId);
-    expect(envelope.author, 'tester');
+    final stored = store.annotationsFor(_idTodos).todos.single;
+    expect(stored.item.editedBy, TomIdentity.unknownAuthorId);
+    expect(stored.item.author, 'tester');
   });
 }
 
@@ -352,9 +391,10 @@ WebworkRenderScope testScope(WebworkSectionResolver resolver) =>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final item in const WebworkTodoCodec()
-                  .listFromSection(data.section)
-                  .items)
+              for (final item
+                  in const WebworkTodoCodec()
+                      .listFromSection(data.section)
+                      .items)
                 Text(item.headline),
             ],
           ),
