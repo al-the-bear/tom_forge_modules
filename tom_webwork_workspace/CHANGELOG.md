@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-- The quest view is Forge's `ForgeQuestView` (`tom_forge_quests`), shown by `WebworkQuestTab` in that package's scope; `WebworkQuestView`, `quest_files.dart` and their tests are gone (the quest folders are found with `forgeQuestFoldersUnder`, a folder's shape with `forgeIsQuestShaped`). The tree stays Webwork's own: why is in the README (C24).
+- The quest view is Forge's `ForgeQuestView` (`tom_forge_quest_view`, a package without the panel shell, so the Workspace reaches no panel-shell package), shown by `WebworkQuestTab` in that package's scope; `WebworkQuestView`, `quest_files.dart` and their tests are gone (the quest folders are found with `forgeQuestFoldersUnder`, a folder's shape with `forgeIsQuestShaped`). The tree stays Webwork's own: why is in the README (C24).
 - The Markdown file's rich view and its round trip are `tom_rich_text_editor`'s (`TomMarkdownWysiwyg`, `tomMarkdownRoundTrip`, `TomMarkdownRewriteText`), constructed under the scope `tom_rich_text_editor`; the package takes the module instead of `tom_webwork_documents`.
 - The todo file's transfer bar is `tom_todo_ui`'s `TomTodoTransferBar`,
   constructed under the scope `tom_todo_ui` (webwork 04e_woneb3).

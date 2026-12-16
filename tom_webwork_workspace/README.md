@@ -201,12 +201,14 @@ its own.
 
 *Open quest view* on a quest-shaped folder — one holding
 `overview.<folder name>.md` — opens a view tab showing Forge's quest view,
-`ForgeQuestView` of `tom_forge_quests`, a kit view over the quest folder's AI
+`ForgeQuestView` of `tom_forge_quest_view`, a kit view over the quest folder's AI
 files modeled on the VS Code extension's @WS Logs panel (its sub-tabs, their
 files, the sessions, the newest-end reading, the Todos aggregate: that
 package's README). `registerWebworkWorkspace` registers the tab under
 `webworkQuestViewId`; `WebworkQuestTab` builds the view once, in
-`tom_forge_quests`' scope, where the roots mount its texts and declarations.
+`tom_forge_quest_view`'s scope, where the roots mount its texts and
+declarations. That package takes the kit and never the panel shell, so the
+Workspace reaches no panel-shell package.
 It reads through the Workspace root's file system and opens a file the way
 the tree does: as a tab of the root when it lies there, over its own folder
 otherwise (the trail bucket).

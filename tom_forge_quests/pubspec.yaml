@@ -4,8 +4,9 @@ description: >-
   (kind `quest`), a picker over the workspace's `_ai/quests/`, the frame the
   quest runtime's views fill (@TOM and @TOM WS on the left, editors in the
   middle, @CHAT and @WS at the bottom) and the application's lifecycle; and
-  the quest view, a kit view over a quest folder's AI files.
-version: 0.2.0
+  the module that contributes the quest view (tom_forge_quest_view) to an
+  application.
+version: 0.3.0
 publish_to: none
 
 environment:
@@ -15,12 +16,18 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # The Tom components the quest view draws its texts with (TomTextButton).
+  # The Tom components the quest applications draw their texts with
+  # (TomText).
   tom_flutter_ui:
     path: ../../core/tom_flutter_ui
-  # The quest view's file paths: the quest folder, its history/ pair and the
-  # trail bucket beside it.
+  # The quest view module's quest folder under the workspace root.
   path: ^1.9.0
+  # The quest view the module contributes (ForgeQuestView), in a package of
+  # its own without the panel shell; constructed in its scope (TomScope).
+  tom_forge_quest_view:
+    path: ../tom_forge_quest_view
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
   # The quests are the directories under <workspace>/_ai/quests/, listed
   # through the shell's file system.
   tom_file_system:
@@ -36,16 +43,6 @@ dependencies:
   # (activate(ForgeShellApi)) for them.
   tom_forge_shell:
     path: ../tom_forge_shell
-  # The quest view's Markdown: the MD Trail tab rendered
-  # (TomMarkdownRendered), the other tabs as highlighted source
-  # (tomMarkdownHighlight). A tom_modules package (layer 1 of the framework).
-  tom_file_editors:
-    path: ../../modules/tom_file_editors
-  # The quest view's Todos tab: the aggregate over the quest folder's todo
-  # files (TomTodoAggregateView, TomTodoAggregateSource). A tom_modules
-  # package (layer 1 of the framework).
-  tom_todo_ui:
-    path: ../../modules/tom_todo_ui
 
 dev_dependencies:
   # The package's texts and declarations against its code

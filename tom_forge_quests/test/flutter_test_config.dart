@@ -60,6 +60,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_forge_terminal',
       'tom_terminal_view',
       'tom_forge_quests',
+      'tom_forge_quest_view',
     ])
       ...jsonDecode(
             File(

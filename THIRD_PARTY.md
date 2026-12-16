@@ -251,7 +251,7 @@ original authors published.
 | `tom_editors_shared` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_forge`, `tom_webwork_views` |
 | `tom_dart_editor` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_views` |
 | `tom_dart_analysis` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_views` — the script editor's analysis: the summary scopes, the summary-backed analyzer and the editor with it built in |
-| `tom_forge_quests` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_workspace` — the quest view (`ForgeQuestView`) a quest-shaped folder opens in |
+| `tom_forge_quest_view` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_workspace` — the quest view (`ForgeQuestView`) a quest-shaped folder opens in |
 | `tom_md_editor` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_workspace` — the Markdown editor a `*.md` file's second view is |
 | `tom_yaml_editor` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_workspace` — the YAML editor a `*.yaml` file opens in |
 
@@ -299,4 +299,3 @@ directions: every package that the editor reaches **by path** and that no
 `tom_webwork_*` package declares is named here, and nothing is named here that
 the editor does not reach. Packages the editor reaches from pub.dev are not
 listed: their notices travel in the built application.
-

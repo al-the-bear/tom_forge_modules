@@ -10,7 +10,7 @@ import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
 
-import '../quests_trail.dart';
+import 'quest_view_trail.dart';
 
 /// [base] seen from one of its folders: a [TomFileSystem] whose [root] is
 /// [folder], so a walk from its root (the todo aggregate's) stays in the
@@ -184,7 +184,7 @@ class ForgeQuestTodoSource implements TomTodoAggregateSource {
     } on Object {
       // Opened at its start.
     }
-    questsTrailEvent('quest view: open todo $id in $path at ${line ?? 0}');
+    questViewTrailEvent('quest view: open todo $id in $path at ${line ?? 0}');
     openFile(uri, line: line);
   }
 }

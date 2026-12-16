@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart' show Icons;
 import 'package:path/path.dart' as p;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_quest_view/tom_forge_quest_view.dart';
 
 import '../quest_catalogue.dart';
 import '../quests_trail.dart';
-import 'forge_quest_view.dart';
 
 /// The id of the quest view ([ForgeViewPlacementHint.id]).
 const String forgeQuestViewId = 'forge.view.quest';
@@ -28,6 +29,12 @@ const ForgeViewPlacementHint forgeQuestViewPlacement = ForgeViewPlacementHint(
 /// The quest is [questFolder] (absolute) when given, else the folder of
 /// [quest] under the workspace's `_ai/quests/` ([forgeQuestsFolder]), the
 /// workspace being the application state's [ForgeWorkspaceRoot].
+///
+/// The view is `tom_forge_quest_view`'s: it is constructed in that package's
+/// scope ([forgeQuestViewScope]) beside the one this module is constructed
+/// in, where the application mounts its texts and declarations. The module's
+/// own texts (its name, the placement's group title) and the view's grade as
+/// a contribution stay in this package's scope.
 class ForgeQuestViewModule extends ForgeKitModule
     implements ForgeModuleExtrasProvider {
   ForgeQuestViewModule({
@@ -82,12 +89,16 @@ class ForgeQuestViewModule extends ForgeKitModule
   @override
   void activate(ForgeKitApi api) {
     final folder = folderFor(api);
-    _view = ForgeQuestView.forApi(
-      api,
-      quest: folder,
-      pollInterval: pollInterval,
-      watch: watch,
-      textScope: textScope,
+    _view = (textScope.scope.parent ?? TomScope.defaultScope).runInScope(
+      () => TomScope.withScope(
+        forgeQuestViewScope,
+        () => ForgeQuestView.forApi(
+          api,
+          quest: folder,
+          pollInterval: pollInterval,
+          watch: watch,
+        ),
+      ),
     );
     questsTrailEvent('quest view module activated over $folder');
   }

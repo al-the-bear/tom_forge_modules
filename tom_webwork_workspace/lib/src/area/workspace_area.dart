@@ -11,7 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
-import 'package:tom_forge_quests/tom_forge_quests.dart' show forgeIsQuestShaped;
+import 'package:tom_forge_quest_view/tom_forge_quest_view.dart' show forgeIsQuestShaped;
 
 import '../quest_tab.dart' show webworkQuestViewId;
 import '../reveal.dart';

@@ -8,7 +8,7 @@ library;
 import 'package:path/path.dart' as p;
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_file_system/io.dart';
-import 'package:tom_forge_quests/tom_forge_quests.dart'
+import 'package:tom_forge_quest_view/tom_forge_quest_view.dart'
     show forgeQuestFoldersUnder;
 import 'package:tom_webwork_core/tom_webwork_core.dart' show WebworkDeviceKeys;
 

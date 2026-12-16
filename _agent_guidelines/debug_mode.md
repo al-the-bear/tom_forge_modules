@@ -38,6 +38,7 @@ flag lets the compiler eliminate all dead code.
 | Markdown Editor (`tom_md_editor`) | `lib/src/integration/editor_trail.dart` | `kMdEditorIntegrationDebug` (switchable at run time) |
 | Dart Editor (`tom_dart_editor`) | `lib/src/editor_trail.dart` | `kDartEditorDebug` |
 | Quest applications (`tom_forge_quests`) | `lib/src/quests_trail.dart` | `kForgeQuestsDebug` |
+| Quest view (`tom_forge_quest_view`) | `lib/src/quest_view_trail.dart` | `kForgeQuestViewDebug`, prefix `[FQV]` |
 | PDF editor (`tom_ai/modules/tom_pdf_editor`) | `lib/src/pdf_editor_trail.dart` | `kPdfEditorDebug` (switchable at run time) |
 | Office editor (`tom_ai/modules/tom_office_editor`) | `lib/src/office_editor_trail.dart` | `kOfficeEditorDebug` (switchable at run time), prefix `[OE]` |
 | ZetaOffice view (`tom_ai/modules/tom_office_zetaoffice`) | `lib/src/trail.dart` | `kZetaOfficeDebug` (switchable at run time), prefix `[ZO]` |

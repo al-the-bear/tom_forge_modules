@@ -9,25 +9,6 @@
     "views": {
       "questView": {}
     },
-    "questLog": {
-      "mdTrailTab": {},
-      "trailTab": {},
-      "promptsTab": {},
-      "answersTab": {},
-      "progressTab": {},
-      "overviewTab": {},
-      "notesTab": {},
-      "refreshTab": {},
-      "docUpdateTab": {},
-      "deferredTab": {},
-      "questionsTab": {},
-      "decisionsTab": {},
-      "currentPromptTab": {},
-      "todosTab": {},
-      "sessionSelect": {},
-      "variantSelect": {},
-      "openFileButton": {}
-    },
     "areas": {
       "tomTab": {},
       "tomWorkspaceTab": {},

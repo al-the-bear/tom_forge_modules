@@ -19,7 +19,7 @@ import 'package:tom_webwork_workspace/src/area/workspace_area.dart'
 import 'package:tom_webwork_workspace/tom_webwork_workspace.dart';
 
 import 'support/fixture_tree.dart';
-import 'package:tom_forge_quests/tom_forge_quests.dart'
+import 'package:tom_forge_quest_view/tom_forge_quest_view.dart'
     show ForgeQuestViewBody, forgeIsQuestShaped;
 
 WebworkAppState _state() {

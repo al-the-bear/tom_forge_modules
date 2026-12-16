@@ -16,7 +16,7 @@ const _modules = [
   'tom_board_ui',
   'tom_todo_ui',
   'tom_rich_text_editor',
-  'tom_forge_quests',
+  'tom_forge_quest_view',
 ];
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {

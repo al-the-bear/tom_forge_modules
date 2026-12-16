@@ -5,7 +5,7 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart';
-import 'package:tom_forge_quests/tom_forge_quests.dart';
+import 'package:tom_forge_quest_view/tom_forge_quest_view.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 import 'workspace_host.dart';
@@ -24,7 +24,7 @@ String webworkQuestFolderOf(WebworkViewTab tab) => p.normalize(
 
 /// A pane tab showing [ForgeQuestView] over the quest folder [tab] names.
 ///
-/// The view is built once, in `tom_forge_quests`' scope, where the roots
+/// The view is built once, in `tom_forge_quest_view`'s scope, where the roots
 /// mount its texts and declarations. It reads through the Workspace root's
 /// file system (its addresses are absolute) and opens a file the way the
 /// tree does: inside the root as a tab of the root, else over its own folder.
@@ -46,7 +46,7 @@ class WebworkQuestTab extends StatefulWidget {
 
 class _WebworkQuestTabState extends State<WebworkQuestTab> {
   late final ForgeQuestView _view = TomScope.withScope(
-    'tom_forge_quests',
+    forgeQuestViewScope,
     () => ForgeQuestView(
       fileSystem: widget.host.treeFor(widget.tab.root),
       openFile: _openFile,

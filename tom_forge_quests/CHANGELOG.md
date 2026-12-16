@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- The quest view (`ForgeQuestView`, its catalogue and controller, the todo
+  source, `forgeQuestFoldersUnder` and `forgeIsQuestShaped`) moved to the
+  package `tom_forge_quest_view`, which takes no panel shell, with its texts
+  and declarations (`views.questView`, `questLog`); this package re-exports
+  it. `ForgeQuestViewModule` stays here and constructs the view in that
+  package's scope (`forgeQuestViewScope`), beside its own: an application
+  mounts `tom_forge_quest_view` too.
+
 ## Unreleased
 
 - **Widgets render their own parameterised texts.** `forgeQuestContainerPlaceholder` answers the placeholder's `TomText` (its `tomId` and the quest as `params`) instead of a string; the quest log's truncated-file line is a `TomText` with its parameters.

@@ -3,8 +3,8 @@
 /// The catalogue: the Logs panel's tabs in their order plus Todos, each file
 /// relative to the quest folder, the extension's single-file shape, Current
 /// Prompt in the trail bucket, the sessions, the quest folders under a root.
-/// The view on a bare kit (a DefaultKitApi, no shell), contributed by its
-/// module with its placement hint: every tab shows its file's newest content,
+/// The view on a bare kit (a DefaultKitApi, no shell), constructed in the
+/// package's scope over the application's API: every tab shows its file's newest content,
 /// the session selector switches the trail and the history pair, a missing
 /// file is said, Todos lists the quest's todos, a file and a todo open
 /// through the kit, a change through the file system refreshes the tab; on
@@ -20,7 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_file_system/io.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
-import 'package:tom_forge_quests/tom_forge_quests.dart';
+import 'package:tom_forge_quest_view/tom_forge_quest_view.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_test_support/roots.dart';
 
@@ -160,7 +160,7 @@ Future<void> _tab(
 }
 
 /// The scope an application mounts the package under.
-const _scope = 'tom_forge_quests';
+const _scope = forgeQuestViewScope;
 
 /// The package's texts as an application mounted under [_scope] reads them.
 ForgeTextScope _textScope() => runInScopePath(_scope, ForgeTextScope.new);
@@ -396,18 +396,14 @@ void main() {
       fs = TomMemoryFileSystem(seed: _fixture(_quest));
       host = _Host();
       api = _NavigatingApi(editorHost: host, fileSystem: fs, state: _State());
-      final module = runInScopePath(
+      view = runInScopePath(
         _scope,
-        () => ForgeQuestViewModule(quest: 'demo', pollInterval: Duration.zero),
+        () => ForgeQuestView.forApi(
+          api,
+          quest: _quest,
+          pollInterval: Duration.zero,
+        ),
       );
-      api.registerModule(module);
-      final contributed = forgeContributedViews(api.modules).single;
-      expect(contributed.hint, same(forgeQuestViewPlacement));
-      expect(contributed.hint!.role, ForgeViewRole.messages);
-      view =
-          forgeContributedViewById(api.modules, forgeQuestViewId)!
-              as ForgeQuestView;
-      expect(view, same(module.view));
       expect(view.quest, _quest);
       expect(view.title.value, 'Quest: demo');
       await _mount(tester, view);

@@ -23,7 +23,7 @@ import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomText, TomTextButton;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart' show TomTodoAggregateView;
 
-import '../quests_trail.dart';
+import 'quest_view_trail.dart';
 import 'forge_quest_files.dart';
 import 'forge_quest_todo_source.dart';
 
@@ -121,7 +121,7 @@ class ForgeQuestViewController extends ChangeNotifier {
         }
       }
     }
-    questsTrailEvent('quest view: started over $quest');
+    questViewTrailEvent('quest view: started over $quest');
   }
 
   /// Whether a change at [uri] can concern what the view shows.
@@ -136,14 +136,14 @@ class ForgeQuestViewController extends ChangeNotifier {
   void selectTab(ForgeQuestLogTab tab) {
     if (_tab == tab) return;
     _tab = tab;
-    questsTrailEvent('quest view: tab ${tab.name}');
+    questViewTrailEvent('quest view: tab ${tab.name}');
     _reset();
   }
 
   void selectSession(String session) {
     if (_session == session) return;
     _session = session;
-    questsTrailEvent('quest view: session $session');
+    questViewTrailEvent('quest view: session $session');
     if (_tab.isSessionScoped) _reset();
     notifyListeners();
   }
@@ -210,7 +210,7 @@ class ForgeQuestViewController extends ChangeNotifier {
         _loaded = true;
         _shownKey = key;
         changed = true;
-        questsTrailEvent(
+        questViewTrailEvent(
           'quest view: read ${file.name} '
           '(${text == null ? 'missing' : '${entry!.size} bytes'})',
         );
@@ -255,7 +255,8 @@ class ForgeQuestViewController extends ChangeNotifier {
 /// [openFile].
 ///
 /// A kit component: any application on the kit shows it
-/// ([ForgeQuestView.forApi]); `ForgeQuestViewModule` contributes it.
+/// ([ForgeQuestView.forApi]); `tom_forge_quests`' `ForgeQuestViewModule`
+/// contributes it to a Forge application.
 class ForgeQuestView extends ForgeView {
   ForgeQuestView({
     required this.fileSystem,
@@ -292,8 +293,9 @@ class ForgeQuestView extends ForgeView {
     textScope: textScope,
   );
 
-  /// Where the view reads its texts and its parts are graded: the one given
-  /// (its module's), else the scope it is constructed in.
+  /// Where the view reads its texts and its parts are graded: the one given,
+  /// else the scope it is constructed in (where the application mounts this
+  /// package, `forgeQuestViewScope`).
   final ForgeTextScope textScope;
 
   /// Where the quest's files are read.
@@ -380,7 +382,7 @@ class _QuestViewState extends State<ForgeQuestViewBody> {
 
   /// Opens the shown file in the application's editor.
   void _openFile(ForgeQuestLogFile file) {
-    questsTrailEvent('quest view: open file ${file.path}');
+    questViewTrailEvent('quest view: open file ${file.path}');
     _view.openFile(file.uri);
   }
 
