@@ -1,4 +1,5 @@
 import 'package:tom_formula/tom_formula.dart';
+import '../model/contacts.dart';
 import '../model/dataset.dart';
 import '../model/rich_text.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
@@ -65,15 +66,9 @@ String _extractInlineHeadlines(WebworkSection section) => [
     if (child.isInline) child.item!.headline,
 ].join(' ');
 
-/// Contacts: each contact's formatted name (§7.12).
-String _extractContacts(WebworkSection section) {
-  final contacts = section.content['contacts'];
-  if (contacts is! List) return '';
-  return [
-    for (final contact in contacts)
-      if (contact is Map && contact['fn'] is String) contact['fn'] as String,
-  ].join(' ');
-}
+/// Contacts: each contact's name as shown (§7.12, D41).
+String _extractContacts(WebworkSection section) =>
+    [for (final c in webworkContactsOf(section)) c.displayName].join(' ');
 
 /// Dataset: the stored table — column names and cell values (D25 §2.1).
 ///

@@ -1,4 +1,5 @@
 import '../model/appointment.dart';
+import '../model/contacts.dart';
 import '../model/smart_list.dart';
 import '../model/board_projection.dart';
 import '../model/dataset.dart';
@@ -141,18 +142,13 @@ List<WebworkSerializedBlock> _projectMindmap(WebworkProjectionContext context) {
   return blocks;
 }
 
-/// Contacts (§7.12): one line per contact, its formatted name.
+/// Contacts (§7.12, D41): one line per contact, its name as shown.
 List<WebworkSerializedBlock> _projectContacts(
   WebworkProjectionContext context,
-) {
-  final contacts = context.section.content['contacts'];
-  return [
-    if (contacts is List)
-      for (final contact in contacts)
-        if (contact is Map && contact['fn'] is String)
-          WebworkListItemBlock(contact['fn'] as String),
-  ];
-}
+) => [
+  for (final c in webworkContactsOf(context.section))
+    WebworkListItemBlock(c.displayName),
+];
 
 /// A journal or a smart list: what it shows is computed over other items by
 /// its view, which prints it; the body alone is a condition or a list of

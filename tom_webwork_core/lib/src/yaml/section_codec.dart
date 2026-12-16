@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:yaml/yaml.dart' as yaml;
 
+import '../model/contacts.dart';
 import '../model/errors.dart';
 import '../model/password_exclusion.dart';
 import '../model/ref.dart';
@@ -155,11 +156,9 @@ class WebworkSectionCodec {
               : v,
         },
       ),
-      WebworkBodyKind.contacts => tomOrderedMapping(
-        content,
-        const ['contacts'],
-        nested: {'contacts': (v) => _orderedItems(v, _contactKeys)},
-      ),
+      // The record is tom_contacts_model's (D41 §8): its map form fixes the
+      // key order of a record and of an entry.
+      WebworkBodyKind.contacts => webworkNormalizeContactsBody(content),
       WebworkBodyKind.container => null,
       // A password body is never written (§7.6); a foreign one is held in
       // its fragment, which [toMap] answers from before a body is read.
@@ -546,28 +545,6 @@ const _smartlistFilterKeys = [
   'tags',
   'priorities',
   'flagged',
-];
-
-/// §7.12's contact record keys, in D41 §3.1's order.
-const _contactKeys = [
-  'uid',
-  'kind',
-  'fn',
-  'n',
-  'nickname',
-  'photo',
-  'bday',
-  'adr',
-  'tel',
-  'email',
-  'org',
-  'title',
-  'role',
-  'url',
-  'note',
-  'categories',
-  'rev',
-  'extra',
 ];
 
 /// §7.5's appointment keys, in the order the three examples list them.
