@@ -1,4 +1,379 @@
 {
+  "tom_specs_document_editor": {
+    "common": {
+      "notPermittedTooltip": {
+        "tooltip": "Not permitted"
+      },
+      "closeButton": {
+        "label": "Close"
+      }
+    },
+    "navigator": {
+      "modelFailedMessage": {
+        "text": "Failed to load model:\n${error}"
+      },
+      "generationInputsText": {
+        "label": "Generation inputs"
+      },
+      "unstampedModelText": {
+        "label": "model: unstamped"
+      },
+      "modelVersionText": {
+        "label": "model v${version}"
+      },
+      "modelVersionLabelText": {
+        "label": "model v${version} · ${label}"
+      }
+    },
+    "modes": {
+      "authoringOption": {
+        "label": "Authoring"
+      },
+      "reviewOption": {
+        "label": "Review"
+      },
+      "searchIconButton": {
+        "tooltip": "Search"
+      },
+      "collapseSelect": {
+        "tooltip": "Collapse"
+      },
+      "collapseAllMenuItem": {
+        "label": "Collapse all"
+      },
+      "collapseToLevelMenuItem": {
+        "label": "Collapse to level ${level}"
+      },
+      "expandAllMenuItem": {
+        "label": "Expand all"
+      },
+      "previousItemIconButton": {
+        "tooltip": "Previous review item"
+      },
+      "openItemsMessage": {
+        "one": "1 open",
+        "other": "${count} open"
+      },
+      "nextItemIconButton": {
+        "tooltip": "Next review item"
+      }
+    },
+    "markdownTools": {
+      "exportButton": {
+        "label": "Export md"
+      },
+      "importButton": {
+        "label": "Import md"
+      },
+      "validMessage": {
+        "text": "Valid"
+      },
+      "issuesMessage": {
+        "one": "1 issue",
+        "other": "${count} issues"
+      },
+      "strictSwitch": {
+        "label": "Strict"
+      }
+    },
+    "markdownExport": {
+      "exportDialog": {
+        "title": "Export markdown"
+      },
+      "globalOption": {
+        "label": "Global"
+      },
+      "singleOption": {
+        "label": "Single"
+      },
+      "multipleOption": {
+        "label": "Multiple"
+      },
+      "previewText": {
+        "label": "Preview"
+      },
+      "noRootMessage": {
+        "text": "(select at least one root)"
+      },
+      "savedMessage": {
+        "text": "Saved to ${path}"
+      },
+      "saveButton": {
+        "label": "Save to file…"
+      }
+    },
+    "markdownImport": {
+      "importDialog": {
+        "title": "Import markdown"
+      },
+      "overwriteMessage": {
+        "text": "Import overwrites every section under the covered root(s). Unmapped or malformed blocks are listed below — not dropped."
+      },
+      "markdownField": {
+        "label": "Markdown",
+        "hint": "Paste *.md content…"
+      },
+      "appliedCountMessage": {
+        "one": "Imported 1 value",
+        "other": "Imported ${applied} values"
+      },
+      "importedMessage": {
+        "text": "@{..appliedCountMessage.${applied|plural}} cleanly."
+      },
+      "rejectedMessage": {
+        "text": "@{..appliedCountMessage.${applied|plural}}; ${rejected} rejected:"
+      },
+      "loadButton": {
+        "label": "Load from file…"
+      },
+      "importButton": {
+        "label": "Import"
+      }
+    },
+    "tree": {
+      "modelFailedMessage": {
+        "text": "Failed to load model:\n${error}"
+      },
+      "noRootsMessage": {
+        "text": "No document roots in the model"
+      },
+      "noClassMessage": {
+        "text": "No class definition for this root."
+      },
+      "expandIconButton": {
+        "tooltip": "Expand"
+      },
+      "collapseIconButton": {
+        "tooltip": "Collapse"
+      },
+      "filledHiddenMessage": {
+        "one": "· 1 filled hidden",
+        "other": "· ${count} filled hidden"
+      },
+      "valueSelect": {
+        "hint": "Select a value"
+      },
+      "itemIdField": {
+        "hint": "id"
+      },
+      "removeItemIconButton": {
+        "tooltip": "Remove item"
+      },
+      "addItemButton": {
+        "label": "Add item"
+      },
+      "recursiveTypeMessage": {
+        "text": "recursive type"
+      },
+      "recursiveNamedTypeMessage": {
+        "text": "recursive type · ${type}"
+      },
+      "layoutPreviewMessage": {
+        "text": "Flutter layout — source preview; the live render is not implemented yet (OE-3a)"
+      },
+      "emptyValueText": {
+        "label": "(empty)"
+      }
+    },
+    "review": {
+      "notReviewedMessage": {
+        "text": "Not reviewed — click to set"
+      },
+      "editIconButton": {
+        "tooltip": "Edit review"
+      },
+      "reviewedMessage": {
+        "text": "Reviewed — click to clear"
+      },
+      "reviewedIconButton": {
+        "tooltip": "Mark as reviewed"
+      },
+      "summary": {
+        "stopText": {
+          "label": "stop"
+        },
+        "detailsText": {
+          "label": "+details"
+        },
+        "listText": {
+          "label": "must-be-list"
+        },
+        "singleText": {
+          "label": "single-entry"
+        },
+        "contentText": {
+          "label": "content-not-form"
+        },
+        "subsectionText": {
+          "label": "→content-subsection"
+        },
+        "commentText": {
+          "label": "“${comment}”"
+        }
+      },
+      "reviewDialog": {
+        "title": "Review node"
+      },
+      "scopeText": {
+        "label": "Scope"
+      },
+      "undecidedRadio": {
+        "label": "Undecided"
+      },
+      "thisDocumentRadio": {
+        "label": "Only this document"
+      },
+      "globalRadio": {
+        "label": "Global"
+      },
+      "adaptedRadio": {
+        "label": "Global w/ adaptations"
+      },
+      "stopHereCheckbox": {
+        "label": "Stop here",
+        "subtitle": "Do not descend further into this branch"
+      },
+      "addDetailsCheckbox": {
+        "label": "Add details",
+        "subtitle": "This node needs further specification"
+      },
+      "structureText": {
+        "label": "Structure"
+      },
+      "mustBeListCheckbox": {
+        "label": "Must be a list"
+      },
+      "singleEntryCheckbox": {
+        "label": "Is only a single entry (not a list)"
+      },
+      "contentStringCheckbox": {
+        "label": "Must be a content string (not a form field)"
+      },
+      "convertToContentCheckbox": {
+        "label": "Convert form field → content string subsection"
+      },
+      "commentField": {
+        "label": "Comment"
+      }
+    },
+    "reading": {
+      "emptySectionsChip": {
+        "label": "Empty sections"
+      },
+      "annotationsChip": {
+        "label": "Review annotations"
+      },
+      "shownOption": {
+        "label": "Secondary prose shown"
+      },
+      "unmarkedOption": {
+        "label": "Secondary prose unmarked"
+      },
+      "hiddenOption": {
+        "label": "Secondary prose hidden"
+      },
+      "columnChip": {
+        "label": "Reading column"
+      },
+      "smallerTextIconButton": {
+        "tooltip": "Smaller text"
+      },
+      "largerTextIconButton": {
+        "tooltip": "Larger text"
+      },
+      "readOnlyNoticeMessage": {
+        "text": "Read only while annotations or secondary prose are hidden"
+      },
+      "readOnlyMessage": {
+        "text": "read only"
+      }
+    },
+    "search": {
+      "textField": {
+        "label": "Text"
+      },
+      "caseChip": {
+        "label": "Aa",
+        "tooltip": "Case-insensitive"
+      },
+      "patternChip": {
+        "label": ".*",
+        "tooltip": "A text pattern"
+      },
+      "sectionIdField": {
+        "label": "Section id"
+      },
+      "prefixChip": {
+        "label": "prefix",
+        "tooltip": "The section id as a prefix"
+      },
+      "classSelect": {
+        "hint": "Any class"
+      },
+      "anyClassOption": {
+        "label": "Any class"
+      },
+      "kindSelect": {
+        "hint": "Any kind"
+      },
+      "anyKindOption": {
+        "label": "Any kind"
+      },
+      "stateSelect": {
+        "hint": "Empty or filled"
+      },
+      "anyStateOption": {
+        "label": "Empty or filled"
+      },
+      "emptyOption": {
+        "label": "Empty"
+      },
+      "filledOption": {
+        "label": "Filled"
+      },
+      "searchButton": {
+        "label": "Search"
+      },
+      "noHitMessage": {
+        "text": "No hit"
+      },
+      "hitMessage": {
+        "text": "${at} of ${count}"
+      },
+      "moreHitsMessage": {
+        "text": "${at} of ${count}+"
+      },
+      "previousHitIconButton": {
+        "tooltip": "Previous hit"
+      },
+      "nextHitIconButton": {
+        "tooltip": "Next hit"
+      },
+      "hitText": {
+        "label": "${headline} — ${path}"
+      }
+    },
+    "changes": {
+      "contentMessage": {
+        "text": "Set content"
+      },
+      "formFieldMessage": {
+        "text": "Set field"
+      },
+      "namedFormFieldMessage": {
+        "text": "Set field ${field}"
+      },
+      "listAddMessage": {
+        "text": "Add list item"
+      },
+      "listRemoveMessage": {
+        "text": "Remove list item"
+      },
+      "reviewMessage": {
+        "text": "Review decision"
+      }
+    }
+  },
   "tom_md_browser_editor": {
     "navigation": {
       "backIconButton": {

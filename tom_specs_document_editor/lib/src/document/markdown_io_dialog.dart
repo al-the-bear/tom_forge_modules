@@ -25,14 +25,18 @@ import 'spec_document_controller.dart';
 /// The file open/save seam the markdown dialogs use, so a test can supply a fake
 /// instead of driving the real platform file-picker channel.
 abstract class MarkdownFileIo {
-  /// Prompts for a save location (suggesting [suggestedName]), writes [content]
-  /// there, and returns the written location — or `null` if the user
-  /// cancelled.
-  Future<String?> saveText(String suggestedName, String content);
+  /// Prompts for a save location (suggesting [suggestedName]) under the
+  /// picker's [title], writes [content] there, and returns the written
+  /// location — or `null` if the user cancelled.
+  Future<String?> saveText(
+    String suggestedName,
+    String content, {
+    required String title,
+  });
 
-  /// Prompts for a `*.md` file to open and returns its text — or `null` if the
-  /// user cancelled.
-  Future<String?> openText();
+  /// Prompts for a `*.md` file to open under the picker's [title] and returns
+  /// its text — or `null` if the user cancelled.
+  Future<String?> openText({required String title});
 }
 
 /// The default [MarkdownFileIo], backed by `file_picker`.
@@ -40,9 +44,13 @@ class FilePickerMarkdownFileIo implements MarkdownFileIo {
   const FilePickerMarkdownFileIo();
 
   @override
-  Future<String?> saveText(String suggestedName, String content) async {
+  Future<String?> saveText(
+    String suggestedName,
+    String content, {
+    required String title,
+  }) async {
     final uri = await FilePicker.saveFile(
-      dialogTitle: 'Export markdown',
+      dialogTitle: title,
       fileName: suggestedName,
       bytes: utf8.encode(content),
       type: FileType.custom,
@@ -53,9 +61,9 @@ class FilePickerMarkdownFileIo implements MarkdownFileIo {
   }
 
   @override
-  Future<String?> openText() async {
+  Future<String?> openText({required String title}) async {
     final picked = await FilePicker.pickFile(
-      dialogTitle: 'Import markdown',
+      dialogTitle: title,
       type: FileType.custom,
       allowedExtensions: const ['md'],
     );
@@ -72,6 +80,7 @@ Future<void> showMarkdownExportDialog(
 }) async {
   final roots = controller.model.roots;
   if (roots.isEmpty) return;
+  if (!controller.texts.auth('markdownExport.exportDialog').isVisible) return;
   await showDialog<void>(
     context: context,
     builder: (_) => MarkdownExportDialog(
@@ -88,6 +97,7 @@ Future<void> showMarkdownImportDialog(
   SpecDocumentController controller, {
   MarkdownFileIo fileIo = const FilePickerMarkdownFileIo(),
 }) async {
+  if (!controller.texts.auth('markdownImport.importDialog').isVisible) return;
   await showDialog<void>(
     context: context,
     builder: (_) =>
@@ -140,7 +150,9 @@ class _MarkdownExportDialogState extends State<MarkdownExportDialog> {
 
   String get _preview {
     final roots = _selectedRoots;
-    if (roots.isEmpty) return '(select at least one root)';
+    if (roots.isEmpty) {
+      return widget.controller.texts.text('markdownExport.noRootMessage.text');
+    }
     return roots
         .map((r) => widget.controller.exportMarkdown(_seg(r)))
         .join('\n\n<!-- ─────────────── next document ─────────────── -->\n\n');
@@ -158,7 +170,13 @@ class _MarkdownExportDialogState extends State<MarkdownExportDialog> {
     setState(() => _saving = true);
     String? path;
     try {
-      path = await widget.fileIo.saveText(_suggestedName, _preview);
+      path = await widget.fileIo.saveText(
+        _suggestedName,
+        _preview,
+        title: widget.controller.texts.text(
+          'markdownExport.exportDialog.title',
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -171,8 +189,11 @@ class _MarkdownExportDialogState extends State<MarkdownExportDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = widget.controller.texts;
+    final save = texts.auth('markdownExport.saveButton');
+    final close = texts.auth('common.closeButton');
     return AlertDialog(
-      title: const Text('Export markdown'),
+      title: Text(texts.text('markdownExport.exportDialog.title')),
       content: SizedBox(
         width: 560,
         child: Column(
@@ -180,18 +201,20 @@ class _MarkdownExportDialogState extends State<MarkdownExportDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SegmentedButton<MarkdownScope>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: MarkdownScope.global,
-                  label: Text('Global'),
+                  label: Text(texts.text('markdownExport.globalOption.label')),
                 ),
                 ButtonSegment(
                   value: MarkdownScope.single,
-                  label: Text('Single'),
+                  label: Text(texts.text('markdownExport.singleOption.label')),
                 ),
                 ButtonSegment(
                   value: MarkdownScope.multiple,
-                  label: Text('Multiple'),
+                  label: Text(
+                    texts.text('markdownExport.multipleOption.label'),
+                  ),
                 ),
               ],
               selected: {_scope},
@@ -232,9 +255,9 @@ class _MarkdownExportDialogState extends State<MarkdownExportDialog> {
                 ),
               ),
             const SizedBox(height: 8),
-            const Text(
-              'Preview',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            Text(
+              texts.text('markdownExport.previewText.label'),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Expanded(
@@ -259,7 +282,10 @@ class _MarkdownExportDialogState extends State<MarkdownExportDialog> {
             if (_savedPath != null) ...[
               const SizedBox(height: 8),
               Text(
-                'Saved to $_savedPath',
+                texts.text(
+                  'markdownExport.savedMessage.text',
+                  params: {'path': _savedPath},
+                ),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -271,15 +297,21 @@ class _MarkdownExportDialogState extends State<MarkdownExportDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
-        FilledButton.icon(
-          onPressed: _selectedRoots.isEmpty || _saving ? null : _saveToFile,
-          icon: const Icon(Icons.save_outlined, size: 16),
-          label: const Text('Save to file…'),
-        ),
+        if (close.isVisible)
+          TextButton(
+            onPressed: close.isInteractive
+                ? () => Navigator.of(context).pop()
+                : null,
+            child: Text(texts.text('common.closeButton.label')),
+          ),
+        if (save.isVisible)
+          FilledButton.icon(
+            onPressed: _selectedRoots.isEmpty || _saving || !save.isInteractive
+                ? null
+                : _saveToFile,
+            icon: const Icon(Icons.save_outlined, size: 16),
+            label: Text(texts.text('markdownExport.saveButton.label')),
+          ),
       ],
     );
   }
@@ -318,7 +350,9 @@ class _MarkdownImportDialogState extends State<MarkdownImportDialog> {
   /// user still presses **Import** so the overwrite + rejection report stay an
   /// explicit step.
   Future<void> _loadFromFile() async {
-    final text = await widget.fileIo.openText();
+    final text = await widget.fileIo.openText(
+      title: widget.controller.texts.text('markdownImport.importDialog.title'),
+    );
     if (text == null || !mounted) return;
     setState(() {
       _input.text = text;
@@ -329,37 +363,52 @@ class _MarkdownImportDialogState extends State<MarkdownImportDialog> {
   @override
   Widget build(BuildContext context) {
     final result = _result;
+    final texts = widget.controller.texts;
+    final load = texts.auth('markdownImport.loadButton');
+    final import = texts.auth('markdownImport.importButton');
+    final field = texts.auth('markdownImport.markdownField');
+    final close = texts.auth('common.closeButton');
     return AlertDialog(
-      title: const Text('Import markdown'),
+      title: Text(texts.text('markdownImport.importDialog.title')),
       content: SizedBox(
         width: 560,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Import overwrites every section under the covered root(s). '
-              'Unmapped or malformed blocks are listed below — not dropped.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              texts.text('markdownImport.overwriteMessage.text'),
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: _input,
-              minLines: 6,
-              maxLines: 10,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Paste *.md content…',
+            if (field.isVisible)
+              TextField(
+                controller: _input,
+                minLines: 6,
+                maxLines: 10,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                readOnly: !field.isInteractive,
+                decoration: InputDecoration(
+                  border: const OutlineInputBorder(),
+                  labelText: texts.text('markdownImport.markdownField.label'),
+                  hintText: texts.text('markdownImport.markdownField.hint'),
+                ),
               ),
-            ),
             if (result != null) ...[
               const SizedBox(height: 8),
               Text(
                 result.isClean
-                    ? 'Imported ${result.appliedCount} value(s) cleanly.'
-                    : 'Imported ${result.appliedCount} value(s); '
-                          '${result.rejections.length} rejected:',
+                    ? texts.text(
+                        'markdownImport.importedMessage.text',
+                        params: {'applied': result.appliedCount},
+                      )
+                    : texts.text(
+                        'markdownImport.rejectedMessage.text',
+                        params: {
+                          'applied': result.appliedCount,
+                          'rejected': result.rejections.length,
+                        },
+                      ),
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: result.isClean
@@ -383,16 +432,24 @@ class _MarkdownImportDialogState extends State<MarkdownImportDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
-        TextButton.icon(
-          onPressed: _loadFromFile,
-          icon: const Icon(Icons.folder_open_outlined, size: 16),
-          label: const Text('Load from file…'),
-        ),
-        FilledButton(onPressed: _import, child: const Text('Import')),
+        if (close.isVisible)
+          TextButton(
+            onPressed: close.isInteractive
+                ? () => Navigator.of(context).pop()
+                : null,
+            child: Text(texts.text('common.closeButton.label')),
+          ),
+        if (load.isVisible)
+          TextButton.icon(
+            onPressed: load.isInteractive ? _loadFromFile : null,
+            icon: const Icon(Icons.folder_open_outlined, size: 16),
+            label: Text(texts.text('markdownImport.loadButton.label')),
+          ),
+        if (import.isVisible)
+          FilledButton(
+            onPressed: import.isInteractive ? _import : null,
+            child: Text(texts.text('markdownImport.importButton.label')),
+          ),
       ],
     );
   }

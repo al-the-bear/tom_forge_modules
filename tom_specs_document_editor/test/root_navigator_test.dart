@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 /// Three roots in deliberately non-alphabetical, non-blueprint-first order so
 /// the ordering policy (Solution Blueprint first, then alphabetical by title) is
@@ -90,6 +91,7 @@ Future<SpecDocumentController> _controller({
   bool withGenerationInput = false,
 }) async {
   final controller = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future<SpecModel>.value(
       SpecModel.fromJson(
         _multiRootJson(withGenerationInput: withGenerationInput),
@@ -234,10 +236,7 @@ void main() {
       final controller = await _controller(withGenerationInput: true);
       await _pumpNavigator(tester, controller);
 
-      expect(
-        find.text(kGenerationInputsBandLabel.toUpperCase()),
-        findsOneWidget,
-      );
+      expect(find.text('GENERATION INPUTS'), findsOneWidget);
       // The band's root is listed, not hidden.
       expect(find.text('A CodeSpecs Generation Projection'), findsOneWidget);
       // Two dividers now: after the Solution Blueprint, and opening the band.
@@ -250,7 +249,7 @@ void main() {
       final controller = await _controller();
       await _pumpNavigator(tester, controller);
 
-      expect(find.text(kGenerationInputsBandLabel.toUpperCase()), findsNothing);
+      expect(find.text('GENERATION INPUTS'), findsNothing);
       expect(find.byType(Divider), findsOneWidget);
     });
 
@@ -371,6 +370,7 @@ void main() {
       tester,
     ) async {
       final controller = SpecDocumentController(
+        texts: specDocumentTestTexts(),
         modelFuture: Future<SpecModel>.value(
           SpecModel.fromJson(
             _multiRootJson()

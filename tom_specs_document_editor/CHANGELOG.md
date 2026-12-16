@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+- Texts from Tom Core's text resources
+  (`lib/resources/tom_specs_document_editor_en.json`) and every interactive
+  element declared for authorization (`..._auth.json`, `edit` and `export`
+  tags), read through `SpecDocumentTexts` (`SpecDocumentController.texts`,
+  captured in the scope the controller is constructed in) and presented by
+  grade. `ReviewControls` takes the `texts`; `SpecChange.summary` takes them;
+  `MarkdownFileIo.saveText` / `openText` take the picker's `title`;
+  `SpecDocumentPane.readOnlyTooltip` defaults to the editor's own wording.
+  `kSpecDocumentReadOnlyTooltip`, `kGenerationInputsBandLabel` and
+  `ReviewScope.label` are gone (`reviewScopeLabel`).
+
 ## 0.2.0
 
 - The full TomSpecs editor (`tom_specs_editor_specification.md` §23): review

@@ -28,6 +28,7 @@ import 'package:tom_spec_engine/memory.dart'
         SpecProviderEmbedder,
         Vec;
 import 'support/review_store_support.dart';
+import 'package:tom_specs_editor/src/document/document_editor_texts.dart';
 
 const _identity = EmbeddingModelIdentity(
   providerId: 'fake:provider',
@@ -130,6 +131,7 @@ void main() {
   setUp(() {
     dir = Directory.systemTemp.createTempSync('specs_plane_embedder_');
     controller = SpecDocumentController(
+      texts: specDocumentEditorTexts(),
       modelFuture: Future<SpecModel>.value(_sampleModel()),
       review: memoryReviewStore(),
     );

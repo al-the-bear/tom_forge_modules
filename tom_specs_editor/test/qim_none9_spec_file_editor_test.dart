@@ -9,6 +9,7 @@ import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'package:tom_specs_editor/tom_specs_editor.dart';
 import 'support/review_store_support.dart';
+import 'package:tom_specs_editor/src/document/document_editor_texts.dart';
 
 const _overview = 'D00/D00-OVR';
 
@@ -30,6 +31,7 @@ Map<String, dynamic> _json() => {
 /// A spec document holding [overview], as `*.docspecs.yaml` text.
 Future<String> _document(String overview) async {
   final writer = SpecDocumentController(
+    texts: specDocumentEditorTexts(),
     modelFuture: Future.value(SpecModel.fromJson(_json())),
     review: memoryReviewStore(),
   );
@@ -73,6 +75,7 @@ void main() {
     // What the shell writes reads back as the edited document.
     final written = editor.getContent()!;
     final reader = SpecDocumentController(
+      texts: specDocumentEditorTexts(),
       modelFuture: Future.value(SpecModel.fromJson(_json())),
       review: ReviewStore.inDocument(),
     );

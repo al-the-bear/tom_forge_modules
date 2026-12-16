@@ -77,6 +77,11 @@ tom-resources:
     # The panel shell: its chrome, menus, dialogs and action titles.
     - scope: shell
       package: tom_forge_shell
+    # The document editor (tom_specs_document_editor): its tree, bars,
+    # dialogs, search and reading view, under its package's name, the scope
+    # the application makes the editor's texts in (specDocumentEditorTexts).
+    - scope: tom_specs_document_editor
+      package: tom_specs_document_editor
     # The MD Browser component the document editor package renders rich
     # Markdown with (tom_specs_document_editor's SpecMarkdown), under the
     # scope the package constructs it in.

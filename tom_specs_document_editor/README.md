@@ -19,9 +19,13 @@ BSD-3-Clause.
 ```dart
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
-final controller = SpecDocumentController(
-  modelFuture: loadSpecModelFromAsset(), // the bundled spec model
-  review: ReviewStore.inDocument(),
+// Made in the scope the host mounts the package's texts under (its name).
+final controller = TomScope.withScope(
+  'tom_specs_document_editor',
+  () => SpecDocumentController(
+    modelFuture: loadSpecModelFromAsset(), // the bundled spec model
+    review: ReviewStore.inDocument(),
+  ),
 );
 await controller.loadDocSpecsText(await file.readAsString());
 
@@ -48,11 +52,24 @@ final page = await SpecDocumentSearch(controller).search(
 - **The model** is bundled (`assets/spec_model.json`, written by
   `tomspecs :model-json --target editor` or `tomspecs :editor-build`);
   `loadSpecModelFromAsset` reads it under the same key in every app.
+- **Texts and authorization** are Tom Core's: the package's texts are in
+  `lib/resources/tom_specs_document_editor_en.json` and its interactive
+  elements are declared in `lib/resources/tom_specs_document_editor_auth.json`
+  (the elements that change the document are tagged `edit`, export and save
+  `export`). Every view reads them through the controller's `texts`
+  (`SpecDocumentTexts`), captured in the scope the controller is constructed
+  in: a host constructs it in the scope it mounts the package under
+  (`buildkit.yaml`, `tom-resources`, by default the package's name) and gives
+  that accessor to the review controls it shows outside the pane
+  (`ReviewControls.texts`). An element under the grade `none` is not built,
+  one under `disabled` is shown inactive, one under `read` shows its value
+  and takes no input.
 - **Read-only** is the host's switch, `controller.readOnly`: while it is set
   the controller refuses every edit (`SpecDocumentReadOnlyError`), from the
   tree and from an agent's tools alike, the fields stay selectable and
   copyable, and the changing controls are disabled under the tooltip the host
-  passes to `SpecDocumentPane` (`readOnlyTooltip`); reading, searching,
+  passes to `SpecDocumentPane` (`readOnlyTooltip`, else the editor's own
+  "Not permitted"); reading, searching,
   validating and exporting keep working. Forge sets it from the user's
   authorization grade.
 - **The change log** (`controller.changeLog`, `SpecChange`) records every edit

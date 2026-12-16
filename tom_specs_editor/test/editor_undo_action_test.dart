@@ -11,6 +11,7 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'package:tom_specs_editor/src/document/spec_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'package:tom_specs_editor/src/document/document_editor_texts.dart';
 
 /// A trivial single-content-field model; the undo seam operates purely on
 /// section-ID paths, so the schema shape is irrelevant.
@@ -31,6 +32,7 @@ Map<String, dynamic> _model() => {
 
 void main() {
   SpecDocumentController makeController() => SpecDocumentController(
+    texts: specDocumentEditorTexts(),
     modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_model())),
     review: memoryReviewStore(),
   );

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_md_browser_editor/tom_md_browser_editor.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+import '../support/texts_support.dart';
 
 const _dir = 'test/fixtures/conformance';
 const _now = '2026-11-07T14:05+01:00';
@@ -46,6 +47,7 @@ Future<SpecDocumentController> _controller([
       jsonDecode(jsonEncode(state ?? _state())) as Map<String, dynamic>,
     );
   final c = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future.value(_model),
     review: ReviewStore.inDocument(),
   );
@@ -247,6 +249,7 @@ void main() {
       final saved = c.encodeDocSpecs();
       expect(saved, contains('collapsed: true'));
       final again = SpecDocumentController(
+        texts: specDocumentTestTexts(),
         modelFuture: Future.value(_model),
         review: ReviewStore.inDocument(),
       );

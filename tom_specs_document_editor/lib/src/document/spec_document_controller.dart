@@ -23,6 +23,7 @@ import 'docspecs_file.dart';
 import 'markdown_document.dart';
 import 'spec_change_log.dart';
 import 'spec_document.dart';
+import '../specs_document_editor_texts.dart';
 import '../specs_document_editor_trail.dart';
 
 /// A node located by [SpecDocumentController.resolve]: the structural meaning of
@@ -92,7 +93,9 @@ class SpecDocumentController extends ChangeNotifier {
     int maxSnapshots = 50,
     bool strictHeadlineEditing = true,
     bool strictValidation = false,
+    SpecDocumentTexts? texts,
   }) : _modelFuture = modelFuture,
+       texts = texts ?? SpecDocumentTexts(),
        document = document ?? SpecDocument(),
        changeLog = changeLog ?? SpecChangeLog(),
        strictHeadlineEditing = ValueNotifier<bool>(strictHeadlineEditing),
@@ -102,6 +105,13 @@ class SpecDocumentController extends ChangeNotifier {
     _savedFingerprint = _savedState.fingerprint;
     readOnly.addListener(_onReadOnlyChanged);
   }
+
+  /// The editor's texts and grades, read under the scope this controller was
+  /// constructed in: an application constructs it inside the scope it mounts
+  /// `tom_specs_document_editor`'s texts and authorization declarations
+  /// under (by default the package's name), and every view of the document
+  /// reads through it.
+  final SpecDocumentTexts texts;
 
   /// Whether the document takes no edit: set by the host while the user may
   /// only read it (Forge's authorization grade `read`,

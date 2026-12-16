@@ -17,6 +17,7 @@ import 'spec_conversational_tools.dart';
 import 'spec_engine_tools.dart';
 import 'spec_memory_plane.dart';
 import 'spec_script_runner.dart';
+import '../document/document_editor_texts.dart';
 
 /// Forge module owning the agent's navigation/mutation tools
 /// (`tom_specs_editor_specification.md` §8).
@@ -51,7 +52,11 @@ class AgentToolsModule extends ForgeModule {
     List<String> assetDirs = const [],
   }) : controller =
            controller ??
-           SpecDocumentController(modelFuture: modelFuture, review: review) {
+           SpecDocumentController(
+             texts: specDocumentEditorTexts(),
+             modelFuture: modelFuture,
+             review: review,
+           ) {
     final workspaceRoot = scriptWorkspaceRoot ?? Directory.current.path;
     // One audited file facade is shared by the engine `file_*` tools and the
     // live mode-(b) runtime's `file_*` surface, so an agent run reads/writes

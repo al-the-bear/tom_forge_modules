@@ -6,14 +6,18 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 
-/// The MD Browser component's texts, under the scope the reading view
-/// constructs it in (`tom_md_browser_editor`), as a host mounts them.
+/// The editor's texts under the package's name (the scope the tests construct
+/// the document controller in, `specDocumentTestTexts`) and the MD Browser
+/// component's under the scope the reading view constructs it in
+/// (`tom_md_browser_editor`), as a host mounts them.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
-  final texts = PackageTexts.load(
+  final own = PackageTexts.load('tom_specs_document_editor');
+  final browser = PackageTexts.load(
     'tom_md_browser_editor',
     packageRoot: '../tom_md_browser_editor',
   );
-  setUp(texts.install);
+  final texts = mergeTexts([own.mountedAt(), browser.mountedAt()]);
+  setUp(() => installTexts(texts));
   tearDown(clearTexts);
   await testMain();
 }

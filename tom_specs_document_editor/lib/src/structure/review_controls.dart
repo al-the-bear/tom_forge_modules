@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState;
+
+import '../specs_document_editor_texts.dart';
 import 'review_store.dart';
 
 /// Colour associated with each review scope, used for the indicator dot.
@@ -32,6 +36,10 @@ class ReviewControls extends StatelessWidget {
   final String path;
   final String nodeLabel;
 
+  /// The editor's texts and grades (the document controller's, or one made
+  /// in the scope the host mounts `tom_specs_document_editor` under).
+  final SpecDocumentTexts texts;
+
   /// Set while the user may only read the document: both controls are
   /// inert and show this text as their tooltip (Forge's not-permitted
   /// tooltip); the scope dot and the summary still show the review state.
@@ -42,6 +50,7 @@ class ReviewControls extends StatelessWidget {
     required this.store,
     required this.path,
     required this.nodeLabel,
+    required this.texts,
     this.notPermittedTooltip,
   });
 
@@ -49,6 +58,8 @@ class ReviewControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final mutedColor = theme.colorScheme.onSurfaceVariant;
+    final edit = texts.auth('review.editIconButton');
+    final toggle = texts.auth('review.reviewedIconButton');
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
@@ -59,51 +70,58 @@ class ReviewControls extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Tooltip(
-              message: notPermittedTooltip ?? _tooltip(entry),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(4),
-                onTap: notPermittedTooltip != null
-                    ? null
-                    : () => _openDialog(context),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 3,
-                    vertical: 2,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _dot(scope, entry?.stopHere ?? false),
-                      const SizedBox(width: 2),
-                      Icon(Icons.edit_note, size: 16, color: mutedColor),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Tooltip(
-              message:
-                  notPermittedTooltip ??
-                  (reviewed ? 'Reviewed — click to clear' : 'Mark as reviewed'),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(4),
-                onTap: notPermittedTooltip != null
-                    ? null
-                    : () => store.update(path, (e) => e.reviewed = !e.reviewed),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 2,
-                    vertical: 2,
-                  ),
-                  child: Icon(
-                    reviewed ? Icons.check_circle : Icons.check_circle_outline,
-                    size: 17,
-                    color: reviewed ? Colors.green.shade400 : mutedColor,
+            if (edit.isVisible)
+              Tooltip(
+                message: notPermittedTooltip ?? _tooltip(entry),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(4),
+                  onTap: notPermittedTooltip != null || !edit.isInteractive
+                      ? null
+                      : () => _openDialog(context),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 3,
+                      vertical: 2,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _dot(scope, entry?.stopHere ?? false),
+                        const SizedBox(width: 2),
+                        Icon(Icons.edit_note, size: 16, color: mutedColor),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
+            if (toggle.isVisible)
+              Tooltip(
+                message:
+                    notPermittedTooltip ??
+                    (reviewed
+                        ? texts.text('review.reviewedMessage.text')
+                        : texts.text('review.reviewedIconButton.tooltip')),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(4),
+                  onTap: notPermittedTooltip != null || !toggle.isInteractive
+                      ? null
+                      : () =>
+                            store.update(path, (e) => e.reviewed = !e.reviewed),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 2,
+                    ),
+                    child: Icon(
+                      reviewed
+                          ? Icons.check_circle
+                          : Icons.check_circle_outline,
+                      size: 17,
+                      color: reviewed ? Colors.green.shade400 : mutedColor,
+                    ),
+                  ),
+                ),
+              ),
             if (summary.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(left: 4),
@@ -137,35 +155,80 @@ class ReviewControls extends StatelessWidget {
   String _summary(ReviewEntry? entry) {
     if (entry == null || entry.isEmpty) return '';
     final parts = <String>[];
-    if (entry.scope != ReviewScope.none) parts.add(entry.scope.label);
-    if (entry.stopHere) parts.add('stop');
-    if (entry.addDetails) parts.add('+details');
-    if (entry.mustBeList) parts.add('must-be-list');
-    if (entry.singleEntry) parts.add('single-entry');
-    if (entry.mustBeContentString) parts.add('content-not-form');
-    if (entry.convertFormToContent) parts.add('→content-subsection');
+    if (entry.scope != ReviewScope.none) {
+      parts.add(reviewScopeLabel(entry.scope, texts));
+    }
+    if (entry.stopHere) {
+      parts.add(texts.text('review.summary.stopText.label'));
+    }
+    if (entry.addDetails) {
+      parts.add(texts.text('review.summary.detailsText.label'));
+    }
+    if (entry.mustBeList) {
+      parts.add(texts.text('review.summary.listText.label'));
+    }
+    if (entry.singleEntry) {
+      parts.add(texts.text('review.summary.singleText.label'));
+    }
+    if (entry.mustBeContentString) {
+      parts.add(texts.text('review.summary.contentText.label'));
+    }
+    if (entry.convertFormToContent) {
+      parts.add(texts.text('review.summary.subsectionText.label'));
+    }
     if (entry.comment.trim().isNotEmpty) {
       var c = entry.comment.trim().replaceAll('\n', ' ');
       if (c.length > 60) c = '${c.substring(0, 60)}…';
-      parts.add('“$c”');
+      parts.add(
+        texts.text('review.summary.commentText.label', params: {'comment': c}),
+      );
     }
     return parts.join(' · ');
   }
 
   String _tooltip(ReviewEntry? entry) {
-    if (entry == null || entry.isEmpty) return 'Not reviewed — click to set';
+    if (entry == null || entry.isEmpty) {
+      return texts.text('review.notReviewedMessage.text');
+    }
     final summary = _summary(entry);
-    return summary.isEmpty ? 'Edit review' : summary;
+    return summary.isEmpty
+        ? texts.text('review.editIconButton.tooltip')
+        : summary;
   }
 
   void _openDialog(BuildContext context) {
+    if (!texts.auth('review.reviewDialog').isVisible) return;
     showDialog<void>(
       context: context,
-      builder: (_) =>
-          _ReviewDialog(store: store, path: path, nodeLabel: nodeLabel),
+      builder: (_) => _ReviewDialog(
+        store: store,
+        path: path,
+        nodeLabel: nodeLabel,
+        texts: texts,
+      ),
     );
   }
 }
+
+/// The grade of [scope]'s choice in the review dialog.
+TomAuthState reviewScopeGrade(ReviewScope scope, SpecDocumentTexts texts) =>
+    switch (scope) {
+      ReviewScope.none => texts.auth('review.undecidedRadio'),
+      ReviewScope.onlyThisDocument => texts.auth('review.thisDocumentRadio'),
+      ReviewScope.global => texts.auth('review.globalRadio'),
+      ReviewScope.globalWithAdaptations => texts.auth('review.adaptedRadio'),
+    };
+
+/// The label of [scope] in [texts]: the review dialog's scope choice.
+String reviewScopeLabel(
+  ReviewScope scope,
+  SpecDocumentTexts texts,
+) => switch (scope) {
+  ReviewScope.none => texts.text('review.undecidedRadio.label'),
+  ReviewScope.onlyThisDocument => texts.text('review.thisDocumentRadio.label'),
+  ReviewScope.global => texts.text('review.globalRadio.label'),
+  ReviewScope.globalWithAdaptations => texts.text('review.adaptedRadio.label'),
+};
 
 /// Editing dialog for a single node's review entry. Each change is written
 /// straight through to the store (which persists immediately).
@@ -173,11 +236,13 @@ class _ReviewDialog extends StatefulWidget {
   final ReviewStore store;
   final String path;
   final String nodeLabel;
+  final SpecDocumentTexts texts;
 
   const _ReviewDialog({
     required this.store,
     required this.path,
     required this.nodeLabel,
+    required this.texts,
   });
 
   @override
@@ -207,8 +272,36 @@ class _ReviewDialogState extends State<_ReviewDialog> {
   Widget build(BuildContext context) {
     final entry = _current;
     final theme = Theme.of(context);
+    final texts = widget.texts;
+    // Every choice of the dialog changes the review: one grade for the
+    // dialog's inputs (inert below `full`).
+    final editable = texts.auth('review.reviewDialog').isInteractive;
+    void Function(T?)? onChange<T>(void Function(T?) change) =>
+        editable ? change : null;
+    Widget flag(
+      TomAuthState grade,
+      String label,
+      bool value,
+      void Function(ReviewEntry, bool) set, {
+      String? subtitle,
+    }) => !grade.isVisible
+        ? const SizedBox.shrink()
+        : CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: value,
+            title: Text(label),
+            subtitle: subtitle == null ? null : Text(subtitle),
+            onChanged: grade.isInteractive
+                ? onChange<bool>((v) {
+                    widget.store.update(widget.path, (e) => set(e, v ?? false));
+                    setState(() {});
+                  })
+                : null,
+          );
     return AlertDialog(
-      title: const Text('Review node'),
+      title: Text(texts.text('review.reviewDialog.title')),
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
@@ -230,14 +323,14 @@ class _ReviewDialogState extends State<_ReviewDialog> {
                 ),
               ),
               const Divider(height: 20),
-              const Text(
-                'Scope',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              Text(
+                texts.text('review.scopeText.label'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               RadioGroup<ReviewScope>(
                 groupValue: entry.scope,
                 onChanged: (value) {
-                  if (value == null) return;
+                  if (value == null || !editable) return;
                   widget.store.update(widget.path, (e) => e.scope = value);
                   setState(() {});
                 },
@@ -245,147 +338,106 @@ class _ReviewDialogState extends State<_ReviewDialog> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (final scope in ReviewScope.values)
-                      RadioListTile<ReviewScope>(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        value: scope,
-                        title: Row(
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                color: scopeColor(scope),
-                                shape: BoxShape.circle,
+                      if (reviewScopeGrade(scope, texts).isVisible)
+                        RadioListTile<ReviewScope>(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          value: scope,
+                          enabled:
+                              editable &&
+                              reviewScopeGrade(scope, texts).isInteractive,
+                          title: Row(
+                            children: [
+                              Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: scopeColor(scope),
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(scope.label),
-                          ],
+                              const SizedBox(width: 8),
+                              Text(reviewScopeLabel(scope, texts)),
+                            ],
+                          ),
                         ),
-                      ),
                   ],
                 ),
               ),
               const Divider(height: 20),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: entry.stopHere,
-                title: const Text('Stop here'),
-                subtitle: const Text('Do not descend further into this branch'),
-                onChanged: (value) {
-                  widget.store.update(
-                    widget.path,
-                    (e) => e.stopHere = value ?? false,
-                  );
-                  setState(() {});
-                },
+              flag(
+                texts.auth('review.stopHereCheckbox'),
+                texts.text('review.stopHereCheckbox.label'),
+                entry.stopHere,
+                (e, v) => e.stopHere = v,
+                subtitle: texts.text('review.stopHereCheckbox.subtitle'),
               ),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: entry.addDetails,
-                title: const Text('Add details'),
-                subtitle: const Text('This node needs further specification'),
-                onChanged: (value) {
-                  widget.store.update(
-                    widget.path,
-                    (e) => e.addDetails = value ?? false,
-                  );
-                  setState(() {});
-                },
+              flag(
+                texts.auth('review.addDetailsCheckbox'),
+                texts.text('review.addDetailsCheckbox.label'),
+                entry.addDetails,
+                (e, v) => e.addDetails = v,
+                subtitle: texts.text('review.addDetailsCheckbox.subtitle'),
               ),
               const Divider(height: 20),
-              const Text(
-                'Structure',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              Text(
+                texts.text('review.structureText.label'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: entry.mustBeList,
-                title: const Text('Must be a list'),
-                onChanged: (value) {
-                  widget.store.update(
-                    widget.path,
-                    (e) => e.mustBeList = value ?? false,
-                  );
-                  setState(() {});
-                },
+              flag(
+                texts.auth('review.mustBeListCheckbox'),
+                texts.text('review.mustBeListCheckbox.label'),
+                entry.mustBeList,
+                (e, v) => e.mustBeList = v,
               ),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: entry.singleEntry,
-                title: const Text('Is only a single entry (not a list)'),
-                onChanged: (value) {
-                  widget.store.update(
-                    widget.path,
-                    (e) => e.singleEntry = value ?? false,
-                  );
-                  setState(() {});
-                },
+              flag(
+                texts.auth('review.singleEntryCheckbox'),
+                texts.text('review.singleEntryCheckbox.label'),
+                entry.singleEntry,
+                (e, v) => e.singleEntry = v,
               ),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: entry.mustBeContentString,
-                title: const Text(
-                  'Must be a content string (not a form field)',
-                ),
-                onChanged: (value) {
-                  widget.store.update(
-                    widget.path,
-                    (e) => e.mustBeContentString = value ?? false,
-                  );
-                  setState(() {});
-                },
+              flag(
+                texts.auth('review.contentStringCheckbox'),
+                texts.text('review.contentStringCheckbox.label'),
+                entry.mustBeContentString,
+                (e, v) => e.mustBeContentString = v,
               ),
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: entry.convertFormToContent,
-                title: const Text(
-                  'Convert form field → content string subsection',
-                ),
-                onChanged: (value) {
-                  widget.store.update(
-                    widget.path,
-                    (e) => e.convertFormToContent = value ?? false,
-                  );
-                  setState(() {});
-                },
+              flag(
+                texts.auth('review.convertToContentCheckbox'),
+                texts.text('review.convertToContentCheckbox.label'),
+                entry.convertFormToContent,
+                (e, v) => e.convertFormToContent = v,
               ),
               const SizedBox(height: 8),
-              TextField(
-                controller: _comment,
-                minLines: 2,
-                maxLines: 5,
-                decoration: const InputDecoration(
-                  labelText: 'Comment',
-                  border: OutlineInputBorder(),
-                  alignLabelWithHint: true,
+              if (texts.auth('review.commentField').isVisible)
+                TextField(
+                  controller: _comment,
+                  minLines: 2,
+                  maxLines: 5,
+                  readOnly:
+                      !editable ||
+                      !texts.auth('review.commentField').isInteractive,
+                  decoration: InputDecoration(
+                    labelText: texts.text('review.commentField.label'),
+                    border: const OutlineInputBorder(),
+                    alignLabelWithHint: true,
+                  ),
+                  onChanged: (value) {
+                    widget.store.update(widget.path, (e) => e.comment = value);
+                  },
                 ),
-                onChanged: (value) {
-                  widget.store.update(widget.path, (e) => e.comment = value);
-                },
-              ),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
+        if (texts.auth('common.closeButton').isVisible)
+          TextButton(
+            onPressed: texts.auth('common.closeButton').isInteractive
+                ? () => Navigator.of(context).pop()
+                : null,
+            child: Text(texts.text('common.closeButton.label')),
+          ),
       ],
     );
   }

@@ -17,6 +17,7 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 const _overview = 'D00/D00-OVR';
 const _header = 'D00/D00-HDR';
@@ -66,6 +67,7 @@ Map<String, dynamic> _json() => {
 
 Future<SpecDocumentController> _controller() async {
   final controller = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_json())),
     review: memoryReviewStore(),
     strictHeadlineEditing: false,

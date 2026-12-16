@@ -1,0 +1,195 @@
+{
+  "tom_specs_document_editor": {
+    "common": {
+      "closeButton": {}
+    },
+    "navigator": {
+      "rootTile": {}
+    },
+    "modes": {
+      "searchIconButton": {},
+      "collapseSelect": {},
+      "collapseAllMenuItem": {},
+      "collapseToLevelMenuItem": {},
+      "expandAllMenuItem": {},
+      "previousItemIconButton": {},
+      "nextItemIconButton": {}
+    },
+    "markdownTools": {
+      "exportButton": {
+        "tags": [
+          "export"
+        ]
+      },
+      "importButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "strictSwitch": {}
+    },
+    "markdownExport": {
+      "exportDialog": {
+        "tags": [
+          "export"
+        ]
+      },
+      "saveButton": {
+        "tags": [
+          "export"
+        ]
+      }
+    },
+    "markdownImport": {
+      "importDialog": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "markdownField": {},
+      "loadButton": {},
+      "importButton": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "tree": {
+      "expandIconButton": {},
+      "collapseIconButton": {},
+      "emptyFieldChip": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "headlineField": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "valueField": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "codeField": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "valueSelect": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "itemIdField": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "removeItemIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "addItemButton": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "review": {
+      "editIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "reviewedIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "reviewDialog": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "undecidedRadio": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "thisDocumentRadio": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "globalRadio": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "adaptedRadio": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "stopHereCheckbox": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "addDetailsCheckbox": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "mustBeListCheckbox": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "singleEntryCheckbox": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "contentStringCheckbox": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "convertToContentCheckbox": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "commentField": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "reading": {
+      "emptySectionsChip": {},
+      "annotationsChip": {},
+      "secondarySelect": {},
+      "columnChip": {},
+      "smallerTextIconButton": {},
+      "largerTextIconButton": {}
+    },
+    "search": {
+      "textField": {},
+      "caseChip": {},
+      "patternChip": {},
+      "sectionIdField": {},
+      "prefixChip": {},
+      "classSelect": {},
+      "kindSelect": {},
+      "stateSelect": {},
+      "searchButton": {},
+      "previousHitIconButton": {},
+      "nextHitIconButton": {}
+    }
+  }
+}

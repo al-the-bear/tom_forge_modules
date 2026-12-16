@@ -23,6 +23,7 @@ import 'package:tom_specs_editor/src/config/config_specs.dart';
 import 'package:tom_specs_editor/src/document/spec_document_editor.dart';
 
 import 'support/review_store_support.dart';
+import 'package:tom_specs_editor/src/document/document_editor_texts.dart';
 
 const _tooltip = 'Not permitted here';
 
@@ -76,6 +77,7 @@ void main() {
   testWidgets('the document editor takes no edit while read-only by '
       'authorization, and takes them again after', (tester) async {
     final controller = SpecDocumentController(
+      texts: specDocumentEditorTexts(),
       modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_model())),
       review: memoryReviewStore(),
     );

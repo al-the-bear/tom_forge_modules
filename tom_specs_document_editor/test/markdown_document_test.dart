@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 /// A class graph covering content, enum, `@Form`, a complex sub-section, and a
 /// list of complex items (so the round-trip exercises every store).
@@ -84,6 +85,7 @@ ReviewStore _tempReviewStore() {
 
 Future<SpecDocumentController> _controller([SpecDocument? doc]) async {
   final controller = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_sampleJson())),
     review: _tempReviewStore(),
     document: doc,
@@ -126,6 +128,7 @@ Map<String, dynamic> _twoRootJson() {
 
 Future<SpecDocumentController> _twoRootController() async {
   final controller = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_twoRootJson())),
     review: _tempReviewStore(),
   );
@@ -162,18 +165,26 @@ class _FakeFileIo implements MarkdownFileIo {
 
   String? savedName;
   String? savedContent;
+  String? savedTitle;
+  String? openedTitle;
   int openCalls = 0;
 
   @override
-  Future<String?> saveText(String suggestedName, String content) async {
+  Future<String?> saveText(
+    String suggestedName,
+    String content, {
+    required String title,
+  }) async {
     savedName = suggestedName;
     savedContent = content;
+    savedTitle = title;
     return savePath;
   }
 
   @override
-  Future<String?> openText() async {
+  Future<String?> openText({required String title}) async {
     openCalls++;
+    openedTitle = title;
     return openContent;
   }
 }
@@ -435,6 +446,8 @@ void main() {
       // The global scope is the single PD root (D00) → a `D00.md` suggestion,
       // and the written content is exactly the previewed export.
       expect(io.savedName, 'D00.md');
+      // The picker is titled in the editor's texts.
+      expect(io.savedTitle, 'Export markdown');
       expect(io.savedContent, contains('<!-- docspec:'));
       expect(io.savedContent, contains('<!--[D00-OVR]-->'));
       // The written path is surfaced inline.
@@ -483,6 +496,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(io.openCalls, 1);
+      expect(io.openedTitle, 'Import markdown');
       expect(find.widgetWithText(TextField, md), findsOneWidget);
     });
 

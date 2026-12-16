@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../specs_document_editor_texts.dart';
 import '../structure/spec_model.dart';
 import 'spec_document_controller.dart';
 
@@ -9,10 +10,6 @@ String rootSelector(SpecRoot root) => root.sectionId ?? root.type;
 /// Whether [root] is the Solution Blueprint (the canonical, shared master root).
 bool isSolutionBlueprint(SpecRoot root) =>
     root.type == 'SolutionBlueprint' || root.sectionId == 'SBP';
-
-/// The heading of the navigator's second band
-/// (`tom_specs_editor_specification.md` §14).
-const String kGenerationInputsBandLabel = 'Generation inputs';
 
 /// The default root the editor opens on when nothing is selected
 /// (`tom_specs_editor_specification.md` §14): the Solution Blueprint if the
@@ -83,6 +80,7 @@ class RootNavigatorList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = controller.texts;
     return FutureBuilder<SpecModel>(
       future: controller.ensureLoaded(),
       builder: (context, snapshot) {
@@ -91,7 +89,10 @@ class RootNavigatorList extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'Failed to load model:\n${snapshot.error}',
+                texts.text(
+                  'navigator.modelFailedMessage.text',
+                  params: {'error': snapshot.error},
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
@@ -117,6 +118,9 @@ class RootNavigatorList extends StatelessWidget {
                   final active =
                       controller.activeRootType ??
                       (fallback != null ? rootSelector(fallback) : null);
+                  // Selecting a root is graded (UI authorization): the tiles
+                  // are not built under `none`, inert below `full`.
+                  final select = texts.auth('navigator.rootTile');
                   return ListView.builder(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     itemCount: ordered.length,
@@ -133,18 +137,26 @@ class RootNavigatorList extends StatelessWidget {
                           i == 0 &&
                           ordered.length > 1 &&
                           isSolutionBlueprint(root);
-                      final tile = _RootTile(
-                        root: root,
-                        selected: selected,
-                        onTap: () => controller.setActiveRoot(seg),
-                      );
+                      final Widget tile = select.isVisible
+                          ? _RootTile(
+                              root: root,
+                              selected: selected,
+                              onTap: select.isInteractive
+                                  ? () => controller.setActiveRoot(seg)
+                                  : null,
+                            )
+                          : const SizedBox.shrink();
                       // The generation-inputs band opens here.
                       if (i == bandStart) {
                         return Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Divider(height: 1),
-                            const _BandHeading(kGenerationInputsBandLabel),
+                            _BandHeading(
+                              texts.text(
+                                'navigator.generationInputsText.label',
+                              ),
+                            ),
                             tile,
                           ],
                         );
@@ -159,7 +171,7 @@ class RootNavigatorList extends StatelessWidget {
                 },
               ),
             ),
-            _ModelVersionFooter(model: model),
+            _ModelVersionFooter(model: model, texts: texts),
           ],
         );
       },
@@ -198,17 +210,29 @@ class _BandHeading extends StatelessWidget {
 /// build shows e.g. `model v3 · 1.0.0+3.abc1234`; an unstamped manual export
 /// shows `model: unstamped`.
 class _ModelVersionFooter extends StatelessWidget {
-  const _ModelVersionFooter({required this.model});
+  const _ModelVersionFooter({required this.model, required this.texts});
 
   final SpecModel model;
 
+  /// The editor's texts.
+  final SpecDocumentTexts texts;
+
   /// The user-facing string for [model]'s stamp.
-  static String label(SpecModel model) {
-    if (model.modelVersion <= 0) return 'model: unstamped';
-    final suffix = model.modelVersionLabel != null
-        ? ' · ${model.modelVersionLabel}'
-        : '';
-    return 'model v${model.modelVersion}$suffix';
+  String label() {
+    if (model.modelVersion <= 0) {
+      return texts.text('navigator.unstampedModelText.label');
+    }
+    final versionLabel = model.modelVersionLabel;
+    if (versionLabel == null) {
+      return texts.text(
+        'navigator.modelVersionText.label',
+        params: {'version': model.modelVersion},
+      );
+    }
+    return texts.text(
+      'navigator.modelVersionLabelText.label',
+      params: {'version': model.modelVersion, 'label': versionLabel},
+    );
   }
 
   @override
@@ -221,7 +245,7 @@ class _ModelVersionFooter extends StatelessWidget {
         border: Border(top: BorderSide(color: theme.dividerColor)),
       ),
       child: Text(
-        label(model),
+        label(),
         style: theme.textTheme.bodySmall?.copyWith(
           fontFamily: 'monospace',
           color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7),
@@ -241,7 +265,9 @@ class _RootTile extends StatelessWidget {
 
   final SpecRoot root;
   final bool selected;
-  final VoidCallback onTap;
+
+  /// Selects the root; null while selecting is not permitted.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

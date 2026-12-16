@@ -4,6 +4,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show buildSomMetaTree, SpecYamlFormatException;
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 /// A single-root model exercising the field kinds the tree-driven codec
 /// walks: content sections, a `@Form`, a complex list with a section-id
@@ -329,6 +330,7 @@ review: {}
     late Uri file;
 
     SpecDocumentController makeController() => SpecDocumentController(
+      texts: specDocumentTestTexts(),
       modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_model())),
       review: memoryReviewStore(),
     );

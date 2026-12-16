@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
-    show TomTextResourceProvider;
+    show TomScope, TomTextResourceProvider;
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 /// The TomSpecs document editor on its own, no Forge shell: the root
@@ -21,7 +21,8 @@ Future<void> main(List<String> args) async {
 }
 
 /// Installs the texts `buildkit :tom-resources` assembled for the example
-/// (the MD Browser component's, which the reading view shows).
+/// (the document editor's and the MD Browser component's, which the reading
+/// view shows).
 Future<void> installExampleTexts() async {
   final json = await rootBundle.loadString(
     'assets/resources/tom_specs_document_editor_example_en.json',
@@ -49,9 +50,13 @@ class _SpecsDocumentEditorExampleState
     extends State<SpecsDocumentEditorExample> {
   late final SpecDocumentController _controller =
       widget.controller ??
-      SpecDocumentController(
-        modelFuture: loadSpecModelFromAsset(),
-        review: ReviewStore.inDocument(),
+      // In the scope the example mounts the editor's texts under.
+      TomScope.withScope(
+        'tom_specs_document_editor',
+        () => SpecDocumentController(
+          modelFuture: loadSpecModelFromAsset(),
+          review: ReviewStore.inDocument(),
+        ),
       );
 
   /// Authoring and review over the document, reviewing as `reviewer`.

@@ -75,7 +75,16 @@ class SpecReadingOptionsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final o = reading.options;
     final theme = Theme.of(context);
+    final texts = reading.controller.texts;
     void set(SpecReadingOptions next) => reading.options = next;
+    // The options change what is shown, never the document: each is graded
+    // on its own (hidden under `none`, inert below `full`).
+    final empty = texts.auth('reading.emptySectionsChip');
+    final annotations = texts.auth('reading.annotationsChip');
+    final secondary = texts.auth('reading.secondarySelect');
+    final column = texts.auth('reading.columnChip');
+    final smaller = texts.auth('reading.smallerTextIconButton');
+    final larger = texts.auth('reading.largerTextIconButton');
     return Material(
       color: theme.colorScheme.surfaceContainerHigh,
       child: Padding(
@@ -85,63 +94,77 @@ class SpecReadingOptionsBar extends StatelessWidget {
           runSpacing: 2,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            FilterChip(
-              key: const ValueKey('reading-empty'),
-              label: const Text('Empty sections'),
-              selected: o.showEmpty,
-              onSelected: (v) => set(o.copyWith(showEmpty: v)),
-            ),
-            FilterChip(
-              key: const ValueKey('reading-annotations'),
-              label: const Text('Review annotations'),
-              selected: o.showAnnotations,
-              onSelected: (v) => set(o.copyWith(showAnnotations: v)),
-            ),
-            DropdownButton<SpecSecondaryProse>(
-              key: const ValueKey('reading-secondary'),
-              value: o.secondary,
-              isDense: true,
-              items: const [
-                DropdownMenuItem(
-                  value: SpecSecondaryProse.shown,
-                  child: Text('Secondary prose shown'),
-                ),
-                DropdownMenuItem(
-                  value: SpecSecondaryProse.unmarked,
-                  child: Text('Secondary prose unmarked'),
-                ),
-                DropdownMenuItem(
-                  value: SpecSecondaryProse.hidden,
-                  child: Text('Secondary prose hidden'),
-                ),
-              ],
-              onChanged: (v) => set(o.copyWith(secondary: v)),
-            ),
-            FilterChip(
-              key: const ValueKey('reading-column'),
-              label: const Text('Reading column'),
-              selected: o.readingColumn,
-              onSelected: (v) => set(o.copyWith(readingColumn: v)),
-            ),
-            IconButton(
-              key: const ValueKey('reading-smaller'),
-              tooltip: 'Smaller text',
-              icon: const Icon(Icons.text_decrease),
-              onPressed: o.fontScale <= 0.7
-                  ? null
-                  : () => set(o.copyWith(fontScale: o.fontScale - 0.1)),
-            ),
-            IconButton(
-              key: const ValueKey('reading-larger'),
-              tooltip: 'Larger text',
-              icon: const Icon(Icons.text_increase),
-              onPressed: o.fontScale >= 1.8
-                  ? null
-                  : () => set(o.copyWith(fontScale: o.fontScale + 0.1)),
-            ),
+            if (empty.isVisible)
+              FilterChip(
+                key: const ValueKey('reading-empty'),
+                label: Text(texts.text('reading.emptySectionsChip.label')),
+                selected: o.showEmpty,
+                onSelected: empty.isInteractive
+                    ? (v) => set(o.copyWith(showEmpty: v))
+                    : null,
+              ),
+            if (annotations.isVisible)
+              FilterChip(
+                key: const ValueKey('reading-annotations'),
+                label: Text(texts.text('reading.annotationsChip.label')),
+                selected: o.showAnnotations,
+                onSelected: annotations.isInteractive
+                    ? (v) => set(o.copyWith(showAnnotations: v))
+                    : null,
+              ),
+            if (secondary.isVisible)
+              DropdownButton<SpecSecondaryProse>(
+                key: const ValueKey('reading-secondary'),
+                value: o.secondary,
+                isDense: true,
+                items: [
+                  DropdownMenuItem(
+                    value: SpecSecondaryProse.shown,
+                    child: Text(texts.text('reading.shownOption.label')),
+                  ),
+                  DropdownMenuItem(
+                    value: SpecSecondaryProse.unmarked,
+                    child: Text(texts.text('reading.unmarkedOption.label')),
+                  ),
+                  DropdownMenuItem(
+                    value: SpecSecondaryProse.hidden,
+                    child: Text(texts.text('reading.hiddenOption.label')),
+                  ),
+                ],
+                onChanged: secondary.isInteractive
+                    ? (v) => set(o.copyWith(secondary: v))
+                    : null,
+              ),
+            if (column.isVisible)
+              FilterChip(
+                key: const ValueKey('reading-column'),
+                label: Text(texts.text('reading.columnChip.label')),
+                selected: o.readingColumn,
+                onSelected: column.isInteractive
+                    ? (v) => set(o.copyWith(readingColumn: v))
+                    : null,
+              ),
+            if (smaller.isVisible)
+              IconButton(
+                key: const ValueKey('reading-smaller'),
+                tooltip: texts.text('reading.smallerTextIconButton.tooltip'),
+                icon: const Icon(Icons.text_decrease),
+                onPressed: o.fontScale <= 0.7 || !smaller.isInteractive
+                    ? null
+                    : () => set(o.copyWith(fontScale: o.fontScale - 0.1)),
+              ),
+            if (larger.isVisible)
+              IconButton(
+                key: const ValueKey('reading-larger'),
+                tooltip: texts.text('reading.largerTextIconButton.tooltip'),
+                icon: const Icon(Icons.text_increase),
+                onPressed: o.fontScale >= 1.8 || !larger.isInteractive
+                    ? null
+                    : () => set(o.copyWith(fontScale: o.fontScale + 0.1)),
+              ),
             if (!o.editable)
               Text(
-                'Read only while annotations or secondary prose are hidden',
+                texts.text('reading.readOnlyNoticeMessage.text'),
                 key: const ValueKey('reading-read-only'),
                 style: theme.textTheme.bodySmall,
               ),

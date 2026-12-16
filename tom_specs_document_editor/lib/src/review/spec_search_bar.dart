@@ -4,6 +4,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_spec_engine/scripting.dart' show DocSearchMatch;
 
@@ -108,25 +110,43 @@ class SpecSearchBarState extends State<SpecSearchBar> {
     final theme = Theme.of(context);
     final session = widget.session;
     final controller = session.controller;
+    final texts = controller.texts;
     final classes = controller.isModelLoaded
         ? (controller.model.classes.keys.toList()..sort())
         : const <String>[];
+    // Each part of the bar is graded (UI authorization): hidden under
+    // `none`, inert below `full`. The search button stands for the whole
+    // bar: without it there is nothing to search with.
+    final grade = texts.auth('search.searchButton');
+    if (!grade.isVisible) return const SizedBox.shrink();
+    final textGrade = texts.auth('search.textField');
+    final sectionGrade = texts.auth('search.sectionIdField');
+    final classGrade = texts.auth('search.classSelect');
+    final kindGrade = texts.auth('search.kindSelect');
+    final stateGrade = texts.auth('search.stateSelect');
+    final previousGrade = texts.auth('search.previousHitIconButton');
+    final nextGrade = texts.auth('search.nextHitIconButton');
     Widget toggle(
+      TomAuthState chip,
       String key,
       String label,
       String tip,
       bool on,
       void Function(bool) set,
-    ) => Tooltip(
-      message: tip,
-      child: FilterChip(
-        key: ValueKey(key),
-        label: Text(label),
-        selected: on,
-        onSelected: (v) => setState(() => set(v)),
-        visualDensity: VisualDensity.compact,
-      ),
-    );
+    ) => !chip.isVisible
+        ? const SizedBox.shrink()
+        : Tooltip(
+            message: tip,
+            child: FilterChip(
+              key: ValueKey(key),
+              label: Text(label),
+              selected: on,
+              onSelected: chip.isInteractive
+                  ? (v) => setState(() => set(v))
+                  : null,
+              visualDensity: VisualDensity.compact,
+            ),
+          );
     return Material(
       key: const ValueKey('spec-search-bar'),
       color: theme.colorScheme.surfaceContainer,
@@ -141,100 +161,124 @@ class SpecSearchBarState extends State<SpecSearchBar> {
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                SizedBox(
-                  width: 220,
-                  child: TextField(
-                    key: const ValueKey('search-text'),
-                    controller: _text,
-                    decoration: const InputDecoration(
-                      isDense: true,
-                      labelText: 'Text',
-                      border: OutlineInputBorder(),
+                if (textGrade.isVisible)
+                  SizedBox(
+                    width: 220,
+                    child: TextField(
+                      key: const ValueKey('search-text'),
+                      controller: _text,
+                      enabled: textGrade.isInteractive,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        labelText: texts.text('search.textField.label'),
+                        border: const OutlineInputBorder(),
+                      ),
+                      onSubmitted: (_) => unawaited(search()),
                     ),
-                    onSubmitted: (_) => unawaited(search()),
                   ),
-                ),
                 toggle(
+                  texts.auth('search.caseChip'),
                   'search-case',
-                  'Aa',
-                  'Case-insensitive',
+                  texts.text('search.caseChip.label'),
+                  texts.text('search.caseChip.tooltip'),
                   _caseInsensitive,
                   (v) => _caseInsensitive = v,
                 ),
                 toggle(
+                  texts.auth('search.patternChip'),
                   'search-regex',
-                  '.*',
-                  'A text pattern',
+                  texts.text('search.patternChip.label'),
+                  texts.text('search.patternChip.tooltip'),
                   _regex,
                   (v) => _regex = v,
                 ),
-                SizedBox(
-                  width: 160,
-                  child: TextField(
-                    key: const ValueKey('search-section'),
-                    controller: _sectionId,
-                    decoration: const InputDecoration(
-                      isDense: true,
-                      labelText: 'Section id',
-                      border: OutlineInputBorder(),
+                if (sectionGrade.isVisible)
+                  SizedBox(
+                    width: 160,
+                    child: TextField(
+                      key: const ValueKey('search-section'),
+                      controller: _sectionId,
+                      enabled: sectionGrade.isInteractive,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        labelText: texts.text('search.sectionIdField.label'),
+                        border: const OutlineInputBorder(),
+                      ),
+                      onSubmitted: (_) => unawaited(search()),
                     ),
-                    onSubmitted: (_) => unawaited(search()),
                   ),
-                ),
                 toggle(
+                  texts.auth('search.prefixChip'),
                   'search-prefix',
-                  'prefix',
-                  'The section id as a prefix',
+                  texts.text('search.prefixChip.label'),
+                  texts.text('search.prefixChip.tooltip'),
                   _prefix,
                   (v) => _prefix = v,
                 ),
-                DropdownButton<String?>(
-                  key: const ValueKey('search-class'),
-                  value: _className,
-                  isDense: true,
-                  hint: const Text('Any class'),
-                  items: [
-                    const DropdownMenuItem(child: Text('Any class')),
-                    for (final c in classes)
-                      DropdownMenuItem(value: c, child: Text(c)),
-                  ],
-                  onChanged: (v) => setState(() => _className = v),
-                ),
-                DropdownButton<SpecNodeKind?>(
-                  key: const ValueKey('search-kind'),
-                  value: _kind,
-                  isDense: true,
-                  hint: const Text('Any kind'),
-                  items: [
-                    const DropdownMenuItem(child: Text('Any kind')),
-                    for (final k in SpecNodeKind.values)
-                      DropdownMenuItem(value: k, child: Text(k.name)),
-                  ],
-                  onChanged: (v) => setState(() => _kind = v),
-                ),
-                DropdownButton<SpecStateFilter?>(
-                  key: const ValueKey('search-state'),
-                  value: _state,
-                  isDense: true,
-                  hint: const Text('Empty or filled'),
-                  items: const [
-                    DropdownMenuItem(child: Text('Empty or filled')),
-                    DropdownMenuItem(
-                      value: SpecStateFilter.empty,
-                      child: Text('Empty'),
-                    ),
-                    DropdownMenuItem(
-                      value: SpecStateFilter.nonEmpty,
-                      child: Text('Filled'),
-                    ),
-                  ],
-                  onChanged: (v) => setState(() => _state = v),
-                ),
+                if (classGrade.isVisible)
+                  DropdownButton<String?>(
+                    key: const ValueKey('search-class'),
+                    value: _className,
+                    isDense: true,
+                    hint: Text(texts.text('search.classSelect.hint')),
+                    items: [
+                      DropdownMenuItem(
+                        child: Text(texts.text('search.anyClassOption.label')),
+                      ),
+                      for (final c in classes)
+                        DropdownMenuItem(value: c, child: Text(c)),
+                    ],
+                    onChanged: classGrade.isInteractive
+                        ? (v) => setState(() => _className = v)
+                        : null,
+                  ),
+                if (kindGrade.isVisible)
+                  DropdownButton<SpecNodeKind?>(
+                    key: const ValueKey('search-kind'),
+                    value: _kind,
+                    isDense: true,
+                    hint: Text(texts.text('search.kindSelect.hint')),
+                    items: [
+                      DropdownMenuItem(
+                        child: Text(texts.text('search.anyKindOption.label')),
+                      ),
+                      for (final k in SpecNodeKind.values)
+                        DropdownMenuItem(value: k, child: Text(k.name)),
+                    ],
+                    onChanged: kindGrade.isInteractive
+                        ? (v) => setState(() => _kind = v)
+                        : null,
+                  ),
+                if (stateGrade.isVisible)
+                  DropdownButton<SpecStateFilter?>(
+                    key: const ValueKey('search-state'),
+                    value: _state,
+                    isDense: true,
+                    hint: Text(texts.text('search.stateSelect.hint')),
+                    items: [
+                      DropdownMenuItem(
+                        child: Text(texts.text('search.anyStateOption.label')),
+                      ),
+                      DropdownMenuItem(
+                        value: SpecStateFilter.empty,
+                        child: Text(texts.text('search.emptyOption.label')),
+                      ),
+                      DropdownMenuItem(
+                        value: SpecStateFilter.nonEmpty,
+                        child: Text(texts.text('search.filledOption.label')),
+                      ),
+                    ],
+                    onChanged: stateGrade.isInteractive
+                        ? (v) => setState(() => _state = v)
+                        : null,
+                  ),
                 FilledButton.icon(
                   key: const ValueKey('search-run'),
-                  onPressed: () => unawaited(search()),
+                  onPressed: grade.isInteractive
+                      ? () => unawaited(search())
+                      : null,
                   icon: const Icon(Icons.search, size: 16),
-                  label: const Text('Search'),
+                  label: Text(texts.text('search.searchButton.label')),
                 ),
               ],
             ),
@@ -244,34 +288,51 @@ class SpecSearchBarState extends State<SpecSearchBar> {
                   Text(
                     _error ??
                         (_hits.isEmpty
-                            ? 'No hit'
-                            : '${_at + 1} of ${_hits.length}'
-                                  '${_hits.length >= kSpecSearchMaxHits ? '+' : ''}'),
+                            ? texts.text('search.noHitMessage.text')
+                            : _hits.length >= kSpecSearchMaxHits
+                            ? texts.text(
+                                'search.moreHitsMessage.text',
+                                params: {'at': _at + 1, 'count': _hits.length},
+                              )
+                            : texts.text(
+                                'search.hitMessage.text',
+                                params: {'at': _at + 1, 'count': _hits.length},
+                              )),
                     key: const ValueKey('search-count'),
                     style: theme.textTheme.bodySmall,
                   ),
-                  IconButton(
-                    key: const ValueKey('search-previous'),
-                    tooltip: 'Previous hit',
-                    icon: const Icon(Icons.keyboard_arrow_up),
-                    onPressed: _hits.isEmpty
-                        ? null
-                        : () => unawaited(go(_at - 1)),
-                  ),
-                  IconButton(
-                    key: const ValueKey('search-next'),
-                    tooltip: 'Next hit',
-                    icon: const Icon(Icons.keyboard_arrow_down),
-                    onPressed: _hits.isEmpty
-                        ? null
-                        : () => unawaited(go(_at + 1)),
-                  ),
+                  if (previousGrade.isVisible)
+                    IconButton(
+                      key: const ValueKey('search-previous'),
+                      tooltip: texts.text(
+                        'search.previousHitIconButton.tooltip',
+                      ),
+                      icon: const Icon(Icons.keyboard_arrow_up),
+                      onPressed: _hits.isEmpty || !previousGrade.isInteractive
+                          ? null
+                          : () => unawaited(go(_at - 1)),
+                    ),
+                  if (nextGrade.isVisible)
+                    IconButton(
+                      key: const ValueKey('search-next'),
+                      tooltip: texts.text('search.nextHitIconButton.tooltip'),
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      onPressed: _hits.isEmpty || !nextGrade.isInteractive
+                          ? null
+                          : () => unawaited(go(_at + 1)),
+                    ),
                   if (_at >= 0 && _at < _hits.length)
                     Expanded(
                       child: Text(
                         _hits[_at].headline == null
                             ? _hits[_at].path
-                            : '${_hits[_at].headline} — ${_hits[_at].path}',
+                            : texts.text(
+                                'search.hitText.label',
+                                params: {
+                                  'headline': _hits[_at].headline,
+                                  'path': _hits[_at].path,
+                                },
+                              ),
                         key: const ValueKey('search-hit'),
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall,

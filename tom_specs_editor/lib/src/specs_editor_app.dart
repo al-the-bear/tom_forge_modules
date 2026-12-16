@@ -33,6 +33,7 @@ import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'document/spec_document_editor.dart';
 import 'spec_structure_module.dart';
 import 'specs_shell_module.dart';
+import 'document/document_editor_texts.dart';
 
 /// Root widget for the TomSpecs Editor.
 ///
@@ -150,9 +151,14 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
     // The structure module owns the structure browser; it is registered first
     // so its view exists before the shell builds the DocSpecs layout that hosts
     // it as a panel tab. It shares the model future + review store.
+    // The document editor's texts, made in the scope the application mounts
+    // `tom_specs_document_editor` under: one accessor for the document
+    // controller and the structure browser's review controls.
+    final documentTexts = specDocumentEditorTexts();
     _structureModule = SpecStructureModule(
       modelFuture: modelFuture,
       store: reviewStore,
+      texts: documentTexts,
     );
     _structureModule.activate(_shell);
     (_shell.modules as DefaultModuleRegistry).register(_structureModule);
@@ -173,6 +179,7 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
     // either the UI or the agent lands on the same live document and both
     // re-render.
     _documentController = SpecDocumentController(
+      texts: documentTexts,
       modelFuture: modelFuture,
       review: reviewStore,
       strictHeadlineEditing: editorPreferences.strictHeadlineEditing,

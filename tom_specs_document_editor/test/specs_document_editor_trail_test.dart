@@ -8,6 +8,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+import 'support/texts_support.dart';
 
 Map<String, dynamic> _model() => {
   'version': 1,
@@ -29,6 +30,7 @@ void main() {
       kSpecsDocumentEditorDebug = false;
     });
     final c = SpecDocumentController(
+      texts: specDocumentTestTexts(),
       modelFuture: Future.value(SpecModel.fromJson(_model())),
       review: ReviewStore.inDocument(),
     );

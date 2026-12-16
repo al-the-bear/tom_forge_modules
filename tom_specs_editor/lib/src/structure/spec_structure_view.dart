@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+import '../document/document_editor_texts.dart';
 import 'spec_tree.dart';
 
 /// The structure browser + structural review, surfaced as a Forge panel view
@@ -14,9 +15,13 @@ import 'spec_tree.dart';
 /// scrolling tree) so it fits the DocSpecs left panel. The model is loaded
 /// asynchronously and the review state persists through a [ReviewStore].
 class SpecStructureView extends ForgeView {
-  SpecStructureView({required this.modelFuture, required this.store})
-    : _title = ValueNotifier<String>('Structure'),
-      _titleExtension = ValueNotifier<String?>(null);
+  SpecStructureView({
+    required this.modelFuture,
+    required this.store,
+    SpecDocumentTexts? texts,
+  }) : texts = texts ?? specDocumentEditorTexts(),
+       _title = ValueNotifier<String>('Structure'),
+       _titleExtension = ValueNotifier<String?>(null);
 
   /// The class-graph model to browse (asset-backed in the app, synthetic in
   /// tests).
@@ -24,6 +29,10 @@ class SpecStructureView extends ForgeView {
 
   /// Persistent structural-review store, keyed by structural path.
   final ReviewStore store;
+
+  /// The document editor's texts and grades, which the review controls read
+  /// (default: made in the scope the application mounts the package under).
+  final SpecDocumentTexts texts;
 
   final ValueNotifier<String> _title;
   final ValueNotifier<String?> _titleExtension;
@@ -41,8 +50,11 @@ class SpecStructureView extends ForgeView {
   ForgeComponentSizeHints get sizeHints => const ForgeComponentSizeHints();
 
   @override
-  Widget buildMain(BuildContext context) =>
-      _SpecStructureBrowser(modelFuture: modelFuture, store: store);
+  Widget buildMain(BuildContext context) => _SpecStructureBrowser(
+    modelFuture: modelFuture,
+    store: store,
+    texts: texts,
+  );
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);
@@ -53,8 +65,13 @@ class SpecStructureView extends ForgeView {
 class _SpecStructureBrowser extends StatefulWidget {
   final Future<SpecModel> modelFuture;
   final ReviewStore store;
+  final SpecDocumentTexts texts;
 
-  const _SpecStructureBrowser({required this.modelFuture, required this.store});
+  const _SpecStructureBrowser({
+    required this.modelFuture,
+    required this.store,
+    required this.texts,
+  });
 
   @override
   State<_SpecStructureBrowser> createState() => _SpecStructureBrowserState();
@@ -214,6 +231,7 @@ class _SpecStructureBrowserState extends State<_SpecStructureBrowser> {
                   model: model,
                   root: _selected!,
                   store: widget.store,
+                  texts: widget.texts,
                   cutAtDetails: _cutAtDetails,
                   cutAtMaps: _cutAtMaps,
                   showSerializationOrder: _showSerializationOrder,

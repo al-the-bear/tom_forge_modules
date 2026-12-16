@@ -19,10 +19,12 @@ class SpecStructureModule extends ForgeModule {
   SpecStructureModule({
     Future<SpecModel>? modelFuture,
     required ReviewStore store,
+    SpecDocumentTexts? texts,
   }) : _store = store {
     _view = SpecStructureView(
       modelFuture: modelFuture ?? loadSpecModelFromAsset(),
       store: _store,
+      texts: texts,
     );
     _views = [_view];
   }

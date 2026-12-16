@@ -22,7 +22,10 @@ import '../review/spec_markdown_window.dart';
 import '../review/spec_reading_view.dart';
 import '../review/spec_review_items.dart';
 import '../review/spec_search_bar.dart';
+import '../specs_document_editor_texts.dart';
 import '../specs_document_editor_trail.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState;
 
 /// The model-driven document editor (`tom_specs_editor_specification.md` §13).
 ///
@@ -53,7 +56,7 @@ class SpecDocumentPane extends StatefulWidget {
     super.key,
     required this.controller,
     this.rootType,
-    this.readOnlyTooltip = kSpecDocumentReadOnlyTooltip,
+    this.readOnlyTooltip,
     this.session,
     this.markdownLoader,
     this.documentFolder,
@@ -68,7 +71,7 @@ class SpecDocumentPane extends StatefulWidget {
   /// The tooltip of a changing control while the document is read-only
   /// ([SpecDocumentController.readOnly]): the host's wording (Forge passes its
   /// not-permitted tooltip).
-  final String readOnlyTooltip;
+  final String? readOnlyTooltip;
 
   /// The editor session (mode, reading view, review, search), or null for
   /// one of the pane's own.
@@ -184,11 +187,19 @@ class _ModeBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final controller = session.controller;
+    final texts = controller.texts;
     final root = rootSeg;
     return ListenableBuilder(
       listenable: Listenable.merge([controller, controller.review]),
       builder: (context, _) {
         final open = session.items.items.length;
+        final collapse = texts.auth('modes.collapseSelect');
+        final search = texts.auth('modes.searchIconButton');
+        final previous = texts.auth('modes.previousItemIconButton');
+        final next = texts.auth('modes.nextItemIconButton');
+        final collapseAll = texts.auth('modes.collapseAllMenuItem');
+        final collapseTo = texts.auth('modes.collapseToLevelMenuItem');
+        final expandAll = texts.auth('modes.expandAllMenuItem');
         return Material(
           color: theme.colorScheme.surfaceContainerHighest,
           child: Padding(
@@ -203,76 +214,97 @@ class _ModeBar extends StatelessWidget {
                   style: const ButtonStyle(
                     visualDensity: VisualDensity.compact,
                   ),
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: SpecEditorMode.authoring,
-                      label: Text('Authoring'),
-                      icon: Icon(Icons.edit_note, size: 16),
+                      label: Text(texts.text('modes.authoringOption.label')),
+                      icon: const Icon(Icons.edit_note, size: 16),
                     ),
                     ButtonSegment(
                       value: SpecEditorMode.review,
-                      label: Text('Review'),
-                      icon: Icon(Icons.rate_review_outlined, size: 16),
+                      label: Text(texts.text('modes.reviewOption.label')),
+                      icon: const Icon(Icons.rate_review_outlined, size: 16),
                     ),
                   ],
                   selected: {session.mode},
                   onSelectionChanged: (m) => session.mode = m.first,
                 ),
-                IconButton(
-                  key: const ValueKey('editor-search'),
-                  tooltip: 'Search',
-                  isSelected: searching,
-                  icon: const Icon(Icons.search),
-                  onPressed: onSearch,
-                ),
-                if (session.mode == SpecEditorMode.authoring && root != null)
+                if (search.isVisible)
+                  IconButton(
+                    key: const ValueKey('editor-search'),
+                    tooltip: texts.text('modes.searchIconButton.tooltip'),
+                    isSelected: searching,
+                    icon: const Icon(Icons.search),
+                    onPressed: search.isInteractive ? onSearch : null,
+                  ),
+                if (session.mode == SpecEditorMode.authoring &&
+                    root != null &&
+                    collapse.isVisible)
                   PopupMenuButton<int?>(
                     key: const ValueKey('editor-collapse'),
-                    tooltip: 'Collapse',
+                    tooltip: texts.text('modes.collapseSelect.tooltip'),
+                    enabled: collapse.isInteractive,
                     icon: const Icon(Icons.unfold_less),
                     onSelected: (level) => level == -1
                         ? controller.expandAll(root)
                         : controller.collapseToLevel(root, level),
                     itemBuilder: (context) => [
-                      const PopupMenuItem(
-                        key: ValueKey('collapse-all'),
-                        value: 0,
-                        child: Text('Collapse all'),
-                      ),
-                      for (final n in const [1, 2, 3, 4])
+                      if (collapseAll.isVisible)
                         PopupMenuItem(
-                          key: ValueKey('collapse-level-$n'),
-                          value: n,
-                          child: Text('Collapse to level $n'),
+                          key: const ValueKey('collapse-all'),
+                          value: 0,
+                          enabled: collapseAll.isInteractive,
+                          child: Text(
+                            texts.text('modes.collapseAllMenuItem.label'),
+                          ),
                         ),
-                      const PopupMenuItem(
-                        key: ValueKey('expand-all'),
-                        value: -1,
-                        child: Text('Expand all'),
-                      ),
+                      if (collapseTo.isVisible)
+                        for (final n in const [1, 2, 3, 4])
+                          PopupMenuItem(
+                            key: ValueKey('collapse-level-$n'),
+                            value: n,
+                            enabled: collapseTo.isInteractive,
+                            child: Text(
+                              texts.text(
+                                'modes.collapseToLevelMenuItem.label',
+                                params: {'level': n},
+                              ),
+                            ),
+                          ),
+                      if (expandAll.isVisible)
+                        PopupMenuItem(
+                          key: const ValueKey('expand-all'),
+                          value: -1,
+                          enabled: expandAll.isInteractive,
+                          child: Text(
+                            texts.text('modes.expandAllMenuItem.label'),
+                          ),
+                        ),
                     ],
                   ),
-                IconButton(
-                  key: const ValueKey('review-previous'),
-                  tooltip: 'Previous review item',
-                  icon: const Icon(Icons.keyboard_arrow_up),
-                  onPressed: open == 0
-                      ? null
-                      : () => unawaited(session.previousItem()),
-                ),
+                if (previous.isVisible)
+                  IconButton(
+                    key: const ValueKey('review-previous'),
+                    tooltip: texts.text('modes.previousItemIconButton.tooltip'),
+                    icon: const Icon(Icons.keyboard_arrow_up),
+                    onPressed: open == 0 || !previous.isInteractive
+                        ? null
+                        : () => unawaited(session.previousItem()),
+                  ),
                 Text(
-                  '$open open',
+                  texts.texts.count('modes.openItemsMessage', open),
                   key: const ValueKey('review-open-count'),
                   style: theme.textTheme.bodySmall,
                 ),
-                IconButton(
-                  key: const ValueKey('review-next'),
-                  tooltip: 'Next review item',
-                  icon: const Icon(Icons.keyboard_arrow_down),
-                  onPressed: open == 0
-                      ? null
-                      : () => unawaited(session.nextItem()),
-                ),
+                if (next.isVisible)
+                  IconButton(
+                    key: const ValueKey('review-next'),
+                    tooltip: texts.text('modes.nextItemIconButton.tooltip'),
+                    icon: const Icon(Icons.keyboard_arrow_down),
+                    onPressed: open == 0 || !next.isInteractive
+                        ? null
+                        : () => unawaited(session.nextItem()),
+                  ),
               ],
             ),
           ),
@@ -282,21 +314,14 @@ class _ModeBar extends StatelessWidget {
   }
 }
 
-/// The tooltip of a changing control while the document is read-only, when
-/// the host names none.
-const String kSpecDocumentReadOnlyTooltip = 'Not permitted';
-
 /// The `tom_specs_editor_specification.md` §15.2 markdown import/export action
 /// bar above the document tree. Export only reads the document; import is
 /// disabled while the document is read-only.
 class _MarkdownIoBar extends StatelessWidget {
-  const _MarkdownIoBar({
-    required this.controller,
-    required this.readOnlyTooltip,
-  });
+  const _MarkdownIoBar({required this.controller, this.readOnlyTooltip});
 
   final SpecDocumentController controller;
-  final String readOnlyTooltip;
+  final String? readOnlyTooltip;
 
   Future<void> _export(BuildContext context) async {
     await controller.ensureLoaded();
@@ -312,6 +337,9 @@ class _MarkdownIoBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = controller.texts;
+    final export = texts.auth('markdownTools.exportButton');
+    final import = texts.auth('markdownTools.importButton');
     return Material(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Padding(
@@ -327,26 +355,42 @@ class _MarkdownIoBar extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextButton.icon(
-                  onPressed: () => _export(context),
-                  icon: const Icon(Icons.upload_file_outlined, size: 16),
-                  label: const Text('Export md'),
-                ),
-                const SizedBox(width: 4),
-                ValueListenableBuilder<bool>(
-                  valueListenable: controller.readOnly,
-                  builder: (context, readOnly, _) {
-                    final button = TextButton.icon(
-                      key: const ValueKey('spec-import-md'),
-                      onPressed: readOnly ? null : () => _import(context),
-                      icon: const Icon(Icons.download_outlined, size: 16),
-                      label: const Text('Import md'),
-                    );
-                    return readOnly
-                        ? Tooltip(message: readOnlyTooltip, child: button)
-                        : button;
-                  },
-                ),
+                if (export.isVisible) ...[
+                  TextButton.icon(
+                    onPressed: export.isInteractive
+                        ? () => _export(context)
+                        : null,
+                    icon: const Icon(Icons.upload_file_outlined, size: 16),
+                    label: Text(texts.text('markdownTools.exportButton.label')),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                if (import.isVisible)
+                  ValueListenableBuilder<bool>(
+                    valueListenable: controller.readOnly,
+                    builder: (context, readOnly, _) {
+                      final button = TextButton.icon(
+                        key: const ValueKey('spec-import-md'),
+                        onPressed: readOnly || !import.isInteractive
+                            ? null
+                            : () => _import(context),
+                        icon: const Icon(Icons.download_outlined, size: 16),
+                        label: Text(
+                          texts.text('markdownTools.importButton.label'),
+                        ),
+                      );
+                      return readOnly
+                          ? Tooltip(
+                              message:
+                                  readOnlyTooltip ??
+                                  texts.text(
+                                    'common.notPermittedTooltip.tooltip',
+                                  ),
+                              child: button,
+                            )
+                          : button;
+                    },
+                  ),
               ],
             ),
             _StrictValidationToggle(controller: controller),
@@ -371,6 +415,9 @@ class _StrictValidationToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final texts = controller.texts;
+    final grade = texts.auth('markdownTools.strictSwitch');
+    if (!grade.isVisible) return const SizedBox.shrink();
     return AnimatedBuilder(
       animation: Listenable.merge([controller, controller.strictValidation]),
       builder: (context, _) {
@@ -392,8 +439,11 @@ class _StrictValidationToggle extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 errorCount == 0
-                    ? 'Valid'
-                    : '$errorCount issue${errorCount == 1 ? '' : 's'}',
+                    ? texts.text('markdownTools.validMessage.text')
+                    : texts.texts.count(
+                        'markdownTools.issuesMessage',
+                        errorCount,
+                      ),
                 style: TextStyle(
                   fontSize: 12,
                   color: errorCount == 0
@@ -403,12 +453,17 @@ class _StrictValidationToggle extends StatelessWidget {
               ),
               const SizedBox(width: 6),
             ],
-            const Text('Strict', style: TextStyle(fontSize: 12)),
+            Text(
+              texts.text('markdownTools.strictSwitch.label'),
+              style: const TextStyle(fontSize: 12),
+            ),
             Transform.scale(
               scale: 0.8,
               child: Switch(
                 value: on,
-                onChanged: controller.setStrictValidation,
+                onChanged: grade.isInteractive
+                    ? controller.setStrictValidation
+                    : null,
               ),
             ),
           ],
@@ -424,14 +479,15 @@ class SpecDocumentTreeView extends StatelessWidget {
     super.key,
     required this.controller,
     this.rootType,
-    this.readOnlyTooltip = kSpecDocumentReadOnlyTooltip,
+    this.readOnlyTooltip,
   });
 
   final SpecDocumentController controller;
   final String? rootType;
 
-  /// The tooltip of a changing control while the document is read-only.
-  final String readOnlyTooltip;
+  /// The tooltip of a changing control while the document is read-only; null:
+  /// the editor's own (`common.notPermittedTooltip`).
+  final String? readOnlyTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -443,7 +499,10 @@ class SpecDocumentTreeView extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'Failed to load model:\n${snapshot.error}',
+                controller.texts.text(
+                  'tree.modelFailedMessage.text',
+                  params: {'error': snapshot.error},
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
@@ -473,7 +532,7 @@ class SpecDocumentTree extends StatefulWidget {
     required this.controller,
     required this.model,
     this.rootType,
-    this.readOnlyTooltip = kSpecDocumentReadOnlyTooltip,
+    this.readOnlyTooltip,
   });
 
   final SpecDocumentController controller;
@@ -481,7 +540,7 @@ class SpecDocumentTree extends StatefulWidget {
   final String? rootType;
 
   /// The tooltip of a changing control while the document is read-only.
-  final String readOnlyTooltip;
+  final String? readOnlyTooltip;
 
   @override
   State<SpecDocumentTree> createState() => _SpecDocumentTreeState();
@@ -582,15 +641,31 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     });
   }
 
-  Widget _chevron(String path, {required bool collapsed}) => IconButton(
+  Widget _chevron(String path, {required bool collapsed}) {
+    final grade = collapsed
+        ? _grade('tree.expandIconButton')
+        : _grade('tree.collapseIconButton');
+    if (!grade.isVisible) return const SizedBox(width: 20, height: 20);
+    return _chevronButton(path, collapsed: collapsed, grade: grade);
+  }
+
+  Widget _chevronButton(
+    String path, {
+    required bool collapsed,
+    required TomAuthState grade,
+  }) => IconButton(
     key: ValueKey('collapse:$path'),
-    tooltip: collapsed ? 'Expand' : 'Collapse',
+    tooltip: collapsed
+        ? _controller.texts.text('tree.expandIconButton.tooltip')
+        : _controller.texts.text('tree.collapseIconButton.tooltip'),
     iconSize: 16,
     visualDensity: VisualDensity.compact,
     padding: EdgeInsets.zero,
     constraints: const BoxConstraints.tightFor(width: 20, height: 20),
     icon: Icon(collapsed ? Icons.chevron_right : Icons.expand_more),
-    onPressed: () => _controller.setCollapsed(path, !collapsed),
+    onPressed: grade.isInteractive
+        ? () => _controller.setCollapsed(path, !collapsed)
+        : null,
   );
 
   /// A section as it is shown open: its chevron, its review badge, the
@@ -656,7 +731,10 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
             if (hidden > 0) ...[
               const SizedBox(width: 6),
               Text(
-                '· $hidden filled hidden',
+                _controller.texts.texts.count(
+                  'tree.filledHiddenMessage',
+                  hidden,
+                ),
                 key: ValueKey('hidden:$path'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -683,12 +761,25 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   bool get _readOnly => _controller.isReadOnly;
 
   /// The tooltip of a disabled changing control, while [_readOnly].
-  String? get _notPermitted => _readOnly ? widget.readOnlyTooltip : null;
+  String? get _notPermitted => _readOnly ? _readOnlyTooltip : null;
+
+  /// The host's not-permitted wording, else the editor's own.
+  String get _readOnlyTooltip =>
+      widget.readOnlyTooltip ??
+      _controller.texts.text('common.notPermittedTooltip.tooltip');
 
   /// [control] under the not-permitted tooltip while [_readOnly].
-  Widget _gated(Widget control) => _readOnly
-      ? Tooltip(message: widget.readOnlyTooltip, child: control)
-      : control;
+  Widget _gated(Widget control) =>
+      _readOnly ? Tooltip(message: _readOnlyTooltip, child: control) : control;
+
+  /// The grade of the tree's element [id] (UI authorization), asked on every
+  /// build so a changed grade shows on the next one.
+  TomAuthState _grade(String id) => _controller.texts.auth(id);
+
+  /// Whether the element [id] takes no input now: the document is read-only
+  /// or the element's grade is below `full` (`read` and `disabled` show it
+  /// inactive).
+  bool _locked(String id) => _readOnly || !_grade(id).isInteractive;
 
   /// The current per-section validation diagnostics (csmc9). Empty unless
   /// strict-mode validation is on; recomputed in [build] on every controller
@@ -754,7 +845,9 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
             : const {};
         final root = _activeRoot();
         if (root == null) {
-          return const Center(child: Text('No document roots in the model'));
+          return Center(
+            child: Text(_controller.texts.text('tree.noRootsMessage.text')),
+          );
         }
         final cls = _model.classNamed(root.type);
         return ListView(
@@ -772,7 +865,9 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
                 isHeading: true,
                 // The root is a fixed section: headline editing only in
                 // non-strict mode (YRD9 item 2/3).
-                headlineEditable: !_strict,
+                headlineEditable:
+                    !_strict && _grade('tree.headlineField').isVisible,
+                headlineReadOnly: _locked('tree.headlineField'),
                 headlineValue: _controller.headline(_rootSeg(root)),
                 headlineDefault: _controller.effectiveDefaultHeadline(
                   _rootSeg(root),
@@ -790,14 +885,15 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
                 ),
                 document: _controller,
                 notPermitted: _notPermitted,
+                texts: _controller.texts,
               ),
             ),
             if (cls != null)
               _classBody(cls, _rootSeg(root), {root.type})
             else
-              const Padding(
-                padding: EdgeInsets.all(8),
-                child: Text('No class definition for this root.'),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(_controller.texts.text('tree.noClassMessage.text')),
               ),
           ],
         );
@@ -825,14 +921,20 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
       pendingChips = <Widget>[];
     }
 
+    // An empty field's chip opens it for authoring: it acts, so it is
+    // graded (hidden under `none`, inert below `full`).
+    final chip = _grade('tree.emptyFieldChip');
     for (final field in cls.fields) {
       final path = '$basePath/${_fieldSeg(field)}';
       if (_isExpanded(path)) {
         flushChips();
         children.add(_expandedField(field, path, seenTypes));
-      } else {
+      } else if (chip.isVisible) {
         pendingChips.add(
-          _EmptyChip(label: field.name, onTap: () => _toggleOpen(path)),
+          _EmptyChip(
+            label: field.name,
+            onTap: chip.isInteractive ? () => _toggleOpen(path) : null,
+          ),
         );
       }
     }
@@ -870,7 +972,8 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     // A field is a fixed section (its id is the model's @SectionId): its
     // headline is editable only in non-strict mode (YRD9 item 2/3). The
     // section id itself is never editable here — only list-entry ids are.
-    headlineEditable: !_strict,
+    headlineEditable: !_strict && _grade('tree.headlineField').isVisible,
+    headlineReadOnly: _locked('tree.headlineField'),
     headlineValue: _controller.headline(path),
     headlineDefault: _controller.effectiveDefaultHeadline(path),
     onHeadlineChanged: (v, before, caret) =>
@@ -878,6 +981,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     headlineCaret: () => _controller.restoredCaretFor(path, headline: true),
     document: _controller,
     notPermitted: _notPermitted,
+    texts: _controller.texts,
   );
 
   Widget _contentField(SpecField field, String path) {
@@ -892,13 +996,15 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     if (codeScope != null) {
       return _FieldBlock(
         header: _fieldHeader(field, path),
-        child: _CodeField(
-          key: ValueKey('code:$path'),
-          scope: codeScope,
-          value: _controller.content(path) ?? '',
-          history: SpecDocumentFieldHistory(_controller, path),
-          readOnly: _readOnly,
-        ),
+        child: _grade('tree.codeField').isVisible
+            ? _CodeField(
+                key: ValueKey('code:$path'),
+                scope: codeScope,
+                value: _controller.content(path) ?? '',
+                history: SpecDocumentFieldHistory(_controller, path),
+                readOnly: _locked('tree.codeField'),
+              )
+            : const SizedBox.shrink(),
       );
     }
     // Flutter-layout content (`tom_specs_editor_specification.md` §13 k)
@@ -908,6 +1014,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
         header: _fieldHeader(field, path),
         child: _LayoutField(
           key: ValueKey('layout:$path'),
+          texts: _controller.texts,
           value: _controller.content(path) ?? '',
           onChanged: (v) => _controller.setContent(path, v),
         ),
@@ -919,6 +1026,12 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     // high and scrolls past eight; a scalar starts one line high and grows
     // with its value.
     final prose = field.kind == SpecFieldKind.content;
+    if (!_grade('tree.valueField').isVisible) {
+      return _FieldBlock(
+        header: _fieldHeader(field, path),
+        child: const SizedBox.shrink(),
+      );
+    }
     return _FieldBlock(
       header: _fieldHeader(field, path),
       child: _ValueField(
@@ -926,7 +1039,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
         value: _controller.content(path) ?? '',
         minLines: prose ? 3 : 1,
         maxLines: prose ? 8 : null,
-        readOnly: _readOnly,
+        readOnly: _locked('tree.valueField'),
         document: _controller,
         onTyped: (v, before, caret) =>
             _controller.typeContent(path, v, caretBefore: before, caret: caret),
@@ -937,20 +1050,27 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
 
   Widget _enumField(SpecField field, String path) {
     final current = _controller.content(path);
+    final locked = _locked('tree.valueSelect');
+    if (!_grade('tree.valueSelect').isVisible) {
+      return _FieldBlock(
+        header: _fieldHeader(field, path),
+        child: const SizedBox.shrink(),
+      );
+    }
     return _FieldBlock(
       header: _fieldHeader(field, path),
       child: _gated(
         DropdownButton<String>(
           value: field.enumValues.contains(current) ? current : null,
           isExpanded: true,
-          hint: const Text('Select a value'),
+          hint: Text(_controller.texts.text('tree.valueSelect.hint')),
           // A disabled dropdown still shows its value.
           disabledHint: current == null ? null : Text(current),
           items: [
             for (final v in field.enumValues)
               DropdownMenuItem<String>(value: v, child: Text(v)),
           ],
-          onChanged: _readOnly
+          onChanged: locked
               ? null
               : (v) {
                   if (v != null) _controller.setContent(path, v);
@@ -1005,7 +1125,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
                       value: _controller.formField(path, ff.name) ?? '',
                       hint: ff.hint,
                       maxLines: null,
-                      readOnly: _readOnly,
+                      readOnly: _locked('tree.valueField'),
                       document: _controller,
                       onTyped: (v, before, caret) => _controller.typeFormField(
                         path,
@@ -1063,23 +1183,31 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
               onIdChanged: (v) => _controller.setItemSectionId(itemPath, v),
               document: _controller,
               notPermitted: _notPermitted,
+              headlineReadOnly: _locked('tree.headlineField'),
+              idReadOnly: _locked('tree.itemIdField'),
+              removeGrade: _readOnly
+                  ? TomAuthState.disabled
+                  : _grade('tree.removeItemIconButton'),
               child: (elem == null || recursive)
                   ? _recursiveNote(field.elementType)
                   : _classBody(elem, itemPath, nextSeen),
             ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: _gated(
-              TextButton.icon(
-                key: ValueKey('add-item:$path'),
-                onPressed: _readOnly
-                    ? null
-                    : () => _controller.addListItem(path),
-                icon: const Icon(Icons.add, size: 16),
-                label: const Text('Add item'),
+          if (_grade('tree.addItemButton').isVisible)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _gated(
+                TextButton.icon(
+                  key: ValueKey('add-item:$path'),
+                  onPressed: _locked('tree.addItemButton')
+                      ? null
+                      : () => _controller.addListItem(path),
+                  icon: const Icon(Icons.add, size: 16),
+                  label: Text(
+                    _controller.texts.text('tree.addItemButton.label'),
+                  ),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -1103,7 +1231,12 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   Widget _recursiveNote(String? type) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Text(
-      'recursive type${type != null ? ' · $type' : ''}',
+      type == null
+          ? _controller.texts.text('tree.recursiveTypeMessage.text')
+          : _controller.texts.text(
+              'tree.recursiveNamedTypeMessage.text',
+              params: {'type': type},
+            ),
       style: TextStyle(
         fontStyle: FontStyle.italic,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1161,11 +1294,20 @@ class _NodeHeader extends StatelessWidget {
     this.document,
     this.diagnostics = const [],
     this.notPermitted,
+    this.headlineReadOnly = false,
+    required this.texts,
   });
+
+  /// The editor's texts and grades.
+  final SpecDocumentTexts texts;
 
   final String label;
   final String path;
   final ReviewStore store;
+
+  /// Whether an editable headline takes no input (the document is read-only
+  /// or the headline field's grade is below `full`).
+  final bool headlineReadOnly;
 
   /// Set while the document is read-only: the headline field takes no input
   /// and the review controls are inert under this tooltip.
@@ -1220,7 +1362,7 @@ class _NodeHeader extends StatelessWidget {
                       typing: true,
                       onTyped: onHeadlineChanged,
                       restoredCaret: headlineCaret,
-                      readOnly: notPermitted != null,
+                      readOnly: headlineReadOnly,
                     )
                   : SpecMarkdown(isHeading ? '## $label' : '**$label**'),
             ),
@@ -1247,6 +1389,7 @@ class _NodeHeader extends StatelessWidget {
               store: store,
               path: path,
               nodeLabel: label,
+              texts: texts,
               notPermittedTooltip: notPermitted,
             ),
           ],
@@ -1489,7 +1632,9 @@ class _EmptyChip extends StatelessWidget {
   const _EmptyChip({required this.label, required this.onTap});
 
   final String label;
-  final VoidCallback onTap;
+
+  /// Opens the field; null while the chip's grade is below `full`.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1518,11 +1663,24 @@ class _ListItem extends StatelessWidget {
     required this.child,
     this.diagnostics = const [],
     this.notPermitted,
+    this.headlineReadOnly = false,
+    this.idReadOnly = false,
+    this.removeGrade = TomAuthState.full,
   });
 
-  /// Set while the document is read-only: the headline and id take no input
-  /// and removing the item is disabled under this tooltip.
+  /// Set while the document is read-only: removing the item is disabled
+  /// under this tooltip.
   final String? notPermitted;
+
+  /// Whether the headline takes no input (read-only document or grade).
+  final bool headlineReadOnly;
+
+  /// Whether the section id takes no input (read-only document or grade).
+  final bool idReadOnly;
+
+  /// The remove button's grade: not built under `none`, inactive below
+  /// `full`.
+  final TomAuthState removeGrade;
 
   /// The item's structural path (`…/§item`), used to key the edit fields so
   /// they keep their identity across rebuilds.
@@ -1576,7 +1734,7 @@ class _ListItem extends StatelessWidget {
                   typing: true,
                   onTyped: onHeadlineChanged,
                   restoredCaret: headlineCaret,
-                  readOnly: notPermitted != null,
+                  readOnly: headlineReadOnly,
                 ),
               ),
               const SizedBox(width: 6),
@@ -1585,25 +1743,28 @@ class _ListItem extends StatelessWidget {
                 child: _HeaderEditField(
                   key: ValueKey('item-id:$itemPath'),
                   value: idValue ?? '',
-                  hint: 'id',
+                  hint: document.texts.text('tree.itemIdField.hint'),
                   document: document,
                   typing: false,
                   onCommitted: onIdChanged,
-                  readOnly: notPermitted != null,
+                  readOnly: idReadOnly,
                 ),
               ),
               if (diagnostics.isNotEmpty) ...[
                 const SizedBox(width: 6),
                 _DiagnosticsBadge(diagnostics: diagnostics),
               ],
-              IconButton(
-                key: ValueKey('remove-item:$itemPath'),
-                tooltip: notPermitted ?? 'Remove item',
-                visualDensity: VisualDensity.compact,
-                iconSize: 16,
-                onPressed: notPermitted != null ? null : onRemove,
-                icon: const Icon(Icons.delete_outline),
-              ),
+              if (removeGrade.isVisible)
+                IconButton(
+                  key: ValueKey('remove-item:$itemPath'),
+                  tooltip:
+                      notPermitted ??
+                      document.texts.text('tree.removeItemIconButton.tooltip'),
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 16,
+                  onPressed: removeGrade.isInteractive ? onRemove : null,
+                  icon: const Icon(Icons.delete_outline),
+                ),
             ],
           ),
           Padding(
@@ -1779,7 +1940,15 @@ class SpecDocumentFieldHistory implements DartCodeHistoryHost {
 /// is untrusted in exactly the way script content is. Tracked as `OE-3a`
 /// (`tom_specs_editor_specification.md` §22).
 class _LayoutField extends StatelessWidget {
-  const _LayoutField({super.key, required this.value, required this.onChanged});
+  const _LayoutField({
+    super.key,
+    required this.texts,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// The editor's texts.
+  final SpecDocumentTexts texts;
 
   final String value;
 
@@ -1823,8 +1992,7 @@ class _LayoutField extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Flutter layout — source preview; the live render is not '
-                  'implemented yet (OE-3a)',
+                  texts.text('tree.layoutPreviewMessage.text'),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -1834,7 +2002,7 @@ class _LayoutField extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           SelectableText(
-            value.isEmpty ? '(empty)' : value,
+            value.isEmpty ? texts.text('tree.emptyValueText.label') : value,
             style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
           ),
         ],

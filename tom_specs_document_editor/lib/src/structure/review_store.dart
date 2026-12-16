@@ -29,20 +29,6 @@ enum ReviewScope {
     }
   }
 
-  /// Short human label for the UI.
-  String get label {
-    switch (this) {
-      case ReviewScope.none:
-        return 'Undecided';
-      case ReviewScope.onlyThisDocument:
-        return 'Only this document';
-      case ReviewScope.global:
-        return 'Global';
-      case ReviewScope.globalWithAdaptations:
-        return 'Global w/ adaptations';
-    }
-  }
-
   static ReviewScope parse(String? raw) {
     switch (raw) {
       case 'only_this_document':

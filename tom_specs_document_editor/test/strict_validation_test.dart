@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 /// A model with a `@Form` (author), a `@Min(2)` list, and an `@OneOf` container
 /// (`element`, discriminated on `kind`) carrying `action`/`input` case-bound
@@ -200,6 +201,7 @@ ReviewStore _tempReviewStore() {
 
 Future<SpecDocumentController> _controller({SpecDocument? document}) async {
   final controller = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_oneOfJson())),
     review: _tempReviewStore(),
     document: document,
@@ -248,6 +250,7 @@ void main() {
 
     test('validate returns empty before the model resolves', () {
       final controller = SpecDocumentController(
+        texts: specDocumentTestTexts(),
         modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_oneOfJson())),
         review: _tempReviewStore(),
       );

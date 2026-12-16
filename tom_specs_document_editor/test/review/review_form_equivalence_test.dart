@@ -28,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_md_browser_editor/tom_md_browser_editor.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+import '../support/texts_support.dart';
 
 const _dir = 'test/fixtures/conformance';
 const _corpus = '../../ai_build/tom_som_conformance/corpus';
@@ -53,6 +54,7 @@ Future<SpecDocumentController> _controller(Map<String, dynamic> state) async {
   final doc = SpecDocument()
     ..loadJson(jsonDecode(jsonEncode(state)) as Map<String, dynamic>);
   final c = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future.value(_model),
     review: ReviewStore.inDocument(),
   );

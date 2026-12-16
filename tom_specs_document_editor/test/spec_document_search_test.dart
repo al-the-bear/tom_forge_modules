@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show SpecNodeKind, SpecStateFilter;
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+import 'support/texts_support.dart';
 
 void main() {
   test('SRCH-1: a value written into the document is found by its text; '
@@ -21,6 +22,7 @@ void main() {
           as Map<String, dynamic>,
     );
     final controller = SpecDocumentController(
+      texts: specDocumentTestTexts(),
       modelFuture: Future.value(model),
       review: ReviewStore.inDocument(),
     );

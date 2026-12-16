@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 /// A trivial single-root model; the undo/change-log machinery operates purely
 /// on section-ID paths, so the schema shape is irrelevant here.
@@ -22,6 +23,7 @@ Map<String, dynamic> _model() => {
 void main() {
   SpecDocumentController makeController({int max = 50}) =>
       SpecDocumentController(
+        texts: specDocumentTestTexts(),
         modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_model())),
         review: memoryReviewStore(),
         maxSnapshots: max,

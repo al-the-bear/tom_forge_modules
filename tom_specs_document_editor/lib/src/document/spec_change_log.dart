@@ -10,6 +10,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../specs_document_editor_texts.dart';
+
 /// What a change did.
 enum SpecChangeKind {
   /// A section's content was set.
@@ -94,13 +96,19 @@ class SpecChange {
         SpecReviewPane.current => current,
       };
 
-  /// A one-line description.
-  String get summary => switch (kind) {
-    SpecChangeKind.content => 'Set content',
-    SpecChangeKind.formField => 'Set field ${field ?? ''}'.trimRight(),
-    SpecChangeKind.listAdd => 'Add list item',
-    SpecChangeKind.listRemove => 'Remove list item',
-    SpecChangeKind.review => 'Review decision',
+  /// A one-line description, in the editor's [texts].
+  String summary(SpecDocumentTexts texts) => switch (kind) {
+    SpecChangeKind.content => texts.text('changes.contentMessage.text'),
+    SpecChangeKind.formField =>
+      field == null
+          ? texts.text('changes.formFieldMessage.text')
+          : texts.text(
+              'changes.namedFormFieldMessage.text',
+              params: {'field': field},
+            ),
+    SpecChangeKind.listAdd => texts.text('changes.listAddMessage.text'),
+    SpecChangeKind.listRemove => texts.text('changes.listRemoveMessage.text'),
+    SpecChangeKind.review => texts.text('changes.reviewMessage.text'),
   };
 }
 

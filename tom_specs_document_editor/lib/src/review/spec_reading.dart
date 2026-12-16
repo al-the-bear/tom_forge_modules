@@ -490,9 +490,9 @@ class SpecReadingController extends ChangeNotifier {
   /// rendition; answers the write.
   Future<MdBrowserWrite> _apply(MdLineEdit edit) async {
     if (!_options.editable || !controller.isModelLoaded) {
-      return const MdBrowserWrite.refused(
+      return MdBrowserWrite.refused(
         MdEditRefusal.changed,
-        detail: 'read only',
+        detail: controller.texts.text('reading.readOnlyMessage.text'),
       );
     }
     final full = _toFull(edit);

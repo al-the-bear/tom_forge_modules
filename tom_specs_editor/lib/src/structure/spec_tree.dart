@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
+import '../document/document_editor_texts.dart';
+
 /// The structural-path segments (`kListItemSegment`, `kSectionContentSegment`,
 /// `kOneOfSegment`), the marker descriptors and the `kRenderedAnnotations`
 /// coverage contract come from `tom_som_dart_runtime` via `spec_model.dart`,
@@ -131,8 +133,13 @@ class SpecTreeScope extends InheritedWidget {
     required this.navTargetType,
     required this.navTargetKey,
     required this.onHandoffTap,
+    required this.texts,
     required super.child,
   });
+
+  /// The document editor's texts and grades, which the review controls of
+  /// every row read.
+  final SpecDocumentTexts texts;
 
   static SpecTreeScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<SpecTreeScope>();
@@ -193,7 +200,12 @@ class SpecTree extends StatefulWidget {
     this.cutAtMaps = false,
     this.showSerializationOrder = false,
     this.navTargetType,
+    this.texts,
   });
+
+  /// The document editor's texts and grades; null: made in the scope the
+  /// application mounts the package under ([specDocumentEditorTexts]).
+  final SpecDocumentTexts? texts;
 
   @override
   State<SpecTree> createState() => _SpecTreeState();
@@ -201,6 +213,8 @@ class SpecTree extends StatefulWidget {
 
 class _SpecTreeState extends State<SpecTree> {
   final GlobalKey _targetKey = GlobalKey();
+  late final SpecDocumentTexts _texts =
+      widget.texts ?? specDocumentEditorTexts();
   Set<String> _navPathTypes = const {};
 
   @override
@@ -257,6 +271,7 @@ class _SpecTreeState extends State<SpecTree> {
       navTargetType: widget.navTargetType,
       navTargetKey: _targetKey,
       onHandoffTap: widget.onHandoffTap,
+      texts: _texts,
       child: ListView(
         padding: const EdgeInsets.all(8),
         children: [
@@ -1094,6 +1109,7 @@ class _NodeRowState extends State<_NodeRow> {
                           store: widget.store,
                           path: widget.path,
                           nodeLabel: widget.nodeLabel,
+                          texts: SpecTreeScope.of(context).texts,
                         ),
                         Text(
                           widget.typeLabel,
@@ -1437,6 +1453,7 @@ class _FormPanel extends StatelessWidget {
                         store: store,
                         path: '$basePath/${field.name}',
                         nodeLabel: 'form field: ${field.label}',
+                        texts: SpecTreeScope.of(context).texts,
                       ),
                       Text(
                         field.type,

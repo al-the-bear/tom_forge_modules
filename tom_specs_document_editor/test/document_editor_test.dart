@@ -14,6 +14,7 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 /// A class graph covering every render kind: a content paragraph, an enum, a
 /// `@Form` section, an empty complex sub-section, and a list of complex items.
@@ -104,6 +105,7 @@ Future<SpecDocumentController> _controller() => _controllerFor(_sampleJson());
 
 Future<SpecDocumentController> _controllerFor(Map<String, dynamic> json) async {
   final controller = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future<SpecModel>.value(SpecModel.fromJson(json)),
     review: _tempReviewStore(),
   );

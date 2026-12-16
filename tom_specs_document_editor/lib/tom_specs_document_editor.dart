@@ -38,4 +38,5 @@ export 'src/structure/review_controls.dart';
 export 'src/structure/review_store.dart';
 export 'src/structure/spec_model.dart';
 export 'src/structure/spec_model_asset.dart';
+export 'src/specs_document_editor_texts.dart';
 export 'src/specs_document_editor_trail.dart';

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_dart_editor/tom_dart_editor.dart' show DartCodeController;
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 Map<String, dynamic> _model() => {
   'roots': [
@@ -38,6 +39,7 @@ void main() {
 
   setUp(() {
     doc = SpecDocumentController(
+      texts: specDocumentTestTexts(),
       modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_model())),
       review: memoryReviewStore(),
     );

@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'package:tom_specs_document_editor_example/main.dart';
 
@@ -12,10 +13,15 @@ void main() {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final model = await tester.runAsync(loadSpecModelFromAsset);
-    final controller = SpecDocumentController(
-      modelFuture: Future.value(model!),
-      review: ReviewStore.inDocument(),
+    // The texts the example assembled (`buildkit :tom-resources`).
+    await tester.runAsync(installExampleTexts);
+    final model = (await tester.runAsync(loadSpecModelFromAsset))!;
+    final controller = TomScope.withScope(
+      'tom_specs_document_editor',
+      () => SpecDocumentController(
+        modelFuture: Future.value(model),
+        review: ReviewStore.inDocument(),
+      ),
     );
     addTearDown(controller.dispose);
     await tester.pumpWidget(SpecsDocumentEditorExample(controller: controller));

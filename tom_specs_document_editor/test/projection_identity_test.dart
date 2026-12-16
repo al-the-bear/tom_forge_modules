@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 /// A two-root model: `SolutionBlueprint` (SBP, the master) and
 /// `RequirementsSpecification` (RSP, a projection). `FunctionalRequirements` is
@@ -127,6 +128,7 @@ ReviewStore _tempReviewStore() {
 
 Future<SpecDocumentController> _controller() async {
   final controller = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_sbpRspJson())),
     review: _tempReviewStore(),
   );
@@ -346,6 +348,7 @@ void main() {
         // construction. Edits made in that gap key raw and must be folded in
         // rather than stranded.
         final c = SpecDocumentController(
+          texts: specDocumentTestTexts(),
           modelFuture: Future<SpecModel>.value(
             SpecModel.fromJson(_sbpRspJson()),
           ),

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'support/review_store_support.dart';
+import 'support/texts_support.dart';
 
 /// A model with a fixed content section carrying an `@Headline` default and a
 /// complex list whose element type carries its own `@Headline` default and the
@@ -61,6 +62,7 @@ ReviewStore _tempReviewStore() {
 
 Future<SpecDocumentController> _controller({required bool strict}) async {
   final controller = SpecDocumentController(
+    texts: specDocumentTestTexts(),
     modelFuture: Future<SpecModel>.value(SpecModel.fromJson(_json())),
     review: _tempReviewStore(),
     strictHeadlineEditing: strict,
