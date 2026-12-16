@@ -222,7 +222,7 @@ class TomBackendMigration {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  // WONEQR53-10a/-10b hold the real tree and the naming branch; these are the
+  // WONEQR53-10-A and -10-B hold the real tree and the naming branch; these are the
   // two anti-vacuity branches nothing exercised.
   group('WONEQR58-2d D35-2 — the script tool set is derived', () {
     test('WONEQR58-2d1: no scripts package is a walk that proved nothing', () {
@@ -303,11 +303,11 @@ class WebworkDocument {
         'tom_webwork_scripts/lib/src/dom/${entry.key}': entry.value,
     };
 
-    test('WONEQR58-4a: the real tree holds', () {
+    test('WONEQR58-4-A: the real tree holds', () {
       expect(auditDomReach(webworkRoot), isEmpty);
     });
 
-    test('WONEQR58-4b: the internal members are discovered from the model', () {
+    test('WONEQR58-4-B: the internal members are discovered from the model', () {
       final core = p.join(webworkRoot, 'tom_webwork_core');
       final sectionNames = internalMemberNames(
         File(p.join(core, 'lib/src/model/section.dart')).readAsStringSync(),
@@ -326,12 +326,12 @@ class WebworkDocument {
       ]);
     });
 
-    test('WONEQR58-4c: negative control — a clean scripting tree passes, a '
+    test('WONEQR58-4-C: negative control — a clean scripting tree passes, a '
         'storage import and a comment included', () {
       expect(auditDomReach(fixture(tree({}))), isEmpty);
     });
 
-    test('WONEQR58-4d: a codec import, a store import, a store name reached '
+    test('WONEQR58-4-D: a codec import, a store import, a store name reached '
         'through the barrel and an internal setter each fire', () {
       final root = fixture(
         tree({
@@ -355,7 +355,7 @@ class WebworkDocument {
       expect(messages, contains('poke.dart uses applyContent'));
     });
 
-    test('WONEQR58-4e: an empty scripting tree or an undiscoverable model is '
+    test('WONEQR58-4-E: an empty scripting tree or an undiscoverable model is '
         'a check that proved nothing', () {
       final root = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
@@ -398,16 +398,16 @@ bool gate(context, invocation, raw, key) {
       for (final entry in extra.entries) entry.key: entry.value,
     };
 
-    test('WONEQR58-5a: the real tree holds', () {
+    test('WONEQR58-5-A: the real tree holds', () {
       expect(auditScriptConsent(webworkRoot), isEmpty);
     });
 
-    test('WONEQR58-5b: negative control — reads from an invocation or a tool '
+    test('WONEQR58-5-B: negative control — reads from an invocation or a tool '
         'context, and a rejection by key, pass', () {
       expect(auditScriptConsent(fixture(tree({}))), isEmpty);
     });
 
-    test('WONEQR58-5c: a read from preferences, a document or settings fires', () {
+    test('WONEQR58-5-C: a read from preferences, a document or settings fires', () {
       final root = fixture(
         tree({
           'tom_webwork_ui/lib/src/run.dart': '''
@@ -455,7 +455,7 @@ bool c(settings) => settings.agentTools().allowExecution;
       expect(violations, hasLength(6), reason: messages);
     });
 
-    test('WONEQR58-6a: the Webwork mint called anywhere but the grant '
+    test('WONEQR58-6-A: the Webwork mint called anywhere but the grant '
         'dialog, or the framework constructor anywhere but the home, fires — '
         'a tear-off included', () {
       final root = fixture(
@@ -490,7 +490,7 @@ bool c(settings) => settings.agentTools().allowExecution;
       );
     });
 
-    test('WONEQR58-6b: a grant site that stopped granting, or no holder read '
+    test('WONEQR58-6-B: a grant site that stopped granting, or no holder read '
         'at all, is reported', () {
       final files = tree({})
         ..[consentGrantSite] = 'Object grant() => null;\n'

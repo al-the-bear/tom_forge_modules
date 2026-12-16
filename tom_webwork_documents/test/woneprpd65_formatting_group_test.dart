@@ -313,7 +313,7 @@ void main() {
   });
 
   testWidgets(
-      'WONEPRPD65-8b: indent puts a list item under the one before it, and '
+      'WONEPRPD65-8-B: indent puts a list item under the one before it, and '
       'outdent brings it back [0930]', (tester) async {
     final r = await open(tester);
     for (final block in [0, 1]) {
@@ -351,7 +351,7 @@ void main() {
   });
 
   testWidgets(
-      'WONEPRPD65-9b: a body still on screen in another pane is not '
+      'WONEPRPD65-9-B: a body still on screen in another pane is not '
       'commanded while a different section is in front [0930]',
       (tester) async {
     final r = await open(tester);

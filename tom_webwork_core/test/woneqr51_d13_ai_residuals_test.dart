@@ -173,14 +173,14 @@ void main() {
   });
 
   group('WONEQR51-3 §9: ai.semanticSearch', () {
-    test('WONEQR51-3a: default false, and not written while false', () {
+    test('WONEQR51-3-A: default false, and not written while false', () {
       expect(WebworkAiSettings.defaults.semanticSearch, isFalse);
       expect(WebworkAiSettings.defaults.encode(), isEmpty);
       expect(WebworkAiSettings.decode('').semanticSearch, isFalse);
     });
 
     test(
-      'WONEQR51-3b: round-trips, joins equality, and rejects a non-boolean',
+      'WONEQR51-3-B: round-trips, joins equality, and rejects a non-boolean',
       () {
         const on = WebworkAiSettings(semanticSearch: true);
         final decoded = WebworkAiSettings.decode(on.encode());
@@ -309,7 +309,7 @@ void main() {
       },
     );
 
-    test('WONEQR51-10a: a deferred proposal, accepted, is written as one undo '
+    test('WONEQR51-10-A: a deferred proposal, accepted, is written as one undo '
         'entry', () async {
       final d = doc();
       final undo = WebworkUndoStack(d);
@@ -322,7 +322,7 @@ void main() {
     });
 
     test(
-      'WONEQR51-10b: a deferred proposal, rejected, writes nothing',
+      'WONEQR51-10-B: a deferred proposal, rejected, writes nothing',
       () async {
         final d = doc()..markClean();
         final undo = WebworkUndoStack(d);
@@ -335,7 +335,7 @@ void main() {
       },
     );
 
-    test('WONEQR51-10c: a staged proposal, accepted, keeps every write as one '
+    test('WONEQR51-10-C: a staged proposal, accepted, keeps every write as one '
         'undo entry', () async {
       final d = doc();
       final undo = WebworkUndoStack(d);
@@ -349,7 +349,7 @@ void main() {
       expect(d.sections[idLocal]!.headline, 'Chapter');
     });
 
-    test('WONEQR51-10d: a staged proposal, rejected, is rolled back with '
+    test('WONEQR51-10-D: a staged proposal, rejected, is rolled back with '
         'nothing recorded', () async {
       final d = doc();
       final undo = WebworkUndoStack(d);
@@ -361,7 +361,7 @@ void main() {
     });
 
     test(
-      'WONEQR51-10e: a refused proposal is rolled back without asking',
+      'WONEQR51-10-E: a refused proposal is rolled back without asking',
       () async {
         final d = doc();
         var asked = false;
@@ -384,7 +384,7 @@ void main() {
     );
 
     test(
-      'WONEQR51-10f: a proposal that fails is reported, never thrown',
+      'WONEQR51-10-F: a proposal that fails is reported, never thrown',
       () async {
         final d = doc();
         final outcome = await AgentPreviewThenApply.run<String>(
@@ -399,7 +399,7 @@ void main() {
       },
     );
 
-    test('WONEQR51-10g: the agent run and the shell\'s AI actions both go '
+    test('WONEQR51-10-G: the agent run and the shell\'s AI actions both go '
         'through the mechanism, and neither keeps a second one', () {
       // The agent run is tom_core_agentic's agent_tools.dart AgentRun, itself a proposal
       // under AgentPreviewThenApply; the shell drives it and opens no group of

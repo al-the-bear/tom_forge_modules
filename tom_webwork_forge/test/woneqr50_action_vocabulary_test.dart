@@ -311,7 +311,7 @@ Future<Set<String>> _forge(
 
 void main() {
   group('WONEQR50-3 one action table', () {
-    test('WONEQR50-3a: every entry is a unique webwork.* id with a label, an '
+    test('WONEQR50-3-A: every entry is a unique webwork.* id with a label, an '
         'icon and a place it applies; host-scoped actions are named, not '
         'missing [1005]', () {
       final ids = [for (final a in webworkActions) a.id];
@@ -353,7 +353,7 @@ void main() {
       }
     });
 
-    test('WONEQR50-3b: the Forge module contributes exactly the shared '
+    test('WONEQR50-3-B: the Forge module contributes exactly the shared '
         'vocabulary plus its named host actions, each shared one in a '
         'context menu [1005]', () {
       final module = WebworkForgeModule();
@@ -407,7 +407,7 @@ void main() {
       }
     }
 
-    testWidgets('WONEQR50-3c: a text section [1005]', (tester) async {
+    testWidgets('WONEQR50-3-C: a text section [1005]', (tester) async {
       await compare(
         tester,
         _idText,
@@ -423,7 +423,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR50-3d: a sheet cell [1005]', (tester) async {
+    testWidgets('WONEQR50-3-D: a sheet cell [1005]', (tester) async {
       await compare(
         tester,
         _idSheet,
@@ -436,7 +436,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR50-3e: a board card [1005]', (tester) async {
+    testWidgets('WONEQR50-3-E: a board card [1005]', (tester) async {
       await compare(
         tester,
         _idBoard,
@@ -446,7 +446,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR50-3f: a calendar [1005]', (tester) async {
+    testWidgets('WONEQR50-3-F: a calendar [1005]', (tester) async {
       await compare(
         tester,
         _idCalendar,
@@ -456,7 +456,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR50-3g: an Explorer tree node [1005]', (tester) async {
+    testWidgets('WONEQR50-3-G: an Explorer tree node [1005]', (tester) async {
       await compare(
         tester,
         _idRoot,
@@ -473,7 +473,7 @@ void main() {
   });
 
   group('WONEQR50-3 the actions run', () {
-    testWidgets('WONEQR50-3h: a sheet action generated for Forge inserts the '
+    testWidgets('WONEQR50-3-H: a sheet action generated for Forge inserts the '
         'row at the focused cell, as one undo entry [1005]', (tester) async {
       _size(tester);
       final app = _state();
@@ -499,7 +499,7 @@ void main() {
       expect(app.undoFor(_locator)!.undoCount, 1);
     });
 
-    testWidgets('WONEQR50-3i: the card menu moves a card through the board\'s '
+    testWidgets('WONEQR50-3-I: the card menu moves a card through the board\'s '
         'own drop, as one undo entry [1005]', (tester) async {
       _size(tester);
       final app = _state();
@@ -526,7 +526,7 @@ void main() {
       expect(app.undoFor(_locator)!.undoCount, 1);
     });
 
-    testWidgets('WONEQR50-3j: Add appointment runs the calendar\'s own editor '
+    testWidgets('WONEQR50-3-J: Add appointment runs the calendar\'s own editor '
         'from the frame menu [1005]', (tester) async {
       _size(tester);
       final app = _state();
@@ -566,7 +566,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR50-3k: New section appends a section of the chosen '
+    testWidgets('WONEQR50-3-K: New section appends a section of the chosen '
         'type to a container, one undo entry; password needs KDBX [1005]', (
       tester,
     ) async {
@@ -637,7 +637,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR50-3l: Fold from the Explorer row menu folds that row; '
+    testWidgets('WONEQR50-3-L: Fold from the Explorer row menu folds that row; '
         'Annotations says why it is unavailable without collaboration [1005]', (
       tester,
     ) async {
@@ -681,7 +681,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR50-3m: a pointer back in the editor ends the Explorer '
+    testWidgets('WONEQR50-3-M: a pointer back in the editor ends the Explorer '
         'focus, so the icon bar judges the tab again [1005]', (tester) async {
       _size(tester);
       final app = _state();

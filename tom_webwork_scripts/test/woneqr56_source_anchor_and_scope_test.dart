@@ -167,7 +167,7 @@ void main() {
   // ── (2) the scope ─────────────────────────────────────────────────────────
 
   group('WONEQR56-2 AgentScope on the invocation (D31 §2.1)', () {
-    test('WONEQR56-2a: immutable, unbounded by default, password '
+    test('WONEQR56-2-A: immutable, unbounded by default, password '
         'inexpressible', () {
       final scope = webworkScope();
       expect(scope.allowedIds, isNull);
@@ -189,7 +189,7 @@ void main() {
       expect(webworkScopeCoversWholeHandle(narrowed), isFalse);
     });
 
-    test('WONEQR56-2b: the invocation carries the scope it was minted with, '
+    test('WONEQR56-2-B: the invocation carries the scope it was minted with, '
         'or the default scope with any id', () {
       final explicit = webworkScope(allowedIds: {idNote}, allowWrite: false);
       expect(webworkAgentInvocation(scope: explicit).scope, same(explicit));
@@ -216,7 +216,7 @@ void main() {
   group('WONEQR56-3 one guard, gates 1 → 5 in the fixed order (D31 §2.2)', () {
     WebworkSection section(String id) => sampleDoc().sections[id]!;
 
-    test('WONEQR56-3a: the pure guard — each gate in its place', () {
+    test('WONEQR56-3-A: the pure guard — each gate in its place', () {
       final vault = webworkGuardTarget(section(idVault));
       final note = webworkGuardTarget(section(idNote));
       final todo = webworkGuardTarget(section(idTodo));
@@ -280,7 +280,7 @@ void main() {
       expect([for (final g in AgentScopeGate.values) g.number], [1, 2, 3, 4]);
     });
 
-    test('WONEQR56-3b: gate 1 before gate 2 — a read-only write naming a '
+    test('WONEQR56-3-B: gate 1 before gate 2 — a read-only write naming a '
         'password section is refused as absent, not as read-only', () async {
       final h = harness(scope: webworkScope(allowWrite: false));
       final e = await refusal(h.context, 'webwork_delete_section', {
@@ -306,7 +306,7 @@ void main() {
       );
     });
 
-    test('WONEQR56-3c: gate 1 holds for a read even when the scope names the '
+    test('WONEQR56-3-C: gate 1 holds for a read even when the scope names the '
         'id', () async {
       final h = harness(scope: webworkScope(allowedIds: {idVault, idRoot}));
       final e = await refusal(h.context, 'webwork_get_section', {
@@ -316,7 +316,7 @@ void main() {
       expect(lastEntry(h.audit).gate, 1);
     });
 
-    test('WONEQR56-3d: gate 2 — every write tool refuses under a read-only '
+    test('WONEQR56-3-D: gate 2 — every write tool refuses under a read-only '
         'scope, reads do not', () async {
       final h = harness(scope: webworkScope(allowWrite: false));
       for (final (tool, args) in [
@@ -355,7 +355,7 @@ void main() {
       expect((read! as Map)['title'], 'Release notes');
     });
 
-    test('WONEQR56-3e: gate 3 — a type outside the scope is E_OUT_OF_SCOPE '
+    test('WONEQR56-3-E: gate 3 — a type outside the scope is E_OUT_OF_SCOPE '
         'naming the gate and never the type, on reads and writes', () async {
       final h = harness(
         scope: webworkScope(
@@ -388,7 +388,7 @@ void main() {
       expect(h.document.sections[idNote]!.headline, 'In scope');
     });
 
-    test('WONEQR56-3f: gate 4 — an id outside the scope is E_OUT_OF_SCOPE; a '
+    test('WONEQR56-3-F: gate 4 — an id outside the scope is E_OUT_OF_SCOPE; a '
         'new section is admitted through an admitted parent only', () async {
       final h = harness(scope: webworkScope(allowedIds: {idNote, idFolder}));
       for (final (tool, args) in [
@@ -429,7 +429,7 @@ void main() {
       expect(h.document.sections[idFolder]!.children.last.ref.sectionId, id);
     });
 
-    test('WONEQR56-3g: enumerating reads leave out what the guard refuses — '
+    test('WONEQR56-3-G: enumerating reads leave out what the guard refuses — '
         'search and the table of contents', () async {
       final h = harness(
         scope: webworkScope(allowedIds: {idRoot, idFolder, idInFolder}),
@@ -468,7 +468,7 @@ void main() {
       expect(none, isEmpty);
     });
 
-    test('WONEQR56-3h: a script run reaches the whole handle, so a narrowed '
+    test('WONEQR56-3-H: a script run reaches the whole handle, so a narrowed '
         'scope refuses it at the gate it narrows — before consent', () async {
       final byType = harness(
         scope: webworkScope(allowedTypes: {WebworkBodyKind.script}),
@@ -509,7 +509,7 @@ void main() {
 
   group('WONEQR56-5 each plain write tool call is one D2 group (D35 §3.1 '
       'step 4)', () {
-    test('WONEQR56-5a: outside a run, a call that writes three fields is one '
+    test('WONEQR56-5-A: outside a run, a call that writes three fields is one '
         'undo entry', () async {
       final h = harness();
       final undo = WebworkUndoStack(h.document);
@@ -528,7 +528,7 @@ void main() {
       expect(note.categories, isEmpty);
     });
 
-    test('WONEQR56-5b: inside a run the calls\' groups nest into the run\'s '
+    test('WONEQR56-5-B: inside a run the calls\' groups nest into the run\'s '
         'one entry', () async {
       final h = harness();
       final undo = WebworkUndoStack(h.document);
@@ -551,7 +551,7 @@ void main() {
       expect(h.document.sections.length, sampleDoc().sections.length);
     });
 
-    test('WONEQR56-5c: a call over a replica opens no group — its writes are '
+    test('WONEQR56-5-C: a call over a replica opens no group — its writes are '
         'the owner\'s run group\'s to roll back', () async {
       final replica = sampleDoc();
       final forwarded = <WebworkDomCommand>[];
@@ -589,7 +589,7 @@ void main() {
 
   group('WONEQR56-6 agentTools.defaultScope.allowedTypes and the failed '
       'step of E_TRANSACTION_FAILED', () {
-    test('WONEQR56-6b: the setting reaches gate 3 through a minted '
+    test('WONEQR56-6-B: the setting reaches gate 3 through a minted '
         'invocation', () async {
       final document = sampleDoc();
       final context = WebworkAgentToolContext(
@@ -621,7 +621,7 @@ void main() {
       expect(document.sections[idNote]!.headline, 'ok');
     });
 
-    test('WONEQR56-6c: E_TRANSACTION_FAILED names the failed step, and the '
+    test('WONEQR56-6-C: E_TRANSACTION_FAILED names the failed step, and the '
         'call\'s earlier steps are rolled back with it', () async {
       final h = harness(failAt: 2);
       final undo = WebworkUndoStack(h.document);

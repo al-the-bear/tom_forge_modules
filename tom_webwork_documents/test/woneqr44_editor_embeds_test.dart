@@ -178,7 +178,7 @@ void main() {
   const codec = WebworkBlocksCodec();
 
   group('WONEQR44-2: unknown content survives (§2.2, §2.3)', () {
-    test('WONEQR44-2a: an unknown block and an unknown inline attribute '
+    test('WONEQR44-2-A: an unknown block and an unknown inline attribute '
         'survive the codec [1004]', () {
       final content = {
         'format': webworkDocFormat,
@@ -199,7 +199,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR44-2b: and an editor write, including one into the '
+    testWidgets('WONEQR44-2-B: and an editor write, including one into the '
         'block that carries the attribute [1004]', (tester) async {
       final doc = documentWith(
         blocks: [
@@ -250,7 +250,7 @@ void main() {
   });
 
   group('WONEQR44-3: the editor writes a normalized delta (§2.3, S20)', () {
-    testWidgets('WONEQR44-3c: split runs the editor holds are stored merged '
+    testWidgets('WONEQR44-3-C: split runs the editor holds are stored merged '
         '[1004]', (tester) async {
       final doc = documentWith(
         blocks: [
@@ -291,7 +291,7 @@ void main() {
   });
 
   group('WONEQR44-5: the embed builder passes the host depth and path', () {
-    testWidgets('WONEQR44-5a: an embed in a tab draws at level 1, as the '
+    testWidgets('WONEQR44-5-A: an embed in a tab draws at level 1, as the '
         'text body would [1004]', (tester) async {
       final doc = documentWith(
         blocks: [
@@ -322,7 +322,7 @@ void main() {
       expect(find.text('Part body'), findsOneWidget);
     });
 
-    testWidgets('WONEQR44-5b: a section embedding itself is a cycle at the '
+    testWidgets('WONEQR44-5-B: a section embedding itself is a cycle at the '
         'first hop [1004]', (tester) async {
       final doc = documentWith(
         blocks: [
@@ -347,7 +347,7 @@ void main() {
   });
 
   group('WONEQR44-6: a missing or malformed ref is a placeholder', () {
-    testWidgets('WONEQR44-6c: in the editor, nothing throws during build '
+    testWidgets('WONEQR44-6-C: in the editor, nothing throws during build '
         '[1004]', (tester) async {
       final doc = documentWith(
         blocks: [
@@ -380,7 +380,7 @@ void main() {
       expect(find.textContaining('without a reference'), findsOneWidget);
     });
 
-    testWidgets('WONEQR44-6d: in the read-only text body, the projection\'s '
+    testWidgets('WONEQR44-6-D: in the read-only text body, the projection\'s '
         'marker [1004]', (tester) async {
       final doc = documentWith(
         blocks: [
@@ -420,7 +420,7 @@ void main() {
 
   group('WONEQR44-7: an embed is selected, moved and deleted as one unit '
       '(§3.3)', () {
-    testWidgets('WONEQR44-7c: deleting it in the editor removes its slot in '
+    testWidgets('WONEQR44-7-C: deleting it in the editor removes its slot in '
         'the same undo group [1004]', (tester) async {
       final doc = documentWith(
         blocks: [

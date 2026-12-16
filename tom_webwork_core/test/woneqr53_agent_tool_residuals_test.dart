@@ -66,7 +66,7 @@ WebworkDocument docB() => WebworkDocument.of(
 
 void main() {
   group('WONEQR53-6 the binding takes the closed registry (§7.1)', () {
-    test('WONEQR53-6b: the registry is constructed once, in '
+    test('WONEQR53-6-B: the registry is constructed once, in '
         'agent_tool_set.dart, and every other set is derived from it — the '
         'D35-2R seam over the real tree', () {
       expect(
@@ -88,7 +88,7 @@ void main() {
   });
 
   group('WONEQR53-8 agentTools.enabled and agentTools.defaultScope (§10)', () {
-    test('WONEQR53-8a: both default on, round-trip, and an untouched group '
+    test('WONEQR53-8-A: both default on, round-trip, and an untouched group '
         'stays empty', () {
       const defaults = WebworkAgentToolSettings.defaults;
       expect(defaults.enabled, isTrue);
@@ -105,7 +105,7 @@ void main() {
       expect(WebworkAgentToolSettings.decode(edited.encode()), edited);
     });
 
-    test('WONEQR53-8b: the decoder refuses what is not a setting — consent '
+    test('WONEQR53-8-B: the decoder refuses what is not a setting — consent '
         'in the scope above all', () {
       for (final bad in [
         'enabled: yes please',
@@ -134,7 +134,7 @@ void main() {
       );
     });
 
-    test('WONEQR53-8d: the effective state conjoins the switch, after the '
+    test('WONEQR53-8-D: the effective state conjoins the switch, after the '
         'global one and before folder and document', () {
       const ai = WebworkAiSettings();
       const off = WebworkAgentToolSettings(enabled: false);
@@ -171,7 +171,7 @@ void main() {
   group('WONEQR53-10 the D35-2 audit, against the real tree', () {
     final webworkRoot = resolveWebworkRoot(Directory.current.path);
 
-    test('WONEQR53-10a: the real tree holds — the scripts package renders the '
+    test('WONEQR53-10-A: the real tree holds — the scripts package renders the '
         'derived set and never names the full registry', () {
       expect(auditScriptToolSet(webworkRoot), isEmpty);
       final bridges = File(
@@ -180,7 +180,7 @@ void main() {
       expect(bridges, contains(scriptToolSetSymbol));
     });
 
-    test('WONEQR53-10b: and it would notice — a fixture naming the full '
+    test('WONEQR53-10-B: and it would notice — a fixture naming the full '
         'registry is a D35-2 violation', () {
       final workspaceRoot = resolveWorkspaceRoot(webworkRoot);
       final root = Directory(p.join(workspaceRoot, 'ztmp', 'woneqr53', 'tree'));

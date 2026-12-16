@@ -59,7 +59,7 @@ WebworkDocument _document() {
 }
 
 void main() {
-  testWidgets('WONEQR46-6d: the overlay of an item card opens the real '
+  testWidgets('WONEQR46-6-D: the overlay of an item card opens the real '
       'checklist on that item [1004]', (tester) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;

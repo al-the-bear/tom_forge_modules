@@ -66,7 +66,7 @@ void main() {
   group(
     'WONEQR58-3 S15 — what a surface can be built from carries no secret',
     () {
-      test('WONEQR58-3d: the agent tools name no credential — no tool, and no '
+      test('WONEQR58-3-D: the agent tools name no credential — no tool, and no '
           'argument of one, asks for or returns a secret', () {
         final words = RegExp(
           r'token|secret|passphrase|password|credential|apikey|api_key',

@@ -149,7 +149,7 @@ Future<void> _startRun(WidgetTester tester, WebworkAppState app) async {
 }
 
 void main() {
-  testWidgets('WONEQR51-11a: Cancel stops the request and rolls back what the '
+  testWidgets('WONEQR51-11-A: Cancel stops the request and rolls back what the '
       'run wrote, logged as a cancellation', (tester) async {
     final h = _harness();
     addTearDown(h.app.dispose);
@@ -180,7 +180,7 @@ void main() {
     expect(operations, isNot(contains('ai.request.failed')));
   });
 
-  testWidgets('WONEQR51-11b: closing the run\'s session tab mid-run cancels '
+  testWidgets('WONEQR51-11-B: closing the run\'s session tab mid-run cancels '
       'it too [1019]', (tester) async {
     final h = _harness();
     addTearDown(h.app.dispose);

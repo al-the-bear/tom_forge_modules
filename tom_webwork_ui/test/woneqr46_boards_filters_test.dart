@@ -103,7 +103,7 @@ Future<void> _choose(WidgetTester tester, String dropdown, String value) async {
 Finder _todo(String id) => find.byKey(Key('webwork-boards-todo-$id'));
 
 void main() {
-  testWidgets('WONEQR46-7a: the category filter offers each effective category '
+  testWidgets('WONEQR46-7-A: the category filter offers each effective category '
       'with its ancestors [1004]', (tester) async {
     await _open(tester);
     await tester.tap(find.byKey(const Key('webwork-boards-category')));
@@ -114,7 +114,7 @@ void main() {
     }
   });
 
-  testWidgets('WONEQR46-7b: choosing a category filters by effective, '
+  testWidgets('WONEQR46-7-B: choosing a category filters by effective, '
       'hierarchy-expanding category [1004]', (tester) async {
     await _open(tester);
     expect(_todo('api-1'), findsOneWidget);
@@ -135,7 +135,7 @@ void main() {
     expect(_todo('ops-1'), findsOneWidget);
   });
 
-  testWidgets('WONEQR46-7c: the category combines with the other facets — a '
+  testWidgets('WONEQR46-7-C: the category combines with the other facets — a '
       'conjunction, as in §5.2 [1004]', (tester) async {
     await _open(tester);
     await _choose(tester, 'webwork-boards-category', 'docs/api');
@@ -145,7 +145,7 @@ void main() {
     expect(_todo('ops-1'), findsNothing);
   });
 
-  testWidgets('WONEQR46-1h: the status filter carries decision-needed [1004]',
+  testWidgets('WONEQR46-1-H: the status filter carries decision-needed [1004]',
       (tester) async {
     await _open(tester);
     await _choose(tester, 'webwork-boards-status', 'decision-needed');

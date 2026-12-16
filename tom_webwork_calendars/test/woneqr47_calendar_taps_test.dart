@@ -170,7 +170,7 @@ void main() {
       });
     }
 
-    testWidgets('WONEQR47-2b: a rule inside the subset shows no badge',
+    testWidgets('WONEQR47-2-B: a rule inside the subset shows no badge',
         (tester) async {
       await pump(tester, host(mixedSection()));
       expect(
@@ -183,7 +183,7 @@ void main() {
   });
 
   group('WONEQR47-6 the §7 taps', () {
-    testWidgets('WONEQR47-6a: tapping an empty day creates an appointment on '
+    testWidgets('WONEQR47-6-A: tapping an empty day creates an appointment on '
         'it', (tester) async {
       final section = mixedSection();
       await pump(tester, host(section));
@@ -202,7 +202,7 @@ void main() {
       expect(created.end, at(2026, 7, 23, 10));
     });
 
-    testWidgets('WONEQR47-6b: tapping a day with events only selects it',
+    testWidgets('WONEQR47-6-B: tapping a day with events only selects it',
         (tester) async {
       final section = mixedSection();
       await pump(tester, host(section, focusedDay: day(2026, 7, 23)));
@@ -215,7 +215,7 @@ void main() {
       expect(_codec.appointmentsFromSection(section), hasLength(2));
     });
 
-    testWidgets('WONEQR47-6c: tapping an empty day of a read-only view creates '
+    testWidgets('WONEQR47-6-C: tapping an empty day of a read-only view creates '
         'nothing', (tester) async {
       final section = mixedSection();
       await pump(tester, host(section, readOnly: true));
@@ -224,7 +224,7 @@ void main() {
       expect(find.byKey(const ValueKey('appointment-dialog')), findsNothing);
     });
 
-    testWidgets('WONEQR47-6d: tapping a standalone event opens the appointment '
+    testWidgets('WONEQR47-6-D: tapping a standalone event opens the appointment '
         'editor', (tester) async {
       final section = mixedSection();
       await pump(tester, host(section));
@@ -248,7 +248,7 @@ void main() {
       expect(storedById(section, 'solo').title, 'Design review');
     });
 
-    testWidgets('WONEQR47-6e: tapping an occurrence opens the four-action menu',
+    testWidgets('WONEQR47-6-E: tapping an occurrence opens the four-action menu',
         (tester) async {
       final section = mixedSection();
       await pump(tester, host(section, focusedDay: day(2026, 7, 29)));
@@ -271,7 +271,7 @@ void main() {
       expect(storedById(section, 'weekly').exceptions, [at(2026, 7, 29, 9)]);
     });
 
-    testWidgets('WONEQR47-6f: in a read-only view a tap opens the section '
+    testWidgets('WONEQR47-6-F: in a read-only view a tap opens the section '
         'overlay', (tester) async {
       final section = mixedSection();
       await pump(tester, host(section, readOnly: true));
@@ -283,7 +283,7 @@ void main() {
   });
 
   group('WONEQR47-5 minted ids', () {
-    testWidgets('WONEQR47-5d: an appointment the editor creates gets a UUID',
+    testWidgets('WONEQR47-5-D: an appointment the editor creates gets a UUID',
         (tester) async {
       final section = mixedSection();
       await pump(tester, host(section, pinIds: false));

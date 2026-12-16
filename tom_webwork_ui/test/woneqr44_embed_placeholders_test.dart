@@ -88,7 +88,7 @@ void main() {
       return doc;
     }
 
-    testWidgets('WONEQR44-1g: the registry draws the placeholder, embedded '
+    testWidgets('WONEQR44-1-G: the registry draws the placeholder, embedded '
         'and in a tab, whatever is registered [1004]', (tester) async {
       final doc = withDiagram();
       final scope = scopeOver(doc);
@@ -129,7 +129,7 @@ void main() {
       expect(find.byKey(const Key('webwork-attachment')), findsOneWidget);
     });
 
-    testWidgets('WONEQR44-1h: its source is shown read-only, and an edit is '
+    testWidgets('WONEQR44-1-H: its source is shown read-only, and an edit is '
         'refused [1004]', (tester) async {
       final doc = withDiagram();
       final opaque = doc.sections[idDiagram]!;
@@ -165,7 +165,7 @@ void main() {
   });
 
   group('WONEQR44-6: the unresolved embed placeholder (D5 §3.3)', () {
-    testWidgets('WONEQR44-6b: "not loaded" and "not there" are told apart, '
+    testWidgets('WONEQR44-6-B: "not loaded" and "not there" are told apart, '
         'each with the raw reference and a retry [1004]', (tester) async {
       final open = <String, WebworkDocument>{};
       final doc = WebworkDocument(rootId: idHost)
@@ -233,7 +233,7 @@ void main() {
       expect(find.byKey(const Key('webwork-embed-retry')), findsNothing);
     });
 
-    testWidgets('WONEQR44-6e: a malformed reference is a marker, not an '
+    testWidgets('WONEQR44-6-E: a malformed reference is a marker, not an '
         'exception during build [1004]', (tester) async {
       final doc = WebworkDocument(rootId: idHost)
         ..attachSection(section(idHost, WebworkBodyKind.richtext));
@@ -313,7 +313,7 @@ void main() {
     Finder chip(String section, String name) =>
         find.byKey(Key('webwork-embed-category-$section-$name'));
 
-    testWidgets('WONEQR44-9b: the host path, its own list on top, and not its '
+    testWidgets('WONEQR44-9-B: the host path, its own list on top, and not its '
         'own document path [1004]', (tester) async {
       final d = doc();
       // Its own document's primary path says something else entirely.
@@ -341,7 +341,7 @@ void main() {
       expect(chip(idPart, 'archived'), findsNothing);
     });
 
-    testWidgets('WONEQR44-9c: a frame at the root context composes from the '
+    testWidgets('WONEQR44-9-C: a frame at the root context composes from the '
         'scope\'s defaults, and nests [1004]', (tester) async {
       final d = doc();
       await tester.pumpWidget(

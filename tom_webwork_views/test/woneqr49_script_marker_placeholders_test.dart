@@ -156,7 +156,7 @@ void expectUnchanged(WebworkDocument d) {
 void main() {
   group('WONEQR49-4 — D33 §6.3 placeholders in the script body', () {
     testWidgets(
-      "WONEQR49-4e: the own editor's listing draws a placeholder for the "
+      "WONEQR49-4-E: the own editor's listing draws a placeholder for the "
       'marker without a slot and for the slot without a marker',
       (tester) async {
         final d = document();
@@ -201,7 +201,7 @@ void main() {
       },
     );
 
-    testWidgets('WONEQR49-4f: inside a host the unslotted marker line is a '
+    testWidgets('WONEQR49-4-F: inside a host the unslotted marker line is a '
         'placeholder in place, and the unmarked slot follows the source', (
       tester,
     ) async {

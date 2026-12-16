@@ -78,7 +78,7 @@ KdbxEntry entryOf(KdbxFile file, String id) => file.body.rootGroup.entries
 
 void main() {
   group('WONEQRC3-2 WebworkPasswordFields', () {
-    test('WONEQRC3-2a: the typed view reads the D10 §2.1 fields and reveals '
+    test('WONEQRC3-2-A: the typed view reads the D10 §2.1 fields and reveals '
         'through revealPassword() only [1006]', () {
       final fields = WebworkPasswordFields.of(login());
       expect(fields.username, 'ada');
@@ -91,7 +91,7 @@ void main() {
       expect(fields.preservedCount, 0);
     });
 
-    test('WONEQRC3-2b: a String under "password" is refused, and the refusal '
+    test('WONEQRC3-2-B: a String under "password" is refused, and the refusal '
         'names the section and not the value [1006]', () {
       final section = login(password: secret);
       expect(
@@ -102,7 +102,7 @@ void main() {
       );
     });
 
-    test('WONEQRC3-2c: toContent() round-trips, absent fields emit no key, '
+    test('WONEQRC3-2-C: toContent() round-trips, absent fields emit no key, '
         'and foreign metadata is names and a count [1006]', () {
       const fields = WebworkPasswordFields(
         username: 'ada',
@@ -129,7 +129,7 @@ void main() {
   });
 
   group('WONEQRC3-3 nothing but reveal() carries the secret', () {
-    test('WONEQRC3-3a: the section codec withholds the body, so no fragment, '
+    test('WONEQRC3-3-A: the section codec withholds the body, so no fragment, '
         'history snapshot or merge map holds it [1006]', () {
       const codec = WebworkSectionCodec();
       final section = login();
@@ -140,7 +140,7 @@ void main() {
       expect(codec.toMap(section).containsKey('content'), isFalse);
     });
 
-    test('WONEQRC3-3b: an interpolated content map, a document change event '
+    test('WONEQRC3-3-B: an interpolated content map, a document change event '
         'and a diagnostics event show the mask [1006]', () {
       final document = doc();
       final events = <WebworkChangeEvent>[];
@@ -165,13 +165,13 @@ void main() {
       expect('${diagnostic.fields}', isNot(contains(secret)));
     });
 
-    test('WONEQRC3-3c: jsonEncode of a content map refuses rather than '
+    test('WONEQRC3-3-C: jsonEncode of a content map refuses rather than '
         'serializing the secret [1006]', () {
       expect(() => jsonEncode(login().content),
           throwsA(isA<JsonUnsupportedObjectError>()));
     });
 
-    test('WONEQRC3-3d: the YAML writer, handed the map, writes the mask '
+    test('WONEQRC3-3-D: the YAML writer, handed the map, writes the mask '
         '[1006]', () {
       final text = tomEmitYamlDocument(login().content);
       expect(text, isNot(contains(secret)));
@@ -179,7 +179,7 @@ void main() {
   });
 
   group('WONEQRC3-4 the KDBX store', () {
-    test('WONEQRC3-4a: the entry\'s Password is a kdbx ProtectedValue on '
+    test('WONEQRC3-4-A: the entry\'s Password is a kdbx ProtectedValue on '
         'write and a TomProtectedValue on read [1006]', () async {
       final file = store.create(doc(), creds);
       final entry = entryOf(file, idLogin);
@@ -200,7 +200,7 @@ void main() {
       expect(back.content.containsKey('attachments'), isFalse);
     });
 
-    test('WONEQRC3-4b: a String secret is refused before the file is touched, '
+    test('WONEQRC3-4-B: a String secret is refused before the file is touched, '
         'without the value in the error [1006]', () {
       expect(
         () => store.create(doc(password: secret), creds),
@@ -209,7 +209,7 @@ void main() {
       );
     });
 
-    test('WONEQRC3-4c: a save that changed nothing of the password section '
+    test('WONEQRC3-4-C: a save that changed nothing of the password section '
         'pushes no history onto its entry [1006]', () async {
       // Through a save and a load first: the KDBX layer snapshots an entry
       // on its first modification after a load, and never one it just created.
@@ -230,7 +230,7 @@ void main() {
           '$secret-rotated');
     });
 
-    test('WONEQRC3-4d: foreign fields and an attachment are listed by name, '
+    test('WONEQRC3-4-D: foreign fields and an attachment are listed by name, '
         'their values never read into the model [1006]', () async {
       final file = store.create(doc(), creds);
       final entry = entryOf(file, idLogin);
@@ -256,7 +256,7 @@ void main() {
       expect(content, isNot(contains(secret)));
     });
 
-    test('WONEQRC3-4e: editing another section and saving leaves the '
+    test('WONEQRC3-4-E: editing another section and saving leaves the '
         'foreign fields and the attachment byte-identical, and the password '
         'entry untouched [1006]', () async {
       final seeded = store.create(doc(), creds);

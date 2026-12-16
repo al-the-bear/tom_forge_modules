@@ -151,7 +151,7 @@ WebworkDocument handbook() {
 
 void main() {
   group('1 — D25 §10.2 canonical dataset order', () {
-    test('WONEQR55-1a: records and views by id, schema entries keyed in '
+    test('WONEQR55-1-A: records and views by id, schema entries keyed in '
         'declared order [1005]', () {
       final content = emittedContent(datasetSection(scrambledBody()));
       expect(content.keys, ['schema', 'records', 'views']);
@@ -193,7 +193,7 @@ void main() {
       ]);
     });
 
-    test('WONEQR55-1b: the canonical fragment round-trips byte for byte '
+    test('WONEQR55-1-B: the canonical fragment round-trips byte for byte '
         '[1005]', () {
       final section = datasetSection(scrambledBody());
       final fragment = codec.encode(section);
@@ -207,7 +207,7 @@ void main() {
       expect(codec.encode(datasetSection(reordered)), fragment);
     });
 
-    test('WONEQR55-1c: the view-descriptor model reads and writes the codec\'s '
+    test('WONEQR55-1-C: the view-descriptor model reads and writes the codec\'s '
         'bytes [1005]', () {
       final dataset = WebworkDataset.fromContent(scrambledBody());
       expect(
@@ -257,7 +257,7 @@ void main() {
       );
     });
 
-    test('WONEQR55-1d: a property definition writes its keys in the declared '
+    test('WONEQR55-1-D: a property definition writes its keys in the declared '
         'order [1005]', () {
       const raw = {
         'expr': 'total > 1000',
@@ -274,7 +274,7 @@ void main() {
   });
 
   group('2 — D25 §2.2 record identity', () {
-    test('WONEQR55-2a: the reader refuses a record whose id is not a UUID '
+    test('WONEQR55-2-A: the reader refuses a record whose id is not a UUID '
         '[1005]', () {
       final dataset = WebworkDataset.fromContent({
         'schema': [
@@ -304,7 +304,7 @@ void main() {
       expect(warnings.single, contains('2 rows without a UUID id'));
     });
 
-    test('WONEQR55-2b: a #<uuid> naming a record resolves to its dataset and '
+    test('WONEQR55-2-B: a #<uuid> naming a record resolves to its dataset and '
         'record; the section path is unchanged [1005]', () {
       final document = handbook();
       final ref = WebworkRef.section(idRecB.toUpperCase());

@@ -118,7 +118,7 @@ String serialize(WebworkDocument document) => [
 
 void main() {
   group('WONEQR52-1 save() goes through the owner and obeys allowSave', () {
-    test('WONEQR52-1a: allowed and bound, it reaches the owner\'s save with '
+    test('WONEQR52-1-A: allowed and bound, it reaches the owner\'s save with '
         'the document\'s locator', () async {
       final calls = <String>[];
       final dom = domOver(
@@ -137,7 +137,7 @@ void main() {
       expect(result, same(savedResult));
     });
 
-    test('WONEQR52-1b: refused without allowSave, refused with nothing bound, '
+    test('WONEQR52-1-B: refused without allowSave, refused with nothing bound, '
         'and refused by the agent proxy\'s sink', () {
       var called = false;
       Future<WebworkSaveResult?> save(String _) async {
@@ -180,7 +180,7 @@ void main() {
       expect(local.saveRequested, isFalse);
     });
 
-    test('WONEQR52-1c: a save command is recorded by the owner\'s sink, '
+    test('WONEQR52-1-C: a save command is recorded by the owner\'s sink, '
         'changes nothing and is not a mutation', () {
       final document = fixture();
       final before = serialize(document);
@@ -199,7 +199,7 @@ void main() {
   });
 
   group('WONEQR52-2 a rolled-back run restores dirty and the bytes', () {
-    test('WONEQR52-2a: a failed group on a clean document leaves it clean and '
+    test('WONEQR52-2-A: a failed group on a clean document leaves it clean and '
         'byte-identical', () async {
       final document = fixture();
       final before = serialize(document);
@@ -222,7 +222,7 @@ void main() {
       expect(serialize(document), before);
     });
 
-    test('WONEQR52-2b: a dirty document stays dirty, with its unsaved set as '
+    test('WONEQR52-2-B: a dirty document stays dirty, with its unsaved set as '
         'it was', () async {
       final document = fixture();
       document.updateHeadline(idShared, 'Edited before the run');
@@ -240,7 +240,7 @@ void main() {
       expect(serialize(document), before);
     });
 
-    test('WONEQR52-2c: a write made by someone else meanwhile keeps the '
+    test('WONEQR52-2-C: a write made by someone else meanwhile keeps the '
         'document dirty — counted, not assumed', () async {
       final document = fixture();
       final gate = Completer<void>();
@@ -260,7 +260,7 @@ void main() {
   });
 
   group('WONEQR52-3 a password body is withheld on every DOM', () {
-    test('WONEQR52-3a: content and rawSection withhold it on an unscoped DOM '
+    test('WONEQR52-3-A: content and rawSection withhold it on an unscoped DOM '
         'of a loaded document; the view names fields, never values', () {
       final document = fixture();
       final handle = domOver(document).currentDocument.require(idPassword);
@@ -283,7 +283,7 @@ void main() {
       );
     });
 
-    test('WONEQR52-3b: through every route an unscoped DOM offers — the list, '
+    test('WONEQR52-3-B: through every route an unscoped DOM offers — the list, '
         'a child slot, find — and absent from the scoped one', () {
       final document = fixture();
       final dom = domOver(document);
@@ -307,7 +307,7 @@ void main() {
   group(
     'WONEQR52-4 a handle to a deleted section throws on read and write',
     () {
-      test('WONEQR52-4a: every accessor is a StateError once the section is '
+      test('WONEQR52-4-A: every accessor is a StateError once the section is '
           'gone, and an undo makes the handle good again', () async {
         final document = fixture();
         final undo = WebworkUndoStack(document);
@@ -351,7 +351,7 @@ void main() {
   );
 
   group('WONEQR52-5 the §2.1–§2.3 members', () {
-    test('WONEQR52-5a: WebworkDom — documents, currentDocument, '
+    test('WONEQR52-5-A: WebworkDom — documents, currentDocument, '
         'document(locator), parseRef', () {
       final document = fixture();
       final other = fixture();
@@ -395,7 +395,7 @@ void main() {
       expect(() => dom.parseRef('no-fragment'), throwsFormatException);
     });
 
-    test('WONEQR52-5b: openIfNeeded with no opener bound is refused', () {
+    test('WONEQR52-5-B: openIfNeeded with no opener bound is refused', () {
       final dom = domOver(
         fixture(),
         context: const WebworkDomContext(locator: 'n.webwork'),
@@ -408,7 +408,7 @@ void main() {
       );
     });
 
-    test('WONEQR52-5c: DocumentHandle — locator, version, metadata, '
+    test('WONEQR52-5-C: DocumentHandle — locator, version, metadata, '
         'deleteSection', () {
       final document = fixture()..version = 7;
       final handle = domOver(
@@ -437,7 +437,7 @@ void main() {
       );
     });
 
-    test('WONEQR52-5d: SectionHandle — path, parent and effectiveCategories '
+    test('WONEQR52-5-D: SectionHandle — path, parent and effectiveCategories '
         'belong to the handle, not the section', () {
       final document = fixture();
       final root = domOver(document).currentDocument.root;
@@ -470,7 +470,7 @@ void main() {
     });
 
     test(
-      'WONEQR52-5e: contentAs<T>() is the view as T, or an ArgumentError',
+      'WONEQR52-5-E: contentAs<T>() is the view as T, or an ArgumentError',
       () {
         final handle = domOver(fixture()).currentDocument.require(idSheet);
         expect(
@@ -503,7 +503,7 @@ void main() {
         if (h.type == kind) h,
     ];
 
-    test('WONEQR52-6a: no sort is source order — tree order', () {
+    test('WONEQR52-6-A: no sort is source order — tree order', () {
       final hits = domOver(fixture()).currentDocument.find({});
       expect(ids(hits), [
         idRoot,
@@ -516,7 +516,7 @@ void main() {
       ]);
     });
 
-    test('WONEQR52-6b: headline is case-insensitive ascending; created and '
+    test('WONEQR52-6-B: headline is case-insensitive ascending; created and '
         'updated newest first', () {
       final document = domOver(fixture()).currentDocument;
       // `type:` names item types (format 2.0), so a body kind is selected
@@ -532,7 +532,7 @@ void main() {
       ]);
     });
 
-    test('WONEQR52-6c: an item facet is unset on a section, so the order '
+    test('WONEQR52-6-C: an item facet is unset on a section, so the order '
         'falls to the next key and then to the UUID', () {
       final document = domOver(fixture()).currentDocument;
       expect(ids(ofKind(document.find({}, sort: ['due']), container)), [
@@ -548,7 +548,7 @@ void main() {
       );
     });
 
-    test('WONEQR52-6d: ties break by UUID ascending, and an unknown key is '
+    test('WONEQR52-6-D: ties break by UUID ascending, and an unknown key is '
         'refused', () {
       final document = fixture();
       // Same headline and same creation time on three sections.
@@ -568,7 +568,7 @@ void main() {
   });
 
   group('WONEQR52-8 the closed block set and category names', () {
-    test('WONEQR52-8a: insertBlock refuses a type outside D6 §2.2, and a '
+    test('WONEQR52-8-A: insertBlock refuses a type outside D6 §2.2, and a '
         'reserved one', () {
       final document = fixture();
       final prose = domOver(
@@ -591,7 +591,7 @@ void main() {
       expect(prose.blocks.single.type, 'heading');
     });
 
-    test('WONEQR52-8b: setCategories refuses a name D2 §3.2 forbids, and '
+    test('WONEQR52-8-B: setCategories refuses a name D2 §3.2 forbids, and '
         'stores a valid list verbatim', () {
       final document = fixture();
       final handle = domOver(document).currentDocument.require(idProse);
@@ -628,7 +628,7 @@ void main() {
   });
 
   group('WONEQR52-9 child slots: embedded, alias, broken', () {
-    test('WONEQR52-9a: a slot reports its own embedded flag and alias', () {
+    test('WONEQR52-9-A: a slot reports its own embedded flag and alias', () {
       final document = fixture();
       final root = domOver(document).currentDocument.root;
       root.children.insert(idShared, embedded: true, alias: 'Inline');
@@ -643,7 +643,7 @@ void main() {
       expect(aliased.alias, 'Shared');
     });
 
-    test('WONEQR52-9b: a broken reference keeps its ref and has a null '
+    test('WONEQR52-9-B: a broken reference keeps its ref and has a null '
         'target — never dropped, never repaired', () {
       final document = WebworkDocument.of(
         rootId: idRoot,

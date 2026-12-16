@@ -90,7 +90,7 @@ WebworkDocument chain(int nested) {
 
 void main() {
   group('WONEQR49-4 — D33 §6.3 markers and slots', () {
-    test('WONEQR49-4a: a marker with no child slot and a slot with no marker '
+    test('WONEQR49-4-A: a marker with no child slot and a slot with no marker '
         'are each found, and nothing is removed', () {
       final doc = mismatched();
       final host = doc.sections[idHost]!;
@@ -116,7 +116,7 @@ void main() {
       expect(host.children, hasLength(2));
     });
 
-    test('WONEQR49-4b: a script whose markers and slots agree has no mismatch, '
+    test('WONEQR49-4-B: a script whose markers and slots agree has no mismatch, '
         'and another type has none to report', () {
       final doc = chain(2);
       expect(

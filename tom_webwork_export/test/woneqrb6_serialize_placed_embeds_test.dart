@@ -141,7 +141,7 @@ int count(String haystack, String needle) => needle.allMatches(haystack).length;
 
 void main() {
   group('WONEQRB6-1 a sheet section cell expands at its cell', () {
-    test('WONEQRB6-1a: plain text — the label in the cell, the section right '
+    test('WONEQRB6-1-A: plain text — the label in the cell, the section right '
         'after the table, once [1005]', () {
       final d = documentWith([sheet('#$idNotes'), notes()]);
       expect(lines(d, idSheet), [
@@ -153,7 +153,7 @@ void main() {
       ]);
     });
 
-    test('WONEQRB6-1b: HTML — the label in the <td>, the embed section '
+    test('WONEQRB6-1-B: HTML — the label in the <td>, the embed section '
         'directly after </table>, once [1005]', () {
       final d = documentWith([sheet('#$idNotes'), notes()]);
       final out = html.emit(stream(d, idSheet).blocks);
@@ -171,7 +171,7 @@ void main() {
       expect(count(out, 'note text'), 1);
     });
 
-    test('WONEQRB6-1c: inside a text host the section comes before the '
+    test('WONEQRB6-1-C: inside a text host the section comes before the '
         "host's next block, not after the host's body [1005]", () {
       final d = documentWith([
         text(
@@ -199,7 +199,7 @@ void main() {
       ]);
     });
 
-    test('WONEQRB6-1d: the projection alone places the cell — the label and '
+    test('WONEQRB6-1-D: the projection alone places the cell — the label and '
         'an unexpanded embed block after the table, in row-major cell order '
         '[1005]', () {
       final s = section(idSheet, 'Budget', WebworkBodyKind.spreadsheet, {
@@ -237,7 +237,7 @@ void main() {
 
   group('WONEQRB6-2 a script marker expands at its line', () {
     test(
-      'WONEQRB6-2a: the code before, the section, the code after [1005]',
+      'WONEQRB6-2-A: the code before, the section, the code after [1005]',
       () {
         final d = documentWith([
           script(
@@ -278,7 +278,7 @@ void main() {
       },
     );
 
-    test('WONEQRB6-2b: a marker on the first or last line leaves no empty '
+    test('WONEQRB6-2-B: a marker on the first or last line leaves no empty '
         'region; two markers split into three places [1005]', () {
       final d = documentWith([
         script(
@@ -302,7 +302,7 @@ void main() {
       ]);
     });
 
-    test('WONEQRB6-2c: a marker with no slot is the placeholder at its line '
+    test('WONEQRB6-2-C: a marker with no slot is the placeholder at its line '
         'and is not resolved; a slot with no marker is the placeholder after '
         'the source and is not expanded after the body [1005]', () {
       final d = documentWith([
@@ -342,7 +342,7 @@ void main() {
       );
     });
 
-    test('WONEQRB6-2d: the placeholder sentences are the ones the script '
+    test('WONEQRB6-2-D: the placeholder sentences are the ones the script '
         'body draws [1005]', () {
       expect(
         webworkScriptUnmatchedMarkerLabel('#x'),
@@ -409,7 +409,7 @@ void main() {
   });
 
   group('WONEQRB6-5 the §6 guards hold for the newly placed embeds', () {
-    test('WONEQRB6-5a: a cycle through a sheet cell is a non-expanding marker '
+    test('WONEQRB6-5-A: a cycle through a sheet cell is a non-expanding marker '
         '[1005]', () {
       final d = documentWith([
         sheet('#$idHost'),
@@ -432,7 +432,7 @@ void main() {
     });
 
     test(
-      'WONEQRB6-5b: the depth-8 limit through a chain of markers [1005]',
+      'WONEQRB6-5-B: the depth-8 limit through a chain of markers [1005]',
       () {
         String id(int n) =>
             'b6000000-0000-4000-8000-0000000000e${n.toRadixString(16)}';
@@ -458,7 +458,7 @@ void main() {
       },
     );
 
-    test('WONEQRB6-5c: an unresolved section cell — not there, and not loaded '
+    test('WONEQRB6-5-C: an unresolved section cell — not there, and not loaded '
         '— shows the reference in the cell and the marker after the table '
         '[1005]', () {
       final d = documentWith([

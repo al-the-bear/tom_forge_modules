@@ -225,7 +225,7 @@ Future<void> _start(
 
 void main() {
   group('WONEQR51-5 §2.1 / §7: streamed, and cancelled on close', () {
-    testWidgets('WONEQR51-5a: the completion is shown as it arrives, and is '
+    testWidgets('WONEQR51-5-A: the completion is shown as it arrives, and is '
         'acceptable only once it has ended', (tester) async {
       final h = _harness();
       await _start(tester, h.app, idText, 'webwork-ai-generate');
@@ -258,7 +258,7 @@ void main() {
           reason: 'anti-vacuity for 5b: a completed stream is not cancelled');
     });
 
-    testWidgets('WONEQR51-5b: Close cancels a request still in flight, writes '
+    testWidgets('WONEQR51-5-B: Close cancels a request still in flight, writes '
         'nothing and logs no failure', (tester) async {
       final log = TomInMemoryDiagnostics();
       final h = _harness(diagnostics: log);
@@ -282,7 +282,7 @@ void main() {
       expect(operations, isNot(contains('ai.request.failed')));
     });
 
-    testWidgets('WONEQR51-5c: closing the run\'s session tab cancels it '
+    testWidgets('WONEQR51-5-C: closing the run\'s session tab cancels it '
         'too [1019]', (tester) async {
       final h = _harness();
       await _start(tester, h.app, idText, 'webwork-ai-summarize');
@@ -300,7 +300,7 @@ void main() {
   });
 
   group('WONEQR51-2 / -4 §4.2: an opted-out document contributes nothing', () {
-    testWidgets('WONEQR51-2e: a summarize over a \$ref into an opted-out open '
+    testWidgets('WONEQR51-2-E: a summarize over a \$ref into an opted-out open '
         'document sends none of it and names it as excluded', (tester) async {
       final h = _harness();
       final private = _single(
@@ -324,7 +324,7 @@ void main() {
       expect(request.prompt.system, contains(idPrivateChapter));
     });
 
-    testWidgets('WONEQR51-2f: the same reference contributes when the '
+    testWidgets('WONEQR51-2-F: the same reference contributes when the '
         'document allows AI', (tester) async {
       final h = _harness();
       h.app.workspace.openDocument(WebworkOpenDocument(
@@ -343,7 +343,7 @@ void main() {
   });
 
   group('WONEQR51-6 §5.3: the vocabulary is the folder\'s', () {
-    testWidgets('WONEQR51-6a: categories of the open documents in the same '
+    testWidgets('WONEQR51-6-A: categories of the open documents in the same '
         'folder are offered; another folder\'s and an opted-out document\'s '
         'are not', (tester) async {
       final h = _harness();
@@ -379,7 +379,7 @@ void main() {
   });
 
   group('WONEQR51-7 / -10 §7: one undo unit, or nothing at all', () {
-    testWidgets('WONEQR51-7a: an applied todo-execution answer is one undo '
+    testWidgets('WONEQR51-7-A: an applied todo-execution answer is one undo '
         'unit', (tester) async {
       final h = _harness();
       h.provider.reply = 'Release 1.2 ships the new importer.';
@@ -405,7 +405,7 @@ void main() {
       expect(undo.undoCount, 0);
     });
 
-    testWidgets('WONEQR51-10h: an answer the user closes is a rejected '
+    testWidgets('WONEQR51-10-H: an answer the user closes is a rejected '
         'proposal — nothing written, nothing recorded, still clean',
         (tester) async {
       final h = _harness();
@@ -483,7 +483,7 @@ void main() {
   });
 
   group('WONEQR51-3 §9: ai.semanticSearch gates §6 with the provider', () {
-    test('WONEQR51-3c: the affordance needs a provider that embeds AND the '
+    test('WONEQR51-3-C: the affordance needs a provider that embeds AND the '
         'setting', () {
       final wave1 = WebworkAiController(
         provider: _StreamingProvider(),

@@ -271,7 +271,7 @@ void main() {
       expect(section, contains('https://mozilla.org/MPL/2.0/'));
     });
 
-    test('WONEQR49-2c: the script editor\'s path packages that no '
+    test('WONEQR49-2-C: the script editor\'s path packages that no '
         'Webwork package declares are listed, and only they', () {
       final section = _section(
         file.readAsStringSync(),

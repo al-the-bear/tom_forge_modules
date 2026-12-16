@@ -160,7 +160,7 @@ void main() {
       return d;
     }
 
-    test('WONEQR44-8b: to search — the body is found under its own section '
+    test('WONEQR44-8-B: to search — the body is found under its own section '
         'only [1004]', () {
       final d = doc();
       expect(
@@ -183,7 +183,7 @@ void main() {
       );
     });
 
-    test('WONEQR44-8c: the §7 serializer still expands it in place [1004]', () {
+    test('WONEQR44-8-C: the §7 serializer still expands it in place [1004]', () {
       final d = doc();
       final text = const WebworkPlainTextEmitter().emitText([
         for (final p in WebworkSerializeVisitor().serialize(d, idRoot).pages)
@@ -200,7 +200,7 @@ void main() {
   });
 
   group('WONEQR44-9: the TOC is section headlines only (§5)', () {
-    test('WONEQR44-9a: body heading blocks never reach it [1004]', () {
+    test('WONEQR44-9-A: body heading blocks never reach it [1004]', () {
       final d = baseDocument();
       d.updateContent(idText, {
         'format': webworkDocFormat,

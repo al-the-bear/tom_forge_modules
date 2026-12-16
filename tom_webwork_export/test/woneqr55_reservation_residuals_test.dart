@@ -177,7 +177,7 @@ class OutlineBackend {
 
 void main() {
   group('4 — S21 the IR, consumable by an unanticipated backend', () {
-    test('WONEQR55-4a: the stream for office and htmlSite is the page IR '
+    test('WONEQR55-4-A: the stream for office and htmlSite is the page IR '
         '[1005]', () {
       final document = handbook();
       for (final target in WebworkBackendTarget.values) {
@@ -210,7 +210,7 @@ void main() {
       expect([for (final p in shallow.pages) p.sectionId], [idRoot]);
     });
 
-    test('WONEQR55-4b: a test-local backend renders the page IR and the '
+    test('WONEQR55-4-B: a test-local backend renders the page IR and the '
         'slide-list IR [1005]', () {
       final document = handbook();
       final backend = OutlineBackend();

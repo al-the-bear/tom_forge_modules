@@ -215,7 +215,7 @@ void main() {
     List<WebworkSerializedBlock> hostBlocks() =>
         WebworkSerializeVisitor().serialize(nested(), idHost).blocks;
 
-    test('WONEQR45-3a: what an embed holds is indented from where the embed '
+    test('WONEQR45-3-A: what an embed holds is indented from where the embed '
         'stands, once per level [1004]', () {
       expect(indents(hostBlocks()), {
         'h0': 0,
@@ -228,7 +228,7 @@ void main() {
       });
     });
 
-    test('WONEQR45-3b: the embed block records where it stands, and the '
+    test('WONEQR45-3-B: the embed block records where it stands, and the '
         'plain text emitter draws each line at its own indent [1004]', () {
       final blocks = hostBlocks();
       final b = blocks.whereType<WebworkEmbedBlock>().single;

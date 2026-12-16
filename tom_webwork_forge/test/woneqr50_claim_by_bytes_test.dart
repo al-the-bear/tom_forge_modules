@@ -155,7 +155,7 @@ void main() {
   });
 
   group('WONEQR50-1 openUri claims by bytes', () {
-    test('WONEQR50-1a: the three forms, confirmed by what is on disk, are '
+    test('WONEQR50-1-A: the three forms, confirmed by what is on disk, are '
         'claimed and open [1004]', () async {
       final h = _host();
       addTearDown(h.module.deactivate);
@@ -173,7 +173,7 @@ void main() {
       expect(h.module.openEditors.keys, unorderedEquals([bundle, zip, kdbx]));
     });
 
-    test('WONEQR50-1b: a mis-named file is declined, and nothing is opened, '
+    test('WONEQR50-1-B: a mis-named file is declined, and nothing is opened, '
         'notified or logged for it [1004]', () async {
       final h = _host();
       addTearDown(h.module.deactivate);
@@ -205,7 +205,7 @@ void main() {
       );
     });
 
-    test('WONEQR50-1c: the claim and the editor\'s content check agree on '
+    test('WONEQR50-1-C: the claim and the editor\'s content check agree on '
         'every fixture [1004]', () {
       final editor = ForgeWebworkEditor(
         app: webworkForgeDefaultApp(WebworkForgeHosting.fresh()),
@@ -233,7 +233,7 @@ void main() {
   });
 
   group('WONEQR50-2 a KeePass database named .webwork.kdbx is declined', () {
-    test('WONEQR50-2f: it is claimed by its bytes, and once its key opens it '
+    test('WONEQR50-2-F: it is claimed by its bytes, and once its key opens it '
         'the module declines it: no tab, no failure, a warning naming the file '
         '[1004]', () async {
       final h = _host();
@@ -265,7 +265,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR50-2g: a key entered at the prompt for it is not kept '
+    testWidgets('WONEQR50-2-G: a key entered at the prompt for it is not kept '
         '[1004]', (tester) async {
       final navigatorKey = GlobalKey<NavigatorState>();
       final h = _host(navigatorKey: navigatorKey);

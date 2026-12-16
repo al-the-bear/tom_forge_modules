@@ -298,7 +298,7 @@ void main() {
     });
 
     test(
-      'WONEPRPB16-3a: no package hands a mutation out (S8-R, D2 §7) [0918]',
+      'WONEPRPB16-3-A: no package hands a mutation out (S8-R, D2 §7) [0918]',
       () {
         expect(
           auditReversalPath(webworkRoot),
@@ -311,7 +311,7 @@ void main() {
       },
     );
 
-    test('WONEPRPB16-3c: no package outside a composition root builds an '
+    test('WONEPRPB16-3-C: no package outside a composition root builds an '
         'annotation store (D11 §5) [0918]', () {
       expect(
         auditAnnotationBackendChoice(webworkRoot),
@@ -324,7 +324,7 @@ void main() {
       );
     });
 
-    test('WONEPRPB16-3b: no scripting surface describes a preference as '
+    test('WONEPRPB16-3-B: no scripting surface describes a preference as '
         'containment (D32 §4.3.2) [0905]', () {
       expect(
         auditFramingVocabulary(webworkRoot),
@@ -921,7 +921,7 @@ void main() {
       );
     });
 
-    test('WONEQR49-5a: W3 is a projecting tree — a comparison there fires, '
+    test('WONEQR49-5-A: W3 is a projecting tree — a comparison there fires, '
         'and the real operations ask the predicate [1004]', () {
       expect(passwordProjectingTrees, contains('tom_webwork_structure/lib'));
       final offending = fixture({
@@ -1089,7 +1089,7 @@ void main() {
       );
     });
 
-    test('WONEPRPB16-20a: the real tree has exactly one walk [0918]', () {
+    test('WONEPRPB16-20-A: the real tree has exactly one walk [0918]', () {
       expect(
         auditSingleWalk(webworkRoot),
         isEmpty,
@@ -1170,7 +1170,7 @@ void main() {
       );
     });
 
-    test('WONEPRPB16-13a: a declared mutation sink fires, in any package, and '
+    test('WONEPRPB16-13-A: a declared mutation sink fires, in any package, and '
         'a mutation *applied* does not [0918]', () {
       // Two discriminations, and the seam is worth nothing without either.
       //
@@ -1267,7 +1267,7 @@ void main() {
       );
     });
 
-    test('WONEPRPB16-13b: a removed recorder fails rather than passing '
+    test('WONEPRPB16-13-B: a removed recorder fails rather than passing '
         'vacuously [0918]', () {
       // Same shape as -13: delete the one legitimate receiver and every ban is
       // satisfied by a tree in which nothing records at all.
@@ -1284,7 +1284,7 @@ void main() {
       );
     });
 
-    test('WONEPRPB16-13c: a library that mints an inverse fires; a test that '
+    test('WONEPRPB16-13-C: a library that mints an inverse fires; a test that '
         'does not [0918]', () {
       // S8's other half. The apply-hand ban keeps a section's *fields* behind
       // the §2.3 API; this keeps the §7 *inverse* behind it too, and the two
@@ -1363,7 +1363,7 @@ void main() {
       );
     });
 
-    test('WONEPRPB16-13d: a renamed inverse family fails rather than passing '
+    test('WONEPRPB16-13-D: a renamed inverse family fails rather than passing '
         'vacuously [0918]', () {
       // The guard is keyed on the mutation API still minting them, so the ban
       // is known to be over a tree where construction happens at all.

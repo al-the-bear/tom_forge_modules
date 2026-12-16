@@ -299,7 +299,7 @@ void main() {
   );
 
   group('WONEQR53-8 agentTools.enabled and defaultScope in the shell', () {
-    testWidgets('WONEQR53-8a: switched off, the agent action is absent', (
+    testWidgets('WONEQR53-8-A: switched off, the agent action is absent', (
       tester,
     ) async {
       final h = _harness(
@@ -323,7 +323,7 @@ void main() {
       expect(find.byKey(const Key('webwork-ai-summarize')), findsOneWidget);
     });
 
-    testWidgets('WONEQR53-8b: the settings section edits both, and a run is '
+    testWidgets('WONEQR53-8-B: the settings section edits both, and a run is '
         'minted with the default scope', (tester) async {
       final written = <WebworkAgentToolSettings>[];
       final h = _harness(
@@ -370,7 +370,7 @@ void main() {
       expect(h.app.ai.canUseAgentTools, isTrue);
     });
 
-    testWidgets('WONEQR53-8c: a read-only default scope reaches the run — '
+    testWidgets('WONEQR53-8-C: a read-only default scope reaches the run — '
         'every write the agent asks for is refused', (tester) async {
       final h = _harness(
         agentTools: const WebworkAgentToolSettings(

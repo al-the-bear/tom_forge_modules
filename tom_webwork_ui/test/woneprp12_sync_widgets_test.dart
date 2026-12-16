@@ -296,7 +296,7 @@ void main() {
       expect(find.byKey(const Key('webwork-sync-indicator')), findsNothing);
     });
 
-    testWidgets('W12-46b: with two documents open the workspace rollup '
+    testWidgets('W12-46-B: with two documents open the workspace rollup '
         'appears beside the active document [1011]', (tester) async {
       final state = buildState();
       addTearDown(state.dispose);
@@ -349,7 +349,7 @@ void main() {
       expect(find.text('Offline'), findsWidgets);
     });
 
-    testWidgets('W12-48b: a journaled commit is reported as a pending change',
+    testWidgets('W12-48-B: a journaled commit is reported as a pending change',
         (tester) async {
       final state = buildState();
       addTearDown(state.dispose);

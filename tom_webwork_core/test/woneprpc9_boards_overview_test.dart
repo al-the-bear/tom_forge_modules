@@ -446,7 +446,7 @@ void main() {
       },
     );
 
-    test('WONEPRPC9-8a: the §5.2 facet vocabulary filters the todo list', () {
+    test('WONEPRPC9-8-A: the §5.2 facet vocabulary filters the todo list', () {
       final index = WebworkBoardsOverview.build(
         documents: {locatorA: documentA(), locatorB: documentB()},
       );
@@ -478,7 +478,7 @@ void main() {
       );
     });
 
-    test('WONEPRPC9-8b: the filter reads the §5.2 grammar, not the fields', () {
+    test('WONEPRPC9-8-B: the filter reads the §5.2 grammar, not the fields', () {
       // `due: this-week` is the case a hand-rolled filter gets subtly wrong,
       // because "this week" is a *lowering* against a reference day rather than
       // a comparison. Evaluated through `MatchCondition.lower`, so there
@@ -518,7 +518,7 @@ void main() {
       expect(thisWeek.map((t) => t.entry.payload.id), ['soon']);
     });
 
-    test('WONEPRPC9-8c: grouping by document preserves the list order', () {
+    test('WONEPRPC9-8-C: grouping by document preserves the list order', () {
       final index = WebworkBoardsOverview.build(
         documents: {locatorB: documentB(), locatorA: documentA()},
       );
@@ -534,7 +534,7 @@ void main() {
       expect(grouped[locatorA]!.map((t) => t.entry.payload.id), ['a-1', 'a-2']);
     });
 
-    test('WONEPRPC9-8d: a todo carries its section\'s effective categories', () {
+    test('WONEPRPC9-8-D: a todo carries its section\'s effective categories', () {
       // The §5.2 `category` facet is a *section* fact resolved along the
       // primary path (D2 §3), so a todo in a section under a categorized
       // parent is matched by the inherited name — which a lookup built from the

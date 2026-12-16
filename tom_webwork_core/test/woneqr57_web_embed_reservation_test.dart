@@ -110,7 +110,7 @@ void expectSafe(String html) {
 void main() {
   // ───────────────────────────────────────────────────────────────────────
   group('1 — §9.2 the block model and its validation', () {
-    test('WONEQR57-1a: an html block and an iframe block on the host list '
+    test('WONEQR57-1-A: an html block and an iframe block on the host list '
         'are valid [1005]', () {
       expect(
         webworkWebEmbedBlockProblem(htmlEmbed('<p>x</p>')['data'] as Map),
@@ -123,7 +123,7 @@ void main() {
       );
     });
 
-    test('WONEQR57-1b: mode is html or iframe with exactly the matching one '
+    test('WONEQR57-1-B: mode is html or iframe with exactly the matching one '
         'of html/src [1005]', () {
       String? problem(Map<String, Object?> data) =>
           webworkWebEmbedBlockProblem(data);
@@ -152,7 +152,7 @@ void main() {
       );
     });
 
-    test('WONEQR57-1c: an iframe src must be https, carry no user info or '
+    test('WONEQR57-1-C: an iframe src must be https, carry no user info or '
         'port, and name a listed host exactly [1005]', () {
       String? src(String value) =>
           webworkWebEmbedBlockProblem({'mode': 'iframe', 'src': value});
@@ -173,7 +173,7 @@ void main() {
       expect(src('HTTPS://WWW.YOUTUBE.COM/embed/x'), isNull);
     });
 
-    test('WONEQR57-1e: an iframe off the host list is an invalid block — kept, '
+    test('WONEQR57-1-E: an iframe off the host list is an invalid block — kept, '
         'and valid on a device whose setting lists the host [1005]', () {
       final block = iframeEmbed(src: 'https://maps.example.org/embed');
       expect(webworkNormalizeTextBlocks([block]).single, block);
@@ -197,7 +197,7 @@ void main() {
       );
     });
 
-    test('WONEQR57-1f: a valid block reaches the IR as a sanitized '
+    test('WONEQR57-1-F: a valid block reaches the IR as a sanitized '
         'WebworkWebEmbedBlock, and the block cannot be built unsanitized '
         '[1005]', () {
       final embed =
@@ -323,7 +323,7 @@ void main() {
       });
     }
 
-    test('WONEQR57-2b: the allowlisted tags survive with their allowed '
+    test('WONEQR57-2-B: the allowlisted tags survive with their allowed '
         'attributes, and a clean fragment reports nothing [1005]', () {
       const clean =
           '<h2>Title</h2><p><strong>b</strong> <em>i</em> <u>u</u> '
@@ -337,7 +337,7 @@ void main() {
       expect(result.text, 'Title\nb i u s c\none\ntwo\nq\np re\ncap\na\nb');
     });
 
-    test('WONEQR57-2c: every drop is in the report, by kind [1005]', () {
+    test('WONEQR57-2-C: every drop is in the report, by kind [1005]', () {
       final report = webworkSanitizeEmbedHtml(
         '<script>x</script><div class="c">t</div>'
         '<p onclick="y" style="z">p</p>'
@@ -382,7 +382,7 @@ void main() {
       );
     });
 
-    test('WONEQR57-2d: the write sanitizes a valid html block and reports '
+    test('WONEQR57-2-D: the write sanitizes a valid html block and reports '
         'what it removed; a clean or iframe block is written as it was '
         '[1005]', () {
       final reports = <WebworkSanitizationReport>[];
@@ -405,7 +405,7 @@ void main() {
       });
     });
 
-    test('WONEQR57-2f: publishing.embedHosts — absent is the default list, '
+    test('WONEQR57-2-F: publishing.embedHosts — absent is the default list, '
         'a list replaces it, and a non-host is refused [1005]', () {
       expect(
         WebworkPublishingSettings.decode(null).embedHosts,
@@ -437,7 +437,7 @@ void main() {
       }
     });
 
-    test('WONEQR57-2g: the publishing group lives in the settings container '
+    test('WONEQR57-2-G: the publishing group lives in the settings container '
         'and an empty list admits no iframe [1005]', () async {
       final credentials = Credentials(ProtectedValue.fromString('pw'));
       final store = TomKdbxSettingsStore(

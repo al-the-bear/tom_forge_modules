@@ -202,7 +202,7 @@ List<WebworkSection> expectPanesIn(
 }
 
 void main() {
-  testWidgets('WONEQR45-4a: a caller hands the view three triples directly; '
+  testWidgets('WONEQR45-4-A: a caller hands the view three triples directly; '
       'the workspace queue is never involved [1004]', (tester) async {
     final h = await open(tester);
     expect(h.app.sync.conflicts, isEmpty);
@@ -223,7 +223,7 @@ void main() {
     );
   });
 
-  testWidgets('WONEQR45-4b: a todo conflict is compared as checklists '
+  testWidgets('WONEQR45-4-B: a todo conflict is compared as checklists '
       '[1004]', (tester) async {
     await open(tester);
     await select(tester, 'Tasks');
@@ -245,7 +245,7 @@ void main() {
     );
   });
 
-  testWidgets('WONEQR45-4c: a spreadsheet conflict is compared as grids '
+  testWidgets('WONEQR45-4-C: a spreadsheet conflict is compared as grids '
       '[1004]', (tester) async {
     await open(tester);
     await select(tester, 'Budget');
@@ -266,7 +266,7 @@ void main() {
     );
   });
 
-  testWidgets('WONEQR45-4d: a calendar conflict is compared as calendars '
+  testWidgets('WONEQR45-4-D: a calendar conflict is compared as calendars '
       '[1004]', (tester) async {
     await open(tester);
     await select(tester, 'Dates');
@@ -287,7 +287,7 @@ void main() {
     );
   });
 
-  testWidgets('WONEQR45-4e: confirming a handed-over conflict writes it '
+  testWidgets('WONEQR45-4-E: confirming a handed-over conflict writes it '
       'through the update operations and takes it off the list [1004]', (
     tester,
   ) async {

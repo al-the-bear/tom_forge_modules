@@ -177,7 +177,7 @@ double _opacity(WidgetTester tester) =>
 
 void main() {
   group('WONEQR40-1 §3.1 the drawer and the compact strip', () {
-    testWidgets('WONEQR40-1a: the drawer carries every activity area — '
+    testWidgets('WONEQR40-1-A: the drawer carries every activity area — '
         'Categories and Settings included', (tester) async {
       await _phoneShell(tester);
 
@@ -221,7 +221,7 @@ void main() {
       expect(find.byType(Drawer), findsNothing);
     });
 
-    testWidgets('WONEQR40-1b: the compact strip shows a dirty dot exactly '
+    testWidgets('WONEQR40-1-B: the compact strip shows a dirty dot exactly '
         'while the document has unsaved work', (tester) async {
       final (_, handbook) = await _phoneShell(tester);
       expect(_key('webwork-compact-dirty'), findsNothing);
@@ -232,7 +232,7 @@ void main() {
       expect(find.text('Overview, edited'), findsWidgets);
     });
 
-    testWidgets('WONEQR40-1c: the reduced row carries no hamburger of its '
+    testWidgets('WONEQR40-1-C: the reduced row carries no hamburger of its '
         'own — the cluster is the drawer\'s way in (W6)', (tester) async {
       await _phoneShell(tester);
       expect(find.byIcon(Icons.menu), findsOneWidget);
@@ -247,7 +247,7 @@ void main() {
   });
 
   group('WONEQR40-2 §3.2 / W8 the overlay cluster', () {
-    testWidgets('WONEQR40-2a: hamburger, switch and create, lower right, a '
+    testWidgets('WONEQR40-2-A: hamburger, switch and create, lower right, a '
         'column; a tap activates the button', (tester) async {
       final actions = _Actions();
       final (state, _) = await _phoneShell(tester, actions: actions);
@@ -273,7 +273,7 @@ void main() {
       expect(actions.creates, 1);
     });
 
-    testWidgets('WONEQR40-2b: hold, then move, carries the cluster and snaps '
+    testWidgets('WONEQR40-2-B: hold, then move, carries the cluster and snaps '
         'it to the nearest corner on release — without activating the button '
         'it started on', (tester) async {
       final actions = _Actions();
@@ -306,7 +306,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR40-2c: a hold past 2 s without moving toggles row ↔ '
+    testWidgets('WONEQR40-2-C: a hold past 2 s without moving toggles row ↔ '
         'column; a shorter hold does not', (tester) async {
       final actions = _Actions();
       final (state, _) = await _phoneShell(tester, actions: actions);
@@ -344,7 +344,7 @@ void main() {
       expect(actions.opens + actions.creates, 0, reason: 'holds are not taps');
     });
 
-    testWidgets('WONEQR40-2d: three idle seconds dim the cluster to 40 %; a '
+    testWidgets('WONEQR40-2-D: three idle seconds dim the cluster to 40 %; a '
         'touch restores it and still activates', (tester) async {
       final actions = _Actions();
       await _phoneShell(tester, actions: actions);
@@ -369,7 +369,7 @@ void main() {
       expect(_opacity(tester), WebworkOverlayCluster.dimmedOpacity);
     });
 
-    testWidgets('WONEQR40-2e: corner and arrangement are written as device '
+    testWidgets('WONEQR40-2-E: corner and arrangement are written as device '
         'settings and restored from them', (tester) async {
       final (state, _) = await _phoneShell(tester);
       final written = <WebworkWorkspaceLayout>[];
@@ -423,7 +423,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('WONEQR40-3a: key state, short id, saved time with the '
+    testWidgets('WONEQR40-3-A: key state, short id, saved time with the '
         'modified dot, and a view toggle that switches the tab', (
       tester,
     ) async {
@@ -479,7 +479,7 @@ void main() {
       expect(state.workspace.activeTab!.viewMode, WebworkViewMode.source);
     });
 
-    testWidgets('WONEQR40-3b: the saved time is the last save\'s clock time', (
+    testWidgets('WONEQR40-3-B: the saved time is the last save\'s clock time', (
       tester,
     ) async {
       final (state, _) = await _phoneShell(tester);
@@ -499,7 +499,7 @@ void main() {
       expect(_key('webwork-details-modified'), findsNothing);
     });
 
-    testWidgets('WONEQR40-3c: a conflicted document shows its count and '
+    testWidgets('WONEQR40-3-C: a conflicted document shows its count and '
         '"Resolve…" opens the merge view over the shell', (tester) async {
       final (state, _) = await _phoneShell(tester);
       WebworkSection side(String body) => WebworkSection(
@@ -539,7 +539,7 @@ void main() {
   });
 
   group('WONEQR40-4 W9 the document switcher', () {
-    testWidgets('WONEQR40-4a: every open document, with its dirty dot, lock '
+    testWidgets('WONEQR40-4-A: every open document, with its dirty dot, lock '
         'and pending badges; choosing one brings it forward', (tester) async {
       final (state, handbook) = await _phoneShell(
         tester,
@@ -585,7 +585,7 @@ void main() {
       expect(state.workspace.activePane.tabs, hasLength(tabs));
     });
 
-    testWidgets('WONEQR40-4b: "open another document…" goes through the '
+    testWidgets('WONEQR40-4-B: "open another document…" goes through the '
         'host\'s open flow, and is disabled with no host', (tester) async {
       final actions = _Actions();
       await _phoneShell(tester, actions: actions);
@@ -598,7 +598,7 @@ void main() {
       expect(_key('webwork-switcher'), findsNothing);
     });
 
-    testWidgets('WONEQR40-4c: with no host the switcher still switches, and '
+    testWidgets('WONEQR40-4-C: with no host the switcher still switches, and '
         'its open row is disabled', (tester) async {
       await _phoneShell(tester);
 

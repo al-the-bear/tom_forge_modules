@@ -76,7 +76,7 @@ _provider() async {
 }
 
 void main() {
-  test('WONEQR51-4d: elided and excluded sections reach the wire, after the '
+  test('WONEQR51-4-D: elided and excluded sections reach the wire, after the '
       'context', () async {
     final p = await _provider();
     await llmAnswerText(
@@ -107,7 +107,7 @@ void main() {
     expect(sent.prompt, endsWith('Summarize.'));
   });
 
-  test('WONEQR51-4e: a complete context goes out untouched', () async {
+  test('WONEQR51-4-E: a complete context goes out untouched', () async {
     final p = await _provider();
     await llmAnswerText(
       p.provider.run(
@@ -122,7 +122,7 @@ void main() {
   });
 
   test(
-    'WONEQR51-4f: a request whose only context is excluded still says so',
+    'WONEQR51-4-F: a request whose only context is excluded still says so',
     () {
       // A focus whose own document opted out assembles to nothing; the model is
       // told why there is nothing rather than handed an empty context.

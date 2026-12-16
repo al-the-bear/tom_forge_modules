@@ -151,7 +151,7 @@ void main() {
     'WONEQR51-2 §4.2 rule 2: an opted-out document contributes nothing',
     () {
       test(
-        'WONEQR51-2a: a child \$ref and an embed into it are absent from the '
+        'WONEQR51-2-A: a child \$ref and an embed into it are absent from the '
         'text and listed as excluded',
         () {
           final f = fixture();
@@ -196,7 +196,7 @@ void main() {
         },
       );
 
-      test('WONEQR51-2b: a document that is itself withheld yields no context '
+      test('WONEQR51-2-B: a document that is itself withheld yields no context '
           'and names its focus as excluded', () {
         final f = fixture();
         final context = const WebworkAiContextAssembler().assemble(
@@ -208,7 +208,7 @@ void main() {
         expect(context.metadata.excludedSectionIds, [idOffChapter]);
       });
 
-      test('WONEQR51-2c: without a withholding resolver nothing is excluded — '
+      test('WONEQR51-2-C: without a withholding resolver nothing is excluded — '
           'print and copy keep their markers', () {
         final f = fixture();
         final stream = WebworkSerializeVisitor().serialize(
@@ -227,7 +227,7 @@ void main() {
         );
       });
 
-      test('WONEQR51-2d: a reference that is merely not loaded is still a '
+      test('WONEQR51-2-D: a reference that is merely not loaded is still a '
           'marker, not an exclusion', () {
         final f = fixture();
         final resolver = WebworkWithholdingResolver(
@@ -246,7 +246,7 @@ void main() {
   );
 
   group('WONEQR51-4 §3: the request carries the context metadata', () {
-    test('WONEQR51-4a: a request defaults to "no context" metadata and carries '
+    test('WONEQR51-4-A: a request defaults to "no context" metadata and carries '
         'what it is given', () {
       final bare = webworkAiRequest(
         task: WebworkAiTask.generate,
@@ -272,7 +272,7 @@ void main() {
       expect(request.prompt.system, contains(idOffChapter));
     });
 
-    test('WONEQR51-4b: the elision note names elided and excluded sections '
+    test('WONEQR51-4-B: the elision note names elided and excluded sections '
         'by id, and is null when nothing was left out', () {
       expect(webworkAiElisionNote(WebworkAiContextMetadata.none), isNull);
       final note = webworkAiElisionNote(
@@ -288,7 +288,7 @@ void main() {
       expect(note, contains('(1): x1'));
     });
 
-    test('WONEQR51-4c: a budget elision and an exclusion are reported side by '
+    test('WONEQR51-4-C: a budget elision and an exclusion are reported side by '
         'side', () {
       final f = fixture();
       final context = const WebworkAiContextAssembler().assemble(
@@ -332,7 +332,7 @@ void main() {
           ),
     );
 
-    test('WONEQR51-8a: a leaking rendering raises the dedicated error, which '
+    test('WONEQR51-8-A: a leaking rendering raises the dedicated error, which '
         'is not an AssertionError', () {
       expect(
         () => leaky.assemble(passwordDocument(), idRoot),
@@ -393,7 +393,7 @@ void main() {
       );
     }
 
-    test('WONEQR51-8b: the assembler holds no assert a release build would '
+    test('WONEQR51-8-B: the assembler holds no assert a release build would '
         'strip', () {
       final source = File(
         'lib/src/ai/context_assembler.dart',
@@ -401,7 +401,7 @@ void main() {
       expect(RegExp(r'\bassert\s*\(').hasMatch(source), isFalse);
     });
 
-    test('WONEQR51-8c: a password page reached through a \$ref into another '
+    test('WONEQR51-8-C: a password page reached through a \$ref into another '
         'document is checked too', () {
       final f = crossDocument();
       // The real rendering, with the cross-document password page given a
@@ -446,7 +446,7 @@ void main() {
       );
     });
 
-    test('WONEQR51-8d: the title-only page of a cross-document password '
+    test('WONEQR51-8-D: the title-only page of a cross-document password '
         'section passes', () {
       final f = crossDocument();
       final context = const WebworkAiContextAssembler().assemble(

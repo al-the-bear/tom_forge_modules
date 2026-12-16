@@ -86,7 +86,7 @@ void main() {
   }
 
   group('WONEQR50-5 CI-1 walks every Forge root package', () {
-    test('WONEQR50-5a: an edge from tom_editors_shared, tom_md_editor or '
+    test('WONEQR50-5-A: an edge from tom_editors_shared, tom_md_editor or '
         'tom_yaml_editor is caught, not only from tom_forge_* [1004]', () {
       final root = fixture({
         ...adapter,
@@ -110,7 +110,7 @@ void main() {
           contains('tom_yaml_editor declares WebworkForgeModule'));
     });
 
-    test('WONEQR50-5b: the real Forge roots include the editors that do not '
+    test('WONEQR50-5-B: the real Forge roots include the editors that do not '
         'carry the tom_forge_ prefix, and the real tree holds [1004]', () {
       final names = forgeRootPackagesIn(workspaceRoot).map((r) => r.name);
       expect(names, containsAll(<String>[
@@ -126,7 +126,7 @@ void main() {
   });
 
   group('WONEQR50-5 CI-2 asserts where the adapter is', () {
-    test('WONEQR50-5c: tom_webwork_forge declaring only one adapter symbol '
+    test('WONEQR50-5-C: tom_webwork_forge declaring only one adapter symbol '
         'fails [1004]', () {
       final root = fixture({
         'tom_forge/tom_forge_ui/pubspec.yaml': pubspec('tom_forge_ui'),
@@ -139,7 +139,7 @@ void main() {
           contains('tom_webwork_forge does not declare WebworkForgeModule'));
     });
 
-    test('WONEQR50-5d: no tom_webwork_forge at all fails [1004]', () {
+    test('WONEQR50-5-D: no tom_webwork_forge at all fails [1004]', () {
       final root = fixture({
         'tom_forge/tom_forge_ui/pubspec.yaml': pubspec('tom_forge_ui'),
       });
@@ -147,7 +147,7 @@ void main() {
           contains('no tom_webwork_forge package found'));
     });
 
-    test('WONEQR50-5e: another Webwork package declaring the adapter fails '
+    test('WONEQR50-5-E: another Webwork package declaring the adapter fails '
         '[1004]', () {
       final root = fixture({
         ...adapter,
@@ -181,7 +181,7 @@ void main() {
           'cache/$hostedName-1.0.0/pubspec.yaml': hostedPubspec,
         });
 
-    test('WONEQR50-5f: a hosted package that depends on appflowy_editor is a '
+    test('WONEQR50-5-F: a hosted package that depends on appflowy_editor is a '
         'violation, with its chain [1004]', () {
       final root = resolvedRoot(
         'markdown_widgets',
@@ -192,7 +192,7 @@ void main() {
               contains('tom_forge_ui -> markdown_widgets')));
     });
 
-    test('WONEQR50-5g: a hosted package\'s dev dependencies are not part of '
+    test('WONEQR50-5-G: a hosted package\'s dev dependencies are not part of '
         'the graph and are not followed [1004]', () {
       final root = resolvedRoot(
         'markdown_widgets',
@@ -201,7 +201,7 @@ void main() {
       expect(bySeam(auditDependencyDirection(root))['D12-CI-3'], isNull);
     });
 
-    test('WONEQR50-5h: a root with hosted dependencies and no resolution '
+    test('WONEQR50-5-H: a root with hosted dependencies and no resolution '
         'cannot be verified, which fails; SDK dependencies need none [1004]',
         () {
       final root = fixture({
@@ -217,7 +217,7 @@ void main() {
               contains('collection')));
     });
 
-    test('WONEQR50-5i: every real Forge root is resolved, and its resolution '
+    test('WONEQR50-5-I: every real Forge root is resolved, and its resolution '
         'reaches hosted packages outside the workspace [1004]', () {
       for (final root in forgeRootPackagesIn(workspaceRoot)) {
         final resolved = resolvedPackagesOf(root.directory);

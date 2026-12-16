@@ -284,7 +284,7 @@ void main() {
       );
     });
 
-    test('WONEPRPC60-07b: a collaboration bucket that returns is not left '
+    test('WONEPRPC60-07-B: a collaboration bucket that returns is not left '
         'recorded as deleted either [0930]', () async {
       final keys = TomKdbxKeyProvider(defaultKey: testKey);
       final format = KdbxFormat();

@@ -94,7 +94,7 @@ void main() {
   const timeout = Timeout(Duration(seconds: 90));
 
   test(
-    'WONEQR53-3a: create with run: true is one undo entry — undoing it takes '
+    'WONEQR53-3-A: create with run: true is one undo entry — undoing it takes '
     'the section and the run\'s writes together',
     () async {
       final doc = sample();
@@ -134,7 +134,7 @@ void main() {
     timeout: timeout,
   );
 
-  test('WONEQR53-3b: a run that fails takes the create with it, and names its '
+  test('WONEQR53-3-B: a run that fails takes the create with it, and names its '
       'step — the real host (WONEQR53-2)', () async {
     final doc = sample();
     final undo = WebworkUndoStack(doc);
@@ -168,7 +168,7 @@ void main() {
     expect(create.outcome, AgentAuditOutcome.rolledBack);
   }, timeout: timeout);
 
-  test('WONEQR53-3c: an agent runs a section it created itself, in one run, '
+  test('WONEQR53-3-C: an agent runs a section it created itself, in one run, '
       'kept as one undo entry', () async {
     final doc = sample();
     final undo = WebworkUndoStack(doc);
@@ -224,7 +224,7 @@ void main() {
       ),
     );
 
-    test('WONEQR53-4a: without the late secret the worker and the owner '
+    test('WONEQR53-4-A: without the late secret the worker and the owner '
         'agree, and the folder goes', () async {
       final doc = sample();
       final result = await run(doc);
@@ -232,7 +232,7 @@ void main() {
       expect(doc.sections.containsKey(idFolder), isFalse);
     }, timeout: timeout);
 
-    test('WONEQR53-4b: a password section that reaches the folder after the '
+    test('WONEQR53-4-B: a password section that reaches the folder after the '
         'snapshot is invisible to the worker, so the worker allows the '
         'delete — and the owner refuses it', () async {
       final doc = sample();

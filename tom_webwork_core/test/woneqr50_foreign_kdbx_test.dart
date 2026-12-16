@@ -61,7 +61,7 @@ Matcher _foreign(List<String> naming) =>
 
 void main() {
   group('WONEQR50-2 a container without the Webwork markers is refused', () {
-    test('WONEQR50-2a: a real KeePass database with a plain entry is refused, '
+    test('WONEQR50-2-A: a real KeePass database with a plain entry is refused, '
         'naming the file and both missing keys [1004]', () async {
       final file = await _keePassDatabase();
       expect(file.body.rootGroup.entries, hasLength(1),
@@ -76,7 +76,7 @@ void main() {
       );
     });
 
-    test('WONEQR50-2b: a container missing only webwork.formatVersion is '
+    test('WONEQR50-2-B: a container missing only webwork.formatVersion is '
         'refused — the version is never defaulted [1004]', () async {
       final file = await _webworkWithout(WebworkKdbxStore.keyFormatVersion);
       expect(
@@ -85,7 +85,7 @@ void main() {
       );
     });
 
-    test('WONEQR50-2c: a container missing only webwork.rootEntry is refused '
+    test('WONEQR50-2-C: a container missing only webwork.rootEntry is refused '
         '[1004]', () async {
       final file = await _webworkWithout(WebworkKdbxStore.keyRootEntry);
       expect(
@@ -94,7 +94,7 @@ void main() {
       );
     });
 
-    test('WONEQR50-2d: the refusal is a format exception, and placing it keeps '
+    test('WONEQR50-2-D: the refusal is a format exception, and placing it keeps '
         'it a foreign container [1004]', () async {
       const refusal = WebworkForeignContainerException('not a Webwork container');
       expect(refusal, isA<WebworkFormatException>(),
@@ -104,7 +104,7 @@ void main() {
       expect(placed.location, _locator);
     });
 
-    test('WONEQR50-2e: a container carrying both markers reads [1004]',
+    test('WONEQR50-2-E: a container carrying both markers reads [1004]',
         () async {
       final store = WebworkKdbxStore();
       final file = await _webworkWithout('webwork.nothing');

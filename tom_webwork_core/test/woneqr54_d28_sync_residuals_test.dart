@@ -462,7 +462,7 @@ void main() {
   // ── 9. S14 the opaque cursor and the trigger ────────────────────────────
 
   group('item 9 — S14 opaque cursor, data-free trigger', () {
-    test('WONEQR54-9a: the engine converges over a non-numeric, unordered '
+    test('WONEQR54-9-A: the engine converges over a non-numeric, unordered '
         'cursor — a head that sorts below the last one still pulls, an equal '
         'one does not [1005]', () async {
       final remote = TomMemoryRemote();
@@ -519,7 +519,7 @@ void main() {
       expect(ascending, contains(false));
     });
 
-    test('WONEQR54-9b: the loop never parses or orders a head — no parse and '
+    test('WONEQR54-9-B: the loop never parses or orders a head — no parse and '
         'no compareTo in the files that handle one [1005]', () async {
       // Found where the package resolves, so the check follows the package
       // wherever the workspace keeps it.
@@ -551,7 +551,7 @@ void main() {
     });
 
     test(
-      'WONEQR54-9c: syncNow takes nothing from its caller — a trigger only '
+      'WONEQR54-9-C: syncNow takes nothing from its caller — a trigger only '
       'starts a cycle, which reads the head and the container itself [1005]',
       () async {
         final remote = TomMemoryRemote();

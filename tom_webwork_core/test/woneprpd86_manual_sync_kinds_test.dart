@@ -192,7 +192,7 @@ void main() {
   test('D86-08: a commit journaled by an earlier process is delivered on '
       'the first tick, and costs a clean document no cycle otherwise [0930]',
       () async {
-    // Found by W12-48b once the per-document button ran through the batched
+    // Found by W12-48-B once the per-document button ran through the batched
     // pass: `needsCycle` counted journaled commits only after a cycle had
     // measured them, so a clean document whose only work was a commit
     // journaled by an earlier process never cycled on the timer, and the

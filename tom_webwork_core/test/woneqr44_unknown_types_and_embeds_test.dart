@@ -130,7 +130,7 @@ Map<String, Object?> embed(String id, Object? ref, {List<Object?>? children}) =>
 void main() {
   group('WONEQR44-1: an unknown section type loads opaque (D6 §1, D1 §2.2)', () {
     test(
-      'WONEQR44-1a: a bundle loads it, and saves it byte-for-byte [1004]',
+      'WONEQR44-1-A: a bundle loads it, and saves it byte-for-byte [1004]',
       () async {
         const store = WebworkBundleStore();
         final (medium, path) = await bundleWithDiagram();
@@ -171,7 +171,7 @@ void main() {
       },
     );
 
-    test('WONEQR44-1b: a KDBX entry of an unknown type is an opaque section, '
+    test('WONEQR44-1-B: a KDBX entry of an unknown type is an opaque section, '
         'written back untouched [1004]', () async {
       final store = WebworkKdbxStore();
       final file = store.create(baseDocument(), key);
@@ -213,7 +213,7 @@ void main() {
       );
     });
 
-    test('WONEQR44-1c: a reserved entry of a later wave stays a non-section '
+    test('WONEQR44-1-C: a reserved entry of a later wave stays a non-section '
         '— the discriminator is a section-shaped fragment [1004]', () async {
       final store = WebworkKdbxStore();
       final file = store.create(baseDocument(), key);
@@ -241,7 +241,7 @@ void main() {
       expect(WebworkKdbxStore.isNonSectionEntry(mismatched), isTrue);
     });
 
-    test('WONEQR44-1e: it crosses containers with its bytes — bundle to KDBX '
+    test('WONEQR44-1-E: it crosses containers with its bytes — bundle to KDBX '
         'and back [1004]', () async {
       const bundles = WebworkBundleStore();
       final kdbx = WebworkKdbxStore();
@@ -265,7 +265,7 @@ void main() {
   });
 
   group('WONEQR44-3: the stored delta is normalized (§2.3, S20)', () {
-    test('WONEQR44-3a: adjacent identical runs merge, through the one merge '
+    test('WONEQR44-3-A: adjacent identical runs merge, through the one merge '
         'function, and nothing is lost [1004]', () {
       final normalized = webworkNormalizeDelta([
         {'insert': 'Hel'},
@@ -316,7 +316,7 @@ void main() {
       );
     });
 
-    test('WONEQR44-3b: a body is normalized block by block, nested ones '
+    test('WONEQR44-3-B: a body is normalized block by block, nested ones '
         'included, and an unknown block is kept [1004]', () {
       final blocks = webworkNormalizeTextBlocks([
         paragraph('p1', [
@@ -374,7 +374,7 @@ void main() {
       ],
     );
 
-    test('WONEQR44-4a: the projection does not walk them, nor does the '
+    test('WONEQR44-4-A: the projection does not walk them, nor does the '
         'reference list [1004]', () {
       final projected = const WebworkRichTextCodec().project({
         'blocks': [nested],
@@ -391,7 +391,7 @@ void main() {
       expect(webworkBodyRefs(host), [WebworkRef(sectionId: idOther)]);
     });
 
-    test('WONEQR44-4b: the write normalization drops them [1004]', () {
+    test('WONEQR44-4-B: the write normalization drops them [1004]', () {
       final stored = webworkNormalizeTextBlocks([nested]).single as Map;
       expect(stored.containsKey('children'), isFalse);
       expect(stored['data'], {webworkEmbedRefKey: '#$idOther'});
@@ -399,7 +399,7 @@ void main() {
   });
 
   group('WONEQR44-6: a missing or malformed ref is a placeholder (§3.1)', () {
-    test('WONEQR44-6a: the projection marks it with what was stored, and '
+    test('WONEQR44-6-A: the projection marks it with what was stored, and '
         'nothing throws [1004]', () {
       final projected = const WebworkRichTextCodec().project({
         'blocks': [
@@ -456,7 +456,7 @@ void main() {
       return d;
     }
 
-    test('WONEQR44-8a: to the plain-text projection [1004]', () {
+    test('WONEQR44-8-A: to the plain-text projection [1004]', () {
       final d = doc();
       final host = d.sections[idText]!;
       expect(

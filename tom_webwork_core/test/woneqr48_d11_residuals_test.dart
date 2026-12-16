@@ -171,7 +171,7 @@ void main() {
   // ── 2. §7.2 edit beats delete ────────────────────────────────────────────
 
   group('WONEQR48-2 an edit beats a concurrent delete (D11 §7.2)', () {
-    test('WONEQR48-2a: the plaintext sidecar [1004]', () async {
+    test('WONEQR48-2-A: the plaintext sidecar [1004]', () async {
       final medium = TomMemoryBundleMedium();
       await editBeatsDelete(
         open: () async => TomSidecarAnnotationStore(
@@ -185,7 +185,7 @@ void main() {
       );
     });
 
-    test('WONEQR48-2b: the KDBX container [1004]', () async {
+    test('WONEQR48-2-B: the KDBX container [1004]', () async {
       final folder = Directory('${root.path}/notes')..createSync();
       await editBeatsDelete(
         open: () async => WebworkKdbxAnnotationStore(
@@ -201,7 +201,7 @@ void main() {
     });
 
     test(
-      'WONEQR48-2c: the GitHub Issues store, over the fake server [1004]',
+      'WONEQR48-2-C: the GitHub Issues store, over the fake server [1004]',
       () async {
         final server = gh.serverWithRepos();
         await editBeatsDelete(
@@ -220,7 +220,7 @@ void main() {
   // ── 4. §5 the per-section report ─────────────────────────────────────────
 
   group('WONEQR48-4 the migration report names what moved per section', () {
-    test('WONEQR48-4a: each section the copy carried has its own counts per '
+    test('WONEQR48-4-A: each section the copy carried has its own counts per '
         'kind, and the totals are their sums [1004]', () async {
       final from = TomSidecarAnnotationStore(
         medium: TomMemoryBundleMedium(),
@@ -290,7 +290,7 @@ void main() {
       'body': 'x',
     };
 
-    test('WONEQR48-5a: a non-UUID id is refused on read [1004]', () {
+    test('WONEQR48-5-A: a non-UUID id is refused on read [1004]', () {
       expect(
         () => TomComment.fromMap(stored('c1')),
         throwsA(
@@ -309,7 +309,7 @@ void main() {
     });
 
     test(
-      'WONEQR48-5b: a sidecar holding one is refused, not half-read [1004]',
+      'WONEQR48-5-B: a sidecar holding one is refused, not half-read [1004]',
       () async {
         final medium = TomMemoryBundleMedium();
         await medium.writeString(
@@ -346,7 +346,7 @@ void main() {
     );
 
     test(
-      'WONEQR48-5c: on Issues a marker naming a non-UUID id is refused as a '
+      'WONEQR48-5-C: on Issues a marker naming a non-UUID id is refused as a '
       'marker — the comment is read as an unmarked one, never lost [1004]',
       () async {
         final server = gh.serverWithRepos();
@@ -380,7 +380,7 @@ void main() {
     );
 
     test(
-      'WONEQR48-6a: a comment edit, through the authoring path [1004]',
+      'WONEQR48-6-A: a comment edit, through the authoring path [1004]',
       () async {
         await store.addComment(idIntro, comment());
         await TomCommentEdit.update(
@@ -397,7 +397,7 @@ void main() {
       },
     );
 
-    test('WONEQR48-6b: a todo edit records it the same way [1004]', () async {
+    test('WONEQR48-6-B: a todo edit records it the same way [1004]', () async {
       await store.addTodo(idIntro, todo());
       await TomTodoAnnotationEdit.update(
         store,
@@ -410,7 +410,7 @@ void main() {
       expect((stored.item.author, stored.item.editedBy), ('ada', 'bea'));
     });
 
-    test('WONEQR48-6c: an editor without the time of the edit is refused; a '
+    test('WONEQR48-6-C: an editor without the time of the edit is refused; a '
         'time without an editor leaves the edit unattributed [1004]', () async {
       await store.addComment(idIntro, comment().editedAt(t1, editor: 'bea'));
       expect(
@@ -435,7 +435,7 @@ void main() {
       );
     });
 
-    test('WONEQR48-6d: the editor survives the codec — a comment\'s '
+    test('WONEQR48-6-D: the editor survives the codec — a comment\'s '
         '`editedBy` in §1.5 order, a todo\'s `edited_by` as its item writes '
         'it — and both parsers accept it [1004]', () {
       final c = comment().editedAt(t1, editor: 'bea');
@@ -458,7 +458,7 @@ void main() {
       expect(TomAnnotatedTodo.fromMap(t.toMap()), t);
     });
 
-    test('WONEQR48-6e: the KDBX container keeps it [1004]', () async {
+    test('WONEQR48-6-E: the KDBX container keeps it [1004]', () async {
       final folder = Directory('${root.path}/notes')..createSync();
       WebworkKdbxAnnotationStore open() => WebworkKdbxAnnotationStore(
         storage: const TomLocalFileSystemStorage(),
@@ -483,7 +483,7 @@ void main() {
       await reader.dispose();
     });
 
-    test('WONEQR48-6f: the Issues store keeps it — in the comment marker, '
+    test('WONEQR48-6-F: the Issues store keeps it — in the comment marker, '
         'escaped, and in the fenced block [1004]', () async {
       final server = gh.serverWithRepos();
       final writer = gh.storeOn(server);

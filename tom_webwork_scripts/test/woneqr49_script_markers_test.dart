@@ -91,7 +91,7 @@ WebworkDocument chain(int nested) {
 
 void main() {
   group('WONEQR49-4 — the depth-8 splice limit', () {
-    test('WONEQR49-4c: eight nested scripts splice, as eight nested embeds '
+    test('WONEQR49-4-C: eight nested scripts splice, as eight nested embeds '
         'render', () {
       expect(webworkSpliceDepthLimit, 8);
       final doc = chain(8);
@@ -100,7 +100,7 @@ void main() {
       expect(spliced.origin(1), WebworkSplicedLine(chainId(8), 1));
     });
 
-    test('WONEQR49-4d: a ninth nested script refuses the run and names where '
+    test('WONEQR49-4-D: a ninth nested script refuses the run and names where '
         'the limit was reached', () {
       final doc = chain(9);
       expect(

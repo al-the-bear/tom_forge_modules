@@ -61,7 +61,7 @@ Future<void> pumpIn(WidgetTester tester, Size box) async {
 }
 
 void main() {
-  testWidgets('WONEQR45-4f: under a bound shorter than the month grid the '
+  testWidgets('WONEQR45-4-F: under a bound shorter than the month grid the '
       'calendar scrolls instead of overflowing [1004]', (tester) async {
     await pumpIn(tester, const Size(700, 150));
     expect(tester.takeException(), isNull);
@@ -74,13 +74,13 @@ void main() {
     );
   });
 
-  testWidgets('WONEQR45-4g: in a pane narrower than its controls they wrap '
+  testWidgets('WONEQR45-4-G: in a pane narrower than its controls they wrap '
       '[1004]', (tester) async {
     await pumpIn(tester, const Size(240, 700));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('WONEQR45-4h: with room to fill it fills, and does not scroll '
+  testWidgets('WONEQR45-4-H: with room to fill it fills, and does not scroll '
       '[1004]', (tester) async {
     await pumpIn(
         tester, const Size(700, TomCalendarView.minimumFillHeight + 20));

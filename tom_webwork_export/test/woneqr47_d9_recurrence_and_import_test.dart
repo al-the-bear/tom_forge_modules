@@ -67,7 +67,7 @@ void main() {
   // (7) §8.3 — no TOC entries, no per-appointment categories
   // -------------------------------------------------------------------------
   group('WONEQR47-7 TOC and categories', () {
-    test('WONEQR47-7a: a calendar adds no TOC entry per appointment', () {
+    test('WONEQR47-7-A: a calendar adds no TOC entry per appointment', () {
       final section = _calendarIn([
         for (var i = 0; i < 3; i++)
           CalendarAppointment(
@@ -86,7 +86,7 @@ void main() {
   // (8) §8.2 — print per occurrence
   // -------------------------------------------------------------------------
   group('WONEQR47-8 print lists occurrences', () {
-    test('WONEQR47-8e: print is headless — it names no device frame', () {
+    test('WONEQR47-8-E: print is headless — it names no device frame', () {
       final section = _calendarIn([
         CalendarAppointment(
           id: 'a',

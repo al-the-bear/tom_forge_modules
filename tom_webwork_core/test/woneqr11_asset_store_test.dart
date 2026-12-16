@@ -385,7 +385,7 @@ void main() {
       expect(await (resolved as TomAssetHistorical).asset.bytes(), pngBytes());
     });
 
-    test('WONEQR11-12b: through the document store, an undo across a KDBX save '
+    test('WONEQR11-12-B: through the document store, an undo across a KDBX save '
         'revives the asset from the entry\'s history [1001]', () async {
       final store = WebworkDocumentStore(
         backends: [TomMemoryStorage(TomMemoryRemote())],

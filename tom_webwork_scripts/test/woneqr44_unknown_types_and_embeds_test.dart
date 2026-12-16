@@ -132,7 +132,7 @@ Map<String, Object?> embed(String id, Object? ref, {List<Object?>? children}) =>
 void main() {
   group('WONEQR44-1: an unknown section type loads opaque (D6 §1, D1 §2.2)', () {
     test(
-      'WONEQR44-1f: it is shown and never authored or edited [1004]',
+      'WONEQR44-1-F: it is shown and never authored or edited [1004]',
       () async {
         final doc = await const WebworkBundleStore().load(
           (await bundleWithDiagram()).$1,

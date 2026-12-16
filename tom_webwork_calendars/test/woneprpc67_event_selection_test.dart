@@ -185,7 +185,7 @@ void main() {
       },
     );
 
-    testWidgets('C67-27b: a colliding sidecar id is still not ours [0921]', (
+    testWidgets('C67-27-B: a colliding sidecar id is still not ours [0921]', (
       tester,
     ) async {
       await pumpCalendar(tester);
@@ -227,7 +227,7 @@ void main() {
       expect(reports.length, after);
     });
 
-    testWidgets('C67-29b: a calendar renders where nothing bounds it [0921]', (
+    testWidgets('C67-29-B: a calendar renders where nothing bounds it [0921]', (
       tester,
     ) async {
       // The §3.7 section frame lays a body out inside a `Column`, which gives
@@ -259,7 +259,7 @@ void main() {
       );
     });
 
-    testWidgets('C67-29c: the overlay opens on a calendar section [0921]', (
+    testWidgets('C67-29-C: the overlay opens on a calendar section [0921]', (
       tester,
     ) async {
       // An event on a calendar section resolves to *that same section*, so

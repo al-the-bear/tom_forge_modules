@@ -28,7 +28,7 @@ Future<void> _show(WidgetTester tester, WebworkAppState state) =>
 
 void main() {
   testWidgets(
-      'WONEQR54-8a: each open plaintext bundle carries the statement on its '
+      'WONEQR54-8-A: each open plaintext bundle carries the statement on its '
       'row; the KDBX container does not [1005]', (tester) async {
     final state = w12.buildState();
     addTearDown(state.dispose);
@@ -61,7 +61,7 @@ void main() {
   });
 
   testWidgets(
-      'WONEQR54-8b: the statement is on screen while a plaintext target is '
+      'WONEQR54-8-B: the statement is on screen while a plaintext target is '
       'typed, before it is enabled — and absent for a KDBX target or a '
       'prefix [1005]', (tester) async {
     final written = <WebworkSyncSettings>[];
@@ -96,7 +96,7 @@ void main() {
     expect(statement, findsOneWidget, reason: 'and it stays said');
   });
 
-  test('WONEQR54-8c: the classification behind both — bundle forms yes, KDBX '
+  test('WONEQR54-8-C: the classification behind both — bundle forms yes, KDBX '
       'and bare prefixes no [1005]', () {
     expect(webworkIsPlaintextSyncTarget(_folder), isTrue);
     expect(webworkIsPlaintextSyncTarget(_zip), isTrue);

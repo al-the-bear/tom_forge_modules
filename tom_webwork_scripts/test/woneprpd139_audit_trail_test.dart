@@ -323,7 +323,7 @@ void main() {
     });
 
     test(
-      'WONEPRPD139-9b: a non-string category is refused before any write',
+      'WONEPRPD139-9-B: a non-string category is refused before any write',
       () {
         final h = harness();
         final e = refusal(

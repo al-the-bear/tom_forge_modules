@@ -98,7 +98,7 @@ void main() {
   // ── (1) field 11 ──────────────────────────────────────────────────────────
 
   group('WONEQR56-1 the source anchor, §3.1 field 11 (S18)', () {
-    test('WONEQR56-1f: webworkIngestGroup creates and anchors a batch as one '
+    test('WONEQR56-1-F: webworkIngestGroup creates and anchors a batch as one '
         'Undo, nested items included', () async {
       final doc = sampleDoc();
       final undo = WebworkUndoStack(doc);
@@ -130,7 +130,7 @@ void main() {
       expect(doc.sections[idRoot]!.children, hasLength(5));
     });
 
-    test('WONEQR56-1g: a batch that fails part-way leaves nothing, and one '
+    test('WONEQR56-1-G: a batch that fails part-way leaves nothing, and one '
         'that asks for an anchored password section is refused before any '
         'write', () {
       final doc = sampleDoc();
@@ -176,7 +176,7 @@ void main() {
     });
 
     test(
-      'WONEQR56-1h: inside an enclosing group the ingest is a step of it',
+      'WONEQR56-1-H: inside an enclosing group the ingest is a step of it',
       () async {
         final doc = sampleDoc();
         final undo = WebworkUndoStack(doc);
@@ -198,7 +198,7 @@ void main() {
       },
     );
 
-    test('WONEQR56-1i: a stamped template copy carries no anchor — an anchor '
+    test('WONEQR56-1-I: a stamped template copy carries no anchor — an anchor '
         'names one external object', () {
       final doc = sampleDoc()
         ..attachSection(

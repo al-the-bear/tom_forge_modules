@@ -77,7 +77,7 @@ void main() {
   });
 
   group('WONEQR50-6 §4.3 deactivate', () {
-    test('WONEQR50-6a: deactivate releases every opened document, its editor '
+    test('WONEQR50-6-A: deactivate releases every opened document, its editor '
         'and its state [1004]', () async {
       final shell = _shell();
       final module = WebworkForgeModule();
@@ -104,7 +104,7 @@ void main() {
       }
     });
 
-    test('WONEQR50-6b: deactivate cancels the shell subscriptions — the old '
+    test('WONEQR50-6-B: deactivate cancels the shell subscriptions — the old '
         'shell\'s events no longer reach the module [1004]', () async {
       final first = _shell();
       final module = WebworkForgeModule();
@@ -134,7 +134,7 @@ void main() {
   });
 
   group('WONEQR50-6 §4.2 no D4 shell when embedded', () {
-    testWidgets('WONEQR50-6c: buildMain renders the editor pane and none of '
+    testWidgets('WONEQR50-6-C: buildMain renders the editor pane and none of '
         'the D4 shell chrome [1004]', (tester) async {
       final module = WebworkForgeModule();
       final shell = (await tester.runAsync(() async => _shell()))!;

@@ -140,7 +140,7 @@ void main() {
       return doc;
     }
 
-    test('WONEQR44-7a: the slot goes with the block, as one undo step, and '
+    test('WONEQR44-7-A: the slot goes with the block, as one undo step, and '
         'the section stays [1004]', () async {
       final doc = withEmbed();
       final history = WebworkUndoStack(doc);
@@ -169,7 +169,7 @@ void main() {
       expect(webworkBodyRefs(host), [WebworkRef(sectionId: idDiagram)]);
     });
 
-    test('WONEQR44-7b: an edit that keeps the block, or a second block of '
+    test('WONEQR44-7-B: an edit that keeps the block, or a second block of '
         'the same reference, keeps the slot [1004]', () {
       final doc = withEmbed();
       final host = doc.sections[idText]!;

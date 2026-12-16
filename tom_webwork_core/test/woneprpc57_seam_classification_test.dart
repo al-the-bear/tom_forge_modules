@@ -194,7 +194,7 @@ void main() {
       );
     });
 
-    test('C57-08b: W3 is exempt too — the extraction builds the slot that '
+    test('C57-08-B: W3 is exempt too — the extraction builds the slot that '
         'points at what it moved', () {
       final clean = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),

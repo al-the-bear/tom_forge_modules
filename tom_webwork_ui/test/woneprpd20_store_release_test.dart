@@ -50,7 +50,7 @@ void main() {
           expect(controller.isClosed, isTrue);
         });
       } else {
-        testWidgets('WONEPRPD20-1b: closing $name controller does NOT '
+        testWidgets('WONEPRPD20-1-B: closing $name controller does NOT '
             'complete once its listener is gone, which is why there is none '
             'on these paths', (t) async {
           final controller = make();

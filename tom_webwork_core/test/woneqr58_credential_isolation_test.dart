@@ -117,7 +117,7 @@ void main() {
   group(
     'WONEQR58-3 S15 — what a surface can be built from carries no secret',
     () {
-      test('WONEQR58-3a: the settings panel\'s values — listings, locators, '
+      test('WONEQR58-3-A: the settings panel\'s values — listings, locators, '
           'locations and every group fragment — hold no secret', () async {
         final settings = await populated();
         // The secret is there to be found: the test is not vacuous.
@@ -155,7 +155,7 @@ void main() {
         }
       });
 
-      test('WONEQR58-3b: diagnostics and notices — a token and its failures '
+      test('WONEQR58-3-B: diagnostics and notices — a token and its failures '
           'stringify and log without the secret', () {
         const token = TomToken(
           host: 'github.com',
@@ -187,7 +187,7 @@ void main() {
         }
       });
 
-      test('WONEQR58-3c: a synced document — no credential group is a '
+      test('WONEQR58-3-C: a synced document — no credential group is a '
           'preference a document can be given, and the document written '
           'beside a populated settings container carries no secret', () async {
         await populated();
@@ -259,7 +259,7 @@ void main() {
                 '${entry.key} names ${accessor.key} (${trees[tree]})',
       ];
 
-      test('WONEQR58-3e: the shell, its settings panel and notices, the AI '
+      test('WONEQR58-3-E: the shell, its settings panel and notices, the AI '
           'context, the agent tools and diagnostics', () {
         for (final tree in shellExposedTrees.keys) {
           expect(sources(tree), isNotEmpty, reason: '$tree moved or emptied');
@@ -267,7 +267,7 @@ void main() {
         expect(reach(shellExposedTrees), isEmpty);
       });
 
-      test('WONEQR58-3f: the code that writes a synced document', () {
+      test('WONEQR58-3-F: the code that writes a synced document', () {
         for (final tree in documentWriterTrees.keys) {
           expect(sources(tree), isNotEmpty, reason: '$tree moved or emptied');
         }
@@ -275,7 +275,7 @@ void main() {
       });
 
       test(
-        'WONEQR58-3g: anti-vacuity — every accessor is still named somewhere '
+        'WONEQR58-3-G: anti-vacuity — every accessor is still named somewhere '
         'in the product, so none of the patterns has gone stale',
         () async {
           // The key material and the secret-store port are tom_core_storage's,
@@ -316,7 +316,7 @@ void main() {
       );
 
       test(
-        'WONEQR58-3h: negative control — the same walk finds a planted read',
+        'WONEQR58-3-H: negative control — the same walk finds a planted read',
         () {
           const planted =
               'String show(TomToken t) => t.secret;\n'

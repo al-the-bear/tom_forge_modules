@@ -129,7 +129,7 @@ Future<void> openColumnMenu(WidgetTester tester, int column) async {
 
 void main() {
   group('(1) decision-needed in the checklist', () {
-    testWidgets('WONEQR46-1g: the details editor offers it, and the row '
+    testWidgets('WONEQR46-1-G: the details editor offers it, and the row '
         'badges it [1004]', (tester) async {
       final section = todoSection();
       final document = documentWith([section]);
@@ -171,7 +171,7 @@ void main() {
           },
         ];
 
-    testWidgets('WONEQR46-3g: dragging a pinned card into another manual column '
+    testWidgets('WONEQR46-3-G: dragging a pinned card into another manual column '
         'moves it, as one undo entry [1004]', (tester) async {
       final board = boardSection(twoManual());
       final document = documentWith([
@@ -195,7 +195,7 @@ void main() {
       expect(orderOf(board, 1), ['#$idNotes']);
     });
 
-    testWidgets('WONEQR46-3h: "Pin section…" lists the board scope, says a pick '
+    testWidgets('WONEQR46-3-H: "Pin section…" lists the board scope, says a pick '
         'moves a pinned section, and moves it [1004]', (tester) async {
       final board = boardSection(twoManual());
       final document = documentWith([
@@ -240,7 +240,7 @@ void main() {
   });
 
   group('(6) §7.2 the overlay focuses the item', () {
-    testWidgets('WONEQR46-6a: an item card opens its section on that item; a '
+    testWidgets('WONEQR46-6-A: an item card opens its section on that item; a '
         'section card on none [1004]', (tester) async {
       final board = boardSection([
         {
@@ -269,7 +269,7 @@ void main() {
       expect(find.text('focus=null'), findsOneWidget);
     });
 
-    testWidgets('WONEQR46-6b: the checklist marks the focused row and puts the '
+    testWidgets('WONEQR46-6-B: the checklist marks the focused row and puts the '
         'cursor in its title [1004]', (tester) async {
       final section = todoSection();
       documentWith([section]);
@@ -286,7 +286,7 @@ void main() {
       expect(field.focusNode!.hasFocus, isTrue);
     });
 
-    testWidgets('WONEQR46-6c: read-only, the row is marked and nothing takes '
+    testWidgets('WONEQR46-6-C: read-only, the row is marked and nothing takes '
         'focus; an id the list lacks marks nothing [1004]', (tester) async {
       final section = todoSection();
       documentWith([section]);
@@ -305,7 +305,7 @@ void main() {
   });
 
   group('(8) §7.3 condition columns', () {
-    testWidgets('WONEQR46-8d: "Edit condition…" edits match as facet chips, as '
+    testWidgets('WONEQR46-8-D: "Edit condition…" edits match as facet chips, as '
         'one undo entry [1004]', (tester) async {
       final board = boardSection([
         {
@@ -368,7 +368,7 @@ void main() {
       expect(find.text('Ship it'), findsOneWidget);
     });
 
-    testWidgets('WONEQR46-8e: a column converted to a condition starts '
+    testWidgets('WONEQR46-8-E: a column converted to a condition starts '
         'matching nothing, as its dialog says, and the editor warns of it '
         '[1004]', (tester) async {
       final board = boardSection([
@@ -399,7 +399,7 @@ void main() {
       expect(find.byKey(const Key('tom-board-condition-empty')), findsOneWidget);
     });
 
-    testWidgets('WONEQR46-8f: a drop inside a condition column is refused, '
+    testWidgets('WONEQR46-8-F: a drop inside a condition column is refused, '
         'with the reason [1004]', (tester) async {
       final board = boardSection([
         {
@@ -421,7 +421,7 @@ void main() {
       expect(board.content, before);
     });
 
-    testWidgets('WONEQR46-8g: a drop onto a column with no condition yet is '
+    testWidgets('WONEQR46-8-G: a drop onto a column with no condition yet is '
         'refused, naming the remedy [1004]', (tester) async {
       final board = boardSection([
         {

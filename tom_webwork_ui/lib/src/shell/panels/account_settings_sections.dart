@@ -551,7 +551,7 @@ class _KeyDialogState extends State<_KeyDialog> {
   void _submit() {
     // The repeat is checked by the fields controller against what was typed,
     // so this shell surface never reads the material's secret accessor (S15,
-    // WONEQR58-3e).
+    // WONEQR58-3-E).
     if (!_fields.repeatMatches(_repeat.text)) {
       setState(() => _problem = 'The two passphrases differ.');
       return;

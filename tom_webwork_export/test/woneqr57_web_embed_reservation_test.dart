@@ -107,7 +107,7 @@ void expectSafe(String html) {
 void main() {
   // ───────────────────────────────────────────────────────────────────────
   group('1 — §9.2 the block model and its validation', () {
-    test('WONEQR57-1d: an invalid block is kept verbatim by the write and '
+    test('WONEQR57-1-D: an invalid block is kept verbatim by the write and '
         'shown as a marker that does not echo its html [1005]', () {
       final invalid = webEmbed({
         'mode': 'html',
@@ -136,7 +136,7 @@ void main() {
 
   // ───────────────────────────────────────────────────────────────────────
   group('2 — §9.3 the sanitizer', () {
-    test('WONEQR57-2e: a body changed outside the app is sanitized again on '
+    test('WONEQR57-2-E: a body changed outside the app is sanitized again on '
         'render, with a warning on the stream [1005]', () {
       final document = documentWith([
         htmlEmbed('<p>ok</p><img src=x onerror=alert(1)>'),
@@ -160,7 +160,7 @@ void main() {
       htmlEmbed('<p>Hello <strong>web</strong></p>', caption: 'Snippet'),
     ]);
 
-    test('WONEQR57-3a: the print HTML renders the sanitized iframe with its '
+    test('WONEQR57-3-A: the print HTML renders the sanitized iframe with its '
         'caption [1005]', () {
       final html = webworkRenderPrint(
         document: iframeDoc,
@@ -179,7 +179,7 @@ void main() {
       expect(html, isNot(contains(webworkWebEmbedOfflineNote)));
     });
 
-    test('WONEQR57-3b: the htmlSite stream carries the embed itself, the '
+    test('WONEQR57-3-B: the htmlSite stream carries the embed itself, the '
         'office stream its degrade form [1005]', () {
       List<WebworkSerializedBlock> body(WebworkBackendTarget target) =>
           webworkRenderBackendStream(
@@ -201,7 +201,7 @@ void main() {
       ]);
     });
 
-    test('WONEQR57-3c: the clipboard gets the degrade form in both flavors — '
+    test('WONEQR57-3-C: the clipboard gets the degrade form in both flavors — '
         'no live iframe even in its HTML [1005]', () {
       final copy = webworkRenderClipboard(document: iframeDoc, rootId: idText);
       expect(
@@ -213,7 +213,7 @@ void main() {
       expect(copy.html, contains(webworkWebEmbedOfflineNote));
     });
 
-    test('WONEQR57-3d: an html embed degrades to its caption and its words; '
+    test('WONEQR57-3-D: an html embed degrades to its caption and its words; '
         'the model context gets the same [1005]', () {
       final text = webworkRenderText(document: htmlDoc, rootId: idText).lines;
       expect(text, ['Snippet', 'Hello web', webworkWebEmbedOfflineNote]);
@@ -234,7 +234,7 @@ void main() {
       );
     });
 
-    test('WONEQR57-3e: a web embed inside a transcluded section takes the '
+    test('WONEQR57-3-E: a web embed inside a transcluded section takes the '
         'form of the target the host is rendered for [1005]', () {
       final document = documentWith(
         [iframeEmbed()],
@@ -257,7 +257,7 @@ void main() {
       expect(copied.text, contains(webworkWebEmbedOfflineNote));
     });
 
-    test('WONEQR57-3f: a host added to publishing.embedHosts reaches the '
+    test('WONEQR57-3-F: a host added to publishing.embedHosts reaches the '
         'render through the profile [1005]', () {
       final document = documentWith([
         iframeEmbed(src: 'https://maps.example.org/m'),
@@ -279,7 +279,7 @@ void main() {
       );
     });
 
-    test('WONEQR57-3g: the HTML targets are exactly print, presentation and '
+    test('WONEQR57-3-G: the HTML targets are exactly print, presentation and '
         'htmlSite; the projection itself is target-free [1005]', () {
       expect(
         {
@@ -302,7 +302,7 @@ void main() {
 
   // ───────────────────────────────────────────────────────────────────────
   group('4 — §11 the publish root', () {
-    test('WONEQR57-4a: a password section is refused as a publish root '
+    test('WONEQR57-4-A: a password section is refused as a publish root '
         '[1005]', () {
       final document = documentWith(const []);
       expect(
@@ -311,7 +311,7 @@ void main() {
       );
     });
 
-    test('WONEQR57-4b: any other section may be one [1005]', () {
+    test('WONEQR57-4-B: any other section may be one [1005]', () {
       final document = documentWith(const []);
       for (final id in [idRoot, idText, idHost]) {
         expect(webworkPublishRootRefusal(document.sections[id]!), isNull);

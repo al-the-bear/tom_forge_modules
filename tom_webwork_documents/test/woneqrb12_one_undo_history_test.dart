@@ -241,7 +241,7 @@ Future<void> press(
 
 void main() {
   group('WONEQRB12-1: the package history is switched off', () {
-    test('WONEQRB12-1a: the shortcut list carries no package undo or redo '
+    test('WONEQRB12-1-A: the shortcut list carries no package undo or redo '
         '[1005]', () {
       final keys = TomRichTextEditor.commandShortcutsFor(
         (_) => KeyEventResult.ignored,
@@ -266,7 +266,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQRB12-1b: the editor state records nothing, however it '
+    testWidgets('WONEQRB12-1-B: the editor state records nothing, however it '
         'is written [1005]', (tester) async {
       final r = open();
       await pumpEditor(tester, r.document, history: r.history);
@@ -437,7 +437,7 @@ void main() {
     expect(tomFocusedEditingSurface()?.kind, TomEditingSurfaceKind.richText);
   });
 
-  testWidgets('WONEQRB12-4b: an undo from outside the editor leaves the focus '
+  testWidgets('WONEQRB12-4-B: an undo from outside the editor leaves the focus '
       'where it is [1005]', (tester) async {
     final r = open();
     final outside = FocusNode();
@@ -481,7 +481,7 @@ void main() {
         );
 
     test(
-      'WONEQRB12-5a: a block still there keeps the caret, clamped [1005]',
+      'WONEQRB12-5-A: a block still there keeps the caret, clamped [1005]',
       () {
         final d = doc([paragraph('a', 'abc'), paragraph('b', 'de')]);
         expect(
@@ -501,7 +501,7 @@ void main() {
       },
     );
 
-    test('WONEQRB12-5b: a range survives whole or collapses to its start '
+    test('WONEQRB12-5-B: a range survives whole or collapses to its start '
         '[1005]', () {
       final d = doc([paragraph('a', 'abc'), paragraph('b', 'de')]);
       final range = Selection(
@@ -519,7 +519,7 @@ void main() {
       );
     });
 
-    test('WONEQRB12-5c: a block that is gone sends the caret to the end of '
+    test('WONEQRB12-5-C: a block that is gone sends the caret to the end of '
         'the nearest text block before it [1005]', () {
       final d = doc([paragraph('a', 'abc'), paragraph('b', 'de')]);
       expect(
@@ -538,7 +538,7 @@ void main() {
       );
     });
 
-    test('WONEQRB12-5d: a block without text is selected whole; an empty '
+    test('WONEQRB12-5-D: a block without text is selected whole; an empty '
         'document has nowhere to go [1005]', () {
       final d = doc([
         paragraph('a', 'abc'),

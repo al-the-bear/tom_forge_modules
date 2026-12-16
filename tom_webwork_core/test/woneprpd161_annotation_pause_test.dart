@@ -191,7 +191,7 @@ void main() {
     });
 
     test(
-      'WONEPRPD161-3b: an explicit retry asks through a throttle, once, and a '
+      'WONEPRPD161-3-B: an explicit retry asks through a throttle, once, and a '
       'throttle still in force renews the pause [1001]',
       () async {
         final rig = _Rig();

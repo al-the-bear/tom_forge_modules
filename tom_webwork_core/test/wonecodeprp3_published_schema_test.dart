@@ -719,7 +719,7 @@ void main() {
       );
     });
 
-    test('WONEQR44-1d: an unknown section type validates as an opaque '
+    test('WONEQR44-1-D: an unknown section type validates as an opaque '
         'section, held to the common fields alone [1004]', () {
       // D6 §1 / D1 §2.2: a type this build does not know is a section a later
       // build wrote. It loads opaque and round-trips byte-for-byte, so the

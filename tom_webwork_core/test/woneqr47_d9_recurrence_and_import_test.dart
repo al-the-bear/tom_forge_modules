@@ -94,7 +94,7 @@ void main() {
       expect(skipped.single.message, contains(names));
     }
 
-    test('WONEQR47-3a: a timed EXDATE on an all-day event is skipped', () {
+    test('WONEQR47-3-A: a timed EXDATE on an all-day event is skipped', () {
       expectSkipped(
         'BEGIN:VEVENT\r\n'
             'UID:ad-exdate\r\n'
@@ -109,7 +109,7 @@ void main() {
       );
     });
 
-    test('WONEQR47-3b: a timed DTEND on an all-day event is skipped', () {
+    test('WONEQR47-3-B: a timed DTEND on an all-day event is skipped', () {
       expectSkipped(
         'BEGIN:VEVENT\r\n'
             'UID:ad-dtend\r\n'
@@ -122,7 +122,7 @@ void main() {
       );
     });
 
-    test('WONEQR47-3c: a timed DURATION on an all-day event is skipped', () {
+    test('WONEQR47-3-C: a timed DURATION on an all-day event is skipped', () {
       expectSkipped(
         'BEGIN:VEVENT\r\n'
             'UID:ad-duration\r\n'
@@ -135,7 +135,7 @@ void main() {
       );
     });
 
-    test('WONEQR47-3d: an all-day DURATION is exclusive like DTEND', () {
+    test('WONEQR47-3-D: an all-day DURATION is exclusive like DTEND', () {
       CalendarAppointment decode(String duration) => _ical
           .decode(
             _ics(
@@ -174,7 +174,7 @@ void main() {
     });
 
     test(
-      'WONEQR47-3e: a multi-value all-day EXDATE without VALUE=DATE stays',
+      'WONEQR47-3-E: a multi-value all-day EXDATE without VALUE=DATE stays',
       () {
         final result = _ical.decode(
           _ics(
@@ -217,7 +217,7 @@ void main() {
         'LOCATION:Room 4\r\n'
         'END:VEVENT';
 
-    test('WONEQR47-4a: the two-component file decodes to a series with an '
+    test('WONEQR47-4-A: the two-component file decodes to a series with an '
         'EXDATE and a standalone appointment', () {
       final result = _ical.decode(_ics('$series\r\n$override'));
       expect(result.events, hasLength(2));
@@ -249,14 +249,14 @@ void main() {
       );
     });
 
-    test('WONEQR47-4b: the order of the two components does not matter', () {
+    test('WONEQR47-4-B: the order of the two components does not matter', () {
       final a = _ical.decode(_ics('$series\r\n$override')).events;
       final b = _ical.decode(_ics('$override\r\n$series')).events;
       expect(b.toSet(), a.toSet());
     });
 
     test(
-      'WONEQR47-4c: applied, the day shows the override, not the series',
+      'WONEQR47-4-C: applied, the day shows the override, not the series',
       () {
         final section = _calendarIn([
           CalendarAppointment(
@@ -289,7 +289,7 @@ void main() {
       },
     );
 
-    test('WONEQR47-4d: importing the same file twice adds nothing', () {
+    test('WONEQR47-4-D: importing the same file twice adds nothing', () {
       final section = _calendarIn(const []);
       final decoded = _ical.decode(_ics('$series\r\n$override'));
       WebworkICalImportPlan.compute(
@@ -304,7 +304,7 @@ void main() {
       expect(_calendars.appointmentsFromSection(section), first);
     });
 
-    test('WONEQR47-4e: an override alone updates the series the calendar '
+    test('WONEQR47-4-E: an override alone updates the series the calendar '
         'holds', () {
       final section = _calendarIn([
         CalendarAppointment(
@@ -339,7 +339,7 @@ void main() {
       );
     });
 
-    test('WONEQR47-4f: an override whose series is nowhere is imported on its '
+    test('WONEQR47-4-F: an override whose series is nowhere is imported on its '
         'own and reported', () {
       final section = _calendarIn(const []);
       final plan = WebworkICalImportPlan.compute(
@@ -357,7 +357,7 @@ void main() {
       );
     });
 
-    test('WONEQR47-4g: an override in the other form than its series is '
+    test('WONEQR47-4-G: an override in the other form than its series is '
         'skipped and reported', () {
       final result = _ical.decode(
         _ics(
@@ -388,7 +388,7 @@ void main() {
   // (7) §8.3 — no TOC entries, no per-appointment categories
   // -------------------------------------------------------------------------
   group('WONEQR47-7 TOC and categories', () {
-    test('WONEQR47-7b: categories on an appointment are refused', () {
+    test('WONEQR47-7-B: categories on an appointment are refused', () {
       final bad = {
         'id': 'a',
         'title': 'T',
@@ -410,7 +410,7 @@ void main() {
   // (8) §8.2 — print per occurrence
   // -------------------------------------------------------------------------
   group('WONEQR47-8 print lists occurrences', () {
-    test('WONEQR47-8a: one line per occurrence, date-ordered, description '
+    test('WONEQR47-8-A: one line per occurrence, date-ordered, description '
         'indented, rule in words', () {
       final lines = _calendars.plainTextLines([
         CalendarAppointment(
@@ -443,7 +443,7 @@ void main() {
       ]);
     });
 
-    test('WONEQR47-8b: an unbounded series prints its first occurrence and '
+    test('WONEQR47-8-B: an unbounded series prints its first occurrence and '
         'its rule', () {
       final lines = _calendars.plainTextLines([
         CalendarAppointment(
@@ -460,7 +460,7 @@ void main() {
       ]);
     });
 
-    test('WONEQR47-8c: an all-day bounded series and a custom rule', () {
+    test('WONEQR47-8-C: an all-day bounded series and a custom rule', () {
       final lines = _calendars.plainTextLines([
         CalendarAppointment(
           id: 'trip',
@@ -487,7 +487,7 @@ void main() {
       ]);
     });
 
-    test('WONEQR47-8d: a long bounded series is capped and says so', () {
+    test('WONEQR47-8-D: a long bounded series is capped and says so', () {
       final lines = _calendars.plainTextLines([
         CalendarAppointment(
           id: 'daily',

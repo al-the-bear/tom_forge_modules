@@ -137,7 +137,7 @@ void main() {
       );
     });
 
-    test('WONEQR53-1a: webwork_list_documents leaves the AI-off document '
+    test('WONEQR53-1-A: webwork_list_documents leaves the AI-off document '
         'out — not its title, not its size', () async {
       final listed =
           (await webworkAgentTools.invoke(
@@ -151,7 +151,7 @@ void main() {
       expect(listed.toString(), isNot(contains('Private diary')));
     });
 
-    test('WONEQR53-1b: webwork_find_sections without scope never searches '
+    test('WONEQR53-1-B: webwork_find_sections without scope never searches '
         'it', () async {
       final found =
           (await webworkAgentTools.invoke(context, 'webwork_find_sections', {
@@ -162,7 +162,7 @@ void main() {
       expect([for (final e in found) e['sectionId']], [idNoteA]);
     });
 
-    test('WONEQR53-1c: a scope naming it is E_AI_DISABLED, recorded as '
+    test('WONEQR53-1-C: a scope naming it is E_AI_DISABLED, recorded as '
         'ai-disabled', () async {
       await expectLater(
         () async => webworkAgentTools.invoke(context, 'webwork_find_sections', {
@@ -180,7 +180,7 @@ void main() {
       expect(context.audit.entries.last.denyReason, 'ai-disabled');
     });
 
-    test('WONEQR53-1d: the verdict is asked per call, so an opt-out made '
+    test('WONEQR53-1-D: the verdict is asked per call, so an opt-out made '
         'mid-run holds from the next call on — dry-run copies included', () {
       expect(context.reachable, hasLength(1));
       off.clear();
@@ -190,7 +190,7 @@ void main() {
       expect([for (final d in copy.reachable) d.locator], ['b.webwork']);
     });
 
-    test('WONEQR53-1e: without a withholding resolver nothing is withheld — '
+    test('WONEQR53-1-E: without a withholding resolver nothing is withheld — '
         'a script\'s own corpus', () async {
       final plain = WebworkAgentToolContext(
         documents: [offer('a.webwork', a)],
@@ -220,7 +220,7 @@ void main() {
           host: host,
         );
 
-    test('WONEQR53-2a: a run that applied two writes failed at step 3, and '
+    test('WONEQR53-2-A: a run that applied two writes failed at step 3, and '
         'the code, the message and the map all say so', () async {
       final context = hosted(
         _FakeHost(status: ScriptRunStatus.failed, mutationCount: 2),
@@ -240,7 +240,7 @@ void main() {
       expect(refusal.toString(), contains('(step: 3)'));
     });
 
-    test('WONEQR53-2b: a run that failed before writing failed at step 1, '
+    test('WONEQR53-2-B: a run that failed before writing failed at step 1, '
         'and the agent sees it on the wire', () async {
       final binding = AgentToolBinding(
         context: hosted(const WebworkUnavailableScriptHost()),
@@ -254,7 +254,7 @@ void main() {
       expect((answer.value! as Map)['code'], 'E_SCRIPT_FAILED');
     });
 
-    test('WONEQR53-2c: no other refusal carries a step', () {
+    test('WONEQR53-2-C: no other refusal carries a step', () {
       const refusal = AgentToolException(
         AgentToolErrorCode.notFound,
         'No such section.',
@@ -315,7 +315,7 @@ void main() {
   });
 
   group('WONEQR53-6 the binding takes the closed registry (§7.1)', () {
-    test('WONEQR53-6a: a registry can only be the closed set or a subset of '
+    test('WONEQR53-6-A: a registry can only be the closed set or a subset of '
         'it, and its list cannot be extended afterwards', () {
       final subset = webworkAgentTools.where((t) => !t.isWrite);
       expect(subset, isA<AgentToolRegistry<WebworkAgentToolContext>>());
@@ -341,7 +341,7 @@ void main() {
   group(
     'WONEQR53-7 the preview carries the run\'s dry run (§7.4, D31 §3.2)',
     () {
-      test('WONEQR53-7a: replayed from where the run started, a section the '
+      test('WONEQR53-7-A: replayed from where the run started, a section the '
           'run created is followed by its new id', () async {
         final a = docA();
         AgentRunOutcome? preview;
@@ -382,7 +382,7 @@ void main() {
       });
 
       test(
-        'WONEQR53-7b: a call that worked only because a script wrote first '
+        'WONEQR53-7-B: a call that worked only because a script wrote first '
         'is one the dry run refuses — the script step is not simulated',
         () async {
           final a = docA();
@@ -442,7 +442,7 @@ void main() {
   );
 
   group('WONEQR53-8 agentTools.enabled and agentTools.defaultScope (§10)', () {
-    test('WONEQR53-8c: an invocation is minted with the default scope', () {
+    test('WONEQR53-8-C: an invocation is minted with the default scope', () {
       const readOnly = WebworkAgentToolSettings(
         defaultScope: WebworkAgentDefaultScope(allowWrite: false),
       );

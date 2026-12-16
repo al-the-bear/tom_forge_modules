@@ -239,7 +239,7 @@ void main() {
     }
 
     testWidgets(
-      'WONEQR48-1a: inside the resolved thread, under its root, marked '
+      'WONEQR48-1-A: inside the resolved thread, under its root, marked '
       'open; the disclosure counts it [1004]',
       (tester) async {
         final h = _harness();
@@ -304,7 +304,7 @@ void main() {
     );
 
     testWidgets(
-      'WONEQR48-1b: reopening the root brings the open reply back to the '
+      'WONEQR48-1-B: reopening the root brings the open reply back to the '
       'open thread, unmarked [1004]',
       (tester) async {
         final h = _harness();
@@ -430,7 +430,7 @@ void main() {
   // ── 5 and 6. minted ids, edited comments ─────────────────────────────────
 
   testWidgets(
-    'WONEQR48-5d: a comment the panel writes carries a v4 UUID id [1004]',
+    'WONEQR48-5-D: a comment the panel writes carries a v4 UUID id [1004]',
     (tester) async {
       final h = _harness();
       addTearDown(h.app.dispose);
@@ -462,7 +462,7 @@ void main() {
   );
 
   testWidgets(
-    'WONEQR48-6g: editing somebody else\'s comment keeps them as author and '
+    'WONEQR48-6-G: editing somebody else\'s comment keeps them as author and '
     'names the editor, in the store and on the tile [1004]',
     (tester) async {
       final h = _harness();
@@ -561,7 +561,7 @@ void main() {
       return controller;
     }
 
-    testWidgets('WONEQR48-4b: the panel shows what moved per section and kind '
+    testWidgets('WONEQR48-4-B: the panel shows what moved per section and kind '
         '[1004]', (tester) async {
       final controller = await copied(
         tester,

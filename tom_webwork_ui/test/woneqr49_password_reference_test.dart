@@ -232,7 +232,7 @@ void expectNoSecret() {
 void main() {
   group('WONEQR49-1 — D10 §3.4 password reference targets', () {
     testWidgets(
-      'WONEQR49-1a: a plaintext document is offered a KDBX password section '
+      'WONEQR49-1-A: a plaintext document is offered a KDBX password section '
       'and picks it as a relative reference',
       (tester) async {
         final (:state, :notes, vault: _) = openAll();
@@ -263,7 +263,7 @@ void main() {
     );
 
     testWidgets(
-      'WONEQR49-1b: the plaintext host takes the reference and draws the '
+      'WONEQR49-1-B: the plaintext host takes the reference and draws the '
       'password section as its projection — the headline, no field',
       (tester) async {
         final (:state, :notes, :vault) = openAll();
@@ -300,7 +300,7 @@ void main() {
     );
 
     testWidgets(
-      'WONEQR49-1c: the other direction — a KDBX host is offered password '
+      'WONEQR49-1-C: the other direction — a KDBX host is offered password '
       'sections of its own and of another KDBX document, and draws them as '
       'the same projection',
       (tester) async {
@@ -357,7 +357,7 @@ void main() {
     );
 
     testWidgets(
-      'WONEQR49-1d: a password section on another storage backend is listed '
+      'WONEQR49-1-D: a password section on another storage backend is listed '
       'and refused, and insert-reference refuses it too',
       (tester) async {
         final (:state, :notes, vault: _) = openAll();

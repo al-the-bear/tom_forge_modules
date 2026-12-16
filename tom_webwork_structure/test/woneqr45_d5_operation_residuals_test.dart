@@ -405,7 +405,7 @@ void main() {
       return d;
     }
 
-    test('WONEQR45-1a: is refused naming the cell, and nothing is written '
+    test('WONEQR45-1-A: is refused naming the cell, and nothing is written '
         '[1004]', () {
       final d = sheetDocument();
       final host = d.sections[idHost]!;
@@ -436,7 +436,7 @@ void main() {
     });
 
     test(
-      'WONEQR45-1b: is refused for every target, not only a sheet [1004]',
+      'WONEQR45-1-B: is refused for every target, not only a sheet [1004]',
       () {
         for (final target in webworkExtractionTargets(
           WebworkBodyKind.spreadsheet,
@@ -456,7 +456,7 @@ void main() {
       },
     );
 
-    test('WONEQR45-1c: a range beside the section cell still extracts, and '
+    test('WONEQR45-1-C: a range beside the section cell still extracts, and '
         'the cell keeps its place [1004]', () {
       final d = sheetDocument();
       final host = d.sections[idHost]!;
@@ -482,7 +482,7 @@ void main() {
   group(
     'WONEQR45-2 D5 §9 — merge resolution through the update operations',
     () {
-      test('WONEQR45-2a: the chosen version is written into the same section '
+      test('WONEQR45-2-A: the chosen version is written into the same section '
           'object, and no section is removed or added [1004]', () {
         final d = _conflicted();
         final live = d.sections[idHost]!;
@@ -511,7 +511,7 @@ void main() {
         );
       });
 
-      test('WONEQR45-2b: undo restores the version and the record; redo '
+      test('WONEQR45-2-B: undo restores the version and the record; redo '
           'settles both again [1004]', () async {
         final d = _conflicted();
         final stack = WebworkUndoStack(d);
@@ -534,7 +534,7 @@ void main() {
         expect(d.conflictFor(idHost), isNull);
       });
 
-      test('WONEQR45-2c: confirming the version already live writes only the '
+      test('WONEQR45-2-C: confirming the version already live writes only the '
           'retirement [1004]', () {
         final d = _conflicted();
         final recorder = _Recorder();
@@ -543,7 +543,7 @@ void main() {
         expect(d2Calls(recorder.entries.single, d), {'resolveConflict'});
       });
 
-      test('WONEQR45-2d: a version the document no longer holds is attached '
+      test('WONEQR45-2-D: a version the document no longer holds is attached '
           'again [1004]', () {
         final d = _conflicted();
         final chosen = _versionOf(d, body: 'theirs');
@@ -553,7 +553,7 @@ void main() {
         expect(d.conflictFor(idHost), isNull);
       });
 
-      test('WONEQR45-2e: a triple from any caller is a conflict, with the '
+      test('WONEQR45-2-E: a triple from any caller is a conflict, with the '
           'merge\'s own choice of winner [1004]', () {
         final d = _conflicted();
         final older = _versionOf(d, body: 'older');
@@ -611,7 +611,7 @@ void main() {
       });
     }
 
-    test('WONEQR45-2z: the table covers every structural operation D5 §9 '
+    test('WONEQR45-2-Z: the table covers every structural operation D5 §9 '
         'lists [1004]', () {
       final named = {for (final r in _rows) r.operation.split(' (').first};
       expect(
@@ -682,7 +682,7 @@ void main() {
           )
           ..attachSection(text(idD, 'D', [listItem('d0', 'd0')]));
 
-    test('WONEQR45-3c: the projection carries the list depth an embed sits '
+    test('WONEQR45-3-C: the projection carries the list depth an embed sits '
         'at [1004]', () {
       final projected = const WebworkRichTextCodec().project(
         nested().sections[idHost]!.content,

@@ -15,7 +15,7 @@
 /// * **origins** — every remote spelling D35 names is refused.
 ///
 /// The call-site half (`withScriptExecution` is called from the grant dialog
-/// only) is the D35-5.2 seam, `auditScriptConsent` — WONEQR58-6a/-6b.
+/// only) is the D35-5.2 seam, `auditScriptConsent` — WONEQR58-6-A and -6-B.
 library;
 
 import 'package:test/test.dart';
@@ -26,7 +26,7 @@ import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 void main() {
   group('WONEQR58-6 §6.7 — nothing arriving grants script execution', () {
-    test('WONEQR58-6e: every settings value that is accepted mints an '
+    test('WONEQR58-6-E: every settings value that is accepted mints an '
         'invocation without the flag', () {
       final accepted = [
         WebworkAgentToolSettings.defaults,
@@ -52,7 +52,7 @@ void main() {
       }
     });
 
-    test('WONEQR58-6f: a token is no proof of consent', () {
+    test('WONEQR58-6-F: a token is no proof of consent', () {
       const tokens = [
         TomToken(host: 'github.com', secret: 'ghp_0123456789abcdef'),
         TomToken(host: 'api.anthropic.com', secret: 'sk-ant-xyz'),

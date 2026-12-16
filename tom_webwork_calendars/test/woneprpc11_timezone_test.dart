@@ -105,7 +105,7 @@ void main() {
       }
     });
 
-    testWidgets('WONEPRPC11-20a: the EDITOR does not shift an all-day date '
+    testWidgets('WONEPRPC11-20-A: the EDITOR does not shift an all-day date '
         'either', (t) async {
       // WONEPRPC11-16 tests the field with `local: false` handed to it; this
       // tests that the editor is the thing that hands it, which is the wiring

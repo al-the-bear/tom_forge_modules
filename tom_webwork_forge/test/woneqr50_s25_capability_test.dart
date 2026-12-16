@@ -89,7 +89,7 @@ void main() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
 
-  testWidgets('WONEQR50-7a: the formula-backend section is present in the '
+  testWidgets('WONEQR50-7-A: the formula-backend section is present in the '
       'standalone root and absent in Forge, rendered by the same panel '
       '[1004]', (tester) async {
     // Standalone: the shared panel over the root's state.
@@ -140,7 +140,7 @@ void main() {
     expect(module.activeEditor.value!.app.formulaBackend, isNull);
   });
 
-  test('WONEQR50-7b: the difference is one composition-root argument, and '
+  test('WONEQR50-7-B: the difference is one composition-root argument, and '
       'the Forge side neither chooses the backend nor declares settings code '
       'of its own [1004] [1104]', () {
     // The standalone root is an application, in app_webwork.

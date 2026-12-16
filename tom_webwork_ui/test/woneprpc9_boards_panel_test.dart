@@ -395,7 +395,7 @@ void main() {
     );
   });
 
-  testWidgets('WONEPRPC9-14a: the §5.2 status filter narrows the list', (
+  testWidgets('WONEPRPC9-14-A: the §5.2 status filter narrows the list', (
     t,
   ) async {
     await openBoth(t);
@@ -416,7 +416,7 @@ void main() {
     );
   });
 
-  testWidgets('WONEPRPC9-14b: todos are grouped under their document', (
+  testWidgets('WONEPRPC9-14-B: todos are grouped under their document', (
     t,
   ) async {
     await openBoth(t);

@@ -117,7 +117,7 @@ void main() {
       source: source,
     );
 
-    test('WONEQR56-1a: `source` is emitted in the todo model\'s order (after '
+    test('WONEQR56-1-A: `source` is emitted in the todo model\'s order (after '
         '`notes`) and read back verbatim, whatever the scheme', () {
       final order = WebworkSectionCodec.fieldOrder;
       final at = order.indexOf('source');
@@ -142,7 +142,7 @@ void main() {
     });
 
     test(
-      'WONEQR56-1c: a sourced fragment conforms to the published schema',
+      'WONEQR56-1-C: a sourced fragment conforms to the published schema',
       () {
         for (final anchor in [
           'mail:acct/INBOX/42#2',
@@ -157,7 +157,7 @@ void main() {
           '05a_woneb7_akrv-d1-json-schemas-format-2 rewrites it',
     );
 
-    test('WONEQR56-1b: it is validated only as a scheme, a colon and text — '
+    test('WONEQR56-1-B: it is validated only as a scheme, a colon and text — '
         'in the model, the reader and the published schema', () {
       for (final bad in ['mail', ':rest', '1mail:x', 'mail:', 'ma il:x', '']) {
         expect(() => sourced(bad), throwsArgumentError, reason: bad);
@@ -186,7 +186,7 @@ void main() {
       expect(codec.toMap(sourced(null)).containsKey('source'), isFalse);
     });
 
-    test('WONEQR56-1c: never on a password section — the writer withholds '
+    test('WONEQR56-1-F: never on a password section — the writer withholds '
         'it, the reader ignores it, updateSource refuses it, the schema '
         'rejects it', () {
       final vault = sourced('mail:a/b/1', type: WebworkBodyKind.password);
@@ -209,7 +209,7 @@ void main() {
       expect(doc.sections[idVault]!.source, isNull);
     });
 
-    test('WONEQR56-1d: both containers carry it — a bundle and a KDBX file '
+    test('WONEQR56-1-D: both containers carry it — a bundle and a KDBX file '
         'save and reload it unchanged', () async {
       final doc = sampleDoc()..updateSource(idNote, 'mail:acct/INBOX/7');
       final medium = TomMemoryBundleMedium();
@@ -233,7 +233,7 @@ void main() {
       );
     });
 
-    test('WONEQR56-1e: updateSource is an ordinary undoable metaChanged '
+    test('WONEQR56-1-E: updateSource is an ordinary undoable metaChanged '
         'edit; null clears it', () async {
       final doc = sampleDoc();
       final undo = WebworkUndoStack(doc);
@@ -269,7 +269,7 @@ void main() {
       'store', () {
     final webworkRoot = resolveWebworkRoot(Directory.current.path);
 
-    test('WONEQR56-4a: the real tree holds, and the check looked at '
+    test('WONEQR56-4-A: the real tree holds, and the check looked at '
         'something', () {
       expect(auditAgentCollaborationReach(webworkRoot), isEmpty);
       expect(
@@ -289,7 +289,7 @@ void main() {
       expect(store, contains('class TomAnnotationStore'));
     });
 
-    test('WONEQR56-4b: and it would notice — an agents file importing or '
+    test('WONEQR56-4-B: and it would notice — an agents file importing or '
         'naming the store is a D31-16 violation', () {
       final workspaceRoot = resolveWorkspaceRoot(webworkRoot);
       final root = Directory(p.join(workspaceRoot, 'ztmp', 'woneqr56', 'tree'));
@@ -353,7 +353,7 @@ void main() {
 
   group('WONEQR56-6 agentTools.defaultScope.allowedTypes and the failed '
       'step of E_TRANSACTION_FAILED', () {
-    test('WONEQR56-6a: allowedTypes round-trips in the format\'s order and '
+    test('WONEQR56-6-A: allowedTypes round-trips in the format\'s order and '
         'refuses what a scope cannot name', () {
       const narrowed = WebworkAgentToolSettings(
         defaultScope: WebworkAgentDefaultScope(

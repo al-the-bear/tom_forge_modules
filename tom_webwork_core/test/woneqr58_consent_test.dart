@@ -15,7 +15,7 @@
 /// * **origins** — every remote spelling D35 names is refused.
 ///
 /// The call-site half (`withScriptExecution` is called from the grant dialog
-/// only) is the D35-5.2 seam, `auditScriptConsent` — WONEQR58-6a/-6b.
+/// only) is the D35-5.2 seam, `auditScriptConsent` — WONEQR58-6-A and -6-B.
 library;
 
 import 'dart:io';
@@ -34,7 +34,7 @@ void main() {
   final webworkRoot = resolveWebworkRoot(Directory.current.path);
 
   group('WONEQR58-6 §6.7 — nothing arriving grants script execution', () {
-    test('WONEQR58-6c: no settings value carries the flag — every layer '
+    test('WONEQR58-6-C: no settings value carries the flag — every layer '
         'refuses it, at every depth', () {
       final refusals = <String, void Function()>{
         'agentTools, top level': () =>
@@ -62,7 +62,7 @@ void main() {
       }
     });
 
-    test('WONEQR58-6d: the settings container hands the refusal on — a '
+    test('WONEQR58-6-D: the settings container hands the refusal on — a '
         'fragment written behind the decoder is not read as a grant', () async {
       final settings = TomKdbxSettingsStore.create(
         KdbxFormat(),
@@ -87,7 +87,7 @@ void main() {
       );
     });
 
-    test('WONEQR58-6g: neither Webwork factory takes a credential, an origin '
+    test('WONEQR58-6-G: neither Webwork factory takes a credential, an origin '
         'or the flag', () {
       // The framework's own invariant — its constructor is private and its
       // factories take no origin — is held by tom_core_agentic's agent_tools.dart tests.
@@ -122,7 +122,7 @@ void main() {
       }
     });
 
-    test('WONEQR58-6h: no remote origin is constructible', () {
+    test('WONEQR58-6-H: no remote origin is constructible', () {
       for (final wire in [
         'rest',
         'mcp-remote',

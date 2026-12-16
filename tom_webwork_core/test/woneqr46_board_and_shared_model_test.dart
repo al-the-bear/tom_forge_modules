@@ -148,7 +148,7 @@ const _everyType = {'category': 'all'};
 
 void main() {
   group('(1) decision-needed joins the shared status enum', () {
-    test('WONEQR46-1a: the enum lists the workspace statuses, wire '
+    test('WONEQR46-1-A: the enum lists the workspace statuses, wire '
         '"decision-needed" [1004]', () {
       // tom_todo_model 2.0 added `waiting-for-repeat` (applock1), 3.0 the
       // todo group `group` (tdmgroups2), 4.0 `none` (an item not treated as
@@ -171,7 +171,7 @@ void main() {
       );
     });
 
-    test('WONEQR46-1b: the codec round-trips it, and it is an open status '
+    test('WONEQR46-1-B: the codec round-trips it, and it is an open status '
         '[1004]', () {
       final item = TomItem.fromMap({
         'id': 'q',
@@ -189,7 +189,7 @@ void main() {
       expect(again.items.single.status, TomTodoStatus.decisionNeeded);
     });
 
-    test('WONEQR46-1c: the board status facet accepts it and projects it '
+    test('WONEQR46-1-C: the board status facet accepts it and projects it '
         '[1004]', () {
       final board = _board([
         {
@@ -218,7 +218,7 @@ void main() {
       );
     });
 
-    test('WONEQR46-1d: overdue counts it as open — it is not in the done '
+    test('WONEQR46-1-D: overdue counts it as open — it is not in the done '
         'group [1004]', () {
       final query = webworkMatchCondition(
         dueKeyword: MatchDateKeyword.overdue,
@@ -232,7 +232,7 @@ void main() {
       );
     });
 
-    test('WONEQR46-1e: a VTODO carries it as NEEDS-ACTION, which imports back '
+    test('WONEQR46-1-E: a VTODO carries it as NEEDS-ACTION, which imports back '
         'as not-started [1004]', () {
       // The recorded mapping (D8 §2.1, D16 §4.2): RFC 5545 has no form for an
       // open question, and "work has not started" is the truthful projection
@@ -257,7 +257,7 @@ void main() {
       );
     });
 
-    test('WONEQR46-1f: a condition-directed drop onto a decision-needed column '
+    test('WONEQR46-1-F: a condition-directed drop onto a decision-needed column '
         'sets it [1004]', () {
       final board = _board([
         {
@@ -285,7 +285,7 @@ void main() {
       ],
     };
 
-    test('WONEQR46-3a: the codec refuses an anchor pinned in two columns '
+    test('WONEQR46-3-A: the codec refuses an anchor pinned in two columns '
         '[1004]', () {
       expect(
         () => _boardCodec.boardFromContent(
@@ -307,7 +307,7 @@ void main() {
       );
     });
 
-    test('WONEQR46-3b: …and one pinned twice in the same column [1004]', () {
+    test('WONEQR46-3-B: …and one pinned twice in the same column [1004]', () {
       expect(
         () => _boardCodec.boardFromContent(
           twoColumns(['#$_idText', '#$_idText'], []),
@@ -322,7 +322,7 @@ void main() {
       );
     });
 
-    test('WONEQR46-3c: an item anchor and its section anchor are different '
+    test('WONEQR46-3-C: an item anchor and its section anchor are different '
         'references, and may sit in different columns [1004]', () {
       final board = _boardCodec.boardFromContent(
         twoColumns(['#$_idTodos'], ['#$_idTodos!open']),
@@ -330,7 +330,7 @@ void main() {
       expect(board.columns[1].order.single.itemId, 'open');
     });
 
-    test('WONEQR46-3d: the write refuses it too — a model mutated into a '
+    test('WONEQR46-3-D: the write refuses it too — a model mutated into a '
         'duplicate cannot be stored [1004]', () {
       final board = _boardCodec.boardFromContent(twoColumns(['#$_idText'], []));
       board.columns[1].order.add(const BoardAnchor(recordId: _idText));
@@ -340,7 +340,7 @@ void main() {
       );
     });
 
-    test('WONEQR46-3e: pinning into B removes the anchor from A, in one body '
+    test('WONEQR46-3-E: pinning into B removes the anchor from A, in one body '
         'write — one undo entry that restores A [1004]', () async {
       final section = _board([
         {
@@ -379,7 +379,7 @@ void main() {
       expect(restored.columns[1].order.map((a) => a.recordId), [_idTodos]);
     });
 
-    test('WONEQR46-3f: pinning within one column moves rather than duplicates, '
+    test('WONEQR46-3-F: pinning within one column moves rather than duplicates, '
         'and a condition column refuses a pin [1004]', () {
       final board = _boardCodec.boardFromContent({
         'columns': [
@@ -446,7 +446,7 @@ void main() {
       });
     }
 
-    test('WONEQR46-4b: scalars and flat lists still read [1004]', () {
+    test('WONEQR46-4-B: scalars and flat lists still read [1004]', () {
       final condition = webworkMatchGrammar.parse({
         'category': ['docs', 'ops'],
         'tag': 'release',
@@ -457,7 +457,7 @@ void main() {
   });
 
   group('(5) §6.1 — the scope is the resolved tree', () {
-    test('WONEQR46-5a: reachable sections in tree order; the orphan and the '
+    test('WONEQR46-5-A: reachable sections in tree order; the orphan and the '
         'board are out [1004]', () {
       final board = _board([
         {'name': 'All', 'match': _everyType},
@@ -479,7 +479,7 @@ void main() {
       ]);
     });
 
-    test('WONEQR46-5b: a transcluded external section and its subtree are in '
+    test('WONEQR46-5-B: a transcluded external section and its subtree are in '
         'scope; the rest of that document is not [1004]', () {
       final board = _board([
         {'name': 'All', 'match': _everyType},
@@ -514,7 +514,7 @@ void main() {
       expect(item.section!.document, isNot(same(document)));
     });
 
-    test('WONEQR46-5c: without a resolver the walk stops at the document edge '
+    test('WONEQR46-5-C: without a resolver the walk stops at the document edge '
         '[1004]', () {
       final board = _board([
         {'name': 'All', 'match': _everyType},
@@ -524,7 +524,7 @@ void main() {
       expect(scope.keys, isNot(contains(_idExtShared)));
     });
 
-    test('WONEQR46-5d: a pin resolves over the scope — on a transcluded '
+    test('WONEQR46-5-D: a pin resolves over the scope — on a transcluded '
         'section it is a card, on an orphan it is a placeholder [1004]', () {
       final board = _board([
         {
@@ -549,7 +549,7 @@ void main() {
       ]);
     });
 
-    test('WONEQR46-5e: a reference cycle ends the walk rather than looping '
+    test('WONEQR46-5-E: a reference cycle ends the walk rather than looping '
         '[1004]', () {
       final board = _board([
         {'name': 'All', 'match': _everyType},
@@ -567,7 +567,7 @@ void main() {
   });
 
   group('(8) §5.2/§7.3 — an empty condition shows nothing', () {
-    test('WONEQR46-8a: a column with match: {} projects no card [1004]', () {
+    test('WONEQR46-8-A: a column with match: {} projects no card [1004]', () {
       final board = _board([
         {'name': 'New', 'match': <String, Object?>{}},
       ]);
@@ -579,7 +579,7 @@ void main() {
       expect(projection.columns.single.cards, isEmpty);
     });
 
-    test('WONEQR46-8b: a drop on it is refused, naming the column and the '
+    test('WONEQR46-8-B: a drop on it is refused, naming the column and the '
         'remedy [1004]', () {
       final board = _board([
         {'name': 'New', 'match': <String, Object?>{}},
@@ -595,7 +595,7 @@ void main() {
       expect(plan.reason, allOf(contains('"New"'), contains('no condition')));
     });
 
-    test('WONEQR46-8c: the index query is a filter, and its empty condition '
+    test('WONEQR46-8-C: the index query is a filter, and its empty condition '
         'still filters nothing [1004]', () {
       // The board rule is the board's: the Boards panel's todo list with no
       // control set lists every todo (WONEPRPD11-10).
