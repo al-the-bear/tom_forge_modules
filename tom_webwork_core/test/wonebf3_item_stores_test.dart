@@ -2,11 +2,10 @@
 /// (D2 §2.4).
 library;
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
-import 'package:tom_webwork_documents/tom_webwork_documents.dart';
 
 const idRoot = 'b5000000-0000-4000-8000-000000000001';
 const idList = 'b5000000-0000-4000-8000-000000000002';

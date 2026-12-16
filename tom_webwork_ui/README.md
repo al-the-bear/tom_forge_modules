@@ -184,7 +184,7 @@ more than one document at once:
   a save and "was persisted" is not a §8.2 change to the document. The **D2 §5
   search index** is followed (`WebworkSearch.follow`) rather than rebuilt on
   open, so an edit is findable with no close and reopen. And a converged
-  **`WebworkTodoIndex`** is held per open document (`todoIndexFor`) and handed
+  **`WebworkItemIndex`** is held per open document (`itemIndexFor`) and handed
   to `WebworkBoardsOverview`, which would otherwise re-parse every C3 body of
   every open document on a panel that rebuilds per keystroke. All three ride
   the **one** per-model subscription that also relays §8.4 conflicts and drives
@@ -248,7 +248,7 @@ more than one document at once:
   issue cache and one merge state; the last close in a folder disposes exactly
   one store, which matters because this is the only object in the shell that
   genuinely needs disposing (a broadcast controller, and an HTTP client on the
-  GitHub backend). The store feeds `WebworkTodoIndex` and `WebworkEventIndex`,
+  GitHub backend). The store feeds `WebworkItemIndex` and `WebworkEventIndex`,
   so §6.1 sidecar appointments and anchored todos reach the calendar and the
   board; `offlineFailures` reaches the status line, because §7.3 deliberately
   lets `flush()` succeed once a write is journalled — and the indicator is

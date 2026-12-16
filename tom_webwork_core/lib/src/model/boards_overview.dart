@@ -2,7 +2,7 @@
 /// set**, keyed by the document each one can be opened from.
 ///
 /// **A projection, not a fourth index (seam S5).** It aggregates nothing of its
-/// own: the todo half is `WebworkTodoIndex` built per document, and the §5.2
+/// own: the todo half is `WebworkItemIndex` built per document, and the §5.2
 /// filtering is that grammar's evaluator (seam S6). What this type adds is the
 /// one fact a *document-scoped* index cannot carry — which document a row opens
 /// from — plus the two decisions that follow from it: attribution by
@@ -25,7 +25,7 @@ import 'board.dart';
 import 'board_projection.dart';
 import 'document.dart';
 import 'section.dart';
-import 'todo_index.dart';
+import 'item_index.dart';
 
 /// One `kanban` section in the open set.
 class WebworkBoardListing {
@@ -231,7 +231,7 @@ class WebworkBoardsOverview {
   /// resolve against — the shell's configured default categories, which a
   /// board in a tab resolves against too, so a row and its card agree.
   ///
-  /// [todoIndexFor] supplies a **converged** `WebworkTodoIndex` for a locator,
+  /// [itemIndexFor] supplies a **converged** `WebworkItemIndex` for a locator,
   /// for a caller that holds one — which the shell does, fed from the §8.2
   /// stream. Without it this builds one per document per call, re-parsing
   /// every C3 body: correct, and what a headless caller (a D19 milestone pass,
@@ -241,7 +241,7 @@ class WebworkBoardsOverview {
   factory WebworkBoardsOverview.build({
     required Map<String, WebworkDocument> documents,
     TomAnnotationStore? Function(String locator)? annotationsFor,
-    WebworkTodoIndex? Function(String locator)? todoIndexFor,
+    WebworkItemIndex? Function(String locator)? itemIndexFor,
     WebworkEventIndex? Function(String locator)? eventIndexFor,
     Set<String> documentDefaults = const {},
   }) {
@@ -282,14 +282,14 @@ class WebworkBoardsOverview {
         }
       }
 
-      // **The aggregation is `WebworkTodoIndex`'s, not this type's.** It is
+      // **The aggregation is `WebworkItemIndex`'s, not this type's.** It is
       // built per document *with* the folder's store, so both origins come
       // back from the one place D8 §3.3 assigns them to; what is left here is
       // attribution — deciding which document a row opens from — which a
       // document-scoped index cannot answer and does not try to.
       final index =
-          todoIndexFor?.call(locator) ??
-          WebworkTodoIndex.build(
+          itemIndexFor?.call(locator) ??
+          WebworkItemIndex.build(
             sections: document.value.sections.values.toList(),
             annotations: annotationsFor?.call(locator),
           );

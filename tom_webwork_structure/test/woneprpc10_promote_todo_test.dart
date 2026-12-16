@@ -416,7 +416,7 @@ void main() {
         newSectionId: idNew,
       );
 
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         sections: document.sections.values.toList(),
       );
       final entry = index.byId('i2');
@@ -443,7 +443,7 @@ void main() {
         target: WebworkTodoExtractionTarget.text,
       );
 
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         sections: document.sections.values.toList(),
       );
       expect(

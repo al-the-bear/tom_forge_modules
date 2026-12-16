@@ -5,7 +5,7 @@ Webwork's **todo (C3) and kanban (C4) content types** — the Flutter half of D8
 The model half is not here, and that is the point. The todo itself,
 `TomItem`, is the shared model of `tom_todo_model`; the board — `Board`,
 `BoardProjection`, `BoardDrop` — is `tom_board`'s, over any item store; and
-`WebworkTodoCodec`, `WebworkTodoIndex`, the board's body codec and
+`WebworkTodoCodec`, `WebworkItemIndex`, the board's body codec and
 `webworkBoardProjection`, which projects a board over a document's sections,
 live in `tom_webwork_core`, because core's own collaboration codec and search
 extractor read them and cannot depend on Flutter, and because the D19/D20
@@ -27,7 +27,7 @@ is scoped to exactly what needs a widget tree.
   reports one `TomChecklistEdit` per act. This binding reads the list from
   the section and writes each edit through
   `WebworkTodoCodec.storeListInSection` under the edit's label, so each act is
-  one undo entry and the open document, the `WebworkTodoIndex`, search and
+  one undo entry and the open document, the `WebworkItemIndex`, search and
   print all see the body the editor sees; there is no second model of the
   list. What is Webwork's stays here: *Promote* (D8 §3.4), the places a
   delete lists before it goes (another todo's dependency, a board's pin:
@@ -92,7 +92,7 @@ is scoped to exactly what needs a widget tree.
   before anything is written. This host first refuses what it cannot write
   here — a card whose section is gone, or a transcluded one, whose write
   belongs to its own document's history — and applies an accepted plan
-  through the **D8 §3.3 write-through**: it asks `WebworkTodoIndex` to change
+  through the **D8 §3.3 write-through**: it asks `WebworkItemIndex` to change
   the todo by id and never touches a section body itself, which is what lets
   the same gesture reach a **D11-anchored** todo. The facet edit and the
   un-pin run in one document group, joined with an annotation write on the
@@ -288,7 +288,7 @@ Widget board(
     );
 ```
 
-In the shell the content-view registration also hands the board `todoIndex`,
+In the shell the content-view registration also hands the board `itemIndex`,
 the shell's converged D8 §3.3 index for the document, so a drop and the Boards
 area read one index. A board given none — as above, or rendered on its own —
 builds one per drop.

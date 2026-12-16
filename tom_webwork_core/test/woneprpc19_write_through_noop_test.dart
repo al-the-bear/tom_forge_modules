@@ -105,7 +105,7 @@ void main() {
       final before = section.updated;
       await Future<void>.delayed(const Duration(milliseconds: 2));
 
-      final edit = await WebworkTodoIndex.build(
+      final edit = await WebworkItemIndex.build(
         sections: [section],
       ).setStatus('body-1', TomTodoStatus.completed, on: _today);
 
@@ -133,7 +133,7 @@ void main() {
       final before = section.updated;
       await Future<void>.delayed(const Duration(milliseconds: 2));
 
-      final edit = await WebworkTodoIndex.build(
+      final edit = await WebworkItemIndex.build(
         sections: [section],
       ).setStatus('body-1', TomTodoStatus.notStarted, on: _today);
 
@@ -157,7 +157,7 @@ void main() {
       final document = _documentWith(section);
       final stack = WebworkUndoStack(document);
       addTearDown(stack.dispose);
-      final index = WebworkTodoIndex.build(sections: [section]);
+      final index = WebworkItemIndex.build(sections: [section]);
 
       await index.setStatus('body-1', TomTodoStatus.notStarted, on: _today);
       expect(stack.undoCount, 0, reason: 'a no-op is not history');
@@ -170,7 +170,7 @@ void main() {
       // *same* object, which is the property that stops them drifting.
       await stack.undo();
       expect(
-        WebworkTodoIndex.build(
+        WebworkItemIndex.build(
           sections: [section],
         ).byId('body-1')!.payload.status,
         TomTodoStatus.notStarted,
@@ -181,7 +181,7 @@ void main() {
   group('woneprpc19 the collaboration route', () {
     test('WONEPRPC19-4: a real write moves the §7.2 stamp [0918]', () async {
       final store = await _storeWithAnchored();
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         sections: [_todoSection()],
         annotations: store,
         author: 'alexis',
@@ -204,7 +204,7 @@ void main() {
     test('WONEPRPC19-5: a write that changed nothing leaves the stamp alone '
         '[0918]', () async {
       final store = await _storeWithAnchored();
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         sections: [_todoSection()],
         annotations: store,
         author: 'alexis',
@@ -235,7 +235,7 @@ void main() {
       final changes = <TomAnnotationChange>[];
       store.changes.listen(changes.add);
 
-      await ((WebworkTodoIndex.build(
+      await ((WebworkItemIndex.build(
         sections: [_todoSection()],
         annotations: store,
         author: 'alexis',

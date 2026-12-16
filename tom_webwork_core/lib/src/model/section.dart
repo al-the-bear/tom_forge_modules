@@ -460,7 +460,7 @@ class WebworkSection extends TomItem {
   /// that ownership map — so this back-pointer names a fact the model already
   /// has rather than adding one. It is what lets a caller holding only a
   /// section reach the mutation API (the six codec `store*InSection` wrappers,
-  /// `WebworkTodoIndex`'s write-through, the content editors) without every
+  /// `WebworkItemIndex`'s write-through, the content editors) without every
   /// one of them being re-plumbed to carry a document it has no other use for.
   WebworkDocument? get document => _document;
   WebworkDocument? _document;

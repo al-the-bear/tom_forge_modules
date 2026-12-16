@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The shell holds a `WebworkItemIndex` per open document (`itemIndexFor`, webwork 05a_woneb13); `tom_query` from pub.dev.
 - Format 2.0 (webwork 05a_woneb1): the source view compares `body_type`
   (an edit no longer fails on the absent `type:` key); the Explorer tree and
   a container's body skip a list's inline items; a foreign section's notice

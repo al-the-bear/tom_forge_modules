@@ -125,7 +125,7 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   @override
   CalendarClock get clock => CalendarClock.system;
   @override
-  WebworkTodoIndex? todoIndexFor(String l) => null;
+  WebworkItemIndex? itemIndexFor(String l) => null;
   @override
   void runScript(WebworkSectionTarget target) {}
   @override

@@ -35,11 +35,11 @@ class WebworkDocumentState {
   /// this state.
   final WebworkUndoStack history;
 
-  /// The D8 §3.3 todo index, converged from the same §8.2 subscription the
-  /// conflicts and the repaint ride. Held rather than built per frame because
-  /// the Boards panel rebuilds on every change event and building one
-  /// re-parses every C3 body.
-  WebworkTodoIndex? todos;
+  /// The item index (D2 §6a) over the document and its folder's sidecar,
+  /// converged from the same §8.2 subscription the conflicts and the repaint
+  /// ride. Held rather than built per frame because the Boards panel rebuilds
+  /// on every change event.
+  WebworkItemIndex? items;
 
   /// The D9 §5 event index — the **workspace** half of D9 §5 (a calendar
   /// section's editor builds its own over that body and the §6.1 sidecar).
@@ -61,7 +61,7 @@ class WebworkDocumentState {
     searchFeed = null;
     unawaited(reactions?.cancel());
     reactions = null;
-    todos = null;
+    items = null;
     events = null;
   }
 

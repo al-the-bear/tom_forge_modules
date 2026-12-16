@@ -159,7 +159,7 @@ void main() {
   test('WONETESTA5-12: the index answers the new fields by their schema '
       'names [1011]', () {
     final doc = documentWith(everyField());
-    final index = WebworkTodoIndex.build(
+    final index = WebworkItemIndex.build(
       sections: doc.sections.values.toList(),
     );
     final entry = index.byId('launch-plan')!;

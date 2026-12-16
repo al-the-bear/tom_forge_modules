@@ -89,7 +89,7 @@ WebworkDocument document() {
 void main() {
   late WebworkDocument doc;
   late InMemoryAnnotationStore store;
-  late WebworkTodoIndex todos;
+  late WebworkItemIndex todos;
   late WebworkEventIndex events;
 
   setUp(() async {
@@ -120,7 +120,7 @@ void main() {
       ),
     );
     final sections = doc.sections.values.toList();
-    todos = WebworkTodoIndex.build(sections: sections, annotations: store);
+    todos = WebworkItemIndex.build(sections: sections, annotations: store);
     events = WebworkEventIndex.build(sections: sections, annotations: store);
   });
 
@@ -351,8 +351,8 @@ void main() {
         'abstract interface class TomIndex<T> {}\n'
         'mixin TomIndexQuery<T> implements TomIndex<T> {}\n';
     const good =
-        'class WebworkTodoIndex with TomIndexQuery<int> {\n'
-        '  factory WebworkTodoIndex.build() => throw 0;\n}\n'
+        'class WebworkItemIndex with TomIndexQuery<int> {\n'
+        '  factory WebworkItemIndex.build() => throw 0;\n}\n'
         'class WebworkEventIndex with TomIndexQuery<int> {\n'
         '  factory WebworkEventIndex.build() => throw 0;\n}\n'
         'class WebworkBacklinkIndex with TomIndexQuery<int> {\n'
@@ -406,8 +406,8 @@ void main() {
         'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
         'tom_ai/basics/tom_query/lib/src/index.dart': contract,
         'tom_webwork_core/lib/src/model/indexes.dart':
-            'class WebworkTodoIndex with TomIndexQuery<int> {\n'
-            '  factory WebworkTodoIndex.build() => throw 0;\n}\n',
+            'class WebworkItemIndex with TomIndexQuery<int> {\n'
+            '  factory WebworkItemIndex.build() => throw 0;\n}\n',
       });
       final missing = auditIndexContract(
         one.path,

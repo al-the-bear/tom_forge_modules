@@ -206,7 +206,7 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   CalendarClock get clock;
 
   /// The converged todo index of the document at [locator] (D8 §3.3).
-  WebworkTodoIndex? todoIndexFor(String locator);
+  WebworkItemIndex? itemIndexFor(String locator);
 
   /// Script runs (D32/D33): their state, output and reveals.
   WebworkScriptController get scripts;

@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The board asks `WebworkItemIndex` (`itemIndex`, webwork 05a_woneb13); `tom_query` from pub.dev.
 - Format 2.0 (webwork 05a_woneb1): the checklist writes a list's items as its
   inline children; a board edit starts from the board with its pins resolved
   (`webworkResolvedBoard`), so moving or unpinning a card finds a pin stored

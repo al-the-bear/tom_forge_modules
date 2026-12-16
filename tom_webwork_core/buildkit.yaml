@@ -22,12 +22,9 @@ unreferenced:
   exclude: [tom_webwork_testkit]
   consumer-repositories: [../../../app_webwork, ../../../tom_forge, ..]
   allow:
-    - package: tom_webwork_documents
+    - package: tom_webwork_core
       symbol: WebworkDocumentItemStore
-      reason: "D2 §2.4: an open document as an item store; the shell builds one per open document for the item index in 05a_woneb13_alox-item-index-replaces-todo-event-index"
-    - package: tom_webwork_documents
-      symbol: WebworkSidecarItemStore
-      reason: "D2 §2.4: a folder's collaboration todos as an item store; the shell builds one per folder for the item index in 05a_woneb13_alox-item-index-replaces-todo-event-index"
+      reason: "D2 §2.4: an open document as an item store, the source of a move between a document and another store (D2 §2.3 `moveItem`); its caller, the move dialog, comes with the views — the item index reads the document's items itself"
     - package: tom_webwork_core
       symbol: WebworkItemOperations.updateItem
       reason: "D2 §2.3 `updateItem`: any base or group field of an item by id; the item editors of the views write through it, and the woneb1b views ship later"

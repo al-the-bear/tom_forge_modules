@@ -3,7 +3,7 @@
 /// The claims below were first settled offline against an in-memory
 /// ordered-pair model. That harness could prove the codec *logic* but not the
 /// thing that actually breaks in production: a real key-order-preserving YAML
-/// emitter, a real `TomTodo` / `WebworkTodoIndex`, and a round-trip
+/// emitter, a real `TomTodo` / `WebworkItemIndex`, and a round-trip
 /// through an on-disk `.webwork.yaml` bundle **and** a KDBX entry. This suite
 /// drives those.
 ///
@@ -428,7 +428,7 @@ void main() async {
     );
   });
 
-  group('WONEPRP2-E WebworkTodoIndex over the shared field set', () {
+  group('WONEPRP2-E WebworkItemIndex over the shared field set', () {
     test('WONEPRP2-16: the index aggregates section items and sidecar todos '
         'across documents [0727]', () async {
       final other = WebworkSection(
@@ -471,7 +471,7 @@ void main() async {
         ),
       );
 
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         sections: [todoSection(), other],
         annotations: annotations,
       );
@@ -492,7 +492,7 @@ void main() async {
 
     test('WONEPRP2-17: the index exposes the full shared field set, verbatim '
         'estimate included [0727]', () {
-      final index = WebworkTodoIndex.build(sections: [todoSection()]);
+      final index = WebworkItemIndex.build(sections: [todoSection()]);
       final entry = index.entries.firstWhere((e) => e.payload.id == idItemA);
       expect(entry.payload, fullItem());
       expect(entry.payload.estimate, 'P1D');
@@ -505,7 +505,7 @@ void main() async {
     test(
       'WONEPRP2-18: the done group is identified by the shared enums [0727]',
       () {
-        final index = WebworkTodoIndex.build(sections: [todoSection()]);
+        final index = WebworkItemIndex.build(sections: [todoSection()]);
         expect(index.open.map((e) => e.payload.id), [idItemA, idItemB]);
         expect(index.done.map((e) => e.payload.id), [idItemC]);
       },

@@ -13,7 +13,7 @@ typedef WebworkSectionIndexTarget = ({String id, WebworkSection? section});
 /// the event cannot move anything such an index holds.
 ///
 /// **Extracted because it is the subtle half and there are two of it.**
-/// `WebworkTodoIndex` and `WebworkEventIndex` differ in what they parse, what
+/// `WebworkItemIndex` and `WebworkEventIndex` differ in what they parse, what
 /// they cache and whether they memoise a projection — but they agree exactly
 /// on *which* events matter and *where* to look, and that agreement is the
 /// part a third index would copy wrongly. It has already been got wrong once:

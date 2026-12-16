@@ -76,7 +76,7 @@ void main() {
       state.workspace.openDocument(
           WebworkOpenDocument(locator: 'a.webwork', document: document));
 
-      final index = state.todoIndexFor('a.webwork');
+      final index = state.itemIndexFor('a.webwork');
       expect(index, isNotNull);
       expect(index!.entries.map((e) => e.payload.headline), ['Alpha']);
 
@@ -87,7 +87,7 @@ void main() {
           {'id': 'i2', 'title': 'Beta', 'status': 'not-started'},
         ]));
 
-      expect(state.todoIndexFor('a.webwork')!.entries.map((e) => e.payload.headline),
+      expect(state.itemIndexFor('a.webwork')!.entries.map((e) => e.payload.headline),
           ['Renamed', 'Beta']);
     });
 
@@ -102,11 +102,11 @@ void main() {
       final document = doc();
       state.workspace.openDocument(
           WebworkOpenDocument(locator: 'a.webwork', document: document));
-      final first = state.todoIndexFor('a.webwork');
+      final first = state.itemIndexFor('a.webwork');
 
       document.updateHeadline(idTodos, 'Renamed section');
 
-      expect(identical(state.todoIndexFor('a.webwork'), first), isTrue);
+      expect(identical(state.itemIndexFor('a.webwork'), first), isTrue);
     });
 
     test('WONEPRPC95-9: closing drops the index and stops converging it '
@@ -117,10 +117,10 @@ void main() {
       final document = doc();
       state.workspace.openDocument(
           WebworkOpenDocument(locator: 'a.webwork', document: document));
-      final held = state.todoIndexFor('a.webwork')!;
+      final held = state.itemIndexFor('a.webwork')!;
 
       state.workspace.closeDocument('a.webwork');
-      expect(state.todoIndexFor('a.webwork'), isNull);
+      expect(state.itemIndexFor('a.webwork'), isNull);
 
       // The document is still alive and still emitting. The dropped index must
       // not keep converging from it — a subscription outliving its index is
@@ -149,14 +149,14 @@ void main() {
       state.workspace.openDocument(
           WebworkOpenDocument(locator: 'a.webwork', document: merged));
 
-      expect(state.todoIndexFor('a.webwork')!.entries.map((e) => e.payload.headline),
+      expect(state.itemIndexFor('a.webwork')!.entries.map((e) => e.payload.headline),
           ['Converged']);
 
       // And the superseded model no longer reaches it.
       first.setChildren(idTodos, webworkInlineItems([
           {'id': 'i1', 'title': 'From the old model', 'status': 'not-started'},
         ]));
-      expect(state.todoIndexFor('a.webwork')!.entries.map((e) => e.payload.headline),
+      expect(state.itemIndexFor('a.webwork')!.entries.map((e) => e.payload.headline),
           ['Converged']);
     });
 

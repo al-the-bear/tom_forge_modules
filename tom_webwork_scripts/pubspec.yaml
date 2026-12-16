@@ -33,8 +33,7 @@ dependencies:
   # from tom_webwork_core with these dependencies.
   tom_core_storage:
     path: ../../core/tom_core_storage
-  tom_query:
-    path: ../../basics/tom_query
+  tom_query: ^0.2.0
   # The structured diagnostics port (package:tom_basics/diagnostics.dart) and,
   # in an io build, its rolling file sink.
   tom_basics: ">=3.3.0"
@@ -82,7 +81,7 @@ dependencies:
     path: ../../modules/tom_calendar_model
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
   # latest version: every reader of todo files takes the newest fields.
-  tom_todo_model: ^7.0.0
+  tom_todo_model: ^7.4.0
 
 dev_dependencies:
   # The protected value a password is held in.

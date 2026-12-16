@@ -2,7 +2,7 @@
 ///
 /// `author` is REQUIRED on every annotation (D11 §1.2, §1.3) and it is
 /// what §7.2's merge shows a human when two devices disagree. The hole this
-/// closes is that `WebworkTodoIndex` took the identity as an **optional**
+/// closes is that `WebworkItemIndex` took the identity as an **optional**
 /// parameter and nothing filled it, so a write-through to an anchored todo went
 /// out under whatever author the annotation already carried.
 ///
@@ -64,8 +64,8 @@ Future<_MemoryStore> _storeWith(String author) async {
   return store;
 }
 
-WebworkTodoIndex _index(_MemoryStore store, {String? author}) =>
-    WebworkTodoIndex.build(
+WebworkItemIndex _index(_MemoryStore store, {String? author}) =>
+    WebworkItemIndex.build(
       sections: [_todoSection()],
       annotations: store,
       author: author,

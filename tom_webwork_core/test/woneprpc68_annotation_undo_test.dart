@@ -14,12 +14,12 @@
 ///    comment gone while the queue's net effect is that it exists, and which
 ///    of the two wins depends on where a later replay is run from.
 ///
-///  * **a reversal reached through `WebworkTodoIndex` must be a reversal.**
+///  * **a reversal reached through `WebworkItemIndex` must be a reversal.**
 ///    The index wrote straight at `store.updateTodo` and hand-rolled a
 ///    one-directional `undo()` — it restored, and produced nothing to restore
 ///    *from*, so a write made through the D8 §3.3 write-through could be
 ///    undone and never redone. It is now the same `TomAnnotationEdit` the
-///    §8.1 panel produces, which is also why `todo_index.dart` needs no
+///    §8.1 panel produces, which is also why `item_index.dart` needs no
 ///    exemption from seam S8-A.
 library;
 
@@ -285,9 +285,9 @@ void main() {
 
   group('woneprpc68 the write-through produces a real reversal', () {
     late _Store store;
-    late WebworkTodoIndex index;
+    late WebworkItemIndex index;
 
-    WebworkTodoIndex build() => WebworkTodoIndex.build(
+    WebworkItemIndex build() => WebworkItemIndex.build(
       sections: const [],
       annotations: store,
       author: 'alexis',

@@ -266,7 +266,7 @@ void main() {
         for (final c in projection.columns.single.cards) c.itemId,
       ], unorderedEquals(['i1', 'i3']));
 
-      final index = WebworkTodoIndex.build(sections: [todos]);
+      final index = WebworkItemIndex.build(sections: [todos]);
       final hits = index.query(
         webworkMatchGrammar.parse({'tag': 'ga'}).lower(today: t0),
       );

@@ -62,8 +62,7 @@ dependencies:
   uuid: ^4.0.0
   yaml: ^3.1.0
   # The index contract, the property-query evaluator and the backlink index.
-  tom_query:
-    path: ../../basics/tom_query
+  tom_query: ^0.2.0
   # The board: columns, pins, the live projection and drop planning (C5).
   tom_board:
     path: ../../modules/tom_board
@@ -82,7 +81,7 @@ dependencies:
     path: ../../modules/tom_calendar_model
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
   # latest version: every reader of todo files takes the newest fields.
-  tom_todo_model: ^7.0.0
+  tom_todo_model: ^7.4.0
 
 dev_dependencies:
   # The seam engine the audit's rules are written in (tool/package_seams.dart).

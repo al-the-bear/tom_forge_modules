@@ -114,7 +114,7 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
       // The converged indexes, not freshly built ones. This panel rebuilds on
       // every change event, and building one re-parses every C3 body in every
       // open document — per keystroke, on the frame the user is typing into.
-      todoIndexFor: app.todoIndexFor,
+      itemIndexFor: app.itemIndexFor,
       eventIndexFor: app.eventIndexFor,
       documentDefaults: app.categoryDefaults,
     );

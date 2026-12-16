@@ -22,8 +22,7 @@ dependencies:
   tom_webwork_ui:
     path: ../tom_webwork_ui
   # The index contract, the property-query evaluator and the backlink index.
-  tom_query:
-    path: ../../basics/tom_query
+  tom_query: ^0.2.0
   # Calendar values: appointments, recurrence, occurrence edits, iCalendar.
   tom_calendar_model:
     path: ../../modules/tom_calendar_model

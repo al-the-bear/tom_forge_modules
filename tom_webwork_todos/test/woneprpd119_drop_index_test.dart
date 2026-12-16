@@ -1,6 +1,6 @@
 /// woneprpd119 — a board drop routes through the index it is given.
 ///
-/// The shell hands the board its converged `WebworkTodoIndex`, so a drop and
+/// The shell hands the board its converged `WebworkItemIndex`, so a drop and
 /// the Boards area read one index (D8 §3.3, seam S5). A board with no shell —
 /// the headless branch — builds one per gesture and must still work; that is
 /// the branch a straightforward implementation leaves untested, so it is the
@@ -63,7 +63,7 @@ TomTodoStatus _statusOf(WebworkDocument doc, String id) =>
         .firstWhere((i) => i.id == id)
         .status;
 
-Widget _board(WebworkDocument doc, {WebworkTodoIndex? index}) => MaterialApp(
+Widget _board(WebworkDocument doc, {WebworkItemIndex? index}) => MaterialApp(
   home: Scaffold(
     body: SizedBox(
       width: 1200,
@@ -71,7 +71,7 @@ Widget _board(WebworkDocument doc, {WebworkTodoIndex? index}) => MaterialApp(
       child: WebworkBoardView(
         document: doc,
         section: doc.sections[idBoard]!,
-        todoIndex: index,
+        itemIndex: index,
         scope: WebworkRenderScope(
           document: doc,
           registry: WebworkContentViewRegistry(),
@@ -111,7 +111,7 @@ void main() {
         final doc = _document();
         // An index that has not seen the task list: the drop must ask it, and
         // must not quietly build its own and succeed.
-        final blind = WebworkTodoIndex.build(sections: const []);
+        final blind = WebworkItemIndex.build(sections: const []);
         await tester.pumpWidget(_board(doc, index: blind));
         await _drag(tester, 'Write it', 'Shipped');
 
@@ -129,7 +129,7 @@ void main() {
       'result [0930]',
       (tester) async {
         final doc = _document();
-        final index = WebworkTodoIndex.build(
+        final index = WebworkItemIndex.build(
           sections: doc.sections.values.toList(),
         );
         final feed = doc.changes.listen((e) => index.applyEvent(e, doc));

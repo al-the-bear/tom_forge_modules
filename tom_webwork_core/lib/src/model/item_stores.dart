@@ -3,14 +3,19 @@
 /// Only Webwork knows its format, so its two stores live here, beside the
 /// generic ones of `tom_todo_model`: an open document — bundle, ZIP or KDBX,
 /// whichever container it was read from — and the folder's collaboration
-/// store, whose todos are items anchored on a section.
+/// store, whose todos are items anchored on a section. They are in core
+/// because the shell builds them and the item index reads them.
 library;
 
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:tom_annotations/tom_annotations.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
+
+import 'change_event.dart';
+import 'document.dart';
+import 'item_operations.dart';
 
 /// An open [document] as an item store: its sections and their light items.
 ///
@@ -150,7 +155,7 @@ class WebworkDocumentItemStore implements TomItemStore {
 class WebworkSidecarItemStore implements TomItemStore {
   WebworkSidecarItemStore(
     this.annotations, {
-    required this.author,
+    this.author,
     DateTime Function()? clock,
     this.onEdit,
     this.readOnly = false,
@@ -159,8 +164,10 @@ class WebworkSidecarItemStore implements TomItemStore {
   /// The folder's collaboration store.
   final TomAnnotationStore annotations;
 
-  /// Who writes through this store.
-  final String author;
+  /// Who writes through this store: the editor an edit records, the author
+  /// of a todo created here. Null records an edit as unattributed; creating a
+  /// todo then needs the item's own `author`.
+  final String? author;
 
   /// Receives every edit made here, for the host's history.
   final void Function(TomAnnotationEdit edit)? onEdit;
@@ -185,6 +192,50 @@ class WebworkSidecarItemStore implements TomItemStore {
       }
     }
     return null;
+  }
+
+  /// Every todo with the section it is anchored on, in the store's order —
+  /// read synchronously, as the item index reads it.
+  Iterable<(String, TomItem)> todosByAnchor() sync* {
+    for (final MapEntry(key: anchor, value: bucket)
+        in annotations.allAnchors()) {
+      for (final todo in bucket.todos) {
+        yield (anchor, todo.item);
+      }
+    }
+  }
+
+  /// The todo [id] anchored on [anchor], or null.
+  TomItem? todoAt(String anchor, String id) => annotations
+      .annotationsFor(anchor)
+      .todos
+      .where((t) => t.id == id)
+      .firstOrNull
+      ?.item;
+
+  /// Edits the todo [item] names where it is anchored, stamped with now and
+  /// [author], keeping who raised it; returns the D11 §3.5 edit, or null when
+  /// nothing changed. A todo the store does not hold is a [StateError].
+  Future<TomTodoAnnotationEdit?> edit(
+    TomItem item, {
+    String label = 'Edit todo',
+  }) async {
+    if (readOnly) throw TomStoreReadOnlyException(storeId);
+    final found = _find(item.id);
+    if (found == null) {
+      throw StateError('No collaboration todo "${item.id}" in $storeId');
+    }
+    final (anchor, current) = found;
+    final edit = await TomTodoAnnotationEdit.update(
+      annotations,
+      anchor,
+      current.withItem(item),
+      label: label,
+      editedAt: _clock(),
+      editor: author,
+    );
+    if (edit != null) onEdit?.call(edit);
+    return edit;
   }
 
   TomStoredItem _stored(String anchor, TomAnnotatedTodo annotated) =>
@@ -227,10 +278,19 @@ class WebworkSidecarItemStore implements TomItemStore {
           'A new collaboration todo needs the section it is anchored on',
         );
       }
+      final creator = item.author ?? author;
+      if (creator == null) {
+        throw ArgumentError.value(
+          item.id,
+          'item',
+          'A new collaboration todo needs an author: the item names none and '
+              'the store writes for nobody',
+        );
+      }
       final added = TomAnnotatedTodo(
         item: item.copy()
           ..created = item.created ?? now
-          ..author = item.author ?? author,
+          ..author = creator,
       );
       final edit = await TomTodoAnnotationEdit.add(
         annotations,
@@ -241,16 +301,7 @@ class WebworkSidecarItemStore implements TomItemStore {
       onEdit?.call(edit);
       return _stored(container, added);
     }
-    final (anchor, current) = found;
-    final edit = await TomTodoAnnotationEdit.update(
-      annotations,
-      anchor,
-      current.withItem(item),
-      label: 'Edit todo',
-      editedAt: now,
-      editor: author,
-    );
-    if (edit != null) onEdit?.call(edit);
+    await edit(item);
     return (await read(item.id))!;
   }
 

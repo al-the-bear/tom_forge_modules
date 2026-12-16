@@ -313,7 +313,7 @@ void main() {
     test('WONEQR35-12: the audit names the todo, event and backlink indexes, '
         'and the repository holds all three [1002]', () {
       expect(indexContractInstances, {
-        'WebworkTodoIndex',
+        'WebworkItemIndex',
         'WebworkEventIndex',
         'WebworkBacklinkIndex',
       });
@@ -351,7 +351,7 @@ void main() {
         'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
         'tom_ai/basics/tom_query/lib/src/index.dart': contract,
         'tom_webwork_core/lib/src/model/indexes.dart':
-            instance('WebworkTodoIndex') + instance('WebworkEventIndex'),
+            instance('WebworkItemIndex') + instance('WebworkEventIndex'),
         // Rewritten without the contract.
         'tom_webwork_core/lib/src/query/backlink_index.dart':
             'class WebworkBacklinkIndex {\n'
@@ -369,7 +369,7 @@ void main() {
         'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
         'tom_ai/basics/tom_query/lib/src/index.dart': contract,
         'tom_webwork_core/lib/src/model/indexes.dart':
-            instance('WebworkTodoIndex') + instance('WebworkBacklinkIndex'),
+            instance('WebworkItemIndex') + instance('WebworkBacklinkIndex'),
       });
       final found = auditIndexContract(root.path, root.path);
       expect(found.single.message, contains('WebworkEventIndex'));

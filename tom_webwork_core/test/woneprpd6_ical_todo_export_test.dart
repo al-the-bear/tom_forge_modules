@@ -2,7 +2,7 @@
 ///
 /// The codec has always encoded `VTODO`s, with the full D8 facet set. Nothing
 /// handed it any: the export passed events only, so a file could bring todos
-/// in and no file this product wrote could take them out. `WebworkTodoIndex`
+/// in and no file this product wrote could take them out. `WebworkItemIndex`
 /// now offers its entries as export components, exactly as
 /// `WebworkEventIndex` does.
 library;
@@ -76,7 +76,7 @@ WebworkDocument document({bool filled = true}) {
 void main() {
   test('WONEPRPD6-1: an entry exports with the section it belongs to', () {
     final doc = document();
-    final exported = WebworkTodoIndex.build(
+    final exported = WebworkItemIndex.build(
       sections: [doc.sections[idTodos]!],
     ).toICalTodos();
 
@@ -103,7 +103,7 @@ void main() {
       ),
     );
 
-    final exported = WebworkTodoIndex.build(
+    final exported = WebworkItemIndex.build(
       sections: doc.sections.values.toList(),
       annotations: store,
     ).toICalTodos();
@@ -116,7 +116,7 @@ void main() {
       'of the document comes back equal', () async {
     final doc = document();
     final ics = const WebworkICalendarCodec().encode(
-      todos: WebworkTodoIndex.build(
+      todos: WebworkItemIndex.build(
         sections: [doc.sections[idTodos]!],
       ).toICalTodos(),
     );
@@ -179,7 +179,7 @@ void main() {
         sections: sections,
         annotations: store,
       ).toICalEvents(),
-      todos: WebworkTodoIndex.build(
+      todos: WebworkItemIndex.build(
         sections: sections,
         annotations: store,
       ).toICalTodos(),

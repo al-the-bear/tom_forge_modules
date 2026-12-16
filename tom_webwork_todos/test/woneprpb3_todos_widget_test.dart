@@ -525,7 +525,7 @@ void main() {
     // ── §7.1 condition-directed drop, over the §3.3 write-through ─────────
     //
     // The drop no longer writes the item's body itself: it routes through
-    // `WebworkTodoIndex`, so the write is asynchronous. These drive the real
+    // `WebworkItemIndex`, so the write is asynchronous. These drive the real
     // gesture rather than the planner, because the planner is already proved
     // in `woneprpb3_board_model_test.dart` and what a widget adds is precisely
     // the part that broke when the write became a future.

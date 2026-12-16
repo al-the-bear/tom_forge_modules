@@ -29,7 +29,7 @@ import 'section.dart';
 /// state out deeply unmodifiable and marks its apply-hand `@internal`, and
 /// `tool/package_seams.dart` names the two files allowed to use it. The reason
 /// is §8.2: every consumer specified as reacting to change (the §5 search
-/// index, the §6 TOC, `WebworkEventIndex`, `WebworkTodoIndex`, the D26
+/// index, the §6 TOC, `WebworkEventIndex`, `WebworkItemIndex`, the D26
 /// backlink index, the shell's dirty indicator) is a subscriber to [changes],
 /// and a second write path would make each of them wrong in a way that only
 /// shows up as a stale view.

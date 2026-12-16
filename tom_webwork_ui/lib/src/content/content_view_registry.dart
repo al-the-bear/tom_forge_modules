@@ -102,7 +102,7 @@ class WebworkContentViewContext {
   /// need it for two different reasons — the calendar for §6.1 sidecar
   /// appointments, the board for anchored todos — and a type that reached for
   /// it itself would have to know how the shell holds it. Null-tolerant by
-  /// design: `WebworkEventIndex` and `WebworkTodoIndex` both take a nullable
+  /// design: `WebworkEventIndex` and `WebworkItemIndex` both take a nullable
   /// store, so a type passes this straight through.
   ///
   /// The D8 §4 checklist deliberately does **not** take it. A checklist is the
@@ -110,7 +110,7 @@ class WebworkContentViewContext {
   /// section from outside and is not a member of that list. Rendering the two
   /// in one column would make "delete this row" mean two different writes
   /// depending on which row it was — which is exactly the distinction the board
-  /// makes explicit by routing every write through `WebworkTodoIndex`.
+  /// makes explicit by routing every write through `WebworkItemIndex`.
   ///
   /// Always null when [readOnly]: the merge view shows three *historical*
   /// versions of a section, and annotations are anchored on the section's

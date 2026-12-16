@@ -22,8 +22,7 @@ dependencies:
   tom_webwork_core:
     path: ../tom_webwork_core
   # The D2 §5 search index queries through the D8 §5.2 condition evaluator.
-  tom_query:
-    path: ../../basics/tom_query
+  tom_query: ^0.2.0
   # The D13 provider port the AI request is built for.
   tom_llm:
     path: ../../basics/tom_llm
@@ -42,7 +41,7 @@ dev_dependencies:
     path: ../../modules/tom_sheet
   tom_calendar_model:
     path: ../../modules/tom_calendar_model
-  tom_todo_model: ^7.0.0
+  tom_todo_model: ^7.4.0
   # The stores the tests open documents in, and the sync contract some of
   # them exercise.
   tom_core_storage:

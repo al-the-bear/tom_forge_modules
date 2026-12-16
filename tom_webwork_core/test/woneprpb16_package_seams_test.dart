@@ -1292,7 +1292,7 @@ void main() {
       // the API is an undo entry for a write the API never performed.
       //
       // Not hypothetical, which is why the fixture's offender is the real one:
-      // `WebworkTodoIndex` synthesised a capture for its no-op branch until
+      // `WebworkItemIndex` synthesised a capture for its no-op branch until
       // woneprpc19, purely to satisfy a non-null return type, and the object
       // it produced described a write nobody made.
       //
@@ -1313,7 +1313,7 @@ void main() {
         'tom_webwork_core/lib/src/model/mutation.dart': mutationDeclarer,
         'tom_webwork_core/lib/src/model/document.dart': mutationApi,
         // Core is not exempt outside those two files.
-        'tom_webwork_core/lib/src/model/todo_index.dart':
+        'tom_webwork_core/lib/src/model/item_index.dart':
             'Object f(s) => WebworkSectionEdit.capture(s, label: null);',
         'tom_webwork_todos/pubspec.yaml': pubspec('tom_webwork_todos'),
         'tom_webwork_todos/lib/src/board_view.dart':
@@ -1339,7 +1339,7 @@ void main() {
           .map((v) => v.message)
           .join('\n');
       expect(violations.every((v) => v.seam == 'S8'), isTrue);
-      expect(messages, contains('todo_index.dart'));
+      expect(messages, contains('item_index.dart'));
       expect(messages, contains('board_view.dart'));
       expect(
         messages,

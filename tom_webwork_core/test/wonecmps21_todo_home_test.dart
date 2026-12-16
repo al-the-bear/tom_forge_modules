@@ -97,6 +97,27 @@ void main() {
       expect(auditTodoModelHome(p.join(root, 'app_webwork'), root), isEmpty);
     });
 
+    test('WONECMPS21-S5: an index instance S5 names is Webwork\'s own, even '
+        'where the model declares a namesake', () {
+      final root = fixture({
+        model: '${modelSource}class TomItemIndex {}\nclass TomItemStore {}\n',
+        widgets: widgetSource,
+        'app_webwork/tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
+        'app_webwork/tom_webwork_core/lib/src/a.dart':
+            'class WebworkItemIndex {}\nclass WebworkItemStore {}\n',
+      });
+      final found = auditTodoModelHome(p.join(root, 'app_webwork'), root);
+      expect(
+        found.map((v) => v.message).join('\n'),
+        isNot(contains('WebworkItemIndex')),
+      );
+      expect(
+        found.map((v) => v.message).join('\n'),
+        contains('declares WebworkItemStore;'),
+        reason: 'only the named instances are exempt',
+      );
+    });
+
     test('WONECMPS21-S4: a tree whose homes declare no model fails rather '
         'than passing empty', () {
       final root = fixture({

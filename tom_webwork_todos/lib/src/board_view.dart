@@ -97,7 +97,7 @@ class WebworkBoardView extends StatefulWidget {
     required this.section,
     required this.scope,
     this.annotations,
-    this.todoIndex,
+    this.itemIndex,
     this.author = TomIdentity.unknownAuthorId,
     this.readOnly = false,
     this.today,
@@ -136,7 +136,7 @@ class WebworkBoardView extends StatefulWidget {
   final TomAnnotationStore? annotations;
 
   /// The D8 §3.3 index a drop routes its write through — the shell's
-  /// **converged** one for this document (`WebworkSectionEditorHost.todoIndexFor`), so
+  /// **converged** one for this document (`WebworkSectionEditorHost.itemIndexFor`), so
   /// the board and the Boards area read one index and cannot give two answers
   /// about one todo (seam S5).
   ///
@@ -146,7 +146,7 @@ class WebworkBoardView extends StatefulWidget {
   /// todo body once per gesture. It must be converged when supplied: a stale
   /// index would route a drop to a section the todo has left, which is why
   /// `byId` is checked before the write.
-  final WebworkTodoIndex? todoIndex;
+  final WebworkItemIndex? itemIndex;
 
   /// Who a write to an **anchored** todo is attributed to (D11 §1.2).
   ///
@@ -411,8 +411,8 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     // the item behind a card lives in a section body or in the folder's
     // collaboration file. A drop and a checklist row therefore cannot drift.
     final index =
-        widget.todoIndex ??
-        WebworkTodoIndex.build(
+        widget.itemIndex ??
+        WebworkItemIndex.build(
           sections: widget.document.sections.values.toList(),
           annotations: widget.annotations,
           author: widget.author,
@@ -544,8 +544,8 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
   Future<void> _editCardDetails(BoardCard card) async {
     Navigator.pop(context);
     final index =
-        widget.todoIndex ??
-        WebworkTodoIndex.build(
+        widget.itemIndex ??
+        WebworkItemIndex.build(
           sections: widget.document.sections.values.toList(),
           annotations: widget.annotations,
           author: widget.author,

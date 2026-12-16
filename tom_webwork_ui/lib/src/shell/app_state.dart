@@ -762,8 +762,8 @@ class WebworkAppState extends ChangeNotifier
   /// The converged D8 §3.3 todo index for [locator], or null when it is not
   /// open. What the Boards panel aggregates over.
   @override
-  WebworkTodoIndex? todoIndexFor(String locator) =>
-      _documentStates[locator]?.todos;
+  WebworkItemIndex? itemIndexFor(String locator) =>
+      _documentStates[locator]?.items;
 
   /// The converged D9 §5 workspace event index for [locator], or null when it
   /// is not open.
@@ -1136,7 +1136,7 @@ class WebworkAppState extends ChangeNotifier
     _follow(locator, document);
     sheetEngines.follow(locator, document);
     state
-      ..todos = _buildTodoIndex(locator, document)
+      ..items = _buildItemIndex(locator, document)
       ..events = _buildEventIndex(locator, document);
     _bindShellReactions(locator, document);
   }
@@ -1183,9 +1183,10 @@ class WebworkAppState extends ChangeNotifier
     annotations: annotationsFor(locator),
   );
 
-  /// Builds the D8 §3.3 index for [locator] against the folder's store.
-  WebworkTodoIndex _buildTodoIndex(String locator, WebworkDocument document) =>
-      WebworkTodoIndex.build(
+  /// Builds the item index (D2 §6a) for [locator] over the document and the
+  /// folder's store.
+  WebworkItemIndex _buildItemIndex(String locator, WebworkDocument document) =>
+      WebworkItemIndex.build(
         sections: document.sections.values.toList(),
         annotations: annotationsFor(locator),
         author: annotations?.author,
@@ -1204,7 +1205,7 @@ class WebworkAppState extends ChangeNotifier
     for (final state in _documentStates.values.toList()) {
       final locator = state.locator;
       final store = annotationsFor(locator);
-      final todos = state.todos;
+      final todos = state.items;
       if (todos == null) continue;
       final events = state.events;
       final matches =
@@ -1216,7 +1217,7 @@ class WebworkAppState extends ChangeNotifier
         continue;
       }
       state
-        ..todos = _buildTodoIndex(locator, state.document)
+        ..items = _buildItemIndex(locator, state.document)
         ..events = _buildEventIndex(locator, state.document);
     }
   }
@@ -1261,7 +1262,7 @@ class WebworkAppState extends ChangeNotifier
       // The todo index rides this subscription rather than opening its own:
       // one stream, one listener, and no way for the two to disagree about
       // which events a document produced.
-      state.todos?.applyEvent(event, document);
+      state.items?.applyEvent(event, document);
       state.events?.applyEvent(event, document);
       // Every event, not only the conflict ones. The shell repaints because a
       // document changed, and §8.2 is the only channel that says so — the

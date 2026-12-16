@@ -2,6 +2,18 @@
 
 ## 0.1.0
 
+- The item index (webwork 05a_woneb13): `WebworkItemIndex` replaces
+  `WebworkTodoIndex` — the document's todos, the folder's collaboration todos
+  through `WebworkSidecarItemStore`, and further stores
+  (`WebworkIndexedStore`, `reloadStores`, `followStores`, `changes`);
+  `type` answered in context; every write to the item's store
+  (`WebworkStoreTodoEdit` for a further store). `WebworkIndexSource` gains
+  `todoFile` and `mail`. The boards' item cards come from it
+  (`webworkBoardRecord` takes `items`). Smart lists:
+  `webworkSmartListItems`, and the smart list's print projection
+  (`webworkProjectSmartList`). `WebworkDocumentItemStore` and
+  `WebworkSidecarItemStore` moved here from `tom_webwork_documents`;
+  `tom_query` is taken from pub.dev (^0.2.0), `tom_todo_model` ^7.4.0.
 - A collaboration todo is the item (webwork 05a_woneb12): the write-through,
   the iCalendar import and the board's anchored-card writes stamp the item's
   `updated` and `edited_by`; an imported todo keeps the creation facts the

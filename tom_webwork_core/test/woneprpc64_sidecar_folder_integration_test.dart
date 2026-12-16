@@ -10,7 +10,7 @@
 ///   Every `TomSidecarAnnotationStore` test in this package uses one, so
 ///   `TomDirectoryBundleMedium` — the binding a desktop build actually gets — had
 ///   no coverage at all, `.history/collaboration/` included.
-/// * **Neither index has ever been fed from disk.** `WebworkTodoIndex` and
+/// * **Neither index has ever been fed from disk.** `WebworkItemIndex` and
 ///   `WebworkEventIndex` are tested over fake stores and in-memory media, so
 ///   the claim that a §6.1 sidecar appointment reaches the calendar was a claim
 ///   about a data structure rather than about a folder.
@@ -367,13 +367,13 @@ void main() {
   group('D — the indexes, reading from disk', () {
     /// Both indexes over [store], built from the document's sections and the
     /// store's buckets exactly as the shell builds them.
-    Future<({WebworkTodoIndex todos, WebworkEventIndex events})> indexesOver(
+    Future<({WebworkItemIndex todos, WebworkEventIndex events})> indexesOver(
       TomAnnotationStore store,
     ) async {
       await store.load();
       final sections = document().sections.values.toList();
       return (
-        todos: WebworkTodoIndex.build(sections: sections, annotations: store),
+        todos: WebworkItemIndex.build(sections: sections, annotations: store),
         events: WebworkEventIndex.build(sections: sections, annotations: store),
       );
     }

@@ -1692,7 +1692,7 @@ List<SeamViolation> _auditNonRecordingWrites(String webworkRoot) {
 /// either end — a mutation constructed outside `document.dart` is an undo entry
 /// for a write that API never performed.
 ///
-/// It is not hypothetical. `WebworkTodoIndex` synthesised a
+/// It is not hypothetical. The todo index synthesised a
 /// `WebworkSectionEdit.capture` for the no-op case until `woneprpc19`, purely to
 /// satisfy a non-null return type, and the object it produced described a write
 /// nobody made. Removing it is the kind of fix that quietly comes back, because
@@ -2173,7 +2173,8 @@ List<SeamViolation> auditSingleWalk(String webworkRoot) {
 /// document model and the emitters that write its stream out. What it may
 /// build on is the model (`tom_webwork_core`), the packages of
 /// `tom_ai/basics/` (`tom_query` for the search index's conditions, `tom_llm`
-/// for the AI request it assembles) and [exportReachExtras]. A dependency on
+/// for the AI request it assembles) — by path or, once published, from
+/// pub.dev — and [exportReachExtras]. A dependency on
 /// another Webwork module, a core or module package, Flutter or the KDBX and
 /// GitHub layers would make every reader of a document link it. The
 /// entry-point rule keeps the imports to that set; this rule keeps the
@@ -2236,6 +2237,10 @@ List<SeamViolation> _moduleReach(
     if (modules.contains(name) || extras.contains(name)) continue;
     final path = pubspec.pathDependencies[name];
     if (path != null && p.isWithin(basics, p.normalize(path))) continue;
+    // A basics package taken from pub.dev: one graph cannot hold a package
+    // from a path and from pub.dev, so once a hosted package depends on it
+    // (`tom_todo_model` on `tom_query`) Webwork takes it hosted too.
+    if (path == null && Directory(p.join(basics, name)).existsSync()) continue;
     violations.add(
       SeamViolation(
         seam,
@@ -3144,6 +3149,7 @@ List<SeamViolation> auditCalendarModelHome(
         final name = type ?? match.group(2)!;
         final shared = type != null ? typeOf[type]! : functionOf[name]!;
         if (type != null && _delegatesTo(source, match, shared)) continue;
+        if (indexContractInstances.contains(name)) continue;
         violations.add(
           SeamViolation(
             'CAL-HOME',
@@ -3223,7 +3229,11 @@ const todoModelHomes = <String>[
 /// added there is covered the day it lands. A Webwork name is the shared name
 /// bare or with `Webwork` in place of `Tom` (`WebworkTodo`,
 /// `webworkApplyDecisionRule`). A type that names the shared type it is
-/// called after is built on it and is not reported.
+/// called after is built on it and is not reported, and neither is an
+/// instance of the index contract S5 names ([indexContractInstances]):
+/// `WebworkItemIndex` is Webwork's own `TomIndex<TomItem>` over its document
+/// and sidecar (D2 §6a), where `tom_todo_model`'s `TomItemIndex` keeps a
+/// projection of each item.
 List<SeamViolation> auditTodoModelHome(
   String webworkRoot,
   String workspaceRoot,
@@ -3275,6 +3285,7 @@ List<SeamViolation> auditTodoModelHome(
         final name = type ?? match.group(2)!;
         final shared = type != null ? typeOf[type]! : functionOf[name]!;
         if (type != null && _delegatesTo(source, match, shared)) continue;
+        if (indexContractInstances.contains(name)) continue;
         violations.add(
           SeamViolation(
             'TODO-HOME',
@@ -3568,6 +3579,7 @@ List<SeamViolation> auditFileSystemHome(
         final name = type ?? match.group(2)!;
         final shared = type != null ? typeOf[type]! : functionOf[name]!;
         if (type != null && _delegatesTo(source, match, shared)) continue;
+        if (indexContractInstances.contains(name)) continue;
         violations.add(
           SeamViolation(
             'FILES-HOME',
@@ -3708,6 +3720,7 @@ List<SeamViolation> auditFileEditorHome(
         final name = type ?? match.group(2)!;
         final shared = type != null ? typeOf[type]! : functionOf[name]!;
         if (type != null && _delegatesTo(source, match, shared)) continue;
+        if (indexContractInstances.contains(name)) continue;
         violations.add(
           SeamViolation(
             'EDITORS-HOME',
@@ -4383,7 +4396,7 @@ List<SeamViolation> auditReferenceConstruction(String webworkRoot) {
 /// migration copying a folder between backends, the §7.2 merge replay of a
 /// sync unit, and the Issues backend's own transport — are the annotation
 /// module's (`tom_annotations`), outside this walk. The D8 §3.3 write-through
-/// (`todo_index.dart`) writes through `TomAnnotationEdit` and hands the edit
+/// (`item_index.dart`) writes through `TomAnnotationEdit` and hands the edit
 /// back (`WebworkCollaborationTodoEdit.annotationEdit`), so it needs none.
 List<SeamViolation> auditAnnotationAuthoringPath(String webworkRoot) {
   final violations = <SeamViolation>[];
@@ -5008,12 +5021,13 @@ const indexContractMixin = 'TomIndexQuery';
 /// C.3).
 const indexContractHome = 'tom_ai/basics/tom_query/lib';
 
-/// The instances D2 §6a's table names: the todo index (D8 §3.3), the event
-/// index (D9 §5) and the backlink index (D26). Named, so that one leaving the
+/// The instances D2 §6a's table names: the item index (D8 §3.3, which
+/// replaced the todo index), the event index (D9 §5) and the backlink index
+/// (D26). Named, so that one leaving the
 /// contract — renamed out of the `…Index` shape, deleted, or rewritten without
 /// it — fails here by name rather than lowering a count nobody reads.
 const indexContractInstances = {
-  'WebworkTodoIndex',
+  'WebworkItemIndex',
   'WebworkEventIndex',
   'WebworkBacklinkIndex',
 };

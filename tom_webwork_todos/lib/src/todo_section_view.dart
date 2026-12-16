@@ -5,7 +5,7 @@
 /// selecting — is the module's and edits a plain list of items. This binding
 /// reads the list from the section body and writes each edit back through
 /// [WebworkTodoCodec.storeListInSection], so the open document and every
-/// cross-cutting index (the D8 §8 `WebworkTodoIndex`, D5 print, search) see
+/// cross-cutting index (the D8 §8 `WebworkItemIndex`, D5 print, search) see
 /// the body the editor sees; there is no second model of the list. What is
 /// Webwork's stays here: promotion (D8 §3.4), what else in the document names
 /// a todo, the todos a dependency may name, and moving and copying between

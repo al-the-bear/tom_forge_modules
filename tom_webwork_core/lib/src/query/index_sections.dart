@@ -42,6 +42,12 @@ enum WebworkIndexSource {
 
   /// Anchored on a section, in the folder's D11 collaboration file.
   collaboration,
+
+  /// In a workspace todo file (`*.todo.yaml`).
+  todoFile,
+
+  /// In the mail store.
+  mail,
 }
 
 /// What an instance knows about the **sections** its entries belong to: the

@@ -3,7 +3,7 @@
 /// The model half is deliberately absent from this package. `TomItem` is
 /// `tom_todo_model`'s; the board — `Board`, `BoardProjection`, `BoardDrop` —
 /// is `tom_board`'s and its widget `tom_board_ui`'s; `WebworkTodoCodec`,
-/// `WebworkTodoIndex`, the board body codec and `webworkBoardProjection` live
+/// `WebworkItemIndex`, the board body codec and `webworkBoardProjection` live
 /// in `tom_webwork_core`, because core's own collaboration codec and search
 /// extractor read them and cannot depend on Flutter, and because the D19/D20
 /// planners that consume the board grammar are plain-Dart (D8 §3.3,

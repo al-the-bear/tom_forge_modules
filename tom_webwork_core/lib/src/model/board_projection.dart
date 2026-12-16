@@ -5,8 +5,8 @@
 /// columns, an empty condition showing nothing, placeholders, sorting — are
 /// `tom_board`'s [BoardProjection]. What is Webwork's is what a board projects
 /// **over**: the sections the document renders (§6.1, [webworkBoardScope]),
-/// each a [BoardRecord] whose items are its C3 body items and the D11 todos
-/// anchored on it ([webworkBoardRecord]); the section facets `type` and
+/// each a [BoardRecord] whose items are the item index's entries owned by it —
+/// its own todos and the D11 todos anchored on it ([webworkBoardRecord]); the section facets `type` and
 /// `category`; the `created` / `updated` sort values a section supplies; and
 /// the print projection (§8.1).
 library;
@@ -22,11 +22,10 @@ import '../serialize/section_projection.dart';
 import '../serialize/serialized_block.dart';
 import 'board.dart';
 import 'document.dart';
+import 'item_index.dart';
 import 'ref_resolver.dart';
 import 'section.dart';
-import 'todo_list.dart';
 
-const _todoCodec = WebworkTodoCodec();
 const _boardCodec = WebworkBoardCodec();
 
 /// The sections a board on [boardSection] projects over (§6.1), keyed by
@@ -89,9 +88,11 @@ TomPropertyLookup webworkSectionLookup(
     };
 
 /// [section] as a board record: titled by its headline, labelled with its
-/// effective [categories], its items its C3 body items (origin
-/// [WebworkIndexSource.section]) and then the D11 todos [annotations] anchors
-/// on it (origin [WebworkIndexSource.collaboration]).
+/// effective [categories], its items the item index's [items] owned by it, in
+/// the index's order — the section's own todos (origin
+/// [WebworkIndexSource.section]) and then the D11 todos anchored on it (origin
+/// [WebworkIndexSource.collaboration]). Without [items], the section's own
+/// todos ([webworkSectionTodos]).
 ///
 /// Body items first, and that order is the whole of a rule: nothing forbids an
 /// anchored todo whose id equals a body item's on the same section — the ids
@@ -106,7 +107,7 @@ TomPropertyLookup webworkSectionLookup(
 BoardRecord webworkBoardRecord(
   WebworkSection section,
   Set<String> categories, {
-  TomAnnotationStore? annotations,
+  Iterable<TomIndexEntry<TomItem>>? items,
 }) => BoardRecord(
   id: section.id,
   title: section.headline,
@@ -114,12 +115,13 @@ BoardRecord webworkBoardRecord(
   labels: categories,
   payload: section,
   items: [
-    if (section.type == WebworkBodyKind.list)
-      for (final item in _todoCodec.listFromSection(section).items)
-        BoardItem(item, origin: WebworkIndexSource.section),
-    if (annotations != null)
-      for (final annotated in annotations.annotationsFor(section.id).todos)
-        BoardItem(annotated.item, origin: WebworkIndexSource.collaboration),
+    if (items == null)
+      for (final item in webworkSectionTodos(section))
+        BoardItem(item, origin: WebworkIndexSource.section)
+    else
+      for (final entry in items)
+        if (entry.ownerId == section.id)
+          BoardItem(entry.payload, origin: entry.origin),
   ],
 );
 
@@ -146,8 +148,9 @@ Object? webworkBoardSortValue(BoardCard card, MatchSortKey key) =>
 /// [documents] resolves the cross-document `$ref`s the tree transcludes; a
 /// transcluded section is part of the rendered tree (D5 §6), so it is part of
 /// the scope. [today] fixes the day relative `due` windows resolve against
-/// (§5.2; default the local date). [annotations] adds the folder's D11
-/// collaboration todos: optional because a board must project without a store
+/// (§5.2; default the local date). The cards' items are the item index's
+/// (D2 §6a), built over the scope and [annotations], the folder's D11
+/// collaboration store: optional because a board must project without a store
 /// (a print pass has no shell to get one from), but a board rendered *in the
 /// shell* without it silently omits every anchored todo, so the shell always
 /// passes one.
@@ -177,18 +180,26 @@ BoardProjection webworkBoardProjection({
             documentDefaults: documentDefaults,
           ))[section.id] ??
       const <String>{};
+  final items = WebworkItemIndex.build(
+    sections: scope.values.toList(),
+    annotations: annotations,
+  ).entries;
+  final byOwner = <String, List<TomIndexEntry<TomItem>>>{};
+  for (final entry in items) {
+    byOwner.putIfAbsent(entry.ownerId, () => []).add(entry);
+  }
   return BoardProjection.build(
     board: _resolveItemPins(
       board ?? _boardCodec.boardFromSection(boardSection),
       scope.values,
-      annotations,
+      items,
     ),
     source: InMemoryBoardSource([
       for (final section in scope.values)
         webworkBoardRecord(
           section,
           categoriesOf(section),
-          annotations: annotations,
+          items: byOwner[section.id] ?? const [],
         ),
     ]),
     today: today,
@@ -209,26 +220,32 @@ Board webworkResolvedBoard({
   Board? board,
   TomAnnotationStore? annotations,
   WebworkDocumentResolver documents = const WebworkNoExternalDocuments(),
-}) => _resolveItemPins(
-  board ?? _boardCodec.boardFromSection(boardSection),
-  webworkBoardScope(
+}) {
+  final scope = webworkBoardScope(
     document: document,
     boardSection: boardSection,
     documents: documents,
-  ).values,
-  annotations,
-);
+  ).values;
+  return _resolveItemPins(
+    board ?? _boardCodec.boardFromSection(boardSection),
+    scope,
+    WebworkItemIndex.build(
+      sections: scope.toList(),
+      annotations: annotations,
+    ).entries,
+  );
+}
 
 /// [board] with each pin `#<id>` that names an item rather than a section
 /// given the section that holds the item (format spec §7.4: a pin names a
 /// section and a light item alike), so `tom_board` resolves it as an item pin.
-/// An item is a list's inline item or a D11 todo [annotations] anchors on a
-/// section of the scope; an id both name is the inline item's (§6.2's
-/// body-first rule). A copy: the caller's board is left as it is.
+/// An item is a section's inline item or an entry of the item index [items]
+/// owned by a section of the scope; an id both name is the inline item's
+/// (§6.2's body-first rule). A copy: the caller's board is left as it is.
 Board _resolveItemPins(
   Board board,
   Iterable<WebworkSection> scope,
-  TomAnnotationStore? annotations,
+  Iterable<TomIndexEntry<TomItem>> items,
 ) {
   final holders = <String, String>{};
   final sections = <String>{};
@@ -238,11 +255,9 @@ Board _resolveItemPins(
       if (child.isInline) holders[child.ref.sectionId] = section.id;
     }
   }
-  if (annotations != null) {
-    for (final section in scope) {
-      for (final annotated in annotations.annotationsFor(section.id).todos) {
-        holders.putIfAbsent(annotated.item.id, () => section.id);
-      }
+  for (final entry in items) {
+    if (sections.contains(entry.ownerId)) {
+      holders.putIfAbsent(entry.id, () => entry.ownerId);
     }
   }
   BoardAnchor resolve(BoardAnchor anchor) {

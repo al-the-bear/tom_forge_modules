@@ -255,7 +255,7 @@ void main() {
         _idText: [_anchored('anch-1', 'Anchored on prose')],
       });
 
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         sections: document.sections.values.toList(),
         annotations: store,
       );

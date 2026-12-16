@@ -161,7 +161,7 @@ void main() {
     final document = _document(
       stored: [TomItem(id: 't', headline: 'T')],
     );
-    final index = WebworkTodoIndex.build(
+    final index = WebworkItemIndex.build(
       sections: [document.sections[_idTodos]!],
     );
     await index.setStatus(

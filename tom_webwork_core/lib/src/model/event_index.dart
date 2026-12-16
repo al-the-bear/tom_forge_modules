@@ -16,7 +16,7 @@ import 'section_index_target.dart';
 /// no widget tree.** It is the calendar's cross-cutting index, and the rule the
 /// product follows is that a type's model, codec and cross-cutting index live
 /// here while only the Flutter-bearing editor lives in the type package
-/// (D-WONEPRP2-1, which `WebworkTodoIndex` already obeys). The D9 §6.2 export
+/// (D-WONEPRP2-1, which `WebworkItemIndex` already obeys). The D9 §6.2 export
 /// is what made the omission matter: `tom_webwork_ui` may not name a
 /// content-type package (seam S26), so a shell-level export that needed the
 /// aggregate could only have got it by computing it a second time.
@@ -54,7 +54,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
 
   /// Every event this index projects, sorted by start and then id.
   ///
-  /// **Memoised, where `WebworkTodoIndex.entries` is not** — the two differ
+  /// **Memoised, where `WebworkItemIndex.entries` is not** — the two differ
   /// for one reason and it is worth stating, because otherwise the pair looks
   /// inconsistent. Materialising a todo list is a concatenation; materialising
   /// this one is a concatenation *and a sort*, and [eventsOn] is called once
@@ -145,9 +145,9 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// from [document]. Returns whether anything could have changed.
   ///
   /// Which events matter, and where to look, is
-  /// [webworkSectionIndexTarget]'s — shared with `WebworkTodoIndex`.
+  /// [webworkSectionIndexTarget]'s — shared with `WebworkItemIndex`.
   ///
-  /// **Re-reads rather than patches**, for the reason `WebworkTodoIndex` does:
+  /// **Re-reads rather than patches**, for the reason `WebworkItemIndex` does:
   /// the event says *which* section changed and nothing about what it now
   /// holds, so the section stays the authority and the awkward cases — a
   /// section retyped away from `calendar`, one retyped into it, a body
@@ -192,7 +192,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// Re-reads the §6.1 sidecar half from the store.
   ///
   /// Wholesale where [applyEvent] is per-section, and for the same reason
-  /// `WebworkTodoIndex.refreshAnnotations` is: `allSections()` is a
+  /// `WebworkItemIndex.refreshAnnotations` is: `allSections()` is a
   /// read-through over buckets already in memory, so re-reading every bucket
   /// costs no parsing — which makes a per-change variant complexity with no
   /// payoff, and would oblige the holder to take a second subscription to a
@@ -222,7 +222,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// [annotations] store (if present).
   ///
   /// **Takes a mixed section list and keeps the calendars**, exactly as
-  /// `WebworkTodoIndex.build` takes one and keeps the todo lists. It used to
+  /// `WebworkItemIndex.build` takes one and keeps the todo lists. It used to
   /// require the caller to pre-filter — `WebworkCalendarCodec` throws when
   /// asked a container for its appointments, and that throw is right, because
   /// asking one is a caller error. Asking an *aggregator* for the events in a

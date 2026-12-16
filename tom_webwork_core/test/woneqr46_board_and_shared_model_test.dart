@@ -601,7 +601,7 @@ void main() {
       // control set lists every todo (WONEPRPD11-10).
       final board = _board([]);
       final document = _document(board: board);
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         sections: document.sections.values.toList(),
       );
       expect(

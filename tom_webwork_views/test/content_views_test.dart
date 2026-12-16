@@ -253,9 +253,9 @@ void main() {
       final board = tester.widget<WebworkBoardView>(
         find.byType(WebworkBoardView),
       );
-      expect(board.todoIndex, isNotNull);
+      expect(board.itemIndex, isNotNull);
       expect(
-        identical(board.todoIndex, state.todoIndexFor('a.webwork')),
+        identical(board.itemIndex, state.itemIndexFor('a.webwork')),
         isTrue,
         reason:
             'a drop and the Boards area read one index (seam S5), not '

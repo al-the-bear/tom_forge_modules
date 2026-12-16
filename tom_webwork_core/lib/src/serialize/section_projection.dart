@@ -1,4 +1,5 @@
 import '../model/appointment.dart';
+import '../model/smart_list.dart';
 import '../model/board_projection.dart';
 import '../model/dataset.dart';
 import '../model/document.dart';
@@ -77,8 +78,8 @@ void _ignoreProjectionWarning(String message) {}
 /// *local* indents, and the visitor composes them with the host's. A
 /// projection that already knew its host level could not be reused at a
 /// different one, which is precisely what an embed needs.
-typedef WebworkSectionProjection = List<WebworkSerializedBlock> Function(
-    WebworkProjectionContext context);
+typedef WebworkSectionProjection =
+    List<WebworkSerializedBlock> Function(WebworkProjectionContext context);
 
 /// The per-type body projections the §7 visitor delegates to — the table that
 /// makes "the visitor owns no per-type formatting" structural rather than a
@@ -93,24 +94,24 @@ typedef WebworkSectionProjection = List<WebworkSerializedBlock> Function(
 /// value. A missing entry would not be a compile error — it would be a
 /// section that silently prints as nothing — so the visitor treats a lookup
 /// miss as a programming error rather than as an empty body.
-Map<WebworkBodyKind, WebworkSectionProjection> webworkDefaultSectionProjections() =>
-    {
-      WebworkBodyKind.richtext: const WebworkRichTextCodec().projectBody,
-      WebworkBodyKind.spreadsheet: const WebworkSheetCodec().projectBody,
-      WebworkBodyKind.list: const WebworkTodoCodec().projectBody,
-      WebworkBodyKind.kanban: webworkProjectBoardBody,
-      WebworkBodyKind.calendar: const WebworkCalendarCodec().projectBody,
-      WebworkBodyKind.password: const WebworkPasswordCodec().projectBody,
-      WebworkBodyKind.script: const WebworkScriptCodec().projectBody,
-      WebworkBodyKind.container: _projectContainer,
-      WebworkBodyKind.dataset: const WebworkDatasetCodec().projectBody,
-      WebworkBodyKind.md: _projectMarkdown,
-      WebworkBodyKind.mindmap: _projectMindmap,
-      WebworkBodyKind.contacts: _projectContacts,
-      WebworkBodyKind.journal: _projectLater,
-      WebworkBodyKind.smartlist: _projectLater,
-      WebworkBodyKind.foreign: _projectOpaque,
-    };
+Map<WebworkBodyKind, WebworkSectionProjection>
+webworkDefaultSectionProjections() => {
+  WebworkBodyKind.richtext: const WebworkRichTextCodec().projectBody,
+  WebworkBodyKind.spreadsheet: const WebworkSheetCodec().projectBody,
+  WebworkBodyKind.list: const WebworkTodoCodec().projectBody,
+  WebworkBodyKind.kanban: webworkProjectBoardBody,
+  WebworkBodyKind.calendar: const WebworkCalendarCodec().projectBody,
+  WebworkBodyKind.password: const WebworkPasswordCodec().projectBody,
+  WebworkBodyKind.script: const WebworkScriptCodec().projectBody,
+  WebworkBodyKind.container: _projectContainer,
+  WebworkBodyKind.dataset: const WebworkDatasetCodec().projectBody,
+  WebworkBodyKind.md: _projectMarkdown,
+  WebworkBodyKind.mindmap: _projectMindmap,
+  WebworkBodyKind.contacts: _projectContacts,
+  WebworkBodyKind.journal: _projectLater,
+  WebworkBodyKind.smartlist: webworkProjectSmartList,
+  WebworkBodyKind.foreign: _projectOpaque,
+};
 
 /// Markdown (format spec §7.8): one paragraph per block of the text, as it is
 /// written — the reader sees the source until a Markdown renderer prints it.
@@ -126,9 +127,7 @@ List<WebworkSerializedBlock> _projectMarkdown(
 
 /// Mindmap (§7.10): its ideas as a nested list, the authored branches of the
 /// items inline in it.
-List<WebworkSerializedBlock> _projectMindmap(
-  WebworkProjectionContext context,
-) {
+List<WebworkSerializedBlock> _projectMindmap(WebworkProjectionContext context) {
   final blocks = <WebworkSerializedBlock>[];
   void ideas(List<TomItemChild> children, int indent) {
     for (final child in children) {
@@ -177,8 +176,10 @@ List<WebworkSerializedBlock> _projectLater(WebworkProjectionContext context) {
 /// reads as "this section says nothing", and never the raw fragment.
 List<WebworkSerializedBlock> _projectOpaque(WebworkProjectionContext context) {
   final type = context.section.typeName;
-  context.warn('Section "${context.section.headline}" is of the type "$type", '
-      'which this build does not know; it is shown as a placeholder.');
+  context.warn(
+    'Section "${context.section.headline}" is of the type "$type", '
+    'which this build does not know; it is shown as a placeholder.',
+  );
   return [
     WebworkMarkerBlock(
       WebworkMarkerKind.unsupportedContent,
@@ -195,5 +196,5 @@ String webworkUnsupportedTypeLabel(String typeName) =>
 /// §7: "container → its children". A container has no body of its own; its
 /// children are the visitor's traversal, not a projection.
 List<WebworkSerializedBlock> _projectContainer(
-        WebworkProjectionContext context) =>
-    const [];
+  WebworkProjectionContext context,
+) => const [];

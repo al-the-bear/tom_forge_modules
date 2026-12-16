@@ -225,7 +225,7 @@ List<ICalendarEvent> _eventsFor(
         .toICalEvents(),
 };
 
-/// The task set [scope] names. Through `WebworkTodoIndex` in both cases, for
+/// The task set [scope] names. Through `WebworkItemIndex` in both cases, for
 /// the reason the events go through theirs: one definition of what a todo is
 /// and where it belongs.
 ///
@@ -240,12 +240,12 @@ List<WebworkICalTodo> _todosFor(
 ) => switch (scope) {
   WebworkICalExportScope.section ||
   WebworkICalExportScope.aggregate => const [],
-  WebworkICalExportScope.tasks => WebworkTodoIndex.build(
+  WebworkICalExportScope.tasks => WebworkItemIndex.build(
     sections: [section],
   ).toICalTodos(),
   WebworkICalExportScope.document =>
-    (app.todoIndexFor(locator) ??
-            WebworkTodoIndex.build(
+    (app.itemIndexFor(locator) ??
+            WebworkItemIndex.build(
               sections: document.sections.values.toList(),
               annotations: app.annotationsFor(locator),
             ))

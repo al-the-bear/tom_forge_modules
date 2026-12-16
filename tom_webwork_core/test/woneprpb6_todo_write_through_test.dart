@@ -1,4 +1,4 @@
-/// woneprpb6 — the D8 §3.3 write-through: `WebworkTodoIndex` stops being
+/// woneprpb6 — the D8 §3.3 write-through: `WebworkItemIndex` stops being
 /// read-only and becomes the **one** write path for a todo whose origin the
 /// caller should not have to know.
 ///
@@ -120,7 +120,7 @@ void main() {
     test('WONEPRPB6-01: ticking a section item persists into the section body '
         '[0803]', () async {
       final section = todoSection();
-      final index = WebworkTodoIndex.build(sections: [section]);
+      final index = WebworkItemIndex.build(sections: [section]);
 
       final edit = (await index.setStatus(
         idItemA,
@@ -142,7 +142,7 @@ void main() {
         'same WebworkChildrenEdit every list editor emits [0803]', () async {
       final section = todoSection();
       final before = codec.listFromSection(section).items.map((i) => i.toMap());
-      final index = WebworkTodoIndex.build(sections: [section]);
+      final index = WebworkItemIndex.build(sections: [section]);
 
       final edit = (await index.apply(
         idItemA,
@@ -170,7 +170,7 @@ void main() {
       'two facets [0803]',
       () async {
         final section = todoSection();
-        final index = WebworkTodoIndex.build(sections: [section]);
+        final index = WebworkItemIndex.build(sections: [section]);
 
         final edit = (await index.apply(idItemA, (draft) {
           draft.status = TomTodoStatus.inProgress;
@@ -195,7 +195,7 @@ void main() {
         'the body byte-identical [0803]', () async {
       final section = todoSection();
       final otherBefore = storedItem(section, idItemB).toMap();
-      final index = WebworkTodoIndex.build(sections: [section]);
+      final index = WebworkItemIndex.build(sections: [section]);
 
       await index.setStatus(idItemA, TomTodoStatus.cancelled, on: _today);
 
@@ -212,7 +212,7 @@ void main() {
       () async {
         final medium = TomMemoryBundleMedium();
         final store = await sidecarWithTodo(medium);
-        final index = WebworkTodoIndex.build(
+        final index = WebworkItemIndex.build(
           annotations: store,
           author: 'alexis',
           clock: () => tWrite,
@@ -251,7 +251,7 @@ void main() {
       'and `created` [0803]',
       () async {
         final store = await sidecarWithTodo(TomMemoryBundleMedium());
-        final index = WebworkTodoIndex.build(
+        final index = WebworkItemIndex.build(
           annotations: store,
           author: 'bea',
           clock: () => tWrite,
@@ -284,7 +284,7 @@ void main() {
       'the annotation\'s author [0803]',
       () async {
         final store = await sidecarWithTodo(TomMemoryBundleMedium());
-        final index = WebworkTodoIndex.build(
+        final index = WebworkItemIndex.build(
           annotations: store,
           clock: () => tWrite,
         );
@@ -304,7 +304,7 @@ void main() {
       () async {
         final store = await sidecarWithTodo(TomMemoryBundleMedium());
         final before = storedAnnotation(store, idIntro, idAnchored);
-        final index = WebworkTodoIndex.build(
+        final index = WebworkItemIndex.build(
           annotations: store,
           author: 'bea',
           clock: () => tWrite,
@@ -340,7 +340,7 @@ void main() {
         final store = await sidecarWithTodo(TomMemoryBundleMedium());
         final seen = <TomAnnotationChange>[];
         final sub = store.changes.listen(seen.add);
-        final index = WebworkTodoIndex.build(
+        final index = WebworkItemIndex.build(
           annotations: store,
           clock: () => tWrite,
         );
@@ -365,7 +365,7 @@ void main() {
         'the pre-write annotation object survives the write [0803]', () async {
       final store = await sidecarWithTodo(TomMemoryBundleMedium());
       final snapshot = storedAnnotation(store, idIntro, idAnchored);
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         annotations: store,
         clock: () => tWrite,
       );
@@ -386,7 +386,7 @@ void main() {
     test('WONEPRPB6-12: a section write is invisible until rebuild(), and the '
         'pre-write snapshot is never patched [0803]', () async {
       final section = todoSection();
-      final index = WebworkTodoIndex.build(sections: [section]);
+      final index = WebworkItemIndex.build(sections: [section]);
 
       await index.setStatus(idItemA, TomTodoStatus.completed, on: _today);
 
@@ -407,7 +407,7 @@ void main() {
       'carries the write-side inputs forward [0803]',
       () async {
         final store = await sidecarWithTodo(TomMemoryBundleMedium());
-        final index = WebworkTodoIndex.build(
+        final index = WebworkItemIndex.build(
           annotations: store,
           author: 'bea',
           clock: () => tWrite,
@@ -445,7 +445,7 @@ void main() {
         'call shape [0803]', () async {
       final section = todoSection();
       final store = await sidecarWithTodo(TomMemoryBundleMedium());
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         sections: [section],
         annotations: store,
         clock: () => tWrite,
@@ -480,7 +480,7 @@ void main() {
 
   group('woneprpb6 unreachable origins (D8 §3.3)', () {
     test('WONEPRPB6-15: an unknown todo id is a StateError [0803]', () {
-      final index = WebworkTodoIndex.build(sections: [todoSection()]);
+      final index = WebworkItemIndex.build(sections: [todoSection()]);
       expect(
         () => index.setStatus('nope', TomTodoStatus.completed, on: _today),
         throwsA(
@@ -496,8 +496,8 @@ void main() {
     test('WONEPRPB6-16: an index built without a store has no collaboration '
         'entries at all, so it cannot be asked to write one [0803]', () async {
       final store = await sidecarWithTodo(TomMemoryBundleMedium());
-      final withStore = WebworkTodoIndex.build(annotations: store);
-      final withoutStore = WebworkTodoIndex.build(sections: [todoSection()]);
+      final withStore = WebworkItemIndex.build(annotations: store);
+      final withoutStore = WebworkItemIndex.build(sections: [todoSection()]);
 
       // Why this is asserted rather than the null-store `StateError`: the two
       // are the same guarantee seen from opposite ends. The index's write side
@@ -512,7 +512,7 @@ void main() {
     test('WONEPRPB6-17: a section that has left the index cannot be written '
         'through it [0803]', () async {
       final section = todoSection();
-      final index = WebworkTodoIndex.build(sections: [section]);
+      final index = WebworkItemIndex.build(sections: [section]);
 
       // The item is removed from the body behind the index's back — exactly
       // what a concurrent checklist edit does.
@@ -535,7 +535,7 @@ void main() {
     test('WONEPRPB6-18: an anchored todo removed behind the index\'s back is a '
         'StateError [0803]', () async {
       final store = await sidecarWithTodo(TomMemoryBundleMedium());
-      final index = WebworkTodoIndex.build(
+      final index = WebworkItemIndex.build(
         annotations: store,
         clock: () => tWrite,
       );

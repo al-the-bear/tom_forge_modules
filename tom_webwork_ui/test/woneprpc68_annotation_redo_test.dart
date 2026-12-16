@@ -7,7 +7,7 @@
 /// inverse, while an annotation reversal is a value that has to hand back the
 /// way forward when it is applied. A reversal that restored and returned
 /// nothing would pass every undo case woneprpc61 wrote and leave redo dead —
-/// which is exactly what `WebworkTodoIndex`'s hand-rolled reversal did until
+/// which is exactly what `WebworkItemIndex`'s hand-rolled reversal did until
 /// this item replaced it.
 ///
 /// The cases below drive the real panel, because the property is not "the edit
