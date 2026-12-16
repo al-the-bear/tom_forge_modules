@@ -14,8 +14,8 @@ void main() {
       expect(parsed.parts, isEmpty);
     });
 
-    // CN-01b: news copy file (site-level, like home).
-    test('CN-01b: news.md parses as the news copy', () {
+    // CN-01-B: news copy file (site-level, like home).
+    test('CN-01-B: news.md parses as the news copy', () {
       final parsed = parseCopyFileName('news.md');
       expect(parsed, isNotNull);
       expect(parsed!.kind, CopyFileKind.news);

@@ -198,9 +198,9 @@ void main() {
       expect(copy.children.map((n) => n.label), contains('billing'));
     });
 
-    // WSC-06b: createCopyFile offers the site-level news copy at copy/news.md
+    // WSC-06-B: createCopyFile offers the site-level news copy at copy/news.md
     // with a News starter heading.
-    test('WSC-06b: createCopyFile writes news.md', () async {
+    test('WSC-06-B: createCopyFile writes news.md', () async {
       final (controller, fs) = await _loaded(activeId: 'alpha');
       // Start from a website without news to prove creation, by using a fresh
       // path: re-create after deleting is overkill — assert idempotent create.
@@ -211,8 +211,8 @@ void main() {
       expect(copy.children.map((n) => n.label), contains('news'));
     });
 
-    // WSC-06c: a brand-new news copy file gets a `# News` starter heading.
-    test('WSC-06c: createCopyFile writes a News heading for new news.md',
+    // WSC-06-C: a brand-new news copy file gets a `# News` starter heading.
+    test('WSC-06-C: createCopyFile writes a News heading for new news.md',
         () async {
       final (controller, fs) = await _loaded(activeId: 'alpha');
       final newsUri = Uri.file('/sites/a/content/copy/news.md');

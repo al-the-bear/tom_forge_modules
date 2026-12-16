@@ -34,7 +34,7 @@ void main() {
     });
 
     for (final status in [401, 403, 500, 503, 204]) {
-      test('HTTP-2b: a load answered $status throws an HttpException with '
+      test('HTTP-2-B: a load answered $status throws an HttpException with '
           'the user text and the status', () async {
         final client = MockClient((_) async => http.Response('no', status));
         final provider = HttpDocumentProvider(url: url);
@@ -52,7 +52,7 @@ void main() {
       });
     }
 
-    test('HTTP-2c: a server that cannot be reached throws an HttpException '
+    test('HTTP-2-C: a server that cannot be reached throws an HttpException '
         'with the unreachable text', () async {
       final client = MockClient(
         (_) async => throw http.ClientException('connection refused'),
@@ -96,7 +96,7 @@ void main() {
       );
     });
 
-    test('HTTP-4b: the failed save carries the user text as a reference with '
+    test('HTTP-4-B: the failed save carries the user text as a reference with '
         'the status, and an English developer message for logs', () async {
       final client = MockClient((_) async => http.Response('no', 503));
       final provider = HttpDocumentProvider(url: url);
@@ -113,7 +113,7 @@ void main() {
       expect(error.uri, Uri.parse(url));
     });
 
-    test('HTTP-4c: a save to a server that cannot be reached throws an '
+    test('HTTP-4-C: a save to a server that cannot be reached throws an '
         'HttpException with the unreachable text', () async {
       final client = MockClient(
         (_) async => throw http.ClientException('connection refused'),
