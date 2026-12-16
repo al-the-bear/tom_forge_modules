@@ -7,130 +7,30 @@
 /// content area, that every document of the session has exactly one Forge
 /// tab however it arrived — opened in the shell, moved by a Save as, closed
 /// in the shell — that the hosted New / Open / Save as are the shell's own
-/// flows, and that the shell draws in Webwork's theme. The golden cases
-/// photograph the hosted form, light and dark.
+/// flows, and that the shell draws in Webwork's theme. Its goldens are in
+/// `goldens/wonecmpc30_webwork_application_goldens_test.dart`.
 @Timeout(Duration(minutes: 5))
 library;
 
 import 'dart:ui' show AppExitResponse;
-
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/agent_sdk.dart';
 import 'package:tom_forge_ui/tom_forge_ui.dart';
 import 'package:tom_llm/tom_llm.dart';
-import 'package:tom_ui_testing/tom_ui_testing.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_forge/tom_webwork_forge.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
-const _locator = 'mem:/vault/garden.webwork.zip';
-const _moved = 'mem:/vault/garden-copy.webwork.zip';
-const _root = 'c3000000-0000-4000-8000-000000000001';
-const _text = 'c3000000-0000-4000-8000-000000000002';
-
-WebworkDocument _doc() => WebworkDocument.of(
-  rootId: _root,
-  sections: [
-    WebworkSection(
-      id: _root,
-      headline: 'Garden',
-      type: WebworkBodyKind.container,
-      children: const [WebworkChild(ref: WebworkRef(sectionId: _text))],
-    ),
-    WebworkSection(
-      id: _text,
-      headline: 'Planting plan',
-      type: WebworkBodyKind.richtext,
-      content: const {
-        'blocks': [
-          {
-            'type': 'paragraph',
-            'data': {
-              'delta': [
-                {'insert': 'Roses by the south wall.'},
-              ],
-            },
-          },
-        ],
-      },
-    ),
-  ],
-);
-
-class _Hosted {
-  _Hosted(this.shell, this.module, this.navigatorKey);
-
-  final DefaultShellApi shell;
-  final WebworkForgeModule module;
-  final GlobalKey<NavigatorState> navigatorKey;
-
-  WebworkAppState get app => module.app!;
-
-  static _Hosted create(
-    WidgetTester tester, {
-    Size size = const Size(1280, 800),
-  }) {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final navigatorKey = GlobalKey<NavigatorState>();
-    final shell = DefaultShellApi.withDefaults(
-      fileSystemSeed: const {},
-      appName: 'wonecmpc30',
-      navigatorKey: navigatorKey,
-    );
-    final module = WebworkForgeModule(navigatorKey: navigatorKey);
-    module.activate(shell);
-    (shell.modules as DefaultModuleRegistry).register(module);
-    // A panel application beside it, as the tom_forge application is in
-    // Webforge: the Forge tabs of the session's documents live there.
-    shell.applications.add(
-      ForgeApplication(
-        id: 'panels',
-        title: 'Forge',
-        layout: const PanelLayout(middlePanels: [MiddlePanelConfig()]),
-      ),
-    );
-    return _Hosted(shell, module, navigatorKey);
-  }
-
-  Widget widget() => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    navigatorKey: navigatorKey,
-    home: ForgeShellScaffold(
-      shell: shell,
-      layoutController: shell.layout as DefaultLayoutController,
-      systemState: shell.systemState as DefaultSystemState,
-      statusBarController: shell.statusBar,
-      notificationManager: shell.notifications as DefaultNotificationManager,
-    ),
-  );
-
-  /// The module's open command ends here: the document in the session.
-  void open() => app.workspace.openDocument(
-    WebworkOpenDocument(locator: _locator, document: _doc()),
-  );
-
-  /// Releases the module inside the test body: its sync loop holds a timer,
-  /// which the binding checks for before any tear-down runs.
-  Future<void> close(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox());
-    module.deactivate();
-    await tester.pump(const Duration(seconds: 1));
-  }
-}
-
-final Finder _application = find.byKey(const Key('webwork-application'));
+import 'support/wonecmpc30_hosting.dart';
 
 void main() {
   testWidgets(
     'WONECMPC30-1: the module adds the full-screen Webwork application, and '
     'activated it fills the content area with Webwork\'s own shell [1104]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc30Hosted.create(tester);
       final application = hosted.module.webworkApplication!;
       expect(application.id, webworkApplicationId);
       expect(application.title, 'Webwork');
@@ -143,22 +43,25 @@ void main() {
       await tester.pumpWidget(hosted.widget());
       hosted.shell.applications.activate(webworkApplicationId);
       await tester.pumpAndSettle();
-      expect(_application, findsOneWidget);
+      expect(wonecmpc30Application, findsOneWidget);
       expect(
-        find.descendant(of: _application, matching: find.byType(WebworkShell)),
+        find.descendant(
+          of: wonecmpc30Application,
+          matching: find.byType(WebworkShell),
+        ),
         findsOneWidget,
       );
       // The shell's own chrome: the icon bar and the status line.
       expect(
         find.descendant(
-          of: _application,
+          of: wonecmpc30Application,
           matching: find.byType(WebworkIconBar),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
-          of: _application,
+          of: wonecmpc30Application,
           matching: find.byType(WebworkStatusLine),
         ),
         findsOneWidget,
@@ -173,20 +76,23 @@ void main() {
     'shell keeps its place across a switch, and closing it in the shell '
     'closes the tab [1104]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc30Hosted.create(tester);
       await tester.pumpWidget(hosted.widget());
       hosted.shell.applications.activate(webworkApplicationId);
       await tester.pumpAndSettle();
 
       hosted.open();
-      hosted.app.workspace.openSection(locator: _locator, sectionId: _text);
+      hosted.app.workspace.openSection(
+        locator: wonecmpc30Locator,
+        sectionId: wonecmpc30Text,
+      );
       await tester.pumpAndSettle();
       // Shown in the shell; its Forge tab is made when a panel application
       // is shown, since Forge keeps open editors per application.
       expect(hosted.module.openEditors, isEmpty);
       expect(
         find.descendant(
-          of: _application,
+          of: wonecmpc30Application,
           matching: find.text('Roses by the south wall.', findRichText: true),
         ),
         findsWidgets,
@@ -196,18 +102,18 @@ void main() {
       // there, and the shell is where it was.
       hosted.shell.applications.activate('panels');
       await tester.pumpAndSettle();
-      expect(hosted.module.openEditors.keys, [_locator]);
+      expect(hosted.module.openEditors.keys, [wonecmpc30Locator]);
       expect(
         hosted.shell.systemState.openEditors,
-        contains(hosted.module.openEditors[_locator]),
+        contains(hosted.module.openEditors[wonecmpc30Locator]),
       );
       hosted.shell.applications.activate(webworkApplicationId);
       await tester.pumpAndSettle();
-      expect(hosted.app.workspace.activeTab?.sectionId, _text);
+      expect(hosted.app.workspace.activeTab?.sectionId, wonecmpc30Text);
 
       // Closed in the shell, so its tab goes — once a panel application is
       // shown again.
-      hosted.app.workspace.closeDocument(_locator);
+      hosted.app.workspace.closeDocument(wonecmpc30Locator);
       hosted.shell.applications.activate('panels');
       await tester.pumpAndSettle();
       expect(hosted.module.openEditors, isEmpty);
@@ -224,33 +130,33 @@ void main() {
     'WONECMPC30-3: a Save as moves the document\'s Forge tab to the copy, '
     'with its tabs and its history [1104]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc30Hosted.create(tester);
       await tester.pumpWidget(hosted.widget());
       hosted.shell.applications.activate('panels');
       await tester.pumpAndSettle();
       hosted.open();
       await tester.pumpAndSettle();
-      final before = hosted.module.openEditors[_locator]!;
-      final document = hosted.app.workspace.documentAt(_locator)!;
-      document.updateHeadline(_text, 'Planting plan, revised');
-      final history = hosted.app.undoFor(_locator);
+      final before = hosted.module.openEditors[wonecmpc30Locator]!;
+      final document = hosted.app.workspace.documentAt(wonecmpc30Locator)!;
+      document.updateHeadline(wonecmpc30Text, 'Planting plan, revised');
+      final history = hosted.app.undoFor(wonecmpc30Locator);
       expect(history?.undoCount, 1);
 
       // The end of `runWebworkSaveAs`: the open document moves.
       hosted.app.relocateDocument(
-        _locator,
-        WebworkOpenDocument(locator: _moved, document: document),
+        wonecmpc30Locator,
+        WebworkOpenDocument(locator: wonecmpc30Moved, document: document),
       );
       await tester.pumpAndSettle();
 
-      expect(hosted.module.openEditors.keys, [_moved]);
-      final after = hosted.module.openEditors[_moved]!;
+      expect(hosted.module.openEditors.keys, [wonecmpc30Moved]);
+      final after = hosted.module.openEditors[wonecmpc30Moved]!;
       expect(identical(after, before), isFalse);
       expect(hosted.shell.systemState.openEditors, isNot(contains(before)));
       expect(hosted.shell.systemState.openEditors, contains(after));
       expect(
-        hosted.app.workspace.latestTabFor(_moved)?.documentLocator,
-        _moved,
+        hosted.app.workspace.latestTabFor(wonecmpc30Moved)?.documentLocator,
+        wonecmpc30Moved,
       );
       expect(
         identical(after.undoStack, history),
@@ -266,7 +172,7 @@ void main() {
     'WONECMPC30-4: the hosted New, Open and Save as are the shell\'s flows, '
     'not notices that send the user elsewhere [1104]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc30Hosted.create(tester);
       final actions = hosted.app.actions;
       expect(actions, isA<WebworkForgeShellActions>());
       final forge = actions! as WebworkForgeShellActions;
@@ -288,8 +194,8 @@ void main() {
       final context = tester.element(find.byType(SizedBox));
       await probe.newDocument(context);
       await probe.openDocument(context);
-      await probe.saveDocumentAs(context, locator: _locator);
-      expect(calls, ['new', 'open', 'save-as $_locator']);
+      await probe.saveDocumentAs(context, locator: wonecmpc30Locator);
+      expect(calls, ['new', 'open', 'save-as $wonecmpc30Locator']);
 
       await hosted.close(tester);
     },
@@ -299,7 +205,7 @@ void main() {
     'WONECMPC30-5: the shell draws in Webwork\'s theme, following the roaming '
     'preference [1104]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc30Hosted.create(tester);
       await tester.pumpWidget(hosted.widget());
       hosted.shell.applications.activate(webworkApplicationId);
       await tester.pumpAndSettle();
@@ -386,7 +292,7 @@ void main() {
     'through its lifecycle with an unsaved document, and the shell inside '
     'Forge raises no exit prompt of its own (qim_none-2) [1106]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc30Hosted.create(tester);
       await tester.pumpWidget(hosted.widget());
       hosted.shell.applications.activate(webworkApplicationId);
       await tester.pumpAndSettle();
@@ -394,7 +300,10 @@ void main() {
       expect(await application.lifecycle.closing(application), isNull);
 
       hosted.open();
-      hosted.app.workspace.documents[_locator]!.updateHeadline(_text, 'Beds');
+      hosted.app.workspace.documents[wonecmpc30Locator]!.updateHeadline(
+        wonecmpc30Text,
+        'Beds',
+      );
       await tester.pumpAndSettle();
 
       final response = tester.binding.handleRequestAppExit();
@@ -429,46 +338,6 @@ void main() {
       await hosted.close(tester);
     },
   );
-
-  group('WONECMPC30-G goldens of the hosted form', () {
-    setUpAll(() async {
-      await loadTomGoldenFonts();
-      useTomTestlogComparator('test/wonecmpc30_webwork_application_test.dart');
-    });
-
-    for (final brightness in Brightness.values) {
-      final name = 'wonecmpc30_webwork_application_${brightness.name}';
-      tomGoldenTestWidgets(
-        'WONECMPC30-G-${brightness.name}: the Webwork full-screen application '
-        'in Forge, a text section open [1104]',
-        name,
-        (tester) async {
-          final hosted = _Hosted.create(tester);
-          await tester.pumpWidget(hosted.widget());
-          hosted.shell.applications.activate(webworkApplicationId);
-          hosted.app.preferences.adopt(
-            hosted.app.preferences.preferences.copyWith(
-              themeMode: brightness == Brightness.dark
-                  ? WebworkThemeMode.dark
-                  : WebworkThemeMode.light,
-            ),
-          );
-          hosted.open();
-          hosted.app.workspace.openSection(locator: _locator, sectionId: _text);
-          await tester.pumpAndSettle();
-          await expectTomShot(
-            tester,
-            shot: _application,
-            content: find.byType(WebworkSectionEditor),
-            marker: 'Roses by the south wall.',
-            reason: 'the section body is drawn in the hosted shell',
-            path: 'goldens/macos/$name.png',
-          );
-          await hosted.close(tester);
-        },
-      );
-    }
-  }, skip: _goldensOffMacOs);
 }
 
 /// A transport that answers, without a process or a port.
@@ -520,10 +389,3 @@ class _Choice implements WebworkFormulaBackendChoice {
   @override
   Future<bool> select(String id) async => true;
 }
-
-/// The goldens are baselined on macOS, with its fonts (`loadTomGoldenFonts`
-/// reads the system's symbol face): elsewhere they are skipped, as CI's `:ui`
-/// stage runs goldens on macOS only.
-final Object _goldensOffMacOs = Platform.isMacOS
-    ? false
-    : 'the goldens are baselined on macOS only';

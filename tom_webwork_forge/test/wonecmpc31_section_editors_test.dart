@@ -6,7 +6,8 @@
 /// document's one history: undo, redo, dirty and save act on the document.
 /// The module contributes the Categories and AI Trail views beside the
 /// others, the status line's background indicators as status-bar items and
-/// the formatting group as Forge actions.
+/// the formatting group as Forge actions. Its golden is in
+/// `goldens/wonecmpc31_section_editors_goldens_test.dart`.
 @Timeout(Duration(minutes: 5))
 library;
 
@@ -17,112 +18,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show StandardEditingActions;
 import 'package:tom_forge_ui/tom_forge_ui.dart';
-import 'package:tom_ui_testing/tom_ui_testing.dart';
 import 'package:tom_test_support/roots.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_forge/tom_webwork_forge.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
-const _locator = 'mem:/vault/harbour.webwork.zip';
-const _moved = 'mem:/vault/harbour-copy.webwork.zip';
-const _root = 'c3100000-0000-4000-8000-000000000001';
-const _text = 'c3100000-0000-4000-8000-000000000002';
-const _notes = 'c3100000-0000-4000-8000-000000000003';
-
-WebworkDocument _doc() => WebworkDocument.of(
-  rootId: _root,
-  sections: [
-    WebworkSection(
-      id: _root,
-      headline: 'Harbour',
-      type: WebworkBodyKind.container,
-      children: const [
-        WebworkChild(ref: WebworkRef(sectionId: _text)),
-        WebworkChild(ref: WebworkRef(sectionId: _notes)),
-      ],
-    ),
-    WebworkSection(
-      id: _text,
-      headline: 'Arrivals',
-      type: WebworkBodyKind.richtext,
-      content: const {
-        'blocks': [
-          {
-            'type': 'paragraph',
-            'data': {
-              'delta': [
-                {'insert': 'Ships come in at dawn.'},
-              ],
-            },
-          },
-        ],
-      },
-    ),
-    WebworkSection(
-      id: _notes,
-      headline: 'Notes',
-      type: WebworkBodyKind.richtext,
-    ),
-  ],
-);
-
-class _Hosted {
-  _Hosted(this.shell, this.module, this.navigatorKey);
-
-  final DefaultShellApi shell;
-  final WebworkForgeModule module;
-  final GlobalKey<NavigatorState> navigatorKey;
-
-  WebworkAppState get app => module.app!;
-
-  static _Hosted create(WidgetTester tester) {
-    tester.view.physicalSize = const Size(1400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final navigatorKey = GlobalKey<NavigatorState>();
-    final shell = DefaultShellApi.withDefaults(
-      fileSystemSeed: const {},
-      appName: 'wonecmpc31',
-      navigatorKey: navigatorKey,
-    );
-    final module = WebworkForgeModule(navigatorKey: navigatorKey);
-    module.activate(shell);
-    (shell.modules as DefaultModuleRegistry).register(module);
-    shell.applications.add(
-      ForgeApplication(
-        id: 'panels',
-        title: 'Forge',
-        layout: const PanelLayout(middlePanels: [MiddlePanelConfig()]),
-      ),
-      // The module's Webwork full-screen application was added first; the
-      // Forge tabs live in this panel application.
-      activate: true,
-    );
-    module.hostOpened(WebworkOpenDocument(locator: _locator, document: _doc()));
-    return _Hosted(shell, module, navigatorKey);
-  }
-
-  Widget widget() => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: webworkLightTheme(),
-    navigatorKey: navigatorKey,
-    home: ForgeShellScaffold(
-      shell: shell,
-      layoutController: shell.layout as DefaultLayoutController,
-      systemState: shell.systemState as DefaultSystemState,
-      statusBarController: shell.statusBar,
-      notificationManager: shell.notifications as DefaultNotificationManager,
-    ),
-  );
-
-  /// Releases the module inside the test body: its sync loop holds a timer,
-  /// which the binding checks for before any tear-down runs.
-  Future<void> close(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox());
-    module.deactivate();
-    await tester.pump(const Duration(seconds: 1));
-  }
-}
+import 'support/wonecmpc31_hosting.dart';
 
 /// A rich-text body that records what it was told.
 class _Sink extends ChangeNotifier implements TomRichTextCommandSink {
@@ -135,8 +36,7 @@ class _Sink extends ChangeNotifier implements TomRichTextCommandSink {
   bool supports(TomRichTextCommand command) => command is TomToggleMark;
 
   @override
-  Future<void> apply(TomRichTextCommand command) async =>
-      applied.add(command);
+  Future<void> apply(TomRichTextCommand command) async => applied.add(command);
 }
 
 void main() {
@@ -145,16 +45,21 @@ void main() {
     'title and body — and the open-in-tab action opens the focused one '
     '[1104]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc31Hosted.create(tester);
       await tester.pumpWidget(hosted.widget());
       await tester.pumpAndSettle();
 
-      final editor = (await hosted.module.openSection(_locator, _text))!;
+      final editor = (await hosted.module.openSection(
+        wonecmpc31Locator,
+        wonecmpc31Text,
+      ))!;
       await tester.pumpAndSettle();
-      expect(editor.uri.toString(), '$_locator#$_text');
+      expect(editor.uri.toString(), '$wonecmpc31Locator#$wonecmpc31Text');
       expect(editor.title.value, 'Arrivals');
       expect(editor.titleExtension.value, 'harbour.webwork.zip');
-      expect(hosted.module.openSectionEditors.keys, [(_locator, _text)]);
+      expect(hosted.module.openSectionEditors.keys, [
+        (wonecmpc31Locator, wonecmpc31Text),
+      ]);
       expect(hosted.shell.systemState.openEditors, contains(editor));
       expect(hosted.shell.systemState.activeEditor, same(editor));
       expect(
@@ -162,12 +67,21 @@ void main() {
         findsWidgets,
       );
       // Opening it again activates the same tab.
-      expect(await hosted.module.openSection(_locator, _text), same(editor));
-      expect(await hosted.module.openSection(_locator, 'no-such'), isNull);
+      expect(
+        await hosted.module.openSection(wonecmpc31Locator, wonecmpc31Text),
+        same(editor),
+      );
+      expect(
+        await hosted.module.openSection(wonecmpc31Locator, 'no-such'),
+        isNull,
+      );
 
       // From the document's tab, the focused section opens in its own.
-      final document = hosted.module.openEditors[_locator]!;
-      hosted.app.workspace.openSection(locator: _locator, sectionId: _notes);
+      final document = hosted.module.openEditors[wonecmpc31Locator]!;
+      hosted.app.workspace.openSection(
+        locator: wonecmpc31Locator,
+        sectionId: wonecmpc31Notes,
+      );
       (hosted.shell.layout as DefaultLayoutController).openEditor(
         document,
         document.uri,
@@ -178,7 +92,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         hosted.module.openSectionEditors.keys,
-        containsAll([(_locator, _text), (_locator, _notes)]),
+        containsAll([
+          (wonecmpc31Locator, wonecmpc31Text),
+          (wonecmpc31Locator, wonecmpc31Notes),
+        ]),
       );
 
       await hosted.close(tester);
@@ -190,18 +107,21 @@ void main() {
     'redo and dirty act on the document, and nothing is handed to Forge '
     '[1104]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc31Hosted.create(tester);
       await tester.pumpWidget(hosted.widget());
       await tester.pumpAndSettle();
-      final section = (await hosted.module.openSection(_locator, _text))!;
-      final document = hosted.module.openEditors[_locator]!;
+      final section = (await hosted.module.openSection(
+        wonecmpc31Locator,
+        wonecmpc31Text,
+      ))!;
+      final document = hosted.module.openEditors[wonecmpc31Locator]!;
       await tester.pumpAndSettle();
       expect(identical(section.undoStack, document.undoStack), isTrue);
 
-      final model = hosted.app.workspace.documentAt(_locator)!;
+      final model = hosted.app.workspace.documentAt(wonecmpc31Locator)!;
       model.markClean();
-      hosted.app.workspace.documentSaved(_locator);
-      model.updateHeadline(_text, 'Arrivals and departures');
+      hosted.app.workspace.documentSaved(wonecmpc31Locator);
+      model.updateHeadline(wonecmpc31Text, 'Arrivals and departures');
       await tester.pumpAndSettle();
       expect(section.title.value, 'Arrivals and departures');
       expect(section.isDirty.value, isTrue);
@@ -220,7 +140,7 @@ void main() {
         isTrue,
       );
       await tester.pumpAndSettle();
-      expect(model.sections[_text]!.headline, 'Arrivals');
+      expect(model.sections[wonecmpc31Text]!.headline, 'Arrivals');
       expect(section.isDirty.value, isFalse, reason: 'back at the save');
       expect(document.isDirty.value, isFalse);
       expect(
@@ -237,8 +157,8 @@ void main() {
       section.viewMode = WebworkViewMode.source;
       hosted.app.setBlockSelection(
         const WebworkBlockSelection(
-          documentLocator: _locator,
-          sectionId: _text,
+          documentLocator: wonecmpc31Locator,
+          sectionId: wonecmpc31Text,
           blockId: 'b1',
         ),
       );
@@ -260,35 +180,44 @@ void main() {
     'moves the section tab with its view mode; closing the document closes '
     'it [1104]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc31Hosted.create(tester);
       await tester.pumpWidget(hosted.widget());
       await tester.pumpAndSettle();
       final layout = hosted.shell.layout as DefaultLayoutController;
 
-      final first = (await hosted.module.openSection(_locator, _text))!;
+      final first = (await hosted.module.openSection(
+        wonecmpc31Locator,
+        wonecmpc31Text,
+      ))!;
       await tester.pumpAndSettle();
       layout.closeEditor(first);
       await tester.pumpAndSettle();
       expect(hosted.module.openSectionEditors, isEmpty);
-      expect(hosted.app.workspace.documents.keys, [_locator]);
+      expect(hosted.app.workspace.documents.keys, [wonecmpc31Locator]);
 
-      final section = (await hosted.module.openSection(_locator, _text))!;
+      final section = (await hosted.module.openSection(
+        wonecmpc31Locator,
+        wonecmpc31Text,
+      ))!;
       section.viewMode = WebworkViewMode.split;
       await tester.pumpAndSettle();
       hosted.app.relocateDocument(
-        _locator,
+        wonecmpc31Locator,
         WebworkOpenDocument(
-          locator: _moved,
-          document: hosted.app.workspace.documentAt(_locator)!,
+          locator: wonecmpc31Moved,
+          document: hosted.app.workspace.documentAt(wonecmpc31Locator)!,
         ),
       );
       await tester.pumpAndSettle();
-      expect(hosted.module.openSectionEditors.keys, [(_moved, _text)]);
-      final moved = hosted.module.openSectionEditors[(_moved, _text)]!;
+      expect(hosted.module.openSectionEditors.keys, [
+        (wonecmpc31Moved, wonecmpc31Text),
+      ]);
+      final moved =
+          hosted.module.openSectionEditors[(wonecmpc31Moved, wonecmpc31Text)]!;
       expect(moved.viewMode, WebworkViewMode.split);
       expect(hosted.shell.systemState.openEditors, isNot(contains(section)));
 
-      hosted.app.workspace.closeDocument(_moved);
+      hosted.app.workspace.closeDocument(wonecmpc31Moved);
       await tester.pumpAndSettle();
       expect(hosted.module.openSectionEditors, isEmpty);
       expect(hosted.shell.systemState.openEditors, isNot(contains(moved)));
@@ -302,7 +231,7 @@ void main() {
     'status line\'s indicators are status-bar items, and the formatting '
     'group is Forge actions sent to the focused body [1104]',
     (tester) async {
-      final hosted = _Hosted.create(tester);
+      final hosted = Wonecmpc31Hosted.create(tester);
       final titles = hosted.module.views.map((v) => v.title.value).toList();
       expect(titles, [
         'Webwork Explorer',
@@ -349,10 +278,14 @@ void main() {
       ]);
       await tester.pumpWidget(hosted.widget());
       await tester.pumpAndSettle();
-      await hosted.module.openSection(_locator, _notes);
+      await hosted.module.openSection(wonecmpc31Locator, wonecmpc31Notes);
       await tester.pumpAndSettle();
       final sink = _Sink();
-      hosted.app.richText.register(sink, locator: _locator, sectionId: _notes);
+      hosted.app.richText.register(
+        sink,
+        locator: wonecmpc31Locator,
+        sectionId: wonecmpc31Notes,
+      );
       ForgeAction format(String id) =>
           hosted.module.formattingActions.firstWhere((a) => a.id == id);
       expect(format('webwork.format.bold').isEnabled(), isTrue);
@@ -363,10 +296,7 @@ void main() {
       );
       await format('webwork.format.bold').execute(const {});
       expect(sink.applied, hasLength(1));
-      expect(
-        (sink.applied.single as TomToggleMark).mark,
-        TomRichTextMark.bold,
-      );
+      expect((sink.applied.single as TomToggleMark).mark, TomRichTextMark.bold);
       hosted.app.richText.withdraw(sink);
       expect(format('webwork.format.bold').isEnabled(), isFalse);
 
@@ -383,7 +313,7 @@ void main() {
       final bundle = '${dir.path}/harbour.webwork';
       final writer = webworkForgeDefaultApp(WebworkForgeHosting.fresh());
       await writer.lifecycle.save(
-        WebworkOpenDocument(locator: bundle, document: _doc()),
+        WebworkOpenDocument(locator: bundle, document: wonecmpc31Doc()),
       );
       writer.dispose();
 
@@ -396,68 +326,18 @@ void main() {
       module.activate(shell);
       addTearDown(module.deactivate);
       expect(
-        module.openUri(Uri.directory(bundle).replace(fragment: _text)),
+        module.openUri(Uri.directory(bundle).replace(fragment: wonecmpc31Text)),
         isTrue,
       );
       for (var i = 0; i < 40 && module.openSectionEditors.isEmpty; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
       final key = module.openSectionEditors.keys.single;
-      expect(key.$2, _text);
-      expect(
-        module.openEditors.keys,
-        [key.$1],
-        reason: 'its document is open in the session, with its own tab',
-      );
+      expect(key.$2, wonecmpc31Text);
+      expect(module.openEditors.keys, [
+        key.$1,
+      ], reason: 'its document is open in the session, with its own tab');
       expect(Directory(bundle).existsSync(), isTrue);
     },
   );
-
-  group('WONECMPC31-G goldens', () {
-    setUpAll(() async {
-      await loadTomGoldenFonts();
-      useTomTestlogComparator('test/wonecmpc31_section_editors_test.dart');
-    });
-
-    tomGoldenTestWidgets(
-      'WONECMPC31-G1: a Webwork section as a Forge tab of its own in a panel '
-          'application [1104]',
-      'wonecmpc31_section_tab',
-      (tester) async {
-        final hosted = _Hosted.create(tester);
-        await tester.pumpWidget(hosted.widget());
-        await tester.pumpAndSettle();
-        await hosted.module.openSection(_locator, _text);
-        await tester.pumpAndSettle();
-        // The whole Forge window: Forge's chrome is held to the contrast
-        // rule too (qim_none-7, tom_forge quest). Its disabled toolbar
-        // buttons are exempt, as WCAG exempts inactive components — and the
-        // harness says that is why they were skipped.
-        final window = find.byType(ForgeShellScaffold);
-        final scan = tomContrastScan(tester, window);
-        expect(scan.findings, isEmpty, reason: scan.findings.join('\n'));
-        expect(scan.exempted, isNotEmpty,
-            reason: 'the toolbar\'s disabled buttons are on show');
-        for (final skipped in scan.exempted) {
-          expect(skipped.reason, tomContrastDisabled, reason: '$skipped');
-        }
-        await expectTomShot(
-          tester,
-          shot: window,
-          content: find.byType(WebworkSectionEditor),
-          marker: 'Ships come in at dawn.',
-          reason: 'the section body is drawn in its Forge tab',
-          path: 'goldens/macos/wonecmpc31_section_tab.png',
-        );
-        await hosted.close(tester);
-      },
-    );
-  }, skip: _goldensOffMacOs);
 }
-
-/// The goldens are baselined on macOS, with its fonts (`loadTomGoldenFonts`
-/// reads the system's symbol face): elsewhere they are skipped, as CI's `:ui`
-/// stage runs goldens on macOS only.
-final Object _goldensOffMacOs = Platform.isMacOS
-    ? false
-    : 'the goldens are baselined on macOS only';

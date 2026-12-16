@@ -1,0 +1,4 @@
+tags:
+  # Pixel comparisons against baselines in test/goldens/macos/, baselined on
+  # macOS. CI's `:ui` stage runs them (`--tags golden`), `:test` excludes them.
+  golden: {}
