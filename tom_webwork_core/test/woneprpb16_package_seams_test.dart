@@ -213,6 +213,237 @@ void main() {
       );
     });
 
+    test('FORGE-REACH-R: Webwork takes from Forge only what its set allows, '
+        'and the three repository layers hold', () {
+      expect(
+        auditForgeReach(webworkRoot, workspaceRoot),
+        isEmpty,
+        reason:
+            'no Webwork package but the Webforge hosts reaches Forge\'s '
+            'application, umbrella or panel shell; each takes only its set; '
+            'tom_modules is Forge-free, no library takes an application, and '
+            'no application another repository\'s but the recorded Webforge '
+            'edge',
+      );
+    });
+
+    /// A container with the three layers: Forge's and Webwork's libraries in
+    /// `tom_ai/modules_forge`, `tom_modules`, the applications in
+    /// `app_webwork` and `tom_forge`. [extra] adds or replaces files.
+    ({String w, String ws}) layered(Map<String, String> extra) {
+      const lib = 'tom_ai/modules_forge';
+      const core = '../../tom_ai/modules_forge/tom_webwork_core';
+      final ws = fixture({
+        '$lib/tom_webwork_core/pubspec.yaml': pubspec(
+          'tom_webwork_core',
+          paths: {'tom_forge_core': '../tom_forge_core'},
+        ),
+        '$lib/tom_webwork_forge/pubspec.yaml': pubspec(
+          'tom_webwork_forge',
+          paths: {'tom_forge_ui': '../tom_forge_ui'},
+        ),
+        '$lib/tom_forge_core/pubspec.yaml': pubspec('tom_forge_core'),
+        '$lib/tom_forge_kit/pubspec.yaml': pubspec('tom_forge_kit'),
+        '$lib/tom_forge_shell/pubspec.yaml': pubspec('tom_forge_shell'),
+        '$lib/tom_forge_ui/pubspec.yaml': pubspec(
+          'tom_forge_ui',
+          paths: {'tom_forge_shell': '../tom_forge_shell'},
+        ),
+        '$lib/tom_dart_editor/pubspec.yaml': pubspec('tom_dart_editor'),
+        'tom_ai/modules/tom_some_model/pubspec.yaml': pubspec('tom_some_model'),
+        'app_webwork/tom_webwork_app/pubspec.yaml': pubspec(
+          'tom_webwork_app',
+          paths: {'tom_webwork_core': core},
+        ),
+        'app_webwork/tom_webwork_web/pubspec.yaml': pubspec(
+          'tom_webwork_web',
+          paths: {'tom_webwork_core': core},
+        ),
+        'app_webwork/tom_webwork_webforge/pubspec.yaml': pubspec(
+          'tom_webwork_webforge',
+          paths: {
+            'tom_webwork_forge': '../../$lib/tom_webwork_forge',
+            'tom_forge_app': '../../tom_forge/tom_forge_app',
+          },
+        ),
+        'tom_forge/tom_forge_app/pubspec.yaml': pubspec('tom_forge_app'),
+        ...extra,
+      });
+      return (w: p.join(ws, lib), ws: ws);
+    }
+
+    Map<String, List<String>> findings(({String w, String ws}) tree) {
+      final byCheck = <String, List<String>>{};
+      for (final v in auditForgeReach(tree.w, tree.ws)) {
+        byCheck.putIfAbsent(v.seam, () => []).add(v.message);
+      }
+      return byCheck;
+    }
+
+    test('FORGE-REACH-F0: the fixture container itself is clean, the Webforge '
+        'hosts taking the shell and the recorded edge', () {
+      expect(findings(layered({})), isEmpty);
+    });
+
+    test('FORGE-REACH-F1: a library declaring tom_forge_ui is caught', () {
+      final found = findings(
+        layered({
+          'tom_ai/modules_forge/tom_webwork_ui/pubspec.yaml': pubspec(
+            'tom_webwork_ui',
+            paths: {'tom_forge_ui': '../tom_forge_ui'},
+          ),
+        }),
+      );
+      // The walk stops at the first shell package: the umbrella is named, the
+      // panel shell behind it is not reported a second time.
+      expect(
+        found['FORGE-REACH-1']!.single,
+        contains(
+          'tom_webwork_ui reaches tom_forge_ui via tom_webwork_ui -> '
+          'tom_forge_ui',
+        ),
+      );
+    });
+
+    test('FORGE-REACH-F2: the web root reaching the umbrella two packages deep '
+        'names the chain', () {
+      const lib = '../../tom_ai/modules_forge';
+      final found = findings(
+        layered({
+          'app_webwork/tom_webwork_web/pubspec.yaml': pubspec(
+            'tom_webwork_web',
+            paths: {
+              'tom_webwork_core': '$lib/tom_webwork_core',
+              'tom_webwork_desktop': '$lib/tom_webwork_desktop',
+            },
+          ),
+          'tom_ai/modules_forge/tom_webwork_desktop/pubspec.yaml': pubspec(
+            'tom_webwork_desktop',
+            paths: {'tom_webwork_views': '../tom_webwork_views'},
+          ),
+          'tom_ai/modules_forge/tom_webwork_views/pubspec.yaml': pubspec(
+            'tom_webwork_views',
+            paths: {'tom_forge_ui': '../tom_forge_ui'},
+          ),
+        }),
+      );
+      expect(
+        found['FORGE-REACH-1']!.join('\n'),
+        contains(
+          'tom_webwork_web reaches tom_forge_ui via tom_webwork_web -> '
+          'tom_webwork_desktop -> tom_webwork_views -> tom_forge_ui',
+        ),
+      );
+    });
+
+    test('FORGE-REACH-F3: the mobile root taking tom_dart_editor is outside '
+        'its set; the web root may take it', () {
+      const core = '../../tom_ai/modules_forge/tom_webwork_core';
+      const editor = '../../tom_ai/modules_forge/tom_dart_editor';
+      final found = findings(
+        layered({
+          'app_webwork/tom_webwork_mobile/pubspec.yaml': pubspec(
+            'tom_webwork_mobile',
+            paths: {'tom_webwork_core': core, 'tom_dart_editor': editor},
+          ),
+          'app_webwork/tom_webwork_web/pubspec.yaml': pubspec(
+            'tom_webwork_web',
+            paths: {'tom_webwork_core': core, 'tom_dart_editor': editor},
+          ),
+        }),
+      );
+      expect(found.keys, ['FORGE-REACH-2']);
+      expect(
+        found['FORGE-REACH-2']!.single,
+        contains('tom_webwork_mobile takes tom_dart_editor from Forge'),
+      );
+    });
+
+    test('FORGE-REACH-F4: without tom_webwork_forge the rule has no host to '
+        'stand on', () {
+      final tree = layered({});
+      Directory(
+        p.join(tree.w, 'tom_webwork_forge'),
+      ).deleteSync(recursive: true);
+      // Webforge then reaches the umbrella through nothing it may host.
+      final found = findings(tree);
+      expect(
+        found['FORGE-REACH-3']!.single,
+        contains('tom_webwork_forge was not found'),
+      );
+    });
+
+    test('FORGE-REACH-F5: a tom_modules package taking tom_forge_kit and a '
+        'library taking tom_webwork_app cross the layers', () {
+      final found = findings(
+        layered({
+          'tom_ai/modules/tom_some_model/pubspec.yaml': pubspec(
+            'tom_some_model',
+            paths: {'tom_forge_kit': '../../modules_forge/tom_forge_kit'},
+          ),
+          'tom_ai/modules_forge/tom_webwork_ui/pubspec.yaml': pubspec(
+            'tom_webwork_ui',
+            paths: {'tom_webwork_app': '../../../app_webwork/tom_webwork_app'},
+          ),
+        }),
+      );
+      expect(
+        found['LAYERS-1']!.single,
+        contains('tom_some_model reaches tom_forge_kit'),
+      );
+      expect(
+        found['LAYERS-2']!.single,
+        allOf(
+          contains('tom_webwork_ui reaches tom_webwork_app'),
+          contains('(app_webwork)'),
+        ),
+      );
+    });
+
+    test('FORGE-REACH-F6: an application taking another repository\'s is '
+        'caught, and an exception nobody needs is reported', () {
+      final found = findings(
+        layered({
+          'app_webwork/tom_webwork_webforge/pubspec.yaml': pubspec(
+            'tom_webwork_webforge',
+          ),
+          'app_webwork/tom_webwork_web/pubspec.yaml': pubspec(
+            'tom_webwork_web',
+            paths: {
+              'tom_webwork_core': '../../tom_ai/modules_forge/tom_webwork_core',
+              'tom_forge_app': '../../tom_forge/tom_forge_app',
+            },
+          ),
+        }),
+      );
+      expect(
+        found['LAYERS-3']!.join('\n'),
+        allOf(
+          contains('tom_webwork_web reaches tom_forge_app'),
+          contains('tom_webwork_webforge -> tom_forge_app is no longer needed'),
+        ),
+      );
+      expect(
+        found['FORGE-REACH-1']!.single,
+        contains('tom_webwork_web reaches tom_forge_app'),
+      );
+    });
+
+    test('FORGE-REACH-F7: a container without the layers is a finding', () {
+      final empty = fixture({
+        'tom_ai/modules_forge/tom_webwork_forge/pubspec.yaml': pubspec(
+          'tom_webwork_forge',
+        ),
+      });
+      expect(
+        auditForgeReach(
+          p.join(empty, 'tom_ai/modules_forge'),
+          empty,
+        ).map((v) => v.seam),
+        containsAll(['FORGE-REACH-3', 'LAYERS-1']),
+      );
+    });
+
     test('D33WEBVIEW2-2: the rule follows the graph through the desktop '
         'package, and a missing root is a finding', () {
       final root = fixture({

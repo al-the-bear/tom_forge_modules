@@ -21,6 +21,16 @@ Three layers, each depending only on itself and the layers below:
   depends only on libraries, never on another top-level project.
 - A component with no Forge dependency in itself (a model, a plain widget)
   belongs in layer 1 (`tom_modules`); its Forge adapter sits here.
+- **Webwork's packages check the table mechanically:** the seam audit's
+  **FORGE-REACH** rule (`tom_webwork_core/tool/package_seams.dart`, run by
+  `app_webwork/tom_webwork_build/ci.sh :seams`) holds LAYERS-1 (no package of
+  `tom_modules` reaches a library here or an application), LAYERS-2 (no
+  library here reaches a package of `app_webwork` or `tom_forge`) and
+  LAYERS-3 (no application reaches another repository's), and keeps every
+  Webwork package but the Webforge hosts off `tom_forge_ui`, `tom_forge_app`
+  and `tom_forge_shell`, each taking from Forge only its set
+  (`forgeReachAllowed`). Its one recorded exception is Webforge's use of
+  `tom_forge_app`'s suite library.
 - **Webwork's libraries** are the `tom_webwork_*` packages here
   (`tom_webwork_core`, `_ui`, `_views`, `_documents`, `_spreadsheets`,
   `_calendars`, `_todos`, `_passwords`, `_scripts`, `_workspace`, `_desktop`,
@@ -41,7 +51,7 @@ Three layers, each depending only on itself and the layers below:
 ## Documents
 
 | Document | Purpose |
-|----------|---------|
+| --- | --- |
 | [platform_architecture.md](platform_architecture.md) | The platform's layers (foundation, editor kit, editors, shell, shell services, modules, apps), the contracts at each boundary, how a file reaches an editor, the dependency and licence rules; the Tom Forge application's `tom_forge/tom_forge_app/test/platform_layering_test.dart` checks the layering |
 | [editor_component_contract.md](editor_component_contract.md) | What an editor component and a shell editor must provide to be assembled into a tool: the standalone component rules, document editors (and the undo conformance run each has), surfaces (`ForgeSurfaceEditor`), how tools assemble editors; `tom_forge/tom_forge_app/test/editor_component_contract_test.dart` checks the register |
 | [integrated_ux_patterns.md](integrated_ux_patterns.md) | How combined editors, views and applications behave as one tool: P1–P13 (active-editor actions, one key table, context-menu contributions, one editor per document, split copies, nothing unsaved lost, disk changes, per-application state, focus, feedback, no dead controls, readable chrome, Back and Forward), each with the code and the tests that pin it |

@@ -1,4 +1,4 @@
-/// The command that audits the forty-six package-boundary seams. The
+/// The command that audits the forty-seven package-boundary seams. The
 /// seams are [seamAudits], the one list this command and the test suite
 /// share; the engine that runs them is `package:tom_build_base/seams.dart`.
 ///
@@ -28,7 +28,7 @@ void main(List<String> arguments) {
     audits: seamAudits,
     repositoryRoot: webworkRoot,
     workspaceRoot: resolveWorkspaceRoot(webworkRoot),
-    holds: 'All forty-six package boundaries hold.',
+    holds: 'All forty-seven package boundaries hold.',
     quiet: arguments.contains('--quiet'),
   );
 }

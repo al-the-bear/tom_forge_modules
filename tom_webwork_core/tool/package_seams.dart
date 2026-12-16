@@ -814,6 +814,347 @@ List<SeamViolation> auditBrowserRootReach(String webworkRoot) {
 }
 
 // ---------------------------------------------------------------------------
+// Seam — what Webwork takes from Tom Forge, and the repository layers
+// (FORGE-REACH, LAYERS)
+// ---------------------------------------------------------------------------
+
+/// Forge's desktop application, its full-desktop umbrella and its panel
+/// shell: no Webwork package but a [forgeHostPackages] one reaches them.
+/// Webwork is its own full-screen application on Forge's kit, with no panel
+/// shell on any platform (`webwork_on_forge_kit.webwork.md` FK-2, FK-6).
+const forgeShellPackages = <String>{
+  'tom_forge_ui',
+  'tom_forge_app',
+  'tom_forge_shell',
+};
+
+/// The Webforge hosts: Webwork inside Tom Forge (D37). They may take any of
+/// Forge's packages.
+const forgeHostPackages = <String>{'tom_webwork_forge', 'tom_webwork_webforge'};
+
+/// The mobile composition root, checked once it exists.
+const mobileRootPackage = 'tom_webwork_mobile';
+
+/// What every Webwork library and root may take from Forge: the kit and the
+/// shared UI, the two layouts, and the Forge views Webwork takes where they
+/// fit very well (FK-7).
+const forgeKitPackages = <String>{
+  'tom_forge_core',
+  'tom_forge_kit',
+  'tom_forge_shared_ui',
+  'tom_editors_shared',
+  'tom_configuration_ui',
+  'tom_area_layout',
+  'tom_phone_layout',
+  'tom_forge_problems_view',
+  'tom_forge_output_view',
+};
+
+/// The Forge packages a Webwork library or root may take beyond
+/// [forgeKitPackages], by package; a package not named takes the kit alone.
+///
+/// - `tom_webwork_views`: D33's script editor, `tom_dart_editor` with its
+///   analysis, shared by the desktop and the web root.
+/// - `tom_webwork_workspace`: the D36 Workspace browser (the desktop roots
+///   only) — the Markdown and YAML editors and the quest view.
+/// - the web root: the script editor and the YAML editor, never the Markdown
+///   editor (its maths fonts and the webview) or the Workspace browser;
+/// - the mobile root: the YAML editor, never `tom_dart_editor` or
+///   `tom_md_editor`;
+/// - the desktop root: the web root's, the Markdown editor and the quest
+///   view.
+const forgeReachAllowed = <String, Set<String>>{
+  'tom_webwork_views': {
+    ...forgeKitPackages,
+    'tom_dart_editor',
+    'tom_dart_analysis',
+  },
+  'tom_webwork_workspace': {
+    ...forgeKitPackages,
+    'tom_forge_quest_view',
+    'tom_md_editor',
+    'tom_yaml_editor',
+  },
+  browserRootPackage: {
+    ...forgeKitPackages,
+    'tom_dart_editor',
+    'tom_dart_analysis',
+    'tom_yaml_editor',
+  },
+  mobileRootPackage: {...forgeKitPackages, 'tom_yaml_editor'},
+  'tom_webwork_app': {
+    ...forgeKitPackages,
+    'tom_dart_editor',
+    'tom_dart_analysis',
+    'tom_yaml_editor',
+    'tom_md_editor',
+    'tom_forge_quest_view',
+  },
+};
+
+/// The Forge packages [package] may take.
+Set<String> forgeReachAllowedFor(String package) =>
+    forgeReachAllowed[package] ?? forgeKitPackages;
+
+/// Layer 1 (Forge-free) as the layer rule checks it: `tom_modules`.
+const layerOneTrees = <String>['tom_ai/modules'];
+
+/// Layer 2: every library of Forge and Webwork, side by side.
+const librariesTree = 'tom_ai/modules_forge';
+
+/// Layer 3: the applications' repositories.
+const applicationTrees = <String>['app_webwork', 'tom_forge'];
+
+/// Edges the layer rule records rather than reports, each with the work that
+/// removes it. One that no longer exists is reported: an exception nobody
+/// needs hides the next real crossing of the same edge.
+const layerExceptions = <({String from, String to, String reason})>[
+  (
+    from: 'tom_webwork_webforge',
+    to: 'tom_forge_app',
+    reason:
+        'Webforge takes Tom Forge whole from tom_forge_app\'s suite library '
+        '(package:tom_forge_app/forge_suite.dart) until that library moves '
+        'into tom_forge_modules (suggested to tom_forge as '
+        'forgesuite1_alpt-forge-suite-library)',
+  ),
+];
+
+/// FORGE-REACH and the layer rule, over the libraries' root [webworkRoot]
+/// (`tom_forge_modules`, with `app_webwork` beside it) and the container
+/// [workspaceRoot].
+///
+/// - **FORGE-REACH-1:** no Webwork package outside [forgeHostPackages] reaches
+///   a [forgeShellPackages] package, declared or through any chain.
+/// - **FORGE-REACH-2:** the Forge packages a Webwork library or root takes —
+///   where its graph first enters Forge, through Webwork packages or its own
+///   declarations — are within [forgeReachAllowedFor] it.
+/// - **FORGE-REACH-3:** the rule has something to check: `tom_webwork_forge`
+///   is there as a host, and so are the desktop and the web root.
+/// - **LAYERS-1:** no package of [layerOneTrees] reaches a library of
+///   [librariesTree] or an application.
+/// - **LAYERS-2:** no library of [librariesTree] reaches an application.
+/// - **LAYERS-3:** no application reaches another repository's application,
+///   but for [layerExceptions].
+///
+/// Declared dependencies count whether linked or not: a dev dependency of a
+/// path package is followed like any other, as every reach audit here does.
+List<SeamViolation> auditForgeReach(String webworkRoot, String workspaceRoot) {
+  final violations = <SeamViolation>[];
+  final cache = <String, Pubspec?>{};
+  final webwork = auditedPackagesIn(webworkRoot);
+  final webworkNames = {for (final w in webwork) w.name};
+  final forge = {
+    for (final f in forgeRootPackagesIn(workspaceRoot))
+      if (!webworkNames.contains(f.name)) f.name,
+  };
+
+  // FORGE-REACH-3 — something to check.
+  for (final required in [
+    'tom_webwork_forge',
+    'tom_webwork_app',
+    browserRootPackage,
+  ]) {
+    if (!webworkNames.contains(required)) {
+      violations.add(
+        SeamViolation(
+          'FORGE-REACH-3',
+          '$required was not found under $webworkRoot, so what Webwork takes '
+              'from Forge was not checked there; an unverified boundary is a '
+              'failure, not a skip.',
+        ),
+      );
+    }
+  }
+  if (forge.isEmpty) {
+    violations.add(
+      SeamViolation(
+        'FORGE-REACH-3',
+        'no Forge package found under $workspaceRoot, so the reach of '
+            'Webwork into Forge was not checked.',
+      ),
+    );
+  }
+
+  for (final package in webwork) {
+    if (forgeHostPackages.contains(package.name)) continue;
+    // FORGE-REACH-1 — the shell packages, through any chain.
+    final shell = dependencyReach(
+      package,
+      isBanned: forgeShellPackages.contains,
+      pubspecs: cache,
+    );
+    for (final entry in shell.reached.entries) {
+      violations.add(
+        SeamViolation(
+          'FORGE-REACH-1',
+          '${package.name} reaches ${entry.key} via '
+              '${[...entry.value, entry.key].join(' -> ')}. Webwork is its '
+              'own full-screen application on Forge\'s kit; only the Webforge '
+              'hosts (${(forgeHostPackages.toList()..sort()).join(', ')}) '
+              'take Forge\'s application, umbrella or panel shell.',
+        ),
+      );
+    }
+    // FORGE-REACH-2 — where the graph enters Forge.
+    final entries = dependencyReach(
+      package,
+      isBanned: forge.contains,
+      pubspecs: cache,
+    );
+    final allowed = forgeReachAllowedFor(package.name);
+    for (final entry in entries.reached.entries) {
+      if (allowed.contains(entry.key)) continue;
+      violations.add(
+        SeamViolation(
+          'FORGE-REACH-2',
+          '${package.name} takes ${entry.key} from Forge via '
+              '${[...entry.value, entry.key].join(' -> ')}, which is not in '
+              'its set (forgeReachAllowed).',
+        ),
+      );
+    }
+    final unresolved = {...shell.unresolved, ...entries.unresolved};
+    if (unresolved.isNotEmpty) {
+      violations.add(
+        SeamViolation(
+          'FORGE-REACH-2',
+          '${package.name} has not been resolved (no .dart_tool/'
+              'package_config.json), so its hosted dependencies '
+              '${(unresolved.toList()..sort()).join(', ')} cannot be '
+              'followed. Run `pub get` in ${package.directory}.',
+        ),
+      );
+    }
+  }
+
+  violations.addAll(_auditLayers(workspaceRoot, cache));
+  return violations;
+}
+
+/// LAYERS-1 … LAYERS-3 of [auditForgeReach].
+List<SeamViolation> _auditLayers(
+  String workspaceRoot,
+  Map<String, Pubspec?> cache,
+) {
+  final violations = <SeamViolation>[];
+  List<Pubspec> inTree(String tree) => [
+    for (final pubspec in packagesIn(p.join(workspaceRoot, tree)))
+      if (!isSkipped(pubspec.directory)) pubspec,
+  ];
+  final layerOne = [for (final tree in layerOneTrees) ...inTree(tree)];
+  final libraries = inTree(librariesTree);
+  final applications = {
+    for (final tree in applicationTrees) tree: inTree(tree),
+  };
+  final libraryNames = {for (final l in libraries) l.name};
+  final applicationOf = <String, String>{
+    for (final entry in applications.entries)
+      for (final pubspec in entry.value) pubspec.name: entry.key,
+  };
+  if (layerOne.isEmpty || libraries.isEmpty || applicationOf.isEmpty) {
+    violations.add(
+      SeamViolation(
+        'LAYERS-1',
+        'the layers were not all found under $workspaceRoot '
+            '(${[...layerOneTrees, librariesTree, ...applicationTrees].join(', ')}), '
+            'so the layer rule was not checked; an unverified boundary is a '
+            'failure, not a skip.',
+      ),
+    );
+    return violations;
+  }
+
+  void report(
+    String seam,
+    Pubspec from,
+    String to,
+    List<String> chain,
+    String why,
+  ) => violations.add(
+    SeamViolation(
+      seam,
+      '${from.name} reaches $to via ${[...chain, to].join(' -> ')}. $why',
+    ),
+  );
+
+  for (final package in layerOne) {
+    final reach = dependencyReach(
+      package,
+      isBanned: (n) => libraryNames.contains(n) || applicationOf.containsKey(n),
+      pubspecs: cache,
+    );
+    for (final entry in reach.reached.entries) {
+      report(
+        'LAYERS-1',
+        package,
+        entry.key,
+        entry.value,
+        'A package of ${layerOneTrees.join(', ')} is Forge-free: it takes '
+            'neither a library of $librariesTree nor an application.',
+      );
+    }
+  }
+  for (final package in libraries) {
+    final reach = dependencyReach(
+      package,
+      isBanned: applicationOf.containsKey,
+      pubspecs: cache,
+    );
+    for (final entry in reach.reached.entries) {
+      report(
+        'LAYERS-2',
+        package,
+        entry.key,
+        entry.value,
+        'A library of $librariesTree never depends on an application '
+            '(${applicationOf[entry.key]}).',
+      );
+    }
+  }
+  final used = <({String from, String to, String reason})>{};
+  for (final entry in applications.entries) {
+    for (final package in entry.value) {
+      final reach = dependencyReach(
+        package,
+        isBanned: (n) =>
+            applicationOf.containsKey(n) && applicationOf[n] != entry.key,
+        pubspecs: cache,
+      );
+      for (final reached in reach.reached.entries) {
+        final exception = layerExceptions
+            .where((e) => e.from == package.name && e.to == reached.key)
+            .firstOrNull;
+        if (exception != null) {
+          used.add(exception);
+          continue;
+        }
+        report(
+          'LAYERS-3',
+          package,
+          reached.key,
+          reached.value,
+          'An application depends on libraries only, never on another '
+              'top-level project\'s application (${applicationOf[reached.key]}).',
+        );
+      }
+    }
+  }
+  for (final exception in layerExceptions) {
+    if (used.contains(exception)) continue;
+    violations.add(
+      SeamViolation(
+        'LAYERS-3',
+        'the recorded exception ${exception.from} -> ${exception.to} is no '
+            'longer needed: remove it from layerExceptions, or it hides the '
+            'next crossing of the same edge.',
+      ),
+    );
+  }
+  return violations;
+}
+
+// ---------------------------------------------------------------------------
 // Seam — KDBX through tom_kdbx_store (KDBX-STORE)
 // ---------------------------------------------------------------------------
 
@@ -6608,6 +6949,12 @@ final List<SeamAudit> seamAudits = [
   (
     label: 'D12-CI   dependency direction (Webwork -> Forge)',
     run: (_, ws) => auditDependencyDirection(ws),
+  ),
+  (
+    label:
+        'FORGE-REACH what Webwork takes from Forge, and the repository '
+        'layers',
+    run: (w, ws) => auditForgeReach(w, ws),
   ),
   (label: 'S8       one write path', run: (w, _) => auditWritePath(w)),
   (label: 'S8-R     one reversal path', run: (w, _) => auditReversalPath(w)),
