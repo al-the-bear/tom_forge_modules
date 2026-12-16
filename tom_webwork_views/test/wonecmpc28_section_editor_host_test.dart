@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_basics/utilities.dart' show TomProtectedClipboard;
 import 'package:tom_calendar_model/tom_calendar_model.dart';
+import 'package:tom_core_storage/tom_core_storage.dart'
+    show TomObjectCeiling, tomDefaultObjectCeilingBytes;
 import 'package:tom_formula/tom_formula.dart' show CellRect;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_spreadsheets/tom_webwork_spreadsheets.dart';
@@ -120,6 +122,10 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   WebworkAttachmentActions? get attachmentActions => null;
   @override
   WebworkFileDropSource? get fileDrop => null;
+
+  @override
+  TomObjectCeiling objectCeilingFor(WebworkDocument document) =>
+      const TomObjectCeiling(configured: tomDefaultObjectCeilingBytes);
   @override
   void sectionCreated(
     BuildContext c,

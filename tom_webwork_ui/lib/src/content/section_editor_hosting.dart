@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_basics/utilities.dart' show TomProtectedClipboard;
 import 'package:tom_calendar_model/tom_calendar_model.dart';
+import 'package:tom_core_storage/tom_core_storage.dart' show TomObjectCeiling;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../actions/action_focus.dart';
@@ -204,6 +205,11 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   /// null where the application has no drop target, and a tab then takes no
   /// drop.
   WebworkFileDropSource? get fileDrop;
+
+  /// The per-object ceiling in force for [document]'s own storage backend
+  /// (D21 §4.3): what a file stored in the asset store (format spec §7.13)
+  /// may weigh.
+  TomObjectCeiling objectCeilingFor(WebworkDocument document);
 
   /// Says that [section] was created or written into by an action, with a way
   /// to open it (D4 §6.1).

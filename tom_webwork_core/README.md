@@ -1248,7 +1248,12 @@ the pre-migration bytes in `.history/<uuid>/` (mode a) or the entry's history
 
 A document's embedded graphics live in `WebworkDocument.assets`, a
 `TomAssetStore` (`tom_core_storage`) of content-addressed `TomAsset`s over
-`webworkAssetTypes`, the six image types of format spec §5.6: the id is the
+`webworkAssetTypes`, the six image types of format spec §5.6, and every other
+MIME type as a **file** asset (`webworkFileAssetKind`, stored as
+`<id>.bin`): a foreign section's file above 1 MiB that is not text
+(`webworkFileAssetThresholdBytes`, `webworkFileBecomesAsset`) is held there
+and its body is `{asset: <id>}` (§7.13) — `webworkAddFileSection` writes it,
+`webworkFileAssetId` reads it, and the live set counts it. The id is the
 lowercase hex SHA-256 of the exact bytes (`tomSha256Hex`, the product's one
 hash), so identical bytes are one asset however many `webwork_image` blocks
 name it. `ingest` takes the document's `TomObjectCeiling` as a required

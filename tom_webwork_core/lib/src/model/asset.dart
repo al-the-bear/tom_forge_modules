@@ -12,6 +12,7 @@ library;
 
 import 'package:tom_core_storage/tom_core_storage.dart';
 
+import 'file_section.dart';
 import 'rich_text_sets.dart';
 import 'section.dart';
 
@@ -28,9 +29,15 @@ enum WebworkAssetKind {
   }
 }
 
+/// The kind of an asset that holds a foreign section's file (format spec
+/// §7.13): any MIME type, stored with the extension `bin`.
+const webworkFileAssetKind = 'file';
+
 /// The asset types a Webwork document accepts (format spec §5.6:
 /// `png/jpg/gif/bmp/webp/svg`), with the file extension and the
-/// [WebworkAssetKind] each implies.
+/// [WebworkAssetKind] each implies; every other MIME type is a file asset
+/// ([webworkFileAssetKind], §7.13), which only a foreign section's `{asset}`
+/// body names — an image block takes only the image kinds.
 const webworkAssetTypes = TomAssetTypes({
   'image/png': (extension: 'png', kind: 'bitmap'),
   'image/jpeg': (extension: 'jpg', kind: 'bitmap'),
@@ -38,10 +45,11 @@ const webworkAssetTypes = TomAssetTypes({
   'image/bmp': (extension: 'bmp', kind: 'bitmap'),
   'image/webp': (extension: 'webp', kind: 'bitmap'),
   'image/svg+xml': (extension: 'svg', kind: 'vector'),
-});
+}, otherKind: webworkFileAssetKind);
 
-/// The asset ids [sections] reference through `webwork_image` blocks — the
-/// §3.3 live set when given the live sections.
+/// The asset ids [sections] reference — through `webwork_image` blocks, and
+/// a foreign section's `{asset}` body (§7.13) — the §3.3 live set when given
+/// the live sections.
 ///
 /// A walk over the whole content tree rather than a rich-text projection, so
 /// a block is counted wherever a body nests one: the rule is "referenced by a
@@ -68,6 +76,8 @@ Set<String> webworkReferencedAssetIds(Iterable<WebworkSection> sections) {
 
   for (final section in sections) {
     walk(section.content);
+    final file = webworkFileAssetId(section);
+    if (file != null) ids.add(file);
   }
   return ids;
 }

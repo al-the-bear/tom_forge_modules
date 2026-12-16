@@ -16,7 +16,7 @@ type, one undo step for the whole drop.
 The shell (`tom_webwork_ui`) declares the seam and holds no plugin: a
 composition root decides whether it takes drops. All three roots do — the
 standalone and browser roots set `WebworkAppState.fileDrop`, Webforge hands it
-to `WebworkForgeModule` as `fileDrop`.
+to `WebworkForgeModule` (`tom_webwork_forge`) as `fileDrop`.
 
 `super_drag_and_drop` comes from the Tom fork of its 0.10.0-dev.2
 pre-release, `al-the-bear/tom_super_native_extensions`, branch

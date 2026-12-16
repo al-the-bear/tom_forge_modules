@@ -83,9 +83,6 @@ unreferenced:
       symbol: webworkRenderPresentation
       reason: "D22 (D5 §8.1, \"built in wave 1\"): the presentation rendering of the slide list; the surface that shows it is wave 2"
     - package: tom_webwork_core
-      symbol: WebworkDocumentStore.objectCeilingFor
-      reason: "D21 §3.4/§4.3: the per-document ceiling an asset ingest is handed; the asset store is a wave-1 reservation and its ingestion pipeline wave 2"
-    - package: tom_webwork_core
       symbol: webworkZipFromDirectory
       reason: "format spec §9.2 (conformance row 30): the bundle conversion, byte for byte; no wave-1 surface offers it"
     - package: tom_webwork_core

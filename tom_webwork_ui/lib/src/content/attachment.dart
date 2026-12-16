@@ -12,6 +12,9 @@ import 'package:flutter/material.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomScope, TomTexts;
 import 'package:tom_flutter_ui/tom_flutter_ui.dart';
+import 'package:tom_core_storage/tom_core_storage.dart'
+    show TomObjectCeiling, tomDefaultObjectCeilingBytes;
+import 'package:tom_ui_support/tom_ui_support.dart' show tomShowNotice;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:uuid/uuid.dart';
 
@@ -311,6 +314,11 @@ class WebworkDroppedFile {
 ///
 /// Where they go: into [section] when it is a container, else after it in
 /// its parent; into the root for the root itself. Answers the new sections.
+///
+/// A file stored in the asset store (format spec §7.13) above the document's
+/// per-object ceiling (D21 §4.3, [WebworkSectionEditorHost.objectCeilingFor])
+/// is left out before anything is written, and named in a notice of its own;
+/// the other files are added.
 List<WebworkSection> runWebworkAddFiles(
   BuildContext context, {
   required WebworkDocument document,
@@ -320,6 +328,39 @@ List<WebworkSection> runWebworkAddFiles(
   String? author,
 }) {
   if (files.isEmpty) return const [];
+  final texts = TomTexts(webworkUiScope());
+  final ceiling =
+      host?.objectCeilingFor(document) ??
+      const TomObjectCeiling(configured: tomDefaultObjectCeilingBytes);
+  final limit = ceiling.effective;
+  bool fits(WebworkDroppedFile file) =>
+      limit == null ||
+      file.bytes.length <= limit ||
+      !webworkFileBecomesAsset(
+        file.mimeType ?? webworkMimeTypeOf(file.name),
+        file.bytes.length,
+      );
+  final refused = [
+    for (final file in files)
+      if (!fits(file)) file,
+  ];
+  if (refused.isNotEmpty) {
+    tomShowNotice(
+      ScaffoldMessenger.maybeOf(context),
+      kind: 'drop-refused',
+      key: const Key('webwork-drop-refused'),
+      message: texts.count(
+        'drop.tooLargeMessage',
+        refused.length,
+        params: {'name': refused.first.name, 'count': refused.length},
+      ),
+    );
+  }
+  final accepted = [
+    for (final file in files)
+      if (fits(file)) file,
+  ];
+  if (accepted.isEmpty) return const [];
   final slot = document.slotOf(section.id);
   final (parentId, index) = section.type == WebworkBodyKind.container
       ? (section.id, null)
@@ -327,9 +368,8 @@ List<WebworkSection> runWebworkAddFiles(
       ? (document.rootId, null)
       : (slot.parentId, slot.index + 1);
   final added = <WebworkSection>[];
-  final texts = TomTexts(webworkUiScope());
   document.runGroup(texts.text('drop.addFilesText.label'), () {
-    for (final (i, file) in files.indexed) {
+    for (final (i, file) in accepted.indexed) {
       added.add(
         webworkAddFileSection(
           document,
@@ -340,6 +380,7 @@ List<WebworkSection> runWebworkAddFiles(
           parentId: parentId,
           index: index == null ? null : index + i,
           author: author,
+          ceiling: ceiling,
         ),
       );
     }

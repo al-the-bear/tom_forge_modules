@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_core_storage/settings.dart';
+import 'package:tom_core_storage/tom_core_storage.dart'
+    show TomObjectCeiling, tomDefaultObjectCeilingBytes;
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:tom_host_ui/tom_host_ui.dart';
@@ -978,6 +980,14 @@ class WebworkAppState extends ChangeNotifier
   /// (D2 §2.5); null where the application has none.
   @override
   WebworkFileDropSource? fileDrop;
+
+  @override
+  TomObjectCeiling objectCeilingFor(WebworkDocument document) {
+    final locator = workspace.locatorOf(document);
+    return locator == null
+        ? const TomObjectCeiling(configured: tomDefaultObjectCeilingBytes)
+        : lifecycle.store.objectCeilingFor(locator);
+  }
 
   @override
   WebworkAttachmentActions? get attachmentActions => switch (actions) {

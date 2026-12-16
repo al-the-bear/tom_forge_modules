@@ -6,6 +6,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import '../yaml/section_codec.dart';
@@ -77,10 +78,18 @@ String? webworkExtensionOf(String mimeType) {
 /// spec §7.13).
 ///
 /// The section's headline is the file name. A `text/*` file is held as its
-/// text (UTF-8, `\n` line endings, §3.6), any other as base64 of the exact
-/// bytes; `text/markdown` becomes an `md` section, a type Webwork does not
-/// know a foreign one, kept byte for byte. It is put into [parentId] at
-/// [index] (the end when null); without a parent it is attached unslotted.
+/// text (UTF-8, `\n` line endings, §3.6). Any other file is held as base64 of
+/// the exact bytes up to [assetThreshold] bytes, and above it in the
+/// document's asset store, the body naming it as `{asset: <id>}` (§7.13), so
+/// the fragment stays small and identical files are stored once.
+/// `text/markdown` becomes an `md` section, a type Webwork does not know a
+/// foreign one, kept byte for byte. It is put into [parentId] at [index] (the
+/// end when null); without a parent it is attached unslotted.
+///
+/// [ceiling] is the document's per-object ceiling (D21 §4.3): an asset above
+/// it is refused with [TomObjectTooLargeException] before anything changes.
+/// The asset itself is not part of the undo step — undoing the add leaves it
+/// unreferenced, and the next save retires it into the history area (§5.6).
 ///
 /// [id] is the new section's id; [now] its stamps; [author] its author.
 WebworkSection webworkAddFileSection(
@@ -94,12 +103,27 @@ WebworkSection webworkAddFileSection(
   String? author,
   DateTime? now,
   String label = 'Add file',
+  TomObjectCeiling ceiling = const TomObjectCeiling(
+    configured: tomDefaultObjectCeilingBytes,
+  ),
+  int assetThreshold = webworkFileAssetThresholdBytes,
 }) {
   final type = (mimeType ?? webworkMimeTypeOf(fileName)).toLowerCase();
   final stamp = TomItem.encodeDateOrTime((now ?? DateTime.now()).toUtc());
-  final body = WebworkBodyTypes.isText(type)
-      ? utf8.decode(bytes, allowMalformed: true).replaceAll('\r\n', '\n')
-      : base64.encode(bytes);
+  final Object body;
+  if (webworkFileBecomesAsset(type, bytes.length, threshold: assetThreshold)) {
+    final asset = document.assets.ingest(
+      bytes,
+      mime: type,
+      ceiling: ceiling,
+      what: 'The file "$fileName"',
+    );
+    body = {'asset': asset.id};
+  } else if (WebworkBodyTypes.isText(type)) {
+    body = utf8.decode(bytes, allowMalformed: true).replaceAll('\r\n', '\n');
+  } else {
+    body = base64.encode(bytes);
+  }
   const codec = WebworkSectionCodec();
   final section = codec.decode(
     codec.emit({
@@ -125,6 +149,31 @@ WebworkSection webworkAddFileSection(
     }
   });
   return document.sections[id]!;
+}
+
+/// The size above which [webworkAddFileSection] stores a file that is not
+/// text in the asset store rather than as base64 in the fragment: 1 MiB
+/// (§7.13).
+const webworkFileAssetThresholdBytes = 1024 * 1024;
+
+/// Whether [webworkAddFileSection] stores a file of [mimeType] with [length]
+/// bytes in the asset store: a type that is not text, above [threshold].
+bool webworkFileBecomesAsset(
+  String mimeType,
+  int length, {
+  int threshold = webworkFileAssetThresholdBytes,
+}) => !WebworkBodyTypes.isText(mimeType.toLowerCase()) && length > threshold;
+
+/// The asset id a foreign section's `{asset}` body names (§7.13), or null —
+/// for a section that is not foreign, or whose body is the bytes themselves.
+/// Cheap enough for the live set a save computes: it reads the fragment
+/// only for a foreign section, which is the only kind that holds one.
+String? webworkFileAssetId(WebworkSection section) {
+  if (!section.isOpaque) return null;
+  final body = const WebworkSectionCodec().toMap(section)['body'];
+  return body is Map && body['asset'] is String
+      ? body['asset'] as String
+      : null;
 }
 
 /// A file body as an attachment shows it (§7.13): its MIME type, and either

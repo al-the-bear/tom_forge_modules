@@ -119,13 +119,18 @@ void main() {
       expect(WebworkAssetKind.tryParse(svg.kind), WebworkAssetKind.vector);
     });
 
-    test('WONEQR11-2: ingest refuses a type it cannot file, and a size over '
-        'the ceiling — before anything is stored (§3.4) [1001]', () {
+    test('WONEQR11-2: a type that is no image kind is a file asset (format '
+        'spec §7.13), not an image; a size over the ceiling is refused before '
+        'anything is stored (§3.4) [1001]', () {
       final store = TomAssetStore(types: webworkAssetTypes);
-      expect(
-        () => store.ingest(pngBytes(), mime: 'image/tiff', ceiling: ceiling),
-        throwsArgumentError,
+      final tiff = store.ingest(
+        pngBytes(),
+        mime: 'image/tiff',
+        ceiling: ceiling,
       );
+      expect(tiff.kind, webworkFileAssetKind);
+      expect(WebworkAssetKind.tryParse(tiff.kind), isNull);
+      store.retire(tiff.id);
       expect(
         () => store.ingest(
           Uint8List(11),
