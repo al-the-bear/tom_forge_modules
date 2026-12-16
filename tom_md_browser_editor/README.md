@@ -42,6 +42,39 @@ MdBrowserView(controller: controller);      // the document
 MdBrowserToolbar(controller: controller);   // back, forward, live mode
 ```
 
+## Usage
+
+Add the package (a path dependency inside the workspace) and install the
+application's text resources before the first widget: the component reads its
+texts under the scope its controller is constructed in, so an application
+mounts `tom_md_browser_editor` (its `buildkit.yaml` `tom-resources`, `scope:
+tom_md_browser_editor`) and constructs the controller in that scope.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
+import 'package:tom_md_browser_editor/tom_md_browser_editor.dart';
+
+final controller = TomScope.withScope(
+  'tom_md_browser_editor',
+  () => MdBrowserController(
+    path: '/docs/index.md',
+    loader: (path) => fileSystem.readText(path), // the documents links reach
+    onLink: (link) => host.open(link), // what the browser does not follow
+  ),
+);
+await controller.reload();
+
+Scaffold(
+  appBar: AppBar(actions: [MdBrowserToolbar(controller: controller)]),
+  body: MdBrowserView(controller: controller),
+);
+```
+
+`MdBrowserMemoryStore` (or a store of the host's) passed as `store:` makes the
+document editable, with `author:` naming who writes the review annotations;
+`readOnly: true` keeps it a reader. `example/` is a complete application.
+
 ## The navigation API
 
 For an outline and a review-item list beside the document. The items are

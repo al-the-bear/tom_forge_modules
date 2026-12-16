@@ -2,6 +2,9 @@
 
 ## 0.8.0
 
+- The component's embedding contract (Tom Forge EC-4): a README `## Usage`
+  section and `test/web_build_test.dart`, which builds the example with
+  dart2js through `tom_web_build_probe`.
 - Mermaid: class diagrams (classes with their annotation, attributes and
   methods; inheritance, composition, aggregation, association, dependency,
   realization and links with cardinalities and labels), entity-relationship
