@@ -58,6 +58,7 @@ export 'src/model/document.dart';
 export 'src/model/item_operations.dart';
 export 'src/model/store_edit.dart';
 export 'src/model/errors.dart';
+export 'src/model/user_message.dart';
 export 'src/model/event_index.dart';
 export 'src/model/format_migration.dart';
 export 'src/model/format_version.dart';

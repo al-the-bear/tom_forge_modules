@@ -5,16 +5,12 @@
 // user-visible literal is left in lib/.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
+import 'package:tom_webwork_testkit/text_coverage.dart';
 
 void main() {
   test('texts and code agree', () {
-    expectTextCoverage(
+    expectWebworkTextCoverage(
       'tom_webwork_spreadsheets',
-      carriers: const [
-        ...TextIdCarrier.standard,
-        // A reference that resolves to nothing, read through a TomTexts.
-        TextIdCarrier.call(r'\b_texts\.text', includesKey: true),
-      ],
       allowedLiterals: const [
         AllowedLiteral(
           file: 'lib/src/sheet_section_view.dart',

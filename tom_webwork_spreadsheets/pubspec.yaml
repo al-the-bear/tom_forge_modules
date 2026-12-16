@@ -48,6 +48,9 @@ dependencies:
     path: ../../core/tom_core_kernel_base
 
 dev_dependencies:
+  # The shared text and authorization coverage (app_webwork/_agent_guidelines/i18n.md).
+  tom_webwork_testkit:
+    path: ../tom_webwork_testkit
   # The tests read the stored body back as YAML.
   yaml: ^3.1.0
   tom_basics: ">=3.3.0"

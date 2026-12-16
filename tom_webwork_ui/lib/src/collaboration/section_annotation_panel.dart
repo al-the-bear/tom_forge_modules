@@ -9,6 +9,7 @@ import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../texts/package_scope.dart';
 import '../content/section_editor_hosting.dart';
 import '../shell/app_state.dart';
 import '../keys/key_prompt.dart';
@@ -36,15 +37,13 @@ class WebworkSectionAnnotationPanel extends StatelessWidget {
       app: WebworkAppState.of(context),
       documentLocator: documentLocator,
     );
-    return TomScope.defaultScope.runInScope(
-      () => TomScope.withScope(
-        'tom_annotations_ui',
-        () => TomAnnotationPanel(
-          key: ValueKey('$documentLocator#$sectionId'),
-          anchor: sectionId,
-          host: host,
-          readOnly: readOnly,
-        ),
+    return webworkInPackageScope(
+      'tom_annotations_ui',
+      () => TomAnnotationPanel(
+        key: ValueKey('$documentLocator#$sectionId'),
+        anchor: sectionId,
+        host: host,
+        readOnly: readOnly,
       ),
     );
   }
@@ -169,9 +168,8 @@ class WebworkSectionAnchors implements TomAnchorResolver {
 
 /// The scope `tom_annotations_ui` is mounted at in Webwork's roots: where its
 /// components are constructed and its texts read.
-TomScope webworkAnnotationUiScope() => TomScope.defaultScope.runInScope(
-  () => TomScope.withScope('tom_annotations_ui', () => TomScope.current),
-);
+TomScope webworkAnnotationUiScope() =>
+    webworkPackageScope('tom_annotations_ui');
 
 /// The texts of `tom_annotations_ui`, for the sentences Webwork's own
 /// surfaces borrow from it.

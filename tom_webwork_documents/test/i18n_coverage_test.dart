@@ -10,6 +10,7 @@
 // whole package with expectTextCoverage.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
+import 'package:tom_webwork_testkit/text_coverage.dart';
 
 /// The code that reads its texts from the resource file.
 bool migrated(String file) =>
@@ -20,14 +21,8 @@ bool migrated(String file) =>
 
 void main() {
   test('texts and code agree', () {
-    final report = checkTextCoverage(
+    final report = checkWebworkTextCoverage(
       'tom_webwork_documents',
-      carriers: const [
-        ...TextIdCarrier.standard,
-        // The "/" menu entry's name, read through a TomTexts under the
-        // plugin's scope.
-        TextIdCarrier.call(r'\btexts\.text', includesKey: true),
-      ],
       allowedLiterals: const [
         AllowedLiteral(
           file: 'lib/src/blocks_codec.dart',

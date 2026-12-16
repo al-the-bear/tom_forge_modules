@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `package:tom_forge_core/tom_forge_text.dart`: `ForgeText` and
+  `ForgeTextResolver` on their own, platform-neutral, for a pure-Dart package
+  whose entry point must stay web-linkable (`tom_webwork_core`).
+
 - The configuration texts' English fallbacks (`ForgeConfigurationTexts`)
   write their parameters as `${name}`, the form Tom Core's text language
   reads; plain braces are text.

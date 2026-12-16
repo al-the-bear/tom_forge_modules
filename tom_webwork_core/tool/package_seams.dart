@@ -6925,10 +6925,116 @@ String? _packageOfUri(String uri) =>
 /// `woneqr58_conformance_audits_test.dart` reads its source to require that
 /// every audit named here is also called by a test, so an audit added without
 /// one fails the suite rather than running only when somebody runs the CLI.
+// ---------------------------------------------------------------------------
+// Seam — every Webwork package proves its texts and declarations
+// (TEXTS-COVERED)
+// ---------------------------------------------------------------------------
+
+/// The Webwork packages that show nothing to a user and so carry no coverage
+/// tests: test fixtures and the manual CI.
+const textsCoverageTooling = <String>{testkitPackage, 'tom_webwork_build'};
+
+/// The packages whose two coverage tests are still to be written, each with
+/// the todo that writes them (`webwork_i18n_authorization.webwork.md` § 5).
+/// An entry for a package that has both tests, or that no longer exists, is
+/// reported: the list only shrinks.
+const textsNotYetCovered = <String, String>{
+  'tom_webwork_core': '05d_woneb3_alkm-core-texts',
+  'tom_webwork_export': '05d_woneb3_alkm-core-texts',
+  'tom_webwork_structure': '05d_woneb3_alkm-core-texts',
+  'tom_webwork_scripts': '05d_woneb3_alkm-core-texts',
+  'tom_webwork_app': '05d_woneb2_alkm-roots-texts-and-authorization',
+  'tom_webwork_web': '05d_woneb2_alkm-roots-texts-and-authorization',
+  'tom_webwork_webforge': '05d_woneb5_akßw-webforge-loads-shell-texts',
+  'tom_webwork_forge': '05d_woneb7_alkm-webwork-forge-texts-authorization',
+  'tom_webwork_ai': '11_woneb0_alkm-texts-authorization-sweep',
+  'tom_webwork_calendars': '11_woneb0_alkm-texts-authorization-sweep',
+  'tom_webwork_desktop': '11_woneb0_alkm-texts-authorization-sweep',
+  'tom_webwork_file_drop': '11_woneb0_alkm-texts-authorization-sweep',
+  'tom_webwork_passwords': '11_woneb0_alkm-texts-authorization-sweep',
+  'tom_webwork_todos': '11_woneb0_alkm-texts-authorization-sweep',
+  'tom_webwork_views': '11_woneb0_alkm-texts-authorization-sweep',
+  'tom_webwork_workspace': '11_woneb0_alkm-texts-authorization-sweep',
+};
+
+/// The two tests a package proves its texts and declarations with (the
+/// workspace guidelines `i18n.md` § 7, `ui_authorization.md` § 8; their
+/// carriers are `tom_webwork_testkit`'s `text_coverage.dart`).
+const textsCoverageTests = <String>[
+  'test/i18n_coverage_test.dart',
+  'test/auth_coverage_test.dart',
+];
+
+/// TEXTS-COVERED: every Webwork package but [textsCoverageTooling] has both
+/// [textsCoverageTests], unless [textsNotYetCovered] names it with the todo
+/// that writes them; an entry for a package that has them, or for none, is
+/// reported, so the list cannot outlive what it excuses.
+///
+/// The coverage tests check a package against itself, so a package without
+/// them is a gap no test reports: this audit is what reports it.
+List<SeamViolation> auditTextsCovered(String webworkRoot) {
+  final violations = <SeamViolation>[];
+  final packages = auditedPackagesIn(webworkRoot);
+  final names = {for (final pubspec in packages) pubspec.name};
+  for (final pubspec in packages) {
+    if (textsCoverageTooling.contains(pubspec.name)) continue;
+    final missing = [
+      for (final test in textsCoverageTests)
+        if (!File(p.join(pubspec.directory, test)).existsSync()) test,
+    ];
+    final todo = textsNotYetCovered[pubspec.name];
+    if (missing.isEmpty && todo != null) {
+      violations.add(
+        SeamViolation(
+          'TEXTS-COVERED',
+          '${pubspec.name} has both coverage tests but is still listed in '
+              'textsNotYetCovered (for $todo): remove the entry.',
+        ),
+      );
+    } else if (missing.isNotEmpty && todo == null) {
+      violations.add(
+        SeamViolation(
+          'TEXTS-COVERED',
+          '${pubspec.name} has no ${missing.join(' and no ')}: every Webwork '
+              'package proves its texts and declarations with the shared '
+              'carriers (tom_webwork_testkit, text_coverage.dart).',
+        ),
+      );
+    }
+  }
+  for (final listed in textsNotYetCovered.keys) {
+    if (!names.contains(listed)) {
+      violations.add(
+        SeamViolation(
+          'TEXTS-COVERED',
+          'textsNotYetCovered names $listed, which is no Webwork package: '
+              'remove the entry.',
+        ),
+      );
+    }
+  }
+  if (packages.isEmpty) {
+    violations.add(
+      SeamViolation(
+        'TEXTS-COVERED',
+        'no Webwork package was found under $webworkRoot, so the check '
+            'proved nothing.',
+      ),
+    );
+  }
+  return violations;
+}
+
 final List<SeamAudit> seamAudits = [
   (
     label: 'S26      entry-point confinement',
     run: (w, _) => auditEntryPoints(w),
+  ),
+  (
+    label:
+        'TEXTS-COVERED every Webwork package proves its texts and '
+        'declarations',
+    run: (w, _) => auditTextsCovered(w),
   ),
   (
     label: 'ARC5-CT  content-type independence',

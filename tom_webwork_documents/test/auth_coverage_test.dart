@@ -4,10 +4,10 @@
 // tom_rich_text_editor's, the embed frame's tom_webwork_ui's — so it carries
 // no authorization file, and this test holds that.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tom_resource_testing/tom_resource_testing.dart';
+import 'package:tom_webwork_testkit/text_coverage.dart';
 
 void main() {
   test('authorization declarations and code agree', () {
-    expectAuthCoverage('tom_webwork_documents');
+    expectWebworkAuthCoverage('tom_webwork_documents');
   });
 }

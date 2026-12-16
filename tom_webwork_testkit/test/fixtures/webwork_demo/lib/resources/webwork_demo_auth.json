@@ -1,0 +1,7 @@
+{
+  "webwork_demo": {
+    "save": {
+      "saveButton": {"tags": ["edit"]}
+    }
+  }
+}

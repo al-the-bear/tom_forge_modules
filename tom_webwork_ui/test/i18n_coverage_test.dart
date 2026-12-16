@@ -9,7 +9,7 @@
 // Webwork text migration (05d_woneb) moves them, and then this test checks
 // the whole package with expectTextCoverage.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tom_resource_testing/tom_resource_testing.dart';
+import 'package:tom_webwork_testkit/text_coverage.dart';
 
 /// The code that reads its texts from the resource file.
 bool migrated(String file) =>
@@ -18,15 +18,7 @@ bool migrated(String file) =>
 
 void main() {
   test('texts and code agree', () {
-    final report = checkTextCoverage(
-      'tom_webwork_ui',
-      carriers: const [
-        ...TextIdCarrier.standard,
-        // Notices and the undo label, read through a TomTexts.
-        TextIdCarrier.call(r'\b_?texts\.text', includesKey: true),
-        TextIdCarrier.call(r'\b_?texts\.count'),
-      ],
-    );
+    final report = checkWebworkTextCoverage('tom_webwork_ui');
     final findings = [
       for (final finding in report.findings)
         if (migrated(finding.file)) finding,

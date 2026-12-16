@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_rich_text_editor/toolbar.dart';
 
+import '../texts/package_scope.dart';
 import 'app_state.dart';
 
 /// D4 §2.4 group 3, and D6 §4's **single** rich-text toolbar.
@@ -30,7 +30,7 @@ class WebworkFormattingGroup extends StatelessWidget {
     final sink = tab == null
         ? null
         : app.richText.sinkFor(tab.documentLocator, tab.sectionId);
-    return TomScope.withScope(
+    return webworkInPackageScope(
       'tom_rich_text_editor',
       () => TomRichTextToolbar(sink: sink, wrap: wrap),
     );

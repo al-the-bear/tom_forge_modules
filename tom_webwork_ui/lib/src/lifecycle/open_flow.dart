@@ -1,9 +1,9 @@
-import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_storage_ui/tom_storage_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../texts/package_scope.dart';
 import '../keys/key_controller.dart';
 import '../keys/key_prompt.dart';
 import '../shell/app_state.dart';
@@ -168,9 +168,7 @@ TomStorageFlows webworkStorageFlows(
   tokens: app.tokens,
   prompts: const _WebworkKeyPrompts(),
   log: (notice) => app.diagnostics.log(notice.event),
-  scope: TomScope.defaultScope.runInScope(
-    () => TomScope.withScope('tom_storage_ui', () => TomScope.current),
-  ),
+  scope: webworkPackageScope('tom_storage_ui'),
   failure: (error, {required locator, required step}) => TomStorageFailure(
     notice: webworkStorageFailureNotice(
       step: WebworkStorageStep.values.byName(step.name),

@@ -23,6 +23,12 @@ unreferenced:
   consumer-repositories: [../../../app_webwork, ../../../tom_forge, ..]
   allow:
     - package: tom_webwork_core
+      symbol: WebworkUserException
+      reason: "webwork_i18n_authorization.webwork.md § 3, i18n.md § 5: the exception a core failure that reaches the user throws, its message a ForgeText beside an English developer message; 05d_woneb3 converts core's user-facing failures to it"
+    - package: tom_webwork_core
+      symbol: WebworkUserException.developerMessage
+      reason: "i18n.md § 5: the English developer message a log reads beside the user message; read when 05d_woneb3's failures are logged"
+    - package: tom_webwork_core
       symbol: WebworkDocumentItemStore
       reason: "D2 §2.4: an open document as an item store, the source of a move between a document and another store (D2 §2.3 `moveItem`); its caller, the move dialog, comes with the views — the item index reads the document's items itself"
     - package: tom_webwork_core

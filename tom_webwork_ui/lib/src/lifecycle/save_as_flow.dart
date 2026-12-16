@@ -27,10 +27,10 @@ library;
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:flutter/material.dart';
-import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_storage_ui/tom_storage_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../texts/package_scope.dart';
 import 'file_kinds.dart';
 
 import '../keys/key_prompt.dart';
@@ -349,31 +349,29 @@ Future<WebworkSaveAsRequest?> showWebworkSaveAsDialog(
   final key = TomKeyStepController(hasDefaultKey: hasDefaultKey);
   final offered = webworkStorageKindsOf(formats);
   final sourceFormat = _formatOf(source);
-  final request = await TomScope.defaultScope.runInScope(
-    () => TomScope.withScope(
-      'tom_storage_ui',
-      () => showTomSaveAsDialog(
-        context,
+  final request = await webworkInPackageScope(
+    'tom_storage_ui',
+    () => showTomSaveAsDialog(
+      context,
+      source: source,
+      kinds: offered,
+      initialKind: offered.firstWhere(
+        (kind) => webworkFormatOfStorageKind(kind) != sourceFormat,
+        orElse: () => offered.first,
+      ),
+      refresh: key,
+      onDisposed: key.dispose,
+      ready: (kind) =>
+          !webworkFormatOfStorageKind(kind).isEncrypted || key.ready,
+      details: (dialogContext, kind) => webworkSaveAsDetails(
+        dialogContext,
         source: source,
-        kinds: offered,
-        initialKind: offered.firstWhere(
-          (kind) => webworkFormatOfStorageKind(kind) != sourceFormat,
-          orElse: () => offered.first,
-        ),
-        refresh: key,
-        onDisposed: key.dispose,
-        ready: (kind) =>
-            !webworkFormatOfStorageKind(kind).isEncrypted || key.ready,
-        details: (dialogContext, kind) => webworkSaveAsDetails(
-          dialogContext,
-          source: source,
-          format: webworkFormatOfStorageKind(kind),
-          passwordSections: passwordSections,
-          unreadableParts: unreadableParts,
-          key: key,
-          keyFiles: keyFiles,
-          pickerContext: context,
-        ),
+        format: webworkFormatOfStorageKind(kind),
+        passwordSections: passwordSections,
+        unreadableParts: unreadableParts,
+        key: key,
+        keyFiles: keyFiles,
+        pickerContext: context,
       ),
     ),
   );

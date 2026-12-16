@@ -6,6 +6,7 @@
 /// `tom_webwork_ui` ([webworkUiScope]), where every root mounts them.
 library;
 
+import '../texts/package_scope.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -23,9 +24,7 @@ import 'content_view_registry.dart';
 import 'section_editor_hosting.dart';
 
 /// The scope this package's texts and grades are read under.
-TomScope webworkUiScope() => TomScope.defaultScope.runInScope(
-  () => TomScope.withScope('tom_webwork_ui', () => TomScope.current),
-);
+TomScope webworkUiScope() => webworkPackageScope('tom_webwork_ui');
 
 /// A file as the host opens or saves it: its name, MIME type and bytes.
 class WebworkAttachmentFile {

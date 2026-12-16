@@ -1,0 +1,11 @@
+{
+  "webwork_demo": {
+    "save": {
+      "doneMessage": {"text": "${name} saved"},
+      "failedMessage": {"text": "Not saved"},
+      "hintMessage": {"text": "Saved where it was opened"},
+      "countMessage": {"one": "1 file", "other": "${count} files"},
+      "saveButton": {"label": "Save"}
+    }
+  }
+}
