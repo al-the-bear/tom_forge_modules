@@ -7,7 +7,9 @@
 /// by author and all, a file changed elsewhere, a merged team round
 /// consolidated (its conflicts decided — an alternative, the base, a
 /// rewrite, kept open —, a team answer as prefilled, a question kept
-/// open) — replayed through the
+/// open), a document of a release in work (accepted proposals and text
+/// edits as release change marks, a mixed edit refused) — replayed through
+/// the
 /// component writes the same bytes, step by step, as the page and its host
 /// wrote (`<name>.replay.json`, written by tool/md_browser_edit_replay.cjs
 /// from the page's own scripts and the host's own functions), and reads the
@@ -136,6 +138,15 @@ Future<MdEditOutcome> _act(
     final q = _question(c, step['keepOpen'] as String);
     return c.keepQuestionOpen(q, c.questionOpenSummary(q.line));
   }
+  if (step['editBlock'] != null) {
+    // A paragraph edited in place (track changes off).
+    final b = c.document.blocks.indexWhere(
+      (b) => b.text.contains(step['editBlock'] as String),
+    );
+    final source = c.document.blocks[b].text;
+    final replace = (step['replace'] as List).cast<String>();
+    return c.editBlock(b, source, source.replaceFirst(replace[0], replace[1]));
+  }
   if (step['author'] != null) {
     return c.decideAllChanges(
       accept: step['do'] == 'accept',
@@ -157,7 +168,7 @@ void main() {
         ..sort();
 
   test('MDB-ED-0: every scenario has its replay', () {
-    expect(scenarios, hasLength(7));
+    expect(scenarios, hasLength(8));
     for (final name in scenarios) {
       expect(
         File('$_dir/$name.replay.json').existsSync(),
@@ -204,6 +215,15 @@ void main() {
         author: scenario['author'] as String?,
         clock: () => replay['clock'] as String,
         team: team,
+        // A document of a release in work: the host's release, its change
+        // items (the writer the extension's host makes for them).
+        release: scenario['release'] == null
+            ? null
+            : MdBrowserRelease(
+                changeItems:
+                    ((scenario['release'] as Map)['changeItems'] as List)
+                        .cast<String>(),
+              ),
       );
       addTearDown(c.dispose);
       final steps = (scenario['steps'] as List).cast<Map<String, dynamic>>();
@@ -224,7 +244,7 @@ void main() {
             switch (outcome.problem) {
               null => 'written',
               MdEditProblem.unchanged => 'unchanged',
-              MdEditProblem.fileChanged => 'refused',
+              MdEditProblem.fileChanged || MdEditProblem.mixedEdit => 'refused',
               final p => p.name,
             },
             want['outcome'],

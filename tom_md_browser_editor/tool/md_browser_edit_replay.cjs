@@ -11,7 +11,13 @@
 // posts is applied with the extension host's own functions
 // (applyMdLineEdit, reviewMarkEdit, decideAuthorChanges, decideAllChanges
 // from its compiled `out/`); the file is then sent to the page again, as the
-// host does. The file after every step goes into `<name>.replay.json`
+// host does. A scenario with a `release` (its `changeItems`) is a document
+// of a release in work: the host writes through the release's writer, as
+// `releaseTextWriterFor` makes it (the runtime's SpecChangeWriter over the
+// change items and the author) — an edit through `releaseTextEdit`, a mark
+// through `reviewMarkEdit` with the writer, accept all and by author through
+// `decideChangesInRelease`. A step `editBlock` edits a paragraph with the
+// page's edit button in edit mode. The file after every step goes into `<name>.replay.json`
 // (`outcome`: written, unchanged — the page sent nothing, or its write
 // changed nothing —, or refused, the
 // file then shown again). The component replays the same steps and must
@@ -44,7 +50,8 @@ const { JSDOM } = require(path.join(extension, 'node_modules', 'jsdom'));
 const out = (file) => require(path.join(extension, 'out', file));
 const { transformMarkdown } = out('utils/markdownHeadings.js');
 const { applyMdLineEdit } = out('utils/markdownBrowserEdits.js');
-const { reviewMarkEdit, decideAuthorChanges, decideAllChanges } = out('services/review-marks.js');
+const { reviewMarkEdit, decideAuthorChanges, decideAllChanges, decideChangesInRelease, releaseTextEdit } = out('services/review-marks.js');
+const { SpecChangeContext, SpecChangeWriter } = require(path.join(extension, 'node_modules', 'tom_som_typescript_runtime'));
 const { roundTeamFor } = out('services/review-team.js');
 
 const media = (file) => fs.readFileSync(path.join(extension, 'media', file), 'utf-8');
@@ -162,16 +169,33 @@ function act(window, step) {
         saveEditor(window, null, (v) => v);
     } else if (step.all) {
         doc.getElementById(step.all === 'reject' ? 'rejectAllBtn' : 'acceptAllBtn').click();
+    } else if (step.editBlock) {
+        // Edit mode, the paragraph's edit button, its editor saved with the change.
+        const edit = doc.getElementById('editModeBtn');
+        edit.click();
+        const block = blockWith(window, step.editBlock);
+        block.querySelector('.mdb-edit-btn').click();
+        saveEditor(window, null, (v) => v.replace(step.replace[0], step.replace[1]));
+        edit.click();
     } else {
         throw new Error(`unknown step ${JSON.stringify(step)}`);
     }
 }
 
-/** The host's answer to the page's message: the file's new text, or null when refused. */
-function apply(text, msg) {
+/**
+ * The host's answer to the page's message: the file's new text, or null when refused. `writerFor`: the release's
+ * writer in a release in work (the markdownBrowser handler's `_releaseWriterFor`), else undefined.
+ */
+function apply(text, msg, writerFor) {
     switch (msg.type) {
         case 'applyEdit': {
-            const r = applyMdLineEdit(text, msg);
+            let replacement = String(msg.replacement ?? '');
+            if (writerFor) {
+                const marked = releaseTextEdit(String(msg.expected ?? ''), replacement, writerFor);
+                if (!marked.ok) { return null; }
+                replacement = marked.text;
+            }
+            const r = applyMdLineEdit(text, { ...msg, replacement });
             return r.ok ? r.text : null;
         }
         case 'reviewMark': {
@@ -179,13 +203,25 @@ function apply(text, msg) {
                 startLine: Number(msg.startLine), endLine: Number(msg.endLine), expected: String(msg.expected ?? ''),
                 markup: String(msg.markup ?? ''), occurrence: Number(msg.occurrence) || 0, decision: msg.decision,
                 ...(typeof msg.text === 'string' ? { text: msg.text } : {}),
-            });
+            }, writerFor);
             return r.ok ? r.text : null;
         }
-        case 'reviewAuthorChanges': return decideAuthorChanges(text, msg.author, msg.decision === 'reject' ? 'reject' : 'accept').text;
-        case 'reviewAllChanges': return decideAllChanges(text, msg.decision === 'reject' ? 'reject' : 'accept').text;
+        case 'reviewAuthorChanges': {
+            const decision = msg.decision === 'reject' ? 'reject' : 'accept';
+            return (writerFor ? decideChangesInRelease(text, decision, writerFor, msg.author) : decideAuthorChanges(text, msg.author, decision)).text;
+        }
+        case 'reviewAllChanges': {
+            const decision = msg.decision === 'reject' ? 'reject' : 'accept';
+            return (writerFor ? decideChangesInRelease(text, decision, writerFor) : decideAllChanges(text, decision)).text;
+        }
         default: throw new Error(`not a text-changing message: ${msg.type}`);
     }
+}
+
+/** The release's writer of a scenario in a release in work, as `releaseTextWriterFor` makes it; else undefined. */
+function releaseWriterFor(scenario) {
+    if (!scenario.release) { return undefined; }
+    return (document) => new SpecChangeWriter(document, new SpecChangeContext(scenario.release.changeItems, { author: scenario.author || null }), {});
 }
 
 const CHANGING = new Set(['applyEdit', 'reviewMark', 'reviewAuthorChanges', 'reviewAllChanges']);
@@ -219,7 +255,7 @@ for (const file of fs.readdirSync(fixtures).filter((f) => f.endsWith('.steps.jso
             show();
             continue;
         }
-        const next = apply(text, msg);
+        const next = apply(text, msg, releaseWriterFor(scenario));
         if (next === null) {
             steps.push({ outcome: 'refused', text });
         } else {
@@ -238,7 +274,10 @@ for (const file of fs.readdirSync(fixtures).filter((f) => f.endsWith('.steps.jso
         }
         show();
     }
-    const replay = { clock: window.eval('mdbReviewTime()'), team: (roundTeamFor(docPath) || { members: [] }).members, steps };
+    const replay = {
+        clock: window.eval('mdbReviewTime()'), team: (roundTeamFor(docPath) || { members: [] }).members,
+        ...(scenario.release ? { release: scenario.release } : {}), steps,
+    };
     fs.writeFileSync(path.join(fixtures, `${name}.replay.json`), JSON.stringify(replay, null, 2) + '\n');
     console.log(`${name}: ${steps.map((s) => s.outcome).join(', ')}`);
     window.close();

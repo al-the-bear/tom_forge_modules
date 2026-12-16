@@ -16,6 +16,7 @@ import '../md_browser_trail.dart';
 import '../model/md_browser_document.dart';
 import '../model/md_browser_target.dart';
 import 'md_inline_comments.dart';
+import 'md_release_writing.dart';
 import 'md_review_text.dart';
 import 'md_tracked_text.dart';
 
@@ -59,6 +60,11 @@ enum MdEditProblem {
   /// An inline comment refused: [MdEditOutcome.detail] is the
   /// [MdInlineRefusal]'s name.
   passageRefused,
+
+  /// In a release in work: the edit changes the text and adds or removes a
+  /// comment or question block at once; they are written one after the
+  /// other ([MdEditOutcome.detail] the reason).
+  mixedEdit,
 }
 
 /// What an edit did.
@@ -88,7 +94,15 @@ class MdEditOutcome {
 extension MdBrowserEditing on MdBrowserController {
   List<String> get _lines => document.lines;
 
-  Future<MdEditOutcome> _write(MdLineEdit? edit, {bool typed = false}) async {
+  /// Writes [edit] through the store. In a release in work ([release]) a
+  /// text edit is first written as release change marks
+  /// ([mdReleaseTextEdit], the host's `edit` path); [decided] is a mark
+  /// decision the release path has decided already.
+  Future<MdEditOutcome> _write(
+    MdLineEdit? edit, {
+    bool typed = false,
+    bool decided = false,
+  }) async {
     if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
     if (typed && readOnly) {
       return const MdEditOutcome.notMade(MdEditProblem.readOnly);
@@ -96,10 +110,48 @@ extension MdBrowserEditing on MdBrowserController {
     if (edit == null) {
       return const MdEditOutcome.notMade(MdEditProblem.unchanged);
     }
+    if (release != null && !decided) {
+      final marked = mdReleaseTextEdit(
+        edit.expected,
+        edit.replacement,
+        _releaseWriterFor,
+      );
+      if (marked.text == null) return _releaseRefused(marked);
+      edit = MdLineEdit(
+        startLine: edit.startLine,
+        endLine: edit.endLine,
+        expected: edit.expected,
+        replacement: marked.text!,
+      );
+    }
     final result = await applyEdit(edit);
     return result.ok
         ? MdEditOutcome.written
         : MdEditOutcome.notMade(MdEditProblem.fileChanged, result.detail);
+  }
+
+  /// The release's writer for a scratch document, its marks at the time now.
+  SpecChangeWriter _releaseWriterFor(SpecDocument document) =>
+      release!.writer(document, at: clock(), fallbackAuthor: author);
+
+  static MdEditOutcome _releaseRefused(MdReleaseResult r) {
+    mdBrowserTrail('release write refused: ${r.refusal!.name}');
+    return switch (r.refusal!) {
+      MdReleaseRefusal.mixedEdit => MdEditOutcome.notMade(
+        MdEditProblem.mixedEdit,
+        r.detail,
+      ),
+      MdReleaseRefusal.notFound => const MdEditOutcome.notMade(
+        MdEditProblem.notFound,
+      ),
+      MdReleaseRefusal.releaseChange => const MdEditOutcome.notMade(
+        MdEditProblem.releaseChange,
+      ),
+      MdReleaseRefusal.refused => MdEditOutcome.notMade(
+        MdEditProblem.refusedByRuntime,
+        r.detail,
+      ),
+    };
   }
 
   /// The block (start line, end line exclusive) holding [line], or null.
@@ -350,14 +402,71 @@ extension MdBrowserEditing on MdBrowserController {
 
   /// Decides the mark [mark]: accepted, rejected or (a comment) removed, by
   /// the runtime on its block's text.
-  Future<MdEditOutcome> decideMark(MdBrowserTarget mark, MdMarkAction action) =>
-      _onMark(mark, (notes, id) {
-        notes.decideMarks({
-          id: action == MdMarkAction.reject
-              ? SpecMarkDecision.reject
-              : SpecMarkDecision.accept,
-        }, revision: notes.revision());
-      });
+  ///
+  /// In a release in work ([release]) an accepted change proposal becomes a
+  /// release change mark naming the release's change items
+  /// ([mdDecideMarkInRelease], the host's `decideMarkInRelease`).
+  Future<MdEditOutcome> decideMark(MdBrowserTarget mark, MdMarkAction action) {
+    if (release != null) {
+      return _decideMarkInRelease(mark, accept: action != MdMarkAction.reject);
+    }
+    return _onMark(mark, (notes, id) {
+      notes.decideMarks({
+        id: action == MdMarkAction.reject
+            ? SpecMarkDecision.reject
+            : SpecMarkDecision.accept,
+      }, revision: notes.revision());
+    });
+  }
+
+  Future<MdEditOutcome> _decideMarkInRelease(
+    MdBrowserTarget mark, {
+    required bool accept,
+  }) async {
+    if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
+    final at = _markAt(mark);
+    if (at == null) return const MdEditOutcome.notMade(MdEditProblem.notFound);
+    if (at.entry.releaseChange) {
+      return const MdEditOutcome.notMade(MdEditProblem.releaseChange);
+    }
+    final block = _lines.sublist(at.start, at.end).join('\n');
+    final MdReleaseResult decided;
+    try {
+      decided = mdDecideMarkInRelease(
+        block,
+        markup: at.entry.markup,
+        occurrence: at.occurrence,
+        accept: accept,
+        writerFor: _releaseWriterFor,
+        plain: (text) {
+          final notes = _notes(text, clock);
+          final same = notes
+              .listMarks()
+              .where((m) => m.markup == at.entry.markup)
+              .toList();
+          notes.decideMarks({
+            same[at.occurrence].id: accept
+                ? SpecMarkDecision.accept
+                : SpecMarkDecision.reject,
+          }, revision: notes.revision());
+          return notes.doc.content(kMdBrowserValuePath) ?? '';
+        },
+      );
+    } on SpecReviewAnnotationError catch (e) {
+      mdBrowserTrail('mark refused by the runtime: ${e.message}');
+      return MdEditOutcome.notMade(MdEditProblem.refusedByRuntime, e.message);
+    }
+    if (decided.text == null) return _releaseRefused(decided);
+    return _write(
+      MdLineEdit(
+        startLine: at.start,
+        endLine: at.end,
+        expected: block,
+        replacement: decided.text!,
+      ),
+      decided: true,
+    );
+  }
 
   /// Writes [comment] as the change comment of the change mark [mark]
   /// (quoting the change, SOM §11.9.3).
@@ -411,6 +520,8 @@ extension MdBrowserEditing on MdBrowserController {
       mdBrowserTrail('mark refused by the runtime: ${e.message}');
       return MdEditOutcome.notMade(MdEditProblem.refusedByRuntime, e.message);
     }
+    // The host writes a mark's decision or comment as the runtime does,
+    // without its edit path ([decided]).
     return _write(
       MdLineEdit(
         startLine: at.start,
@@ -418,6 +529,7 @@ extension MdBrowserEditing on MdBrowserController {
         expected: block,
         replacement: notes.doc.content(kMdBrowserValuePath) ?? '',
       ),
+      decided: true,
     );
   }
 
@@ -430,27 +542,53 @@ extension MdBrowserEditing on MdBrowserController {
   }) async {
     if (!canEdit) return const MdEditOutcome.notMade(MdEditProblem.notEditable);
     final value = text;
-    final notes = _notes(value, clock);
-    final ids = [
-      for (final m in notes.listMarks())
-        if (_isReviewChange(m) &&
-            (author == null || m.authors.contains(author)))
-          m.id,
-    ];
-    if (ids.isEmpty) {
+    ({String text, int decided}) plain() {
+      final notes = _notes(value, clock);
+      final ids = [
+        for (final m in notes.listMarks())
+          if (_isReviewChange(m) &&
+              (author == null || m.authors.contains(author)))
+            m.id,
+      ];
+      if (ids.isEmpty) return (text: value, decided: 0);
+      notes.decideMarks({
+        for (final id in ids)
+          id: accept ? SpecMarkDecision.accept : SpecMarkDecision.reject,
+      }, revision: notes.revision());
+      return (
+        text: notes.doc.content(kMdBrowserValuePath) ?? '',
+        decided: ids.length,
+      );
+    }
+
+    final ({String text, int decided}) result;
+    try {
+      // In a release in work accepting writes each proposal as a release
+      // change mark (the host's `decideChangesInRelease`).
+      result = release == null
+          ? plain()
+          : mdDecideChangesInRelease(
+              value,
+              accept: accept,
+              writerFor: _releaseWriterFor,
+              plainReject: plain,
+              author: author,
+            );
+    } on Object catch (e) {
+      mdBrowserTrail('decide all refused: $e');
+      return MdEditOutcome.notMade(MdEditProblem.refusedByRuntime, '$e');
+    }
+    if (result.decided == 0) {
       return const MdEditOutcome.notMade(MdEditProblem.unchanged);
     }
-    notes.decideMarks({
-      for (final id in ids)
-        id: accept ? SpecMarkDecision.accept : SpecMarkDecision.reject,
-    }, revision: notes.revision());
     return _write(
       MdLineEdit(
         startLine: 0,
         endLine: _lines.length,
         expected: value,
-        replacement: notes.doc.content(kMdBrowserValuePath) ?? '',
+        replacement: result.text,
       ),
+      decided: true,
     );
   }
 

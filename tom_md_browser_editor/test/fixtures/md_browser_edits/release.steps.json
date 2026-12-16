@@ -1,0 +1,54 @@
+{
+  "document": "release_edits.md",
+  "author": "alice",
+  "release": {
+    "changeItems": [
+      "CHI-ITEM-3"
+    ]
+  },
+  "steps": [
+    {
+      "mark": "seven ~> ten",
+      "do": "accept"
+    },
+    {
+      "mark": "every month",
+      "do": "reject"
+    },
+    {
+      "answer": "RQ-1",
+      "text": "(a) ten years is the legal minimum"
+    },
+    {
+      "editBlock": "billing run starts",
+      "replace": [
+        "at noon",
+        "at one o'clock"
+      ]
+    },
+    {
+      "editBlock": "audit log",
+      "replace": [
+        "kept forever.",
+        "kept for good.\n\n> ⬆️ **C-1** (alice, 2026-11-20T09:30+01:00): which law?"
+      ]
+    },
+    {
+      "editBlock": "audit log",
+      "replace": [
+        "forever",
+        "for ten years"
+      ]
+    },
+    {
+      "author": "dave",
+      "do": "accept"
+    },
+    {
+      "all": "accept"
+    },
+    {
+      "all": "accept"
+    }
+  ]
+}

@@ -890,6 +890,7 @@ class MdBrowserViewState extends State<MdBrowserView> {
       params: {'reason': o.detail ?? ''},
     ),
     MdEditProblem.passageRefused => _passageMessage(o.detail),
+    MdEditProblem.mixedEdit => texts.text('review.mixedEditMessage.text'),
   };
 
   String _passageMessage(String? refusal) => switch (refusal) {

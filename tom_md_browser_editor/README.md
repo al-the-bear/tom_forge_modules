@@ -85,6 +85,17 @@ MD Browser does, and writes the same bytes:
   `round.yaml` (`MdBrowserReviewTeam.fromReview`; `teamFiles` names where to
   look for a document) or a SOM document (`MdBrowserReviewTeam.fromDocument`).
 
+In a **release in work** (a document of `releases/<version>/documents/`
+whose release marks its writes) the host sets `controller.release`
+(`MdBrowserRelease`: the active change items, optionally its own
+`writerFor`) and the browser writes as the extension's host does there,
+through the runtime's `SpecChangeWriter`: an accepted change proposal — one,
+a member's, all — becomes a release change mark naming the change items; a
+text edit is written as release change marks against the round original;
+an edit of annotations only (an answer, a comment, a proposal) is written as
+it is; a text edit that also adds or removes a comment or question block is
+refused (`MdEditProblem.mixedEdit`). Rejections stay plain.
+
 ## Inline comments
 
 A passage selected with the mouse, the keyboard or a touch gets a comment

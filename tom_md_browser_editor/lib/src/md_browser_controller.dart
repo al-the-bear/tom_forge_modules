@@ -11,6 +11,7 @@ import 'editing/md_browser_store.dart';
 import 'editing/md_review_text.dart';
 import 'md_browser_texts.dart';
 import 'md_browser_trail.dart';
+import 'editing/md_release_writing.dart';
 import 'model/md_browser_document.dart';
 import 'model/md_search_highlight.dart';
 import 'model/md_browser_target.dart';
@@ -79,6 +80,7 @@ class MdBrowserController extends ChangeNotifier {
     MdBrowserReviewTeam? team,
     bool liveMode = false,
     MdBrowserTexts? texts,
+    this.release,
   }) : loader = loader ?? store?.read,
        clock = clock ?? systemReviewTime,
        _readOnly = readOnly,
@@ -90,6 +92,15 @@ class MdBrowserController extends ChangeNotifier {
        _document = MdBrowserDocument.parse(text) {
     if (path != null) history.push(MdBrowserHistoryEntry(path));
   }
+
+  /// The release in work the document belongs to (release_cycles
+  /// 05a_rcy3b), or null when its edits are written plainly: while set, an
+  /// accepted change proposal becomes a release change mark naming the
+  /// release's change items, and a text edit is written as release change
+  /// marks against the round original, as the VS Code extension's host
+  /// writes them (md_release_writing.dart). The host sets it for a document
+  /// of a release in work, and back to null when another document is shown.
+  MdBrowserRelease? release;
 
   /// The texts and grades of the browser's views, read under the scope the
   /// controller was constructed in (the scope the host mounts the package

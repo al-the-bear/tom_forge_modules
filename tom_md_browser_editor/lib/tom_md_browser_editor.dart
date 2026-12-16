@@ -10,6 +10,7 @@ library;
 
 export 'src/editing/md_browser_editing.dart';
 export 'src/editing/md_browser_store.dart';
+export 'src/editing/md_release_writing.dart';
 export 'src/editing/md_inline_comments.dart'
     show
         MdInlineThread,

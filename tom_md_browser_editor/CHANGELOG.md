@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- Edits in a release in work, as the VS Code extension's host writes them:
+  `MdBrowserController.release` (`MdBrowserRelease`, the change items and an
+  optional writer), accepted proposals and text edits written as release
+  change marks through the runtime's `SpecChangeWriter`, a mixed edit refused
+  (`MdEditProblem.mixedEdit`); `md_release_writing.dart` with the host's
+  functions (`mdDecideMarksInRelease`, `mdDecideMarkInRelease`,
+  `mdDecideChangesInRelease`, `mdReleaseTextEdit`). The replay gains a
+  release scenario and a paragraph edit step.
+
 ## 0.6.1
 
 - Track changes: a stretch of the author's own changes against white space
