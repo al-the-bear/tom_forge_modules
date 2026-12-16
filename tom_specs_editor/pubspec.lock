@@ -1615,7 +1615,7 @@ packages:
       path: "../tom_md_browser_editor"
       relative: true
     source: path
-    version: "0.5.1"
+    version: "0.6.1"
   tom_md_docspecs:
     dependency: transitive
     description:
@@ -1680,7 +1680,7 @@ packages:
       path: "../../ai_build/tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.32.0"
+    version: "1.32.1"
   tom_som_dart_v0:
     dependency: transitive
     description:
@@ -1701,7 +1701,7 @@ packages:
       path: "../tom_specs_document_editor"
       relative: true
     source: path
-    version: "0.3.0"
+    version: "0.4.0"
   tom_terminal_view:
     dependency: transitive
     description:
