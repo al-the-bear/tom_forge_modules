@@ -329,7 +329,7 @@ void main() {
     test('WONEQR32-13: reading never normalizes [1002]', () {
       const fragment =
           'id: $idScript\n'
-          'headline: Script\n'
+          'title: Script\n'
           'created: 2026-10-02T09:00:00.000Z\n'
           'updated: 2026-10-02T09:00:00.000Z\n'
           'body_type: "application/vnd.tom.webwork.script+yaml"\n'

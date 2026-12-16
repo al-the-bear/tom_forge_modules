@@ -33,6 +33,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_io.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_test_support/roots.dart';
+import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'support/section_fixtures.dart';
 
@@ -57,14 +58,16 @@ WebworkSection textSection(String id, {String headline = 'Intro'}) =>
 
 WebworkDocument twoSectionDoc({String rootId = idA}) =>
     WebworkDocument(rootId: rootId)
-      ..attachSection(WebworkSection(
-        id: idA,
-        headline: 'Root',
-        type: WebworkBodyKind.container,
-        created: t0,
-        updated: t0,
-        children: [WebworkChild(ref: WebworkRef(sectionId: idB))],
-      ))
+      ..attachSection(
+        WebworkSection(
+          id: idA,
+          headline: 'Root',
+          type: WebworkBodyKind.container,
+          created: t0,
+          updated: t0,
+          children: [WebworkChild(ref: WebworkRef(sectionId: idB))],
+        ),
+      )
       ..attachSection(textSection(idB))
       ..markClean();
 
@@ -87,12 +90,13 @@ Matcher formatError(Pattern message, {String? location, String? sectionId}) =>
 
 const fixtureDataset = '''
 id: 33000000-0000-4000-8000-00000000000a
-headline: Reading list
+item_types: []
+title: Reading list
 categories:
   - "+books"
 source: "mail:acct/INBOX/42#2"
-created: "2026-10-02T09:00:00.000Z"
-updated: "2026-10-02T10:30:00.000Z"
+created: "2026-10-02T09:00:00Z"
+updated: "2026-10-02T10:30:00Z"
 body_type: "application/vnd.tom.webwork.dataset+yaml"
 body:
   schema:
@@ -125,9 +129,10 @@ children:
 
 const fixtureKanban = '''
 id: 33000000-0000-4000-8000-00000000000b
-headline: Board
-created: "2026-10-02T09:00:00.000Z"
-updated: "2026-10-02T09:00:00.000Z"
+item_types: []
+title: Board
+created: "2026-10-02T09:00:00Z"
+updated: "2026-10-02T09:00:00Z"
 body_type: "application/vnd.tom.webwork.kanban+yaml"
 body:
   sort: priority
@@ -146,7 +151,8 @@ body:
 const fixtureFileA = 'reading-list--33000000.webwork.yaml';
 const fixtureFileB = 'board--33000000.webwork.yaml';
 
-const fixtureManifest = '''
+const fixtureManifest =
+    '''
 webwork:
   formatVersion: "2.0"
   version: 3
@@ -157,10 +163,10 @@ webwork:
 ''';
 
 TomMemoryBundleMedium fixtureBundle() => TomMemoryBundleMedium.fromText({
-      WebworkBundleStore.manifestFileName: fixtureManifest,
-      fixtureFileA: fixtureDataset,
-      fixtureFileB: fixtureKanban,
-    });
+  WebworkBundleStore.manifestFileName: fixtureManifest,
+  fixtureFileA: fixtureDataset,
+  fixtureFileB: fixtureKanban,
+});
 
 /// A test-registered migration from major 0: renames a text body's legacy
 /// `paragraphs` key to `blocks`.
@@ -202,8 +208,9 @@ void main() {
         'on load, naming the container [1002]', () async {
       final medium = TomMemoryBundleMedium();
       await bundles.save(twoSectionDoc(), medium, now: t0);
-      final manifest =
-          await medium.readString(WebworkBundleStore.manifestFileName);
+      final manifest = await medium.readString(
+        WebworkBundleStore.manifestFileName,
+      );
       await medium.writeString(
         WebworkBundleStore.manifestFileName,
         manifest.replaceFirst('root: $idA', 'root: $idC'),
@@ -218,8 +225,12 @@ void main() {
         'is refused before anything is written [1002]', () async {
       final medium = TomMemoryBundleMedium();
       await expectLater(
-        bundles.save(twoSectionDoc(rootId: idC), medium,
-            now: t0, locator: locator),
+        bundles.save(
+          twoSectionDoc(rootId: idC),
+          medium,
+          now: t0,
+          locator: locator,
+        ),
         throwsA(formatError(idC, location: locator)),
       );
       expect(medium.files, isEmpty);
@@ -242,8 +253,8 @@ void main() {
       final file = await sealed(store, twoSectionDoc());
       final before = file.body.meta.customData[WebworkKdbxStore.keyVersion];
       expect(
-        () => store.writeInto(twoSectionDoc(rootId: idC), file,
-            locator: locator),
+        () =>
+            store.writeInto(twoSectionDoc(rootId: idC), file, locator: locator),
         throwsA(formatError(idC, location: locator)),
       );
       expect(file.body.meta.customData[WebworkKdbxStore.keyVersion], before);
@@ -252,30 +263,40 @@ void main() {
   });
 
   group('woneqr33 UUID case (§2.3)', () {
-    test('WONEQR33-5: a bundle with upper-case manifest keys, root, fragment id '
-        'and \$ref loads with every id in canonical lower case [1002]',
-        () async {
-      final medium = TomMemoryBundleMedium();
-      await bundles.save(twoSectionDoc(), medium, now: t0);
-      final upper = TomMemoryBundleMedium();
-      for (final path in await medium.listFiles()) {
-        upper.files[path] = Uint8List.fromList(utf8.encode(
-            (await medium.readString(path))
-                .replaceAll(idA, idA.toUpperCase())
-                .replaceAll(idB, idB.toUpperCase())));
-      }
-      // The fragment's own id stays mixed: it must still match its key.
-      final fileB = webworkSectionFileName(idB, 'Intro');
-      upper.files[fileB] = Uint8List.fromList(utf8.encode(
-          (await upper.readString(fileB))
-              .replaceFirst('id: ${idB.toUpperCase()}', 'id: 33000000-0000-4000-8000-00000000000B')));
+    test(
+      'WONEQR33-5: a bundle with upper-case manifest keys, root, fragment id '
+      'and \$ref loads with every id in canonical lower case [1002]',
+      () async {
+        final medium = TomMemoryBundleMedium();
+        await bundles.save(twoSectionDoc(), medium, now: t0);
+        final upper = TomMemoryBundleMedium();
+        for (final path in await medium.listFiles()) {
+          upper.files[path] = Uint8List.fromList(
+            utf8.encode(
+              (await medium.readString(path))
+                  .replaceAll(idA, idA.toUpperCase())
+                  .replaceAll(idB, idB.toUpperCase()),
+            ),
+          );
+        }
+        // The fragment's own id stays mixed: it must still match its key.
+        final fileB = webworkSectionFileName(idB, 'Intro');
+        upper.files[fileB] = Uint8List.fromList(
+          utf8.encode(
+            (await upper.readString(fileB)).replaceFirst(
+              'id: ${idB.toUpperCase()}',
+              'id: 33000000-0000-4000-8000-00000000000B',
+            ),
+          ),
+        );
 
-      final doc = await bundles.load(upper, locator: locator);
-      expect(doc.rootId, idA);
-      expect(doc.sections.keys, unorderedEquals([idA, idB]));
-      expect(doc.sections[idB]!.id, idB);
-      expect(doc.sections[idA]!.children.single.ref.sectionId, idB);
-    });
+        final doc = await bundles.load(upper, locator: locator);
+        expect(doc.rootId, idA);
+        expect(doc.sections.keys, unorderedEquals([idA, idB]));
+        expect(doc.sections[idB]!.id, idB);
+        expect(doc.sections[idA]!.children.single.ref.sectionId, idB);
+      },
+    );
 
     test('WONEQR33-6: a KDBX fragment whose id is upper case matches its entry '
         'UUID, and an upper-case rootEntry resolves [1002]', () async {
@@ -286,13 +307,15 @@ void main() {
         if (content == null) continue;
         entry.setString(
           WebworkKdbxStore.keyContent,
-          PlainValue(content
-              .replaceAll(idA, idA.toUpperCase())
-              .replaceAll(idB, idB.toUpperCase())),
+          PlainValue(
+            content
+                .replaceAll(idA, idA.toUpperCase())
+                .replaceAll(idB, idB.toUpperCase()),
+          ),
         );
       }
-      file.body.meta.customData[WebworkKdbxStore.keyRootEntry] =
-          idA.toUpperCase();
+      file.body.meta.customData[WebworkKdbxStore.keyRootEntry] = idA
+          .toUpperCase();
 
       final doc = store.read(file, locator: locator);
       expect(doc.rootId, idA);
@@ -303,44 +326,46 @@ void main() {
     test('WONEQR33-7: only a UUID-shaped id is lower-cased [1002]', () {
       expect(webworkCanonicalSectionId(idA.toUpperCase()), idA);
       expect(webworkCanonicalSectionId('Root'), 'Root');
-      expect(WebworkRef.parse('../x.webwork#${idB.toUpperCase()}').sectionId,
-          idB);
+      expect(
+        WebworkRef.parse('../x.webwork#${idB.toUpperCase()}').sectionId,
+        idB,
+      );
     });
   });
 
   group('woneqr33 canonical fragment (§3.4, S1)', () {
-    test('WONEQR33-8: the common fields come from one declared table, in the '
-        '§3.1 order [1002]', () {
+    test('WONEQR33-8: the common fields come from one declared table, the '
+        'todo model\'s field order [1002]', () {
+      // The todo model's flat form (webwork 05a_woneb15): its own field
+      // list, without the two keys a fragment never holds.
       expect(WebworkSectionCodec.fieldOrder, [
+        for (final key in TomItem.fields)
+          if (key != 'blocking' && key != 'ref') key,
+      ]);
+      expect(WebworkSectionCodec.fieldOrder.take(4), [
         'id',
         'item_types',
-        'headline',
+        'title',
         'summary',
-        'description',
-        'categories',
-        'tags',
-        'planning',
-        'dependencies',
-        'assignees',
-        'memberships',
-        'links',
-        'source',
-        'notes',
-        'created',
-        'updated',
-        'author',
-        'edited_by',
-        'body_type',
-        'body',
-        'presentation',
-        'template',
-        'children',
-        'people',
-        'mail',
-        'workflow',
-        'issue',
       ]);
-      expect(WebworkSectionCodec.childFieldOrder, [r'$ref', 'embedded', 'alias']);
+      expect(
+        WebworkSectionCodec.fieldOrder.skipWhile((k) => k != 'body_type'),
+        [
+          'body_type',
+          'body',
+          'presentation',
+          'template',
+          'children',
+          'people',
+          'mail',
+          'issue',
+        ],
+      );
+      expect(WebworkSectionCodec.childFieldOrder, [
+        r'$ref',
+        'embedded',
+        'alias',
+      ]);
 
       // The fixture's keys come out in the table's order, the absent ones
       // left out.
@@ -351,7 +376,8 @@ void main() {
           if (keys.contains(key)) key,
       ]);
       final topLevel = [
-        for (final line in const WebworkSectionCodec().encode(section).split('\n'))
+        for (final line
+            in const WebworkSectionCodec().encode(section).split('\n'))
           if (line.isNotEmpty && !line.startsWith(' '))
             line.substring(0, line.indexOf(':')),
       ];
@@ -360,55 +386,65 @@ void main() {
 
     test('WONEQR33-9: an absent optional field is omitted, not emitted empty '
         '[1002]', () {
-      final map = const WebworkSectionCodec().toMap(WebworkSection(
-        id: idC,
-        headline: '',
-        type: WebworkBodyKind.container,
-        created: t0,
-        updated: t0,
-      ));
-      expect(map.keys, ['id', 'headline', 'created', 'updated']);
-    });
-
-    test('WONEQR33-10: the manifest sections map is sorted by key [1002]',
-        () async {
-      final doc = WebworkDocument(rootId: idC)
-        ..attachSection(WebworkSection(
+      final map = const WebworkSectionCodec().toMap(
+        WebworkSection(
           id: idC,
-          headline: 'Root',
+          headline: '',
           type: WebworkBodyKind.container,
           created: t0,
           updated: t0,
-          children: [
-            WebworkChild(ref: WebworkRef(sectionId: idB)),
-            WebworkChild(ref: WebworkRef(sectionId: idA)),
-          ],
-        ))
-        ..attachSection(textSection(idB, headline: 'B'))
-        ..attachSection(textSection(idA, headline: 'A'));
-      final medium = TomMemoryBundleMedium();
-      await bundles.save(doc, medium, now: t0);
-      final manifest =
-          await medium.readString(WebworkBundleStore.manifestFileName);
-      final keys = RegExp(r'^    (\S+):', multiLine: true)
-          .allMatches(manifest)
-          .map((m) => m.group(1))
-          .toList();
-      expect(keys, [idA, idB, idC]);
+        ),
+      );
+      expect(map.keys, ['id', 'item_types', 'title', 'created', 'updated']);
+      expect(map['item_types'], isEmpty, reason: 'a container is no todo');
     });
+
+    test(
+      'WONEQR33-10: the manifest sections map is sorted by key [1002]',
+      () async {
+        final doc = WebworkDocument(rootId: idC)
+          ..attachSection(
+            WebworkSection(
+              id: idC,
+              headline: 'Root',
+              type: WebworkBodyKind.container,
+              created: t0,
+              updated: t0,
+              children: [
+                WebworkChild(ref: WebworkRef(sectionId: idB)),
+                WebworkChild(ref: WebworkRef(sectionId: idA)),
+              ],
+            ),
+          )
+          ..attachSection(textSection(idB, headline: 'B'))
+          ..attachSection(textSection(idA, headline: 'A'));
+        final medium = TomMemoryBundleMedium();
+        await bundles.save(doc, medium, now: t0);
+        final manifest = await medium.readString(
+          WebworkBundleStore.manifestFileName,
+        );
+        final keys = RegExp(
+          r'^    (\S+):',
+          multiLine: true,
+        ).allMatches(manifest).map((m) => m.group(1)).toList();
+        expect(keys, [idA, idB, idC]);
+      },
+    );
 
     test('WONEQR33-11: a writer refuses a fragment that does not re-read to '
         'the same section, and writes nothing [1002]', () async {
       // A NaN number is emitted unquoted and re-read as the string "NaN".
       final doc = twoSectionDoc();
-      doc.putSection(WebworkSection(
-        id: idB,
-        headline: 'Intro',
-        type: WebworkBodyKind.richtext,
-        created: t0,
-        updated: t0,
-        content: {'format': 'webwork', 'blocks': [], 'weight': double.nan},
-      ));
+      doc.putSection(
+        WebworkSection(
+          id: idB,
+          headline: 'Intro',
+          type: WebworkBodyKind.richtext,
+          created: t0,
+          updated: t0,
+          content: {'format': 'webwork', 'blocks': [], 'weight': double.nan},
+        ),
+      );
       final medium = TomMemoryBundleMedium();
       await expectLater(
         bundles.save(doc, medium, now: t0, locator: locator),
@@ -429,7 +465,15 @@ void main() {
         '[1002]', () {
       String emit(Object? v) => tomEmitYamlDocument({'k': v});
       expect(emit('plain text-1_2./@'), 'k: plain text-1_2./@\n');
-      for (final reserved in ['true', 'False', 'NULL', 'yes', 'No', 'on', 'OFF']) {
+      for (final reserved in [
+        'true',
+        'False',
+        'NULL',
+        'yes',
+        'No',
+        'on',
+        'OFF',
+      ]) {
         expect(emit(reserved), 'k: "$reserved"\n');
       }
       expect(emit('42'), 'k: "42"\n');
@@ -438,23 +482,37 @@ void main() {
       expect(emit('-lead'), 'k: "-lead"\n');
       expect(emit(''), 'k: ""\n');
       expect(emit('a:b'), 'k: "a:b"\n');
-      expect(emit(r'back\slash "q"' '\n\t'),
-          r'k: "back\\slash \"q\"\n\t"' '\n');
+      expect(
+        emit(
+          r'back\slash "q"'
+          '\n\t',
+        ),
+        r'k: "back\\slash \"q\"\n\t"'
+        '\n',
+      );
       expect(emit(null), 'k: null\n');
       expect(emit(true), 'k: true\n');
       expect(emit(7), 'k: 7\n');
-      expect(tomEmitYamlDocument({'needs quote': 1, r'$ref': 2}),
-          '"needs quote": 1\n\$ref: 2\n');
+      expect(
+        tomEmitYamlDocument({'needs quote': 1, r'$ref': 2}),
+        '"needs quote": 1\n\$ref: 2\n',
+      );
     });
 
     test('WONEQR33-13: rule-4 quoting escapes \\r and every other control '
         'character, and such strings round-trip in any field [1002]', () {
       expect(tomEmitYamlDocument({'k': 'a\rb'}), 'k: "a\\rb"\n');
-      expect(tomEmitYamlDocument({'k': 'x\u0000\u0007\u001b\u007f\u0085 '
-              ' ﻿y'}),
-          'k: "x\\u0000\\u0007\\u001B\\u007F\\u0085\\u2028\\u2029\\uFEFFy"\n');
+      expect(
+        tomEmitYamlDocument({
+          'k':
+              'x\u0000\u0007\u001b\u007f\u0085 '
+              ' ﻿y',
+        }),
+        'k: "x\\u0000\\u0007\\u001B\\u007F\\u0085\\u2028\\u2029\\uFEFFy"\n',
+      );
 
-      const nasty = 'line\r\nnext\u0000\u0001\u001f\u007f\u0080\u009f'
+      const nasty =
+          'line\r\nnext\u0000\u0001\u001f\u007f\u0080\u009f'
           '  ﻿ end';
       final section = WebworkSection(
         id: idC,
@@ -468,7 +526,10 @@ void main() {
           ...webworkInlineItems([
             {'id': 'i1', 'title': nasty, 'description': nasty},
           ]),
-          WebworkChild(ref: WebworkRef(sectionId: idA), alias: nasty),
+          WebworkChild(
+            ref: WebworkRef(sectionId: idA),
+            alias: nasty,
+          ),
         ],
         presentation: const WebworkPresentation(notes: nasty),
       );
@@ -493,8 +554,10 @@ void main() {
         updated: t0,
         content: {'language': 'dart', 'source': 'a\u0000b'},
       );
-      expect(codec.decode(codec.encodeChecked(script)).content['source'],
-          'a\u0000b');
+      expect(
+        codec.decode(codec.encodeChecked(script)).content['source'],
+        'a\u0000b',
+      );
     });
 
     test('WONEQR33-14: every line ends in \\n, no \\r, no document marker, in '
@@ -539,8 +602,10 @@ void main() {
       await bundles.save(doc, out, now: t0);
       expect(await out.readString(fixtureFileA), fixtureDataset);
       expect(await out.readString(fixtureFileB), fixtureKanban);
-      expect(await out.readString(WebworkBundleStore.manifestFileName),
-          fixtureManifest.replaceFirst('version: 3', 'version: 4'));
+      expect(
+        await out.readString(WebworkBundleStore.manifestFileName),
+        fixtureManifest.replaceFirst('version: 3', 'version: 4'),
+      );
 
       // Saving back into the source leaves both files untouched.
       final same = fixtureBundle();
@@ -548,8 +613,10 @@ void main() {
       await bundles.save(reread, same, now: t0);
       expect(await same.readString(fixtureFileA), fixtureDataset);
       expect(await same.readString(fixtureFileB), fixtureKanban);
-      expect(await same.listFiles(),
-          isNot(contains(startsWith(WebworkBundleStore.historyDirName))));
+      expect(
+        await same.listFiles(),
+        isNot(contains(startsWith(WebworkBundleStore.historyDirName))),
+      );
     });
 
     test('WONEQR33-17: in KDBX mode the webwork.content string is the fixture, '
@@ -558,11 +625,14 @@ void main() {
       final doc = await bundles.load(fixtureBundle());
       final file = await sealed(store, doc);
       String contentOf(KdbxFile f, String id) => f.body.rootGroup.entries
-          .firstWhere((e) =>
-              e.getString(WebworkKdbxStore.keyContent)?.getText() != null &&
-              e.getString(WebworkKdbxStore.keyContent)!
-                  .getText()!
-                  .startsWith('id: $id'))
+          .firstWhere(
+            (e) =>
+                e.getString(WebworkKdbxStore.keyContent)?.getText() != null &&
+                e
+                    .getString(WebworkKdbxStore.keyContent)!
+                    .getText()!
+                    .startsWith('id: $id'),
+          )
           .getString(WebworkKdbxStore.keyContent)!
           .getText()!;
       expect(contentOf(file, idA), fixtureDataset);
@@ -590,7 +660,8 @@ void main() {
       expect(() => WebworkRef.parse(idA), throwsFormatException);
       expect(
         () => const WebworkSectionCodec().decode(
-            '${fixtureKanban}children:\n  - \$ref: $idA\n'),
+          '${fixtureKanban}children:\n  - \$ref: $idA\n',
+        ),
         throwsA(formatError('no "#"', sectionId: idB)),
       );
     });
@@ -601,7 +672,8 @@ void main() {
       expect(() => WebworkRef.parse('#'), throwsFormatException);
       expect(
         () => const WebworkSectionCodec().decode(
-            '${fixtureKanban}children:\n  - \$ref: "../x.webwork#"\n'),
+          '${fixtureKanban}children:\n  - \$ref: "../x.webwork#"\n',
+        ),
         throwsA(formatError('empty section id', sectionId: idB)),
       );
     });
@@ -616,29 +688,37 @@ void main() {
         Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, 1, 2]),
         mime: 'image/png',
         ceiling: const TomObjectCeiling(
-            configured: tomDefaultObjectCeilingBytes),
+          configured: tomDefaultObjectCeilingBytes,
+        ),
       );
-      doc.putSection(WebworkSection(
-        id: idB,
-        headline: 'Intro',
-        type: WebworkBodyKind.richtext,
-        created: t0,
-        updated: t0,
-        content: {
-          'format': webworkDocFormat,
-          'blocks': [
-            {
-              'type': WebworkBlockType.image.wire,
-              'data': {'asset': asset.id, 'kind': 'bitmap', 'alt': 'x'},
-            },
-          ],
-        },
-      ));
+      doc.putSection(
+        WebworkSection(
+          id: idB,
+          headline: 'Intro',
+          type: WebworkBodyKind.richtext,
+          created: t0,
+          updated: t0,
+          content: {
+            'format': webworkDocFormat,
+            'blocks': [
+              {
+                'type': WebworkBlockType.image.wire,
+                'data': {'asset': asset.id, 'kind': 'bitmap', 'alt': 'x'},
+              },
+            ],
+          },
+        ),
+      );
       final file = await sealed(store, doc);
-      expect(WebworkKdbxStore.assetsEntryUuid,
-          '00000000-0000-4000-8000-000000000021');
-      final entry = file.body.rootGroup.entries.singleWhere((e) =>
-          e.uuid == tomKdbxUuidFromCanonical('00000000-0000-4000-8000-000000000021'));
+      expect(
+        WebworkKdbxStore.assetsEntryUuid,
+        '00000000-0000-4000-8000-000000000021',
+      );
+      final entry = file.body.rootGroup.entries.singleWhere(
+        (e) =>
+            e.uuid ==
+            tomKdbxUuidFromCanonical('00000000-0000-4000-8000-000000000021'),
+      );
       expect(entry.getString(WebworkKdbxStore.keyType)?.getText(), 'assets');
       expect(entry.getBinary(KdbxKey(asset.id)), isNotNull);
     });
@@ -647,24 +727,29 @@ void main() {
         'Notes field and read back into content.notes [1002]', () async {
       final store = WebworkKdbxStore();
       final doc = twoSectionDoc();
-      doc.attachSection(WebworkSection(
-        id: idPw,
-        headline: 'GitHub',
-        type: WebworkBodyKind.password,
-        created: t0,
-        updated: t0,
-        content: {
-          'username': 'al',
-          'password': TomProtectedValue.of('s3cret'),
-          'url': 'https://github.com',
-          'notes': 'Recovery codes are in the safe.\nRotate yearly.',
-        },
-      ));
+      doc.attachSection(
+        WebworkSection(
+          id: idPw,
+          headline: 'GitHub',
+          type: WebworkBodyKind.password,
+          created: t0,
+          updated: t0,
+          content: {
+            'username': 'al',
+            'password': TomProtectedValue.of('s3cret'),
+            'url': 'https://github.com',
+            'notes': 'Recovery codes are in the safe.\nRotate yearly.',
+          },
+        ),
+      );
       final file = await sealed(store, doc);
-      final entry = file.body.rootGroup.entries
-          .singleWhere((e) => e.uuid == tomKdbxUuidFromCanonical(idPw));
-      expect(entry.getString(KdbxKey('Notes'))?.getText(),
-          'Recovery codes are in the safe.\nRotate yearly.');
+      final entry = file.body.rootGroup.entries.singleWhere(
+        (e) => e.uuid == tomKdbxUuidFromCanonical(idPw),
+      );
+      expect(
+        entry.getString(KdbxKey('Notes'))?.getText(),
+        'Recovery codes are in the safe.\nRotate yearly.',
+      );
       expect(entry.getString(WebworkKdbxStore.keyContent), isNull);
 
       final back = store.read(file);
@@ -676,14 +761,19 @@ void main() {
       });
 
       // Clearing the notes removes the field.
-      back.putSection(WebworkSection(
-        id: idPw,
-        headline: 'GitHub',
-        type: WebworkBodyKind.password,
-        created: t0,
-        updated: t0,
-        content: {'username': 'al', 'password': TomProtectedValue.of('s3cret')},
-      ));
+      back.putSection(
+        WebworkSection(
+          id: idPw,
+          headline: 'GitHub',
+          type: WebworkBodyKind.password,
+          created: t0,
+          updated: t0,
+          content: {
+            'username': 'al',
+            'password': TomProtectedValue.of('s3cret'),
+          },
+        ),
+      );
       store.writeInto(back, file);
       expect(entry.getString(KdbxKey('Notes')), isNull);
     });
@@ -705,8 +795,11 @@ void main() {
       // A second save that replaces a section gives the bundle a .history/
       // tree to carry.
       doc.putSection(textSection(idB, headline: 'Board'));
-      await bundles.save(doc, TomDirectoryBundleMedium(source),
-          now: t0.add(const Duration(minutes: 1)));
+      await bundles.save(
+        doc,
+        TomDirectoryBundleMedium(source),
+        now: t0.add(const Duration(minutes: 1)),
+      );
       final before = await TomDirectoryBundleMedium(source).listFiles();
       expect(before, contains(startsWith('.history/')));
 
@@ -733,20 +826,24 @@ void main() {
         throwsA(isA<StateError>()),
       );
       await expectLater(
-        webworkRepackageBundle(TomMemoryBundleMedium.fromText({'x.yaml': 'a: 1\n'}),
-            TomMemoryBundleMedium()),
+        webworkRepackageBundle(
+          TomMemoryBundleMedium.fromText({'x.yaml': 'a: 1\n'}),
+          TomMemoryBundleMedium(),
+        ),
         throwsA(isA<StateError>()),
       );
     });
   });
 
   group('woneqr33 migration (§10)', () {
-    String legacyText(String id) => '''
+    String legacyText(String id) =>
+        '''
 id: $id
 type: text
-headline: Old
-created: "2026-10-02T09:00:00.000Z"
-updated: "2026-10-02T09:00:00.000Z"
+item_types: []
+title: Old
+created: "2026-10-02T09:00:00Z"
+updated: "2026-10-02T09:00:00Z"
 content:
   format: webwork
   paragraphs: []
@@ -755,15 +852,17 @@ content:
     // Already in format 2's form, so the migration leaves its bytes alone.
     const legacyRoot = '''
 id: 33000000-0000-4000-8000-00000000000a
-headline: Root
-created: "2026-10-02T09:00:00.000Z"
-updated: "2026-10-02T09:00:00.000Z"
+item_types: []
+title: Root
+created: "2026-10-02T09:00:00Z"
+updated: "2026-10-02T09:00:00Z"
 children:
   - \$ref: "#33000000-0000-4000-8000-00000000000b"
 ''';
 
     TomMemoryBundleMedium legacyBundle() => TomMemoryBundleMedium.fromText({
-          WebworkBundleStore.manifestFileName: '''
+      WebworkBundleStore.manifestFileName:
+          '''
 webwork:
   formatVersion: "1.9"
   version: 5
@@ -772,9 +871,9 @@ webwork:
     $idA: root--33000000.webwork.yaml
     $idB: old--33000000.webwork.yaml
 ''',
-          'root--33000000.webwork.yaml': legacyRoot,
-          'old--33000000.webwork.yaml': legacyText(idB),
-        });
+      'root--33000000.webwork.yaml': legacyRoot,
+      'old--33000000.webwork.yaml': legacyText(idB),
+    });
 
     test('WONEQR33-25: an older major is migrated on load by the registered '
         'chain [1002]', () async {
@@ -789,10 +888,15 @@ webwork:
         'naming both versions and the container [1002]', () async {
       await expectLater(
         bundles.load(legacyBundle(), locator: locator),
-        throwsA(isA<WebworkFormatException>()
-            .having((e) => e.message, 'message',
-                allOf(contains('1.9'), contains('2.0')))
-            .having((e) => e.location, 'location', locator)),
+        throwsA(
+          isA<WebworkFormatException>()
+              .having(
+                (e) => e.message,
+                'message',
+                allOf(contains('1.9'), contains('2.0')),
+              )
+              .having((e) => e.location, 'location', locator),
+        ),
       );
     });
 
@@ -803,8 +907,9 @@ webwork:
       final doc = await store.load(medium, locator: locator);
       await store.save(doc, medium, now: t0, locator: locator);
 
-      final manifest =
-          await medium.readString(WebworkBundleStore.manifestFileName);
+      final manifest = await medium.readString(
+        WebworkBundleStore.manifestFileName,
+      );
       expect(manifest, contains('formatVersion: "2.0"'));
       expect(manifest, contains('version: 6'));
       final history = await store.historyFiles(medium, idB);
@@ -813,10 +918,14 @@ webwork:
       // The root's bytes did not change, so it was neither rewritten nor
       // snapshotted.
       expect(await store.historyFiles(medium, idA), isEmpty);
-      expect(await medium.readString('root--33000000.webwork.yaml'),
-          legacyRoot);
-      expect(await medium.readString('old--33000000.webwork.yaml'),
-          isNot(contains('paragraphs')));
+      expect(
+        await medium.readString('root--33000000.webwork.yaml'),
+        legacyRoot,
+      );
+      expect(
+        await medium.readString('old--33000000.webwork.yaml'),
+        isNot(contains('paragraphs')),
+      );
     });
 
     test('WONEQR33-28: in KDBX mode the migration runs on read, and the write '
@@ -824,8 +933,9 @@ webwork:
       const plain = WebworkKdbxStore.new;
       final store = plain(migrations: migrations);
       final file = await sealed(store, twoSectionDoc());
-      final entry = file.body.rootGroup.entries
-          .singleWhere((e) => e.uuid == tomKdbxUuidFromCanonical(idB));
+      final entry = file.body.rootGroup.entries.singleWhere(
+        (e) => e.uuid == tomKdbxUuidFromCanonical(idB),
+      );
       entry.setString(WebworkKdbxStore.keyContent, PlainValue(legacyText(idB)));
       file.body.meta.customData[WebworkKdbxStore.keyFormatVersion] = '1.9';
       final reopened = await store.load(await store.saveBytes(file), key);
@@ -839,12 +949,17 @@ webwork:
       expect(doc.sections[idB]!.content['blocks'], isEmpty);
 
       store.writeInto(doc, reopened, locator: locator);
-      expect(reopened.body.meta.customData[WebworkKdbxStore.keyFormatVersion],
-          '2.0');
-      final live = reopened.body.rootGroup.entries
-          .singleWhere((e) => e.uuid == tomKdbxUuidFromCanonical(idB));
-      expect(live.getString(WebworkKdbxStore.keyContent)!.getText(),
-          isNot(contains('paragraphs')));
+      expect(
+        reopened.body.meta.customData[WebworkKdbxStore.keyFormatVersion],
+        '2.0',
+      );
+      final live = reopened.body.rootGroup.entries.singleWhere(
+        (e) => e.uuid == tomKdbxUuidFromCanonical(idB),
+      );
+      expect(
+        live.getString(WebworkKdbxStore.keyContent)!.getText(),
+        isNot(contains('paragraphs')),
+      );
       expect(
         live.history.last.getString(WebworkKdbxStore.keyContent)!.getText(),
         legacyText(idB),

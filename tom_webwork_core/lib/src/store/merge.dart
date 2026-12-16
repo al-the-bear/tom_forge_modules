@@ -44,14 +44,13 @@ TomMergeConflict<WebworkSection> webworkSectionConflict({
   WebworkSection? base,
   required WebworkSection? ours,
   required WebworkSection? theirs,
-}) =>
-    tomMergeConflictOf(
-      key: sectionId,
-      base: base,
-      ours: ours,
-      theirs: theirs,
-      codec: const WebworkSectionRecordCodec(),
-    );
+}) => tomMergeConflictOf(
+  key: sectionId,
+  base: base,
+  ours: ours,
+  theirs: theirs,
+  codec: const WebworkSectionRecordCodec(),
+);
 
 /// Result of a per-UUID document merge.
 class WebworkMergeResult {
@@ -123,10 +122,14 @@ WebworkMergeResult webworkMergeDocuments(
     );
   }
   // A malformed version is a format error, reported before any comparison.
-  final oursVersion =
-      WebworkFormatVersion.parse(ours.formatVersion, location: locator);
-  final theirsVersion =
-      WebworkFormatVersion.parse(theirs.formatVersion, location: locator);
+  final oursVersion = WebworkFormatVersion.parse(
+    ours.formatVersion,
+    location: locator,
+  );
+  final theirsVersion = WebworkFormatVersion.parse(
+    theirs.formatVersion,
+    location: locator,
+  );
   if (oursVersion.major != theirsVersion.major) {
     throw TomMergeRefusedException(
       'they are in different major format versions '
@@ -146,16 +149,17 @@ WebworkMergeResult webworkMergeDocuments(
   // side authored, which a narrowing-only model must not produce.
   final oursWins = ours.version >= theirs.version;
   final winner = oursWins ? ours : theirs;
-  final merged = WebworkDocument(
-    rootId: ours.rootId,
-    formatVersion: ours.formatVersion,
-    version: winner.version,
-    preferences: winner.preferences.clone(),
-  )
-    // Content-addressed (D21 §3.1): the union cannot conflict, and the save's
-    // §3.3 rule retires whatever the merged sections no longer reference.
-    ..assets.adoptAll(ours.assets)
-    ..assets.adoptAll(theirs.assets);
+  final merged =
+      WebworkDocument(
+          rootId: ours.rootId,
+          formatVersion: ours.formatVersion,
+          version: winner.version,
+          preferences: winner.preferences.clone(),
+        )
+        // Content-addressed (D21 §3.1): the union cannot conflict, and the save's
+        // §3.3 rule retires whatever the merged sections no longer reference.
+        ..assets.adoptAll(ours.assets)
+        ..assets.adoptAll(theirs.assets);
   for (final section in items.sections(codec)) {
     merged.adoptSection(section, origin: WebworkChangeOrigin.merge);
   }
@@ -236,7 +240,9 @@ Map<String, _Item> _itemsOf(WebworkDocument doc, WebworkSectionCodec codec) {
   final items = <String, _Item>{};
   void inline(List<Object?> entries, String holder) {
     for (final entry in entries) {
-      if (entry is! Map || !entry.containsKey('id') || entry.containsKey(r'$ref')) {
+      if (entry is! Map ||
+          !entry.containsKey('id') ||
+          entry.containsKey(r'$ref')) {
         continue;
       }
       final record = Map<String, Object?>.of(entry.cast<String, Object?>());
@@ -276,8 +282,9 @@ List<Object?> _stubbed(List<Object?> children) => [
       entry,
 ];
 
-/// The record groups merged key by key (§8.3 rule 2).
-const _groups = {'planning', 'dependencies', 'links', 'people', 'mail', 'workflow'};
+/// The item fields that are mappings, merged key by key (§8.3 rule 2); every
+/// other field is merged whole.
+const _groups = {'people', 'mail'};
 
 /// The run of one merge over three item sets.
 final class _ItemMerge {
@@ -372,7 +379,11 @@ final class _ItemMerge {
     }
 
     final result = <String, Object?>{};
-    final keys = <String>{...o.record.keys, ...t.record.keys, ...baseRecord.keys};
+    final keys = <String>{
+      ...o.record.keys,
+      ...t.record.keys,
+      ...baseRecord.keys,
+    };
     for (final key in keys) {
       final Object? value;
       switch (key) {
@@ -440,7 +451,9 @@ final class _ItemMerge {
       for (final record in merged.values)
         if (record['children'] case final List children)
           for (final entry in children)
-            if (entry is Map && entry.containsKey('id') && !entry.containsKey(r'$ref'))
+            if (entry is Map &&
+                entry.containsKey('id') &&
+                !entry.containsKey(r'$ref'))
               entry['id'] as String,
     };
     for (final MapEntry(key: id, value: record) in merged.entries) {
@@ -478,10 +491,13 @@ final class _ItemMerge {
       ...record,
       'children': [
         for (final entry in children)
-          if (entry is Map && entry.containsKey('id') && !entry.containsKey(r'$ref'))
+          if (entry is Map &&
+              entry.containsKey('id') &&
+              !entry.containsKey(r'$ref'))
             if (merged[entry['id']] case final Map<String, Object?> inline)
               _expanded(inline)
-            else ...[]
+            else
+              ...[]
           else
             entry,
       ],

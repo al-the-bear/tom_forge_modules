@@ -48,10 +48,9 @@ void main() {
     );
     const codec = WebworkSectionCodec();
     final written = (codec.toMap(section)['children']! as List).single as Map;
-    final planning = written['planning'] as Map;
-    expect(planning['status'], 'waiting-for-repeat');
-    expect(planning['next_repeat'], '2026-11-16T08:00Z');
-    expect(planning['repeat_count'], 3);
+    expect(written['status'], 'waiting-for-repeat');
+    expect(written['next_repeat'], '2026-11-16T08:00Z');
+    expect(written['repeat_count'], 3);
     expect(
       _todoCodec
           .listFromSection(codec.decode(codec.encode(section)))

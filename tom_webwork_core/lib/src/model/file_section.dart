@@ -6,7 +6,8 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
-import '../yaml/item_record.dart';
+import 'package:tom_todo_model/tom_todo_model.dart';
+
 import '../yaml/section_codec.dart';
 import 'document.dart';
 import 'ref.dart';
@@ -95,7 +96,7 @@ WebworkSection webworkAddFileSection(
   String label = 'Add file',
 }) {
   final type = (mimeType ?? webworkMimeTypeOf(fileName)).toLowerCase();
-  final stamp = webworkRecordTimestamp(now ?? DateTime.now());
+  final stamp = TomItem.encodeDateOrTime((now ?? DateTime.now()).toUtc());
   final body = WebworkBodyTypes.isText(type)
       ? utf8.decode(bytes, allowMalformed: true).replaceAll('\r\n', '\n')
       : base64.encode(bytes);
@@ -103,7 +104,8 @@ WebworkSection webworkAddFileSection(
   final section = codec.decode(
     codec.emit({
       'id': id,
-      'headline': fileName,
+      'item_types': const <String>[],
+      'title': fileName,
       'created': stamp,
       'updated': stamp,
       'author': ?author,

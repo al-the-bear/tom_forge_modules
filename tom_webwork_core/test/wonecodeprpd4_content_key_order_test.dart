@@ -40,26 +40,35 @@ WebworkSection _section(WebworkBodyKind type, Map<String, Object?> content) =>
 
 /// Encodes and reads back the `body` mapping as plain Dart, in emitted order.
 Map<String, Object?> _emitted(WebworkSection section) {
-  final map = tomYamlToPlain(yaml.loadYaml(codec.encode(section))) as Map<String, Object?>;
+  final map =
+      tomYamlToPlain(yaml.loadYaml(codec.encode(section)))
+          as Map<String, Object?>;
   return map['body'] as Map<String, Object?>;
 }
 
 /// A map with [entries] in **reverse** of the order given, so the scrambled
 /// order is the opposite of the expected one rather than accidentally equal.
 Map<String, Object?> _reversed(Map<String, Object?> inOrder) => {
-      for (final key in inOrder.keys.toList().reversed) key: inOrder[key],
-    };
+  for (final key in inOrder.keys.toList().reversed) key: inOrder[key],
+};
 
 void _expectScrambled(Map<String, Object?> body, List<String> expected) {
-  expect(body.keys.toList(), isNot(expected),
-      reason: 'the fixture must actually be out of order, or the case proves '
-          'nothing');
+  expect(
+    body.keys.toList(),
+    isNot(expected),
+    reason:
+        'the fixture must actually be out of order, or the case proves '
+        'nothing',
+  );
 }
 
 void _expectRoundTrip(WebworkSection section) {
   final fragment = codec.encode(section);
-  expect(codec.encode(codec.decode(fragment)), fragment,
-      reason: '§3.4 round-trip: re-encoding a canonical fragment is the identity');
+  expect(
+    codec.encode(codec.decode(fragment)),
+    fragment,
+    reason: '§3.4 round-trip: re-encoding a canonical fragment is the identity',
+  );
 }
 
 void main() {
@@ -74,9 +83,11 @@ void main() {
 
       final out = _emitted(section);
       expect(out.keys.toList(), ['format', 'blocks']);
-      expect(((out['blocks'] as List).single as Map).keys.toList(),
-          ['type', 'zeta', 'alpha'],
-          reason: '§7.1: the block list is the dialect\'s own, not reordered');
+      expect(((out['blocks'] as List).single as Map).keys.toList(), [
+        'type',
+        'zeta',
+        'alpha',
+      ], reason: '§7.1: the block list is the dialect\'s own, not reordered');
       _expectRoundTrip(section);
     });
 
@@ -101,17 +112,25 @@ void main() {
 
       final out = _emitted(section);
       expect(out.keys.toList(), ['columns', 'rows', 'cells']);
-      expect(((out['columns'] as List).single as Map).keys.toList(),
-          ['key', 'width']);
-      expect(((out['rows'] as List).single as Map).keys.toList(),
-          ['key', 'height']);
-      expect((out['cells'] as Map).keys.toList(), ['A1', 'A10', 'A2', 'B1'],
-          reason: 'an address-keyed mapping is an open key set: code-point '
-              'order, not insertion order (§3.4 woneprp9)');
+      expect(((out['columns'] as List).single as Map).keys.toList(), [
+        'key',
+        'width',
+      ]);
+      expect(((out['rows'] as List).single as Map).keys.toList(), [
+        'key',
+        'height',
+      ]);
+      expect(
+        (out['cells'] as Map).keys.toList(),
+        ['A1', 'A10', 'A2', 'B1'],
+        reason:
+            'an address-keyed mapping is an open key set: code-point '
+            'order, not insertion order (§3.4 woneprp9)',
+      );
       _expectRoundTrip(section);
     });
 
-    test('3: list — sort; its items are inline records, keyed in §3.1 order '
+    test('3: list — sort; its items are inline, in the todo model\'s key order '
         'whatever order they were built in [0929]', () {
       final item = TomItem(
         id: idB,
@@ -140,19 +159,17 @@ void main() {
       expect((map['body'] as Map).keys.toList(), ['sort', 'zz-later']);
       expect(((map['children'] as List).single as Map).keys.toList(), [
         'id',
-        'item_types',
-        'headline',
+        'title',
         'description',
+        'status',
+        'priority',
+        'due',
+        'estimate',
         'tags',
-        'planning',
         'dependencies',
         'created',
         'updated',
       ]);
-      expect(
-        (((map['children'] as List).single as Map)['planning'] as Map).keys,
-        ['status', 'priority', 'due', 'estimate'],
-      );
       _expectRoundTrip(section);
     });
 
@@ -180,10 +197,13 @@ void main() {
       expect(out.keys.toList(), ['sort', 'columns']);
       final columns = out['columns'] as List;
       expect((columns[0] as Map).keys.toList(), ['name', 'match', 'sort']);
-      expect(((columns[0] as Map)['match'] as Map).keys.toList(),
-          ['category', 'status', 'type'],
-          reason: 'the condition vocabulary is D8\'s, not §7\'s: an open '
-              'mapping, sorted');
+      expect(
+        ((columns[0] as Map)['match'] as Map).keys.toList(),
+        ['category', 'status', 'type'],
+        reason:
+            'the condition vocabulary is D8\'s, not §7\'s: an open '
+            'mapping, sorted',
+      );
       expect((columns[1] as Map).keys.toList(), ['name', 'manual', 'order']);
       _expectRoundTrip(section);
     });
@@ -191,8 +211,15 @@ void main() {
     test('5: calendar — appointments in §7.5\'s order, allDay between title '
         'and start [0929]', () {
       const inOrder = [
-        'id', 'title', 'allDay', 'start', 'end', 'description', 'location',
-        'recurrence', 'exceptions',
+        'id',
+        'title',
+        'allDay',
+        'start',
+        'end',
+        'description',
+        'location',
+        'recurrence',
+        'exceptions',
       ];
       final appointment = _reversed({
         'id': idB,
@@ -212,13 +239,18 @@ void main() {
 
       final out = _emitted(section);
       expect(out.keys.toList(), ['appointments']);
-      expect(((out['appointments'] as List).single as Map).keys.toList(),
-          inOrder);
+      expect(
+        ((out['appointments'] as List).single as Map).keys.toList(),
+        inOrder,
+      );
       _expectRoundTrip(section);
     });
 
     test('6: script — language, source [0929]', () {
-      final body = _reversed({'language': 'dart', 'source': 'void main() {}\n'});
+      final body = _reversed({
+        'language': 'dart',
+        'source': 'void main() {}\n',
+      });
       _expectScrambled(body, ['language', 'source']);
       final section = _section(WebworkBodyKind.script, body);
 
@@ -232,7 +264,10 @@ void main() {
       final section = _section(WebworkBodyKind.list, {
         'items': {'zeta': 1, 'alpha': 2},
       });
-      expect((_emitted(section)['items'] as Map).keys.toList(), ['zeta', 'alpha']);
+      expect((_emitted(section)['items'] as Map).keys.toList(), [
+        'zeta',
+        'alpha',
+      ]);
 
       final odd = _section(WebworkBodyKind.calendar, {
         'appointments': ['not a mapping', 3],
@@ -242,10 +277,14 @@ void main() {
 
     test('8: two writers, two insertion orders, one fragment [0929]', () {
       // The reason §3.4 is normative at all.
-      final editor = _section(WebworkBodyKind.script,
-          {'language': 'dart', 'source': 'x\n'});
-      final agent = _section(WebworkBodyKind.script,
-          {'source': 'x\n', 'language': 'dart'});
+      final editor = _section(WebworkBodyKind.script, {
+        'language': 'dart',
+        'source': 'x\n',
+      });
+      final agent = _section(WebworkBodyKind.script, {
+        'source': 'x\n',
+        'language': 'dart',
+      });
       expect(codec.encode(agent), codec.encode(editor));
     });
   });

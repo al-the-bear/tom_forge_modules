@@ -106,9 +106,9 @@ class _Surfaces extends StatelessWidget {
               : WebworkSectionEditor(
                   target: tab.target,
                   viewMode: tab.viewMode,
-                  onViewMode: (mode) => WebworkAppState.of(context)
-                      .workspace
-                      .setViewMode(tab, mode),
+                  onViewMode: (mode) => WebworkAppState.of(
+                    context,
+                  ).workspace.setViewMode(tab, mode),
                 ),
         ),
         const WebworkStatusLine(),
@@ -323,7 +323,7 @@ void main() {
         await _type(
           tester,
           before
-              .replaceFirst('headline: Notes', 'headline: Field notes')
+              .replaceFirst('title: Notes', 'title: Field notes')
               .replaceFirst('- "+urgent"', '- "+urgent"\n  - "+later"'),
         );
         expect(
@@ -472,7 +472,7 @@ void main() {
 
         open.document.updateHeadline(_notes, 'Renamed elsewhere');
         await tester.pump();
-        expect(_editorText(tester), contains('headline: Renamed elsewhere'));
+        expect(_editorText(tester), contains('title: Renamed elsewhere'));
 
         await _type(
           tester,
@@ -482,12 +482,12 @@ void main() {
         await tester.pump();
         expect(
           _editorText(tester),
-          contains('headline: Mine elsewhere'),
+          contains('title: Mine elsewhere'),
           reason: 'a pending edit is never overwritten underneath the user',
         );
         await tester.tap(find.byKey(const Key('webwork-source-revert')));
         await tester.pump();
-        expect(_editorText(tester), contains('headline: Third'));
+        expect(_editorText(tester), contains('title: Third'));
       },
     );
   });

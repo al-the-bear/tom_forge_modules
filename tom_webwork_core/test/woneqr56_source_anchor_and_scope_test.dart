@@ -70,11 +70,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
       headline: 'Release notes',
       type: WebworkBodyKind.richtext,
     ),
-    WebworkSection(
-      id: idTodo,
-      headline: 'Chores',
-      type: WebworkBodyKind.list,
-    ),
+    WebworkSection(id: idTodo, headline: 'Chores', type: WebworkBodyKind.list),
     WebworkSection(
       id: idVault,
       headline: 'Router login',
@@ -121,11 +117,11 @@ void main() {
       source: source,
     );
 
-    test('WONEQR56-1a: `source` is emitted in the record order (between '
-        '`links` and `notes`) and read back verbatim, whatever the scheme', () {
+    test('WONEQR56-1a: `source` is emitted in the todo model\'s order (after '
+        '`notes`) and read back verbatim, whatever the scheme', () {
       final order = WebworkSectionCodec.fieldOrder;
       final at = order.indexOf('source');
-      expect(order.sublist(at - 1, at + 2), ['links', 'source', 'notes']);
+      expect(order.sublist(at - 1, at + 2), ['notes', 'source', 'spec']);
       for (final anchor in [
         'mail:acct/INBOX/42#2',
         'msg:signal/+491701234567/1696500000',
@@ -137,7 +133,7 @@ void main() {
         final fragment = codec.encode(sourced(anchor));
         final lines = fragment.trimRight().split('\n');
         final at = lines.indexWhere((l) => l.startsWith('source: '));
-        expect(lines[at - 1], startsWith('headline: '));
+        expect(lines[at - 1], startsWith('title: '));
         expect(lines[at + 1], startsWith('created: '));
         final back = codec.decode(fragment);
         expect(back.source, anchor);
@@ -148,12 +144,16 @@ void main() {
     test(
       'WONEQR56-1c: a sourced fragment conforms to the published schema',
       () {
-        for (final anchor in ['mail:acct/INBOX/42#2', 'web:https://example.org/a']) {
+        for (final anchor in [
+          'mail:acct/INBOX/42#2',
+          'web:https://example.org/a',
+        ]) {
           final fragment = codec.encode(sourced(anchor));
           expectMatchesSchema(sectionSchema, fragment, what: anchor);
         }
       },
-      skip: 'the published section schema is format 1 until '
+      skip:
+          'the published section schema is format 1 until '
           '05a_woneb7_akrv-d1-json-schemas-format-2 rewrites it',
     );
 

@@ -79,11 +79,7 @@ WebworkDocument _doc() => WebworkDocument.of(
       content: {'format': webworkDocFormat, 'blocks': <Object?>[]},
       source: 'mail:acct/INBOX/42#2',
     ),
-    WebworkSection(
-      id: idTodo,
-      headline: 'Chores',
-      type: WebworkBodyKind.list,
-    ),
+    WebworkSection(id: idTodo, headline: 'Chores', type: WebworkBodyKind.list),
   ],
 );
 
@@ -150,7 +146,7 @@ void main() {
       webworkApplySectionSource(
         document,
         idText,
-        text.replaceFirst('headline: "Re: plans"', 'headline: Plans'),
+        text.replaceFirst('title: "Re: plans"', 'title: Plans'),
       );
       expect(document.sections[idText]!.headline, 'Plans');
       expect(document.sections[idText]!.source, 'mail:acct/INBOX/42#2');
@@ -239,10 +235,7 @@ void main() {
       final h = _harness(
         agentTools: const WebworkAgentToolSettings(
           defaultScope: WebworkAgentDefaultScope(
-            allowedTypes: {
-              WebworkBodyKind.container,
-              WebworkBodyKind.richtext,
-            },
+            allowedTypes: {WebworkBodyKind.container, WebworkBodyKind.richtext},
           ),
         ),
       );

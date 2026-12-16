@@ -1,9 +1,9 @@
 /// webwork 05a_woneb1 — D1 format 2.0, the item record (format spec §2, §3,
 /// §5, §6, §7, §10; amended by 01a_woneb2).
 ///
-///  (a) A section's fragment is its item record: the base fields, the
-///      `planning:` / `dependencies:` / `links:` groups and the extensions in
-///      §3.1 order, `body_type` a MIME type, `none` never written.
+///  (a) A section's fragment is its item in the todo model's flat form
+///      (`TomItem.toMap`, webwork 05a_woneb15), `body_type` a MIME type, an
+///      item that is no todo with `item_types: []` and no `status`.
 ///  (b) Every body type round-trips byte for byte — in a fragment, in a
 ///      bundle and in a KDBX container — and the two containers hold the
 ///      same fragment.
@@ -126,7 +126,10 @@ WebworkDocument document() {
         created: t0,
         updated: t1,
         content: const {'sort': 'due'},
-        presentation: const WebworkPresentation(colour: '#3A7BD5', icon: 'cart'),
+        presentation: const WebworkPresentation(
+          colour: '#3A7BD5',
+          icon: 'cart',
+        ),
         children: [
           WebworkChild.inline(items[0]),
           WebworkChild(ref: WebworkRef.section(idGrown)),
@@ -173,7 +176,7 @@ WebworkDocument document() {
     ..attachSection(
       codec.decode(
         'id: $idPdf\n'
-        'headline: Invoice\n'
+        'title: Invoice\n'
         'created: ${t0.toIso8601String()}\n'
         'updated: ${t0.toIso8601String()}\n'
         'body_type: application/pdf\n'
@@ -183,7 +186,7 @@ WebworkDocument document() {
     ..attachSection(
       codec.decode(
         'id: $idLater\n'
-        'headline: From a later build\n'
+        'title: From a later build\n'
         'created: ${t0.toIso8601String()}\n'
         'updated: ${t0.toIso8601String()}\n'
         'body_type: application/vnd.tom.webwork.timeline+yaml\n'
@@ -267,7 +270,10 @@ WebworkDocument document() {
         updated: t0,
         content: const {
           'sort': 'due',
-          'filters': {'flagged': true, 'types': ['todo']},
+          'filters': {
+            'flagged': true,
+            'types': ['todo'],
+          },
           'match': {'status': 'not-started', 'due': 'this-week'},
         },
       ),
@@ -302,15 +308,16 @@ WebworkDocument document() {
 
 void main() {
   group('(a) the record', () {
-    test('WONEBF1-A1: the list fragment holds the groups in §3.1 order, the '
-        'MIME body type, the inline items and the slot between them', () {
+    test('WONEBF1-A1: the list fragment is the todo model\'s flat form, '
+        'the MIME body type, the inline items and the slot between them', () {
       final fragment = codec.encode(document().sections[idList]!);
       expect(
         fragment,
         'id: $idList\n'
-        'headline: Errands\n'
-        'created: "2026-12-15T09:00:00.000Z"\n'
-        'updated: "2026-12-15T10:30:00.000Z"\n'
+        'item_types: []\n'
+        'title: Errands\n'
+        'created: "2026-12-15T09:00:00Z"\n'
+        'updated: "2026-12-15T10:30:00Z"\n'
         'body_type: "application/vnd.tom.webwork.list+yaml"\n'
         'body:\n'
         '  sort: due\n'
@@ -319,63 +326,63 @@ void main() {
         '  icon: cart\n'
         'children:\n'
         '  - id: i1\n'
-        '    item_types:\n'
-        '      - todo\n'
-        '    headline: Buy stamps\n'
+        '    title: Buy stamps\n'
         '    description: |-\n'
         '      At the post office.\n'
         '      Bring the parcel.\n'
+        '    status: not-started\n'
+        '    priority: high\n'
+        '    due: 2026-12-20\n'
         '    tags:\n'
         '      - errand\n'
-        '    planning:\n'
-        '      status: not-started\n'
-        '      priority: high\n'
-        '      due: 2026-12-20\n'
-        '    dependencies:\n'
-        '      blocked_by:\n'
-        '        - "#i2"\n'
-        '    links:\n'
-        '      external:\n'
-        '        - url: "https://example.org"\n'
-        '    created: "2026-12-15T09:00:00.000Z"\n'
-        '    updated: "2026-12-15T09:00:00.000Z"\n'
+        '    references:\n'
+        '      - url: "https://example.org"\n'
+        '    blocked_by:\n'
+        '      - "#i2"\n'
+        '    created: "2026-12-15T09:00:00Z"\n'
+        '    updated: "2026-12-15T09:00:00Z"\n'
         '  - \$ref: "#$idGrown"\n'
         '  - id: i2\n'
-        '    headline: A note\n'
-        '    created: "2026-12-15T09:00:00.000Z"\n'
-        '    updated: "2026-12-15T09:00:00.000Z"\n'
+        '    item_types: []\n'
+        '    title: A note\n'
+        '    created: "2026-12-15T09:00:00Z"\n'
+        '    updated: "2026-12-15T09:00:00Z"\n'
         '  - id: i3\n'
-        '    item_types:\n'
-        '      - todo\n'
-        '    headline: Pack\n'
-        '    planning:\n'
-        '      status: not-started\n'
-        '    created: "2026-12-15T09:00:00.000Z"\n'
-        '    updated: "2026-12-15T09:00:00.000Z"\n'
+        '    title: Pack\n'
+        '    status: not-started\n'
+        '    created: "2026-12-15T09:00:00Z"\n'
+        '    updated: "2026-12-15T09:00:00Z"\n'
         '    children:\n'
         '      - id: i3a\n'
-        '        item_types:\n'
-        '          - todo\n'
-        '        headline: Find a box\n'
-        '        planning:\n'
-        '          status: not-started\n'
-        '        created: "2026-12-15T09:00:00.000Z"\n'
-        '        updated: "2026-12-15T09:00:00.000Z"\n',
+        '        title: Find a box\n'
+        '        status: not-started\n'
+        '        created: "2026-12-15T09:00:00Z"\n'
+        '        updated: "2026-12-15T09:00:00Z"\n',
       );
     });
 
-    test('WONEBF1-A2: a section is no todo until its record says so — no '
-        '`status`, no types; a todo section writes its planning', () {
-      final doc = document();
-      final notes = codec.toMap(doc.sections[idNotes]!);
-      expect(notes.containsKey('planning'), isFalse);
-      expect(notes.containsKey('item_types'), isFalse);
-      expect(doc.sections[idNotes]!.status, TomTodoStatus.none);
-      final grown = codec.toMap(doc.sections[idGrown]!);
-      expect(grown['planning'], {'status': 'in-progress'});
-      expect(codec.decode(codec.encode(doc.sections[idGrown]!)).status,
-          TomTodoStatus.inProgress);
-    });
+    test(
+      'WONEBF1-A2: a section is no todo until its record says so — '
+      '`item_types: []` and no `status`; a todo section writes its status',
+      () {
+        final doc = document();
+        final notes = codec.toMap(doc.sections[idNotes]!);
+        expect(notes.containsKey('status'), isFalse);
+        expect(notes['item_types'], isEmpty);
+        expect(doc.sections[idNotes]!.status, TomTodoStatus.none);
+        expect(
+          codec.decode(codec.encode(doc.sections[idNotes]!)).status,
+          TomTodoStatus.none,
+        );
+        final grown = codec.toMap(doc.sections[idGrown]!);
+        expect(grown.containsKey('item_types'), isFalse);
+        expect(grown['status'], 'in-progress');
+        expect(
+          codec.decode(codec.encode(doc.sections[idGrown]!)).status,
+          TomTodoStatus.inProgress,
+        );
+      },
+    );
 
     test('WONEBF1-A3: the text bodies and the script source are block '
         'scalars, a one-line body is not', () {
@@ -390,7 +397,10 @@ void main() {
           '  Book the **train**.\n',
         ),
       );
-      expect(codec.encode(doc.sections[idNotes]!), contains('body: One line\n'));
+      expect(
+        codec.encode(doc.sections[idNotes]!),
+        contains('body: One line\n'),
+      );
       expect(
         codec.encode(doc.sections[idScript]!),
         contains('  source: |\n    void main() {}\n'),
@@ -431,7 +441,9 @@ void main() {
       );
       expect(
         codec.encode(doc.sections[idContacts]!),
-        contains('  contacts:\n    - uid: "urn:uuid:4b2a"\n      fn: Ada Lovelace\n'),
+        contains(
+          '  contacts:\n    - uid: "urn:uuid:4b2a"\n      fn: Ada Lovelace\n',
+        ),
       );
     });
 
@@ -459,14 +471,16 @@ void main() {
         'byte for byte', () {
       for (final section in document().sections.values) {
         final fragment = codec.encodeChecked(section);
-        expect(codec.encode(codec.decode(fragment)), fragment,
-            reason: section.headline);
+        expect(
+          codec.encode(codec.decode(fragment)),
+          fragment,
+          reason: section.headline,
+        );
       }
     });
 
     test('WONEBF1-B2: a bundle and a KDBX container hold the same fragment '
-        'for every section, and both read back to the same document',
-        () async {
+        'for every section, and both read back to the same document', () async {
       final doc = document();
       final medium = TomMemoryBundleMedium();
       await bundles.save(doc.clone(), medium, now: t1);
@@ -479,10 +493,16 @@ void main() {
       expect(fromKdbx.formatVersion, '2.0');
       for (final section in doc.sections.values) {
         final fragment = codec.encode(section);
-        expect(codec.encode(fromBundle.sections[section.id]!), fragment,
-            reason: 'bundle ${section.headline}');
-        expect(codec.encode(fromKdbx.sections[section.id]!), fragment,
-            reason: 'kdbx ${section.headline}');
+        expect(
+          codec.encode(fromBundle.sections[section.id]!),
+          fragment,
+          reason: 'bundle ${section.headline}',
+        );
+        expect(
+          codec.encode(fromKdbx.sections[section.id]!),
+          fragment,
+          reason: 'kdbx ${section.headline}',
+        );
       }
     });
 
@@ -526,35 +546,38 @@ void main() {
         list,
         WebworkTodoList(items: [read.items[0], read.items[2]]),
       );
-      expect([
-        for (final c in doc.sections[idList]!.children) c.ref.sectionId,
-      ], ['i1', idGrown, 'i3']);
+      expect(
+        [for (final c in doc.sections[idList]!.children) c.ref.sectionId],
+        ['i1', idGrown, 'i3'],
+      );
       expect(doc.sections[idList]!.children[1].isInline, isFalse);
     });
 
-    test('WONEBF1-C2: a light item with a body is a format error naming it',
-        () {
-      expect(
-        () => codec.decode(
-          'id: $idList\n'
-          'headline: L\n'
-          'created: "2026-12-15T09:00:00.000Z"\n'
-          'updated: "2026-12-15T09:00:00.000Z"\n'
-          'body_type: application/vnd.tom.webwork.list+yaml\n'
-          'children:\n'
-          '  - id: x1\n'
-          '    headline: X\n'
-          '    body_type: text/markdown\n',
-        ),
-        throwsA(
-          isA<WebworkFormatException>().having(
-            (e) => e.message,
-            'message',
-            contains('x1'),
+    test(
+      'WONEBF1-C2: a light item with a body is a format error naming it',
+      () {
+        expect(
+          () => codec.decode(
+            'id: $idList\n'
+            'title: L\n'
+            'created: "2026-12-15T09:00:00Z"\n'
+            'updated: "2026-12-15T09:00:00Z"\n'
+            'body_type: application/vnd.tom.webwork.list+yaml\n'
+            'children:\n'
+            '  - id: x1\n'
+            '    title: X\n'
+            '    body_type: text/markdown\n',
           ),
-        ),
-      );
-    });
+          throwsA(
+            isA<WebworkFormatException>().having(
+              (e) => e.message,
+              'message',
+              contains('x1'),
+            ),
+          ),
+        );
+      },
+    );
 
     test('WONEBF1-C3: a children entry with both \$ref and id is a format '
         'error', () {
@@ -622,7 +645,10 @@ void main() {
       await bundles.save(doc, medium, now: t1);
       final back = await bundles.load(medium);
       expect(back.sections[idLater]!.opaqueFragment, later.opaqueFragment);
-      expect(back.sections[idLater]!.opaqueFragment, contains('future_key: kept'));
+      expect(
+        back.sections[idLater]!.opaqueFragment,
+        contains('future_key: kept'),
+      );
       expect(back.sections[idPdf]!.opaqueFragment, pdf.opaqueFragment);
     });
   });
@@ -639,14 +665,8 @@ void main() {
       final entry = file.body.rootGroup.entries.firstWhere(
         (e) => WebworkKdbxStore.sectionIdOf(e) == idStamps,
       );
-      expect(
-        entry.getString(WebworkKdbxStore.keyId)?.getText(),
-        idStamps,
-      );
-      expect(
-        WebworkKdbxStore.entryUuidOf(idStamps),
-        isNot(idStamps),
-      );
+      expect(entry.getString(WebworkKdbxStore.keyId)?.getText(), idStamps);
+      expect(WebworkKdbxStore.entryUuidOf(idStamps), isNot(idStamps));
       expect(
         WebworkKdbxStore.entryUuidOf(idStamps),
         WebworkKdbxStore.entryUuidOf(idStamps),

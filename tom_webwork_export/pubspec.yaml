@@ -41,7 +41,7 @@ dev_dependencies:
     path: ../../modules/tom_sheet
   tom_calendar_model:
     path: ../../modules/tom_calendar_model
-  tom_todo_model: ^7.4.0
+  tom_todo_model: ^7.5.0
   # The stores the tests open documents in, and the sync contract some of
   # them exercise.
   tom_core_storage:

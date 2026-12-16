@@ -63,11 +63,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
       headline: 'Release notes',
       type: WebworkBodyKind.richtext,
     ),
-    WebworkSection(
-      id: idTodo,
-      headline: 'Chores',
-      type: WebworkBodyKind.list,
-    ),
+    WebworkSection(id: idTodo, headline: 'Chores', type: WebworkBodyKind.list),
     WebworkSection(
       id: idVault,
       headline: 'Router login',
@@ -356,7 +352,7 @@ void main() {
         'webwork_get_section',
         {'sectionId': idNote},
       );
-      expect((read! as Map)['headline'], 'Release notes');
+      expect((read! as Map)['title'], 'Release notes');
     });
 
     test('WONEQR56-3e: gate 3 — a type outside the scope is E_OUT_OF_SCOPE '
@@ -423,7 +419,11 @@ void main() {
       final made = await webworkAgentTools.invoke(
         h.context,
         'webwork_create_section',
-        {'type': 'richtext', 'headline': 'Under the folder', 'parentId': idFolder},
+        {
+          'type': 'richtext',
+          'headline': 'Under the folder',
+          'parentId': idFolder,
+        },
       );
       final id = (made! as Map)['sectionId'] as String;
       expect(h.document.sections[idFolder]!.children.last.ref.sectionId, id);

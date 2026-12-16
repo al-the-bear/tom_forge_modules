@@ -558,7 +558,7 @@ void main() {
               })!
               as Map;
       expect(
-        updated['headline'],
+        updated['title'],
         'Household chores',
         reason:
             'the fragment reports the section after the writes — which '

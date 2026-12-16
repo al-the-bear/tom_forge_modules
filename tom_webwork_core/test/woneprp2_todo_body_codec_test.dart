@@ -115,15 +115,14 @@ void main() async {
       final keys = _itemKeyOrder(fragment).first;
       expect(keys, [
         'id',
-        'item_types',
-        'headline',
+        'title',
         'description',
+        'status',
+        'priority',
+        'due',
+        'estimate',
         'tags',
-        'planning.status',
-        'planning.priority',
-        'planning.due',
-        'planning.estimate',
-        'dependencies.dependencies',
+        'dependencies',
       ]);
     });
 
@@ -151,13 +150,11 @@ void main() async {
         ),
       );
       final fragment = const WebworkSectionCodec().encode(section);
-      expect(_itemKeyOrder(fragment).single, [
-        'id',
-        'item_types',
-        'headline',
-        'planning.status',
-      ]);
-      expect(fragment, isNot(contains('[]')));
+      expect(_itemKeyOrder(fragment).single, ['id', 'title', 'status']);
+      // The section's own `item_types: []` says it is no todo (§3.1); the
+      // item's empty lists are not written.
+      expect(fragment, isNot(contains('tags')));
+      expect(fragment, isNot(contains('dependencies')));
       expect(fragment, isNot(contains('priority')));
       expect(fragment, isNot(contains('due')));
     });
@@ -221,7 +218,7 @@ void main() async {
       );
       final onDisk = file.readAsStringSync();
       expect(_itemKeyOrder(onDisk).first.first, 'id');
-      expect(_itemKeyOrder(onDisk).first[2], 'headline');
+      expect(_itemKeyOrder(onDisk).first[1], 'title');
 
       final reloaded = await bundleStore.load(TomDirectoryBundleMedium(dir));
       expect(

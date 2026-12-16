@@ -8,26 +8,27 @@ import '../model/ref.dart';
 import '../model/script.dart';
 import '../model/section.dart';
 import '../model/dataset.dart';
-import 'package:tom_todo_model/tom_todo_model.dart';
 
-import 'item_record.dart';
+import 'item_fragment.dart';
 
 /// Section ↔ YAML fragment codec (format spec §3, format 2.0).
 ///
-/// A section's fragment is its item record (§3.1): the item's fields in their
-/// groups, its `body_type` and body, how it is shown, and its `children` —
-/// reference slots and the light items at home in it, inline (§3.7). The same
-/// fragment is the bundle section file and the KDBX entry's `webwork.content`
-/// (§2.4).
+/// A section's fragment is its item in the todo model's flat form
+/// (`TomItem.toMap`, §3.1) — the form a workspace todo file holds — with its
+/// `body_type` and body, how it is shown, and its `children` (reference slots
+/// and the light items at home in it, inline, §3.7) in their places of that
+/// form. The same fragment is the bundle section file and the KDBX entry's
+/// `webwork.content` (§2.4).
 class WebworkSectionCodec {
   const WebworkSectionCodec();
 
   /// Canonical map form of a section (what the YAML fragment contains), keys
-  /// in §3.1 order (§3.4 rule 1): history diffing and merge equality compare
+  /// in [fieldOrder] (§3.4 rule 1): history diffing and merge equality compare
   /// fragments byte-wise, so a reordering is a spurious change.
   ///
   /// A **password section** is reduced to what §3.9 lets it carry — `id`,
-  /// `headline`, `categories`, the stamps and its `body_type` — and never its
+  /// `item_types`, `title`, `categories`, the stamps and its `body_type` — and
+  /// never its
   /// body: its secrets live in native KDBX fields (§7.6), and "never
   /// serialized to a fragment" has to hold on every path that can write one,
   /// a mode-b entry, a history snapshot and a merge comparison alike.
@@ -37,36 +38,38 @@ class WebworkSectionCodec {
   /// compares and hands on is what it read.
   Map<String, Object?> toMap(WebworkSection section) {
     if (section.isOpaque) return decodeMap(section.opaqueFragment ?? '');
+    final flat = section.toMap();
     if (webworkWithholdsPasswordContent(section)) {
       return {
-        'id': section.id,
-        'headline': section.headline,
-        if (section.categories.isNotEmpty) 'categories': section.categories,
-        'created': webworkRecordTimestamp(section.created),
-        'updated': webworkRecordTimestamp(section.updated),
+        for (final key in _passwordRecordKeys)
+          if (flat.containsKey(key)) key: flat[key],
         'body_type': section.bodyType,
       };
     }
     final presentation = section.presentationView;
     final body = _canonicalBody(section);
-    return webworkItemRecord(
-      section,
-      body: {
-        'body_type': ?section.bodyType,
-        'body': ?body,
-        if (presentation != null && !presentation.isEmpty)
-          'presentation': presentation.toMap(),
-        if (section.template) 'template': true,
-      },
-      children: [
-        for (final child in section.children) webworkSectionChildEntry(child),
-      ],
-    );
+    return webworkOrderedItemMap({
+      for (final e in flat.entries)
+        if (!webworkSectionStatedKeys.contains(e.key)) e.key: e.value,
+      'body_type': ?section.bodyType,
+      'body': ?body,
+      if (presentation != null && !presentation.isEmpty)
+        'presentation': presentation.toMap(),
+      if (section.template) 'template': true,
+      if (section.children.isNotEmpty)
+        'children': [
+          for (final child in section.children) webworkSectionChildEntry(child),
+        ],
+    });
   }
 
-  /// The record keys of a section, in §3.1 order (seam S1: the declared
-  /// field-order table a fragment is emitted by).
-  static const List<String> fieldOrder = [...TomItem.recordFields, 'issue'];
+  /// The keys of a section, in the order they are written (seam S1: the
+  /// declared field-order table a fragment is emitted by) — the todo model's
+  /// flat form (`TomItem.fields`) without `blocking` and `ref`, which a
+  /// fragment never holds.
+  static final List<String> fieldOrder = List.unmodifiable(
+    webworkItemFieldOrder,
+  );
 
   /// The keys of a `children` reference slot, in order (§3.2) — the table
   /// the conformance suites hold [WebworkChild]'s emission to.
@@ -330,7 +333,7 @@ class WebworkSectionCodec {
     }
   }
 
-  /// The foreign section (D6 §1) [map] describes. The headline, categories
+  /// The foreign section (D6 §1) [map] describes. The title, categories
   /// and stamps are read where they have the §3.1 shape, for the tree and the
   /// placeholder to show, and default where they do not; `children` are not
   /// read, because the section's structure is as opaque as its body —
@@ -349,7 +352,7 @@ class WebworkSectionCodec {
     }
 
     final categories = map['categories'];
-    final headline = map['headline'];
+    final headline = map['title'];
     return WebworkSection(
       id: id,
       type: WebworkBodyKind.foreign,
@@ -382,9 +385,11 @@ class WebworkSectionCodec {
     }
     // §3.9: a reader ignores on a password section what a writer drops.
     final password = webworkTypeWithholdsContent(type);
-    final record = webworkItemFromRecord({
+    _requiredString(map, 'created');
+    _requiredString(map, 'updated');
+    final record = webworkItemFromFlat({
       for (final e in map.entries)
-        if (!webworkSectionRecordKeys.contains(e.key) &&
+        if (!webworkSectionStatedKeys.contains(e.key) &&
             (!password || _passwordRecordKeys.contains(e.key)))
           e.key: e.value,
     });
@@ -393,8 +398,8 @@ class WebworkSectionCodec {
       type: type,
       headline: record.headline,
       categories: record.categories,
-      created: DateTime.parse(_requiredString(map, 'created')),
-      updated: DateTime.parse(_requiredString(map, 'updated')),
+      created: record.created!,
+      updated: record.updated!,
       content: password ? const {} : _contentFromBody(type, map['body']),
       children: password || children == null
           ? const []
@@ -452,10 +457,11 @@ class WebworkSectionCodec {
   }
 }
 
-/// The keys a password section's record carries (§3.9).
+/// The item keys a password section's fragment carries (§3.9).
 const Set<String> _passwordRecordKeys = {
   'id',
-  'headline',
+  'item_types',
+  'title',
   'categories',
   'created',
   'updated',

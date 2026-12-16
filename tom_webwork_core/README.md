@@ -1142,15 +1142,20 @@ touched. `WebworkRef.parse` splits at the **last** `#`, and rejects a missing
 `#` or an empty UUID with a `FormatException`; inside a fragment that rejection
 is a `WebworkFormatException` whose `sectionId` names the section (§4.1).
 
-**The fragment is emitted from a declared table.** `WebworkSectionCodec
-.fieldOrder` is the §3.1 key order (seam S1): `TomItem.recordFields` — `id`,
-`item_types`, `headline`, …, the groups `planning`, `dependencies`, `links`,
-`people`, `mail` and `workflow` in their places, `body_type`, `body`,
-`children` — then `issue`; an absent or empty value omits the key, and inside
-a group the keys keep the order the group declares.
-`WebworkSectionCodec.childFieldOrder` does it for a reference slot (`$ref`,
-`embedded`, `alias`); a light item inline in `children` is a record of its
-own, in the same order. The manifest's `sections:` map is sorted by id. Rule-4
+**The fragment is the todo model's own form.** A section's fragment and a
+light item's inline entry are the item in the flat form a workspace
+`*.todo.yaml` file holds (`TomItem.toMap`, read back with `TomItem.fromMap`;
+`lib/src/yaml/item_fragment.dart`): `id`, `item_types`, `title`, the todo,
+dependency and workflow fields as top-level keys, …, `created`, `updated`, …,
+then the section's own `body_type`, `body`, `presentation`, `template` and
+`children`, and the extensions `people`, `mail` and `issue`.
+`WebworkSectionCodec.fieldOrder` is that order (seam S1): `TomItem.fields`
+without `blocking` and `ref`, which a fragment never holds (a reader refuses
+both). An absent or empty value omits the key; an item that is no todo writes
+`item_types: []` and no `status` (an absent `item_types` is the todo file's
+`[todo]`). `WebworkSectionCodec.childFieldOrder` does it for a reference slot
+(`$ref`, `embedded`, `alias`); a light item inline in `children` is in the
+same form. The manifest's `sections:` map is sorted by id. Rule-4
 quoting escapes `\\`, `\"`, `\n`, `\t` and `\r` by name and every other
 non-printable code point (C0 and C1 controls, DEL, U+2028, U+2029, U+FEFF, a
 lone surrogate) as `\uXXXX`, so any string round-trips in any field.
@@ -1158,8 +1163,8 @@ lone surrogate) as `\uXXXX`, so any string round-trips in any field.
 **`source` is the external anchor** (`WebworkSection.source`, arc seam S18):
 one string in an open `<scheme>:<rest>` namespace — `mail:acct/INBOX/42#2`,
 `msg:…`, `web:https://…`, `ical:<UID>`, or a scheme no build knows yet — saying
-which external object a section was ingested from. It is emitted in the record
-order, after `links` and before `notes`, and round-tripped verbatim in both containers (the KDBX
+which external object a section was ingested from. It is emitted in the todo
+model's order, after `notes`, and round-tripped verbatim in both containers (the KDBX
 `webwork.content` is the same fragment). It is validated only as a scheme (a
 letter, then letters, digits, `+`, `-`, `.`), a colon and at least one
 character (`webworkIsSectionSource`): the model and the D2 call refuse anything

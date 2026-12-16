@@ -45,7 +45,7 @@ const diagramFragment =
     '# written by a build that knows diagrams\n'
     'id: $idDiagram\n'
     'body_type: application/vnd.example.diagram+yaml\n'
-    'headline: "Flow chart"\n'
+    'title: "Flow chart"\n'
     'updated: 2026-09-01T10:00:00.000Z\n'
     'created: 2026-09-01T10:00:00.000Z\n'
     'categories: [design]\n'

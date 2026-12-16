@@ -42,11 +42,8 @@ void main() {
     );
     const codec = WebworkSectionCodec();
     final written = (codec.toMap(section)['children']! as List).single as Map;
-    expect((written['planning'] as Map)['status'], 'group');
-    expect((written['dependencies'] as Map)['comprised_of'], [
-      'build',
-      'publish',
-    ]);
+    expect(written['status'], 'group');
+    expect(written['comprised_of'], ['build', 'publish']);
     expect(
       _todoCodec
           .listFromSection(codec.decode(codec.encode(section)))

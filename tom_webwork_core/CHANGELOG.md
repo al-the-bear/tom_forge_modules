@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Items are stored in the todo model's own form (webwork 05a_woneb15): a section's fragment and a light item's inline entry are `TomItem.toMap`, read with `TomItem.fromMap`; `item_record.dart`'s mapping is gone (`item_fragment.dart` keeps the `children` entries). `WebworkSectionCodec.fieldOrder` is `TomItem.fields` without `blocking` and `ref`; the merge merges each top-level key and only `people` and `mail` key by key. Needs `tom_todo_model` ^7.5.0.
 - A file as an item (webwork 05a_woneb14): `webworkMimeTypeOf`, `webworkExtensionOf`, `webworkAddFileSection` (one undo group) and `webworkFileBody` (a `text/*`, base64 or `{asset}` body).
 - The item index (webwork 05a_woneb13): `WebworkItemIndex` replaces
   `WebworkTodoIndex` — the document's todos, the folder's collaboration todos
