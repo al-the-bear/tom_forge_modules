@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-15T14:15:06.946938Z",
+  "generatedAt": "2026-12-17T18:21:29.220178Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.24.0+62.87f25b6e",
+  "modelVersionLabel": "1.24.1+63.7aaa6372",
   "classCount": 1297,
   "rootCount": 15,
-  "modelHash": "7041cc4457a1a5c30a71a34fa535eae2b4fb99e717b3ac4c3446ee1e165a4f7b",
+  "modelHash": "0600633d60ef6ea393b5a422c4cf385bd51e82a57ee6b1e114a3add07d6055ba",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -83322,7 +83322,7 @@
     "DependencyChanges": {
       "name": "DependencyChanges",
       "sectionId": "DEPCH",
-      "doc": "DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by, change items, the generated\ntodos) and the planning state the dependency update writes (the entry's\nstate, its planned availability, and for a candidate a TomSpecs provider\ntook the provider's release with its status). One entry is addressed\n`DEPCH#DEP-<n>`. The value is written canonically through the runtimes'\n`setEmbedded` (SOM §11.3).",
+      "doc": "DEPCH The dependency changes of the release (embedded YAML).\n\nA YAML list, one entry per change this release needs from a provider:\neach a todo of the todo schema of item type `dependency-change`, its id\n`DEP-<n>` the entry's key, the specification's fields under `spec`\n(provider, form, interface, needed by — with the later release that\nneeds it, for an entry filed ahead of that release —, change items, the\ngenerated todos) and the planning state the dependency update writes (the entry's\nstate, its planned availability, and for a candidate a TomSpecs provider\ntook the provider's release with its status). One entry is addressed\n`DEPCH#DEP-<n>`. The value is written canonically through the runtimes'\n`setEmbedded` (SOM §11.3).",
       "annotations": [
         {
           "name": "NoArtifact",
@@ -83351,7 +83351,7 @@
                 "type": "Embedded",
                 "description": "The dependency changes of this release: one todo per change needed from a provider, its id DEP-<n>, the specification fields under spec.",
                 "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
-                "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json",
+                "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.3/dependency-change.schema.json",
                 "shape": "list",
                 "itemKey": "id"
               }
@@ -83366,7 +83366,7 @@
           "contentType": "Embedded",
           "embedded": {
             "mediaType": "application/vnd.tom.tomspecs.dependency-changes+yaml",
-            "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.2/dependency-change.schema.json",
+            "schema": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/dependency-change/1.3/dependency-change.schema.json",
             "shape": "list",
             "itemKey": "id"
           }

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.2/todo.schema.json",
+  "$id": "https://raw.githubusercontent.com/al-the-bear/tom_binaries/main/schemas/todo/1.3/todo.schema.json",
   "title": "Todo File Schema",
   "description": "Schema for YAML todo files used in the Tom workspace. OPTIONAL MEANS OMITTED-OR-NULL. Every optional field admits an explicit `null` alongside its own type, and the two say the same thing: this todo has no value for it. Only the three required keys on a todo (`id`, `description`, `status`) refuse null, because there a null is a real error rather than an absence. The reason is the writers: hand-authored and MCP-written todos omit what they do not set, but the VS Code todo panel serialises every field it knows about and fills the unset ones with null, so a UI edit to one todo would otherwise plant violations that block an unrelated commit -- the pre-commit guard validates the whole staged file. Modelling optionality as key-absence alone made that a recurring break, one field at a time (`completed_date`, `completed_by`, then `title`), so the tolerance is stated for the whole shape rather than for the fields that have failed so far. `reference` is the deliberate exception: its `path` / `url` / `description` are held by an `anyOf`, so a present-but-null key there would satisfy a constraint it does not actually meet.",
   "type": "object",
@@ -1056,7 +1056,8 @@
                 "features": {},
                 "stages": {},
                 "byContract": {},
-                "byImplementation": {}
+                "byImplementation": {},
+                "release": {}
               }
             },
             "changeItems": {
