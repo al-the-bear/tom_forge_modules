@@ -632,7 +632,7 @@
         },
         "guidelines": {
           "type": ["object", "null"],
-          "description": "The guideline aspects the todo chooses: an aspect section (a folder name under `_ai/aspect_guidelines/`) mapped to an option's short name, or to `remove` (nothing is sent for that section, whatever a higher level chose). A section the todo does not choose has no entry and inherits from the higher levels. Several choices are a list: it replaces the levels below's choices, or adds to them when every entry starts with `+` (`[+react]`); a single choice stays a string.",
+          "description": "The guideline aspects the todo chooses: an aspect section (a folder name under `_ai/aspect_guidelines/`) mapped to an option's short name, or to `remove` (nothing is sent for that section, whatever a higher level chose). A section the todo does not choose has no entry and inherits from the higher levels. Several choices are a list: it replaces the levels below's choices, or adds to them when every entry starts with `+` (`[+react]`); one list never mixes the two, and `remove` stands alone; a single choice stays a string.",
           "propertyNames": {
             "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
           },
@@ -643,11 +643,25 @@
                 "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
               },
               {
+                "description": "Choices added to the levels below's: every entry starts with `+` (`[+react]`); `+remove` is no choice.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\+[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$"
+                },
+                "not": { "contains": { "const": "+remove" } },
+                "uniqueItems": true
+              },
+              {
+                "description": "Choices replacing the levels below's: no entry starts with `+`; `remove` stands alone (`[remove]`).",
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "pattern": "^[^/\\s](?:[^/\\n\\r]*[^/\\s])?$"
+                  "pattern": "^[^/\\s+](?:[^/\\n\\r]*[^/\\s])?$"
                 },
+                "if": { "contains": { "const": "remove" } },
+                "then": { "maxItems": 1 },
                 "uniqueItems": true
               }
             ]
