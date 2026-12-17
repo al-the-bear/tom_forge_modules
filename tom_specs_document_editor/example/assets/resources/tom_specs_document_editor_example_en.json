@@ -136,6 +136,34 @@
       },
       "importButton": {
         "label": "Import"
+      },
+      "strippedMessage": {
+        "text": "This is a stripped rendition, made without: ${kinds}. Imported as it is, it deletes every ${kinds} of the sections it covers; merged back, it keeps them."
+      },
+      "mergeOntoMessage": {
+        "text": "Outside the editor: tomspecs :spec-render --merge-onto <document.tomspecs.yaml> <rendition.readable.md>"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "mergeButton": {
+        "label": "Merge it back"
+      },
+      "importAsIsButton": {
+        "label": "Import as it is"
+      },
+      "mergedCountMessage": {
+        "one": "Merged 1 value back",
+        "other": "Merged ${merged} values back"
+      },
+      "mergedMessage": {
+        "text": "@{..mergedCountMessage.${merged|plural}}."
+      },
+      "staleMessage": {
+        "text": "The document changed since the export: merged three ways from its state then."
+      },
+      "mergeFailedMessage": {
+        "text": "Nothing merged:"
       }
     },
     "tree": {

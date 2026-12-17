@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tom_file_system/tom_file_system.dart';
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    show SpecStripMerge;
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'spec_document_editor.dart';
@@ -47,6 +49,7 @@ class SpecFileEditor extends SpecDocumentEditor {
         // the MD Browser component, read through the shell's file system.
         markdownLoader: (path) => fileSystem.readText(uri.replace(path: path)),
         documentFolder: uri.resolve('.').path.replaceFirst(RegExp(r'/$'), ''),
+        readableBase: uri.scheme == 'file' ? _gitBase(uri) : null,
       ) {
     loaded = () async {
       await controller.loadDocSpecsText(await fileSystem.readText(uri));
@@ -56,6 +59,15 @@ class SpecFileEditor extends SpecDocumentEditor {
     // ([buildMain]); its failure is not an unhandled error.
     loaded.ignore();
   }
+
+  /// The file at [uri] as it was at a stripped rendition's commit (`git show`
+  /// in the file's folder), for the merge back of a rendition made before
+  /// the document last changed.
+  static SpecReadableBaseLoader _gitBase(Uri uri) => (source) async {
+    final commit = source.commit;
+    if (commit == null) return null;
+    return SpecStripMerge.gitShowFile(commit, uri.toFilePath());
+  };
 
   /// Completes when the file is read and loaded; fails with what kept it.
   late final Future<void> loaded;

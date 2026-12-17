@@ -11,6 +11,15 @@
   kind in its fullest mode. In strict mode the notation's findings are on the
   field's diagnostics badge and in the toolbar's count (`SpecDiagnostic`,
   `notationDiagnostics`, `SpecDocumentController.notationFindings`).
+- The Markdown export of one root suggests `<root section id>.tomspecs.md`.
+  An import of a stripped rendition (a readable header with a `drop` list)
+  offers three ways: cancel (naming `tomspecs :spec-render --merge-onto`),
+  merge it back onto the open document
+  (`SpecDocumentController.mergeReadableMarkdown` over the runtime's
+  `SpecStripMerge.merge`; three ways from the document at the header's
+  commit when its revision, `documentRevision`, moved — the host reads it,
+  `SpecDocumentPane.readableBase`), or import it as it is after naming the
+  kinds it deletes.
 
 ## 0.4.0
 

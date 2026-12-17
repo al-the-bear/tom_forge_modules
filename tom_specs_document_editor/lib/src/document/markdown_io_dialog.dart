@@ -2,6 +2,14 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    show
+        SpecDocument,
+        SpecReadableHeader,
+        SpecReadableSource,
+        SpecStripMergeResult,
+        SpecStripOptions,
+        SpecStripUsageError;
 
 import '../structure/spec_model.dart';
 import 'markdown_document.dart';
@@ -17,6 +25,10 @@ import 'spec_document_controller.dart';
 /// Import either pastes markdown or **loads it from a `*.md` file**, then
 /// applies it as a full overwrite of the covered scope, surfacing the
 /// parse-rejection report so nothing is silently dropped (OE-19 per-file IO).
+/// A stripped rendition (a readable header with a `drop` list) is not
+/// overwritten blindly: the dialog offers to cancel (naming the command-line
+/// merge), to merge it back onto the open document, or to import it as it
+/// is after naming the kinds that deletes (DI-11).
 ///
 /// The actual file open/save call is behind the [MarkdownFileIo] seam so the
 /// dialogs are testable without the platform file-picker channel; the default
@@ -38,6 +50,13 @@ abstract class MarkdownFileIo {
   /// its text — or `null` if the user cancelled.
   Future<String?> openText({required String title});
 }
+
+/// Reads the document of record as it was when a stripped rendition was made
+/// (its readable header's [SpecReadableSource]: the file and the commit), as
+/// `*.docspecs.yaml` text — the base of a three-way merge back when the open
+/// document changed since the export. Null when it cannot be read.
+typedef SpecReadableBaseLoader =
+    Future<String?> Function(SpecReadableSource source);
 
 /// The default [MarkdownFileIo], backed by `file_picker`.
 class FilePickerMarkdownFileIo implements MarkdownFileIo {
@@ -96,12 +115,16 @@ Future<void> showMarkdownImportDialog(
   BuildContext context,
   SpecDocumentController controller, {
   MarkdownFileIo fileIo = const FilePickerMarkdownFileIo(),
+  SpecReadableBaseLoader? readableBase,
 }) async {
   if (!controller.texts.auth('markdownImport.importDialog').isVisible) return;
   await showDialog<void>(
     context: context,
-    builder: (_) =>
-        MarkdownImportDialog(controller: controller, fileIo: fileIo),
+    builder: (_) => MarkdownImportDialog(
+      controller: controller,
+      fileIo: fileIo,
+      readableBase: readableBase,
+    ),
   );
 }
 
@@ -158,11 +181,14 @@ class _MarkdownExportDialogState extends State<MarkdownExportDialog> {
         .join('\n\n<!-- ─────────────── next document ─────────────── -->\n\n');
   }
 
-  /// Suggests a file name from the selected scope: the single root's segment for
-  /// one root, otherwise a generic name for a multi-root bundle.
+  /// Suggests a file name from the selected scope: one root's rendition is
+  /// `<root section id>.tomspecs.md`; a multi-root bundle is no single
+  /// document's rendition and keeps a generic name.
   String get _suggestedName {
     final roots = _selectedRoots;
-    return roots.length == 1 ? '${_seg(roots.single)}.md' : 'spec_export.md';
+    return roots.length == 1
+        ? '${_seg(roots.single)}.tomspecs.md'
+        : 'spec_export.md';
   }
 
   Future<void> _saveToFile() async {
@@ -323,10 +349,15 @@ class MarkdownImportDialog extends StatefulWidget {
     super.key,
     required this.controller,
     this.fileIo = const FilePickerMarkdownFileIo(),
+    this.readableBase,
   });
 
   final SpecDocumentController controller;
   final MarkdownFileIo fileIo;
+
+  /// Reads the document at a stripped rendition's commit, for the three-way
+  /// merge back; null: a stale document cannot be merged here.
+  final SpecReadableBaseLoader? readableBase;
 
   @override
   State<MarkdownImportDialog> createState() => _MarkdownImportDialogState();
@@ -342,8 +373,90 @@ class _MarkdownImportDialogState extends State<MarkdownImportDialog> {
     super.dispose();
   }
 
+  /// The readable header of the text to import while it waits for one of
+  /// the three ways (a stripped rendition), else null.
+  SpecReadableHeader? _stripped;
+
+  /// The result of a merge back, and why it could not run.
+  SpecStripMergeResult? _merge;
+  String? _mergeError;
+  bool _merging = false;
+
+  /// Imports the text, unless it is a stripped rendition: then the three ways
+  /// are offered first.
   void _import() {
-    setState(() => _result = widget.controller.importMarkdown(_input.text));
+    final header = SpecDocumentController.readableHeaderOf(_input.text);
+    if (header != null && header.options.drop.isNotEmpty) {
+      setState(() {
+        _stripped = header;
+        _result = null;
+        _merge = null;
+        _mergeError = null;
+      });
+      return;
+    }
+    _importAsIs();
+  }
+
+  /// Imports the text as a full overwrite, a stripped rendition included.
+  void _importAsIs() {
+    setState(() {
+      _stripped = null;
+      _merge = null;
+      _mergeError = null;
+      _result = widget.controller.importMarkdown(_input.text);
+    });
+  }
+
+  /// Leaves a stripped rendition unimported.
+  void _cancelStripped() => setState(() => _stripped = null);
+
+  /// Merges a stripped rendition back onto the open document: three ways
+  /// from the document at the header's commit when the open document's
+  /// revision is not the header's.
+  Future<void> _mergeBack() async {
+    final header = _stripped;
+    if (header == null || _merging) return;
+    setState(() => _merging = true);
+    final controller = widget.controller;
+    final text = _input.text;
+    final base = await _baseFor(header);
+    if (!mounted) return;
+    setState(() {
+      _merging = false;
+      _stripped = null;
+      _result = null;
+      try {
+        _merge = controller.mergeReadableMarkdown(text, base: base);
+        _mergeError = null;
+      } on SpecStripUsageError catch (e) {
+        _merge = null;
+        _mergeError = e.message;
+      }
+    });
+  }
+
+  /// The document as it was at [header]'s export, when the open document has
+  /// moved since and the host can read it; else null (a current document
+  /// needs none, and the merge names a missing one).
+  Future<SpecDocument?> _baseFor(SpecReadableHeader header) async {
+    final source = header.source;
+    final loader = widget.readableBase;
+    if (source == null ||
+        source.revision == null ||
+        source.revision == widget.controller.documentRevision() ||
+        source.commit == null ||
+        source.dirty ||
+        loader == null) {
+      return null;
+    }
+    final text = await loader(source);
+    if (text == null) return null;
+    try {
+      return widget.controller.decodeDocSpecsDocument(text);
+    } on Exception {
+      return null;
+    }
   }
 
   /// Loads a `*.md` file into the input field for review before importing. The
@@ -428,6 +541,14 @@ class _MarkdownImportDialogState extends State<MarkdownImportDialog> {
                   ),
                 ),
             ],
+            if (_stripped != null) ...[
+              const SizedBox(height: 8),
+              _strippedChoice(context, _stripped!),
+            ],
+            if (_merge != null || _mergeError != null) ...[
+              const SizedBox(height: 8),
+              _mergeReport(context),
+            ],
           ],
         ),
       ),
@@ -447,8 +568,128 @@ class _MarkdownImportDialogState extends State<MarkdownImportDialog> {
           ),
         if (import.isVisible)
           FilledButton(
-            onPressed: import.isInteractive ? _import : null,
+            onPressed: import.isInteractive && _stripped == null
+                ? _import
+                : null,
             child: Text(texts.text('markdownImport.importButton.label')),
+          ),
+      ],
+    );
+  }
+
+  /// The three ways for a stripped rendition (DI-11): what importing it as
+  /// it is deletes, the command-line merge, and the three buttons.
+  Widget _strippedChoice(BuildContext context, SpecReadableHeader header) {
+    final texts = widget.controller.texts;
+    final kinds = SpecStripOptions.ordered(header.options.drop).join(', ');
+    final cancel = texts.auth('markdownImport.cancelButton');
+    final merge = texts.auth('markdownImport.mergeButton');
+    final asIs = texts.auth('markdownImport.importAsIsButton');
+    return Column(
+      key: const ValueKey('md-import-stripped'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          texts.text(
+            'markdownImport.strippedMessage.text',
+            params: {'kinds': kinds},
+          ),
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.error,
+          ),
+        ),
+        const SizedBox(height: 4),
+        SelectableText(
+          texts.text('markdownImport.mergeOntoMessage.text'),
+          style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          children: [
+            if (cancel.isVisible)
+              TextButton(
+                key: const ValueKey('md-import-cancel'),
+                onPressed: cancel.isInteractive ? _cancelStripped : null,
+                child: Text(texts.text('markdownImport.cancelButton.label')),
+              ),
+            if (merge.isVisible)
+              FilledButton(
+                key: const ValueKey('md-import-merge'),
+                onPressed: merge.isInteractive && !_merging ? _mergeBack : null,
+                child: Text(texts.text('markdownImport.mergeButton.label')),
+              ),
+            if (asIs.isVisible)
+              OutlinedButton(
+                key: const ValueKey('md-import-as-is'),
+                onPressed: asIs.isInteractive ? _importAsIs : null,
+                child: Text(
+                  texts.text('markdownImport.importAsIsButton.label'),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The merge back's outcome: the values merged (three ways when the
+  /// document had moved), or why nothing was merged — every conflict with
+  /// its excerpts and every refusal, as the runtime reports them.
+  Widget _mergeReport(BuildContext context) {
+    final texts = widget.controller.texts;
+    final scheme = Theme.of(context).colorScheme;
+    final merge = _merge;
+    if (merge != null && merge.ok) {
+      return Column(
+        key: const ValueKey('md-import-merged'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            texts.text(
+              'markdownImport.mergedMessage.text',
+              params: {'merged': merge.merged.length},
+            ),
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: scheme.primary,
+            ),
+          ),
+          if (merge.stale)
+            Text(
+              texts.text('markdownImport.staleMessage.text'),
+              style: const TextStyle(fontSize: 12),
+            ),
+        ],
+      );
+    }
+    final lines = merge == null
+        ? [_mergeError ?? '']
+        : [
+            for (final c in merge.conflicts) ...c.reportLines,
+            for (final r in merge.refusals) r.reportLine,
+          ];
+    return Column(
+      key: const ValueKey('md-import-merge-failed'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          texts.text('markdownImport.mergeFailedMessage.text'),
+          style: TextStyle(fontWeight: FontWeight.w600, color: scheme.error),
+        ),
+        for (final line in lines)
+          Text(
+            line,
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'monospace',
+              color: scheme.error,
+            ),
           ),
       ],
     );

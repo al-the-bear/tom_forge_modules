@@ -56,6 +56,9 @@ dependencies:
     path: ../../basics/tom_file_system
   # The structural-review state (YAML).
   yaml: ^3.1.2
+  # The document's revision (sha256 of its YAML), as a readable header
+  # records it (the merge back of a stripped rendition).
+  crypto: ^3.0.6
   path: ^1.9.0
   # The Markdown import and export dialogs' file IO, behind the
   # `MarkdownFileIo` seam.

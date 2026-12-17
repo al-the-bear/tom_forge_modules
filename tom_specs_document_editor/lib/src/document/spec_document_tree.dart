@@ -26,8 +26,6 @@ import 'spec_document_controller.dart';
 import 'spec_diagnostics.dart';
 import 'spec_markdown.dart';
 import 'spec_notation_view.dart';
-import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
-    show NotationReadingModes;
 import 'spec_document_collapse.dart';
 import '../review/spec_editor_session.dart';
 import '../review/spec_markdown_window.dart';
@@ -72,6 +70,7 @@ class SpecDocumentPane extends StatefulWidget {
     this.session,
     this.markdownLoader,
     this.documentFolder,
+    this.readableBase,
   });
 
   /// The shared document controller (also driven by a host's agent tools).
@@ -96,6 +95,11 @@ class SpecDocumentPane extends StatefulWidget {
 
   /// The folder of the document's file, for the pane's own session.
   final String? documentFolder;
+
+  /// Reads the document at a stripped rendition's commit, for the import
+  /// dialog's three-way merge back (`tom_specs_editor_specification.md`
+  /// §15.2); null: a document changed since the export is not merged here.
+  final SpecReadableBaseLoader? readableBase;
 
   @override
   State<SpecDocumentPane> createState() => _SpecDocumentPaneState();
@@ -168,6 +172,7 @@ class _SpecDocumentPaneState extends State<SpecDocumentPane> {
             _MarkdownIoBar(
               controller: widget.controller,
               readOnlyTooltip: widget.readOnlyTooltip,
+              readableBase: widget.readableBase,
             ),
           Expanded(
             child: review
@@ -349,10 +354,15 @@ class _ModeBar extends StatelessWidget {
 /// bar above the document tree. Export only reads the document; import is
 /// disabled while the document is read-only.
 class _MarkdownIoBar extends StatelessWidget {
-  const _MarkdownIoBar({required this.controller, this.readOnlyTooltip});
+  const _MarkdownIoBar({
+    required this.controller,
+    this.readOnlyTooltip,
+    this.readableBase,
+  });
 
   final SpecDocumentController controller;
   final String? readOnlyTooltip;
+  final SpecReadableBaseLoader? readableBase;
 
   Future<void> _export(BuildContext context) async {
     await controller.ensureLoaded();
@@ -363,7 +373,11 @@ class _MarkdownIoBar extends StatelessWidget {
   Future<void> _import(BuildContext context) async {
     await controller.ensureLoaded();
     if (!context.mounted) return;
-    await showMarkdownImportDialog(context, controller);
+    await showMarkdownImportDialog(
+      context,
+      controller,
+      readableBase: readableBase,
+    );
   }
 
   @override

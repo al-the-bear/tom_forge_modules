@@ -426,7 +426,7 @@ void main() {
       tester,
     ) async {
       final c = await _populated();
-      final io = _FakeFileIo(savePath: '/some/dir/D00.md');
+      final io = _FakeFileIo(savePath: '/some/dir/D00.tomspecs.md');
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -443,15 +443,15 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Save to file…'));
       await tester.pumpAndSettle();
 
-      // The global scope is the single PD root (D00) → a `D00.md` suggestion,
-      // and the written content is exactly the previewed export.
-      expect(io.savedName, 'D00.md');
+      // The global scope is the single PD root (D00) → the rendition's name
+      // `D00.tomspecs.md`, and the written content is the previewed export.
+      expect(io.savedName, 'D00.tomspecs.md');
       // The picker is titled in the editor's texts.
       expect(io.savedTitle, 'Export markdown');
       expect(io.savedContent, contains('<!-- docspec:'));
       expect(io.savedContent, contains('<!--[D00-OVR]-->'));
       // The written path is surfaced inline.
-      expect(find.textContaining('Saved to /some/dir/D00.md'), findsOneWidget);
+      expect(find.textContaining('Saved to /some/dir/D00.tomspecs.md'), findsOneWidget);
     });
 
     testWidgets('a cancelled save surfaces no path', (tester) async {

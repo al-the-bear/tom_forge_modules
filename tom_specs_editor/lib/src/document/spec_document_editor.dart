@@ -32,6 +32,7 @@ class SpecDocumentEditor extends ForgeEditor {
     Uri? uri,
     this.markdownLoader,
     this.documentFolder,
+    this.readableBase,
   }) : _title = ValueNotifier<String>(title),
        _titleExtension = ValueNotifier<String?>(null),
        _isDirty = ValueNotifier<bool>(controller.isDirty),
@@ -106,6 +107,7 @@ class SpecDocumentEditor extends ForgeEditor {
     readOnlyTooltip: forgeNotPermittedTooltip(),
     markdownLoader: markdownLoader,
     documentFolder: documentFolder,
+    readableBase: readableBase,
   );
 
   /// Reads an external Markdown document a link of the specification names,
@@ -116,6 +118,11 @@ class SpecDocumentEditor extends ForgeEditor {
   /// The folder of the document's file, external links are resolved
   /// against.
   final String? documentFolder;
+
+  /// Reads the document at a stripped rendition's commit, for the Markdown
+  /// import's three-way merge back (`tom_specs_editor_specification.md`
+  /// §15.2); null when the document has no file in a git repository.
+  final SpecReadableBaseLoader? readableBase;
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);

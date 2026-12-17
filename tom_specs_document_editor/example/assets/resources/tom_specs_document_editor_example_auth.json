@@ -55,6 +55,17 @@
           "tags": [
             "edit"
           ]
+        },
+        "cancelButton": {},
+        "mergeButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "importAsIsButton": {
+          "tags": [
+            "edit"
+          ]
         }
       },
       "tree": {

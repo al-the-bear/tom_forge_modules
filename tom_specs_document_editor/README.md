@@ -82,6 +82,13 @@ final page = await SpecDocumentSearch(controller).search(
   rendered by the MD Browser component (`tom_md_browser_editor`), constructed
   under the scope `tom_md_browser_editor`; a host mounts that package's texts
   there.
+- **Markdown import and export**: one root exports as `<root section
+  id>.tomspecs.md`. An import of a stripped rendition (a readable header with
+  a `drop` list) is not overwritten blindly: the dialog offers to cancel, to
+  merge it back onto the open document (`mergeReadableMarkdown`; three ways
+  from the document at the header's commit when the document moved since,
+  read by the host's `SpecDocumentPane(readableBase:)`), or to import it as
+  it is after naming the kinds it deletes.
 - **The reading notation** (fenced divs, bracketed spans, citation shapes) in
   a value is shown as a read view while the field is not edited
   (`SpecNotationView`): each element in the mode the reader chose for its kind

@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert' show LineSplitter, utf8;
+
+import 'package:crypto/crypto.dart' show sha256;
 
 import 'package:flutter/foundation.dart';
 import 'package:tom_file_system/tom_file_system.dart';
@@ -10,6 +13,9 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show
         NotationReadingModes,
         SpecNodeCreator,
+        SpecReadableHeader,
+        SpecStripMerge,
+        SpecStripMergeResult,
         SomMetaTree,
         SpecDocumentMarkdown,
         SpecSectionIdCollision,
@@ -1442,6 +1448,90 @@ class SpecDocumentController extends ChangeNotifier {
     );
     _applyMarkdownImport(result);
     return result;
+  }
+
+  /// The readable header of [text] when it is a stripped rendition (SOM
+  /// §11.1: `<!-- readable: drop=…; of=…@…; commit=… -->`), else null.
+  static SpecReadableHeader? readableHeaderOf(String text) {
+    for (final line in const LineSplitter().convert(text)) {
+      final header = SpecReadableHeader.parse(line);
+      if (header != null) return header;
+    }
+    return null;
+  }
+
+  /// The revision of the open document: the sha256 of its `*.docspecs.yaml`
+  /// text ([encodeDocSpecs]) — what the spec tools name a document's revision
+  /// and a readable header records (`of=<file>@<revision>`). It equals the
+  /// file's while the document is unchanged since it was read or saved, and
+  /// differs once it is edited.
+  String documentRevision() =>
+      sha256.convert(utf8.encode(encodeDocSpecs())).toString();
+
+  /// [text], a `*.docspecs.yaml`, as a document — the base of a stale merge
+  /// back ([mergeReadableMarkdown]), e.g. the document at a readable header's
+  /// commit. Throws when [text] is no spec document. The model must be
+  /// loaded.
+  SpecDocument decodeDocSpecsDocument(String text) =>
+      DocSpecsFile.decode(text, _masterTree()).document;
+
+  /// Merges [text], an edited stripped rendition (a readable header with its
+  /// switches), back onto the open document with the runtime's
+  /// [SpecStripMerge.merge] (SOM §11.10): every piece the strip removed is
+  /// put back, so nothing the rendition dropped is lost.
+  ///
+  /// The open document is stale when the header's revision is not its
+  /// [documentRevision]; the merge is then three ways from [base], the
+  /// document as it was at the export (refused without one). All or nothing:
+  /// a result with conflicts or refusals changes nothing; a merged one
+  /// replaces the document as one undo entry. Throws a `SpecStripUsageError`
+  /// when the header cannot be read.
+  SpecStripMergeResult mergeReadableMarkdown(
+    String text, {
+    SpecDocument? base,
+  }) {
+    _refuseWhileReadOnly('merge a readable rendition');
+    final roots = MarkdownDocument(this).parse(text).rootPrefixes;
+    final root = model.roots
+        .where((r) => roots.contains(r.sectionId ?? r.type))
+        .firstOrNull;
+    final result = SpecStripMerge.merge(
+      document,
+      text,
+      model: model,
+      rootType: root?.type,
+      currentRevision: documentRevision(),
+      base: base,
+    );
+    specsDocumentEditorTrail(
+      'merge readable: ${result.merged.length} merged, '
+      '${result.conflicts.length} conflict(s), '
+      '${result.refusals.length} refusal(s)',
+    );
+    final merged = result.document;
+    if (result.ok && merged != null) _replaceDocument(merged);
+    return result;
+  }
+
+  /// Replaces the document with [next] as one undo entry.
+  void _replaceDocument(SpecDocument next) {
+    final before = _beforeEdit();
+    document.restoreState(next.captureState());
+    final after = document.captureState();
+    if (before.fingerprint == after.fingerprint) return;
+    _undo.push(
+      UndoEntry(
+        undo: () async {
+          document.restoreState(before);
+          notifyListeners();
+        },
+        redo: () async {
+          document.restoreState(after);
+          notifyListeners();
+        },
+      ),
+    );
+    notifyListeners();
   }
 
   /// Replaces every value under [MarkdownImportResult.rootPrefixes] with the
