@@ -125,6 +125,8 @@ dependencies:
   tom_vscode_scripting_api: ^9.0.0
 
 dev_dependencies:
+  # The shipped-summary check (test/shipped_summary_stamps_test.dart).
+  tom_analyzer_shared: ^0.16.0
   flutter_test:
     sdk: flutter
   # The undo conformance harness and the shell test doubles.

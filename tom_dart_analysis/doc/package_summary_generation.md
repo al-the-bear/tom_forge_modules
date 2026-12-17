@@ -16,7 +16,7 @@ models, grouped into named **summary scopes** ([Summary Scopes](summary_scopes.m
 An app ships one shared SDK summary and one package summary per scope:
 
 | File | Contents | Size (typical) |
-|------|----------|----------------|
+| --- | --- | --- |
 | `assets/summaries/sdk_summary.sum` | Dart SDK libraries and Flutter's `dart:ui` | ~4 MB |
 | `assets/summaries/<scope>/packages.sum` | The libraries of the scope's packages (e.g. Flutter, `path`, `dcli`) | ~45 MB |
 | `<summary>.stamp` beside each | What wrote it: Dart SDK, analyzer data version, whether `dart:ui` is in | a few lines |
@@ -100,6 +100,20 @@ cannot read each other's). Rebuild the pair whenever the analyzer the editor
 runs on changes (the stamp's `toolchain` then no longer matches), and when
 `tom_dart_editor_test`'s dependencies change.
 
+Every app that ships summaries checks them against the analyzer it resolves:
+its `test/shipped_summary_stamps_test.dart` compares each shipped summary's
+stamp (`SummaryStamp.readFor`) with the toolchain the test runs
+(`currentToolchainKey`: the Dart SDK and the data version of the analyzer the
+app links), both from `tom_analyzer_shared`, a dev dependency of the app. A
+lock upgrade that moves `analyzer` (the application lock step's `pub
+upgrade`) therefore fails that test until the summaries are rebuilt, instead
+of turning code fields into plain text. Tom Forge's app checks the pair it
+ships from `tom_forge_suite` (found through its package configuration,
+`readPackageRoots`); `tom_specs_editor`, whose build writes its summaries
+rather than committing them, checks the ones present. The Webwork apps pin
+`analyzer` to an exact version, so a lock upgrade does not move them; their
+test guards a deliberate move of that pin.
+
 ### Adding packages to the pair
 
 1. Add the package to `tom_dart_editor_test/pubspec.yaml`.
@@ -136,11 +150,12 @@ Two workarounds in `analyzer_with_packages.dart` compensate for SDK limitations:
 ## Key Files
 
 | File | Role |
-|------|------|
+| --- | --- |
 | `tom_dart_analysis/lib/src/analyzer_with_packages.dart` | Consumer-side driver factory, `PackageSummaryUriResolver` |
 | `tom_dart_editor_bundler/` | The build: config, SDK summary, grouped bundles, stamps, scope helper |
 | `tom_dart_editor_test/buildkit.yaml` | The Forge apps' pair, the `dart-editor` scope |
 | `tom_dart_editor_test/test/shipped_summaries_test.dart` | What the shipped pair resolves, and that the copies match |
+| `<app>/test/shipped_summary_stamps_test.dart` | The app's shipped summaries against the analyzer it runs on |
 | `tom_dart_editor_test/tool/diagnose_packages_sum.dart` | Diagnostic tool to inspect bundle contents |
 | `tom_dart_editor_test/tool/check_sdk_sum.dart` | Diagnostic tool to inspect SDK bundle |
 

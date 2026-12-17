@@ -25,6 +25,8 @@ dependencies:
   tom_dcli: ^10.4.7+tom.1
 
 dev_dependencies:
+  # The shipped-summary check (test/shipped_summary_stamps_test.dart).
+  tom_analyzer_shared: ^0.16.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
