@@ -335,7 +335,7 @@ committed `.gitkeep` keeps each asset dir present for `pubspec.yaml`.
 
 **The Forge apps' pair** — `tom_ai/modules_forge/tom_dart_editor_test` declares one scope,
 `dart-editor` (its whole closure: Flutter with `dart:ui`, `path`, `dcli`; 93
-packages), whose summaries are committed and copied to `tom_forge_app` and
+packages), whose summaries are committed and copied to `tom_forge_suite` and
 `tom_yaml_editor_test` ([`package_summary_generation.md`](package_summary_generation.md)).
 
 **Scoped code fields** — `tom_ai/modules_forge/tom_specs_editor` wires two scopes:

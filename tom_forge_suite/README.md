@@ -1,0 +1,107 @@
+# Tom Forge Suite
+
+Tom Forge with all of its functionality, as a library an application starts
+from.
+
+`package:tom_forge_suite/forge_suite.dart` composes Tom Forge with all of
+its functionality, so an app built on Forge starts from it instead of copying
+Forge's setup. Tom Forge's own application (`tom_forge/tom_forge_app`) is
+`ForgeSuiteLauncher` with no extensions; Webforge (`app_webwork`) adds
+Webwork through extensions. An application depends on this library, never on
+another application.
+
+## What it composes
+
+- `composeForgeSuite(shell:, workspaceRoot:, navigatorKey:, extensions:,
+  dartSummaryAssets:)` registers Forge's modules (the shell module,
+  `ForgeAppModule`, `WebsiteEditorModule`, `ForgeQuestsModule` — the quest
+  applications, from `tom_forge_quests` — and the office and PDF editors'
+  kit modules), adds the tom_forge application
+  (`forgeApplicationId`), then each `ForgeSuiteExtension`'s modules (activated
+  and registered after Forge's), the file editors module, the extensions'
+  applications (added after the tom_forge one), and restores the applications
+  open at the last exit. The suite carries
+  `navigatorKey`, which an extension module raises its dialogs on.
+- **The file editors.** `suite.fileEditorsModule` (`tom_forge_file_editors`)
+  opens Markdown, YAML, todo files, `.env` and other text in the editor of
+  their kind, each over a `ForgeFileSession` that keeps the file's bytes and
+  saves it; the Markdown and YAML kinds are the adapters' file kinds the
+  suite registers with it (`forgeSuiteFileKinds`). It is registered after the extensions' modules, so a module that
+  opens its own files (a Webwork document) is asked first, and it leaves a
+  file to another module's editor that takes it (`tom.website-editor.yaml`),
+  Dart files to the shell's Dart editor and an extension the user gave a
+  default editor to that editor. An extension replaces Forge's editor of a
+  kind through `ForgeSuiteExtension.fileEditorBuilders`, keyed by the kind's
+  id (Webforge's rich Markdown editor under the Markdown kind's id, `markdown`), and offers another beside it for some files through
+  `ForgeSuiteExtension.fileEditorAlternatives` — Open With lists both
+  (Webforge's TomSpecs editor for spec documents).
+- **The office editors**, one kit module per route.
+  `suite.officeLokModule` (`ForgeOfficeLokModule`, `tom_forge_office_lok`)
+  opens `.docx .xlsx .pptx .odt .ods .odp` and the older `.doc .xls .ppt
+  .rtf` in the LibreOfficeKit editor (the default; the installed LibreOffice
+  through `tom_office_host` from the binaries layer) and adds LibreOffice's
+  row to *External Tools*; `suite.officeZetaOfficeModule`
+  (`ForgeZetaOfficeModule`, `tom_forge_office_zetaoffice`) offers ZetaOffice
+  in a webview under *Open With*, and the suite wires it into the
+  LibreOfficeKit module as its alternative route
+  (`ForgeOfficeAlternativeRoute`: the missing-LibreOffice panel's *Open with
+  ZetaOffice*, and the file-type default when it names ZetaOffice). Both are
+  registered after the quests module, LibreOfficeKit first, before the PDF
+  editors and the extensions' modules; the file editors leave those files to
+  them, and `.csv` stays theirs (the office editors are offered for it under
+  *Open With*). `composeForgeSuite(officeLokModule:, officeZetaOfficeModule:)`
+  takes other modules (a test's, whose detection starts no process).
+- **The PDF editors**, one kit module per engine. `suite.pdfiumModule`
+  (`ForgePdfiumModule`, `tom_forge_pdf_pdfium`) opens every `.pdf` in the
+  PDFium editor (the default); `suite.pdfJsModule` (`ForgePdfJsModule`,
+  `tom_forge_pdf_pdfjs`) offers pdf.js under *Open With*. Both are registered
+  after the office editors, PDFium first, and before the extensions'
+  modules, so an extension's PDF editor adds a choice rather than replacing
+  the default, and the file editors leave PDFs to them. An app that takes
+  `tom_forge_pdf_pdfium` alone has no webview and no pdf.js (R6).
+- `resolveForgeWorkspace(folder)` resolves a picked folder to its workspace
+  root and state.
+- `ForgeSuiteLauncher(appName:, extensions:, workspace:, dartSummaryAssets:,
+  onComposed:)` is the root widget: the welcome page — or straight away the
+  folder `workspace` names — then the shell over the folder; `onComposed` is
+  called with each composed suite.
+
+## The Dart editor's summaries
+
+This package carries `assets/summaries/sdk_summary.sum` and
+`assets/summaries/dart-editor/packages.sum` (with their stamps), the pair
+tom_dart_editor_bundler builds in `tom_dart_editor_test` and copied here
+(`tom_dart_editor_test`'s SUM-2 checks the copy). Every app on the suite ships
+them under this package's prefix, which Flutter gives a dependency's assets:
+`forgeSuiteDartSummaries`, the default of `composeForgeSuite` and
+`ForgeSuiteLauncher`. An app that carries a pair of its own passes it.
+
+## Texts
+
+The suite's texts (the app module's actions, the status bar, the output
+channels, the tom_forge application's tabs) are this package's
+(`lib/resources/tom_forge_suite_en.json`, with its authorization file), read
+under the scope `tom_forge_suite` (`forgeAppScope`): an application mounts
+the package under that scope in its `buildkit.yaml` `tom-resources`, as Tom
+Forge's does. `forgeAppTextResources` and `forgeAppAuthorization` name the
+Tom Forge application's assembled files.
+
+## Website module layout
+
+`composeForgeSuite` registers `WebsiteEditorModule` on every launch and places its four
+views (the module exposes each individually for host placement, rather than the
+host parsing `module.views` by title):
+
+| View | Panel placement |
+| --- | --- |
+| `controlView` (Control) | left panel → **Website** tab |
+| `contentView` (Content) | left panel → **Website** tab |
+| `structureView` (Structure) | left panel → **Website** tab |
+| `previewView` (Preview) | bottom panel → **Web Preview** tab |
+
+`tom_forge_app`'s `website_editor_wiring_test.dart` guards this contract (all four views are
+exposed and activation is safe without a `tom.website-editor.yaml`).
+
+## Licence
+
+BSD-3-Clause, like the rest of Tom Forge.

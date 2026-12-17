@@ -1,0 +1,198 @@
+{
+  "tom_forge_suite": {
+    "actions": {
+      "saveAction": {
+        "label": "Save"
+      },
+      "saveAllAction": {
+        "label": "Save All"
+      },
+      "closeTabAction": {
+        "label": "Close Tab"
+      },
+      "closeAllTabsAction": {
+        "label": "Close All Tabs"
+      },
+      "undoAction": {
+        "label": "Undo"
+      },
+      "redoAction": {
+        "label": "Redo"
+      },
+      "findInFilesAction": {
+        "label": "Find in Files"
+      },
+      "toggleExplorerAction": {
+        "label": "Toggle Explorer"
+      },
+      "toggleOutlineAction": {
+        "label": "Toggle Outline"
+      },
+      "toggleProblemsAction": {
+        "label": "Toggle Problems"
+      },
+      "toggleOutputAction": {
+        "label": "Toggle Output"
+      },
+      "splitEditorAction": {
+        "label": "Split Editor"
+      },
+      "aboutAction": {
+        "label": "About"
+      },
+      "aboutMessage": {
+        "text": "Tom Forge v1.0.0"
+      },
+      "toggleLineCommentAction": {
+        "label": "Toggle Line Comment"
+      },
+      "lineCommentToggledMessage": {
+        "text": "Toggle Line Comment executed"
+      },
+      "toggleBlockCommentAction": {
+        "label": "Toggle Block Comment"
+      },
+      "blockCommentToggledMessage": {
+        "text": "Toggle Block Comment executed"
+      },
+      "formatDocumentAction": {
+        "label": "Format Document"
+      },
+      "formatActiveDocumentAction": {
+        "label": "Format Active Document"
+      },
+      "findAction": {
+        "label": "Find"
+      },
+      "findInMessage": {
+        "text": "Find in ${title}"
+      },
+      "deleteLineAction": {
+        "label": "Delete Line"
+      },
+      "deleteLineUnavailableMessage": {
+        "text": "Delete line not available for ${title}"
+      }
+    },
+    "shortcutMenus": {
+      "explorerMenuText": {
+        "label": "Explorer"
+      }
+    },
+    "status": {
+      "cursorPositionMessage": {
+        "text": "Ln ${line}, Col ${column}"
+      },
+      "cursorPositionTooltip": {
+        "tooltip": "Cursor Position"
+      },
+      "encodingTooltip": {
+        "tooltip": "File Encoding"
+      },
+      "encodingMessage": {
+        "text": "Encoding: ${encoding}"
+      },
+      "languageTooltip": {
+        "tooltip": "Language Mode"
+      },
+      "languageMessage": {
+        "text": "Language: ${language}"
+      },
+      "dartLanguageText": {
+        "label": "Dart"
+      },
+      "markdownLanguageText": {
+        "label": "Markdown"
+      },
+      "yamlLanguageText": {
+        "label": "YAML"
+      },
+      "jsonLanguageText": {
+        "label": "JSON"
+      },
+      "plainTextLanguageText": {
+        "label": "Plain Text"
+      },
+      "problemsTooltip": {
+        "tooltip": "Problems"
+      },
+      "errorCountMessage": {
+        "one": "1 error",
+        "other": "${errors} errors"
+      },
+      "warningCountMessage": {
+        "one": "1 warning",
+        "other": "${warnings} warnings"
+      },
+      "diagnosticsMessage": {
+        "text": "@{..errorCountMessage.${errors|plural}}, @{..warningCountMessage.${warnings|plural}}"
+      },
+      "notificationsTooltip": {
+        "tooltip": "Notifications"
+      },
+      "messageCountMessage": {
+        "one": "1 message",
+        "other": "${count} messages"
+      },
+      "notificationsMessage": {
+        "text": "@{..messageCountMessage.${count|plural}}"
+      }
+    },
+    "output": {
+      "shellChannelText": {
+        "label": "Forge Shell"
+      },
+      "moduleChannelText": {
+        "label": "Tom Forge Module"
+      },
+      "dartEditorChannelText": {
+        "label": "Dart Editor"
+      },
+      "markdownEditorChannelText": {
+        "label": "Markdown Editor"
+      },
+      "yamlEditorChannelText": {
+        "label": "YAML Editor"
+      },
+      "textEditorChannelText": {
+        "label": "Text Editor"
+      },
+      "terminalLogChannelText": {
+        "label": "Terminal Log"
+      }
+    },
+    "terminals": {
+      "defaultShellNameText": {
+        "label": "shell"
+      }
+    },
+    "format": {
+      "textEditorsOnlyMessage": {
+        "text": "Formatting is only available for text editors."
+      },
+      "noContentMessage": {
+        "text": "No editable text content available."
+      },
+      "alreadyFormattedMessage": {
+        "text": "Document is already formatted."
+      },
+      "unsupportedEditorMessage": {
+        "text": "Formatting is not supported for this editor type."
+      },
+      "formattedMessage": {
+        "text": "Formatted ${title}."
+      },
+      "undoText": {
+        "label": "Format"
+      }
+    },
+    "panels": {
+      "websiteTab": {
+        "text": "Website"
+      },
+      "webPreviewTab": {
+        "text": "Web Preview"
+      }
+    }
+  }
+}

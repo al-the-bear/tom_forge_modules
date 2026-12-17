@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_forge_suite
+
+project_id: FRGSUITE
+natures: [tom-forge, tom-flutter]

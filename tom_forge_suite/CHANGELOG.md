@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0
+
+- Tom Forge's suite library in a package of its own, moved from the Tom Forge
+  application (`tom_forge/tom_forge_app`): `forge_suite.dart` with
+  `composeForgeSuite`, `ForgeSuiteLauncher`, `ForgeSuiteExtension`,
+  `ForgeSuiteModule`, the app module, the launch arguments and the public
+  names it had. Webforge and Tom Forge's own application start from it, so no
+  application depends on another.
+- Its texts and authorization declarations are `tom_forge_suite_en.json` /
+  `_auth.json`, read under the scope `tom_forge_suite` (`forgeAppScope`).
+- It carries the Dart editor's summary pair, and `forgeSuiteDartSummaries`
+  (now a constant) is the default of `composeForgeSuite` and
+  `ForgeSuiteLauncher`.

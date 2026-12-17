@@ -69,7 +69,8 @@ bundler drives them.
 
 ## The Forge apps' pair
 
-`tom_forge_app`, `tom_yaml_editor_test` and `tom_dart_editor_test` ship one
+`tom_forge_suite` (for every app on Forge), `tom_yaml_editor_test` and
+`tom_dart_editor_test` ship one
 pair, the `dart-editor` scope: `tom_dart_editor_test`'s whole resolved
 closure (Flutter with `dart:ui`, `path`, `dcli` and what they pull in),
 declared in `tom_dart_editor_test/buildkit.yaml`.
@@ -78,7 +79,7 @@ declared in `tom_dart_editor_test/buildkit.yaml`.
    `assets/summaries/sdk_summary.sum`,
    `assets/summaries/dart-editor/packages.sum`, their stamps and
    `lib/generated/summary_scopes.g.dart`.
-2. Copy `assets/summaries/` to `tom_forge_app/assets/summaries/` and
+2. Copy `assets/summaries/` to `tom_forge_suite/assets/summaries/` and
    `tom_yaml_editor_test/assets/summaries/`.
 3. Run `tom_dart_editor_test/test/shipped_summaries_test.dart`: SUM-1
    analyses Flutter code with `dart:ui` types and plain Dart against the pair
@@ -86,10 +87,10 @@ declared in `tom_dart_editor_test/buildkit.yaml`.
    SUM-3 the stamps.
 
 The pair is committed: a fresh clone analyses without a generation step. The
-apps read it at `ForgeDartSummaryAssets.root` (Forge's own app,
-`tom_dart_editor_test` through `SummaryScopes`, `tom_yaml_editor_test`), or
-under `tom_forge_app`'s package prefix (`ForgeDartSummaryAssets.ofPackage`,
-`forgeSuiteDartSummaries`) in an app built on Forge.
+test beds read it at `ForgeDartSummaryAssets.root` (`tom_dart_editor_test`
+through `SummaryScopes`, `tom_yaml_editor_test`); every app on Forge — Tom
+Forge's own app and Webforge — reads it under `tom_forge_suite`'s package
+prefix (`forgeSuiteDartSummaries`, the suite's default).
 
 ### When to rebuild
 

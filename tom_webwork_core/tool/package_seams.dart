@@ -908,17 +908,7 @@ const applicationTrees = <String>['app_webwork', 'tom_forge'];
 /// Edges the layer rule records rather than reports, each with the work that
 /// removes it. One that no longer exists is reported: an exception nobody
 /// needs hides the next real crossing of the same edge.
-const layerExceptions = <({String from, String to, String reason})>[
-  (
-    from: 'tom_webwork_webforge',
-    to: 'tom_forge_app',
-    reason:
-        'Webforge takes Tom Forge whole from tom_forge_app\'s suite library '
-        '(package:tom_forge_app/forge_suite.dart) until that library moves '
-        'into tom_forge_modules (suggested to tom_forge as '
-        'forgesuite1_alpt-forge-suite-library)',
-  ),
-];
+const layerExceptions = <({String from, String to, String reason})>[];
 
 /// FORGE-REACH and the layer rule, over the libraries' root [webworkRoot]
 /// (`tom_forge_modules`, with `app_webwork` beside it) and the container
@@ -935,11 +925,16 @@ const layerExceptions = <({String from, String to, String reason})>[
 ///   [librariesTree] or an application.
 /// - **LAYERS-2:** no library of [librariesTree] reaches an application.
 /// - **LAYERS-3:** no application reaches another repository's application,
-///   but for [layerExceptions].
+///   but for [exceptions] (default [layerExceptions]); an exception no
+///   edge uses is itself a LAYERS-3 finding.
 ///
 /// Declared dependencies count whether linked or not: a dev dependency of a
 /// path package is followed like any other, as every reach audit here does.
-List<SeamViolation> auditForgeReach(String webworkRoot, String workspaceRoot) {
+List<SeamViolation> auditForgeReach(
+  String webworkRoot,
+  String workspaceRoot, {
+  List<({String from, String to, String reason})> exceptions = layerExceptions,
+}) {
   final violations = <SeamViolation>[];
   final cache = <String, Pubspec?>{};
   final webwork = auditedPackagesIn(webworkRoot);
@@ -1028,7 +1023,7 @@ List<SeamViolation> auditForgeReach(String webworkRoot, String workspaceRoot) {
     }
   }
 
-  violations.addAll(_auditLayers(workspaceRoot, cache));
+  violations.addAll(_auditLayers(workspaceRoot, cache, exceptions));
   return violations;
 }
 
@@ -1036,6 +1031,7 @@ List<SeamViolation> auditForgeReach(String webworkRoot, String workspaceRoot) {
 List<SeamViolation> _auditLayers(
   String workspaceRoot,
   Map<String, Pubspec?> cache,
+  List<({String from, String to, String reason})> exceptions,
 ) {
   final violations = <SeamViolation>[];
   List<Pubspec> inTree(String tree) => [
@@ -1122,7 +1118,7 @@ List<SeamViolation> _auditLayers(
         pubspecs: cache,
       );
       for (final reached in reach.reached.entries) {
-        final exception = layerExceptions
+        final exception = exceptions
             .where((e) => e.from == package.name && e.to == reached.key)
             .firstOrNull;
         if (exception != null) {
@@ -1140,7 +1136,7 @@ List<SeamViolation> _auditLayers(
       }
     }
   }
-  for (final exception in layerExceptions) {
+  for (final exception in exceptions) {
     if (used.contains(exception)) continue;
     violations.add(
       SeamViolation(

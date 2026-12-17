@@ -263,25 +263,40 @@ void main() {
           'tom_webwork_webforge',
           paths: {
             'tom_webwork_forge': '../../$lib/tom_webwork_forge',
-            'tom_forge_app': '../../tom_forge/tom_forge_app',
+            'tom_forge_suite': '../../$lib/tom_forge_suite',
           },
         ),
-        'tom_forge/tom_forge_app/pubspec.yaml': pubspec('tom_forge_app'),
+        '$lib/tom_forge_suite/pubspec.yaml': pubspec(
+          'tom_forge_suite',
+          paths: {'tom_forge_shell': '../tom_forge_shell'},
+        ),
+        'tom_forge/tom_forge_app/pubspec.yaml': pubspec(
+          'tom_forge_app',
+          paths: {'tom_forge_suite': '../../$lib/tom_forge_suite'},
+        ),
         ...extra,
       });
       return (w: p.join(ws, lib), ws: ws);
     }
 
-    Map<String, List<String>> findings(({String w, String ws}) tree) {
+    Map<String, List<String>> findings(
+      ({String w, String ws}) tree, {
+      List<({String from, String to, String reason})> exceptions =
+          layerExceptions,
+    }) {
       final byCheck = <String, List<String>>{};
-      for (final v in auditForgeReach(tree.w, tree.ws)) {
+      for (final v in auditForgeReach(
+        tree.w,
+        tree.ws,
+        exceptions: exceptions,
+      )) {
         byCheck.putIfAbsent(v.seam, () => []).add(v.message);
       }
       return byCheck;
     }
 
     test('FORGE-REACH-F0: the fixture container itself is clean, the Webforge '
-        'hosts taking the shell and the recorded edge', () {
+        'hosts taking the shell and Webforge the suite library', () {
       expect(findings(layered({})), isEmpty);
     });
 
@@ -404,9 +419,6 @@ void main() {
         'caught, and an exception nobody needs is reported', () {
       final found = findings(
         layered({
-          'app_webwork/tom_webwork_webforge/pubspec.yaml': pubspec(
-            'tom_webwork_webforge',
-          ),
           'app_webwork/tom_webwork_web/pubspec.yaml': pubspec(
             'tom_webwork_web',
             paths: {
@@ -415,6 +427,13 @@ void main() {
             },
           ),
         }),
+        exceptions: const [
+          (
+            from: 'tom_webwork_webforge',
+            to: 'tom_forge_app',
+            reason: 'an edge the fixture no longer has',
+          ),
+        ],
       );
       expect(
         found['LAYERS-3']!.join('\n'),
@@ -426,6 +445,27 @@ void main() {
       expect(
         found['FORGE-REACH-1']!.single,
         contains('tom_webwork_web reaches tom_forge_app'),
+      );
+    });
+
+    test('FORGE-REACH-F8: Webforge taking the Tom Forge application instead '
+        'of the suite library is caught (no exception records it)', () {
+      final found = findings(
+        layered({
+          'app_webwork/tom_webwork_webforge/pubspec.yaml': pubspec(
+            'tom_webwork_webforge',
+            paths: {
+              'tom_webwork_forge':
+                  '../../tom_ai/modules_forge/tom_webwork_forge',
+              'tom_forge_app': '../../tom_forge/tom_forge_app',
+            },
+          ),
+        }),
+      );
+      expect(layerExceptions, isEmpty);
+      expect(
+        found['LAYERS-3']!.single,
+        contains('tom_webwork_webforge reaches tom_forge_app'),
       );
     });
 

@@ -4,7 +4,9 @@ Tom Forge is a platform of composable visual editor components: editors that
 work on their own, a shell that hosts them, modules that bring editors, views
 and actions into the shell, and applications that lay them out. An app is a
 composition of these (Tom Forge's own `tom_forge_app`; Webforge, which is Tom
-Forge with Webwork added, outside this repository).
+Forge with Webwork added, outside this repository). Both start from the suite
+library `tom_forge_suite`: an application depends on libraries only, never on
+another application.
 
 This document states the layers, the contract at each boundary and the rules
 that keep them apart. `tom_forge_app/test/platform_layering_test.dart` checks
@@ -40,7 +42,8 @@ them.
 | 7 Shell services | `tom_forge_agentic` | The agent and chat UI for any module to use: the Forge chat module (a `ForgeKitModule`: it takes the kit, not the shell), the chat view and the prompt queue and trail editors, over the composer, queue, trail, connection, send and change-log views and controllers of `tom_ai/modules/tom_agentic_ui` (which needs no shell and is re-exported) |
 | 8 Modules | `tom_forge_file_editors`, `tom_forge_quests`, `tom_website_editor`, `tom_specs_editor` | Feature modules: each a module with its editors, views, actions and applications (`tom_specs_editor` is also an app of its own). Each takes the kit, the editor adapters and shell parts it uses and the shell only for what its pubspec names that the kit does not have — then it is a `ForgeModule`; never the umbrella. `tom_forge_file_editors` keeps the `.env`, todo-file and plain-text editors and takes no editor adapter: the Markdown and YAML kinds reach it only from the registry the application fills (PL-9), so an application that wants `.env` files takes no webview and no math library |
 | 9 Module and adapter test support | `tom_forge_file_editors_testing`, `tom_forge_md_editor_testing`, `tom_forge_yaml_editor_testing`, `tom_forge_office_lok_testing`, `tom_forge_office_zetaoffice_testing`, `tom_forge_pdf_pdfium_testing`, `tom_forge_pdf_pdfjs_testing` | Each module's undo conformance subjects (how to drive its editors through the harness), and the Markdown and YAML file kinds' (`ForgeMarkdownFileSubject`, `ForgeYamlFileSubject`), for the package's own suite and an app's; above the harness they build on, taken only as dev_dependencies |
-| 10 Apps | `tom_forge_app`, `tom_forge_single_window_example`, `tom_forge_lite_example` | Composition: `composeForgeSuite` (its module list, all by default), and Tom Forge's `main`; the single-window example (one YAML editor on the kit and the shared look, its own `ForgeEditorHost`, no panel shell) and the light panel shell example (the shell, the file explorer and the YAML editor) |
+| 9 Suite | `tom_forge_suite` | Tom Forge with all of its functionality as a library: `composeForgeSuite` (its module list, all by default), `ForgeSuiteLauncher`, `ForgeSuiteExtension`, the app module (`ForgeAppModule`), the launch arguments and the Dart editor's summary pair (`forgeSuiteDartSummaries`); the library Tom Forge's own app and Webforge start from (§2.5) |
+| 10 Apps | `tom_forge_app`, `tom_forge_single_window_example`, `tom_forge_lite_example` | Composition: Tom Forge's `main` (`ForgeSuiteLauncher` of `tom_forge_suite`); the single-window example (one YAML editor on the kit and the shared look, its own `ForgeEditorHost`, no panel shell) and the light panel shell example (the shell, the file explorer and the YAML editor) |
 | Harness | `tom_dart_editor_test`, `tom_flow_editor_test`, `tom_forge_ui_test`, `tom_md_editor_test`, `tom_yaml_editor_test`, `tom_wpe_webview_test` | Companion apps and test beds |
 
 What the layering buys:
@@ -185,7 +188,9 @@ first (`ForgeApplicationRegistry.quit`).
 
 ### 2.5 App → suite: `composeForgeSuite` and `ForgeSuiteExtension`
 
-`tom_forge_app/lib/src/forge_suite.dart`. `composeForgeSuite` puts Tom Forge
+`tom_forge_suite/lib/src/forge_suite.dart` (the library `tom_forge_suite`,
+which Tom Forge's own `tom_forge_app` and Webforge start from).
+`composeForgeSuite` puts Tom Forge
 on a shell: the shell module, the app module, the view packages' modules
 (Explorer, Problems, Search, Outline, Output, Revisions), quick open, the
 command palette and the terminal module, the website editor module and the quests
@@ -195,7 +200,7 @@ from the terminal module's placement added), each extension's modules, the
 file editors module (with the file kinds of `forgeSuiteFileKinds`), then each
 extension's applications, and restores the
 applications open at the last exit. Its `modules` (`ForgeSuiteModule`, by
-default `ForgeSuiteModule.all`, Tom Forge as `tom_forge_app` builds it) name
+default `ForgeSuiteModule.all`, Tom Forge as its application builds it) name
 the modules registered beside the shell, app and file editors modules: a
 module left out is not constructed, Open With lists only the editors of the
 modules there are, and LibreOfficeKit has no ZetaOffice route without

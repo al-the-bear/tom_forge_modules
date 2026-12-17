@@ -1,0 +1,110 @@
+name: tom_forge_suite
+description: >-
+  Tom Forge with all of its functionality as a library an application starts
+  from: the suite (composeForgeSuite, ForgeSuiteLauncher, ForgeSuiteModule,
+  ForgeSuiteExtension), the app module, the launch arguments and the Dart
+  editor's summaries. Tom Forge's own application is the launcher with no
+  extensions; Webforge adds Webwork through extensions.
+  License: BSD-3-Clause.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/al-the-bear/tom_forge_modules
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # What the suite composes: the kit, the shared look, the panel shell (its
+  # shells, scaffold, applications and the built-in views of the app module)
+  # and the shell parts it hands every shell (the terminal, the code editor
+  # adapters, the platform keychain, the desktop host).
+  tom_forge_kit:
+    path: ../tom_forge_kit
+  tom_forge_core:
+    path: ../tom_forge_core
+  tom_forge_shared_ui:
+    path: ../tom_forge_shared_ui
+  tom_forge_shell:
+    path: ../tom_forge_shell
+  tom_editors_shared:
+    path: ../tom_editors_shared
+  tom_file_system:
+    path: ../../basics/tom_file_system
+  # The views, registered as modules and placed by their hints; quick open
+  # and the command palette, the overlay the shell shows.
+  tom_forge_file_explorer:
+    path: ../tom_forge_file_explorer
+  tom_forge_search_view:
+    path: ../tom_forge_search_view
+  tom_forge_problems_view:
+    path: ../tom_forge_problems_view
+  tom_forge_outline_view:
+    path: ../tom_forge_outline_view
+  tom_forge_output_view:
+    path: ../tom_forge_output_view
+  tom_forge_revision_view:
+    path: ../tom_forge_revision_view
+  tom_forge_quick_open:
+    path: ../tom_forge_quick_open
+  tom_forge_command_palette:
+    path: ../tom_forge_command_palette
+  # The editors: plain text, the code editor adapters, the terminal, the
+  # file editors (todo files, .env, text, and the Markdown and YAML file
+  # kinds), the website editor.
+  tom_forge_plain_text_editor:
+    path: ../tom_forge_plain_text_editor
+  tom_forge_terminal:
+    path: ../tom_forge_terminal
+  tom_forge_md_editor:
+    path: ../tom_forge_md_editor
+  tom_forge_dart_editor:
+    path: ../tom_forge_dart_editor
+  tom_forge_yaml_editor:
+    path: ../tom_forge_yaml_editor
+  tom_forge_file_editors:
+    path: ../tom_forge_file_editors
+  tom_website_editor:
+    path: ../tom_website_editor
+  # The shell parts every shell gets.
+  tom_forge_platform_secrets:
+    path: ../tom_forge_platform_secrets
+  tom_forge_desktop_host:
+    path: ../tom_forge_desktop_host
+  # The quest applications: one per open quest, the picker, the frame.
+  tom_forge_quests:
+    path: ../tom_forge_quests
+  # The office and PDF editors, one adapter per route and engine.
+  tom_forge_office_lok:
+    path: ../tom_forge_office_lok
+  tom_forge_office_zetaoffice:
+    path: ../tom_forge_office_zetaoffice
+  tom_forge_pdf_pdfium:
+    path: ../tom_forge_pdf_pdfium
+  tom_forge_pdf_pdfjs:
+    path: ../tom_forge_pdf_pdfjs
+  # Code blocks in every highlight.js language (useForgeCodeHighlighting).
+  tom_highlight_js:
+    path: ../../modules/tom_highlight_js
+  # The app module's Format Document for Dart files.
+  dart_style: ^3.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # The package's text and authorization coverage tests.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
+
+flutter:
+  uses-material-design: true
+  # The Dart editor's summary pair (forgeSuiteDartSummaries), built by
+  # tom_dart_editor_bundler in tom_dart_editor_test and copied here; an app
+  # on the suite ships it under this package's prefix (asset directory
+  # entries are not recursive, so the scope's folder is listed).
+  assets:
+    - assets/summaries/
+    - assets/summaries/dart-editor/

@@ -3,10 +3,10 @@
 /// `assets/summaries/dart-editor/packages.sum`, each with its stamp — is
 /// readable by the analyzer the editor runs on and resolves real code (the
 /// SDK, a package, Flutter and the `dart:ui` types Flutter re-exports), and
-/// every app of this repository ships the same pair
-/// (`tom_dart_analysis/doc/package_summary_generation.md`); the Forge
-/// application checks its own copy against this one in its suite
-/// (`tom_forge/tom_forge_app/test/shipped_summaries_parity_test.dart`). A pair written by
+/// every package of this repository that ships it — the Forge suite library
+/// (`tom_forge_suite`, which every app on Forge ships) and
+/// `tom_yaml_editor_test` — carries the same pair, checked here (SUM-2)
+/// (`tom_dart_analysis/doc/package_summary_generation.md`). A pair written by
 /// another analyzer fails here.
 @Timeout(Duration(minutes: 4))
 library;
@@ -97,9 +97,9 @@ String joined() => p.joinn('a', 'b');
   });
 
   test(
-      'SUM-2: every app of this repository ships the same pair, stamps '
+      'SUM-2: every package of this repository ships the same pair, stamps '
       'included', () {
-    for (final app in ['../tom_yaml_editor_test']) {
+    for (final app in ['../tom_forge_suite', '../tom_yaml_editor_test']) {
       for (final file in _pair) {
         expect(
           File('$app/$file').readAsBytesSync(),

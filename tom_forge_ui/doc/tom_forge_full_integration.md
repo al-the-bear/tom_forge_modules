@@ -271,11 +271,12 @@ Promotion approach:
 
 Primary files:
 
-1. `tom_forge_app/lib/forge_suite.dart` — the composition as a library
-   (`composeForgeSuite`, `ForgeSuiteLauncher`, `ForgeSuiteExtension`), which
-   `tom_forge_app/lib/main.dart` starts with no extensions and an app built on
-   Forge (Webforge) starts with its own modules and applications
-2. `tom_forge_app/lib/src/` runtime files derived from staging app/module
+1. `tom_forge_suite/lib/forge_suite.dart` (tom_forge_modules) — the
+   composition as a library (`composeForgeSuite`, `ForgeSuiteLauncher`,
+   `ForgeSuiteExtension`), which `tom_forge_app/lib/main.dart` starts with no
+   extensions and an app built on Forge (Webforge) starts with its own
+   modules and applications
+2. `tom_forge_suite/lib/src/` runtime files derived from staging app/module
 
 Promotion gate checklist:
 

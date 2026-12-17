@@ -54,13 +54,13 @@ To support additional `package:xxx` imports:
 
 1. Add the package to `tom_ai/modules_forge/tom_dart_editor_test/pubspec.yaml` dependencies
 2. Run `flutter pub get`
-3. Rebuild the pair with the bundler (above) and copy `assets/summaries/` to `tom_forge_app` and `tom_yaml_editor_test`
+3. Rebuild the pair with the bundler (above) and copy `assets/summaries/` to `tom_forge_suite` and `tom_yaml_editor_test`
 4. The bundler automatically includes ALL transitive dependencies
 
 ## Key Files
 
 | File | Role |
-|------|------|
+| --- | --- |
 | `tom_ai/modules_forge/tom_dart_editor/lib/src/analyzer_with_packages.dart` | Consumer-side driver factory, `PackageSummaryUriResolver` |
 | `tom_ai/modules_forge/tom_dart_editor_test/buildkit.yaml` | The `dart-editor-bundler` block the pair is built from |
 | `tom_ai/modules_forge/tom_dart_editor_test/assets/summaries/dart-editor/packages.sum` | Pre-built package summary (~45MB, 93 packages), with its stamp |

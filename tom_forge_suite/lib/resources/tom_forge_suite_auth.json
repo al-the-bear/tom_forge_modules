@@ -1,0 +1,29 @@
+{
+  "tom_forge_suite": {
+    "actions": {
+      "saveAction": { "tags": ["edit"] },
+      "saveAllAction": { "tags": ["edit"] },
+      "closeTabAction": {},
+      "closeAllTabsAction": {},
+      "undoAction": { "tags": ["edit"] },
+      "redoAction": { "tags": ["edit"] },
+      "findInFilesAction": {},
+      "toggleExplorerAction": {},
+      "toggleOutlineAction": {},
+      "toggleProblemsAction": {},
+      "toggleOutputAction": {},
+      "splitEditorAction": {},
+      "aboutAction": {},
+      "toggleLineCommentAction": { "tags": ["edit"] },
+      "toggleBlockCommentAction": { "tags": ["edit"] },
+      "formatDocumentAction": { "tags": ["edit"] },
+      "formatActiveDocumentAction": { "tags": ["edit"] },
+      "findAction": {},
+      "deleteLineAction": { "tags": ["edit"] }
+    },
+    "panels": {
+      "websiteTab": {},
+      "webPreviewTab": {}
+    }
+  }
+}
