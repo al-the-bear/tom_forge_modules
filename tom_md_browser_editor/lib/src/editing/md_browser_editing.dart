@@ -96,7 +96,7 @@ extension MdBrowserEditing on MdBrowserController {
 
   /// Writes [edit] through the store. In a release in work ([release]) a
   /// text edit is first written as release change marks
-  /// ([mdReleaseTextEdit], the host's `edit` path); [decided] is a mark
+  /// ([mdReleaseLineEdit], the host's `edit` path); [decided] is a mark
   /// decision the release path has decided already.
   Future<MdEditOutcome> _write(
     MdLineEdit? edit, {
@@ -111,11 +111,9 @@ extension MdBrowserEditing on MdBrowserController {
       return const MdEditOutcome.notMade(MdEditProblem.unchanged);
     }
     if (release != null && !decided) {
-      final marked = mdReleaseTextEdit(
-        edit.expected,
-        edit.replacement,
-        _releaseWriterFor,
-      );
+      // Decided on the question block the edited lines fall in, not on the
+      // posted lines alone: an answer posts only its own lines (mdbrelanswer1).
+      final marked = mdReleaseLineEdit(_lines, edit, _releaseWriterFor);
       if (marked.text == null) return _releaseRefused(marked);
       edit = MdLineEdit(
         startLine: edit.startLine,

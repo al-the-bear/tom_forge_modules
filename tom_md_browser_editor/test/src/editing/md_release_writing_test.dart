@@ -5,7 +5,10 @@
 /// (test/edits_replay_equivalence_test.dart, scenario `release`): a release
 /// that names no change item refuses an accepted proposal and writes
 /// nothing; the host's own writer is the one used; a release change mark is
-/// never decided; without a release the same accept is written plainly.
+/// never decided; without a release the same accept is written plainly. An
+/// answer, an option pick and a proposed answer posted as the answer's lines
+/// only are decided on their question block and written plainly
+/// (`mdReleaseLineEdit`, mdbrelanswer1).
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -114,4 +117,61 @@ void main() {
       );
     },
   );
+
+  test('MDB-REL-6: an answer, an option pick and a proposed answer are '
+      'decided on their question block and written plainly', () {
+    const release = MdBrowserRelease(changeItems: ['CHI-ITEM-3']);
+    SpecChangeWriter writerFor(SpecDocument d) =>
+        release.writer(d, at: _now, fallbackAuthor: 'alice');
+    Never noWriter(SpecDocument d) =>
+        throw StateError('no writer needed: an annotation edit is plain');
+    const lines = [
+      '# Doc',
+      '',
+      'Orders are kept for ten years.',
+      '',
+      '> **❓ RQ-1 — retention:** Is ten years right?',
+      '> - (a) yes',
+      '> - (b) no',
+      '>',
+      '> **Answer:**',
+      '',
+    ];
+    MdLineEdit answer(String replacement) => MdLineEdit(
+      startLine: 8,
+      endLine: 9,
+      expected: '> **Answer:**',
+      replacement: replacement,
+    );
+    for (final replacement in [
+      '> **Answer (2026-11-20T09:30+01:00):** (a) ten years is the legal '
+          'minimum',
+      '> **Answer:** (b)',
+      '> **Answer:**\n>\n> **Proposed answer** (agent, 2026-12-17): (a) '
+          'the law asks for ten years',
+    ]) {
+      final r = mdReleaseLineEdit(lines, answer(replacement), noWriter);
+      expect(r.text, replacement, reason: 'plain: $replacement');
+    }
+    // The fragment alone is no question block: the old decision marked it.
+    expect(
+      mdReleaseTextEdit('> **Answer:**', '> **Answer:** (a)', writerFor).text,
+      contains('{#CHI-ITEM-3}'),
+    );
+    // A text edit outside the block is still a release change mark.
+    final text = mdReleaseLineEdit(
+      lines,
+      const MdLineEdit(
+        startLine: 2,
+        endLine: 3,
+        expected: 'Orders are kept for ten years.',
+        replacement: 'Orders are kept for twelve years.',
+      ),
+      writerFor,
+    );
+    expect(
+      text.text,
+      contains('{~~ ten ~> twelve ~~}{@alice $_now}{#CHI-ITEM-3}'),
+    );
+  });
 }

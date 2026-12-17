@@ -12,6 +12,8 @@ library;
 
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
+import 'md_review_text.dart' show MdLineEdit;
+
 /// The release a document being edited belongs to, while it is in work: the
 /// host supplies it on the controller (`MdBrowserController.release`) for a
 /// document of `releases/<version>/documents/` whose release marks its
@@ -293,4 +295,52 @@ MdReleaseResult mdReleaseTextEdit(
     return (text: null, refusal: MdReleaseRefusal.refused, detail: '$e');
   }
   return (text: doc.content(_scratch) ?? '', refusal: null, detail: null);
+}
+
+/// A line of a quote block (a comment or question block, or a quote of the
+/// text): it starts with `>`.
+final RegExp _quoteLine = RegExp(r'^[ \t]*>');
+
+/// [mdReleaseTextEdit] for a line [edit] of a document whose lines are
+/// [lines] (`releaseLineEdit`, mdbrelanswer1). An answer, an option pick or a
+/// proposed answer is posted as the answer's lines only, not its question
+/// block, and on that fragment no question block is found, so the answer
+/// would be marked. When the first edited line is a quote line, the edit is
+/// decided on the whole quote block around the edited lines (the document's
+/// lines before and after): an edit of annotations only there is written as
+/// it is. Otherwise, and for a text edit, as [mdReleaseTextEdit] decides on
+/// the posted lines.
+MdReleaseResult mdReleaseLineEdit(
+  List<String> lines,
+  MdLineEdit edit,
+  MdReleaseWriterFor writerFor,
+) {
+  final startLine = edit.startLine;
+  final endLine = edit.endLine;
+  if (startLine >= 0 &&
+      startLine < lines.length &&
+      endLine >= startLine &&
+      endLine <= lines.length &&
+      _quoteLine.hasMatch(lines[startLine])) {
+    var start = startLine;
+    while (start > 0 && _quoteLine.hasMatch(lines[start - 1])) {
+      start--;
+    }
+    var end = endLine;
+    while (end < lines.length && _quoteLine.hasMatch(lines[end])) {
+      end++;
+    }
+    if (start < startLine || end > endLine) {
+      final before = lines.sublist(start, end).join('\n');
+      final after = [
+        ...lines.sublist(start, startLine),
+        ...edit.replacement.split(RegExp(r'\r\n|\r|\n')),
+        ...lines.sublist(endLine, end),
+      ].join('\n');
+      if (!mdEditsSpecificationText(before, after)) {
+        return (text: edit.replacement, refusal: null, detail: null);
+      }
+    }
+  }
+  return mdReleaseTextEdit(edit.expected, edit.replacement, writerFor);
 }

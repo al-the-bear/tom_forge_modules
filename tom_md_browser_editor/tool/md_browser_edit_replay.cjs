@@ -14,7 +14,7 @@
 // host does. A scenario with a `release` (its `changeItems`) is a document
 // of a release in work: the host writes through the release's writer, as
 // `releaseTextWriterFor` makes it (the runtime's SpecChangeWriter over the
-// change items and the author) — an edit through `releaseTextEdit`, a mark
+// change items and the author) — an edit through `releaseLineEdit`, a mark
 // through `reviewMarkEdit` with the writer, accept all and by author through
 // `decideChangesInRelease`. A step `editBlock` edits a paragraph with the
 // page's edit button in edit mode. The file after every step goes into `<name>.replay.json`
@@ -50,7 +50,7 @@ const { JSDOM } = require(path.join(extension, 'node_modules', 'jsdom'));
 const out = (file) => require(path.join(extension, 'out', file));
 const { transformMarkdown } = out('utils/markdownHeadings.js');
 const { applyMdLineEdit } = out('utils/markdownBrowserEdits.js');
-const { reviewMarkEdit, decideAuthorChanges, decideAllChanges, decideChangesInRelease, releaseTextEdit } = out('services/review-marks.js');
+const { reviewMarkEdit, decideAuthorChanges, decideAllChanges, decideChangesInRelease, releaseLineEdit } = out('services/review-marks.js');
 const { SpecChangeContext, SpecChangeWriter } = require(path.join(extension, 'node_modules', 'tom_som_typescript_runtime'));
 const { roundTeamFor } = out('services/review-team.js');
 
@@ -191,7 +191,7 @@ function apply(text, msg, writerFor) {
         case 'applyEdit': {
             let replacement = String(msg.replacement ?? '');
             if (writerFor) {
-                const marked = releaseTextEdit(String(msg.expected ?? ''), replacement, writerFor);
+                const marked = releaseLineEdit(text, { startLine: Number(msg.startLine), endLine: Number(msg.endLine), expected: String(msg.expected ?? ''), replacement }, writerFor);
                 if (!marked.ok) { return null; }
                 replacement = marked.text;
             }
