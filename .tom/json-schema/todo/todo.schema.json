@@ -282,6 +282,32 @@
               "decision": {
                 "type": ["string", "null"],
                 "description": "The user's answer. Absent until they give one — that absence is what makes the decision open."
+              },
+              "actions": {
+                "type": ["array", "null"],
+                "maxItems": 8,
+                "description": "Buttons on the decision in the Q&A editor's Decisions tab (the editor's one action set): an `answer` action writes its label as the decision; `suggestTodo`, `fileIntoGroup`, `queueTodo`, `sendPrompt`, `sendToQuestMaster`, `run` and `copy` act as on every Q&A entry.",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "label", "kind"],
+                  "properties": {
+                    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$" },
+                    "label": { "type": "string", "minLength": 1 },
+                    "kind": { "enum": ["suggestTodo", "fileIntoGroup", "queueTodo", "sendPrompt", "sendToQuestMaster", "answer", "run", "copy"] },
+                    "record": { "type": "object" },
+                    "quest": { "type": "string" },
+                    "file": { "type": "string" },
+                    "group": { "type": "string" },
+                    "todo": { "type": "string" },
+                    "prompt": { "type": "string" },
+                    "run": { "type": "string" },
+                    "position": { "enum": ["end", "top", "next"] },
+                    "command": { "type": "string" },
+                    "cwd": { "type": "string" },
+                    "shell": { "type": "string" }
+                  },
+                  "additionalProperties": false
+                }
               }
             },
             "required": ["summary"],
