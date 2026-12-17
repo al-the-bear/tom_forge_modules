@@ -78,6 +78,10 @@
       },
       "strictSwitch": {
         "label": "Strict"
+      },
+      "showAllSwitch": {
+        "label": "All marked text",
+        "subtitle": "Show all marked text: every kind of the reading notation in its fullest mode"
       }
     },
     "markdownExport": {
@@ -491,6 +495,9 @@
       },
       "releaseChangeMessage": {
         "text": "This is a release change mark: it records what the release changed and is not accepted or rejected."
+      },
+      "mixedEditMessage": {
+        "text": "This edit changes the text and adds or removes a comment or question at once. In a release in work, write the comment and the text change one after the other."
       },
       "refusedMessage": {
         "text": "Not written: ${reason}"

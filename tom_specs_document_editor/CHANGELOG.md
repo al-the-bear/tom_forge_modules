@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- A value holding the reading notation is shown as a read view outside
+  editing (`SpecNotationView`, also behind `SpecMarkdown`): divs collapsed,
+  shown or compact, spans and citations as markers, dimmed or shown, by the
+  reader's `SpecDocumentController.readingModes` (provided below the tree by
+  `SpecReadingScope`); a tap shows the source in the field. The toolbar's
+  *show all marked text* switch (`markdownTools.showAllSwitch`) shows every
+  kind in its fullest mode. In strict mode the notation's findings are on the
+  field's diagnostics badge and in the toolbar's count (`SpecDiagnostic`,
+  `notationDiagnostics`, `SpecDocumentController.notationFindings`).
+
 ## 0.4.0
 
 - Track changes in authoring under the per-document switch

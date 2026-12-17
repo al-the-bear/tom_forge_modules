@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+* `MdContentPlugin.blockSyntaxes`: a plugin's `package:markdown` block
+  syntaxes, which the preview parses with before the GitHub ones; their
+  elements are rendered by the plugin's `inlineBuilders` (a block tag's
+  builder says so with `isBlockElement`).
 * A provider's failed save is no longer only logged: `saveToProvider`
   reports it through the new `MdEditorEventHandlers.onSaveFailed`
   (`DocumentSaveFailedEvent` with `error` and `stackTrace`) or, without that

@@ -7,11 +7,14 @@
 /// controller (`controller.setSchema(schema)`), which attaches the schema as
 /// the controller's schema support ([MdDocSpecsSupport]). Importing the
 /// package registers nothing; a controller without a schema shows the
-/// document as plain Markdown.
+/// document as plain Markdown. The reading notation's fenced divs, spans and
+/// citations are rendered in the preview by [MdNotationPlugin], passed to the
+/// editor's plugin registry.
 library;
 
 export 'src/md_docspecs_editing.dart';
 export 'src/md_docspecs_support.dart';
+export 'src/notation/md_notation_plugin.dart';
 export 'src/validation/md_schema_validator.dart';
 export 'src/validation/schema_section_helper.dart';
 export 'src/validation/schema_template_helper.dart';

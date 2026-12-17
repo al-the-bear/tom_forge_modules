@@ -3,6 +3,8 @@ import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_md_browser_editor/tom_md_browser_editor.dart'
     show MdBrowserController, MdBrowserView;
 
+import 'spec_notation_view.dart';
+
 /// Inline markdown renderer used for every label, help text and content preview
 /// in the document editor (`tom_specs_editor_specification.md` §13,
 /// requirements *j*/*m*).
@@ -24,8 +26,24 @@ import 'package:tom_md_browser_editor/tom_md_browser_editor.dart'
 /// (`-`/`*`), `**bold**`/`*italic*`/`` `code` `` inline spans, and blank-line
 /// paragraph breaks. Anything richer is routed to `MdPreviewPanel`. The widget
 /// is read-only — editing happens through the field editors, not here.
+///
+/// A source holding the reading notation (fenced divs, bracketed spans,
+/// citation shapes) is read by [SpecNotationView]: each element in the mode
+/// the nearest [SpecReadingScope] gives its kind.
 class SpecMarkdown extends StatelessWidget {
-  const SpecMarkdown(this.source, {super.key, this.style, this.muted = false});
+  const SpecMarkdown(this.source, {super.key, this.style, this.muted = false})
+    : _readNotation = true;
+
+  /// [source] as Markdown, any notation in it as written: for text the
+  /// notation is already read from.
+  const SpecMarkdown.plain(
+    this.source, {
+    super.key,
+    this.style,
+    this.muted = false,
+  }) : _readNotation = false;
+
+  final bool _readNotation;
 
   /// The markdown source to render.
   final String source;
@@ -43,6 +61,9 @@ class SpecMarkdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (_readNotation && hasReadingNotation(source)) {
+      return SpecNotationView(source, style: style, muted: muted);
+    }
     if (_isRichMarkdown(source)) {
       return _RichMarkdown(source: source, maxHeight: _richMaxHeight);
     }
@@ -73,9 +94,11 @@ class SpecMarkdown extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: 2, bottom: 2),
         child: Text.rich(
-          _inlineSpans(
-            text,
-            base.copyWith(fontSize: size, fontWeight: FontWeight.bold),
+          TextSpan(
+            children: specMarkdownInlineSpans(
+              text,
+              base.copyWith(fontSize: size, fontWeight: FontWeight.bold),
+            ),
           ),
         ),
       );
@@ -90,54 +113,39 @@ class SpecMarkdown extends StatelessWidget {
           TextSpan(
             children: [
               TextSpan(text: '• ', style: base),
-              ..._inlineSpans(bullet.group(1)!, base).children!,
+              ...specMarkdownInlineSpans(bullet.group(1)!, base),
             ],
           ),
         ),
       );
     }
 
-    return Text.rich(_inlineSpans(line, base));
+    return Text.rich(TextSpan(children: specMarkdownInlineSpans(line, base)));
   }
+}
 
-  /// Parses `**bold**`, `*italic*` and `` `code` `` spans within [text].
-  TextSpan _inlineSpans(String text, TextStyle base) {
-    final spans = <InlineSpan>[];
-    final pattern = RegExp(r'(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)');
-    var index = 0;
-    for (final m in pattern.allMatches(text)) {
-      if (m.start > index) {
-        spans.add(TextSpan(text: text.substring(index, m.start), style: base));
-      }
-      if (m.group(2) != null) {
-        spans.add(
-          TextSpan(
-            text: m.group(2),
-            style: base.copyWith(fontWeight: FontWeight.bold),
-          ),
-        );
-      } else if (m.group(4) != null) {
-        spans.add(
-          TextSpan(
-            text: m.group(4),
-            style: base.copyWith(fontStyle: FontStyle.italic),
-          ),
-        );
-      } else if (m.group(6) != null) {
-        spans.add(
-          TextSpan(
-            text: m.group(6),
-            style: base.copyWith(fontFamily: 'monospace'),
-          ),
-        );
-      }
-      index = m.end;
+/// The spans of [text] in [base]: its `**bold**`, `*italic*` and
+/// `` `code` `` spans styled, the rest plain.
+List<InlineSpan> specMarkdownInlineSpans(String text, TextStyle base) {
+  final spans = <InlineSpan>[];
+  final pattern = RegExp(r'(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)');
+  var index = 0;
+  for (final m in pattern.allMatches(text)) {
+    if (m.start > index) {
+      spans.add(TextSpan(text: text.substring(index, m.start), style: base));
     }
-    if (index < text.length) {
-      spans.add(TextSpan(text: text.substring(index), style: base));
-    }
-    return TextSpan(children: spans);
+    final (content, style) = m.group(2) != null
+        ? (m.group(2), base.copyWith(fontWeight: FontWeight.bold))
+        : m.group(4) != null
+        ? (m.group(4), base.copyWith(fontStyle: FontStyle.italic))
+        : (m.group(6), base.copyWith(fontFamily: 'monospace'));
+    spans.add(TextSpan(text: content, style: style));
+    index = m.end;
   }
+  if (index < text.length) {
+    spans.add(TextSpan(text: text.substring(index), style: base));
+  }
+  return spans;
 }
 
 /// Fenced code block opener (``` or ~~~), anywhere in the source.

@@ -82,6 +82,14 @@ final page = await SpecDocumentSearch(controller).search(
   rendered by the MD Browser component (`tom_md_browser_editor`), constructed
   under the scope `tom_md_browser_editor`; a host mounts that package's texts
   there.
+- **The reading notation** (fenced divs, bracketed spans, citation shapes) in
+  a value is shown as a read view while the field is not edited
+  (`SpecNotationView`): each element in the mode the reader chose for its kind
+  (`controller.readingModes`, the runtime's `NotationReadingModes`; the host
+  keeps them in its preferences), with a *show all marked text* switch in the
+  toolbar. A tap on the read view shows the source in the field. In strict
+  mode the notation's findings (an unclosed div, a stray fence, ...) are on
+  the field's diagnostics badge (`notationFindings`).
 
 The example (`example/`) shows the navigator and the pane over a new document
 on every platform; `test/web_build_test.dart` builds it with dart2js.

@@ -90,6 +90,9 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 
 Finder _key(String k) => find.byKey(ValueKey(k));
 
+Switch _switch(WidgetTester tester, String key) =>
+    tester.widget<Switch>(_key(key));
+
 /// The [TextField] inside the widget keyed [key].
 TextField _fieldIn(WidgetTester tester, String key) => tester.widget<TextField>(
   find.descendant(of: _key(key), matching: find.byType(TextField)).first,
@@ -137,13 +140,15 @@ void main() {
 
   group('the pane\'s bars', () {
     testWidgets('AG-3: none hides Export md, disabled leaves Import md '
-        'inactive, read leaves the strict switch unchangeable', (tester) async {
+        'inactive, read leaves the strict and show-all switches '
+        'unchangeable', (tester) async {
       final c = await _controller();
       await withAuthGrades(
         {
           _path('markdownTools.exportButton'): TomAuthState.none,
           _path('markdownTools.importButton'): TomAuthState.disabled,
           _path('markdownTools.strictSwitch'): TomAuthState.read,
+          _path('markdownTools.showAllSwitch'): TomAuthState.read,
         },
         () async {
           await _pump(tester, SpecDocumentPane(controller: c));
@@ -157,7 +162,9 @@ void main() {
           );
           expect(import.onPressed, isNull);
           expect(find.text('Strict'), findsOneWidget);
-          expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+          expect(_switch(tester, 'spec-strict-validation').onChanged, isNull);
+          expect(find.text('All marked text'), findsOneWidget);
+          expect(_switch(tester, 'spec-show-all-marked').onChanged, isNull);
         },
       );
     });

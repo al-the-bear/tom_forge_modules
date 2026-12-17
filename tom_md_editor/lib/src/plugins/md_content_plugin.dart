@@ -47,9 +47,10 @@ class MdPreprocessor {
 /// - How to **edit** its content ([openEditor])
 /// - How to **insert** new content ([insertTemplate])
 /// - How to **wrap** edited content back into markdown ([wrapForMarkdown])
-/// - Optionally, inline Markdown it renders inside paragraphs
-///   ([inlineSyntaxes] with their [inlineBuilders]), and whether the editor
-///   settings switch it off ([isEnabledBy])
+/// - Optionally, Markdown it parses itself: blocks ([blockSyntaxes]) and
+///   inline Markdown inside paragraphs ([inlineSyntaxes]), each rendered by
+///   its [inlineBuilders]; and whether the editor settings switch it off
+///   ([isEnabledBy])
 ///
 /// The plugin packages (`tom_md_mermaid`, `tom_md_math`) are plugins of this
 /// kind; the core registers none of them ([createDefaultPluginRegistry]).
@@ -148,11 +149,18 @@ abstract class MdContentPlugin {
   /// is built ([createDefaultPluginRegistry]). Default: always.
   bool isEnabledBy(MdEditorSettings settings) => true;
 
+  /// Block syntaxes the preview parses with, before the GitHub ones, e.g. a
+  /// fenced div. Each turns its lines into an element whose tag
+  /// [inlineBuilders] renders (a builder of a block tag says so with
+  /// `isBlockElement`).
+  List<md.BlockSyntax> get blockSyntaxes => const [];
+
   /// Inline syntaxes the preview parses with, e.g. `$…$` math. Each turns
   /// its match into an element whose tag [inlineBuilders] renders.
   List<md.InlineSyntax> get inlineSyntaxes => const [];
 
-  /// The builders of the elements [inlineSyntaxes] produce, by element tag.
+  /// The builders of the elements [blockSyntaxes] and [inlineSyntaxes]
+  /// produce, by element tag.
   Map<String, MarkdownElementBuilder> inlineBuilders(MdBasicTheme theme) =>
       const {};
 }

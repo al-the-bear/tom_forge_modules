@@ -78,6 +78,10 @@
       },
       "strictSwitch": {
         "label": "Strict"
+      },
+      "showAllSwitch": {
+        "label": "All marked text",
+        "subtitle": "Show all marked text: every kind of the reading notation in its fullest mode"
       }
     },
     "markdownExport": {

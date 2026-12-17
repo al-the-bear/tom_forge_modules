@@ -23,7 +23,11 @@ import '../structure/spec_model.dart';
 import 'markdown_io_dialog.dart';
 import 'root_navigator.dart';
 import 'spec_document_controller.dart';
+import 'spec_diagnostics.dart';
 import 'spec_markdown.dart';
+import 'spec_notation_view.dart';
+import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
+    show NotationReadingModes;
 import 'spec_document_collapse.dart';
 import '../review/spec_editor_session.dart';
 import '../review/spec_markdown_window.dart';
@@ -420,6 +424,7 @@ class _MarkdownIoBar extends StatelessWidget {
                   ),
               ],
             ),
+            _ShowAllMarkedToggle(controller: controller),
             _StrictValidationToggle(controller: controller),
           ],
         ),
@@ -449,7 +454,10 @@ class _StrictValidationToggle extends StatelessWidget {
       animation: Listenable.merge([controller, controller.strictValidation]),
       builder: (context, _) {
         final on = controller.strictValidation.value;
-        final errorCount = on ? controller.validate().length : 0;
+        final errorCount = on
+            ? controller.validate().length +
+                  controller.notationFindings().length
+            : 0;
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -487,6 +495,7 @@ class _StrictValidationToggle extends StatelessWidget {
             Transform.scale(
               scale: 0.8,
               child: Switch(
+                key: const ValueKey('spec-strict-validation'),
                 value: on,
                 onChanged: grade.isInteractive
                     ? controller.setStrictValidation
@@ -496,6 +505,49 @@ class _StrictValidationToggle extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// The *show all marked text* switch for the top bar
+/// (`tom_specs_editor_specification.md` §13): on, every kind of the reading
+/// notation is shown in its fullest mode in the values' read views; off, each
+/// kind in the mode the reader chose. It flips the controller's
+/// `readingModes`, which the host keeps in its preferences.
+class _ShowAllMarkedToggle extends StatelessWidget {
+  const _ShowAllMarkedToggle({required this.controller});
+
+  final SpecDocumentController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = controller.texts;
+    final grade = texts.auth('markdownTools.showAllSwitch');
+    if (!grade.isVisible) return const SizedBox.shrink();
+    return ValueListenableBuilder<NotationReadingModes>(
+      valueListenable: controller.readingModes,
+      builder: (context, modes, _) => Tooltip(
+        message: texts.text('markdownTools.showAllSwitch.subtitle'),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              texts.text('markdownTools.showAllSwitch.label'),
+              style: const TextStyle(fontSize: 12),
+            ),
+            Transform.scale(
+              scale: 0.8,
+              child: Switch(
+                key: const ValueKey('spec-show-all-marked'),
+                value: modes.showAll,
+                onChanged: grade.isInteractive
+                    ? controller.setReadingShowAll
+                    : null,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -906,11 +958,30 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   /// The current per-section validation diagnostics (csmc9). Empty unless
   /// strict-mode validation is on; recomputed in [build] on every controller
   /// change so the overlay tracks edits live.
-  Map<String, List<SpecValidationError>> _diagnostics = const {};
+  Map<String, List<SpecDiagnostic>> _diagnostics = const {};
 
   /// The diagnostics anchored on [path] (empty when none / strict mode off).
-  List<SpecValidationError> _diagnosticsFor(String path) =>
+  List<SpecDiagnostic> _diagnosticsFor(String path) =>
       _diagnostics[path] ?? const [];
+
+  /// The diagnostics of a field's header: those anchored on [path] and, in
+  /// strict mode, the reading notation's findings in its value — its content,
+  /// or each of its form fields.
+  List<SpecDiagnostic> _fieldDiagnostics(SpecField field, String path) {
+    final anchored = _diagnosticsFor(path);
+    if (!_controller.strictValidation.value) return anchored;
+    final notation = field.formFields.isEmpty
+        ? notationDiagnostics(path, _controller.content(path))
+        : [
+            for (final ff in field.formFields)
+              ...notationDiagnostics(
+                path,
+                _controller.formField(path, ff.name),
+                field: ff.name,
+              ),
+          ];
+    return notation.isEmpty ? anchored : [...anchored, ...notation];
+  }
 
   String _rootSeg(SpecRoot r) => r.sectionId ?? r.type;
   String _fieldSeg(SpecField f) => f.sectionId ?? f.name;
@@ -959,13 +1030,20 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
         _controller.strictValidation,
         _controller.readOnly,
         _controller.searchHit,
+        _controller.readingModes,
         ?widget.session,
       ]),
       builder: (context, _) {
         // csmc9: recompute the validation overlay for this frame. Only when
         // strict-mode validation is on — otherwise no diagnostics render.
         _diagnostics = _controller.strictValidation.value
-            ? _controller.validationByPath()
+            ? {
+                for (final e in _controller.validationByPath().entries)
+                  e.key: [
+                    for (final error in e.value)
+                      SpecDiagnostic.validation(error),
+                  ],
+              }
             : const {};
         final root = _activeRoot();
         if (root == null) {
@@ -974,52 +1052,57 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
           );
         }
         final cls = _model.classNamed(root.type);
-        return ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          children: [
-            KeyedSubtree(
-              key: _keyFor(_rootSeg(root)),
-              child: _NodeHeader(
-                label: _titleFor(_rootSeg(root)),
-                sectionId: _rootSeg(root),
-                path: _rootSeg(root),
-                store: _store,
-                help: root.description,
-                diagnostics: _diagnosticsFor(_rootSeg(root)),
-                isHeading: true,
-                // The root is a fixed section: headline editing only in
-                // non-strict mode (YRD9 item 2/3).
-                headlineEditable:
-                    !_strict && _grade('tree.headlineField').isVisible,
-                headlineReadOnly: _locked('tree.headlineField'),
-                headlineValue: _controller.headline(_rootSeg(root)),
-                headlineDefault: _controller.effectiveDefaultHeadline(
-                  _rootSeg(root),
+        return SpecReadingScope(
+          modes: _controller.readingModes.value,
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            children: [
+              KeyedSubtree(
+                key: _keyFor(_rootSeg(root)),
+                child: _NodeHeader(
+                  label: _titleFor(_rootSeg(root)),
+                  sectionId: _rootSeg(root),
+                  path: _rootSeg(root),
+                  store: _store,
+                  help: root.description,
+                  diagnostics: _diagnosticsFor(_rootSeg(root)),
+                  isHeading: true,
+                  // The root is a fixed section: headline editing only in
+                  // non-strict mode (YRD9 item 2/3).
+                  headlineEditable:
+                      !_strict && _grade('tree.headlineField').isVisible,
+                  headlineReadOnly: _locked('tree.headlineField'),
+                  headlineValue: _controller.headline(_rootSeg(root)),
+                  headlineDefault: _controller.effectiveDefaultHeadline(
+                    _rootSeg(root),
+                  ),
+                  onHeadlineChanged: (v, before, caret) =>
+                      _controller.typeHeadline(
+                        _rootSeg(root),
+                        v,
+                        caretBefore: before,
+                        caret: caret,
+                      ),
+                  headlineCaret: () => _controller.restoredCaretFor(
+                    _rootSeg(root),
+                    headline: true,
+                  ),
+                  document: _controller,
+                  notPermitted: _notPermitted,
+                  texts: _controller.texts,
                 ),
-                onHeadlineChanged: (v, before, caret) =>
-                    _controller.typeHeadline(
-                      _rootSeg(root),
-                      v,
-                      caretBefore: before,
-                      caret: caret,
-                    ),
-                headlineCaret: () => _controller.restoredCaretFor(
-                  _rootSeg(root),
-                  headline: true,
+              ),
+              if (cls != null)
+                _classBody(cls, _rootSeg(root), {root.type})
+              else
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    _controller.texts.text('tree.noClassMessage.text'),
+                  ),
                 ),
-                document: _controller,
-                notPermitted: _notPermitted,
-                texts: _controller.texts,
-              ),
-            ),
-            if (cls != null)
-              _classBody(cls, _rootSeg(root), {root.type})
-            else
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(_controller.texts.text('tree.noClassMessage.text')),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -1092,7 +1175,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     path: path,
     store: _store,
     help: field.help ?? field.doc,
-    diagnostics: _diagnosticsFor(path),
+    diagnostics: _fieldDiagnostics(field, path),
     // A field is a fixed section (its id is the model's @SectionId): its
     // headline is editable only in non-strict mode (YRD9 item 2/3). The
     // section id itself is never editable here — only list-entry ids are.
@@ -1446,7 +1529,7 @@ class _NodeHeader extends StatelessWidget {
   /// The strict-mode validation errors anchored on this section (csmc9). Empty
   /// unless strict-mode validation is on and the runtime validator flagged this
   /// path; rendered as a badge beside the title.
-  final List<SpecValidationError> diagnostics;
+  final List<SpecDiagnostic> diagnostics;
 
   /// Whether the headline renders as an editable field (non-strict mode).
   final bool headlineEditable;
@@ -1529,14 +1612,14 @@ class _NodeHeader extends StatelessWidget {
 }
 
 /// The csmc9 strict-mode diagnostics badge shown beside a section's title: an
-/// error icon with a count, whose tooltip lists every [SpecValidationError]
+/// error icon with a count, whose tooltip lists every [SpecDiagnostic]
 /// anchored on the section (`code: message`). It is a pure read-only overlay of
 /// the runtime validator's output — one badge per offending section, so a
 /// `oneOfCaseMismatch` shows on exactly the mis-selected subsection.
 class _DiagnosticsBadge extends StatelessWidget {
   const _DiagnosticsBadge({required this.diagnostics});
 
-  final List<SpecValidationError> diagnostics;
+  final List<SpecDiagnostic> diagnostics;
 
   @override
   Widget build(BuildContext context) {
@@ -1544,7 +1627,7 @@ class _DiagnosticsBadge extends StatelessWidget {
     final count = diagnostics.length;
     return Tooltip(
       message: [
-        for (final e in diagnostics) '• ${e.code.name}: ${e.message}',
+        for (final e in diagnostics) '• ${e.code}: ${e.message}',
       ].join('\n'),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
@@ -1831,7 +1914,7 @@ class _ListItem extends StatelessWidget {
 
   /// Strict-mode validation errors anchored on this list-item section (csmc9) —
   /// e.g. a `oneOfCaseMismatch` when the item is itself a `@OneOf` container.
-  final List<SpecValidationError> diagnostics;
+  final List<SpecDiagnostic> diagnostics;
 
   @override
   Widget build(BuildContext context) {
@@ -2205,6 +2288,14 @@ class _ValueFieldState extends State<_ValueField> {
   late final FocusNode _focus = FocusNode()..addListener(_onFocusChanged);
   late String _text = widget.value;
 
+  /// The read view's focus: reached by a tap or the focus traversal, it
+  /// hands over to the text field ([_showSource]).
+  late final FocusNode _readFocus = FocusNode()
+    ..addListener(_onReadFocusChanged);
+
+  /// Set from a tap on the read view until the text field has the focus.
+  bool _sourceRequested = false;
+
   /// The caret as last seen, and the caret before the latest text change.
   late int _caret = widget.value.length;
   late int _caretBeforeChange = _caret;
@@ -2231,7 +2322,33 @@ class _ValueFieldState extends State<_ValueField> {
 
   void _onFocusChanged() {
     if (!_focus.hasFocus) widget.document.endTyping();
+    if (_focus.hasFocus) _sourceRequested = false;
+    // The read view returns when the field loses the focus.
+    if (mounted) setState(() {});
   }
+
+  void _onReadFocusChanged() {
+    if (_readFocus.hasFocus) _showSource();
+  }
+
+  /// Shows the source: the text field replaces the read view and takes the
+  /// focus.
+  void _showSource() {
+    setState(() => _sourceRequested = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
+  /// Whether the value is shown as its read view
+  /// (`tom_specs_editor_specification.md` §13): it holds the reading notation
+  /// and is not being edited — the field has no focus, no search hit is
+  /// highlighted in it, and no tap asked for its source.
+  bool get _reading =>
+      !_focus.hasFocus &&
+      !_sourceRequested &&
+      widget.highlight == null &&
+      hasReadingNotation(_ctrl.text);
 
   @override
   void didUpdateWidget(_ValueField oldWidget) {
@@ -2261,14 +2378,43 @@ class _ValueFieldState extends State<_ValueField> {
     _focus
       ..removeListener(_onFocusChanged)
       ..dispose();
+    _readFocus
+      ..removeListener(_onReadFocusChanged)
+      ..dispose();
     _ctrl
       ..removeListener(_onControllerChanged)
       ..dispose();
     super.dispose();
   }
 
+  /// The read view: the value as [SpecNotationView] reads it, in the field's
+  /// frame. A tap anywhere but a toggle or marker shows the source.
+  Widget _buildReadView(BuildContext context) => Focus(
+    focusNode: _readFocus,
+    child: GestureDetector(
+      key: const ValueKey('spec-value-read-view'),
+      behavior: HitTestBehavior.opaque,
+      onTap: _showSource,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          isDense: true,
+          border: const OutlineInputBorder(),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: 6,
+          ),
+        ),
+        child: SpecNotationView(
+          _ctrl.text,
+          style: const TextStyle(fontSize: 13),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (_reading) return _buildReadView(context);
     _ctrl.highlight = widget.highlight;
     _ctrl.background = MdBrowserStyle.of(
       Theme.of(context).colorScheme,

@@ -361,7 +361,10 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
               data: processed,
               selectable: false,
               extensionSet: md.ExtensionSet(
-                md.ExtensionSet.gitHubWeb.blockSyntaxes,
+                [
+                  for (final plugin in _registry.all) ...plugin.blockSyntaxes,
+                  ...md.ExtensionSet.gitHubWeb.blockSyntaxes,
+                ],
                 [
                   for (final plugin in _registry.all) ...plugin.inlineSyntaxes,
                   ...md.ExtensionSet.gitHubWeb.inlineSyntaxes,

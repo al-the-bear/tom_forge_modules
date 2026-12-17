@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
@@ -116,6 +118,15 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
     _started.ignore(); // Why: the build's FutureBuilder reports its error.
   }
 
+  /// Saves the document controller's reading modes with the preferences,
+  /// when they differ from the saved ones.
+  Future<void> _saveReadingModes() async {
+    final modes = _documentController.readingModes.value;
+    final saved = await _preferencesStore.load();
+    if (saved.readingModes == modes) return;
+    await _preferencesStore.save(saved.copyWith(readingModes: modes));
+  }
+
   Future<void> _start() async {
     final fileSystem = widget.fileSystem;
     _shell = DefaultShellApi.withDefaultsAndFileSystem(
@@ -183,6 +194,12 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
       modelFuture: modelFuture,
       review: reviewStore,
       strictHeadlineEditing: editorPreferences.strictHeadlineEditing,
+      readingModes: editorPreferences.readingModes,
+    );
+    // The reading modes are the reader's preference: a change in the
+    // document toolbar (the show-all switch) is saved with the preferences.
+    _documentController.readingModes.addListener(
+      () => unawaited(_saveReadingModes()),
     );
 
     // The agent tools module owns the `tom_specs_editor_specification.md` §8
@@ -282,9 +299,11 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
       // A stored basic preference can flip strict headline mode (YRD9); push it into
       // the live controller so the document editor re-gates its headline/id
       // fields without a restart.
-      onPreferencesChanged: (prefs) =>
-          _documentController.strictHeadlineEditing.value =
-              prefs.strictHeadlineEditing,
+      onPreferencesChanged: (prefs) {
+        _documentController.strictHeadlineEditing.value =
+            prefs.strictHeadlineEditing;
+        _documentController.readingModes.value = prefs.readingModes;
+      },
     );
     _configModule.activate(_shell);
     (_shell.modules as DefaultModuleRegistry).register(_configModule);

@@ -408,7 +408,8 @@
             "edit"
           ]
         },
-        "strictSwitch": {}
+        "strictSwitch": {},
+        "showAllSwitch": {}
       },
       "markdownExport": {
         "exportDialog": {

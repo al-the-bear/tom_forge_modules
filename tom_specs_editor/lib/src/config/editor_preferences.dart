@@ -1,5 +1,7 @@
 import 'package:tom_core_agentic/tom_core_agentic.dart';
 import 'package:tom_file_system/tom_file_system.dart';
+import 'package:tom_specs_document_editor/tom_specs_document_editor.dart'
+    show NotationReadingModes;
 
 /// Basic editor preferences surfaced through the Forge config section
 /// (`tom_specs_editor_specification.md` §12 — "Basic prefs → Forge config
@@ -15,6 +17,7 @@ class EditorPreferences {
     this.fontFamily = 'system',
     this.defaultApplication = 'DocSpecs',
     this.strictHeadlineEditing = true,
+    this.readingModes = const NotationReadingModes(),
   });
 
   /// `system` | `light` | `dark`.
@@ -33,16 +36,24 @@ class EditorPreferences {
   /// keeps a consistent fixed-section headline structure.
   final bool strictHeadlineEditing;
 
+  /// The reader's reading modes (`tom_specs_editor_specification.md` §13):
+  /// the mode each kind of the reading notation is shown in by a value's read
+  /// view, and the *show all marked text* switch. The reader's, never the
+  /// document's.
+  final NotationReadingModes readingModes;
+
   EditorPreferences copyWith({
     String? themeMode,
     String? fontFamily,
     String? defaultApplication,
     bool? strictHeadlineEditing,
+    NotationReadingModes? readingModes,
   }) => EditorPreferences(
     themeMode: themeMode ?? this.themeMode,
     fontFamily: fontFamily ?? this.fontFamily,
     defaultApplication: defaultApplication ?? this.defaultApplication,
     strictHeadlineEditing: strictHeadlineEditing ?? this.strictHeadlineEditing,
+    readingModes: readingModes ?? this.readingModes,
   );
 
   factory EditorPreferences.fromYaml(Map<String, dynamic> yaml) =>
@@ -51,6 +62,9 @@ class EditorPreferences {
         fontFamily: yaml['fontFamily'] as String? ?? 'system',
         defaultApplication: yaml['defaultApplication'] as String? ?? 'DocSpecs',
         strictHeadlineEditing: yaml['strictHeadlineEditing'] as bool? ?? true,
+        readingModes: NotationReadingModes.fromJson(
+          yaml['readingModes'] as Map<Object?, Object?>?,
+        ),
       );
 
   Map<String, dynamic> toYaml() => <String, dynamic>{
@@ -58,6 +72,7 @@ class EditorPreferences {
     'fontFamily': fontFamily,
     'defaultApplication': defaultApplication,
     'strictHeadlineEditing': strictHeadlineEditing,
+    'readingModes': readingModes.toJson(),
   };
 }
 

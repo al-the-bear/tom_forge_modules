@@ -20,7 +20,7 @@ depend on.
   the end of a growing file such as a live trail (`followTail`,
   `MdFileFollower`).
 - **Extension points** — content plugins (`MdContentPlugin`: a fenced or
-  preprocessed block, inline syntax), document providers
+  preprocessed block, block and inline syntaxes), document providers
   (`MdDocumentProvider`) and a document schema (`MdSchemaSupport`).
 - **Provider failures reach the host** — a load or save that fails is
   reported through `MdEditorEventHandlers.onLoadFailed` /
@@ -36,7 +36,7 @@ Each heavy feature is its own package; add the ones you want:
 | ------- | -------------- | ------------- |
 | `tom_md_mermaid` | Mermaid diagrams drawn by mermaid.js in a webview | `MdEditor(plugins: [mdMermaidPlugin()])` |
 | `tom_md_math` | LaTeX math, `$$…$$` and `$…$` | `MdEditor(plugins: [mdMathPlugin()])` |
-| `tom_md_docspecs` | DocSpecs schemas: validation, typed sections, forms, scaffolding | `controller.setSchema(schema)` |
+| `tom_md_docspecs` | DocSpecs schemas: validation, typed sections, forms, scaffolding; the reading notation (fenced divs, spans, citations) in the preview | `controller.setSchema(schema)`; `MdEditor(plugins: [MdNotationPlugin()])` |
 | `tom_md_review` | CriticMarkup marks and review comments, as the VS Code Markdown Browser writes them | `controller.addReviewComment(...)` (import the package) |
 | `tom_md_http` | A document on a web server (GET to open, PUT to save) | `MdEditor(documentProvider: HttpDocumentProvider(url: ...))` |
 

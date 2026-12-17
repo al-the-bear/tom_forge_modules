@@ -8,6 +8,7 @@ import 'package:tom_forge_core/tom_forge_undo.dart'
     show DefaultUndoManager, UndoEntry;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show
+        NotationReadingModes,
         SpecNodeCreator,
         SomMetaTree,
         SpecDocumentMarkdown,
@@ -22,6 +23,7 @@ import '../structure/spec_model.dart';
 import 'docspecs_file.dart';
 import 'markdown_document.dart';
 import 'spec_change_log.dart';
+import 'spec_diagnostics.dart';
 import 'spec_document.dart';
 import 'spec_search_hit.dart';
 import '../specs_document_editor_texts.dart';
@@ -94,6 +96,7 @@ class SpecDocumentController extends ChangeNotifier {
     int maxSnapshots = 50,
     bool strictHeadlineEditing = true,
     bool strictValidation = false,
+    NotationReadingModes readingModes = const NotationReadingModes(),
     SpecDocumentTexts? texts,
   }) : _modelFuture = modelFuture,
        texts = texts ?? SpecDocumentTexts(),
@@ -101,6 +104,7 @@ class SpecDocumentController extends ChangeNotifier {
        changeLog = changeLog ?? SpecChangeLog(),
        strictHeadlineEditing = ValueNotifier<bool>(strictHeadlineEditing),
        strictValidation = ValueNotifier<bool>(strictValidation),
+       readingModes = ValueNotifier<NotationReadingModes>(readingModes),
        _undo = DefaultUndoManager(maxEntries: maxSnapshots) {
     _savedState = this.document.captureState();
     _savedFingerprint = _savedState.fingerprint;
@@ -162,6 +166,18 @@ class SpecDocumentController extends ChangeNotifier {
   /// it never blocks or mutates an edit. Distinct from [strictHeadlineEditing],
   /// which gates headline/id *writes* (YRD9).
   final ValueNotifier<bool> strictValidation;
+
+  /// The reader's reading modes (`tom_specs_editor_specification.md` §13):
+  /// the mode each kind of the reading notation is shown in by a value's read
+  /// view, and the *show all marked text* switch. The host keeps them in its
+  /// preferences and listens here for the toolbar switch; they are never part
+  /// of the document or its review state.
+  final ValueNotifier<NotationReadingModes> readingModes;
+
+  /// Sets the *show all marked text* switch of [readingModes].
+  void setReadingShowAll(bool value) {
+    readingModes.value = readingModes.value.withShowAll(value);
+  }
 
   /// The structural-review store (shared with the structure browser).
   final ReviewStore review;
@@ -671,6 +687,21 @@ class SpecDocumentController extends ChangeNotifier {
     }
     return byPath;
   }
+
+  /// The reading notation's findings in every value of the document (each
+  /// content value and form field, [notationDiagnostics]); counted with
+  /// [validate]'s findings by the strict-mode switch.
+  List<SpecDiagnostic> notationFindings() => [
+    for (final path in document.contentPaths)
+      ...notationDiagnostics(path, document.content(path)),
+    for (final path in document.formPaths)
+      for (final field in document.formFieldNames(path))
+        ...notationDiagnostics(
+          path,
+          document.formField(path, field),
+          field: field,
+        ),
+  ];
 
   /// Toggles strict-mode document validation (csmc9). Notifies listeners so the
   /// document tree re-renders with (or without) the diagnostics overlay; the
@@ -1535,6 +1566,7 @@ class SpecDocumentController extends ChangeNotifier {
       ..dispose();
     strictHeadlineEditing.dispose();
     strictValidation.dispose();
+    readingModes.dispose();
     _undo.dispose();
     changeLog.dispose();
     revealRequests.dispose();
