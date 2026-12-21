@@ -287,10 +287,10 @@ packages:
     dependency: transitive
     description:
       name: json_schema
-      sha256: f37d9c3fdfe8c9aae55fdfd5af815d24ce63c3a0f6a2c1f0982c30f43643fa1a
+      sha256: "67a5c516a6eb0ba8adcdfcc7b9f84be10e72199cd64af06f2cc44faf43ae6af1"
       url: "https://pub.dev"
     source: hosted
-    version: "5.2.2"
+    version: "5.2.3"
   leak_tracker:
     dependency: transitive
     description:
@@ -335,10 +335,10 @@ packages:
     dependency: transitive
     description:
       name: markdown
-      sha256: ee85086ad7698b42522c6ad42fe195f1b9898e4d974a1af4576c1a3a176cada9
+      sha256: da4d5fb01371422ff394014df98687f37f6c1378ee7bbee858050bd3edb222f5
       url: "https://pub.dev"
     source: hosted
-    version: "7.3.1"
+    version: "7.4.0"
   marked:
     dependency: transitive
     description:
@@ -572,10 +572,10 @@ packages:
     dependency: transitive
     description:
       name: tom_build_base
-      sha256: "72531a021f3d193dcd4f3aec290d82a7ed0dafd65cf8a651a51882e95f25f05a"
+      sha256: "8ba4bee7747357cfa1ace47fa0d5c0dba17fbda327d5f931b197084717f176f2"
       url: "https://pub.dev"
     source: hosted
-    version: "2.67.1"
+    version: "2.68.0"
   tom_dart_analysis:
     dependency: "direct main"
     description:
