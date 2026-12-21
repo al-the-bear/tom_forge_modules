@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-17T18:21:29.220178Z",
+  "generatedAt": "2026-12-21T14:13:10.643985Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.24.1+63.7aaa6372",
+  "modelVersionLabel": "1.25.0+63.7aaa6372",
   "classCount": 1297,
   "rootCount": 15,
-  "modelHash": "0600633d60ef6ea393b5a422c4cf385bd51e82a57ee6b1e114a3add07d6055ba",
+  "modelHash": "15e79739ff40defd8ed2acb35f4b35948360f70a3790e4d14a9c05219610b09c",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -6878,7 +6878,8 @@
               "label": "Admin Portal URL",
               "hint": "Dedicated admin subdomain or path",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "accessRestriction",
@@ -8235,7 +8236,8 @@
               "label": "Runbook URL",
               "hint": "Link to runbook",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "notes",
@@ -11354,7 +11356,8 @@
               "label": "Specification URL",
               "hint": "OpenAPI, AsyncAPI URL",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "schemaValidation",
@@ -46375,7 +46378,8 @@
               "label": "Documentation URL",
               "hint": "Link to official documentation",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "approvalStatus",
@@ -48085,7 +48089,8 @@
               "label": "API Documentation URL",
               "hint": "Link to OpenAPI spec, SDK docs, or integration guide",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "description",
@@ -85037,7 +85042,8 @@
               "label": "URL",
               "hint": "Environment URL",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             }
           ]
         },
@@ -85284,7 +85290,8 @@
               "label": "Health Check URL",
               "hint": "URL for health verification",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "deploymentVerification",
@@ -111839,7 +111846,8 @@
               "label": "Endpoint URL",
               "hint": "Base URL or hostname",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "dataDirection",
@@ -127516,14 +127524,16 @@
               "label": "Endpoint URL",
               "hint": "Primary endpoint URL for authentication",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "metadataUrl",
               "label": "Metadata URL",
               "hint": "SAML metadata URL or OIDC discovery endpoint",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "issuerIdentifier",
@@ -129636,7 +129646,8 @@
               "label": "Specification URL",
               "hint": "Link to official specification",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             }
           ]
         },
@@ -130318,7 +130329,8 @@
               "label": "Reference URL",
               "hint": "Link to standard documentation",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "notes",
@@ -139563,7 +139575,8 @@
               "label": "API Documentation URL",
               "hint": "Link to the external API documentation",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "sandboxEndpoint",
@@ -139886,7 +139899,8 @@
               "label": "Sandbox URL",
               "hint": "Base URL of the sandbox environment",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "testCredentials",
@@ -198898,7 +198912,8 @@
               "label": "Repository",
               "hint": "Its repository URL.",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "forkOrOrganisation",
@@ -199147,7 +199162,8 @@
               "label": "Start URL",
               "hint": "PWA start URL",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             }
           ]
         },
@@ -249034,7 +249050,8 @@
               "label": "Documentation URL",
               "hint": "Link to documentation",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "examplesLocation",
@@ -250327,7 +250344,8 @@
               "label": "SSO Portal URL",
               "hint": "URL for the central SSO portal or application launcher",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "ssoBypassRules",
@@ -285715,7 +285733,8 @@
               "label": "Admin Portal URL",
               "hint": "URL for tool administration panel",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "onboardingSteps",
@@ -306642,7 +306661,8 @@
               "label": "Registry URL",
               "hint": "Container registry",
               "type": "String",
-              "required": false
+              "required": false,
+              "url": true
             },
             {
               "name": "imageScanningRequired",
