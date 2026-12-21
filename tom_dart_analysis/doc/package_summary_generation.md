@@ -156,8 +156,6 @@ Two workarounds in `analyzer_with_packages.dart` compensate for SDK limitations:
 | `tom_dart_editor_test/buildkit.yaml` | The Forge apps' pair, the `dart-editor` scope |
 | `tom_dart_editor_test/test/shipped_summaries_test.dart` | What the shipped pair resolves, and that the copies match |
 | `<app>/test/shipped_summary_stamps_test.dart` | The app's shipped summaries against the analyzer it runs on |
-| `tom_dart_editor_test/tool/diagnose_packages_sum.dart` | Diagnostic tool to inspect bundle contents |
-| `tom_dart_editor_test/tool/check_sdk_sum.dart` | Diagnostic tool to inspect SDK bundle |
 
 See **[Summary Scopes](summary_scopes.md)** for the configuration block, the
 `BundlerConfig` / `SummaryBundleSpec` model and the registry API.

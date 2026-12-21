@@ -19,6 +19,7 @@ dart run ../tom_dart_editor_bundler/bin/dart_editor_bundler.dart --config buildk
 
 The bundler delegates the grouped bundle to `tom_analyzer_shared`'s
 `GroupedPackageBundleBuilder`, which:
+
 - Reads `.dart_tool/package_config.json` for the list of installed packages
 - **Recursively** lists ALL `.dart` files under each package's `lib/` directory (including `src/` subdirectories — this is critical)
 - Links against the SDK with Flutter's embedder (`dart:ui`)
@@ -65,8 +66,6 @@ To support additional `package:xxx` imports:
 | `tom_ai/modules_forge/tom_dart_editor_test/buildkit.yaml` | The `dart-editor-bundler` block the pair is built from |
 | `tom_ai/modules_forge/tom_dart_editor_test/assets/summaries/dart-editor/packages.sum` | Pre-built package summary (~45MB, 93 packages), with its stamp |
 | `tom_ai/modules_forge/tom_dart_editor_test/assets/summaries/sdk_summary.sum` | Pre-built SDK summary with `dart:ui` (~4MB), with its stamp |
-| `tom_ai/modules_forge/tom_dart_editor_test/tool/diagnose_packages_sum.dart` | Diagnostic tool to inspect bundle contents |
-| `tom_ai/modules_forge/tom_dart_editor_test/tool/check_sdk_sum.dart` | Diagnostic tool to inspect SDK bundle for comparison |
 
 ## Critical Build Requirements
 
