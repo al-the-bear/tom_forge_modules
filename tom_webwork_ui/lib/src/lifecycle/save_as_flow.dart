@@ -312,13 +312,17 @@ List<Widget> webworkSaveAsDetails(
         ),
       ),
     if (format.isEncrypted)
-      TomKeyStep(
-        defaultKeyLabel: 'My default document key',
-        noDefaultKeyLabel: 'No default document key is set.',
-        controller: key,
-        keyPrefix: 'webwork-save-as',
-        keyFiles: keyFiles,
-        pickerContext: pickerContext,
+      // tom_credentials_ui's, made in its package's scope.
+      webworkInPackageScope(
+        'tom_credentials_ui',
+        () => TomKeyStep(
+          defaultKeyLabel: 'My default document key',
+          noDefaultKeyLabel: 'No default document key is set.',
+          controller: key,
+          keyPrefix: 'webwork-save-as',
+          keyFiles: keyFiles,
+          pickerContext: pickerContext,
+        ),
       ),
     const SizedBox(height: 8),
     Text(

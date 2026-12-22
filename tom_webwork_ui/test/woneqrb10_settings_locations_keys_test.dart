@@ -349,13 +349,19 @@ void main() {
         find.byKey(const Key('webwork-settings-key-set-documents')),
       );
       expect(
-        _text(tester, const Key('webwork-settings-key-keyfile-name')),
+        shownText(
+          tester,
+          find.byKey(const Key('webwork-settings-key-keyfile-name')),
+        ),
         'none',
       );
       await _tap(tester, const Key('webwork-settings-key-keyfile'));
       expect(host.keyFilePicks, 1);
       expect(
-        _text(tester, const Key('webwork-settings-key-keyfile-name')),
+        shownText(
+          tester,
+          find.byKey(const Key('webwork-settings-key-keyfile-name')),
+        ),
         'master.keyx',
       );
       await _tap(tester, const Key('webwork-settings-key-confirm'));
@@ -525,3 +531,11 @@ void main() {
     }
   });
 }
+
+/// The text a widget shows: its own when it is a `Text`, else the `Text` it
+/// draws (a `TomText` draws one).
+String? shownText(WidgetTester tester, Finder finder) => tester
+    .widget<Text>(
+      find.descendant(of: finder, matching: find.byType(Text), matchRoot: true),
+    )
+    .data;

@@ -2,8 +2,10 @@
 //
 // This package's own texts (the attachment view and the drop target, read
 // under the scope tom_webwork_ui) are installed, and so are its modules'.
-// The formatting group is tom_rich_text_editor's tool bar, and the storage
-// dialogs are tom_storage_ui's; both read their texts by id under the scope
+// The formatting group is tom_rich_text_editor's tool bar, the storage
+// dialogs are tom_storage_ui's, the key, token and sign-in dialogs
+// tom_credentials_ui's, the sync line and the merge view tom_sync_ui's, and
+// where a print job went tom_host_ui's; both read their texts by id under the scope
 // they are constructed in, the module's name, where the roots mount them.
 // Their texts are installed before each test, as an
 // application installs its assembled file before the first widget (the
@@ -41,10 +43,13 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_rich_text_editor',
       'tom_storage_ui',
       'tom_annotations_ui',
+      'tom_credentials_ui',
+      'tom_sync_ui',
+      'tom_host_ui',
     ])
       PackageTexts.load(module, packageRoot: packages[module]!.path),
   ];
-  setUp(() => installTexts({for (final t in texts) ...t.mountedAt()}));
+  setUp(() => installTexts(mergeTexts([for (final t in texts) t.mountedAt()])));
   tearDown(clearTexts);
   await testMain();
 }

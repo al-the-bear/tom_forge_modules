@@ -21,14 +21,15 @@ import '../shell/host_io.dart';
 import 'reference_loading.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 import '../texts/resolve_text.dart';
+import '../texts/package_scope.dart';
 
 /// The human-readable label for a §8 cut, and the one definition of it.
 String webworkPrintScopeLabel(WebworkSerializeScope scope) => switch (scope) {
-      WebworkSerializeScope.subtree =>
-        'This section and everything under it (deep)',
-      WebworkSerializeScope.thisPage =>
-        'This page only — its embedded sections, not its children',
-    };
+  WebworkSerializeScope.subtree =>
+    'This section and everything under it (deep)',
+  WebworkSerializeScope.thisPage =>
+    'This page only — its embedded sections, not its children',
+};
 
 /// Runs the §8 flow for [sectionId] of the tab's document, or for the active
 /// tab's own section when [sectionId] is omitted.
@@ -78,7 +79,8 @@ Future<void> runWebworkPrint(
     await _notice(
       context,
       title: 'Cannot print or export',
-      message: 'Nothing can be printed or exported here: '
+      message:
+          'Nothing can be printed or exported here: '
           '${reasons.join('; ')}. Open the document in the desktop app to '
           'print it.',
     );
@@ -116,17 +118,27 @@ Future<void> runWebworkPrint(
     resolver: references.resolver,
     text: webworkResolveText,
     sectionPath: [
-      for (final rung in app.treeBuilder
-          .pathTo(document, rootId, resolver: references.resolver))
+      for (final rung in app.treeBuilder.pathTo(
+        document,
+        rootId,
+        resolver: references.resolver,
+      ))
         rung.headline,
     ],
   );
 
   final where = switch (request.target) {
     WebworkPrintTarget.printer =>
-      await printHtml!(section.headline, rendering.html),
-    WebworkPrintTarget.htmlFile =>
-      await saveFile!(rendering.suggestedFileName, rendering.html),
+      // Where the job went, in the printing host's words (tom_host_ui's,
+      // read in its package's scope).
+      await webworkInPackageScope(
+        'tom_host_ui',
+        () => printHtml!(section.headline, rendering.html),
+      ),
+    WebworkPrintTarget.htmlFile => await saveFile!(
+      rendering.suggestedFileName,
+      rendering.html,
+    ),
   };
   if (where == null || !context.mounted) return;
 
@@ -134,7 +146,8 @@ Future<void> runWebworkPrint(
   // appended to the confirmation rather than raised as their own dialog: an
   // excluded password or a truncated embed is a fact about output that was
   // produced, not a failure to produce it.
-  final produced = '${rendering.pageCount} '
+  final produced =
+      '${rendering.pageCount} '
       'section${rendering.pageCount == 1 ? '' : 's'}';
   final notes = [
     for (final warning in rendering.warnings) webworkResolveText(warning),
@@ -163,10 +176,8 @@ Future<WebworkPrintRequest?> showWebworkPrintDialog(
 }) {
   return showDialog<WebworkPrintRequest>(
     context: context,
-    builder: (context) => _PrintDialog(
-      sectionHeadline: sectionHeadline,
-      available: available,
-    ),
+    builder: (context) =>
+        _PrintDialog(sectionHeadline: sectionHeadline, available: available),
   );
 }
 
@@ -174,10 +185,7 @@ class _PrintDialog extends StatefulWidget {
   final String sectionHeadline;
   final Set<WebworkPrintTarget> available;
 
-  const _PrintDialog({
-    required this.sectionHeadline,
-    required this.available,
-  });
+  const _PrintDialog({required this.sectionHeadline, required this.available});
 
   @override
   State<_PrintDialog> createState() => _PrintDialogState();
@@ -261,7 +269,8 @@ class _PrintDialogState extends State<_PrintDialog> {
               'webwork-print-chrome-title',
               'Document title and section path',
               _chrome.titleAndPath,
-              (v) => setState(() => _chrome = _chrome.copyWith(titleAndPath: v)),
+              (v) =>
+                  setState(() => _chrome = _chrome.copyWith(titleAndPath: v)),
             ),
             _check(
               'webwork-print-chrome-pages',
@@ -301,25 +310,24 @@ class _PrintDialogState extends State<_PrintDialog> {
   }
 
   Widget _label(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 2),
-        child: Text(text, style: Theme.of(context).textTheme.labelLarge),
-      );
+    padding: const EdgeInsets.only(bottom: 2),
+    child: Text(text, style: Theme.of(context).textTheme.labelLarge),
+  );
 
   Widget _check(
     String key,
     String label,
     bool value,
     ValueChanged<bool> onChanged,
-  ) =>
-      CheckboxListTile(
-        key: Key(key),
-        dense: true,
-        contentPadding: EdgeInsets.zero,
-        controlAffinity: ListTileControlAffinity.leading,
-        value: value,
-        title: Text(label),
-        onChanged: (v) => onChanged(v ?? value),
-      );
+  ) => CheckboxListTile(
+    key: Key(key),
+    dense: true,
+    contentPadding: EdgeInsets.zero,
+    controlAffinity: ListTileControlAffinity.leading,
+    value: value,
+    title: Text(label),
+    onChanged: (v) => onChanged(v ?? value),
+  );
 }
 
 Future<void> _notice(

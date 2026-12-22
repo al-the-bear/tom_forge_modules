@@ -15,36 +15,44 @@ import '../keys/key_prompt.dart';
 import '../merge/merge_view.dart';
 import '../shell/app_state.dart';
 import 'sync_controller.dart';
+import '../texts/package_scope.dart';
 
 /// The application name a sync line asks the user to keep open.
 const _application = 'Webwork';
 
-/// The presentation for one open document.
+/// The presentation for one open document, in tom_sync_ui's words (read in
+/// its package's scope, as every presentation here).
 TomSyncPresentation webworkSyncPresentationForDocument(TomSyncStatus status) =>
-    TomSyncPresentation.of(
-      TomSyncSummary.ofStatus(
-        status,
-        scope: 'This document',
-        applicationName: _application,
+    webworkInPackageScope(
+      'tom_sync_ui',
+      () => TomSyncPresentation.of(
+        TomSyncSummary.ofStatus(
+          status,
+          scope: 'This document',
+          applicationName: _application,
+        ),
       ),
     );
 
 /// The presentation for the workspace rollup.
 TomSyncPresentation webworkSyncPresentationForWorkspace(
   WebworkAggregateSyncStatus aggregate,
-) => TomSyncPresentation.of(
-  _summaryOf(
-    aggregate,
-    scope: aggregate.documentCount == 1
-        ? '1 document'
-        : '${aggregate.documentCount} documents',
-    offlineLocations: [
-      for (final location in aggregate.offlineLocations)
-        TomOfflineLocation(
-          label: webworkSyncLocationLabel(location.location),
-          pendingCount: location.pendingCount,
-        ),
-    ],
+) => webworkInPackageScope(
+  'tom_sync_ui',
+  () => TomSyncPresentation.of(
+    _summaryOf(
+      aggregate,
+      scope: aggregate.documentCount == 1
+          ? '1 document'
+          : '${aggregate.documentCount} documents',
+      offlineLocations: [
+        for (final location in aggregate.offlineLocations)
+          TomOfflineLocation(
+            label: webworkSyncLocationLabel(location.location),
+            pendingCount: location.pendingCount,
+          ),
+      ],
+    ),
   ),
 );
 
@@ -54,12 +62,15 @@ TomSyncPresentation webworkSyncPresentationForLocation(
   WebworkSyncLocationStatus location,
 ) {
   final count = location.status.documentCount;
-  return TomSyncPresentation.of(
-    _summaryOf(
-      location.status,
-      scope:
-          '${location.label} '
-          '(${count == 1 ? '1 document' : '$count documents'})',
+  return webworkInPackageScope(
+    'tom_sync_ui',
+    () => TomSyncPresentation.of(
+      _summaryOf(
+        location.status,
+        scope:
+            '${location.label} '
+            '(${count == 1 ? '1 document' : '$count documents'})',
+      ),
     ),
   );
 }

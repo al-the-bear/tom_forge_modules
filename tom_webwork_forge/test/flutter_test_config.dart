@@ -6,7 +6,8 @@
 //
 // It also installs Forge's texts before each test, and the board's and
 // the checklist's, the calendar's, the editor's and the grid's (tom_board_ui,
-// tom_todo_ui, tom_calendar_ui, tom_rich_text_editor, tom_sheet_ui, tom_storage_ui, with the
+// tom_todo_ui, tom_calendar_ui, tom_rich_text_editor, tom_sheet_ui, tom_storage_ui,
+// tom_credentials_ui, tom_sync_ui and tom_host_ui, with the
 // Webwork bindings' own, the pure-Dart Webwork packages' whose
 // references the history, notices and markers carry, the shell's and this
 // package's own) under their package names,
@@ -69,8 +70,17 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
                   _moduleTexts('tom_webwork_spreadsheets'),
                   _merged(
                     _merged(
-                      _moduleTexts('tom_storage_ui'),
-                      _moduleTexts('tom_annotations_ui'),
+                      _merged(
+                        _moduleTexts('tom_storage_ui'),
+                        _moduleTexts('tom_annotations_ui'),
+                      ),
+                      _merged(
+                        _merged(
+                          _moduleTexts('tom_credentials_ui'),
+                          _moduleTexts('tom_sync_ui'),
+                        ),
+                        _moduleTexts('tom_host_ui'),
+                      ),
                     ),
                     _merged(_webworkTexts, _ownTexts),
                   ),

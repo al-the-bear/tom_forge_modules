@@ -18,6 +18,7 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 
 import '../shell/app_state.dart';
+import '../texts/package_scope.dart';
 
 /// The key-file picker the host behind [context] offers, if any — the
 /// composition root's [WebworkShellActions] when it can reach a local file.
@@ -40,11 +41,15 @@ Future<bool> promptWebworkKey(
   required String reason,
 }) async {
   final keys = WebworkAppState.of(context).keys;
-  final request = await showTomKeyDialog(
-    context,
-    locator: locator,
-    reason: reason,
-    keyFiles: webworkKeyFilePickerOf(context),
+  // tom_credentials_ui's dialog, made in its package's scope.
+  final request = await webworkInPackageScope(
+    'tom_credentials_ui',
+    () => showTomKeyDialog(
+      context,
+      locator: locator,
+      reason: reason,
+      keyFiles: webworkKeyFilePickerOf(context),
+    ),
   );
   if (request == null) return false;
   await keys.registerOverride(

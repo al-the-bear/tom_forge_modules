@@ -1499,10 +1499,10 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       } on TomKeyRequiredException catch (e) {
         final context = navigatorKey?.currentContext;
         if (context == null || !context.mounted) rethrow;
-        final request = await showTomKeyDialog(
-          context,
-          locator: locator,
-          reason: e.reason,
+        // tom_credentials_ui's dialog, made in its package's scope.
+        final request = await webworkInPackageScope(
+          'tom_credentials_ui',
+          () => showTomKeyDialog(context, locator: locator, reason: e.reason),
         );
         if (request == null) return null;
         prompted = true;
@@ -1539,10 +1539,10 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     required String host,
     required bool rejected,
   }) async {
-    final token = await showTomTokenDialog(
-      context,
-      host: host,
-      rejected: rejected,
+    // tom_credentials_ui's dialog, made in its package's scope.
+    final token = await webworkInPackageScope(
+      'tom_credentials_ui',
+      () => showTomTokenDialog(context, host: host, rejected: rejected),
     );
     if (token == null) return false;
     await _tokens.storeToken(token);

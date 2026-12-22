@@ -17,6 +17,7 @@ import '../../keys/key_controller.dart';
 import '../../keys/key_prompt.dart';
 import '../app_state.dart';
 import 'settings_scope.dart';
+import '../../texts/package_scope.dart';
 
 /// What a held secret is shown as: the fact of it, never its length.
 const String webworkMaskedSecret = '••••••••';
@@ -83,8 +84,7 @@ class _TokenList extends StatefulWidget {
 }
 
 class _TokenListState extends State<_TokenList> {
-  late Future<List<TomTokenListing>> _listings =
-      widget.keeper.listTokens();
+  late Future<List<TomTokenListing>> _listings = widget.keeper.listTokens();
 
   /// Null until a write ran; false when the last one was not recorded.
   bool? _persisted;
@@ -97,7 +97,11 @@ class _TokenListState extends State<_TokenList> {
   }
 
   Future<void> _set({String? host}) async {
-    final token = await showTomTokenDialog(context, host: host);
+    // tom_credentials_ui's dialog, made in its package's scope.
+    final token = await webworkInPackageScope(
+      'tom_credentials_ui',
+      () => showTomTokenDialog(context, host: host),
+    );
     if (token == null) return;
     final landed = await widget.keeper.storeToken(token);
     if (!mounted) return;
@@ -109,7 +113,8 @@ class _TokenListState extends State<_TokenList> {
       context,
       key: const Key('webwork-settings-token-revoke-dialog'),
       title: 'Revoke the token for $host?',
-      body: 'Webwork forgets it on this device and in your settings. '
+      body:
+          'Webwork forgets it on this device and in your settings. '
           'Documents on $host will ask for a token again. The token itself '
           'stays valid at $host until you revoke it there.',
       action: 'Revoke',
@@ -133,9 +138,9 @@ class _TokenListState extends State<_TokenList> {
           child: Text(
             widget.keeper.keepsBeyondSession
                 ? 'Access tokens for remote hosts, kept encrypted in your '
-                    'settings. A token is never shown again once it is set.'
+                      'settings. A token is never shown again once it is set.'
                 : 'Access tokens for remote hosts. This build has nowhere to '
-                    'keep them, so they last until the tab is closed.',
+                      'keep them, so they last until the tab is closed.',
             style: theme.textTheme.bodySmall,
           ),
         ),
@@ -169,14 +174,16 @@ class _TokenListState extends State<_TokenList> {
                       children: [
                         IconButton(
                           key: Key(
-                              'webwork-settings-token-replace-${listing.host}'),
+                            'webwork-settings-token-replace-${listing.host}',
+                          ),
                           tooltip: 'Replace',
                           icon: const Icon(Icons.edit_outlined, size: 18),
                           onPressed: () => _set(host: listing.host),
                         ),
                         IconButton(
                           key: Key(
-                              'webwork-settings-token-revoke-${listing.host}'),
+                            'webwork-settings-token-revoke-${listing.host}',
+                          ),
                           tooltip: 'Revoke',
                           icon: const Icon(Icons.close, size: 18),
                           onPressed: () => _revoke(listing.host),
@@ -242,8 +249,9 @@ class WebworkKeysSettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    final opensEncrypted = app.lifecycle.store.codecs
-        .any((codec) => codec.handles(WebworkDocumentFormat.kdbx));
+    final opensEncrypted = app.lifecycle.store.codecs.any(
+      (codec) => codec.handles(WebworkDocumentFormat.kdbx),
+    );
     if (!opensEncrypted) return const SizedBox.shrink();
     return _KeyList(keys: app.keys);
   }
@@ -271,7 +279,8 @@ class _KeyListState extends State<_KeyList> {
     final material = await _showKeyDialog(
       context,
       title: 'Default document key',
-      explanation: 'New encrypted documents are offered this key, and any '
+      explanation:
+          'New encrypted documents are offered this key, and any '
           'encrypted document it opens opens without asking.',
     );
     if (material == null) return;
@@ -284,7 +293,8 @@ class _KeyListState extends State<_KeyList> {
     final material = await _showKeyDialog(
       context,
       title: 'Default collaboration key',
-      explanation: 'Encrypted collaboration files — the comments and '
+      explanation:
+          'Encrypted collaboration files — the comments and '
           'annotations beside your documents — open with this key instead '
           'of your document key.',
     );
@@ -328,7 +338,8 @@ class _KeyListState extends State<_KeyList> {
       context,
       key: const Key('webwork-settings-key-remove-dialog'),
       title: 'Remove the default document key?',
-      body: 'Encrypted documents it opened will ask for their key. The '
+      body:
+          'Encrypted documents it opened will ask for their key. The '
           'documents are unchanged.',
       action: 'Remove',
     );
@@ -377,30 +388,30 @@ class _KeyListState extends State<_KeyList> {
   }) {
     final isSet = shape != null;
     return ListTile(
-        key: key,
-        dense: true,
-        title: Text(title),
-        subtitle: Text(
-          isSet ? _describe(shape) : unsetText,
-          key: Key('webwork-settings-key-$keyName-shape'),
-        ),
-        trailing: Wrap(
-          children: [
-            TextButton(
-              key: Key('webwork-settings-key-set-$keyName'),
-              onPressed: onSet,
-              child: Text(isSet ? 'Change' : 'Set'),
+      key: key,
+      dense: true,
+      title: Text(title),
+      subtitle: Text(
+        isSet ? _describe(shape) : unsetText,
+        key: Key('webwork-settings-key-$keyName-shape'),
+      ),
+      trailing: Wrap(
+        children: [
+          TextButton(
+            key: Key('webwork-settings-key-set-$keyName'),
+            onPressed: onSet,
+            child: Text(isSet ? 'Change' : 'Set'),
+          ),
+          if (isSet)
+            IconButton(
+              key: Key('webwork-settings-key-remove-$keyName'),
+              tooltip: 'Remove',
+              icon: const Icon(Icons.close, size: 18),
+              onPressed: onRemove,
             ),
-            if (isSet)
-              IconButton(
-                key: Key('webwork-settings-key-remove-$keyName'),
-                tooltip: 'Remove',
-                icon: const Icon(Icons.close, size: 18),
-                onPressed: onRemove,
-              ),
-          ],
-        ),
-      );
+        ],
+      ),
+    );
   }
 
   @override
@@ -437,7 +448,8 @@ class _KeyListState extends State<_KeyList> {
                 key: const Key('webwork-settings-key-collaboration'),
                 title: 'Default collaboration key',
                 shape: inventory.collaborationDefault,
-                unsetText: 'Not set — collaboration files use your document '
+                unsetText:
+                    'Not set — collaboration files use your document '
                     'key',
                 onSet: _setCollaborationDefault,
                 onRemove: _removeCollaborationDefault,
@@ -445,8 +457,10 @@ class _KeyListState extends State<_KeyList> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Text('Files with their own key',
-                    style: theme.textTheme.labelMedium),
+                child: Text(
+                  'Files with their own key',
+                  style: theme.textTheme.labelMedium,
+                ),
               ),
               if (inventory.overriddenLocators.isEmpty)
                 const ListTile(
@@ -471,13 +485,15 @@ class _KeyListState extends State<_KeyList> {
                     children: [
                       TextButton(
                         key: Key(
-                            'webwork-settings-key-override-change-$locator'),
+                          'webwork-settings-key-override-change-$locator',
+                        ),
                         onPressed: () => _changeOverride(locator),
                         child: const Text('Change'),
                       ),
                       IconButton(
                         key: Key(
-                            'webwork-settings-key-override-remove-$locator'),
+                          'webwork-settings-key-override-remove-$locator',
+                        ),
                         tooltip: 'Remove',
                         icon: const Icon(Icons.close, size: 18),
                         onPressed: () => _removeOverride(locator),
@@ -558,9 +574,11 @@ class _KeyDialogState extends State<_KeyDialog> {
     }
     final material = _fields.material;
     if (!material.isResolvable) {
-      setState(() => _problem = widget.keyFiles == null
-          ? 'Enter a passphrase.'
-          : 'Enter a passphrase or choose a key file.');
+      setState(
+        () => _problem = widget.keyFiles == null
+            ? 'Enter a passphrase.'
+            : 'Enter a passphrase or choose a key file.',
+      );
       return;
     }
     Navigator.pop(context, material);
@@ -578,14 +596,18 @@ class _KeyDialogState extends State<_KeyDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.explanation),
-          TomKeyFields(
-            controller: _fields,
-            keyPrefix: 'webwork-settings-key',
-            keyFiles: widget.keyFiles,
-            pickerContext: widget.pickerContext,
-            offersRemember: false,
-            autofocus: true,
-            onSubmitted: _submit,
+          // tom_credentials_ui's, made in its package's scope.
+          webworkInPackageScope(
+            'tom_credentials_ui',
+            () => TomKeyFields(
+              controller: _fields,
+              keyPrefix: 'webwork-settings-key',
+              keyFiles: widget.keyFiles,
+              pickerContext: widget.pickerContext,
+              offersRemember: false,
+              autofocus: true,
+              onSubmitted: _submit,
+            ),
           ),
           TextField(
             key: const Key('webwork-settings-key-repeat'),
@@ -600,8 +622,9 @@ class _KeyDialogState extends State<_KeyDialog> {
               child: Text(
                 _problem!,
                 key: const Key('webwork-settings-key-problem'),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.error),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
               ),
             ),
         ],

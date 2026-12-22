@@ -20,6 +20,7 @@ import 'panels/settings_panel.dart';
 import 'panels/toc_panel.dart';
 import 'section_editor.dart';
 import 'status_line.dart';
+import '../texts/package_scope.dart';
 
 /// The phone shell (spec_app_shell §3.1, W6): the active section fills the
 /// screen, with a reduced icon row, a compact status strip with a details
@@ -239,7 +240,11 @@ class _CompactStatus extends StatelessWidget {
             // this chip, which counts the running sessions.
             TomAiTrailChip(controller: app.aiTrail, phone: true),
             if (app.signIn case final signIn?)
-              TomSignInIndicator(controller: signIn, iconOnly: true),
+              // tom_credentials_ui's, made in its package's scope.
+              webworkInPackageScope(
+                'tom_credentials_ui',
+                () => TomSignInIndicator(controller: signIn, iconOnly: true),
+              ),
             IconButton(
               key: const Key('webwork-compact-details'),
               tooltip: 'Details',
@@ -442,8 +447,7 @@ class _ViewRow extends StatelessWidget {
             section.type,
             WebworkLayoutMode.phone,
           );
-    final toggles =
-        section != null && section.type != WebworkBodyKind.password;
+    final toggles = section != null && section.type != WebworkBodyKind.password;
     // The control sits under the title, not beside it: as a trailing widget
     // it took the whole tile at double text scale, which `ListTile` refuses
     // (woneqrc7). Under the title it has the row's width, and scrolls

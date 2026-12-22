@@ -13,6 +13,7 @@ import '../sync/sync_status_binding.dart';
 import 'app_state.dart';
 import 'clipboard_clear_chip.dart';
 import 'section_editor.dart';
+import '../texts/package_scope.dart';
 
 /// The bottom status line (spec_app_shell §2.3, W4), left to right:
 ///
@@ -157,7 +158,13 @@ class WebworkStatusLine extends StatelessWidget {
           // the session. An affordance, not a report — it is there whether or
           // not anything is wrong — and absent on a root that bound none.
           if (app.signIn case final signIn?)
-            Flexible(child: TomSignInIndicator(controller: signIn)),
+            Flexible(
+              // tom_credentials_ui's, made in its package's scope.
+              child: webworkInPackageScope(
+                'tom_credentials_ui',
+                () => TomSignInIndicator(controller: signIn),
+              ),
+            ),
         ],
       ),
     );
@@ -206,8 +213,7 @@ String webworkDocumentDisplayName(String locator) {
 
 /// `…--3f9a12bc`: the short id §2.3 shows, in the shape a part file carries
 /// it ([tomShortId]).
-String webworkStatusShortId(String sectionId) =>
-    '…--${tomShortId(sectionId)}';
+String webworkStatusShortId(String sectionId) => '…--${tomShortId(sectionId)}';
 
 /// `HH:MM` in local time.
 String webworkStatusClock(DateTime time) {
