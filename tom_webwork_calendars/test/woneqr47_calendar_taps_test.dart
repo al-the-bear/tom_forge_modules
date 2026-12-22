@@ -236,8 +236,9 @@ void main() {
           reason: 'a standalone event has no occurrence to choose');
       expect(
         tester
-            .widget<TextFormField>(
-                find.byKey(const ValueKey('appointment-title')))
+            .widget<TextFormField>(find.descendant(
+                of: find.byKey(const ValueKey('appointment-title')),
+                matching: find.byType(TextFormField)))
             .controller!
             .text,
         'Review',

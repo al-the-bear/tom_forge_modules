@@ -148,7 +148,11 @@ class WebworkStatusLine extends StatelessWidget {
           Flexible(flex: 3, child: WebworkAiIndicator(controller: app.ai)),
           // D13 §12.5: the AI trail — open or close the panel, and how many
           // sessions are running. Absent on a root with no AI transport.
-          TomAiTrailChip(controller: app.aiTrail),
+          // tom_ai_trail_ui's, made in its package's scope.
+          webworkInPackageScope(
+            'tom_ai_trail_ui',
+            () => TomAiTrailChip(controller: app.aiTrail),
+          ),
           // D10 §5 / D3 §6: the pending auto-clear of a copied protected
           // value, counting down; absent while nothing is on the clipboard.
           Flexible(

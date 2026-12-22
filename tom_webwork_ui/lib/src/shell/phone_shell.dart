@@ -238,7 +238,11 @@ class _CompactStatus extends StatelessWidget {
             WebworkAiIndicator(controller: app.ai, iconOnly: true),
             // D4 §3.1 (amended): the trail is a bottom sheet here, opened from
             // this chip, which counts the running sessions.
-            TomAiTrailChip(controller: app.aiTrail, phone: true),
+            // tom_ai_trail_ui's, made in its package's scope.
+            webworkInPackageScope(
+              'tom_ai_trail_ui',
+              () => TomAiTrailChip(controller: app.aiTrail, phone: true),
+            ),
             if (app.signIn case final signIn?)
               // tom_credentials_ui's, made in its package's scope.
               webworkInPackageScope(

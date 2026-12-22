@@ -23,6 +23,12 @@ const _modules = [
   'tom_sheet_ui',
   'tom_webwork_spreadsheets',
   'tom_annotations_ui',
+  // The shell's key and token prompts, its sync line and merge view, where
+  // a print job went, and the AI trail.
+  'tom_credentials_ui',
+  'tom_sync_ui',
+  'tom_host_ui',
+  'tom_ai_trail_ui',
   'tom_webwork_ui',
   // The Webwork packages whose text references the views show, mounted
   // under their names as every root mounts them.

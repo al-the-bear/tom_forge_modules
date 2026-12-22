@@ -2219,8 +2219,11 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       textScope.text('views.aiTrailView.title'),
       Icons.auto_awesome_outlined,
       () => Builder(
-        builder: (context) =>
-            TomAiTrailView(controller: WebworkAppState.of(context).aiTrail),
+        // tom_ai_trail_ui's view, made in its package's scope.
+        builder: (context) => webworkInPackageScope(
+          'tom_ai_trail_ui',
+          () => TomAiTrailView(controller: WebworkAppState.of(context).aiTrail),
+        ),
       ),
     ),
     _WebworkPanelView(
