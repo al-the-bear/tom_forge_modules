@@ -17,6 +17,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'html_document_emitter.dart';
 import 'html_emitter.dart';
 import 'serialize_visitor.dart';
+import '../texts/export_text.dart';
 
 /// Where §8 output goes.
 ///
@@ -43,9 +44,14 @@ enum WebworkPrintTarget {
 ///
 /// Public for the reason the iCalendar scope labels are: a test that asserts
 /// the choice is on screen has to name it the way the dialog does.
-String webworkPrintTargetLabel(WebworkPrintTarget target) => switch (target) {
-      WebworkPrintTarget.printer => 'Printer (or save as PDF from there)',
-      WebworkPrintTarget.htmlFile => 'HTML file',
+ForgeText webworkPrintTargetLabel(WebworkPrintTarget target) =>
+    switch (target) {
+      WebworkPrintTarget.printer => const WebworkExportText(
+        'print.printerTargetText.label',
+      ),
+      WebworkPrintTarget.htmlFile => const WebworkExportText(
+        'print.htmlFileTargetText.label',
+      ),
     };
 
 /// §8 headers and footers, each suppressible.
@@ -116,7 +122,7 @@ class WebworkPrintRendering {
 
   /// §7 notes: a truncated embed, a cycle, an unresolved ref, an excluded
   /// password. The caller surfaces them; this layer never swallows one.
-  final List<String> warnings;
+  final List<ForgeText> warnings;
 
   /// How many §8 *pages* (sections) the cut produced — not sheets of paper,
   /// which only the renderer knows.
@@ -152,7 +158,7 @@ class WebworkPrintRendering {
 class WebworkClipboardRendering {
   final String html;
   final String text;
-  final List<String> warnings;
+  final List<ForgeText> warnings;
 
   /// Documents this rendering reached for and could not see — see
   /// [WebworkPrintRendering.unloadedDocuments].
@@ -186,6 +192,7 @@ WebworkPrintRendering webworkRenderPrint({
   DateTime? printedAt,
   WebworkSerializeVisitor? visitor,
   List<String> embedHosts = webworkDefaultEmbedHosts,
+  String Function(ForgeText text) text = webworkUnresolvedText,
 }) {
   final stream = (visitor ?? WebworkSerializeVisitor()).serialize(
     document,
@@ -194,6 +201,7 @@ WebworkPrintRendering webworkRenderPrint({
       scope: request.scope,
       target: WebworkSerializeTarget.print,
       embedHosts: embedHosts,
+      text: text,
     ),
     resolver: resolver,
   );
@@ -203,6 +211,7 @@ WebworkPrintRendering webworkRenderPrint({
     sectionPath: sectionPath,
     chrome: request.chrome,
     printedAt: printedAt,
+    text: text,
     // §8: "each top-level child section in subtree scope SHOULD start a new
     // page". In `thisPage` scope there are no child pages to break before, so
     // the rule is not suppressed here — it simply has nothing to apply to.
@@ -228,6 +237,7 @@ WebworkClipboardRendering webworkRenderClipboard({
   WebworkSerializeScope scope = WebworkSerializeScope.subtree,
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
   WebworkSerializeVisitor? visitor,
+  String Function(ForgeText text) text = webworkUnresolvedText,
 }) {
   final stream = (visitor ?? WebworkSerializeVisitor()).serialize(
     document,
@@ -235,12 +245,13 @@ WebworkClipboardRendering webworkRenderClipboard({
     profile: WebworkSerializeProfile(
       scope: scope,
       target: WebworkSerializeTarget.clipboard,
+      text: text,
     ),
     resolver: resolver,
   );
   return WebworkClipboardRendering(
     html: const WebworkHtmlEmitter().emit(stream.blocks),
-    text: const WebworkPlainTextEmitter().emitText(stream.blocks),
+    text: WebworkPlainTextEmitter(resolve: text).emitText(stream.blocks),
     warnings: stream.warnings,
     unloadedDocuments: stream.unloadedDocuments,
   );
@@ -251,7 +262,7 @@ class WebworkTextRendering {
   /// One entry per block, in reading order, the section's own headline not
   /// among them.
   final List<String> lines;
-  final List<String> warnings;
+  final List<ForgeText> warnings;
 
   /// Documents the walk needed and did not have — a cross-document embed
   /// whose document is not loaded reads as a marker until it is.
@@ -286,13 +297,15 @@ WebworkTextRendering webworkRenderText({
   required String rootId,
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
   WebworkSerializeVisitor? visitor,
+  String Function(ForgeText text) text = webworkUnresolvedText,
 }) {
   final stream = (visitor ?? WebworkSerializeVisitor()).serialize(
     document,
     rootId,
-    profile: const WebworkSerializeProfile(
+    profile: WebworkSerializeProfile(
       scope: WebworkSerializeScope.thisPage,
       target: WebworkSerializeTarget.clipboard,
+      text: text,
     ),
     resolver: resolver,
   );
@@ -359,7 +372,7 @@ class WebworkContextPage {
 class WebworkContextRendering {
   /// In walk order; the first is the root.
   final List<WebworkContextPage> pages;
-  final List<String> warnings;
+  final List<ForgeText> warnings;
   final Set<String> unloadedDocuments;
 
   /// Sections left out because their document is withheld — D13 §4.2's
@@ -393,16 +406,18 @@ WebworkContextRendering webworkRenderContext({
   required String rootId,
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
   WebworkSerializeVisitor? visitor,
+  String Function(ForgeText text) text = webworkUnresolvedText,
 }) {
   final stream = (visitor ?? WebworkSerializeVisitor()).serialize(
     document,
     rootId,
-    profile: const WebworkSerializeProfile(
+    profile: WebworkSerializeProfile(
       target: WebworkSerializeTarget.context,
+      text: text,
     ),
     resolver: resolver,
   );
-  const emitter = WebworkPlainTextEmitter();
+  final emitter = WebworkPlainTextEmitter(resolve: text);
   return WebworkContextRendering(
     pages: [
       for (final page in stream.pages)

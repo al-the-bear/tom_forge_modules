@@ -55,6 +55,7 @@ import '../actions/sheet_shift_flow.dart';
 import '../structure/section_picker.dart';
 import 'panels/settings_navigator.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import '../texts/resolve_text.dart';
 
 /// The composition root the shell widgets read from: the workspace state, the
 /// document lifecycle, the key flow, the content-view registry, and the derived
@@ -1148,6 +1149,9 @@ class WebworkAppState extends ChangeNotifier
           ? carried
           : WebworkUndoStack(
               document,
+              // Forge's history holds the label's words, in the user's
+              // language.
+              labelText: webworkResolveLabel,
               // An undo that could not be delivered is reported, never thrown:
               // the manager drops an entry whose undo throws, so letting a
               // failed *send* escape would cost the *act* its place in the

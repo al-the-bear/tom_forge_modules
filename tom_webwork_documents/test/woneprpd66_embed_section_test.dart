@@ -243,7 +243,12 @@ void main() {
       expect(embedsIn(rig.document), ['#$idTarget']);
 
       expect(history.undoCount, before + 1);
-      expect(history.hasUnsaved('Insert reference'), isTrue);
+      expect(
+        history.hasUnsaved(
+          const WebworkStructureText('undo.insertReferenceText.label'),
+        ),
+        isTrue,
+      );
       await history.undo();
       await tester.pumpAndSettle();
 

@@ -1,0 +1,242 @@
+{
+  "tom_webwork_structure": {
+    "undo": {
+      "extractToEmbeddedSectionText": {
+        "label": "Extract to embedded section"
+      },
+      "extractToSectionText": {
+        "label": "Extract to section"
+      },
+      "insertReferenceText": {
+        "label": "Insert reference"
+      },
+      "importText": {
+        "label": "Import"
+      },
+      "saveAsText": {
+        "label": "Save as"
+      },
+      "inlineSectionText": {
+        "label": "Inline section"
+      },
+      "instantiateTemplateText": {
+        "label": "Instantiate template"
+      },
+      "promoteToSectionText": {
+        "label": "Promote to section"
+      },
+      "pasteCellsText": {
+        "label": "Paste cells"
+      },
+      "clearCellsText": {
+        "label": "Clear cells"
+      },
+      "integrateReferencesText": {
+        "label": "Integrate references"
+      },
+      "followConvertedDocumentText": {
+        "label": "Follow a converted document"
+      },
+      "fillDownText": {
+        "label": "Fill down"
+      },
+      "fillRightText": {
+        "label": "Fill right"
+      },
+      "rowHeightText": {
+        "label": "Row ${row} height"
+      },
+      "columnWidthText": {
+        "label": "Column ${column} width"
+      }
+    },
+    "extract": {
+      "passwordMessage": {
+        "text": "a password section is never extracted from or into: protected content is not moved by selection."
+      },
+      "noExtractionMessage": {
+        "text": "a ${type} section has no extraction."
+      },
+      "noConversionMessage": {
+        "text": "a ${source} selection cannot become a ${target} section: the conversion has no meaning-preserving reading."
+      },
+      "cardFromBoardMessage": {
+        "text": "a card is extracted from the section that holds its item, not from the board."
+      },
+      "selectionTypeMessage": {
+        "text": "the selection is a ${selection} selection and the section is ${type}."
+      },
+      "blockRangeOutsideMessage": {
+        "text": "the block range ${start}+${count} is outside the section, which has ${blocks} blocks."
+      },
+      "spansEmbedMessage": {
+        "text": "the selection spans an embedded section, which is already a part. Extract around it, or move its reference."
+      },
+      "blocksWithoutDateMessage": {
+        "text": "an appointment needs a date, and @{..undatedBlocksMessage.${count|plural}} none. Write the date into the text as YYYY-MM-DD first, or choose a target that needs no date."
+      },
+      "undatedBlocksMessage": {
+        "one": "1 of the selected blocks carries",
+        "other": "${count} of the selected blocks carry"
+      },
+      "emptyRangeMessage": {
+        "text": "the range ${range} holds no cells."
+      },
+      "sectionCellsMessage": {
+        "text": "the range ${range} holds @{..sectionCellCountMessage.${count|plural}} (${cells|join:', '}), and an embedded section is already a part. Extract around it, or move its reference."
+      },
+      "sectionCellCountMessage": {
+        "one": "a section cell",
+        "other": "${count} section cells"
+      },
+      "straddlingFormulaMessage": {
+        "text": "a formula reads a range that lies partly inside ${range} and partly outside it, so it cannot keep pointing at the same cells. Select the whole range it reads, or none of it."
+      },
+      "emptyFirstColumnMessage": {
+        "text": "an item takes its text from the first column of its row, and @{..emptyRowsMessage.${count|plural}} ${rows|join:', '} @{..emptyRowsVerbMessage.${count|plural}} none there."
+      },
+      "emptyRowsMessage": {
+        "one": "row",
+        "other": "rows"
+      },
+      "nothingSelectedMessage": {
+        "text": "nothing is selected."
+      },
+      "noSuchAppointmentMessage": {
+        "text": "the section holds no appointment ${ids|join:', '}."
+      },
+      "childRangeOutsideMessage": {
+        "text": "the child range ${start}+${count} is outside the section, which has ${children} children."
+      },
+      "linesOutsideMessage": {
+        "text": "lines ${first}–${last} are outside the source, which has ${lines} lines."
+      },
+      "spansMarkerMessage": {
+        "text": "the selection spans an embed marker, which stands for a section that is already a part. Extract around it."
+      },
+      "blankLinesMessage": {
+        "text": "the selected lines are blank."
+      },
+      "emptyRowsVerbMessage": {
+        "one": "has",
+        "other": "have"
+      }
+    },
+    "inline": {
+      "passwordMessage": {
+        "text": "a password section is never inlined: protected content is not moved between sections."
+      },
+      "unknownTypeMessage": {
+        "text": "a section of a type this build does not know is kept as it was read: nothing is inlined into it or out of it."
+      },
+      "noInlineMessage": {
+        "text": "a ${type} section has no inline."
+      },
+      "spreadsheetMessage": {
+        "text": "a spreadsheet inlined into a ${host} section would have its formulas replaced by their values. It stays an embedded section."
+      },
+      "intoScriptMessage": {
+        "text": "a ${part} section inlined into a script would put prose into source that runs. It stays an embedded section."
+      },
+      "boardMessage": {
+        "text": "a board holds no items of its own to inline."
+      },
+      "notExpressibleMessage": {
+        "text": "a ${part} section cannot be expressed inside a ${host} section. It stays an embedded section."
+      },
+      "noSuchReferenceMessage": {
+        "text": "the section holds no reference ${ref}."
+      },
+      "unresolvedMessage": {
+        "text": "the reference ${ref} does not resolve, so there is nothing to inline. Delete the reference instead."
+      },
+      "intoItselfMessage": {
+        "text": "a section cannot be inlined into itself."
+      },
+      "occupiedMessage": {
+        "text": "the range would land on @{..occupiedCellsMessage.${count|plural}} (${cells|join:', '}). Clear @{..occupiedPronounMessage.${count|plural}} first."
+      },
+      "occupiedCellsMessage": {
+        "one": "a cell that is not empty",
+        "other": "cells that are not empty"
+      },
+      "occupiedPronounMessage": {
+        "one": "it",
+        "other": "them"
+      }
+    },
+    "promote": {
+      "itemsWithoutDueMessage": {
+        "text": "an appointment needs a date, and @{..undatedItemsMessage.${count|plural}} no due date. Set one first, or promote them to a todo or text section."
+      },
+      "undatedItemsMessage": {
+        "one": "1 of the selected items has",
+        "other": "${count} of the selected items have"
+      }
+    },
+    "reference": {
+      "passwordHostMessage": {
+        "text": "a password section holds no references."
+      },
+      "unresolvedMessage": {
+        "text": "the reference ${ref} does not resolve. Open the document it names first: a target that cannot be read cannot be checked for a cycle."
+      },
+      "cycleMessage": {
+        "text": "the reference would make a section embed itself: ${cycle|join:' → '}."
+      },
+      "cellOccupiedMessage": {
+        "text": "cell ${cell} is not empty. Clear it first, or choose another cell."
+      },
+      "pasteCycleMessage": {
+        "text": "the pasted section would make this sheet embed itself: ${cycle|join:' → '}."
+      }
+    },
+    "follow": {
+      "refusedMessage": {
+        "text": "“${label}” was done, but the collaboration store refused to move an annotation on section ${section} in ${scope}: ${error}. @{..movedMessage.${count|plural:zero}, ..movedMessage.${count|plural}}; the rest are still on the section they were on, shown at section level. Undo reverses the whole step."
+      },
+      "movedMessage": {
+        "zero": "No annotation was moved",
+        "one": "1 annotation was moved",
+        "other": "${count} annotations were moved"
+      }
+    },
+    "template": {
+      "refusedMessage": {
+        "text": "Cannot instantiate template ${template}: ${reason}"
+      },
+      "noSuchSectionMessage": {
+        "text": "no such section."
+      },
+      "passwordMessage": {
+        "text": "a password section is never copied — its content is KDBX-only."
+      },
+      "noSuchParentMessage": {
+        "text": "the target parent ${parent} is not a section of this document."
+      },
+      "crossBackendMessage": {
+        "text": "a reference it holds, into \"${target}\", would cross into another storage backend from ${from} (D3 §2.2)."
+      }
+    },
+    "integrate": {
+      "passwordKeptMessage": {
+        "text": "passwords cannot be integrated into a plaintext document"
+      },
+      "keptExternalText": {
+        "label": "kept external: ${reason}"
+      },
+      "unreadableMessage": {
+        "text": "\"${locator}\" could not be read, so nothing was integrated."
+      },
+      "intoItselfMessage": {
+        "text": "a document cannot be integrated into itself."
+      },
+      "notReferencedMessage": {
+        "text": "section ${section} is not referenced from this document, so there is nowhere for it to go."
+      },
+      "brokenReferenceMessage": {
+        "text": "section ${section} is not in \"${locator}\"; its reference is broken, and a broken reference cannot be integrated."
+      }
+    }
+  }
+}

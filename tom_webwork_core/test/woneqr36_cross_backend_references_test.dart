@@ -11,6 +11,8 @@ library;
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idHost = '11111111-1111-4111-8111-111111111111';
 const idTarget = '22222222-2222-4222-8222-222222222222';
@@ -91,7 +93,7 @@ void main() {
         )!;
         expect(toRemote.holderBackend, webworkLocalBackend);
         expect(toRemote.targetBackend, 'github');
-        expect(toRemote.message, contains('storage backend'));
+        expect(coreText(toRemote.message), contains('storage backend'));
         // An absolute path inside a remote document names the local disk.
         expect(
           webworkCrossBackendReference(
@@ -116,8 +118,11 @@ void main() {
       expect(document.resolveRef(ref, resolver: resolver), isNull);
       final miss = resolver.unresolvedFrom(document, ref)!;
       expect(miss.reason, WebworkUnresolvedReason.crossBackend);
-      expect(miss.label, startsWith('reference to another storage backend'));
-      expect(miss.message, contains('github'));
+      expect(
+        coreText(miss.label),
+        startsWith('reference to another storage backend'),
+      );
+      expect(coreText(miss.message), contains('github'));
 
       // The other two reasons, for contrast.
       final notLoaded = WebworkOpenDocuments({local: document}).unresolvedFrom(

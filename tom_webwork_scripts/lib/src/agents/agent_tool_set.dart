@@ -20,6 +20,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'agent_audit.dart';
 import 'agent_tool.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import '../texts/scripts_text.dart';
 
 const _uuid = Uuid();
 const _sectionCodec = WebworkSectionCodec();
@@ -363,7 +364,7 @@ final _createSection = _Tool(
     final id = _uuid.v4();
     _write(
       document,
-      'Agent: create section',
+      const WebworkScriptsText('undo.agentCreateSectionText.label'),
       () => document.dom.currentDocument.createSection(
         id: id,
         type: type,
@@ -415,7 +416,7 @@ final _updateSection = _Tool(
         argument: 'categories',
       );
     }
-    _write(document, 'Agent: update section', () {
+    _write(document, const WebworkScriptsText('undo.agentUpdateSectionText.label'), () {
       if (headline != null) handle.headline = headline;
       if (content != null) handle.setContent(_bodyOf(content)!);
       if (categories != null) {
@@ -464,7 +465,7 @@ final _moveSection = _Tool(
     final fromIndex = _slotOf(document, from, sectionId);
     _write(
       document,
-      'Agent: move section',
+      const WebworkScriptsText('undo.agentMoveSectionText.label'),
       () => from.children.move(
         fromIndex,
         arguments['toIndex']! as int,
@@ -488,7 +489,7 @@ final _deleteSection = _Tool(
       document,
       arguments['sectionId']! as String,
     );
-    _write(document, 'Agent: delete section', handle.delete);
+    _write(document, const WebworkScriptsText('undo.agentDeleteSectionText.label'), handle.delete);
     return const <String, Object?>{};
   },
 );
@@ -530,7 +531,7 @@ final _createScriptSection = _Tool(
     final id = _uuid.v4();
     void create() => _write(
       document,
-      'Agent: create script section',
+      const WebworkScriptsText('undo.agentCreateScriptText.label'),
       () => document.dom.currentDocument.createSection(
         id: id,
         type: WebworkBodyKind.script,
@@ -554,7 +555,7 @@ final _createScriptSection = _Tool(
     // call, or nothing at all if the run fails. A section the run did not
     // survive is not left behind to look like a finished artefact.
     agentAuditCallIsOneGroup();
-    return document.runAsOneGroup('Create and run script', () async {
+    return document.runAsOneGroup(const WebworkScriptsText('undo.createAndRunScriptText.label'), () async {
       create();
       final run = await context.runScriptSection(document, id, const []);
       return {'sectionId': id, 'runResult': run};
@@ -693,7 +694,7 @@ Map<String, Object?>? _bodyOf(Object? raw) => raw == null
 /// the run rather than the call, and a tool that reported it as
 /// `E_TRANSACTION_FAILED` would invite a caller to retry a budget it has
 /// already spent.
-T _write<T>(WebworkAgentDocument document, String label, T Function() body) {
+T _write<T>(WebworkAgentDocument document, ForgeText label, T Function() body) {
   final before = document.dom.mutationCount;
   int step() => document.dom.mutationCount - before + 1;
   // When the group rolls back, the §6 trail marks what the call wrote as

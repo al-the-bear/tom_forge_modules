@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- Resolves the pure-Dart packages' references (webwork 05d_woneb3): `webworkResolveText`, `webworkResolveLabel`, `webworkNoticeText` and `webworkShownNotice` read the root's assembled texts. The storage failure dialog, the annotation notices, the Explorer's unresolved references, integrate on save, the print and copy flows (`text:` to the renderers), refusals and undo labels show the reader's words.
+
 - A dropped file above 1 MiB goes to the asset store; one over the document's per-object ceiling is left out and named (`drop.tooLargeMessage`); `WebworkSectionEditorHost.objectCeilingFor` (webwork 05a_woneb17).
 - The content-view registry is keyed by MIME type (webwork 05a_woneb14): `register(bodyType, …, {shortName, placesEmbeds})`, families, `shortNameOf`; a foreign section with no editor opens in `WebworkAttachmentView` (*Open externally*, *Save as* through `WebworkAttachmentActions`), replacing `WebworkUnsupportedTypeBody`; a dropped file becomes a section (`runWebworkAddFiles`, `WebworkFileDropRegion`, the `fileDrop` seam). Texts and grades in `lib/resources/`.
 - The shell holds a `WebworkItemIndex` per open document (`itemIndexFor`, webwork 05a_woneb13); `tom_query` from pub.dev.

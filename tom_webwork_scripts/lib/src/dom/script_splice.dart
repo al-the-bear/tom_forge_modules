@@ -8,6 +8,7 @@
 library;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/scripts_text.dart';
 
 
 /// Where one line of a spliced source came from.
@@ -50,8 +51,12 @@ class WebworkSplicedScript {
 }
 
 /// Raised when a source cannot be spliced. The run must not start.
-class WebworkScriptSpliceRefused implements Exception {
-  final String reason;
+class WebworkScriptSpliceRefused implements Exception, WebworkUserFacing {
+  /// Why, for the user.
+  final ForgeText reason;
+
+  @override
+  ForgeText get userMessage => reason;
 
   /// The cycle, as section headlines (ids where there is none), when that is
   /// the reason.
@@ -60,7 +65,7 @@ class WebworkScriptSpliceRefused implements Exception {
   const WebworkScriptSpliceRefused(this.reason, {this.cycle = const []});
 
   @override
-  String toString() => 'WebworkScriptSpliceRefused: $reason';
+  String toString() => 'WebworkScriptSpliceRefused: ${reason.key} $cycle';
 }
 
 /// The nesting limit splicing shares with rendering (D5 §6).
@@ -112,7 +117,10 @@ WebworkSplicedScript webworkSpliceScript(
       if (path.any((s) => identical(s, target))) {
         final cycle = [...path.map(name), name(target)];
         throw WebworkScriptSpliceRefused(
-          'the script embeds itself: ${cycle.join(' → ')}.',
+          WebworkScriptsText(
+            'splice.cycleMessage.text',
+            params: {'cycle': cycle},
+          ),
           cycle: cycle,
         );
       }
@@ -120,9 +128,10 @@ WebworkSplicedScript webworkSpliceScript(
       // `path.length`.
       if (path.length > webworkSpliceDepthLimit) {
         throw WebworkScriptSpliceRefused(
-          'the script embeds sections more than $webworkSpliceDepthLimit '
-          'deep (at ${name(target)}), which is past the limit for embedded '
-          'sections.',
+          WebworkScriptsText(
+            'splice.depthMessage.text',
+            params: {'limit': webworkSpliceDepthLimit, 'at': name(target)},
+          ),
         );
       }
       splice(target, '$indent${match!.group(1)}', [...path, target]);

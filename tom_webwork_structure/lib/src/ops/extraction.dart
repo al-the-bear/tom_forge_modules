@@ -22,6 +22,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'extract.dart';
 import 'promote_todo.dart';
+import '../texts/structure_text.dart';
 
 // ---------------------------------------------------------------------------
 // Selections (D5 §1.2)
@@ -157,21 +158,25 @@ Set<WebworkBodyKind> webworkExtractionTargets(WebworkBodyKind source) =>
     };
 
 /// Why [source] → [target] is not offered, or null when it is.
-String? webworkExtractionRefusal(
+ForgeText? webworkExtractionRefusal(
   WebworkBodyKind source,
   WebworkBodyKind target,
 ) {
   if (webworkTypeWithholdsContent(source) ||
       webworkTypeWithholdsContent(target)) {
-    return 'a password section is never extracted from or into: protected '
-        'content is not moved by selection.';
+    return const WebworkStructureText('extract.passwordMessage.text');
   }
   if (webworkExtractionTargets(source).isEmpty) {
-    return 'a ${source.name} section has no extraction.';
+    return WebworkStructureText(
+      'extract.noExtractionMessage.text',
+      params: {'type': source.name},
+    );
   }
   if (!webworkExtractionTargets(source).contains(target)) {
-    return 'a ${source.name} selection cannot become a ${target.name} '
-        'section: the conversion has no meaning-preserving reading.';
+    return WebworkStructureText(
+      'extract.noConversionMessage.text',
+      params: {'source': source.name, 'target': target.name},
+    );
   }
   return null;
 }
@@ -198,10 +203,15 @@ class WebworkExtraction {
 
 /// Raised when a selection cannot be extracted — §2's "a programmatic attempt
 /// MUST be refused with the reason named". Nothing has been written.
-class WebworkExtractionRefused implements Exception {
+class WebworkExtractionRefused implements Exception, WebworkUserFacing {
   final WebworkBodyKind source;
   final WebworkBodyKind target;
-  final String reason;
+
+  /// Why, for the user (§2: "refused with the reason named").
+  final ForgeText reason;
+
+  @override
+  ForgeText get userMessage => reason;
 
   /// The units the refusal is about, so a caller can point at them.
   final List<String> itemIds;
@@ -235,7 +245,7 @@ WebworkExtraction webworkExtractSelection({
   required WebworkBodyKind target,
   required String newSectionId,
   required String Function() newId,
-  String label = 'Extract to section',
+  ForgeText label = const WebworkStructureText('undo.extractToSectionText.label'),
 }) {
   final document = host.document;
   if (document == null) {
@@ -250,10 +260,14 @@ WebworkExtraction webworkExtractSelection({
       host.type,
       target,
       host.type == WebworkBodyKind.kanban
-          ? 'a card is extracted from the section that holds its item, not '
-                'from the board.'
-          : 'the selection is a ${selection.sourceType.name} selection and '
-                'the section is ${host.type.name}.',
+          ? const WebworkStructureText('extract.cardFromBoardMessage.text')
+          : WebworkStructureText(
+              'extract.selectionTypeMessage.text',
+              params: {
+                'selection': selection.sourceType.name,
+                'type': host.type.name,
+              },
+            ),
     );
   }
   final job = _Job(host, target, newSectionId, newId, label);
@@ -272,13 +286,13 @@ class _Job {
   final WebworkBodyKind target;
   final String newSectionId;
   final String Function() newId;
-  final String label;
+  final ForgeText label;
 
   _Job(this.host, this.target, this.newSectionId, this.newId, this.label);
 
   WebworkRef get ref => WebworkRef.section(newSectionId);
 
-  Never refuse(String reason, {List<String> itemIds = const []}) =>
+  Never refuse(ForgeText reason, {List<String> itemIds = const []}) =>
       throw WebworkExtractionRefused(
         host.type,
         target,
@@ -515,8 +529,14 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
       selection.start < 0 ||
       selection.start + selection.count > blocks.length) {
     job.refuse(
-      'the block range ${selection.start}+${selection.count} is '
-      'outside the section, which has ${blocks.length} blocks.',
+      WebworkStructureText(
+        'extract.blockRangeOutsideMessage.text',
+        params: {
+          'start': selection.start,
+          'count': selection.count,
+          'blocks': blocks.length,
+        },
+      ),
     );
   }
   final selected = blocks.sublist(
@@ -529,8 +549,7 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
   ];
   if (spanning.isNotEmpty) {
     job.refuse(
-      'the selection spans an embedded section, which is already a part. '
-      'Extract around it, or move its reference.',
+      const WebworkStructureText('extract.spansEmbedMessage.text'),
       itemIds: spanning,
     );
   }
@@ -609,10 +628,10 @@ WebworkExtraction _fromText(_Job job, WebworkBlockRange selection) {
       ];
       if (undated.isNotEmpty) {
         job.refuse(
-          'an appointment needs a date, and ${undated.length} of the selected '
-          'block${undated.length == 1 ? ' carries' : 's carry'} none. Write '
-          'the date into the text as YYYY-MM-DD first, or choose a target '
-          'that needs no date.',
+          WebworkStructureText(
+            'extract.blocksWithoutDateMessage.text',
+            params: {'count': undated.length},
+          ),
           itemIds: undated,
         );
       }
@@ -680,7 +699,12 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
       if (rect.contains(entry.key)) entry.key: entry.value,
   };
   if (inside.isEmpty) {
-    job.refuse('the range $rect holds no cells.');
+    job.refuse(
+      WebworkStructureText(
+        'extract.emptyRangeMessage.text',
+        params: {'range': '$rect'},
+      ),
+    );
   }
   // §1.2: a section cell is an embedded section, already a part. Moving it
   // would carry the reference into the new sheet and leave the host's slot
@@ -697,9 +721,10 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
   if (embedded.isNotEmpty) {
     final cells = [for (final address in embedded) address.encode()];
     job.refuse(
-      'the range $rect holds ${cells.length == 1 ? 'a section cell' : '${cells.length} section cells'} '
-      '(${cells.join(', ')}), and an embedded section is already a part. '
-      'Extract around it, or move its reference.',
+      WebworkStructureText(
+        'extract.sectionCellsMessage.text',
+        params: {'range': '$rect', 'count': cells.length, 'cells': cells},
+      ),
       itemIds: cells,
     );
   }
@@ -745,9 +770,10 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
   }
   if (straddling.isNotEmpty) {
     job.refuse(
-      'a formula reads a range that lies partly inside $rect and partly '
-      'outside it, so it cannot keep pointing at the same cells. Select the '
-      'whole range it reads, or none of it.',
+      WebworkStructureText(
+        'extract.straddlingFormulaMessage.text',
+        params: {'range': '$rect'},
+      ),
       itemIds: straddling,
     );
   }
@@ -851,9 +877,10 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
       ];
       if (empty.isNotEmpty) {
         job.refuse(
-          'an item takes its text from the first column of its row, and '
-          'row${empty.length == 1 ? '' : 's'} ${empty.join(', ')} '
-          '${empty.length == 1 ? 'has' : 'have'} none there.',
+          WebworkStructureText(
+            'extract.emptyFirstColumnMessage.text',
+            params: {'count': empty.length, 'rows': empty},
+          ),
           itemIds: empty,
         );
       }
@@ -907,14 +934,19 @@ WebworkExtraction _fromCalendar(
 ) {
   final all = _calendars.appointmentsFromSection(job.host);
   final wanted = selection.appointmentIds.toSet();
-  if (wanted.isEmpty) job.refuse('nothing is selected.');
+  if (wanted.isEmpty) {
+    job.refuse(const WebworkStructureText('extract.nothingSelectedMessage.text'));
+  }
   final selected = [
     for (final appointment in all)
       if (wanted.remove(appointment.id)) appointment,
   ];
   if (wanted.isNotEmpty) {
     job.refuse(
-      'the section holds no appointment ${wanted.join(', ')}.',
+      WebworkStructureText(
+        'extract.noSuchAppointmentMessage.text',
+        params: {'ids': wanted.toList()},
+      ),
       itemIds: wanted.toList(),
     );
   }
@@ -998,8 +1030,14 @@ WebworkExtraction _fromContainer(_Job job, WebworkChildRange selection) {
       selection.start < 0 ||
       selection.start + selection.count > children.length) {
     job.refuse(
-      'the child range ${selection.start}+${selection.count} is '
-      'outside the section, which has ${children.length} children.',
+      WebworkStructureText(
+        'extract.childRangeOutsideMessage.text',
+        params: {
+          'start': selection.start,
+          'count': selection.count,
+          'children': children.length,
+        },
+      ),
     );
   }
   final moved = children.sublist(
@@ -1078,9 +1116,14 @@ WebworkExtraction _fromScript(_Job job, WebworkLineRange selection) {
       first < 0 ||
       first + selection.count > lines.length) {
     job.refuse(
-      'lines ${selection.firstLine}–'
-      '${selection.firstLine + selection.count - 1} are outside the source, '
-      'which has ${lines.length} lines.',
+      WebworkStructureText(
+        'extract.linesOutsideMessage.text',
+        params: {
+          'first': selection.firstLine,
+          'last': selection.firstLine + selection.count - 1,
+          'lines': lines.length,
+        },
+      ),
     );
   }
   final selected = lines.sublist(first, first + selection.count);
@@ -1090,13 +1133,12 @@ WebworkExtraction _fromScript(_Job job, WebworkLineRange selection) {
   ];
   if (markers.isNotEmpty) {
     job.refuse(
-      'the selection spans an embed marker, which stands for a section that '
-      'is already a part. Extract around it.',
+      const WebworkStructureText('extract.spansMarkerMessage.text'),
       itemIds: markers,
     );
   }
   if (selected.every((line) => line.trim().isEmpty)) {
-    job.refuse('the selected lines are blank.');
+    job.refuse(const WebworkStructureText('extract.blankLinesMessage.text'));
   }
   final dedented = webworkDedent(selected);
   final source = dedented.lines.join('\n');

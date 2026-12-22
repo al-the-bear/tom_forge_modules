@@ -5,6 +5,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'dom.dart' show WebworkDomException;
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+import '../texts/scripts_text.dart';
 
 /// The closed set of writes a script can make (D32 §3.1).
 ///
@@ -195,7 +196,13 @@ void _applyCommand(
       try {
         webworkValidateCategoryEntry(entry);
       } on FormatException catch (e) {
-        throw WebworkDomException('Not a valid category: ${e.message}');
+        throw WebworkDomException(
+          'Not a valid category: ${e.message}',
+          WebworkScriptsText(
+            'dom.badCategoryMessage.text',
+            params: {'reason': e.message},
+          ),
+        );
       }
     }
     return list;
@@ -217,20 +224,20 @@ void _applyCommand(
         index: intOrNull('index'),
         embedded: boolOf('embedded'),
         alias: strOrNull('alias'),
-        label: 'Script: create section',
+        label: const WebworkScriptsText('undo.scriptCreateSectionText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.deleteSection:
       document.deleteSection(
         str('id'),
-        label: 'Script: delete section',
+        label: const WebworkScriptsText('undo.scriptDeleteSectionText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.updateHeadline:
       document.updateHeadline(
         str('id'),
         str('headline'),
-        label: 'Script: rename section',
+        label: const WebworkScriptsText('undo.scriptRenameSectionText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.updateContent:
@@ -238,7 +245,7 @@ void _applyCommand(
         str('id'),
         scriptBody(mapOf('content'), document.sections[str('id')]?.type) ??
             const {},
-        label: 'Script: edit content',
+        label: const WebworkScriptsText('undo.scriptEditContentText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.updateListItems:
@@ -246,6 +253,10 @@ void _applyCommand(
       if (section == null || section.type != WebworkBodyKind.list) {
         throw WebworkDomException(
           'Section ${str('id')} is not a list: it holds no items.',
+          WebworkScriptsText(
+            'dom.notListMessage.text',
+            params: {'section': str('id')},
+          ),
         );
       }
       const WebworkTodoCodec().storeListInSection(
@@ -258,20 +269,20 @@ void _applyCommand(
               child.item!,
           ],
         ),
-        label: 'Script: edit list',
+        label: const WebworkScriptsText('undo.scriptEditListText.label'),
       );
     case WebworkDomCommandKind.updateCategories:
       document.updateCategories(
         str('id'),
         categoryList('categories') ?? const [],
-        label: 'Script: edit categories',
+        label: const WebworkScriptsText('undo.scriptEditCategoriesText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.updateType:
       document.updateType(
         str('id'),
         WebworkBodyKind.parse(str('type')),
-        label: 'Script: change section type',
+        label: const WebworkScriptsText('undo.scriptChangeSectionTypeText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.instantiateTemplate:
@@ -290,14 +301,14 @@ void _applyCommand(
                 'ids than the template has sections — it was minted against a '
                 'different document state',
               ),
-        label: 'Script: instantiate template',
+        label: const WebworkScriptsText('undo.scriptInstantiateTemplateText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.updateTemplate:
       document.updateTemplate(
         str('id'),
         boolOf('template'),
-        label: 'Script: edit template flag',
+        label: const WebworkScriptsText('undo.scriptEditTemplateFlagText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.insertChild:
@@ -316,14 +327,14 @@ void _applyCommand(
         ref,
         embedded: boolOf('embedded'),
         alias: strOrNull('alias'),
-        label: 'Script: insert child',
+        label: const WebworkScriptsText('undo.scriptInsertChildText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.removeChild:
       document.removeChild(
         str('parentId'),
         intOf('index'),
-        label: 'Script: remove child',
+        label: const WebworkScriptsText('undo.scriptRemoveChildText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.restructureSheet:
@@ -332,14 +343,17 @@ void _applyCommand(
         throw StateError('No section ${str('id')} to restructure');
       }
       final shift = SheetShift.fromMap(mapOf('shift')!);
-      webworkRestructureSheet(section, shift, label: 'Script: ${shift.label}');
+      webworkRestructureSheet(section, shift, label: WebworkScriptsText(
+          'undo.scriptShiftText.label',
+          params: {'shift': shift.label},
+        ));
     case WebworkDomCommandKind.moveChild:
       document.moveChild(
         str('fromParentId'),
         intOf('fromIndex'),
         str('toParentId'),
         intOf('toIndex'),
-        label: 'Script: move child',
+        label: const WebworkScriptsText('undo.scriptMoveChildText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.createItem:
@@ -349,27 +363,27 @@ void _applyCommand(
         id: str('id'),
         headline: strOrNull('headline') ?? '',
         itemTypes: stringList('itemTypes') ?? const [],
-        label: 'Script: create item',
+        label: const WebworkScriptsText('undo.scriptCreateItemText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.deleteItem:
       document.deleteItem(
         str('id'),
-        label: 'Script: delete item',
+        label: const WebworkScriptsText('undo.scriptDeleteItemText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.addItemType:
       document.addItemType(
         str('id'),
         str('type'),
-        label: 'Script: add type',
+        label: const WebworkScriptsText('undo.scriptAddTypeText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.removeItemType:
       document.removeItemType(
         str('id'),
         str('type'),
-        label: 'Script: remove type',
+        label: const WebworkScriptsText('undo.scriptRemoveTypeText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.addExtension:
@@ -378,14 +392,14 @@ void _applyCommand(
         str('id'),
         extension,
         value: webworkItemExtensionValue(extension, mapOf('fields')),
-        label: 'Script: add extension',
+        label: const WebworkScriptsText('undo.scriptAddExtensionText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.removeExtension:
       document.removeExtension(
         str('id'),
         webworkItemExtension(str('extension')),
-        label: 'Script: remove extension',
+        label: const WebworkScriptsText('undo.scriptRemoveExtensionText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.addMembership:
@@ -393,14 +407,14 @@ void _applyCommand(
         str('id'),
         WebworkRef.located(strOrNull('documentLocator'), str('containerId')),
         order: strOrNull('order'),
-        label: 'Script: add to container',
+        label: const WebworkScriptsText('undo.scriptAddToContainerText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.removeMembership:
       document.removeMembership(
         str('id'),
         WebworkRef.located(strOrNull('documentLocator'), str('containerId')),
-        label: 'Script: remove from container',
+        label: const WebworkScriptsText('undo.scriptRemoveFromContainerText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.updateMembershipOrder:
@@ -408,20 +422,20 @@ void _applyCommand(
         str('id'),
         WebworkRef.located(strOrNull('documentLocator'), str('containerId')),
         strOrNull('order'),
-        label: 'Script: reorder',
+        label: const WebworkScriptsText('undo.scriptReorderText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.growItem:
       document.growItem(
         str('id'),
         kind: WebworkBodyKind.parse(strOrNull('type') ?? 'md'),
-        label: 'Script: grow item',
+        label: const WebworkScriptsText('undo.scriptGrowItemText.label'),
         origin: origin,
       );
     case WebworkDomCommandKind.shrinkItem:
       document.shrinkItem(
         str('id'),
-        label: 'Script: shrink item',
+        label: const WebworkScriptsText('undo.scriptShrinkItemText.label'),
         origin: origin,
       );
   }
@@ -435,6 +449,13 @@ TomItemExtension webworkItemExtension(String name) =>
       orElse: () => throw WebworkDomException(
         'Unknown item extension "$name"; one of '
         '${TomItemExtension.values.map((e) => e.name).join(', ')}.',
+        WebworkScriptsText(
+          'dom.unknownExtensionMessage.text',
+          params: {
+            'name': name,
+            'extensions': [for (final e in TomItemExtension.values) e.name],
+          },
+        ),
       ),
     );
 
@@ -450,7 +471,13 @@ Object? webworkItemExtensionValue(
   try {
     probe = TomItem.fromMap({'id': 'x', 'title': '', ...fields});
   } on FormatException catch (e) {
-    throw WebworkDomException('Not a valid ${extension.name}: ${e.message}');
+    throw WebworkDomException(
+      'Not a valid ${extension.name}: ${e.message}',
+      WebworkScriptsText(
+        'dom.badExtensionMessage.text',
+        params: {'extension': extension.name, 'reason': e.message},
+      ),
+    );
   }
   return switch (extension) {
     TomItemExtension.container => probe.container,

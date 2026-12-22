@@ -160,7 +160,7 @@ void main() {
       final doc = documentWithRoot();
       final stack = WebworkUndoStack(doc);
 
-      doc.runGroup('Narrow permissions', () {
+      doc.runGroup(const ForgeText.literal('Narrow permissions'), () {
         doc.updatePreferences(_scripting, {'timeout': 5});
         doc.updateHeadline('root', 'Renamed');
       });
@@ -181,7 +181,7 @@ void main() {
       final stack = WebworkUndoStack(doc);
 
       expect(
-        () => doc.runGroup('Doomed', () {
+        () => doc.runGroup(const ForgeText.literal('Doomed'), () {
           doc.updatePreferences(_scripting, {'timeout': 5});
           throw StateError('boom');
         }),

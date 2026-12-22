@@ -11,6 +11,8 @@ import 'package:test/test.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'a0000000-0000-4000-8000-000000000001';
 const idText = 'f0000000-0000-4000-8000-000000000001';
 
@@ -56,10 +58,10 @@ void main() {
     store = _Store(const TomAnnotationScope(names: webworkCollaborationNames, '/folder'));
     await store.load();
     notices = [];
-    history = WebworkUndoStack(doc, onFailure: notices.add);
+    history = WebworkUndoStack(doc, onFailure: notices.add, labelText: coreText);
   });
 
-  Future<void> oneStepAcrossBoth() => history.group('Annotate', () async {
+  Future<void> oneStepAcrossBoth() => history.group(const ForgeText.literal('Annotate'), () async {
         doc.updateHeadline(idText, 'Notes, revised');
         history.recordAnnotation(await TomCommentEdit.add(
           store,
@@ -95,11 +97,11 @@ void main() {
     final notice = notices.single;
     expect(notice.operation, 'annotation.reverse');
     expect(notice.level, TomDiagnosticLevel.error);
-    expect(notice.message, contains('Add comment'));
-    expect(notice.message, contains(idText));
-    expect(notice.message, contains('/folder'));
-    expect(notice.message, contains('the section is locked by a merge'));
-    expect(notice.message, contains('Nothing in the step was changed'));
+    expect(noticeText(notice), contains('Add comment'));
+    expect(noticeText(notice), contains(idText));
+    expect(noticeText(notice), contains('/folder'));
+    expect(noticeText(notice), contains('the section is locked by a merge'));
+    expect(noticeText(notice), contains('Nothing in the step was changed'));
     expect(notice.fields.values.join(), isNot(contains('Check this')),
         reason: 'what a person wrote does not go to the log');
 
@@ -132,7 +134,7 @@ void main() {
     // first and only then meets the refusal. Without the composite's put-back
     // the headline would stay reversed while the entry stays on the undo
     // side — the next undo would rename it again.
-    await history.group('Annotate', () async {
+    await history.group(const ForgeText.literal('Annotate'), () async {
       history.recordAnnotation(await TomCommentEdit.add(
         store,
         idText,

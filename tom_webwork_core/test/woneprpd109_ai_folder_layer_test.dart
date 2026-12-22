@@ -11,6 +11,8 @@ import 'package:test/test.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import 'support/texts.dart';
+
 const _repo = 'github:o/r';
 const _team = 'github:o/r/team';
 
@@ -27,7 +29,10 @@ void main() {
       final state = webworkAiSwitchFor(
           settings: settings, folder: _team, preferences: _docOn);
       expect(state, WebworkAiSwitch.offByFolder);
-      expect(state.reason, 'AI is switched off for this folder in settings.');
+      expect(
+        coreText(state.reason),
+        'AI is switched off for this folder in settings.',
+      );
       expect(
           webworkAiSwitchFor(
               settings: settings, folder: 'github:o/r/other', preferences: _docOn),

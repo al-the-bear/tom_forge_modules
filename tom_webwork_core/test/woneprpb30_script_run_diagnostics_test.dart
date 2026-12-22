@@ -20,6 +20,8 @@ import 'package:test/test.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import 'support/texts.dart';
+
 void main() {
   /// A resolution in which the document withholds `dcliBridges` from a `full`
   /// run — the §4.3.2 shape the whole todo is about.
@@ -181,14 +183,14 @@ void main() {
       final resolution = narrowed();
       final record = resultOf(resolution).record;
 
-      expect(record.documentNarrowingSummary,
+      expect(coreText(record.documentNarrowingSummary),
           'This document withholds the shell and file commands (package:tom_dcli) '
           'for full scripts.');
       // One wording, two readers. The panel is handed the record and the
       // resolver holds the resolution; if these could drift, the sentence the
       // vocabulary scan guards would only be guarded in one of them.
-      expect(record.documentNarrowingSummary,
-          resolution.documentNarrowingSummary);
+      expect(coreText(record.documentNarrowingSummary),
+          coreText(resolution.documentNarrowingSummary));
     });
   });
 

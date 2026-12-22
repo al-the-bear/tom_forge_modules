@@ -96,7 +96,7 @@ void main() {
       addTearDown(stack.dispose);
 
       // What the D5 §5 confirm does.
-      doc.runGroup('Resolve conflict', () {
+      doc.runGroup(const ForgeText.literal('Resolve conflict'), () {
         doc.updateContent(idIntro, {'text': 'the side that lost'});
         doc.resolveConflict(idIntro);
       });

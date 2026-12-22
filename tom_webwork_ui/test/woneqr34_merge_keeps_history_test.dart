@@ -96,7 +96,7 @@ void main() {
     expect(identical(state.workspace.documents[locator], mine.document),
         isTrue);
     expect(history.undoCount, 2);
-    expect(history.manager.nextUndoLabel, webworkMergeLabel);
+    expect(history.manager.nextUndoLabel, webworkResolveText(webworkMergeLabel));
     expect(
       state.search
           .query(const WebworkSearchQuery(text: 'Agenda'))

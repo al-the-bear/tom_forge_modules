@@ -20,6 +20,7 @@ import '../shell/app_state.dart';
 import '../shell/host_io.dart';
 import 'reference_loading.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import '../texts/resolve_text.dart';
 
 /// The human-readable label for a §8 cut, and the one definition of it.
 String webworkPrintScopeLabel(WebworkSerializeScope scope) => switch (scope) {
@@ -71,7 +72,8 @@ Future<void> runWebworkPrint(
   );
   if (!availability.anyAvailable) {
     final reasons = [
-      for (final line in availability.targets.values) ?line.reason,
+      for (final line in availability.targets.values)
+        if (line.reason case final reason?) webworkResolveText(reason),
     ];
     await _notice(
       context,
@@ -102,6 +104,7 @@ Future<void> runWebworkPrint(
       rootId: rootId!,
       request: request,
       resolver: resolver,
+      text: webworkResolveText,
     ).unloadedDocuments,
   );
   if (!context.mounted) return;
@@ -111,6 +114,7 @@ Future<void> runWebworkPrint(
     rootId: rootId!,
     request: request,
     resolver: references.resolver,
+    text: webworkResolveText,
     sectionPath: [
       for (final rung in app.treeBuilder
           .pathTo(document, rootId, resolver: references.resolver))
@@ -133,7 +137,7 @@ Future<void> runWebworkPrint(
   final produced = '${rendering.pageCount} '
       'section${rendering.pageCount == 1 ? '' : 's'}';
   final notes = [
-    ...rendering.warnings,
+    for (final warning in rendering.warnings) webworkResolveText(warning),
     // Said once, with the locators, rather than once per reference: a chapter
     // embedding six sections of an unreachable document is one fact.
     if (references.unavailable.isNotEmpty)
@@ -244,7 +248,9 @@ class _PrintDialogState extends State<_PrintDialog> {
                         dense: true,
                         contentPadding: EdgeInsets.zero,
                         value: target,
-                        title: Text(webworkPrintTargetLabel(target)),
+                        title: Text(
+                          webworkResolveText(webworkPrintTargetLabel(target)),
+                        ),
                       ),
                 ],
               ),

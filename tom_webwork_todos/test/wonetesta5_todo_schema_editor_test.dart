@@ -184,7 +184,7 @@ void main() {
     );
     await tapVisible(tester, find.byKey(const Key('tom-todo-details-scope')));
     await tester.enterText(
-      find.widgetWithText(TextField, 'Project'),
+      find.widgetWithText(TextField, 'Projects (comma-separated)'),
       'tom_webwork_app',
     );
     await tester.enterText(
@@ -204,7 +204,7 @@ void main() {
 
     final saved = item(document, 'plan');
     expect(saved.notes, 'Ask Ada first.');
-    expect(saved.workflow!.scope!.project, 'tom_webwork_app');
+    expect(saved.workflow!.scope!.projects, ['tom_webwork_app']);
     expect(saved.workflow!.scope!.files, ['lib/main.dart', 'lib/src/app.dart']);
     expect(saved.links.external.single.path, 'doc/launch.md');
     expect(saved.author, 'alexis', reason: 'the record is not edited');

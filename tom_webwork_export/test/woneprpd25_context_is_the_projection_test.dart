@@ -12,6 +12,8 @@ import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idSheet = '00000000-0000-4000-8000-000000000002';
 const idTodos = '00000000-0000-4000-8000-000000000003';
@@ -60,15 +62,15 @@ WebworkDocument document({List<WebworkChild>? rootChildren}) {
       headline: 'Tasks',
       type: WebworkBodyKind.list,
       children: webworkInlineItems([
-          {
-            'id': 't1',
-            'title': 'Ship it',
-            'status': 'not-started',
-            'priority': 'high',
-            'due': '2026-08-03',
-          },
-          {'id': 't2', 'title': 'Celebrate', 'status': 'completed'},
-        ]),
+        {
+          'id': 't1',
+          'title': 'Ship it',
+          'status': 'not-started',
+          'priority': 'high',
+          'due': '2026-08-03',
+        },
+        {'id': 't2', 'title': 'Celebrate', 'status': 'completed'},
+      ]),
     ),
   );
   d.attachSection(
@@ -115,7 +117,9 @@ WebworkDocument document({List<WebworkChild>? rootChildren}) {
 }
 
 String contextOf(String focus, {WebworkDocument? of}) =>
-    const WebworkAiContextAssembler().assemble(of ?? document(), focus).text;
+    const WebworkAiContextAssembler()
+        .assemble(of ?? document(), focus, text: exportText)
+        .text;
 
 void main() {
   group('WONEPRPD25 — what each type tells a model', () {
@@ -154,6 +158,7 @@ void main() {
           final copied = webworkRenderClipboard(
             document: document(),
             rootId: focus,
+            text: exportText,
           ).text;
           expect(
             contextOf(focus).replaceAll('\n\n', '\n'),
@@ -183,6 +188,7 @@ void main() {
       final copied = webworkRenderClipboard(
         document: document(),
         rootId: idRoot,
+        text: exportText,
       ).text;
       expect(copied, isNot(contains('Bank login')));
       expect(copied, contains('[password section excluded]'));
@@ -227,6 +233,7 @@ void main() {
         document(),
         idRoot,
         maxContextTokens: 60,
+        text: exportText,
       );
       expect(result.metadata.truncated, isTrue);
       expect(
@@ -244,6 +251,7 @@ void main() {
         document(),
         idText,
         maxContextTokens: 5,
+        text: exportText,
       );
       expect(result.text, startsWith('# Notes'));
       expect(result.metadata.elidedSectionIds, isEmpty);
@@ -261,6 +269,7 @@ void main() {
         d,
         idRoot,
         maxContextTokens: 8,
+        text: exportText,
       );
       expect(result.metadata.elidedSectionIds, ['no-such-section', idText]);
     });

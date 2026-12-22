@@ -24,6 +24,7 @@ import '../shell/created_section_notice.dart';
 import 'section_picker.dart';
 import 'structure_dialogs.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+import '../texts/resolve_text.dart';
 
 const _uuid = Uuid();
 
@@ -133,7 +134,7 @@ Future<WebworkSection?> runWebworkExtract(BuildContext context) async {
     await showWebworkStructureNotice(
       context,
       title: 'Not extracted',
-      message: 'Nothing was changed: ${refused.reason}',
+      message: 'Nothing was changed: ${webworkResolveText(refused.reason)}',
       items: refused.itemIds,
     );
     return null;
@@ -214,7 +215,13 @@ Future<bool> runWebworkInline(BuildContext context) async {
         part: part,
         refusal: part == null
             ? 'The reference does not resolve.'
-            : webworkInlineRefusal(host: active.section.type, part: part.type),
+            : switch (webworkInlineRefusal(
+                host: active.section.type,
+                part: part.type,
+              )) {
+                final ForgeText why => webworkResolveText(why),
+                null => null,
+              },
         sharedWith: sites,
         heldTwice: held > 1,
       ),
@@ -274,15 +281,21 @@ Future<bool> runWebworkInline(BuildContext context) async {
     await showWebworkStructureNotice(
       context,
       title: 'Not inlined',
-      message: 'Nothing was changed: ${refused.reason}',
+      message: 'Nothing was changed: ${webworkResolveText(refused.reason)}',
       items: refused.itemIds,
     );
     return false;
   }
 }
 
-const _extractLabel = 'Extract to section';
-const _inlineLabel = 'Inline section';
+const _extractLabel = ForgeText(
+  'tom_webwork_ui.undo.extractToSectionText.label',
+  'Extract to section',
+);
+const _inlineLabel = ForgeText(
+  'tom_webwork_ui.undo.inlineSectionText.label',
+  'Inline section',
+);
 
 /// Runs a structural [operation] on the document open at [locator] and moves
 /// the annotations it carried with it ([follow]), as **one** history entry —
@@ -303,7 +316,7 @@ const _inlineLabel = 'Inline section';
 Future<T> _withAnnotations<T>(
   WebworkAppState app,
   String locator,
-  String label,
+  ForgeText label,
   T Function() operation,
   Future<WebworkAnnotationFollow> Function(
     TomAnnotationStore store,
@@ -452,7 +465,7 @@ Future<bool> _insertReference(
     await showWebworkStructureNotice(
       context,
       title: 'Reference not inserted',
-      message: 'Nothing was changed: ${refused.reason}',
+      message: 'Nothing was changed: ${webworkResolveText(refused.reason)}',
     );
     return false;
   }

@@ -12,6 +12,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/d4rt.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'support/texts.dart';
 
 const idRoot = '00000000-0000-4000-8000-000000001390';
 const idNote = '00000000-0000-4000-8000-000000001391';
@@ -73,7 +74,8 @@ Future<Object?> runAsAgent(
 
 AgentInvocation granted(WebworkAgentToolSettings settings) =>
     webworkAgentInvocationWithScriptExecution(
-      residualRiskShown: webworkAgentResidualRiskStatement,
+      residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+      text: scriptsText,
       settings: settings,
     );
 
@@ -94,22 +96,18 @@ void main() {
   setUp(() => host = WebworkD4rtScriptHost());
   tearDown(() => host.dispose());
 
-  test(
-    'WONEPRPD138-S1: a run within both budgets completes',
-    () async {
-      final doc = documentWith(threeWrites);
-      final result = await runAsAgent(
-        doc,
-        granted(const WebworkAgentToolSettings(scriptStepBudget: 10)),
-        host,
-      );
-      expect(result, isA<Map>());
-      expect((result! as Map)['outcome'], 'ok');
-      expect((result as Map)['mutationCount'], 3);
-      expect(doc.sections[idNote]!.headline, 'Three');
-    },
-    timeout: const Timeout(Duration(seconds: 60)),
-  );
+  test('WONEPRPD138-S1: a run within both budgets completes', () async {
+    final doc = documentWith(threeWrites);
+    final result = await runAsAgent(
+      doc,
+      granted(const WebworkAgentToolSettings(scriptStepBudget: 10)),
+      host,
+    );
+    expect(result, isA<Map>());
+    expect((result! as Map)['outcome'], 'ok');
+    expect((result as Map)['mutationCount'], 3);
+    expect(doc.sections[idNote]!.headline, 'Three');
+  }, timeout: const Timeout(Duration(seconds: 60)));
 
   test('WONEPRPD138-S2: exceeding the step budget aborts and rolls back '
       'what was applied', () async {
@@ -173,22 +171,18 @@ void main() {
     expect(doc.sections[idNote]!.headline, 'Note');
   }, timeout: const Timeout(Duration(seconds: 60)));
 
-  test(
-    'WONEPRPD138-S4: without a grant nothing runs at all',
-    () async {
-      final doc = documentWith(threeWrites);
-      await expectLater(
-        runAsAgent(doc, webworkAgentInvocation(), host),
-        throwsA(
-          isA<AgentToolException>().having(
-            (e) => e.code,
-            'code',
-            WebworkAgentErrorCodes.scriptExecutionDisabled,
-          ),
+  test('WONEPRPD138-S4: without a grant nothing runs at all', () async {
+    final doc = documentWith(threeWrites);
+    await expectLater(
+      runAsAgent(doc, webworkAgentInvocation(), host),
+      throwsA(
+        isA<AgentToolException>().having(
+          (e) => e.code,
+          'code',
+          WebworkAgentErrorCodes.scriptExecutionDisabled,
         ),
-      );
-      expect(doc.sections[idNote]!.headline, 'Note');
-    },
-    timeout: const Timeout(Duration(seconds: 60)),
-  );
+      ),
+    );
+    expect(doc.sections[idNote]!.headline, 'Note');
+  }, timeout: const Timeout(Duration(seconds: 60)));
 }

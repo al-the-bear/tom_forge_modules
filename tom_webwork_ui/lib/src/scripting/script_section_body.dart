@@ -9,6 +9,7 @@ import '../content/section_editor_hosting.dart';
 import 'script_controller.dart';
 import 'script_result_panel.dart';
 import 'script_source_editor.dart';
+import '../texts/resolve_text.dart';
 
 /// The body of a D33 `script` section: the §3 analyzer-backed editor where the
 /// composition root supplies one ([WebworkSectionEditorHost.scriptSourceEditor]), and
@@ -201,9 +202,11 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
     final lines = _source.split('\n');
     final marker = embedded == null
         ? -1
-        : lines.indexWhere((line) =>
-            webworkScriptEmbedMarker.firstMatch(line)?.group(2) ==
-            WebworkRef.section(embedded).encode());
+        : lines.indexWhere(
+            (line) =>
+                webworkScriptEmbedMarker.firstMatch(line)?.group(2) ==
+                WebworkRef.section(embedded).encode(),
+          );
     _revealAt(marker >= 0 ? marker + 1 : frame.line, frame.column);
   }
 
@@ -267,8 +270,7 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
   /// field is what the user is typing into: reconciling on every difference
   /// would fight the keystroke that has not been written yet.
   void _reconcile() {
-    final stored =
-        _codec.scriptFromContent(widget.data.section.content).source;
+    final stored = _codec.scriptFromContent(widget.data.section.content).source;
     if (stored == _lastStored) return;
     _lastStored = stored;
     final session = _session;
@@ -309,7 +311,9 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
     _codec.storeScriptInSection(
       widget.data.section,
       WebworkScript(
-        language: _codec.scriptFromContent(widget.data.section.content).language,
+        language: _codec
+            .scriptFromContent(widget.data.section.content)
+            .language,
         source: normalized,
       ),
     );
@@ -369,10 +373,10 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
     return CallbackShortcuts(
       bindings: {
         if (host != null && _isOwnEditor) ...{
-          const SingleActivator(LogicalKeyboardKey.enter, control: true):
-              () => _run(host),
-          const SingleActivator(LogicalKeyboardKey.enter, meta: true):
-              () => _run(host),
+          const SingleActivator(LogicalKeyboardKey.enter, control: true): () =>
+              _run(host),
+          const SingleActivator(LogicalKeyboardKey.enter, meta: true): () =>
+              _run(host),
         },
       },
       child: LayoutBuilder(
@@ -434,37 +438,39 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
   Widget _markerTarget(
     WebworkScriptMarker marker,
     WebworkScriptEmbedMismatch mismatch,
-  ) =>
-      mismatch.unmatchedMarkers.any((m) => m.line == marker.line)
-          ? _ScriptEmbedPlaceholder(
-              key: Key('webwork-script-unmatched-marker-${marker.line}'),
-              label: webworkScriptUnmatchedMarkerLabel(marker.ref),
-            )
-          : _embed(marker.ref);
+  ) => mismatch.unmatchedMarkers.any((m) => m.line == marker.line)
+      ? _ScriptEmbedPlaceholder(
+          key: Key('webwork-script-unmatched-marker-${marker.line}'),
+          label: webworkResolveText(
+            webworkScriptUnmatchedMarkerLabel(marker.ref),
+          ),
+        )
+      : _embed(marker.ref);
 
   /// The placeholders for the embedded slots no marker places, in slot order.
   /// They have no line, so they come after the source.
   List<Widget> _unmarkedSlots(WebworkScriptEmbedMismatch mismatch) => [
-        for (var i = 0; i < mismatch.unmarkedSlots.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: _ScriptEmbedPlaceholder(
-              key: Key('webwork-script-unmarked-slot-$i'),
-              label: webworkScriptUnmarkedSlotLabel(
-                  mismatch.unmarkedSlots[i].ref),
-            ),
+    for (var i = 0; i < mismatch.unmarkedSlots.length; i++)
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: _ScriptEmbedPlaceholder(
+          key: Key('webwork-script-unmarked-slot-$i'),
+          label: webworkResolveText(
+            webworkScriptUnmarkedSlotLabel(mismatch.unmarkedSlots[i].ref),
           ),
-      ];
+        ),
+      ),
+  ];
 
   /// The section a marker names, drawn one level deeper than this body — the
   /// frame rebases it and guards depth and cycles (D5 §6).
   Widget _embed(String ref) => WebworkEmbedView(
-        refString: ref,
-        scope: widget.data.scope,
-        depth: widget.data.depth + 1,
-        ancestors: {...widget.data.ancestors, widget.data.section.id},
-        inheritedCategories: widget.data.categories,
-      );
+    refString: ref,
+    scope: widget.data.scope,
+    depth: widget.data.depth + 1,
+    ancestors: {...widget.data.ancestors, widget.data.section.id},
+    inheritedCategories: widget.data.categories,
+  );
 
   /// The source as a read-only view with every marker line replaced by the
   /// section it names, at the marker's own indentation (D33 §6.3).
@@ -494,22 +500,26 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
         continue;
       }
       flush();
-      parts.add(Padding(
-        key: Key('webwork-script-embed-line-${i + 1}'),
-        // The marker's indentation, in the monospaced cell width the code
-        // around it is drawn in.
-        padding: EdgeInsets.only(
-          left: match.group(1)!.length * ((mono?.fontSize ?? 14) * 0.6),
-          top: 4,
-          bottom: 4,
+      parts.add(
+        Padding(
+          key: Key('webwork-script-embed-line-${i + 1}'),
+          // The marker's indentation, in the monospaced cell width the code
+          // around it is drawn in.
+          padding: EdgeInsets.only(
+            left: match.group(1)!.length * ((mono?.fontSize ?? 14) * 0.6),
+            top: 4,
+            bottom: 4,
+          ),
+          child: unmatched.contains(i + 1)
+              ? _ScriptEmbedPlaceholder(
+                  key: Key('webwork-script-unmatched-marker-${i + 1}'),
+                  label: webworkResolveText(
+                    webworkScriptUnmatchedMarkerLabel(match.group(2)!),
+                  ),
+                )
+              : _embed(match.group(2)!),
         ),
-        child: unmatched.contains(i + 1)
-            ? _ScriptEmbedPlaceholder(
-                key: Key('webwork-script-unmatched-marker-${i + 1}'),
-                label: webworkScriptUnmatchedMarkerLabel(match.group(2)!),
-              )
-            : _embed(match.group(2)!),
-      ));
+      );
     }
     flush();
     parts.addAll(_unmarkedSlots(mismatch));
@@ -531,36 +541,35 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
     ThemeData theme,
     List<WebworkScriptMarker> markers,
     WebworkScriptEmbedMismatch mismatch,
-  ) =>
-      Padding(
-        key: const Key('webwork-script-embeds'),
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final marker in markers)
-              Padding(
-                key: Key('webwork-script-embed-line-${marker.line}'),
-                padding: const EdgeInsets.only(top: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Line ${marker.line}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    _markerTarget(marker, mismatch),
-                  ],
+  ) => Padding(
+    key: const Key('webwork-script-embeds'),
+    padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final marker in markers)
+          Padding(
+            key: Key('webwork-script-embed-line-${marker.line}'),
+            padding: const EdgeInsets.only(top: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Line ${marker.line}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ..._unmarkedSlots(mismatch),
-          ],
-        ),
-      );
+                _markerTarget(marker, mismatch),
+              ],
+            ),
+          ),
+        ..._unmarkedSlots(mismatch),
+      ],
+    ),
+  );
 
   /// The smallest the editor is drawn where nothing bounds it — about ten
   /// lines, which is enough for a program to be recognisable as one.
@@ -629,30 +638,30 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
   }
 
   Widget _editor_(TextStyle? mono, int lineCount) => Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Gutter(controller: _gutter, lineCount: lineCount, style: mono),
-          Expanded(
-            child: TextField(
-              key: const Key('webwork-script-source'),
-              controller: _text,
-              focusNode: _focus,
-              scrollController: _editor,
-              readOnly: widget.data.readOnly,
-              maxLines: null,
-              expands: true,
-              style: mono,
-              textAlignVertical: TextAlignVertical.top,
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.fromLTRB(8, 8, 8, 8),
-                hintText: 'void main() { }',
-              ),
-            ),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Gutter(controller: _gutter, lineCount: lineCount, style: mono),
+      Expanded(
+        child: TextField(
+          key: const Key('webwork-script-source'),
+          controller: _text,
+          focusNode: _focus,
+          scrollController: _editor,
+          readOnly: widget.data.readOnly,
+          maxLines: null,
+          expands: true,
+          style: mono,
+          textAlignVertical: TextAlignVertical.top,
+          decoration: const InputDecoration(
+            border: InputBorder.none,
+            isDense: true,
+            contentPadding: EdgeInsets.fromLTRB(8, 8, 8, 8),
+            hintText: 'void main() { }',
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 
   /// The D33 §5.4 panel, which §5.4 places "inside the section frame, below the
   /// editor" — so it is built here, by the body, and not by the frame: the
@@ -707,9 +716,7 @@ class _Gutter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final numbers = style?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    final numbers = style?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Container(
       width: 16.0 + 8.0 * '$lineCount'.length,
       color: theme.colorScheme.surfaceContainerHighest,

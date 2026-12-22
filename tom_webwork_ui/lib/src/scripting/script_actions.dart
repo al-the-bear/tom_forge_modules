@@ -130,8 +130,13 @@ void runWebworkScriptSection(
     unawaited(app.scripts.run(document: document, locator: locator, section: section));
     return;
   }
-  final label =
-      section.headline.isEmpty ? 'Script run' : 'Run "${section.headline}"';
+  final label = section.headline.isEmpty
+      ? const ForgeText('tom_webwork_ui.undo.scriptRunText.label', 'Script run')
+      : ForgeText(
+          'tom_webwork_ui.undo.runScriptText.label',
+          'Run "\${headline}"',
+          params: {'headline': section.headline},
+        );
   unawaited(history.group(label, () async {
     final result = await app.scripts.run(
       document: document,

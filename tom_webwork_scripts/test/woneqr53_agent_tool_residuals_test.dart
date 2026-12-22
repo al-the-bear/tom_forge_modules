@@ -11,6 +11,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
+import 'support/texts.dart';
+
 const idRootA = '00000000-0000-4000-8000-0000000053a0';
 const idNoteA = '00000000-0000-4000-8000-0000000053a1';
 const idScriptA = '00000000-0000-4000-8000-0000000053a2';
@@ -214,7 +216,8 @@ void main() {
           maxResultTokens: 8000,
           documents: [offer('a.webwork', docA())],
           invocation: webworkAgentInvocationWithScriptExecution(
-            residualRiskShown: webworkAgentResidualRiskStatement,
+            residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+            text: scriptsText,
           ),
           audit: AgentMemoryAuditLog(),
           host: host,
@@ -393,7 +396,10 @@ void main() {
                 maxResultTokens: 8000,
                 documents: [offer('a.webwork', a)],
                 invocation: webworkAgentInvocationWithScriptExecution(
-                  residualRiskShown: webworkAgentResidualRiskStatement,
+                  residualRiskShown: scriptsText(
+                    webworkAgentResidualRiskStatement,
+                  ),
+                  text: scriptsText,
                 ),
                 audit: AgentMemoryAuditLog(),
                 host: _FakeHost(
@@ -460,7 +466,8 @@ void main() {
       );
       expect(
         webworkAgentInvocationWithScriptExecution(
-          residualRiskShown: webworkAgentResidualRiskStatement,
+          residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+          text: scriptsText,
           settings: readOnly,
         ).scope.allowWrite,
         isFalse,

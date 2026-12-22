@@ -1,0 +1,203 @@
+{
+  "tom_webwork_scripts": {
+    "undo": {
+      "scriptCreateSectionText": {
+        "label": "Script: create section"
+      },
+      "scriptDeleteSectionText": {
+        "label": "Script: delete section"
+      },
+      "scriptRenameSectionText": {
+        "label": "Script: rename section"
+      },
+      "scriptEditContentText": {
+        "label": "Script: edit content"
+      },
+      "scriptEditListText": {
+        "label": "Script: edit list"
+      },
+      "scriptEditCategoriesText": {
+        "label": "Script: edit categories"
+      },
+      "scriptChangeSectionTypeText": {
+        "label": "Script: change section type"
+      },
+      "scriptInstantiateTemplateText": {
+        "label": "Script: instantiate template"
+      },
+      "scriptEditTemplateFlagText": {
+        "label": "Script: edit template flag"
+      },
+      "scriptInsertChildText": {
+        "label": "Script: insert child"
+      },
+      "scriptRemoveChildText": {
+        "label": "Script: remove child"
+      },
+      "scriptMoveChildText": {
+        "label": "Script: move child"
+      },
+      "scriptCreateItemText": {
+        "label": "Script: create item"
+      },
+      "scriptDeleteItemText": {
+        "label": "Script: delete item"
+      },
+      "scriptAddTypeText": {
+        "label": "Script: add type"
+      },
+      "scriptRemoveTypeText": {
+        "label": "Script: remove type"
+      },
+      "scriptAddExtensionText": {
+        "label": "Script: add extension"
+      },
+      "scriptRemoveExtensionText": {
+        "label": "Script: remove extension"
+      },
+      "scriptAddToContainerText": {
+        "label": "Script: add to container"
+      },
+      "scriptRemoveFromContainerText": {
+        "label": "Script: remove from container"
+      },
+      "scriptReorderText": {
+        "label": "Script: reorder"
+      },
+      "scriptGrowItemText": {
+        "label": "Script: grow item"
+      },
+      "scriptShrinkItemText": {
+        "label": "Script: shrink item"
+      },
+      "agentCreateSectionText": {
+        "label": "Agent: create section"
+      },
+      "agentUpdateSectionText": {
+        "label": "Agent: update section"
+      },
+      "agentMoveSectionText": {
+        "label": "Agent: move section"
+      },
+      "agentDeleteSectionText": {
+        "label": "Agent: delete section"
+      },
+      "agentCreateScriptText": {
+        "label": "Agent: create script section"
+      },
+      "createAndRunScriptText": {
+        "label": "Create and run script"
+      },
+      "scriptShiftText": {
+        "label": "Script: ${shift}"
+      },
+      "scriptRunText": {
+        "label": "Script run"
+      },
+      "runScriptText": {
+        "label": "Run \"${headline}\""
+      }
+    },
+    "agents": {
+      "residualRiskMessage": {
+        "text": "Residual risk. With script execution enabled for this action, an agent-authored script is unsandboxed code running with your full privileges. It can read and write any file your account can, including this document's container. The exclusion of password sections from the agent's view is an authorization boundary that is not backed by containment: it governs what the agent's documented tools can reach, and it is deliberately not a guarantee about what executed code can reach. Enable this only for scripts you are willing to run yourself, and review the script before enabling it."
+      }
+    },
+    "dom": {
+      "blockTypeMessage": {
+        "text": "\"${type}\" is not a block type a script may insert. The D6 §2.2 set is closed: ${types|join:', '}."
+      },
+      "blockIndexMessage": {
+        "text": "Block index ${index} is out of range for section ${section} (length ${length})."
+      },
+      "rangeMessage": {
+        "text": "Range ${range} is not a rectangle with non-negative corners."
+      },
+      "todoExistsMessage": {
+        "text": "Section ${section} already has a todo item with id \"${id}\"."
+      },
+      "noTodoMessage": {
+        "text": "Section ${section} has no todo item with id \"${id}\"."
+      },
+      "todoIndicesMessage": {
+        "text": "Todo indices (${from} -> ${to}) are out of range for section ${section} (length ${length})."
+      },
+      "columnIndexMessage": {
+        "text": "Column index ${index} is out of range for section ${section} (length ${length})."
+      },
+      "conditionColumnMessage": {
+        "text": "moveCard works between manual columns only; a condition column's membership follows its match: block, so move a card into one by editing the todo it projects."
+      },
+      "cardIndexMessage": {
+        "text": "Card index ${index} is out of range for column ${column} (length ${length})."
+      },
+      "appointmentExistsMessage": {
+        "text": "Section ${section} already has an appointment with id \"${id}\"."
+      },
+      "noAppointmentMessage": {
+        "text": "Section ${section} has no appointment with id \"${id}\"."
+      },
+      "otherDocumentMessage": {
+        "text": "\"${locator}\" is open, but this DOM cannot reach it: a script run reaches its own document only."
+      },
+      "noOpenerMessage": {
+        "text": "No document opener is bound to this DOM, so \"${locator}\" cannot be opened."
+      },
+      "noSectionMessage": {
+        "text": "No section with id \"${id}\" in this document."
+      },
+      "passwordCreateMessage": {
+        "text": "A ${type} section cannot be created from a script: password entries are read-only in this version. Create the entry in TomPass or another KeePass-family app."
+      },
+      "saveNotPermittedMessage": {
+        "text": "Saving is not permitted under this run's permissions (allowSave)."
+      },
+      "noSaveMessage": {
+        "text": "No save is bound to this document, so it cannot be saved from here."
+      },
+      "childIndexMessage": {
+        "text": "Child index ${index} is out of range for section ${section} (length ${length})."
+      },
+      "opaqueSlotMessage": {
+        "text": "This child slot is opaque."
+      },
+      "notVisibleMessage": {
+        "text": "The target is not fully visible to this handle."
+      },
+      "noItemMessage": {
+        "text": "No item with id \"${id}\" in this document."
+      },
+      "handleCannotSaveMessage": {
+        "text": "This handle cannot save."
+      },
+      "badCategoryMessage": {
+        "text": "Not a valid category: ${reason}"
+      },
+      "notListMessage": {
+        "text": "Section ${section} is not a list: it holds no items."
+      },
+      "unknownExtensionMessage": {
+        "text": "Unknown item extension \"${name}\"; one of ${extensions|join:', '}."
+      },
+      "badExtensionMessage": {
+        "text": "Not a valid ${extension}: ${reason}"
+      },
+      "notSpreadsheetMessage": {
+        "text": "currentSheet names section ${section}, which is not a spreadsheet."
+      }
+    },
+    "run": {
+      "notSavedMessage": {
+        "text": "The document was not saved."
+      }
+    },
+    "splice": {
+      "cycleMessage": {
+        "text": "the script embeds itself: ${cycle|join:' → '}."
+      },
+      "depthMessage": {
+        "text": "the script embeds sections more than ${limit} deep (at ${at}), which is past the limit for embedded sections."
+      }
+    }
+  }
+}

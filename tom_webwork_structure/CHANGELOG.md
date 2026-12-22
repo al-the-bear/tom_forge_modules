@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- Texts as references (webwork 05d_woneb3): every refusal carries a `WebworkStructureText` reason and implements `WebworkUserFacing`; the annotation-follow notice is a `WebworkDiagnosticNotice`; undo labels are references. Coverage tests added.
+
 - Format 2.0 (webwork 05a_woneb1): extraction, inlining, promotion and
   templates move a list's items as inline light items in its `children`; a
   template's light items get fresh ids with their holder.

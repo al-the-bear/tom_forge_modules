@@ -18,6 +18,7 @@ library;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'print_job.dart';
 import 'serialize_visitor.dart';
+import '../texts/export_text.dart';
 
 /// The targets whose **IR** this build publishes and whose backend a later
 /// wave supplies (S21).
@@ -35,9 +36,9 @@ enum WebworkBackendTarget {
 
   /// The visitor profile target this backend's stream is walked under.
   WebworkSerializeTarget get serializeTarget => switch (this) {
-        WebworkBackendTarget.office => WebworkSerializeTarget.office,
-        WebworkBackendTarget.htmlSite => WebworkSerializeTarget.htmlSite,
-      };
+    WebworkBackendTarget.office => WebworkSerializeTarget.office,
+    WebworkBackendTarget.htmlSite => WebworkSerializeTarget.htmlSite,
+  };
 }
 
 /// The §7 stream of [rootId] for [target] — the published IR (S21).
@@ -46,6 +47,7 @@ enum WebworkBackendTarget {
 /// entrance; only the profile's target differs. [today] anchors anything
 /// relative in a projection (a board's `due` window). [embedHosts] is the D3
 /// §1.2 `publishing.embedHosts` a `web_embed` is sanitized against on render.
+/// [text] words the markers in the reader's language (D5 §7).
 WebworkSerializedStream webworkRenderBackendStream({
   required WebworkDocument document,
   required String rootId,
@@ -54,18 +56,19 @@ WebworkSerializedStream webworkRenderBackendStream({
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
   DateTime? today,
   List<String> embedHosts = webworkDefaultEmbedHosts,
-}) =>
-    WebworkSerializeVisitor().serialize(
-      document,
-      rootId,
-      profile: WebworkSerializeProfile(
-        scope: scope,
-        target: target.serializeTarget,
-        today: today,
-        embedHosts: embedHosts,
-      ),
-      resolver: resolver,
-    );
+  String Function(ForgeText text) text = webworkUnresolvedText,
+}) => WebworkSerializeVisitor().serialize(
+  document,
+  rootId,
+  profile: WebworkSerializeProfile(
+    scope: scope,
+    target: target.serializeTarget,
+    today: today,
+    embedHosts: embedHosts,
+    text: text,
+  ),
+  resolver: resolver,
+);
 
 /// Why [section] may not be the root of a publish, or null when it may
 /// (D29 §11).
@@ -76,11 +79,10 @@ WebworkSerializedStream webworkRenderBackendStream({
 /// password's Title — and a site is public. So the wave-4 publish flow asks
 /// this before it starts, and refuses at author time rather than emitting a
 /// site whose only page is a marker.
-String? webworkPublishRootRefusal(WebworkSection section) =>
+ForgeText? webworkPublishRootRefusal(WebworkSection section) =>
     webworkWithholdsPasswordContent(section)
-        ? 'A password section cannot be published: a published site is '
-            'public, and password sections never leave the document.'
-        : null;
+    ? const WebworkExportText('publish.passwordRootMessage.text')
+    : null;
 
 /// One target's line of a [WebworkExportBackendAvailability] report.
 class WebworkExportAvailability {
@@ -88,18 +90,15 @@ class WebworkExportAvailability {
 
   /// Why the target is unavailable — for the warning a caller shows in place
   /// of a link (D29 D-D29-6). Null when [available].
-  final String? reason;
+  final ForgeText? reason;
 
-  const WebworkExportAvailability.available()
-      : available = true,
-        reason = null;
+  const WebworkExportAvailability.available() : available = true, reason = null;
 
-  const WebworkExportAvailability.unavailable(String this.reason)
-      : available = false;
+  const WebworkExportAvailability.unavailable(ForgeText this.reason)
+    : available = false;
 
   @override
-  String toString() =>
-      available ? 'available' : 'unavailable ($reason)';
+  String toString() => available ? 'available' : 'unavailable ($reason)';
 }
 
 /// Which export backends this build and host can reach, per target (S22).
@@ -114,38 +113,46 @@ class WebworkExportBackendAvailability<T extends Enum> {
     List<T> values,
     Map<T, WebworkExportAvailability> targets,
   ) : _targets = Map.unmodifiable({
-          for (final target in values)
-            target: targets[target] ??
-                (throw ArgumentError.value(
-                    targets, 'targets', 'has no line for ${target.name}')),
-        });
+        for (final target in values)
+          target:
+              targets[target] ??
+              (throw ArgumentError.value(
+                targets,
+                'targets',
+                'has no line for ${target.name}',
+              )),
+      });
 
   /// The §8 destinations, from what the host can do: a printer path, a way to
   /// write a file.
   static WebworkExportBackendAvailability<WebworkPrintTarget> forPrint({
     required bool canPrint,
     required bool canWriteFiles,
-  }) =>
-      WebworkExportBackendAvailability(WebworkPrintTarget.values, {
-        WebworkPrintTarget.printer: canPrint
-            ? const WebworkExportAvailability.available()
-            : const WebworkExportAvailability.unavailable(
-                'this host has no print path'),
-        WebworkPrintTarget.htmlFile: canWriteFiles
-            ? const WebworkExportAvailability.available()
-            : const WebworkExportAvailability.unavailable(
-                'this host cannot write files'),
-      });
+  }) => WebworkExportBackendAvailability(WebworkPrintTarget.values, {
+    WebworkPrintTarget.printer: canPrint
+        ? const WebworkExportAvailability.available()
+        : const WebworkExportAvailability.unavailable(
+            WebworkExportText('export.noPrintPathMessage.text'),
+          ),
+    WebworkPrintTarget.htmlFile: canWriteFiles
+        ? const WebworkExportAvailability.available()
+        : const WebworkExportAvailability.unavailable(
+            WebworkExportText('export.noFileWriteMessage.text'),
+          ),
+  });
 
   /// The later-wave backends: their IR is published, their writers are not
   /// in this build.
   static WebworkExportBackendAvailability<WebworkBackendTarget> forBackends() =>
       WebworkExportBackendAvailability(WebworkBackendTarget.values, {
-        WebworkBackendTarget.office: const WebworkExportAvailability.unavailable(
-            'office export (D23) is not in this build'),
+        WebworkBackendTarget.office:
+            const WebworkExportAvailability.unavailable(
+              WebworkExportText('export.officeMissingMessage.text'),
+            ),
         WebworkBackendTarget.htmlSite:
             const WebworkExportAvailability.unavailable(
-                'static-site publishing (D29) is not in this build'),
+              WebworkExportText('export.siteMissingMessage.text'),
+            ),
       });
 
   /// Every target and its line, in enum order.
@@ -158,9 +165,9 @@ class WebworkExportBackendAvailability<T extends Enum> {
 
   /// The available targets, in enum order.
   Set<T> get available => {
-        for (final entry in _targets.entries)
-          if (entry.value.available) entry.key,
-      };
+    for (final entry in _targets.entries)
+      if (entry.value.available) entry.key,
+  };
 
   bool get anyAvailable => _targets.values.any((line) => line.available);
 }

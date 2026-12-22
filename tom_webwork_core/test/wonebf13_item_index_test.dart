@@ -9,6 +9,7 @@ import 'package:tom_query/tom_query.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+
 const _idRoot = '00000000-0000-4000-8000-000000000001';
 const _idTodos = '11111111-1111-4111-8111-111111111111';
 const _idJournal = '22222222-2222-4222-8222-222222222222';
@@ -308,7 +309,7 @@ void main() {
       final edit = await index.apply(
         'gx1_ajka-plant',
         (draft) => draft.headline = 'Plant roses',
-        label: 'Rename',
+        label: const ForgeText.literal('Rename'),
       );
       expect(edit, isA<WebworkStoreTodoEdit>());
       expect((await file.read('gx1_ajka-plant'))!.item.headline, 'Plant roses');
@@ -318,7 +319,11 @@ void main() {
         'Plant the beds',
       );
       expect(
-        await index.apply('gx1_ajka-plant', (_) {}, label: 'Nothing'),
+        await index.apply(
+          'gx1_ajka-plant',
+          (_) {},
+          label: const ForgeText.literal('Nothing'),
+        ),
         isNull,
       );
     });

@@ -21,6 +21,7 @@ import 'document.dart';
 import 'errors.dart';
 import 'locator.dart';
 import 'ref.dart';
+import 'user_message.dart';
 
 /// Answers "is this document loaded, and if so which is it".
 ///
@@ -202,33 +203,45 @@ class WebworkUnresolvedReference {
   });
 
   /// The placeholder text a renderer draws in the reference's place.
-  String get label => switch (reason) {
-        WebworkUnresolvedReason.crossBackend =>
-          'reference to another storage backend: ${ref.encode()}',
-        WebworkUnresolvedReason.notLoaded =>
-          'reference to an unopened document: ${ref.encode()}',
-        WebworkUnresolvedReason.missingSection =>
-          'unresolved reference: ${ref.encode()}',
-        WebworkUnresolvedReason.unreadablePart =>
-          'section could not be read: ${ref.encode()}',
-      };
+  ForgeText get label => switch (reason) {
+    WebworkUnresolvedReason.crossBackend => WebworkCoreText(
+      'refs.crossBackendText.label',
+      params: {'ref': ref.encode()},
+    ),
+    WebworkUnresolvedReason.notLoaded => WebworkCoreText(
+      'refs.notLoadedText.label',
+      params: {'ref': ref.encode()},
+    ),
+    WebworkUnresolvedReason.missingSection => WebworkCoreText(
+      'refs.missingText.label',
+      params: {'ref': ref.encode()},
+    ),
+    WebworkUnresolvedReason.unreadablePart => WebworkCoreText(
+      'refs.unreadableText.label',
+      params: {'ref': ref.encode()},
+    ),
+  };
 
   /// The reason in a sentence, for a tooltip or a warning.
-  String get message => switch (reason) {
-        WebworkUnresolvedReason.crossBackend => crossBackend!.message,
-        WebworkUnresolvedReason.notLoaded =>
-          'Reference ${ref.encode()} points into "${ref.documentLocator}", '
-              'which is not loaded; its content was not included.',
-        WebworkUnresolvedReason.missingSection =>
-          'Unresolved reference ${ref.encode()}',
-        WebworkUnresolvedReason.unreadablePart =>
-          'Section ${ref.encode()} could not be read — '
-              '${partLoadError!.message}. Fix the part where it is stored '
-              'and reopen the document.',
-      };
+  ForgeText get message => switch (reason) {
+    WebworkUnresolvedReason.crossBackend => crossBackend!.message,
+    WebworkUnresolvedReason.notLoaded => WebworkCoreText(
+      'refs.notLoadedMessage.text',
+      params: {'ref': ref.encode(), 'document': ref.documentLocator},
+    ),
+    WebworkUnresolvedReason.missingSection => WebworkCoreText(
+      'refs.missingMessage.text',
+      params: {'ref': ref.encode()},
+    ),
+    WebworkUnresolvedReason.unreadablePart => WebworkCoreText(
+      'refs.unreadableMessage.text',
+      params: {'ref': ref.encode(), 'detail': partLoadError!.message},
+    ),
+  };
 
   @override
-  String toString() => 'WebworkUnresolvedReference(${reason.name}, $label)';
+  String toString() =>
+      'WebworkUnresolvedReference(${reason.name}, ${ref.encode()})';
 }
 
 /// A resolver over documents that are already in hand, keyed by locator.

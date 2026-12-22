@@ -144,16 +144,22 @@ void webworkApplySectionSource(
   }
 
   try {
-    document.runGroup('Edit source', () {
-      document
-        ..updateHeadline(section.id, candidate.headline)
-        ..updateCategories(section.id, candidate.categories)
-        ..updateContent(section.id, candidate.content)
-        ..setChildren(section.id, candidate.children)
-        ..updatePresentation(section.id, candidate.presentationView)
-        ..updateTemplate(section.id, candidate.template)
-        ..updateRecord(section.id, candidate);
-    });
+    document.runGroup(
+      const ForgeText(
+        'tom_webwork_ui.undo.editSourceText.label',
+        'Edit source',
+      ),
+      () {
+        document
+          ..updateHeadline(section.id, candidate.headline)
+          ..updateCategories(section.id, candidate.categories)
+          ..updateContent(section.id, candidate.content)
+          ..setChildren(section.id, candidate.children)
+          ..updatePresentation(section.id, candidate.presentationView)
+          ..updateTemplate(section.id, candidate.template)
+          ..updateRecord(section.id, candidate);
+      },
+    );
   } on ArgumentError catch (e) {
     throw WebworkSourceEditRefused(_sentence('${e.message}'));
   } on StateError catch (e) {
@@ -319,7 +325,8 @@ class _WebworkSectionSourceViewState extends State<WebworkSectionSourceView> {
               return Row(
                 children: [
                   Tooltip(
-                    message: 'The id is read-only: identity is never hand-edited',
+                    message:
+                        'The id is read-only: identity is never hand-edited',
                     child: Icon(
                       Icons.lock_outline,
                       size: 14,

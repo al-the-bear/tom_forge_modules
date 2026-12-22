@@ -6,6 +6,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
+import 'support/texts.dart';
+
 const _root = 'b1000000-0000-4000-8000-0000000000a0';
 const _board = 'b1000000-0000-4000-8000-0000000000a1';
 const _todos = 'b1000000-0000-4000-8000-0000000000a2';
@@ -20,7 +22,8 @@ void main() {
       'status each [1013]', () {
     final document = _document();
     final board = document.createSection(
-        id: _board, type: WebworkBodyKind.kanban, parentId: _root);
+        id: _board, type: WebworkBodyKind.kanban, parentId: _root,
+        text: coreText);
     final columns = const WebworkBoardCodec().boardFromSection(board).columns;
     expect(columns.map((c) => c.name), ['To do', 'In progress', 'Done']);
     expect(columns.map((c) => c.match!.statuses.single), [

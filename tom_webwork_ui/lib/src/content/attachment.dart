@@ -367,7 +367,7 @@ List<WebworkSection> runWebworkAddFiles(
       ? (document.rootId, null)
       : (slot.parentId, slot.index + 1);
   final added = <WebworkSection>[];
-  document.runGroup(texts.text('drop.addFilesText.label'), () {
+  document.runGroup(ForgeText.literal(texts.text('drop.addFilesText.label')), () {
     for (final (i, file) in accepted.indexed) {
       added.add(
         webworkAddFileSection(

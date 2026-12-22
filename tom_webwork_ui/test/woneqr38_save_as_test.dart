@@ -685,7 +685,10 @@ void main() {
         );
         expect(d.files(moved).values.join(), contains('../../lib/x.webwork'));
         expect(document.dirty, isFalse);
-        expect(d.app.undoFor(moved)!.manager.nextUndoLabel, webworkSaveAsLabel);
+        expect(
+          d.app.undoFor(moved)!.manager.nextUndoLabel,
+          webworkResolveText(webworkSaveAsLabel),
+        );
       },
     );
   });

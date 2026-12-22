@@ -17,6 +17,8 @@
 library;
 
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart'
+    show ForgeText, webworkUnresolvedText;
 
 import 'context_assembler.dart';
 
@@ -63,8 +65,10 @@ LlmRequest webworkAiRequest({
   LlmToolBinding? toolBinding,
   bool drawsOnEncryptedDocument = false,
   String? sessionId,
+  String Function(ForgeText text) text = webworkUnresolvedText,
 }) {
-  final note = webworkAiElisionNote(contextMetadata);
+  final elision = webworkAiElisionNote(contextMetadata);
+  final note = elision == null ? null : text(elision);
   final system = note == null
       ? context
       : context.isEmpty

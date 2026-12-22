@@ -78,7 +78,7 @@ void main() {
             dataset(const {'records': []}),
           ]),
         );
-        expect(() => context.warn('anything'), returnsNormally);
+        expect(() => context.warn(const ForgeText.literal('anything')), returnsNormally);
         expect(codec.projectBody(context), hasLength(1));
       },
     );

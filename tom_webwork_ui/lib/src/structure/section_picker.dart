@@ -21,6 +21,7 @@ import '../shell/app_state.dart';
 import 'structure_dialogs.dart';
 import 'structure_flow.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+import '../texts/resolve_text.dart';
 
 /// What the picker returned.
 class WebworkPickedReference {
@@ -179,7 +180,7 @@ class _SectionPickerState extends State<_SectionPicker> {
             key: Key('webwork-pick-cross-backend-${entry.key}'),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Text(
-              crossing.message,
+              webworkResolveText(crossing.message),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),

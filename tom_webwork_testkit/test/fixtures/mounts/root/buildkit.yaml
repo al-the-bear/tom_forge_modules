@@ -5,3 +5,5 @@ tom-resources:
       package: mounts_root
     - scope: pkg_a
       package: pkg_a
+    - scope: pkg_d
+      package: pkg_d

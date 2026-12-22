@@ -393,4 +393,4 @@ void main() {
 
 /// Rewrites a section's content as an author would.
 void restate(WebworkDocument doc, String id, Map<String, Object?> content) =>
-    doc.updateContent(id, content, label: 'Edit');
+    doc.updateContent(id, content, label: const ForgeText.literal('Edit'));

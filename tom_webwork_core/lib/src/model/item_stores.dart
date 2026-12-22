@@ -16,6 +16,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'change_event.dart';
 import 'document.dart';
 import 'item_operations.dart';
+import 'user_message.dart';
 
 /// An open [document] as an item store: its sections and their light items.
 ///
@@ -218,7 +219,7 @@ class WebworkSidecarItemStore implements TomItemStore {
   /// nothing changed. A todo the store does not hold is a [StateError].
   Future<TomTodoAnnotationEdit?> edit(
     TomItem item, {
-    String label = 'Edit todo',
+    ForgeText label = const WebworkCoreText('undo.editTodoText.label'),
   }) async {
     if (readOnly) throw TomStoreReadOnlyException(storeId);
     final found = _find(item.id);
@@ -296,7 +297,7 @@ class WebworkSidecarItemStore implements TomItemStore {
         annotations,
         container,
         added,
-        label: 'Add todo',
+        label: const WebworkCoreText('undo.addTodoText.label'),
       );
       onEdit?.call(edit);
       return _stored(container, added);
@@ -314,7 +315,7 @@ class WebworkSidecarItemStore implements TomItemStore {
       annotations,
       found.$1,
       id,
-      label: 'Delete todo',
+      label: const WebworkCoreText('undo.deleteTodoText.label'),
     );
     if (edit != null) onEdit?.call(edit);
     return true;

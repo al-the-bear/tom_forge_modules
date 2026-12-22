@@ -17,6 +17,24 @@ import 'package:tom_test_support/licence_audit.dart' show tomResolvedPackages;
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final packages = tomResolvedPackages('tom_webwork_ui');
   final texts = [
+    // The Webwork packages whose text references this package's widgets
+    // show, mounted under their names as every root mounts them.
+    PackageTexts.load(
+      'tom_webwork_core',
+      packageRoot: packages['tom_webwork_core']!.path,
+    ),
+    PackageTexts.load(
+      'tom_webwork_export',
+      packageRoot: packages['tom_webwork_export']!.path,
+    ),
+    PackageTexts.load(
+      'tom_webwork_structure',
+      packageRoot: packages['tom_webwork_structure']!.path,
+    ),
+    PackageTexts.load(
+      'tom_webwork_scripts',
+      packageRoot: packages['tom_webwork_scripts']!.path,
+    ),
     // This package's own: the attachment view and the drop target.
     PackageTexts.load('tom_webwork_ui'),
     for (final module in [

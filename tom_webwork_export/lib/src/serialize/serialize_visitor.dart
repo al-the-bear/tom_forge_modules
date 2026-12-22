@@ -1,4 +1,5 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/export_text.dart';
 
 /// The §8 tree cut — an **explicit parameter**, per seam S10.
 enum WebworkSerializeScope {
@@ -74,12 +75,21 @@ class WebworkSerializeProfile {
   /// on render (D29 §9.3).
   final List<String> embedHosts;
 
+  /// The words of a text the output itself carries (D5 §7): a marker in
+  /// place of what was not rendered, a printout's note. They are texts of
+  /// the reader's language, resolved with the language the export is made
+  /// in; the caller hands the resolver in (the shell's `webworkResolveText`),
+  /// and the walk never reads resources itself. The default shows a
+  /// reference unresolved, for a caller without texts.
+  final String Function(ForgeText text) text;
+
   const WebworkSerializeProfile({
     this.scope = WebworkSerializeScope.subtree,
     this.target = WebworkSerializeTarget.clipboard,
     this.maxEmbedDepth = 8,
     this.today,
     this.embedHosts = webworkDefaultEmbedHosts,
+    this.text = webworkUnresolvedText,
   });
 }
 
@@ -124,9 +134,10 @@ class WebworkSerializedPage {
 class WebworkSerializedStream {
   final List<WebworkSerializedPage> pages;
 
-  /// Human-readable notes a backend surfaces to the user — a truncated embed,
-  /// a cycle, an unresolved reference, an excluded password.
-  final List<String> warnings;
+  /// Notes a backend surfaces to the user — a truncated embed, a cycle, an
+  /// unresolved reference, an excluded password — as text references the
+  /// flow that shows them resolves.
+  final List<ForgeText> warnings;
 
   /// Locators this run needed and could not see.
   ///
@@ -204,7 +215,12 @@ class WebworkSerializeVisitor {
     if (root == null) {
       return WebworkSerializedStream(
         pages: const [],
-        warnings: ['Root section $rootId is not in the document'],
+        warnings: [
+          WebworkExportText(
+            'serialize.rootMissingMessage.text',
+            params: {'section': rootId},
+          ),
+        ],
       );
     }
     run.page(
@@ -233,7 +249,7 @@ class _Run {
   final WebworkSerializeProfile profile;
 
   final List<WebworkSerializedPage> pages = [];
-  final List<String> warnings = [];
+  final List<ForgeText> warnings = [];
 
   /// Locators reached for and not seen — the caller's cue to load and re-run.
   final Set<String> unloaded = {};
@@ -263,9 +279,10 @@ class _Run {
     if (profile.target != WebworkSerializeTarget.context &&
         WebworkPasswordCodec.reachedByTraversal(section, isRoot: isRoot)) {
       warnings.add(
-        'Password section "${section.headline}" was excluded from '
-        'the output; password sections are included only when explicitly '
-        'selected.',
+        WebworkExportText(
+          'serialize.passwordExcludedMessage.text',
+          params: {'headline': section.headline},
+        ),
       );
       pages.add(
         WebworkSerializedPage(
@@ -277,7 +294,9 @@ class _Run {
           blocks: [
             WebworkMarkerBlock(
               WebworkMarkerKind.passwordExcluded,
-              '[password section excluded]',
+              profile.text(
+                const WebworkExportText('serialize.passwordExcludedText.label'),
+              ),
               ref: ref,
             ),
           ],
@@ -368,6 +387,7 @@ class _Run {
         // A type with something to report reports it on the same stream the
         // visitor's own exclusions do, so a flow has one list to surface.
         warn: warnings.add,
+        text: profile.text,
       ),
     );
 
@@ -428,7 +448,9 @@ class _Run {
       // target keeps the sanitized embed, every other one gets its degrade
       // form in its place — so no emitter has to know the target.
       case WebworkWebEmbedBlock():
-        return profile.target.rendersLiveEmbeds ? [block] : block.degraded;
+        return profile.target.rendersLiveEmbeds
+            ? [block]
+            : block.degraded(profile.text);
       default:
         return [block];
     }
@@ -464,24 +486,25 @@ class _Run {
       ];
     }
     if (ancestors.contains(resolved.id)) {
-      warnings.add('Reference cycle at ${ref.encode()}');
-      return [
-        WebworkMarkerBlock(
-          WebworkMarkerKind.cycle,
-          '[cycle: ${resolved.headline}]',
-          ref: ref,
-        ),
-      ];
+      warnings.add(_cycleWarning(ref));
+      return [_cycleMarker(ref, resolved)];
     }
     if (depth + 1 > profile.maxEmbedDepth) {
       warnings.add(
-        'Embed nesting limit (${profile.maxEmbedDepth}) reached at '
-        '${ref.encode()}',
+        WebworkExportText(
+          'serialize.depthLimitMessage.text',
+          params: {'limit': profile.maxEmbedDepth, 'ref': ref.encode()},
+        ),
       );
       return [
         WebworkMarkerBlock(
           WebworkMarkerKind.depthLimit,
-          '[embedded section: ${resolved.headline}]',
+          profile.text(
+            WebworkExportText(
+              'serialize.depthLimitText.label',
+              params: {'headline': resolved.headline},
+            ),
+          ),
           ref: ref,
         ),
       ];
@@ -489,14 +512,17 @@ class _Run {
     // §8: an embedded password section is still reached by traversal.
     if (WebworkPasswordCodec.reachedByTraversal(resolved, isRoot: false)) {
       warnings.add(
-        'Password section "${resolved.headline}" was excluded from '
-        'the output; password sections are included only when explicitly '
-        'selected.',
+        WebworkExportText(
+          'serialize.passwordExcludedMessage.text',
+          params: {'headline': resolved.headline},
+        ),
       );
       return [
         WebworkMarkerBlock(
           WebworkMarkerKind.passwordExcluded,
-          '[password section excluded]',
+          profile.text(
+            const WebworkExportText('serialize.passwordExcludedText.label'),
+          ),
           ref: ref,
         ),
       ];
@@ -555,21 +581,32 @@ class _Run {
     int hostLevel,
     List<String> path,
   ) {
-    warnings.add('Reference cycle at ${ref.encode()}');
+    warnings.add(_cycleWarning(ref));
     return WebworkSerializedPage(
       sectionId: resolved.id,
       ref: ref,
       path: List.unmodifiable(path),
       headingLevel: _level(hostLevel, 1),
-      blocks: [
-        WebworkMarkerBlock(
-          WebworkMarkerKind.cycle,
-          '[cycle: ${resolved.headline}]',
-          ref: ref,
-        ),
-      ],
+      blocks: [_cycleMarker(ref, resolved)],
     );
   }
+
+  ForgeText _cycleWarning(WebworkRef ref) => WebworkExportText(
+    'serialize.cycleMessage.text',
+    params: {'ref': ref.encode()},
+  );
+
+  WebworkMarkerBlock _cycleMarker(WebworkRef ref, WebworkSection resolved) =>
+      WebworkMarkerBlock(
+        WebworkMarkerKind.cycle,
+        profile.text(
+          WebworkExportText(
+            'serialize.cycleText.label',
+            params: {'headline': resolved.headline},
+          ),
+        ),
+        ref: ref,
+      );
 
   /// The document holding [section]: the run's own for its sections, and the
   /// referenced one once the walk has crossed into another document.
@@ -622,10 +659,10 @@ class _Run {
 
   /// The marker text for a reference that did not resolve.
   String _missText(WebworkRef ref, WebworkSection holder) =>
-      '[${_miss(ref, holder).label}]';
+      '[${profile.text(_miss(ref, holder).label)}]';
 
   /// The warning for the same, said the way a user can act on.
-  String _missWarning(WebworkRef ref, WebworkSection holder) =>
+  ForgeText _missWarning(WebworkRef ref, WebworkSection holder) =>
       _miss(ref, holder).message;
 
   /// §6 normative arithmetic: `min(H + n, 6)`.

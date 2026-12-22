@@ -17,6 +17,16 @@ const _modules = ['tom_board_ui', 'tom_todo_ui', 'tom_annotations_ui'];
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final packages = tomResolvedPackages('tom_webwork_todos');
   final texts = [
+    // The Webwork packages whose text references this package's widgets
+    // show, mounted under their names as every root mounts them.
+    PackageTexts.load(
+      'tom_webwork_core',
+      packageRoot: packages['tom_webwork_core']!.path,
+    ),
+    PackageTexts.load(
+      'tom_webwork_structure',
+      packageRoot: packages['tom_webwork_structure']!.path,
+    ),
     for (final module in _modules)
       PackageTexts.load(module, packageRoot: packages[module]!.path),
   ];

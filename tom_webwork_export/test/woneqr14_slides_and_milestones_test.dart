@@ -13,6 +13,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idDeck = 'f0000000-0000-4000-8000-000000000001';
 const idIntro = 'f0000000-0000-4000-8000-000000000002';
 const idChart = 'f0000000-0000-4000-8000-000000000003';
@@ -148,7 +150,10 @@ void main() {
         reason: 'the unmarked root and the prose emit no slide',
       );
       expect([for (final s in slides.slides) s.slideIndex], [0, 1]);
-      expect(slides.warnings.any((w) => w.contains('skipped')), isTrue);
+      expect(
+        slides.warnings.any((w) => exportText(w).contains('skipped')),
+        isTrue,
+      );
 
       final fromMarker = webworkSlideList(
         document: deck(
@@ -170,7 +175,7 @@ void main() {
         '[1001]', () {
       final slides = webworkSlideList(document: deck(), rootId: idLogin);
       expect(slides.isEmpty, isTrue);
-      expect(slides.warnings.single, contains('never presented'));
+      expect(exportText(slides.warnings.single), contains('never presented'));
       expect(webworkRenderPresentation(slides, deckTitle: 'x').slideCount, 0);
     });
 

@@ -4,6 +4,11 @@
       "embedSectionMessage": {
         "text": "Embed section…"
       }
+    },
+    "undo": {
+      "editDocumentText": {
+        "label": "Edit document"
+      }
     }
   }
 }

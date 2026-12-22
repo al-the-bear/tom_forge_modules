@@ -13,6 +13,7 @@ import '../storage/document_store.dart' show WebworkSaveResult;
 import 'script_permissions.dart';
 import 'script_run_record.dart';
 import '../settings/scripting_settings.dart';
+import '../model/user_message.dart';
 
 /// A program, plus enough identity to cache and audit it (D32 §4.2).
 ///
@@ -308,7 +309,9 @@ class WebworkScriptResult {
   /// Why the save the script asked for did not happen, after the run itself
   /// succeeded — the storage path's own sentence. The run's writes are kept
   /// either way; the document is then still dirty, as after any failed save.
-  final String? saveFailure;
+  /// A text reference: the storage path's sentence as a literal, or the
+  /// host's own.
+  final ForgeText? saveFailure;
 
   const WebworkScriptResult({
     required this.record,

@@ -21,6 +21,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '24400000-0000-4000-8000-000000000001';
 const idHost = '24400000-0000-4000-8000-000000000002';
 const idNew = '24400000-0000-4000-8000-000000000003';
@@ -171,7 +173,9 @@ Future<(WebworkExtraction, WebworkAnnotationFollow)> extractAndFollow(
     return (result, followed);
   }
 
-  return history == null ? run() : history.group('Extract to section', run);
+  return history == null
+      ? run()
+      : history.group(const ForgeText.literal('Extract to section'), run);
 }
 
 List<String?> anchors(MemoryStore store, String sectionId) => [
@@ -399,13 +403,16 @@ void main() {
       final notice = webworkAnnotationFollowNotice(
         scope: store.scope.folder,
         sectionId: followed.failedSectionId!,
-        label: 'Extract to section',
+        label: const ForgeText.literal('Extract to section'),
         moved: followed.moved,
         error: followed.error!,
       );
-      expect(notice.message, contains('1 annotation was moved'));
       expect(
-        notice.message,
+        structureText(notice.userMessage),
+        contains('1 annotation was moved'),
+      );
+      expect(
+        structureText(notice.userMessage),
         isNot(contains('about second')),
         reason: 'D3 §7.1: no annotation content in a log',
       );

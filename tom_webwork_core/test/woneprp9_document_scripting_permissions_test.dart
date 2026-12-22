@@ -24,6 +24,8 @@ import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 
 import '../tool/package_seams.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '7f3c9e21-1111-4a5b-8c6d-000000000001';
 const idNote = '7f3c9e21-2222-4a5b-8c6d-000000000002';
 
@@ -797,12 +799,14 @@ void main() async {
     });
 
     test('W9-34: the narrowing summary states a choice, not a containment', () {
-      final summary = webworkResolveScriptPermissions(
-        profile: ScriptProfile.full,
-        document: ScriptingPermissionSet.fromMap({
-          'full': {'dcliBridges': false},
-        }),
-      ).documentNarrowingSummary!;
+      final summary = coreText(
+        webworkResolveScriptPermissions(
+          profile: ScriptProfile.full,
+          document: ScriptingPermissionSet.fromMap({
+            'full': {'dcliBridges': false},
+          }),
+        ).documentNarrowingSummary!,
+      );
       expect(summary, contains('withholds'));
       expect(summary.toLowerCase(), isNot(contains('sandbox')));
       expect(summary.toLowerCase(), isNot(contains('restrict')));

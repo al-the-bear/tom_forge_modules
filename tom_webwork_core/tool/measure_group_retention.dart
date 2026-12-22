@@ -40,7 +40,7 @@ void _measure(String shape, int writes, String Function(int i) text) {
   final stack = WebworkUndoStack(doc);
   final before = ProcessInfo.currentRss;
   final watch = Stopwatch()..start();
-  final group = doc.beginGroup('Run script');
+  final group = doc.beginGroup(const ForgeText.literal('Run script'));
   for (var i = 0; i < writes; i++) {
     doc.updateContent(_body, {'text': text(i)});
   }

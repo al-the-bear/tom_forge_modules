@@ -8,6 +8,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/d4rt.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'support/texts.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000014d0';
 const idNote = '00000000-0000-4000-8000-0000000014d1';
@@ -48,7 +49,8 @@ AgentToolBinding<WebworkAgentToolContext> bindingFor(
     maxResultTokens: 8000,
     audit: AgentMemoryAuditLog(),
     invocation: webworkAgentInvocationWithScriptExecution(
-      residualRiskShown: webworkAgentResidualRiskStatement,
+      residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+      text: scriptsText,
     ),
     host: host,
     documents: [
@@ -87,10 +89,8 @@ void main() {
   setUp(() => host = WebworkD4rtScriptHost());
   tearDown(() => host.dispose());
 
-  test(
-    'WONEPRPD140-S1: a D33 section runs, and the run is kept',
-    () async {
-      final doc = documentWith('''
+  test('WONEPRPD140-S1: a D33 section runs, and the run is kept', () async {
+    final doc = documentWith('''
 import 'package:webwork/webwork.dart';
 
 String main() {
@@ -98,25 +98,23 @@ String main() {
   return 'ok';
 }
 ''');
-      final undo = WebworkUndoStack(doc);
-      final audit = AgentMemoryAuditLog();
-      final outcome = await AgentRun.execute(
-        binding: bindingFor(doc, host),
-        audit: audit,
-        drive: overMcp([
-          ('webwork_run_script', {'sectionId': idScript}),
-        ]),
-      );
-      expect(outcome.status, AgentRunStatus.accepted);
-      expect(doc.sections[idNote]!.headline, 'Tidied');
-      expect(undo.undoCount, 1);
-      expect(
-        audit.entries.every((e) => e.entry == AgentAuditEntryPoint.mcp),
-        isTrue,
-      );
-    },
-    timeout: const Timeout(Duration(seconds: 60)),
-  );
+    final undo = WebworkUndoStack(doc);
+    final audit = AgentMemoryAuditLog();
+    final outcome = await AgentRun.execute(
+      binding: bindingFor(doc, host),
+      audit: audit,
+      drive: overMcp([
+        ('webwork_run_script', {'sectionId': idScript}),
+      ]),
+    );
+    expect(outcome.status, AgentRunStatus.accepted);
+    expect(doc.sections[idNote]!.headline, 'Tidied');
+    expect(undo.undoCount, 1);
+    expect(
+      audit.entries.every((e) => e.entry == AgentAuditEntryPoint.mcp),
+      isTrue,
+    );
+  }, timeout: const Timeout(Duration(seconds: 60)));
 
   test('WONEPRPD140-S2: a script that throws rolls the whole run back, an '
       'earlier call included', () async {

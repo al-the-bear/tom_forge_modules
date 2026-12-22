@@ -22,6 +22,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_core_storage/testing.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '24000000-0000-4000-8000-000000000001';
 const idText = '24000000-0000-4000-8000-000000000002';
 const idOtherRoot = '24ffffff-0000-4000-8000-000000000001';
@@ -216,7 +218,10 @@ void main() {
         locator: locator,
         error: error!,
       );
-      expect(notice.message, (error as WebworkVersionException).message);
+      expect(
+        noticeText(notice),
+        coreText((error as WebworkVersionException).userMessage),
+      );
       expect(webworkStorageFailureIsRetryable(error), isFalse);
     });
   });

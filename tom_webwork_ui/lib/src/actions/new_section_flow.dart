@@ -15,6 +15,7 @@ import 'package:uuid/uuid.dart';
 import '../shell/app_state.dart';
 import '../shell/created_section_notice.dart';
 import '../structure/structure_dialogs.dart' show webworkSectionTypeLabel;
+import '../texts/resolve_text.dart';
 
 /// The types a new section may have, in the picker's order. `dataset` waits
 /// for its wave-2 editor, and an opaque section is loaded, never made.
@@ -86,7 +87,12 @@ Future<WebworkSection?> runWebworkNewSection(
     type: request.type,
     headline: request.headline,
     parentId: parent.id,
-    label: 'New section',
+    label: const ForgeText(
+      'tom_webwork_ui.undo.newSectionText.label',
+      'New section',
+    ),
+    // A new board's columns are data in the creator's words.
+    text: webworkResolveText,
   );
   showWebworkCreatedSectionNotice(
     context,

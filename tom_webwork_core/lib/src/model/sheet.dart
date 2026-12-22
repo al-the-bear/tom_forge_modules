@@ -11,6 +11,7 @@ import 'ref.dart';
 import 'rich_text.dart' show WebworkEmbedResolver;
 import 'section.dart';
 import '../formula/sheet_references.dart';
+import 'user_message.dart';
 
 /// How a §5.3 section cell stores its section: the `$ref` string is a
 /// [WebworkRef]. `SheetCodec(embedded: webworkSheetEmbeddedCodec)` is the §5.3
@@ -92,7 +93,7 @@ class WebworkSheetCodec {
   WebworkSectionEdit? storeSheetInSection(
     WebworkSection section,
     Sheet sheet, {
-    String label = 'Edit sheet',
+    ForgeText label = const WebworkCoreText('undo.editSheetText.label'),
   }) {
     if (section.type != WebworkBodyKind.spreadsheet) {
       throw StateError(

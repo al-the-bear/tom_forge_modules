@@ -22,6 +22,7 @@
 /// pure Dart with no dependency (`package:html` would add a parser whose
 /// differential we would still have to reason about).
 library;
+import 'user_message.dart';
 
 /// The D29 §9.3 iframe host allowlist — the default of the D3 §1.2
 /// `publishing.embedHosts` setting.
@@ -47,7 +48,9 @@ const Set<String> webworkEmbedAllowedTags = {
 };
 
 /// The note every non-HTML target puts where the embed was (D29 §9.4).
-const String webworkWebEmbedOfflineNote = '[interactive embed — view online]';
+const webworkWebEmbedOfflineNote = WebworkCoreText(
+  'webEmbed.offlineText.label',
+);
 
 /// The `sandbox` an emitted iframe always carries. Provider players need
 /// scripts and their own origin; they never get top navigation, forms or
@@ -95,7 +98,7 @@ const String webworkWebEmbedCaptionKey = 'caption';
 /// cannot use, D6 §2.2) and renders as a marker. Nothing removes it — the
 /// host list is a device setting, so a block refused here may be valid on a
 /// machine that lists its host.
-String? webworkWebEmbedBlockProblem(
+ForgeText? webworkWebEmbedBlockProblem(
   Map<Object?, Object?> attributes, {
   Iterable<String> embedHosts = webworkDefaultEmbedHosts,
 }) {
@@ -103,25 +106,32 @@ String? webworkWebEmbedBlockProblem(
   if (mode == null) {
     final raw = attributes[webworkWebEmbedModeKey];
     return raw == null
-        ? 'it has no mode'
-        : 'its mode "$raw" is neither html nor iframe';
+        ? const WebworkCoreText('webEmbed.noModeMessage.text')
+        : WebworkCoreText(
+            'webEmbed.unknownModeMessage.text',
+            params: {'mode': '$raw'},
+          );
   }
   final html = attributes[webworkWebEmbedHtmlKey];
   final src = attributes[webworkWebEmbedSrcKey];
   final caption = attributes[webworkWebEmbedCaptionKey];
   if (caption != null && caption is! String) {
-    return 'its caption is not text';
+    return const WebworkCoreText('webEmbed.captionNotTextMessage.text');
   }
   switch (mode) {
     case WebworkWebEmbedMode.html:
-      if (src != null) return 'an html embed carries a src';
+      if (src != null) {
+        return const WebworkCoreText('webEmbed.htmlWithSrcMessage.text');
+      }
       if (html is! String || html.isEmpty) {
-        return 'an html embed carries no html';
+        return const WebworkCoreText('webEmbed.htmlWithoutHtmlMessage.text');
       }
     case WebworkWebEmbedMode.iframe:
-      if (html != null) return 'an iframe embed carries html';
+      if (html != null) {
+        return const WebworkCoreText('webEmbed.iframeWithHtmlMessage.text');
+      }
       if (src is! String || src.isEmpty) {
-        return 'an iframe embed carries no src';
+        return const WebworkCoreText('webEmbed.iframeWithoutSrcMessage.text');
       }
       final problem = webworkEmbedIframeSrcProblem(src, embedHosts: embedHosts);
       if (problem != null) return problem;
@@ -132,29 +142,38 @@ String? webworkWebEmbedBlockProblem(
 /// The placeholder text of a `web_embed` block with [problem]. The stored
 /// values are deliberately not echoed: an invalid block's `html` is
 /// unsanitized by definition.
-String webworkInvalidWebEmbedLabel(String problem) =>
-    '[web embed not shown: $problem — the block is kept as stored]';
+ForgeText webworkInvalidWebEmbedLabel(ForgeText problem) => WebworkCoreText(
+  'webEmbed.notShownText.label',
+  params: {'problem': problem},
+);
 
 /// Why [src] may not be an iframe source, or null when it may: an absolute
 /// `https` URL, no user info, no explicit port, and a host on [embedHosts].
-String? webworkEmbedIframeSrcProblem(
+ForgeText? webworkEmbedIframeSrcProblem(
   String src, {
   Iterable<String> embedHosts = webworkDefaultEmbedHosts,
 }) {
   final cleaned = _cleanUrl(src);
-  if (cleaned == null) return 'its src is not a well-formed URL';
+  if (cleaned == null) {
+    return const WebworkCoreText('webEmbed.srcMalformedMessage.text');
+  }
   final uri = Uri.tryParse(cleaned);
   if (uri == null || !uri.hasScheme || uri.scheme.toLowerCase() != 'https') {
-    return 'its src is not an https address';
+    return const WebworkCoreText('webEmbed.srcNotHttpsMessage.text');
   }
   if (uri.userInfo.isNotEmpty || uri.hasPort) {
-    return 'its src names user info or a port';
+    return const WebworkCoreText('webEmbed.srcUserInfoMessage.text');
   }
   final host = uri.host.toLowerCase();
-  if (host.isEmpty) return 'its src names no host';
+  if (host.isEmpty) {
+    return const WebworkCoreText('webEmbed.srcNoHostMessage.text');
+  }
   final allowed = {for (final h in embedHosts) h.toLowerCase()};
   if (!allowed.contains(host)) {
-    return 'its host "$host" is not on publishing.embedHosts';
+    return WebworkCoreText(
+      'webEmbed.hostNotAllowedMessage.text',
+      params: {'host': _truncate(host)},
+    );
   }
   return null;
 }
@@ -196,9 +215,10 @@ class WebworkSanitizationDrop {
   /// The attribute, for an attribute or URL drop.
   final String? attribute;
 
-  /// The offending value or reason, truncated to 80 characters. Data, never
-  /// markup: a surface showing it escapes it like any other text.
-  final String? detail;
+  /// Why it was removed, when the kind alone does not say; a value it names
+  /// is truncated to 80 characters. Data, never markup: a surface showing it
+  /// escapes it like any other text.
+  final ForgeText? detail;
 
   const WebworkSanitizationDrop(
     this.kind,
@@ -209,22 +229,36 @@ class WebworkSanitizationDrop {
 
   /// One sentence for the author (D29 §9.3: "every drop is recorded in a
   /// sanitization report shown to the author").
-  String get message => switch (kind) {
-    WebworkSanitizationDropKind.element => 'removed the <$tag> tag',
-    WebworkSanitizationDropKind.elementWithContent =>
-      'removed <$tag> and everything inside it',
-    WebworkSanitizationDropKind.attribute =>
-      'removed the $attribute attribute of <$tag>',
-    WebworkSanitizationDropKind.eventHandler =>
-      'removed the event handler $attribute of <$tag>',
-    WebworkSanitizationDropKind.url =>
-      'removed the $attribute of <$tag>: ${detail ?? 'not allowed'}',
-    WebworkSanitizationDropKind.iframeHost =>
-      'removed an <iframe>: ${detail ?? 'host not allowed'}',
+  ForgeText get message => switch (kind) {
+    WebworkSanitizationDropKind.element => WebworkCoreText(
+      'webEmbed.removedTagMessage.text',
+      params: {'tag': tag},
+    ),
+    WebworkSanitizationDropKind.elementWithContent => WebworkCoreText(
+      'webEmbed.removedTagWithContentMessage.text',
+      params: {'tag': tag, 'detail': detail},
+    ),
+    WebworkSanitizationDropKind.attribute => WebworkCoreText(
+      'webEmbed.removedAttributeMessage.text',
+      params: {'tag': tag, 'attribute': attribute},
+    ),
+    WebworkSanitizationDropKind.eventHandler => WebworkCoreText(
+      'webEmbed.removedHandlerMessage.text',
+      params: {'tag': tag, 'attribute': attribute},
+    ),
+    WebworkSanitizationDropKind.url => WebworkCoreText(
+      'webEmbed.removedUrlMessage.text',
+      params: {'tag': tag, 'attribute': attribute, 'detail': detail},
+    ),
+    WebworkSanitizationDropKind.iframeHost => WebworkCoreText(
+      'webEmbed.removedIframeMessage.text',
+      params: {'detail': detail},
+    ),
   };
 
   @override
-  String toString() => message;
+  String toString() =>
+      'WebworkSanitizationDrop(${kind.name} <$tag> $attribute)';
 
   @override
   bool operator ==(Object other) =>
@@ -248,14 +282,15 @@ class WebworkSanitizationReport {
 
   bool get isClean => drops.isEmpty;
 
-  List<String> get messages => [for (final drop in drops) drop.message];
+  List<ForgeText> get messages => [for (final drop in drops) drop.message];
 
   Set<WebworkSanitizationDropKind> get kinds => {
     for (final drop in drops) drop.kind,
   };
 
   @override
-  String toString() => isClean ? 'clean' : 'sanitized: ${messages.join('; ')}';
+  String toString() =>
+      isClean ? 'clean' : 'sanitized: ${drops.join(', ')}';
 }
 
 /// One sanitizer pass's result.
@@ -407,7 +442,7 @@ class _Sanitizer {
           WebworkSanitizationDrop(
             WebworkSanitizationDropKind.elementWithContent,
             name,
-            detail: 'unterminated tag',
+            detail: const WebworkCoreText('webEmbed.unterminatedTagMessage.text'),
           ),
         );
       }
@@ -579,14 +614,14 @@ class _Sanitizer {
   void _iframe(Map<String, String> attributes) {
     final src = attributes[_HtmlAttribute.src.name];
     final problem = src == null
-        ? 'it has no src'
+        ? const WebworkCoreText('webEmbed.iframeWithoutSrcMessage.text')
         : webworkEmbedIframeSrcProblem(src, embedHosts: hosts);
     if (problem != null) {
       drops.add(
         WebworkSanitizationDrop(
           WebworkSanitizationDropKind.iframeHost,
           'iframe',
-          detail: _truncate(problem),
+          detail: problem,
         ),
       );
       return;
@@ -631,7 +666,7 @@ class _Sanitizer {
                 : WebworkSanitizationDropKind.attribute,
             tag,
             attribute: name,
-            detail: checked.reason == null ? null : _truncate(checked.reason!),
+            detail: checked.reason,
           ),
         );
         continue;
@@ -653,7 +688,7 @@ class _Sanitizer {
 }
 
 /// One attribute check: the value to write, or null with why.
-typedef _Checked = ({String? value, bool urlRefused, String? reason});
+typedef _Checked = ({String? value, bool urlRefused, ForgeText? reason});
 
 _Checked _keep(String value) => (value: value, urlRefused: false, reason: null);
 
@@ -662,7 +697,11 @@ _Checked _plain(String value) => _keep(value);
 _Checked _dimension(String value) =>
     RegExp(r'^\d{1,4}%?$').hasMatch(value.trim())
     ? _keep(value.trim())
-    : (value: null, urlRefused: false, reason: 'not a size');
+    : (
+        value: null,
+        urlRefused: false,
+        reason: const WebworkCoreText('webEmbed.notSizeMessage.text'),
+      );
 
 _Checked _boolean(String value) => _keep('');
 
@@ -677,12 +716,20 @@ _Checked _iframeSrc(String value) => _keep(_cleanUrl(value) ?? value);
 _Checked _url(String value, Set<String> schemes, {required bool relative}) {
   final cleaned = _cleanUrl(value);
   if (cleaned == null) {
-    return (value: null, urlRefused: true, reason: 'not a well-formed URL');
+    return (
+      value: null,
+      urlRefused: true,
+      reason: const WebworkCoreText('webEmbed.urlMalformedMessage.text'),
+    );
   }
   final scheme = _schemeOf(cleaned);
   if (scheme == null) {
     if (!relative) {
-      return (value: null, urlRefused: true, reason: 'not an absolute URL');
+      return (
+        value: null,
+        urlRefused: true,
+        reason: const WebworkCoreText('webEmbed.urlNotAbsoluteMessage.text'),
+      );
     }
     return _keep(cleaned);
   }
@@ -690,7 +737,10 @@ _Checked _url(String value, Set<String> schemes, {required bool relative}) {
     return (
       value: null,
       urlRefused: true,
-      reason: 'the scheme "$scheme:" is not allowed',
+      reason: WebworkCoreText(
+        'webEmbed.schemeNotAllowedMessage.text',
+        params: {'scheme': _truncate(scheme)},
+      ),
     );
   }
   return _keep(cleaned);

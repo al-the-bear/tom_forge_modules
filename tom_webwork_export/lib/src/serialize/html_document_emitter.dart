@@ -2,6 +2,10 @@
 /// standalone HTML file.
 library;
 
+import 'package:tom_webwork_core/tom_webwork_core.dart'
+    show ForgeText, webworkUnresolvedText;
+
+import '../texts/export_text.dart';
 import 'html_emitter.dart';
 import 'print_job.dart';
 import 'serialize_visitor.dart';
@@ -29,6 +33,7 @@ class WebworkHtmlDocumentEmitter {
     WebworkPrintChrome chrome = const WebworkPrintChrome(),
     DateTime? printedAt,
     bool pageBreakPerTopLevelChild = true,
+    String Function(ForgeText text) text = webworkUnresolvedText,
   }) {
     const fragments = WebworkHtmlEmitter();
     final title = documentTitle.trim().isEmpty ? 'Webwork' : documentTitle;
@@ -77,8 +82,14 @@ class WebworkHtmlDocumentEmitter {
 
     if (chrome.printDate) {
       final stamp = (printedAt ?? DateTime.now()).toLocal();
+      final printed = text(
+        WebworkExportText(
+          'print.printedText.label',
+          params: {'date': _date(stamp)},
+        ),
+      );
       out.writeln('<footer class="webwork-running-foot">'
-          'Printed ${_date(stamp)}</footer>');
+          '${WebworkHtmlEmitter.escape(printed)}</footer>');
     }
 
     out

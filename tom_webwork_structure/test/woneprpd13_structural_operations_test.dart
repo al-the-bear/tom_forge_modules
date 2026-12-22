@@ -14,6 +14,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idHost = '11111111-1111-4111-8111-111111111111';
 const idNew = '22222222-2222-4222-8222-222222222222';
@@ -238,7 +240,7 @@ void main() {
               ),
               throwsA(
                 isA<WebworkExtractionRefused>().having(
-                  (e) => e.reason,
+                  (e) => structureText(e.reason),
                   'reason',
                   isNotEmpty,
                 ),
@@ -267,7 +269,7 @@ void main() {
         (WebworkBodyKind.password, WebworkBodyKind.script),
       ]) {
         expect(
-          webworkExtractionRefusal(pair.$1, pair.$2),
+          structureText(webworkExtractionRefusal(pair.$1, pair.$2)),
           contains('protected content'),
         );
       }
@@ -287,7 +289,7 @@ void main() {
           ),
           throwsA(
             isA<WebworkExtractionRefused>().having(
-              (e) => e.reason,
+              (e) => structureText(e.reason),
               'reason',
               contains('holds its item'),
             ),
@@ -428,7 +430,11 @@ void main() {
         throwsA(
           isA<WebworkExtractionRefused>()
               .having((e) => e.itemIds, 'itemIds', ['2'])
-              .having((e) => e.reason, 'reason', contains('needs a date')),
+              .having(
+                (e) => structureText(e.reason),
+                'reason',
+                contains('needs a date'),
+              ),
         ),
       );
       expect(host.content, before);
@@ -487,7 +493,11 @@ void main() {
         throwsA(
           isA<WebworkExtractionRefused>()
               .having((e) => e.itemIds, 'itemIds', ['1'])
-              .having((e) => e.reason, 'reason', contains('already a part')),
+              .having(
+                (e) => structureText(e.reason),
+                'reason',
+                contains('already a part'),
+              ),
         ),
       );
     });
@@ -566,7 +576,11 @@ void main() {
         throwsA(
           isA<WebworkExtractionRefused>()
               .having((e) => e.itemIds, 'itemIds', contains('C3'))
-              .having((e) => e.reason, 'reason', contains('partly inside')),
+              .having(
+                (e) => structureText(e.reason),
+                'reason',
+                contains('partly inside'),
+              ),
         ),
       );
     });
@@ -947,7 +961,7 @@ void main() {
         ),
         throwsA(
           isA<WebworkInlineRefused>().having(
-            (e) => e.reason,
+            (e) => structureText(e.reason),
             'reason',
             contains('formulas'),
           ),
@@ -964,7 +978,7 @@ void main() {
           final reason = webworkInlineRefusal(host: host, part: part);
           if (host == WebworkBodyKind.password ||
               part == WebworkBodyKind.password) {
-            expect(reason, contains('protected content'));
+            expect(structureText(reason), contains('protected content'));
           }
         }
       }
@@ -1096,7 +1110,11 @@ void main() {
         throwsA(
           isA<WebworkReferenceRefused>()
               .having((e) => e.cycle, 'cycle', ['Appendix', 'Host', 'Appendix'])
-              .having((e) => e.reason, 'reason', contains('embed itself')),
+              .having(
+                (e) => structureText(e.reason),
+                'reason',
+                contains('embed itself'),
+              ),
         ),
       );
       expect(document.sections[idOther]!.content, before);
@@ -1125,7 +1143,7 @@ void main() {
         ),
         throwsA(
           isA<WebworkReferenceRefused>().having(
-            (e) => e.reason,
+            (e) => structureText(e.reason),
             'reason',
             contains('does not resolve'),
           ),
@@ -1213,7 +1231,11 @@ void main() {
               )
               .having((e) => e.crossBackend?.holderBackend, 'holder', 'local')
               .having((e) => e.crossBackend?.targetBackend, 'target', 'github')
-              .having((e) => e.reason, 'reason', contains('storage backend')),
+              .having(
+                (e) => structureText(e.reason),
+                'reason',
+                contains('storage backend'),
+              ),
         ),
       );
       expect(document.sections[idHost]!.children.length, before);

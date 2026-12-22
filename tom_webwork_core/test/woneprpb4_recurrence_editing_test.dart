@@ -68,7 +68,7 @@ void main() {
       );
       document.attachSection(section);
       final edit = WebworkSectionEdit.capture(
-          section: section, label: 'Add appointment');
+          section: section, label: const ForgeText.literal('Add appointment'));
 
       const WebworkCalendarCodec()
           .storeAppointmentsInSection(section, [standup()]);
@@ -93,7 +93,7 @@ void main() {
       final other = WebworkDocument(rootId: idOther);
       other.attachSection(WebworkSection(
           id: idOther, headline: 'B', type: WebworkBodyKind.calendar));
-      final edit = WebworkSectionEdit.capture(section: orphan, label: 'x');
+      final edit = WebworkSectionEdit.capture(section: orphan, label: const ForgeText.literal('x'));
       // An inverse names its section by id, so replaying it against a document
       // that has no such section is not a silent no-op — it is the one case
       // where the undo stack and the document have got out of step, and it has

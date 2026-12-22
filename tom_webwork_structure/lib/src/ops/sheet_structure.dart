@@ -39,7 +39,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 void webworkRestructureSheet(
   WebworkSection host,
   SheetShift shift, {
-  String? label,
+  ForgeText? label,
 }) {
   if (host.type != WebworkBodyKind.spreadsheet) {
     throw StateError(
@@ -75,7 +75,7 @@ List<(WebworkDocument, WebworkMutation)> webworkRewriteForeignSheetReferences(
   String hostId,
   SheetShift shift,
   Iterable<WebworkDocument> documents, {
-  String? label,
+  ForgeText? label,
 }) {
   final out = <(WebworkDocument, WebworkMutation)>[];
   for (final document in documents) {
@@ -93,7 +93,7 @@ void _rewriteReaders(
   Iterable<WebworkSection> sections,
   String hostId,
   SheetShift shift,
-  String? label,
+  ForgeText? label,
 ) {
   const codec = WebworkSheetCodec();
   for (final section in sections.toList()) {
@@ -143,7 +143,7 @@ Future<List<TomAnnotationEdit>> webworkReanchorSheetAnnotations(
   SheetShift shift, {
   required String author,
   required DateTime now,
-  String? label,
+  ForgeText? label,
 }) async {
   await store.loadAnchor(sectionId);
   final annotations = store.annotationsFor(sectionId);

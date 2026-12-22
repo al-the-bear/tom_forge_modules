@@ -21,6 +21,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
+import 'support/texts.dart';
+
 const _codec = WebworkICalendarCodec();
 
 /// Wraps VEVENT/VTODO body lines in a foreign VCALENDAR envelope — the shape
@@ -403,7 +405,7 @@ void main() {
 
       test('the VTIMEZONE blocks are reported, not silently swallowed', () {
         expect(
-          _codec.decode(raw).warnings.map((w) => w.message),
+          _codec.decode(raw).warnings.map((w) => coreText(w.message)),
           contains(contains('VTIMEZONE')),
         );
       });
@@ -559,7 +561,7 @@ void main() {
           'report, once per name', () {
         final dropped = result.warnings
             .where((w) => w.kind == ICalendarWarningKind.droppedProperty)
-            .map((w) => w.message)
+            .map((w) => coreText(w.message))
             .toList();
         for (final name in ['CATEGORIES', 'COMPLETED']) {
           expect(
@@ -584,7 +586,7 @@ void main() {
           result.warnings.where(
             (w) =>
                 w.kind == ICalendarWarningKind.unsupportedRecurrence &&
-                w.message.contains('FREQ=WEEKLY;COUNT=4'),
+                coreText(w.message).contains('FREQ=WEEKLY;COUNT=4'),
           ),
           hasLength(1),
         );
@@ -601,7 +603,7 @@ void main() {
       late final WebworkICalImport r = _codec.decode(raw);
       List<String> warnings(ICalendarWarningKind kind) => [
         for (final w in r.warnings)
-          if (w.kind == kind) w.message,
+          if (w.kind == kind) coreText(w.message),
       ];
 
       test('WONEBLCKA2-A1: Apple-serialized CRLF, VTIMEZONE blocks first, one '
@@ -776,7 +778,7 @@ void main() {
             'report [1013]', () {
           final dropped = [
             for (final w in r.warnings)
-              if (w.kind == ICalendarWarningKind.droppedProperty) w.message,
+              if (w.kind == ICalendarWarningKind.droppedProperty) coreText(w.message),
           ];
           for (final name in ['ATTENDEE', 'ORGANIZER', 'X-GOOGLE-CONFERENCE']) {
             expect(dropped.where((m) => m.contains(' $name ')), hasLength(1));
@@ -835,7 +837,7 @@ void main() {
             .decode(raw)
             .warnings
             .where((w) => w.kind == ICalendarWarningKind.droppedProperty)
-            .map((w) => w.message)
+            .map((w) => coreText(w.message))
             .toList();
         for (final name in ['CLASS', 'CREATED', 'LAST-MODIFIED', 'SEQUENCE']) {
           expect(

@@ -17,6 +17,7 @@ import 'encrypted_runs.dart';
 import 'run_dock.dart';
 import '../content/section_editor_hosting.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import '../texts/resolve_text.dart';
 
 /// The D13 §5 integration points wave 1 ships.
 ///
@@ -218,6 +219,7 @@ WebworkAiAssembledContext webworkAssembleAiContext(
   // across documents like any other subtree.
   resolver: app.ai.contextResolver(app.resolver),
   maxContextTokens: app.ai.provider.capabilities.maxContextTokens,
+  text: webworkResolveText,
 );
 
 /// D13 §5.3's vocabulary for a section of the document open under [locator]:
@@ -455,6 +457,7 @@ class WebworkAiActionRun extends TomDockedAiRun {
         metadata: assembled.metadata,
       ),
       sessionId: sessionId,
+      text: webworkResolveText,
     );
   }
 
@@ -556,13 +559,17 @@ class WebworkAiActionRun extends TomDockedAiRun {
               ? answer
               : '$existing\n$answer';
         }
-        codec.storeListInSection(section, list, label: action.label);
+        codec.storeListInSection(
+          section,
+          list,
+          label: ForgeText.literal(action.label),
+        );
       case WebworkAiAction.categorize:
         webworkWriteCategories(section, [
           ...section.categories,
           for (final name in acceptedCategories)
             if (!section.categories.contains(name)) name,
-        ], label: action.label);
+        ], label: ForgeText.literal(action.label));
       case WebworkAiAction.summarize:
         _insertSummary(document, section, answer);
       // An agent run is its own run and never reaches this one.
@@ -598,7 +605,7 @@ class WebworkAiActionRun extends TomDockedAiRun {
       parentId: slot.parentId,
       // After the section it describes, not before it.
       index: slot.index + 1,
-      label: action.undoLabel,
+      label: ForgeText.literal(action.undoLabel),
     );
     webworkApplyGeneratedText(made, answer);
     created = made;

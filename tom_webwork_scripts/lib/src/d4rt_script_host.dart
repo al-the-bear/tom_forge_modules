@@ -156,7 +156,7 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
     // permissions rather than trusted from the worker: the worker refuses at
     // the call, and the owner does not perform what it would have refused.
     WebworkSaveResult? saved;
-    String? saveFailure;
+    ForgeText? saveFailure;
     final save = run.save;
     if (status == ScriptRunStatus.ok &&
         sink.saveRequested &&
@@ -164,9 +164,11 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
         save != null) {
       try {
         saved = await save(run.documentLocator ?? '');
-        if (saved == null) saveFailure = 'The document was not saved.';
+        if (saved == null) {
+          saveFailure = const WebworkScriptsText('run.notSavedMessage.text');
+        }
       } catch (e) {
-        saveFailure = '$e';
+        saveFailure = ForgeText.literal('$e');
       }
     }
 
@@ -235,14 +237,17 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
     return own != null && own < permissions.timeout ? own : permissions.timeout;
   }
 
-  static String _undoLabel(WebworkScriptRun run) {
+  static ForgeText _undoLabel(WebworkScriptRun run) {
     final sectionId = run.source.sectionId;
     final headline = sectionId == null
         ? null
         : run.document.sections[sectionId]?.headline;
     return headline == null || headline.isEmpty
-        ? 'Script run'
-        : 'Run "$headline"';
+        ? const WebworkScriptsText('undo.scriptRunText.label')
+        : WebworkScriptsText(
+            'undo.runScriptText.label',
+            params: {'headline': headline},
+          );
   }
 
   /// Hands the run to the resident worker, replays its writes, and stops at

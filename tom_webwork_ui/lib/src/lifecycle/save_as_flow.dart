@@ -41,7 +41,10 @@ import 'save_flow.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 /// The undo label of the converted document's own Save-as entry.
-const webworkSaveAsLabel = 'Save as';
+const webworkSaveAsLabel = ForgeText(
+  'tom_webwork_ui.undo.saveAsText.label',
+  'Save as',
+);
 
 /// What the W14 dialog collected.
 class WebworkSaveAsRequest {

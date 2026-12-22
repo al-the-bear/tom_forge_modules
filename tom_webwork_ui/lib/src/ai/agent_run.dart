@@ -26,6 +26,7 @@ import 'encrypted_runs.dart';
 import 'run_dock.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import '../texts/resolve_text.dart';
 
 /// The binding for one agent request over the documents [app] has open.
 ///
@@ -212,6 +213,7 @@ class WebworkDockedAgentRun extends TomDockedAiRun {
             toolScope: true,
           ),
           sessionId: sessionId,
+          text: webworkResolveText,
         );
 
     final ended = await AgentRun.execute(

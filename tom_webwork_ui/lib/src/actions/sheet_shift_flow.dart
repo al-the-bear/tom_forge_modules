@@ -61,7 +61,7 @@ Future<void> deliverWebworkSheetShiftAnnotations(
   String locator,
   WebworkUndoStack history,
   List<TomAnnotationEdit> edits,
-  String label,
+  Object label,
 ) => _deliver(app, locator, history, edits, label);
 
 Future<List<TomAnnotationEdit>> _follow(
@@ -105,7 +105,7 @@ Future<void> _deliver(
   String locator,
   WebworkUndoStack history,
   List<TomAnnotationEdit> edits,
-  String label,
+  Object label,
 ) async {
   if (edits.isEmpty) return;
   final store = edits.first.store;

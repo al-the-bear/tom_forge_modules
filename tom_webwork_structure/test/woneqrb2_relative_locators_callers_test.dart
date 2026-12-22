@@ -17,6 +17,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
+import 'support/texts.dart';
+
 const idMain = 'b2000000-0000-4000-8000-000000000001';
 const idMeetings = 'b2000000-0000-4000-8000-000000000002';
 const idMainNote = 'b2000000-0000-4000-8000-000000000003';
@@ -319,7 +321,7 @@ void main() {
           ),
           throwsA(
             isA<WebworkTemplateRefused>().having(
-              (e) => e.reason,
+              (e) => structureText(e.reason),
               'reason',
               contains('storage backend'),
             ),

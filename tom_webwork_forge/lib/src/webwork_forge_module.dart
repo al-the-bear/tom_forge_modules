@@ -973,7 +973,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       // The sentences the settings layer queued for the user; their events
       // are already in the §6 log, and so in the Problems panel.
       for (final notice in settings.takeNotices()) {
-        unawaited(shell.notifications.showWarning(notice.message));
+        unawaited(shell.notifications.showWarning(webworkNoticeText(notice)));
       }
     } finally {
       if (!loaded.isCompleted) loaded.complete();
@@ -1000,7 +1000,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     final shell = _shell;
     for (final notice in settings.takeNotices()) {
       if (shell != null) {
-        unawaited(shell.notifications.showWarning(notice.message));
+        unawaited(shell.notifications.showWarning(webworkNoticeText(notice)));
       }
     }
     return settings.storageState;
@@ -1392,7 +1392,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
         error: error,
       );
       _diagnostics.log(notice.event);
-      await shell.notifications.showError(notice.message);
+      await shell.notifications.showError(webworkNoticeText(notice));
       return null;
     }
     unawaited(_rememberLocation(locator));

@@ -14,6 +14,7 @@ import 'package:tom_core_agentic/agent_sdk.dart';
 import 'package:tom_webwork_ai/tom_webwork_ai.dart';
 import 'package:tom_llm/tom_llm.dart';
 import 'support/sessions.dart';
+import 'support/texts.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
 /// A transport that answers at once and keeps every request it was handed.
@@ -91,6 +92,7 @@ void main() {
             elidedSectionIds: ['sib-1'],
             excludedSectionIds: ['off-1'],
           ),
+          text: aiText,
         ),
       ),
     ).drain<void>();
@@ -115,6 +117,7 @@ void main() {
           task: WebworkAiTask.generate,
           instruction: 'Go on.',
           context: '# Chapter\n\nBody.',
+          text: aiText,
         ),
       ),
     ).drain<void>();
@@ -135,6 +138,7 @@ void main() {
           elidedSectionIds: [],
           excludedSectionIds: ['focus'],
         ),
+        text: aiText,
       )).prompt.system;
       expect(note, startsWith('Note on this context'));
       expect(note, contains('focus'));

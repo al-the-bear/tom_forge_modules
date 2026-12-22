@@ -7,7 +7,8 @@
 // It also installs Forge's texts before each test, and the board's and
 // the checklist's, the calendar's, the editor's and the grid's (tom_board_ui,
 // tom_todo_ui, tom_calendar_ui, tom_rich_text_editor, tom_sheet_ui, tom_storage_ui, with the
-// Webwork bindings' own) under their package names,
+// Webwork bindings' own, and the pure-Dart Webwork packages' whose
+// references the history, notices and markers carry) under their package names,
 // where Webwork constructs them, as the workspace guideline
 // i18n.md asks: a Forge component reads its labels from the text resources,
 // and without them it shows text ids (the menu bar then no longer fits the
@@ -66,8 +67,11 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
                 _merged(
                   _moduleTexts('tom_webwork_spreadsheets'),
                   _merged(
-                    _moduleTexts('tom_storage_ui'),
-                    _moduleTexts('tom_annotations_ui'),
+                    _merged(
+                      _moduleTexts('tom_storage_ui'),
+                      _moduleTexts('tom_annotations_ui'),
+                    ),
+                    _webworkTexts,
                   ),
                 ),
               ),
@@ -79,6 +83,16 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   );
   await testMain();
 }
+
+/// The pure-Dart Webwork packages' texts, each under its package name at the
+/// root, where every root mounts them: the references a history label, a
+/// notice or a marker carries resolve there.
+Map<String, dynamic> get _webworkTexts => const [
+  'tom_webwork_core',
+  'tom_webwork_export',
+  'tom_webwork_structure',
+  'tom_webwork_scripts',
+].map(_moduleTexts).fold(<String, dynamic>{}, _merged);
 
 /// A module's texts (tom_board_ui, tom_todo_ui, …), under the scope Webwork
 /// constructs its components in, its package name.
