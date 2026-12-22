@@ -31,9 +31,11 @@ import 'package:tom_webwork_workspace/tom_webwork_workspace.dart';
 import 'package:tom_core_agentic/agent_sdk.dart'
     show agentSdkInstallExplanationUrl;
 import 'package:tom_core_agentic/agent_tools.dart' show AgentAuditLog;
+import 'package:tom_formula/tom_formula.dart' show CellAddress;
 import 'package:tom_llm/tom_llm.dart' show LlmTrailFileWriter;
 import 'package:uuid/uuid.dart';
 
+import 'forge_action_titles.dart';
 import 'forge_context_target.dart';
 import 'forge_diagnostics.dart';
 import 'forge_shell_actions.dart';
@@ -402,15 +404,17 @@ List<int> _leadingBytes(File file, int count) {
 
 /// What the user is told when a claimed `.webwork.kdbx` turns out, once its
 /// key has opened it, to be somebody else's file (D12 §2.1): which file, that
-/// it is not a Webwork document, and where it belongs instead.
-String webworkForgeDeclinedMessage(String locator) {
+/// it is not a Webwork document, and where it belongs instead — in the words
+/// of [textScope], the module's.
+String webworkForgeDeclinedMessage(String locator, ForgeTextScope textScope) {
   final trimmed = locator.endsWith('/')
       ? locator.substring(0, locator.length - 1)
       : locator;
   final name = trimmed.substring(trimmed.lastIndexOf('/') + 1);
-  return '"$name" is not a Webwork document: it is a KeePass database '
-      'without Webwork\'s markers, so Webwork has not opened it. Open it with '
-      'TomPass or another KeePass application.';
+  return textScope.text(
+    'messages.notWebworkKdbxMessage.text',
+    params: {'name': name},
+  );
 }
 
 /// D12 §4: registers Webwork with a Forge shell.
@@ -695,7 +699,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   final ValueNotifier<String> _status = ValueNotifier('');
 
   /// The status line's background indicators as status-bar items.
-  final WebworkForgeStatus _statusItems = WebworkForgeStatus();
+  late final WebworkForgeStatus _statusItems = WebworkForgeStatus(textScope);
 
   void _refreshStatusItems() => _statusItems.update(_app);
 
@@ -708,7 +712,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       Map.unmodifiable(_sections);
 
   @override
-  String get displayName => 'Webwork';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   List<ForgeEditor> get editors => const [];
@@ -722,6 +726,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     _collection = collection;
     _diagnostics = WebworkForgeDiagnostics(collection);
     _shellActions = WebworkForgeShellActions(
+      textScope: textScope,
       dialogs: shell.dialogs,
       files: shell.fileSystem,
       openDocumentCommand: _openInSession,
@@ -798,7 +803,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       app,
       browser: browser,
       pickFolder: () =>
-          FilePicker.getDirectoryPath(dialogTitle: 'Choose a folder'),
+          FilePicker.getDirectoryPath(dialogTitle: _chooseFolderTitle),
     );
     _deviceBinding = WebworkDesktopDeviceBinding(
       app: app,
@@ -820,9 +825,11 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     if (application == null) {
       application = ForgeApplication(
         id: webworkApplicationId,
-        title: 'Webwork',
+        title: displayName,
         icon: Icons.account_tree_outlined,
-        layout: FullScreenLayout(view: WebworkApplicationView(_appState)),
+        layout: FullScreenLayout(
+          view: WebworkApplicationView(_appState, textScope: textScope),
+        ),
         lifecycle: WebworkApplicationLifecycle(_appState),
       );
       shell.applications.add(application);
@@ -1219,7 +1226,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       }
       if (front != null && activeEditor.value?.documentLocator != front) {
         final editor = _open[front];
-        if (editor != null) shell.layout.openEditor(editor, editor.uri);
+        if (editor != null) _show(editor, shell);
       }
     } finally {
       _following = false;
@@ -1322,7 +1329,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     }
     final existing = _sections[(locator, sectionId)];
     if (existing != null) {
-      shell.layout.openEditor(existing, existing.uri);
+      _show(existing, shell);
       return existing;
     }
     return _hostSection(locator, sectionId, shell);
@@ -1338,10 +1345,11 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       app: _app!,
       documentLocator: locator,
       sectionId: sectionId,
+      textScope: textScope,
     );
     if (viewMode != null) editor.viewMode = viewMode;
     _sections[(locator, sectionId)] = editor;
-    shell.layout.openEditor(editor, editor.uri);
+    _show(editor, shell);
     return editor;
   }
 
@@ -1353,7 +1361,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     if (shell == null) return null;
     final existing = _open[locator];
     if (existing != null) {
-      shell.layout.openEditor(existing, existing.uri);
+      _show(existing, shell);
       return existing;
     }
     final app = _app;
@@ -1367,7 +1375,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       // while this one was prompting.
       final raced = _open[locator];
       if (raced != null) {
-        shell.layout.openEditor(raced, raced.uri);
+        _show(raced, shell);
         return raced;
       }
       // The workspace listener gives it its tab.
@@ -1379,7 +1387,9 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       // it back: its next step reads a file as text, which no editor it has
       // could show a KeePass database as.
       unawaited(
-        shell.notifications.showWarning(webworkForgeDeclinedMessage(locator)),
+        shell.notifications.showWarning(
+          webworkForgeDeclinedMessage(locator, textScope),
+        ),
       );
       return null;
     } catch (error) {
@@ -1412,17 +1422,50 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     if (shell == null || app == null) return null;
     final existing = _open[open.locator];
     if (existing != null) {
-      shell.layout.openEditor(existing, existing.uri);
+      _show(existing, shell);
       return existing;
     }
     app.workspace.openDocument(open);
     return _open[open.locator] ?? _hostEditor(open.locator, shell);
   }
 
+  /// Shows [editor] in Forge at the grade the user has for it (the workspace
+  /// guideline `ui_authorization.md`): `editors.<id>Editor` under the
+  /// module's scope ([forgeEditorAuthId] of [ForgeWebworkEditor.editorId]).
+  /// A grade that shows no content refuses it with the shell's not-permitted
+  /// message; `read` opens it read-only ([ForgeEditor.authorizationReadOnly],
+  /// which the editor honours). False when it was refused.
+  ///
+  /// The module opens its editors itself rather than through Forge's editor
+  /// picker, so it admits them as the picker does: through the shell's
+  /// layout controller where it is the default one, which records the grade
+  /// for every later show of the tab.
+  bool _show(ForgeWebworkEditor editor, ForgeShellApi shell) {
+    final grade = textScope.auth(forgeEditorAuthId(editor.editorId));
+    final layout = shell.layout;
+    if (layout is DefaultLayoutController) {
+      if (!layout.admitEditor(editor.uri, grade)) return false;
+    } else if (!grade.showsContent) {
+      unawaited(
+        shell.notifications.showWarning(
+          forgeEditorNotPermittedMessage(forgeContentItemName(editor.uri)),
+        ),
+      );
+      return false;
+    }
+    layout.openEditor(editor, editor.uri);
+    editor.authorizationReadOnly.value = !grade.isInteractive;
+    return true;
+  }
+
   ForgeWebworkEditor _hostEditor(String locator, ForgeShellApi shell) {
-    final editor = ForgeWebworkEditor(app: _app!, documentLocator: locator);
+    final editor = ForgeWebworkEditor(
+      app: _app!,
+      documentLocator: locator,
+      textScope: textScope,
+    );
     _open[locator] = editor;
-    shell.layout.openEditor(editor, editor.uri);
+    _show(editor, shell);
     return editor;
   }
 
@@ -1521,8 +1564,10 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       if (shell != null) {
         unawaited(
           shell.notifications.showWarning(
-            '"${path.substring(path.lastIndexOf('/') + 1)}" is not a Webwork '
-            'document.',
+            textScope.text(
+              'messages.notWebworkDocumentMessage.text',
+              params: {'name': path.substring(path.lastIndexOf('/') + 1)},
+            ),
           ),
         );
       }
@@ -1555,6 +1600,26 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     return WebworkActionFocus.of(app);
   }
 
+  /// The folder picker's title, in the module's words.
+  String get _chooseFolderTitle =>
+      textScope.text('files.chooseFolderText.label');
+
+  /// The label of [entry]'s context-menu entry at [cell]: a sheet's delete
+  /// commands name the row or column they remove; every other entry is the
+  /// action's title.
+  String _contextLabel(WebworkAction entry, CellAddress? cell) =>
+      switch ((entry.id, cell)) {
+        (webworkSheetDeleteRow, final cell?) => textScope.text(
+          'contextMenu.deleteRowText.label',
+          params: {'row': cell.row},
+        ),
+        (webworkSheetDeleteColumn, final cell?) => textScope.text(
+          'contextMenu.deleteColumnText.label',
+          params: {'column': CellAddress.lettersFromColumnIndex(cell.column)},
+        ),
+        _ => textScope.resolve(webworkForgeActionTitle(entry.id)),
+      };
+
   /// One `ForgeAction` for a shared [WebworkAction] — generated, never written
   /// by hand, so Forge offers exactly the standalone app's commands with the
   /// standalone app's enablement.
@@ -1563,7 +1628,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// from its rendering) and the table offers the action at its focus.
   ForgeAction _generated(WebworkAction action) => ForgeAction(
     id: action.id,
-    label: action.label,
+    title: webworkForgeActionTitle(action.id),
+    textResolver: textScope,
     icon: action.icon,
     menu: switch (action.group) {
       WebworkActionGroup.create => ForgeMenuLocation.file,
@@ -1640,7 +1706,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     );
     return ForgeAction(
       id: id,
-      label: entry.label,
+      title: webworkForgeActionTitle(id),
+      textResolver: textScope,
       icon: entry.icon,
       menu: menu,
       group: 'webwork',
@@ -1686,13 +1753,12 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     kinds: webworkStorageKinds,
     local: TomLocalPickers(
       directory: ({String? initialDirectory}) => FilePicker.getDirectoryPath(
-        dialogTitle: 'Choose a folder',
+        dialogTitle: _chooseFolderTitle,
         initialDirectory: initialDirectory,
       ),
       containerFile: ({String? initialDirectory}) async =>
           (await FilePicker.pickFile(
-            dialogTitle:
-                'Open a Webwork document (.webwork.zip / .webwork.kdbx)',
+            dialogTitle: textScope.text('files.openDocumentText.label'),
             initialDirectory: initialDirectory,
           ))?.path,
       saveFile:
@@ -1731,8 +1797,11 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// session.
   Future<void> _newInSession(BuildContext context) => runWebworkCreate(
     context,
-    pickLocator: (context, request) =>
-        _pickSaveLocation(context, request, dialogTitle: 'New document'),
+    pickLocator: (context, request) => _pickSaveLocation(
+      context,
+      request,
+      dialogTitle: textScope.text('files.newDocumentText.label'),
+    ),
     newId: const Uuid().v4,
     onCreated: _rememberLocation,
   );
@@ -1743,8 +1812,11 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     await runWebworkSaveAs(
       context,
       locator: locator,
-      pickLocator: (context, request) =>
-          _pickSaveLocation(context, request, dialogTitle: 'Save as'),
+      pickLocator: (context, request) => _pickSaveLocation(
+        context,
+        request,
+        dialogTitle: textScope.text('files.saveAsText.label'),
+      ),
       onSaved: _rememberLocation,
     );
   }
@@ -1851,7 +1923,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     menu: ForgeMenuLocation.file,
     execute: (_) async {
       final path = await FilePicker.getDirectoryPath(
-        dialogTitle: 'Open a Webwork folder bundle (.webwork)',
+        dialogTitle: textScope.text('files.openBundleText.label'),
       );
       return path == null ? null : _openPicked(path);
     },
@@ -1960,7 +2032,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     for (final format in webworkFormattingActions)
       ForgeAction(
         id: format.id,
-        label: format.label,
+        title: webworkForgeActionTitle(format.id),
+        textResolver: textScope,
         icon: format.icon,
         menu: ForgeMenuLocation.edit,
         group: 'webwork.format',
@@ -2046,13 +2119,13 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       final webwork = WebworkForgeContextTarget.of(target);
       return webwork != null && entry.appliesTo(webwork.focus);
     },
-    label: (target) => webworkSheetActionLabel(
-      entry,
-      WebworkForgeContextTarget.of(target)?.focus.cell,
-    ),
+    label: (target) =>
+        _contextLabel(entry, WebworkForgeContextTarget.of(target)?.focus.cell),
     unavailableReason: (target) {
       final webwork = WebworkForgeContextTarget.of(target);
-      if (webwork == null) return 'Not a Webwork target.';
+      if (webwork == null) {
+        return textScope.text('contextMenu.notWebworkTargetText.label');
+      }
       final app = webwork.editor.app;
       final focus = webwork.focus;
       // The `read` grade in Forge's words: a changing action on a document
@@ -2098,35 +2171,43 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// D4's activity areas as Forge side-panel views, each following the
   /// active Webwork editor. Cross-document search is one of them — a module
   /// view, not the per-editor `supportsFind` (§3.2).
+  ///
+  /// Each is graded under the module's scope as `views.<id>View`
+  /// ([forgeViewAuthId]) and draws its body through [forgeViewBody].
   @override
   late final List<ForgeView> views = [
     _WebworkPanelView(
       this,
-      'Webwork Explorer',
+      'explorer',
+      textScope.text('views.explorerView.title'),
       Icons.account_tree_outlined,
       () => const WebworkExplorerPanel(),
     ),
     _WebworkPanelView(
       this,
-      'Webwork Search',
+      'search',
+      textScope.text('views.searchView.title'),
       Icons.search,
       () => const WebworkSearchPanel(),
     ),
     _WebworkPanelView(
       this,
-      'Webwork Outline',
+      'outline',
+      textScope.text('views.outlineView.title'),
       Icons.list_alt,
       () => const WebworkTocPanel(),
     ),
     _WebworkPanelView(
       this,
-      'Webwork Categories',
+      'categories',
+      textScope.text('views.categoriesView.title'),
       Icons.label_outline,
       () => const WebworkCategoriesPanel(),
     ),
     _WebworkPanelView(
       this,
-      'Webwork Boards',
+      'boards',
+      textScope.text('views.boardsView.title'),
       Icons.view_kanban_outlined,
       () => const WebworkBoardsPanel(),
     ),
@@ -2134,7 +2215,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     // below its editing area.
     _WebworkPanelView(
       this,
-      'Webwork AI Trail',
+      'aiTrail',
+      textScope.text('views.aiTrailView.title'),
       Icons.auto_awesome_outlined,
       () => Builder(
         builder: (context) =>
@@ -2143,10 +2225,23 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     ),
     _WebworkPanelView(
       this,
-      'Webwork Collaboration',
+      'collaboration',
+      textScope.text('views.collaborationView.title'),
       Icons.forum_outlined,
       () => const WebworkCollaborationPanel(),
     ),
+  ];
+
+  /// The view ids [views] are registered with, for the authorization
+  /// declarations (`views.<id>View`).
+  static const viewIds = [
+    'explorer',
+    'search',
+    'outline',
+    'categories',
+    'boards',
+    'aiTrail',
+    'collaboration',
   ];
 
   @override
@@ -2155,28 +2250,43 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       text: _status,
       icon: Icons.account_tree_outlined,
       alignment: StatusBarAlignment.right,
-      tooltip: 'The active Webwork document',
+      tooltip: textScope.text('statusLine.activeDocumentTooltip.tooltip'),
       isActive: (state) => state.activeEditor is ForgeWebworkEditor,
     ),
     ..._statusItems.items,
   ];
 
+  /// The id the settings panel is registered with; graded as
+  /// `configuration.<id>Panel` ([forgeConfigurationAuthId]).
+  static const settingsPanelId = 'webwork';
+
+  /// The settings panel, graded under the module's scope: left out at
+  /// `none`, its body inactive under the not-permitted text at `disabled`,
+  /// and below `read` at `read` ([forgeGradedBody]).
   @override
-  List<ForgeConfigPanel> get configPanels => [
-    ForgeConfigPanel(
-      id: 'webwork',
-      title: 'Webwork',
-      icon: Icons.account_tree_outlined,
-      priority: 100,
-      builder: (context) => _ActiveScope(
-        module: this,
-        // The panel is a list of its own; wrapping it in a scroll view
-        // would hand it an unbounded height.
-        child: () => const WebworkSettingsPanel(),
-        empty: 'Open a Webwork document to see its settings.',
+  List<ForgeConfigPanel> get configPanels {
+    final authId = forgeConfigurationAuthId(settingsPanelId);
+    if (!textScope.auth(authId).isVisible) return const [];
+    return [
+      ForgeConfigPanel(
+        id: settingsPanelId,
+        title: textScope.text('configuration.webworkPanel.title'),
+        icon: Icons.account_tree_outlined,
+        priority: 100,
+        builder: (context) => forgeGradedBody(
+          context,
+          textScope.auth(authId),
+          (context) => _ActiveScope(
+            module: this,
+            // The panel is a list of its own; wrapping it in a scroll view
+            // would hand it an unbounded height.
+            child: () => const WebworkSettingsPanel(),
+            empty: textScope.text('configuration.webworkPanel.empty'),
+          ),
+        ),
       ),
-    ),
-  ];
+    ];
+  }
 }
 
 /// What the D3 §5 storage tiers a module is given are built over — the
@@ -2336,8 +2446,13 @@ class _ActiveScope extends StatelessWidget {
 
 /// One of D4's activity areas contributed as a Forge view (§4.1).
 class _WebworkPanelView extends ForgeView {
-  _WebworkPanelView(this.module, String title, this.icon, this.panel)
-    : title = ValueNotifier<String>(title);
+  _WebworkPanelView(this.module, this.id, String title, this.icon, this.panel)
+    : title = ValueNotifier<String>(title) {
+    forgeBindViewAuth(this, module.textScope, forgeViewAuthId(id));
+  }
+
+  /// The id the view is registered with: `views.<id>View` grades it.
+  final String id;
 
   final WebworkForgeModule module;
   final Widget Function() panel;
@@ -2354,11 +2469,16 @@ class _WebworkPanelView extends ForgeView {
   @override
   ForgeComponentSizeHints get sizeHints => const ForgeComponentSizeHints();
 
+  /// Drawn at the view's grade ([forgeViewBody]), wherever it is shown.
   @override
-  Widget buildMain(BuildContext context) => _ActiveScope(
-    module: module,
-    child: panel,
-    empty: 'No Webwork document is open.',
+  Widget buildMain(BuildContext context) => forgeViewBody(
+    context,
+    this,
+    build: (context) => _ActiveScope(
+      module: module,
+      child: panel,
+      empty: module.textScope.text('views.noDocumentText.label'),
+    ),
   );
 
   @override

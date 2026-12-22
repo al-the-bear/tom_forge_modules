@@ -7,8 +7,9 @@
 // It also installs Forge's texts before each test, and the board's and
 // the checklist's, the calendar's, the editor's and the grid's (tom_board_ui,
 // tom_todo_ui, tom_calendar_ui, tom_rich_text_editor, tom_sheet_ui, tom_storage_ui, with the
-// Webwork bindings' own, and the pure-Dart Webwork packages' whose
-// references the history, notices and markers carry) under their package names,
+// Webwork bindings' own, the pure-Dart Webwork packages' whose
+// references the history, notices and markers carry, the shell's and this
+// package's own) under their package names,
 // where Webwork constructs them, as the workspace guideline
 // i18n.md asks: a Forge component reads its labels from the text resources,
 // and without them it shows text ids (the menu bar then no longer fits the
@@ -71,7 +72,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
                       _moduleTexts('tom_storage_ui'),
                       _moduleTexts('tom_annotations_ui'),
                     ),
-                    _webworkTexts,
+                    _merged(_webworkTexts, _ownTexts),
                   ),
                 ),
               ),
@@ -82,6 +83,18 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     ),
   );
   await testMain();
+}
+
+/// This package's texts and the shell's (`tom_webwork_ui`): under their
+/// package names, where Webforge mounts them, and this package's also at the
+/// root, for a test that constructs the module outside its scope (its
+/// `textScope` is then the root).
+Map<String, dynamic> get _ownTexts {
+  final own = _moduleTexts('tom_webwork_forge');
+  return _merged(
+    _merged(own['tom_webwork_forge'] as Map<String, dynamic>, own),
+    _moduleTexts('tom_webwork_ui'),
+  );
 }
 
 /// The pure-Dart Webwork packages' texts, each under its package name at the

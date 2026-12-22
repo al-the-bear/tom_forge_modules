@@ -6970,8 +6970,7 @@ const textsCoverageTooling = <String>{testkitPackage, 'tom_webwork_build'};
 /// An entry for a package that has both tests, or that no longer exists, is
 /// reported: the list only shrinks.
 const textsNotYetCovered = <String, String>{
-  'tom_webwork_webforge': '05d_woneb5_akßw-webforge-loads-shell-texts',
-  'tom_webwork_forge': '05d_woneb7_alkm-webwork-forge-texts-authorization',
+  'tom_webwork_webforge': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_ai': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_calendars': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_desktop': '11_woneb0_alkm-texts-authorization-sweep',

@@ -12,6 +12,10 @@ environment:
   sdk: ^3.10.8
 
 dependencies:
+  # A cell address, to name the row or column a sheet's context-menu entry
+  # deletes.
+  tom_formula:
+    path: ../../modules/tom_formula
   tom_file_system:
     path: ../../basics/tom_file_system
   # KDBX storage: the record store, the settings container and its groups,
@@ -92,6 +96,12 @@ dependencies:
   uuid: ^4.5.1
 
 dev_dependencies:
+  # The shared text and authorization coverage carriers (05d_woneb1).
+  tom_webwork_testkit:
+    path: ../tom_webwork_testkit
+  # withAuthGrades: the module's elements graded in a test.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   # The golden harness and the network wait.
   tom_ui_testing:
     path: ../../modules/tom_ui_testing
@@ -101,9 +111,6 @@ dev_dependencies:
   # Calendar values: appointments, recurrence, occurrence edits, iCalendar.
   tom_calendar_model:
     path: ../../modules/tom_calendar_model
-  # The formula engine: grammar, function library, recalculation, lowering.
-  tom_formula:
-    path: ../../modules/tom_formula
   # The read-only grade test types into the rich-text body through the
   # appflowy_editor fork it re-exports (appflowy.dart).
   tom_rich_text_editor:

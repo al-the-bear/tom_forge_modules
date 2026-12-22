@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Texts and authorization (webwork 05d_woneb7): `lib/resources/tom_webwork_forge_en.json` and `_auth.json`. Every `webwork.*` action Forge shows (the shared table, the host actions, the formatting group) has its title as `ForgeText.id` (`webworkForgeActionTitle`), graded as `actions.<x>Action` (tags `edit`, `export`, `destructive`). The views are graded as `views.<id>View`, the document and section editors as `editors.webworkEditor` / `editors.webworkSectionEditor` (admitted read-only or refused), the settings panel as `configuration.webworkPanel`. The status items, the file pickers' titles and the messages are texts. Both coverage tests.
 - `ForgeWebworkEditor` honours Forge's `authorizationReadOnly` (webwork 05d_woneb6): it hands the grade to `WebworkAppState.setReadOnly`, reports `capabilities.isReadOnly`, names the changing `webwork.*` actions in `ownEditingActionIds`, refuses undo, redo, save, cut and paste, and its context-menu entries give `forgeNotPermittedTooltip()` as the reason. Copy, select all and search keep working.
 - `WebworkForgeModule.fileDrop` (and `WebworkForgeHosting.fileDrop`): the host's drop target for files dragged in from the operating system, set on the session's state (webwork 05a_woneb16). The package itself takes no plugin.
 - The shell actions implement `WebworkAttachmentActions` (webwork 05a_woneb14).

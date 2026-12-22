@@ -45,7 +45,12 @@ import 'forge_context_target.dart';
 /// asks the active editor, as the keystroke does.
 class ForgeWebworkEditor extends ForgeSchemaEditor
     implements ForgeContextTargetProvider {
-  ForgeWebworkEditor({required this.app, required this.documentLocator}) {
+  ForgeWebworkEditor({
+    required this.app,
+    required this.documentLocator,
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope.library('tom_webwork_forge') {
+    _titleExtension.value = this.textScope.text('module.nameText.label');
     _title = ValueNotifier<String>(_titleFor(documentLocator));
     _dirty.value = app.workspace.isDirty(documentLocator);
     app.addListener(_onAppChanged);
@@ -111,9 +116,21 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   final String documentLocator;
 
   late final ValueNotifier<String> _title;
-  final ValueNotifier<String?> _titleExtension = ValueNotifier<String?>(
-    'Webwork',
-  );
+
+  /// The scope the editor's own texts are read under: the module's.
+  final ForgeTextScope textScope;
+
+  /// The id the editor is graded by: `editors.<id>Editor`
+  /// ([forgeEditorAuthId]) under the module's scope.
+  String get editorId => documentEditorId;
+
+  /// [editorId] of a document's editor.
+  static const documentEditorId = 'webwork';
+
+  /// [editorId] of a section's own editor.
+  static const sectionEditorId = 'webworkSection';
+
+  final ValueNotifier<String?> _titleExtension = ValueNotifier<String?>(null);
   final ValueNotifier<bool> _dirty = ValueNotifier<bool>(false);
   final StreamController<void> _stateChanges =
       StreamController<void>.broadcast();
@@ -232,7 +249,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   // ── ForgeSchemaEditor ──
 
   @override
-  String get schemaLabel => 'Webwork';
+  String get schemaLabel => textScope.text('module.nameText.label');
 
   /// D12 §2.1, phase 1: the directory form is claimed here, the two
   /// single-file forms are sent to [canHandleContent], and nothing else is.
@@ -513,6 +530,7 @@ class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
     required super.app,
     required super.documentLocator,
     required this.sectionId,
+    super.textScope,
   }) {
     _sectionTitle = ValueNotifier<String>(_headline());
     _sectionExtension = ValueNotifier<String?>(
@@ -522,6 +540,9 @@ class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
 
   /// The section this tab shows.
   final String sectionId;
+
+  @override
+  String get editorId => ForgeWebworkEditor.sectionEditorId;
 
   /// The section as a frame and its host name it.
   WebworkSectionTarget get target =>

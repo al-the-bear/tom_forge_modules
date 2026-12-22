@@ -13,6 +13,12 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 /// The three indicators' texts, kept current by [update]; empty while an
 /// indicator has nothing to say, which hides its item.
 class WebworkForgeStatus {
+  /// [textScope] words the items: the module's scope.
+  WebworkForgeStatus(this.textScope);
+
+  /// The scope the items' tooltips are read under.
+  final ForgeTextScope textScope;
+
   /// The workspace's sync state, as the status line's rollup says it.
   final ValueNotifier<String> sync = ValueNotifier('');
 
@@ -38,7 +44,9 @@ class WebworkForgeStatus {
             pause: annotations.pause,
           ).label;
     final reason = app?.ai.statusReason;
-    ai.value = reason == null ? '' : 'AI: $reason';
+    ai.value = reason == null
+        ? ''
+        : textScope.text('statusLine.aiText.label', params: {'reason': reason});
   }
 
   /// The items: each shown while its text says something, and selecting it
@@ -48,7 +56,7 @@ class WebworkForgeStatus {
     StatusBarItem(
       text: sync,
       icon: Icons.sync,
-      tooltip: 'Webwork sync — select to sync now',
+      tooltip: textScope.text('statusLine.syncTooltip.tooltip'),
       onTap: () {
         final app = _app;
         if (app != null) unawaited(app.sync.syncNow());
@@ -58,9 +66,7 @@ class WebworkForgeStatus {
     StatusBarItem(
       text: annotations,
       icon: Icons.comment_outlined,
-      tooltip:
-          'Annotation changes saved locally and not yet delivered — select '
-          'to try again',
+      tooltip: textScope.text('statusLine.annotationsTooltip.tooltip'),
       onTap: () {
         final app = _app;
         if (app?.annotations case final annotations?) {
@@ -72,7 +78,7 @@ class WebworkForgeStatus {
     StatusBarItem(
       text: ai,
       icon: Icons.auto_awesome_outlined,
-      tooltip: 'Why Webwork AI is unavailable — select to try again',
+      tooltip: textScope.text('statusLine.aiTooltip.tooltip'),
       onTap: () {
         final app = _app;
         if (app != null) unawaited(app.ai.retry());
