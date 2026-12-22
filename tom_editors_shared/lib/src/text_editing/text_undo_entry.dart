@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import '../texts/editors_shared_text.dart';
 
 /// An entry in the undo history for text editing operations.
 ///
@@ -53,9 +54,8 @@ class TextUndoEntry {
   }) {
     return TextUndoEntry(
       oldText: text,
-      newText: text.substring(0, offset) +
-          insertedText +
-          text.substring(offset),
+      newText:
+          text.substring(0, offset) + insertedText + text.substring(offset),
       oldSelection: oldSelection,
       newSelection: newSelection,
       description: 'Insert "${_truncate(insertedText)}"',
@@ -93,7 +93,10 @@ class TextUndoEntry {
       newText: newText,
       oldSelection: oldSelection,
       newSelection: newSelection,
-      description: description ?? 'Replace text',
+      description: description ??
+          editorsSharedWords(
+            const EditorsSharedText('undo.replaceTextText.label'),
+          ),
     );
   }
 

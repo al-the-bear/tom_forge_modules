@@ -17,6 +17,8 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'support/behaviour_configuration.dart';
 import 'support/demo_configuration.dart' show demoPage;
 
+import 'support/library_texts.dart';
+
 const _settle = Duration(milliseconds: 600);
 
 Finder _entry(ForgeSetting<Object> setting) => find.byKey(
@@ -79,7 +81,7 @@ void main() {
 
   setUp(() {
     TomTextResourceProvider.setAppResourceProvider(
-      TomTextResourceProvider.from(<String, dynamic>{}),
+      TomTextResourceProvider.from(libraryTexts()),
     );
   });
 

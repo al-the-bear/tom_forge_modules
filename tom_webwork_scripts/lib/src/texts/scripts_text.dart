@@ -15,5 +15,5 @@ const webworkScriptsPackage = 'tom_webwork_scripts';
 /// The text [id] of this package's resource file with its parameters.
 class WebworkScriptsText extends ForgeText {
   const WebworkScriptsText(String id, {super.params})
-    : super.id('$webworkScriptsPackage.$id');
+    : super.library(webworkScriptsPackage, id);
 }

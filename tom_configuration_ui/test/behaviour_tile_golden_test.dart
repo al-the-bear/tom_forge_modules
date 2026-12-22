@@ -15,6 +15,8 @@ import 'package:tom_ui_testing/tom_ui_testing.dart';
 import 'support/behaviour_configuration.dart';
 import 'support/demo_configuration.dart' show demoPage;
 
+import 'support/library_texts.dart';
+
 const _goldenSection = ForgeSettingsSection(
   id: 'golden',
   title: ForgeText('demo.golden', 'Tools and keys'),
@@ -49,7 +51,7 @@ void main() {
 
   setUp(() {
     TomTextResourceProvider.setAppResourceProvider(
-      TomTextResourceProvider.from(<String, dynamic>{}),
+      TomTextResourceProvider.from(libraryTexts()),
     );
   });
 

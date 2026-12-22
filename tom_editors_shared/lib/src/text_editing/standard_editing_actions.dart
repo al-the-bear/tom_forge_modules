@@ -5,6 +5,7 @@ import '../forge_bridge/editor_action_descriptor.dart';
 import '../forge_bridge/editor_state_snapshot.dart';
 import '../forge_bridge/forge_action.dart';
 import '../forge_bridge/forge_shortcut_key.dart';
+import '../texts/editors_shared_text.dart';
 
 /// Factory and constants for standard editing actions.
 ///
@@ -85,15 +86,15 @@ class StandardEditingActions {
   /// rebind. On Windows and Linux Ctrl+Y redoes; on macOS there is none.
   static Map<String, List<ForgeShortcutKey>> get alternateShortcuts =>
       ForgeShortcutKey.primaryIsMeta
-      ? const {}
-      : {
-          redoActionId: [
-            ForgeShortcutKey(
-              key: LogicalKeyboardKey.keyY,
-              primaryModifier: true,
-            ),
-          ],
-        };
+          ? const {}
+          : {
+              redoActionId: [
+                ForgeShortcutKey(
+                  key: LogicalKeyboardKey.keyY,
+                  primaryModifier: true,
+                ),
+              ],
+            };
 
   // Duplicate line: Cmd+D / Ctrl+D.
   static final ForgeShortcutKey duplicateLineShortcut = ForgeShortcutKey(
@@ -129,7 +130,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: cutActionId,
-      label: 'Cut',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.cutAction.label'),
+      ),
       shortcut: cutShortcut,
       execute: onCut ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -143,7 +146,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: copyActionId,
-      label: 'Copy',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.copyAction.label'),
+      ),
       shortcut: copyShortcut,
       execute: onCopy ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -157,7 +162,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: pasteActionId,
-      label: 'Paste',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.pasteAction.label'),
+      ),
       shortcut: pasteShortcut,
       execute: onPaste ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -171,7 +178,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: selectAllActionId,
-      label: 'Select All',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.selectAllAction.label'),
+      ),
       shortcut: selectAllShortcut,
       execute: onSelectAll ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -185,7 +194,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: undoActionId,
-      label: 'Undo',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.undoAction.label'),
+      ),
       shortcut: undoShortcut,
       execute: onUndo ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -199,7 +210,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: redoActionId,
-      label: 'Redo',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.redoAction.label'),
+      ),
       shortcut: redoShortcut,
       execute: onRedo ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -213,7 +226,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: deleteLineActionId,
-      label: 'Delete Line',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.deleteLineAction.label'),
+      ),
       shortcut: deleteLineShortcut,
       execute: onDeleteLine ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -227,7 +242,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: duplicateLineActionId,
-      label: 'Duplicate Line',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.duplicateLineAction.label'),
+      ),
       shortcut: duplicateLineShortcut,
       execute: onDuplicateLine ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -241,7 +258,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: moveLineUpActionId,
-      label: 'Move Line Up',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.moveLineUpAction.label'),
+      ),
       shortcut: moveLineUpShortcut,
       execute: onMoveLineUp ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -255,7 +274,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: moveLineDownActionId,
-      label: 'Move Line Down',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.moveLineDownAction.label'),
+      ),
       shortcut: moveLineDownShortcut,
       execute: onMoveLineDown ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -269,7 +290,9 @@ class StandardEditingActions {
   }) {
     return ForgeAction.editing(
       id: toggleCommentActionId,
-      label: 'Toggle Comment',
+      label: editorsSharedWords(
+        const EditorsSharedText('actions.toggleCommentAction.label'),
+      ),
       shortcut: toggleCommentShortcut,
       execute: onToggleComment ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -314,94 +337,148 @@ class StandardEditingActions {
   static List<EditorActionDescriptor> get descriptors => [
         EditorActionDescriptor(
           id: cutActionId,
-          label: 'Cut',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.cutAction.label'),
+          ),
           icon: Icons.content_cut,
-          category: 'Standard',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
           contextRule: ActionContext.hasSelection,
           suggestedShortcut: cutShortcut,
         ),
         EditorActionDescriptor(
           id: copyActionId,
-          label: 'Copy',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.copyAction.label'),
+          ),
           icon: Icons.copy,
-          category: 'Standard',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
           contextRule: ActionContext.hasSelection,
           suggestedShortcut: copyShortcut,
         ),
         EditorActionDescriptor(
           id: pasteActionId,
-          label: 'Paste',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.pasteAction.label'),
+          ),
           icon: Icons.paste,
-          category: 'Standard',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
           contextRule: ActionContext.editable,
           suggestedShortcut: pasteShortcut,
         ),
         EditorActionDescriptor(
           id: selectAllActionId,
-          label: 'Select All',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.selectAllAction.label'),
+          ),
           icon: Icons.select_all,
-          category: 'Standard',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
           contextRule: ActionContext.textEditorFocused,
           suggestedShortcut: selectAllShortcut,
         ),
         EditorActionDescriptor(
           id: undoActionId,
-          label: 'Undo',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.undoAction.label'),
+          ),
           icon: Icons.undo,
-          category: 'Standard',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
           contextRule: ActionContext.editorFocused,
           suggestedShortcut: undoShortcut,
         ),
         EditorActionDescriptor(
           id: redoActionId,
-          label: 'Redo',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.redoAction.label'),
+          ),
           icon: Icons.redo,
-          category: 'Standard',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
           contextRule: ActionContext.editorFocused,
           suggestedShortcut: redoShortcut,
         ),
         EditorActionDescriptor(
           id: deleteLineActionId,
-          label: 'Delete Line',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.deleteLineAction.label'),
+          ),
           icon: Icons.delete_sweep,
-          category: 'Standard',
-          description: 'Delete the current line',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
+          description: editorsSharedWords(
+            const EditorsSharedText('actions.deleteLineAction.description'),
+          ),
           contextRule: ActionContext.textEditorFocused,
           suggestedShortcut: deleteLineShortcut,
         ),
         EditorActionDescriptor(
           id: duplicateLineActionId,
-          label: 'Duplicate Line',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.duplicateLineAction.label'),
+          ),
           icon: Icons.content_copy,
-          category: 'Standard',
-          description: 'Duplicate the current line below',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
+          description: editorsSharedWords(
+            const EditorsSharedText('actions.duplicateLineAction.description'),
+          ),
           contextRule: ActionContext.textEditorFocused,
           suggestedShortcut: duplicateLineShortcut,
         ),
         EditorActionDescriptor(
           id: moveLineUpActionId,
-          label: 'Move Line Up',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.moveLineUpAction.label'),
+          ),
           icon: Icons.arrow_upward,
-          category: 'Standard',
-          description: 'Move the current line up',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
+          description: editorsSharedWords(
+            const EditorsSharedText('actions.moveLineUpAction.description'),
+          ),
           contextRule: ActionContext.textEditorFocused,
           suggestedShortcut: moveLineUpShortcut,
         ),
         EditorActionDescriptor(
           id: moveLineDownActionId,
-          label: 'Move Line Down',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.moveLineDownAction.label'),
+          ),
           icon: Icons.arrow_downward,
-          category: 'Standard',
-          description: 'Move the current line down',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
+          description: editorsSharedWords(
+            const EditorsSharedText('actions.moveLineDownAction.description'),
+          ),
           contextRule: ActionContext.textEditorFocused,
           suggestedShortcut: moveLineDownShortcut,
         ),
         EditorActionDescriptor(
           id: toggleCommentActionId,
-          label: 'Toggle Comment',
+          label: editorsSharedWords(
+            const EditorsSharedText('actions.toggleCommentAction.label'),
+          ),
           icon: Icons.code_off,
-          category: 'Standard',
-          description: 'Toggle line comment',
+          category: editorsSharedWords(
+            const EditorsSharedText('actions.standardText.label'),
+          ),
+          description: editorsSharedWords(
+            const EditorsSharedText('actions.toggleCommentAction.description'),
+          ),
           contextRule: ActionContext.textEditorFocused,
           suggestedShortcut: toggleCommentShortcut,
         ),

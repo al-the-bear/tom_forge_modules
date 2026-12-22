@@ -449,7 +449,10 @@ void main() {
       expect(missing.message, ForgeConfigurationTexts.hookMissing('nope'));
       final broken = await values.runAction(_pandoc, 'broken');
       expect(broken.outcome, ForgeActionOutcome.failure);
-      expect(broken.message!.resolve(), contains('no network'));
+      expect(
+        ForgeTextScope.root.resolve(broken.message!),
+        contains('no network'),
+      );
       final refused = await values.runAction(_pandoc, 'refused');
       expect(refused.message, ForgeConfigurationTexts.multiline);
       expect(values.valueOf(_pandoc), '');

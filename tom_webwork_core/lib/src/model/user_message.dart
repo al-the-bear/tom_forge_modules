@@ -37,7 +37,7 @@ const webworkCorePackage = 'tom_webwork_core';
 /// (`ForgeText label = const WebworkCoreText('undo.editContentText.label')`).
 class WebworkCoreText extends ForgeText {
   const WebworkCoreText(String id, {super.params})
-    : super.id('$webworkCorePackage.$id');
+    : super.library(webworkCorePackage, id);
 }
 
 /// A text reference unresolved: what a caller without texts shows (a script

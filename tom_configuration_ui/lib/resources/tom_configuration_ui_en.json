@@ -1,0 +1,171 @@
+{
+  "tom_configuration_ui": {
+    "controls": {
+      "resetIconButton": {
+        "tooltip": "Reset to default"
+      },
+      "helpIconButton": {
+        "tooltip": "Show help"
+      },
+      "browseButton": {
+        "label": "Browse…"
+      },
+      "addButton": {
+        "label": "Add"
+      },
+      "removeIconButton": {
+        "tooltip": "Remove"
+      },
+      "newItemText": {
+        "label": "New item"
+      },
+      "keyText": {
+        "label": "Key"
+      },
+      "valueText": {
+        "label": "Value"
+      },
+      "noneText": {
+        "label": "None"
+      },
+      "loadingText": {
+        "label": "Loading…"
+      },
+      "fontSearchField": {
+        "hint": "Search…"
+      },
+      "noMatchesText": {
+        "label": "Nothing matches."
+      },
+      "chooseFontText": {
+        "label": "Choose a font"
+      },
+      "defaultFontText": {
+        "label": "Default font"
+      },
+      "monospaceOnlyText": {
+        "label": "Fixed-width fonts only"
+      },
+      "pressKeysText": {
+        "label": "Press a key combination…"
+      },
+      "pressChordText": {
+        "label": "Press the keys one after the other…"
+      },
+      "unboundText": {
+        "label": "Not bound"
+      },
+      "changeButton": {
+        "label": "Change"
+      },
+      "clearButton": {
+        "label": "Clear"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "doneButton": {
+        "label": "Done"
+      },
+      "okButton": {
+        "label": "OK"
+      },
+      "resetAllButton": {
+        "label": "Reset all"
+      },
+      "resetBindingIconButton": {
+        "tooltip": "Reset to the default binding"
+      },
+      "allEditorsText": {
+        "label": "All editors"
+      },
+      "bindForAllIconButton": {
+        "tooltip": "Bind for every editor"
+      },
+      "removeBindingIconButton": {
+        "tooltip": "Remove binding"
+      },
+      "detectButton": {
+        "label": "Detect"
+      },
+      "checkAgainButton": {
+        "label": "Check again"
+      },
+      "searchingText": {
+        "label": "Searching…"
+      },
+      "noCandidatesText": {
+        "label": "Nothing found."
+      },
+      "useButton": {
+        "label": "Use"
+      },
+      "runningText": {
+        "label": "Running…"
+      },
+      "succeededText": {
+        "label": "Done."
+      },
+      "failedText": {
+        "label": "Failed."
+      },
+      "cancelledText": {
+        "label": "Cancelled."
+      },
+      "stopButton": {
+        "label": "Stop"
+      },
+      "noDateText": {
+        "label": "No date"
+      },
+      "pickDateIconButton": {
+        "tooltip": "Pick a date"
+      },
+      "pickTimeIconButton": {
+        "tooltip": "Pick a time"
+      },
+      "utcText": {
+        "label": "UTC"
+      },
+      "chooseColourText": {
+        "label": "Choose a colour"
+      },
+      "hueText": {
+        "label": "Hue"
+      },
+      "opacityText": {
+        "label": "Opacity"
+      },
+      "continueButton": {
+        "label": "Continue"
+      },
+      "copyButton": {
+        "label": "Copy"
+      },
+      "showGroupIconButton": {
+        "tooltip": "Show settings"
+      },
+      "hideGroupIconButton": {
+        "tooltip": "Hide settings"
+      },
+      "conflictText": {
+        "label": "Also bound to ${actions}."
+      },
+      "prefixConflictText": {
+        "label": "Begins the chord of ${actions}."
+      },
+      "scopeText": {
+        "label": "In ${scope}"
+      },
+      "versionText": {
+        "label": "Version ${version}"
+      },
+      "moreItemsText": {
+        "label": "and ${count} more"
+      },
+      "unknownKindMessage": {
+        "text": "No editor for settings of the kind \"${kind}\"."
+      }
+    }
+  }
+}

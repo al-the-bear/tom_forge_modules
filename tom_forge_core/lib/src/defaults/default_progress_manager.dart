@@ -29,17 +29,23 @@ class DefaultProgressManager implements ForgeProgressManager {
       },
     );
 
-    _eventController.add(ProgressEvent(title: title, message: 'Started'));
+    _eventController.add(
+      ProgressEvent(title: title, phase: ForgeProgressPhase.started),
+    );
     try {
       final result = await task(reporter);
-      _eventController.add(ProgressEvent(title: title, message: 'Completed'));
+      _eventController.add(
+        ProgressEvent(title: title, phase: ForgeProgressPhase.completed),
+      );
       return result;
     } catch (e) {
       if (debugEnabled) {
         // ignore: avoid_print
         print('[DefaultProgressManager] withProgress error: $e');
       }
-      _eventController.add(ProgressEvent(title: title, message: 'Failed'));
+      _eventController.add(
+        ProgressEvent(title: title, phase: ForgeProgressPhase.failed),
+      );
       rethrow;
     }
   }

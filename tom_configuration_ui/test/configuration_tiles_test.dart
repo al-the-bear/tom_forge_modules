@@ -13,6 +13,8 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import 'support/demo_configuration.dart';
 
+import 'support/library_texts.dart';
+
 /// The field debounce of `tom_flutter_ui_forms` (validation runs after it).
 const _settle = Duration(milliseconds: 600);
 
@@ -62,7 +64,7 @@ void main() {
 
   setUp(() {
     TomTextResourceProvider.setAppResourceProvider(
-      TomTextResourceProvider.from(<String, dynamic>{}),
+      TomTextResourceProvider.from(libraryTexts()),
     );
   });
 
@@ -387,10 +389,15 @@ void main() {
       tester,
     ) async {
       TomTextResourceProvider.setAppResourceProvider(
-        TomTextResourceProvider.from(<String, dynamic>{
-          'demo.size': 'Tabulatorbreite',
-          'forge.configuration.validation.max': 'Höchstens \${max}.',
-        }),
+        TomTextResourceProvider.from(
+          libraryTexts(
+            {'demo.size': 'Tabulatorbreite'},
+            {
+              'tom_forge_core.configuration.validation.maxMessage.text':
+                  'Höchstens \${max}.',
+            },
+          ),
+        ),
       );
       await start(tester);
       expect(find.text('Tabulatorbreite'), findsOneWidget);
@@ -404,10 +411,12 @@ void main() {
 
       // Another bundle: the tile follows it.
       TomTextResourceProvider.setAppResourceProvider(
-        TomTextResourceProvider.from(<String, dynamic>{
-          'demo.size': 'Largeur de tabulation',
-          'demo.font': 'Police',
-        }),
+        TomTextResourceProvider.from(
+          libraryTexts({
+            'demo.size': 'Largeur de tabulation',
+            'demo.font': 'Police',
+          }),
+        ),
       );
       await tester.pump();
       expect(find.text('Largeur de tabulation'), findsOneWidget);

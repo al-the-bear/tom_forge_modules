@@ -6,6 +6,7 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 import '../forge_dimensions.dart';
 import '../forge_fixed_listenable.dart';
 import 'forge_action_item.dart';
+import '../texts/forge_shared_ui_texts.dart';
 
 /// A row of icon buttons in groups — Forge's title-bar action bar, and any
 /// row of actions an application beside Forge shows (Webwork's icon bar).
@@ -150,9 +151,18 @@ class ForgeActionBar extends StatelessWidget {
 
   Widget _buildOverflow(BuildContext context, List<ForgeActionItem> items) {
     final theme = Theme.of(context);
+    // The button is an element of this library: graded by its declaration,
+    // hidden for none, offered inactive unless full.
+    final grade = ForgeSharedUiTexts.textScope.auth(
+      'overflow.moreActionsIconButton',
+    );
+    if (!grade.isVisible) return const SizedBox.shrink();
     return PopupMenuButton<ForgeActionItem>(
       key: const ValueKey('forge.actionBar.overflow'),
-      tooltip: 'More actions',
+      enabled: grade.isInteractive,
+      tooltip: ForgeSharedUiTexts.textScope.text(
+        'overflow.moreActionsIconButton.tooltip',
+      ),
       onSelected: (item) => item.onInvoke?.call(),
       // As wide as a button, so the layout above holds.
       child: Padding(

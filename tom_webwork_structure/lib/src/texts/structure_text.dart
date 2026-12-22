@@ -15,5 +15,5 @@ const webworkStructurePackage = 'tom_webwork_structure';
 /// The text [id] of this package's resource file with its parameters.
 class WebworkStructureText extends ForgeText {
   const WebworkStructureText(String id, {super.params})
-    : super.id('$webworkStructurePackage.$id');
+    : super.library(webworkStructurePackage, id);
 }

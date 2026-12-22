@@ -3,6 +3,7 @@ import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
         TomAuthState,
         TomAuthorization,
         TomScope,
+        TomScopeBase,
         TomTextPolicy,
         TomTextResourceProvider,
         TomTextTemplate,
@@ -28,7 +29,8 @@ import 'package:tom_forge_core/tom_forge_core.dart'
 ///
 /// What is Forge's own stays here: [resolve] takes a [ForgeText], whose
 /// parameters may be [ForgeText]s themselves (resolved under this scope
-/// first); a [ForgeText.literal] is never read as a template; a [ForgeText]
+/// first); a [ForgeText.literal] is never read as a template; a
+/// [ForgeText.library] is read at the root, wherever it is shown; a [ForgeText]
 /// of a package not migrated yet (an absolute key with an English fallback)
 /// is tried under the scope, then alone, then its fallback is shown; [auth]
 /// grades an element under the scope; and without installed text resources
@@ -40,6 +42,14 @@ class ForgeTextScope implements ForgeTextResolver {
 
   /// The text scope of the root scope: an id is read as it is written.
   static final ForgeTextScope root = ForgeTextScope(TomScope.defaultScope);
+
+  /// The text scope of a widget library [package] (the workspace guideline
+  /// `i18n.md` section 4.5): a scope named after the package at the root,
+  /// where every application mounts the library, so its widgets read their
+  /// fixed wordings and their grades there whoever shows them.
+  factory ForgeTextScope.library(String package) => ForgeTextScope(
+    TomScopeBase(scopeId: package, parentScope: TomScope.defaultScope),
+  );
 
   /// Tom Core's texts of this scope: they build the paths, look the texts
   /// up and render them.
@@ -79,6 +89,10 @@ class ForgeTextScope implements ForgeTextResolver {
         policy: TomTextPolicy.standalone,
       );
     }
+    // A library's text (ForgeText.library) is the same wherever it is shown:
+    // read at the root, where the application mounts the library under its
+    // package name, never under the scope of the component showing it.
+    if (text.isLibrary && path.isNotEmpty) return root.resolve(text);
     final params = _resolvedParams(text.params);
     final fallback = text.fallback;
     // Why: TomTexts reads the application's provider, which throws while

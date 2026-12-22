@@ -4,6 +4,8 @@ import 'package:tom_forge_core/tom_forge_core.dart' show ForgeTextRange;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import '../forge_dimensions.dart';
+import '../texts/forge_shared_ui_texts.dart';
+import '../authorization/forge_not_permitted.dart';
 
 /// The widget key of an editor surface's find field.
 const Key forgeEditorSurfaceFindFieldKey = ValueKey(
@@ -162,7 +164,7 @@ class ForgeEditorSurfaceState extends State<ForgeEditorSurface> {
     if (current != null && !identical(current, ours)) return;
     final action = ForgeAction(
       id: forgeFindActionId,
-      label: 'Find',
+      title: const ForgeSharedUiText('find.findAction.label'),
       menu: ForgeMenuLocation.edit,
       defaultShortcut: const ForgeShortcutKey(
         key: LogicalKeyboardKey.keyF,
@@ -324,38 +326,64 @@ class ForgeEditorSurfaceState extends State<ForgeEditorSurface> {
             Expanded(
               child: Focus(
                 onKeyEvent: _onFindKey,
-                child: TextField(
-                  key: forgeEditorSurfaceFindFieldKey,
-                  controller: _findQuery,
-                  focusNode: _findFocus,
-                  onChanged: _search,
-                  style: theme.textTheme.bodySmall,
-                  decoration: const InputDecoration(
-                    hintText: 'Find',
-                    isDense: true,
-                    border: InputBorder.none,
+                child: ForgeGraded(
+                  grade: ForgeSharedUiTexts.textScope.auth(
+                    'find.querySearchField',
+                  ),
+                  child: TextField(
+                    key: forgeEditorSurfaceFindFieldKey,
+                    controller: _findQuery,
+                    focusNode: _findFocus,
+                    onChanged: _search,
+                    style: theme.textTheme.bodySmall,
+                    decoration: InputDecoration(
+                      hintText: ForgeSharedUiTexts.textScope.text(
+                        'find.querySearchField.hint',
+                      ),
+                      isDense: true,
+                      border: InputBorder.none,
+                    ),
                   ),
                 ),
               ),
             ),
             status,
-            IconButton(
-              tooltip: 'Previous match',
-              iconSize: 16,
-              icon: const Icon(Icons.arrow_upward),
-              onPressed: () => _move(forward: false),
+            ForgeGraded(
+              grade: ForgeSharedUiTexts.textScope.auth(
+                'find.previousMatchIconButton',
+              ),
+              child: IconButton(
+                tooltip: ForgeSharedUiTexts.textScope.text(
+                  'find.previousMatchIconButton.tooltip',
+                ),
+                iconSize: 16,
+                icon: const Icon(Icons.arrow_upward),
+                onPressed: () => _move(forward: false),
+              ),
             ),
-            IconButton(
-              tooltip: 'Next match',
-              iconSize: 16,
-              icon: const Icon(Icons.arrow_downward),
-              onPressed: () => _move(forward: true),
+            ForgeGraded(
+              grade: ForgeSharedUiTexts.textScope.auth(
+                'find.nextMatchIconButton',
+              ),
+              child: IconButton(
+                tooltip: ForgeSharedUiTexts.textScope.text(
+                  'find.nextMatchIconButton.tooltip',
+                ),
+                iconSize: 16,
+                icon: const Icon(Icons.arrow_downward),
+                onPressed: () => _move(forward: true),
+              ),
             ),
-            IconButton(
-              tooltip: 'Close',
-              iconSize: 16,
-              icon: const Icon(Icons.close),
-              onPressed: closeFind,
+            ForgeGraded(
+              grade: ForgeSharedUiTexts.textScope.auth('find.closeIconButton'),
+              child: IconButton(
+                tooltip: ForgeSharedUiTexts.textScope.text(
+                  'find.closeIconButton.tooltip',
+                ),
+                iconSize: 16,
+                icon: const Icon(Icons.close),
+                onPressed: closeFind,
+              ),
             ),
           ],
         ),
@@ -369,7 +397,7 @@ class ForgeEditorSurfaceState extends State<ForgeEditorSurface> {
       _findQuery.text.isEmpty
           ? ''
           : total == 0
-          ? 'No results'
+          ? ForgeSharedUiTexts.textScope.text('find.noResultsText.label')
           : '$current/$total',
       key: forgeEditorSurfaceFindStatusKey,
       style: Theme.of(context).textTheme.labelSmall,

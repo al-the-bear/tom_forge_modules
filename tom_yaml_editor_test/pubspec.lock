@@ -552,6 +552,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.12"
+  timezone:
+    dependency: transitive
+    description:
+      name: timezone
+      sha256: "9f4e5a1a0e4fef7dd3424842c0575db01bfb7a11730e8d55753fcd5c5c98767b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.11.2"
   tom_analyzer_shared:
     dependency: "direct dev"
     description:
@@ -572,10 +580,17 @@ packages:
     dependency: transitive
     description:
       name: tom_build_base
-      sha256: d0cb30c96ec04000a7b025d98dc0e327364b458f6fe2109b0776394ba94a9490
+      sha256: "7a332c9555e06537fe630fc544c6a278b7e93156d72e93ce1d4bf3de4d630609"
       url: "https://pub.dev"
     source: hosted
-    version: "2.73.0"
+    version: "2.74.0"
+  tom_core_kernel_base:
+    dependency: transitive
+    description:
+      path: "../../core/tom_core_kernel_base"
+      relative: true
+    source: path
+    version: "1.4.0"
   tom_dart_analysis:
     dependency: "direct main"
     description:
@@ -604,7 +619,7 @@ packages:
       path: "../tom_editors_shared"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.2.0"
   tom_file_editors:
     dependency: transitive
     description:
@@ -639,7 +654,7 @@ packages:
       path: "../tom_forge_core"
       relative: true
     source: path
-    version: "2.0.0"
+    version: "3.0.0"
   tom_query:
     dependency: transitive
     description:
@@ -648,6 +663,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.0"
+  tom_reflection:
+    dependency: transitive
+    description:
+      name: tom_reflection
+      sha256: "28230720a56a42f1f293515771ed5d8bf1c0173019db483179f35c406d9e32bb"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.1"
   tom_text_highlight:
     dependency: transitive
     description:

@@ -16,5 +16,5 @@ const webworkSpreadsheetsPackage = 'tom_webwork_spreadsheets';
 /// reference that resolves from the root scope.
 class WebworkSpreadsheetsText extends ForgeText {
   const WebworkSpreadsheetsText(String id, {super.params})
-    : super.id('$webworkSpreadsheetsPackage.$id');
+    : super.library(webworkSpreadsheetsPackage, id);
 }

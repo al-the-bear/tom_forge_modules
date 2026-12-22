@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../texts/forge_shared_ui_texts.dart';
+import '../authorization/forge_not_permitted.dart';
 
 /// A VS Code-style input box overlay for text-based user input.
 ///
@@ -134,8 +136,7 @@ class _ForgeInputBoxOverlayState extends State<ForgeInputBoxOverlay> {
                               onChanged: (text) {
                                 if (widget.validateInput != null) {
                                   setState(() {
-                                    _errorText =
-                                        widget.validateInput!(text);
+                                    _errorText = widget.validateInput!(text);
                                   });
                                 }
                               },
@@ -157,14 +158,24 @@ class _ForgeInputBoxOverlayState extends State<ForgeInputBoxOverlay> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                TextButton(
-                                  onPressed: _dismiss,
-                                  child: const Text('Cancel'),
+                                ForgeGraded(
+                                  grade: ForgeSharedUiTexts.textScope.auth(
+                                    'inputBox.cancelButton',
+                                  ),
+                                  child: TextButton(
+                                    onPressed: _dismiss,
+                                    child: Text(
+                                      ForgeSharedUiTexts.textScope.text(
+                                        'inputBox.cancelButton.label',
+                                      ),
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(width: 8),
                                 FilledButton(
-                                  onPressed:
-                                      _errorText == null ? _submit : null,
+                                  onPressed: _errorText == null
+                                      ? _submit
+                                      : null,
                                   child: const Text('OK'),
                                 ),
                               ],

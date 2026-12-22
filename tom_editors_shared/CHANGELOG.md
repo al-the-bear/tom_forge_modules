@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- **Texts in the package's resource file** (webwork 05d_woneb4):
+  `lib/resources/tom_editors_shared_en.json`, read at the root under
+  `tom_editors_shared` (`EditorsSharedText`, `editorsSharedWords`): the
+  standard editing actions' labels, descriptions and category, and the
+  default undo description `Replace text`. Takes `tom_core_kernel_base`.
+- `ForgeAction.label` reads a `ForgeText.library` title at the root when the
+  action has no resolver.
+- Coverage tests and a `test/flutter_test_config.dart`.
 
 - `ForgeAction.authId` and `ForgeAction.authPath`: the element a policy
   grades the action by (the title's id without its key, or the `authId`);

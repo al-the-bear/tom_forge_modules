@@ -18,5 +18,5 @@ const webworkExportPackage = 'tom_webwork_export';
 /// The text [id] of this package's resource file with its parameters.
 class WebworkExportText extends ForgeText {
   const WebworkExportText(String id, {super.params})
-    : super.id('$webworkExportPackage.$id');
+    : super.library(webworkExportPackage, id);
 }

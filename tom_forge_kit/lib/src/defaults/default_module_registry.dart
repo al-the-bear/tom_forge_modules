@@ -19,6 +19,7 @@ import '../module/forge_kit_module_registry.dart';
 import '../module/forge_module_actions.dart';
 import '../services/forge_action_registry.dart';
 import '../services/forge_shortcut_manager.dart';
+import '../text/forge_kit_text.dart';
 
 /// State of a registered module.
 enum ModuleState {
@@ -73,7 +74,8 @@ class DefaultKitModuleRegistry<M extends ForgeKitModule>
   bool get debugLogging => debugEnabled;
 
   /// The name of the output channel module failures are written to.
-  String get outputChannelName => 'Tom Forge Shell';
+  String get outputChannelName =>
+      forgeKitWords(const ForgeKitText('output.shellChannelText.label'));
 
   /// The prefix of the registry's console lines.
   String get logName => 'DefaultModuleRegistry';
@@ -130,7 +132,12 @@ class DefaultKitModuleRegistry<M extends ForgeKitModule>
       _reportModuleError(
         module.displayName,
         ForgeErrorCodes.mdActivationFailed,
-        'Module activation timed out: ${module.displayName}',
+        forgeKitWords(
+          ForgeKitText(
+            'modules.activationTimedOutMessage.text',
+            params: {'module': module.displayName},
+          ),
+        ),
         error,
         stackTrace,
       );
@@ -139,7 +146,12 @@ class DefaultKitModuleRegistry<M extends ForgeKitModule>
       _reportModuleError(
         module.displayName,
         ForgeErrorCodes.mdActivationFailed,
-        'Module failed to activate: ${module.displayName}',
+        forgeKitWords(
+          ForgeKitText(
+            'modules.activationFailedMessage.text',
+            params: {'module': module.displayName},
+          ),
+        ),
         error,
         stackTrace,
       );
@@ -166,7 +178,12 @@ class DefaultKitModuleRegistry<M extends ForgeKitModule>
         _reportModuleError(
           module.displayName,
           ForgeErrorCodes.mdException,
-          'Module threw exception during deactivation: ${module.displayName}',
+          forgeKitWords(
+            ForgeKitText(
+              'modules.deactivationFailedMessage.text',
+              params: {'module': module.displayName},
+            ),
+          ),
           error,
           stackTrace,
         );
@@ -219,8 +236,12 @@ class DefaultKitModuleRegistry<M extends ForgeKitModule>
           ForgeDiagnostic(
             uri: activeEditorUri,
             range: const ForgeTextRange.empty(),
-            message:
-                'Module "$moduleName" failed while editor context is active: $error',
+            message: forgeKitWords(
+              ForgeKitText(
+                'modules.failedInEditorMessage.text',
+                params: {'module': moduleName, 'error': '$error'},
+              ),
+            ),
             severity: ForgeSeverity.error,
             source: 'Shell',
             code: code,

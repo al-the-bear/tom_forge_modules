@@ -17,13 +17,25 @@
 # - a policy (auth_policy.yaml): a `viewer` (`--role=viewer`) may only read
 #   what is tagged `edit`, so Save is shown but cannot be run.
 #
-# The standard editing actions keep the labels tom_editors_shared gives them
-# (no resource file yet, a package of the Webwork rework).
+# The standard editing actions take their labels from tom_editors_shared's
+# texts, mounted at the root under its name with the kit's other libraries.
 
 project_id: FRGSIWIE
 tom-resources:
   languages: [en]
   mounts:
+    # The kit's libraries (webwork 05d_woneb4): a pure-Dart core and widget
+    # libraries whose texts are the same wherever they are shown, each at the
+    # root under its package name (the workspace guideline i18n.md section
+    # 4.5).
+    - scope: tom_forge_core
+      package: tom_forge_core
+    - scope: tom_forge_kit
+      package: tom_forge_kit
+    - scope: tom_forge_shared_ui
+      package: tom_forge_shared_ui
+    - scope: tom_editors_shared
+      package: tom_editors_shared
     # The example's own texts: its module, its window, its tooltip for an
     # action the user may not run.
     - scope: tom_forge_single_window_example
