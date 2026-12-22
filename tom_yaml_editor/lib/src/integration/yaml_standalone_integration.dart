@@ -6,6 +6,8 @@ import 'package:tom_editors_shared/tom_editors_shared.dart';
 import '../yaml_editor_controller.dart';
 import '../yaml_editor_theme.dart';
 import 'yaml_editor_actions.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomScope, TomTexts;
 
 /// Debug flag for YamlStandaloneIntegration.
 bool kYamlStandaloneIntegrationDebug = false;
@@ -90,12 +92,17 @@ class YamlStandaloneIntegration extends ForgeEditorIntegration
   YamlStandaloneIntegration({
     required this.controller,
     ForgeTextSettings? textSettings,
-  }) : _textSettings = textSettings ?? YamlEditorDefaults.defaultSettings {
+    TomTexts? texts,
+  })  : _textSettings = textSettings ?? YamlEditorDefaults.defaultSettings,
+        texts = texts ?? TomTexts(TomScope.current) {
     _textContext = _YamlTextContext(controller: controller);
     controller.addListener(_onControllerChanged);
     _registerStandardActions();
     _log('Created YamlStandaloneIntegration');
   }
+
+  /// The words of the editor's actions: the editor's texts.
+  final TomTexts texts;
 
   void _onControllerChanged() {
     _textContext.notifyChanged();
@@ -158,12 +165,11 @@ class YamlStandaloneIntegration extends ForgeEditorIntegration
 
   @override
   List<EditorActionDescriptor> get actionDescriptors => [
-        ...YamlEditorActions.descriptors,
+        ...YamlEditorActions.descriptorsFor(texts),
         // Only undo/redo from standard actions (tree-based, no cut/copy/paste)
-        ...StandardEditingActions.descriptors
-            .where((d) =>
-                d.id == StandardEditingActions.undoActionId ||
-                d.id == StandardEditingActions.redoActionId),
+        ...StandardEditingActions.descriptors.where((d) =>
+            d.id == StandardEditingActions.undoActionId ||
+            d.id == StandardEditingActions.redoActionId),
       ];
 
   @override

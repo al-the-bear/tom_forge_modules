@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:tom_webwork_ui/tom_webwork_ui.dart' show webworkInPackageScope;
 import 'package:tom_yaml_editor/tom_yaml_editor.dart';
 
 import 'editor_file.dart';
@@ -16,12 +17,17 @@ class WebworkYamlFileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => KeyedSubtree(
         key: const Key('webwork-yaml-editor'),
-        child: YamlSchemaEditor(
-          controller: file.controller,
-          theme: Theme.of(context).brightness == Brightness.dark
-              ? YamlEditorTheme.dark()
-              : YamlEditorTheme.light(),
-          readOnly: file.session.readOnlyReason != null,
+        // tom_yaml_editor's, made in its package's scope, where the roots
+        // mount it.
+        child: webworkInPackageScope(
+          'tom_yaml_editor',
+          () => YamlSchemaEditor(
+            controller: file.controller,
+            theme: Theme.of(context).brightness == Brightness.dark
+                ? YamlEditorTheme.dark()
+                : YamlEditorTheme.light(),
+            readOnly: file.session.readOnlyReason != null,
+          ),
         ),
       );
 }

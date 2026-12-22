@@ -129,7 +129,10 @@ class ForgeYamlEditor extends ForgeSchemaEditor
               editorTypeId: 'yaml',
             )
             ..descriptors = [
-              ...YamlEditorActions.descriptors,
+              ...forgeYamlEditorScoped(
+                textScope,
+                () => YamlEditorActions.descriptors,
+              ),
               ...StandardEditingActions.descriptors,
             ];
       _integration!.onContextChanged(
@@ -146,14 +149,18 @@ class ForgeYamlEditor extends ForgeSchemaEditor
     final theme = _buildThemeFromOptions();
     return ValueListenableBuilder<bool>(
       valueListenable: authorizationReadOnly,
-      builder: (context, readOnly, _) => YamlSchemaEditor(
-        controller: controller,
-        integration: _integration,
-        theme: theme,
-        readOnly: readOnly,
-        readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
-        onTextModeSelectionChanged: _onTextModeSelectionChanged,
-        onTextModeChanged: _onTextModeChanged,
+      // The editor reads its words and grades below this adapter's scope.
+      builder: (context, readOnly, _) => forgeYamlEditorScoped(
+        textScope,
+        () => YamlSchemaEditor(
+          controller: controller,
+          integration: _integration,
+          theme: theme,
+          readOnly: readOnly,
+          readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
+          onTextModeSelectionChanged: _onTextModeSelectionChanged,
+          onTextModeChanged: _onTextModeChanged,
+        ),
       ),
     );
   }
@@ -482,3 +489,10 @@ class ForgeYamlEditor extends ForgeSchemaEditor
     _titleExtension.dispose();
   }
 }
+
+/// Runs [body] in the scope `tom_yaml_editor` is mounted under below
+/// [textScope]'s: `<adapter scope>.tom_yaml_editor`, where Tom Forge's hosts
+/// mount the editor's texts and declarations, so every copy of the adapter
+/// carries the editor's words with it.
+T forgeYamlEditorScoped<T>(ForgeTextScope textScope, T Function() body) =>
+    textScope.scope.runInScope(() => YamlEditorTexts.inPackageScope(body));

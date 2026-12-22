@@ -109,6 +109,10 @@ tom-resources:
       package: tom_forge_dart_editor
     - scope: tom_forge_yaml_editor
       package: tom_forge_yaml_editor
+    # The editor itself, below the adapter that constructs it (webwork
+    # 05d_woneb18).
+    - scope: tom_forge_yaml_editor.tom_yaml_editor
+      package: tom_yaml_editor
     # The plain-text editor (tom_forge forgeintl13), under its package's
     # name: the shell makes its text editors there.
     - scope: tom_forge_plain_text_editor

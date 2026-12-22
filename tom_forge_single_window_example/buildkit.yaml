@@ -42,7 +42,15 @@ tom-resources:
       package: tom_forge_single_window_example
     - scope: tom_forge_yaml_editor
       package: tom_forge_yaml_editor
+    # The editor itself, below the adapter that constructs it (webwork
+    # 05d_woneb18).
+    - scope: tom_forge_yaml_editor.tom_yaml_editor
+      package: tom_yaml_editor
     - scope: sample.tom_forge_yaml_editor
       package: tom_forge_yaml_editor
+    # The editor itself, below the adapter that constructs it (webwork
+    # 05d_woneb18).
+    - scope: sample.tom_forge_yaml_editor.tom_yaml_editor
+      package: tom_yaml_editor
   overrides: lib/resources/overrides_{language}.json
   auth-policy: auth_policy.yaml

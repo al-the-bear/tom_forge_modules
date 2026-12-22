@@ -31,6 +31,10 @@ import 'tree/yaml_tree_node_builder.dart';
 import 'validation/validation_error_list.dart';
 import 'yaml_editor_controller.dart';
 import 'yaml_editor_theme.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomScope, TomTexts;
+
+import 'text/yaml_editor_texts.dart';
 
 /// A non-destructive, schema-aware YAML editor widget.
 ///
@@ -118,7 +122,7 @@ class YamlSchemaEditor extends StatefulWidget {
   /// Fires with `true` when entering text mode, `false` when leaving.
   final ValueChanged<bool>? onTextModeChanged;
 
-  const YamlSchemaEditor({
+  YamlSchemaEditor({
     super.key,
     required this.controller,
     this.theme = const YamlEditorTheme(),
@@ -134,7 +138,13 @@ class YamlSchemaEditor extends StatefulWidget {
     this.handleShortcuts = true,
     this.onTextModeSelectionChanged,
     this.onTextModeChanged,
-  }) : editorRegistry = editorRegistry ?? const EditorRegistry();
+  })  : editorRegistry = editorRegistry ?? const EditorRegistry(),
+        constructionScope = TomScope.current;
+
+  /// The scope the editor was constructed in: its words are read and its
+  /// elements graded there ([YamlEditorTexts]). A host constructs it in the
+  /// scope it mounts `tom_yaml_editor` under.
+  final TomScope constructionScope;
 
   @override
   State<YamlSchemaEditor> createState() => _YamlSchemaEditorState();
@@ -248,6 +258,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
         _integration = YamlStandaloneIntegration(
           controller: widget.controller,
           textSettings: settings,
+          texts: _texts,
         );
         _ownsIntegration = true;
       }
@@ -274,8 +285,8 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
         isEnabled: () => true,
       );
       // A read-only document is not changed by its history either.
-      bool canUndo() => !widget.readOnly && widget.controller.canUndo;
-      bool canRedo() => !widget.readOnly && widget.controller.canRedo;
+      bool canUndo() => !_readOnly && widget.controller.canUndo;
+      bool canRedo() => !_readOnly && widget.controller.canRedo;
       _integration.registerAction(StandardEditingActions.undoActionId, () {
         if (canUndo()) widget.controller.undo();
       }, isEnabled: canUndo);
@@ -288,7 +299,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
         _integration,
         source: _sourceKey,
         shown: () => mounted && _textMode,
-        editable: () => !widget.readOnly,
+        editable: () => !_readOnly,
       );
       _buildShortcutMap();
       trailEvent('registerActions: done');
@@ -881,8 +892,32 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
     return width;
   }
 
+  /// The texts of the scope the editor was constructed in.
+  late final TomTexts _texts = TomTexts(widget.constructionScope);
+
+  /// The editor's own grade (`editor.yamlEditor`): none draws nothing, below
+  /// full the editor is read-only — navigating, searching, selecting and
+  /// copying keep working.
+  TomAuthState get _grade => _texts.auth('editor.yamlEditor');
+
+  /// Whether nothing may be changed: the host said so, or the grade does.
+  bool get _readOnly => widget.readOnly || !_grade.isInteractive;
+
+  /// What the read-only editor says on what it does not offer: the host's
+  /// words, else, when the grade made it read-only, the not-permitted text.
+  String? get _readOnlyTooltip =>
+      widget.readOnlyTooltip ??
+      (_readOnly && !widget.readOnly
+          ? _texts.text('editor.notPermittedText.label')
+          : null);
+
   @override
   Widget build(BuildContext context) {
+    if (!_grade.isVisible) return const SizedBox.shrink();
+    return YamlEditorTexts(texts: _texts, child: _buildEditor(context));
+  }
+
+  Widget _buildEditor(BuildContext context) {
     var theme = widget.theme;
     var treeTheme = TreeTheme(
       treeLineColor: theme.structureColors.treeLine,
@@ -930,7 +965,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
             path: _inspectedPath!,
             theme: theme,
             treeView: treeView,
-            readOnly: widget.readOnly,
+            readOnly: _readOnly,
             onClose: _closeInspector,
           );
         case SubtreeInspectorMode.bottomSheet:
@@ -939,7 +974,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
             path: _inspectedPath!,
             theme: theme,
             treeView: treeView,
-            readOnly: widget.readOnly,
+            readOnly: _readOnly,
             onClose: _closeInspector,
           );
         case SubtreeInspectorMode.dialog:
@@ -1032,8 +1067,18 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
 
   Widget _buildModeToolbar(YamlEditorTheme theme) {
     final icon = _textMode ? Icons.account_tree : Icons.code;
-    final tooltip = _textMode ? 'Switch to tree mode' : 'Switch to text mode';
-    final label = _textMode ? 'Text mode' : 'Tree mode';
+    final texts = _texts;
+    final tooltip = _textMode
+        ? texts.text('toolbar.treeModeIconButton.tooltip')
+        : texts.text('toolbar.textModeIconButton.tooltip');
+    final label = _textMode
+        ? texts.text('toolbar.textModeText.label')
+        : texts.text('toolbar.treeModeText.label');
+    // Switching the view changes nothing in the document; the button is an
+    // element of its own, so an application can hide it.
+    final grade = _textMode
+        ? texts.auth('toolbar.treeModeIconButton')
+        : texts.auth('toolbar.textModeIconButton');
     return Container(
       height: 34,
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1045,22 +1090,27 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
       ),
       child: Row(
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: theme.colors.hintColor,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+          // A longer word (another language) is cut, never overflows.
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: theme.colors.hintColor,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          const Spacer(),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            iconSize: 16,
-            tooltip: tooltip,
-            onPressed: _toggleTextMode,
-            icon: Icon(icon, color: theme.colors.keyColor),
-          ),
+          if (grade.isVisible)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              iconSize: 16,
+              tooltip: tooltip,
+              onPressed: grade.isInteractive ? _toggleTextMode : null,
+              icon: Icon(icon, color: theme.colors.keyColor),
+            ),
         ],
       ),
     );
@@ -1077,12 +1127,12 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
             selection: widget.controller.sourceSelection,
             highlighter: yamlSourceHighlighter(theme),
             markers: _sourceMarkers,
-            onValueChanged: widget.readOnly
+            onValueChanged: _readOnly
                 ? null
                 : (value) =>
                     widget.controller.editSource(value.text, value.selection),
             onSelectionChanged: _onSourceSelectionChanged,
-            readOnly: widget.readOnly,
+            readOnly: _readOnly,
             style: yamlSourceStyle(theme),
             // The undo and redo keys reach the document's history through
             // the editor's key map (or the shell's), not the source's own.
@@ -1108,7 +1158,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'YAML parse error — fix before switching back to tree mode',
+                    _texts.text('source.parseErrorText.label'),
                     style: TextStyle(
                       color: theme.colors.errorColor,
                       fontSize: 11,
@@ -1132,7 +1182,7 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
         controller: widget.controller,
         path: path,
         theme: widget.theme,
-        readOnly: widget.readOnly,
+        readOnly: _readOnly,
       );
     } else {
       // Side panel or bottom sheet: update state
@@ -1178,8 +1228,8 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
           editorRegistry: widget.editorRegistry,
           schemaWalker: _schemaWalker,
           theme: widget.theme,
-          readOnly: widget.readOnly,
-          readOnlyTooltip: widget.readOnlyTooltip,
+          readOnly: _readOnly,
+          readOnlyTooltip: _readOnlyTooltip,
           integrationActions: contextActions.isNotEmpty ? contextActions : null,
           onInspect: data.isContainer ? () => _openInspector(data.path) : null,
           canExpand: node.children.isNotEmpty,
@@ -1208,8 +1258,8 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
           editorRegistry: widget.editorRegistry,
           schemaWalker: _schemaWalker,
           theme: widget.theme,
-          readOnly: widget.readOnly,
-          readOnlyTooltip: widget.readOnlyTooltip,
+          readOnly: _readOnly,
+          readOnlyTooltip: _readOnlyTooltip,
           isRoot: data.kind == YamlNodeKind.root,
           isTopLevel:
               data.kind == YamlNodeKind.mapEntry && data.path.length == 1,

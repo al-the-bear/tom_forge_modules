@@ -6,6 +6,7 @@
 /// and one read.
 library;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
@@ -55,6 +56,38 @@ void main() {
     );
     addTearDown(untitled.dispose);
     expect(untitled.title.value, 'YAML');
+  });
+
+  testWidgets('the editor the adapter builds reads tom_yaml_editor\'s '
+      'words below the adapter\'s scope', (tester) async {
+    final type = runInScopePath(_scope, forgeYamlEditorType);
+    expect(
+      type.actionDescriptors.map((d) => d.label),
+      contains('Toggle Text Mode'),
+      reason:
+          'tom_yaml_editor.actions.toggleTextModeAction, read at '
+          '$_scope.tom_yaml_editor',
+    );
+    final bed = ForgeFileKindTestBed();
+    addTearDown(bed.dispose);
+    final editor =
+        type.create(
+              ForgeKitEditorRequest(
+                uri: Uri.parse('untitled:yaml'),
+                content: 'a: 1\n',
+                module: bed.shellModule,
+              ),
+            )
+            as ForgeYamlEditor;
+    addTearDown(editor.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: Builder(builder: editor.buildMain)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tree mode'), findsOneWidget);
+    expect(find.byTooltip('Switch to text mode'), findsOneWidget);
   });
 
   test('the editor is graded in the type\'s scope', () {

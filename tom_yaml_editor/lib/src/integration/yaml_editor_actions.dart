@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/services.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomScope, TomTexts;
 import 'package:tom_editors_shared/text_types.dart'
     show ActionContext, EditorActionDescriptor, ForgeAction, ForgeShortcutKey;
+
+import '../text/yaml_editor_texts.dart';
 
 /// Constants and factory methods for YAML editor-specific actions.
 ///
@@ -69,15 +73,21 @@ class YamlEditorActions {
 
   // ── Factory methods ────────────────────────────────────────────────────
 
+  // Each factory reads its title under [texts] when given, else under the
+  // scope it is called in: the host calls it where it mounts the package.
+
   /// Creates an add key action.
   static ForgeAction addKey({
+    TomTexts? texts,
     bool Function()? onExecute,
     bool Function()? isEnabled,
     bool showInContextMenu = true,
   }) {
     return ForgeAction.editing(
       id: addKeyActionId,
-      label: 'Add Key',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.addKeyAction.label',
+      ),
       shortcut: addKeyShortcut,
       showInContextMenu: showInContextMenu,
       execute: onExecute ?? () => true,
@@ -87,13 +97,16 @@ class YamlEditorActions {
 
   /// Creates a remove key action.
   static ForgeAction removeKey({
+    TomTexts? texts,
     bool Function()? onExecute,
     bool Function()? isEnabled,
     bool showInContextMenu = true,
   }) {
     return ForgeAction.editing(
       id: removeKeyActionId,
-      label: 'Remove Key',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.removeKeyAction.label',
+      ),
       shortcut: removeKeyShortcut,
       showInContextMenu: showInContextMenu,
       execute: onExecute ?? () => true,
@@ -103,13 +116,16 @@ class YamlEditorActions {
 
   /// Creates a toggle text mode action.
   static ForgeAction toggleTextMode({
+    TomTexts? texts,
     bool Function()? onExecute,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: toggleTextModeActionId,
-      label: 'Toggle Text Mode',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.toggleTextModeAction.label',
+      ),
       shortcut: toggleTextModeShortcut,
       showInContextMenu: showInContextMenu,
       execute: onExecute ?? () => true,
@@ -119,13 +135,16 @@ class YamlEditorActions {
 
   /// Creates a save action.
   static ForgeAction save({
+    TomTexts? texts,
     bool Function()? onSave,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: saveActionId,
-      label: 'Save',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.saveAction.label',
+      ),
       shortcut: saveShortcut,
       showInContextMenu: showInContextMenu,
       execute: onSave ?? () => true,
@@ -135,13 +154,16 @@ class YamlEditorActions {
 
   /// Creates a search action.
   static ForgeAction search({
+    TomTexts? texts,
     bool Function()? onSearch,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: searchActionId,
-      label: 'Find',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.findAction.label',
+      ),
       shortcut: searchShortcut,
       showInContextMenu: showInContextMenu,
       execute: onSearch ?? () => true,
@@ -181,13 +203,23 @@ class YamlEditorActions {
   /// `addKey` and `removeKey` work via context menu / toolbar only.
   /// Save and Find are handled by the shell-level `forge.saveAll` and
   /// `forge.focusSearch` actions.
-  static List<EditorActionDescriptor> get descriptors => [
-        const EditorActionDescriptor(
+  ///
+  /// Read under the scope this getter is called in: a host calls it in the
+  /// scope it mounts `tom_yaml_editor` under ([descriptorsFor] takes the
+  /// texts explicitly).
+  static List<EditorActionDescriptor> get descriptors =>
+      descriptorsFor(TomTexts(TomScope.current));
+
+  /// [descriptors] in the words of [texts].
+  static List<EditorActionDescriptor> descriptorsFor(TomTexts texts) => [
+        EditorActionDescriptor(
           id: toggleTextModeActionId,
-          label: 'Toggle Text Mode',
+          label: texts.word('actions.toggleTextModeAction.label'),
           icon: Icons.text_fields,
-          category: 'YAML Editor',
-          description: 'Toggle between tree mode and raw text mode',
+          category: texts.word('actions.categoryText.label'),
+          description: texts.word(
+            'actions.toggleTextModeAction.description',
+          ),
           contextRule: ActionContext.editorFocused,
           suggestedShortcut: toggleTextModeShortcut,
         ),

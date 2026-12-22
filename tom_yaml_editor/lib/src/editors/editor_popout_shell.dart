@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../yaml_editor_theme.dart';
 
+import '../text/yaml_editor_texts.dart';
+
 /// Wraps an embedded editor with a small pop-out button.
 ///
 /// The button opens a large editor surface that overlays most of the app area.
@@ -21,30 +23,36 @@ class EditorPopoutShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = YamlEditorTexts.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: embeddedEditor),
         const SizedBox(width: 4),
-        SizedBox(
-          width: 22,
-          height: 22,
-          child: IconButton(
-            padding: EdgeInsets.zero,
-            tooltip: 'Open editor',
-            onPressed: () => _openPopout(context),
-            icon: Icon(
-              Icons.open_in_full,
-              size: 14,
-              color: theme.colors.hintColor,
+        if (texts.auth('popout.openIconButton').isVisible)
+          SizedBox(
+            width: 22,
+            height: 22,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              tooltip: texts.text('popout.openIconButton.tooltip'),
+              onPressed: texts.auth('popout.openIconButton').isInteractive
+                  ? () => _openPopout(context)
+                  : null,
+              icon: Icon(
+                Icons.open_in_full,
+                size: 14,
+                color: theme.colors.hintColor,
+              ),
             ),
           ),
-        ),
       ],
     );
   }
 
   Future<void> _openPopout(BuildContext context) async {
+    // A dialog is a new route: the editor's texts go along.
+    final texts = YamlEditorTexts.of(context);
     await showDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -73,7 +81,7 @@ class EditorPopoutShell extends StatelessWidget {
                   child: Row(
                     children: [
                       Text(
-                        title ?? 'Editor',
+                        title ?? texts.text('popout.editorDialog.title'),
                         style: TextStyle(
                           color: theme.colors.keyColor,
                           fontWeight: FontWeight.w600,
@@ -82,13 +90,18 @@ class EditorPopoutShell extends StatelessWidget {
                       const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.close),
-                        tooltip: 'Close',
+                        tooltip: texts.text('popout.closeIconButton.tooltip'),
                         onPressed: () => Navigator.of(dialogContext).pop(),
                       ),
                     ],
                   ),
                 ),
-                Expanded(child: popoutBuilder(dialogContext)),
+                Expanded(
+                  child: YamlEditorTexts(
+                    texts: texts,
+                    child: Builder(builder: popoutBuilder),
+                  ),
+                ),
               ],
             ),
           ),
