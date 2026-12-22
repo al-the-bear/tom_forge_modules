@@ -11,10 +11,9 @@
 # runs `buildkit :tom-resources --check`. The files are no asset of the
 # library: an application assembles its own.
 #
-# The umbrella has no texts of its own. The views of the Webwork rework it
-# composes (tom_forge_file_explorer, tom_forge_problems_view,
-# tom_forge_output_view) have no resource file yet and no mount, and
-# tom_forge_platform_secrets' files are empty.
+# The umbrella has no texts of its own. The file explorer (a view of the
+# Webwork rework Webwork did not adopt) has no resource file yet and no
+# mount, and tom_forge_platform_secrets' files are empty.
 
 project_id: FRGUI
 natures: [tom-forge, tom-flutter]
@@ -33,14 +32,22 @@ tom-resources:
       package: tom_forge_shared_ui
     - scope: tom_editors_shared
       package: tom_editors_shared
+    # The Mermaid view, a widget library (the fallback's words, the same
+    # wherever a diagram is shown): at the root under its package name.
+    - scope: tom_mermaid_view
+      package: tom_mermaid_view
     - scope: tom_configuration_ui
       package: tom_configuration_ui
     - scope: shell
       package: tom_forge_shell
     - scope: search
       package: tom_forge_search_view
+    - scope: problems
+      package: tom_forge_problems_view
     - scope: outline
       package: tom_forge_outline_view
+    - scope: output
+      package: tom_forge_output_view
     - scope: revisions
       package: tom_forge_revision_view
     - scope: quickOpen

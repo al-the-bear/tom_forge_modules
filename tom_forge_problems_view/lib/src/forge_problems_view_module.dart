@@ -13,6 +13,7 @@ const ForgeViewPlacementHint forgeProblemsViewPlacement =
       id: forgeProblemsViewId,
       role: ForgeViewRole.messages,
       group: 'Problems',
+      groupTitle: ForgeText.id('views.problemsGroupText.label'),
       groupIcon: Icons.error_outline,
     );
 
@@ -38,11 +39,11 @@ class ForgeProblemsViewModule extends ForgeKitModule
   ForgeProblemsView? get view => _view;
 
   @override
-  String get displayName => 'Problems';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {
-    _view = ForgeProblemsView.forApi(api);
+    _view = ForgeProblemsView.forApi(api, textScope: textScope);
   }
 
   @override

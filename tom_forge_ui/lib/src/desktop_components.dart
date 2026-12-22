@@ -52,16 +52,17 @@ void useForgeDesktopComponents() =>
 /// from the registry; the shell itself names none of them.
 List<ForgeKitModule> forgeDesktopViewModules({Uri? workspaceRootUri}) => [
   forgeFileExplorerModule(rootUri: workspaceRootUri),
-  forgeProblemsViewModule(),
   // The migrated views are constructed in the scopes an application mounts
-  // their texts under (`search`, `outline`, `revisions`, `quickOpen`,
-  // `commandPalette`, as Tom Forge's buildkit.yaml does).
+  // their texts under (`problems`, `search`, `outline`, `output`,
+  // `revisions`, `quickOpen`, `commandPalette`, as Tom Forge's buildkit.yaml
+  // does).
+  forgeInScope('problems', forgeProblemsViewModule),
   forgeInScope(
     'search',
     () => forgeSearchViewModule(workspaceRoot: workspaceRootUri?.toFilePath()),
   ),
   forgeInScope('outline', forgeOutlineViewModule),
-  forgeOutputViewModule(),
+  forgeInScope('output', forgeOutputViewModule),
   forgeInScope('revisions', forgeRevisionViewModule),
   forgeInScope('quickOpen', forgeQuickOpenModule),
   forgeInScope('commandPalette', forgeCommandPaletteModule),

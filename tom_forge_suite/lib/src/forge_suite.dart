@@ -499,7 +499,7 @@ Future<ForgeSuite> composeForgeSuite({
         ? forgeFileExplorerModule(rootUri: appModule.workspaceRootUri)
         : null
     .._problemsViewModule = has(ForgeSuiteModule.problemsView)
-        ? forgeProblemsViewModule()
+        ? forgeInScope('problems', forgeProblemsViewModule)
         : null
     .._searchViewModule = has(ForgeSuiteModule.searchView)
         ? forgeInScope(
@@ -513,7 +513,7 @@ Future<ForgeSuite> composeForgeSuite({
         ? forgeInScope('outline', forgeOutlineViewModule)
         : null
     .._outputViewModule = has(ForgeSuiteModule.outputView)
-        ? forgeOutputViewModule()
+        ? forgeInScope('output', forgeOutputViewModule)
         : null
     .._revisionViewModule = has(ForgeSuiteModule.revisionView)
         ? forgeInScope('revisions', forgeRevisionViewModule)

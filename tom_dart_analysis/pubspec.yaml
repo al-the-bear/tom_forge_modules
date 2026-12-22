@@ -30,6 +30,10 @@ dependencies:
   analyzer: ^14.5.0
 
 dev_dependencies:
+  # The coverage checks: the package has no texts and no protectable
+  # element of its own.
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0

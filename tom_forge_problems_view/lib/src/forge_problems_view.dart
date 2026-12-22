@@ -14,16 +14,30 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 /// A kit component: it takes the diagnostics of [diagnosticManager] and
 /// opens files through [openFile], so any application on the kit shows it
 /// ([ForgeProblemsView.forApi]).
+///
+/// Its words are the entries `views.problemsView.*` of its package, read
+/// under [textScope]; the severity filters, the filter field, the search
+/// toggles and the Copy entry are elements of their own, graded below the
+/// view's grade. The diagnostics' messages are shown as they came.
 class ForgeProblemsView extends ForgeView {
   final ForgeDiagnosticManager diagnosticManager;
 
   /// Opens the file of a diagnostic at its position.
   final ForgeOpenFileAt openFile;
 
-  final _title = ValueNotifier<String>('Problems');
+  /// The scope the view's texts are read under: its module's.
+  final ForgeTextScope textScope;
+
+  late final _title = ValueNotifier<String>(
+    textScope.text('views.problemsView.title'),
+  );
   final _titleExtension = ValueNotifier<String?>(null);
 
-  ForgeProblemsView({required this.diagnosticManager, required this.openFile}) {
+  ForgeProblemsView({
+    required this.diagnosticManager,
+    required this.openFile,
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope() {
     // Keep the title extension in sync with diagnostic count.
     if (diagnosticManager is DefaultDiagnosticManager) {
       final dm = diagnosticManager as DefaultDiagnosticManager;
@@ -34,9 +48,13 @@ class ForgeProblemsView extends ForgeView {
 
   /// The view over [api]: its diagnostics, opening a diagnostic through the
   /// application's [ForgeFileNavigator] ([forgeOpenFileAtOf]).
-  factory ForgeProblemsView.forApi(ForgeKitApi api) => ForgeProblemsView(
+  factory ForgeProblemsView.forApi(
+    ForgeKitApi api, {
+    ForgeTextScope? textScope,
+  }) => ForgeProblemsView(
     diagnosticManager: api.diagnostics,
     openFile: forgeOpenFileAtOf(api),
+    textScope: textScope,
   );
 
   void _updateTitleExtension() {
@@ -62,6 +80,7 @@ class ForgeProblemsView extends ForgeView {
     return _ProblemsContent(
       diagnosticManager: diagnosticManager,
       openFile: openFile,
+      textScope: textScope,
     );
   }
 
@@ -75,10 +94,12 @@ enum _SeverityFilter { all, errors, warnings }
 class _ProblemsContent extends StatefulWidget {
   final ForgeDiagnosticManager diagnosticManager;
   final ForgeOpenFileAt openFile;
+  final ForgeTextScope textScope;
 
   const _ProblemsContent({
     required this.diagnosticManager,
     required this.openFile,
+    required this.textScope,
   });
 
   @override
@@ -173,7 +194,7 @@ class _ProblemsContentState extends State<_ProblemsContent> {
           child: allDiags.isEmpty
               ? Center(
                   child: Text(
-                    'No problems detected',
+                    widget.textScope.text('views.problemsView.empty'),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(
                         context,
@@ -239,85 +260,132 @@ class _ProblemsContentState extends State<_ProblemsContent> {
     child: Row(mainAxisSize: MainAxisSize.min, children: chips),
   );
 
-  Widget _buildFilterBar(BuildContext context) {
-    final theme = Theme.of(context);
+  /// The counts the filter chips show.
+  ({int all, int errors, int warnings, int infos}) get _counts {
     final all = widget.diagnosticManager.all;
-    final errorCount = all
-        .where((d) => d.severity == ForgeSeverity.error)
-        .length;
-    final warningCount = all
-        .where((d) => d.severity == ForgeSeverity.warning)
-        .length;
-    final infoCount = all.where((d) => d.severity == ForgeSeverity.info).length;
+    int count(ForgeSeverity s) => all.where((d) => d.severity == s).length;
+    return (
+      all: all.length,
+      errors: count(ForgeSeverity.error),
+      warnings: count(ForgeSeverity.warning),
+      infos: count(ForgeSeverity.info),
+    );
+  }
 
-    Widget chip(_SeverityFilter f, IconData icon, Color color, String label) {
-      final selected = _filter == f;
-      return Padding(
-        padding: const EdgeInsets.only(right: 4),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(4),
-          onTap: () => setState(() => _filter = f),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: selected
-                  ? theme.colorScheme.primaryContainer
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 12, color: color),
-                const SizedBox(width: 3),
-                Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: selected
-                        ? theme.colorScheme.onPrimaryContainer
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
+  /// One filter chip: an element of the view ([grade], narrowed by the
+  /// view's), not shown for none and inactive under the not-permitted
+  /// tooltip otherwise.
+  Widget _chip(
+    BuildContext context,
+    _SeverityFilter f,
+    IconData icon,
+    Color color,
+    String label,
+    TomAuthState grade,
+  ) {
+    final theme = Theme.of(context);
+    final effective = ForgeAuthGrade.narrow(context, grade);
+    if (!effective.isVisible) return const SizedBox.shrink();
+    final selected = _filter == f;
+    final chip = Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: effective.isInteractive
+            ? () => setState(() => _filter = f)
+            : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: selected
+                ? theme.colorScheme.primaryContainer
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 12, color: color),
+              const SizedBox(width: 3),
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: selected
+                      ? theme.colorScheme.onPrimaryContainer
+                      : theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-      );
-    }
+      ),
+    );
+    return effective.isInteractive
+        ? chip
+        : Tooltip(message: forgeNotPermittedTooltip(), child: chip);
+  }
 
+  /// The three severity filters, each graded as its element.
+  List<Widget> _buildFilterChips(BuildContext context) {
+    final theme = Theme.of(context);
+    final textScope = widget.textScope;
+    final counts = _counts;
+    return [
+      _chip(
+        context,
+        _SeverityFilter.all,
+        Icons.list,
+        theme.colorScheme.onSurface,
+        textScope.text(
+          'views.problemsView.allFilterChip.label',
+          params: {'count': counts.all},
+        ),
+        textScope.auth('views.problemsView.allFilterChip'),
+      ),
+      _chip(
+        context,
+        _SeverityFilter.errors,
+        Icons.error,
+        theme.colorScheme.error,
+        textScope.text(
+          'views.problemsView.errorsFilterChip.label',
+          params: {'count': counts.errors},
+        ),
+        textScope.auth('views.problemsView.errorsFilterChip'),
+      ),
+      _chip(
+        context,
+        _SeverityFilter.warnings,
+        Icons.warning_amber,
+        Colors.orange,
+        textScope.text(
+          'views.problemsView.warningsFilterChip.label',
+          params: {'count': counts.warnings},
+        ),
+        textScope.auth('views.problemsView.warningsFilterChip'),
+      ),
+    ];
+  }
+
+  /// The chips with the info count after them: the stacked layout's first
+  /// row.
+  Widget _buildFilterBar(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       height: 26,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       color: theme.colorScheme.surface,
       child: Row(
         children: [
-          Expanded(
-            child: _scrollingChips([
-              chip(
-                _SeverityFilter.all,
-                Icons.list,
-                theme.colorScheme.onSurface,
-                'All (${all.length})',
-              ),
-              chip(
-                _SeverityFilter.errors,
-                Icons.error,
-                theme.colorScheme.error,
-                'Errors ($errorCount)',
-              ),
-              chip(
-                _SeverityFilter.warnings,
-                Icons.warning_amber,
-                Colors.orange,
-                'Warnings ($warningCount)',
-              ),
-            ]),
-          ),
+          Expanded(child: _scrollingChips(_buildFilterChips(context))),
           const SizedBox(width: 4),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 64),
             child: Text(
-              '$infoCount info',
+              widget.textScope.text(
+                'views.problemsView.infoCountText.label',
+                params: {'count': _counts.infos},
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               softWrap: false,
@@ -331,84 +399,24 @@ class _ProblemsContentState extends State<_ProblemsContent> {
     );
   }
 
-  /// Filter chips for inline toolbar use (no Container wrapper).
-  List<Widget> _buildFilterChips(BuildContext context) {
-    final theme = Theme.of(context);
-    final all = widget.diagnosticManager.all;
-    final errorCount = all
-        .where((d) => d.severity == ForgeSeverity.error)
-        .length;
-    final warningCount = all
-        .where((d) => d.severity == ForgeSeverity.warning)
-        .length;
-
-    Widget chip(_SeverityFilter f, IconData icon, Color color, String label) {
-      final selected = _filter == f;
-      return Padding(
-        padding: const EdgeInsets.only(right: 4),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(4),
-          onTap: () => setState(() => _filter = f),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: selected
-                  ? theme.colorScheme.primaryContainer
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 12, color: color),
-                const SizedBox(width: 3),
-                Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: selected
-                        ? theme.colorScheme.onPrimaryContainer
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return [
-      chip(
-        _SeverityFilter.all,
-        Icons.list,
-        theme.colorScheme.onSurface,
-        'All (${all.length})',
-      ),
-      chip(
-        _SeverityFilter.errors,
-        Icons.error,
-        theme.colorScheme.error,
-        'Errors ($errorCount)',
-      ),
-      chip(
-        _SeverityFilter.warnings,
-        Icons.warning_amber,
-        Colors.orange,
-        'Warnings ($warningCount)',
-      ),
-    ];
-  }
-
-  /// Search text field for inline toolbar use (no Container wrapper).
+  /// The filter field: hint-only, an element of the view.
   Widget _buildSearchField(BuildContext context) {
     final theme = Theme.of(context);
+    final effective = ForgeAuthGrade.narrow(
+      context,
+      widget.textScope.auth('views.problemsView.filterSearchField'),
+    );
+    if (!effective.isVisible) return const SizedBox.shrink();
     return SizedBox(
       height: 22,
       child: TextField(
         controller: _searchController,
+        enabled: effective.isInteractive,
         onChanged: (v) => setState(() => _searchQuery = v),
         decoration: InputDecoration(
-          hintText: 'Filter problems...',
+          hintText: widget.textScope.text(
+            'views.problemsView.filterSearchField.hint',
+          ),
           hintStyle: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
           ),
@@ -456,13 +464,22 @@ class _ProblemsContentState extends State<_ProblemsContent> {
     );
   }
 
-  /// Search toggle buttons for inline toolbar use.
-  List<Widget> _buildSearchToggles(BuildContext context) {
+  /// One search toggle: its glyph, its tooltip and its grade.
+  Widget _toggle(
+    BuildContext context,
+    String glyph,
+    bool active,
+    VoidCallback onTap,
+    String tooltip,
+    TomAuthState grade,
+  ) {
     final theme = Theme.of(context);
-
-    Widget toggle(String label, bool active, VoidCallback onTap) {
-      return GestureDetector(
-        onTap: onTap,
+    final effective = ForgeAuthGrade.narrow(context, grade);
+    if (!effective.isVisible) return const SizedBox.shrink();
+    return Tooltip(
+      message: effective.isInteractive ? tooltip : forgeNotPermittedTooltip(),
+      child: GestureDetector(
+        onTap: effective.isInteractive ? onTap : null,
         child: Container(
           width: 24,
           height: 22,
@@ -480,7 +497,7 @@ class _ProblemsContentState extends State<_ProblemsContent> {
           ),
           alignment: Alignment.center,
           child: Text(
-            label,
+            glyph,
             style: TextStyle(
               fontSize: 10,
               fontWeight: active ? FontWeight.bold : FontWeight.normal,
@@ -490,132 +507,53 @@ class _ProblemsContentState extends State<_ProblemsContent> {
             ),
           ),
         ),
-      );
-    }
+      ),
+    );
+  }
 
+  /// The regex, whole-word and case toggles.
+  List<Widget> _buildSearchToggles(BuildContext context) {
+    final textScope = widget.textScope;
     return [
-      toggle('.*', _searchIsRegex, () {
-        setState(() => _searchIsRegex = !_searchIsRegex);
-      }),
-      toggle('W', _searchFullWord, () {
-        setState(() => _searchFullWord = !_searchFullWord);
-      }),
-      toggle('Aa', _searchCaseSensitive, () {
-        setState(() => _searchCaseSensitive = !_searchCaseSensitive);
-      }),
+      _toggle(
+        context,
+        '.*',
+        _searchIsRegex,
+        () => setState(() => _searchIsRegex = !_searchIsRegex),
+        textScope.text('views.problemsView.useRegexIconButton.tooltip'),
+        textScope.auth('views.problemsView.useRegexIconButton'),
+      ),
+      _toggle(
+        context,
+        'W',
+        _searchFullWord,
+        () => setState(() => _searchFullWord = !_searchFullWord),
+        textScope.text('views.problemsView.matchWordIconButton.tooltip'),
+        textScope.auth('views.problemsView.matchWordIconButton'),
+      ),
+      _toggle(
+        context,
+        'Aa',
+        _searchCaseSensitive,
+        () => setState(() => _searchCaseSensitive = !_searchCaseSensitive),
+        textScope.text('views.problemsView.matchCaseIconButton.tooltip'),
+        textScope.auth('views.problemsView.matchCaseIconButton'),
+      ),
     ];
   }
 
+  /// The field and the toggles: the stacked layout's second row.
   Widget _buildSearchBar(BuildContext context, double width) {
     final theme = Theme.of(context);
-
-    Widget toggle(String label, bool active, VoidCallback onTap) {
-      return GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 24,
-          height: 22,
-          margin: const EdgeInsets.only(left: 2),
-          decoration: BoxDecoration(
-            color: active
-                ? theme.colorScheme.primary.withValues(alpha: 0.2)
-                : null,
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(
-              color: active
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.outline,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: active ? FontWeight.bold : FontWeight.normal,
-              color: active
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurface.withValues(alpha: 0.6),
-            ),
-          ),
-        ),
-      );
-    }
-
     return Container(
       height: 28,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       color: theme.colorScheme.surface,
       child: Row(
         children: [
-          Expanded(
-            child: SizedBox(
-              height: 22,
-              child: TextField(
-                controller: _searchController,
-                onChanged: (v) => setState(() => _searchQuery = v),
-                decoration: InputDecoration(
-                  hintText: 'Filter problems...',
-                  hintStyle: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
-                  ),
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  border: const OutlineInputBorder(),
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.only(left: 6, right: 4),
-                    child: Icon(
-                      Icons.search,
-                      size: 14,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  prefixIconConstraints: const BoxConstraints(
-                    minWidth: 24,
-                    minHeight: 22,
-                  ),
-                  suffixIcon: _searchQuery.isNotEmpty
-                      ? GestureDetector(
-                          onTap: () => setState(() {
-                            _searchController.clear();
-                            _searchQuery = '';
-                          }),
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 4),
-                            child: Icon(
-                              Icons.close,
-                              size: 14,
-                              color: theme.colorScheme.onSurface.withValues(
-                                alpha: 0.5,
-                              ),
-                            ),
-                          ),
-                        )
-                      : null,
-                  suffixIconConstraints: const BoxConstraints(
-                    minWidth: 22,
-                    minHeight: 22,
-                  ),
-                ),
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-          ),
+          Expanded(child: _buildSearchField(context)),
           const SizedBox(width: 4),
-          if (width >= _searchTogglesMinWidth) ...[
-            toggle('.*', _searchIsRegex, () {
-              setState(() => _searchIsRegex = !_searchIsRegex);
-            }),
-            toggle('W', _searchFullWord, () {
-              setState(() => _searchFullWord = !_searchFullWord);
-            }),
-            toggle('Aa', _searchCaseSensitive, () {
-              setState(() => _searchCaseSensitive = !_searchCaseSensitive);
-            }),
-          ],
+          if (width >= _searchTogglesMinWidth) ..._buildSearchToggles(context),
         ],
       ),
     );
@@ -655,8 +593,10 @@ class _ProblemsContentState extends State<_ProblemsContent> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             color: Colors.orange.withValues(alpha: 0.15),
             child: Text(
-              'Showing $scalabilityLimit of ${items.length} items. '
-              'Use filters to narrow results.',
+              widget.textScope.text(
+                'views.problemsView.truncatedText.label',
+                params: {'shown': scalabilityLimit, 'total': items.length},
+              ),
               style: Theme.of(context).textTheme.labelSmall,
             ),
           ),
@@ -820,6 +760,13 @@ class _ProblemsContentState extends State<_ProblemsContent> {
   }
 
   void _showContextMenu(BuildContext context, Offset position) {
+    // Copy is an element of the view: left out for none, inactive under
+    // the not-permitted tooltip below full.
+    final copy = ForgeAuthGrade.narrow(
+      context,
+      widget.textScope.auth('views.problemsView.copyMenuItem'),
+    );
+    if (!copy.isVisible) return;
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
     showMenu<String>(
       context: context,
@@ -827,7 +774,17 @@ class _ProblemsContentState extends State<_ProblemsContent> {
         position & Size.zero,
         Offset.zero & overlay.size,
       ),
-      items: [const PopupMenuItem(value: 'copy', child: Text('Copy'))],
+      items: [
+        PopupMenuItem(
+          value: 'copy',
+          enabled: copy.isInteractive,
+          child: Text(
+            copy.isInteractive
+                ? widget.textScope.text('views.problemsView.copyMenuItem.label')
+                : forgeNotPermittedTooltip(),
+          ),
+        ),
+      ],
     ).then((value) {
       if (value == 'copy' && _selected.isNotEmpty) {
         _copySelectedAsJson();
