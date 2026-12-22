@@ -6,6 +6,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../actions/sheet_shift_flow.dart';
 import '../shell/app_state.dart';
 import '../content/section_editor_hosting.dart';
+import '../texts/read_only.dart';
 
 /// What the D33 §5.1 affordance offers.
 enum WebworkScriptAction {
@@ -54,7 +55,10 @@ class WebworkScriptActionButton extends StatelessWidget {
     final scripts = app.scripts;
     if (!scripts.isAvailable) return const SizedBox.shrink();
 
-    final refusal = scripts.cannotRunReason(section);
+    // The `read` grade: a script run writes the document.
+    final refusal = app.isReadOnly(target.documentLocator)
+        ? webworkReadOnlyReason()
+        : scripts.cannotRunReason(section);
     final running = scripts.isRunning(target.documentLocator, section.id);
     return PopupMenuButton<WebworkScriptAction>(
       key: const Key('webwork-action-script'),
@@ -88,12 +92,14 @@ class WebworkScriptActionButton extends StatelessWidget {
       ],
       onSelected: (action) => switch (action) {
         WebworkScriptAction.run => runWebworkScriptSection(
-            app,
-            locator: target.documentLocator,
-            section: section,
-          ),
-        WebworkScriptAction.cancel =>
-          scripts.cancel(target.documentLocator, section.id),
+          app,
+          locator: target.documentLocator,
+          section: section,
+        ),
+        WebworkScriptAction.cancel => scripts.cancel(
+          target.documentLocator,
+          section.id,
+        ),
       },
     );
   }
@@ -127,7 +133,9 @@ void runWebworkScriptSection(
   // await here would give the caller a second place to handle a failure the
   // §5.4 panel already states.
   if (history == null) {
-    unawaited(app.scripts.run(document: document, locator: locator, section: section));
+    unawaited(
+      app.scripts.run(document: document, locator: locator, section: section),
+    );
     return;
   }
   final label = section.headline.isEmpty
@@ -137,16 +145,32 @@ void runWebworkScriptSection(
           'Run "\${headline}"',
           params: {'headline': section.headline},
         );
-  unawaited(history.group(label, () async {
-    final result = await app.scripts.run(
-      document: document,
-      locator: locator,
-      section: section,
-    );
-    if (result == null || !result.ok || result.sheetShifts.isEmpty) {
-      return const <TomAnnotationEdit>[];
-    }
-    return followWebworkSheetShifts(app, locator, history, result.sheetShifts);
-  }).then((edits) => deliverWebworkSheetShiftAnnotations(
-      app, locator, history, edits, label)));
+  unawaited(
+    history
+        .group(label, () async {
+          final result = await app.scripts.run(
+            document: document,
+            locator: locator,
+            section: section,
+          );
+          if (result == null || !result.ok || result.sheetShifts.isEmpty) {
+            return const <TomAnnotationEdit>[];
+          }
+          return followWebworkSheetShifts(
+            app,
+            locator,
+            history,
+            result.sheetShifts,
+          );
+        })
+        .then(
+          (edits) => deliverWebworkSheetShiftAnnotations(
+            app,
+            locator,
+            history,
+            edits,
+            label,
+          ),
+        ),
+  );
 }

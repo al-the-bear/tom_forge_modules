@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The `read` grade (webwork 05d_woneb6): `WebworkAppState.isReadOnly` / `setReadOnly` (one hold per host editor) and `WebworkSectionEditorHost.isReadOnly`. While a document is read-only the section's body is built `readOnly`, the source view applies nothing, a dropped file is not added, the frame's categories lose add and remove, the AI and script buttons and the Explorer's drag and bulk operations are refused, and every `WebworkAction` that changes the document (`changesDocument`, all but the fold) is unavailable with `webworkReadOnlyReason()`.
 - Resolves the pure-Dart packages' references (webwork 05d_woneb3): `webworkResolveText`, `webworkResolveLabel`, `webworkNoticeText` and `webworkShownNotice` read the root's assembled texts. The storage failure dialog, the annotation notices, the Explorer's unresolved references, integrate on save, the print and copy flows (`text:` to the renderers), refusals and undo labels show the reader's words.
 
 - A dropped file above 1 MiB goes to the asset store; one over the document's per-object ceiling is left out and named (`drop.tooLargeMessage`); `WebworkSectionEditorHost.objectCeilingFor` (webwork 05a_woneb17).

@@ -11,6 +11,7 @@ library;
 // Controller (workspace state, panes, tabs).
 export 'src/controller/workspace_controller.dart';
 export 'src/texts/package_scope.dart';
+export 'src/texts/read_only.dart';
 export 'src/texts/resolve_text.dart';
 export 'src/texts/text_resources.dart';
 export 'src/files/file_kind.dart';

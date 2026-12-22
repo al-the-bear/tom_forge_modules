@@ -104,6 +104,13 @@ dev_dependencies:
   # The formula engine: grammar, function library, recalculation, lowering.
   tom_formula:
     path: ../../modules/tom_formula
+  # The read-only grade test types into the rich-text body through the
+  # appflowy_editor fork it re-exports (appflowy.dart).
+  tom_rich_text_editor:
+    path: ../../modules/tom_rich_text_editor
+  # The read-only grade test searches the open set (WebworkSearchQuery).
+  tom_webwork_export:
+    path: ../tom_webwork_export
   flutter_test:
     sdk: flutter
   # Forge's undo conformance harness.

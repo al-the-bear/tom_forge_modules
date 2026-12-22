@@ -13,6 +13,7 @@ import '../../actions/context_menu_seam.dart';
 import '../../content/content_view_registry.dart';
 import '../../lifecycle/close_flow.dart';
 import '../../navigation/explorer_bulk_flow.dart';
+import '../../texts/read_only.dart';
 import '../../navigation/explorer_controller.dart';
 import '../../navigation/explorer_edits.dart';
 import '../../navigation/tree.dart';
@@ -610,8 +611,12 @@ class _TreeRowState extends State<_TreeRow> {
     }
 
     final row = DragTarget<WebworkExplorerSlot>(
+      // The `read` grade: a document the user may only read is not
+      // restructured by dragging either.
       onWillAcceptWithDetails: (details) =>
-          details.data.locator == locator && details.data.movable,
+          details.data.locator == locator &&
+          details.data.movable &&
+          !app.isReadOnly(locator),
       onMove: (details) {
         final zone = _zone(details.offset);
         if (zone != _hover) setState(() => _hover = zone);
@@ -873,7 +878,10 @@ class _BulkBar extends StatelessWidget {
     final app = WebworkAppState.of(context);
     final explorer = app.explorer;
     final root = app.workspace.documents[locator]?.rootId;
-    final deletable = selection.any((id) => id != root);
+    // The `read` grade: neither bulk operation runs on a document the user
+    // may only read.
+    final readOnly = app.isReadOnly(locator);
+    final deletable = !readOnly && selection.any((id) => id != root);
     return Container(
       key: const Key('webwork-explorer-bulk-bar'),
       color: Theme.of(context).colorScheme.secondaryContainer,
@@ -890,19 +898,23 @@ class _BulkBar extends StatelessWidget {
           IconButton(
             key: const Key('webwork-explorer-bulk-categories'),
             visualDensity: VisualDensity.compact,
-            tooltip: 'Categories…',
+            tooltip: readOnly ? webworkReadOnlyReason() : 'Categories…',
             icon: const Icon(Icons.label_outline, size: 18),
-            onPressed: () => runWebworkBulkCategories(
-              context,
-              locator: locator,
-              sectionIds: selection,
-            ),
+            onPressed: readOnly
+                ? null
+                : () => runWebworkBulkCategories(
+                    context,
+                    locator: locator,
+                    sectionIds: selection,
+                  ),
           ),
           IconButton(
             key: const Key('webwork-explorer-bulk-delete'),
             visualDensity: VisualDensity.compact,
             tooltip: deletable
                 ? 'Delete…'
+                : readOnly
+                ? webworkReadOnlyReason()
                 : 'The root of a document is not deleted.',
             icon: const Icon(Icons.delete_outline, size: 18),
             onPressed: deletable

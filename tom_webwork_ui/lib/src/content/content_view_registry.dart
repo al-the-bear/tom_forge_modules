@@ -85,6 +85,10 @@ class WebworkContentViewContext {
 
   /// Renders the section without any editing affordance.
   ///
+  /// A tab sets it while the user may only read the document (the `read`
+  /// grade, [WebworkSectionEditorHost.isReadOnly]): the body is the same one,
+  /// drawn without editing, and selecting and copying go on.
+  ///
   /// The D5 §5 merge view shows three *versions* of one section, each in the
   /// section's own content type, and none of them is editable — base and
   /// theirs are history, ours is what the merge already rejected. Rather than
@@ -113,9 +117,10 @@ class WebworkContentViewContext {
   /// depending on which row it was — which is exactly the distinction the board
   /// makes explicit by routing every write through `WebworkItemIndex`.
   ///
-  /// Always null when [readOnly]: the merge view shows three *historical*
-  /// versions of a section, and annotations are anchored on the section's
-  /// present, not on any of them.
+  /// Null in the merge view and in an embed: the merge view shows three
+  /// *historical* versions of a section, and annotations are anchored on the
+  /// section's present, not on any of them. A read-only tab keeps it: it draws
+  /// the section's present, annotations included.
   final TomAnnotationStore? annotations;
 
   /// Who an annotation this view writes is attributed to (D11 §1.2, D3 §1.2

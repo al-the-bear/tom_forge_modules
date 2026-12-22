@@ -25,6 +25,7 @@ import 'package:flutter/services.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../collaboration/section_annotation_panel.dart';
+import '../texts/read_only.dart';
 import 'sheet_shift_flow.dart';
 import '../shell/app_state.dart';
 import '../structure/structure_dialogs.dart';
@@ -74,11 +75,13 @@ class WebworkAction {
     required this.icon,
     required this.group,
     required this.focuses,
-    required this.unavailable,
+    required String? Function(WebworkAppState app, WebworkActionFocus focus)
+    unavailable,
     required this.run,
     this.sectionType,
     this.shortcut,
-  });
+    this.changesDocument = true,
+  }) : _unavailable = unavailable;
 
   /// `webwork.<name>` — the Forge action id and the standalone widget key's
   /// suffix (`webwork-action-<id>`, `webwork-frame-command-<id>`,
@@ -95,10 +98,27 @@ class WebworkAction {
   /// The one section type the action belongs to, or null for any.
   final WebworkBodyKind? sectionType;
 
-  /// Why the action cannot run at [focus], or null when it can. Shown as the
-  /// disabled entry's explanation.
+  /// Whether running the action changes the document (its sections, their
+  /// bodies, their categories or annotations). True for every action but the
+  /// Explorer's fold, which changes the view. While the user may only read
+  /// the document ([WebworkAppState.isReadOnly]) such an action is
+  /// unavailable; a Forge editor lists these as its own editing actions, so
+  /// Forge greys them out with its not-permitted tooltip.
+  final bool changesDocument;
+
   final String? Function(WebworkAppState app, WebworkActionFocus focus)
-  unavailable;
+  _unavailable;
+
+  /// Why the action cannot run at [focus], or null when it can. Shown as the
+  /// disabled entry's explanation. An action that changes the document is
+  /// unavailable first because the user may only read it
+  /// ([webworkReadOnlyReason]).
+  String? unavailable(WebworkAppState app, WebworkActionFocus focus) {
+    if (changesDocument && app.isReadOnly(focus.locator ?? focus.treeLocator)) {
+      return webworkReadOnlyReason();
+    }
+    return _unavailable(app, focus);
+  }
 
   /// Runs the action at [focus], from [context] — a context inside the
   /// rendering of [app], which is where a flow's dialogs are shown from.
@@ -348,6 +368,7 @@ final List<WebworkAction> webworkActions = List.unmodifiable(<WebworkAction>[
     label: 'Fold or unfold',
     icon: Icons.unfold_less,
     group: WebworkActionGroup.fold,
+    changesDocument: false,
     focuses: const {WebworkFocusKind.treeNode},
     shortcut: const WebworkActionShortcut(
       LogicalKeyboardKey.bracketLeft,

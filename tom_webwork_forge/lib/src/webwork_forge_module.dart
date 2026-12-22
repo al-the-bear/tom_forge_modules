@@ -2053,7 +2053,15 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     unavailableReason: (target) {
       final webwork = WebworkForgeContextTarget.of(target);
       if (webwork == null) return 'Not a Webwork target.';
-      return entry.unavailable(webwork.editor.app, webwork.focus);
+      final app = webwork.editor.app;
+      final focus = webwork.focus;
+      // The `read` grade in Forge's words: a changing action on a document
+      // the user may only read is not permitted, as Forge says of its own.
+      if (entry.changesDocument &&
+          app.isReadOnly(focus.locator ?? focus.treeLocator)) {
+        return forgeNotPermittedTooltip();
+      }
+      return entry.unavailable(app, focus);
     },
   );
 

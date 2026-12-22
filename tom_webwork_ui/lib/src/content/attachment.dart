@@ -367,23 +367,26 @@ List<WebworkSection> runWebworkAddFiles(
       ? (document.rootId, null)
       : (slot.parentId, slot.index + 1);
   final added = <WebworkSection>[];
-  document.runGroup(ForgeText.literal(texts.text('drop.addFilesText.label')), () {
-    for (final (i, file) in accepted.indexed) {
-      added.add(
-        webworkAddFileSection(
-          document,
-          id: const Uuid().v4(),
-          fileName: file.name,
-          bytes: file.bytes,
-          mimeType: file.mimeType,
-          parentId: parentId,
-          index: index == null ? null : index + i,
-          author: author,
-          ceiling: ceiling,
-        ),
-      );
-    }
-  });
+  document.runGroup(
+    ForgeText.literal(texts.text('drop.addFilesText.label')),
+    () {
+      for (final (i, file) in accepted.indexed) {
+        added.add(
+          webworkAddFileSection(
+            document,
+            id: const Uuid().v4(),
+            fileName: file.name,
+            bytes: file.bytes,
+            mimeType: file.mimeType,
+            parentId: parentId,
+            index: index == null ? null : index + i,
+            author: author,
+            ceiling: ceiling,
+          ),
+        );
+      }
+    },
+  );
   final message = texts.count(
     'drop.addedMessage',
     added.length,
@@ -435,6 +438,8 @@ class WebworkFileDropRegion extends StatelessWidget {
     final host = WebworkSectionEditorHost.maybeOf(context);
     final drop = host?.fileDrop;
     if (drop == null) return child;
+    // The `read` grade: a document the user may only read takes no file.
+    if (host!.isReadOnly(host.locatorOf(document))) return child;
     return drop(
       context,
       onFiles: (files) {
@@ -445,7 +450,7 @@ class WebworkFileDropRegion extends StatelessWidget {
           section: section,
           files: files,
           host: host,
-          author: host?.authorId,
+          author: host.authorId,
         );
       },
       child: child,

@@ -18,6 +18,7 @@ import 'run_dock.dart';
 import '../content/section_editor_hosting.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 import '../texts/resolve_text.dart';
+import '../texts/read_only.dart';
 
 /// The D13 §5 integration points wave 1 ships.
 ///
@@ -136,8 +137,7 @@ class WebworkAiActionButton extends StatelessWidget {
     final actions = <WebworkAiAction>[
       if (webworkSectionAcceptsGeneratedText(section.type))
         WebworkAiAction.generate,
-      if (section.type == WebworkBodyKind.list)
-        WebworkAiAction.todoExecution,
+      if (section.type == WebworkBodyKind.list) WebworkAiAction.todoExecution,
       WebworkAiAction.categorize,
       WebworkAiAction.summarize,
       // D35 §7.3, §10: absent, not disabled, for a provider that cannot use
@@ -150,7 +150,10 @@ class WebworkAiActionButton extends StatelessWidget {
     // The D13 §4.2 gate, not the app-wide one: a document may opt out of AI
     // while the transport is perfectly reachable, and §4.2 makes that opt-out
     // disable **all** AI features for that document.
-    final available = ai.isAvailableFor(doc, locator: target.documentLocator);
+    // The `read` grade: an AI action writes its result into the document.
+    final readOnly = app.isReadOnly(target.documentLocator);
+    final available =
+        !readOnly && ai.isAvailableFor(doc, locator: target.documentLocator);
     return PopupMenuButton<WebworkAiAction>(
       key: const Key('webwork-action-ai'),
       enabled: available,
@@ -162,6 +165,8 @@ class WebworkAiActionButton extends StatelessWidget {
       // ten closed ports, and a greyed-out button that blamed "no provider".
       tooltip: available
           ? 'AI actions'
+          : readOnly
+          ? webworkReadOnlyReason()
           : ai.unavailableReasonFor(doc, locator: target.documentLocator) ??
                 'AI is unavailable.',
       icon: const Icon(Icons.auto_awesome_outlined, size: 18),

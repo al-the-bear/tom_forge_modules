@@ -116,6 +116,10 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
 
   // ── History, annotations, identity ──
 
+  /// Whether the user may only read the document at [locator] (the `read`
+  /// grade): the frame and its body then take no edit.
+  bool isReadOnly(String? locator);
+
   /// The document's D2 §7 history, never a concrete stack.
   WebworkHistoryCommandSink? historyFor(String locator);
 

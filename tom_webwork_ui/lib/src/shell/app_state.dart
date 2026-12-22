@@ -103,6 +103,35 @@ class WebworkAppState extends ChangeNotifier
   @override
   String get authorId => annotations?.author ?? TomIdentity.unknownAuthorId;
 
+  /// Who holds each document read-only: the locators a host has set, each
+  /// with the holders that set it ([setReadOnly]).
+  final Map<String, Set<Object>> _readOnlyHolders = {};
+
+  /// Whether the user may only read the document at [locator]: its body takes
+  /// no edit, its frame offers no change, and every action that changes it
+  /// ([WebworkAction.changesDocument]) is unavailable (the workspace guideline
+  /// `ui_authorization.md` section 3, the `read` grade). Navigating,
+  /// searching, selecting and copying go on.
+  @override
+  bool isReadOnly(String? locator) =>
+      locator != null && (_readOnlyHolders[locator]?.isNotEmpty ?? false);
+
+  /// Sets or clears [holder]'s hold on the document at [locator] being
+  /// read-only. A host passes the grade it was given: Forge's editor its
+  /// `authorizationReadOnly`, one hold per editor, so a document stays
+  /// read-only while any editor showing it is graded `read`; the standalone
+  /// shell its own grade the same way. Listeners are told when the answer of
+  /// [isReadOnly] changes.
+  void setReadOnly(String locator, bool readOnly, {Object holder = _shell}) {
+    final before = isReadOnly(locator);
+    final holders = _readOnlyHolders.putIfAbsent(locator, () => {});
+    readOnly ? holders.add(holder) : holders.remove(holder);
+    if (holders.isEmpty) _readOnlyHolders.remove(locator);
+    if (isReadOnly(locator) != before) notifyListeners();
+  }
+
+  static const Object _shell = Object();
+
   /// What "now" is and whose days the calendar surfaces read (D9 §3.2,
   /// §3.5): the calendar body opens on [CalendarClock.today], and the
   /// calendar, the appointment editor and the annotation panel's appointment
