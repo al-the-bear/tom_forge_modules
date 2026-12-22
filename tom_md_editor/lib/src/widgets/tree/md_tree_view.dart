@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomTexts, TomAuthState;
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 
 import '../../controller/md_editor_controller.dart';
@@ -6,6 +8,7 @@ import '../../debug/md_editor_debug.dart';
 import '../../models/md_section.dart';
 import '../../schema/md_schema_support.dart';
 import '../../settings/md_editor_settings.dart';
+import '../../text/md_editor_texts.dart';
 import '../../theme/md_editor_theme.dart';
 import '../dialogs/edit_section_dialog.dart';
 
@@ -34,9 +37,7 @@ class _MdTreeViewState extends State<MdTreeView> {
   @override
   void initState() {
     super.initState();
-    _treeController = TreeController<MdSection>(
-      roots: _buildTreeNodes(),
-    );
+    _treeController = TreeController<MdSection>(roots: _buildTreeNodes());
     widget.controller.addListener(_onControllerChanged);
   }
 
@@ -85,10 +86,9 @@ class _MdTreeViewState extends State<MdTreeView> {
     return TreeNode<MdSection>(
       id: '${section.level}_${section.headline}_$depth',
       data: section,
-      children:
-          section.subsections
-              .map((s) => _sectionToNode(s, depth + 1))
-              .toList(),
+      children: section.subsections
+          .map((s) => _sectionToNode(s, depth + 1))
+          .toList(),
       isExpanded: widget.settings.expandAllByDefault,
     );
   }
@@ -96,6 +96,7 @@ class _MdTreeViewState extends State<MdTreeView> {
   @override
   Widget build(BuildContext context) {
     final basic = widget.theme.basic;
+    final texts = MdEditorTexts.of(context);
 
     return Container(
       color: basic.surface,
@@ -117,7 +118,7 @@ class _MdTreeViewState extends State<MdTreeView> {
                 // A narrow outline shortens the title rather than overflow.
                 Expanded(
                   child: Text(
-                    'Document Outline',
+                    texts.text('outline.titleText.label'),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: basic.textSecondary,
@@ -126,9 +127,9 @@ class _MdTreeViewState extends State<MdTreeView> {
                     ),
                   ),
                 ),
-                _buildCollapseAllButton(basic),
+                ?_buildCollapseAllButton(basic, texts),
                 const SizedBox(width: 4),
-                _buildExpandAllButton(basic),
+                ?_buildExpandAllButton(basic, texts),
               ],
             ),
           ),
@@ -146,24 +147,52 @@ class _MdTreeViewState extends State<MdTreeView> {
     );
   }
 
-  Widget _buildCollapseAllButton(MdBasicTheme basic) {
+  Widget? _buildCollapseAllButton(MdBasicTheme basic, TomTexts texts) {
+    final grade = texts.auth('outline.collapseAllIconButton');
+    if (!grade.isVisible) return null;
     return InkWell(
-      onTap: () => _treeController.collapseAll(),
+      onTap: grade.isInteractive ? () => _treeController.collapseAll() : null,
       child: Tooltip(
-        message: 'Collapse All',
+        message: grade.isInteractive
+            ? texts.text('outline.collapseAllIconButton.tooltip')
+            : texts.notPermitted,
         child: Icon(Icons.unfold_less, size: 16, color: basic.textMuted),
       ),
     );
   }
 
-  Widget _buildExpandAllButton(MdBasicTheme basic) {
+  Widget? _buildExpandAllButton(MdBasicTheme basic, TomTexts texts) {
+    final grade = texts.auth('outline.expandAllIconButton');
+    if (!grade.isVisible) return null;
     return InkWell(
-      onTap: () => _treeController.expandAll(),
+      onTap: grade.isInteractive ? () => _treeController.expandAll() : null,
       child: Tooltip(
-        message: 'Expand All',
+        message: grade.isInteractive
+            ? texts.text('outline.expandAllIconButton.tooltip')
+            : texts.notPermitted,
         child: Icon(Icons.unfold_more, size: 16, color: basic.textMuted),
       ),
     );
+  }
+
+  /// A context-menu entry by its [grade]: left out when the grade hides it,
+  /// disabled with the not-permitted text when the grade does not let the
+  /// user use it.
+  PopupMenuEntry<String>? _menuItem(
+    TomTexts texts,
+    TomAuthState grade,
+    String value,
+    Widget child,
+  ) {
+    if (!grade.isVisible) return null;
+    if (!grade.isInteractive) {
+      return PopupMenuItem(
+        value: value,
+        enabled: false,
+        child: Tooltip(message: texts.notPermitted, child: child),
+      );
+    }
+    return PopupMenuItem(value: value, child: child);
   }
 
   Widget _buildNode(
@@ -173,6 +202,8 @@ class _MdTreeViewState extends State<MdTreeView> {
     bool isSelected = false,
   }) {
     final section = node.data;
+    final texts = MdEditorTexts.of(context);
+    final editGrade = texts.auth('outline.editIconButton');
     final number = widget.controller.computeSectionNumber(section);
     final sectionId = section.id ?? '';
     final idLabel = sectionId.isNotEmpty ? ' [$sectionId]' : '';
@@ -264,11 +295,15 @@ class _MdTreeViewState extends State<MdTreeView> {
               ),
             ),
             // Edit button
-            if (!widget.settings.readOnly)
+            if (!widget.settings.readOnly && editGrade.isVisible)
               InkWell(
-                onTap: () => _showEditDialog(section),
+                onTap: editGrade.isInteractive
+                    ? () => _showEditDialog(section)
+                    : null,
                 child: Tooltip(
-                  message: 'Edit headline & ID',
+                  message: editGrade.isInteractive
+                      ? texts.text('outline.editIconButton.tooltip')
+                      : texts.notPermitted,
                   child: Icon(
                     Icons.edit_outlined,
                     size: 14,
@@ -358,17 +393,11 @@ class _MdTreeViewState extends State<MdTreeView> {
                   ),
                   child: Text(
                     '$number ${section.headline}',
-                    style: TextStyle(
-                      color: basic.text,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: basic.text, fontSize: 13),
                   ),
                 ),
               ),
-              childWhenDragging: Opacity(
-                opacity: 0.3,
-                child: wrappedContent,
-              ),
+              childWhenDragging: Opacity(opacity: 0.3, child: wrappedContent),
               child: wrappedContent,
             ),
           ],
@@ -393,6 +422,10 @@ class _MdTreeViewState extends State<MdTreeView> {
   ) {
     try {
       if (widget.settings.readOnly) return;
+      // The menu is a new route: its words are read here, below the editor.
+      final texts = MdEditorTexts.of(context);
+      final aboveGrade = texts.auth('outline.addSectionAboveMenuItem');
+      final belowGrade = texts.auth('outline.addSectionBelowMenuItem');
 
       // Check if merging is possible (needs a next sibling at the same level).
       final parent = _findParentSection(section);
@@ -402,18 +435,19 @@ class _MdTreeViewState extends State<MdTreeView> {
       final canMerge = idx >= 0 && idx + 1 < siblings.length;
 
       // Build schema-aware subsection items.
-      final subsectionItems = _buildSchemaSubsectionItems(section);
+      final subsectionItems = _buildSchemaSubsectionItems(section, texts);
 
       // Build typed top-level items for above/below.
-      final isTopLevel =
-          widget.controller.document.sections.contains(section);
-      final topLevelAboveItems =
-          isTopLevel ? _buildTopLevelTypeItems('above') : const <PopupMenuEntry<String>>[];
-      final topLevelBelowItems =
-          isTopLevel ? _buildTopLevelTypeItems('below') : const <PopupMenuEntry<String>>[];
+      final isTopLevel = widget.controller.document.sections.contains(section);
+      final topLevelAboveItems = isTopLevel
+          ? _buildTopLevelTypeItems('above', texts, aboveGrade)
+          : const <PopupMenuEntry<String>>[];
+      final topLevelBelowItems = isTopLevel
+          ? _buildTopLevelTypeItems('below', texts, belowGrade)
+          : const <PopupMenuEntry<String>>[];
 
       // Build quick-fix items.
-      final quickFixItems = _buildQuickFixItems(section);
+      final quickFixItems = _buildQuickFixItems(section, texts);
 
       // Build section type tooltip info.
       String? sectionTypeLabel;
@@ -438,58 +472,84 @@ class _MdTreeViewState extends State<MdTreeView> {
             PopupMenuItem(
               enabled: false,
               child: Text(
-                'Type: $sectionTypeLabel',
+                texts.text(
+                  'outline.sectionTypeText.label',
+                  params: {'type': sectionTypeLabel},
+                ),
                 style: TextStyle(
                   fontSize: 11,
                   fontStyle: FontStyle.italic,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.5),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.5),
                 ),
               ),
             ),
-          const PopupMenuItem(
-            value: 'add_above',
-            child: Text('Add Section Above'),
+          ?_menuItem(
+            texts,
+            aboveGrade,
+            'add_above',
+            Text(texts.text('outline.addSectionAboveMenuItem.label')),
           ),
           ...topLevelAboveItems,
-          const PopupMenuItem(
-            value: 'add_below',
-            child: Text('Add Section Below'),
+          ?_menuItem(
+            texts,
+            belowGrade,
+            'add_below',
+            Text(texts.text('outline.addSectionBelowMenuItem.label')),
           ),
           ...topLevelBelowItems,
           // Schema-aware subsection items or generic fallback
           ...subsectionItems,
           ...quickFixItems,
           const PopupMenuDivider(),
-          const PopupMenuItem(value: 'move_up', child: Text('Move Up')),
-          const PopupMenuItem(value: 'move_down', child: Text('Move Down')),
+          ?_menuItem(
+            texts,
+            texts.auth('outline.moveUpMenuItem'),
+            'move_up',
+            Text(texts.text('outline.moveUpMenuItem.label')),
+          ),
+          ?_menuItem(
+            texts,
+            texts.auth('outline.moveDownMenuItem'),
+            'move_down',
+            Text(texts.text('outline.moveDownMenuItem.label')),
+          ),
           if (section.level > 1)
-            const PopupMenuItem(
-              value: 'promote',
-              child: Text('Promote Headline'),
+            ?_menuItem(
+              texts,
+              texts.auth('outline.promoteMenuItem'),
+              'promote',
+              Text(texts.text('outline.promoteMenuItem.label')),
             ),
           if (section.level < 6)
-            const PopupMenuItem(
-              value: 'demote',
-              child: Text('Demote Headline'),
+            ?_menuItem(
+              texts,
+              texts.auth('outline.demoteMenuItem'),
+              'demote',
+              Text(texts.text('outline.demoteMenuItem.label')),
             ),
           if (canMerge) ...[
             const PopupMenuDivider(),
-            const PopupMenuItem(
-              value: 'merge_next',
-              child: Text('Merge with Section Below'),
+            ?_menuItem(
+              texts,
+              texts.auth('outline.mergeNextMenuItem'),
+              'merge_next',
+              Text(texts.text('outline.mergeNextMenuItem.label')),
             ),
           ],
           const PopupMenuDivider(),
-          const PopupMenuItem(
-            value: 'edit',
-            child: Text('Edit Headline & ID'),
+          ?_menuItem(
+            texts,
+            texts.auth('outline.editMenuItem'),
+            'edit',
+            Text(texts.text('outline.editMenuItem.label')),
           ),
-          const PopupMenuItem(
-            value: 'delete',
-            child: Text('Delete Section'),
+          ?_menuItem(
+            texts,
+            texts.auth('outline.deleteMenuItem'),
+            'delete',
+            Text(texts.text('outline.deleteMenuItem.label')),
           ),
         ],
       ).then((value) {
@@ -508,16 +568,20 @@ class _MdTreeViewState extends State<MdTreeView> {
   /// filtering to exclude types that have reached their max-count.
   List<PopupMenuEntry<String>> _buildSchemaSubsectionItems(
     MdSection section,
+    TomTexts texts,
   ) {
     final items = <PopupMenuEntry<String>>[
-      const PopupMenuItem(
-        value: 'add_child',
-        child: Text('Add Subsection'),
+      ?_menuItem(
+        texts,
+        texts.auth('outline.addSubsectionMenuItem'),
+        'add_child',
+        Text(texts.text('outline.addSubsectionMenuItem.label')),
       ),
     ];
 
+    final typedGrade = texts.auth('outline.addTypedSubsectionMenuItem');
     final schema = widget.controller.schemaSupport;
-    if (schema != null) {
+    if (schema != null && typedGrade.isVisible) {
       final allowed = schema.availableSubsections(
         section,
         widget.controller.document,
@@ -533,24 +597,31 @@ class _MdTreeViewState extends State<MdTreeView> {
           items.add(
             PopupMenuItem(
               value: 'add_typed_child:${sub.typeName}',
+              enabled: typedGrade.isInteractive,
               child: Tooltip(
-                message: sub.description ?? '',
+                message: typedGrade.isInteractive
+                    ? sub.description ?? ''
+                    : texts.notPermitted,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.subdirectory_arrow_right, size: 14),
                     const SizedBox(width: 6),
-                    Text('Add ${sub.capitalizedName}'),
+                    Text(
+                      texts.text(
+                        'outline.addTypedSubsectionMenuItem.label',
+                        params: {'name': sub.capitalizedName},
+                      ),
+                    ),
                     if (countInfo.isNotEmpty) ...[
                       const SizedBox(width: 4),
                       Text(
                         countInfo,
                         style: TextStyle(
                           fontSize: 11,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.5),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withValues(alpha: 0.5),
                         ),
                       ),
                     ],
@@ -567,9 +638,16 @@ class _MdTreeViewState extends State<MdTreeView> {
   }
 
   /// Build schema-aware menu items for "Add Section Above/Below" at top level.
-  List<PopupMenuEntry<String>> _buildTopLevelTypeItems(String prefix) {
+  ///
+  /// They are the typed forms of the entry [grade] belongs to: shown and
+  /// enabled as it is.
+  List<PopupMenuEntry<String>> _buildTopLevelTypeItems(
+    String prefix,
+    TomTexts texts,
+    TomAuthState grade,
+  ) {
     final schema = widget.controller.schemaSupport;
-    if (schema == null) return const [];
+    if (schema == null || !grade.isVisible) return const [];
 
     final available = schema.availableTopLevelSections(
       widget.controller.document,
@@ -577,39 +655,41 @@ class _MdTreeViewState extends State<MdTreeView> {
 
     if (available.isEmpty) return const [];
 
-    final items = <PopupMenuEntry<String>>[
-      const PopupMenuDivider(),
-    ];
+    final items = <PopupMenuEntry<String>>[const PopupMenuDivider()];
     for (final entry in available) {
       final capitalName = entry.capitalizedName;
+      final row = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            entry.optional ? Icons.add_circle_outline : Icons.add_circle,
+            size: 14,
+          ),
+          const SizedBox(width: 6),
+          Text(capitalName),
+          if (!entry.optional)
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text(
+                texts.text('outline.requiredText.label'),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.error.withValues(alpha: 0.7),
+                ),
+              ),
+            ),
+        ],
+      );
       items.add(
         PopupMenuItem(
-          value: '${prefix}_typed:${entry.typeName}:${entry.name ?? entry.typeName}',
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                entry.optional ? Icons.add_circle_outline : Icons.add_circle,
-                size: 14,
-              ),
-              const SizedBox(width: 6),
-              Text(capitalName),
-              if (!entry.optional)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Text(
-                    '(required)',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .error
-                          .withValues(alpha: 0.7),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          value:
+              '${prefix}_typed:${entry.typeName}:${entry.name ?? entry.typeName}',
+          enabled: grade.isInteractive,
+          child: grade.isInteractive
+              ? row
+              : Tooltip(message: texts.notPermitted, child: row),
         ),
       );
     }
@@ -621,8 +701,13 @@ class _MdTreeViewState extends State<MdTreeView> {
   List<MdSchemaAction> _lastQuickFixes = const [];
 
   /// Build quick-fix menu items for a section's validation errors.
-  List<PopupMenuEntry<String>> _buildQuickFixItems(MdSection section) {
+  List<PopupMenuEntry<String>> _buildQuickFixItems(
+    MdSection section,
+    TomTexts texts,
+  ) {
     if (!widget.settings.enableQuickFixes) return const [];
+    final grade = texts.auth('outline.quickFixMenuItem');
+    if (!grade.isVisible) return const [];
     final schema = widget.controller.schemaSupport;
     if (schema == null) return const [];
 
@@ -640,17 +725,23 @@ class _MdTreeViewState extends State<MdTreeView> {
 
     return [
       const PopupMenuDivider(),
-      ...fixes.take(5).indexed.map((e) => PopupMenuItem(
-            value: 'quick_fix:${e.$1}',
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(e.$2.icon, size: 14, color: Colors.amber),
-                const SizedBox(width: 6),
-                Flexible(child: Text(e.$2.label, maxLines: 1)),
-              ],
+      ...fixes
+          .take(5)
+          .indexed
+          .map(
+            (e) => PopupMenuItem(
+              value: 'quick_fix:${e.$1}',
+              enabled: grade.isInteractive,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(e.$2.icon, size: 14, color: Colors.amber),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text(e.$2.label, maxLines: 1)),
+                ],
+              ),
             ),
-          )),
+          ),
     ];
   }
 
@@ -912,7 +1003,9 @@ class _MdTreeViewState extends State<MdTreeView> {
     final idx = siblings.indexOf(referenceSection);
 
     await widget.controller.insertSection(
-      index: above ? (idx >= 0 ? idx : 0) : (idx >= 0 ? idx + 1 : siblings.length),
+      index: above
+          ? (idx >= 0 ? idx : 0)
+          : (idx >= 0 ? idx + 1 : siblings.length),
       level: 1,
       headline: result.headline,
       id: result.id,
@@ -929,6 +1022,7 @@ class _MdTreeViewState extends State<MdTreeView> {
       }
       return null;
     }
+
     return find(widget.controller.document.sections, null);
   }
 
@@ -963,18 +1057,26 @@ class _MdTreeViewState extends State<MdTreeView> {
       text: defaultHeadline ?? '',
     );
     final idController = TextEditingController(text: defaultId ?? '');
-    final label = isSubsection ? 'Subsection' : 'Section';
+    // The dialog is a new route: its words are read here, below the editor.
+    final texts = MdEditorTexts.of(context);
+    final title = isSubsection
+        ? texts.text('outline.newSubsectionDialog.title')
+        : texts.text('outline.newSectionDialog.title');
+    final idLabel = texts.text('outline.idField.label');
+    final idHint = defaultId ?? texts.text('outline.idField.hint');
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('New $label'),
+        title: Text(title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: headlineController,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'Headline'),
+              decoration: InputDecoration(
+                labelText: texts.text('outline.headlineField.label'),
+              ),
               onSubmitted: (_) => Navigator.pop(ctx, true),
             ),
             const SizedBox(height: 12),
@@ -997,14 +1099,13 @@ class _MdTreeViewState extends State<MdTreeView> {
                     controller: controller,
                     focusNode: focusNode,
                     decoration: InputDecoration(
-                      labelText: 'ID (optional)',
-                      hintText: defaultId ?? 'e.g. my-section-id',
+                      labelText: idLabel,
+                      hintText: idHint,
                       suffixIcon: Icon(
                         Icons.arrow_drop_down,
-                        color: Theme.of(ctx)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.5),
+                        color: Theme.of(
+                          ctx,
+                        ).colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                     ),
                   );
@@ -1017,20 +1118,22 @@ class _MdTreeViewState extends State<MdTreeView> {
               TextField(
                 controller: idController,
                 decoration: InputDecoration(
-                  labelText: 'ID (optional)',
-                  hintText: defaultId ?? 'e.g. my-section-id',
+                  labelText: idLabel,
+                  hintText: idHint,
                 ),
               ),
             if (patternHint != null && patternHint.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'Expected pattern: $patternHint',
+                texts.text(
+                  'outline.expectedPatternText.label',
+                  params: {'pattern': patternHint},
+                ),
                 style: TextStyle(
                   fontSize: 11,
-                  color: Theme.of(ctx)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.5),
+                  color: Theme.of(
+                    ctx,
+                  ).colorScheme.onSurface.withValues(alpha: 0.5),
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -1040,11 +1143,11 @@ class _MdTreeViewState extends State<MdTreeView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(texts.text('common.cancelButton.label')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Create'),
+            child: Text(texts.text('common.createButton.label')),
           ),
         ],
       ),
@@ -1101,31 +1204,42 @@ class _MdTreeViewState extends State<MdTreeView> {
     final existingMeta = Map<String, String>.from(section.commentMetadata);
     final tagsStr = existingMeta.remove('tags') ?? '';
     final initialTags = tagsStr.isNotEmpty
-        ? tagsStr.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty).toList()
+        ? tagsStr
+              .split(',')
+              .map((t) => t.trim())
+              .where((t) => t.isNotEmpty)
+              .toList()
         : <String>[];
 
     final allKeys = <String>{...existingMeta.keys, ...schemaFields};
     allKeys.remove('tags'); // Ensure tags not in metadata controllers.
     final metaControllers = <String, TextEditingController>{};
     for (final key in allKeys) {
-      metaControllers[key] =
-          TextEditingController(text: existingMeta[key] ?? '');
+      metaControllers[key] = TextEditingController(
+        text: existingMeta[key] ?? '',
+      );
     }
 
     // Get allowed tags from schema.
     final allowedTags = _getAllowedTagsForSection(section);
 
+    // The dialog is a new route: it reads the editor's words through the
+    // texts read here.
+    final texts = MdEditorTexts.of(context);
     showDialog<List<String>>(
       context: context,
-      builder: (ctx) => EditSectionDialog(
-        headlineController: headlineController,
-        idController: idController,
-        metaControllers: metaControllers,
-        allowedSectionTypes: allowedSectionTypes,
-        hasSchema: hasSchema,
-        schemaFields: schemaFields,
-        allowedTags: allowedTags,
-        initialTags: initialTags,
+      builder: (ctx) => MdEditorTexts(
+        texts: texts,
+        child: EditSectionDialog(
+          headlineController: headlineController,
+          idController: idController,
+          metaControllers: metaControllers,
+          allowedSectionTypes: allowedSectionTypes,
+          hasSchema: hasSchema,
+          schemaFields: schemaFields,
+          allowedTags: allowedTags,
+          initialTags: initialTags,
+        ),
       ),
     ).then((resultTags) {
       if (resultTags == null) {
@@ -1186,10 +1300,7 @@ class _MdTreeViewState extends State<MdTreeView> {
       indentWidth: 20,
       rowHeight: 32,
       showTreeLines: true,
-      labelStyle: TextStyle(
-        color: basic.text,
-        fontSize: 13,
-      ),
+      labelStyle: TextStyle(color: basic.text, fontSize: 13),
     );
   }
 }

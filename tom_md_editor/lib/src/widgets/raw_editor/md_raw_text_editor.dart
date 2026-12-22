@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 
 import '../../constants/md_constants.dart';
@@ -10,6 +12,7 @@ import '../../debug/md_editor_debug.dart';
 import '../../models/md_section.dart';
 import '../../plugins/md_content_plugin.dart';
 import '../../settings/md_editor_settings.dart';
+import '../../text/md_editor_texts.dart';
 import '../../theme/md_editor_theme.dart';
 import 'md_syntax_highlight_controller.dart';
 
@@ -74,6 +77,9 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
   /// Track the selected section to reset [_editingHeadline] on change.
   MdSection? _lastSelectedSection;
 
+  /// The editor's words and grades ([MdEditorTexts]).
+  late TomTexts _texts;
+
   @override
   void initState() {
     super.initState();
@@ -95,6 +101,12 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
     _textController.addListener(_onCursorChanged);
     widget.controller.addListener(_onControllerChanged);
     _registerLineEditingActions();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _texts = MdEditorTexts.of(context);
   }
 
   @override
@@ -868,6 +880,7 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
   }
 
   Widget _buildTitleBar(MdBasicTheme basic, MdSection? selected) {
+    final texts = _texts;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -889,12 +902,18 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
                     },
                     child: Tooltip(
                       message: _editingHeadline
-                          ? 'Click to edit section text'
-                          : 'Click to edit heading',
+                          ? texts.text('raw.editSectionTextTooltip.tooltip')
+                          : texts.text('raw.editHeadingTooltip.tooltip'),
                       child: Text(
                         _editingHeadline
-                            ? 'Heading: ${selected.headline}'
-                            : 'Editing: ${selected.headline}',
+                            ? texts.text(
+                                'raw.headingText.label',
+                                params: {'headline': selected.headline},
+                              )
+                            : texts.text(
+                                'raw.editingText.label',
+                                params: {'headline': selected.headline},
+                              ),
                         style: TextStyle(
                           color: _editingHeadline
                               ? basic.accent
@@ -911,7 +930,7 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
                     ),
                   )
                 : Text(
-                    'Raw Markdown',
+                    texts.text('raw.titleText.label'),
                     style: TextStyle(
                       color: basic.textSecondary,
                       fontSize: 12,
@@ -923,59 +942,54 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
           ),
           if (selected != null) _buildCharCounter(selected),
           if (selected != null)
-            InkWell(
-              onTap: () => widget.controller.selectSection(null),
-              child: Tooltip(
-                message: 'Show full document',
-                child: Icon(
-                  Icons.fullscreen_exit,
-                  size: 16,
-                  color: basic.textMuted,
-                ),
-              ),
+            ..._headerButton(
+              basic,
+              texts.auth('raw.showFullDocumentIconButton'),
+              Icons.fullscreen_exit,
+              texts.text('raw.showFullDocumentIconButton.tooltip'),
+              () => widget.controller.selectSection(null),
+              gap: false,
             ),
           if (selected == null && widget.onShowFullDocument != null)
-            InkWell(
-              onTap: widget.onShowFullDocument,
-              child: Tooltip(
-                message: 'Full document',
-                child: Icon(
-                  Icons.article_outlined,
-                  size: 16,
-                  color: basic.textMuted,
-                ),
-              ),
+            ..._headerButton(
+              basic,
+              texts.auth('raw.fullDocumentIconButton'),
+              Icons.article_outlined,
+              texts.text('raw.fullDocumentIconButton.tooltip'),
+              widget.onShowFullDocument!,
+              gap: false,
             ),
-          if (widget.onTogglePosition != null) ...[
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: widget.onTogglePosition,
-              child: Tooltip(
-                message: widget.rawPosition == RawEditorPosition.below
-                    ? 'Move to right'
-                    : 'Move to bottom',
-                child: Icon(
-                  widget.rawPosition == RawEditorPosition.below
-                      ? Icons.vertical_split
-                      : Icons.horizontal_split,
-                  size: 16,
-                  color: basic.textMuted,
-                ),
+          if (widget.onTogglePosition != null)
+            if (widget.rawPosition == RawEditorPosition.below)
+              ..._headerButton(
+                basic,
+                texts.auth('raw.moveRightIconButton'),
+                Icons.vertical_split,
+                texts.text('raw.moveRightIconButton.tooltip'),
+                widget.onTogglePosition!,
+              )
+            else
+              ..._headerButton(
+                basic,
+                texts.auth('raw.moveBottomIconButton'),
+                Icons.horizontal_split,
+                texts.text('raw.moveBottomIconButton.tooltip'),
+                widget.onTogglePosition!,
               ),
-            ),
-          ],
           if (widget.controller.canUndo)
             ..._historyButton(
               basic,
+              texts.auth('raw.undoIconButton'),
               Icons.undo,
-              'Undo',
+              texts.text('raw.undoIconButton.tooltip'),
               widget.controller.undo,
             ),
           if (widget.controller.canRedo)
             ..._historyButton(
               basic,
+              texts.auth('raw.redoIconButton'),
               Icons.redo,
-              'Redo',
+              texts.text('raw.redoIconButton.tooltip'),
               widget.controller.redo,
             ),
         ],
@@ -983,29 +997,67 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
     );
   }
 
+  /// A button of the header, graded [grade]: hidden when its grade hides
+  /// it, greyed out with the not-permitted tooltip when it may not be used.
+  List<Widget> _headerButton(
+    MdBasicTheme basic,
+    TomAuthState grade,
+    IconData icon,
+    String tooltip,
+    VoidCallback onTap, {
+    bool gap = true,
+  }) {
+    if (!grade.isVisible) return const [];
+    final usable = grade.isInteractive;
+    return [
+      if (gap) const SizedBox(width: 8),
+      InkWell(
+        onTap: usable ? onTap : null,
+        child: Tooltip(
+          message: usable ? tooltip : _texts.notPermitted,
+          child: Icon(
+            icon,
+            size: 16,
+            color: usable
+                ? basic.textMuted
+                : basic.textMuted.withValues(alpha: 0.5),
+          ),
+        ),
+      ),
+    ];
+  }
+
   /// The header's undo or redo button: while the editor is read-only it is
   /// hidden, or, with a [MdRawTextEditor.readOnlyTooltip], shown greyed out
-  /// with that tooltip.
+  /// with that tooltip; its [grade] hides it or greys it out with the
+  /// not-permitted tooltip.
   List<Widget> _historyButton(
     MdBasicTheme basic,
+    TomAuthState grade,
     IconData icon,
     String tooltip,
     VoidCallback onTap,
   ) {
+    if (!grade.isVisible) return const [];
     final readOnly = widget.settings.readOnly;
     if (readOnly && widget.readOnlyTooltip == null) return const [];
+    final usable = grade.usable(readOnly: readOnly);
     return [
       const SizedBox(width: 8),
       InkWell(
-        onTap: readOnly ? null : onTap,
+        onTap: usable ? onTap : null,
         child: Tooltip(
-          message: readOnly ? widget.readOnlyTooltip! : tooltip,
+          message: readOnly
+              ? widget.readOnlyTooltip!
+              : usable
+              ? tooltip
+              : _texts.notPermitted,
           child: Icon(
             icon,
             size: 16,
-            color: readOnly
-                ? basic.textMuted.withValues(alpha: 0.5)
-                : basic.textMuted,
+            color: usable
+                ? basic.textMuted
+                : basic.textMuted.withValues(alpha: 0.5),
           ),
         ),
       ),
@@ -1055,7 +1107,10 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
     } catch (e, st) {
       MdEditorDebug.logger.error('Error building editor', e, st);
       return Center(
-        child: Text('Editor error', style: TextStyle(color: basic.error)),
+        child: Text(
+          _texts.text('raw.editorErrorMessage.text'),
+          style: TextStyle(color: basic.error),
+        ),
       );
     }
   }
@@ -1078,22 +1133,33 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
     }
 
     final basic = widget.theme.basic;
+    final texts = _texts;
     final extraItems = <ContextMenuButtonItem>[];
 
     // Plugin insert items.
-    if (registry != null) {
+    final insertGrade = texts.auth('raw.insertContentMenuItem');
+    if (registry != null && insertGrade.isVisible) {
       for (final plugin in registry.insertable) {
         extraItems.add(
           ContextMenuButtonItem(
-            label: 'Insert ${plugin.displayName}',
-            onPressed: () {
-              ContextMenuController.removeAny();
-              if (plugin.id == 'code') {
-                _showLanguagePicker(Offset.zero, basic);
-              } else {
-                _insertContent(plugin.insertTemplate);
-              }
-            },
+            label: texts.text(
+              'raw.insertContentMenuItem.label',
+              params: {
+                'name': plugin.displayName(
+                  MdEditorTexts.forPackage(context, plugin.textPackage),
+                ),
+              },
+            ),
+            onPressed: insertGrade.isInteractive
+                ? () {
+                    ContextMenuController.removeAny();
+                    if (plugin.id == 'code') {
+                      _showLanguagePicker(Offset.zero, basic);
+                    } else {
+                      _insertContent(plugin.insertTemplate);
+                    }
+                  }
+                : null,
           ),
         );
       }
@@ -1125,48 +1191,45 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
     // Section insertion items.
     final selected = widget.controller.selectedSection;
     if (selected != null) {
-      extraItems.addAll([
-        ContextMenuButtonItem(
-          label: 'Insert Section Here',
-          onPressed: () {
-            ContextMenuController.removeAny();
-            _showSectionInsertDialog(
-              mode: _SectionInsertMode.sameHere,
-              section: selected,
-            );
-          },
-        ),
-        ContextMenuButtonItem(
-          label: 'Insert Section Below',
-          onPressed: () {
-            ContextMenuController.removeAny();
-            _showSectionInsertDialog(
-              mode: _SectionInsertMode.sameBelow,
-              section: selected,
-            );
-          },
-        ),
-        ContextMenuButtonItem(
-          label: 'Insert Subsection Here',
-          onPressed: () {
-            ContextMenuController.removeAny();
-            _showSectionInsertDialog(
-              mode: _SectionInsertMode.subHere,
-              section: selected,
-            );
-          },
-        ),
-        ContextMenuButtonItem(
-          label: 'Insert Subsection Below',
-          onPressed: () {
-            ContextMenuController.removeAny();
-            _showSectionInsertDialog(
-              mode: _SectionInsertMode.subBelow,
-              section: selected,
-            );
-          },
-        ),
-      ]);
+      void insertItem(
+        TomAuthState grade,
+        String label,
+        _SectionInsertMode mode,
+      ) {
+        if (!grade.isVisible) return;
+        extraItems.add(
+          ContextMenuButtonItem(
+            label: label,
+            onPressed: grade.isInteractive
+                ? () {
+                    ContextMenuController.removeAny();
+                    _showSectionInsertDialog(mode: mode, section: selected);
+                  }
+                : null,
+          ),
+        );
+      }
+
+      insertItem(
+        texts.auth('raw.insertSectionHereMenuItem'),
+        texts.text('raw.insertSectionHereMenuItem.label'),
+        _SectionInsertMode.sameHere,
+      );
+      insertItem(
+        texts.auth('raw.insertSectionBelowMenuItem'),
+        texts.text('raw.insertSectionBelowMenuItem.label'),
+        _SectionInsertMode.sameBelow,
+      );
+      insertItem(
+        texts.auth('raw.insertSubsectionHereMenuItem'),
+        texts.text('raw.insertSubsectionHereMenuItem.label'),
+        _SectionInsertMode.subHere,
+      );
+      insertItem(
+        texts.auth('raw.insertSubsectionBelowMenuItem'),
+        texts.text('raw.insertSubsectionBelowMenuItem.label'),
+        _SectionInsertMode.subBelow,
+      );
     }
 
     return AdaptiveTextSelectionToolbar.buttonItems(
@@ -1185,7 +1248,16 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
     final isSubsection =
         mode == _SectionInsertMode.subHere ||
         mode == _SectionInsertMode.subBelow;
-    final label = isSubsection ? 'Subsection' : 'Section';
+    final texts = _texts;
+    final title = isSubsection
+        ? texts.text('sectionInsert.newSubsectionDialog.title')
+        : texts.text('sectionInsert.newSectionDialog.title');
+    final headlineGrade = texts.auth('sectionInsert.headlineField');
+    final idGrade = texts.auth('sectionInsert.idField');
+    final createGrade = texts.auth('sectionInsert.createButton');
+    Widget gated(TomAuthState grade, Widget child) => grade.isInteractive
+        ? child
+        : Tooltip(message: texts.notPermitted, child: child);
 
     // Collect prefix suggestions from schema section types.
     final prefixSuggestions = [
@@ -1197,18 +1269,30 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('New $label'),
+        title: Text(title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: headlineController,
-              autofocus: true,
-              decoration: const InputDecoration(labelText: 'Headline'),
-              onSubmitted: (_) => Navigator.pop(ctx, true),
-            ),
-            const SizedBox(height: 12),
-            if (prefixSuggestions.isNotEmpty)
+            if (headlineGrade.isVisible) ...[
+              gated(
+                headlineGrade,
+                TextField(
+                  controller: headlineController,
+                  autofocus: true,
+                  enabled: headlineGrade.isInteractive,
+                  decoration: InputDecoration(
+                    labelText: texts.text('sectionInsert.headlineField.label'),
+                  ),
+                  onSubmitted: createGrade.isInteractive
+                      ? (_) => Navigator.pop(ctx, true)
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (!idGrade.isVisible)
+              const SizedBox.shrink()
+            else if (prefixSuggestions.isNotEmpty)
               Autocomplete<String>(
                 optionsBuilder: (textEditingValue) {
                   final query = textEditingValue.text.toLowerCase();
@@ -1222,17 +1306,21 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
                   controller.addListener(() {
                     idController.text = controller.text;
                   });
-                  return TextField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    decoration: InputDecoration(
-                      labelText: 'ID (optional)',
-                      hintText: 'e.g. my-section-id',
-                      suffixIcon: Icon(
-                        Icons.arrow_drop_down,
-                        color: Theme.of(
-                          ctx,
-                        ).colorScheme.onSurface.withValues(alpha: 0.5),
+                  return gated(
+                    idGrade,
+                    TextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      enabled: idGrade.isInteractive,
+                      decoration: InputDecoration(
+                        labelText: texts.text('sectionInsert.idField.label'),
+                        hintText: texts.text('sectionInsert.idField.hint'),
+                        suffixIcon: Icon(
+                          Icons.arrow_drop_down,
+                          color: Theme.of(
+                            ctx,
+                          ).colorScheme.onSurface.withValues(alpha: 0.5),
+                        ),
                       ),
                     ),
                   );
@@ -1242,11 +1330,15 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
                 },
               )
             else
-              TextField(
-                controller: idController,
-                decoration: const InputDecoration(
-                  labelText: 'ID (optional)',
-                  hintText: 'e.g. my-section-id',
+              gated(
+                idGrade,
+                TextField(
+                  controller: idController,
+                  enabled: idGrade.isInteractive,
+                  decoration: InputDecoration(
+                    labelText: texts.text('sectionInsert.idField.label'),
+                    hintText: texts.text('sectionInsert.idField.hint'),
+                  ),
                 ),
               ),
           ],
@@ -1254,12 +1346,18 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(texts.text('common.cancelButton.label')),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Create'),
-          ),
+          if (createGrade.isVisible)
+            gated(
+              createGrade,
+              TextButton(
+                onPressed: createGrade.isInteractive
+                    ? () => Navigator.pop(ctx, true)
+                    : null,
+                child: Text(texts.text('common.createButton.label')),
+              ),
+            ),
         ],
       ),
     );
@@ -1366,6 +1464,7 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
       }
     }
     final hasSchemaFilter = schemaLanguages.isNotEmpty;
+    final texts = _texts;
 
     final controller = TextEditingController();
     showDialog<String>(
@@ -1403,7 +1502,7 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
             return AlertDialog(
               backgroundColor: basic.surface,
               title: Text(
-                'Select Language',
+                texts.text('language.selectLanguageDialog.title'),
                 style: TextStyle(color: basic.text, fontSize: 16),
               ),
               content: SizedBox(
@@ -1417,7 +1516,7 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
                       autofocus: true,
                       style: TextStyle(color: basic.text),
                       decoration: InputDecoration(
-                        hintText: 'Type or select language...',
+                        hintText: texts.text('language.searchField.hint'),
                         hintStyle: TextStyle(color: basic.textMuted),
                         prefixIcon: Icon(
                           Icons.search,
@@ -1457,7 +1556,7 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
                                 left: 16,
                               ),
                               child: Text(
-                                'Other languages',
+                                texts.text('language.otherLanguagesText.label'),
                                 style: TextStyle(
                                   color: basic.textMuted,
                                   fontSize: 11,
@@ -1498,11 +1597,18 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
     bool isCustom = false,
     bool isOther = false,
   }) {
-    final label = language.isEmpty ? '(no language)' : language;
+    final label = language.isEmpty
+        ? _texts.text('language.noLanguageText.label')
+        : language;
     return ListTile(
       dense: true,
       title: Text(
-        isCustom ? '"$language" (custom)' : label,
+        isCustom
+            ? _texts.text(
+                'language.customLanguageText.label',
+                params: {'language': language},
+              )
+            : label,
         style: TextStyle(
           color: isOther ? basic.textMuted : basic.text,
           fontStyle: language.isEmpty ? FontStyle.italic : FontStyle.normal,
@@ -1551,28 +1657,27 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Section text contains headline markers (# ). '
-              'These may create unintended subsections.',
+              _texts.text('raw.headlineMarkersMessage.text'),
               style: TextStyle(color: basic.warning, fontSize: 12),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 8),
-          _buildWarningAction(
+          ..._buildWarningAction(
             basic,
-            'Insert Section',
+            _texts.auth('raw.insertSectionButton'),
+            _texts.text('raw.insertSectionButton.label'),
             Icons.add,
             _insertSectionFromMarker,
           ),
-          const SizedBox(width: 4),
-          _buildWarningAction(
+          ..._buildWarningAction(
             basic,
-            'Escape',
+            _texts.auth('raw.escapeButton'),
+            _texts.text('raw.escapeButton.label'),
             Icons.code,
             _escapeHeadlineMarker,
           ),
-          const SizedBox(width: 4),
           InkWell(
             onTap: () => setState(() => _headlineWarningDismissed = true),
             borderRadius: BorderRadius.circular(4),
@@ -1586,14 +1691,19 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
     );
   }
 
-  Widget _buildWarningAction(
+  /// An action of the headline-marker warning, graded [grade], followed by
+  /// its gap; nothing when its grade hides it.
+  List<Widget> _buildWarningAction(
     MdBasicTheme basic,
+    TomAuthState grade,
     String label,
     IconData icon,
     VoidCallback onTap,
   ) {
-    return InkWell(
-      onTap: onTap,
+    if (!grade.isVisible) return const [];
+    final usable = grade.usable(readOnly: widget.settings.readOnly);
+    final action = InkWell(
+      onTap: usable ? onTap : null,
       borderRadius: BorderRadius.circular(4),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -1614,6 +1724,18 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
         ),
       ),
     );
+    return [
+      if (usable)
+        action
+      else
+        Tooltip(
+          message: widget.settings.readOnly
+              ? (widget.readOnlyTooltip ?? _texts.notPermitted)
+              : _texts.notPermitted,
+          child: Opacity(opacity: 0.5, child: action),
+        ),
+      const SizedBox(width: 4),
+    ];
   }
 
   /// Insert a new section below the current one from the detected marker.
@@ -1642,7 +1764,9 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
       widget.controller.addSectionAfter(
         afterSection: selected,
         level: level.clamp(1, 6),
-        headline: headlineText.isNotEmpty ? headlineText : 'New Section',
+        headline: headlineText.isNotEmpty
+            ? headlineText
+            : _texts.text('raw.newSectionHeadlineText.label'),
         text: afterLine,
       );
 

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 
 import '../../controller/md_editor_controller.dart';
 import '../../debug/md_editor_debug.dart';
 import '../../models/md_search_result.dart';
+import '../../text/md_editor_texts.dart';
 import '../../theme/md_editor_theme.dart';
 
 /// Search panel combining a search box with a results list.
@@ -54,6 +56,13 @@ class _MdSearchPanelState extends State<MdSearchPanel> {
     final basic = widget.theme.basic;
     final results = widget.controller.searchResults;
     final currentIdx = widget.controller.currentSearchIndex;
+    final texts = MdEditorTexts.of(context);
+    final searchGrade = texts.auth('search.searchField');
+    // Replacing changes the document: offered only when its grade shows it,
+    // and used only when its grade lets the user.
+    final replaceGrade = texts.auth('search.replaceButton');
+    final showReplace = widget.showReplace && replaceGrade.isVisible;
+    if (!searchGrade.isVisible) return const SizedBox.shrink();
 
     return Container(
       color: basic.surface,
@@ -62,16 +71,21 @@ class _MdSearchPanelState extends State<MdSearchPanel> {
           Padding(
             padding: const EdgeInsets.all(8),
             child: SearchBox(
-              onSearch: (q) => widget.controller.search(q),
+              hintText: searchGrade.isInteractive
+                  ? texts.text('search.searchField.hint')
+                  : texts.notPermitted,
+              onSearch: (q) {
+                if (!searchGrade.isInteractive) return;
+                widget.controller.search(q);
+              },
               onNext: widget.controller.nextSearchResult,
               onPrevious: widget.controller.previousSearchResult,
-              showReplace: widget.showReplace,
-              onReplace:
-                  widget.showReplace
-                      ? (_, replacement) {
-                        widget.controller.replaceCurrentMatch(replacement);
-                      }
-                      : null,
+              showReplace: showReplace,
+              onReplace: showReplace && replaceGrade.isInteractive
+                  ? (_, replacement) {
+                      widget.controller.replaceCurrentMatch(replacement);
+                    }
+                  : null,
               matchCount: results.length,
               currentMatch: results.isNotEmpty ? currentIdx + 1 : null,
             ),
@@ -80,11 +94,8 @@ class _MdSearchPanelState extends State<MdSearchPanel> {
             Expanded(
               child: ListView.builder(
                 itemCount: results.length,
-                itemBuilder: (ctx, i) => _buildResultItem(
-                  results[i],
-                  i == currentIdx,
-                  basic,
-                ),
+                itemBuilder: (ctx, i) =>
+                    _buildResultItem(results[i], i == currentIdx, basic, texts),
               ),
             ),
         ],
@@ -96,6 +107,7 @@ class _MdSearchPanelState extends State<MdSearchPanel> {
     MdSearchResult result,
     bool isCurrent,
     MdBasicTheme basic,
+    TomTexts texts,
   ) {
     try {
       return InkWell(
@@ -105,10 +117,7 @@ class _MdSearchPanelState extends State<MdSearchPanel> {
           decoration: BoxDecoration(
             color: isCurrent ? basic.selection : Colors.transparent,
             border: Border(
-              bottom: BorderSide(
-                color: basic.borderSubtle,
-                width: 0.5,
-              ),
+              bottom: BorderSide(color: basic.borderSubtle, width: 0.5),
             ),
           ),
           child: Column(
@@ -132,10 +141,7 @@ class _MdSearchPanelState extends State<MdSearchPanel> {
                   children: [
                     TextSpan(
                       text: '…${result.contextBefore}',
-                      style: TextStyle(
-                        color: basic.textMuted,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: basic.textMuted, fontSize: 12),
                     ),
                     TextSpan(
                       text: result.matchText,
@@ -148,16 +154,16 @@ class _MdSearchPanelState extends State<MdSearchPanel> {
                     ),
                     TextSpan(
                       text: '${result.contextAfter}…',
-                      style: TextStyle(
-                        color: basic.textMuted,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: basic.textMuted, fontSize: 12),
                     ),
                   ],
                 ),
               ),
               Text(
-                'Line ${result.lineNumber + 1}',
+                texts.text(
+                  'search.lineText.label',
+                  params: {'line': result.lineNumber + 1},
+                ),
                 style: TextStyle(color: basic.textMuted, fontSize: 10),
               ),
             ],

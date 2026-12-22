@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:code_text_field/code_text_field.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
 import 'package:tom_text_highlight/tom_text_highlight.dart';
 
 import '../../debug/md_editor_debug.dart';
+import '../../text/md_editor_texts.dart';
 import '../../theme/md_editor_theme.dart';
 import '../../utils/md_code_highlighting.dart';
 
@@ -60,6 +63,7 @@ class _MdCodeBlockOverlayState extends State<MdCodeBlockOverlay> {
   @override
   Widget build(BuildContext context) {
     final basic = widget.theme.basic;
+    final texts = MdEditorTexts.of(context);
 
     return Dialog(
       insetPadding: const EdgeInsets.all(32),
@@ -73,16 +77,17 @@ class _MdCodeBlockOverlayState extends State<MdCodeBlockOverlay> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(basic),
+            _buildHeader(texts, basic),
             Expanded(child: _buildCodeArea(basic)),
-            _buildFooter(basic),
+            _buildFooter(texts, basic),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader(MdBasicTheme basic) {
+  Widget _buildHeader(TomTexts texts, MdBasicTheme basic) {
+    final languageGrade = texts.auth('codeBlock.languageField');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
@@ -93,24 +98,33 @@ class _MdCodeBlockOverlayState extends State<MdCodeBlockOverlay> {
         children: [
           Icon(Icons.code, size: 18, color: basic.accent),
           const SizedBox(width: 8),
-          const Text('Edit Code Block'),
+          Text(texts.text('codeBlock.editCodeBlockDialog.title')),
           const Spacer(),
-          SizedBox(
-            width: 160,
-            child: TextField(
-              controller: _langController,
-              decoration: InputDecoration(
-                labelText: 'Language',
-                border: const OutlineInputBorder(),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
+          if (languageGrade.isVisible)
+            SizedBox(
+              width: 160,
+              child: _gated(
+                texts,
+                languageGrade,
+                TextField(
+                  controller: _langController,
+                  enabled: languageGrade.isInteractive,
+                  decoration: InputDecoration(
+                    labelText: texts.text('codeBlock.languageField.label'),
+                    border: const OutlineInputBorder(),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    labelStyle: TextStyle(
+                      color: basic.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  style: TextStyle(fontSize: 13, color: basic.text),
                 ),
-                labelStyle: TextStyle(color: basic.textSecondary, fontSize: 12),
               ),
-              style: TextStyle(fontSize: 13, color: basic.text),
             ),
-          ),
         ],
       ),
     );
@@ -151,7 +165,8 @@ class _MdCodeBlockOverlayState extends State<MdCodeBlockOverlay> {
     );
   }
 
-  Widget _buildFooter(MdBasicTheme basic) {
+  Widget _buildFooter(TomTexts texts, MdBasicTheme basic) {
+    final saveGrade = texts.auth('codeBlock.saveButton');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
@@ -162,10 +177,19 @@ class _MdCodeBlockOverlayState extends State<MdCodeBlockOverlay> {
         children: [
           TextButton(
             onPressed: widget.onCancel ?? () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(texts.text('common.cancelButton.label')),
           ),
-          const SizedBox(width: 8),
-          FilledButton(onPressed: _save, child: const Text('Save')),
+          if (saveGrade.isVisible) ...[
+            const SizedBox(width: 8),
+            _gated(
+              texts,
+              saveGrade,
+              FilledButton(
+                onPressed: saveGrade.isInteractive ? _save : null,
+                child: Text(texts.text('common.saveButton.label')),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -183,6 +207,13 @@ class _MdCodeBlockOverlayState extends State<MdCodeBlockOverlay> {
     }
   }
 }
+
+/// [child] as an element graded [grade]: with the not-permitted tooltip
+/// while it may not be used.
+Widget _gated(TomTexts texts, TomAuthState grade, Widget child) =>
+    grade.isInteractive
+    ? child
+    : Tooltip(message: texts.notPermitted, child: child);
 
 /// The overlay's code controller: `code_text_field`'s editing behaviour,
 /// with the highlighting of `tom_text_highlight` styled by the enclosing

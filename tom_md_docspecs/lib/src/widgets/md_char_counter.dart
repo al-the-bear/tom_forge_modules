@@ -41,7 +41,25 @@ class MdCharCounter extends StatelessWidget {
     }
 
     final (color, icon) = _getStatusIndicator(basic);
-    final rangeText = _getRangeText();
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_docspecs');
+    final min = minLength;
+    final max = maxLength;
+    final label = min != null && max != null
+        ? texts.text(
+            'charCounter.rangeText.label',
+            params: {'length': currentLength, 'min': min, 'max': max},
+          )
+        : min != null
+        ? texts.text(
+            'charCounter.minText.label',
+            params: {'length': currentLength, 'min': min},
+          )
+        : max != null
+        ? texts.text(
+            'charCounter.maxText.label',
+            params: {'length': currentLength, 'max': max},
+          )
+        : '$currentLength';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -51,7 +69,7 @@ class MdCharCounter extends StatelessWidget {
           Icon(icon, size: 12, color: color),
           const SizedBox(width: 4),
           Text(
-            '$currentLength$rangeText',
+            label,
             style: TextStyle(
               color: color,
               fontSize: 11,
@@ -85,18 +103,5 @@ class MdCharCounter extends StatelessWidget {
     }
 
     return (Colors.green, Icons.check_circle_outline);
-  }
-
-  String _getRangeText() {
-    if (minLength != null && maxLength != null) {
-      return ' / $minLength–$maxLength';
-    }
-    if (minLength != null) {
-      return ' / min $minLength';
-    }
-    if (maxLength != null) {
-      return ' / max $maxLength';
-    }
-    return '';
   }
 }

@@ -68,12 +68,16 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
           ]
           .map((scope) => assembled[scope] as Map<String, dynamic>)
           .fold(<String, dynamic>{}, _merged);
-  // The YAML editor, mounted below its adapter, also where a suite that
-  // builds the adapter as it is constructs it: `tom_yaml_editor` at the root.
+  // The YAML and Markdown editors, mounted below their adapters, also where
+  // a suite that builds an adapter as it is constructs them:
+  // `tom_yaml_editor` and `tom_md_editor` (with its plugins) at the root.
   final yamlEditor = {
     'tom_yaml_editor':
         (assembled['tom_forge_yaml_editor']
             as Map<String, dynamic>)['tom_yaml_editor'],
+    'tom_md_editor':
+        (assembled['tom_forge_md_editor']
+            as Map<String, dynamic>)['tom_md_editor'],
   };
   setUp(
     () => forgeInstallTexts(_merged(_merged(atRoot, yamlEditor), assembled)),

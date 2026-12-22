@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
 
 import '../../debug/md_editor_debug.dart';
+import '../../text/md_editor_texts.dart';
 import '../../theme/md_editor_theme.dart';
 
 /// Column alignment for markdown tables.
@@ -38,15 +41,20 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
   late List<TextEditingController> _controllers;
   late List<FocusNode> _focusNodes;
   late List<ColumnAlignment> _alignments;
+  late TomTexts _texts;
+  bool _initialized = false;
   int _focusedRow = 0;
   int _focusedCol = 0;
 
   /// Index of the row currently being dragged, or -1.
   int _draggingRow = -1;
+
   /// Index of the column currently being dragged, or -1.
   int _draggingCol = -1;
+
   /// Index of the row that is the current drop target, or -1.
   int _dropTargetRow = -1;
+
   /// Index of the column that is the current drop target, or -1.
   int _dropTargetCol = -1;
 
@@ -60,8 +68,13 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
   // ---------------------------------------------------------------------------
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _texts = MdEditorTexts.of(context);
+    // The table is parsed once, with the texts: an empty table gets the
+    // placeholder cells in the user's words.
+    if (_initialized) return;
+    _initialized = true;
     _cells = _parseTable(widget.markdownTable);
     _alignments = _parseAlignments(widget.markdownTable);
     _controllers = _buildControllers();
@@ -131,11 +144,7 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
   ///
   /// Syncs cell text from controllers, disposes old controllers and focus nodes,
   /// runs [mutation], rebuilds both, and optionally focuses a cell after rebuild.
-  void _mutate(
-    void Function() mutation, {
-    int? focusRow,
-    int? focusCol,
-  }) {
+  void _mutate(void Function() mutation, {int? focusRow, int? focusCol}) {
     _syncCells();
     _disposeAll();
     mutation();
@@ -167,15 +176,20 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
   // Parsing
   // ---------------------------------------------------------------------------
 
+  /// The table an unreadable or empty one is replaced by.
+  List<List<String>> get _placeholderTable => [
+    <String>[_texts.text('table.headerText.label')],
+    <String>[_texts.text('table.cellText.label')],
+  ];
+
   List<List<String>> _parseTable(String table) {
     try {
-      final lines =
-          table.split('\n').where((l) => l.trim().isNotEmpty).toList();
+      final lines = table
+          .split('\n')
+          .where((l) => l.trim().isNotEmpty)
+          .toList();
       if (lines.length < 2) {
-        return [
-          <String>['Header'],
-          <String>['Cell'],
-        ];
+        return _placeholderTable;
       }
       final result = <List<String>>[];
       for (final line in lines) {
@@ -189,26 +203,20 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
         if (cells.isNotEmpty) result.add(cells);
       }
       if (result.isNotEmpty) {
-        final maxCols =
-            result.fold<int>(0, (m, r) => r.length > m ? r.length : m);
+        final maxCols = result.fold<int>(
+          0,
+          (m, r) => r.length > m ? r.length : m,
+        );
         for (final row in result) {
           while (row.length < maxCols) {
             row.add('');
           }
         }
       }
-      return result.isEmpty
-          ? [
-              <String>['Header'],
-              <String>['Cell'],
-            ]
-          : result;
+      return result.isEmpty ? _placeholderTable : result;
     } catch (e, st) {
       MdEditorDebug.logger.error('Error parsing table', e, st);
-      return [
-        <String>['Header'],
-        <String>['Cell'],
-      ];
+      return _placeholderTable;
     }
   }
 
@@ -314,10 +322,8 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
     final target = _focusedRow;
     if (target == 0) return;
     _mutate(
-      () => _cells.insert(
-        target,
-        List<String>.filled(_cols, '', growable: true),
-      ),
+      () =>
+          _cells.insert(target, List<String>.filled(_cols, '', growable: true)),
       focusRow: target,
       focusCol: _focusedCol,
     );
@@ -326,10 +332,8 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
   void _insertRowBelow() {
     final target = _focusedRow + 1;
     _mutate(
-      () => _cells.insert(
-        target,
-        List<String>.filled(_cols, '', growable: true),
-      ),
+      () =>
+          _cells.insert(target, List<String>.filled(_cols, '', growable: true)),
       focusRow: target,
       focusCol: _focusedCol,
     );
@@ -337,22 +341,30 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
 
   void _insertColumnLeft() {
     final target = _focusedCol;
-    _mutate(() {
-      for (final row in _cells) {
-        row.insert(target, '');
-      }
-      _alignments.insert(target, ColumnAlignment.left);
-    }, focusRow: 0, focusCol: target);
+    _mutate(
+      () {
+        for (final row in _cells) {
+          row.insert(target, '');
+        }
+        _alignments.insert(target, ColumnAlignment.left);
+      },
+      focusRow: 0,
+      focusCol: target,
+    );
   }
 
   void _insertColumnRight() {
     final target = _focusedCol + 1;
-    _mutate(() {
-      for (final row in _cells) {
-        row.insert(target, '');
-      }
-      _alignments.insert(target, ColumnAlignment.left);
-    }, focusRow: 0, focusCol: target);
+    _mutate(
+      () {
+        for (final row in _cells) {
+          row.insert(target, '');
+        }
+        _alignments.insert(target, ColumnAlignment.left);
+      },
+      focusRow: 0,
+      focusCol: target,
+    );
   }
 
   void _removeRow() {
@@ -373,22 +385,30 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
 
   void _reorderRows(int from, int to) {
     if (from == to || from == 0 || to == 0) return;
-    _mutate(() {
-      final row = _cells.removeAt(from);
-      _cells.insert(to, row);
-    }, focusRow: to, focusCol: _focusedCol);
+    _mutate(
+      () {
+        final row = _cells.removeAt(from);
+        _cells.insert(to, row);
+      },
+      focusRow: to,
+      focusCol: _focusedCol,
+    );
   }
 
   void _reorderColumns(int from, int to) {
     if (from == to) return;
-    _mutate(() {
-      for (final row in _cells) {
-        final cell = row.removeAt(from);
-        row.insert(to, cell);
-      }
-      final align = _alignments.removeAt(from);
-      _alignments.insert(to, align);
-    }, focusRow: _focusedRow, focusCol: to);
+    _mutate(
+      () {
+        for (final row in _cells) {
+          final cell = row.removeAt(from);
+          row.insert(to, cell);
+        }
+        final align = _alignments.removeAt(from);
+        _alignments.insert(to, align);
+      },
+      focusRow: _focusedRow,
+      focusCol: to,
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -410,8 +430,7 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
     final buf = StringBuffer();
     buf.writeln('| ${_cells.first.join(' | ')} |');
     final seps = List.generate(_cols, (c) {
-      final a =
-          c < _alignments.length ? _alignments[c] : ColumnAlignment.left;
+      final a = c < _alignments.length ? _alignments[c] : ColumnAlignment.left;
       return switch (a) {
         ColumnAlignment.left => '---',
         ColumnAlignment.center => ':---:',
@@ -468,7 +487,10 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
           Icon(Icons.table_chart, size: 18, color: basic.accent),
           const SizedBox(width: 8),
           Text(
-            'Edit Table ($_rows rows \u00d7 $_cols columns)',
+            _texts.text(
+              'table.editTableDialog.title',
+              params: {'rows': _rows, 'cols': _cols},
+            ),
             style: TextStyle(color: basic.text, fontWeight: FontWeight.w500),
           ),
         ],
@@ -522,8 +544,11 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
                         color: basic.accent.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Icon(Icons.drag_handle, size: 14,
-                          color: basic.accent),
+                      child: Icon(
+                        Icons.drag_handle,
+                        size: 14,
+                        color: basic.accent,
+                      ),
                     ),
                   ),
                   child: Container(
@@ -543,10 +568,13 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
                       ),
                     ),
                     child: Center(
-                      child: Icon(Icons.drag_handle, size: 12,
-                          color: isDragged
-                              ? basic.textMuted.withValues(alpha: 0.3)
-                              : basic.textMuted),
+                      child: Icon(
+                        Icons.drag_handle,
+                        size: 12,
+                        color: isDragged
+                            ? basic.textMuted.withValues(alpha: 0.3)
+                            : basic.textMuted,
+                      ),
                     ),
                   ),
                 );
@@ -561,9 +589,7 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
   Widget _buildTableBody(MdBasicTheme basic) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Column(
-        children: List.generate(_rows, (r) => _buildRow(basic, r)),
-      ),
+      child: Column(children: List.generate(_rows, (r) => _buildRow(basic, r))),
     );
   }
 
@@ -612,8 +638,11 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
                   color: basic.accent.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Icon(Icons.drag_indicator, size: 14,
-                    color: basic.accent),
+                child: Icon(
+                  Icons.drag_indicator,
+                  size: 14,
+                  color: basic.accent,
+                ),
               ),
             ),
             child: SizedBox(
@@ -644,10 +673,8 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
               _dropTargetCol == c && _draggingCol != -1 && _draggingCol > c;
           final isColTargetRight =
               _dropTargetCol == c && _draggingCol != -1 && _draggingCol < c;
-          final isRowTargetTop =
-              isRowTarget && _draggingRow > r;
-          final isRowTargetBottom =
-              isRowTarget && _draggingRow < r;
+          final isRowTargetTop = isRowTarget && _draggingRow > r;
+          final isRowTargetBottom = isRowTarget && _draggingRow < r;
           final isDimmed = isRowDragged || isColDragged;
           return Expanded(
             child: Container(
@@ -655,8 +682,8 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
                 color: isDimmed
                     ? basic.textMuted.withValues(alpha: 0.08)
                     : isHeader
-                        ? basic.surfaceVariant
-                        : Colors.transparent,
+                    ? basic.surfaceVariant
+                    : Colors.transparent,
                 border: Border(
                   top: isRowTargetTop
                       ? BorderSide(color: basic.accent, width: 2)
@@ -690,8 +717,7 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
                     });
                   }
                 },
-                onKeyEvent: (node, event) =>
-                    _onCellKeyEvent(r, c, node, event),
+                onKeyEvent: (node, event) => _onCellKeyEvent(r, c, node, event),
                 child: Opacity(
                   opacity: isDimmed ? 0.35 : 1.0,
                   child: TextField(
@@ -701,8 +727,9 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
                     style: TextStyle(
                       color: basic.text,
                       fontSize: 13,
-                      fontWeight:
-                          isHeader ? FontWeight.w600 : FontWeight.normal,
+                      fontWeight: isHeader
+                          ? FontWeight.w600
+                          : FontWeight.normal,
                     ),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
@@ -724,7 +751,27 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
     return rowContent;
   }
 
+  /// An action button of the table, graded [grade]: hidden, or disabled
+  /// with the not-permitted tooltip, as its grade says.
+  Widget? _actionButton(
+    TomAuthState grade, {
+    required IconData icon,
+    required String label,
+    required VoidCallback? onPressed,
+  }) {
+    if (!grade.isVisible) return null;
+    final button = TextButton.icon(
+      onPressed: grade.isInteractive ? onPressed : null,
+      icon: Icon(icon, size: 14),
+      label: Text(label),
+    );
+    return grade.isInteractive
+        ? button
+        : Tooltip(message: _texts.notPermitted, child: button);
+  }
+
   Widget _buildActions(MdBasicTheme basic) {
+    final texts = _texts;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Column(
@@ -733,37 +780,49 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
           Wrap(
             spacing: 8,
             children: [
-              TextButton.icon(
+              ?_actionButton(
+                texts.auth('table.rowAboveButton'),
+                icon: Icons.arrow_upward,
+                label: texts.text('table.rowAboveButton.label'),
                 onPressed: _focusedRow > 0 ? _insertRowAbove : null,
-                icon: const Icon(Icons.arrow_upward, size: 14),
-                label: const Text('Row Above'),
               ),
-              TextButton.icon(
+              ?_actionButton(
+                texts.auth('table.rowBelowButton'),
+                icon: Icons.arrow_downward,
+                label: texts.text('table.rowBelowButton.label'),
                 onPressed: _insertRowBelow,
-                icon: const Icon(Icons.arrow_downward, size: 14),
-                label: const Text('Row Below'),
               ),
-              TextButton.icon(
+              ?_actionButton(
+                texts.auth('table.colLeftButton'),
+                icon: Icons.arrow_back,
+                label: texts.text('table.colLeftButton.label'),
                 onPressed: _insertColumnLeft,
-                icon: const Icon(Icons.arrow_back, size: 14),
-                label: const Text('Col Left'),
               ),
-              TextButton.icon(
+              ?_actionButton(
+                texts.auth('table.colRightButton'),
+                icon: Icons.arrow_forward,
+                label: texts.text('table.colRightButton.label'),
                 onPressed: _insertColumnRight,
-                icon: const Icon(Icons.arrow_forward, size: 14),
-                label: const Text('Col Right'),
               ),
               if (_focusedRow > 0 && _rows > 2)
-                TextButton.icon(
+                ?_actionButton(
+                  texts.auth('table.removeRowButton'),
+                  icon: Icons.remove,
+                  label: texts.text(
+                    'table.removeRowButton.label',
+                    params: {'row': _focusedRow + 1},
+                  ),
                   onPressed: _removeRow,
-                  icon: const Icon(Icons.remove, size: 14),
-                  label: Text('Remove Row ${_focusedRow + 1}'),
                 ),
               if (_cols > 1)
-                TextButton.icon(
+                ?_actionButton(
+                  texts.auth('table.removeColButton'),
+                  icon: Icons.remove,
+                  label: texts.text(
+                    'table.removeColButton.label',
+                    params: {'col': _focusedCol + 1},
+                  ),
                   onPressed: _removeColumn,
-                  icon: const Icon(Icons.remove, size: 14),
-                  label: Text('Remove Col ${_focusedCol + 1}'),
                 ),
             ],
           ),
@@ -771,15 +830,15 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
           Row(
             children: [
               Text(
-                'Alignment: ',
+                texts.text('table.alignmentText.label'),
                 style: TextStyle(color: basic.textMuted, fontSize: 12),
               ),
-              ...List.generate(_cols, (c) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: _alignmentButton(basic, c),
-                );
-              }),
+              for (var c = 0; c < _cols; c++)
+                if (_alignmentButton(basic, c) case final button?)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: button,
+                  ),
             ],
           ),
         ],
@@ -787,43 +846,77 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
     );
   }
 
-  Widget _alignmentButton(MdBasicTheme basic, int col) {
+  /// The button that cycles column [col]'s alignment (left, center, right);
+  /// null when its grade hides it.
+  Widget? _alignmentButton(MdBasicTheme basic, int col) {
+    final texts = _texts;
     final alignment = col < _alignments.length
         ? _alignments[col]
         : ColumnAlignment.left;
-    final icon = switch (alignment) {
-      ColumnAlignment.left => Icons.format_align_left,
-      ColumnAlignment.center => Icons.format_align_center,
-      ColumnAlignment.right => Icons.format_align_right,
+    final (icon, grade, tooltip) = switch (alignment) {
+      ColumnAlignment.left => (
+        Icons.format_align_left,
+        texts.auth('table.alignLeftIconButton'),
+        texts.text(
+          'table.alignLeftIconButton.tooltip',
+          params: {'col': col + 1},
+        ),
+      ),
+      ColumnAlignment.center => (
+        Icons.format_align_center,
+        texts.auth('table.alignCenterIconButton'),
+        texts.text(
+          'table.alignCenterIconButton.tooltip',
+          params: {'col': col + 1},
+        ),
+      ),
+      ColumnAlignment.right => (
+        Icons.format_align_right,
+        texts.auth('table.alignRightIconButton'),
+        texts.text(
+          'table.alignRightIconButton.tooltip',
+          params: {'col': col + 1},
+        ),
+      ),
     };
+    if (!grade.isVisible) return null;
     return InkWell(
-      onTap: () {
-        setState(() {
-          while (_alignments.length <= col) {
-            _alignments.add(ColumnAlignment.left);
-          }
-          _alignments[col] = switch (_alignments[col]) {
-            ColumnAlignment.left => ColumnAlignment.center,
-            ColumnAlignment.center => ColumnAlignment.right,
-            ColumnAlignment.right => ColumnAlignment.left,
-          };
-        });
-      },
+      onTap: grade.isInteractive
+          ? () {
+              setState(() {
+                while (_alignments.length <= col) {
+                  _alignments.add(ColumnAlignment.left);
+                }
+                _alignments[col] = switch (_alignments[col]) {
+                  ColumnAlignment.left => ColumnAlignment.center,
+                  ColumnAlignment.center => ColumnAlignment.right,
+                  ColumnAlignment.right => ColumnAlignment.left,
+                };
+              });
+            }
+          : null,
       child: Tooltip(
-        message: 'Col ${col + 1}: ${alignment.name}',
+        message: grade.isInteractive ? tooltip : texts.notPermitted,
         child: Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             border: Border.all(color: basic.border),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Icon(icon, size: 14, color: basic.textMuted),
+          child: Icon(
+            icon,
+            size: 14,
+            color: grade.isInteractive
+                ? basic.textMuted
+                : basic.textMuted.withValues(alpha: 0.5),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildFooter(MdBasicTheme basic) {
+    final saveGrade = _texts.auth('table.saveButton');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
@@ -834,10 +927,24 @@ class _MdTableOverlayState extends State<MdTableOverlay> {
         children: [
           TextButton(
             onPressed: widget.onCancel ?? () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(_texts.text('common.cancelButton.label')),
           ),
-          const SizedBox(width: 8),
-          FilledButton(onPressed: _save, child: const Text('Save')),
+          if (saveGrade.isVisible) ...[
+            const SizedBox(width: 8),
+            if (saveGrade.isInteractive)
+              FilledButton(
+                onPressed: _save,
+                child: Text(_texts.text('common.saveButton.label')),
+              )
+            else
+              Tooltip(
+                message: _texts.notPermitted,
+                child: FilledButton(
+                  onPressed: null,
+                  child: Text(_texts.text('common.saveButton.label')),
+                ),
+              ),
+          ],
         ],
       ),
     );

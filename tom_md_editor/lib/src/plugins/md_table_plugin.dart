@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/md_editor_theme.dart';
 import '../widgets/overlays/md_table_overlay.dart';
 import 'md_content_plugin.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
+import '../text/md_editor_texts.dart';
 
 /// Built-in plugin for rendering and editing markdown tables.
 ///
@@ -13,7 +15,7 @@ class MdTablePlugin extends MdContentPlugin {
   String get id => 'table';
 
   @override
-  String get displayName => 'Table';
+  String displayName(TomTexts texts) => texts.text('plugins.tableText.label');
 
   @override
   IconData get icon => Icons.table_chart;
@@ -31,10 +33,8 @@ class MdTablePlugin extends MdContentPlugin {
   bool matchesLanguage(String language) => language.startsWith('table-edit-');
 
   @override
-  MdPreprocessor get preprocessor => MdPreprocessor(
-        pattern: _tableRegex,
-        tagPrefix: 'table-edit',
-      );
+  MdPreprocessor get preprocessor =>
+      MdPreprocessor(pattern: _tableRegex, tagPrefix: 'table-edit');
 
   static final _tableRegex = RegExp(
     r'^\|.+\|[ \t]*\n\|[\s\-:|]+\|[ \t]*\n(\|.+\|[ \t]*\n?)+',
@@ -63,10 +63,13 @@ class MdTablePlugin extends MdContentPlugin {
     String? result;
     await showDialog<void>(
       context: context,
-      builder: (_) => MdTableOverlay(
-        markdownTable: currentContent,
-        theme: theme,
-        onSave: (newTable) => result = newTable,
+      builder: (_) => MdEditorTexts.wrap(
+        context,
+        MdTableOverlay(
+          markdownTable: currentContent,
+          theme: theme,
+          onSave: (newTable) => result = newTable,
+        ),
       ),
     );
     return result;
@@ -87,6 +90,7 @@ class _TablePreviewWidget extends StatefulWidget {
 
   final String tableMarkdown;
   final MdBasicTheme theme;
+
   /// Opens the editor; `null` while the editor is read-only, when no edit
   /// button is drawn.
   final VoidCallback? onEdit;
@@ -102,6 +106,9 @@ class _TablePreviewWidgetState extends State<_TablePreviewWidget> {
   Widget build(BuildContext context) {
     final rows = _parseRows(widget.tableMarkdown);
     if (rows.isEmpty) return const SizedBox.shrink();
+    final texts = MdEditorTexts.of(context);
+    // Editing the table is an element of its own, which changes the document.
+    final edit = texts.auth('plugins.editTableIconButton');
 
     final alignments = _parseAlignments(widget.tableMarkdown);
     final theme = widget.theme;
@@ -124,8 +131,7 @@ class _TablePreviewWidgetState extends State<_TablePreviewWidget> {
                 final isHeader = r == 0;
                 return TableRow(
                   decoration: BoxDecoration(
-                    color:
-                        isHeader ? theme.surfaceVariant : Colors.transparent,
+                    color: isHeader ? theme.surfaceVariant : Colors.transparent,
                   ),
                   children: List.generate(rows[r].length, (c) {
                     final align = c < alignments.length
@@ -142,8 +148,9 @@ class _TablePreviewWidgetState extends State<_TablePreviewWidget> {
                         style: TextStyle(
                           color: theme.text,
                           fontSize: theme.baseFontSize * 0.9,
-                          fontWeight:
-                              isHeader ? FontWeight.w600 : FontWeight.normal,
+                          fontWeight: isHeader
+                              ? FontWeight.w600
+                              : FontWeight.normal,
                         ),
                       ),
                     );
@@ -152,14 +159,16 @@ class _TablePreviewWidgetState extends State<_TablePreviewWidget> {
               }),
             ),
           ),
-          if (_hovering && widget.onEdit != null)
+          if (_hovering && widget.onEdit != null && edit.isVisible)
             Positioned(
               top: 4,
               right: 4,
               child: MdOverlayButton(
                 icon: Icons.edit,
-                tooltip: 'Edit table',
-                onTap: widget.onEdit,
+                tooltip: edit.isInteractive
+                    ? texts.text('plugins.editTableIconButton.tooltip')
+                    : texts.notPermitted,
+                onTap: edit.isInteractive ? widget.onEdit : null,
                 theme: theme,
               ),
             ),
@@ -169,8 +178,7 @@ class _TablePreviewWidgetState extends State<_TablePreviewWidget> {
   }
 
   List<List<String>> _parseRows(String table) {
-    final lines =
-        table.split('\n').where((l) => l.trim().isNotEmpty).toList();
+    final lines = table.split('\n').where((l) => l.trim().isNotEmpty).toList();
     final result = <List<String>>[];
     for (final line in lines) {
       final trimmed = line.trim();
@@ -183,8 +191,10 @@ class _TablePreviewWidgetState extends State<_TablePreviewWidget> {
       if (cells.isNotEmpty) result.add(cells);
     }
     if (result.isNotEmpty) {
-      final maxCols =
-          result.fold<int>(0, (m, row) => row.length > m ? row.length : m);
+      final maxCols = result.fold<int>(
+        0,
+        (m, row) => row.length > m ? row.length : m,
+      );
       for (final row in result) {
         while (row.length < maxCols) {
           row.add('');
@@ -195,8 +205,7 @@ class _TablePreviewWidgetState extends State<_TablePreviewWidget> {
   }
 
   List<TextAlign> _parseAlignments(String table) {
-    final lines =
-        table.split('\n').where((l) => l.trim().isNotEmpty).toList();
+    final lines = table.split('\n').where((l) => l.trim().isNotEmpty).toList();
     for (final line in lines) {
       final trimmed = line.trim();
       if (RegExp(r'^[\|\s\-:]+$').hasMatch(trimmed)) {

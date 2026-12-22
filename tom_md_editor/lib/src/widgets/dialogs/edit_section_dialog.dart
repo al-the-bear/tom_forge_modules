@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
+
+import '../../text/md_editor_texts.dart';
 
 /// Information about a section type allowed at the current location.
 typedef SectionTypeInfo = ({
@@ -90,7 +94,10 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
       // Check if ID starts with prefix followed by separator (-, ., _).
       if (lowerExistingId.startsWith(lowerPrefix)) {
         final rest = existingId.substring(prefix.length);
-        if (rest.isEmpty || rest.startsWith('-') || rest.startsWith('.') || rest.startsWith('_')) {
+        if (rest.isEmpty ||
+            rest.startsWith('-') ||
+            rest.startsWith('.') ||
+            rest.startsWith('_')) {
           // Use schema's prefix casing.
           _selectedPrefix = prefix;
           _idSuffixController.text = rest;
@@ -118,7 +125,7 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
   }
 
   /// Get validation status for current ID.
-  ({bool isValid, String? errorMessage}) _validateId() {
+  ({bool isValid, String? errorMessage}) _validateId(TomTexts texts) {
     if (widget.allowedSectionTypes.isEmpty) {
       return (isValid: true, errorMessage: null);
     }
@@ -134,7 +141,10 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
         .firstOrNull;
 
     if (typeInfo == null) {
-      return (isValid: false, errorMessage: 'No matching section type');
+      return (
+        isValid: false,
+        errorMessage: texts.text('sectionDetails.noMatchingTypeMessage.text'),
+      );
     }
 
     final pattern = typeInfo.idPattern;
@@ -149,10 +159,21 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
       }
       return (
         isValid: false,
-        errorMessage: typeInfo.idPatternErrorMessage ?? 'Pattern: $pattern',
+        errorMessage:
+            typeInfo.idPatternErrorMessage ??
+            texts.text(
+              'sectionDetails.patternMessage.text',
+              params: {'pattern': pattern},
+            ),
       );
     } catch (e) {
-      return (isValid: false, errorMessage: 'Invalid regex: $pattern');
+      return (
+        isValid: false,
+        errorMessage: texts.text(
+          'sectionDetails.invalidRegexMessage.text',
+          params: {'pattern': pattern},
+        ),
+      );
     }
   }
 
@@ -193,10 +214,30 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
     return colorScheme.primary;
   }
 
+  /// [child] as an element graded [grade]: with the not-permitted tooltip
+  /// while it may not be used.
+  Widget _gated(TomTexts texts, TomAuthState grade, Widget child) =>
+      grade.isInteractive
+      ? child
+      : Tooltip(message: texts.notPermitted, child: child);
+
   @override
   Widget build(BuildContext context) {
+    final texts = MdEditorTexts.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     final mutedColor = colorScheme.onSurface.withValues(alpha: 0.5);
+
+    final headlineGrade = texts.auth('sectionDetails.headlineField');
+    final tagsGrade = texts.auth('sectionDetails.tagsField');
+    final addTagGrade = texts.auth('sectionDetails.addTagField');
+    final newTagGrade = texts.auth('sectionDetails.newTagField');
+    final addTagButtonGrade = texts.auth('sectionDetails.addTagIconButton');
+    final metadataGrade = texts.auth('sectionDetails.commentMetadataField');
+    final newFieldGrade = texts.auth('sectionDetails.newFieldNameField');
+    final addFieldGrade = texts.auth(
+      'sectionDetails.addMetadataFieldIconButton',
+    );
+    final saveGrade = texts.auth('sectionDetails.saveButton');
 
     // Custom tags are tags not in allowedTags.
     final customTags = _currentTags
@@ -204,7 +245,7 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
         .toList();
 
     return AlertDialog(
-      title: const Text('Edit Section'),
+      title: Text(texts.text('sectionDetails.editSectionDialog.title')),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -213,65 +254,84 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // — Headline —
-              TextField(
-                controller: widget.headlineController,
-                autofocus: true,
-                decoration: const InputDecoration(labelText: 'Headline'),
-              ),
-              const SizedBox(height: 12),
-
-              // — ID —
-              _buildIdEditor(colorScheme, mutedColor),
-
-              // — Tags —
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Icon(Icons.label, size: 16, color: mutedColor),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Tags',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface.withValues(alpha: 0.7),
+              if (headlineGrade.isVisible) ...[
+                _gated(
+                  texts,
+                  headlineGrade,
+                  TextField(
+                    controller: widget.headlineController,
+                    autofocus: true,
+                    enabled: headlineGrade.isInteractive,
+                    decoration: InputDecoration(
+                      labelText: texts.text(
+                        'sectionDetails.headlineField.label',
+                      ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
+                ),
+                const SizedBox(height: 12),
+              ],
+
+              // — ID —
+              _buildIdEditor(texts, colorScheme, mutedColor),
+
+              // — Tags —
+              if (tagsGrade.isVisible) ...[
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Icon(Icons.label, size: 16, color: mutedColor),
+                    const SizedBox(width: 6),
+                    Text(
+                      texts.text('sectionDetails.tagsField.label'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
 
               // Allowed tags as filter chips.
-              if (widget.allowedTags.isNotEmpty) ...[
+              if (tagsGrade.isVisible && widget.allowedTags.isNotEmpty) ...[
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: widget.allowedTags.map((tag) {
                     final isSelected = _currentTags.contains(tag);
                     final color = _tagColor(tag, colorScheme);
-                    return FilterChip(
-                      label: Text(
-                        tag,
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : color,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                    return _gated(
+                      texts,
+                      tagsGrade,
+                      FilterChip(
+                        label: Text(
+                          tag,
+                          style: TextStyle(
+                            color: isSelected ? Colors.white : color,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
                         ),
+                        selected: isSelected,
+                        selectedColor: color.withValues(alpha: 0.8),
+                        backgroundColor: color.withValues(alpha: 0.1),
+                        checkmarkColor: Colors.white,
+                        side: BorderSide(color: color.withValues(alpha: 0.4)),
+                        onSelected: tagsGrade.isInteractive
+                            ? (selected) {
+                                setState(() {
+                                  if (selected) {
+                                    _currentTags.add(tag);
+                                  } else {
+                                    _currentTags.remove(tag);
+                                  }
+                                });
+                              }
+                            : null,
                       ),
-                      selected: isSelected,
-                      selectedColor: color.withValues(alpha: 0.8),
-                      backgroundColor: color.withValues(alpha: 0.1),
-                      checkmarkColor: Colors.white,
-                      side: BorderSide(color: color.withValues(alpha: 0.4)),
-                      onSelected: (selected) {
-                        setState(() {
-                          if (selected) {
-                            _currentTags.add(tag);
-                          } else {
-                            _currentTags.remove(tag);
-                          }
-                        });
-                      },
                     );
                   }).toList(),
                 ),
@@ -279,27 +339,35 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
               ],
 
               // Custom tags (deletable chips) - only shown when no allowed tags.
-              if (widget.allowedTags.isEmpty && customTags.isNotEmpty) ...[
+              if (tagsGrade.isVisible &&
+                  widget.allowedTags.isEmpty &&
+                  customTags.isNotEmpty) ...[
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: customTags.map((tag) {
                     final color = _tagColor(tag, colorScheme);
-                    return Chip(
-                      label: Text(
-                        tag,
-                        style: TextStyle(
-                          color: color,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                    return _gated(
+                      texts,
+                      tagsGrade,
+                      Chip(
+                        label: Text(
+                          tag,
+                          style: TextStyle(
+                            color: color,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
                         ),
+                        backgroundColor: color.withValues(alpha: 0.1),
+                        side: BorderSide(color: color.withValues(alpha: 0.4)),
+                        deleteIconColor: color,
+                        onDeleted: tagsGrade.isInteractive
+                            ? () {
+                                setState(() => _currentTags.remove(tag));
+                              }
+                            : null,
                       ),
-                      backgroundColor: color.withValues(alpha: 0.1),
-                      side: BorderSide(color: color.withValues(alpha: 0.4)),
-                      deleteIconColor: color,
-                      onDeleted: () {
-                        setState(() => _currentTags.remove(tag));
-                      },
                     );
                   }).toList(),
                 ),
@@ -307,77 +375,106 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
               ],
 
               // Add tag: dropdown if allowedTags, free-text otherwise.
-              if (widget.allowedTags.isNotEmpty) ...[
+              if (widget.allowedTags.isNotEmpty && addTagGrade.isVisible) ...[
                 // Dropdown for unselected allowed tags.
-                Builder(builder: (context) {
-                  final unselected = widget.allowedTags
-                      .where((t) => !_currentTags.contains(t))
-                      .toList();
-                  if (unselected.isEmpty) {
-                    return Text(
-                      'All allowed tags selected',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontStyle: FontStyle.italic,
-                        color: mutedColor,
-                      ),
-                    );
-                  }
-                  return DropdownButtonFormField<String>(
-                    decoration: const InputDecoration(
-                      labelText: 'Add tag',
-                      isDense: true,
-                    ),
-                    hint: const Text('Select tag to add'),
-                    items: unselected.map((tag) {
-                      final color = _tagColor(tag, colorScheme);
-                      return DropdownMenuItem(
-                        value: tag,
-                        child: Text(
-                          tag,
-                          style: TextStyle(
-                            color: color,
-                            fontWeight: FontWeight.w600,
-                          ),
+                Builder(
+                  builder: (context) {
+                    final unselected = widget.allowedTags
+                        .where((t) => !_currentTags.contains(t))
+                        .toList();
+                    if (unselected.isEmpty) {
+                      return Text(
+                        texts.text('sectionDetails.allTagsSelectedMessage.text'),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontStyle: FontStyle.italic,
+                          color: mutedColor,
                         ),
                       );
-                    }).toList(),
-                    onChanged: (tag) {
-                      if (tag != null && !_currentTags.contains(tag)) {
-                        setState(() => _currentTags.add(tag));
-                      }
-                    },
-                  );
-                }),
-              ] else ...[
+                    }
+                    return _gated(
+                      texts,
+                      addTagGrade,
+                      DropdownButtonFormField<String>(
+                        decoration: InputDecoration(
+                          labelText: texts.text(
+                            'sectionDetails.addTagField.label',
+                          ),
+                          isDense: true,
+                        ),
+                        hint: Text(
+                          texts.text('sectionDetails.addTagField.hint'),
+                        ),
+                        items: unselected.map((tag) {
+                          final color = _tagColor(tag, colorScheme);
+                          return DropdownMenuItem(
+                            value: tag,
+                            child: Text(
+                              tag,
+                              style: TextStyle(
+                                color: color,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: addTagGrade.isInteractive
+                            ? (tag) {
+                                if (tag != null &&
+                                    !_currentTags.contains(tag)) {
+                                  setState(() => _currentTags.add(tag));
+                                }
+                              }
+                            : null,
+                      ),
+                    );
+                  },
+                ),
+              ] else if (widget.allowedTags.isEmpty) ...[
                 // Free-text field when no allowed tags defined.
                 Row(
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _newTagController,
-                        decoration: const InputDecoration(
-                          hintText: 'Add tag...',
-                          isDense: true,
+                    if (newTagGrade.isVisible)
+                      Expanded(
+                        child: _gated(
+                          texts,
+                          newTagGrade,
+                          TextField(
+                            controller: _newTagController,
+                            enabled: newTagGrade.isInteractive,
+                            decoration: InputDecoration(
+                              hintText: texts.text(
+                                'sectionDetails.newTagField.hint',
+                              ),
+                              isDense: true,
+                            ),
+                            onSubmitted: (_) => _addCustomTag(),
+                          ),
                         ),
-                        onSubmitted: (_) => _addCustomTag(),
                       ),
-                    ),
                     const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.add, size: 18),
-                      tooltip: 'Add tag',
-                      onPressed: _addCustomTag,
-                    ),
+                    if (addTagButtonGrade.isVisible)
+                      IconButton(
+                        icon: const Icon(Icons.add, size: 18),
+                        tooltip: addTagButtonGrade.isInteractive
+                            ? texts.text(
+                                'sectionDetails.addTagIconButton.tooltip',
+                              )
+                            : texts.notPermitted,
+                        onPressed: addTagButtonGrade.isInteractive
+                            ? _addCustomTag
+                            : null,
+                      ),
                   ],
                 ),
               ],
 
               // — Comment Metadata —
-              if (widget.metaControllers.isNotEmpty) ...[
+              if (metadataGrade.isVisible &&
+                  widget.metaControllers.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
-                  'Comment Metadata',
+                  texts.text('sectionDetails.commentMetadataField.label'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -388,22 +485,30 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
                 for (final entry in widget.metaControllers.entries)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: TextField(
-                      controller: entry.value,
-                      decoration: InputDecoration(
-                        labelText: entry.key,
-                        isDense: true,
-                        suffixIcon: widget.schemaFields.contains(entry.key)
-                            ? Tooltip(
-                                message: 'Required by schema',
-                                child: Icon(
-                                  Icons.star,
-                                  size: 14,
-                                  color: colorScheme.primary
-                                      .withValues(alpha: 0.6),
-                                ),
-                              )
-                            : null,
+                    child: _gated(
+                      texts,
+                      metadataGrade,
+                      TextField(
+                        controller: entry.value,
+                        enabled: metadataGrade.isInteractive,
+                        decoration: InputDecoration(
+                          labelText: entry.key,
+                          isDense: true,
+                          suffixIcon: widget.schemaFields.contains(entry.key)
+                              ? Tooltip(
+                                  message: texts.text(
+                                    'sectionDetails.requiredBySchemaTooltip.tooltip',
+                                  ),
+                                  child: Icon(
+                                    Icons.star,
+                                    size: 14,
+                                    color: colorScheme.primary.withValues(
+                                      alpha: 0.6,
+                                    ),
+                                  ),
+                                )
+                              : null,
+                        ),
                       ),
                     ),
                   ),
@@ -413,23 +518,40 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _newKeyController,
-                      decoration: const InputDecoration(
-                        labelText: 'New field name',
-                        isDense: true,
-                        hintText: 'e.g. priority',
+                  if (newFieldGrade.isVisible)
+                    Expanded(
+                      child: _gated(
+                        texts,
+                        newFieldGrade,
+                        TextField(
+                          controller: _newKeyController,
+                          enabled: newFieldGrade.isInteractive,
+                          decoration: InputDecoration(
+                            labelText: texts.text(
+                              'sectionDetails.newFieldNameField.label',
+                            ),
+                            isDense: true,
+                            hintText: texts.text(
+                              'sectionDetails.newFieldNameField.hint',
+                            ),
+                          ),
+                          onSubmitted: (_) => _addMetadataField(),
+                        ),
                       ),
-                      onSubmitted: (_) => _addMetadataField(),
                     ),
-                  ),
                   const SizedBox(width: 8),
-                  IconButton(
-                    icon: const Icon(Icons.add_circle_outline, size: 20),
-                    tooltip: 'Add metadata field',
-                    onPressed: _addMetadataField,
-                  ),
+                  if (addFieldGrade.isVisible)
+                    IconButton(
+                      icon: const Icon(Icons.add_circle_outline, size: 20),
+                      tooltip: addFieldGrade.isInteractive
+                          ? texts.text(
+                              'sectionDetails.addMetadataFieldIconButton.tooltip',
+                            )
+                          : texts.notPermitted,
+                      onPressed: addFieldGrade.isInteractive
+                          ? _addMetadataField
+                          : null,
+                    ),
                 ],
               ),
             ],
@@ -439,42 +561,51 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(texts.text('common.cancelButton.label')),
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, _currentTags),
-          child: const Text('Save'),
-        ),
+        if (saveGrade.isVisible)
+          _gated(
+            texts,
+            saveGrade,
+            TextButton(
+              onPressed: saveGrade.isInteractive
+                  ? () => Navigator.pop(context, _currentTags)
+                  : null,
+              child: Text(texts.text('common.saveButton.label')),
+            ),
+          ),
       ],
     );
   }
 
   /// Build the ID editor with split prefix + suffix when in schema mode.
-  Widget _buildIdEditor(ColorScheme colorScheme, Color mutedColor) {
-    // No schema mode - just a free-text field.
-    if (!widget.hasSchema) {
-      return TextField(
-        controller: widget.idController,
-        decoration: const InputDecoration(
-          labelText: 'ID (optional)',
-          hintText: 'e.g. my-section-id',
-        ),
-      );
-    }
-
-    // Schema mode with no allowed types - just show free-text.
-    if (widget.allowedSectionTypes.isEmpty) {
-      return TextField(
-        controller: widget.idController,
-        decoration: const InputDecoration(
-          labelText: 'ID (optional)',
-          hintText: 'e.g. my-section-id',
+  Widget _buildIdEditor(
+    TomTexts texts,
+    ColorScheme colorScheme,
+    Color mutedColor,
+  ) {
+    // No schema mode, or schema mode with no allowed types: a free-text field.
+    if (!widget.hasSchema || widget.allowedSectionTypes.isEmpty) {
+      final idGrade = texts.auth('sectionDetails.idField');
+      if (!idGrade.isVisible) return const SizedBox.shrink();
+      return _gated(
+        texts,
+        idGrade,
+        TextField(
+          controller: widget.idController,
+          enabled: idGrade.isInteractive,
+          decoration: InputDecoration(
+            labelText: texts.text('sectionDetails.idField.label'),
+            hintText: texts.text('sectionDetails.idField.hint'),
+          ),
         ),
       );
     }
 
     // Schema mode with allowed types - split prefix dropdown + suffix.
-    final validation = _validateId();
+    final prefixGrade = texts.auth('sectionDetails.typePrefixField');
+    final suffixGrade = texts.auth('sectionDetails.idSuffixField');
+    final validation = _validateId(texts);
     final completeId = _completeId;
 
     return Column(
@@ -484,75 +615,92 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Prefix dropdown - use Flexible to prevent overflow.
-            Flexible(
-              flex: 2,
-              child: DropdownButtonFormField<String>(
-                decoration: InputDecoration(
-                  labelText: 'Type Prefix',
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+            if (prefixGrade.isVisible)
+              Flexible(
+                flex: 2,
+                child: _gated(
+                  texts,
+                  prefixGrade,
+                  DropdownButtonFormField<String>(
+                    decoration: InputDecoration(
+                      labelText: texts.text(
+                        'sectionDetails.typePrefixField.label',
+                      ),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                    isExpanded: true,
+                    initialValue: _selectedPrefix,
+                    items: widget.allowedSectionTypes.map((typeInfo) {
+                      return DropdownMenuItem(
+                        value: typeInfo.prefix,
+                        child: Text(
+                          typeInfo.prefix,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.primary,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: prefixGrade.isInteractive
+                        ? (value) {
+                            setState(() {
+                              _selectedPrefix = value;
+                              _updateIdController();
+                            });
+                          }
+                        : null,
                   ),
                 ),
-                isExpanded: true,
-                initialValue: _selectedPrefix,
-                items: widget.allowedSectionTypes.map((typeInfo) {
-                  return DropdownMenuItem(
-                    value: typeInfo.prefix,
-                    child: Text(
-                      typeInfo.prefix,
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.primary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedPrefix = value;
-                    _updateIdController();
-                  });
-                },
               ),
-            ),
             const SizedBox(width: 8),
             // Suffix text field.
-            Flexible(
-              flex: 3,
-              child: TextField(
-                controller: _idSuffixController,
-                decoration: const InputDecoration(
-                  labelText: 'ID Suffix',
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+            if (suffixGrade.isVisible)
+              Flexible(
+                flex: 3,
+                child: _gated(
+                  texts,
+                  suffixGrade,
+                  TextField(
+                    controller: _idSuffixController,
+                    enabled: suffixGrade.isInteractive,
+                    decoration: InputDecoration(
+                      labelText: texts.text(
+                        'sectionDetails.idSuffixField.label',
+                      ),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      hintText: texts.text('sectionDetails.idSuffixField.hint'),
+                    ),
+                    onChanged: (_) {
+                      setState(() {
+                        _updateIdController();
+                      });
+                    },
                   ),
-                  hintText: '-001 or .my-section',
                 ),
-                onChanged: (_) {
-                  setState(() {
-                    _updateIdController();
-                  });
-                },
               ),
-            ),
             const SizedBox(width: 8),
             // Validation indicator.
             Padding(
               padding: const EdgeInsets.only(top: 14),
               child: validation.isValid
-                  ? Icon(
-                      Icons.check_circle,
-                      size: 20,
-                      color: Colors.green[600],
-                    )
+                  ? Icon(Icons.check_circle, size: 20, color: Colors.green[600])
                   : Tooltip(
-                      message: validation.errorMessage ?? 'Invalid ID format',
+                      message:
+                          validation.errorMessage ??
+                          texts.text(
+                            'sectionDetails.invalidIdFormatTooltip.tooltip',
+                          ),
                       child: Icon(
                         Icons.error,
                         size: 20,
@@ -581,11 +729,8 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
             child: Row(
               children: [
                 Text(
-                  'Complete ID: ',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: mutedColor,
-                  ),
+                  texts.text('sectionDetails.completeIdText.label'),
+                  style: TextStyle(fontSize: 11, color: mutedColor),
                 ),
                 Expanded(
                   child: Text(

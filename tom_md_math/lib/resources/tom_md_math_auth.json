@@ -1,0 +1,18 @@
+{
+  "tom_md_math": {
+    "plugin": {
+      "editIconButton": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "overlay": {
+      "saveButton": {
+        "tags": [
+          "edit"
+        ]
+      }
+    }
+  }
+}

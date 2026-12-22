@@ -4,6 +4,7 @@ import 'package:tom_doc_specs/tom_doc_specs.dart' as specs;
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_md_docspecs/tom_md_docspecs.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// A schema with one required top-level section, `Overview`.
 specs.DocSpecSchema _overviewSchema() => specs.DocSpecSchema(
@@ -239,13 +240,18 @@ void main() {
       addTearDown(controller.dispose);
       controller.setSchema(_overviewSchema());
 
+      // Constructed in the editor's scope, where the package's texts are
+      // mounted below it (flutter_test_config.dart).
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: MdEditor(
-              controller: controller,
-              settings: MdEditorSettings.standard().copyWith(
-                showSchemaInfoPanel: true,
+            body: runInScopePath(
+              'tom_md_editor',
+              () => MdEditor(
+                controller: controller,
+                settings: MdEditorSettings.standard().copyWith(
+                  showSchemaInfoPanel: true,
+                ),
               ),
             ),
           ),

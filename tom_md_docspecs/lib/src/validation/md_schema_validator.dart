@@ -1,15 +1,25 @@
 import 'package:flutter/foundation.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 import 'package:tom_doc_scanner/tom_doc_scanner.dart' as scanner;
 import 'package:tom_doc_specs/tom_doc_specs.dart' as specs;
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 
+import '../md_docspecs_texts.dart';
+
 /// Adapts tom_doc_specs schema validation for the markdown editor.
 ///
 /// Converts between the editor's [MdDocument]/[MdSection] models and
 /// tom_doc_scanner's [scanner.Document]/[scanner.Section] models,
-/// then delegates to [specs.DocSpecsValidator] for validation.
+/// then delegates to [specs.DocSpecsValidator] for validation. Its own
+/// message (a validation that failed) is read from [texts]: the package's
+/// texts below the editor's scope ([mdDocSpecsTexts] by default).
 class MdSchemaValidator {
+  MdSchemaValidator({TomTexts? texts}) : _texts = texts ?? mdDocSpecsTexts();
+
+  /// The package's texts the validator's own message comes from.
+  final TomTexts _texts;
+
   /// The currently loaded schema.
   specs.DocSpecSchema? _schema;
 
@@ -43,19 +53,26 @@ class MdSchemaValidator {
 
       // Log document structure for debugging
       debugPrint('[MdSchemaValidator] Schema: ${_schema!.fullId}');
-      debugPrint('[MdSchemaValidator] Document: ${document.runtimeType} '
-          'id=${document.id}, sections=${document.sections?.length ?? 0}');
+      debugPrint(
+        '[MdSchemaValidator] Document: ${document.runtimeType} '
+        'id=${document.id}, sections=${document.sections?.length ?? 0}',
+      );
       if (document is specs.SpecDoc) {
-        debugPrint('[MdSchemaValidator] SpecDoc schemaId: ${document.schemaId}');
+        debugPrint(
+          '[MdSchemaValidator] SpecDoc schemaId: ${document.schemaId}',
+        );
       }
       void logSections(List<scanner.Section> sections, String indent) {
         for (final s in sections) {
           final typeInfo = s is specs.SpecSection ? ' type=${s.type}' : '';
-          debugPrint('$indent[${s.id}] "${s.name}"$typeInfo '
-              'fields=${s.fields.keys.toList()}');
+          debugPrint(
+            '$indent[${s.id}] "${s.name}"$typeInfo '
+            'fields=${s.fields.keys.toList()}',
+          );
           if (s.sections != null) logSections(s.sections!, '$indent  ');
         }
       }
+
       if (document.sections != null) {
         logSections(document.sections!, '  ');
       }
@@ -66,17 +83,21 @@ class MdSchemaValidator {
       // Log validation errors to console for debugging (deduplicate identical messages)
       if (specErrors.isNotEmpty) {
         debugPrint(
-            '[MdSchemaValidator] ${specErrors.length} validation error(s):');
+          '[MdSchemaValidator] ${specErrors.length} validation error(s):',
+        );
         final seenMessages = <String>{};
         for (final e in specErrors) {
-          final msg = '  [${e.category.name}] ${e.message} '
+          final msg =
+              '  [${e.category.name}] ${e.message} '
               '(line ${e.lineNumber}, section: ${e.sectionId})';
           if (seenMessages.add(msg)) {
             debugPrint(msg);
           }
         }
         if (seenMessages.length < specErrors.length) {
-          debugPrint('  (${specErrors.length - seenMessages.length} duplicate message(s) omitted)');
+          debugPrint(
+            '  (${specErrors.length - seenMessages.length} duplicate message(s) omitted)',
+          );
         }
       } else {
         debugPrint('[MdSchemaValidator] Document passed validation');
@@ -94,17 +115,19 @@ class MdSchemaValidator {
           buildLineMap(s.sections);
         }
       }
+
       buildLineMap(document.sections);
 
-      return specErrors
-          .map((e) => _convertError(e, lineToName))
-          .toList();
+      return specErrors.map((e) => _convertError(e, lineToName)).toList();
     } catch (e, st) {
       MdEditorDebug.logger.error('Schema validation failed', e, st);
       return [
         ValidationError(
           path: const ['schema'],
-          message: 'Schema validation error: $e',
+          message: _texts.word(
+            'validation.schemaErrorMessage.text',
+            params: {'error': '$e'},
+          ),
           severity: ValidationSeverity.warning,
         ),
       ];

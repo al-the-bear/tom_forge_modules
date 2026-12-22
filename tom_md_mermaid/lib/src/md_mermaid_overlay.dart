@@ -21,11 +21,13 @@ class MdMermaidOverlay extends StatefulWidget {
     required MdEditorTheme theme,
     String initialSource = '',
   }) {
+    // A dialog is a new route: the editor's texts go along.
+    final texts = MdEditorTexts.of(context);
     return showDialog<String>(
       context: context,
-      builder: (_) => MdMermaidOverlay(
-        initialSource: initialSource,
-        theme: theme,
+      builder: (_) => MdEditorTexts(
+        texts: texts,
+        child: MdMermaidOverlay(initialSource: initialSource, theme: theme),
       ),
     );
   }
@@ -53,6 +55,8 @@ class _MdMermaidOverlayState extends State<MdMermaidOverlay> {
   Widget build(BuildContext context) {
     try {
       final basic = widget.theme.basic;
+      final texts = MdEditorTexts.forPackage(context, 'tom_md_mermaid');
+      final save = texts.auth('overlay.saveButton');
       return Dialog(
         backgroundColor: basic.surface,
         child: Container(
@@ -67,7 +71,7 @@ class _MdMermaidOverlayState extends State<MdMermaidOverlay> {
                   Icon(Icons.schema, size: 18, color: basic.accent),
                   const SizedBox(width: 8),
                   Text(
-                    'Edit Mermaid Diagram',
+                    texts.text('overlay.editDiagramDialog.title'),
                     style: TextStyle(
                       color: basic.text,
                       fontSize: 16,
@@ -82,7 +86,7 @@ class _MdMermaidOverlayState extends State<MdMermaidOverlay> {
                 maxLines: 12,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Enter Mermaid diagram source...',
+                  hintText: texts.text('overlay.sourceField.hint'),
                   hintStyle: TextStyle(color: basic.textMuted),
                   border: OutlineInputBorder(
                     borderSide: BorderSide(color: basic.border),
@@ -101,11 +105,11 @@ class _MdMermaidOverlayState extends State<MdMermaidOverlay> {
               const SizedBox(height: 12),
               // Hint about supported types
               Text(
-                'Supported: ${kMermaidDiagramTypes.join(', ')}',
-                style: TextStyle(
-                  color: basic.textMuted,
-                  fontSize: 11,
+                texts.text(
+                  'overlay.supportedText.label',
+                  params: {'types': kMermaidDiagramTypes.join(', ')},
                 ),
+                style: TextStyle(color: basic.textMuted, fontSize: 11),
               ),
               const SizedBox(height: 16),
               Row(
@@ -114,19 +118,21 @@ class _MdMermaidOverlayState extends State<MdMermaidOverlay> {
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text(
-                      'Cancel',
+                      texts.text('overlay.cancelButton.label'),
                       style: TextStyle(color: basic.textMuted),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: () =>
-                        Navigator.pop(context, _controller.text),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: basic.accent,
+                  if (save.isVisible)
+                    FilledButton(
+                      onPressed: save.isInteractive
+                          ? () => Navigator.pop(context, _controller.text)
+                          : null,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: basic.accent,
+                      ),
+                      child: Text(texts.text('overlay.saveButton.label')),
                     ),
-                    child: const Text('Save'),
-                  ),
                 ],
               ),
             ],

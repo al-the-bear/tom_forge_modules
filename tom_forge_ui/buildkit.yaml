@@ -64,6 +64,17 @@ tom-resources:
     # 05d_woneb18).
     - scope: tom_forge_yaml_editor.tom_yaml_editor
       package: tom_yaml_editor
+    # The Markdown editor below its adapter's scope, and the plugins the
+    # adapter offers below the editor's, where the adapter constructs them
+    # (forgeMdEditorScoped, webwork 05d_woneb19).
+    - scope: tom_forge_md_editor.tom_md_editor
+      package: tom_md_editor
+    - scope: tom_forge_md_editor.tom_md_editor.tom_md_mermaid
+      package: tom_md_mermaid
+    - scope: tom_forge_md_editor.tom_md_editor.tom_md_math
+      package: tom_md_math
+    - scope: tom_forge_md_editor.tom_md_editor.tom_md_docspecs
+      package: tom_md_docspecs
     - scope: tom_forge_plain_text_editor
       package: tom_forge_plain_text_editor
     - scope: tom_forge_terminal

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 import 'package:tom_md_editor/tom_md_editor.dart';
 
 /// Overlay dialog for editing LaTeX math expressions with live preview.
@@ -25,10 +26,13 @@ class MdMathOverlay extends StatefulWidget {
   }) {
     return showDialog<String>(
       context: context,
-      builder: (_) => MdMathOverlay(
-        initialLatex: initialLatex,
-        theme: theme,
-        isBlock: isBlock,
+      builder: (_) => MdEditorTexts.wrap(
+        context,
+        MdMathOverlay(
+          initialLatex: initialLatex,
+          theme: theme,
+          isBlock: isBlock,
+        ),
       ),
     );
   }
@@ -55,6 +59,8 @@ class _MdMathOverlayState extends State<MdMathOverlay> {
   @override
   Widget build(BuildContext context) {
     final basic = widget.theme.basic;
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_math');
+    final save = texts.auth('overlay.saveButton');
     return Dialog(
       backgroundColor: basic.surface,
       child: Container(
@@ -65,7 +71,9 @@ class _MdMathOverlayState extends State<MdMathOverlay> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              widget.isBlock ? 'Edit Block Math' : 'Edit Inline Math',
+              widget.isBlock
+                  ? texts.text('overlay.editBlockMathDialog.title')
+                  : texts.text('overlay.editInlineMathDialog.title'),
               style: TextStyle(
                 color: basic.text,
                 fontSize: 16,
@@ -78,7 +86,7 @@ class _MdMathOverlayState extends State<MdMathOverlay> {
               maxLines: widget.isBlock ? 5 : 1,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                hintText: 'Enter LaTeX expression...',
+                hintText: texts.text('overlay.latexField.hint'),
                 hintStyle: TextStyle(color: basic.textMuted),
                 border: OutlineInputBorder(
                   borderSide: BorderSide(color: basic.border),
@@ -103,7 +111,7 @@ class _MdMathOverlayState extends State<MdMathOverlay> {
               ),
               constraints: const BoxConstraints(minHeight: 48),
               alignment: Alignment.center,
-              child: _buildPreview(basic),
+              child: _buildPreview(basic, texts),
             ),
             const SizedBox(height: 16),
             Row(
@@ -112,18 +120,21 @@ class _MdMathOverlayState extends State<MdMathOverlay> {
                 TextButton(
                   onPressed: () => Navigator.pop(context),
                   child: Text(
-                    'Cancel',
+                    texts.text('overlay.cancelButton.label'),
                     style: TextStyle(color: basic.textMuted),
                   ),
                 ),
                 const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, _controller.text),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: basic.accent,
+                if (save.isVisible)
+                  FilledButton(
+                    onPressed: save.isInteractive
+                        ? () => Navigator.pop(context, _controller.text)
+                        : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: basic.accent,
+                    ),
+                    child: Text(texts.text('overlay.saveButton.label')),
                   ),
-                  child: const Text('Save'),
-                ),
               ],
             ),
           ],
@@ -132,12 +143,12 @@ class _MdMathOverlayState extends State<MdMathOverlay> {
     );
   }
 
-  Widget _buildPreview(MdBasicTheme basic) {
+  Widget _buildPreview(MdBasicTheme basic, TomTexts texts) {
     try {
       final text = _controller.text;
       if (text.isEmpty) {
         return Text(
-          'Preview will appear here...',
+          texts.text('overlay.previewPlaceholderText.label'),
           style: TextStyle(color: basic.textMuted, fontStyle: FontStyle.italic),
         );
       }
@@ -151,7 +162,10 @@ class _MdMathOverlayState extends State<MdMathOverlay> {
       );
     } catch (e, st) {
       MdEditorDebug.logger.error('Error in math preview', e, st);
-      return Text('Preview error', style: TextStyle(color: basic.error));
+      return Text(
+        texts.text('overlay.previewErrorText.label'),
+        style: TextStyle(color: basic.error),
+      );
     }
   }
 }

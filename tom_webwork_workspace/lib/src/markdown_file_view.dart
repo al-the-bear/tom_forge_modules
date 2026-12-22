@@ -176,11 +176,16 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
 
   Widget _editor(BuildContext context) => KeyedSubtree(
         key: const Key('webwork-markdown-editor'),
-        child: MdEditor(
-          controller: widget.file.controller,
-          theme: MdEditorTheme.fromThemeData(Theme.of(context)),
-          readOnly: widget.file.session.readOnlyReason != null,
-          onLinkTap: (href) => unawaited(_follow(href)),
+        // tom_md_editor's, made in its package's scope, where the roots
+        // mount it.
+        child: webworkInPackageScope(
+          'tom_md_editor',
+          () => MdEditor(
+            controller: widget.file.controller,
+            theme: MdEditorTheme.fromThemeData(Theme.of(context)),
+            readOnly: widget.file.session.readOnlyReason != null,
+            onLinkTap: (href) => unawaited(_follow(href)),
+          ),
         ),
       );
 

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
 import 'package:tom_doc_specs/tom_doc_specs.dart' as specs;
 import 'package:tom_md_editor/tom_md_editor.dart';
 
@@ -31,7 +33,9 @@ class MdSchemaPicker extends StatefulWidget {
   /// Currently active schema ID (highlighted in the list).
   final String? currentSchemaId;
 
-  /// Show the picker dialog and return the selected schema.
+  /// Show the picker dialog and return the selected schema. The dialog is
+  /// a new route, not below the editor: it carries the editor's texts of
+  /// [context] along ([MdEditorTexts.wrap]).
   static Future<specs.DocSpecSchema?> show({
     required BuildContext context,
     required List<specs.DocSpecSchema> schemas,
@@ -40,14 +44,17 @@ class MdSchemaPicker extends StatefulWidget {
   }) {
     return showDialog<specs.DocSpecSchema>(
       context: context,
-      builder: (_) => Dialog(
-        child: SizedBox(
-          width: 480,
-          height: 520,
-          child: MdSchemaPicker(
-            schemas: schemas,
-            theme: theme,
-            currentSchemaId: currentSchemaId,
+      builder: (_) => MdEditorTexts.wrap(
+        context,
+        Dialog(
+          child: SizedBox(
+            width: 480,
+            height: 520,
+            child: MdSchemaPicker(
+              schemas: schemas,
+              theme: theme,
+              currentSchemaId: currentSchemaId,
+            ),
           ),
         ),
       ),
@@ -65,6 +72,14 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
   @override
   Widget build(BuildContext context) {
     final basic = widget.theme.basic;
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_docspecs');
+    final notPermitted = MdEditorTexts.of(context).notPermitted;
+    final filterGrade = texts.auth('schemaPicker.filterField');
+    final cancelGrade = texts.auth('schemaPicker.cancelButton');
+    final selectGrade = texts.auth('schemaPicker.selectButton');
+    Widget graded(TomAuthState grade, Widget child) => grade.isInteractive
+        ? child
+        : Tooltip(message: notPermitted, child: child);
     final filtered = _filter.isEmpty
         ? widget.schemas
         : widget.schemas.where((s) {
@@ -87,30 +102,41 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Select Schema',
+                texts.text('schemaPicker.selectSchemaDialog.title'),
                 style: TextStyle(
                   color: basic.text,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 8),
-              TextField(
-                autofocus: true,
-                style: TextStyle(color: basic.text, fontSize: 13),
-                decoration: InputDecoration(
-                  hintText: 'Filter schemas...',
-                  hintStyle: TextStyle(color: basic.textMuted, fontSize: 13),
-                  prefixIcon:
-                      Icon(Icons.search, size: 18, color: basic.textMuted),
-                  isDense: true,
-                  border: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(basic.borderRadius),
+              if (filterGrade.isVisible) ...[
+                const SizedBox(height: 8),
+                graded(
+                  filterGrade,
+                  TextField(
+                    autofocus: true,
+                    enabled: filterGrade.isInteractive,
+                    style: TextStyle(color: basic.text, fontSize: 13),
+                    decoration: InputDecoration(
+                      hintText: texts.text('schemaPicker.filterField.hint'),
+                      hintStyle: TextStyle(
+                        color: basic.textMuted,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        size: 18,
+                        color: basic.textMuted,
+                      ),
+                      isDense: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(basic.borderRadius),
+                      ),
+                    ),
+                    onChanged: (v) => setState(() => _filter = v),
                   ),
                 ),
-                onChanged: (v) => setState(() => _filter = v),
-              ),
+              ],
             ],
           ),
         ),
@@ -127,14 +153,12 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   itemBuilder: (ctx, i) {
                     final schema = filtered[i];
-                    final isCurrent =
-                        schema.fullId == widget.currentSchemaId;
+                    final isCurrent = schema.fullId == widget.currentSchemaId;
                     final isSelected = identical(schema, _selected);
                     return ListTile(
                       dense: true,
                       selected: isSelected,
-                      selectedTileColor:
-                          basic.accent.withValues(alpha: 0.1),
+                      selectedTileColor: basic.accent.withValues(alpha: 0.1),
                       title: Text(
                         schema.id,
                         style: TextStyle(
@@ -145,17 +169,16 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
                       ),
                       subtitle: Text(
                         'v${schema.version}',
-                        style: TextStyle(
-                          color: basic.textMuted,
-                          fontSize: 11,
-                        ),
+                        style: TextStyle(color: basic.textMuted, fontSize: 11),
                       ),
                       trailing: isCurrent
-                          ? Icon(Icons.check_circle,
-                              size: 16, color: basic.accent)
+                          ? Icon(
+                              Icons.check_circle,
+                              size: 16,
+                              color: basic.accent,
+                            )
                           : null,
-                      onTap: () =>
-                          setState(() => _selected = schema),
+                      onTap: () => setState(() => _selected = schema),
                     );
                   },
                 ),
@@ -167,10 +190,10 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
               // Preview
               Expanded(
                 child: _selected != null
-                    ? _buildPreview(_selected!, basic)
+                    ? _buildPreview(_selected!, basic, texts)
                     : Center(
                         child: Text(
-                          'Select a schema to preview',
+                          texts.text('schemaPicker.previewHintText.label'),
                           style: TextStyle(
                             color: basic.textMuted,
                             fontSize: 13,
@@ -191,17 +214,27 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
-              ),
+              if (cancelGrade.isVisible)
+                graded(
+                  cancelGrade,
+                  TextButton(
+                    onPressed: cancelGrade.isInteractive
+                        ? () => Navigator.of(context).pop()
+                        : null,
+                    child: Text(texts.text('schemaPicker.cancelButton.label')),
+                  ),
+                ),
               const SizedBox(width: 8),
-              FilledButton(
-                onPressed: _selected != null
-                    ? () => Navigator.of(context).pop(_selected)
-                    : null,
-                child: const Text('Select'),
-              ),
+              if (selectGrade.isVisible)
+                graded(
+                  selectGrade,
+                  FilledButton(
+                    onPressed: _selected != null && selectGrade.isInteractive
+                        ? () => Navigator.of(context).pop(_selected)
+                        : null,
+                    child: Text(texts.text('schemaPicker.selectButton.label')),
+                  ),
+                ),
             ],
           ),
         ),
@@ -209,7 +242,11 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
     );
   }
 
-  Widget _buildPreview(specs.DocSpecSchema schema, MdBasicTheme basic) {
+  Widget _buildPreview(
+    specs.DocSpecSchema schema,
+    MdBasicTheme basic,
+    TomTexts texts,
+  ) {
     final sectionCount = schema.document.sections.length;
     final typeCount = schema.sectionTypes.length;
     final formCount = schema.formTypes?.length ?? 0;
@@ -236,19 +273,47 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
             spacing: 16,
             runSpacing: 8,
             children: [
-              _statChip('Sections', '$sectionCount', Icons.list, basic),
-              _statChip('Types', '$typeCount', Icons.category, basic),
+              _statChip(
+                texts.text(
+                  'schemaPicker.sectionsCountText.label',
+                  params: {'count': sectionCount},
+                ),
+                Icons.list,
+                basic,
+              ),
+              _statChip(
+                texts.text(
+                  'schemaPicker.typesCountText.label',
+                  params: {'count': typeCount},
+                ),
+                Icons.category,
+                basic,
+              ),
               if (formCount > 0)
-                _statChip('Forms', '$formCount', Icons.edit_note, basic),
+                _statChip(
+                  texts.text(
+                    'schemaPicker.formsCountText.label',
+                    params: {'count': formCount},
+                  ),
+                  Icons.edit_note,
+                  basic,
+                ),
               if (tagCount > 0)
-                _statChip('Tags', '$tagCount', Icons.label, basic),
+                _statChip(
+                  texts.text(
+                    'schemaPicker.tagsCountText.label',
+                    params: {'count': tagCount},
+                  ),
+                  Icons.label,
+                  basic,
+                ),
             ],
           ),
           const SizedBox(height: 16),
 
           // Document sections
           Text(
-            'Document Structure',
+            texts.text('schemaPicker.documentStructureText.label'),
             style: TextStyle(
               color: basic.textSecondary,
               fontSize: 12,
@@ -263,9 +328,7 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
               child: Row(
                 children: [
                   Icon(
-                    optional
-                        ? Icons.check_box_outline_blank
-                        : Icons.check_box,
+                    optional ? Icons.check_box_outline_blank : Icons.check_box,
                     size: 14,
                     color: optional ? basic.textMuted : basic.accent,
                   ),
@@ -292,7 +355,7 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
           if (schema.sectionTypes.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
-              'Section Types',
+              texts.text('schemaPicker.sectionTypesText.label'),
               style: TextStyle(
                 color: basic.textSecondary,
                 fontSize: 12,
@@ -311,24 +374,26 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text.rich(
-                        TextSpan(children: [
-                          TextSpan(
-                            text: e.key,
-                            style: TextStyle(
-                              color: basic.text,
-                              fontSize: 12,
-                              fontFamily: basic.monoFontFamily,
-                            ),
-                          ),
-                          if (desc != null)
+                        TextSpan(
+                          children: [
                             TextSpan(
-                              text: ' — $desc',
+                              text: e.key,
                               style: TextStyle(
-                                color: basic.textMuted,
-                                fontSize: 11,
+                                color: basic.text,
+                                fontSize: 12,
+                                fontFamily: basic.monoFontFamily,
                               ),
                             ),
-                        ]),
+                            if (desc != null)
+                              TextSpan(
+                                text: ' — $desc',
+                                style: TextStyle(
+                                  color: basic.textMuted,
+                                  fontSize: 11,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -341,12 +406,7 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
     );
   }
 
-  Widget _statChip(
-    String label,
-    String value,
-    IconData icon,
-    MdBasicTheme basic,
-  ) {
+  Widget _statChip(String label, IconData icon, MdBasicTheme basic) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -359,7 +419,7 @@ class _MdSchemaPickerState extends State<MdSchemaPicker> {
           Icon(icon, size: 14, color: basic.accent),
           const SizedBox(width: 4),
           Text(
-            '$value $label',
+            label,
             style: TextStyle(
               color: basic.text,
               fontSize: 12,

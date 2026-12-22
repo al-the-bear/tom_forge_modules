@@ -1,3 +1,4 @@
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 import 'package:tom_doc_specs/tom_doc_specs.dart' as specs;
 import 'package:tom_md_editor/tom_md_editor.dart';
 
@@ -17,8 +18,12 @@ extension MdDocSpecsEditing on MdEditorController {
   ///
   /// Once set, validation runs automatically on every content change
   /// and fires [MdEditorEventHandlers.onValidationChanged].
-  void setSchema(specs.DocSpecSchema schema) =>
-      setSchemaSupport(MdDocSpecsSupport(schema));
+  ///
+  /// [texts] are the package's texts the schema's words come from; by
+  /// default those below the editor's scope as seen from the scope this is
+  /// called in ([MdDocSpecsSupport]).
+  void setSchema(specs.DocSpecSchema schema, {TomTexts? texts}) =>
+      setSchemaSupport(MdDocSpecsSupport(schema, texts: texts));
 
   /// The DocSpecs schema attached with [setSchema], if any.
   specs.DocSpecSchema? get schema => switch (schemaSupport) {
@@ -32,11 +37,15 @@ extension MdDocSpecsEditing on MdEditorController {
     return s != null ? SchemaSectionHelper(s) : null;
   }
 
-  /// A [SchemaTemplateHelper] for the current schema; null without one.
-  SchemaTemplateHelper? get templateHelper {
-    final s = schema;
-    return s != null ? SchemaTemplateHelper(s) : null;
-  }
+  /// A [SchemaTemplateHelper] for the current schema, with the support's
+  /// texts; null without one.
+  SchemaTemplateHelper? get templateHelper => switch (schemaSupport) {
+    final MdDocSpecsSupport support => SchemaTemplateHelper(
+      support.schema,
+      texts: support.texts,
+    ),
+    _ => null,
+  };
 
   // ── P1.3: Auto-scaffold ──
 
@@ -53,11 +62,8 @@ extension MdDocSpecsEditing on MdEditorController {
     final missing = helper.getMissingSections(document);
     if (missing.isEmpty) return 0;
 
-    final count = missing
-        .where((m) => m.isTopLevel || m.parentSection != null)
-        .length;
     var created = 0;
-    editStructure('Scaffold $count missing sections', (document) {
+    editStructure((document) {
       // Insert top-level missing sections first.
       for (final info in missing.where((m) => m.isTopLevel)) {
         document.sections.add(
@@ -106,7 +112,7 @@ extension MdDocSpecsEditing on MdEditorController {
     final info = match.first;
     final parent = info.parentSection;
     if (!info.isTopLevel && parent == null) return false;
-    return editStructure('Insert $typeName section', (document) {
+    return editStructure((document) {
       final section = MdSection(
         headline: mdFormatSectionName(info.sectionName),
         level: info.isTopLevel ? 1 : (parent!.level + 1),
@@ -202,7 +208,7 @@ extension MdDocSpecsEditing on MdEditorController {
     if (tmpl == null || entries.isEmpty) return 0;
 
     var created = 0;
-    editStructure('Sync: create ${entries.length} for-each sections', (_) {
+    editStructure((_) {
       for (final entry in entries) {
         entry.parentSection.subsections.add(
           MdSection(
@@ -226,7 +232,7 @@ extension MdDocSpecsEditing on MdEditorController {
     if (entries.isEmpty) return 0;
 
     var removed = 0;
-    editStructure('Sync: remove ${entries.length} orphaned sections', (_) {
+    editStructure((_) {
       for (final entry in entries) {
         entry.parentSection.subsections.remove(entry.section);
         removed++;
