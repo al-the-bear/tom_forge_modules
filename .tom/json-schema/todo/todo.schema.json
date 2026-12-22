@@ -109,13 +109,9 @@
       "type": "object",
       "description": "Scope definition for context",
       "properties": {
-        "project": {
-          "type": "string",
-          "description": "Project name"
-        },
         "projects": {
           "type": "array",
-          "description": "Multiple project names",
+          "description": "The packages the todo touches: full project names, as the project listing has them (`scope.project`, one project name, is retired into this list: _ai format version 16)",
           "items": {
             "type": "string"
           }
@@ -137,7 +133,7 @@
         },
         "path": {
           "type": "string",
-          "description": "Workspace-relative path (file OR directory) the scope is anchored to. Complements the named fields: `project`/`module`/`area` say WHAT, `path` says WHERE. Use it when the location is a directory, which `files` (a list of files) cannot express."
+          "description": "Workspace-relative path (file OR directory) the scope is anchored to. Complements the named fields: `projects`/`module`/`area` say WHAT, `path` says WHERE. Use it when the location is a directory, which `files` (a list of files) cannot express."
         }
       },
       "additionalProperties": false
