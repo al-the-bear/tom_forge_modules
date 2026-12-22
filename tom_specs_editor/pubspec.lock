@@ -1383,7 +1383,7 @@ packages:
       path: "../tom_configuration_ui"
       relative: true
     source: path
-    version: "0.2.0"
+    version: "0.3.0"
   tom_core_agentic:
     dependency: "direct main"
     description:
@@ -1404,14 +1404,14 @@ packages:
       path: "../../core/tom_core_kernel"
       relative: true
     source: path
-    version: "1.24.0"
+    version: "1.25.0"
   tom_core_kernel_base:
     dependency: transitive
     description:
       path: "../../core/tom_core_kernel_base"
       relative: true
     source: path
-    version: "1.3.0"
+    version: "1.4.0"
   tom_core_message_bus:
     dependency: transitive
     description:
@@ -1500,7 +1500,7 @@ packages:
       path: "../tom_editors_shared"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.2.0"
   tom_file_editors:
     dependency: transitive
     description:
@@ -1556,7 +1556,7 @@ packages:
       path: "../tom_forge_core"
       relative: true
     source: path
-    version: "2.0.0"
+    version: "3.0.0"
   tom_forge_dart_editor:
     dependency: "direct main"
     description:
@@ -1577,7 +1577,7 @@ packages:
       path: "../tom_forge_kit"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.2.0"
   tom_forge_kit_preferences:
     dependency: transitive
     description:
