@@ -50,8 +50,7 @@ TomItem everyField() => TomItem(
   ),
   workflow: TomItemWorkflow(
     scope: TomTodoScope(
-      project: 'tom_webwork_app',
-      projects: ['tom_webwork_ui'],
+      projects: ['tom_webwork_app', 'tom_webwork_ui'],
       module: 'shell',
       area: 'ui',
       files: ['lib/main.dart'],

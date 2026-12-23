@@ -31,7 +31,7 @@ dependencies:
   # Appointments and todos, which an extraction converts between.
   tom_calendar_model:
     path: ../../modules/tom_calendar_model
-  tom_todo_model: ^7.5.0
+  tom_todo_model: ^8.0.0
   # The diagnostics port an annotation follow reports through.
   tom_basics: ">=3.3.0"
   meta: ^1.15.0
