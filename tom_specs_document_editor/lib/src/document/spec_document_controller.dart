@@ -771,7 +771,7 @@ class SpecDocumentController extends ChangeNotifier {
 
   /// The stored headline at [path], or `null` when the section renders its
   /// effective default (YRD3 store). Editors compose this with
-  /// [effectiveHeadline] to show the current title.
+  /// [effectiveDefaultHeadline] to show the current title.
   String? headline(String path) => document.headline(path);
 
   /// The effective default headline of the node at [path] — the title shown

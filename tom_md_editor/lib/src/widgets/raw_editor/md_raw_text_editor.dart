@@ -752,7 +752,8 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
 
   /// Typing is handed to the controller after a pause of
   /// `livePreviewDebounceMs` (the preview re-renders once per pause, not per
-  /// key). Meanwhile the controller can ask for it ([flushPendingTyping]):
+  /// key). Meanwhile the controller can ask for it
+  /// ([MdEditorController.pendingEditFlusher]):
   /// before an undo, a redo, a save, a section switch.
   void _onTextChanged(String value) {
     try {
