@@ -15,10 +15,16 @@ import 'package:tom_forge_office_lok_testing/tom_forge_office_lok_testing.dart';
 import 'package:tom_office_editor/io.dart';
 import 'package:tom_office_editor/tom_office_editor.dart';
 
-/// A detector that finds nothing and runs no process.
+/// A detector that finds nothing and runs no process, on every host.
+///
+/// Why macOS: its search is the folders given here, all empty. On Linux the
+/// detector searches the host's program folders (a host with LibreOffice
+/// installed finds it and cross-checks it by running it), on Windows it
+/// also asks the registry with `reg query`.
 TomLibreOfficeDetector _emptyDetector(String userPath, Directory scratch) =>
     TomLibreOfficeDetector(
       userPath: userPath,
+      platform: TomToolPlatform.macos,
       applicationFolders: const [],
       caskFolders: const [],
       macPortsFolders: const [],

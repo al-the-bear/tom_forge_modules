@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The tree lists on Windows: its keys are the URIs' paths, `/`-separated on
+  every host (`forgeExplorerPathOf`, `forgeExplorerUriOf`); `toFilePath()`
+  gave `C:\w\a.md` there, which the explorer split at `/`.
+
 - **Filter rules, the hidden count and registered roots, opt-in** (the file
   tree features of Webwork's Workspace browser, D36 §2–§4): `filter` and
   `filterPresets` (`tom_file_session`'s `ForgeFilter`, last match deciding,

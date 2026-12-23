@@ -365,8 +365,8 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
 
   /// Auto-expand directories to reveal [uri] in the tree.
   Future<void> _revealUri(Uri uri) async {
-    final rootPath = _root.toFilePath();
-    var filePath = uri.toFilePath();
+    final rootPath = forgeExplorerPathOf(_root);
+    var filePath = forgeExplorerPathOf(uri);
     if (!filePath.startsWith(rootPath)) return;
 
     // Build list of ancestor directories to expand.
@@ -437,7 +437,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
         );
       } else {
         children = _sortEntries(
-          await widget.fileSystem.list(Uri.file(directoryPath)),
+          await widget.fileSystem.list(forgeExplorerUriOf(directoryPath)),
         );
       }
       if (mounted) {
@@ -1009,7 +1009,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     final isExpanded = _expandedDirs.contains(path);
     final childEntries = _directoryChildren[path] ?? const <TomFileEntry>[];
     final isLoading = _loadingDirectories.contains(path);
-    final entryUri = Uri.file(path);
+    final entryUri = forgeExplorerUriOf(path);
     final isSelected = _selectedUri == entryUri;
     final isHovered = _hoveredUri == entryUri;
 
@@ -1282,7 +1282,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
           fileOperations: [
             ForgeRenameFileOperation(
               oldUri: entry.uri,
-              newUri: Uri.file(newPath),
+              newUri: forgeExplorerUriOf(newPath),
             ),
           ],
         ),
@@ -1352,7 +1352,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     if (name == null || name.isEmpty || !mounted) return;
 
     try {
-      final uri = Uri.file('$parentDir/$name');
+      final uri = forgeExplorerUriOf('$parentDir/$name');
       await widget.fileSystem.writeText(uri, '');
       if (!_filtering && _directoryChildren.containsKey(parentDir)) {
         await _loadDirectoryChildren(parentDir);
@@ -1383,7 +1383,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
 
     try {
       await widget.fileSystem.create(
-        Uri.file('$parentDir/$name'),
+        forgeExplorerUriOf('$parentDir/$name'),
         directory: true,
       );
       if (!_filtering && _directoryChildren.containsKey(parentDir)) {
@@ -1425,7 +1425,8 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
 
   bool _isDirectoryEntry(TomFileEntry entry) => entry.isDirectory;
 
-  String _absolutePath(TomFileEntry entry) => entry.uri.toFilePath();
+  /// [entry]'s key in the tree ([forgeExplorerPathOf]).
+  String _absolutePath(TomFileEntry entry) => forgeExplorerPathOf(entry.uri);
 
   String _nameForPath(String path) {
     final parts = path.split('/').where((segment) => segment.isNotEmpty);

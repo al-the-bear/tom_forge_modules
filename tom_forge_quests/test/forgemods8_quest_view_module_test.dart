@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_quests/tom_forge_quests.dart';
@@ -60,7 +61,8 @@ void main() {
         forgeContributedViewById(api.modules, forgeQuestViewId)!
             as ForgeQuestView;
     expect(view, same(module.view));
-    expect(view.quest, '$_ws/_ai/quests/demo');
+    // The quest folder is a host path (`\w\_ai\quests\demo` on Windows).
+    expect(view.quest, p.normalize(p.join(_ws, '_ai', 'quests', 'demo')));
     expect(view.textScope.path, forgeQuestViewScope);
     expect(module.textScope.path, 'tom_forge_quests');
     // The view's own text is read in its package's scope, the module's in

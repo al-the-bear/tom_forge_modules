@@ -111,11 +111,11 @@ class ForgeExplorerTreeWalker {
           complete = false;
           break;
         }
-        final path = entry.uri.toFilePath();
+        final path = forgeExplorerPathOf(entry.uri);
         final (subject, verdict) = _evaluate(entry, path, ignores);
         var shown = verdict.shown;
         if (entry.expandable && !filter.hidesSubtree(subject, verdict)) {
-          final inner = await visit(path, Uri.file(path), ignores);
+          final inner = await visit(path, forgeExplorerUriOf(path), ignores);
           // A folder the walk did not finish may hold shown entries.
           shown = shown || (inner ?? true);
         }
@@ -134,7 +134,7 @@ class ForgeExplorerTreeWalker {
   /// children under the filter, a folder shown unless it is hidden with
   /// everything below it (nothing below it was read).
   Future<void> listDirectory(ForgeExplorerTreeModel model, String dir) async {
-    final entries = await fileSystem.list(Uri.file(dir));
+    final entries = await fileSystem.list(forgeExplorerUriOf(dir));
     final parent = _parentOf(dir);
     final ignores = await _ignoresOf(
       dir,
@@ -147,7 +147,7 @@ class ForgeExplorerTreeWalker {
     model.hiddenIn.remove(dir);
     model.hidden.removeWhere((h) => _parentOf(h.path) == dir);
     for (final entry in entries) {
-      final path = entry.uri.toFilePath();
+      final path = forgeExplorerPathOf(entry.uri);
       final (subject, verdict) = _evaluate(entry, path, ignores);
       final shown =
           verdict.shown ||
@@ -232,9 +232,19 @@ class ForgeExplorerTreeWalker {
   }
 }
 
+/// [uri] as the explorer's key: its absolute path with `/` separators on
+/// every host (`/C:/w/a.md` on Windows), decoded.
+///
+/// Why not `toFilePath()`: on Windows that answers `C:\w\a.md`, while the
+/// explorer splits, joins and compares its keys at `/`.
+String forgeExplorerPathOf(Uri uri) => Uri.decodeComponent(uri.path);
+
+/// The file URI of the explorer key [path] ([forgeExplorerPathOf]'s inverse).
+Uri forgeExplorerUriOf(String path) => Uri(scheme: 'file', path: path);
+
 /// [uri]'s folder as an absolute path without a trailing `/` (`/` kept).
 String forgeExplorerFolderPath(Uri uri) {
-  final path = uri.toFilePath();
+  final path = forgeExplorerPathOf(uri);
   return path.length > 1 && path.endsWith('/')
       ? path.substring(0, path.length - 1)
       : path;

@@ -114,4 +114,48 @@ void main() {
     expect(offline.style!.color, const Color(0xFFFF0000));
     expect(offline.style!.fontWeight, FontWeight.bold);
   });
+
+  testWidgets('FSB-5: items wider than the window are cut at its right edge '
+      'instead of overflowing; when they fit, the right items end at the '
+      'right edge', (tester) async {
+    tester.view.physicalSize = const Size(300, 200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final long = 'a long status text ' * 4;
+    await _pump(
+      tester,
+      ForgeStatusBar(
+        items: [
+          ForgeStatusItem(text: _text('L')),
+          ForgeStatusItem(
+            text: _text(long),
+            alignment: StatusBarAlignment.center,
+          ),
+          ForgeStatusItem(
+            text: _text('R'),
+            alignment: StatusBarAlignment.right,
+          ),
+        ],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(find.text('L')).dx, lessThan(20));
+    expect(tester.getSize(find.byType(ForgeStatusBar)).width, 300);
+
+    await _pump(
+      tester,
+      ForgeStatusBar(
+        items: [
+          ForgeStatusItem(text: _text('L')),
+          ForgeStatusItem(
+            text: _text('R'),
+            alignment: StatusBarAlignment.right,
+          ),
+        ],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    // Padding 8 of the bar and 4 of the item.
+    expect(tester.getTopRight(find.text('R')).dx, 300 - 8 - 4);
+  });
 }

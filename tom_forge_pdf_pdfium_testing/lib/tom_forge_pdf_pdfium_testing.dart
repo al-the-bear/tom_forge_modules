@@ -143,11 +143,15 @@ const forgePdfTestLibrary = TomPdfiumLibrary.found(
 /// The storage of a test workspace: its in-memory file system under
 /// `file:` URIs stands in for a local disk, whose files are the in-memory
 /// binary files at the same paths.
+///
+/// The paths are POSIX on every host (`/docs/a.pdf`), as the in-memory
+/// files and the fake engine key them; the host's form would be
+/// `\docs\a.pdf` on Windows.
 TomDocumentStorage? forgePdfTestStorageOf(TomFileSystem fileSystem, Uri uri) =>
     TomDocumentStorage.inFileSystem(
       fileSystem,
       uri,
-      localPath: uri.isScheme('file') ? uri.toFilePath() : null,
+      localPath: uri.isScheme('file') ? uri.toFilePath(windows: false) : null,
     );
 
 /// The PDFium module on a fake engine serving [docs] (by path) over the
