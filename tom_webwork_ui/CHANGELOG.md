@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- `webworkResolveText` is `tom_webwork_scripts`' `webworkInstalledText`, the one resolver a script's worker uses too (webwork scriptmarkers1).
 - Takes `tom_todo_model ^8.0.0`, so the Webwork applications resolve on todo model 8 again (webwork todomodel8). No code named the retired `TomTodoScope.project`.
 - "AI is not configured in this build" is the shell's own text (`ai.notConfiguredText`, `webworkAiNotConfiguredText`, webwork 05d_woneb22): the AI controller tells a build without AI by `LlmProvider.isConfigured`, not by comparing `tom_llm`'s sentence, which is gone. The status line stays silent for it; the disabled control's tooltip shows the text.
 - `tom_llm` 0.2.0 says nothing to a user (webwork 05d_woneb17): a busy session and the session registry's refusals are shown in `tom_ai_trail_ui`'s words (`tomAiTrailSessionErrorText`, in `describeFailure`, the run dock and the agent run's session picker); the AI settings word the Node search's findings (`LlmNodeResolution.findings`), English like the rest of that panel until the shell's text migration. `webworkSetReaderTimeZone` awaits `tomSetupTimezones()` first (a browser fetches the database).

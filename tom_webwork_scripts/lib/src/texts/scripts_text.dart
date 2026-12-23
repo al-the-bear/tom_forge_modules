@@ -4,7 +4,8 @@
 ///
 /// As `tom_webwork_core`'s (`WebworkCoreText`): a [ForgeText] whose key
 /// carries the package (`tom_webwork_scripts.<id>`), resolved by whoever
-/// shows it. This package never resolves.
+/// shows it. This package resolves only inside a script's worker isolate,
+/// with the root's texts the host hands over (`webworkInstalledText`).
 library;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';

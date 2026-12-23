@@ -14,6 +14,8 @@ import 'package:tom_basics/utilities.dart';
 import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/d4rt.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart'
+    show WebworkScriptsText;
 import 'package:tom_test_support/dart_cli.dart';
 import 'support/texts.dart';
 
@@ -154,7 +156,12 @@ Future<WebworkScriptResult> run(
 );
 
 void main() {
-  setUp(() => host = WebworkD4rtScriptHost());
+  setUp(() {
+    // The packages' English, which the host hands the worker: a refusal that
+    // ends a run reaches its error in these words (scriptmarkers1).
+    scriptsText('');
+    host = WebworkD4rtScriptHost();
+  });
   tearDown(() => host.dispose());
 
   group('WONEQR52-S1 save() through the owner\'s lifecycle', () {
@@ -209,7 +216,12 @@ void main() {
         },
       );
       expect(result.status, ScriptRunStatus.failed);
-      expect(result.error!.message, contains('allowSave'));
+      expect(
+        result.error!.message,
+        scriptsText(
+          const WebworkScriptsText('dom.saveNotPermittedMessage.text'),
+        ),
+      );
       expect(saved, isFalse);
       expect(result.saved, isNull);
       expect(document.sections[idProse]!.headline, 'Prose');
@@ -224,7 +236,10 @@ void main() {
 }
 ''');
         expect(result.status, ScriptRunStatus.failed);
-        expect(result.error!.message, contains('No save is bound'));
+        expect(
+          result.error!.message,
+          scriptsText(const WebworkScriptsText('dom.noSaveMessage.text')),
+        );
       },
     );
 

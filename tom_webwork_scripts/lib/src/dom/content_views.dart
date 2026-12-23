@@ -186,11 +186,16 @@ class WebworkTextContentView extends WebworkContentView {
   /// cycle — is a **marker line** naming it, never a silent gap: a script
   /// must be able to tell that something is missing from the answer. In a run,
   /// the document is the run's replica, so an embed from another document
-  /// reads as that marker.
+  /// reads as that marker. A marker is in the owner's words
+  /// ([WebworkDomContext.text]): in a run, the root's texts.
   List<String> get expandedLines {
     final document = section.rawSection.document;
     if (document == null) return lines;
-    return webworkRenderText(document: document, rootId: section.id).lines;
+    return webworkRenderText(
+      document: document,
+      rootId: section.id,
+      text: section.resolveText,
+    ).lines;
   }
 
   /// [expandedLines] joined with newlines.

@@ -11,27 +11,18 @@
 library;
 
 import 'package:tom_basics/diagnostics.dart' show TomDiagnosticNotice;
-import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
-    show TomScope, TomTexts;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_scripts/tom_webwork_scripts.dart'
+    show webworkInstalledText;
 
 /// [text] in the words of the installed texts, when it is shown.
 ///
 /// A literal is its own text; a reference with an English fallback (the form
 /// of a package not migrated yet, `ForgeText(key, english)`) shows the
 /// fallback; an id is read from the root scope with its parameters, in Tom
-/// Core's full text language.
-String webworkResolveText(ForgeText text) {
-  if (text.isLiteral) return text.fallback ?? '';
-  final fallback = text.fallback;
-  if (fallback != null) return text.fill(fallback, _lookup);
-  return TomTexts(TomScope.defaultScope).text(
-    text.key,
-    params: {
-      for (final entry in text.params.entries) entry.key: _value(entry.value),
-    },
-  );
-}
+/// Core's full text language. The one resolver is `tom_webwork_scripts`'
+/// [webworkInstalledText], which a script's worker uses too.
+String webworkResolveText(ForgeText text) => webworkInstalledText(text);
 
 /// An undo label's words: a reference resolved, a module's string as it is
 /// (`WebworkUndoStack.labelText`, which Forge's history holds as a string).
@@ -58,11 +49,3 @@ TomDiagnosticNotice webworkShownNotice(TomDiagnosticNotice notice) =>
         message: webworkNoticeText(notice),
       )
     : notice;
-
-Object? _value(Object? value) => switch (value) {
-  final ForgeText text => webworkResolveText(text),
-  final List<Object?> list => [for (final item in list) _value(item)],
-  _ => value,
-};
-
-String? _lookup(String key) => null;
