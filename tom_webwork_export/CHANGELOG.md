@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Takes `tom_todo_model ^8.0.0` again: the transitional `'>=7.9.0 <9.0.0'` is gone now that `tom_d4rt_dcli` 2.11.0 takes 8 (webwork todomodel8).
 - Texts as references (webwork 05d_woneb3): the markers, warnings and notes the walk writes are `WebworkExportText` / `WebworkCoreText` references, resolved through `WebworkSerializeProfile.text` and the `text:` of every entry point (`webworkRenderPrint`, `webworkRenderClipboard`, `webworkRenderText`, `webworkRenderContext`, `webworkRenderBackendStream`, the slide list, the AI context and request), so a stream's blocks hold the reader's words (D5 §7 amendment 05d_woneb3); warnings stay references. Coverage tests added.
 
 - Format 2.0 (webwork 05a_woneb1): the serialize visitor and the table of

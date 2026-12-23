@@ -62,7 +62,7 @@ dependencies:
   # profile does not. Registered only when the *resolved* permissions say
   # `dcliBridges`, which is what makes that flag a fact about a program rather
   # than about a data structure.
-  tom_d4rt_dcli: ^2.0.0
+  tom_d4rt_dcli: ^2.11.0
   # The resident worker isolate, one interpreter per bridge set, the parsed-
   # program cache and output capture. Webwork keeps its bridges, the DOM and
   # the permission resolution, and sends its writes on the worker's channel.
@@ -81,7 +81,7 @@ dependencies:
     path: ../../modules/tom_calendar_model
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
   # latest version: every reader of todo files takes the newest fields.
-  tom_todo_model: ^7.5.0
+  tom_todo_model: ^8.0.0
 
 dev_dependencies:
   # The text coverage with Webwork's shared carriers (i18n_coverage_test).

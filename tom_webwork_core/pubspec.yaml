@@ -85,9 +85,7 @@ dependencies:
     path: ../../modules/tom_contacts_model
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
   # latest version: every reader of todo files takes the newest fields.
-  # Both majors until the D4rt consumers move (todomodel8b): tom_d4rt_dcli still takes ^7, and the
-  # packages that take this one by path beside it resolve 7.9; this package does not use what 8.0.0 removed.
-  tom_todo_model: '>=7.9.0 <9.0.0'
+  tom_todo_model: ^8.0.0
 
 dev_dependencies:
   # Tom Core's texts, to resolve this package's text references in its tests

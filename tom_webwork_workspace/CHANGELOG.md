@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Takes `tom_todo_model ^8.0.0`, so the Webwork applications resolve on todo model 8 again (webwork todomodel8). No code named the retired `TomTodoScope.project`.
 - The text and `.env` file tabs, the Markdown reader and the schema cache are made in `tom_file_editors`' scope (`webworkInPackageScope`), the todo file's transfer bar in `tom_todo_ui`'s at the root, where the roots mount their words.
 
 ## 0.1.0

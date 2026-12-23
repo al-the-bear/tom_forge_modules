@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Takes `tom_todo_model ^8.0.0` and `tom_d4rt_dcli ^2.11.0` (its bridges regenerated on todo model 8), so the Webwork applications resolve on todo model 8 again (webwork todomodel8). No code named the retired `TomTodoScope.project`.
 - Texts as references (webwork 05d_woneb3): `WebworkDomException(message, userMessage)`, the splice refusals, the agent tools' labels and the D35 §5.4 residual-risk statement (`webworkAgentResidualRiskStatement`) are `WebworkScriptsText` references; the grant compares the statement resolved (`webworkAgentExecutionGrant(text)`, `webworkAgentInvocationWithScriptExecution(text:)`). Coverage tests added.
 
 - The D2 §2.3 item operations in the DOM (webwork 05a_woneb2): `Document`
