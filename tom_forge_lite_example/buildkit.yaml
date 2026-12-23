@@ -43,6 +43,11 @@ tom-resources:
     # 05d_woneb18).
     - scope: tom_forge_yaml_editor.tom_yaml_editor
       package: tom_yaml_editor
+    # tom_file_editors' text and `.env` editors, the find bar and the Markdown
+    # renderer, made in its package's scope at the root wherever they are
+    # shown (TomFileEditorTexts.inPackageScope, webwork 05d_woneb11).
+    - scope: tom_file_editors
+      package: tom_file_editors
     # The plain-text editor (tom_forge forgeintl13), under its package's
     # name: the shell makes its text editors there.
     - scope: tom_forge_plain_text_editor

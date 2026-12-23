@@ -214,12 +214,16 @@ class _ForgeTodoFileHost implements TomTodoFileEditorHost {
   String get filePath => editor.session.path;
 
   @override
-  late final TomSchemaCache schemas = TomSchemaCache(
-    read: (path) async {
-      final uri = _fileSystem.uriOf(path);
-      if (await _fileSystem.stat(uri) == null) return null;
-      return tomDecodeTextBytes((await _fileSystem.read(uri)).bytes).text;
-    },
+  // The schema notes are tom_file_editors' words, read in its package's
+  // scope.
+  late final TomSchemaCache schemas = TomFileEditorTexts.atRoot(
+    () => TomSchemaCache(
+      read: (path) async {
+        final uri = _fileSystem.uriOf(path);
+        if (await _fileSystem.stat(uri) == null) return null;
+        return tomDecodeTextBytes((await _fileSystem.read(uri)).bytes).text;
+      },
+    ),
   );
 
   @override

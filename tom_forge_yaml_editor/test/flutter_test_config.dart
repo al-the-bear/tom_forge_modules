@@ -13,11 +13,18 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'tom_yaml_editor',
     packageRoot: '../tom_yaml_editor',
   );
+  // The source view's find bar (tom_file_editors), made in its package's
+  // scope at the root.
+  final fileEditors = PackageTexts.load(
+    'tom_file_editors',
+    packageRoot: '../../modules/tom_file_editors',
+  );
   setUp(
     () => installTexts(
       mergeTexts([
         texts.mountedAt(),
         editor.mountedAt('tom_forge_yaml_editor.tom_yaml_editor'),
+        fileEditors.mountedAt(),
       ]),
     ),
   );

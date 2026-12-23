@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_file_editors/tom_file_editors.dart'
     show
+        TomFileEditorTexts,
         TomTextMarker,
         TomTextMarkerSeverity,
         TomTextSource,
@@ -1121,22 +1122,26 @@ class _YamlSchemaEditorState extends State<YamlSchemaEditor> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: TomTextSource(
-            key: _sourceKey,
-            text: widget.controller.sourceText,
-            selection: widget.controller.sourceSelection,
-            highlighter: yamlSourceHighlighter(theme),
-            markers: _sourceMarkers,
-            onValueChanged: _readOnly
-                ? null
-                : (value) =>
-                    widget.controller.editSource(value.text, value.selection),
-            onSelectionChanged: _onSourceSelectionChanged,
-            readOnly: _readOnly,
-            style: yamlSourceStyle(theme),
-            // The undo and redo keys reach the document's history through
-            // the editor's key map (or the shell's), not the source's own.
-            handleHistoryKeys: false,
+          // tom_file_editors' find bar, made in its package's scope, where the hosts
+          // mount its words and grades.
+          child: TomFileEditorTexts.atRoot(
+            () => TomTextSource(
+              key: _sourceKey,
+              text: widget.controller.sourceText,
+              selection: widget.controller.sourceSelection,
+              highlighter: yamlSourceHighlighter(theme),
+              markers: _sourceMarkers,
+              onValueChanged: _readOnly
+                  ? null
+                  : (value) =>
+                      widget.controller.editSource(value.text, value.selection),
+              onSelectionChanged: _onSourceSelectionChanged,
+              readOnly: _readOnly,
+              style: yamlSourceStyle(theme),
+              // The undo and redo keys reach the document's history through
+              // the editor's key map (or the shell's), not the source's own.
+              handleHistoryKeys: false,
+            ),
           ),
         ),
         if (widget.controller.parseError != null)

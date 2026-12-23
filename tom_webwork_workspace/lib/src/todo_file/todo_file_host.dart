@@ -148,17 +148,20 @@ class WebworkTodoFileTransfer implements TomTodoFileTransfer {
     required VoidCallback? onCut,
     required VoidCallback? onCopy,
     required VoidCallback? onPaste,
-  }) => TomScope.withScope(
-    // tom_todo_ui's bar, constructed under its package name, where the roots
-    // mount its texts.
-    'tom_todo_ui',
-    () => TomTodoTransferBar(
-      selecting: selecting,
-      selectedCount: selectedCount,
-      onToggleSelecting: onToggleSelecting,
-      onCut: onCut,
-      onCopy: onCopy,
-      onPaste: onPaste,
+  }) => TomScope.defaultScope.runInScope(
+    // tom_todo_ui's bar, constructed under its package name at the root,
+    // where the roots mount its texts: the todo-file editor asks for it while
+    // it builds in its own scope, which this must not nest under.
+    () => TomScope.withScope(
+      'tom_todo_ui',
+      () => TomTodoTransferBar(
+        selecting: selecting,
+        selectedCount: selectedCount,
+        onToggleSelecting: onToggleSelecting,
+        onCut: onCut,
+        onCopy: onCopy,
+        onPaste: onPaste,
+      ),
     ),
   );
 

@@ -58,8 +58,9 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
     super.initState();
     final anchor = widget.host.takeAnchor();
     if (anchor != null) {
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => unawaited(_follow('#$anchor')));
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(_follow('#$anchor')),
+      );
     }
   }
 
@@ -92,8 +93,9 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
     if (local && uri.path.isEmpty) {
       if (!uri.hasFragment) return;
       final outline = tomMarkdownOutline(widget.file.text);
-      final index = outline
-          .indexWhere((h) => h.slug == uri.fragment.toLowerCase());
+      final index = outline.indexWhere(
+        (h) => h.slug == uri.fragment.toLowerCase(),
+      );
       if (index == -1) {
         _say('No heading "#${uri.fragment}" in this file.');
         return;
@@ -104,8 +106,12 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
       } else if (index < _headingKeys.length) {
         final target = _headingKeys[index].currentContext;
         if (target != null) {
-          unawaited(Scrollable.ensureVisible(target,
-              duration: const Duration(milliseconds: 200)));
+          unawaited(
+            Scrollable.ensureVisible(
+              target,
+              duration: const Duration(milliseconds: 200),
+            ),
+          );
         }
       }
       return;
@@ -122,8 +128,9 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
     if (p.posix.isAbsolute(src)) {
       uri = Uri.file(src);
     } else {
-      final path = p.posix
-          .normalize(p.posix.join(p.posix.dirname(session.path), src));
+      final path = p.posix.normalize(
+        p.posix.join(p.posix.dirname(session.path), src),
+      );
       if (path.startsWith('..')) return null;
       uri = fs.uriOf(path);
     }
@@ -133,17 +140,17 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: widget.file.controller,
-        builder: (context, _) => Column(
-          key: const Key('webwork-markdown-file'),
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _toolbar(context),
-            const Divider(height: 1),
-            Expanded(child: _inEditor ? _editor(context) : _richView(context)),
-          ],
-        ),
-      );
+    listenable: widget.file.controller,
+    builder: (context, _) => Column(
+      key: const Key('webwork-markdown-file'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _toolbar(context),
+        const Divider(height: 1),
+        Expanded(child: _inEditor ? _editor(context) : _richView(context)),
+      ],
+    ),
+  );
 
   Widget _toolbar(BuildContext context) {
     final readOnly = widget.file.session.readOnlyReason;
@@ -160,14 +167,17 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
             ],
             selected: {_inEditor},
             onSelectionChanged: (v) => _setView(
-                v.first ? WebworkViewMode.source : WebworkViewMode.rendered),
+              v.first ? WebworkViewMode.source : WebworkViewMode.rendered,
+            ),
           ),
           const Spacer(),
           if (readOnly != null)
             Flexible(
-              child: Text(readOnly,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall),
+              child: Text(
+                readOnly,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
             ),
         ],
       ),
@@ -175,19 +185,19 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
   }
 
   Widget _editor(BuildContext context) => KeyedSubtree(
-        key: const Key('webwork-markdown-editor'),
-        // tom_md_editor's, made in its package's scope, where the roots
-        // mount it.
-        child: webworkInPackageScope(
-          'tom_md_editor',
-          () => MdEditor(
-            controller: widget.file.controller,
-            theme: MdEditorTheme.fromThemeData(Theme.of(context)),
-            readOnly: widget.file.session.readOnlyReason != null,
-            onLinkTap: (href) => unawaited(_follow(href)),
-          ),
-        ),
-      );
+    key: const Key('webwork-markdown-editor'),
+    // tom_md_editor's, made in its package's scope, where the roots
+    // mount it.
+    child: webworkInPackageScope(
+      'tom_md_editor',
+      () => MdEditor(
+        controller: widget.file.controller,
+        theme: MdEditorTheme.fromThemeData(Theme.of(context)),
+        readOnly: widget.file.session.readOnlyReason != null,
+        onLinkTap: (href) => unawaited(_follow(href)),
+      ),
+    ),
+  );
 
   Widget _richView(BuildContext context) {
     final text = widget.file.text;
@@ -213,13 +223,18 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
       children: [
         if (trip != null) _rewriteBanner(context, trip),
         Expanded(
-          child: TomMarkdownRendered(
-            key: const Key('webwork-markdown-reader'),
-            markdown: text,
-            images: _image,
-            onLink: (href) => unawaited(_follow(href)),
-            controller: _reader,
-            headingKeys: _headingKeys,
+          // tom_file_editors' renderer, made in its package's scope, where the roots
+          // mount its words.
+          child: webworkInPackageScope(
+            'tom_file_editors',
+            () => TomMarkdownRendered(
+              key: const Key('webwork-markdown-reader'),
+              markdown: text,
+              images: _image,
+              onLink: (href) => unawaited(_follow(href)),
+              controller: _reader,
+              headingKeys: _headingKeys,
+            ),
           ),
         ),
       ],

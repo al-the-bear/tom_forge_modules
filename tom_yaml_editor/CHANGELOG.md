@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The source view's find bar (`tom_file_editors`' `TomTextSource`) is made in `tom_file_editors`' scope at the root (`TomFileEditorTexts.atRoot`), where the hosts mount its words.
+
 ## 0.2.0
 
 - **Texts and authorization** through Tom Core's text resources (`tom_yaml_editor_en.json`, `tom_yaml_editor_auth.json`): `YamlSchemaEditor` captures the scope it is constructed in (`constructionScope`) and puts `YamlEditorTexts` above its tree; the tool bar, the source view's parse error, the problems pane, the row buttons, both context menus, the add-key dialog, the null value's conversions, the pop-out and the inspector read their words there. A host constructs the editor in the scope it mounts the package under (Tom Forge's adapter below its own scope, Webwork at the root). Validation and parser messages stay as they come.

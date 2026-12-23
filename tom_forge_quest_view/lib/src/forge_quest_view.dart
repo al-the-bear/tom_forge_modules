@@ -17,7 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_file_editors/tom_file_editors.dart'
-    show TomMarkdownRendered, tomMarkdownHighlight;
+    show TomFileEditorTexts, TomMarkdownRendered, tomMarkdownHighlight;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomText, TomTextButton;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
@@ -469,11 +469,15 @@ class _QuestViewState extends State<ForgeQuestViewBody> {
     }
     _scrollToNewest();
     if (c.tab.presentation == ForgeQuestLogPresentation.rendered) {
-      return TomMarkdownRendered(
-        key: ValueKey('forge-quest-rendered-$file'),
-        markdown: text,
-        images: (src) => _image(file, src),
-        controller: _scroll,
+      // tom_file_editors' renderer, made in its package's scope, where the hosts
+      // mount its words.
+      return TomFileEditorTexts.atRoot(
+        () => TomMarkdownRendered(
+          key: ValueKey('forge-quest-rendered-$file'),
+          markdown: text,
+          images: (src) => _image(file, src),
+          controller: _scroll,
+        ),
       );
     }
     final mono = theme.textTheme.bodySmall?.copyWith(

@@ -75,12 +75,14 @@ Future<(WebworkAppState, WebworkLocalWorkspaceHost)> _open(
     browser.dispose();
     state.dispose();
   });
-  await tester.pumpWidget(MaterialApp(
-    home: WebworkAppScope(
-      state: state,
-      child: const Scaffold(body: WebworkShell()),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: state,
+        child: const Scaffold(body: WebworkShell()),
+      ),
     ),
-  ));
+  );
   await _real(tester, () => browser.addRoot(_root.path));
   state.workspace.openFile(root: _root.path, path: path);
   await _real(tester);
@@ -88,8 +90,20 @@ Future<(WebworkAppState, WebworkLocalWorkspaceHost)> _open(
 }
 
 Finder _row(String id) =>
-    find.byWidgetPredicate((w) =>
-        w is TomTodoRow && w.item.id == id);
+    find.byWidgetPredicate((w) => w is TomTodoRow && w.item.id == id);
+
+/// The [T] at or below [finder]: a key on a Tom component names the
+/// component, the Flutter widget it draws is below it.
+T _under<T extends Widget>(WidgetTester tester, Finder finder) =>
+    tester.widget<T>(
+      find
+          .descendant(
+            of: finder,
+            matching: find.byWidgetPredicate((w) => w is T),
+            matchRoot: true,
+          )
+          .first,
+    );
 
 void main() {
   setUp(() {
@@ -102,9 +116,11 @@ void main() {
       ..writeAsStringSync(todoSchema);
     _file('other/session-todo.mbp.garden.todo.yaml')
       ..createSync(recursive: true)
-      ..writeAsStringSync('quest: garden\ntodos:\n'
-          '  - id: sx1_ajka-ask\n    title: Ask about seeds\n'
-          '    description: d\n    status: decision-needed\n');
+      ..writeAsStringSync(
+        'quest: garden\ntodos:\n'
+        '  - id: sx1_ajka-ask\n    title: Ask about seeds\n'
+        '    description: d\n    status: decision-needed\n',
+      );
   });
   tearDown(() => _root.deleteSync(recursive: true));
 
@@ -115,15 +131,20 @@ void main() {
     expect(_row('gx1_ajka-plant'), findsOneWidget);
     expect(_row('gx3_ajka-harvest'), findsOneWidget);
     expect(find.text('Valid'), findsOneWidget);
-    final quest = tester.widget<TextField>(find.descendant(
+    final quest = _under<TextField>(
+      tester,
+      find.descendant(
         of: find.byKey(const Key('tom-todo-file-header-quest')),
-        matching: find.byType(TextField)));
+        matching: find.byType(TextField),
+      ),
+    );
     expect(quest.controller!.text, 'garden');
   });
 
   testWidgets('WONETESTA11-W2: a checkbox edits the tab, Save writes one '
-      'todo\'s lines, Undo reverts in the file\'s history [1011]',
-      (tester) async {
+      'todo\'s lines, Undo reverts in the file\'s history [1011]', (
+    tester,
+  ) async {
     final (state, host) = await _open(tester);
     await tester.tap(find.byKey(const Key('todo-done-gx1_ajka-plant')));
     await tester.pump();
@@ -152,17 +173,19 @@ void main() {
     await tester.tap(find.byKey(const Key('tom-todo-file-add')));
     await _real(tester);
     final base = find.byKey(const Key('tom-todo-file-add-base'));
-    expect(tester.widget<TextField>(base).controller!.text, 'gx4');
+    expect(_under<TextField>(tester, base).controller!.text, 'gx4');
     await tester.enterText(base, 'gx2');
     await tester.enterText(
-        find.byKey(const Key('tom-todo-file-add-title')), 'Weed');
+      find.byKey(const Key('tom-todo-file-add-title')),
+      'Weed',
+    );
     await tester.enterText(
-        find.byKey(const Key('tom-todo-file-add-description')),
-        'Pull the weeds.');
+      find.byKey(const Key('tom-todo-file-add-description')),
+      'Pull the weeds.',
+    );
     await tester.pump();
     expect(find.text('Id: gx2_ajkt-weed'), findsOneWidget);
-    expect(find.byKey(const Key('tom-todo-file-add-warning')),
-        findsOneWidget);
+    expect(find.byKey(const Key('tom-todo-file-add-warning')), findsOneWidget);
     await tester.tap(find.byKey(const Key('tom-todo-file-add-confirm')));
     await _real(tester);
     expect(_row('gx2_ajkt-weed'), findsOneWidget);
@@ -175,8 +198,12 @@ void main() {
   testWidgets('WONETESTA11-W4: Archive moves a completed todo to the sibling '
       'after confirming [1011]', (tester) async {
     await _open(tester);
-    await tester.tap(find.descendant(
-        of: _row('gx3_ajka-harvest'), matching: find.byIcon(Icons.more_horiz)));
+    await tester.tap(
+      find.descendant(
+        of: _row('gx3_ajka-harvest'),
+        matching: find.byIcon(Icons.more_horiz),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tom-todo-archive')));
     await tester.pumpAndSettle();
@@ -197,41 +224,48 @@ void main() {
     await _real(tester);
     expect(find.text('To do'), findsOneWidget);
     expect(find.text('In progress'), findsWidgets);
-    final board = tester.widget<WebworkBoardView>(find.byType(WebworkBoardView));
-    final todos = board.document.sections.values
-        .firstWhere((s) => s.type == WebworkBodyKind.list);
+    final board = tester.widget<WebworkBoardView>(
+      find.byType(WebworkBoardView),
+    );
+    final todos = board.document.sections.values.firstWhere(
+      (s) => s.type == WebworkBodyKind.list,
+    );
     final list = const WebworkTodoCodec().listFromSection(todos);
     list.byId('gx1_ajka-plant')!.status = TomTodoStatus.inProgress;
     const WebworkTodoCodec().storeListInSection(todos, list);
     await _real(tester);
     final tab = state.workspace.activeItem! as WebworkFileTab;
     final session = host.openSessionFor(tab)!;
-    expect(session.history.last.label,
-        'Move `gx1_ajka-plant` to in-progress');
+    expect(session.history.last.label, 'Move `gx1_ajka-plant` to in-progress');
     final file = TomTodoFile.parse(session.text);
     expect(file.entries[0].item!.status, TomTodoStatus.inProgress);
     expect(file.blockOf(2), TomTodoFile.parse(questTodoFile).blockOf(2));
   });
 
   testWidgets('WONETESTA11-W6: the aggregate lists every todo file under the '
-      'root, filters, and opens a row with its todo selected [1011]',
-      (tester) async {
+      'root, filters, and opens a row with its todo selected [1011]', (
+    tester,
+  ) async {
     final (state, _) = await _open(tester);
     await tester.tap(find.text('All files'));
     await _real(tester);
     expect(
-        find.byKey(const Key('tom-todo-aggregate-row-sx1_ajka-ask')),
-        findsOneWidget);
+      find.byKey(const Key('tom-todo-aggregate-row-sx1_ajka-ask')),
+      findsOneWidget,
+    );
     expect(
-        find.byKey(const Key('tom-todo-aggregate-row-gx1_ajka-plant')),
-        findsOneWidget);
+      find.byKey(const Key('tom-todo-aggregate-row-gx1_ajka-plant')),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Decision needed'));
     await tester.pump();
     expect(
-        find.byKey(const Key('tom-todo-aggregate-row-gx1_ajka-plant')),
-        findsNothing);
+      find.byKey(const Key('tom-todo-aggregate-row-gx1_ajka-plant')),
+      findsNothing,
+    );
     await tester.tap(
-        find.byKey(const Key('tom-todo-aggregate-row-sx1_ajka-ask')));
+      find.byKey(const Key('tom-todo-aggregate-row-sx1_ajka-ask')),
+    );
     await _real(tester);
     final tab = state.workspace.activeItem! as WebworkFileTab;
     expect(tab.path, 'other/session-todo.mbp.garden.todo.yaml');
@@ -243,12 +277,15 @@ void main() {
     final (state, _) = await _open(tester);
     await tester.tap(find.byKey(const Key('todo-done-gx1_ajka-plant')));
     await tester.pump();
-    unawaited(runWebworkCloseTab(
-        tester.element(find.byType(WebworkShell)), 0, 0));
+    unawaited(
+      runWebworkCloseTab(tester.element(find.byType(WebworkShell)), 0, 0),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('webwork-dirty-file')), findsOneWidget);
-    expect(find.textContaining('Set status of `gx1_ajka-plant`'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Set status of `gx1_ajka-plant`'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const Key('webwork-dirty-discard')));
     await _real(tester);
     expect(state.workspace.activeItem, isNull);
@@ -257,8 +294,12 @@ void main() {
 
   testWidgets('WONETESTA11-W8: a save is refused while the file is invalid, '
       'unless the user insists [1011]', (tester) async {
-    _file(_todoPath).writeAsStringSync(questTodoFile.replaceFirst(
-        '    description: Plant the spring beds.\n', ''));
+    _file(_todoPath).writeAsStringSync(
+      questTodoFile.replaceFirst(
+        '    description: Plant the spring beds.\n',
+        '',
+      ),
+    );
     final (state, host) = await _open(tester);
     expect(find.byKey(const Key('tom-todo-file-issue-0')), findsWidgets);
     await tester.tap(find.byKey(const Key('todo-done-gx2_ajka-water')));
@@ -272,8 +313,7 @@ void main() {
     expect(host.isDirty(tab), isTrue);
     await tester.tap(find.byKey(const Key('webwork-action-save')));
     await _real(tester);
-    await tester.tap(
-        find.byKey(const Key('tom-todo-file-save-anyway')));
+    await tester.tap(find.byKey(const Key('tom-todo-file-save-anyway')));
     await _real(tester);
     expect(host.isDirty(tab), isFalse);
   });

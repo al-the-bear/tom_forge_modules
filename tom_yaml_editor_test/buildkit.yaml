@@ -8,7 +8,9 @@ project_id: YETEST
 # YAML editor's under the scope the demo constructs it in
 # (`tom_yaml_editor`, YamlEditorTexts.inPackageScope), and the Dart editor's
 # that the `-dart` embedded editor shows (`tom_dart_editor`,
-# DartEditorTexts.inPackageScope). The texts are installed before the first
+# DartEditorTexts.inPackageScope), and tom_file_editors' that the editor's
+# source view shows (its find bar, TomFileEditorTexts.inPackageScope). The
+# texts are installed before the first
 # widget (lib/main.dart); the suite runs `buildkit :tom-resources --check`
 # (test/resource_assembly_test.dart).
 tom-resources:
@@ -18,3 +20,5 @@ tom-resources:
       package: tom_yaml_editor
     - scope: tom_dart_editor
       package: tom_dart_editor
+    - scope: tom_file_editors
+      package: tom_file_editors

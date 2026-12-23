@@ -44,7 +44,12 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
     TomSchemaReader? readSchema,
   }) : _treeFor = treeFor ?? TomLocalFileSystem.new,
        clock = clock ?? DateTime.now,
-       schemas = TomSchemaCache(read: readSchema ?? _readFile) {
+       // The schema notes are tom_file_editors' words, read in its
+       // package's scope.
+       schemas = webworkInPackageScope(
+         'tom_file_editors',
+         () => TomSchemaCache(read: readSchema ?? _readFile),
+       ) {
     app.workspace.addListener(_prune);
     browser.addListener(_onBrowser);
   }
@@ -383,16 +388,24 @@ WebworkLocalWorkspaceHost registerWebworkWorkspace(
       WebworkFileKind.yaml,
       (context, tab) => WebworkYamlFileView(file: host.yamlFileFor(tab)),
     )
+    // tom_file_editors' editors, made in its package's scope, where the
+    // roots mount its words and grades.
     ..register(
       WebworkFileKind.env,
-      (context, tab) => TomEnvFileEditor(
-        host: WebworkFileTabHost(workspace: host, tab: tab),
+      (context, tab) => webworkInPackageScope(
+        'tom_file_editors',
+        () => TomEnvFileEditor(
+          host: WebworkFileTabHost(workspace: host, tab: tab),
+        ),
       ),
     )
     ..register(
       WebworkFileKind.text,
-      (context, tab) => TomTextFileEditor(
-        host: WebworkFileTabHost(workspace: host, tab: tab),
+      (context, tab) => webworkInPackageScope(
+        'tom_file_editors',
+        () => TomTextFileEditor(
+          host: WebworkFileTabHost(workspace: host, tab: tab),
+        ),
       ),
     );
   app.paneViews.register(

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The rendered log (`tom_file_editors`' `TomMarkdownRendered`) is made in `tom_file_editors`' scope at the root (`TomFileEditorTexts.atRoot`), where the hosts mount its words.
+
 ## 0.1.0
 
 - The quest view (`ForgeQuestView`, its controller and catalogue, the todo

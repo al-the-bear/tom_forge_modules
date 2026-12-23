@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_file_editors/tom_file_editors.dart'
-    show TomFileEditorHost, TomTextFileEditor;
+    show TomFileEditorHost, TomFileEditorTexts, TomTextFileEditor;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
@@ -786,22 +786,26 @@ class _PlainTextViewState extends State<_PlainTextView> {
     );
     Widget view = ValueListenableBuilder<bool>(
       valueListenable: editor.authorizationReadOnly,
-      builder: (context, readOnly, _) => TomTextFileEditor(
-        // A source of its own per editor: its find, caret and typing pause.
-        key: ObjectKey(editor),
-        host: _host,
-        highlighter: highlighter,
-        onSelectionChanged: editor._viewSelected,
-        selectionRequest: editor._requestedSelection,
-        // With an application its key map routes the history keys and its
-        // find bar takes the find key; without one the source answers both.
-        handleHistoryKeys: integration == null,
-        handleFindKey: integration == null,
-        // The frame names why the file is read-only.
-        showReadOnlyReason: false,
-        typingPause: forgeTypingPause,
-        // The user may only read it: the source takes no edit.
-        readOnly: readOnly,
+      // The editor reads its words and grades where the hosts mount
+      // tom_file_editors.
+      builder: (context, readOnly, _) => TomFileEditorTexts.atRoot(
+        () => TomTextFileEditor(
+          // A source of its own per editor: its find, caret and typing pause.
+          key: ObjectKey(editor),
+          host: _host,
+          highlighter: highlighter,
+          onSelectionChanged: editor._viewSelected,
+          selectionRequest: editor._requestedSelection,
+          // With an application its key map routes the history keys and its
+          // find bar takes the find key; without one the source answers both.
+          handleHistoryKeys: integration == null,
+          handleFindKey: integration == null,
+          // The frame names why the file is read-only.
+          showReadOnlyReason: false,
+          typingPause: forgeTypingPause,
+          // The user may only read it: the source takes no edit.
+          readOnly: readOnly,
+        ),
       ),
     );
     if (_shortcuts.isNotEmpty) {

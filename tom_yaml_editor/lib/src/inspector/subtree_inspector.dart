@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_file_editors/tom_file_editors.dart'
-    show TomTextMarker, TomTextSource;
+    show TomFileEditorTexts, TomTextMarker, TomTextSource;
 import 'package:yaml/yaml.dart';
 
 import '../schema/schema_marker_generator.dart';
@@ -406,14 +406,18 @@ class SubtreeInspectorState extends State<SubtreeInspector> {
   Widget _buildEditor() {
     // The inspector edits a scratch draft with no history of its own: the
     // text field keeps its own undo until Apply.
-    return TomTextSource(
-      text: _currentText,
-      highlighter: _highlighter,
-      markers: _markers,
-      onChanged: widget.readOnly ? null : _onTextChanged,
-      hostOwnsUndo: false,
-      readOnly: widget.readOnly,
-      style: yamlSourceStyle(widget.theme),
+    // tom_file_editors' find bar, made in its package's scope, where the hosts
+    // mount its words and grades.
+    return TomFileEditorTexts.atRoot(
+      () => TomTextSource(
+        text: _currentText,
+        highlighter: _highlighter,
+        markers: _markers,
+        onChanged: widget.readOnly ? null : _onTextChanged,
+        hostOwnsUndo: false,
+        readOnly: widget.readOnly,
+        style: yamlSourceStyle(widget.theme),
+      ),
     );
   }
 

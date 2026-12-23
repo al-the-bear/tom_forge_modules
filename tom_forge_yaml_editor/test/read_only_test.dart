@@ -327,8 +327,14 @@ void main() {
     expect(search, findsOneWidget);
     await tester.enterText(search, 'demo');
     await tester.pumpAndSettle();
+    // The count is a Tom component now; its Text is below the key.
     String? count() => tester
-        .widget<Text>(find.byKey(const Key('tom-text-search-count')))
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(const Key('tom-text-search-count')),
+            matching: find.byType(Text),
+          ),
+        )
         .data;
     expect(count(), '0 of 1');
     await tester.tap(find.byKey(const Key('tom-text-search-next')));

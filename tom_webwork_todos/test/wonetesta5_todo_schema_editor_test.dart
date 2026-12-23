@@ -20,26 +20,29 @@ const idTodos = '11111111-1111-4111-8111-1111111111c1';
 const codec = WebworkTodoCodec();
 
 WebworkDocument documentWith({Map<String, Object?> firstItem = const {}}) {
-  final document = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkBodyKind.container,
-    ),
-  ]);
+  final document = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+    ],
+  );
   final todos = WebworkSection(
     id: idTodos,
     headline: 'Launch',
     type: WebworkBodyKind.list,
     children: webworkInlineItems([
-        {
-          'id': 'plan',
-          'title': 'Plan the launch',
-          'status': 'not-started',
-          ...firstItem,
-        },
-        {'id': 'legal', 'title': 'Legal review', 'status': 'not-started'},
-      ]),
+      {
+        'id': 'plan',
+        'title': 'Plan the launch',
+        'status': 'not-started',
+        ...firstItem,
+      },
+      {'id': 'legal', 'title': 'Legal review', 'status': 'not-started'},
+    ]),
   );
   document
     ..attachSection(todos)
@@ -54,11 +57,13 @@ Future<void> pump(WidgetTester tester, WebworkDocument document) async {
   tester.view.physicalSize = const Size(1000, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(
-    home: Scaffold(
-      body: WebworkTodoSectionView(section: document.sections[idTodos]!),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: WebworkTodoSectionView(section: document.sections[idTodos]!),
+      ),
     ),
-  ));
+  );
   await tester.pumpAndSettle();
 }
 
@@ -79,6 +84,19 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
 Future<void> save(WidgetTester tester) =>
     tapVisible(tester, find.byKey(const Key('tom-todo-details-save')));
 
+/// The [T] at or below [finder]: a key on a Tom component names the
+/// component, the Flutter widget it draws is below it.
+T _under<T extends Widget>(WidgetTester tester, Finder finder) =>
+    tester.widget<T>(
+      find
+          .descendant(
+            of: finder,
+            matching: find.byWidgetPredicate((w) => w is T),
+            matchRoot: true,
+          )
+          .first,
+    );
+
 void main() {
   testWidgets('WONETESTA5-E1: an open decision makes the todo '
       'decision-needed; answering it makes it not-started; each is one undo '
@@ -89,7 +107,9 @@ void main() {
 
     await openDetails(tester);
     await tapVisible(
-        tester, find.byKey(const Key('tom-todo-details-add-decision')));
+      tester,
+      find.byKey(const Key('tom-todo-details-add-decision')),
+    );
     await tester.enterText(
       find.byKey(const Key('tom-todo-details-decision-0-summary')),
       'Which venue?',
@@ -104,8 +124,10 @@ void main() {
     expect(item(document, 'plan').status, TomTodoStatus.decisionNeeded);
     expect(item(document, 'plan').workflow!.decisions.single.isOpen, isTrue);
     expect(stack.undoCount, 1);
-    expect(find.byKey(const Key('tom-todo-has-open-decisions-plan')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('tom-todo-has-open-decisions-plan')),
+      findsOneWidget,
+    );
 
     await openDetails(tester);
     await tester.enterText(
@@ -133,7 +155,9 @@ void main() {
 
     await openDetails(tester);
     await tapVisible(
-        tester, find.byKey(const Key('tom-todo-details-add-blocker')));
+      tester,
+      find.byKey(const Key('tom-todo-details-add-blocker')),
+    );
     await tester.tap(find.text('Legal review — Launch').last);
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -146,8 +170,7 @@ void main() {
     final saved = item(document, 'plan');
     expect(saved.blockedBy, ['legal']);
     expect(saved.blockedUntil, ['tom_webwork_core >= 1.2.0']);
-    expect(find.byKey(const Key('tom-todo-has-blockers-plan')),
-        findsOneWidget);
+    expect(find.byKey(const Key('tom-todo-has-blockers-plan')), findsOneWidget);
   });
 
   testWidgets('WONETESTA5-E3: a release condition in the wrong form is named '
@@ -160,7 +183,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('one condition per line'), findsOneWidget);
-    final save = tester.widget<FilledButton>(
+    final save = _under<FilledButton>(
+      tester,
       find.byKey(const Key('tom-todo-details-save')),
     );
     expect(save.onPressed, isNull);
@@ -168,10 +192,9 @@ void main() {
 
   testWidgets('WONETESTA5-E4: notes, scope and a reference are saved; the '
       'record is shown and `updated` is stamped [1011]', (tester) async {
-    final document = documentWith(firstItem: {
-      'author': 'alexis',
-      'created': '2026-10-01',
-    });
+    final document = documentWith(
+      firstItem: {'author': 'alexis', 'created': '2026-10-01'},
+    );
     await pump(tester, document);
     await openDetails(tester);
 
@@ -192,9 +215,13 @@ void main() {
       'lib/main.dart\nlib/src/app.dart',
     );
     await tapVisible(
-        tester, find.byKey(const Key('tom-todo-details-references')));
+      tester,
+      find.byKey(const Key('tom-todo-details-references')),
+    );
     await tapVisible(
-        tester, find.byKey(const Key('tom-todo-details-add-reference')));
+      tester,
+      find.byKey(const Key('tom-todo-details-add-reference')),
+    );
     await tester.enterText(
       find.byKey(const Key('tom-todo-details-reference-0-path')),
       'doc/launch.md',
