@@ -10,7 +10,13 @@ import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final texts = PackageTexts.load('tom_forge_office_zetaoffice');
-  setUp(texts.install);
+  // The components it hosts, each under its package's name at the root,
+  // where they read their words when built outside a scope of theirs.
+  final view = PackageTexts.load(
+    'tom_office_zetaoffice',
+    packageRoot: '../../modules/tom_office_zetaoffice',
+  );
+  setUp(() => installTexts(mergeTexts([texts.mountedAt(), view.mountedAt()])));
   tearDown(clearTexts);
   await testMain();
 }

@@ -10,7 +10,21 @@ import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final texts = PackageTexts.load('tom_forge_pdf_pdfium');
-  setUp(texts.install);
+  // The components it hosts, each under its package's name at the root,
+  // where they read their words when built outside a scope of theirs.
+  final editor = PackageTexts.load(
+    'tom_pdf_editor',
+    packageRoot: '../../modules/tom_pdf_editor',
+  );
+  final engine = PackageTexts.load(
+    'tom_pdf_pdfium',
+    packageRoot: '../../modules/tom_pdf_pdfium',
+  );
+  setUp(
+    () => installTexts(
+      mergeTexts([texts.mountedAt(), editor.mountedAt(), engine.mountedAt()]),
+    ),
+  );
   tearDown(clearTexts);
   await testMain();
 }
