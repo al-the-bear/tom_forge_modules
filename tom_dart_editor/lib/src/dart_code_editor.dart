@@ -12,6 +12,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_text_highlight/tom_text_highlight.dart';
 
@@ -24,6 +25,7 @@ import 'editor_trail.dart';
 import 'highlight_types.dart';
 import 'completion_provider.dart';
 import 'editor_diagnostics_utils.dart';
+import 'text/dart_editor_texts.dart';
 
 export 'editor_theme.dart';
 
@@ -954,13 +956,34 @@ class DartCodeEditor extends StatefulWidget {
     this.handleShortcuts = true,
     this.highlighter,
     DartEditorTheme? theme,
-  }) : theme = theme ?? DartEditorTheme.dark();
+  })  : theme = theme ?? DartEditorTheme.dark(),
+        constructionScope = TomScope.current;
+
+  /// The scope the editor was constructed in: its words and grades are read
+  /// there (`tom_dart_editor`'s resource files, mounted by the host under
+  /// that scope).
+  final TomScope constructionScope;
 
   @override
   State<DartCodeEditor> createState() => _DartCodeEditorState();
 }
 
 class _DartCodeEditorState extends State<DartCodeEditor> {
+  /// The words and grades of the scope the editor was constructed in.
+  late final TomTexts _texts = TomTexts(widget.constructionScope);
+
+  /// The editor's own grade (`editor.dartEditor`), read again on every
+  /// build: none draws nothing, below full the editor is read-only.
+  late TomAuthState _grade = _texts.auth('editor.dartEditor');
+
+  /// Read-only by the widget or by the editor's grade: navigating,
+  /// searching, selecting and copying keep working.
+  bool get _readOnly => widget.readOnly || !_grade.isInteractive;
+
+  /// The text of an element shown instead of its own while its grade is
+  /// below full.
+  String get _notPermitted => _texts.text('editor.notPermittedText.label');
+
   late _HighlightingTextController _textController;
 
   /// The highlighter when the widget names none.
@@ -1068,6 +1091,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
         _integration = DartStandaloneIntegration(
           controller: _textController,
           focusNode: _focusNode,
+          texts: _texts,
         );
         _ownsIntegration = true;
       }
@@ -1108,19 +1132,19 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
     _integration.registerAction(
       StandardEditingActions.undoActionId,
       _undo,
-      isEnabled: () => !widget.readOnly && widget.controller.canUndo,
+      isEnabled: () => !_readOnly && widget.controller.canUndo,
     );
     _integration.registerAction(
       StandardEditingActions.redoActionId,
       _redo,
-      isEnabled: () => !widget.readOnly && widget.controller.canRedo,
+      isEnabled: () => !_readOnly && widget.controller.canRedo,
     );
 
     // Dart-specific actions
     _integration.registerAction(
       DartEditorActions.triggerCompletionActionId,
       _triggerCompletion,
-      isEnabled: () => _settings.autoCompleteEnabled && !widget.readOnly,
+      isEnabled: () => _settings.autoCompleteEnabled && !_readOnly,
     );
     _integration.registerAction(
       DartEditorActions.openReferenceActionId,
@@ -1133,7 +1157,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
       StandardEditingActions.cutActionId,
       _cutSelection,
       isEnabled: () =>
-          !widget.readOnly &&
+          !_readOnly &&
           _textController.selection.isValid &&
           !_textController.selection.isCollapsed,
     );
@@ -1147,7 +1171,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
     _integration.registerAction(
       StandardEditingActions.pasteActionId,
       _pasteClipboard,
-      isEnabled: () => !widget.readOnly,
+      isEnabled: () => !_readOnly,
     );
     _integration.registerAction(
       StandardEditingActions.selectAllActionId,
@@ -1159,27 +1183,27 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
     _integration.registerAction(
       StandardEditingActions.toggleCommentActionId,
       _toggleComment,
-      isEnabled: () => !widget.readOnly,
+      isEnabled: () => !_readOnly,
     );
     _integration.registerAction(
       StandardEditingActions.deleteLineActionId,
       _deleteLine,
-      isEnabled: () => !widget.readOnly,
+      isEnabled: () => !_readOnly,
     );
     _integration.registerAction(
       StandardEditingActions.duplicateLineActionId,
       _duplicateLine,
-      isEnabled: () => !widget.readOnly,
+      isEnabled: () => !_readOnly,
     );
     _integration.registerAction(
       StandardEditingActions.moveLineUpActionId,
       _moveLineUp,
-      isEnabled: () => !widget.readOnly,
+      isEnabled: () => !_readOnly,
     );
     _integration.registerAction(
       StandardEditingActions.moveLineDownActionId,
       _moveLineDown,
-      isEnabled: () => !widget.readOnly,
+      isEnabled: () => !_readOnly,
     );
   }
 
@@ -1187,11 +1211,11 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   // editor's own keys reach it that way), so every changing handler checks
   // [DartCodeEditor.readOnly] itself.
   void _undo() {
-    if (!widget.readOnly) widget.controller.undo();
+    if (!_readOnly) widget.controller.undo();
   }
 
   void _redo() {
-    if (!widget.readOnly) widget.controller.redo();
+    if (!_readOnly) widget.controller.redo();
   }
 
   void _onBindingsChanged() {
@@ -1497,7 +1521,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   /// A programmatic edit made by this view (a paste, a cut, a completion, a
   /// line action): shown at once and recorded as its own history entry.
   void _commit(String code, TextSelection selection) {
-    if (widget.readOnly) return;
+    if (_readOnly) return;
     _syncing = true;
     _textController.value = TextEditingValue(text: code, selection: selection);
     _syncing = false;
@@ -1630,7 +1654,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   }
 
   void _triggerCompletion() async {
-    if (widget.readOnly) return;
+    if (_readOnly) return;
     final code = _textController.text;
     final cursorOffset = _textController.selection.baseOffset;
 
@@ -1663,7 +1687,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
         ];
         // Guard: widget may have been disposed, or made read-only, during
         // the async gap.
-        if (!mounted || widget.readOnly) return;
+        if (!mounted || _readOnly) return;
         _completionItems.sort((a, b) {
           final orderCompare = (a.sortOrder ?? 99).compareTo(b.sortOrder ?? 99);
           if (orderCompare != 0) return orderCompare;
@@ -1671,7 +1695,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
         });
       } catch (e) {
         debugPrint('Analyzer completion error: $e');
-        if (!mounted || widget.readOnly) return;
+        if (!mounted || _readOnly) return;
       }
     }
 
@@ -1854,7 +1878,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Press Esc to close, or continue typing for completions',
+                    _texts.text('parameterHelp.closeHintText.label'),
                     style: TextStyle(
                       fontSize: 11,
                       color: widget.theme.tooltip.text.withValues(alpha: 0.5),
@@ -1910,6 +1934,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
       barrierDismissible: true,
       useRootNavigator: true,
       builder: (dialogContext) => _ApiReferencePopup(
+        texts: _texts,
         items: allCompletions,
         theme: widget.theme,
         onClose: () => Navigator.of(dialogContext).pop(),
@@ -1924,7 +1949,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   // ── Clipboard actions ───────────────────────────────────────────────
 
   void _cutSelection() {
-    if (widget.readOnly) return;
+    if (_readOnly) return;
     final sel = _textController.selection;
     if (!sel.isValid || sel.isCollapsed) return;
     final selected = sel.textInside(_textController.text);
@@ -2178,7 +2203,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
   }
 
   void _insertCompletion(CompletionItem item) {
-    if (widget.readOnly) {
+    if (_readOnly) {
       _hideCompletion();
       _hideParameterHelp();
       return;
@@ -2332,6 +2357,8 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
 
   @override
   Widget build(BuildContext context) {
+    _grade = _texts.auth('editor.dartEditor');
+    if (!_grade.isVisible) return const SizedBox.shrink();
     final theme = widget.theme;
 
     return Container(
@@ -2372,18 +2399,22 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
     // Use theme-based colors for labels
     final labelColor = theme.editor.text.withValues(alpha: 0.7);
     final activeColor = theme.isDark ? Colors.lightBlueAccent : Colors.blue;
+    // The way completion popups open, as a glyph in the toggle's caption.
+    final popupArrow = _settings.popupPreferBelow ? '↓' : '↑';
 
     Widget toggle(
       String label,
       bool value,
       ValueChanged<bool> onChanged, {
-      String? tooltip,
+      required String tooltip,
+      required TomAuthState grade,
     }) {
+      if (!grade.isVisible) return const SizedBox.shrink();
       return Tooltip(
-        message: tooltip ?? label,
+        message: grade.isInteractive ? tooltip : _notPermitted,
         child: InkWell(
           borderRadius: BorderRadius.circular(4),
-          onTap: () => onChanged(!value),
+          onTap: grade.isInteractive ? () => onChanged(!value) : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             child: Row(
@@ -2432,77 +2463,94 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
                   // Auto-complete
                   if (_settings.showAutoCompleteToggle) ...[
                     toggle(
-                      'Auto-complete',
+                      _texts.text('toolbar.autoCompleteButton.label'),
                       _settings.autoCompleteEnabled,
                       (v) => _updateSettings(
                           _settings.copyWith(autoCompleteEnabled: v)),
-                      tooltip: 'Toggle auto-completion while typing',
+                      tooltip:
+                          _texts.text('toolbar.autoCompleteButton.tooltip'),
+                      grade: _texts.auth('toolbar.autoCompleteButton'),
                     ),
                     const SizedBox(width: 4),
                   ],
                   // Error group
                   if (_settings.showErrorToggles) ...[
                     toggle(
-                      'Err',
+                      _texts.text('toolbar.errorMarkersButton.label'),
                       _settings.showErrorMarkers,
                       (v) => _updateSettings(
                           _settings.copyWith(showErrorMarkers: v)),
-                      tooltip: 'Show/hide error markers & underlines',
+                      tooltip:
+                          _texts.text('toolbar.errorMarkersButton.tooltip'),
+                      grade: _texts.auth('toolbar.errorMarkersButton'),
                     ),
                     toggle(
-                      'Err tip',
+                      _texts.text('toolbar.errorTooltipsButton.label'),
                       _settings.showErrorTooltips,
                       (v) => _updateSettings(
                           _settings.copyWith(showErrorTooltips: v)),
-                      tooltip: 'Show/hide error hover tooltips',
+                      tooltip:
+                          _texts.text('toolbar.errorTooltipsButton.tooltip'),
+                      grade: _texts.auth('toolbar.errorTooltipsButton'),
                     ),
                     const SizedBox(width: 4),
                   ],
                   // Warning group
                   if (_settings.showWarningToggles) ...[
                     toggle(
-                      'Warn',
+                      _texts.text('toolbar.warningMarkersButton.label'),
                       _settings.showWarningMarkers,
                       (v) => _updateSettings(
                           _settings.copyWith(showWarningMarkers: v)),
-                      tooltip: 'Show/hide warning markers & underlines',
+                      tooltip:
+                          _texts.text('toolbar.warningMarkersButton.tooltip'),
+                      grade: _texts.auth('toolbar.warningMarkersButton'),
                     ),
                     toggle(
-                      'Warn tip',
+                      _texts.text('toolbar.warningTooltipsButton.label'),
                       _settings.showWarningTooltips,
                       (v) => _updateSettings(
                           _settings.copyWith(showWarningTooltips: v)),
-                      tooltip: 'Show/hide warning hover tooltips',
+                      tooltip:
+                          _texts.text('toolbar.warningTooltipsButton.tooltip'),
+                      grade: _texts.auth('toolbar.warningTooltipsButton'),
                     ),
                     const SizedBox(width: 4),
                   ],
                   // Info group
                   if (_settings.showInfoToggles) ...[
                     toggle(
-                      'Info',
+                      _texts.text('toolbar.infoMarkersButton.label'),
                       _settings.showInfoMarkers,
                       (v) => _updateSettings(
                           _settings.copyWith(showInfoMarkers: v)),
-                      tooltip: 'Show/hide info markers & underlines',
+                      tooltip: _texts.text('toolbar.infoMarkersButton.tooltip'),
+                      grade: _texts.auth('toolbar.infoMarkersButton'),
                     ),
                     toggle(
-                      'Info tip',
+                      _texts.text('toolbar.infoTooltipsButton.label'),
                       _settings.showInfoTooltips,
                       (v) => _updateSettings(
                           _settings.copyWith(showInfoTooltips: v)),
-                      tooltip: 'Show/hide info hover tooltips',
+                      tooltip:
+                          _texts.text('toolbar.infoTooltipsButton.tooltip'),
+                      grade: _texts.auth('toolbar.infoTooltipsButton'),
                     ),
                     const SizedBox(width: 4),
                   ],
                   // Popup position preference
                   if (_settings.showPopupPositionToggle)
                     toggle(
-                      _settings.popupPreferBelow ? 'Pop ↓' : 'Pop ↑',
+                      _texts.text(
+                        'toolbar.popupPositionButton.label',
+                        params: {'arrow': popupArrow},
+                      ),
                       _settings.popupPreferBelow,
                       (v) => _updateSettings(
                           _settings.copyWith(popupPreferBelow: v)),
                       tooltip:
-                          'Toggle whether completion popups prefer to appear below or above the cursor',
+                          _texts.text('toolbar.popupPositionButton.tooltip'),
+                      grade: _texts.auth('toolbar.popupPositionButton'),
                     ),
                 ],
               ),
@@ -2510,12 +2558,17 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
           ),
           // Open Reference button
           if (_settings.showOpenReferenceButton &&
-              widget.onCompletionRequest != null)
+              widget.onCompletionRequest != null &&
+              _texts.auth('toolbar.openReferenceButton').isVisible)
             Tooltip(
-              message: 'Open API Reference (Ctrl+R)',
+              message: _texts.auth('toolbar.openReferenceButton').isInteractive
+                  ? _texts.text('toolbar.openReferenceButton.tooltip')
+                  : _notPermitted,
               child: InkWell(
                 borderRadius: BorderRadius.circular(4),
-                onTap: _showApiReference,
+                onTap: _texts.auth('toolbar.openReferenceButton').isInteractive
+                    ? _showApiReference
+                    : null,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -2531,7 +2584,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Open Reference',
+                        _texts.text('toolbar.openReferenceButton.label'),
                         style: TextStyle(
                           fontSize: 11,
                           color: labelColor,
@@ -2717,7 +2770,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
                 scrollController: _scrollController,
                 maxLines: null,
                 expands: true,
-                readOnly: widget.readOnly,
+                readOnly: _readOnly,
                 style: TextStyle(
                   fontFamily: theme.font.fontFamily,
                   fontSize: fontSize,
@@ -2726,7 +2779,8 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
                 ),
                 cursorColor: theme.editor.cursor,
                 decoration: InputDecoration(
-                  hintText: widget.placeholder ?? 'Enter Dart code...',
+                  hintText: widget.placeholder ??
+                      _texts.text('editor.codeField.hint'),
                   hintStyle: TextStyle(color: theme.editor.placeholder),
                   contentPadding: EdgeInsets.all(theme.editor.contentPadding),
                   border: InputBorder.none,
@@ -3280,11 +3334,14 @@ class _ErrorUnderlinePainter extends CustomPainter {
 
 /// API Reference popup widget that covers 90% of the editor.
 class _ApiReferencePopup extends StatefulWidget {
+  /// The editor's words: a dialog is a new route, not below the editor.
+  final TomTexts texts;
   final List<CompletionItem> items;
   final DartEditorTheme theme;
   final VoidCallback onClose;
 
   const _ApiReferencePopup({
+    required this.texts,
     required this.items,
     required this.theme,
     required this.onClose,
@@ -3295,6 +3352,8 @@ class _ApiReferencePopup extends StatefulWidget {
 }
 
 class _ApiReferencePopupState extends State<_ApiReferencePopup> {
+  TomTexts get _texts => widget.texts;
+
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   List<CompletionItem> _filteredItems = [];
@@ -3463,7 +3522,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
                   ),
                 ),
                 child: Text(
-                  'Select Package',
+                  _texts.text('reference.packageDialog.title'),
                   style: TextStyle(
                     color: theme.editor.text,
                     fontSize: 16,
@@ -3478,7 +3537,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
                     ListTile(
                       dense: true,
                       title: Text(
-                        'All packages',
+                        _texts.text('reference.allPackagesText.label'),
                         style: TextStyle(
                           color: theme.editor.text.withValues(alpha: 0.7),
                         ),
@@ -3572,7 +3631,9 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                _selectedPackage ?? 'All packages',
+                                _selectedPackage ??
+                                    _texts.text(
+                                        'reference.allPackagesText.label'),
                                 style: TextStyle(
                                   color: _selectedPackage != null
                                       ? widget.theme.editor.text
@@ -3614,7 +3675,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
                             fontSize: 16,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'Search API...',
+                            hintText: _texts.text('reference.searchField.hint'),
                             hintStyle: TextStyle(
                               color: widget.theme.editor.text.withValues(
                                 alpha: 0.5,
@@ -3649,7 +3710,8 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
                         ),
                         iconSize: 24,
                         onPressed: widget.onClose,
-                        tooltip: 'Close (Esc)',
+                        tooltip:
+                            _texts.text('reference.closeIconButton.tooltip'),
                       ),
                     ],
                   ),
@@ -3722,7 +3784,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
                   child: _selectedItem == null
                       ? Center(
                           child: Text(
-                            'Select an item to view details',
+                            _texts.text('reference.selectItemText.label'),
                             style: TextStyle(
                               color: widget.theme.tooltip.text.withValues(
                                 alpha: 0.6,
@@ -3870,7 +3932,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
             child: _selectedMember == null
                 ? Center(
                     child: Text(
-                      'Select a member to view details',
+                      _texts.text('reference.selectMemberText.label'),
                       style: TextStyle(
                         color: widget.theme.tooltip.text.withValues(alpha: 0.6),
                         fontSize: 14,
@@ -3933,7 +3995,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
           if (item.signature != null) ...[
             const SizedBox(height: 16),
             Text(
-              'Signature:',
+              _texts.text('reference.signatureText.label'),
               style: TextStyle(
                 color: widget.theme.editor.text.withValues(alpha: 0.7),
                 fontSize: 13,
@@ -3972,7 +4034,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
           if (item.documentation != null) ...[
             const SizedBox(height: 16),
             Text(
-              'Documentation:',
+              _texts.text('reference.documentationText.label'),
               style: TextStyle(
                 color: widget.theme.editor.text.withValues(alpha: 0.7),
                 fontSize: 13,
@@ -3997,7 +4059,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
             Expanded(
               child: Center(
                 child: Text(
-                  'No additional information available',
+                  _texts.text('reference.noInformationText.label'),
                   style: TextStyle(
                     color: widget.theme.tooltip.text.withValues(alpha: 0.5),
                     fontSize: 13,
@@ -4058,7 +4120,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
           // Signature
           const SizedBox(height: 16),
           Text(
-            'Signature:',
+            _texts.text('reference.signatureText.label'),
             style: TextStyle(
               color: widget.theme.editor.text.withValues(alpha: 0.7),
               fontSize: 13,
@@ -4086,7 +4148,7 @@ class _ApiReferencePopupState extends State<_ApiReferencePopup> {
           if (member.documentation != null) ...[
             const SizedBox(height: 16),
             Text(
-              'Documentation:',
+              _texts.text('reference.documentationText.label'),
               style: TextStyle(
                 color: widget.theme.editor.text.withValues(alpha: 0.7),
                 fontSize: 13,

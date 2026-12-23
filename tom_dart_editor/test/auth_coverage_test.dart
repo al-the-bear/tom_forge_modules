@@ -1,0 +1,16 @@
+/// Every element `tom_dart_editor` grades is declared in
+/// `lib/resources/tom_dart_editor_auth.json`, and every declared element is
+/// read (the workspace guideline `ui_authorization.md`).
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
+
+void main() {
+  test('grades and code agree', () {
+    expectAuthCoverage(
+      'tom_dart_editor',
+      carriers: const [TextIdCarrier.call(r'\b_?texts\.auth')],
+    );
+  });
+}

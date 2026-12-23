@@ -64,6 +64,10 @@ tom-resources:
     # 05d_woneb18).
     - scope: tom_forge_yaml_editor.tom_yaml_editor
       package: tom_yaml_editor
+    # The Dart editor below its adapter's scope, where the adapter
+    # constructs it (forgeDartEditorScoped, webwork 05d_woneb20).
+    - scope: tom_forge_dart_editor.tom_dart_editor
+      package: tom_dart_editor
     # The Markdown editor below its adapter's scope, and the plugins the
     # adapter offers below the editor's, where the adapter constructs them
     # (forgeMdEditorScoped, webwork 05d_woneb19).

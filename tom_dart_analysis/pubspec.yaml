@@ -5,7 +5,7 @@ description: >-
   summaries), the named summary scopes, the editors with that analysis built
   in, and the analyzer-based highlighter with its semantic pass. A plugin of
   the editor. License: BSD-3-Clause.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
 
@@ -20,6 +20,10 @@ dependencies:
   # (highlighter, errors, completions) and its types.
   tom_dart_editor:
     path: ../tom_dart_editor
+  # The scope the editor is constructed in (TomScope), where the Dart
+  # editor inside it reads its words.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
   # The history host the self-managed editor reports to.
   tom_editors_shared:
     path: ../tom_editors_shared

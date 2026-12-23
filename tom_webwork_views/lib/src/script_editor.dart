@@ -181,21 +181,26 @@ final class _Session implements WebworkScriptEditorSession {
   final bool readOnly;
   final ValueChanged<List<WebworkScriptDiagnostic>> onDiagnostics;
 
+  // tom_dart_editor's words and grades, read in its package's scope, where
+  // the roots mount it.
   @override
-  Widget build(BuildContext context) => SummaryBackedDartCodeEditor(
-    controller: _controller,
-    scope: webworkScriptEditorScope,
-    readOnly: readOnly,
-    onErrorsChanged: (errors) => onDiagnostics([
-      for (final e in errors)
-        WebworkScriptDiagnostic(
-          line: e.line,
-          column: e.column,
-          message: e.message,
-          severity: e.severity,
-        ),
-    ]),
-    onErrorTap: (e) => _controller.revealLine(e.line),
+  Widget build(BuildContext context) => webworkInPackageScope(
+    'tom_dart_editor',
+    () => SummaryBackedDartCodeEditor(
+      controller: _controller,
+      scope: webworkScriptEditorScope,
+      readOnly: readOnly,
+      onErrorsChanged: (errors) => onDiagnostics([
+        for (final e in errors)
+          WebworkScriptDiagnostic(
+            line: e.line,
+            column: e.column,
+            message: e.message,
+            severity: e.severity,
+          ),
+      ]),
+      onErrorTap: (e) => _controller.revealLine(e.line),
+    ),
   );
 
   @override

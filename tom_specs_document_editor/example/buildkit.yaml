@@ -6,7 +6,8 @@
 # authorization file: the document editor's, under the scope the example
 # constructs its controller in (`tom_specs_document_editor`), and the MD
 # Browser component's, under the scope the document editor constructs it in
-# (`tom_md_browser_editor`).
+# (`tom_md_browser_editor`), and the Dart editor's, under the scope a code
+# field constructs it in (`tom_dart_editor`).
 project_id: SPECDOCEDEX
 tom-resources:
   languages: [en]
@@ -15,3 +16,5 @@ tom-resources:
       package: tom_specs_document_editor
     - scope: tom_md_browser_editor
       package: tom_md_browser_editor
+    - scope: tom_dart_editor
+      package: tom_dart_editor

@@ -1,3 +1,4 @@
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:flutter/widgets.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show forgeCaretAtChange;
@@ -48,7 +49,7 @@ class SimpleSummaryBackedDartCodeEditor extends StatefulWidget {
   /// (see [SummaryBackedDartCodeEditor.highlighter]).
   final SyntaxHighlighter? highlighter;
 
-  const SimpleSummaryBackedDartCodeEditor({
+  SimpleSummaryBackedDartCodeEditor({
     super.key,
     this.initialCode = '',
     this.implicitImports = const [
@@ -72,7 +73,12 @@ class SimpleSummaryBackedDartCodeEditor extends StatefulWidget {
     this.onErrorsChanged,
     this.historyHost,
     this.highlighter,
-  });
+  }) : constructionScope = TomScope.current;
+
+  /// The scope the editor was constructed in: the Dart editor inside it is
+  /// made there, so it reads `tom_dart_editor`'s words and grades where the
+  /// host mounted them.
+  final TomScope constructionScope;
 
   @override
   State<SimpleSummaryBackedDartCodeEditor> createState() =>
@@ -125,24 +131,26 @@ class _SimpleSummaryBackedDartCodeEditorState
 
   @override
   Widget build(BuildContext context) {
-    return SummaryBackedDartCodeEditor(
-      controller: _controller,
-      scope: widget.scope,
-      sdkSummaryAsset: widget.sdkSummaryAsset,
-      packageSummaryAsset: widget.packageSummaryAsset,
-      implicitImports: widget.implicitImports,
-      includeAllPackageCompletions: widget.includeAllPackageCompletions,
-      allowedPackagePrefixes: widget.allowedPackagePrefixes,
-      readOnly: widget.readOnly,
-      placeholder: widget.placeholder,
-      onErrorTap: widget.onErrorTap,
-      theme: widget.theme,
-      settings: widget.settings,
-      onSettingsChanged: widget.onSettingsChanged,
-      analysisDebounce: widget.analysisDebounce,
-      onErrorsChanged: widget.onErrorsChanged,
-      onChanged: widget.onChanged,
-      highlighter: widget.highlighter,
+    return widget.constructionScope.runInScope(
+      () => SummaryBackedDartCodeEditor(
+        controller: _controller,
+        scope: widget.scope,
+        sdkSummaryAsset: widget.sdkSummaryAsset,
+        packageSummaryAsset: widget.packageSummaryAsset,
+        implicitImports: widget.implicitImports,
+        includeAllPackageCompletions: widget.includeAllPackageCompletions,
+        allowedPackagePrefixes: widget.allowedPackagePrefixes,
+        readOnly: widget.readOnly,
+        placeholder: widget.placeholder,
+        onErrorTap: widget.onErrorTap,
+        theme: widget.theme,
+        settings: widget.settings,
+        onSettingsChanged: widget.onSettingsChanged,
+        analysisDebounce: widget.analysisDebounce,
+        onErrorsChanged: widget.onErrorsChanged,
+        onChanged: widget.onChanged,
+        highlighter: widget.highlighter,
+      ),
     );
   }
 

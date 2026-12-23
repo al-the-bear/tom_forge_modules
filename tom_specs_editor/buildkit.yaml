@@ -96,6 +96,10 @@ tom-resources:
     # the application makes the editor's texts in (specDocumentEditorTexts).
     - scope: tom_specs_document_editor
       package: tom_specs_document_editor
+    # The Dart editor of the document editor's code fields, made in its
+    # package's scope at the root (webwork 05d_woneb20).
+    - scope: tom_dart_editor
+      package: tom_dart_editor
     # The MD Browser component the document editor package renders rich
     # Markdown with (tom_specs_document_editor's SpecMarkdown), under the
     # scope the package constructs it in.
@@ -113,6 +117,10 @@ tom-resources:
     # 05d_woneb18).
     - scope: tom_forge_yaml_editor.tom_yaml_editor
       package: tom_yaml_editor
+    # The Dart editor below its adapter's scope, where the adapter
+    # constructs it (forgeDartEditorScoped, webwork 05d_woneb20).
+    - scope: tom_forge_dart_editor.tom_dart_editor
+      package: tom_dart_editor
     # The Markdown editor below its adapter's scope, and the plugins the
     # adapter offers below the editor's, where the adapter constructs them
     # (forgeMdEditorScoped, webwork 05d_woneb19).
