@@ -152,3 +152,8 @@ tom-resources:
     # the agent chat module is made there.
     - scope: tom_forge_agentic
       package: tom_forge_agentic
+    # The views it shows (tom_agentic_ui), which read their words under the
+    # package's name at the root when built outside a scope of theirs
+    # (tomAgenticUiScopeFor, webwork 05d_woneb12).
+    - scope: tom_agentic_ui
+      package: tom_agentic_ui

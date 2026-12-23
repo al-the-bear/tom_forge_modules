@@ -10,7 +10,13 @@ import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final texts = PackageTexts.load('tom_forge_agentic');
-  setUp(texts.install);
+  // The views it shows (tom_agentic_ui), which read their words under the
+  // package's scope at the root when built outside one of theirs.
+  final views = PackageTexts.load(
+    'tom_agentic_ui',
+    packageRoot: '../../modules/tom_agentic_ui',
+  );
+  setUp(() => installTexts(mergeTexts([texts.mountedAt(), views.mountedAt()])));
   tearDown(clearTexts);
   await testMain();
 }
