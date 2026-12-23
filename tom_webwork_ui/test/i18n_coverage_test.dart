@@ -1,7 +1,7 @@
 // The package's texts and its code agree (the workspace guideline i18n.md
 // section 7) for the code that reads its texts from
-// lib/resources/tom_webwork_ui_en.json: the attachment view and the drop
-// target (D2 §2.5). Every id that code names is in the file, no entry is
+// lib/resources/tom_webwork_ui_en.json: the attachment view, the drop target
+// (D2 §2.5) and the section editors' grade. Every id that code names is in the file, no entry is
 // unused, every element has its type suffix and keys, parameters match, and no
 // user-visible literal is left in it.
 //
@@ -14,6 +14,7 @@ import 'package:tom_webwork_testkit/text_coverage.dart';
 /// The code that reads its texts from the resource file.
 bool migrated(String file) =>
     file == 'lib/src/content/attachment.dart' ||
+    file == 'lib/src/shell/section_editor_grade.dart' ||
     file.startsWith('lib/resources/');
 
 void main() {

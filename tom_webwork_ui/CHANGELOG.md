@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The shell grades a section tab by its editor (webwork 05d_woneb15): each body type's section editor is declared (`editors.<type>Editor`, `webworkSectionEditorAuthId`, `webworkSectionEditorGrade`, `webworkSectionEditorTitle`). A tab whose editor is below `full` holds its document read-only (`WebworkAppState.tabGrade`, `syncTabGrade`; one hold per tab, checked again when the open set or the grades change, dropped when the tab closes); at `none` it shows `editors.notPermittedText` instead of the body (`WebworkGradedSectionEditor`).
 - The `read` grade (webwork 05d_woneb6): `WebworkAppState.isReadOnly` / `setReadOnly` (one hold per host editor) and `WebworkSectionEditorHost.isReadOnly`. While a document is read-only the section's body is built `readOnly`, the source view applies nothing, a dropped file is not added, the frame's categories lose add and remove, the AI and script buttons and the Explorer's drag and bulk operations are refused, and every `WebworkAction` that changes the document (`changesDocument`, all but the fold) is unavailable with `webworkReadOnlyReason()`.
 - Resolves the pure-Dart packages' references (webwork 05d_woneb3): `webworkResolveText`, `webworkResolveLabel`, `webworkNoticeText` and `webworkShownNotice` read the root's assembled texts. The storage failure dialog, the annotation notices, the Explorer's unresolved references, integrate on save, the print and copy flows (`text:` to the renderers), refusals and undo labels show the reader's words.
 
