@@ -354,7 +354,7 @@ void main() {
       final notices = app.annotations!.takeNotices();
       expect(notices, hasLength(1));
       expect(
-        notices.single.message,
+        webworkNoticeText(notices.single.finding),
         contains('Add comment'),
         reason: 'named after the gesture, which is what a user recognises',
       );

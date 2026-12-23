@@ -100,7 +100,7 @@ class Recorder implements WebworkMutationRecorder {
       throw UnsupportedError('no annotation is recorded in this test');
 
   @override
-  Future<T> group<T>(String label, Future<T> Function() body) => body();
+  Future<T> group<T>(ForgeText label, Future<T> Function() body) => body();
 }
 
 List<WebworkChangeEvent> observe(WebworkDocument doc) {

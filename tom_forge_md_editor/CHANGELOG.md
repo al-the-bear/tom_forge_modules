@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- The Markdown editor is made below the adapter's scope, where Tom Forge's hosts mount `tom_md_editor` (`<adapter scope>.tom_md_editor`, `forgeMdEditorScoped`), and its plugins below the editor's (`<adapter scope>.tom_md_editor.tom_md_mermaid`, `.tom_md_math`, `.tom_md_docspecs`), so every copy of the adapter carries the editor's words and grades.
 
 - **Read-only by authorization:** while `authorizationReadOnly` is set the
   editor takes no edit — the source pane is read-only, the formatting tool

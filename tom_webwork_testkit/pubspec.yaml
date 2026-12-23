@@ -25,6 +25,13 @@ dependencies:
   # handed to. Not on pub.dev: by path.
   tom_resource_testing:
     path: ../../core/tom_resource_testing
+  # The text references webwork_texts.dart resolves (ForgeText) and Tom
+  # Core's texts it resolves them with (TomTexts), both by path as the
+  # packages under test take them.
+  tom_forge_core:
+    path: ../tom_forge_core
+  tom_core_kernel:
+    path: ../../core/tom_core_kernel
 
 dev_dependencies:
   lints: ^6.0.0

@@ -13,11 +13,19 @@ import 'package:tom_test_support/licence_audit.dart' show tomResolvedPackages;
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final packages = tomResolvedPackages('tom_webwork_calendars');
-  final texts = PackageTexts.load(
-    'tom_calendar_ui',
-    packageRoot: packages['tom_calendar_ui']!.path,
-  );
-  setUp(texts.install);
+  final texts = [
+    PackageTexts.load(
+      'tom_calendar_ui',
+      packageRoot: packages['tom_calendar_ui']!.path,
+    ),
+    // The Webwork package whose text references this package's views show,
+    // mounted under its name as every root mounts it.
+    PackageTexts.load(
+      'tom_webwork_core',
+      packageRoot: packages['tom_webwork_core']!.path,
+    ),
+  ];
+  setUp(() => installTexts({for (final t in texts) ...t.mountedAt()}));
   tearDown(clearTexts);
   await testMain();
 }

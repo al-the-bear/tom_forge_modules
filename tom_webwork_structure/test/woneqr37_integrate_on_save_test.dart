@@ -14,6 +14,8 @@ import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
+import 'support/texts.dart';
+
 const hostLoc = '/w/notes/host.webwork';
 const libLoc = '/w/lib/library.webwork';
 const thirdLoc = '/w/lib/third.webwork';
@@ -297,7 +299,7 @@ void main() {
         ]),
         throwsA(
           isA<WebworkIntegrationRefused>().having(
-            (e) => e.reason,
+            (e) => structureText(e.reason),
             'reason',
             contains('not referenced'),
           ),
@@ -536,7 +538,7 @@ void main() {
       expect(f.host.sections.containsKey(idPw), isFalse);
       expect(result.keptExternal.map((k) => k.sectionId), [idPw]);
       expect(
-        result.keptExternal.single.message,
+        structureText(result.keptExternal.single.message),
         'kept external: passwords cannot be integrated into a plaintext '
         'document',
       );

@@ -7,6 +7,7 @@ import 'package:tom_basics/diagnostics.dart';
 import 'document.dart';
 import 'mutation.dart';
 import 'store_edit.dart';
+import 'user_message.dart';
 
 /// How many entries the D2 §7 history keeps, oldest dropped past it.
 ///
@@ -106,10 +107,20 @@ class WebworkUndoStack implements WebworkMutationRecorder {
   /// build *reports*, never what it does.
   final void Function(TomDiagnosticNotice notice) onFailure;
 
+  /// The words of an entry's label, for Forge's history, which holds a
+  /// `String`: a label is a text reference ([ForgeText], the D2 §2.3 writes'
+  /// and the host's) or, from a module below every reference type (an
+  /// annotation edit's default), a string. The application resolves it with
+  /// its installed texts (`tom_webwork_ui`'s `webworkResolveLabel`); the
+  /// default shows a reference unresolved, for a test or a host without
+  /// texts.
+  final String Function(Object label) labelText;
+
   WebworkUndoStack(
     this.document, {
     DefaultUndoManager? manager,
     this.onFailure = _discardFailure,
+    this.labelText = webworkUnresolvedLabel,
   }) : manager =
            manager ?? DefaultUndoManager(maxEntries: webworkUndoHistoryDepth) {
     document.recorder = this;
@@ -198,7 +209,7 @@ class WebworkUndoStack implements WebworkMutationRecorder {
     if (_applied.length > webworkUndoHistoryDepth * 2) _applied.removeAt(0);
     _push(
       UndoEntry(
-        label: mutation.label,
+        label: labelText(mutation.label),
         undo: () async {
           await reversible.flip();
           applied.undoneAt = document.saveCount;
@@ -228,7 +239,7 @@ class WebworkUndoStack implements WebworkMutationRecorder {
   ///
   /// Collaboration entries are never counted. They are delivered when they are
   /// made and are not part of what a document save writes.
-  bool hasUnsaved(String label) => _applied.any(
+  bool hasUnsaved(ForgeText label) => _applied.any(
     (entry) =>
         entry.label == label &&
         entry.undoneAt == null &&
@@ -253,7 +264,7 @@ class WebworkUndoStack implements WebworkMutationRecorder {
     final reversible = _ReversibleAnnotation(edit, onFailure);
     _push(
       UndoEntry(
-        label: edit.label,
+        label: labelText(edit.label),
         undo: reversible.flip,
         redo: reversible.flip,
       ),
@@ -268,7 +279,7 @@ class WebworkUndoStack implements WebworkMutationRecorder {
     final reversible = _ReversibleStoreEdit(edit);
     _push(
       UndoEntry(
-        label: edit.label,
+        label: labelText(edit.label),
         undo: reversible.flip,
         redo: reversible.flip,
       ),
@@ -287,7 +298,7 @@ class WebworkUndoStack implements WebworkMutationRecorder {
     final reversible = _Reversible(other, mutation);
     _push(
       UndoEntry(
-        label: mutation.label,
+        label: labelText(mutation.label),
         undo: reversible.flip,
         redo: reversible.flip,
       ),
@@ -312,7 +323,7 @@ class WebworkUndoStack implements WebworkMutationRecorder {
   /// take those too. The body runs in a zone of its own and an entry joins
   /// the group only when it is recorded there.
   @override
-  Future<T> group<T>(String label, Future<T> Function() body) async {
+  Future<T> group<T>(ForgeText label, Future<T> Function() body) async {
     final collected = <UndoEntry>[];
     final T result;
     try {
@@ -323,7 +334,9 @@ class WebworkUndoStack implements WebworkMutationRecorder {
       if (collected.length == 1) {
         _push(collected.single);
       } else if (collected.isNotEmpty) {
-        _push(CompositeUndoEntry(entries: collected, label: label));
+        _push(
+          CompositeUndoEntry(entries: collected, label: labelText(label)),
+        );
       }
     }
     return result;
@@ -380,7 +393,7 @@ class WebworkUndoStack implements WebworkMutationRecorder {
 /// When a document entry was put into effect, as the document's save count
 /// at that moment, and the count at which it was undone while it is.
 class _Applied {
-  final String label;
+  final ForgeText label;
   int since;
   int? undoneAt;
 
@@ -479,6 +492,11 @@ class _ReversibleStoreEdit {
 
 void _discardFailure(TomDiagnosticNotice notice) {}
 
+/// [WebworkUndoStack.labelText]'s default: a string as it is, a reference
+/// unresolved (its key with the parameters).
+String webworkUnresolvedLabel(Object label) =>
+    label is ForgeText ? label.resolve() : '$label';
+
 /// A reversal the store or the document **refused**, carrying the finding the
 /// stack reports. Thrown out of an entry so the manager keeps it and a
 /// composite puts back what it had already reversed; never seen by a caller
@@ -502,17 +520,17 @@ class WebworkReversalRefused implements Exception {
 /// step did in the user's words (`Run "<headline>"`, an agent's instruction),
 /// which is document content, and D3 §7.1 keeps the log to locators and
 /// classes. The same holds for the two annotation notices below.
-TomDiagnosticNotice webworkDocumentReversalNotice({
-  required String label,
+WebworkDiagnosticNotice webworkDocumentReversalNotice({
+  required Object label,
   required Object error,
-}) => TomDiagnosticNotice(
+}) => WebworkDiagnosticNotice(
   operation: 'document.reverse',
   level: TomDiagnosticLevel.error,
   fields: {'error': error.runtimeType.toString()},
-  message:
-      '“$label” could not be reversed: $error. Nothing in the step '
-      'was changed, and it is still in the history; reversing it again '
-      'will retry.',
+  userMessage: WebworkCoreText(
+    'undo.reversalRefusedMessage.text',
+    params: {'label': label, 'error': '$error'},
+  ),
 );
 
 /// The D3 §7 finding for an annotation reversal the store **refused**.
@@ -522,12 +540,12 @@ TomDiagnosticNotice webworkDocumentReversalNotice({
 /// history entry may span a document and an annotation (a board drop on an
 /// anchored card, an import), so the sentence says which half moved — a user
 /// who pressed Undo once has to be told when they got half of it.
-TomDiagnosticNotice webworkAnnotationReversalNotice({
+WebworkDiagnosticNotice webworkAnnotationReversalNotice({
   required String scope,
   required String sectionId,
-  required String label,
+  required Object label,
   required Object error,
-}) => TomDiagnosticNotice(
+}) => WebworkDiagnosticNotice(
   operation: 'annotation.reverse',
   level: TomDiagnosticLevel.error,
   fields: {
@@ -535,12 +553,15 @@ TomDiagnosticNotice webworkAnnotationReversalNotice({
     'section': sectionId,
     'error': error.runtimeType.toString(),
   },
-  message:
-      '“$label” could not be reversed for the annotation on section '
-      '$sectionId in $scope: $error. Nothing in the step was changed — '
-      'the annotation keeps its value and any change to the document in '
-      'the same step was put back — and it is still in the history; '
-      'reversing it again will retry.',
+  userMessage: WebworkCoreText(
+    'undo.annotationReversalRefusedMessage.text',
+    params: {
+      'label': label,
+      'section': sectionId,
+      'scope': scope,
+      'error': '$error',
+    },
+  ),
 );
 
 /// The D3 §7 finding for an annotation write that was applied locally and
@@ -553,12 +574,12 @@ TomDiagnosticNotice webworkAnnotationReversalNotice({
 /// Carries locators and a class name, never the annotation's content: §7.1
 /// forbids putting what a person wrote into a log that may be attached to a
 /// bug report.
-TomDiagnosticNotice webworkAnnotationDeliveryNotice({
+WebworkDiagnosticNotice webworkAnnotationDeliveryNotice({
   required String scope,
   required String sectionId,
-  required String label,
+  required Object label,
   required Object error,
-}) => TomDiagnosticNotice(
+}) => WebworkDiagnosticNotice(
   operation: 'annotation.deliver',
   level: TomDiagnosticLevel.error,
   fields: {
@@ -566,7 +587,8 @@ TomDiagnosticNotice webworkAnnotationDeliveryNotice({
     'section': sectionId,
     'error': error.runtimeType.toString(),
   },
-  message:
-      '“$label” was applied here but could not be sent to the '
-      'collaboration backend: $error',
+  userMessage: WebworkCoreText(
+    'undo.annotationNotDeliveredMessage.text',
+    params: {'label': label, 'error': '$error'},
+  ),
 );

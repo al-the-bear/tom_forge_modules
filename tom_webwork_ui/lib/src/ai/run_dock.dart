@@ -10,6 +10,7 @@ import 'package:tom_ui_support/tom_ui_support.dart';
 
 import '../shell/app_state.dart';
 import '../shell/phone_shell.dart';
+import '../texts/package_scope.dart';
 
 /// Docks [run] in its session's tab and shows it: the docked panel opens on
 /// the desktop, the trail sheet on the phone. Answers whether it was docked.
@@ -31,6 +32,14 @@ bool webworkDockAiRun(
     tomShowNotice(messenger, kind: 'ai-session', message: e.message);
     return false;
   }
-  if (phone) unawaited(showTomAiTrailSheet(context, app.aiTrail));
+  // tom_ai_trail_ui's sheet, shown in its package's scope.
+  if (phone) {
+    unawaited(
+      webworkInPackageScope(
+        'tom_ai_trail_ui',
+        () => showTomAiTrailSheet(context, app.aiTrail),
+      ),
+    );
+  }
   return true;
 }

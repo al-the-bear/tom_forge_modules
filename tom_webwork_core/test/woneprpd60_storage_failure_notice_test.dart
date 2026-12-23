@@ -7,6 +7,8 @@ import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import 'support/texts.dart';
+
 const locator = 'github:owner/repo/notes.webwork';
 final now = DateTime.utc(2026, 9, 30, 9);
 
@@ -15,14 +17,14 @@ TomDiagnosticNotice notice(Object error, {String? explained}) =>
       step: WebworkStorageStep.open,
       locator: locator,
       error: error,
-      explained: explained,
+      explained: explained == null ? null : ForgeText.literal(explained),
       now: now,
     );
 
 void main() {
   test('WONEPRPD60-1: nothing there is said plainly and is not retryable', () {
     final n = notice(const TomContainerNotFoundException(locator));
-    expect(n.message, contains('There is no document at this location'));
+    expect(noticeText(n), contains('There is no document at this location'));
     expect(n.operation, 'document.open.failed');
     expect(n.level, TomDiagnosticLevel.error);
     expect(n.fields, {
@@ -39,7 +41,7 @@ void main() {
       kind: TomRateLimitKind.values.first,
       resetAt: now.add(const Duration(minutes: 4, seconds: 10)),
     ));
-    expect(n.message, contains('about 5 minutes'));
+    expect(noticeText(n), contains('about 5 minutes'));
     expect(n.level, TomDiagnosticLevel.warn);
     expect(n.fields['retryable'], isTrue);
     expect(n.fields['retryAfterMs'], 250000);
@@ -52,7 +54,7 @@ void main() {
       locator,
       kind: TomRateLimitKind.values.first,
     ));
-    expect(n.message, contains('did not say for how long'));
+    expect(noticeText(n), contains('did not say for how long'));
     expect(n.fields.containsKey('retryAfterMs'), isFalse);
   });
 
@@ -62,7 +64,7 @@ void main() {
       kind: TomRateLimitKind.values.first,
       resetAt: now.subtract(const Duration(minutes: 1)),
     ));
-    expect(n.message, contains('is over; try again'));
+    expect(noticeText(n), contains('is over; try again'));
   });
 
   test(
@@ -75,8 +77,8 @@ void main() {
       remedy: 'Fetch it with git lfs and store it as an ordinary file.',
     );
     final n = notice(error);
-    expect(n.message, error.message);
-    expect(n.message, contains('Git LFS'));
+    expect(noticeText(n), error.message);
+    expect(noticeText(n), contains('Git LFS'));
     expect(n.fields['path'], 'assets/big.png');
     expect(n.fields['retryable'], isFalse);
     expect(n.fields.values, isNot(contains(error.message)));
@@ -84,7 +86,7 @@ void main() {
 
   test('WONEPRPD60-6: an unreachable backend is retryable', () {
     final n = notice(const TomUnreachableException(locator, 'No answer'));
-    expect(n.message, 'No answer');
+    expect(noticeText(n), 'No answer');
     expect(n.fields['retryable'], isTrue);
   });
 
@@ -92,15 +94,15 @@ void main() {
       'WONEPRPD60-7: bytes that are not a container are named as that, with '
       'the first line of the reason only', () {
     final n = notice(const FormatException('Unexpected token\nat line 3'));
-    expect(n.message,
+    expect(noticeText(n),
         startsWith('The file could not be read as a Webwork document: '));
-    expect(n.message, contains('Unexpected token'));
-    expect(n.message, isNot(contains('at line 3')));
+    expect(noticeText(n), contains('Unexpected token'));
+    expect(noticeText(n), isNot(contains('at line 3')));
     expect(n.fields['retryable'], isFalse);
     expect(n.fields['error'], 'FormatException');
 
     final state = notice(StateError('Section file declares another id'));
-    expect(state.message, contains('Section file declares another id'));
+    expect(noticeText(state), contains('Section file declares another id'));
   });
 
   test('WONEPRPD60-8: a host explanation replaces the sentence, not the log',
@@ -109,9 +111,9 @@ void main() {
       const TomTokenRequiredException('github.com'),
       explained: 'Use "Sign in" in the status line.',
     );
-    expect(n.message, 'Use "Sign in" in the status line.');
+    expect(noticeText(n), 'Use "Sign in" in the status line.');
     expect(n.fields['error'], 'TomTokenRequiredException');
-    expect(notice(const TomTokenRequiredException('github.com')).message,
+    expect(noticeText(notice(const TomTokenRequiredException('github.com'))),
         contains('github.com'));
   });
 
@@ -122,6 +124,6 @@ void main() {
       error: const TomStorageException(locator, 'Already exists'),
     );
     expect(n.operation, 'document.create.failed');
-    expect(n.message, 'Already exists');
+    expect(noticeText(n), 'Already exists');
   });
 }

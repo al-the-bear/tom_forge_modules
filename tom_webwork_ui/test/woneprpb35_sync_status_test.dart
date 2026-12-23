@@ -45,25 +45,32 @@ const locB = 'mem:/library/b.webwork';
 /// can be both in the future and reachable without waiting.
 DateTime now = DateTime.utc(2026, 9, 5, 12);
 
-/// Local on purpose: `TomSyncPresentation` stamps `resetAt.toLocal()`, so
-/// building the expectation from a local wall clock keeps the assertion
-/// readable — and true — in every timezone a machine might run the suite in.
-final resetAt = DateTime(2026, 9, 5, 14, 20);
+/// In UTC on purpose: `TomSyncPresentation` passes the time to the text,
+/// which shows it in the reader's zone — UTC while the resource context
+/// names none, as here (the roots set it in `05d_woneb16`) — so the
+/// assertion holds in every timezone a machine might run the suite in.
+final resetAt = DateTime.utc(2026, 9, 5, 14, 20);
 const resetLabel = 'Paused until 14:20';
 
 // ── Fixtures ───────────────────────────────────────────────────────────────
 
 WebworkDocument doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
-    WebworkSection(
-      id: idIntro,
-      headline: 'Intro',
-      type: WebworkBodyKind.richtext,
-      content: {'text': 'live'},
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+      WebworkSection(
+        id: idIntro,
+        headline: 'Intro',
+        type: WebworkBodyKind.richtext,
+        content: {'text': 'live'},
+      ),
+    ],
+  );
   return d;
 }
 
@@ -87,7 +94,7 @@ void edit(WebworkOpenDocument open, String headline) =>
 class ThrottledStorage extends TomStorage {
   /// When set, every head read is refused by a quota until this instant.
   DateTime? refuseUntil;
-  
+
   /// Which limit [refuseUntil] stands for. Quota unless a case says otherwise.
   TomRateLimitKind refuseKind = TomRateLimitKind.quota;
 
@@ -104,11 +111,7 @@ class ThrottledStorage extends TomStorage {
     headReads++;
     final until = refuseUntil;
     if (until != null) {
-      throw TomRateLimitException(
-        locator,
-        kind: refuseKind,
-        resetAt: until,
-      );
+      throw TomRateLimitException(locator, kind: refuseKind, resetAt: until);
     }
     if (unreachable) throw TomStorageException(locator, 'unreachable');
     return 'h0';
@@ -127,9 +130,13 @@ class ThrottledStorage extends TomStorage {
       throw TomStorageException(locator, 'unreachable');
 
   @override
-  Future<String> commit(String locator, TomChangeset changeset,
-          {String? expectedHead, String? message, TomCommitProgressSink? onProgress}) async =>
-      throw TomStorageException(locator, 'unreachable');
+  Future<String> commit(
+    String locator,
+    TomChangeset changeset, {
+    String? expectedHead,
+    String? message,
+    TomCommitProgressSink? onProgress,
+  }) async => throw TomStorageException(locator, 'unreachable');
 
   @override
   Future<void> delete(String locator) async {}
@@ -161,11 +168,11 @@ WebworkAppState buildState(ThrottledStorage storage) {
 }
 
 Widget host(WebworkAppState state) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
+  home: WebworkAppScope(
+    state: state,
+    child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  ),
+);
 
 /// Hosts both documents' indicators side by side.
 ///
@@ -174,27 +181,29 @@ Widget host(WebworkAppState state) => MaterialApp(
 /// independence claim — two indicators have to be on screen at the same moment
 /// for "at the same moment" to mean anything.
 Widget hostBoth(WebworkAppState state) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(
-          body: SafeArea(
-            child: Row(
-              children: [
-                WebworkSyncIndicator(locator: locA),
-                WebworkSyncIndicator(locator: locB),
-              ],
-            ),
-          ),
+  home: WebworkAppScope(
+    state: state,
+    child: const Scaffold(
+      body: SafeArea(
+        child: Row(
+          children: [
+            WebworkSyncIndicator(locator: locA),
+            WebworkSyncIndicator(locator: locB),
+          ],
         ),
       ),
-    );
+    ),
+  ),
+);
 
 /// The label rendered by the indicator for [locator].
 String labelOf(WidgetTester tester, String locator) => tester
-    .widget<Text>(find.descendant(
-      of: find.byKey(Key('webwork-sync-indicator-$locator')),
-      matching: find.byType(Text),
-    ))
+    .widget<Text>(
+      find.descendant(
+        of: find.byKey(Key('webwork-sync-indicator-$locator')),
+        matching: find.byType(Text),
+      ),
+    )
     .data!;
 
 void main() {
@@ -205,8 +214,9 @@ void main() {
 
   // ─────────────────────────────────────────────────────────────────────────
   group('a throttled backend reads as a wait, not an outage', () {
-    testWidgets('B35-14: a refused batched head read reads "Paused until"',
-        (tester) async {
+    testWidgets('B35-14: a refused batched head read reads "Paused until"', (
+      tester,
+    ) async {
       final storage = ThrottledStorage()..refuseUntil = resetAt;
       final state = buildState(storage);
       addTearDown(state.dispose);
@@ -227,8 +237,9 @@ void main() {
       expect(find.byIcon(Icons.hourglass_bottom), findsWidgets);
     });
 
-    testWidgets('B35-15: the workspace rollup says the same thing',
-        (tester) async {
+    testWidgets('B35-15: the workspace rollup says the same thing', (
+      tester,
+    ) async {
       final storage = ThrottledStorage()..refuseUntil = resetAt;
       final state = buildState(storage);
       addTearDown(state.dispose);
@@ -246,10 +257,12 @@ void main() {
       // therefore asserting that neither document was left out of it.
       expect(
         tester
-            .widget<Text>(find.descendant(
-              of: find.byKey(const Key('webwork-sync-indicator')),
-              matching: find.byType(Text),
-            ))
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(const Key('webwork-sync-indicator')),
+                matching: find.byType(Text),
+              ),
+            )
             .data,
         resetLabel,
       );
@@ -257,8 +270,9 @@ void main() {
       expect(state.sync.statusFor(locB)!.rateLimitedUntil, resetAt);
     });
 
-    testWidgets('B35-16: an outage that becomes a quota stops reading offline',
-        (tester) async {
+    testWidgets('B35-16: an outage that becomes a quota stops reading offline', (
+      tester,
+    ) async {
       final storage = ThrottledStorage()..unreachable = true;
       final state = buildState(storage);
       addTearDown(state.dispose);
@@ -287,8 +301,9 @@ void main() {
       expect(find.text('Offline'), findsNothing);
     });
 
-    testWidgets('B35-17: a returning quota clears the wait on a quiet document',
-        (tester) async {
+    testWidgets('B35-17: a returning quota clears the wait on a quiet document', (
+      tester,
+    ) async {
       final storage = ThrottledStorage()..refuseUntil = resetAt;
       final state = buildState(storage);
       addTearDown(state.dispose);
@@ -315,60 +330,64 @@ void main() {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  group('an unreachable backend reads as an outage, even on a quiet document',
-      () {
+  group('an unreachable backend reads as an outage, even on a quiet document', () {
     testWidgets(
-        'WONEPRPC121-1: a document with nothing to push reads "Offline" once '
-        'the batch cannot reach its backend', (tester) async {
-      final storage = ThrottledStorage();
-      final state = buildState(storage);
-      addTearDown(state.dispose);
-      await tester.pumpWidget(host(state));
-      state.workspace.openDocument(opened(locA));
-      await tester.pump();
-      await state.sync.scheduler!.tick();
-      await tester.pump();
-      expect(labelOf(tester, locA), 'Synced');
+      'WONEPRPC121-1: a document with nothing to push reads "Offline" once '
+      'the batch cannot reach its backend',
+      (tester) async {
+        final storage = ThrottledStorage();
+        final state = buildState(storage);
+        addTearDown(state.dispose);
+        await tester.pumpWidget(host(state));
+        state.workspace.openDocument(opened(locA));
+        await tester.pump();
+        await state.sync.scheduler!.tick();
+        await tester.pump();
+        expect(labelOf(tester, locA), 'Synced');
 
-      // Nothing local to push, so this document never cycles: the batch is the
-      // only thing that meets the outage, and without being told it would go
-      // on reading "Synced" against a remote nobody has reached.
-      storage.unreachable = true;
-      await state.sync.scheduler!.tick();
-      await tester.pump();
+        // Nothing local to push, so this document never cycles: the batch is the
+        // only thing that meets the outage, and without being told it would go
+        // on reading "Synced" against a remote nobody has reached.
+        storage.unreachable = true;
+        await state.sync.scheduler!.tick();
+        await tester.pump();
 
-      expect(labelOf(tester, locA), 'Offline');
-    });
+        expect(labelOf(tester, locA), 'Offline');
+      },
+    );
 
     testWidgets(
-        'WONEPRPC121-2: the backend coming back returns it to "Synced" without '
-        'the document cycling', (tester) async {
-      final storage = ThrottledStorage()..unreachable = true;
-      final state = buildState(storage);
-      addTearDown(state.dispose);
-      await tester.pumpWidget(host(state));
-      state.workspace.openDocument(opened(locA));
-      await tester.pump();
-      await state.sync.scheduler!.tick();
-      await tester.pump();
-      expect(labelOf(tester, locA), 'Offline');
+      'WONEPRPC121-2: the backend coming back returns it to "Synced" without '
+      'the document cycling',
+      (tester) async {
+        final storage = ThrottledStorage()..unreachable = true;
+        final state = buildState(storage);
+        addTearDown(state.dispose);
+        await tester.pumpWidget(host(state));
+        state.workspace.openDocument(opened(locA));
+        await tester.pump();
+        await state.sync.scheduler!.tick();
+        await tester.pump();
+        expect(labelOf(tester, locA), 'Offline');
 
-      // An outage has no reset instant, so the next answered batch is the only
-      // retraction a quiet document ever receives.
-      storage.unreachable = false;
-      now = now.add(const Duration(minutes: 5));
-      await state.sync.scheduler!.tick();
-      await tester.pump();
+        // An outage has no reset instant, so the next answered batch is the only
+        // retraction a quiet document ever receives.
+        storage.unreachable = false;
+        now = now.add(const Duration(minutes: 5));
+        await state.sync.scheduler!.tick();
+        await tester.pump();
 
-      expect(labelOf(tester, locA), 'Synced');
-      expect(find.text('Offline'), findsNothing);
-    });
+        expect(labelOf(tester, locA), 'Synced');
+        expect(find.text('Offline'), findsNothing);
+      },
+    );
   });
 
   // ─────────────────────────────────────────────────────────────────────────
   group('one clock, separate verdicts', () {
-    testWidgets('B35-18: per-document indicators move independently',
-        (tester) async {
+    testWidgets('B35-18: per-document indicators move independently', (
+      tester,
+    ) async {
       final storage = ThrottledStorage();
       final state = buildState(storage);
       addTearDown(state.dispose);
@@ -397,8 +416,9 @@ void main() {
       expect(labelOf(tester, locB), 'Synced');
     });
 
-    testWidgets('B35-19: closing a document stops it being driven',
-        (tester) async {
+    testWidgets('B35-19: closing a document stops it being driven', (
+      tester,
+    ) async {
       final storage = ThrottledStorage();
       final state = buildState(storage);
       addTearDown(state.dispose);

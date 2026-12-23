@@ -29,9 +29,26 @@ importing it, and a test reaching into another package's `test/` tree
 
 | Library | What it is |
 | --- | --- |
-| `resource_mounts.dart` | `webworkResourceMounts`: a composition root's `tom-resources:` mounts against the Flutter packages of its graph (`pubspec.lock`), and `findings(notYetMounted)` holding the root's list of packages not mounted yet to the packages without a resource file, in both directions — the RA-2/RA-3 checks both roots' `test/resource_assembly_test.dart` run. |
+| `resource_mounts.dart` | `webworkResourceMounts`: a composition root's `tom-resources:` mounts against the packages of its graph (`pubspec.lock`) — every package with a resource file is mounted, a Flutter one for its widgets and a pure-Dart one for the text references it hands out — and `findings(notYetMounted)` holding the root's list of packages not mounted yet to the Flutter packages without a resource file, in both directions — the RA-2/RA-3 checks the roots' `test/resource_assembly_test.dart` run. |
 | `script_editor_summaries.dart` | `staleWebworkScriptSummaries`: rebuilds a composition root's D33 §3.2 script-editor bundles with the bundler and answers the committed files that differ — the regeneration obligation both roots' suites hold, since this project runs no CI. `webworkScriptSummaryFiles` names the two bundle files. |
+| `webwork_texts.dart` | `installWebworkTexts(packages)` installs the English files of the Webwork packages named, each mounted under its name at the top level as every root mounts them, and `webworkTestText` resolves a text reference (`tom_webwork_core`'s `WebworkCoreText`, `tom_webwork_export`'s `WebworkExportText`, …) with its parameters there — what a test asserts a refusal, a marker or a label says. |
 | `text_coverage.dart` | The text and authorization coverage of the workspace guidelines `i18n.md` § 7 and `ui_authorization.md` § 8, with Webwork's carriers defined once (`webworkTextCarriers`, `webworkAuthCarriers`, `webworkNonUserCalls`): `expectWebworkTextCoverage` is the one call of a package's `test/i18n_coverage_test.dart`, `expectWebworkAuthCoverage` of its `test/auth_coverage_test.dart`; a package adds only a carrier or an allowed literal of its own. Over `tom_resource_testing` (Tom Core, by path). The rules are `app_webwork/_agent_guidelines/i18n.md` and `ui_authorization.md`. |
+
+## The coverage as a process
+
+`bin/webwork_coverage.dart` runs the text or authorization coverage of one
+package and prints its findings, from this package's folder:
+
+```sh
+dart run bin/webwork_coverage.dart texts tom_webwork_core ../tom_webwork_core < allowed.json
+```
+
+The allowed literals come as JSON on standard input, a list of
+`{file, text, reason}` (empty: none); the exit code is 0 when
+the package agrees with its files, 1 with findings, 64 for a usage error. A
+package whose own test graph cannot take the testkit (`tom_webwork_core`,
+whose dev dependencies resolve Tom Core from pub.dev) runs it from its tests
+as a subprocess.
 
 ## What is deliberately not here
 
@@ -68,6 +85,8 @@ package that now uses it. A helper that is not Webwork's goes to
 - `package:tom_webwork_testkit/script_editor_summaries.dart` — `dart:io`,
   `path`, and a Dart CLI it spawns.
 - `package:tom_webwork_testkit/text_coverage.dart` — `tom_resource_testing`.
+- `package:tom_webwork_testkit/webwork_texts.dart` — `tom_resource_testing`,
+  `tom_core_kernel`, `tom_forge_core`.
 - `package:tom_webwork_testkit/tom_webwork_testkit.dart` — all of them.
 
 ## Example

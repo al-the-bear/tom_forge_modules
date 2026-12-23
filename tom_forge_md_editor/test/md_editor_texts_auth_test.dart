@@ -10,7 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
 import 'package:tom_forge_md_editor/tom_forge_md_editor.dart';
-import 'package:tom_md_editor/tom_md_editor.dart' show MdEditorController;
+import 'package:tom_md_editor/tom_md_editor.dart'
+    show MdEditorActions, MdEditorController;
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// The scope an application mounts the package under.
@@ -54,6 +55,24 @@ void main() {
     );
     addTearDown(untitled.dispose);
     expect(untitled.title.value, 'Markdown');
+  });
+
+  test('the Markdown editor is constructed below the adapter\'s scope, '
+      'where Tom Forge\'s hosts mount it', () {
+    final type = runInScopePath(_scope, forgeMarkdownEditorType);
+    // An action made there reads tom_md_editor's word.
+    expect(
+      forgeMdEditorScoped(
+        type.textScope,
+        () => MdEditorActions.toggleBold().label,
+      ),
+      'Bold',
+    );
+    // Outside it, the editor's words are not mounted.
+    expect(
+      runInScopePath(_scope, () => MdEditorActions.toggleBold().label),
+      isNot('Bold'),
+    );
   });
 
   test('the editor is graded in the type\'s scope', () {

@@ -1,0 +1,24 @@
+{
+  "catalogue": {
+    "tom_dart_editor": {
+      "editor": {
+        "dartEditor": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "toolbar": {
+        "autoCompleteButton": {},
+        "errorMarkersButton": {},
+        "errorTooltipsButton": {},
+        "warningMarkersButton": {},
+        "warningTooltipsButton": {},
+        "infoMarkersButton": {},
+        "infoTooltipsButton": {},
+        "popupPositionButton": {},
+        "openReferenceButton": {}
+      }
+    }
+  }
+}

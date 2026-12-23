@@ -5,6 +5,7 @@ import 'package:tom_forge_core/tom_forge_core.dart'
 import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeKitApi;
 
 import 'forge_notification_overlay.dart' show forgeNotificationManagerOf;
+import '../texts/forge_shared_ui_texts.dart';
 
 /// Popup panel anchored above the status bar, showing notification history.
 ///
@@ -29,8 +30,7 @@ class ForgeNotificationPopup extends StatefulWidget {
   }) : manager = forgeNotificationManagerOf(api);
 
   @override
-  State<ForgeNotificationPopup> createState() =>
-      _ForgeNotificationPopupState();
+  State<ForgeNotificationPopup> createState() => _ForgeNotificationPopupState();
 }
 
 class _ForgeNotificationPopupState extends State<ForgeNotificationPopup> {
@@ -88,10 +88,13 @@ class _ForgeNotificationPopupState extends State<ForgeNotificationPopup> {
               child: items.isEmpty
                   ? Center(
                       child: Text(
-                        'No notifications',
+                        ForgeSharedUiTexts.textScope.text(
+                          'notifications.emptyText.label',
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.4),
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.4,
+                          ),
                         ),
                       ),
                     )
@@ -120,7 +123,7 @@ class _ForgeNotificationPopupState extends State<ForgeNotificationPopup> {
       child: Row(
         children: [
           Text(
-            'Notifications',
+            ForgeSharedUiTexts.textScope.text('notifications.titleText.label'),
             style: theme.textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -141,12 +144,13 @@ class _ForgeNotificationPopupState extends State<ForgeNotificationPopup> {
                 widget.manager.clearHistory();
               },
               child: Tooltip(
-                message: 'Clear all',
+                message: ForgeSharedUiTexts.textScope.text(
+                  'notifications.clearAllTooltip.tooltip',
+                ),
                 child: Icon(
                   Icons.delete_sweep,
                   size: 14,
-                  color:
-                      theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                 ),
               ),
             ),
@@ -181,10 +185,10 @@ class _ForgeNotificationPopupState extends State<ForgeNotificationPopup> {
     final ageText = age.inMinutes < 1
         ? 'now'
         : age.inMinutes < 60
-            ? '${age.inMinutes}m ago'
-            : age.inHours < 24
-                ? '${age.inHours}h ago'
-                : '${age.inDays}d ago';
+        ? '${age.inMinutes}m ago'
+        : age.inHours < 24
+        ? '${age.inHours}h ago'
+        : '${age.inDays}d ago';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),

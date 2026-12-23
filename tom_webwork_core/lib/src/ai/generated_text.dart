@@ -34,6 +34,7 @@ import '../model/rich_text.dart';
 import '../model/script.dart';
 import '../model/section.dart';
 import '../model/todo_list.dart';
+import '../model/user_message.dart';
 
 /// Appends [text] to [section]'s text-bearing body, in the body's own shape,
 /// returning the D2 §7 inverse the §2.3 write recorded.
@@ -46,7 +47,7 @@ const _uuid = Uuid();
 
 /// The undo-entry label every generation carries. One label, because §5.1 is
 /// one action however many body shapes it has to reach.
-const _label = 'Generate content';
+const _label = WebworkCoreText('undo.generateContentText.label');
 
 /// The per-type appliers, **total** over [WebworkBodyKind.values]. A null
 /// value means the type has no text-bearing body (see the library doc).

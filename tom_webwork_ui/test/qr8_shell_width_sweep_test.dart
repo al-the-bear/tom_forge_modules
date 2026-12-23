@@ -2007,7 +2007,11 @@ void main() {
       dialog(
         'WONEQRC7-39',
         'showTomAiTrailSheet, a long instruction, tool and result',
-        (context, app) => showTomAiTrailSheet(context, app.aiTrail),
+        // As the shell shows it: in tom_ai_trail_ui's scope (run_dock.dart).
+        (context, app) => webworkInPackageScope(
+          'tom_ai_trail_ui',
+          () => showTomAiTrailSheet(context, app.aiTrail),
+        ),
         state: () {
           final trails = LlmTrails();
           const run = 'r';

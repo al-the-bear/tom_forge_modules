@@ -104,10 +104,14 @@ class ForgeEnvFileEditor extends ForgeEditor {
     file: _file,
     child: ValueListenableBuilder<bool>(
       valueListenable: authorizationReadOnly,
-      builder: (context, readOnly, _) => TomEnvFileEditor(
-        host: _host,
-        readOnly: readOnly,
-        readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
+      // The editor reads its words and grades where the hosts mount
+      // tom_file_editors.
+      builder: (context, readOnly, _) => TomFileEditorTexts.atRoot(
+        () => TomEnvFileEditor(
+          host: _host,
+          readOnly: readOnly,
+          readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
+        ),
       ),
     ),
   );

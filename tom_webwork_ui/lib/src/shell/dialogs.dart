@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'status_line.dart';
+import '../texts/package_scope.dart';
 
 /// What a host's location picker is asked to place: the name and format the
 /// W10 create dialog or the W14 Save-as dialog has so far (D4 §4.1, §4.4).
@@ -221,13 +222,17 @@ class _CreateDialogState extends State<_CreateDialog> {
               ],
             ),
             if (_format.isEncrypted)
-              TomKeyStep(
-                defaultKeyLabel: 'My default document key',
-                noDefaultKeyLabel: 'No default document key is set.',
-                controller: _key,
-                keyPrefix: 'webwork-create',
-                keyFiles: widget.keyFiles,
-                pickerContext: widget.pickerContext,
+              // tom_credentials_ui's, made in its package's scope.
+              webworkInPackageScope(
+                'tom_credentials_ui',
+                () => TomKeyStep(
+                  defaultKeyLabel: 'My default document key',
+                  noDefaultKeyLabel: 'No default document key is set.',
+                  controller: _key,
+                  keyPrefix: 'webwork-create',
+                  keyFiles: widget.keyFiles,
+                  pickerContext: widget.pickerContext,
+                ),
               ),
           ],
         ),

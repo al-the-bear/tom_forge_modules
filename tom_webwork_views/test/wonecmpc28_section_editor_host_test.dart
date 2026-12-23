@@ -68,6 +68,8 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   @override
   String get authorId => 'tester';
   @override
+  bool isReadOnly(String? locator) => false;
+  @override
   void reportBodyFocus(WebworkSectionTarget t, WebworkBodyFocus? f) =>
       focus.add(f);
   @override

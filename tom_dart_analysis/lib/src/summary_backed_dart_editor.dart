@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:flutter/widgets.dart';
 
 import 'package:tom_dart_editor/tom_dart_editor.dart';
@@ -45,7 +46,7 @@ class SummaryBackedDartCodeEditor extends StatefulWidget {
   /// its semantic pass (one per editor).
   final SyntaxHighlighter? highlighter;
 
-  const SummaryBackedDartCodeEditor({
+  SummaryBackedDartCodeEditor({
     super.key,
     required this.controller,
     this.scope,
@@ -64,7 +65,12 @@ class SummaryBackedDartCodeEditor extends StatefulWidget {
     this.analysisDebounce = const Duration(milliseconds: 500),
     this.onErrorsChanged,
     this.highlighter,
-  });
+  }) : constructionScope = TomScope.current;
+
+  /// The scope the editor was constructed in: the Dart editor inside it is
+  /// made there, so it reads `tom_dart_editor`'s words and grades where the
+  /// host mounted them.
+  final TomScope constructionScope;
 
   @override
   State<SummaryBackedDartCodeEditor> createState() =>
@@ -168,21 +174,23 @@ class _SummaryBackedDartCodeEditorState
 
   @override
   Widget build(BuildContext context) {
-    return DartCodeEditor(
-      controller: widget.controller,
-      errors: _errors,
-      readOnly: widget.readOnly,
-      placeholder: widget.placeholder,
-      onErrorTap: widget.onErrorTap,
-      theme: widget.theme,
-      settings: widget.settings,
-      onSettingsChanged: widget.onSettingsChanged,
-      onCompletionRequest: _adapter.completions,
-      highlighter: widget.highlighter ?? _semanticHighlighter,
-      onChanged: (code) {
-        widget.onChanged?.call(code);
-        _scheduleAnalysis();
-      },
+    return widget.constructionScope.runInScope(
+      () => DartCodeEditor(
+        controller: widget.controller,
+        errors: _errors,
+        readOnly: widget.readOnly,
+        placeholder: widget.placeholder,
+        onErrorTap: widget.onErrorTap,
+        theme: widget.theme,
+        settings: widget.settings,
+        onSettingsChanged: widget.onSettingsChanged,
+        onCompletionRequest: _adapter.completions,
+        highlighter: widget.highlighter ?? _semanticHighlighter,
+        onChanged: (code) {
+          widget.onChanged?.call(code);
+          _scheduleAnalysis();
+        },
+      ),
     );
   }
 

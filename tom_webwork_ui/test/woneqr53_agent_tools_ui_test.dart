@@ -405,6 +405,6 @@ void main() {
           return line.substring(2).trim();
         })
         .join(' ');
-    expect(quoted, webworkAgentResidualRiskStatement);
+    expect(quoted, webworkResolveText(webworkAgentResidualRiskStatement));
   });
 }

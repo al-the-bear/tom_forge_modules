@@ -256,11 +256,15 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
   // the widget instead of the registry.
   host.annotationEditors.todoBuilder = (context, data) =>
       WebworkAnnotationTodoRow(key: ValueKey(data.todo.id), data: data);
+  // The editor reads its words and grades under `tom_calendar_ui`'s scope,
+  // where the roots mount the package; its heading is its own.
   host.annotationEditors.appointmentEditor = (context, initial) =>
-      showTomAppointmentEditor(
-        context,
-        initial: initial,
-        frame: host.clock.frame,
-        heading: 'Appointment',
+      webworkInPackageScope(
+        'tom_calendar_ui',
+        () => showTomAppointmentEditor(
+          context,
+          initial: initial,
+          frame: host.clock.frame,
+        ),
       );
 }

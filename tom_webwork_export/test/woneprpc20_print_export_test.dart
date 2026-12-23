@@ -19,6 +19,8 @@ import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'c2000000-0000-4a5b-8c6d-000000000001';
 const idChildA = 'c2000000-0000-4a5b-8c6d-000000000002';
 const idChildB = 'c2000000-0000-4a5b-8c6d-000000000003';
@@ -100,6 +102,7 @@ void main() {
         document: nestedDocument(),
         rootId: idRoot,
         request: const WebworkPrintRequest(),
+        text: exportText,
       );
       final html = rendering.html;
 
@@ -124,6 +127,7 @@ void main() {
         document: nestedDocument(),
         rootId: idRoot,
         request: const WebworkPrintRequest(),
+        text: exportText,
       ).html;
 
       // Two children, two breaks — and the root is not among them: a break
@@ -139,6 +143,7 @@ void main() {
         request: const WebworkPrintRequest(
           scope: WebworkSerializeScope.thisPage,
         ),
+        text: exportText,
       );
       expect(rendering.pageCount, 1);
       expect(brokenPages(rendering.html), isEmpty);
@@ -153,6 +158,7 @@ void main() {
         request: WebworkPrintRequest(chrome: chrome),
         sectionPath: const ['Handbook'],
         printedAt: stamp,
+        text: exportText,
       ).html;
 
       const head = '<header class="webwork-running-head">';
@@ -198,6 +204,7 @@ void main() {
         rootId: idGrandchild,
         request: const WebworkPrintRequest(),
         sectionPath: const ['Handbook', 'Chapter one', 'Section 1.1'],
+        text: exportText,
       ).html;
       expect(html, contains('<title>Handbook</title>'));
       expect(html, contains('Handbook › Chapter one › Section 1.1'));
@@ -231,6 +238,7 @@ void main() {
           document: documentWithPassword(),
           rootId: idRoot,
           request: const WebworkPrintRequest(),
+          text: exportText,
         );
         expect(rendering.html, isNot(contains('hunter2')));
         expect(rendering.html, isNot(contains('alexis')));
@@ -239,7 +247,7 @@ void main() {
         // so a rendering that dropped it would be silent about an exclusion the
         // user needs to know happened.
         expect(rendering.warnings, hasLength(1));
-        expect(rendering.warnings.single, contains('Mail account'));
+        expect(exportText(rendering.warnings.single), contains('Mail account'));
       },
     );
 
@@ -248,6 +256,7 @@ void main() {
       final rendering = webworkRenderClipboard(
         document: documentWithPassword(),
         rootId: idRoot,
+        text: exportText,
       );
       expect(rendering.html, isNot(contains('hunter2')));
       expect(rendering.text, isNot(contains('hunter2')));
@@ -261,6 +270,7 @@ void main() {
       final rendering = webworkRenderClipboard(
         document: nestedDocument(),
         rootId: idRoot,
+        text: exportText,
       );
 
       // HTML, and a *fragment*: a pasted <!DOCTYPE html> is not a paste, it is
@@ -288,6 +298,7 @@ void main() {
           document: nestedDocument(),
           rootId: idRoot,
           scope: WebworkSerializeScope.thisPage,
+          text: exportText,
         );
         expect(rendering.text, contains('# Handbook'));
         expect(rendering.text, isNot(contains('Chapter two')));
@@ -302,6 +313,7 @@ void main() {
         document: nestedDocument(),
         rootId: idChildB,
         request: const WebworkPrintRequest(),
+        text: exportText,
       );
       // A user who printed two sections of one document would otherwise be
       // offered the same file name twice.
@@ -338,6 +350,7 @@ void main() {
           request: const WebworkPrintRequest(
             scope: WebworkSerializeScope.thisPage,
           ),
+          text: exportText,
         ).html;
         expect(shallow, contains('Transcluded text.'));
         expect(shallow, isNot(contains('Chapter two')));
@@ -346,6 +359,7 @@ void main() {
           document: document,
           rootId: idRoot,
           request: const WebworkPrintRequest(),
+          text: exportText,
         ).html;
         expect(deep, contains('Transcluded text.'));
         expect(deep, contains('Chapter two'));

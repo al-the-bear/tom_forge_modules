@@ -194,6 +194,19 @@ scrolling keep working. These editors do:
   items, an enum's dropdown, the structural review controls and *Import md* are greyed out with
   the tooltip. Navigating, searching, validating, exporting and the root navigator keep
   working; its `isActionEnabled` and `executeAction` refuse undo and redo.
+- `ForgeWebworkEditor` and `ForgeWebworkSectionEditor` (`tom_webwork_forge`): they hand the
+  grade to the session's `WebworkAppState.setReadOnly` (one hold per editor, so a document stays
+  read-only while any editor showing it is graded `read`), and Webwork's own read-only switch
+  locks the document: the section's body is drawn read-only (a rich-text body takes no input,
+  a grid, board, calendar or checklist no edit), the source view applies nothing, a dropped file
+  is not added, the frame's category chips lose their add and remove, and the AI and script
+  buttons are greyed out. Every `webwork.*` action that changes the document
+  (`WebworkAction.changesDocument`: the structure group, a new section, annotating, a sheet's rows
+  and columns, a board's and a calendar's commands) is named in `ownEditingActionIds`, so Forge
+  greys it out under the not-permitted tooltip, and its context-menu entries give that tooltip as
+  their reason; the editor refuses undo, redo, save, cut and paste itself. Navigating, searching,
+  selecting and copying (Forge's copy and select all reach a read-only rich-text body) keep
+  working, and editing comes back when the grade ends.
 - The surface editors, which have no document of text for the host's refusal to protect, draw
   their body through `forgeEditorBody` (`tom_forge_kit`): below
   `ForgeAuthGrade(grade: TomAuthState.read)` while `authorizationReadOnly` is set (narrowing
@@ -217,13 +230,6 @@ scrolling keep working. These editors do:
     stay shown and selectable, their fields take no input, adding and removing are greyed out
     under the not-permitted tooltip; an object's fields take no input; *Open raw file* opens
     the file without writing it first.
-
-These editors do not do that yet (each has a todo in the quest that owns it), so
-typing in them changes the open document in memory, though it is never saved:
-
-| Editor | Package |
-| --- | --- |
-| `ForgeWebworkEditor` (`ForgeWebworkSectionEditor`) | `tom_webwork_forge` (Webwork) |
 
 ### Parts of an owner
 
@@ -308,7 +314,6 @@ without the shell words that tooltip itself (`forgeNotPermittedTooltipText`).
 
 ## Not available yet
 
-- The editors listed under "Read-only editors" do not lock their bodies for a `read` grade.
 - An open editor or a tab already made does not follow a grade that changes while it is shown:
   the editor keeps the grade it was opened with, a view's tab stays until the panels are laid
   out again (its body follows at once).

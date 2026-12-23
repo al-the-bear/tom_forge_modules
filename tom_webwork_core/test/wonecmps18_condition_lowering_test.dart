@@ -148,7 +148,7 @@ void main() {
       expect(index.entries.single.origin, WebworkIndexSource.section);
       var changed = false;
       doc.changes.listen((event) => changed |= index.applyEvent(event, doc));
-      doc.removeChild(root, 0, label: 'Unlink');
+      doc.removeChild(root, 0, label: const ForgeText.literal('Unlink'));
       expect(changed, isTrue);
       expect(index.entries, isEmpty);
       expect(index.hasBackrefs('d', note), isFalse);

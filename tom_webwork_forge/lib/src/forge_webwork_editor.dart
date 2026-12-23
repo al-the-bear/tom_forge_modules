@@ -45,12 +45,35 @@ import 'forge_context_target.dart';
 /// asks the active editor, as the keystroke does.
 class ForgeWebworkEditor extends ForgeSchemaEditor
     implements ForgeContextTargetProvider {
-  ForgeWebworkEditor({required this.app, required this.documentLocator}) {
+  ForgeWebworkEditor({
+    required this.app,
+    required this.documentLocator,
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope.library('tom_webwork_forge') {
+    _titleExtension.value = this.textScope.text('module.nameText.label');
     _title = ValueNotifier<String>(_titleFor(documentLocator));
     _dirty.value = app.workspace.isDirty(documentLocator);
     app.addListener(_onAppChanged);
     FocusManager.instance.addListener(_onFocusChanged);
+    authorizationReadOnly.addListener(_onGrade);
   }
+
+  /// The `read` grade (the workspace guideline `ui_authorization.md` section
+  /// 3): Forge sets [authorizationReadOnly] when it shows the editor, and the
+  /// editor passes it to the session state, which holds the document
+  /// read-only while any editor showing it is graded `read`. The document's
+  /// read-only switch is Webwork's (the section frame, its body, the action
+  /// table); this adapter only passes the grade through.
+  void _onGrade() => app.setReadOnly(
+    documentLocator,
+    authorizationReadOnly.value,
+    holder: this,
+  );
+
+  /// Whether the user may only read the document this editor shows: by its
+  /// own grade, or by another editor's showing the same document.
+  bool get _readOnly =>
+      authorizationReadOnly.value || app.isReadOnly(documentLocator);
 
   /// The editing surface the keyboard is in, inside this editor's rendering,
   /// or null when the focus is structural (D12 §3.1). Followed from the real
@@ -93,9 +116,21 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   final String documentLocator;
 
   late final ValueNotifier<String> _title;
-  final ValueNotifier<String?> _titleExtension = ValueNotifier<String?>(
-    'Webwork',
-  );
+
+  /// The scope the editor's own texts are read under: the module's.
+  final ForgeTextScope textScope;
+
+  /// The id the editor is graded by: `editors.<id>Editor`
+  /// ([forgeEditorAuthId]) under the module's scope.
+  String get editorId => documentEditorId;
+
+  /// [editorId] of a document's editor.
+  static const documentEditorId = 'webwork';
+
+  /// [editorId] of a section's own editor.
+  static const sectionEditorId = 'webworkSection';
+
+  final ValueNotifier<String?> _titleExtension = ValueNotifier<String?>(null);
   final ValueNotifier<bool> _dirty = ValueNotifier<bool>(false);
   final StreamController<void> _stateChanges =
       StreamController<void>.broadcast();
@@ -131,6 +166,8 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   /// guarded only by the `isClosed` check above.
   void dispose() {
     FocusManager.instance.removeListener(_onFocusChanged);
+    authorizationReadOnly.removeListener(_onGrade);
+    app.setReadOnly(documentLocator, false, holder: this);
     app.removeListener(_onAppChanged);
     unawaited(_stateChanges.close());
     _title.dispose();
@@ -212,7 +249,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   // ── ForgeSchemaEditor ──
 
   @override
-  String get schemaLabel => 'Webwork';
+  String get schemaLabel => textScope.text('module.nameText.label');
 
   /// D12 §2.1, phase 1: the directory form is claimed here, the two
   /// single-file forms are sent to [canHandleContent], and nothing else is.
@@ -305,7 +342,33 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
     supportsClipboard: _clipboardSurface != null,
     supportsLineEditing: false,
     supportsSelection: _clipboardSurface != null,
+    isReadOnly: _readOnly,
   );
+
+  /// The `webwork.*` actions that change the document ([WebworkAction.
+  /// changesDocument]): while the user may only read it, Forge refuses them
+  /// and shows them not permitted, as it does the standard editing actions
+  /// that change a document.
+  @override
+  Set<String> get ownEditingActionIds => {
+    for (final action in webworkActions)
+      if (action.changesDocument) action.id,
+  };
+
+  /// Whether [actionId] is refused because the user may only read the
+  /// document: undo, redo, save, cut, paste and the document's own changing
+  /// actions. Copy and select all go on.
+  ///
+  /// The save is refused too: Forge never saves such an editor, and this one
+  /// saves through Webwork's own flow, so it says so itself.
+  bool _refusedByGrade(String actionId) =>
+      _readOnly &&
+      (actionId == StandardEditingActions.saveActionId ||
+          forgeEditorRefuses(this, actionId));
+
+  @override
+  bool isActionEnabled(String actionId) =>
+      !_refusedByGrade(actionId) && super.isActionEnabled(actionId);
 
   /// Selection is not tracked per surface, so while a surface offers the
   /// clipboard set it is reported as selectable text: an advertised action is
@@ -317,9 +380,9 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
     final text = _clipboardSurface != null;
     return EditorStateSnapshot(
       hasContent: _document != null,
-      isEditable: true,
-      canUndo: stack?.canUndo ?? false,
-      canRedo: stack?.canRedo ?? false,
+      isEditable: !_readOnly,
+      canUndo: !_readOnly && (stack?.canUndo ?? false),
+      canRedo: !_readOnly && (stack?.canRedo ?? false),
       hasSelection: text,
       hasFocus: _focused != null,
       isTextMode: text,
@@ -328,6 +391,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
 
   @override
   bool executeAction(String actionId) {
+    if (_refusedByGrade(actionId)) return false;
     if (actionId == StandardEditingActions.saveActionId) return _save();
     final command = _clipboardCommands[actionId];
     if (command != null) {
@@ -466,6 +530,7 @@ class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
     required super.app,
     required super.documentLocator,
     required this.sectionId,
+    super.textScope,
   }) {
     _sectionTitle = ValueNotifier<String>(_headline());
     _sectionExtension = ValueNotifier<String?>(
@@ -475,6 +540,9 @@ class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
 
   /// The section this tab shows.
   final String sectionId;
+
+  @override
+  String get editorId => ForgeWebworkEditor.sectionEditorId;
 
   /// The section as a frame and its host name it.
   WebworkSectionTarget get target =>
@@ -489,8 +557,7 @@ class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
   WebworkViewMode _viewMode = WebworkViewMode.rendered;
 
   /// The section's headline, falling back to its id.
-  String _headline() =>
-      app.workspace.sectionAt(target)?.headline ?? sectionId;
+  String _headline() => app.workspace.sectionAt(target)?.headline ?? sectionId;
 
   @override
   void _onAppChanged() {

@@ -95,7 +95,12 @@ void main() {
           reason: 'the W11 prompt, raised on the host\'s navigator',
         );
         expect(
-          tester.widget<TextField>(field).obscureText,
+          // The TextField the TomTextField draws.
+          tester
+              .widget<TextField>(
+                find.descendant(of: field, matching: find.byType(TextField)),
+              )
+              .obscureText,
           isTrue,
           reason: 'a masked field — not Forge\'s clear-text input box',
         );

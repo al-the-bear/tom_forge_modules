@@ -28,6 +28,8 @@ import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_core_storage/testing.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '38000000-0000-4000-8000-000000000001';
 const idIntro = '38000000-0000-4000-8000-000000000002';
 const idNotes = '38000000-0000-4000-8000-000000000003';
@@ -234,7 +236,7 @@ void main() {
         ],
       );
       other.markClean();
-      final undo = WebworkUndoStack(other);
+      final undo = WebworkUndoStack(other, labelText: structureText);
       final changed = webworkRetargetReferences(
         other,
         holderLocator: '/w/sub/other.webwork',
@@ -257,7 +259,7 @@ void main() {
       expect(other.dirty, isTrue);
 
       expect(undo.undoCount, 1);
-      expect(undo.manager.nextUndoLabel, webworkRetargetLabel);
+      expect(undo.manager.nextUndoLabel, structureText(webworkRetargetLabel));
       await undo.undo();
       expect(
         [for (final c in other.root.children) c.ref.encode()],

@@ -13,6 +13,7 @@ library;
 
 import 'document.dart';
 import 'section.dart';
+import 'user_message.dart';
 
 /// Whether [section]'s content is withheld from every projection.
 bool webworkWithholdsPasswordContent(WebworkSection section) =>
@@ -32,7 +33,7 @@ bool webworkTypeWithholdsContent(WebworkBodyKind type) =>
 /// never removed. Answers the ids removed, in document order.
 List<String> webworkDropPasswordSections(
   WebworkDocument document, {
-  String label = 'Save as',
+  ForgeText label = const WebworkCoreText('undo.saveAsText.label'),
 }) {
   final removed = [
     for (final section in document.sections.values)

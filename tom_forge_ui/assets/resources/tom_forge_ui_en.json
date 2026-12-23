@@ -1,4 +1,512 @@
 {
+  "tom_forge_core": {
+    "configuration": {
+      "validation": {
+        "wrongTypeMessage": {
+          "text": "Not a valid value."
+        },
+        "minMessage": {
+          "text": "At least ${min}."
+        },
+        "maxMessage": {
+          "text": "At most ${max}."
+        },
+        "requiredMessage": {
+          "text": "A value is required."
+        },
+        "patternMessage": {
+          "text": "Does not have the expected form."
+        },
+        "maxLengthMessage": {
+          "text": "At most ${max} characters."
+        },
+        "choiceMessage": {
+          "text": "Not one of the choices."
+        },
+        "duplicateMessage": {
+          "text": "\"${item}\" is listed twice."
+        },
+        "itemMessage": {
+          "text": "\"${item}\": ${message}"
+        },
+        "multilineMessage": {
+          "text": "One line only."
+        },
+        "keyRequiredMessage": {
+          "text": "Press a key."
+        },
+        "modifierRequiredMessage": {
+          "text": "Hold a modifier key with it."
+        },
+        "chordLengthMessage": {
+          "text": "A chord of ${min} to ${max} keys."
+        },
+        "notBeforeMessage": {
+          "text": "Not before ${limit}."
+        },
+        "notAfterMessage": {
+          "text": "Not after ${limit}."
+        },
+        "noBindingMessage": {
+          "text": "Cannot be kept: the storage \"${binding}\" is not available."
+        }
+      },
+      "hook": {
+        "missingMessage": {
+          "text": "Not available here."
+        },
+        "failedMessage": {
+          "text": "Failed: ${message}"
+        }
+      }
+    }
+  },
+  "tom_forge_kit": {
+    "menus": {
+      "fileMenuItem": {
+        "label": "File"
+      },
+      "editMenuItem": {
+        "label": "Edit"
+      },
+      "viewMenuItem": {
+        "label": "View"
+      },
+      "goMenuItem": {
+        "label": "Go"
+      },
+      "runMenuItem": {
+        "label": "Run"
+      },
+      "toolsMenuItem": {
+        "label": "Tools"
+      },
+      "helpMenuItem": {
+        "label": "Help"
+      },
+      "contextMenuText": {
+        "label": "Context Menu"
+      },
+      "commandsText": {
+        "label": "Commands"
+      }
+    },
+    "openWith": {
+      "openWithMenuItem": {
+        "label": "Open With"
+      },
+      "defaultChoiceMenuItem": {
+        "label": "${editor} (default for ${key})"
+      },
+      "setDefaultMenuItem": {
+        "label": "Set default for ${key}"
+      }
+    },
+    "decorations": {
+      "modifiedTooltip": {
+        "tooltip": "Modified — unsaved changes"
+      }
+    },
+    "keybindings": {
+      "standardText": {
+        "label": "Standard"
+      },
+      "shellText": {
+        "label": "Shell"
+      },
+      "dartEditorText": {
+        "label": "Dart Editor"
+      },
+      "yamlEditorText": {
+        "label": "YAML Editor"
+      },
+      "markdownEditorText": {
+        "label": "Markdown Editor"
+      },
+      "globalText": {
+        "label": "Global"
+      }
+    },
+    "modules": {
+      "applicationText": {
+        "label": "Application"
+      },
+      "activationTimedOutMessage": {
+        "text": "Module activation timed out: ${module}"
+      },
+      "activationFailedMessage": {
+        "text": "Module failed to activate: ${module}"
+      },
+      "deactivationFailedMessage": {
+        "text": "Module threw exception during deactivation: ${module}"
+      },
+      "failedInEditorMessage": {
+        "text": "Module \"${module}\" failed while editor context is active: ${error}"
+      }
+    },
+    "output": {
+      "shellChannelText": {
+        "label": "Tom Forge Shell"
+      }
+    },
+    "textSettings": {
+      "fontSection": {
+        "title": "Font"
+      },
+      "fontFamilySelect": {
+        "label": "Font Family"
+      },
+      "fontSizeField": {
+        "label": "Size"
+      },
+      "lineHeightField": {
+        "label": "Height"
+      },
+      "indentationSection": {
+        "title": "Indentation"
+      },
+      "tabSizeField": {
+        "label": "Tab"
+      },
+      "insertSpacesSwitch": {
+        "label": "Spaces"
+      },
+      "displaySection": {
+        "title": "Display"
+      },
+      "showLineNumbersSwitch": {
+        "label": "Line numbers"
+      },
+      "wordWrapSwitch": {
+        "label": "Word wrap"
+      },
+      "highlightCurrentLineSwitch": {
+        "label": "Highlight line"
+      },
+      "showWhitespaceSwitch": {
+        "label": "Whitespace"
+      },
+      "undoSection": {
+        "title": "Undo"
+      },
+      "maxUndoHistoryField": {
+        "label": "Max undo"
+      }
+    }
+  },
+  "tom_forge_shared_ui": {
+    "commands": {
+      "commandSearchField": {
+        "hint": "Type a command"
+      },
+      "noMatchesText": {
+        "label": "No matching commands"
+      }
+    },
+    "quickPick": {
+      "itemSearchField": {
+        "hint": "Select an item..."
+      },
+      "noMatchesText": {
+        "label": "No matching items"
+      }
+    },
+    "errorRecovery": {
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "overwriteButton": {
+        "label": "Overwrite"
+      },
+      "retryButton": {
+        "label": "Retry"
+      }
+    },
+    "inputBox": {
+      "cancelButton": {
+        "label": "Cancel"
+      }
+    },
+    "notifications": {
+      "emptyText": {
+        "label": "No notifications"
+      },
+      "titleText": {
+        "label": "Notifications"
+      },
+      "clearAllTooltip": {
+        "tooltip": "Clear all"
+      }
+    },
+    "find": {
+      "findAction": {
+        "label": "Find"
+      },
+      "querySearchField": {
+        "hint": "Find"
+      },
+      "previousMatchIconButton": {
+        "tooltip": "Previous match"
+      },
+      "nextMatchIconButton": {
+        "tooltip": "Next match"
+      },
+      "closeIconButton": {
+        "tooltip": "Close"
+      },
+      "noResultsText": {
+        "label": "No results"
+      }
+    },
+    "status": {
+      "progressStartedMessage": {
+        "text": "${title}: ..."
+      },
+      "progressMessage": {
+        "text": "${title}: ${message}"
+      }
+    },
+    "overflow": {
+      "moreActionsIconButton": {
+        "tooltip": "More actions"
+      }
+    }
+  },
+  "tom_editors_shared": {
+    "actions": {
+      "cutAction": {
+        "label": "Cut"
+      },
+      "copyAction": {
+        "label": "Copy"
+      },
+      "pasteAction": {
+        "label": "Paste"
+      },
+      "selectAllAction": {
+        "label": "Select All"
+      },
+      "undoAction": {
+        "label": "Undo"
+      },
+      "redoAction": {
+        "label": "Redo"
+      },
+      "deleteLineAction": {
+        "label": "Delete Line",
+        "description": "Delete the current line"
+      },
+      "duplicateLineAction": {
+        "label": "Duplicate Line",
+        "description": "Duplicate the current line below"
+      },
+      "moveLineUpAction": {
+        "label": "Move Line Up",
+        "description": "Move the current line up"
+      },
+      "moveLineDownAction": {
+        "label": "Move Line Down",
+        "description": "Move the current line down"
+      },
+      "toggleCommentAction": {
+        "label": "Toggle Comment",
+        "description": "Toggle line comment"
+      },
+      "standardText": {
+        "label": "Standard"
+      }
+    },
+    "undo": {
+      "replaceTextText": {
+        "label": "Replace text"
+      }
+    }
+  },
+  "tom_mermaid_view": {
+    "fallback": {
+      "linuxTitleText": {
+        "label": "Mermaid preview unavailable on Linux"
+      },
+      "linuxSubtitleText": {
+        "label": "WebView is not supported on Linux desktop"
+      },
+      "renderFailedText": {
+        "label": "Diagram render failed"
+      },
+      "unavailableText": {
+        "label": "WebView unavailable"
+      }
+    }
+  },
+  "tom_configuration_ui": {
+    "controls": {
+      "resetIconButton": {
+        "tooltip": "Reset to default"
+      },
+      "helpIconButton": {
+        "tooltip": "Show help"
+      },
+      "browseButton": {
+        "label": "Browse…"
+      },
+      "addButton": {
+        "label": "Add"
+      },
+      "removeIconButton": {
+        "tooltip": "Remove"
+      },
+      "newItemText": {
+        "label": "New item"
+      },
+      "keyText": {
+        "label": "Key"
+      },
+      "valueText": {
+        "label": "Value"
+      },
+      "noneText": {
+        "label": "None"
+      },
+      "loadingText": {
+        "label": "Loading…"
+      },
+      "fontSearchField": {
+        "hint": "Search…"
+      },
+      "noMatchesText": {
+        "label": "Nothing matches."
+      },
+      "chooseFontText": {
+        "label": "Choose a font"
+      },
+      "defaultFontText": {
+        "label": "Default font"
+      },
+      "monospaceOnlyText": {
+        "label": "Fixed-width fonts only"
+      },
+      "pressKeysText": {
+        "label": "Press a key combination…"
+      },
+      "pressChordText": {
+        "label": "Press the keys one after the other…"
+      },
+      "unboundText": {
+        "label": "Not bound"
+      },
+      "changeButton": {
+        "label": "Change"
+      },
+      "clearButton": {
+        "label": "Clear"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "doneButton": {
+        "label": "Done"
+      },
+      "okButton": {
+        "label": "OK"
+      },
+      "resetAllButton": {
+        "label": "Reset all"
+      },
+      "resetBindingIconButton": {
+        "tooltip": "Reset to the default binding"
+      },
+      "allEditorsText": {
+        "label": "All editors"
+      },
+      "bindForAllIconButton": {
+        "tooltip": "Bind for every editor"
+      },
+      "removeBindingIconButton": {
+        "tooltip": "Remove binding"
+      },
+      "detectButton": {
+        "label": "Detect"
+      },
+      "checkAgainButton": {
+        "label": "Check again"
+      },
+      "searchingText": {
+        "label": "Searching…"
+      },
+      "noCandidatesText": {
+        "label": "Nothing found."
+      },
+      "useButton": {
+        "label": "Use"
+      },
+      "runningText": {
+        "label": "Running…"
+      },
+      "succeededText": {
+        "label": "Done."
+      },
+      "failedText": {
+        "label": "Failed."
+      },
+      "cancelledText": {
+        "label": "Cancelled."
+      },
+      "stopButton": {
+        "label": "Stop"
+      },
+      "noDateText": {
+        "label": "No date"
+      },
+      "pickDateIconButton": {
+        "tooltip": "Pick a date"
+      },
+      "pickTimeIconButton": {
+        "tooltip": "Pick a time"
+      },
+      "utcText": {
+        "label": "UTC"
+      },
+      "chooseColourText": {
+        "label": "Choose a colour"
+      },
+      "hueText": {
+        "label": "Hue"
+      },
+      "opacityText": {
+        "label": "Opacity"
+      },
+      "continueButton": {
+        "label": "Continue"
+      },
+      "copyButton": {
+        "label": "Copy"
+      },
+      "showGroupIconButton": {
+        "tooltip": "Show settings"
+      },
+      "hideGroupIconButton": {
+        "tooltip": "Hide settings"
+      },
+      "conflictText": {
+        "label": "Also bound to ${actions}."
+      },
+      "prefixConflictText": {
+        "label": "Begins the chord of ${actions}."
+      },
+      "scopeText": {
+        "label": "In ${scope}"
+      },
+      "versionText": {
+        "label": "Version ${version}"
+      },
+      "moreItemsText": {
+        "label": "and ${count} more"
+      },
+      "unknownKindMessage": {
+        "text": "No editor for settings of the kind \"${kind}\"."
+      }
+    }
+  },
   "shell": {
     "actions": {
       "notPermittedTooltip": {
@@ -874,6 +1382,52 @@
       }
     }
   },
+  "problems": {
+    "module": {
+      "nameText": {
+        "label": "Problems"
+      }
+    },
+    "views": {
+      "problemsGroupText": {
+        "label": "Problems"
+      },
+      "problemsView": {
+        "title": "Problems",
+        "empty": "No problems detected",
+        "allFilterChip": {
+          "label": "All (${count|number})"
+        },
+        "errorsFilterChip": {
+          "label": "Errors (${count|number})"
+        },
+        "warningsFilterChip": {
+          "label": "Warnings (${count|number})"
+        },
+        "infoCountText": {
+          "label": "${count|number} info"
+        },
+        "filterSearchField": {
+          "hint": "Filter problems..."
+        },
+        "useRegexIconButton": {
+          "tooltip": "Use regular expression"
+        },
+        "matchWordIconButton": {
+          "tooltip": "Match whole word"
+        },
+        "matchCaseIconButton": {
+          "tooltip": "Match case"
+        },
+        "truncatedText": {
+          "label": "Showing ${shown|number} of ${total|number} items. Use filters to narrow results."
+        },
+        "copyMenuItem": {
+          "label": "Copy"
+        }
+      }
+    }
+  },
   "outline": {
     "module": {
       "nameText": {
@@ -887,6 +1441,34 @@
       "outlineView": {
         "title": "Outline",
         "empty": "No outline available"
+      }
+    }
+  },
+  "output": {
+    "module": {
+      "nameText": {
+        "label": "Output"
+      }
+    },
+    "views": {
+      "outputGroupText": {
+        "label": "Output"
+      },
+      "outputView": {
+        "title": "Output",
+        "empty": "No output channels",
+        "channelSelect": {
+          "tooltip": "Output channel"
+        },
+        "autoScrollOnIconButton": {
+          "tooltip": "Auto-scroll: on"
+        },
+        "autoScrollOffIconButton": {
+          "tooltip": "Auto-scroll: off"
+        },
+        "clearIconButton": {
+          "tooltip": "Clear"
+        }
       }
     }
   },
@@ -1289,6 +1871,803 @@
           "label": "DocSpec schema directory"
         }
       }
+    },
+    "tom_md_editor": {
+      "editor": {
+        "notPermittedText": {
+          "label": "You may not change this"
+        },
+        "layoutErrorText": {
+          "label": "Editor layout error"
+        }
+      },
+      "common": {
+        "cancelButton": {
+          "label": "Cancel"
+        },
+        "saveButton": {
+          "label": "Save"
+        },
+        "createButton": {
+          "label": "Create"
+        }
+      },
+      "toolbar": {
+        "undoIconButton": {
+          "tooltip": "Undo"
+        },
+        "redoIconButton": {
+          "tooltip": "Redo"
+        },
+        "boldIconButton": {
+          "tooltip": "Bold"
+        },
+        "italicIconButton": {
+          "tooltip": "Italic"
+        },
+        "strikethroughIconButton": {
+          "tooltip": "Strikethrough"
+        },
+        "inlineCodeIconButton": {
+          "tooltip": "Inline Code"
+        },
+        "linkIconButton": {
+          "tooltip": "Link"
+        },
+        "imageIconButton": {
+          "tooltip": "Image"
+        },
+        "headingLevelSelect": {
+          "tooltip": "Heading Level"
+        },
+        "bulletListIconButton": {
+          "tooltip": "Bullet List"
+        },
+        "numberedListIconButton": {
+          "tooltip": "Numbered List"
+        },
+        "taskListIconButton": {
+          "tooltip": "Task List"
+        },
+        "codeBlockIconButton": {
+          "tooltip": "Code Block"
+        },
+        "tableIconButton": {
+          "tooltip": "Table"
+        },
+        "horizontalRuleIconButton": {
+          "tooltip": "Horizontal Rule"
+        },
+        "addSectionIconButton": {
+          "tooltip": "Add Section"
+        },
+        "searchIconButton": {
+          "tooltip": "Search"
+        },
+        "saveIconButton": {
+          "tooltip": "Save"
+        },
+        "selectedTextText": {
+          "label": "selected text"
+        },
+        "linkTextText": {
+          "label": "link text"
+        },
+        "linkUrlText": {
+          "label": "url"
+        },
+        "imageAltText": {
+          "label": "alt text"
+        },
+        "imageUrlText": {
+          "label": "image-url"
+        },
+        "newHeadingText": {
+          "label": "New Heading"
+        },
+        "listItemText": {
+          "label": "item"
+        },
+        "codePlaceholderText": {
+          "label": "code here"
+        },
+        "tableHeaderText": {
+          "label": "Header ${number}"
+        },
+        "tableCellText": {
+          "label": "Cell ${number}"
+        },
+        "newSectionText": {
+          "label": "New Section"
+        }
+      },
+      "outline": {
+        "titleText": {
+          "label": "Document Outline"
+        },
+        "collapseAllIconButton": {
+          "tooltip": "Collapse All"
+        },
+        "expandAllIconButton": {
+          "tooltip": "Expand All"
+        },
+        "editIconButton": {
+          "tooltip": "Edit headline & ID"
+        },
+        "sectionTypeText": {
+          "label": "Type: ${type}"
+        },
+        "addSectionAboveMenuItem": {
+          "label": "Add Section Above"
+        },
+        "addSectionBelowMenuItem": {
+          "label": "Add Section Below"
+        },
+        "addSubsectionMenuItem": {
+          "label": "Add Subsection"
+        },
+        "addTypedSubsectionMenuItem": {
+          "label": "Add ${name}"
+        },
+        "requiredText": {
+          "label": "(required)"
+        },
+        "moveUpMenuItem": {
+          "label": "Move Up"
+        },
+        "moveDownMenuItem": {
+          "label": "Move Down"
+        },
+        "promoteMenuItem": {
+          "label": "Promote Headline"
+        },
+        "demoteMenuItem": {
+          "label": "Demote Headline"
+        },
+        "mergeNextMenuItem": {
+          "label": "Merge with Section Below"
+        },
+        "editMenuItem": {
+          "label": "Edit Headline & ID"
+        },
+        "deleteMenuItem": {
+          "label": "Delete Section"
+        },
+        "newSectionDialog": {
+          "title": "New Section"
+        },
+        "newSubsectionDialog": {
+          "title": "New Subsection"
+        },
+        "headlineField": {
+          "label": "Headline"
+        },
+        "idField": {
+          "label": "ID (optional)",
+          "hint": "e.g. my-section-id"
+        },
+        "expectedPatternText": {
+          "label": "Expected pattern: ${pattern}"
+        }
+      },
+      "search": {
+        "searchField": {
+          "hint": "Search…"
+        },
+        "lineText": {
+          "label": "Line ${line}"
+        }
+      },
+      "preview": {
+        "noContentText": {
+          "label": "No content"
+        },
+        "startTypingText": {
+          "label": "Start typing or load a document"
+        },
+        "followChip": {
+          "label": "Follow",
+          "tooltip": "Follow the end of the document"
+        },
+        "renderErrorMessage": {
+          "text": "Error rendering markdown"
+        },
+        "imageFailedText": {
+          "label": "Image failed to load"
+        },
+        "editTagsMenuItem": {
+          "label": "Edit Tags"
+        },
+        "insertTagsMenuItem": {
+          "label": "Insert Tags"
+        },
+        "newSectionText": {
+          "label": "New Section"
+        },
+        "newSubsectionText": {
+          "label": "New Subsection"
+        },
+        "codeCopyIconButton": {
+          "tooltip": "Copy"
+        },
+        "codeEditIconButton": {
+          "tooltip": "Edit"
+        },
+        "frontMatterText": {
+          "label": "Front matter"
+        }
+      },
+      "previewMenu": {
+        "addSectionAboveMenuItem": {
+          "label": "Add Section Above"
+        },
+        "addSectionBelowMenuItem": {
+          "label": "Add Section Below"
+        },
+        "editHeadlineMenuItem": {
+          "label": "Edit Headline & ID"
+        },
+        "addSubsectionMenuItem": {
+          "label": "Add Subsection"
+        },
+        "addTypedSubsectionMenuItem": {
+          "label": "Add ${name}"
+        }
+      },
+      "raw": {
+        "titleText": {
+          "label": "Raw Markdown"
+        },
+        "headingText": {
+          "label": "Heading: ${headline}"
+        },
+        "editingText": {
+          "label": "Editing: ${headline}"
+        },
+        "editSectionTextTooltip": {
+          "tooltip": "Click to edit section text"
+        },
+        "editHeadingTooltip": {
+          "tooltip": "Click to edit heading"
+        },
+        "showFullDocumentIconButton": {
+          "tooltip": "Show full document"
+        },
+        "fullDocumentIconButton": {
+          "tooltip": "Full document"
+        },
+        "moveRightIconButton": {
+          "tooltip": "Move to right"
+        },
+        "moveBottomIconButton": {
+          "tooltip": "Move to bottom"
+        },
+        "undoIconButton": {
+          "tooltip": "Undo"
+        },
+        "redoIconButton": {
+          "tooltip": "Redo"
+        },
+        "editorErrorMessage": {
+          "text": "Editor error"
+        },
+        "insertContentMenuItem": {
+          "label": "Insert ${name}"
+        },
+        "insertSectionHereMenuItem": {
+          "label": "Insert Section Here"
+        },
+        "insertSectionBelowMenuItem": {
+          "label": "Insert Section Below"
+        },
+        "insertSubsectionHereMenuItem": {
+          "label": "Insert Subsection Here"
+        },
+        "insertSubsectionBelowMenuItem": {
+          "label": "Insert Subsection Below"
+        },
+        "headlineMarkersMessage": {
+          "text": "Section text contains headline markers (# ). These may create unintended subsections."
+        },
+        "insertSectionButton": {
+          "label": "Insert Section"
+        },
+        "escapeButton": {
+          "label": "Escape"
+        },
+        "newSectionHeadlineText": {
+          "label": "New Section"
+        }
+      },
+      "language": {
+        "selectLanguageDialog": {
+          "title": "Select Language"
+        },
+        "searchField": {
+          "hint": "Type or select language..."
+        },
+        "otherLanguagesText": {
+          "label": "Other languages"
+        },
+        "noLanguageText": {
+          "label": "(no language)"
+        },
+        "customLanguageText": {
+          "label": "\"${language}\" (custom)"
+        }
+      },
+      "codeBlock": {
+        "editCodeBlockDialog": {
+          "title": "Edit Code Block"
+        },
+        "languageField": {
+          "label": "Language"
+        }
+      },
+      "table": {
+        "editTableDialog": {
+          "title": "Edit Table (${rows} rows × ${cols} columns)"
+        },
+        "headerText": {
+          "label": "Header"
+        },
+        "cellText": {
+          "label": "Cell"
+        },
+        "rowAboveButton": {
+          "label": "Row Above"
+        },
+        "rowBelowButton": {
+          "label": "Row Below"
+        },
+        "colLeftButton": {
+          "label": "Col Left"
+        },
+        "colRightButton": {
+          "label": "Col Right"
+        },
+        "removeRowButton": {
+          "label": "Remove Row ${row}"
+        },
+        "removeColButton": {
+          "label": "Remove Col ${col}"
+        },
+        "alignmentText": {
+          "label": "Alignment: "
+        },
+        "alignLeftIconButton": {
+          "tooltip": "Col ${col}: left"
+        },
+        "alignCenterIconButton": {
+          "tooltip": "Col ${col}: center"
+        },
+        "alignRightIconButton": {
+          "tooltip": "Col ${col}: right"
+        }
+      },
+      "lineEdit": {
+        "outOfRangeMessage": {
+          "text": "Lines ${first}–${last} are not in the file (${count} lines). Reload the document."
+        },
+        "changedMessage": {
+          "text": "The file changed since it was shown here. Reload the document and try again."
+        },
+        "markMissingMessage": {
+          "text": "The mark ${markup} is not in the text (any more). Reload the document."
+        }
+      },
+      "links": {
+        "emptyLinkMessage": {
+          "text": "Empty link"
+        },
+        "fileNotFoundMessage": {
+          "text": "File not found: ${path}"
+        }
+      },
+      "actions": {
+        "boldAction": {
+          "label": "Bold"
+        },
+        "italicAction": {
+          "label": "Italic"
+        },
+        "inlineCodeAction": {
+          "label": "Inline Code"
+        },
+        "insertLinkAction": {
+          "label": "Insert Link"
+        },
+        "insertTableAction": {
+          "label": "Insert Table"
+        },
+        "insertHeadingAction": {
+          "label": "Insert Heading"
+        },
+        "toggleListAction": {
+          "label": "Toggle List"
+        },
+        "saveAction": {
+          "label": "Save"
+        },
+        "findAction": {
+          "label": "Find"
+        }
+      },
+      "plugins": {
+        "codeBlockText": {
+          "label": "Code Block"
+        },
+        "tableText": {
+          "label": "Table"
+        },
+        "editTableIconButton": {
+          "tooltip": "Edit table"
+        }
+      },
+      "sectionInsert": {
+        "newSectionDialog": {
+          "title": "New Section"
+        },
+        "newSubsectionDialog": {
+          "title": "New Subsection"
+        },
+        "headlineField": {
+          "label": "Headline"
+        },
+        "idField": {
+          "label": "ID (optional)",
+          "hint": "e.g. my-section-id"
+        }
+      },
+      "sectionDetails": {
+        "editSectionDialog": {
+          "title": "Edit Section"
+        },
+        "headlineField": {
+          "label": "Headline"
+        },
+        "idField": {
+          "label": "ID (optional)",
+          "hint": "e.g. my-section-id"
+        },
+        "typePrefixField": {
+          "label": "Type Prefix"
+        },
+        "idSuffixField": {
+          "label": "ID Suffix",
+          "hint": "-001 or .my-section"
+        },
+        "invalidIdFormatTooltip": {
+          "tooltip": "Invalid ID format"
+        },
+        "completeIdText": {
+          "label": "Complete ID: "
+        },
+        "noMatchingTypeMessage": {
+          "text": "No matching section type"
+        },
+        "patternMessage": {
+          "text": "Pattern: ${pattern}"
+        },
+        "invalidRegexMessage": {
+          "text": "Invalid regex: ${pattern}"
+        },
+        "tagsField": {
+          "label": "Tags"
+        },
+        "allTagsSelectedMessage": {
+          "text": "All allowed tags selected"
+        },
+        "addTagField": {
+          "label": "Add tag",
+          "hint": "Select tag to add"
+        },
+        "newTagField": {
+          "hint": "Add tag..."
+        },
+        "addTagIconButton": {
+          "tooltip": "Add tag"
+        },
+        "commentMetadataField": {
+          "label": "Comment Metadata"
+        },
+        "requiredBySchemaTooltip": {
+          "tooltip": "Required by schema"
+        },
+        "newFieldNameField": {
+          "label": "New field name",
+          "hint": "e.g. priority"
+        },
+        "addMetadataFieldIconButton": {
+          "tooltip": "Add metadata field"
+        }
+      },
+      "tom_md_mermaid": {
+        "plugin": {
+          "nameText": {
+            "label": "Mermaid Diagram"
+          },
+          "editIconButton": {
+            "tooltip": "Edit diagram"
+          }
+        },
+        "overlay": {
+          "editDiagramDialog": {
+            "title": "Edit Mermaid Diagram"
+          },
+          "sourceField": {
+            "hint": "Enter Mermaid diagram source..."
+          },
+          "supportedText": {
+            "label": "Supported: ${types}"
+          },
+          "cancelButton": {
+            "label": "Cancel"
+          },
+          "saveButton": {
+            "label": "Save"
+          }
+        },
+        "renderer": {
+          "titleText": {
+            "label": "Mermaid Diagram"
+          },
+          "renderErrorText": {
+            "label": "Mermaid render error"
+          },
+          "hideSourceIconButton": {
+            "tooltip": "Hide source"
+          },
+          "showSourceIconButton": {
+            "tooltip": "Show source"
+          },
+          "editSourceIconButton": {
+            "tooltip": "Edit diagram source"
+          },
+          "fallbackText": {
+            "label": "Diagram rendering failed. Source shown below."
+          }
+        }
+      },
+      "tom_md_math": {
+        "plugin": {
+          "nameText": {
+            "label": "Math (LaTeX)"
+          },
+          "editIconButton": {
+            "tooltip": "Edit math"
+          }
+        },
+        "overlay": {
+          "editBlockMathDialog": {
+            "title": "Edit Block Math"
+          },
+          "editInlineMathDialog": {
+            "title": "Edit Inline Math"
+          },
+          "latexField": {
+            "hint": "Enter LaTeX expression..."
+          },
+          "previewPlaceholderText": {
+            "label": "Preview will appear here..."
+          },
+          "previewErrorText": {
+            "label": "Preview error"
+          },
+          "cancelButton": {
+            "label": "Cancel"
+          },
+          "saveButton": {
+            "label": "Save"
+          }
+        },
+        "renderer": {
+          "mathErrorText": {
+            "label": "Math error: ${message}"
+          },
+          "renderErrorText": {
+            "label": "Math render error"
+          }
+        }
+      },
+      "tom_md_docspecs": {
+        "notation": {
+          "pluginText": {
+            "label": "Reading notation"
+          }
+        },
+        "support": {
+          "formatText": {
+            "label": "Format: ${format}"
+          }
+        },
+        "validation": {
+          "schemaErrorMessage": {
+            "text": "Schema validation error: ${error}"
+          },
+          "notAllowedUnderMessage": {
+            "text": "${type} not allowed under ${parent}"
+          },
+          "mustBeFirstMessage": {
+            "text": "Must be first child"
+          },
+          "mustBeLastMessage": {
+            "text": "Must be last child"
+          }
+        },
+        "templates": {
+          "requiredMarkerText": {
+            "label": "(required)"
+          },
+          "codePlaceholderText": {
+            "label": "// TODO: Add code here"
+          }
+        },
+        "quickFix": {
+          "insertSectionMenuItem": {
+            "label": "Insert ${type} section"
+          },
+          "renameIdMenuItem": {
+            "label": "Rename section ID"
+          },
+          "deleteSectionMenuItem": {
+            "label": "Delete section"
+          },
+          "navigateMenuItem": {
+            "label": "Navigate to section"
+          },
+          "moveMenuItem": {
+            "label": "Move to valid position"
+          },
+          "goToSectionMenuItem": {
+            "label": "Go to section"
+          }
+        },
+        "forEachSync": {
+          "outOfSyncText": {
+            "label": "For-each sections out of sync"
+          },
+          "missingMessage": {
+            "one": "${count} missing section",
+            "other": "${count} missing sections"
+          },
+          "orphanedMessage": {
+            "one": "${count} orphaned section",
+            "other": "${count} orphaned sections"
+          },
+          "createAllButton": {
+            "label": "Create all"
+          },
+          "createSelectedButton": {
+            "label": "Create ${count}"
+          },
+          "removeAllButton": {
+            "label": "Remove all"
+          },
+          "removeSelectedButton": {
+            "label": "Remove ${count}"
+          }
+        },
+        "charCounter": {
+          "rangeText": {
+            "label": "${length} / ${min}–${max}"
+          },
+          "minText": {
+            "label": "${length} / min ${min}"
+          },
+          "maxText": {
+            "label": "${length} / max ${max}"
+          }
+        },
+        "schemaInfo": {
+          "typeCountText": {
+            "label": "${count} types"
+          },
+          "documentStructureText": {
+            "label": "Document Structure"
+          },
+          "sectionTypesText": {
+            "label": "Section Types (${count})"
+          },
+          "formTypesText": {
+            "label": "Form Types (${count})"
+          },
+          "customTagsText": {
+            "label": "Custom Tags"
+          },
+          "optionalText": {
+            "label": "(optional)"
+          },
+          "descriptionText": {
+            "label": "Description"
+          },
+          "formatText": {
+            "label": "Format"
+          },
+          "maxInDocText": {
+            "label": "Max in doc"
+          },
+          "maxChildLevelsText": {
+            "label": "Max child levels"
+          },
+          "requiredText": {
+            "label": "Required"
+          },
+          "minCharsText": {
+            "label": "min ${count} chars"
+          },
+          "maxCharsText": {
+            "label": "max ${count} chars"
+          },
+          "textConstraintText": {
+            "label": "Text"
+          },
+          "idPatternText": {
+            "label": "ID pattern"
+          },
+          "textPatternText": {
+            "label": "Text pattern"
+          },
+          "allowedTagsText": {
+            "label": "Allowed tags"
+          },
+          "requiredFieldsText": {
+            "label": "Required fields"
+          },
+          "childrenText": {
+            "label": "Children"
+          }
+        },
+        "schemaPicker": {
+          "selectSchemaDialog": {
+            "title": "Select Schema"
+          },
+          "filterField": {
+            "hint": "Filter schemas..."
+          },
+          "previewHintText": {
+            "label": "Select a schema to preview"
+          },
+          "cancelButton": {
+            "label": "Cancel"
+          },
+          "selectButton": {
+            "label": "Select"
+          },
+          "sectionsCountText": {
+            "label": "${count} Sections"
+          },
+          "typesCountText": {
+            "label": "${count} Types"
+          },
+          "formsCountText": {
+            "label": "${count} Forms"
+          },
+          "tagsCountText": {
+            "label": "${count} Tags"
+          },
+          "documentStructureText": {
+            "label": "Document Structure"
+          },
+          "sectionTypesText": {
+            "label": "Section Types"
+          }
+        },
+        "sectionForm": {
+          "requiredMessage": {
+            "text": "${field} is required"
+          },
+          "dateHintText": {
+            "label": "YYYY-MM-DD"
+          },
+          "pathHintText": {
+            "label": "/api/..."
+          },
+          "versionHintText": {
+            "label": "e.g. 1.0.0"
+          }
+        }
+      }
     }
   },
   "tom_forge_dart_editor": {
@@ -1377,6 +2756,101 @@
           "label": "Open reference"
         }
       }
+    },
+    "tom_dart_editor": {
+      "editor": {
+        "notPermittedText": {
+          "label": "You may not change this"
+        },
+        "codeField": {
+          "hint": "Enter Dart code..."
+        }
+      },
+      "toolbar": {
+        "autoCompleteButton": {
+          "label": "Auto-complete",
+          "tooltip": "Toggle auto-completion while typing"
+        },
+        "errorMarkersButton": {
+          "label": "Err",
+          "tooltip": "Show/hide error markers & underlines"
+        },
+        "errorTooltipsButton": {
+          "label": "Err tip",
+          "tooltip": "Show/hide error hover tooltips"
+        },
+        "warningMarkersButton": {
+          "label": "Warn",
+          "tooltip": "Show/hide warning markers & underlines"
+        },
+        "warningTooltipsButton": {
+          "label": "Warn tip",
+          "tooltip": "Show/hide warning hover tooltips"
+        },
+        "infoMarkersButton": {
+          "label": "Info",
+          "tooltip": "Show/hide info markers & underlines"
+        },
+        "infoTooltipsButton": {
+          "label": "Info tip",
+          "tooltip": "Show/hide info hover tooltips"
+        },
+        "popupPositionButton": {
+          "tooltip": "Toggle whether completion popups prefer to appear below or above the cursor",
+          "label": "Pop ${arrow}"
+        },
+        "openReferenceButton": {
+          "label": "Open Reference",
+          "tooltip": "Open API Reference (Ctrl+R)"
+        }
+      },
+      "parameterHelp": {
+        "closeHintText": {
+          "label": "Press Esc to close, or continue typing for completions"
+        }
+      },
+      "reference": {
+        "packageDialog": {
+          "title": "Select Package"
+        },
+        "allPackagesText": {
+          "label": "All packages"
+        },
+        "searchField": {
+          "hint": "Search API..."
+        },
+        "closeIconButton": {
+          "tooltip": "Close (Esc)"
+        },
+        "selectItemText": {
+          "label": "Select an item to view details"
+        },
+        "selectMemberText": {
+          "label": "Select a member to view details"
+        },
+        "signatureText": {
+          "label": "Signature:"
+        },
+        "documentationText": {
+          "label": "Documentation:"
+        },
+        "noInformationText": {
+          "label": "No additional information available"
+        }
+      },
+      "actions": {
+        "categoryText": {
+          "label": "Dart Editor"
+        },
+        "triggerCompletionAction": {
+          "label": "Trigger Completion",
+          "description": "Show autocomplete suggestions at cursor position"
+        },
+        "openReferenceAction": {
+          "label": "Open Reference",
+          "description": "Open the API reference dialog"
+        }
+      }
     }
   },
   "tom_forge_yaml_editor": {
@@ -1431,6 +2905,525 @@
         "collapsedPreviewLinesField": {
           "label": "Preview lines"
         }
+      }
+    },
+    "tom_yaml_editor": {
+      "editor": {
+        "notPermittedText": {
+          "label": "You may not change this"
+        }
+      },
+      "common": {
+        "cancelButton": {
+          "label": "Cancel"
+        }
+      },
+      "toolbar": {
+        "treeModeText": {
+          "label": "Tree mode"
+        },
+        "textModeText": {
+          "label": "Text mode"
+        },
+        "textModeIconButton": {
+          "tooltip": "Switch to text mode"
+        },
+        "treeModeIconButton": {
+          "tooltip": "Switch to tree mode"
+        }
+      },
+      "source": {
+        "parseErrorText": {
+          "label": "YAML parse error — fix before switching back to tree mode"
+        }
+      },
+      "problems": {
+        "titleText": {
+          "label": "Problems"
+        },
+        "noErrorsText": {
+          "label": "No validation errors"
+        }
+      },
+      "mapMenu": {
+        "expandMenuItem": {
+          "label": "Expand"
+        },
+        "collapseMenuItem": {
+          "label": "Collapse"
+        },
+        "expandAllMenuItem": {
+          "label": "Expand all"
+        },
+        "collapseAllMenuItem": {
+          "label": "Collapse all"
+        },
+        "moveUpMenuItem": {
+          "label": "Move up"
+        },
+        "moveDownMenuItem": {
+          "label": "Move down"
+        },
+        "insertKeyAboveMenuItem": {
+          "label": "Insert key above"
+        },
+        "insertKeyBelowMenuItem": {
+          "label": "Insert key below"
+        },
+        "addKeyMenuItem": {
+          "label": "Add key"
+        },
+        "removeMenuItem": {
+          "label": "Remove"
+        },
+        "editAsYamlMenuItem": {
+          "label": "Edit as YAML"
+        }
+      },
+      "listMenu": {
+        "expandMenuItem": {
+          "label": "Expand"
+        },
+        "collapseMenuItem": {
+          "label": "Collapse"
+        },
+        "expandAllMenuItem": {
+          "label": "Expand all"
+        },
+        "collapseAllMenuItem": {
+          "label": "Collapse all"
+        },
+        "moveUpMenuItem": {
+          "label": "Move up"
+        },
+        "moveDownMenuItem": {
+          "label": "Move down"
+        },
+        "moveToTopMenuItem": {
+          "label": "Move to top"
+        },
+        "moveToBottomMenuItem": {
+          "label": "Move to bottom"
+        },
+        "insertAboveMenuItem": {
+          "label": "Insert above"
+        },
+        "insertBelowMenuItem": {
+          "label": "Insert below"
+        },
+        "duplicateMenuItem": {
+          "label": "Duplicate"
+        },
+        "removeMenuItem": {
+          "label": "Remove"
+        },
+        "addKeyMenuItem": {
+          "label": "Add key"
+        }
+      },
+      "rowActions": {
+        "addKeyIconButton": {
+          "tooltip": "Add key"
+        },
+        "addItemIconButton": {
+          "tooltip": "Add item"
+        },
+        "insertItemBelowText": {
+          "label": "Insert item below"
+        },
+        "addListItemText": {
+          "label": "Add list item"
+        },
+        "moveUpIconButton": {
+          "tooltip": "Move up"
+        },
+        "moveDownIconButton": {
+          "tooltip": "Move down"
+        },
+        "removeIconButton": {
+          "tooltip": "Remove"
+        },
+        "editAsYamlIconButton": {
+          "tooltip": "Edit as YAML"
+        }
+      },
+      "addKey": {
+        "addKeyDialog": {
+          "title": "Add key"
+        },
+        "suggestionsText": {
+          "label": "Schema suggestions:"
+        },
+        "keyNameField": {
+          "label": "Key name",
+          "hint": "new-key"
+        },
+        "valueTypeField": {
+          "label": "Initial value type"
+        },
+        "initialValueField": {
+          "label": "Initial value"
+        },
+        "wholeNumberMessage": {
+          "text": "Must be a whole number (e.g. 0, 42, −42). Decimals and other characters are not allowed."
+        },
+        "numberMessage": {
+          "text": "Must be a number (e.g. 0.0, 3.14, −0.5, 1e10). Only digits, a dot and a leading minus are allowed."
+        },
+        "addButton": {
+          "label": "Add"
+        }
+      },
+      "types": {
+        "stringText": {
+          "label": "String"
+        },
+        "boolText": {
+          "label": "Bool"
+        },
+        "intText": {
+          "label": "Int"
+        },
+        "floatText": {
+          "label": "Float"
+        },
+        "mapText": {
+          "label": "Map"
+        },
+        "listText": {
+          "label": "List"
+        },
+        "nullText": {
+          "label": "Null"
+        }
+      },
+      "convert": {
+        "convertSelect": {
+          "tooltip": "Convert to type"
+        },
+        "stringMenuItem": {
+          "label": "String"
+        },
+        "integerMenuItem": {
+          "label": "Integer"
+        },
+        "numberMenuItem": {
+          "label": "Number"
+        },
+        "booleanMenuItem": {
+          "label": "Boolean"
+        },
+        "listMenuItem": {
+          "label": "List"
+        },
+        "mapMenuItem": {
+          "label": "Map"
+        }
+      },
+      "popout": {
+        "openIconButton": {
+          "tooltip": "Open editor"
+        },
+        "editorDialog": {
+          "title": "Editor"
+        },
+        "closeIconButton": {
+          "tooltip": "Close"
+        }
+      },
+      "inspector": {
+        "applyButton": {
+          "label": "Apply"
+        },
+        "parseErrorText": {
+          "label": "YAML parse error — fix before applying"
+        }
+      },
+      "actions": {
+        "addKeyAction": {
+          "label": "Add Key"
+        },
+        "removeKeyAction": {
+          "label": "Remove Key"
+        },
+        "toggleTextModeAction": {
+          "label": "Toggle Text Mode",
+          "description": "Toggle between tree mode and raw text mode"
+        },
+        "saveAction": {
+          "label": "Save"
+        },
+        "findAction": {
+          "label": "Find"
+        },
+        "categoryText": {
+          "label": "YAML Editor"
+        }
+      }
+    }
+  },
+  "tom_file_editors": {
+    "common": {
+      "notPermittedText": {
+        "label": "You may not change this"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      }
+    },
+    "text": {
+      "formatText": {
+        "label": "${encoding} · ${lineEndings}"
+      },
+      "findIconButton": {
+        "tooltip": "Find in file"
+      }
+    },
+    "format": {
+      "utf8Text": {
+        "label": "UTF-8"
+      },
+      "utf8BomText": {
+        "label": "UTF-8 with BOM"
+      },
+      "utf16leText": {
+        "label": "UTF-16 LE"
+      },
+      "utf16beText": {
+        "label": "UTF-16 BE"
+      },
+      "latin1Text": {
+        "label": "Latin-1 (read-only)"
+      },
+      "noLineBreaksText": {
+        "label": "No line breaks"
+      },
+      "lfText": {
+        "label": "LF"
+      },
+      "crlfText": {
+        "label": "CRLF"
+      },
+      "mixedText": {
+        "label": "Mixed LF and CRLF"
+      }
+    },
+    "find": {
+      "searchIcon": {
+        "semanticLabel": "Find"
+      },
+      "querySearchField": {
+        "hint": "Find in file"
+      },
+      "noMatchesText": {
+        "label": "No matches"
+      },
+      "matchCountText": {
+        "label": "${current} of ${total}"
+      },
+      "previousIconButton": {
+        "tooltip": "Previous"
+      },
+      "nextIconButton": {
+        "tooltip": "Next"
+      },
+      "closeIconButton": {
+        "tooltip": "Close"
+      }
+    },
+    "env": {
+      "tableOption": {
+        "label": "Table"
+      },
+      "rawOption": {
+        "label": "Raw"
+      },
+      "showValuesText": {
+        "label": "Show values"
+      },
+      "addEntryButton": {
+        "label": "Add entry"
+      },
+      "unreadableText": {
+        "label": "Not readable as an entry: line ${lines}."
+      },
+      "notEntryText": {
+        "label": "Line ${line} is not an entry."
+      },
+      "commentOutTooltip": {
+        "tooltip": "Comment out"
+      },
+      "activateTooltip": {
+        "tooltip": "Activate"
+      },
+      "hiddenValueSelect": {
+        "tooltip": "Value hidden"
+      },
+      "copyMenuItem": {
+        "label": "Copy"
+      },
+      "showMenuItem": {
+        "label": "Show"
+      },
+      "editMenuItem": {
+        "label": "Edit…"
+      },
+      "emptyValueText": {
+        "label": "(empty)"
+      },
+      "copyIconButton": {
+        "tooltip": "Copy"
+      },
+      "deleteIconButton": {
+        "tooltip": "Delete"
+      },
+      "copiedMessage": {
+        "text": "Copied the value of ${key}."
+      },
+      "invalidKeyMessage": {
+        "text": "A key is letters, digits, \"_\", \".\" and \"-\", and does not start with a digit; ${key} was kept."
+      },
+      "duplicateKeyMessage": {
+        "text": "${key} is already in this file."
+      }
+    },
+    "edit": {
+      "valueDialog": {
+        "title": "Value of ${key}"
+      },
+      "valueField": {
+        "label": "Value"
+      },
+      "applyButton": {
+        "label": "Apply"
+      }
+    },
+    "add": {
+      "addEntryDialog": {
+        "title": "Add entry"
+      },
+      "keyField": {
+        "label": "Key"
+      },
+      "valueField": {
+        "label": "Value"
+      },
+      "addButton": {
+        "label": "Add"
+      }
+    },
+    "history": {
+      "editFileMessage": {
+        "text": "Edit ${name}"
+      },
+      "editValueMessage": {
+        "text": "Edit the value of ${key}"
+      },
+      "renameKeyMessage": {
+        "text": "Rename ${from} to ${to}"
+      },
+      "commentOutMessage": {
+        "text": "Comment out ${key}"
+      },
+      "activateMessage": {
+        "text": "Activate ${key}"
+      },
+      "deleteEntryMessage": {
+        "text": "Delete ${key}"
+      },
+      "addEntryMessage": {
+        "text": "Add ${key}"
+      }
+    },
+    "schema": {
+      "remoteSchemaMessage": {
+        "text": "The schema ${ref} is not a local file; ${instead} applied instead."
+      },
+      "missingSchemaMessage": {
+        "text": "The schema the file names, ${path}, was not found; ${instead} applied instead."
+      },
+      "unreadableSchemaMessage": {
+        "text": "The schema ${path} could not be read (${error}); ${instead} applied instead."
+      }
+    },
+    "markdown": {
+      "imageText": {
+        "label": "[image: ${alt}]"
+      }
+    }
+  },
+  "tom_ui_controls": {
+    "common": {
+      "notPermittedText": {
+        "label": "You may not change this"
+      }
+    },
+    "action": {
+      "actionText": {
+        "label": "Action"
+      }
+    },
+    "tree": {
+      "collapseText": {
+        "label": "Collapse"
+      },
+      "expandText": {
+        "label": "Expand"
+      }
+    },
+    "search": {
+      "querySearchField": {
+        "hint": "Search…"
+      },
+      "matchCountText": {
+        "label": "${current}/${total}"
+      },
+      "previousIconButton": {
+        "tooltip": "Previous (Shift+F3)"
+      },
+      "nextIconButton": {
+        "tooltip": "Next (F3)"
+      },
+      "replaceSearchField": {
+        "hint": "Replace…"
+      },
+      "replaceIconButton": {
+        "tooltip": "Replace"
+      }
+    }
+  },
+  "tom_file_session_ui": {
+    "common": {
+      "notPermittedText": {
+        "label": "You may not change this"
+      }
+    },
+    "frame": {
+      "missingText": {
+        "label": "This file does not exist."
+      },
+      "notOpenedText": {
+        "label": "Not opened."
+      },
+      "deletedSaveText": {
+        "label": "This file was deleted on disk. Saving writes it again."
+      },
+      "deletedText": {
+        "label": "This file was deleted on disk."
+      },
+      "changedText": {
+        "label": "This file changed on disk."
+      },
+      "keepMineButton": {
+        "label": "Keep mine"
+      },
+      "takeTheirsButton": {
+        "label": "Take theirs"
+      }
+    },
+    "history": {
+      "saveMessage": {
+        "text": "Save"
       }
     }
   },

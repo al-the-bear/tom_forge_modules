@@ -10,6 +10,8 @@ import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 
+import 'support/library_texts.dart';
+
 const _wrap = ForgeBoolSetting(
   id: 'wrap',
   storage: ForgeSettingStorage('scoped.wrap'),
@@ -56,10 +58,10 @@ Map<String, dynamic> _texts(String section, String label) => {
 
 void main() {
   setUp(() {
-    installTexts({
+    installTexts(libraryTexts({
       'left': _texts('Left editing', 'Wrap on the left'),
       'right': _texts('Right editing', 'Wrap on the right'),
-    });
+    }));
   });
   tearDown(clearTexts);
 

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_problems_view/tom_forge_problems_view.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 ForgeTextRange _range(int line) => ForgeTextRange(
   start: ForgeTextPosition(line: line, column: 0),
@@ -32,9 +33,13 @@ void main() {
             source: 'analyzer',
           ),
       ]);
-      final view = ForgeProblemsView(
-        diagnosticManager: diagnostics,
-        openFile: (uri, {line, column}) {},
+      // Developed and tested in the scope of its package's name.
+      final view = runInScopePath(
+        'tom_forge_problems_view',
+        () => ForgeProblemsView(
+          diagnosticManager: diagnostics,
+          openFile: (uri, {line, column}) {},
+        ),
       );
       await tester.binding.setSurfaceSize(const Size(1000, 600));
       addTearDown(() => tester.binding.setSurfaceSize(null));

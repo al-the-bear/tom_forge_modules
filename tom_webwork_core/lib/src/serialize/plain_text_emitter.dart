@@ -1,4 +1,5 @@
 import 'serialized_block.dart';
+import '../model/user_message.dart';
 
 /// Renders the D5 §7 IR into the **plain-text flavor**: "Markdown-style
 /// structure (`#` headings, `- [ ]` todos, `|` tables)".
@@ -14,7 +15,11 @@ import 'serialized_block.dart';
 /// type's projection against the visitor's output gets the same lines either
 /// way.
 class WebworkPlainTextEmitter {
-  const WebworkPlainTextEmitter();
+  const WebworkPlainTextEmitter({this.resolve = webworkUnresolvedText});
+
+  /// The words of a note the output carries (a web embed's offline note): the
+  /// caller's resolver, the export's language (D5 §7).
+  final String Function(ForgeText text) resolve;
 
   /// The lines [blocks] render to, in order.
   List<String> emit(List<WebworkSerializedBlock> blocks) {
@@ -80,7 +85,7 @@ class WebworkPlainTextEmitter {
     WebworkPageBreakBlock() => const [],
     // D29 §9.4: text has no live embed. The degrade form — caption, link,
     // the "view online" note — is what any text flavor shows.
-    WebworkWebEmbedBlock(:final degraded) => emit(degraded),
+    final WebworkWebEmbedBlock embed => emit(embed.degraded(resolve)),
   };
 
   List<String> _table(WebworkTableBlock table) {

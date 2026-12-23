@@ -1,0 +1,200 @@
+{
+  "tom_md_docspecs": {
+    "notation": {
+      "pluginText": {
+        "label": "Reading notation"
+      }
+    },
+    "support": {
+      "formatText": {
+        "label": "Format: ${format}"
+      }
+    },
+    "validation": {
+      "schemaErrorMessage": {
+        "text": "Schema validation error: ${error}"
+      },
+      "notAllowedUnderMessage": {
+        "text": "${type} not allowed under ${parent}"
+      },
+      "mustBeFirstMessage": {
+        "text": "Must be first child"
+      },
+      "mustBeLastMessage": {
+        "text": "Must be last child"
+      }
+    },
+    "templates": {
+      "requiredMarkerText": {
+        "label": "(required)"
+      },
+      "codePlaceholderText": {
+        "label": "// TODO: Add code here"
+      }
+    },
+    "quickFix": {
+      "insertSectionMenuItem": {
+        "label": "Insert ${type} section"
+      },
+      "renameIdMenuItem": {
+        "label": "Rename section ID"
+      },
+      "deleteSectionMenuItem": {
+        "label": "Delete section"
+      },
+      "navigateMenuItem": {
+        "label": "Navigate to section"
+      },
+      "moveMenuItem": {
+        "label": "Move to valid position"
+      },
+      "goToSectionMenuItem": {
+        "label": "Go to section"
+      }
+    },
+    "forEachSync": {
+      "outOfSyncText": {
+        "label": "For-each sections out of sync"
+      },
+      "missingMessage": {
+        "one": "${count} missing section",
+        "other": "${count} missing sections"
+      },
+      "orphanedMessage": {
+        "one": "${count} orphaned section",
+        "other": "${count} orphaned sections"
+      },
+      "createAllButton": {
+        "label": "Create all"
+      },
+      "createSelectedButton": {
+        "label": "Create ${count}"
+      },
+      "removeAllButton": {
+        "label": "Remove all"
+      },
+      "removeSelectedButton": {
+        "label": "Remove ${count}"
+      }
+    },
+    "charCounter": {
+      "rangeText": {
+        "label": "${length} / ${min}–${max}"
+      },
+      "minText": {
+        "label": "${length} / min ${min}"
+      },
+      "maxText": {
+        "label": "${length} / max ${max}"
+      }
+    },
+    "schemaInfo": {
+      "typeCountText": {
+        "label": "${count} types"
+      },
+      "documentStructureText": {
+        "label": "Document Structure"
+      },
+      "sectionTypesText": {
+        "label": "Section Types (${count})"
+      },
+      "formTypesText": {
+        "label": "Form Types (${count})"
+      },
+      "customTagsText": {
+        "label": "Custom Tags"
+      },
+      "optionalText": {
+        "label": "(optional)"
+      },
+      "descriptionText": {
+        "label": "Description"
+      },
+      "formatText": {
+        "label": "Format"
+      },
+      "maxInDocText": {
+        "label": "Max in doc"
+      },
+      "maxChildLevelsText": {
+        "label": "Max child levels"
+      },
+      "requiredText": {
+        "label": "Required"
+      },
+      "minCharsText": {
+        "label": "min ${count} chars"
+      },
+      "maxCharsText": {
+        "label": "max ${count} chars"
+      },
+      "textConstraintText": {
+        "label": "Text"
+      },
+      "idPatternText": {
+        "label": "ID pattern"
+      },
+      "textPatternText": {
+        "label": "Text pattern"
+      },
+      "allowedTagsText": {
+        "label": "Allowed tags"
+      },
+      "requiredFieldsText": {
+        "label": "Required fields"
+      },
+      "childrenText": {
+        "label": "Children"
+      }
+    },
+    "schemaPicker": {
+      "selectSchemaDialog": {
+        "title": "Select Schema"
+      },
+      "filterField": {
+        "hint": "Filter schemas..."
+      },
+      "previewHintText": {
+        "label": "Select a schema to preview"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "selectButton": {
+        "label": "Select"
+      },
+      "sectionsCountText": {
+        "label": "${count} Sections"
+      },
+      "typesCountText": {
+        "label": "${count} Types"
+      },
+      "formsCountText": {
+        "label": "${count} Forms"
+      },
+      "tagsCountText": {
+        "label": "${count} Tags"
+      },
+      "documentStructureText": {
+        "label": "Document Structure"
+      },
+      "sectionTypesText": {
+        "label": "Section Types"
+      }
+    },
+    "sectionForm": {
+      "requiredMessage": {
+        "text": "${field} is required"
+      },
+      "dateHintText": {
+        "label": "YYYY-MM-DD"
+      },
+      "pathHintText": {
+        "label": "/api/..."
+      },
+      "versionHintText": {
+        "label": "e.g. 1.0.0"
+      }
+    }
+  }
+}

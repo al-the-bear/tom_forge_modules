@@ -16,6 +16,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 
+
 const locA = 'mem:docs/a.webwork';
 const locB = 'mem:docs/b.webwork';
 const idRootA = 'e0000000-0000-4000-8000-00000000000a';
@@ -167,13 +168,13 @@ void main() {
       a.setChildren(idNote, [
         ...a.sections[idNote]!.children,
         WebworkChild(ref: WebworkRef.section(idPlan)),
-      ], label: 'Link');
+      ], label: const ForgeText.literal('Link'));
       expect(
         index.backrefsOf(locA, idPlan).map((e) => e.sourceId),
         unorderedEquals([idRootA, idNote]),
       );
 
-      a.moveChild(idRootA, 0, idRootA, 2, label: 'Move');
+      a.moveChild(idRootA, 0, idRootA, 2, label: const ForgeText.literal('Move'));
       expect(index.backrefsOf(locA, idNote).single.childIndex, 2);
 
       final slots = a.sections[idRootA]!.children;
@@ -182,10 +183,10 @@ void main() {
           s.ref == WebworkRef.section(idNote)
               ? WebworkChild(ref: s.ref, alias: 'renamed')
               : s,
-      ], label: 'Rename link');
+      ], label: const ForgeText.literal('Rename link'));
       expect(index.backrefsOf(locA, idNote).single.alias, 'renamed');
 
-      a.removeChild(idNote, 0, label: 'Unlink');
+      a.removeChild(idNote, 0, label: const ForgeText.literal('Unlink'));
       expect(index.backrefsOf(locA, idPlan).single.sourceId, idRootA);
 
       a.createSection(
@@ -200,7 +201,11 @@ void main() {
       );
       expect(announced, 5);
 
-      a.updateHeadline(idNote, 'Renamed note', label: 'Rename');
+      a.updateHeadline(
+        idNote,
+        'Renamed note',
+        label: const ForgeText.literal('Rename'),
+      );
       expect(announced, 5, reason: 'a meta edit cannot move an edge');
     });
 
@@ -216,12 +221,12 @@ void main() {
           idRootB,
           null,
           WebworkRef(documentLocator: 'a.webwork', sectionId: idPlan),
-          label: 'Link into A',
+          label: const ForgeText.literal('Link into A'),
         );
       final index = followed({locA: a, locB: b});
       final stack = WebworkUndoStack(a);
 
-      a.deleteSection(idPlan, label: 'Delete plan');
+      a.deleteSection(idPlan, label: const ForgeText.literal('Delete plan'));
       expect(index.forwardRefsOf(locA, idPlan), isEmpty);
       expect(
         index.backrefsOf(locA, idRootA),
@@ -251,8 +256,8 @@ void main() {
       a.setChildren(idNote, [
         WebworkChild(ref: WebworkRef.section(idRootA)),
         ...a.sections[idNote]!.children,
-      ], label: 'Link');
-      a.removeChild(idRootA, 1, label: 'Unlink');
+      ], label: const ForgeText.literal('Link'));
+      a.removeChild(idRootA, 1, label: const ForgeText.literal('Unlink'));
       final fresh = WebworkBacklinkIndex.build(documents: {locA: a});
       expect(
         [for (final e in index.entries) e.payload],

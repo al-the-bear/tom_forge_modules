@@ -359,7 +359,7 @@ void main() {
 
       final board = _boardCodec.boardFromSection(section);
       board.pin(const BoardAnchor(recordId: _idText), column: 1, at: 0);
-      _boardCodec.storeBoardInSection(section, board, label: 'Pin card');
+      _boardCodec.storeBoardInSection(section, board, label: const ForgeText.literal('Pin card'));
 
       final after = _boardCodec.boardFromSection(section);
       expect(after.columns[0].order.map((a) => a.recordId), [_idChild]);

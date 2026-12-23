@@ -11,14 +11,29 @@ library;
 import 'package:tom_sheet/tom_sheet.dart';
 
 import 'ref.dart';
+import 'user_message.dart';
 
 /// What Webwork says about a [SheetShift]: its history label.
 extension WebworkSheetShiftLabel on SheetShift {
   /// The history label — what a person reads next to Undo.
-  String get label {
-    final noun = axis == SheetAxis.row ? 'row' : 'column';
-    return '${insert ? 'Insert' : 'Delete'} $noun${count == 1 ? '' : 's'}';
-  }
+  ForgeText get label => switch ((insert, axis)) {
+    (true, SheetAxis.row) => WebworkCoreText(
+      'undo.insertRowsText.label',
+      params: {'count': count},
+    ),
+    (false, SheetAxis.row) => WebworkCoreText(
+      'undo.deleteRowsText.label',
+      params: {'count': count},
+    ),
+    (true, SheetAxis.column) => WebworkCoreText(
+      'undo.insertColumnsText.label',
+      params: {'count': count},
+    ),
+    (false, SheetAxis.column) => WebworkCoreText(
+      'undo.deleteColumnsText.label',
+      params: {'count': count},
+    ),
+  };
 }
 
 /// Whether the §2.3 sheet string [sheet] names the section [sectionId] —

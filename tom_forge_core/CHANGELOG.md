@@ -1,4 +1,25 @@
-## Unreleased
+## 3.0.0
+
+- **Texts in the package's resource file** (webwork 05d_woneb4): the
+  configuration validation and hook messages (`ForgeConfigurationTexts`)
+  are `ForgeCoreText`s, entries of `lib/resources/tom_forge_core_en.json`
+  read at the root under `tom_forge_core`; no English fallback is left.
+  **Breaking** for an application that overrode the old
+  `forge.configuration.validation.*` / `forge.configuration.hook.*` keys:
+  the keys are now `tom_forge_core.configuration.validation.<name>Message.text`.
+  `pattern()` and `hookMissing()` no longer pass their argument as a
+  parameter (the texts never showed it).
+- `ForgeText.library(package, id)`: a widget library's or a pure-Dart core's
+  text, its key carrying the package, read at the root wherever it is shown
+  (`isLibrary`; kept by `withParams`, part of equality). `ForgeCoreText`
+  names this package.
+- **Breaking:** `ProgressEvent.phase` (`ForgeProgressPhase`: started,
+  running, completed, failed; `isFinished`): `DefaultProgressManager` marks a
+  task's start and end by the phase and no longer sends the English messages
+  `Started`, `Completed`, `Failed`.
+- Coverage tests `test/i18n_coverage_test.dart` and
+  `test/auth_coverage_test.dart` (no `_auth.json`: the core draws nothing);
+  `tom_resource_testing` as a dev dependency.
 
 - `package:tom_forge_core/tom_forge_text.dart`: `ForgeText` and
   `ForgeTextResolver` on their own, platform-neutral, for a pure-Dart package

@@ -8,6 +8,7 @@
 library;
 
 import 'package:path/path.dart' as p;
+import 'user_message.dart';
 
 /// [to] as a locator **relative to** the document at [from] (format spec
 /// §4.1), when both are paths in the same place; [to] unchanged otherwise.
@@ -166,13 +167,18 @@ class WebworkCrossBackendReference {
   });
 
   /// The reason, in a sentence a person can act on.
-  String get message =>
-      '"$locator" is on the $targetBackend storage backend and this document '
-      'is on $holderBackend. A reference stays within one backend in Webwork '
-      '1.0: move the two documents to the same place, or copy the section.';
+  ForgeText get message => WebworkCoreText(
+    'refs.crossBackendMessage.text',
+    params: {
+      'locator': locator,
+      'target': targetBackend,
+      'holder': holderBackend,
+    },
+  );
 
   @override
-  String toString() => 'WebworkCrossBackendReference($message)';
+  String toString() =>
+      'WebworkCrossBackendReference($locator: $targetBackend from $holderBackend)';
 }
 
 /// Why [written], a reference locator held by the document loaded under

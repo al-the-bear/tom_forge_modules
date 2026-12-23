@@ -1,0 +1,43 @@
+{
+  "tom_md_math": {
+    "plugin": {
+      "nameText": {
+        "label": "Math (LaTeX)"
+      },
+      "editIconButton": {
+        "tooltip": "Edit math"
+      }
+    },
+    "overlay": {
+      "editBlockMathDialog": {
+        "title": "Edit Block Math"
+      },
+      "editInlineMathDialog": {
+        "title": "Edit Inline Math"
+      },
+      "latexField": {
+        "hint": "Enter LaTeX expression..."
+      },
+      "previewPlaceholderText": {
+        "label": "Preview will appear here..."
+      },
+      "previewErrorText": {
+        "label": "Preview error"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "saveButton": {
+        "label": "Save"
+      }
+    },
+    "renderer": {
+      "mathErrorText": {
+        "label": "Math error: ${message}"
+      },
+      "renderErrorText": {
+        "label": "Math render error"
+      }
+    }
+  }
+}

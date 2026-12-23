@@ -3,7 +3,7 @@ description: >-
   Forge's Output view as a kit component: the application's output channels (ForgeOutputView), contributed to any application on the kit by forgeOutputViewModule with a layout-free placement hint.
   License: BSD-3-Clause.
 publish_to: none
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:
@@ -17,8 +17,16 @@ dependencies:
   # services, the placement hint. Never the shell (R9).
   tom_forge_kit:
     path: ../tom_forge_kit
+  # The view's widgets that show text: tom_flutter_ui components with a
+  # tomId, read under the view's scope.
+  tom_flutter_ui:
+    path: ../../core/tom_flutter_ui
 
 dev_dependencies:
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- The Dart editor and its action descriptors are made below the adapter's scope, where Tom Forge's hosts mount `tom_dart_editor` (`<adapter scope>.tom_dart_editor`, `forgeDartEditorScoped`), so every copy of the adapter carries the editor's words and grades.
 
 - **Read-only by authorization:** while `authorizationReadOnly` is set the
   code field takes no typing, no completion is offered or inserted, undo,

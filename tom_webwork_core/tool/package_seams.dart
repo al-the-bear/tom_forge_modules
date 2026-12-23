@@ -2139,18 +2139,43 @@ const containmentVocabulary = <String>{
   'prohibit',
 };
 
-/// The one file where the product MUST say, plainly, that a script is not
-/// contained: the D35 §5.4 residual-risk statement.
+/// The one place where the product MUST say, plainly, that a script is not
+/// contained: the D35 §5.4 residual-risk statement, the entry
+/// [residualRiskEntry] of `tom_webwork_scripts`' resource file.
 ///
 /// D32 §4.3.2 forbids describing a *preference* as containing a script; D35
 /// §5.4 requires the product to say the opposite of that claim in so many
 /// words. The two rules meet here, so the meeting is written down rather than
-/// left to where the file happens to live: this file is never scanned for the
-/// ban, and the audit instead **requires** it to keep saying the plain words
-/// ([residualRiskPhrases]) — a softened statement fails as surely as a
-/// boastful one elsewhere.
+/// left to where the text happens to live: a resource file is never scanned
+/// for the ban (it is not code), and the audit instead **requires** the entry
+/// to keep saying the plain words ([residualRiskPhrases]) — a softened
+/// statement fails as surely as a boastful one elsewhere.
 const residualRiskHolder =
-    'tom_webwork_scripts/lib/src/agents/agent_invocation.dart';
+    'tom_webwork_scripts/lib/resources/tom_webwork_scripts_en.json';
+
+/// The statement's entry in [residualRiskHolder], package level omitted.
+const residualRiskEntry = ['agents', 'residualRiskMessage', 'text'];
+
+/// The narrowing sentence's entry in `tom_webwork_core`'s resource file.
+const narrowingEntry = ['scripting', 'narrowingMessage', 'text'];
+
+/// The text of [entry] in the resource file at [path] (its one top-level
+/// package key), or null when the file or the entry is missing.
+String? _resourceText(String path, List<String> entry) {
+  final file = File(path);
+  if (!file.existsSync()) return null;
+  Object? node;
+  try {
+    final decoded = jsonDecode(file.readAsStringSync());
+    node = decoded is Map && decoded.length == 1 ? decoded.values.single : null;
+  } on FormatException {
+    return null;
+  }
+  for (final key in entry) {
+    node = node is Map ? node[key] : null;
+  }
+  return node is String ? node : null;
+}
 
 /// What the §5.4 statement must go on saying.
 const residualRiskPhrases = <String>[
@@ -2228,19 +2253,18 @@ List<SeamViolation> auditFramingVocabulary(String webworkRoot) {
   }
 
   // D35 §5.4: the one place the plain words are required.
-  final holderFile = File(holder);
-  if (!holderFile.existsSync()) {
+  final rawStatement = _resourceText(holder, residualRiskEntry);
+  if (rawStatement == null) {
     violations.add(
       SeamViolation(
         'D32-4.3.2',
-        '$residualRiskHolder is missing: the D35 §5.4 residual-risk statement '
-            'must exist, and this audit names where.',
+        '$residualRiskHolder has no ${residualRiskEntry.join('.')}: the D35 '
+            '§5.4 residual-risk statement must exist, and this audit names '
+            'where.',
       ),
     );
   } else {
-    final statement = stripDartComments(
-      holderFile.readAsStringSync(),
-    ).replaceAll(RegExp(r"'\s*'"), '').replaceAll(RegExp(r'\s+'), ' ');
+    final statement = rawStatement.replaceAll(RegExp(r'\s+'), ' ');
     for (final phrase in residualRiskPhrases) {
       if (!statement.contains(phrase)) {
         violations.add(
@@ -2276,15 +2300,26 @@ List<SeamViolation> auditFramingVocabulary(String webworkRoot) {
     ),
   );
   final source = declarer.existsSync() ? declarer.readAsStringSync() : '';
-  if (!source.contains('String? webworkDocumentNarrowingSummary(') ||
-      !source.contains('withholds')) {
+  final sentence = _resourceText(
+    p.join(
+      webworkRoot,
+      'tom_webwork_core',
+      'lib/resources/tom_webwork_core_en.json',
+    ),
+    narrowingEntry,
+  );
+  if (!source.contains('ForgeText? webworkDocumentNarrowingSummary(') ||
+      !source.contains("'${narrowingEntry.join('.')}'") ||
+      sentence == null ||
+      !sentence.contains('withholds')) {
     violations.add(
       const SeamViolation(
         'D32-4.3.2',
         'script_permissions.dart no longer declares '
-            'webworkDocumentNarrowingSummary returning a "withholds" sentence; '
-            'the narrowing notice has no producer, so the panel has nothing to '
-            'show and the ban above guards an empty surface.',
+            'webworkDocumentNarrowingSummary returning the "withholds" '
+            'sentence of scripting.narrowingMessage; the narrowing notice has '
+            'no producer, so the panel has nothing to show and the ban above '
+            'guards an empty surface.',
       ),
     );
   }
@@ -6935,12 +6970,7 @@ const textsCoverageTooling = <String>{testkitPackage, 'tom_webwork_build'};
 /// An entry for a package that has both tests, or that no longer exists, is
 /// reported: the list only shrinks.
 const textsNotYetCovered = <String, String>{
-  'tom_webwork_core': '05d_woneb3_alkm-core-texts',
-  'tom_webwork_export': '05d_woneb3_alkm-core-texts',
-  'tom_webwork_structure': '05d_woneb3_alkm-core-texts',
-  'tom_webwork_scripts': '05d_woneb3_alkm-core-texts',
-  'tom_webwork_webforge': '05d_woneb5_akßw-webforge-loads-shell-texts',
-  'tom_webwork_forge': '05d_woneb7_alkm-webwork-forge-texts-authorization',
+  'tom_webwork_webforge': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_ai': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_calendars': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_desktop': '11_woneb0_alkm-texts-authorization-sweep',

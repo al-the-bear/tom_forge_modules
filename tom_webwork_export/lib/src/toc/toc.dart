@@ -1,4 +1,5 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/export_text.dart';
 
 /// Where the TOC walk is when it reaches an entry (spec_core_model §6).
 class WebworkTocPlace {
@@ -91,6 +92,12 @@ abstract class WebworkTocGenerator<E> {
 /// The 1.0 headline generator: one [WebworkTocEntry] per visited section.
 class WebworkHeadlineTocGenerator
     implements WebworkTocGenerator<WebworkTocEntry> {
+  /// [text] gives the words of the entry a reference that does not resolve
+  /// stands for (the caller's resolver).
+  WebworkHeadlineTocGenerator({this.text = webworkUnresolvedText});
+
+  final String Function(ForgeText text) text;
+
   final List<WebworkTocEntry> _entries = [];
 
   @override
@@ -115,7 +122,12 @@ class WebworkHeadlineTocGenerator
     _entries.add(
       WebworkTocEntry(
         sectionId: ref.sectionId,
-        headline: '(unresolved reference: ${ref.encode()})',
+        headline: text(
+          WebworkExportText(
+            'toc.unresolvedText.label',
+            params: {'ref': ref.encode()},
+          ),
+        ),
         depth: place.depth,
         path: place.path,
         heading: place.heading,
@@ -187,8 +199,9 @@ class WebworkTocVisitor {
   List<WebworkTocEntry> headlines(
     WebworkDocument document, {
     WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
+    String Function(ForgeText text) text = webworkUnresolvedText,
   }) {
-    final generator = WebworkHeadlineTocGenerator();
+    final generator = WebworkHeadlineTocGenerator(text: text);
     walk(document, generator, resolver: resolver);
     return generator.entries;
   }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState;
 import 'package:tom_md_editor/tom_md_editor.dart';
 
 import '../md_docspecs_editing.dart';
@@ -41,14 +43,20 @@ class _MdForEachSyncBannerState extends State<MdForEachSyncBanner> {
         _selectedOrphaned.removeWhere((i) => i >= sync.orphaned.length);
 
         final basic = widget.theme.basic;
+        final texts = MdEditorTexts.forPackage(context, 'tom_md_docspecs');
+        final notPermitted = MdEditorTexts.of(context).notPermitted;
+        final createGrade = _selectedMissing.isEmpty
+            ? texts.auth('forEachSync.createAllButton')
+            : texts.auth('forEachSync.createSelectedButton');
+        final removeGrade = _selectedOrphaned.isEmpty
+            ? texts.auth('forEachSync.removeAllButton')
+            : texts.auth('forEachSync.removeSelectedButton');
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: basic.warning.withValues(alpha: 0.08),
             border: Border(
-              bottom: BorderSide(
-                color: basic.warning.withValues(alpha: 0.3),
-              ),
+              bottom: BorderSide(color: basic.warning.withValues(alpha: 0.3)),
             ),
           ),
           child: Column(
@@ -64,7 +72,7 @@ class _MdForEachSyncBannerState extends State<MdForEachSyncBanner> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'For-each sections out of sync',
+                        texts.text('forEachSync.outOfSyncText.label'),
                         style: TextStyle(
                           color: basic.text,
                           fontSize: 12,
@@ -87,7 +95,10 @@ class _MdForEachSyncBannerState extends State<MdForEachSyncBanner> {
                 _buildGroupHeader(
                   basic: basic,
                   count: sync.missing.length,
-                  label: 'missing',
+                  label: texts.count(
+                    'forEachSync.missingMessage',
+                    sync.missing.length,
+                  ),
                   selectedCount: _selectedMissing.length,
                   onSelectAll: () => setState(() {
                     if (_selectedMissing.length == sync.missing.length) {
@@ -102,33 +113,40 @@ class _MdForEachSyncBannerState extends State<MdForEachSyncBanner> {
                     final items = _selectedMissing.isEmpty
                         ? sync.missing
                         : _selectedMissing
-                            .toList()
-                            .map((i) => sync.missing[i])
-                            .toList();
+                              .toList()
+                              .map((i) => sync.missing[i])
+                              .toList();
                     widget.controller.syncForEachMissing(items);
                     setState(() => _selectedMissing.clear());
                   },
                   actionLabel: _selectedMissing.isEmpty
-                      ? 'Create all'
-                      : 'Create ${_selectedMissing.length}',
+                      ? texts.text('forEachSync.createAllButton.label')
+                      : texts.text(
+                          'forEachSync.createSelectedButton.label',
+                          params: {'count': _selectedMissing.length},
+                        ),
+                  grade: createGrade,
+                  notPermitted: notPermitted,
                   actionColor: basic.accent,
                   actionIcon: Icons.add,
                 ),
                 if (_expanded)
-                  ...sync.missing.indexed.map((e) => _buildEntryTile(
-                        basic: basic,
-                        index: e.$1,
-                        label: e.$2.registryId,
-                        subtitle: e.$2.sectionName,
-                        selected: _selectedMissing.contains(e.$1),
-                        onChanged: (v) => setState(() {
-                          if (v) {
-                            _selectedMissing.add(e.$1);
-                          } else {
-                            _selectedMissing.remove(e.$1);
-                          }
-                        }),
-                      )),
+                  ...sync.missing.indexed.map(
+                    (e) => _buildEntryTile(
+                      basic: basic,
+                      index: e.$1,
+                      label: e.$2.registryId,
+                      subtitle: e.$2.sectionName,
+                      selected: _selectedMissing.contains(e.$1),
+                      onChanged: (v) => setState(() {
+                        if (v) {
+                          _selectedMissing.add(e.$1);
+                        } else {
+                          _selectedMissing.remove(e.$1);
+                        }
+                      }),
+                    ),
+                  ),
               ],
 
               // Orphaned entries.
@@ -137,7 +155,10 @@ class _MdForEachSyncBannerState extends State<MdForEachSyncBanner> {
                 _buildGroupHeader(
                   basic: basic,
                   count: sync.orphaned.length,
-                  label: 'orphaned',
+                  label: texts.count(
+                    'forEachSync.orphanedMessage',
+                    sync.orphaned.length,
+                  ),
                   selectedCount: _selectedOrphaned.length,
                   onSelectAll: () => setState(() {
                     if (_selectedOrphaned.length == sync.orphaned.length) {
@@ -152,33 +173,40 @@ class _MdForEachSyncBannerState extends State<MdForEachSyncBanner> {
                     final items = _selectedOrphaned.isEmpty
                         ? sync.orphaned
                         : _selectedOrphaned
-                            .toList()
-                            .map((i) => sync.orphaned[i])
-                            .toList();
+                              .toList()
+                              .map((i) => sync.orphaned[i])
+                              .toList();
                     widget.controller.removeForEachOrphaned(items);
                     setState(() => _selectedOrphaned.clear());
                   },
                   actionLabel: _selectedOrphaned.isEmpty
-                      ? 'Remove all'
-                      : 'Remove ${_selectedOrphaned.length}',
+                      ? texts.text('forEachSync.removeAllButton.label')
+                      : texts.text(
+                          'forEachSync.removeSelectedButton.label',
+                          params: {'count': _selectedOrphaned.length},
+                        ),
+                  grade: removeGrade,
+                  notPermitted: notPermitted,
                   actionColor: basic.error,
                   actionIcon: Icons.delete_outline,
                 ),
                 if (_expanded)
-                  ...sync.orphaned.indexed.map((e) => _buildEntryTile(
-                        basic: basic,
-                        index: e.$1,
-                        label: e.$2.sectionId,
-                        subtitle: e.$2.sectionName,
-                        selected: _selectedOrphaned.contains(e.$1),
-                        onChanged: (v) => setState(() {
-                          if (v) {
-                            _selectedOrphaned.add(e.$1);
-                          } else {
-                            _selectedOrphaned.remove(e.$1);
-                          }
-                        }),
-                      )),
+                  ...sync.orphaned.indexed.map(
+                    (e) => _buildEntryTile(
+                      basic: basic,
+                      index: e.$1,
+                      label: e.$2.sectionId,
+                      subtitle: e.$2.sectionName,
+                      selected: _selectedOrphaned.contains(e.$1),
+                      onChanged: (v) => setState(() {
+                        if (v) {
+                          _selectedOrphaned.add(e.$1);
+                        } else {
+                          _selectedOrphaned.remove(e.$1);
+                        }
+                      }),
+                    ),
+                  ),
               ],
             ],
           ),
@@ -197,7 +225,20 @@ class _MdForEachSyncBannerState extends State<MdForEachSyncBanner> {
     required String actionLabel,
     required Color actionColor,
     required IconData actionIcon,
+    required TomAuthState grade,
+    required String notPermitted,
   }) {
+    final usable = grade.isInteractive;
+    final color = usable ? actionColor : basic.textMuted;
+    final action = TextButton.icon(
+      onPressed: usable ? onAction : null,
+      icon: Icon(actionIcon, size: 14, color: color),
+      label: Text(actionLabel, style: TextStyle(fontSize: 11, color: color)),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        minimumSize: const Size(0, 28),
+      ),
+    );
     return Row(
       children: [
         if (_expanded)
@@ -215,23 +256,12 @@ class _MdForEachSyncBannerState extends State<MdForEachSyncBanner> {
         if (_expanded) const SizedBox(width: 4),
         Expanded(
           child: Text(
-            '$count $label '
-            '${count == 1 ? "section" : "sections"}',
+            label,
             style: TextStyle(color: basic.textSecondary, fontSize: 11),
           ),
         ),
-        TextButton.icon(
-          onPressed: onAction,
-          icon: Icon(actionIcon, size: 14, color: actionColor),
-          label: Text(
-            actionLabel,
-            style: TextStyle(fontSize: 11, color: actionColor),
-          ),
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            minimumSize: const Size(0, 28),
-          ),
-        ),
+        if (grade.isVisible)
+          usable ? action : Tooltip(message: notPermitted, child: action),
       ],
     );
   }

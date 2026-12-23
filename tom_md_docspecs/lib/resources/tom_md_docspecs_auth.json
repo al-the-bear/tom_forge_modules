@@ -1,0 +1,77 @@
+{
+  "tom_md_docspecs": {
+    "notation": {
+      "collapsedBlockButton": {}
+    },
+    "quickFix": {
+      "insertSectionMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "renameIdMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "deleteSectionMenuItem": {
+        "tags": [
+          "edit",
+          "destructive"
+        ]
+      },
+      "navigateMenuItem": {},
+      "moveMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "goToSectionMenuItem": {}
+    },
+    "forEachSync": {
+      "createAllButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "createSelectedButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "removeAllButton": {
+        "tags": [
+          "edit",
+          "destructive"
+        ]
+      },
+      "removeSelectedButton": {
+        "tags": [
+          "edit",
+          "destructive"
+        ]
+      }
+    },
+    "schemaInfo": {
+      "expandButton": {},
+      "typeDetailsButton": {}
+    },
+    "schemaPicker": {
+      "selectSchemaDialog": {},
+      "filterField": {},
+      "cancelButton": {},
+      "selectButton": {
+        "tags": [
+          "edit"
+        ]
+      }
+    },
+    "sectionForm": {
+      "valueField": {
+        "tags": [
+          "edit"
+        ]
+      }
+    }
+  }
+}

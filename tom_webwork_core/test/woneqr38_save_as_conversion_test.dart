@@ -286,7 +286,7 @@ void main() {
 
       final result = await open.document
           .runProvisionalGroup<WebworkConversionResult>(
-            'Save as',
+            const ForgeText.literal('Save as'),
             prepare: () {},
             settle: () => h.store.convert(open, dir, now: t0),
             conclude: webworkConcludeConversion,
@@ -398,7 +398,7 @@ void main() {
         final doc = clean();
         final undo = WebworkUndoStack(doc);
         final result = await doc.runProvisionalGroup<String>(
-          'Save as',
+          const ForgeText.literal('Save as'),
           prepare: () => doc.updateHeadline(idIntro, 'Prepared'),
           settle: () async => null,
         );
@@ -416,7 +416,7 @@ void main() {
       final undo = WebworkUndoStack(doc);
       await expectLater(
         doc.runProvisionalGroup<String>(
-          'Save as',
+          const ForgeText.literal('Save as'),
           prepare: () => doc.updateHeadline(idIntro, 'Prepared'),
           settle: () async => throw StateError('refused'),
         ),
@@ -433,7 +433,7 @@ void main() {
         final doc = clean();
         final undo = WebworkUndoStack(doc);
         final result = await doc.runProvisionalGroup<String>(
-          'Save as',
+          const ForgeText.literal('Save as'),
           prepare: () => doc.updateHeadline(idIntro, 'Prepared'),
           settle: () async => 'landed',
           conclude: (_) => doc.updateHeadline(idNotes, 'Concluded'),
@@ -451,7 +451,7 @@ void main() {
         'reversal left it', () async {
       final doc = clean();
       await doc.runProvisionalGroup<String>(
-        'Save as',
+        const ForgeText.literal('Save as'),
         prepare: () => doc.updateHeadline(idIntro, 'Prepared'),
         settle: () async {
           doc.updateHeadline(idNotes, 'Typed meanwhile');

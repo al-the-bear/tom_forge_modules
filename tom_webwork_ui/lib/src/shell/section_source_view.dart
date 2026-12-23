@@ -144,16 +144,22 @@ void webworkApplySectionSource(
   }
 
   try {
-    document.runGroup('Edit source', () {
-      document
-        ..updateHeadline(section.id, candidate.headline)
-        ..updateCategories(section.id, candidate.categories)
-        ..updateContent(section.id, candidate.content)
-        ..setChildren(section.id, candidate.children)
-        ..updatePresentation(section.id, candidate.presentationView)
-        ..updateTemplate(section.id, candidate.template)
-        ..updateRecord(section.id, candidate);
-    });
+    document.runGroup(
+      const ForgeText(
+        'tom_webwork_ui.undo.editSourceText.label',
+        'Edit source',
+      ),
+      () {
+        document
+          ..updateHeadline(section.id, candidate.headline)
+          ..updateCategories(section.id, candidate.categories)
+          ..updateContent(section.id, candidate.content)
+          ..setChildren(section.id, candidate.children)
+          ..updatePresentation(section.id, candidate.presentationView)
+          ..updateTemplate(section.id, candidate.template)
+          ..updateRecord(section.id, candidate);
+      },
+    );
   } on ArgumentError catch (e) {
     throw WebworkSourceEditRefused(_sentence('${e.message}'));
   } on StateError catch (e) {
@@ -184,10 +190,15 @@ class WebworkSectionSourceView extends StatefulWidget {
   final WebworkDocument document;
   final WebworkSection section;
 
+  /// Whether the user may only read the document (the `read` grade): the
+  /// source is shown, selectable and copyable, and never applied.
+  final bool readOnly;
+
   const WebworkSectionSourceView({
     super.key,
     required this.document,
     required this.section,
+    this.readOnly = false,
   });
 
   @override
@@ -268,6 +279,8 @@ class _WebworkSectionSourceViewState extends State<WebworkSectionSourceView> {
   }
 
   void _commit() {
+    // A pending edit made before the grade became `read` is not applied.
+    if (widget.readOnly) return;
     if (!_pending) {
       if (_error != null) setState(() => _error = null);
       return;
@@ -319,7 +332,8 @@ class _WebworkSectionSourceViewState extends State<WebworkSectionSourceView> {
               return Row(
                 children: [
                   Tooltip(
-                    message: 'The id is read-only: identity is never hand-edited',
+                    message:
+                        'The id is read-only: identity is never hand-edited',
                     child: Icon(
                       Icons.lock_outline,
                       size: 14,
@@ -394,8 +408,9 @@ class _WebworkSectionSourceViewState extends State<WebworkSectionSourceView> {
               key: const Key('webwork-source-editor'),
               controller: _text,
               focusNode: _focus,
-              // An opaque section is shown, never edited (D6 §1).
-              readOnly: widget.section.isOpaque,
+              // An opaque section is shown, never edited (D6 §1), and nothing
+              // is edited while the user may only read the document.
+              readOnly: widget.section.isOpaque || widget.readOnly,
               maxLines: null,
               expands: true,
               textAlignVertical: TextAlignVertical.top,

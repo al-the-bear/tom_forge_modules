@@ -22,6 +22,7 @@ import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_sheet/tom_sheet.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'reference.dart';
+import '../texts/structure_text.dart';
 
 /// A [SheetClip] copied in a Webwork document: the cells, their source and
 /// the plain-text flavor, plus the document they came from — what a paste
@@ -123,7 +124,7 @@ CellRect webworkPasteSheetCells({
   required SheetClip clip,
   required CellAddress at,
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
-  String label = 'Paste cells',
+  ForgeText label = const WebworkStructureText('undo.pasteCellsText.label'),
 }) {
   final document = _documentOf(host);
   final rebase = clip is WebworkSheetClip
@@ -150,7 +151,7 @@ bool webworkFillSheetCells({
   required CellRect range,
   required SheetFill direction,
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
-  String? label,
+  ForgeText? label,
 }) {
   final writes = sheetFillWrites(
     const WebworkSheetCodec().sheetFromSection(host),
@@ -163,7 +164,11 @@ bool webworkFillSheetCells({
     host,
     writes,
     resolver: resolver,
-    label: label ?? (direction == SheetFill.down ? 'Fill down' : 'Fill right'),
+    label:
+        label ??
+        (direction == SheetFill.down
+            ? const WebworkStructureText('undo.fillDownText.label')
+            : const WebworkStructureText('undo.fillRightText.label')),
   );
 }
 
@@ -176,7 +181,7 @@ bool webworkFillSheetCells({
 bool webworkClearSheetCells(
   WebworkSection host,
   CellRect range, {
-  String label = 'Clear cells',
+  ForgeText label = const WebworkStructureText('undo.clearCellsText.label'),
 }) => _write(host, sheetClearWrites(range), label: label);
 
 /// Writes [height] as row [row]'s D7 §1.1 `rows:` override in [host] — what
@@ -186,7 +191,7 @@ bool webworkSetSheetRowHeight(
   WebworkSection host,
   int row,
   double? height, {
-  String? label,
+  ForgeText? label,
 }) {
   const codec = WebworkSheetCodec();
   final sheet = codec.sheetFromSection(host);
@@ -194,7 +199,12 @@ bool webworkSetSheetRowHeight(
   return codec.storeSheetInSection(
         host,
         sheet,
-        label: label ?? 'Row $row height',
+        label:
+            label ??
+            WebworkStructureText(
+              'undo.rowHeightText.label',
+              params: {'row': row},
+            ),
       ) !=
       null;
 }
@@ -208,7 +218,7 @@ bool webworkSetSheetColumnWidth(
   WebworkSection host,
   int column,
   double width, {
-  String? label,
+  ForgeText? label,
 }) {
   const codec = WebworkSheetCodec();
   final sheet = codec.sheetFromSection(host);
@@ -217,7 +227,12 @@ bool webworkSetSheetColumnWidth(
   return codec.storeSheetInSection(
         host,
         sheet,
-        label: label ?? 'Column $key width',
+        label:
+            label ??
+            WebworkStructureText(
+              'undo.columnWidthText.label',
+              params: {'column': key},
+            ),
       ) !=
       null;
 }
@@ -291,7 +306,7 @@ bool _write(
   WebworkSection host,
   Map<CellAddress, FormulaCell?> writes, {
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
-  required String label,
+  required ForgeText label,
 }) {
   final document = _documentOf(host);
   const codec = WebworkSheetCodec();
@@ -321,8 +336,10 @@ bool _write(
       ];
       throw WebworkReferenceRefused(
         WebworkReferenceRefusal.cycle,
-        'the pasted section would make this sheet embed itself: '
-        '${names.join(' → ')}.',
+        WebworkStructureText(
+          'reference.pasteCycleMessage.text',
+          params: {'cycle': names},
+        ),
         cycle: names,
       );
     }

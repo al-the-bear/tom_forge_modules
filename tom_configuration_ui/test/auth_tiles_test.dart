@@ -11,6 +11,8 @@ import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 
+import 'support/library_texts.dart';
+
 ForgeBoolSetting _flag(String id, String label) => ForgeBoolSetting(
   id: id,
   storage: ForgeSettingStorage('graded.$id'),
@@ -102,11 +104,11 @@ void main() {
   late ForgeConfigurationValues values;
 
   setUp(() {
-    installTexts({
+    installTexts(libraryTexts({
       'actions': {
         'notPermittedTooltip': {'tooltip': 'Not permitted'},
       },
-    });
+    }));
   });
   tearDown(clearTexts);
 

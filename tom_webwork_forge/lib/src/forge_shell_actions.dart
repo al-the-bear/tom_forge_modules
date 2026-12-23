@@ -56,6 +56,7 @@ class WebworkForgeShellActions
         WebworkLocationPicker,
         WebworkAttachmentActions {
   WebworkForgeShellActions({
+    ForgeTextScope? textScope,
     required this.dialogs,
     required this.files,
     this.openDocumentCommand,
@@ -64,8 +65,13 @@ class WebworkForgeShellActions
     this.locations,
     TomPrintHtml? printHtml,
     TomPlaceOnClipboard? placeOnClipboard,
-  })  : printHtml = printHtml ?? tomPrintHtmlWithPlatform,
-        placeOnClipboard = placeOnClipboard ?? webworkRichClipboard.place;
+  }) : textScope = textScope ?? ForgeTextScope.library('tom_webwork_forge'),
+       printHtml = printHtml ?? tomPrintHtmlWithPlatform,
+       placeOnClipboard = placeOnClipboard ?? webworkRichClipboard.place;
+
+  /// The scope the dialogs' titles are read under: the module's, by
+  /// default where the application mounts the package.
+  final ForgeTextScope textScope;
 
   /// The shell's dialog surface — where a save or open location is chosen.
   final ForgeDialogManager dialogs;
@@ -140,7 +146,7 @@ class WebworkForgeShellActions
         saveFile: (name, ics) => _write(
           name,
           ics,
-          title: 'Export iCalendar',
+          title: textScope.text('files.exportICalendarText.label'),
           filter: const FileFilter(name: 'iCalendar', extensions: ['ics']),
         ),
       );
@@ -154,16 +160,13 @@ class WebworkForgeShellActions
         saveFile: (name, html) => _write(
           name,
           html,
-          title: 'Export HTML',
+          title: textScope.text('files.exportHtmlText.label'),
           filter: const FileFilter(name: 'HTML', extensions: ['html', 'htm']),
         ),
       );
 
   @override
-  Future<void> copyWithFormatting(
-    BuildContext context, {
-    String? sectionId,
-  }) =>
+  Future<void> copyWithFormatting(BuildContext context, {String? sectionId}) =>
       runWebworkCopyWithFormatting(
         context,
         sectionId: sectionId,
@@ -211,8 +214,10 @@ class WebworkForgeShellActions
   /// Reads a picked `.ics` as text, through the shell's dialog and file system.
   Future<String?> _readICalendarFile() async {
     final picked = await dialogs.showOpenDialog(
-      title: 'Import iCalendar',
-      filters: const [FileFilter(name: 'iCalendar', extensions: ['ics'])],
+      title: textScope.text('files.importICalendarText.label'),
+      filters: const [
+        FileFilter(name: 'iCalendar', extensions: ['ics']),
+      ],
     );
     if (picked == null || picked.isEmpty) return null;
     return files.readText(picked.first);

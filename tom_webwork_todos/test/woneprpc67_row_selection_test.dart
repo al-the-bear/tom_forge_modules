@@ -121,7 +121,7 @@ void main() {
       const codec = WebworkTodoCodec();
       final list = codec.listFromSection(section)
         ..items.removeWhere((i) => i.id == 'i2');
-      codec.storeListInSection(section, list, label: 'Delete todo');
+      codec.storeListInSection(section, list, label: const ForgeText.literal('Delete todo'));
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(

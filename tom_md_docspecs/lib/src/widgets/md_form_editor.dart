@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
 import 'package:tom_doc_specs/tom_doc_specs.dart' as specs;
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
 import 'package:tom_md_editor/tom_md_editor.dart';
+
+import '../md_docspecs_texts.dart';
 
 /// Widget that renders form-format section content as editable fields.
 ///
 /// When a section has `format: form <form-type>`, this widget replaces
 /// the raw text with structured input widgets: text fields, dropdowns
-/// (for fields matching custom-tag values), and date pickers.
+/// (for fields matching custom-tag values), and date pickers. Its fields
+/// follow the grade of `sectionForm.valueField` together with [readOnly].
 class MdFormEditor extends StatefulWidget {
   const MdFormEditor({
     super.key,
@@ -101,7 +107,10 @@ class MdFormEditor extends StatefulWidget {
 
 class _MdFormEditorState extends State<MdFormEditor> {
   late Map<String, TextEditingController> _controllers;
-  final Map<String, String?> _fieldErrors = {};
+
+  /// Each field's error: a text of this package, or the schema's own
+  /// message ([ForgeText.literal]).
+  final Map<String, ForgeText?> _fieldErrors = {};
   String? _textPatternError;
 
   @override
@@ -179,18 +188,22 @@ class _MdFormEditorState extends State<MdFormEditor> {
 
   /// Validate a single field and set its error message in [_fieldErrors].
   void _validateField(specs.FormFieldDef field, String value) {
-    String? error;
-    final isRequired = (field.required ?? false) ||
+    ForgeText? error;
+    final isRequired =
+        (field.required ?? false) ||
         widget.requiredFields.contains(field.fieldname);
 
     if (isRequired && value.trim().isEmpty) {
-      error = '${field.fieldname} is required';
+      error = ForgeText.id(
+        'sectionForm.requiredMessage.text',
+        params: {'field': field.fieldname},
+      );
     } else if (value.isNotEmpty && field.patternCheck != null) {
       final pattern = field.patternCheck!.pattern;
       try {
         final regex = RegExp(pattern);
         if (!regex.hasMatch(value)) {
-          error = field.patternCheck!.errorMessage;
+          error = ForgeText.literal(field.patternCheck!.errorMessage);
         }
       } catch (_) {
         // Invalid regex — skip validation.
@@ -207,6 +220,9 @@ class _MdFormEditorState extends State<MdFormEditor> {
   @override
   Widget build(BuildContext context) {
     final basic = widget.theme.basic;
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_docspecs');
+    final grade = texts.auth('sectionForm.valueField');
+    final notPermitted = MdEditorTexts.of(context).notPermitted;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -259,17 +275,31 @@ class _MdFormEditorState extends State<MdFormEditor> {
               ),
             ),
           // Form fields
-          ...widget.formType.fields.map(_buildField),
+          if (grade.isVisible)
+            ...widget.formType.fields.map(
+              (field) => _buildField(field, texts, grade, notPermitted),
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildField(specs.FormFieldDef field) {
+  Widget _buildField(
+    specs.FormFieldDef field,
+    TomTexts texts,
+    TomAuthState grade,
+    String notPermitted,
+  ) {
     final basic = widget.theme.basic;
-    final isRequired = (field.required ?? false) ||
+    final readOnly = !grade.usable(readOnly: widget.readOnly);
+
+    final isRequired =
+        (field.required ?? false) ||
         widget.requiredFields.contains(field.fieldname);
     final dropdownValues = _getDropdownValues(field);
+    final input = dropdownValues != null
+        ? _buildDropdown(field, dropdownValues, readOnly)
+        : _buildTextField(field, texts, readOnly);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -306,16 +336,20 @@ class _MdFormEditorState extends State<MdFormEditor> {
           const SizedBox(width: 8),
           // Field input
           Expanded(
-            child: dropdownValues != null
-                ? _buildDropdown(field, dropdownValues)
-                : _buildTextField(field),
+            child: grade.isInteractive
+                ? input
+                : Tooltip(message: notPermitted, child: input),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildTextField(specs.FormFieldDef field) {
+  Widget _buildTextField(
+    specs.FormFieldDef field,
+    TomTexts texts,
+    bool readOnly,
+  ) {
     final basic = widget.theme.basic;
     final controller = _controllers[field.fieldname];
     final error = _fieldErrors[field.fieldname];
@@ -330,7 +364,7 @@ class _MdFormEditorState extends State<MdFormEditor> {
           height: 32,
           child: TextField(
             controller: controller,
-            readOnly: widget.readOnly,
+            readOnly: readOnly,
             onChanged: (_) => _onFieldChanged(),
             style: TextStyle(color: basic.text, fontSize: 13),
             decoration: InputDecoration(
@@ -353,7 +387,7 @@ class _MdFormEditorState extends State<MdFormEditor> {
                   color: hasError ? basic.error : basic.accent,
                 ),
               ),
-              hintText: _getHintForField(field),
+              hintText: _getHintForField(field, texts),
               hintStyle: TextStyle(color: basic.textMuted, fontSize: 12),
             ),
           ),
@@ -362,7 +396,7 @@ class _MdFormEditorState extends State<MdFormEditor> {
           Padding(
             padding: const EdgeInsets.only(top: 2, left: 4),
             child: Text(
-              error,
+              mdDocSpecsResolve(texts, error),
               style: TextStyle(color: basic.error, fontSize: 10),
             ),
           ),
@@ -373,12 +407,12 @@ class _MdFormEditorState extends State<MdFormEditor> {
   Widget _buildDropdown(
     specs.FormFieldDef field,
     List<String> values,
+    bool readOnly,
   ) {
     final basic = widget.theme.basic;
     final controller = _controllers[field.fieldname];
     final currentValue = controller?.text ?? '';
-    final effectiveValue =
-        values.contains(currentValue) ? currentValue : null;
+    final effectiveValue = values.contains(currentValue) ? currentValue : null;
 
     return SizedBox(
       height: 32,
@@ -410,7 +444,7 @@ class _MdFormEditorState extends State<MdFormEditor> {
         items: values
             .map((v) => DropdownMenuItem(value: v, child: Text(v)))
             .toList(),
-        onChanged: widget.readOnly
+        onChanged: readOnly
             ? null
             : (value) {
                 if (value != null) {
@@ -430,8 +464,9 @@ class _MdFormEditorState extends State<MdFormEditor> {
       // Try to find a custom-tag list that matches the pattern alternatives.
       for (final entry in widget.customTags.entries) {
         if (entry.value is List) {
-          final tagValues =
-              (entry.value as List).map((e) => e.toString()).toList();
+          final tagValues = (entry.value as List)
+              .map((e) => e.toString())
+              .toList();
           // If the pattern is an alternation of the tag values, use them.
           final alternatives = tagValues.join('|');
           if (pattern.contains(alternatives) ||
@@ -456,11 +491,17 @@ class _MdFormEditorState extends State<MdFormEditor> {
     return null;
   }
 
-  String? _getHintForField(specs.FormFieldDef field) {
+  String? _getHintForField(specs.FormFieldDef field, TomTexts texts) {
     final name = field.fieldname.toLowerCase();
-    if (name.contains('date')) return 'YYYY-MM-DD';
-    if (name.contains('path') || name.contains('url')) return '/api/...';
-    if (name.contains('version')) return 'e.g. 1.0.0';
+    if (name.contains('date')) {
+      return texts.text('sectionForm.dateHintText.label');
+    }
+    if (name.contains('path') || name.contains('url')) {
+      return texts.text('sectionForm.pathHintText.label');
+    }
+    if (name.contains('version')) {
+      return texts.text('sectionForm.versionHintText.label');
+    }
     return null;
   }
 }

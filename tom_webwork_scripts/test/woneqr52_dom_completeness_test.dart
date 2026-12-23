@@ -205,7 +205,7 @@ void main() {
       final before = serialize(document);
       expect(document.dirty, isFalse);
       await expectLater(
-        document.runGroupAsync('Run "x"', () async {
+        document.runGroupAsync(const ForgeText.literal('Run "x"'), () async {
           document.updateHeadline(idProse, 'Changed');
           document.createSection(
             id: idMissing,
@@ -229,7 +229,7 @@ void main() {
       final unsaved = document.unsavedSectionIds;
       final before = serialize(document);
       await expectLater(
-        document.runGroupAsync('Run', () async {
+        document.runGroupAsync(const ForgeText.literal('Run'), () async {
           document.updateHeadline(idProse, 'Changed');
           throw StateError('failed');
         }),
@@ -244,11 +244,14 @@ void main() {
         'document dirty — counted, not assumed', () async {
       final document = fixture();
       final gate = Completer<void>();
-      final run = document.runGroupAsync('Run', () async {
-        document.updateHeadline(idProse, 'Changed');
-        await gate.future;
-        throw StateError('failed');
-      });
+      final run = document.runGroupAsync(
+        const ForgeText.literal('Run'),
+        () async {
+          document.updateHeadline(idProse, 'Changed');
+          await gate.future;
+          throw StateError('failed');
+        },
+      );
       // Outside the run's zone: another actor's edit.
       document.updateHeadline(idShared, 'Somebody else');
       gate.complete();

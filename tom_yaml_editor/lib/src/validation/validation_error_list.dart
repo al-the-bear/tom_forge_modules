@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 
 import '../yaml_editor_theme.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
+import '../text/yaml_editor_texts.dart';
 
 /// The position of the error list relative to the editor.
 enum ErrorListPosition {
@@ -47,7 +49,7 @@ class ValidationErrorList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (errors.isEmpty) {
-      return _buildEmptyState();
+      return _buildEmptyState(YamlEditorTexts.of(context));
     }
 
     var displayErrors = sortBySeverity ? _sortedErrors() : errors;
@@ -55,7 +57,7 @@ class ValidationErrorList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildHeader(),
+        _buildHeader(YamlEditorTexts.of(context)),
         Expanded(
           child: ListView.builder(
             itemCount: displayErrors.length,
@@ -75,7 +77,7 @@ class ValidationErrorList extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(TomTexts texts) {
     return Container(
       padding: const EdgeInsets.all(16),
       child: Center(
@@ -89,7 +91,7 @@ class ValidationErrorList extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              'No validation errors',
+              texts.text('problems.noErrorsText.label'),
               style: TextStyle(
                 color: theme.colors.hintColor,
                 fontSize: 12,
@@ -101,7 +103,7 @@ class ValidationErrorList extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(TomTexts texts) {
     var errorCount =
         errors.where((e) => e.severity == ValidationSeverity.error).length;
     var warningCount =
@@ -120,7 +122,7 @@ class ValidationErrorList extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            'Problems',
+            texts.text('problems.titleText.label'),
             style: TextStyle(
               color: theme.colors.keyColor,
               fontSize: 12,

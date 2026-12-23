@@ -8,16 +8,25 @@
 library;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/structure_text.dart';
 
 /// Why a template could not be stamped. Raised before anything is written.
-class WebworkTemplateRefused implements Exception {
+class WebworkTemplateRefused implements Exception, WebworkUserFacing {
   final String templateId;
-  final String reason;
+
+  /// Why, for the user.
+  final ForgeText reason;
 
   const WebworkTemplateRefused(this.templateId, this.reason);
 
   @override
-  String toString() => 'Cannot instantiate template $templateId: $reason';
+  ForgeText get userMessage => WebworkStructureText(
+    'template.refusedMessage.text',
+    params: {'template': templateId, 'reason': reason},
+  );
+
+  @override
+  String toString() => 'WebworkTemplateRefused($templateId): ${reason.key}';
 }
 
 /// Deep-copies the subtree rooted at [templateId] into [document] under fresh
@@ -71,7 +80,7 @@ String webworkInstantiateTemplate({
   WebworkDocument? source,
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
   DateTime? now,
-  String label = 'Instantiate template',
+  ForgeText label = const WebworkStructureText('undo.instantiateTemplateText.label'),
   WebworkChangeOrigin origin = WebworkChangeOrigin.user,
 }) {
   final from = source ?? document;
@@ -87,20 +96,25 @@ String webworkInstantiateTemplate({
   final targetLocator = crossDocument ? resolver.locatorOf(document) : null;
   final template = from.sections[templateId];
   if (template == null) {
-    throw WebworkTemplateRefused(templateId, 'no such section.');
+    throw WebworkTemplateRefused(
+      templateId,
+      const WebworkStructureText('template.noSuchSectionMessage.text'),
+    );
   }
   if (webworkWithholdsPasswordContent(template)) {
     throw WebworkTemplateRefused(
       templateId,
-      'a password section is never copied — its content is KDBX-only.',
+      const WebworkStructureText('template.passwordMessage.text'),
     );
   }
   final parent = document.sections[parentId];
   if (parent == null) {
     throw WebworkTemplateRefused(
       templateId,
-      'the target parent $parentId '
-      'is not a section of this document.',
+      WebworkStructureText(
+        'template.noSuchParentMessage.text',
+        params: {'parent': parentId},
+      ),
     );
   }
   if (index != null && (index < 0 || index > parent.children.length)) {
@@ -119,8 +133,10 @@ String webworkInstantiateTemplate({
         webworkLocatorBackend(targetLocator)) {
       throw WebworkTemplateRefused(
         templateId,
-        'a reference it holds, into "$absolute", would cross into another '
-        'storage backend from $targetLocator (D3 §2.2).',
+        WebworkStructureText(
+          'template.crossBackendMessage.text',
+          params: {'target': absolute, 'from': targetLocator},
+        ),
       );
     }
     return webworkRelativeLocator(from: targetLocator, to: absolute);

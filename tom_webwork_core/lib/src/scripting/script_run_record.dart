@@ -1,4 +1,5 @@
 import 'script_permissions.dart';
+import '../model/user_message.dart';
 
 /// How a run ended (D32 §6.2/§7.6).
 enum ScriptRunStatus {
@@ -136,7 +137,7 @@ class ScriptRunRecord {
   /// the record rather than the resolution that produced it. Delegating to the
   /// shared function instead of repeating its string is what keeps the panel's
   /// sentence and the resolver's the same sentence.
-  String? get documentNarrowingSummary =>
+  ForgeText? get documentNarrowingSummary =>
       webworkDocumentNarrowingSummary(profile, documentWithheld);
 
   /// Diagnostic form (D3 §7). Booleans and names only — never the source, and

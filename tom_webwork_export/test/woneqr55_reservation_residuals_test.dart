@@ -23,6 +23,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:yaml/yaml.dart' as yaml;
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'a5500000-0000-4000-8000-000000000001';
 const idData = 'a5500000-0000-4000-8000-000000000002';
 const idText = 'a5500000-0000-4000-8000-000000000003';
@@ -185,6 +187,7 @@ void main() {
           document: document,
           rootId: idRoot,
           target: target,
+          text: exportText,
         );
         expect(
           [for (final p in stream.pages) p.sectionId],
@@ -206,6 +209,7 @@ void main() {
         rootId: idRoot,
         target: WebworkBackendTarget.htmlSite,
         scope: WebworkSerializeScope.thisPage,
+        text: exportText,
       );
       expect([for (final p in shallow.pages) p.sectionId], [idRoot]);
     });
@@ -220,6 +224,7 @@ void main() {
           document: document,
           rootId: idRoot,
           target: WebworkBackendTarget.office,
+          text: exportText,
         ),
       );
       expect(outline.split('\n'), [
@@ -264,7 +269,7 @@ void main() {
       expect(printOnly.available, {WebworkPrintTarget.printer});
       expect(printOnly.isAvailable(WebworkPrintTarget.htmlFile), isFalse);
       expect(
-        printOnly.of(WebworkPrintTarget.htmlFile).reason,
+        exportText(printOnly.of(WebworkPrintTarget.htmlFile).reason),
         contains('cannot write files'),
       );
 
@@ -277,8 +282,14 @@ void main() {
 
       final later = WebworkExportBackendAvailability.forBackends();
       expect(later.anyAvailable, isFalse);
-      expect(later.of(WebworkBackendTarget.office).reason, contains('D23'));
-      expect(later.of(WebworkBackendTarget.htmlSite).reason, contains('D29'));
+      expect(
+        exportText(later.of(WebworkBackendTarget.office).reason),
+        contains('D23'),
+      );
+      expect(
+        exportText(later.of(WebworkBackendTarget.htmlSite).reason),
+        contains('D29'),
+      );
 
       expect(
         () => WebworkExportBackendAvailability(WebworkPrintTarget.values, {
@@ -298,6 +309,7 @@ void main() {
         document: handbook(),
         rootId: idRoot,
         target: WebworkBackendTarget.office,
+        text: exportText,
       );
       final login = stream.pages.singleWhere((p) => p.sectionId == idLogin);
       expect(login.blocks, hasLength(1));
@@ -312,7 +324,7 @@ void main() {
         isNot(contains('Bank login')),
         reason: 'not even the title, outside the context target',
       );
-      expect(stream.warnings.single, contains('excluded'));
+      expect(exportText(stream.warnings.single), contains('excluded'));
     });
   });
 }

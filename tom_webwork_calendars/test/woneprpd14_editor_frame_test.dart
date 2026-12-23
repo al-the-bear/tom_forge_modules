@@ -12,6 +12,8 @@ import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_calendar_ui/tom_calendar_ui.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart'
+    show runInScopePath;
 
 Future<CalendarAppointment> edit(
   WidgetTester t,
@@ -22,10 +24,14 @@ Future<CalendarAppointment> edit(
   await t.pumpWidget(MaterialApp(
     home: Scaffold(
       body: SingleChildScrollView(
-        child: TomAppointmentEditor(
-          initial: initial,
-          frame: CalendarTimeFrame.device,
-          onSubmit: (value) => saved = value,
+        // Under `tom_calendar_ui`'s scope, where the roots mount it.
+        child: runInScopePath(
+          'tom_calendar_ui',
+          () => TomAppointmentEditor(
+            initial: initial,
+            frame: CalendarTimeFrame.device,
+            onSubmit: (value) => saved = value,
+          ),
         ),
       ),
     ),
@@ -146,8 +152,9 @@ void main() {
       recurrence: stored,
     );
     final saved = await edit(t, initial, () async {
-      final chip = t.widget<FilterChip>(
-          find.byKey(const ValueKey('recurrence-weekday-WE')));
+      final chip = t.widget<FilterChip>(find.descendant(
+          of: find.byKey(const ValueKey('recurrence-weekday-WE')),
+          matching: find.byType(FilterChip)));
       expect(chip.selected, isTrue);
     });
     expect(saved.recurrence, stored);

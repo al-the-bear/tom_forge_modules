@@ -1,3 +1,5 @@
+import 'user_message.dart';
+
 /// Structural violations found while reading or writing a container
 /// (spec_core_model §8.3).
 ///
@@ -9,7 +11,11 @@
 /// Every load-time structural problem is one of these, and each carries the
 /// container locator and, where one applies, the section UUID, so a failure
 /// ten frames deep still names what was being read.
-class WebworkFormatException implements Exception {
+///
+/// What the user reads is [userMessage]: the file could not be read, with
+/// [message] — a developer's description of the violation, worded in code
+/// and kept verbatim, as the error text of a backend is — as its detail.
+class WebworkFormatException implements Exception, WebworkUserFacing {
   final String message;
 
   /// The container, file or entry the violation was found in, when known.
@@ -19,6 +25,12 @@ class WebworkFormatException implements Exception {
   final String? sectionId;
 
   const WebworkFormatException(this.message, {this.location, this.sectionId});
+
+  @override
+  ForgeText get userMessage => WebworkCoreText(
+    'format.unreadableMessage.text',
+    params: {'location': location, 'section': sectionId, 'detail': message},
+  );
 
   /// This exception, placed: [location] and [sectionId] fill whichever of the
   /// two it does not already carry.
@@ -63,6 +75,12 @@ class WebworkForeignContainerException extends WebworkFormatException {
     super.location,
   });
 
+  @override
+  ForgeText get userMessage => WebworkCoreText(
+    'format.foreignContainerMessage.text',
+    params: {'location': location},
+  );
+
   /// The same refusal, placed — still a foreign container, so a caller that
   /// adds the locator on the way out does not turn a decline into a failure.
   @override
@@ -80,7 +98,7 @@ class WebworkForeignContainerException extends WebworkFormatException {
 /// document as the current version would misread it and the next save would
 /// write it back in the older shape — losing whatever the newer format added.
 /// The load is refused instead; a newer *minor* version loads.
-class WebworkVersionException implements Exception {
+class WebworkVersionException implements Exception, WebworkUserFacing {
   /// The `formatVersion` the container declares.
   final String found;
 
@@ -97,10 +115,17 @@ class WebworkVersionException implements Exception {
   });
 
   /// The sentence for a person: both versions, the container and the remedy.
+  @override
+  ForgeText get userMessage => WebworkCoreText(
+    'format.newerVersionMessage.text',
+    params: {'location': location, 'found': found, 'supported': supported},
+  );
+
+  /// What happened, in English, for the log.
   String get message =>
       '${location == null ? 'This document' : 'The document at $location'} '
       'is in Webwork format $found, which is newer than format $supported '
-      'that this version of Webwork reads. Update Webwork to open it.';
+      'that this version of Webwork reads.';
 
   @override
   String toString() => 'WebworkVersionException: $message';
@@ -113,7 +138,7 @@ class WebworkVersionException implements Exception {
 /// two sections share both their headline slug and the first eight hex digits
 /// of their UUID. Writing both would leave one file holding the other's
 /// content, so the save fails before it writes anything.
-class WebworkNameCollisionException implements Exception {
+class WebworkNameCollisionException implements Exception, WebworkUserFacing {
   /// The file name both sections map to.
   final String fileName;
 
@@ -131,10 +156,22 @@ class WebworkNameCollisionException implements Exception {
     this.location,
   });
 
+  /// The sentence for a person: both sections, the file name and the remedy.
+  @override
+  ForgeText get userMessage => WebworkCoreText(
+    'format.nameCollisionMessage.text',
+    params: {
+      'first': firstSectionId,
+      'second': secondSectionId,
+      'fileName': fileName,
+      'location': location,
+    },
+  );
+
+  /// What happened, in English, for the log.
   String get message =>
       'Sections $firstSectionId and $secondSectionId would both be saved as '
-      '$fileName${location == null ? '' : ' in $location'}. Rename one of '
-      'their headlines and save again.';
+      '$fileName${location == null ? '' : ' in $location'}.';
 
   @override
   String toString() => 'WebworkNameCollisionException: $message';

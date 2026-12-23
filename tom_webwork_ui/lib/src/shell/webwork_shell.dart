@@ -6,6 +6,7 @@ import 'dart:ui' show AppExitResponse;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart' show WebworkUserFacing;
 
 import '../collaboration/section_annotation_panel.dart';
 import '../ai/ai_install_dialog.dart';
@@ -15,6 +16,7 @@ import '../lifecycle/save_flow.dart';
 import 'app_state.dart';
 import 'desktop_shell.dart';
 import 'phone_shell.dart';
+import '../texts/resolve_text.dart';
 
 /// The root Webwork shell (spec_app_shell §1.1): picks the desktop/tablet or
 /// phone layout by the **shortest window side** against the 600-lp breakpoint,
@@ -140,7 +142,7 @@ class _WebworkShellState extends State<WebworkShell> {
         tomShowNotice(
           messenger,
           kind: 'app:${notice.operation}',
-          message: notice.message,
+          message: webworkNoticeText(notice),
           key: const Key('webwork-app-notice'),
         );
       }
@@ -190,10 +192,15 @@ class _WebworkShellState extends State<WebworkShell> {
       final messenger = ScaffoldMessenger.maybeOf(context);
       if (messenger == null) return;
       for (final notice in controller.takeNotices()) {
+        // A Webwork finding (a delivery failure, a follow refused) carries
+        // a reference; the module's own findings are worded by the module.
+        final message = notice.finding is WebworkUserFacing
+            ? webworkNoticeText(notice.finding)
+            : notice.message;
         tomShowNotice(
           messenger,
-          kind: 'annotation:${notice.message}',
-          message: notice.message,
+          kind: 'annotation:$message',
+          message: message,
           key: const Key('webwork-annotation-notice'),
         );
       }

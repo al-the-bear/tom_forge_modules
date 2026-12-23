@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'content_views.dart';
 import 'dom_command.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+import '../texts/scripts_text.dart';
 
 /// Where a DOM write goes (D32 §3.1).
 ///
@@ -43,10 +44,17 @@ class WebworkDomBudgetException implements Exception {
 }
 
 /// Raised when a script asks the DOM for something the document does not have.
-class WebworkDomException implements Exception {
+///
+/// [message] is the developer's English, for the log and the script's own
+/// `toString`; [userMessage] is what a person reads, resolved by whoever
+/// shows it (the script result panel, an agent tool's refusal).
+class WebworkDomException implements Exception, WebworkUserFacing {
   final String message;
 
-  const WebworkDomException(this.message);
+  @override
+  final ForgeText userMessage;
+
+  const WebworkDomException(this.message, this.userMessage);
 
   @override
   String toString() => 'WebworkDomException: $message';
@@ -309,6 +317,10 @@ class WebworkDom {
       throw WebworkDomException(
         '"$locator" is open, but this DOM cannot reach it: a script run '
         'reaches its own document only.',
+        WebworkScriptsText(
+          'dom.otherDocumentMessage.text',
+          params: {'locator': locator},
+        ),
       );
     }
     if (!openIfNeeded) return null;
@@ -317,6 +329,10 @@ class WebworkDom {
       throw WebworkDomException(
         'No document opener is bound to this DOM, so "$locator" cannot be '
         'opened.',
+        WebworkScriptsText(
+          'dom.noOpenerMessage.text',
+          params: {'locator': locator},
+        ),
       );
     }
     final loaded = opener(locator);
@@ -569,7 +585,10 @@ class WebworkDocumentHandle {
   /// absence is a bug in the script rather than an answer.
   WebworkSectionHandle require(String id) =>
       section(id) ??
-      (throw WebworkDomException('No section with id "$id" in this document.'));
+      (throw WebworkDomException(
+        'No section with id "$id" in this document.',
+        WebworkScriptsText('dom.noSectionMessage.text', params: {'id': id}),
+      ));
 
   /// §2.2 `find`, over the **D8 §5.2 `match:` grammar** rather than a second
   /// query language, in the **D8 §5.3** deterministic order.
@@ -682,6 +701,10 @@ class WebworkDocumentHandle {
         'A ${type.name} section cannot be created from a script: password '
         'entries are read-only in this version. Create the entry in TomPass '
         'or another KeePass-family app.',
+        WebworkScriptsText(
+          'dom.passwordCreateMessage.text',
+          params: {'type': type.name},
+        ),
       );
     }
     _sink.apply(
@@ -853,12 +876,14 @@ class WebworkDocumentHandle {
     if (!_context.allowSave) {
       throw const WebworkDomException(
         'Saving is not permitted under this run\'s permissions (allowSave).',
+        WebworkScriptsText('dom.saveNotPermittedMessage.text'),
       );
     }
     final save = _context.save;
     if (save == null) {
       throw const WebworkDomException(
         'No save is bound to this document, so it cannot be saved from here.',
+        WebworkScriptsText('dom.noSaveMessage.text'),
       );
     }
     return save(_context.locator ?? '');
@@ -878,6 +903,10 @@ class WebworkDocumentHandle {
       throw WebworkDomException(
         'No section with id "$templateId" in this '
         'document.',
+        WebworkScriptsText(
+          'dom.noSectionMessage.text',
+          params: {'id': templateId},
+        ),
       );
     }
     const uuid = Uuid();
@@ -1129,6 +1158,10 @@ class WebworkChildList {
       throw WebworkDomException(
         'Child index $index is out of range for section ${_section.id} '
         '(length $length).',
+        WebworkScriptsText(
+          'dom.childIndexMessage.text',
+          params: {'index': index, 'section': _section.id, 'length': length},
+        ),
       );
     }
     return WebworkChildSlot._(_owner, index);
@@ -1214,7 +1247,12 @@ class WebworkChildSlot {
   }
 
   WebworkChild get _visibleChild {
-    if (isOpaque) throw const WebworkDomException('This child slot is opaque.');
+    if (isOpaque) {
+      throw const WebworkDomException(
+        'This child slot is opaque.',
+        WebworkScriptsText('dom.opaqueSlotMessage.text'),
+      );
+    }
     return _child;
   }
 
@@ -1264,7 +1302,10 @@ class WebworkChildSlot {
 /// a refusal that said why would say what is there.
 class WebworkDomVisibilityException extends WebworkDomException {
   const WebworkDomVisibilityException()
-    : super('The target is not fully visible to this handle.');
+    : super(
+        'The target is not fully visible to this handle.',
+        const WebworkScriptsText('dom.notVisibleMessage.text'),
+      );
 }
 
 /// The write half of the D35 §4 proxy: validates each command against the
@@ -1305,7 +1346,10 @@ class WebworkScopedDomSink implements WebworkDomSink {
   WebworkSection _present(Object? id) {
     final section = id is String ? document.sections[id] : null;
     if (section == null || scope.hides(section)) {
-      throw WebworkDomException('No section with id "$id" in this document.');
+      throw WebworkDomException(
+        'No section with id "$id" in this document.',
+        WebworkScriptsText('dom.noSectionMessage.text', params: {'id': '$id'}),
+      );
     }
     return section;
   }
@@ -1323,7 +1367,10 @@ class WebworkScopedDomSink implements WebworkDomSink {
   WebworkSection _itemHolder(Object? id) {
     final holder = id is String ? document.holderOf(id) : null;
     if (holder == null || scope.hides(holder)) {
-      throw WebworkDomException('No item with id "$id" in this document.');
+      throw WebworkDomException(
+        'No item with id "$id" in this document.',
+        WebworkScriptsText('dom.noItemMessage.text', params: {'id': '$id'}),
+      );
     }
     return holder;
   }
@@ -1341,7 +1388,10 @@ class WebworkScopedDomSink implements WebworkDomSink {
         // D32 §2.2: an agent proposes model mutations; committing them to
         // storage is the user's act. The proxy is the agent's handle, so it
         // refuses a save on the owner's side too, whatever reached it.
-        throw const WebworkDomException('This handle cannot save.');
+        throw const WebworkDomException(
+          'This handle cannot save.',
+          WebworkScriptsText('dom.handleCannotSaveMessage.text'),
+        );
       case WebworkDomCommandKind.createSection:
         if (args['parentId'] != null) _present(args['parentId']);
         _creatable(args['type']);

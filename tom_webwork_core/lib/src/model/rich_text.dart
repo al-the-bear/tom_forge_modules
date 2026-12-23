@@ -7,6 +7,7 @@ import 'rich_text_sets.dart';
 import 'section.dart';
 import 'web_embed.dart';
 import '../yaml/section_codec.dart' show webworkDeepEquals;
+import 'user_message.dart';
 
 /// Rich-text content schema identifier stored in `content.format` (§5.3): the
 /// body of a `text` section is the `appflowy_editor` document JSON,
@@ -32,9 +33,9 @@ WebworkRef? webworkEmbedRef(Object? raw) {
 
 /// The placeholder text of an embed whose stored `ref` is [raw] and is not a
 /// reference (D5 §3.3: the marker and the raw ref string).
-String webworkInvalidEmbedLabel(Object? raw) => raw == null
-    ? '[webwork-embed without a reference]'
-    : '[webwork-embed with an invalid reference: $raw]';
+ForgeText webworkInvalidEmbedLabel(Object? raw) => raw == null
+    ? const WebworkCoreText('embed.noReferenceText.label')
+    : WebworkCoreText('embed.invalidReferenceText.label', params: {'ref': '$raw'});
 
 /// [blocks] — a `text` body's `content.blocks` — as the write path stores it
 /// (D6 §2.3, §3.1, seam S20). Returns a fresh structure; [blocks] is not
@@ -142,7 +143,8 @@ bool _sameAttributes(Object? a, Object? b) {
 typedef _ProjectionInputs = ({
   WebworkEmbedResolver? resolve,
   Iterable<String> embedHosts,
-  void Function(String message) warn,
+  void Function(ForgeText message) warn,
+  String Function(ForgeText text) text,
 });
 
 /// The C1 `text` body's **projection** into the D5 §7 IR — the type's own
@@ -172,12 +174,14 @@ class WebworkRichTextCodec {
   ///
   /// A `web_embed` block is sanitized here again against [embedHosts] (D29
   /// §9.3, "on render"); [warn] hears what that pass removed and why a block
-  /// was not shown.
+  /// was not shown. [text] gives the words of a marker the output carries in
+  /// place of what it could not show (D5 §7: the caller's resolver).
   List<WebworkSerializedBlock> project(
     Map<String, Object?> content, {
     WebworkEmbedResolver? resolve,
     Iterable<String> embedHosts = webworkDefaultEmbedHosts,
-    void Function(String message)? warn,
+    void Function(ForgeText message)? warn,
+    String Function(ForgeText text) text = webworkUnresolvedText,
   }) {
     final blocks = content['blocks'];
     if (blocks is! List) return const [];
@@ -186,11 +190,12 @@ class WebworkRichTextCodec {
       resolve: resolve,
       embedHosts: embedHosts,
       warn: warn ?? _ignore,
+      text: text,
     ));
     return out;
   }
 
-  static void _ignore(String message) {}
+  static void _ignore(ForgeText message) {}
 
   /// [project] over a `text` section — the [WebworkSectionProjection] the §7
   /// registry binds.
@@ -203,6 +208,7 @@ class WebworkRichTextCodec {
       section.content,
       embedHosts: context.embedHosts,
       warn: context.warn,
+      text: context.text,
     );
   }
 
@@ -321,7 +327,12 @@ class WebworkRichTextCodec {
           };
           out.add(WebworkMarkerBlock(
             WebworkMarkerKind.invalidImage,
-            '[image not shown: $problem — attributes kept: $raw]',
+            inputs.text(
+              WebworkCoreText(
+                'embed.imageNotShownText.label',
+                params: {'problem': problem, 'attributes': '$raw'},
+              ),
+            ),
           ));
           return;
         }
@@ -339,10 +350,15 @@ class WebworkRichTextCodec {
         final problem = webworkWebEmbedBlockProblem(attributes,
             embedHosts: inputs.embedHosts);
         if (problem != null) {
-          inputs.warn('A web embed is not shown: $problem.');
+          inputs.warn(
+            WebworkCoreText(
+              'webEmbed.notShownMessage.text',
+              params: {'problem': problem},
+            ),
+          );
           out.add(WebworkMarkerBlock(
             WebworkMarkerKind.invalidWebEmbed,
-            webworkInvalidWebEmbedLabel(problem),
+            inputs.text(webworkInvalidWebEmbedLabel(problem)),
           ));
         } else {
           final caption = attributes[webworkWebEmbedCaptionKey];
@@ -356,8 +372,12 @@ class WebworkRichTextCodec {
             indent: indent,
           );
           if (!embed.report.isClean) {
-            inputs.warn('A web embed was sanitized again when rendered: '
-                '${embed.report.messages.join('; ')}.');
+            inputs.warn(
+              WebworkCoreText(
+                'webEmbed.sanitizedAgainMessage.text',
+                params: {'removed': embed.report.messages},
+              ),
+            );
           }
           out.add(embed);
         }
@@ -373,7 +393,7 @@ class WebworkRichTextCodec {
         if (ref == null) {
           out.add(WebworkMarkerBlock(
             WebworkMarkerKind.unresolvedReference,
-            webworkInvalidEmbedLabel(attributes[webworkEmbedRefKey]),
+            inputs.text(webworkInvalidEmbedLabel(attributes[webworkEmbedRefKey])),
           ));
         } else {
           final target = resolve?.call(ref);

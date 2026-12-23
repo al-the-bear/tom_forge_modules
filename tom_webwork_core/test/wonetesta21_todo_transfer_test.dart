@@ -6,6 +6,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
+import 'support/texts.dart';
+
 const _root = '00000000-0000-4000-8000-0000000021a1';
 const _list = '00000000-0000-4000-8000-0000000021a2';
 const _board = '00000000-0000-4000-8000-0000000021a3';
@@ -54,7 +56,7 @@ WebworkDocument _doc() {
       TomItem(id: _b, headline: 'B', status: TomTodoStatus.inProgress),
       TomItem(id: _c, headline: 'C', blockedBy: [_b]),
     ]),
-    label: 'seed',
+    label: const ForgeText.literal('seed'),
   );
   return document;
 }
@@ -85,10 +87,13 @@ void main() {
     final back = webworkTodoTransferLinks(
         moved: items.where((t) => t.id == _a), remaining: items);
     expect(back.single.fromMoved, isTrue);
-    expect(back.single.toString(), contains('stayed behind'));
+    expect(coreText(back.single.message), contains('stayed behind'));
 
     final pins = webworkTodoTransferPins(d, _list, {_b});
-    expect(pins.single.toString(), '"Board" pins $_b in column "Pinned"');
+    expect(
+      coreText(pins.single.message),
+      '"Board" pins $_b in column "Pinned"',
+    );
     expect(webworkTodoTransferPins(d, _list, {_a}), isEmpty);
   });
 
@@ -149,11 +154,11 @@ void main() {
     addTearDown(history.dispose);
     final before = history.undoCount;
     webworkRemoveTodosFromSection(d.sections[_list]!, {_b, _c},
-        label: 'Move 2 todos out');
+        label: const ForgeText.literal('Move 2 todos out'));
     expect([for (final t in _items(d)) t.id], [_a]);
     webworkInsertTodosIntoSection(
         d.sections[_list]!, [TomItem(id: 'n', headline: 'N')],
-        after: _a, label: 'Paste 1 todo');
+        after: _a, label: const ForgeText.literal('Paste 1 todo'));
     expect([for (final t in _items(d)) t.id], [_a, 'n']);
     expect(history.undoCount, before + 2);
   });

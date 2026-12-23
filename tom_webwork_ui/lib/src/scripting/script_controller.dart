@@ -8,6 +8,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'script_result_presentation.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import '../texts/resolve_text.dart';
 
 /// The shell's half of D32/D33 §5: the one object every run affordance reads
 /// its gate from, and the one place a script is asked to run.
@@ -262,7 +263,7 @@ class WebworkScriptController extends ChangeNotifier {
     try {
       spliced = webworkSpliceScript(section, resolver: _resolver);
     } on WebworkScriptSpliceRefused catch (refused) {
-      _refuse(locator, section.id, 'Not run: ${refused.reason}', 'splice');
+      _refuse(locator, section.id, 'Not run: ${webworkResolveText(refused.reason)}', 'splice');
       return null;
     }
     final source = spliced.source;

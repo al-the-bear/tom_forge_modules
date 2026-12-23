@@ -16,6 +16,7 @@ import 'key_label.dart';
 import 'node_actions.dart';
 import 'node_context_menu.dart';
 import 'yaml_tree_node_builder.dart';
+import '../text/yaml_editor_texts.dart';
 
 /// Payload carried by a map-key drag operation.
 class _MapDragPayload {
@@ -314,7 +315,9 @@ class _MapNodeRowState extends State<MapNodeRow> {
                           _defaultListItemValue(),
                         )
                     : null,
-                addItemTooltip: 'Add list item',
+                addItemTooltip: YamlEditorTexts.of(
+                  context,
+                ).text('rowActions.addListItemText.label'),
                 canRemove: !_data.isRequired,
                 alwaysShowRemove: true,
                 canInspect: _data.isContainer,

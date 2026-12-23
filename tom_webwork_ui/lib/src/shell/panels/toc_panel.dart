@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import '../../texts/resolve_text.dart';
 
 /// The TOC panel (spec_app_shell §5.3): the auto-generated headline
 /// table-of-contents of the *active* document, over [WebworkTocVisitor].
@@ -31,7 +32,11 @@ class WebworkTocPanel extends StatelessWidget {
     // cross-document children is as incomplete as a print of one, and for
     // the same reason — nobody was telling the walk where to look.
     final entries =
-        _visitor.headlines(doc, resolver: app.resolver);
+        _visitor.headlines(
+          doc,
+          resolver: app.resolver,
+          text: webworkResolveText,
+        );
     return ListView(
       key: const Key('webwork-toc'),
       children: [

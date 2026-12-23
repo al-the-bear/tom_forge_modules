@@ -114,16 +114,29 @@ void main() {
   /// *producer* half, so a fixture testing the word ban does not also trip the
   /// second anti-vacuity guard. Same role as [declarer], one seam over.
   const summaryDeclarer =
-      "String? webworkDocumentNarrowingSummary("
+      "ForgeText? webworkDocumentNarrowingSummary("
       "Object profile, List<String> withheld) =>\n"
-      "    withheld.isEmpty ? null : 'withholds \${withheld.join(', ')}';\n";
+      "    withheld.isEmpty ? null : WebworkCoreText("
+      "'scripting.narrowingMessage.text');\n";
+
+  /// The resource file the narrowing sentence lives in, saying "withholds".
+  const narrowingSentence = {
+    'tom_webwork_core/lib/resources/tom_webwork_core_en.json':
+        '{"tom_webwork_core": {"scripting": {"narrowingMessage": '
+        '{"text": "This document withholds \${capabilities}."}}}}\n',
+  };
+
+  /// The D35 §5.4 statement as its resource entry, saying [text].
+  String riskEntry(String text) =>
+      '{"tom_webwork_scripts": {"agents": {"residualRiskMessage": '
+      '{"text": "$text"}}}}\n';
 
   /// A synthetic D35 §5.4 statement holder saying every phrase the framing
   /// seam requires of it, so a fixture testing the word ban does not also
   /// trip the holder half. Same role as [summaryDeclarer].
   final riskDeclarer = {
-    residualRiskHolder:
-        "const statement = '${residualRiskPhrases.join(' ')}';\n",
+    residualRiskHolder: riskEntry(residualRiskPhrases.join(' ')),
+    ...narrowingSentence,
   };
 
   /// Synthetic core declarations of the three concrete annotation stores, so
@@ -1989,10 +2002,11 @@ void main() {
           'tom_webwork_core/lib/src/scripting/script_run.dart':
               'class Run {}\n',
           residualRiskHolder: ?statement,
+          ...narrowingSentence,
         };
 
         final honest = auditFramingVocabulary(
-          fixture(tree(riskDeclarer.values.single)),
+          fixture(tree(riskEntry(residualRiskPhrases.join(' ')))),
         );
         expect(
           honest,
@@ -2002,9 +2016,7 @@ void main() {
 
         final softened = auditFramingVocabulary(
           fixture(
-            tree(
-              "const statement = 'Scripts run safely in their own space.';\n",
-            ),
+            tree(riskEntry('Scripts run safely in their own space.')),
           ),
         );
         expect(
@@ -2015,7 +2027,7 @@ void main() {
         final missing = auditFramingVocabulary(fixture(tree(null)));
         expect(
           missing.map((v) => v.message).join('\n'),
-          contains('is missing'),
+          contains('residual-risk statement must exist'),
         );
       },
     );

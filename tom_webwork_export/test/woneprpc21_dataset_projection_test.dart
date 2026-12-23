@@ -17,6 +17,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'd5000000-0000-4a5b-8c6d-000000000001';
 const idDataset = 'd5000000-0000-4a5b-8c6d-000000000002';
 const idScript = 'd5000000-0000-4a5b-8c6d-000000000003';
@@ -74,8 +76,12 @@ const rowBody = <String, Object?>{
   final stream = WebworkSerializeVisitor().serialize(
     documentWith([section]),
     section.id,
+    profile: const WebworkSerializeProfile(text: exportText),
   );
-  return (lines: plain.emit(stream.blocks), warnings: stream.warnings);
+  return (
+    lines: plain.emit(stream.blocks),
+    warnings: exportTexts(stream.warnings),
+  );
 }
 
 void main() {
@@ -290,7 +296,7 @@ void main() {
       ]);
       final stream = WebworkSerializeVisitor().serialize(document, idRoot);
       expect(stream.warnings, hasLength(1));
-      expect(stream.warnings.single, contains('vip'));
+      expect(exportText(stream.warnings.single), contains('vip'));
     });
   });
 }

@@ -1,6 +1,7 @@
 import '../model/asset.dart';
 import '../model/ref.dart';
 import '../model/web_embed.dart';
+import '../model/user_message.dart';
 
 /// The D5 §7 serialize intermediate: a small, closed set of block-level items
 /// that a section's body projects to.
@@ -534,8 +535,9 @@ class WebworkWebEmbedBlock extends WebworkSerializedBlock {
 
   /// The D29 §9.4 degrade form, for every target that is not HTML: the
   /// caption, a plain link to [src] (or, for `html`, what the fragment says),
-  /// and [webworkWebEmbedOfflineNote]. Never a live embed.
-  List<WebworkSerializedBlock> get degraded => [
+  /// and [webworkWebEmbedOfflineNote] in the words [resolve] gives it (the
+  /// export's language, D5 §7). Never a live embed.
+  List<WebworkSerializedBlock> degraded(String Function(ForgeText) resolve) => [
         if (caption.isNotEmpty) WebworkParagraphBlock(caption, indent: indent),
         if (src != null)
           WebworkParagraphBlock.rich(
@@ -544,7 +546,7 @@ class WebworkWebEmbedBlock extends WebworkSerializedBlock {
           )
         else if (text.isNotEmpty)
           WebworkParagraphBlock(text, indent: indent),
-        WebworkParagraphBlock(webworkWebEmbedOfflineNote, indent: indent),
+        WebworkParagraphBlock(resolve(webworkWebEmbedOfflineNote), indent: indent),
       ];
 
   WebworkWebEmbedBlock indentedBy(int by) => by == 0

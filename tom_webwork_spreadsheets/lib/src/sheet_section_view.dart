@@ -11,6 +11,7 @@ import 'package:tom_sheet_ui/tom_sheet_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'texts/spreadsheets_text.dart';
 
 /// The headlines of the sheets [formula] reads through D7 §2.3 references,
 /// each as `'<reference>' → <headline>`, in source order and without repeats.
@@ -450,7 +451,10 @@ class WebworkSheetSectionViewState extends State<WebworkSheetSectionView>
     final undo = _codec.storeSheetInSection(
       widget.section,
       _sheet,
-      label: 'Edit cell ${address.encode()}',
+      label: WebworkSpreadsheetsText(
+        'undo.editCellText.label',
+        params: {'cell': address.encode()},
+      ),
     );
     // Null means the recalculated sheet serialized to the body already
     // stored: retyping a cell's existing value is a keystroke, not an edit.
@@ -473,7 +477,7 @@ class WebworkSheetSectionViewState extends State<WebworkSheetSectionView>
     } on WebworkReferenceRefused catch (refused) {
       // The answer is known now; the dialog only reports it, so the paste
       // does not wait for it to be dismissed.
-      if (mounted) unawaited(_refuse(refused.reason));
+      if (mounted) unawaited(_refuse(webworkResolveText(refused.reason)));
       return false;
     }
     final changed = !identical(before, widget.section.content);
@@ -535,7 +539,10 @@ class WebworkSheetSectionViewState extends State<WebworkSheetSectionView>
     if (document == null || widths.length == 1) {
       write();
     } else {
-      document.runGroup('Resize columns', write);
+      document.runGroup(
+        const WebworkSpreadsheetsText('undo.resizeColumnsText.label'),
+        write,
+      );
     }
     _afterWrite();
     return true;

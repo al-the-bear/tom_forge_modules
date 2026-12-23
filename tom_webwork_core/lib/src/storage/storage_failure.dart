@@ -12,6 +12,7 @@ import 'package:tom_core_sync/tom_core_sync.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import '../model/errors.dart';
+import '../model/user_message.dart';
 
 /// Which lifecycle command failed.
 enum WebworkStorageStep {
@@ -55,16 +56,18 @@ bool webworkStorageFailureIsRetryable(Object error) {
 /// The notice for [error], met while [step] was run on [locator].
 ///
 /// [explained] replaces the sentence for a failure only the host can explain —
-/// a missing token is answered by a sign-in only one root has.
+/// a missing token is answered by a sign-in only one root has. The sentence
+/// is a text reference ([WebworkDiagnosticNotice.userMessage]); the host's
+/// own sentence is one of its package, or a literal it resolved itself.
 ///
 /// The fields carry the locator and the failure's type, never its message: a
 /// message can quote a path inside a container, and D3 §7.1 keeps the log to
 /// locators.
-TomDiagnosticNotice webworkStorageFailureNotice({
+WebworkDiagnosticNotice webworkStorageFailureNotice({
   required WebworkStorageStep step,
   required String locator,
   required Object error,
-  String? explained,
+  ForgeText? explained,
   DateTime? now,
 }) {
   final retryable = webworkStorageFailureIsRetryable(error);
@@ -84,60 +87,68 @@ TomDiagnosticNotice webworkStorageFailureNotice({
   }
   if (error is TomLfsObjectException) fields['path'] = error.path;
 
-  return TomDiagnosticNotice(
+  return WebworkDiagnosticNotice(
     operation: 'document.${step.id}.failed',
     level: retryable ? TomDiagnosticLevel.warn : TomDiagnosticLevel.error,
     fields: fields,
-    message: explained ?? _sentence(step, error, now),
+    userMessage: explained ?? _sentence(step, error, now),
   );
 }
 
-String _sentence(WebworkStorageStep step, Object error, DateTime? now) {
+ForgeText _sentence(WebworkStorageStep step, Object error, DateTime? now) {
   // The wrapper's own message is about the changeset, which is the store's
   // business; a person needs what the commit met.
   if (error is TomCommitFailedException) {
     final cause = error.cause;
     if (cause is TomStorageException) return _sentence(step, cause, now);
-    return 'The document could not be written to its storage. Your changes '
-        'are kept here; try again.';
+    return WebworkCoreText('storage.commitFailedMessage.text');
   }
   if (error is TomContainerNotFoundException) {
-    return 'There is no document at this location. It may have been moved '
-        'or deleted.';
+    return WebworkCoreText('storage.notFoundMessage.text');
   }
   if (error is TomRateLimitException) {
     final wait = error.retryAfter(now: now);
     if (wait == null) {
-      return 'The storage service is limiting requests and did not say for '
-          'how long. Try again in a few minutes.';
+      return WebworkCoreText('storage.rateLimitedMessage.text');
+    }
+    if (wait == Duration.zero) {
+      return WebworkCoreText('storage.rateLimitOverMessage.text');
     }
     final minutes = (wait.inSeconds / 60).ceil();
-    return wait == Duration.zero
-        ? 'The storage service was limiting requests. The wait it asked for '
-            'is over; try again.'
-        : 'The storage service is limiting requests. It asks to wait '
-            '${minutes <= 1 ? 'about a minute' : 'about $minutes minutes'} '
-            'before trying again.';
+    return WebworkCoreText(
+      'storage.rateLimitWaitMessage.text',
+      params: {'minutes': minutes < 1 ? 1 : minutes},
+    );
   }
   if (error is TomTokenRequiredException) {
-    return 'No access token is configured for ${error.host}.';
+    return WebworkCoreText(
+      'storage.tokenMissingMessage.text',
+      params: {'host': error.host},
+    );
   }
   if (error is TomTokenRejectedException) {
-    return '${error.host} refused the access token. It may have expired or '
-        'been revoked.';
+    return WebworkCoreText(
+      'storage.tokenRejectedMessage.text',
+      params: {'host': error.host},
+    );
   }
-  if (error is TomStorageException) return error.message;
+  // The storage layer's and the sync engine's sentences are a backend's
+  // words: shown as they are written.
+  if (error is TomStorageException) return ForgeText.literal(error.message);
   // The format refusals already say what a person needs — both versions, both
   // section ids, both roots — so their sentence is shown as it is, not behind
   // the generic "could not be read" that would hide the remedy.
-  if (error is WebworkVersionException) return error.message;
-  if (error is WebworkNameCollisionException) return error.message;
-  if (error is TomMergeRefusedException) return error.message;
+  if (error is WebworkVersionException) return error.userMessage;
+  if (error is WebworkNameCollisionException) return error.userMessage;
+  if (error is TomMergeRefusedException) return ForgeText.literal(error.message);
   final detail = '$error'.split('\n').first.trim();
-  final reason = detail.isEmpty ? '.' : ': $detail';
   // Not a refusal by the backend. On the way in, the bytes arrived and are
   // not a container; on the way out, the document could not be written down.
+  final shown = detail.isEmpty ? null : detail;
   return step == WebworkStorageStep.save
-      ? 'The document could not be written$reason'
-      : 'The file could not be read as a Webwork document$reason';
+      ? WebworkCoreText(
+          'storage.notWrittenMessage.text',
+          params: {'detail': shown},
+        )
+      : WebworkCoreText('storage.notReadMessage.text', params: {'detail': shown});
 }

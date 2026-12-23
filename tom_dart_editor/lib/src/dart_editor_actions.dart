@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/services.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart';
+
+import 'text/dart_editor_texts.dart';
 import 'package:tom_editors_shared/text_types.dart'
     show ActionContext, EditorActionDescriptor, ForgeAction, ForgeShortcutKey;
 
@@ -59,12 +62,15 @@ class DartEditorActions {
   /// [onTrigger] is called when completion should be shown.
   /// [isEnabled] controls when auto-completion is available.
   static ForgeAction triggerCompletion({
+    TomTexts? texts,
     bool Function()? onTrigger,
     bool Function()? isEnabled,
   }) {
     return ForgeAction.editing(
       id: triggerCompletionActionId,
-      label: 'Trigger Completion',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.triggerCompletionAction.label',
+      ),
       shortcut: triggerCompletionShortcut,
       execute: onTrigger ?? () => true,
       isEnabled: isEnabled ?? () => true,
@@ -73,12 +79,15 @@ class DartEditorActions {
 
   /// Creates an open reference action.
   static ForgeAction openReference({
+    TomTexts? texts,
     bool Function()? onOpen,
     bool Function()? isEnabled,
   }) {
     return ForgeAction.editing(
       id: openReferenceActionId,
-      label: 'Open Reference',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.openReferenceAction.label',
+      ),
       execute: onOpen ?? () => true,
       isEnabled: isEnabled ?? () => true,
     );
@@ -94,24 +103,33 @@ class DartEditorActions {
         triggerCompletionActionId: triggerCompletionAltShortcuts,
       };
 
-  /// Returns action descriptors for all Dart editor-specific actions.
-  static List<EditorActionDescriptor> get descriptors => [
+  /// Returns action descriptors for all Dart editor-specific actions, in the
+  /// words of the scope they are read in: a host reads them in the scope it
+  /// mounts `tom_dart_editor` under ([descriptorsFor] takes the texts
+  /// explicitly).
+  static List<EditorActionDescriptor> get descriptors =>
+      descriptorsFor(TomTexts(TomScope.current));
+
+  /// [descriptors] in the words of [texts].
+  static List<EditorActionDescriptor> descriptorsFor(TomTexts texts) => [
         EditorActionDescriptor(
           id: triggerCompletionActionId,
-          label: 'Trigger Completion',
+          label: texts.word('actions.triggerCompletionAction.label'),
           icon: Icons.auto_awesome,
-          category: 'Dart Editor',
-          description: 'Show autocomplete suggestions at cursor position',
+          category: texts.word('actions.categoryText.label'),
+          description: texts.word(
+            'actions.triggerCompletionAction.description',
+          ),
           contextRule: ActionContext.editorFocused,
           suggestedShortcut: triggerCompletionShortcut,
           suggestedAlternatives: triggerCompletionAltShortcuts,
         ),
-        const EditorActionDescriptor(
+        EditorActionDescriptor(
           id: openReferenceActionId,
-          label: 'Open Reference',
+          label: texts.word('actions.openReferenceAction.label'),
           icon: Icons.menu_book,
-          category: 'Dart Editor',
-          description: 'Open the API reference dialog',
+          category: texts.word('actions.categoryText.label'),
+          description: texts.word('actions.openReferenceAction.description'),
           contextRule: ActionContext.editorFocused,
         ),
       ];

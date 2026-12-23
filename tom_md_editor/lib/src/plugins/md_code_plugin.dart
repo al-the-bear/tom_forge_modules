@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../theme/md_editor_theme.dart';
 import '../widgets/overlays/md_code_block_overlay.dart';
+import '../text/md_editor_texts.dart';
 import 'md_content_plugin.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 
 /// Built-in plugin for inserting code blocks via the context menu.
 ///
@@ -14,7 +16,8 @@ class MdCodePlugin extends MdContentPlugin {
   String get id => 'code';
 
   @override
-  String get displayName => 'Code Block';
+  String displayName(TomTexts texts) =>
+      texts.text('plugins.codeBlockText.label');
 
   @override
   IconData get icon => Icons.code;
@@ -48,10 +51,13 @@ class MdCodePlugin extends MdContentPlugin {
     String? resultCode;
     await showDialog<void>(
       context: context,
-      builder: (_) => MdCodeBlockOverlay(
-        code: currentContent,
-        theme: theme,
-        onSave: (code, _) => resultCode = code,
+      builder: (_) => MdEditorTexts.wrap(
+        context,
+        MdCodeBlockOverlay(
+          code: currentContent,
+          theme: theme,
+          onSave: (code, _) => resultCode = code,
+        ),
       ),
     );
     return resultCode;

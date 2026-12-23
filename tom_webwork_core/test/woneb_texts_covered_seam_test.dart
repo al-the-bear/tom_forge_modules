@@ -54,10 +54,10 @@ void main() {
 
   test('WTEXTSCOV-3: a listed package without them passes; listed with them '
       'it is reported, so the entry goes', () {
-    package('tom_webwork_core');
-    expect(about('tom_webwork_core'), isEmpty);
-    package('tom_webwork_core', tests: true);
-    expect(about('tom_webwork_core').single, contains('remove the entry'));
+    package('tom_webwork_ai');
+    expect(about('tom_webwork_ai'), isEmpty);
+    package('tom_webwork_ai', tests: true);
+    expect(about('tom_webwork_ai').single, contains('remove the entry'));
   });
 
   test('WTEXTSCOV-4: the tooling needs none, and an empty tree proves '

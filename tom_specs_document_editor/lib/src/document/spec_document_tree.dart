@@ -2086,10 +2086,14 @@ class _CodeField extends StatelessWidget {
     if (!readOnly && SummaryScopeRegistry.instance.isRegistered(scope)) {
       return SizedBox(
         height: 240,
-        child: SimpleSummaryBackedDartCodeEditor(
-          initialCode: value,
-          scope: scope,
-          historyHost: history,
+        // tom_dart_editor's words and grades, read in its package's scope
+        // at the root, where the hosts mount it.
+        child: DartEditorTexts.inPackageScope(
+          () => SimpleSummaryBackedDartCodeEditor(
+            initialCode: value,
+            scope: scope,
+            historyHost: history,
+          ),
         ),
       );
     }

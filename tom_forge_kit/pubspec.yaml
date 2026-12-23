@@ -3,7 +3,7 @@ description: >-
   Forge's layout-free kit: the component, editor and module contracts, the actions, shortcuts and context-menu entries as data, the kit API a component sees, the editor host port and the default services, without widgets or a layout of its own, so an application places its editors as it decides.
   License: BSD-3-Clause.
 publish_to: none
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:

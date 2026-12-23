@@ -15,9 +15,12 @@
 library;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/structure_text.dart';
 
 /// The undo label of the rewrite a Save as makes in another open document.
-const webworkRetargetLabel = 'Follow a converted document';
+const webworkRetargetLabel = WebworkStructureText(
+  'undo.followConvertedDocumentText.label',
+);
 
 /// Re-relativizes [document]'s own locators for its move from [from] to [to].
 ///
@@ -40,7 +43,7 @@ Set<String> webworkRelocateReferences(
   WebworkDocument document, {
   required String from,
   required String to,
-  String label = 'Save as',
+  ForgeText label = const WebworkStructureText('undo.saveAsText.label'),
 }) {
   if (from == to) return const {};
   final toBackend = webworkLocatorBackend(to);
@@ -77,7 +80,7 @@ Set<String> webworkRetargetReferences(
   required String holderLocator,
   required String from,
   required String to,
-  String label = webworkRetargetLabel,
+  ForgeText label = webworkRetargetLabel,
 }) {
   if (from == to) return const {};
   if (webworkLocatorBackend(to) != webworkLocatorBackend(holderLocator)) {
@@ -101,7 +104,7 @@ Set<String> webworkRetargetReferences(
 /// group. Answers the sections that changed.
 Set<String> _rewrite(
   WebworkDocument document,
-  String label,
+  ForgeText label,
   WebworkRef Function(WebworkRef) remap,
 ) {
   final changed = <String>{};

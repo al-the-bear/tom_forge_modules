@@ -11,6 +11,7 @@ library;
 import 'package:meta/meta.dart';
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import '../model/user_message.dart';
 
 /// One exported/imported VTODO: a todo plus the section it belongs to
 /// (D16 §4.2).
@@ -228,9 +229,14 @@ class WebworkICalendarCodec {
         warnings.add(
           ICalendarWarning(
             kind: ICalendarWarningKind.droppedProperty,
-            message:
-                '$_extensionPrefix-FIELDS of VTODO ${task.id} could not be '
-                'read: $reason',
+            message: WebworkCoreText(
+              'ical.fieldsUnreadableMessage.text',
+              params: {
+                'property': '$_extensionPrefix-FIELDS',
+                'task': task.id,
+                'reason': reason,
+              },
+            ),
           ),
         );
       }
@@ -254,9 +260,10 @@ class WebworkICalendarCodec {
           ICalendarWarning(
             kind: ICalendarWarningKind.unsupportedRecurrence,
             uid: task.id,
-            message:
-                'the RRULE "${task.recurrence}" of VTODO ${task.id} is no rule '
-                'an item states; the item was imported without a repetition',
+            message: WebworkCoreText(
+              'ical.ruleNotRepeatMessage.text',
+              params: {'rule': task.recurrence, 'task': task.id},
+            ),
           ),
         );
       }
@@ -304,9 +311,14 @@ class WebworkICalendarCodec {
         ICalendarWarning(
           kind: ICalendarWarningKind.droppedProperty,
           uid: task.id,
-          message:
-              '$property of VTODO ${task.id} could not be read: '
-              '${error.message}',
+          message: WebworkCoreText(
+            'ical.fieldsUnreadableMessage.text',
+            params: {
+              'property': property,
+              'task': task.id,
+              'reason': error.message,
+            },
+          ),
         ),
       );
       return null;

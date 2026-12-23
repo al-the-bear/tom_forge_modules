@@ -1,0 +1,48 @@
+{
+  "tom_forge_problems_view": {
+    "module": {
+      "nameText": {
+        "label": "Problems"
+      }
+    },
+    "views": {
+      "problemsGroupText": {
+        "label": "Problems"
+      },
+      "problemsView": {
+        "title": "Problems",
+        "empty": "No problems detected",
+        "allFilterChip": {
+          "label": "All (${count|number})"
+        },
+        "errorsFilterChip": {
+          "label": "Errors (${count|number})"
+        },
+        "warningsFilterChip": {
+          "label": "Warnings (${count|number})"
+        },
+        "infoCountText": {
+          "label": "${count|number} info"
+        },
+        "filterSearchField": {
+          "hint": "Filter problems..."
+        },
+        "useRegexIconButton": {
+          "tooltip": "Use regular expression"
+        },
+        "matchWordIconButton": {
+          "tooltip": "Match whole word"
+        },
+        "matchCaseIconButton": {
+          "tooltip": "Match case"
+        },
+        "truncatedText": {
+          "label": "Showing ${shown|number} of ${total|number} items. Use filters to narrow results."
+        },
+        "copyMenuItem": {
+          "label": "Copy"
+        }
+      }
+    }
+  }
+}

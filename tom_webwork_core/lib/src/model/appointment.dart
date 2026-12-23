@@ -7,6 +7,7 @@ import '../serialize/serialized_block.dart';
 import 'document.dart';
 import 'mutation.dart';
 import 'section.dart';
+import 'user_message.dart';
 
 /// Codec between a calendar section's §5.3 body and [CalendarAppointment]s.
 ///
@@ -20,13 +21,15 @@ class WebworkCalendarCodec {
   List<CalendarAppointment> appointmentsFromSection(WebworkSection section) {
     if (section.type != WebworkBodyKind.calendar) {
       throw ArgumentError(
-          'Section ${section.id} is ${section.type.name}, not calendar');
+        'Section ${section.id} is ${section.type.name}, not calendar',
+      );
     }
     return appointmentsFromContent(section.content);
   }
 
   List<CalendarAppointment> appointmentsFromContent(
-      Map<String, Object?> content) {
+    Map<String, Object?> content,
+  ) {
     final raw = content['appointments'];
     if (raw == null) return [];
     if (raw is! List) {
@@ -39,9 +42,12 @@ class WebworkCalendarCodec {
   }
 
   Map<String, Object?> contentFromAppointments(
-      List<CalendarAppointment> appointments) {
+    List<CalendarAppointment> appointments,
+  ) {
     final sorted = sortedAppointments(appointments);
-    return {'appointments': [for (final a in sorted) a.toMap()]};
+    return {
+      'appointments': [for (final a in sorted) a.toMap()],
+    };
   }
 
   /// Replaces [section]'s body with [appointments], through the D2 §2.3
@@ -49,11 +55,12 @@ class WebworkCalendarCodec {
   WebworkSectionEdit? storeAppointmentsInSection(
     WebworkSection section,
     List<CalendarAppointment> appointments, {
-    String label = 'Edit appointments',
+    ForgeText label = const WebworkCoreText('undo.editAppointmentsText.label'),
   }) {
     if (section.type != WebworkBodyKind.calendar) {
       throw ArgumentError(
-          'Section ${section.id} is ${section.type.name}, not calendar');
+        'Section ${section.id} is ${section.type.name}, not calendar',
+      );
     }
     return webworkWriteContent(
       section,
@@ -79,13 +86,20 @@ class WebworkCalendarCodec {
   ///
   /// `<when>` is the §3.5 form with **no device frame**: UTC, and the wall
   /// clock of the place the appointment was created in.
-  List<WebworkSerializedBlock> project(List<CalendarAppointment> appointments) {
+  ///
+  /// [text] gives the words of the note a long series ends with (D5 §7: the
+  /// caller's resolver).
+  List<WebworkSerializedBlock> project(
+    List<CalendarAppointment> appointments, {
+    String Function(ForgeText text) text = webworkUnresolvedText,
+  }) {
     final entries = <(DateTime, String, int, List<WebworkSerializedBlock>)>[];
     for (final a in sortedAppointments(appointments)) {
       final starts = _printedStarts(a);
       for (var i = 0; i < starts.shown.length; i++) {
-        final occurrence =
-            a.recurrence == null ? a : a.occurrenceAt(starts.shown[i]);
+        final occurrence = a.recurrence == null
+            ? a
+            : a.occurrenceAt(starts.shown[i]);
         entries.add((
           starts.shown[i],
           a.id,
@@ -98,9 +112,14 @@ class WebworkCalendarCodec {
               WebworkParagraphBlock(calendarDescribeRecurrence(a), indent: 1),
             if (i == starts.shown.length - 1 && starts.more > 0)
               WebworkParagraphBlock(
-                  '… and ${starts.more} more occurrence'
-                  '${starts.more == 1 ? '' : 's'}',
-                  indent: 1),
+                text(
+                  WebworkCoreText(
+                    'print.moreOccurrencesText.label',
+                    params: {'count': starts.more},
+                  ),
+                ),
+                indent: 1,
+              ),
           ],
         ));
       }
@@ -121,14 +140,17 @@ class WebworkCalendarCodec {
   /// The occurrence starts [a] prints, and how many of its bounded series
   /// were left out past [maxPrintedOccurrences].
   static ({List<DateTime> shown, int more}) _printedStarts(
-      CalendarAppointment a) {
+    CalendarAppointment a,
+  ) {
     final rule = a.recurrenceRule;
     if (rule == null) return (shown: [a.start], more: 0);
     if (rule.count == null && rule.until == null) {
       // Unbounded: the first occurrence the exceptions leave, within a
       // horizon that any rule of the subset reaches its next occurrence in.
       final first = a.occurrencesIn(
-          a.start, a.start.add(const Duration(days: 366 * 8)));
+        a.start,
+        a.start.add(const Duration(days: 366 * 8)),
+      );
       return (shown: [first.isEmpty ? a.start : first.first], more: 0);
     }
     final all = a.occurrencesIn(a.start, rule.until ?? _farFuture);
@@ -144,11 +166,13 @@ class WebworkCalendarCodec {
   /// [project] over a `calendar` section's stored body — the
   /// `WebworkSectionProjection` the §7 registry binds.
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) =>
-      project(appointmentsFromSection(context.section));
+      project(appointmentsFromSection(context.section), text: context.text);
 
   /// The plain-text flavor of [project] — derived, never written twice.
-  List<String> plainTextLines(List<CalendarAppointment> appointments) =>
-      const WebworkPlainTextEmitter().emit(project(appointments));
+  List<String> plainTextLines(
+    List<CalendarAppointment> appointments, {
+    String Function(ForgeText text) text = webworkUnresolvedText,
+  }) => const WebworkPlainTextEmitter().emit(project(appointments, text: text));
 
   /// `<when> — <title> (<location>)` (D9 §8.2).
   static String _line(CalendarAppointment a) {
@@ -162,7 +186,8 @@ class WebworkCalendarCodec {
 
   /// Deterministic order: by start time, then id.
   static List<CalendarAppointment> sortedAppointments(
-      List<CalendarAppointment> appointments) {
+    List<CalendarAppointment> appointments,
+  ) {
     final sorted = List.of(appointments);
     sorted.sort((a, b) {
       final byStart = a.start.compareTo(b.start);

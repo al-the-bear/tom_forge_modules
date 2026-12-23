@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- The editor and its action descriptors are made below the adapter's scope, where Tom Forge's hosts mount `tom_yaml_editor` (`<adapter scope>.tom_yaml_editor`, `forgeYamlEditorScoped`), so every copy of the adapter carries the editor's words and grades.
 
 - **Read-only by authorization:** while `authorizationReadOnly` is set the
   editor hands `YamlSchemaEditor` `readOnly` and the not-permitted tooltip,

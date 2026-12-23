@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The text editor (`tom_file_editors`' `TomTextFileEditor`) is made in `tom_file_editors`' scope at the root (`TomFileEditorTexts.atRoot`), where Tom Forge's hosts mount its words and grades.
+
 - **Read-only by authorization.** While `authorizationReadOnly` is set the
   source is read-only (`TomTextFileEditor.readOnly`), undo, redo and save
   answer `isActionEnabled` false (also through the application's actions

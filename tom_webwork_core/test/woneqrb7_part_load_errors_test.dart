@@ -19,6 +19,8 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'b7000000-0000-4000-8000-000000000001';
 const idScript = 'b7000000-0000-4000-8000-000000000002';
 const idOther = 'b7000000-0000-4000-8000-000000000003';
@@ -211,9 +213,9 @@ void main() {
           resolver.unresolvedFrom(doc, const WebworkRef.section(idScript))!;
       expect(miss.reason, WebworkUnresolvedReason.unreadablePart);
       expect(miss.partLoadError, same(doc.partLoadErrors.single));
-      expect(miss.label, 'section could not be read: #$idScript');
+      expect(coreText(miss.label), 'section could not be read: #$idScript');
       expect(
-        miss.message,
+        coreText(miss.message),
         'Section #$idScript could not be read — mydoc.webwork: $file, line '
         '$line: ${WebworkBlockScalarTabException.cause}. Fix the part where '
         'it is stored and reopen the document.',
@@ -262,7 +264,7 @@ void main() {
       expect(miss.reason, WebworkUnresolvedReason.unreadablePart);
       expect(miss.locator, 'a/mydoc.webwork');
       expect(miss.partLoadError!.sectionId, idScript);
-      expect(miss.label, 'section could not be read: mydoc.webwork#$idScript');
+      expect(coreText(miss.label), 'section could not be read: mydoc.webwork#$idScript');
       // Not loaded is still not loaded: the part is only known once it is.
       expect(
           WebworkOpenDocuments({'a/holder.webwork': holder})

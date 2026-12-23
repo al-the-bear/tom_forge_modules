@@ -9,6 +9,8 @@ import 'package:tom_core_sync/tom_core_sync.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'd5700000-0000-4000-8000-000000000001';
 const idIntro = 'd5700000-0000-4000-8000-000000000002';
 
@@ -115,8 +117,8 @@ void main() {
       () {
     final d = doc();
     final stack = WebworkUndoStack(d);
-    d.runGroup('Rename', () => d.updateHeadline(idIntro, 'x'));
-    expect(stack.hasUnsaved('Rename'), isTrue);
-    expect(webworkResolveConflictLabel, 'Resolve conflict');
+    d.runGroup(const ForgeText.literal('Rename'), () => d.updateHeadline(idIntro, 'x'));
+    expect(stack.hasUnsaved(const ForgeText.literal('Rename')), isTrue);
+    expect(coreText(webworkResolveConflictLabel), 'Resolve conflict');
   });
 }

@@ -93,12 +93,16 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
       layout,
     );
 
+    // The `read` grade (ui_authorization.md section 3): the body, the source
+    // and the frame take no edit while the user may only read the document.
+    final readOnly = host.isReadOnly(target.documentLocator);
     final source = WebworkSectionSourceView(
       // Keyed on the section so a tab that is re-pointed starts a fresh
       // editor rather than carrying another section's pending edit.
       key: ValueKey('webwork-source-${section.id}'),
       document: doc,
       section: section,
+      readOnly: readOnly,
     );
     // D12 §3.3: a pointer that goes back into an editor ends the Explorer's
     // claim on the action focus, so the commands judge this section again.
@@ -132,6 +136,7 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
                   host,
                   doc,
                   section,
+                  readOnly,
                 ),
                 WebworkViewMode.source => source,
                 // Rendered where it was, the source opened beside it.
@@ -139,7 +144,9 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
                   key: const Key('webwork-split-view'),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(child: _rendered(context, host, doc, section)),
+                    Expanded(
+                      child: _rendered(context, host, doc, section, readOnly),
+                    ),
                     const VerticalDivider(width: 1),
                     Expanded(child: source),
                   ],
@@ -157,6 +164,7 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
     WebworkSectionEditorHost host,
     WebworkDocument doc,
     WebworkSection section,
+    bool readOnly,
   ) =>
       // The registered body, and the embedded slots it does not place
       // itself (D5 §1.1): a promoted item stays visible in its list.
@@ -184,6 +192,9 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
             ))
               category.name,
           },
+          // The `read` grade: the body draws the section without an editing
+          // affordance, as the merge view's versions are drawn.
+          readOnly: readOnly,
           annotations: host.annotationsFor(target.documentLocator),
           author: host.authorId,
           // No stamp bump here any more: the body write itself went
@@ -681,7 +692,8 @@ class _FrameBadges extends StatelessWidget {
                         ),
                         // W3's `×`, on the section's own chips only: an
                         // inherited category is removed where it is set.
-                        if (!category.inherited) ...[
+                        if (!category.inherited &&
+                            !host.isReadOnly(target.documentLocator)) ...[
                           const SizedBox(width: 2),
                           InkWell(
                             key: Key(
@@ -756,7 +768,15 @@ class _AddCategoryButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => compact
+  Widget build(BuildContext context) {
+    final host = WebworkSectionEditorHost.of(context);
+    // The `read` grade: no category is added to a document the user may only
+    // read.
+    if (host.isReadOnly(host.locatorOf(doc))) return const SizedBox.shrink();
+    return _button(context);
+  }
+
+  Widget _button(BuildContext context) => compact
       ? IconButton(
           key: const Key('webwork-frame-category-add'),
           visualDensity: VisualDensity.compact,

@@ -15,6 +15,7 @@ import '../model/document.dart';
 import '../model/ref.dart';
 import '../model/ref_resolver.dart';
 import '../model/section.dart';
+import '../model/user_message.dart';
 
 /// The D33 §6.3 marker: a `//` line comment carrying a reference string.
 final RegExp webworkScriptEmbedMarker = RegExp(
@@ -119,12 +120,16 @@ WebworkRef? webworkScriptMarkerRef(WebworkScriptMarker marker) {
 
 /// The D5 §3.3 placeholder for a marker no child slot matches (D33 §6.3) —
 /// one sentence for the script body, the print and the clipboard alike.
-String webworkScriptUnmatchedMarkerLabel(String ref) =>
-    'No embedded section is attached for this marker: $ref';
+ForgeText webworkScriptUnmatchedMarkerLabel(String ref) => WebworkCoreText(
+  'script.unmatchedMarkerText.label',
+  params: {'ref': ref},
+);
 
 /// The D5 §3.3 placeholder for an embedded slot no marker places (D33 §6.3).
-String webworkScriptUnmarkedSlotLabel(WebworkRef ref) =>
-    'Embedded section with no marker in the source: ${ref.encode()}';
+ForgeText webworkScriptUnmarkedSlotLabel(WebworkRef ref) => WebworkCoreText(
+  'script.unmarkedSlotText.label',
+  params: {'ref': ref.encode()},
+);
 
 /// Every reference [section] holds: its child slots first, then the ones in
 /// its body, in body order. A reference held twice appears twice. An inline
@@ -243,7 +248,7 @@ List<WebworkRef> _textBodyRefs(Object? blocks) {
 bool webworkWriteTextBody(
   WebworkSection section,
   Map<String, Object?> content, {
-  String label = 'Edit document',
+  ForgeText label = const WebworkCoreText('undo.editDocumentText.label'),
   WebworkChangeOrigin origin = WebworkChangeOrigin.user,
 }) {
   final remaining = <WebworkRef, int>{};

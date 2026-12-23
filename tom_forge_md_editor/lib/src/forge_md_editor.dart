@@ -155,16 +155,21 @@ class ForgeMdEditor extends ForgeTextEditor implements ForgeEditorOfType {
     final settings = _buildSettingsFromConfig();
     return ValueListenableBuilder<bool>(
       valueListenable: authorizationReadOnly,
-      builder: (context, readOnly, _) => MdEditor(
-        controller: controller,
-        integration: _integration,
-        theme: theme,
-        settings: settings,
-        plugins: _plugins,
-        readOnly: readOnly,
-        // Only the grade says "not permitted"; a read-only setting hides
-        // the editing buttons as the Markdown editor does.
-        readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
+      // The editor reads its words and grades where Forge's hosts mount it,
+      // below this adapter's scope; its plugins below the editor's.
+      builder: (context, readOnly, _) => forgeMdEditorScoped(
+        textScope,
+        () => MdEditor(
+          controller: controller,
+          integration: _integration,
+          theme: theme,
+          settings: settings,
+          plugins: _plugins,
+          readOnly: readOnly,
+          // Only the grade says "not permitted"; a read-only setting hides
+          // the editing buttons as the Markdown editor does.
+          readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
+        ),
       ),
     );
   }
@@ -733,3 +738,11 @@ class _MdForgeDocument extends ForgeDocumentAdapter {
   @override
   bool get isUntitled => _controller.uri == null;
 }
+
+/// Runs [body] in the scope `tom_md_editor` is mounted under below
+/// [textScope]'s: `<adapter scope>.tom_md_editor`, where Tom Forge's hosts
+/// mount the editor's texts and declarations (and its plugins' below them,
+/// `<adapter scope>.tom_md_editor.tom_md_mermaid`, ...), so every copy of
+/// the adapter carries the editor's words with it.
+T forgeMdEditorScoped<T>(ForgeTextScope textScope, T Function() body) =>
+    textScope.scope.runInScope(() => MdEditorTexts.inPackageScope(body));

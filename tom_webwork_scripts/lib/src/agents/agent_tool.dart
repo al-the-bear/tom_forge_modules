@@ -113,7 +113,7 @@ class WebworkAgentDocument {
   /// step of that group, as every nested group is.
   ///
   /// Over a [replica], [body] runs as it is: see [replica].
-  T runCallGroup<T>(String label, T Function() body) =>
+  T runCallGroup<T>(ForgeText label, T Function() body) =>
       replica ? body() : _document.runGroup(label, body);
 
   /// Runs [body] as **one** D2 §7 group on this document — every write it
@@ -121,7 +121,7 @@ class WebworkAgentDocument {
   /// throws (D35 §3.3: `webwork_create_script_section` with `run: true`).
   ///
   /// A group, not a write door: the writes still go through [dom].
-  Future<T> runAsOneGroup<T>(String label, Future<T> Function() body) =>
+  Future<T> runAsOneGroup<T>(ForgeText label, Future<T> Function() body) =>
       _document.runGroupAsync(label, body);
 
   /// The root section's headline — what D35 §3.2 calls a document's `title`.
@@ -356,9 +356,11 @@ class WebworkAgentToolContext extends AgentToolContext {
   /// the whole run.
   @override
   Future<T> runAtomically<T>(String label, Future<T> Function() body) {
+    // The agent run's own name, from tom_core_agentic: a runtime text.
+    final named = ForgeText.literal(label);
     Future<T> nest(int i) => i == documents.length
         ? body()
-        : documents[i]._document.runGroupAsync(label, () => nest(i + 1));
+        : documents[i]._document.runGroupAsync(named, () => nest(i + 1));
     return nest(0);
   }
 

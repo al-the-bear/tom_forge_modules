@@ -7,6 +7,7 @@ library;
 
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/structure_text.dart';
 
 /// Which rule refused a reference.
 enum WebworkReferenceRefusal {
@@ -28,12 +29,15 @@ enum WebworkReferenceRefusal {
 }
 
 /// Raised when a reference is refused. Nothing has been written.
-class WebworkReferenceRefused implements Exception {
+class WebworkReferenceRefused implements Exception, WebworkUserFacing {
   /// The rule that refused it — what a caller branches on.
   final WebworkReferenceRefusal kind;
 
   /// The reason, in a sentence a person can act on.
-  final String reason;
+  final ForgeText reason;
+
+  @override
+  ForgeText get userMessage => reason;
 
   /// The cycle the reference would close, host first, as section headlines
   /// (ids where a section has none). Empty for any other refusal.
@@ -144,7 +148,7 @@ void webworkInsertReference({
   int? line,
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
   String? holderLocator,
-  String label = 'Insert reference',
+  ForgeText label = const WebworkStructureText('undo.insertReferenceText.label'),
 }) {
   final document = host.document;
   if (document == null) {
@@ -153,7 +157,7 @@ void webworkInsertReference({
   if (webworkWithholdsPasswordContent(host)) {
     throw const WebworkReferenceRefused(
       WebworkReferenceRefusal.passwordHost,
-      'a password section holds no references.',
+      WebworkStructureText('reference.passwordHostMessage.text'),
     );
   }
   // Before resolution: a reference across backends never resolves, and
@@ -169,9 +173,10 @@ void webworkInsertReference({
   if (target == null) {
     throw WebworkReferenceRefused(
       WebworkReferenceRefusal.unresolved,
-      'the reference ${ref.encode()} does not resolve. Open the document it '
-      'names first: a target that cannot be read cannot be checked for a '
-      'cycle.',
+      WebworkStructureText(
+        'reference.unresolvedMessage.text',
+        params: {'ref': ref.encode()},
+      ),
     );
   }
   final cycle = webworkReferenceCycle(host: host, ref: ref, resolver: resolver);
@@ -182,8 +187,10 @@ void webworkInsertReference({
     ];
     throw WebworkReferenceRefused(
       WebworkReferenceRefusal.cycle,
-      'the reference would make a section embed itself: '
-      '${names.join(' → ')}.',
+      WebworkStructureText(
+        'reference.cycleMessage.text',
+        params: {'cycle': names},
+      ),
       cycle: names,
     );
   }
@@ -213,8 +220,10 @@ void webworkInsertReference({
         if (sheet.cells.containsKey(cell)) {
           throw WebworkReferenceRefused(
             WebworkReferenceRefusal.cellOccupied,
-            'cell ${cell.encode()} is not empty. Clear it first, or choose '
-            'another cell.',
+            WebworkStructureText(
+              'reference.cellOccupiedMessage.text',
+              params: {'cell': cell.encode()},
+            ),
           );
         }
         sheet.cells[cell] = FormulaCell.embedded(ref);

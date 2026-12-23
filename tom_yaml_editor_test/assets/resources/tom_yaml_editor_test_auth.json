@@ -1,0 +1,377 @@
+{
+  "catalogue": {
+    "tom_yaml_editor": {
+      "editor": {
+        "yamlEditor": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "toolbar": {
+        "textModeIconButton": {},
+        "treeModeIconButton": {}
+      },
+      "mapMenu": {
+        "expandMenuItem": {},
+        "collapseMenuItem": {},
+        "expandAllMenuItem": {},
+        "collapseAllMenuItem": {},
+        "moveUpMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "moveDownMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "insertKeyAboveMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "insertKeyBelowMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "addKeyMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "removeMenuItem": {
+          "tags": [
+            "edit",
+            "destructive"
+          ]
+        },
+        "editAsYamlMenuItem": {}
+      },
+      "listMenu": {
+        "expandMenuItem": {},
+        "collapseMenuItem": {},
+        "expandAllMenuItem": {},
+        "collapseAllMenuItem": {},
+        "moveUpMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "moveDownMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "moveToTopMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "moveToBottomMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "insertAboveMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "insertBelowMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "duplicateMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "removeMenuItem": {
+          "tags": [
+            "edit",
+            "destructive"
+          ]
+        },
+        "addKeyMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "rowActions": {
+        "addKeyIconButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "addItemIconButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "moveUpIconButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "moveDownIconButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "removeIconButton": {
+          "tags": [
+            "edit",
+            "destructive"
+          ]
+        },
+        "editAsYamlIconButton": {}
+      },
+      "convert": {
+        "convertSelect": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "stringMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "integerMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "numberMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "booleanMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "listMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "mapMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "popout": {
+        "openIconButton": {},
+        "editorDialog": {},
+        "closeIconButton": {}
+      },
+      "inspector": {
+        "applyButton": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "common": {
+        "cancelButton": {}
+      },
+      "actions": {
+        "toggleTextModeAction": {}
+      },
+      "addKey": {
+        "addKeyDialog": {},
+        "keyNameField": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "valueTypeField": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "initialValueField": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "addButton": {
+          "tags": [
+            "edit"
+          ]
+        }
+      }
+    },
+    "tom_dart_editor": {
+      "editor": {
+        "dartEditor": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "toolbar": {
+        "autoCompleteButton": {},
+        "errorMarkersButton": {},
+        "errorTooltipsButton": {},
+        "warningMarkersButton": {},
+        "warningTooltipsButton": {},
+        "infoMarkersButton": {},
+        "infoTooltipsButton": {},
+        "popupPositionButton": {},
+        "openReferenceButton": {}
+      }
+    },
+    "tom_file_editors": {
+      "common": {
+        "cancelButton": {}
+      },
+      "editor": {
+        "textFileEditor": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "envFileEditor": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "text": {
+        "findIconButton": {}
+      },
+      "find": {
+        "querySearchField": {},
+        "previousIconButton": {},
+        "nextIconButton": {},
+        "closeIconButton": {}
+      },
+      "env": {
+        "viewSelect": {},
+        "showValuesSwitch": {
+          "tags": [
+            "secret"
+          ]
+        },
+        "addEntryButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "activeCheckbox": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "keyField": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "valueField": {
+          "tags": [
+            "edit",
+            "secret"
+          ]
+        },
+        "hiddenValueSelect": {},
+        "copyMenuItem": {
+          "tags": [
+            "secret",
+            "export"
+          ]
+        },
+        "showMenuItem": {
+          "tags": [
+            "secret"
+          ]
+        },
+        "editMenuItem": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "copyIconButton": {
+          "tags": [
+            "secret",
+            "export"
+          ]
+        },
+        "deleteIconButton": {
+          "tags": [
+            "edit",
+            "destructive"
+          ]
+        }
+      },
+      "edit": {
+        "valueDialog": {},
+        "valueField": {
+          "tags": [
+            "edit",
+            "secret"
+          ]
+        },
+        "applyButton": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "add": {
+        "addEntryDialog": {},
+        "keyField": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "valueField": {
+          "tags": [
+            "edit",
+            "secret"
+          ]
+        },
+        "addButton": {
+          "tags": [
+            "edit"
+          ]
+        }
+      }
+    },
+    "tom_ui_controls": {
+      "search": {
+        "previousIconButton": {},
+        "nextIconButton": {},
+        "replaceIconButton": {
+          "tags": [
+            "edit"
+          ]
+        }
+      }
+    },
+    "tom_file_session_ui": {
+      "frame": {
+        "keepMineButton": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "takeTheirsButton": {
+          "tags": [
+            "edit",
+            "destructive"
+          ]
+        }
+      }
+    }
+  }
+}

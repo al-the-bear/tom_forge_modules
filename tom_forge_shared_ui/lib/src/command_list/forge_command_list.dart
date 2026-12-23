@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import '../authorization/forge_not_permitted.dart';
+import '../texts/forge_shared_ui_texts.dart';
 
 /// The widget key of the command list's row for [actionId]:
 /// `forge.commandList.<actionId>`.
@@ -23,7 +24,7 @@ class ForgeCommandList extends StatefulWidget {
     super.key,
     required this.api,
     this.onRun,
-    this.placeholder = 'Type a command',
+    this.placeholder,
     this.autofocus = true,
     this.maxHeight = 320,
   });
@@ -35,7 +36,8 @@ class ForgeCommandList extends StatefulWidget {
   final void Function(String actionId)? onRun;
 
   /// The filter field's hint.
-  final String placeholder;
+  /// The search box's hint; the library's own when null.
+  final String? placeholder;
 
   /// Whether the filter field takes the focus when shown.
   final bool autofocus;
@@ -112,7 +114,11 @@ class _ForgeCommandListState extends State<ForgeCommandList> {
                 if (commands.isNotEmpty) _run(commands[_highlight]);
               },
               decoration: InputDecoration(
-                hintText: widget.placeholder,
+                hintText:
+                    widget.placeholder ??
+                    ForgeSharedUiTexts.textScope.text(
+                      'commands.commandSearchField.hint',
+                    ),
                 prefixIcon: const Icon(Icons.search, size: 18),
                 isDense: true,
                 border: OutlineInputBorder(
@@ -132,7 +138,9 @@ class _ForgeCommandListState extends State<ForgeCommandList> {
                 ? Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      'No matching commands',
+                      ForgeSharedUiTexts.textScope.text(
+                        'commands.noMatchesText.label',
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurface.withValues(
                           alpha: 0.5,

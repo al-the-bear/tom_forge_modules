@@ -3,7 +3,7 @@ description: >-
   Reusable Flutter widgets and utilities for tree-based structured editors.
   Provides generic tree views, validation framework, undo/redo history,
   syntax-highlighted text editor, and inline control widgets.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 
 environment:
@@ -25,6 +25,10 @@ dependencies:
     sdk: flutter
   tom_forge_core:
     path: ../tom_forge_core
+  # Tom Core's texts: the library's own texts are read from the application's
+  # text resources at the root (the workspace guideline i18n.md section 4.5).
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
 
 dev_dependencies:
   # The authorization coverage check (expectAuthCoverage).

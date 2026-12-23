@@ -7,6 +7,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 
 import 'ai_controller.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import '../texts/resolve_text.dart';
 
 /// Asks the user whether an agent may run scripts **for this action**, showing
 /// the D35 §5.4 residual-risk statement, and answers the invocation to use:
@@ -34,7 +35,7 @@ Future<AgentInvocation?> showWebworkScriptExecutionGrant(
       scrollable: true,
       title: const Text('Let the agent run scripts for this action?'),
       content: Text(
-        webworkAgentResidualRiskStatement,
+        webworkResolveText(webworkAgentResidualRiskStatement),
         key: const Key('webwork-script-execution-risk'),
       ),
       actions: [
@@ -53,7 +54,8 @@ Future<AgentInvocation?> showWebworkScriptExecutionGrant(
   );
   if (allowed != true) return null;
   return webworkAgentInvocationWithScriptExecution(
-    residualRiskShown: webworkAgentResidualRiskStatement,
+    residualRiskShown: webworkResolveText(webworkAgentResidualRiskStatement),
+    text: webworkResolveText,
     settings: ai.agentToolSettings,
     scope: scope,
   );

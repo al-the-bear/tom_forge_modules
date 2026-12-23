@@ -166,7 +166,10 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
               editorTypeId: 'dart',
             )
             ..descriptors = [
-              ...DartEditorActions.descriptors,
+              ...forgeDartEditorScoped(
+                textScope,
+                () => DartEditorActions.descriptors,
+              ),
               ...StandardEditingActions.descriptors,
             ];
     }
@@ -180,18 +183,23 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
             valueListenable: _analysisErrors,
             builder: (context, analysisErrors, _) {
               final errors = errorsProvider?.call() ?? analysisErrors;
-              return DartCodeEditor(
-                controller: controller,
-                readOnly: readOnly,
-                integration: _integration,
-                theme: theme,
-                settings: settings,
-                errors: errors,
-                onCompletionRequest: _analysisAdapter.completions,
-                highlighter: _highlighter,
-                onCursorChanged: _onCursorOffset,
-                onSelectionChanged: _onSelectionRange,
-                onVisibleRangeChanged: _onVisibleRangeLines,
+              // The editor reads its words and grades where Forge's hosts
+              // mount it, below this adapter's scope.
+              return forgeDartEditorScoped(
+                textScope,
+                () => DartCodeEditor(
+                  controller: controller,
+                  readOnly: readOnly,
+                  integration: _integration,
+                  theme: theme,
+                  settings: settings,
+                  errors: errors,
+                  onCompletionRequest: _analysisAdapter.completions,
+                  highlighter: _highlighter,
+                  onCursorChanged: _onCursorOffset,
+                  onSelectionChanged: _onSelectionRange,
+                  onVisibleRangeChanged: _onVisibleRangeLines,
+                ),
               );
             },
           ),
@@ -693,3 +701,10 @@ class _DartForgeDocument extends ForgeDocumentAdapter {
   @override
   bool get isUntitled => _controller.uri == null;
 }
+
+/// Runs [body] in the scope `tom_dart_editor` is mounted under below
+/// [textScope]'s: `<adapter scope>.tom_dart_editor`, where Tom Forge's hosts
+/// mount the editor's texts and declarations, so every copy of the adapter
+/// carries the editor's words with it.
+T forgeDartEditorScoped<T>(ForgeTextScope textScope, T Function() body) =>
+    textScope.scope.runInScope(() => DartEditorTexts.inPackageScope(body));

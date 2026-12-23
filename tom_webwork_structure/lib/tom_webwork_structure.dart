@@ -51,3 +51,4 @@ export 'src/ops/reference.dart';
 export 'src/ops/relocate.dart';
 export 'src/ops/sheet_clipboard.dart';
 export 'src/ops/sheet_structure.dart';
+export 'src/texts/structure_text.dart';

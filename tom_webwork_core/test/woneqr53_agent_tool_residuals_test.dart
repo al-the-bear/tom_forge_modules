@@ -14,6 +14,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../tool/package_seams.dart';
 
+import 'support/texts.dart';
+
 const idRootA = '00000000-0000-4000-8000-0000000053a0';
 const idNoteA = '00000000-0000-4000-8000-0000000053a1';
 const idScriptA = '00000000-0000-4000-8000-0000000053a2';
@@ -162,7 +164,7 @@ void main() {
         reason: 'the switch governs the agent surface only',
       );
       expect(
-        WebworkAiSwitch.offByAgentTools.reason,
+        coreText(WebworkAiSwitch.offByAgentTools.reason),
         'Agent tools are switched off in settings.',
       );
     });

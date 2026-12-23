@@ -10,15 +10,18 @@ library;
 
 import 'board.dart';
 import 'section.dart';
+import 'user_message.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_board/tom_board.dart';
 
 /// The content [createSection] gives a section of [type] when none is stated,
-/// or null for an empty body.
-Map<String, Object?>? webworkNewSectionContent(WebworkBodyKind type) =>
-    switch (type) {
+/// or null for an empty body. [text] resolves the words it writes as data.
+Map<String, Object?>? webworkNewSectionContent(
+  WebworkBodyKind type, {
+  String Function(ForgeText text) text = webworkUnresolvedText,
+}) => switch (type) {
       WebworkBodyKind.kanban => const WebworkBoardCodec().contentFromBoard(
-        webworkDefaultBoard(),
+        webworkDefaultBoard(text: text),
       ),
       WebworkBodyKind.container ||
       WebworkBodyKind.richtext ||
@@ -40,15 +43,27 @@ Map<String, Object?>? webworkNewSectionContent(WebworkBodyKind type) =>
 /// condition column per status a todo moves through, so every todo the board
 /// reaches that is not blocked, cancelled or waiting on a decision shows at
 /// once. They are ordinary columns, renamed and deleted like any other.
-Board webworkDefaultBoard() => Board(
+/// Their names are data in the creator's words, resolved by [text].
+Board webworkDefaultBoard({
+  String Function(ForgeText text) text = webworkUnresolvedText,
+}) => Board(
   columns: [
-    for (final (name, status) in const [
-      ('To do', TomTodoStatus.notStarted),
-      ('In progress', TomTodoStatus.inProgress),
-      ('Done', TomTodoStatus.completed),
+    for (final (name, status) in [
+      (
+        const WebworkCoreText('board.toDoColumnText.label'),
+        TomTodoStatus.notStarted,
+      ),
+      (
+        const WebworkCoreText('board.inProgressColumnText.label'),
+        TomTodoStatus.inProgress,
+      ),
+      (
+        const WebworkCoreText('board.doneColumnText.label'),
+        TomTodoStatus.completed,
+      ),
     ])
       BoardColumn.condition(
-        name: name,
+        name: text(name),
         match: webworkMatchGrammar.parse({'status': status.wire}),
       ),
   ],

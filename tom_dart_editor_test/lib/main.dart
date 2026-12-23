@@ -1,4 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomTextResourceProvider;
 import 'package:tom_dart_analysis/tom_dart_analysis.dart';
 import 'package:tom_dart_editor/tom_dart_editor.dart';
 
@@ -9,7 +14,20 @@ Future<void> main() async {
   // Register the summary scope buildkit.yaml declares (the pair
   // tom_dart_editor_bundler builds), before the first frame.
   await SummaryScopes.initialize();
+  await installDemoTexts();
   runApp(const DartAnalyzerApp());
+}
+
+/// Installs the texts `buildkit :tom-resources` assembled for the demo
+/// (assets/resources/, from the mounts in buildkit.yaml) before the first
+/// widget, as the applications do.
+Future<void> installDemoTexts() async {
+  final json = await rootBundle.loadString(
+    'assets/resources/tom_dart_editor_test_en.json',
+  );
+  TomTextResourceProvider.setAppResourceProvider(
+    TomTextResourceProvider.from(jsonDecode(json) as Map<String, dynamic>),
+  );
 }
 
 class DartAnalyzerApp extends StatelessWidget {
@@ -54,29 +72,33 @@ class _AnalyzerScreenState extends State<AnalyzerScreen> {
             flex: 3,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: SimpleSummaryBackedDartCodeEditor(
-                initialCode: '''void main() {
+              // Made in the scope the demo mounts tom_dart_editor's texts
+              // under (buildkit.yaml).
+              child: DartEditorTexts.inPackageScope(
+                () => SimpleSummaryBackedDartCodeEditor(
+                  initialCode: '''void main() {
   String name = 42;
   print(name)
   undefinedFunction();
 }
 ''',
-                implicitImports: const [
-                  'dart:async',
-                  'dart:collection',
-                  'dart:math',
-                  'package:tom_dcli/dcli.dart',
-                  'package:path/path.dart',
-                ],
-                // The summaries of the scope buildkit.yaml declares.
-                scope: SummaryScopes.dartEditor,
-                theme: DartEditorTheme.dark(),
-                onErrorsChanged: (errors) {
-                  if (!mounted) return;
-                  setState(() {
-                    _errors = errors;
-                  });
-                },
+                  implicitImports: const [
+                    'dart:async',
+                    'dart:collection',
+                    'dart:math',
+                    'package:tom_dcli/dcli.dart',
+                    'package:path/path.dart',
+                  ],
+                  // The summaries of the scope buildkit.yaml declares.
+                  scope: SummaryScopes.dartEditor,
+                  theme: DartEditorTheme.dark(),
+                  onErrorsChanged: (errors) {
+                    if (!mounted) return;
+                    setState(() {
+                      _errors = errors;
+                    });
+                  },
+                ),
               ),
             ),
           ),

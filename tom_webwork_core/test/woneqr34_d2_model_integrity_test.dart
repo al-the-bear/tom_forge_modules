@@ -28,6 +28,7 @@ import 'package:tom_core_storage/testing.dart';
 import '../tool/package_seams.dart';
 import 'support/sync_devices.dart' as sync;
 
+
 const idRoot = '34000001-0000-4000-8000-000000000001';
 const idA = '3400000a-0000-4000-8000-00000000000a';
 const idB = '3400000b-0000-4000-8000-00000000000b';
@@ -105,7 +106,7 @@ class Recorder implements WebworkMutationRecorder {
       throw UnsupportedError('no annotation is recorded in this test');
 
   @override
-  Future<T> group<T>(String label, Future<T> Function() body) => body();
+  Future<T> group<T>(ForgeText label, Future<T> Function() body) => body();
 }
 
 List<WebworkChangeEvent> observe(WebworkDocument doc) {
@@ -316,7 +317,10 @@ void main() {
         });
         expect(events.where((e) => e.sectionId == sync.idTasks), isNotEmpty);
         expect(stack.undoCount, 2, reason: 'one entry for the merge');
-        expect(stack.manager.nextUndoLabel, webworkMergeLabel);
+        expect(
+        stack.manager.nextUndoLabel,
+        webworkUnresolvedLabel(webworkMergeLabel),
+      );
 
         await stack.undo();
         expect(
@@ -364,7 +368,10 @@ void main() {
       );
       expect(b.engine.state, TomSyncState.clean);
       expect(stack.undoCount, 1);
-      expect(stack.manager.nextUndoLabel, webworkMergeLabel);
+      expect(
+        stack.manager.nextUndoLabel,
+        webworkUnresolvedLabel(webworkMergeLabel),
+      );
 
       await stack.undo();
       expect(doc.sections[sync.idIntro]!.content['text'], 'original intro');

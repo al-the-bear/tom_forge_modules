@@ -17,12 +17,25 @@ List<Finder> _changingControls(String id) => [
   find.byKey(Key('prompt-queue-remove-$id')),
 ];
 
+/// The [T] at or below [finder]: a key on a Tom component names the
+/// component, the Flutter widget it draws is below it.
+T _under<T extends Widget>(WidgetTester tester, Finder finder) =>
+    tester.widget<T>(
+      find
+          .descendant(
+            of: finder,
+            matching: find.byWidgetPredicate((w) => w is T),
+            matchRoot: true,
+          )
+          .first,
+    );
+
 /// Whether the button [finder] names can be pressed.
 bool _enabled(WidgetTester tester, Finder finder) =>
-    tester.widget<ButtonStyleButton>(finder).onPressed != null;
+    _under<ButtonStyleButton>(tester, finder).onPressed != null;
 
 bool _iconEnabled(WidgetTester tester, Finder finder) =>
-    tester.widget<IconButton>(finder).onPressed != null;
+    _under<IconButton>(tester, finder).onPressed != null;
 
 /// The tooltip message over the control [finder] names.
 String? _tooltipOf(WidgetTester tester, Finder finder) {

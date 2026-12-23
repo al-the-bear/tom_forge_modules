@@ -107,12 +107,14 @@ Future<(WebworkAppState, WebworkLocalWorkspaceHost)> _open(
     browser.dispose();
     state.dispose();
   });
-  await tester.pumpWidget(MaterialApp(
-    home: WebworkAppScope(
-      state: state,
-      child: const Scaffold(body: WebworkShell()),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: WebworkAppScope(
+        state: state,
+        child: const Scaffold(body: WebworkShell()),
+      ),
     ),
-  ));
+  );
   await _real(tester, () => browser.addRoot(_root.path));
   state.workspace.openFile(root: _root.path, path: path);
   await _real(tester);
@@ -124,11 +126,24 @@ WebworkFileTab _tab(WebworkAppState state) =>
 
 /// Every string any [Text] or [EditableText] on screen draws.
 Iterable<String> _screenText(WidgetTester tester) => [
-      for (final t in tester.widgetList<Text>(find.byType(Text)))
-        t.data ?? t.textSpan?.toPlainText() ?? '',
-      for (final e in tester.widgetList<EditableText>(find.byType(EditableText)))
-        e.controller.text,
-    ];
+  for (final t in tester.widgetList<Text>(find.byType(Text)))
+    t.data ?? t.textSpan?.toPlainText() ?? '',
+  for (final e in tester.widgetList<EditableText>(find.byType(EditableText)))
+    e.controller.text,
+];
+
+/// The [T] at or below [finder]: a key on a Tom component names the
+/// component, the Flutter widget it draws is below it.
+T _under<T extends Widget>(WidgetTester tester, Finder finder) =>
+    tester.widget<T>(
+      find
+          .descendant(
+            of: finder,
+            matching: find.byWidgetPredicate((w) => w is T),
+            matchRoot: true,
+          )
+          .first,
+    );
 
 void main() {
   setUp(() {
@@ -149,42 +164,57 @@ void main() {
       final (state, host) = await _open(tester, 'notes/crlf.txt');
       expect(find.byKey(const Key('tom-text-editor')), findsOneWidget);
       expect(
-          tester.widget<Text>(find.byKey(const Key('tom-text-format'))).data,
-          'UTF-8 · CRLF');
+        _under<Text>(tester, find.byKey(const Key('tom-text-format'))).data,
+        'UTF-8 · CRLF',
+      );
       expect(find.byKey(const Key('tom-text-gutter')), findsOneWidget);
-      await tester.enterText(find.byKey(const Key('tom-text-source')),
-          'first\r\nsecond, edited\r\n');
+      await tester.enterText(
+        find.byKey(const Key('tom-text-source')),
+        'first\r\nsecond, edited\r\n',
+      );
       await tester.pump();
       expect(host.isDirty(_tab(state)), isTrue);
       await tester.tap(find.byKey(const Key('webwork-action-save')));
       await _real(tester);
-      expect(_file('notes/crlf.txt').readAsBytesSync(),
-          utf8.encode('first\r\nsecond, edited\r\n'));
+      expect(
+        _file('notes/crlf.txt').readAsBytesSync(),
+        utf8.encode('first\r\nsecond, edited\r\n'),
+      );
     });
 
     testWidgets('WONETESTA13-T3: a file over the read-only limit opens '
-        'read-only with the reason; a binary file is refused [1012]',
-        (tester) async {
+        'read-only with the reason; a binary file is refused [1012]', (
+      tester,
+    ) async {
       _file('big.log').writeAsStringSync('x' * (forgeReadOnlyAbove + 1));
       _file('blob.bin').writeAsBytesSync([0, 1, 2, 0, 255]);
       final (state, _) = await _open(tester, 'big.log');
       expect(find.byKey(const Key('tom-text-editor')), findsOneWidget);
-      final field = tester.widget<TextField>(find.byKey(const Key('tom-text-source')));
+      final field = _under<TextField>(
+        tester,
+        find.byKey(const Key('tom-text-source')),
+      );
       expect(field.readOnly, isTrue);
       expect(find.textContaining('read-only'), findsWidgets);
 
       state.workspace.openFile(root: _root.path, path: 'blob.bin');
       await _real(tester);
-      expect(find.text('This is not a text file, and there is no editor for '
-          'it.'), findsOneWidget);
+      expect(
+        find.text(
+          'This is not a text file, and there is no editor for '
+          'it.',
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('tom-text-editor')), findsNothing);
     });
   });
 
   group('WONETESTA13-E .env', () {
     testWidgets('WONETESTA13-E2: Copy goes through the protected clipboard and '
-        'the notice names the key only; Show reveals that one value [1012]',
-        (tester) async {
+        'the notice names the key only; Show reveals that one value [1012]', (
+      tester,
+    ) async {
       final clipboard = _Clipboard();
       final (state, _) = await _open(tester, 'app.env', clipboard: clipboard);
       await tester.tap(find.byKey(const Key('tom-env-hidden-DB_PASSWORD')));
@@ -200,10 +230,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('tom-env-show-DB_PASSWORD')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('tom-env-value-DB_PASSWORD')),
-          findsOneWidget);
-      expect(find.byKey(const Key('tom-env-hidden-DB_HOST')),
-          findsOneWidget, reason: 'Show reveals one value only');
+      expect(
+        find.byKey(const Key('tom-env-value-DB_PASSWORD')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('tom-env-hidden-DB_HOST')),
+        findsOneWidget,
+        reason: 'Show reveals one value only',
+      );
       await tester.runAsync(state.protectedClipboard.clearNow);
     });
 
@@ -217,18 +252,24 @@ void main() {
       await tester.tap(find.byKey(const Key('tom-env-add')));
       await tester.pumpAndSettle();
       await tester.enterText(
-          find.byKey(const Key('tom-env-add-key')), 'NEW_KEY');
+        find.byKey(const Key('tom-env-add-key')),
+        'NEW_KEY',
+      );
       await tester.enterText(
-          find.byKey(const Key('tom-env-add-value')), 'with space');
+        find.byKey(const Key('tom-env-add-value')),
+        'with space',
+      );
       await tester.tap(find.byKey(const Key('tom-env-add-confirm')));
       await tester.pumpAndSettle();
       final key = find.descendant(
-          of: find.byKey(const Key('tom-env-key-MAIL_TOKEN')),
-          matching: find.byType(EditableText));
+        of: find.byKey(const Key('tom-env-key-MAIL_TOKEN')),
+        matching: find.byType(EditableText),
+      );
       await tester.enterText(key, 'MAIL_SECRET');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
-      final labels = host.openSessionFor(_tab(state))!
+      final labels = host
+          .openSessionFor(_tab(state))!
           .history
           .map((e) => e.label)
           .join('\n');
@@ -237,16 +278,16 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-action-save')));
       await _real(tester);
       expect(
-          _file('app.env').readAsStringSync(),
-          '# Database\n'
-          'DB_PASSWORD="s3cret pass"  # rotated monthly\n'
-          'OLD_PASSWORD=hunter2\n'
-          '\n'
-          '# Mail\n'
-          'export MAIL_SECRET=tok-123\n'
-          'NEW_KEY="with space"\n');
+        _file('app.env').readAsStringSync(),
+        '# Database\n'
+        'DB_PASSWORD="s3cret pass"  # rotated monthly\n'
+        'OLD_PASSWORD=hunter2\n'
+        '\n'
+        '# Mail\n'
+        'export MAIL_SECRET=tok-123\n'
+        'NEW_KEY="with space"\n',
+      );
     });
-
   });
 
   group('WONETESTA13-Y YAML', () {
@@ -263,7 +304,9 @@ void main() {
       final edited = yamlText.replaceFirst('name: garden', 'name: orchard');
       expect(edited, isNot(yamlText));
       file.controller.editSource(
-          edited, TextSelection.collapsed(offset: edited.length));
+        edited,
+        TextSelection.collapsed(offset: edited.length),
+      );
       await tester.pump();
       expect(host.isDirty(tab), isTrue);
       await tester.tap(find.byKey(const Key('webwork-action-save')));
@@ -278,15 +321,18 @@ void main() {
     testWidgets('WONETESTA13-Y4: the todo editor\'s Source view is the file\'s '
         'YAML text over the same session [1012]', (tester) async {
       _file('todos.garden.todo.yaml').writeAsStringSync(
-          'quest: garden\ntodos:\n  - id: water\n    title: Water\n'
-          '    description: Water the beds\n    status: not-started\n');
+        'quest: garden\ntodos:\n  - id: water\n    title: Water\n'
+        '    description: Water the beds\n    status: not-started\n',
+      );
       await _open(tester, 'todos.garden.todo.yaml');
       expect(find.byKey(const Key('tom-todo-file-editor')), findsOneWidget);
       await tester.tap(find.text('Source'));
       await _real(tester);
       expect(find.byKey(const Key('tom-todo-file-source')), findsOneWidget);
-      expect(find.textContaining('id: water', findRichText: true),
-          findsWidgets);
+      expect(
+        find.textContaining('id: water', findRichText: true),
+        findsWidgets,
+      );
     });
   });
 }

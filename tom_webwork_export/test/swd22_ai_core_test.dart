@@ -223,8 +223,13 @@ void main() {
       // fields. The assertion checks the structure is still that, so what is
       // shown here is a rendering nothing in the product produces.
       final leaky = WebworkAiContextAssembler(
-        renderer: ({required document, required rootId, required resolver}) =>
-            WebworkContextRendering(
+        renderer:
+            ({
+              required document,
+              required rootId,
+              required resolver,
+              text = webworkUnresolvedText,
+            }) => WebworkContextRendering(
               pages: [
                 WebworkContextPage(
                   sectionId: rootId,

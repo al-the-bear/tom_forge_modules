@@ -1,4 +1,5 @@
 import 'package:tom_doc_specs/tom_doc_specs.dart' as specs;
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
 import 'package:tom_md_editor/tom_md_editor.dart';
 
 /// Describes an allowed child section type from the schema.
@@ -51,8 +52,9 @@ class DropTargetInfo {
   /// Whether the section can be dropped at this position.
   final bool isValid;
 
-  /// Reason the drop is invalid, if applicable.
-  final String? reason;
+  /// Reason the drop is invalid, if applicable: a text of this package
+  /// (`validation.*Message.text`) that whoever shows it resolves.
+  final ForgeText? reason;
 
   const DropTargetInfo({required this.isValid, this.reason});
 }
@@ -72,10 +74,7 @@ class SchemaSectionHelper {
   /// 1. If the section has an ID, match by longest prefix.
   /// 2. For top-level sections (direct children of document), match by
   ///    the document structure section names.
-  String? getSectionTypeName(
-    MdSection section, {
-    MdDocument? document,
-  }) {
+  String? getSectionTypeName(MdSection section, {MdDocument? document}) {
     // Try prefix match first (most reliable when IDs exist).
     final byPrefix = _matchByPrefix(section);
     if (byPrefix != null) return byPrefix;
@@ -113,8 +112,7 @@ class SchemaSectionHelper {
     final typeDef = schema.sectionTypes[typeName];
     if (typeDef == null) return [];
 
-    if (typeDef.subsectionTypes == null ||
-        typeDef.subsectionTypes!.isEmpty) {
+    if (typeDef.subsectionTypes == null || typeDef.subsectionTypes!.isEmpty) {
       return [];
     }
 
@@ -131,8 +129,15 @@ class SchemaSectionHelper {
   /// Get allowed top-level sections from the document structure.
   ///
   /// Returns the section names and types defined in `document.sections`.
-  List<({String name, String sectionType, specs.SectionTypeDef? typeDef, bool optional})>
-      getAllowedTopLevelSections() {
+  List<
+    ({
+      String name,
+      String sectionType,
+      specs.SectionTypeDef? typeDef,
+      bool optional,
+    })
+  >
+  getAllowedTopLevelSections() {
     final result = schema.document.sections.entries.map((entry) {
       final typeDef = schema.sectionTypes[entry.value.sectionType];
       return (
@@ -174,8 +179,7 @@ class SchemaSectionHelper {
     final headline = section.headline.toLowerCase().trim();
     for (final entry in schema.document.sections.entries) {
       final sectionName = entry.key.toLowerCase().replaceAll('-', ' ');
-      if (sectionName == headline ||
-          entry.key.toLowerCase() == headline) {
+      if (sectionName == headline || entry.key.toLowerCase() == headline) {
         return entry.value.sectionType;
       }
     }
@@ -231,8 +235,15 @@ class SchemaSectionHelper {
   }
 
   /// Get allowed top-level sections filtered by max-count constraints.
-  List<({String name, String sectionType, specs.SectionTypeDef? typeDef, bool optional})>
-      getAvailableTopLevelSections(MdDocument document) {
+  List<
+    ({
+      String name,
+      String sectionType,
+      specs.SectionTypeDef? typeDef,
+      bool optional,
+    })
+  >
+  getAvailableTopLevelSections(MdDocument document) {
     return getAllowedTopLevelSections().where((entry) {
       return !isTypeAtMaxCount(entry.sectionType, document);
     }).toList();
@@ -254,12 +265,14 @@ class SchemaSectionHelper {
       });
 
       if (!exists) {
-        missing.add(MissingSectionInfo(
-          sectionName: entry.key,
-          sectionType: entry.value.sectionType,
-          typeDef: schema.sectionTypes[entry.value.sectionType],
-          isTopLevel: true,
-        ));
+        missing.add(
+          MissingSectionInfo(
+            sectionName: entry.key,
+            sectionType: entry.value.sectionType,
+            typeDef: schema.sectionTypes[entry.value.sectionType],
+            isTopLevel: true,
+          ),
+        );
       }
     }
 
@@ -283,12 +296,14 @@ class SchemaSectionHelper {
 
         if (existing < minCount) {
           for (var i = 0; i < minCount - existing; i++) {
-            missing.add(MissingSectionInfo(
-              sectionName: subEntry.key,
-              sectionType: subEntry.key,
-              typeDef: schema.sectionTypes[subEntry.key],
-              parentSection: section,
-            ));
+            missing.add(
+              MissingSectionInfo(
+                sectionName: subEntry.key,
+                sectionType: subEntry.key,
+                typeDef: schema.sectionTypes[subEntry.key],
+                parentSection: section,
+              ),
+            );
           }
         }
       }
@@ -337,46 +352,47 @@ class SchemaSectionHelper {
     required int targetIndex,
     required MdDocument document,
   }) {
-    final draggedType = getSectionTypeName(
-      draggedSection,
-      document: document,
-    );
+    final draggedType = getSectionTypeName(draggedSection, document: document);
     if (draggedType == null) {
       return const DropTargetInfo(isValid: true);
     }
 
     // Check if the parent accepts this type.
     if (targetParent != null) {
-      final parentType = getSectionTypeName(
-        targetParent,
-        document: document,
-      );
+      final parentType = getSectionTypeName(targetParent, document: document);
       if (parentType != null) {
         final parentDef = schema.sectionTypes[parentType];
         if (parentDef?.subsectionTypes != null &&
             !parentDef!.subsectionTypes!.containsKey(draggedType)) {
           return DropTargetInfo(
             isValid: false,
-            reason: '$draggedType not allowed under $parentType',
+            reason: ForgeText.id(
+              'validation.notAllowedUnderMessage.text',
+              params: {'type': draggedType, 'parent': parentType},
+            ),
           );
         }
       }
     }
 
     // Check position constraints from subsection declarations.
-    final positionConstraint = _getPositionConstraint(draggedType, targetParent, document);
+    final positionConstraint = _getPositionConstraint(
+      draggedType,
+      targetParent,
+      document,
+    );
     if (positionConstraint != null) {
       final siblings = targetParent?.subsections ?? document.sections;
       if (positionConstraint == 'first' && targetIndex != 0) {
         return const DropTargetInfo(
           isValid: false,
-          reason: 'Must be first child',
+          reason: ForgeText.id('validation.mustBeFirstMessage.text'),
         );
       }
       if (positionConstraint == 'last' && targetIndex < siblings.length - 1) {
         return const DropTargetInfo(
           isValid: false,
-          reason: 'Must be last child',
+          reason: ForgeText.id('validation.mustBeLastMessage.text'),
         );
       }
     }
@@ -426,8 +442,7 @@ class SchemaSectionHelper {
         return commentMatch.group(1)?.trim();
       }
       // Handle plain "- field-name: value" or "field-name: value".
-      final content =
-          trimmed.startsWith('- ') ? trimmed.substring(2) : trimmed;
+      final content = trimmed.startsWith('- ') ? trimmed.substring(2) : trimmed;
       final colonIdx = content.indexOf(':');
       if (colonIdx > 0) {
         final key = content.substring(0, colonIdx).trim();

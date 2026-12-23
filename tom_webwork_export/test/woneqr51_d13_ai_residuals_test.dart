@@ -18,6 +18,8 @@ import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idLocal = '00000000-0000-4000-8000-000000000002';
 const idOtherRoot = '00000000-0000-4000-8000-000000000011';
@@ -238,6 +240,7 @@ void main() {
           f.main,
           idRoot,
           resolver: resolver,
+          text: exportText,
         );
         expect(context.metadata.excludedSectionIds, isEmpty);
         expect(context.text, contains('unopened document'));
@@ -246,43 +249,49 @@ void main() {
   );
 
   group('WONEQR51-4 §3: the request carries the context metadata', () {
-    test('WONEQR51-4-A: a request defaults to "no context" metadata and carries '
-        'what it is given', () {
-      final bare = webworkAiRequest(
-        task: WebworkAiTask.generate,
-        instruction: 'x',
-      );
-      expect(bare.context.length, 0);
-      expect(bare.context.elidedCount, 0);
-      expect(bare.context.excludedCount, 0);
+    test(
+      'WONEQR51-4-A: a request defaults to "no context" metadata and carries '
+      'what it is given',
+      () {
+        final bare = webworkAiRequest(
+          task: WebworkAiTask.generate,
+          instruction: 'x',
+        );
+        expect(bare.context.length, 0);
+        expect(bare.context.elidedCount, 0);
+        expect(bare.context.excludedCount, 0);
 
-      final f = fixture();
-      final context = const WebworkAiContextAssembler().assemble(
-        f.main,
-        idRoot,
-        resolver: f.resolver,
-      );
-      final request = webworkAiRequest(
-        task: WebworkAiTask.summarize,
-        instruction: 'Summarize.',
-        context: context.text,
-        contextMetadata: context.metadata,
-      );
-      expect(request.context.excludedCount, 2);
-      expect(request.prompt.system, contains(idOffChapter));
-    });
+        final f = fixture();
+        final context = const WebworkAiContextAssembler().assemble(
+          f.main,
+          idRoot,
+          resolver: f.resolver,
+        );
+        final request = webworkAiRequest(
+          task: WebworkAiTask.summarize,
+          instruction: 'Summarize.',
+          context: context.text,
+          contextMetadata: context.metadata,
+          text: exportText,
+        );
+        expect(request.context.excludedCount, 2);
+        expect(request.prompt.system, contains(idOffChapter));
+      },
+    );
 
     test('WONEQR51-4-B: the elision note names elided and excluded sections '
         'by id, and is null when nothing was left out', () {
       expect(webworkAiElisionNote(WebworkAiContextMetadata.none), isNull);
-      final note = webworkAiElisionNote(
-        const WebworkAiContextMetadata(
-          approxTokens: 10,
-          truncated: true,
-          elidedSectionIds: ['a1', 'a2'],
-          excludedSectionIds: ['x1'],
-        ),
-      )!;
+      final note = exportText(
+        webworkAiElisionNote(
+          const WebworkAiContextMetadata(
+            approxTokens: 10,
+            truncated: true,
+            elidedSectionIds: ['a1', 'a2'],
+            excludedSectionIds: ['x1'],
+          ),
+        )!,
+      );
       expect(note, contains('fit the context budget (2): a1, a2'));
       expect(note, contains('AI is switched off'));
       expect(note, contains('(1): x1'));
@@ -300,7 +309,7 @@ void main() {
       expect(context.metadata.truncated, isTrue);
       expect(context.metadata.elidedSectionIds, isNotEmpty);
       expect(context.metadata.excludedSectionIds, contains(idOffChapter));
-      final note = webworkAiElisionNote(context.metadata)!;
+      final note = exportText(webworkAiElisionNote(context.metadata)!);
       expect(note, contains(context.metadata.elidedSectionIds.first));
     });
   });
@@ -317,8 +326,13 @@ void main() {
         );
 
     final leaky = WebworkAiContextAssembler(
-      renderer: ({required document, required rootId, required resolver}) =>
-          WebworkContextRendering(
+      renderer:
+          ({
+            required document,
+            required rootId,
+            required resolver,
+            text = webworkUnresolvedText,
+          }) => WebworkContextRendering(
             pages: [
               WebworkContextPage(
                 sectionId: rootId,
@@ -407,27 +421,34 @@ void main() {
       // The real rendering, with the cross-document password page given a
       // body — what a projection that leaked would produce.
       final leaky = WebworkAiContextAssembler(
-        renderer: ({required document, required rootId, required resolver}) {
-          final real = webworkRenderContext(
-            document: document,
-            rootId: rootId,
-            resolver: resolver,
-          );
-          return WebworkContextRendering(
-            pages: [
-              for (final page in real.pages)
-                page.section?.type == WebworkBodyKind.password
-                    ? WebworkContextPage(
-                        sectionId: page.sectionId,
-                        path: page.path,
-                        headingLevel: page.headingLevel,
-                        section: page.section,
-                        text: '${page.text}\n\nhunter2-x9',
-                      )
-                    : page,
-            ],
-          );
-        },
+        renderer:
+            ({
+              required document,
+              required rootId,
+              required resolver,
+              text = webworkUnresolvedText,
+            }) {
+              final real = webworkRenderContext(
+                document: document,
+                rootId: rootId,
+                resolver: resolver,
+                text: text,
+              );
+              return WebworkContextRendering(
+                pages: [
+                  for (final page in real.pages)
+                    page.section?.type == WebworkBodyKind.password
+                        ? WebworkContextPage(
+                            sectionId: page.sectionId,
+                            path: page.path,
+                            headingLevel: page.headingLevel,
+                            section: page.section,
+                            text: '${page.text}\n\nhunter2-x9',
+                          )
+                        : page,
+                ],
+              );
+            },
       );
       expect(
         f.main.sections.containsKey(idOffChapter),

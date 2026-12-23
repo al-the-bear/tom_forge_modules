@@ -1,4 +1,5 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/structure_text.dart';
 
 /// "Extract to embedded section" (§3.1/§3.2): converts part of a host section
 /// into its own part — a new section with a **stable id** — leaving a `$ref`
@@ -15,7 +16,7 @@ WebworkSection webworkExtractToEmbedded({
   required String hostId,
   required WebworkSection extracted,
   int? childIndex,
-  String label = 'Extract to embedded section',
+  ForgeText label = const WebworkStructureText('undo.extractToEmbeddedSectionText.label'),
   WebworkChangeOrigin origin = WebworkChangeOrigin.user,
 }) {
   if (!doc.sections.containsKey(hostId)) {

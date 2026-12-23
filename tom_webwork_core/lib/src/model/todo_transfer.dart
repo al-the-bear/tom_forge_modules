@@ -21,6 +21,7 @@ import 'document.dart';
 import 'section.dart';
 import 'todo_list.dart';
 import 'package:tom_board/tom_board.dart';
+import 'user_message.dart';
 
 /// Where a transfer came from.
 enum WebworkTodoTransferSourceKind {
@@ -102,10 +103,20 @@ class WebworkTodoTransferLink {
   /// the source) — otherwise it stayed behind and names a todo that left.
   final bool fromMoved;
 
+  /// What the move does to this link, for the person moving.
+  ForgeText get message => fromMoved
+      ? WebworkCoreText(
+          'transfer.linkStaysMessage.text',
+          params: {'from': from, 'field': field, 'to': to},
+        )
+      : WebworkCoreText(
+          'transfer.linkMovesMessage.text',
+          params: {'from': from, 'field': field, 'to': to},
+        );
+
   @override
-  String toString() => fromMoved
-      ? '$from ($field) still names $to, which stayed behind'
-      : '$from ($field) names $to, which moved away';
+  String toString() =>
+      'WebworkTodoTransferLink($from.$field -> $to, moved: $fromMoved)';
 }
 
 /// A board pin naming a moved item (D36 §10.4).
@@ -120,8 +131,15 @@ class WebworkTodoTransferPin {
   final String column;
   final String itemId;
 
+  /// What the move does to this pin, for the person moving.
+  ForgeText get message => WebworkCoreText(
+    'transfer.pinMessage.text',
+    params: {'board': boardHeadline, 'item': itemId, 'column': column},
+  );
+
   @override
-  String toString() => '"$boardHeadline" pins $itemId in column "$column"';
+  String toString() =>
+      'WebworkTodoTransferPin($boardHeadline, $column, $itemId)';
 }
 
 /// One or several todos on their way from [source] to somewhere else.
@@ -342,7 +360,7 @@ List<TomItem>? webworkParseTodoTransferText(String text) {
 void webworkRemoveTodosFromSection(
   WebworkSection section,
   Set<String> ids, {
-  required String label,
+  required ForgeText label,
 }) {
   const codec = WebworkTodoCodec();
   final list = codec.listFromSection(section);
@@ -356,7 +374,7 @@ void webworkInsertTodosIntoSection(
   WebworkSection section,
   List<TomItem> todos, {
   String? after,
-  required String label,
+  required ForgeText label,
 }) {
   const codec = WebworkTodoCodec();
   final list = codec.listFromSection(section);

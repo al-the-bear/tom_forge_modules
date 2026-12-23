@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 import 'package:tom_md_editor/tom_md_editor.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
@@ -37,7 +38,10 @@ class MdNotationPlugin extends MdContentPlugin {
   String get id => 'notation';
 
   @override
-  String get displayName => 'Reading notation';
+  String get textPackage => 'tom_md_docspecs';
+
+  @override
+  String displayName(TomTexts texts) => texts.text('notation.pluginText.label');
 
   @override
   IconData get icon => Icons.short_text;
@@ -238,10 +242,7 @@ class _DivBuilder extends MarkdownElementBuilder {
       data: content,
       extensionSet: md.ExtensionSet(
         [...plugin.blockSyntaxes, ...md.ExtensionSet.gitHubWeb.blockSyntaxes],
-        [
-          ...plugin.inlineSyntaxes,
-          ...md.ExtensionSet.gitHubWeb.inlineSyntaxes,
-        ],
+        [...plugin.inlineSyntaxes, ...md.ExtensionSet.gitHubWeb.inlineSyntaxes],
       ),
       builders: plugin.inlineBuilders(theme),
     );
@@ -260,7 +261,8 @@ class _DivBuilder extends MarkdownElementBuilder {
   }
 }
 
-/// A collapsed div: one line `▸ <kind> — <first words>`; a tap opens it.
+/// A collapsed div: one line `▸ <kind> — <first words>`; a tap opens it,
+/// as the grade of `notation.collapsedBlockButton` allows.
 class MdNotationCollapsedBlock extends StatefulWidget {
   /// A collapsed div of [kind] whose text starts with [summary], showing
   /// [child] when opened.
@@ -299,21 +301,32 @@ class _MdNotationCollapsedBlockState extends State<MdNotationCollapsedBlock> {
       color: widget.theme.textMuted,
       fontSize: widget.theme.baseFontSize * 0.9,
     );
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_docspecs');
+    final grade = texts.auth('notation.collapsedBlockButton');
+    final open = _open && grade.isInteractive;
+    final line = Text(
+      '${open ? '▾' : '▸'} ${widget.kind} — $first',
+      style: style,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        InkWell(
-          onTap: () => setState(() => _open = !_open),
-          child: Text(
-            '${_open ? '▾' : '▸'} ${widget.kind} — $first',
-            style: style,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        // Hidden: the summary line without the toggle; disabled: the line
+        // with the not-permitted tooltip.
+        if (!grade.isVisible)
+          line
+        else if (!grade.isInteractive)
+          Tooltip(message: MdEditorTexts.of(context).notPermitted, child: line)
+        else
+          InkWell(onTap: () => setState(() => _open = !_open), child: line),
+        if (open)
+          Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: widget.child,
           ),
-        ),
-        if (_open)
-          Padding(padding: const EdgeInsets.only(left: 12), child: widget.child),
       ],
     );
   }
@@ -355,9 +368,7 @@ class _SpanBuilder extends MarkdownElementBuilder {
             fontSize: (base.fontSize ?? theme.baseFontSize) * 0.85,
           ),
         );
-      case NotationReadingMode.shown ||
-          NotationReadingMode.collapsed ||
-          null:
+      case NotationReadingMode.shown || NotationReadingMode.collapsed || null:
         // Shown: the children as parsed, the markers gone.
         return null;
     }

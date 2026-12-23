@@ -17,8 +17,23 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'tom_forge_plain_text_editor',
     packageRoot: '../tom_forge_plain_text_editor',
   );
+  // The kit's libraries, each at the root under its package name, as every
+  // application mounts them: the shell shows their texts (the menus' titles,
+  // the configuration tiles, the shared widgets).
+  final kit = [
+    for (final library in const [
+      'tom_forge_core',
+      'tom_forge_kit',
+      'tom_forge_shared_ui',
+      'tom_editors_shared',
+      'tom_configuration_ui',
+    ])
+      PackageTexts.load(library, packageRoot: '../$library').mountedAt(),
+  ];
   setUp(
-    () => installTexts(mergeTexts([texts.mountedAt(), plainText.mountedAt()])),
+    () => installTexts(
+      mergeTexts([texts.mountedAt(), plainText.mountedAt(), ...kit]),
+    ),
   );
   tearDown(clearTexts);
   await testMain();

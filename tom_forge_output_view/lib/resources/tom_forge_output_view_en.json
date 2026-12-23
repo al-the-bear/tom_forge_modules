@@ -1,0 +1,30 @@
+{
+  "tom_forge_output_view": {
+    "module": {
+      "nameText": {
+        "label": "Output"
+      }
+    },
+    "views": {
+      "outputGroupText": {
+        "label": "Output"
+      },
+      "outputView": {
+        "title": "Output",
+        "empty": "No output channels",
+        "channelSelect": {
+          "tooltip": "Output channel"
+        },
+        "autoScrollOnIconButton": {
+          "tooltip": "Auto-scroll: on"
+        },
+        "autoScrollOffIconButton": {
+          "tooltip": "Auto-scroll: off"
+        },
+        "clearIconButton": {
+          "tooltip": "Clear"
+        }
+      }
+    }
+  }
+}

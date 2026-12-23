@@ -25,6 +25,10 @@ import 'status_bar/md_editor_status_bar.dart';
 import 'toolbar/md_editor_toolbar.dart';
 import 'tree/md_search_panel.dart';
 import 'tree/md_tree_view.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomScope, TomTexts;
+
+import '../text/md_editor_texts.dart';
 
 /// The primary markdown editor widget providing tree navigation,
 /// formatted preview, and raw text editing in a configurable layout.
@@ -44,7 +48,7 @@ import 'tree/md_tree_view.dart';
 /// )
 /// ```
 class MdEditor extends StatefulWidget {
-  const MdEditor({
+  MdEditor({
     super.key,
     this.markdown,
     this.controller,
@@ -73,7 +77,13 @@ class MdEditor extends StatefulWidget {
   }) : assert(
          markdown == null || controller == null,
          'Provide either markdown or controller, not both.',
-       );
+       ),
+       constructionScope = TomScope.current;
+
+  /// The scope the editor was constructed in: its words are read and its
+  /// elements graded there ([MdEditorTexts]). A host constructs it in the
+  /// scope it mounts `tom_md_editor` under.
+  final TomScope constructionScope;
 
   /// Direct markdown content source. Creates an internal controller.
   final String? markdown;
@@ -175,6 +185,22 @@ class MdEditor extends StatefulWidget {
 }
 
 class _MdEditorState extends State<MdEditor> {
+  /// The texts of the scope the editor was constructed in.
+  late final TomTexts _texts = TomTexts(widget.constructionScope);
+
+  /// The editor's own grade (`editor.mdEditor`): none draws nothing, below
+  /// full the editor is read-only — navigating, searching, selecting and
+  /// copying keep working.
+  TomAuthState get _grade => _texts.auth('editor.mdEditor');
+
+  /// What the read-only editor says on what it does not offer: the host's
+  /// words, else, when the grade made it read-only, the not-permitted text.
+  String? get _readOnlyTooltip =>
+      widget.readOnlyTooltip ??
+      (!widget.readOnly && !_grade.isInteractive
+          ? _texts.text('editor.notPermittedText.label')
+          : null);
+
   late MdEditorTheme _theme;
   late MdEditorSettings _settings;
   bool _showSearch = false;
@@ -279,7 +305,7 @@ class _MdEditorState extends State<MdEditor> {
 
   MdEditorSettings _resolveSettings() {
     final base = widget.settings ?? MdEditorSettings.standard();
-    if (widget.readOnly && !base.readOnly) {
+    if ((widget.readOnly || !_grade.isInteractive) && !base.readOnly) {
       return base.copyWith(readOnly: true);
     }
     return base;
@@ -439,6 +465,11 @@ class _MdEditorState extends State<MdEditor> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_grade.isVisible) return const SizedBox.shrink();
+    return MdEditorTexts(texts: _texts, child: _buildEditor(context));
+  }
+
+  Widget _buildEditor(BuildContext context) {
     final innerContent = Focus(
       autofocus: widget.autofocus,
       child: ListenableBuilder(
@@ -520,7 +551,7 @@ class _MdEditorState extends State<MdEditor> {
       MdEditorDebug.logger.error('Error building editor layout', e, st);
       return Center(
         child: Text(
-          'Editor layout error',
+          _texts.text('editor.layoutErrorText.label'),
           style: TextStyle(color: _theme.basic.error),
         ),
       );
@@ -582,7 +613,7 @@ class _MdEditorState extends State<MdEditor> {
       rawPosition: _rawPosition,
       pluginRegistry: _pluginRegistry,
       integration: _integration,
-      readOnlyTooltip: widget.readOnlyTooltip,
+      readOnlyTooltip: _readOnlyTooltip,
       onTogglePosition: _settings.allowEditorPositionChange
           ? () {
               setState(() {
@@ -606,7 +637,7 @@ class _MdEditorState extends State<MdEditor> {
       onSave: widget.documentProvider != null ? _save : null,
       onToggleSearch: () => setState(() => _showSearch = !_showSearch),
       showSearch: _showSearch,
-      readOnlyTooltip: widget.readOnlyTooltip,
+      readOnlyTooltip: _readOnlyTooltip,
     );
   }
 
@@ -664,7 +695,7 @@ class _MdEditorState extends State<MdEditor> {
 /// MdViewer(markdown: '# Hello\n\nSome content.')
 /// ```
 class MdViewer extends StatelessWidget {
-  const MdViewer({
+  MdViewer({
     super.key,
     this.markdown,
     this.controller,
@@ -675,7 +706,11 @@ class MdViewer extends StatelessWidget {
   }) : assert(
          markdown != null || controller != null,
          'Provide either markdown or controller.',
-       );
+       ),
+       constructionScope = TomScope.current;
+
+  /// The scope the viewer was constructed in, where its editor is made.
+  final TomScope constructionScope;
 
   /// Direct markdown string to display.
   final String? markdown;
@@ -689,14 +724,17 @@ class MdViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MdEditor(
-      markdown: controller == null ? markdown : null,
-      controller: controller,
-      theme: theme,
-      settings: settings ?? MdEditorSettings.viewer(),
-      onLinkTap: onLinkTap,
-      onSectionSelected: onSectionSelected,
-      readOnly: true,
+    // Made in the viewer's construction scope, where its words are read.
+    return constructionScope.runInScope(
+      () => MdEditor(
+        markdown: controller == null ? markdown : null,
+        controller: controller,
+        theme: theme,
+        settings: settings ?? MdEditorSettings.viewer(),
+        onLinkTap: onLinkTap,
+        onSectionSelected: onSectionSelected,
+        readOnly: true,
+      ),
     );
   }
 }

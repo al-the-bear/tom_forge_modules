@@ -23,6 +23,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_core_storage/testing.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '0a000000-0000-4000-8000-000000000001';
 const idText = '0a000000-0000-4000-8000-000000000002';
 const idOther = '0a000000-0000-4000-8000-000000000003';
@@ -281,13 +283,13 @@ void main() {
     test('WONEQR11-8: deleting the block retires nothing until the save — an '
         'undo before it finds the asset still there [1001]', () async {
       final (doc, asset) = imageDoc();
-      doc.updateContent(idText, emptyBody, label: 'Delete image');
+      doc.updateContent(idText, emptyBody, label: const ForgeText.literal('Delete image'));
       expect(
         doc.assets.assets,
         contains(asset.id),
         reason: 'never inline with the block delete',
       );
-      doc.updateContent(idText, imageBody(asset: asset.id), label: 'Undo');
+      doc.updateContent(idText, imageBody(asset: asset.id), label: const ForgeText.literal('Undo'));
 
       final medium = TomMemoryBundleMedium();
       await bundles.save(doc, medium, now: t0);
@@ -301,7 +303,7 @@ void main() {
       final medium = TomMemoryBundleMedium();
       await bundles.save(doc, medium, now: t0);
 
-      doc.updateContent(idText, emptyBody, label: 'Delete image');
+      doc.updateContent(idText, emptyBody, label: const ForgeText.literal('Delete image'));
       await bundles.save(doc, medium, now: t0.add(const Duration(minutes: 1)));
       expect(medium.files, isNot(contains('assets/${asset.id}.png')));
       expect(medium.files['.history/.assets/${asset.id}.png'], pngBytes());
@@ -328,10 +330,10 @@ void main() {
       final (doc, asset) = imageDoc();
       final medium = TomMemoryBundleMedium();
       await bundles.save(doc, medium, now: t0);
-      doc.updateContent(idText, emptyBody, label: 'Delete image');
+      doc.updateContent(idText, emptyBody, label: const ForgeText.literal('Delete image'));
       await bundles.save(doc, medium, now: t0.add(const Duration(minutes: 1)));
 
-      doc.updateContent(idText, imageBody(asset: asset.id), label: 'Undo');
+      doc.updateContent(idText, imageBody(asset: asset.id), label: const ForgeText.literal('Undo'));
       await bundles.save(doc, medium, now: t0.add(const Duration(minutes: 2)));
       expect(medium.files['assets/${asset.id}.png'], pngBytes());
       expect(await medium.readString('webwork.yaml'), contains(asset.id));
@@ -342,7 +344,7 @@ void main() {
       final (doc, asset) = imageDoc();
       final medium = TomMemoryBundleMedium();
       await bundles.save(doc, medium, now: t0);
-      doc.updateContent(idText, emptyBody, label: 'Delete image');
+      doc.updateContent(idText, emptyBody, label: const ForgeText.literal('Delete image'));
       await bundles.save(
         doc,
         medium,
@@ -364,7 +366,7 @@ void main() {
       final file = await sealed(kdbx, doc);
       final reopened = kdbx.read(file);
 
-      reopened.updateContent(idText, emptyBody, label: 'Delete image');
+      reopened.updateContent(idText, emptyBody, label: const ForgeText.literal('Delete image'));
       kdbx.writeInto(reopened, file, historyDepth: 0);
       final entry = assetEntry(file);
       expect(entry.getBinary(KdbxKey(asset.id)), isNull);
@@ -397,14 +399,14 @@ void main() {
       const locator = 'mem:undo.webwork.kdbx';
       await store.create(locator, doc, now: t0);
       final open = await store.open(locator);
-      open.document.updateContent(idText, emptyBody, label: 'Delete image');
+      open.document.updateContent(idText, emptyBody, label: const ForgeText.literal('Delete image'));
       await store.save(open, now: t0.add(const Duration(minutes: 1)));
       expect(open.document.assets.assets, isEmpty);
 
       open.document.updateContent(
         idText,
         imageBody(asset: asset.id),
-        label: 'Undo',
+        label: const ForgeText.literal('Undo'),
       );
       await store.save(open, now: t0.add(const Duration(minutes: 2)));
       final reopened = await store.open(locator);
@@ -474,7 +476,7 @@ void main() {
 
   group('the block and the IR', () {
     List<WebworkSerializedBlock> project(Map<String, Object?> body) =>
-        const WebworkRichTextCodec().project(body);
+        const WebworkRichTextCodec().project(body, text: coreText);
 
     test('WONEQR11-16: a block breaking the one-of rule projects as the '
         'placeholder carrying its raw attributes [1001]', () {
@@ -506,7 +508,7 @@ void main() {
         mime: 'image/png',
         ceiling: ceiling,
       );
-      theirs.updateContent(idText, imageBody(asset: added.id), label: 'Swap');
+      theirs.updateContent(idText, imageBody(asset: added.id), label: const ForgeText.literal('Swap'));
 
       final merged = webworkMergeDocuments(ours, theirs, base: base).merged;
       expect(merged.assets.assets, contains(added.id));

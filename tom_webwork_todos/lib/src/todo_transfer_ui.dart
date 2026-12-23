@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_ui/tom_webwork_ui.dart' show webworkResolveText;
 
 /// The todo clipboard (D36 §10.1): the system clipboard carries the todos as
 /// schema-shaped YAML, and this process keeps the full transfer beside it.
@@ -318,9 +319,15 @@ class _TransferDialogState extends State<_TransferDialog> {
                   ),
                 ),
                 for (final link in t.links)
-                  Text('• $link', style: theme.textTheme.bodySmall),
+                  Text(
+                    '• ${webworkResolveText(link.message)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 for (final pin in t.pins)
-                  Text('• $pin', style: theme.textTheme.bodySmall),
+                  Text(
+                    '• ${webworkResolveText(pin.message)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
               ],
               if (widget.move) ...[
                 const SizedBox(height: 12),

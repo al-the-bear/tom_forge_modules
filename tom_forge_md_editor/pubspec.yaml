@@ -3,7 +3,7 @@ description: >-
   Forge's Markdown editor adapter. The `.md` / `.markdown` editor type and `ForgeMdEditor`, the adapter that makes the Markdown editor (tom_md_editor) a Forge editor over the kit, without the shell.
   License: BSD-3-Clause.
 publish_to: none
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:

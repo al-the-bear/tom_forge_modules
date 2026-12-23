@@ -57,8 +57,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
           as Map<String, dynamic>;
   final atRoot =
       const [
+            'problems',
             'search',
             'outline',
+            'output',
             'revisions',
             'quickOpen',
             'commandPalette',
@@ -66,7 +68,24 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
           ]
           .map((scope) => assembled[scope] as Map<String, dynamic>)
           .fold(<String, dynamic>{}, _merged);
-  setUp(() => forgeInstallTexts(_merged(atRoot, assembled)));
+  // The YAML, Markdown and Dart editors, mounted below their adapters, also
+  // where a suite that builds an adapter as it is constructs them:
+  // `tom_yaml_editor`, `tom_md_editor` (with its plugins) and
+  // `tom_dart_editor` at the root.
+  final yamlEditor = {
+    'tom_yaml_editor':
+        (assembled['tom_forge_yaml_editor']
+            as Map<String, dynamic>)['tom_yaml_editor'],
+    'tom_md_editor':
+        (assembled['tom_forge_md_editor']
+            as Map<String, dynamic>)['tom_md_editor'],
+    'tom_dart_editor':
+        (assembled['tom_forge_dart_editor']
+            as Map<String, dynamic>)['tom_dart_editor'],
+  };
+  setUp(
+    () => forgeInstallTexts(_merged(_merged(atRoot, yamlEditor), assembled)),
+  );
   await testMain();
 }
 

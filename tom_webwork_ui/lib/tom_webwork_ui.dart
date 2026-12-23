@@ -11,6 +11,9 @@ library;
 // Controller (workspace state, panes, tabs).
 export 'src/controller/workspace_controller.dart';
 export 'src/texts/package_scope.dart';
+export 'src/texts/read_only.dart';
+export 'src/texts/reader_time_zone.dart';
+export 'src/texts/resolve_text.dart';
 export 'src/texts/text_resources.dart';
 export 'src/files/file_kind.dart';
 export 'src/files/workspace_seam.dart';
@@ -136,6 +139,7 @@ export 'src/shell/desktop_shell.dart';
 export 'src/shell/phone_shell.dart';
 export 'src/shell/editor_pane.dart';
 export 'src/shell/section_editor.dart';
+export 'src/shell/section_editor_grade.dart';
 export 'src/shell/section_source_view.dart';
 export 'src/shell/formatting_actions.dart';
 export 'src/shell/formatting_group.dart';

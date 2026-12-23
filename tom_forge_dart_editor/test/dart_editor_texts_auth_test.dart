@@ -7,7 +7,8 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tom_dart_editor/tom_dart_editor.dart' show DartCodeController;
+import 'package:tom_dart_editor/tom_dart_editor.dart'
+    show DartCodeController, DartEditorActions;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_ui_testing/tom_forge_ui_testing.dart';
 import 'package:tom_forge_dart_editor/tom_forge_dart_editor.dart';
@@ -50,6 +51,27 @@ void main() {
     );
     addTearDown(untitled.dispose);
     expect(untitled.title.value, 'Dart');
+  });
+
+  test('the Dart editor and its action descriptors are made below the '
+      'adapter\'s scope, where Tom Forge\'s hosts mount it', () {
+    final type = runInScopePath(_scope, forgeDartEditorType);
+    expect(
+      type.actionDescriptors.map((d) => d.label),
+      containsAll(['Trigger Completion', 'Open Reference']),
+    );
+    expect(
+      forgeDartEditorScoped(
+        type.textScope,
+        () => DartEditorActions.triggerCompletion().label,
+      ),
+      'Trigger Completion',
+    );
+    // Outside it, the editor's words are not mounted.
+    expect(
+      runInScopePath(_scope, () => DartEditorActions.triggerCompletion().label),
+      isNot('Trigger Completion'),
+    );
   });
 
   test('the editor is graded in the type\'s scope', () {

@@ -61,7 +61,7 @@ void main() {
     expect(find.byKey(const Key('webwork-block-web-embed')), findsOneWidget);
     expect(find.text('The talk'), findsOneWidget);
     expect(find.text(youtube), findsOneWidget);
-    expect(find.text(webworkWebEmbedOfflineNote), findsOneWidget);
+    expect(find.text(webworkResolveText(webworkWebEmbedOfflineNote)), findsOneWidget);
   });
 
   testWidgets(

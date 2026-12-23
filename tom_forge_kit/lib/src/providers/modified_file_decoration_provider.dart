@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../services/forge_file_decoration_manager.dart';
 import '../kit/forge_kit_state.dart';
+import '../text/forge_kit_text.dart';
 
 /// Decoration provider that marks dirty (unsaved) editors with an 'M' badge.
 ///
@@ -31,9 +32,11 @@ class ModifiedFileDecorationProvider implements ForgeFileDecorationProvider {
         .where((e) => e.uri == uri)
         .any((e) => e.isDirty.value);
     if (!isDirty) return null;
-    return const ForgeFileDecoration(
+    return ForgeFileDecoration(
       badge: 'M',
-      tooltip: 'Modified — unsaved changes',
+      tooltip: forgeKitWords(
+        const ForgeKitText('decorations.modifiedTooltip.tooltip'),
+      ),
       color: _modifiedColor,
       propagate: true,
     );

@@ -62,11 +62,28 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
           )
           as Map<String, dynamic>,
   };
+  // The components the editors construct, each under its package's name at
+  // the root: tom_file_editors' text and `.env` editors, tom_todo_ui's
+  // todo-file editor, and the Dart editor below its adapter.
+  Map<String, dynamic> moduleTexts(String package, String root) =>
+      (jsonDecode(
+                File(
+                  '$root/$package/lib/resources/${package}_en.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>)[package]
+          as Map<String, dynamic>;
   setUp(
     () => forgeInstallTexts({
       ...shellTexts,
       'shell': shellTexts,
       ...adapterTexts,
+      'tom_file_editors': moduleTexts('tom_file_editors', '../../modules'),
+      'tom_todo_ui': moduleTexts('tom_todo_ui', '../../modules'),
+      'tom_forge_dart_editor': {
+        ...adapterTexts['tom_forge_dart_editor'] as Map<String, dynamic>,
+        'tom_dart_editor': moduleTexts('tom_dart_editor', '..'),
+      },
     }),
   );
   await testMain();

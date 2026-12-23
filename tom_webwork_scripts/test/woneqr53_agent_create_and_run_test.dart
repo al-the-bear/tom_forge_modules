@@ -10,6 +10,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/d4rt.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'support/texts.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000053c0';
 const idNote = '00000000-0000-4000-8000-0000000053c1';
@@ -54,7 +55,8 @@ WebworkHostedAgentToolContext contextFor(
   maxResultTokens: 8000,
   audit: audit,
   invocation: webworkAgentInvocationWithScriptExecution(
-    residualRiskShown: webworkAgentResidualRiskStatement,
+    residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+    text: scriptsText,
   ),
   host: host,
   documents: [

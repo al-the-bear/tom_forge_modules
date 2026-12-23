@@ -407,8 +407,15 @@ void main() {
     await _tapVisible(tester,
         find.byKey(const Key('webwork-settings-token-replace-github.com')));
     expect(
+      // The token field is a TomTextField; the TextField it draws holds the
+      // text.
       tester
-          .widget<TextField>(find.byKey(const Key('tom-token-secret')))
+          .widget<TextField>(
+            find.descendant(
+              of: find.byKey(const Key('tom-token-secret')),
+              matching: find.byType(TextField),
+            ),
+          )
           .controller!
           .text,
       isEmpty,

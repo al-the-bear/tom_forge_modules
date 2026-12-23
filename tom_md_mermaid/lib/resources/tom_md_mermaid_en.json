@@ -1,0 +1,49 @@
+{
+  "tom_md_mermaid": {
+    "plugin": {
+      "nameText": {
+        "label": "Mermaid Diagram"
+      },
+      "editIconButton": {
+        "tooltip": "Edit diagram"
+      }
+    },
+    "overlay": {
+      "editDiagramDialog": {
+        "title": "Edit Mermaid Diagram"
+      },
+      "sourceField": {
+        "hint": "Enter Mermaid diagram source..."
+      },
+      "supportedText": {
+        "label": "Supported: ${types}"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "saveButton": {
+        "label": "Save"
+      }
+    },
+    "renderer": {
+      "titleText": {
+        "label": "Mermaid Diagram"
+      },
+      "renderErrorText": {
+        "label": "Mermaid render error"
+      },
+      "hideSourceIconButton": {
+        "tooltip": "Hide source"
+      },
+      "showSourceIconButton": {
+        "tooltip": "Show source"
+      },
+      "editSourceIconButton": {
+        "tooltip": "Edit diagram source"
+      },
+      "fallbackText": {
+        "label": "Diagram rendering failed. Source shown below."
+      }
+    }
+  }
+}

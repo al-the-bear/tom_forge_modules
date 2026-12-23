@@ -5,6 +5,9 @@ import 'package:markdown/markdown.dart' as md;
 
 import '../settings/md_editor_settings.dart';
 import '../theme/md_editor_theme.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
+
+import '../text/md_editor_texts.dart';
 
 /// Describes how to preprocess non-fenced markdown content into fenced code
 /// blocks so the code block builder can render and edit them.
@@ -59,7 +62,9 @@ class MdPreprocessor {
 /// ```dart
 /// class MyDiagramPlugin extends MdContentPlugin {
 ///   @override String get id => 'my-diagram';
-///   @override String get displayName => 'My Diagram';
+///   @override String get textPackage => 'my_diagram_plugin';
+///   @override String displayName(TomTexts texts) =>
+///       texts.text('plugin.nameText.label');
 ///   @override IconData get icon => Icons.schema;
 ///   @override List<String> get languages => ['my-diagram'];
 ///   @override String get insertTemplate => '```my-diagram\n...\n```';
@@ -85,8 +90,15 @@ abstract class MdContentPlugin {
   /// Unique identifier for this content type (e.g., `'table'`, `'mermaid'`).
   String get id;
 
-  /// Display name shown in context menus and UI.
-  String get displayName;
+  /// The package whose resource file holds this plugin's words: its own
+  /// package. The editor reads them under that package's scope below its own
+  /// ([MdEditorTexts.forPackage]); a host that offers the plugin mounts the
+  /// package there.
+  String get textPackage => 'tom_md_editor';
+
+  /// Display name shown in context menus and UI, in the words of [texts]:
+  /// the plugin's texts ([textPackage]).
+  String displayName(TomTexts texts);
 
   /// Icon shown in context menus and overlay buttons.
   IconData get icon;

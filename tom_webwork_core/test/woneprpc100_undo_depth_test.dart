@@ -117,7 +117,7 @@ void main() {
       final stack = WebworkUndoStack(document);
       addTearDown(stack.dispose);
 
-      await document.runGroupAsync('Script run', () async {
+      await document.runGroupAsync(const ForgeText.literal('Script run'), () async {
         for (var i = 0; i < 50; i++) {
           document.updateHeadline(_idText, 'scripted-$i');
         }

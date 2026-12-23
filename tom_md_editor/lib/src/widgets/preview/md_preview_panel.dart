@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_text_highlight/tom_text_highlight.dart'
     show highlightedInlineSpans;
@@ -21,6 +23,7 @@ import '../../plugins/md_content_plugin.dart';
 import '../../plugins/md_default_plugins.dart';
 import '../../settings/md_editor_settings.dart';
 import '../../theme/md_editor_theme.dart';
+import '../../text/md_editor_texts.dart';
 import '../../utils/md_code_highlighting.dart';
 import '../dialogs/edit_section_dialog.dart';
 import '../overlays/md_code_block_overlay.dart';
@@ -92,6 +95,15 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
     if (widget.settings.followTail) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _toEnd());
     }
+  }
+
+  /// The editor's words and grades, read again when the editor above changes.
+  late TomTexts _texts;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _texts = MdEditorTexts.of(context);
   }
 
   @override
@@ -246,14 +258,14 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
           Icon(Icons.description_outlined, size: 48, color: basic.textMuted),
           const SizedBox(height: 12),
           Text(
-            'No content',
+            _texts.text('preview.noContentText.label'),
             style: TextStyle(color: basic.textMuted, fontSize: 16),
           ),
           if (!widget.settings.readOnly)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Start typing or load a document',
+                _texts.text('preview.startTypingText.label'),
                 style: TextStyle(color: basic.textMuted, fontSize: 13),
               ),
             ),
@@ -341,7 +353,8 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
       // Pre-process list blocks into synthetic fenced code blocks so we can
       // render them as draggable list widgets.
       final listBlockContents = <String>[];
-      if (!widget.settings.readOnly) {
+      if (!widget.settings.readOnly &&
+          _texts.auth('preview.listReorderAction').isInteractive) {
         processed = _preprocessListBlocks(processed, listBlockContents);
         if (listBlockContents.isNotEmpty) {
           contentMap['listblock'] = listBlockContents;
@@ -378,10 +391,11 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
                   _buildImage(basic, config.uri, config.title, config.alt),
               checkboxBuilder: (checked) {
                 final index = taskIndex++;
+                final taskGrade = _texts.auth('preview.taskCheckbox');
                 final enabled =
                     widget.settings.enableInteractiveTaskLists &&
-                    !widget.settings.readOnly;
-                return GestureDetector(
+                    taskGrade.usable(readOnly: widget.settings.readOnly);
+                final box = GestureDetector(
                   onTap: enabled ? () => _toggleTaskItem(index) : null,
                   child: Icon(
                     checked ? Icons.check_box : Icons.check_box_outline_blank,
@@ -389,6 +403,12 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
                     color: checked ? basic.success : basic.textMuted,
                   ),
                 );
+                if (widget.settings.enableInteractiveTaskLists &&
+                    !widget.settings.readOnly &&
+                    !taskGrade.isInteractive) {
+                  return Tooltip(message: _texts.notPermitted, child: box);
+                }
+                return box;
               },
               builders: {
                 'pre': _CodeBlockBuilder(
@@ -403,6 +423,7 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
                   formSections: formSections,
                   editorTheme: widget.theme,
                   controller: widget.controller,
+                  texts: _texts,
                 ),
                 for (final plugin in _registry.all)
                   ...plugin.inlineBuilders(basic),
@@ -412,6 +433,7 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
                     theme: basic,
                     controller: widget.controller,
                     readOnly: widget.settings.readOnly,
+                    texts: _texts,
                     onTap: _onHeadingTapped,
                     onEdit: _onHeadingEdit,
                     onContextMenu: _onHeadingContextMenu,
@@ -422,7 +444,8 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
           ),
         ),
       );
-      if (!widget.settings.followTail) return view;
+      final followGrade = _texts.auth('preview.followChip');
+      if (!widget.settings.followTail || !followGrade.isVisible) return view;
       return Stack(
         children: [
           NotificationListener<ScrollEndNotification>(
@@ -436,13 +459,19 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
               child: ActionChip(
                 key: const ValueKey('md-follow-tail'),
                 avatar: const Icon(Icons.vertical_align_bottom, size: 16),
-                label: const Text('Follow'),
-                tooltip: 'Follow the end of the document',
-                onPressed: () {
-                  _followTail.resume();
-                  setState(() {});
-                  WidgetsBinding.instance.addPostFrameCallback((_) => _toEnd());
-                },
+                label: Text(_texts.text('preview.followChip.label')),
+                tooltip: followGrade.isInteractive
+                    ? _texts.text('preview.followChip.tooltip')
+                    : _texts.notPermitted,
+                onPressed: followGrade.isInteractive
+                    ? () {
+                        _followTail.resume();
+                        setState(() {});
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => _toEnd(),
+                        );
+                      }
+                    : null,
               ),
             ),
         ],
@@ -451,7 +480,7 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
       MdEditorDebug.logger.error('Error building markdown view', e, st);
       return Center(
         child: Text(
-          'Error rendering markdown',
+          _texts.text('preview.renderErrorMessage.text'),
           style: TextStyle(color: basic.error),
         ),
       );
@@ -559,7 +588,9 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                alt?.isNotEmpty == true ? alt! : 'Image failed to load',
+                alt?.isNotEmpty == true
+                    ? alt!
+                    : _texts.text('preview.imageFailedText.label'),
                 style: TextStyle(
                   color: basic.textMuted,
                   fontStyle: FontStyle.italic,
@@ -686,16 +717,19 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
 
         await showDialog<void>(
           context: context,
-          builder: (_) => MdCodeBlockOverlay(
-            code: code,
-            language: currentLanguage,
-            theme: widget.theme,
-            onSave: (newCode, newLanguage) {
-              editedCode = newCode;
-              editedLanguage = MdCodeHighlighting.normalizeLanguage(
-                newLanguage,
-              );
-            },
+          builder: (_) => MdEditorTexts.wrap(
+            context,
+            MdCodeBlockOverlay(
+              code: code,
+              language: currentLanguage,
+              theme: widget.theme,
+              onSave: (newCode, newLanguage) {
+                editedCode = newCode;
+                editedLanguage = MdCodeHighlighting.normalizeLanguage(
+                  newLanguage,
+                );
+              },
+            ),
           ),
         );
 
@@ -878,15 +912,18 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
 
       final resultTags = await showDialog<List<String>>(
         context: context,
-        builder: (ctx) => EditSectionDialog(
-          headlineController: headlineController,
-          idController: idController,
-          metaControllers: metaControllers,
-          allowedSectionTypes: allowedSectionTypes,
-          hasSchema: hasSchema,
-          schemaFields: schemaFields,
-          allowedTags: allowedTags,
-          initialTags: initialTags,
+        builder: (ctx) => MdEditorTexts.wrap(
+          context,
+          EditSectionDialog(
+            headlineController: headlineController,
+            idController: idController,
+            metaControllers: metaControllers,
+            allowedSectionTypes: allowedSectionTypes,
+            hasSchema: hasSchema,
+            schemaFields: schemaFields,
+            allowedTags: allowedTags,
+            initialTags: initialTags,
+          ),
         ),
       );
 
@@ -969,14 +1006,22 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
                 .where((t) => t.isNotEmpty)
                 .toList()
           : <String>[];
-      if (allowedTags.isNotEmpty || existingTags.isNotEmpty) {
+      final tagGrade = existingTags.isNotEmpty
+          ? _texts.auth('preview.editTagsMenuItem')
+          : _texts.auth('preview.insertTagsMenuItem');
+      if ((allowedTags.isNotEmpty || existingTags.isNotEmpty) &&
+          tagGrade.isVisible) {
         tagItems.add(
           ContextMenuButtonItem(
-            label: existingTags.isNotEmpty ? 'Edit Tags' : 'Insert Tags',
-            onPressed: () {
-              ContextMenuController.removeAny();
-              _onHeadingEdit(section.level, section.headline);
-            },
+            label: existingTags.isNotEmpty
+                ? _texts.text('preview.editTagsMenuItem.label')
+                : _texts.text('preview.insertTagsMenuItem.label'),
+            onPressed: tagGrade.isInteractive
+                ? () {
+                    ContextMenuController.removeAny();
+                    _onHeadingEdit(section.level, section.headline);
+                  }
+                : null,
           ),
         );
       }
@@ -997,8 +1042,14 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
       if (match.isEmpty) return;
       final section = match.first;
 
+      // The menu is a new route: its words are read here, before it opens.
+      final texts = _texts;
+
       // Build schema-aware subsection items.
-      final subsectionItems = _buildSchemaSubsectionItems(section);
+      final subsectionItems = _buildSchemaSubsectionItems(texts, section);
+      final aboveGrade = texts.auth('previewMenu.addSectionAboveMenuItem');
+      final belowGrade = texts.auth('previewMenu.addSectionBelowMenuItem');
+      final editGrade = texts.auth('previewMenu.editHeadlineMenuItem');
 
       showMenu<String>(
         context: context,
@@ -1009,17 +1060,30 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
           position.dy,
         ),
         items: [
-          const PopupMenuItem(
-            value: 'add_above',
-            child: Text('Add Section Above'),
-          ),
-          const PopupMenuItem(
-            value: 'add_below',
-            child: Text('Add Section Below'),
-          ),
+          if (aboveGrade.isVisible)
+            _gradedMenuItem(
+              texts,
+              aboveGrade,
+              'add_above',
+              Text(texts.text('previewMenu.addSectionAboveMenuItem.label')),
+            ),
+          if (belowGrade.isVisible)
+            _gradedMenuItem(
+              texts,
+              belowGrade,
+              'add_below',
+              Text(texts.text('previewMenu.addSectionBelowMenuItem.label')),
+            ),
           ...subsectionItems,
-          const PopupMenuDivider(),
-          const PopupMenuItem(value: 'edit', child: Text('Edit Headline & ID')),
+          if (editGrade.isVisible) ...[
+            const PopupMenuDivider(),
+            _gradedMenuItem(
+              texts,
+              editGrade,
+              'edit',
+              Text(texts.text('previewMenu.editHeadlineMenuItem.label')),
+            ),
+          ],
         ],
       ).then((value) {
         if (value == null) return;
@@ -1030,11 +1094,40 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
     }
   }
 
+  /// A context-menu entry drawn by its [grade]: disabled, saying so, when
+  /// the user may not use it.
+  static PopupMenuItem<String> _gradedMenuItem(
+    TomTexts texts,
+    TomAuthState grade,
+    String value,
+    Widget child,
+  ) {
+    if (grade.isInteractive) {
+      return PopupMenuItem(value: value, child: child);
+    }
+    return PopupMenuItem(
+      value: value,
+      enabled: false,
+      child: Tooltip(message: texts.notPermitted, child: child),
+    );
+  }
+
   /// Build schema-aware subsection menu items for the preview context menu.
-  List<PopupMenuEntry<String>> _buildSchemaSubsectionItems(MdSection section) {
+  List<PopupMenuEntry<String>> _buildSchemaSubsectionItems(
+    TomTexts texts,
+    MdSection section,
+  ) {
+    final childGrade = texts.auth('previewMenu.addSubsectionMenuItem');
     final items = <PopupMenuEntry<String>>[
-      const PopupMenuItem(value: 'add_child', child: Text('Add Subsection')),
+      if (childGrade.isVisible)
+        _gradedMenuItem(
+          texts,
+          childGrade,
+          'add_child',
+          Text(texts.text('previewMenu.addSubsectionMenuItem.label')),
+        ),
     ];
+    final typedGrade = texts.auth('previewMenu.addTypedSubsectionMenuItem');
 
     final schema = widget.controller.schemaSupport;
     if (schema != null) {
@@ -1043,24 +1136,34 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
         widget.controller.document,
       );
 
-      if (allowed.isNotEmpty) {
+      if (allowed.isNotEmpty && typedGrade.isVisible) {
         items.add(const PopupMenuDivider());
         for (final sub in allowed) {
-          items.add(
-            PopupMenuItem(
-              value: 'add_typed_child:${sub.typeName}',
-              child: Tooltip(
-                message: sub.description ?? '',
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.subdirectory_arrow_right, size: 14),
-                    const SizedBox(width: 6),
-                    Text('Add ${sub.capitalizedName}'),
-                  ],
+          final row = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.subdirectory_arrow_right, size: 14),
+              const SizedBox(width: 6),
+              Text(
+                texts.text(
+                  'previewMenu.addTypedSubsectionMenuItem.label',
+                  params: {'name': sub.capitalizedName},
                 ),
               ),
-            ),
+            ],
+          );
+          items.add(
+            typedGrade.isInteractive
+                ? PopupMenuItem(
+                    value: 'add_typed_child:${sub.typeName}',
+                    child: Tooltip(message: sub.description ?? '', child: row),
+                  )
+                : _gradedMenuItem(
+                    texts,
+                    typedGrade,
+                    'add_typed_child:${sub.typeName}',
+                    row,
+                  ),
           );
         }
       }
@@ -1113,7 +1216,7 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
       parent: parent,
       index: insertIdx,
       level: section.level,
-      headline: 'New Section',
+      headline: _texts.text('preview.newSectionText.label'),
     );
   }
 
@@ -1155,7 +1258,7 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
       parent: section,
       index: section.subsections.length,
       level: childLevel,
-      headline: 'New Subsection',
+      headline: _texts.text('preview.newSubsectionText.label'),
     );
   }
 
@@ -1438,6 +1541,7 @@ class _CodeBlockBuilder extends MarkdownElementBuilder {
     required this.formSections,
     required this.editorTheme,
     required this.controller,
+    required this.texts,
   });
 
   final MdBasicTheme theme;
@@ -1456,6 +1560,9 @@ class _CodeBlockBuilder extends MarkdownElementBuilder {
   final List<_FormSection> formSections;
   final MdEditorTheme editorTheme;
   final MdEditorController controller;
+
+  /// The editor's words and grades.
+  final TomTexts texts;
 
   String? _language;
 
@@ -1514,22 +1621,24 @@ class _CodeBlockBuilder extends MarkdownElementBuilder {
         rawContent: rawBlock,
         theme: theme,
         onReorder: (newContent) => onListReorder(blockIdx, newContent),
-        onToggleTask: (itemIndex, checked) {
-          // Toggle the task item's checked state in the raw block.
-          final items = _parseListItems(rawBlock);
-          if (itemIndex < 0 || itemIndex >= items.length) return;
-          final item = items[itemIndex];
-          if (item.checked == null) return;
-          final oldMarker = checked ? '- [ ]' : '- [x]';
-          final newMarker = checked ? '- [x]' : '- [ ]';
-          final newLine = item.rawLine.replaceFirst(oldMarker, newMarker);
-          final newLines = items
-              .map((it) {
-                return it == item ? newLine : it.rawLine;
-              })
-              .join('\n');
-          onListReorder(blockIdx, newLines);
-        },
+        onToggleTask: !texts.auth('preview.taskCheckbox').isInteractive
+            ? null
+            : (itemIndex, checked) {
+                // Toggle the task item's checked state in the raw block.
+                final items = _parseListItems(rawBlock);
+                if (itemIndex < 0 || itemIndex >= items.length) return;
+                final item = items[itemIndex];
+                if (item.checked == null) return;
+                final oldMarker = checked ? '- [ ]' : '- [x]';
+                final newMarker = checked ? '- [x]' : '- [ ]';
+                final newLine = item.rawLine.replaceFirst(oldMarker, newMarker);
+                final newLines = items
+                    .map((it) {
+                      return it == item ? newLine : it.rawLine;
+                    })
+                    .join('\n');
+                onListReorder(blockIdx, newLines);
+              },
       );
     }
 
@@ -1541,8 +1650,11 @@ class _CodeBlockBuilder extends MarkdownElementBuilder {
           code,
           theme,
           // A read-only editor offers no edit through a plugin: the preview
-          // draws no edit affordance without a callback.
-          onEdit: settings.readOnly
+          // draws no edit affordance without a callback; nor does a plugin
+          // edit the user may not use.
+          onEdit:
+              settings.readOnly ||
+                  !texts.auth('preview.pluginEditAction').isInteractive
               ? null
               : () {
                   // Determine the raw original content for replacement.
@@ -1574,16 +1686,23 @@ class _CodeBlockBuilder extends MarkdownElementBuilder {
     }
 
     // Default: render as code block with copy/edit buttons.
+    final copyGrade = texts.auth('preview.codeCopyIconButton');
+    final editGrade = texts.auth('preview.codeEditIconButton');
     return _CodeBlockWidget(
       code: code,
       language: blockLanguage,
       theme: theme,
       enableSyntaxHighlighting: settings.enableSyntaxHighlighting,
       showLanguage: settings.showCodeBlockLanguage,
-      showCopy: settings.showCopyCodeButton,
-      showEdit: settings.showCodeEditButton && !settings.readOnly,
-      onCopy: () => onCopy(code),
-      onEdit: () => onDefaultEdit(code, blockLanguage),
+      showCopy: settings.showCopyCodeButton && copyGrade.isVisible,
+      showEdit:
+          settings.showCodeEditButton &&
+          !settings.readOnly &&
+          editGrade.isVisible,
+      onCopy: copyGrade.isInteractive ? () => onCopy(code) : null,
+      onEdit: editGrade.isInteractive
+          ? () => onDefaultEdit(code, blockLanguage)
+          : null,
     );
   }
 }
@@ -1651,6 +1770,7 @@ class _CodeBlockWidgetState extends State<_CodeBlockWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = MdEditorTexts.of(context);
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
       onExit: (_) => setState(() => _hovering = false),
@@ -1692,7 +1812,9 @@ class _CodeBlockWidgetState extends State<_CodeBlockWidget> {
                     if (widget.showCopy)
                       MdOverlayButton(
                         icon: Icons.copy,
-                        tooltip: 'Copy',
+                        tooltip: widget.onCopy != null
+                            ? texts.text('preview.codeCopyIconButton.tooltip')
+                            : texts.notPermitted,
                         onTap: widget.onCopy,
                         theme: widget.theme,
                       ),
@@ -1700,7 +1822,9 @@ class _CodeBlockWidgetState extends State<_CodeBlockWidget> {
                       const SizedBox(width: 4),
                       MdOverlayButton(
                         icon: Icons.edit,
-                        tooltip: 'Edit',
+                        tooltip: widget.onEdit != null
+                            ? texts.text('preview.codeEditIconButton.tooltip')
+                            : texts.notPermitted,
                         onTap: widget.onEdit,
                         theme: widget.theme,
                       ),
@@ -1725,6 +1849,7 @@ class _HeadingBuilder extends MarkdownElementBuilder {
     required this.theme,
     required this.controller,
     required this.readOnly,
+    required this.texts,
     required this.onTap,
     required this.onEdit,
     required this.onContextMenu,
@@ -1735,6 +1860,10 @@ class _HeadingBuilder extends MarkdownElementBuilder {
   final MdBasicTheme theme;
   final MdEditorController controller;
   final bool readOnly;
+
+  /// The editor's words and grades.
+  final TomTexts texts;
+
   final void Function(int level, String text) onTap;
   final void Function(int level, String text) onEdit;
   final void Function(Offset position, int level, String text) onContextMenu;
@@ -1797,6 +1926,8 @@ class _HeadingBuilder extends MarkdownElementBuilder {
     final currentOrdinal = _ordinal++;
     final headingKey = ValueKey('$level:$currentOrdinal:${headline.trim()}');
     final commentMeta = section?.commentMetadata ?? const {};
+    final editGrade = texts.auth('preview.headingEditAction');
+    final canEdit = editGrade.usable(readOnly: readOnly);
 
     // Use ValueKey (not GlobalKey) to avoid duplicate-key crashes
     // during MarkdownBody rebuilds. Scroll-to uses tree traversal.
@@ -1842,23 +1973,32 @@ class _HeadingBuilder extends MarkdownElementBuilder {
                     ),
                     // Validation error indicator
                     if (section != null) ..._buildValidationIndicator(section),
-                    if (!readOnly)
+                    if (!readOnly && editGrade.isVisible)
                       Padding(
                         padding: const EdgeInsets.only(left: 4),
-                        child: InkWell(
-                          onTap: () => onEdit(level, headline),
-                          child: Icon(
-                            Icons.edit_outlined,
-                            size: 16,
-                            color: theme.textMuted,
-                          ),
-                        ),
+                        child: canEdit
+                            ? InkWell(
+                                onTap: () => onEdit(level, headline),
+                                child: Icon(
+                                  Icons.edit_outlined,
+                                  size: 16,
+                                  color: theme.textMuted,
+                                ),
+                              )
+                            : Tooltip(
+                                message: texts.notPermitted,
+                                child: Icon(
+                                  Icons.edit_outlined,
+                                  size: 16,
+                                  color: theme.textMuted.withAlpha(90),
+                                ),
+                              ),
                       ),
                   ],
                 ),
                 // ── Comment metadata chips row ──
                 if (commentMeta.isNotEmpty && section != null)
-                  _buildMetadataRow(section, commentMeta, headline),
+                  _buildMetadataRow(section, commentMeta, headline, canEdit),
               ],
             ),
           ),
@@ -1872,6 +2012,7 @@ class _HeadingBuilder extends MarkdownElementBuilder {
     MdSection section,
     Map<String, String> commentMeta,
     String headline,
+    bool canEdit,
   ) {
     // Separate tags from other metadata.
     final tagsStr = commentMeta['tags'] ?? '';
@@ -1892,11 +2033,11 @@ class _HeadingBuilder extends MarkdownElementBuilder {
           // Tags chips (clickable to edit section including tags)
           if (tags.isNotEmpty)
             GestureDetector(
-              onTap: readOnly ? null : () => onEdit(level, headline),
+              onTap: canEdit ? () => onEdit(level, headline) : null,
               child: MouseRegion(
-                cursor: readOnly
-                    ? SystemMouseCursors.basic
-                    : SystemMouseCursors.click,
+                cursor: canEdit
+                    ? SystemMouseCursors.click
+                    : SystemMouseCursors.basic,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1940,11 +2081,11 @@ class _HeadingBuilder extends MarkdownElementBuilder {
           if (otherMeta.isNotEmpty)
             Flexible(
               child: GestureDetector(
-                onTap: readOnly ? null : () => onEdit(level, headline),
+                onTap: canEdit ? () => onEdit(level, headline) : null,
                 child: MouseRegion(
-                  cursor: readOnly
-                      ? SystemMouseCursors.basic
-                      : SystemMouseCursors.click,
+                  cursor: canEdit
+                      ? SystemMouseCursors.click
+                      : SystemMouseCursors.basic,
                   child: Wrap(
                     spacing: 6,
                     runSpacing: 4,
@@ -2448,7 +2589,7 @@ class _FrontMatterBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Front matter',
+            MdEditorTexts.of(context).text('preview.frontMatterText.label'),
             style: TextStyle(
               color: theme.textSecondary,
               fontSize: theme.baseFontSize * 0.8,

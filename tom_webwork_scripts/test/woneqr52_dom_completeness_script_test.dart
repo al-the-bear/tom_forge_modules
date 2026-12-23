@@ -15,6 +15,7 @@ import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/d4rt.dart';
 import 'package:tom_test_support/dart_cli.dart';
+import 'support/texts.dart';
 
 const idRoot = '7f3c9e21-5201-4a5b-8c6d-000000000001';
 const idA = '7f3c9e21-5202-4a5b-8c6d-000000000002';
@@ -28,85 +29,93 @@ const idMissing = '7f3c9e21-52ff-4a5b-8c6d-0000000000ff';
 
 final t0 = DateTime.utc(2026, 10, 5, 9);
 
-WebworkDocument fixture() => WebworkDocument.of(rootId: idRoot, sections: [
-      WebworkSection(
-        id: idRoot,
-        headline: 'Root',
-        type: WebworkBodyKind.container,
-        categories: const ['team'],
-        created: t0,
-        children: const [
-          WebworkChild(ref: WebworkRef(sectionId: idA)),
-          WebworkChild(ref: WebworkRef(sectionId: idB)),
-          WebworkChild(ref: WebworkRef(sectionId: idSheet)),
-          WebworkChild(ref: WebworkRef(sectionId: idPassword)),
-          WebworkChild(ref: WebworkRef(sectionId: idProse)),
-          WebworkChild(ref: WebworkRef(sectionId: idScript)),
-          WebworkChild(ref: WebworkRef(sectionId: idMissing)),
-          WebworkChild(
-              ref: WebworkRef(documentLocator: 'far.webwork', sectionId: idA),
-              embedded: true,
-              alias: 'Far'),
-        ],
-      ),
-      WebworkSection(
-        id: idA,
-        headline: 'beta-headed A',
-        type: WebworkBodyKind.container,
-        categories: const ['alpha'],
-        created: t0.add(const Duration(hours: 1)),
-        children: const [WebworkChild(ref: WebworkRef(sectionId: idShared))],
-      ),
-      WebworkSection(
-        id: idB,
-        headline: 'Alpha-headed B',
-        type: WebworkBodyKind.container,
-        categories: const ['beta'],
-        created: t0.add(const Duration(hours: 2)),
-        children: const [
-          WebworkChild(
-              ref: WebworkRef(sectionId: idShared),
-              embedded: true,
-              alias: 'Shared'),
-        ],
-      ),
-      WebworkSection(
-        id: idShared,
-        headline: 'Shared',
-        type: WebworkBodyKind.richtext,
-        created: t0.add(const Duration(hours: 3)),
-      ),
-      WebworkSection(
-        id: idSheet,
-        headline: 'Sheet',
-        type: WebworkBodyKind.spreadsheet,
-        created: t0.add(const Duration(hours: 4)),
-      ),
-      WebworkSection(
-        id: idPassword,
-        headline: 'Bank',
-        type: WebworkBodyKind.password,
-        created: t0.add(const Duration(hours: 5)),
-        content: {'username': 'alexis', 'password': TomProtectedValue.of('hunter2')},
-      ),
-      WebworkSection(
-        id: idProse,
-        headline: 'Prose',
-        type: WebworkBodyKind.richtext,
-        created: t0.add(const Duration(hours: 6)),
-      ),
-      WebworkSection(
-        id: idScript,
-        headline: 'The script',
-        type: WebworkBodyKind.script,
-        created: t0.add(const Duration(hours: 7)),
-      ),
-    ]);
+WebworkDocument fixture() => WebworkDocument.of(
+  rootId: idRoot,
+  sections: [
+    WebworkSection(
+      id: idRoot,
+      headline: 'Root',
+      type: WebworkBodyKind.container,
+      categories: const ['team'],
+      created: t0,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: idA)),
+        WebworkChild(ref: WebworkRef(sectionId: idB)),
+        WebworkChild(ref: WebworkRef(sectionId: idSheet)),
+        WebworkChild(ref: WebworkRef(sectionId: idPassword)),
+        WebworkChild(ref: WebworkRef(sectionId: idProse)),
+        WebworkChild(ref: WebworkRef(sectionId: idScript)),
+        WebworkChild(ref: WebworkRef(sectionId: idMissing)),
+        WebworkChild(
+          ref: WebworkRef(documentLocator: 'far.webwork', sectionId: idA),
+          embedded: true,
+          alias: 'Far',
+        ),
+      ],
+    ),
+    WebworkSection(
+      id: idA,
+      headline: 'beta-headed A',
+      type: WebworkBodyKind.container,
+      categories: const ['alpha'],
+      created: t0.add(const Duration(hours: 1)),
+      children: const [WebworkChild(ref: WebworkRef(sectionId: idShared))],
+    ),
+    WebworkSection(
+      id: idB,
+      headline: 'Alpha-headed B',
+      type: WebworkBodyKind.container,
+      categories: const ['beta'],
+      created: t0.add(const Duration(hours: 2)),
+      children: const [
+        WebworkChild(
+          ref: WebworkRef(sectionId: idShared),
+          embedded: true,
+          alias: 'Shared',
+        ),
+      ],
+    ),
+    WebworkSection(
+      id: idShared,
+      headline: 'Shared',
+      type: WebworkBodyKind.richtext,
+      created: t0.add(const Duration(hours: 3)),
+    ),
+    WebworkSection(
+      id: idSheet,
+      headline: 'Sheet',
+      type: WebworkBodyKind.spreadsheet,
+      created: t0.add(const Duration(hours: 4)),
+    ),
+    WebworkSection(
+      id: idPassword,
+      headline: 'Bank',
+      type: WebworkBodyKind.password,
+      created: t0.add(const Duration(hours: 5)),
+      content: {
+        'username': 'alexis',
+        'password': TomProtectedValue.of('hunter2'),
+      },
+    ),
+    WebworkSection(
+      id: idProse,
+      headline: 'Prose',
+      type: WebworkBodyKind.richtext,
+      created: t0.add(const Duration(hours: 6)),
+    ),
+    WebworkSection(
+      id: idScript,
+      headline: 'The script',
+      type: WebworkBodyKind.script,
+      created: t0.add(const Duration(hours: 7)),
+    ),
+  ],
+);
 
 String serialize(WebworkDocument document) => [
-      for (final id in document.sections.keys.toList()..sort())
-        const WebworkSectionCodec().encode(document.sections[id]!),
-    ].join('\n---\n');
+  for (final id in document.sections.keys.toList()..sort())
+    const WebworkSectionCodec().encode(document.sections[id]!),
+].join('\n---\n');
 
 const savedResult = WebworkSaveResult(
   version: 2,
@@ -128,62 +137,77 @@ Future<WebworkScriptResult> run(
   List<Object?> arguments = const [],
   List<String> openDocuments = const [],
   String? locator = 'notes.webwork',
-}) =>
-    host.run(WebworkScriptRun(
-      document: document,
-      documentLocator: locator,
-      source: WebworkScriptSource(
-        source: "import 'package:webwork/webwork.dart';\n\n$body",
-        sectionId: sectionId,
-      ),
-      profile: profile,
-      save: save,
-      currentSheetId: currentSheetId,
-      arguments: arguments,
-      openDocuments: openDocuments,
-    ));
+}) => host.run(
+  WebworkScriptRun(
+    document: document,
+    documentLocator: locator,
+    source: WebworkScriptSource(
+      source: "import 'package:webwork/webwork.dart';\n\n$body",
+      sectionId: sectionId,
+    ),
+    profile: profile,
+    save: save,
+    currentSheetId: currentSheetId,
+    arguments: arguments,
+    openDocuments: openDocuments,
+  ),
+);
 
 void main() {
   setUp(() => host = WebworkD4rtScriptHost());
   tearDown(() => host.dispose());
 
   group('WONEQR52-S1 save() through the owner\'s lifecycle', () {
-    test('WONEQR52-S1a: a full run saves once, after it has kept its writes',
-        () async {
-      final document = fixture();
-      final saves = <(String, String)>[];
-      final result = await run(document, '''
+    test(
+      'WONEQR52-S1a: a full run saves once, after it has kept its writes',
+      () async {
+        final document = fixture();
+        final saves = <(String, String)>[];
+        final result = await run(
+          document,
+          '''
 void main() {
   document.require('$idProse').headline = 'Saved by a script';
   document.save();
 }
-''', save: (locator) async {
-        // What the owner saves is the run's kept state.
-        saves.add((locator, document.sections[idProse]!.headline));
-        return savedResult;
-      });
-      expect(result.error?.message, isNull);
-      expect(result.ok, isTrue);
-      expect(saves, [('notes.webwork', 'Saved by a script')]);
-      expect(result.saved, same(savedResult));
-      expect(result.saveFailure, isNull);
-      expect(result.record.mutationCount, 1,
-          reason: 'a save is not a mutation');
-    });
+''',
+          save: (locator) async {
+            // What the owner saves is the run's kept state.
+            saves.add((locator, document.sections[idProse]!.headline));
+            return savedResult;
+          },
+        );
+        expect(result.error?.message, isNull);
+        expect(result.ok, isTrue);
+        expect(saves, [('notes.webwork', 'Saved by a script')]);
+        expect(result.saved, same(savedResult));
+        expect(result.saveFailure, isNull);
+        expect(
+          result.record.mutationCount,
+          1,
+          reason: 'a save is not a mutation',
+        );
+      },
+    );
 
     test('WONEQR52-S1b: an agent run cannot save — the run fails and rolls '
         'back, and the owner\'s save is never reached', () async {
       final document = fixture();
       var saved = false;
-      final result = await run(document, '''
+      final result = await run(
+        document,
+        '''
 void main() {
   document.require('$idProse').headline = 'Agent edit';
   document.save();
 }
-''', profile: ScriptProfile.agent, save: (_) async {
-        saved = true;
-        return savedResult;
-      });
+''',
+        profile: ScriptProfile.agent,
+        save: (_) async {
+          saved = true;
+          return savedResult;
+        },
+      );
       expect(result.status, ScriptRunStatus.failed);
       expect(result.error!.message, contains('allowSave'));
       expect(saved, isFalse);
@@ -191,59 +215,71 @@ void main() {
       expect(document.sections[idProse]!.headline, 'Prose');
     });
 
-    test('WONEQR52-S1c: with no save bound the call is refused in the run',
-        () async {
-      final result = await run(fixture(), '''
+    test(
+      'WONEQR52-S1c: with no save bound the call is refused in the run',
+      () async {
+        final result = await run(fixture(), '''
 void main() {
   document.save();
 }
 ''');
-      expect(result.status, ScriptRunStatus.failed);
-      expect(result.error!.message, contains('No save is bound'));
-    });
+        expect(result.status, ScriptRunStatus.failed);
+        expect(result.error!.message, contains('No save is bound'));
+      },
+    );
 
     test('WONEQR52-S1d: a run that asked to save and then failed saves '
         'nothing', () async {
       final document = fixture();
       var saved = false;
-      final result = await run(document, '''
+      final result = await run(
+        document,
+        '''
 void main() {
   document.require('$idProse').headline = 'Doomed';
   document.save();
   throw StateError('after the save request');
 }
-''', save: (_) async {
-        saved = true;
-        return savedResult;
-      });
+''',
+        save: (_) async {
+          saved = true;
+          return savedResult;
+        },
+      );
       expect(result.status, ScriptRunStatus.failed);
       expect(saved, isFalse);
       expect(document.sections[idProse]!.headline, 'Prose');
     });
 
-    test('WONEQR52-S1e: a refused save keeps the run\'s writes and says why',
-        () async {
-      final document = fixture();
-      final result = await run(document, '''
+    test(
+      'WONEQR52-S1e: a refused save keeps the run\'s writes and says why',
+      () async {
+        final document = fixture();
+        final result = await run(document, '''
 void main() {
   document.require('$idProse').headline = 'Kept';
   document.save();
 }
 ''', save: (_) async => throw StateError('the backend refused'));
-      expect(result.ok, isTrue);
-      expect(result.saved, isNull);
-      expect(result.saveFailure, contains('the backend refused'));
-      expect(document.sections[idProse]!.headline, 'Kept');
-      expect(document.dirty, isTrue);
-    });
+        expect(result.ok, isTrue);
+        expect(result.saved, isNull);
+        expect(
+          scriptsText(result.saveFailure),
+          contains('the backend refused'),
+        );
+        expect(document.sections[idProse]!.headline, 'Kept');
+        expect(document.dirty, isTrue);
+      },
+    );
   });
 
-  group('WONEQR52-S2 a failed or cancelled run restores dirty and the bytes',
-      () {
-    test('WONEQR52-S2a: failed, on a clean document', () async {
-      final document = fixture();
-      final before = serialize(document);
-      final result = await run(document, '''
+  group(
+    'WONEQR52-S2 a failed or cancelled run restores dirty and the bytes',
+    () {
+      test('WONEQR52-S2a: failed, on a clean document', () async {
+        final document = fixture();
+        final before = serialize(document);
+        final result = await run(document, '''
 void main() {
   document.require('$idProse').headline = 'Changed';
   document.createSection(id: '7f3c9e21-52aa-4a5b-8c6d-0000000000aa',
@@ -251,22 +287,25 @@ void main() {
   throw StateError('failed');
 }
 ''');
-      expect(result.status, ScriptRunStatus.failed);
-      expect(document.dirty, isFalse);
-      expect(document.unsavedSectionIds, isEmpty);
-      expect(serialize(document), before);
-    });
+        expect(result.status, ScriptRunStatus.failed);
+        expect(document.dirty, isFalse);
+        expect(document.unsavedSectionIds, isEmpty);
+        expect(serialize(document), before);
+      });
 
-    test('WONEQR52-S2b: cancelled, on a dirty document — it stays dirty with '
-        'the same unsaved set', () async {
-      final document = fixture();
-      document.updateHeadline(idShared, 'Edited before');
-      final unsaved = document.unsavedSectionIds;
-      final before = serialize(document);
-      final cancellation = TomCancellationSource();
-      final future = host.run(WebworkScriptRun(
-        document: document,
-        source: WebworkScriptSource(source: '''
+      test('WONEQR52-S2b: cancelled, on a dirty document — it stays dirty with '
+          'the same unsaved set', () async {
+        final document = fixture();
+        document.updateHeadline(idShared, 'Edited before');
+        final unsaved = document.unsavedSectionIds;
+        final before = serialize(document);
+        final cancellation = TomCancellationSource();
+        final future = host.run(
+          WebworkScriptRun(
+            document: document,
+            source: WebworkScriptSource(
+              source:
+                  '''
 import 'package:webwork/webwork.dart';
 
 void main() {
@@ -276,18 +315,21 @@ void main() {
     n = n + 1;
   }
 }
-'''),
-        cancellation: cancellation.token,
-      ));
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      cancellation.cancel('stop');
-      final result = await future;
-      expect(result.status, ScriptRunStatus.cancelled);
-      expect(document.dirty, isTrue);
-      expect(document.unsavedSectionIds, unsaved);
-      expect(serialize(document), before);
-    }, timeout: const Timeout(Duration(seconds: 30)));
-  });
+''',
+            ),
+            cancellation: cancellation.token,
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        cancellation.cancel('stop');
+        final result = await future;
+        expect(result.status, ScriptRunStatus.cancelled);
+        expect(document.dirty, isTrue);
+        expect(document.unsavedSectionIds, unsaved);
+        expect(serialize(document), before);
+      }, timeout: const Timeout(Duration(seconds: 30)));
+    },
+  );
 
   group('WONEQR52-S3 a password body is withheld', () {
     test('WONEQR52-S3: content is empty and plainText is the Title, under '
@@ -305,26 +347,30 @@ List<Object> main() {
   });
 
   group('WONEQR52-S4 a deleted section\'s handle throws on read', () {
-    test('WONEQR52-S4: reading through it fails the run with a StateError',
-        () async {
-      final document = fixture();
-      final result = await run(document, '''
+    test(
+      'WONEQR52-S4: reading through it fails the run with a StateError',
+      () async {
+        final document = fixture();
+        final result = await run(document, '''
 String main() {
   var prose = document.require('$idProse');
   document.deleteSection('$idProse');
   return prose.headline;
 }
 ''');
-      expect(result.status, ScriptRunStatus.failed);
-      expect(result.error!.message, contains('has been deleted'));
-      expect(document.sections[idProse], isNotNull, reason: 'rolled back');
-    });
+        expect(result.status, ScriptRunStatus.failed);
+        expect(result.error!.message, contains('has been deleted'));
+        expect(document.sections[idProse], isNotNull, reason: 'rolled back');
+      },
+    );
   });
 
   group('WONEQR52-S5 the §2.1–§2.3 members are bridged', () {
     test('WONEQR52-S5a: dom — documents, currentDocument, document(), '
         'parseRef', () async {
-      final result = await run(fixture(), '''
+      final result = await run(
+        fixture(),
+        '''
 List<Object?> main() {
   var ref = dom.parseRef('../guide.webwork#$idA');
   var refused = 'no';
@@ -351,7 +397,9 @@ List<Object?> main() {
     ref.encode(),
   ];
 }
-''', openDocuments: ['other.webwork']);
+''',
+        openDocuments: ['other.webwork'],
+      );
       expect(result.error?.message, isNull);
       expect(result.value, [
         'notes.webwork,other.webwork',
@@ -366,10 +414,11 @@ List<Object?> main() {
       ]);
     });
 
-    test('WONEQR52-S5b: Document — locator, version, metadata, deleteSection',
-        () async {
-      final document = fixture()..version = 4;
-      final result = await run(document, '''
+    test(
+      'WONEQR52-S5b: Document — locator, version, metadata, deleteSection',
+      () async {
+        final document = fixture()..version = 4;
+        final result = await run(document, '''
 List<Object?> main() {
   var before = document.metadata.lifecycleState;
   document.deleteSection('$idProse');
@@ -379,20 +428,21 @@ List<Object?> main() {
       document.section('$idProse')];
 }
 ''', locator: 'notes.webwork.zip');
-      expect(result.error?.message, isNull);
-      expect(result.value, [
-        'notes.webwork.zip',
-        4,
-        WebworkDocument.currentFormatVersion,
-        idRoot,
-        'zipBundle',
-        'open·clean',
-        'open·dirty',
-        true,
-        null,
-      ]);
-      expect(document.sections[idProse], isNull);
-    });
+        expect(result.error?.message, isNull);
+        expect(result.value, [
+          'notes.webwork.zip',
+          4,
+          WebworkDocument.currentFormatVersion,
+          idRoot,
+          'zipBundle',
+          'open·clean',
+          'open·dirty',
+          true,
+          null,
+        ]);
+        expect(document.sections[idProse], isNull);
+      },
+    );
 
     test('WONEQR52-S5c: Section — path, parent, effectiveCategories, '
         'contentAs', () async {
@@ -469,14 +519,20 @@ List<Object> main() {
   group('WONEQR52-S7 ScriptContext — section, currentSheet, args', () {
     test('WONEQR52-S7a: the invoking section, the bound sheet and the '
         'arguments are globals', () async {
-      final result = await run(fixture(), '''
+      final result = await run(
+        fixture(),
+        '''
 // The arguments reach `main` positionally as well; `args` is the same list.
 List<Object?> main(Object? first) {
   currentSheet.setValue('A1', 41);
   return [section.id, section.headline, currentSheet.section.id,
       currentSheet.cell('A1').value, args.length, args[0], first];
 }
-''', sectionId: idScript, currentSheetId: idSheet, arguments: ['x']);
+''',
+        sectionId: idScript,
+        currentSheetId: idSheet,
+        arguments: ['x'],
+      );
       expect(result.error?.message, isNull);
       expect(result.value, [idScript, 'The script', idSheet, 41, 1, 'x', 'x']);
     });
@@ -498,33 +554,40 @@ void main() {}
   });
 
   group('WONEQR52-S8 the closed block set and category names', () {
-    test('WONEQR52-S8a: insertBlock with a type outside D6 §2.2 fails the run',
-        () async {
-      final document = fixture();
-      final result = await run(document, '''
+    test(
+      'WONEQR52-S8a: insertBlock with a type outside D6 §2.2 fails the run',
+      () async {
+        final document = fixture();
+        final result = await run(document, '''
 void main() {
   document.require('$idProse').view.insertBlock(0, 'video');
 }
 ''');
-      expect(result.status, ScriptRunStatus.failed);
-      expect(result.error!.message, contains('not a block type'));
-      expect(document.sections[idProse]!.content, isEmpty);
-    });
+        expect(result.status, ScriptRunStatus.failed);
+        expect(result.error!.message, contains('not a block type'));
+        expect(document.sections[idProse]!.content, isEmpty);
+      },
+    );
 
-    test('WONEQR52-S8b: setCategories with an invalid name fails the run',
-        () async {
-      final document = fixture();
-      final result = await run(document, '''
+    test(
+      'WONEQR52-S8b: setCategories with an invalid name fails the run',
+      () async {
+        final document = fixture();
+        final result = await run(document, '''
 void main() {
   document.require('$idProse').setCategories(['fine']);
   document.require('$idShared').setCategories(['a,b']);
 }
 ''');
-      expect(result.status, ScriptRunStatus.failed);
-      expect(result.error!.message, contains('Not a valid category'));
-      expect(document.sections[idProse]!.categories, isEmpty,
-          reason: 'the whole run rolls back');
-    });
+        expect(result.status, ScriptRunStatus.failed);
+        expect(result.error!.message, contains('Not a valid category'));
+        expect(
+          document.sections[idProse]!.categories,
+          isEmpty,
+          reason: 'the whole run rolls back',
+        );
+      },
+    );
   });
 
   group('WONEQR52-S9 child slots from a script', () {
@@ -605,12 +668,16 @@ void main() {
   dom.parseReff('#x');
 }
 ''');
-      final get = await Process.run(dart, ['pub', 'get', '--offline'],
-          workingDirectory: root.path);
+      final get = await Process.run(dart, [
+        'pub',
+        'get',
+        '--offline',
+      ], workingDirectory: root.path);
       expect(get.exitCode, 0, reason: '${get.stdout}\n${get.stderr}');
-      final analysis = await Process.run(
-          dart, ['analyze', '--no-fatal-warnings'],
-          workingDirectory: root.path);
+      final analysis = await Process.run(dart, [
+        'analyze',
+        '--no-fatal-warnings',
+      ], workingDirectory: root.path);
       final report = '${analysis.stdout}';
       expect(report, isNot(contains('good.dart')), reason: report);
       expect(report, contains('bad.dart'));

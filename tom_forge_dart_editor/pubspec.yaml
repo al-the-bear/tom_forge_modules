@@ -3,7 +3,7 @@ description: >-
   Forge's Dart editor adapter. The `.dart` editor type, `ForgeDartEditor` (the adapter that makes the Dart editor, tom_dart_editor, with its analysis, tom_dart_analysis, a Forge editor over the kit, without the shell) and the Dart outline provider.
   License: BSD-3-Clause.
 publish_to: none
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:

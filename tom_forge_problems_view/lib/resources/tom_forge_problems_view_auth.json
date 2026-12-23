@@ -1,0 +1,16 @@
+{
+  "tom_forge_problems_view": {
+    "views": {
+      "problemsView": {
+        "allFilterChip": {},
+        "errorsFilterChip": {},
+        "warningsFilterChip": {},
+        "filterSearchField": {},
+        "useRegexIconButton": {},
+        "matchWordIconButton": {},
+        "matchCaseIconButton": {},
+        "copyMenuItem": {}
+      }
+    }
+  }
+}

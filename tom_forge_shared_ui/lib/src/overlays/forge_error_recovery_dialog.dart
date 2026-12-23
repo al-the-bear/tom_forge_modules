@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../texts/forge_shared_ui_texts.dart';
+import '../authorization/forge_not_permitted.dart';
 
 /// Result of an error recovery prompt.
 enum ErrorRecoveryAction { retry, cancel, overwrite }
@@ -42,35 +44,52 @@ class ForgeErrorRecoveryDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      icon: Icon(
-        Icons.error_outline,
-        color: theme.colorScheme.error,
-        size: 28,
-      ),
+      icon: Icon(Icons.error_outline, color: theme.colorScheme.error, size: 28),
       title: Text(title),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
         child: Text(message),
       ),
       actions: [
-        TextButton(
-          onPressed: () =>
-              Navigator.pop(context, ErrorRecoveryAction.cancel),
-          child: const Text('Cancel'),
-        ),
-        if (showOverwrite)
-          TextButton(
-            onPressed: () =>
-                Navigator.pop(context, ErrorRecoveryAction.overwrite),
+        ForgeGraded(
+          grade: ForgeSharedUiTexts.textScope.auth(
+            'errorRecovery.cancelButton',
+          ),
+          child: TextButton(
+            onPressed: () => Navigator.pop(context, ErrorRecoveryAction.cancel),
             child: Text(
-              'Overwrite',
-              style: TextStyle(color: theme.colorScheme.error),
+              ForgeSharedUiTexts.textScope.text(
+                'errorRecovery.cancelButton.label',
+              ),
             ),
           ),
-        FilledButton(
-          onPressed: () =>
-              Navigator.pop(context, ErrorRecoveryAction.retry),
-          child: const Text('Retry'),
+        ),
+        if (showOverwrite)
+          ForgeGraded(
+            grade: ForgeSharedUiTexts.textScope.auth(
+              'errorRecovery.overwriteButton',
+            ),
+            child: TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, ErrorRecoveryAction.overwrite),
+              child: Text(
+                ForgeSharedUiTexts.textScope.text(
+                  'errorRecovery.overwriteButton.label',
+                ),
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ),
+          ),
+        ForgeGraded(
+          grade: ForgeSharedUiTexts.textScope.auth('errorRecovery.retryButton'),
+          child: FilledButton(
+            onPressed: () => Navigator.pop(context, ErrorRecoveryAction.retry),
+            child: Text(
+              ForgeSharedUiTexts.textScope.text(
+                'errorRecovery.retryButton.label',
+              ),
+            ),
+          ),
         ),
       ],
     );

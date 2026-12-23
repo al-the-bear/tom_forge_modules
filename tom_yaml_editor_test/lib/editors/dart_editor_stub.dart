@@ -161,31 +161,35 @@ class _DartEditorStubState extends State<DartEditorStub> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: SummaryBackedDartCodeEditor(
-                controller: _controller,
-                sdkSummaryAsset: 'assets/summaries/sdk_summary.sum',
-                packageSummaryAsset:
-                    'assets/summaries/dart-editor/packages.sum',
-                implicitImports: _d4rtDcliImplicitImports,
-                includeAllPackageCompletions: true,
-                allowedPackagePrefixes: _d4rtDcliBridgedPackagePrefixes,
-                readOnly: widget.onChanged == null,
-                theme: _dartThemeFromYaml(widget.theme),
-                settings: widget.fullUi
-                    ? const DartEditorSettings()
-                    : _embeddedSettings,
-                onErrorsChanged: (errors) {
-                  if (!mounted) return;
-                  setState(() {
-                    _lastErrors = errors;
-                  });
-                },
-                onChanged: widget.onChanged == null
-                    ? null
-                    : (code) {
-                        _lastLocallyEmittedCode = code;
-                        _scheduleCommit(code);
-                      },
+              // Made in tom_dart_editor's scope, where buildkit.yaml mounts
+              // its words and grades.
+              child: DartEditorTexts.inPackageScope(
+                () => SummaryBackedDartCodeEditor(
+                  controller: _controller,
+                  sdkSummaryAsset: 'assets/summaries/sdk_summary.sum',
+                  packageSummaryAsset:
+                      'assets/summaries/dart-editor/packages.sum',
+                  implicitImports: _d4rtDcliImplicitImports,
+                  includeAllPackageCompletions: true,
+                  allowedPackagePrefixes: _d4rtDcliBridgedPackagePrefixes,
+                  readOnly: widget.onChanged == null,
+                  theme: _dartThemeFromYaml(widget.theme),
+                  settings: widget.fullUi
+                      ? const DartEditorSettings()
+                      : _embeddedSettings,
+                  onErrorsChanged: (errors) {
+                    if (!mounted) return;
+                    setState(() {
+                      _lastErrors = errors;
+                    });
+                  },
+                  onChanged: widget.onChanged == null
+                      ? null
+                      : (code) {
+                          _lastLocallyEmittedCode = code;
+                          _scheduleCommit(code);
+                        },
+                ),
               ),
             ),
             if (!widget.fullUi)

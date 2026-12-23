@@ -27,6 +27,7 @@ import '../model/undo.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'icalendar.dart';
+import '../model/user_message.dart';
 
 /// Where an import puts the `VTODO`s it decoded (woneprpc6).
 ///
@@ -58,7 +59,9 @@ final class WebworkICalTodoSection extends WebworkICalTodoDestination {
 
 /// A C3 section the import creates next to the calendar section.
 final class WebworkICalNewTodoSection extends WebworkICalTodoDestination {
-  /// Headline of the section to create.
+  /// Headline of the section to create: document data, in the words of the
+  /// person importing. The import flow offers
+  /// [webworkICalImportedTasksHeadline], resolved, as the default.
   final String headline;
 
   /// UUID to create it under. Supplied rather than minted so that a test can
@@ -66,11 +69,13 @@ final class WebworkICalNewTodoSection extends WebworkICalTodoDestination {
   /// gets a v4.
   final String? sectionId;
 
-  const WebworkICalNewTodoSection({
-    this.headline = 'Imported tasks',
-    this.sectionId,
-  });
+  const WebworkICalNewTodoSection({required this.headline, this.sectionId});
 }
+
+/// The headline offered for the section an import creates.
+const webworkICalImportedTasksHeadline = WebworkCoreText(
+  'ical.importedTasksText.label',
+);
 
 /// A C3 section [WebworkICalImportPlan.unplacedTodos] could be written into.
 ///
@@ -277,7 +282,13 @@ class WebworkICalImportPlan {
       final section = document?.sections[anchor];
       if (section == null) {
         lostAnchors.add(
-          _lostAnchor(uid, anchor, 'which is not in this document'),
+          _lostAnchor(
+            uid,
+            WebworkCoreText(
+              'ical.anchorNotInDocumentMessage.text',
+              params: {'section': anchor},
+            ),
+          ),
         );
         return null;
       }
@@ -288,9 +299,10 @@ class WebworkICalImportPlan {
         lostAnchors.add(
           _lostAnchor(
             uid,
-            anchor,
-            'and no collaboration store is open for this folder to hold an '
-            'annotation on it',
+            WebworkCoreText(
+              'ical.anchorNoStoreMessage.text',
+              params: {'section': anchor},
+            ),
           ),
         );
         return null;
@@ -352,12 +364,19 @@ class WebworkICalImportPlan {
             kind: ICalendarWarningKind.detachedOccurrence,
             uid: d.seriesId,
             message: stored == null
-                ? 'the overridden series ${d.seriesId} is not in this calendar; '
-                      'the override is imported as ${d.detachedId} on its own'
-                : 'the overridden series ${d.seriesId} is '
-                      '${stored.allDay ? 'all-day' : 'timed'} and the override '
-                      'names its occurrence in the other form; no EXDATE was '
-                      'added',
+                ? WebworkCoreText(
+                    'ical.seriesMissingMessage.text',
+                    params: {'series': d.seriesId, 'override': d.detachedId},
+                  )
+                : stored.allDay
+                ? WebworkCoreText(
+                    'ical.seriesAllDayMessage.text',
+                    params: {'series': d.seriesId},
+                  )
+                : WebworkCoreText(
+                    'ical.seriesTimedMessage.text',
+                    params: {'series': d.seriesId},
+                  ),
           ),
         );
         continue;
@@ -409,13 +428,12 @@ class WebworkICalImportPlan {
     );
   }
 
-  static ICalendarWarning _lostAnchor(String uid, String anchor, String why) =>
+  /// [message] says why the anchor was dropped.
+  static ICalendarWarning _lostAnchor(String uid, ForgeText message) =>
       ICalendarWarning(
         kind: ICalendarWarningKind.droppedProperty,
         uid: uid,
-        message:
-            'X-WEBWORK-SECTION anchors this on section $anchor, $why; '
-            'it is imported without the anchor',
+        message: message,
       );
 
   /// Every C3 section of [target]'s document, in `sections` iteration order.
@@ -528,7 +546,7 @@ class WebworkICalImportPlan {
       return _writeAppointments(target);
     }
 
-    document.beginGroup('Import calendar');
+    document.beginGroup(const WebworkCoreText('undo.importCalendarText.label'));
     WebworkMutationGroup? group;
     try {
       _writeAppointments(target);
@@ -559,7 +577,7 @@ class WebworkICalImportPlan {
     required DateTime now,
     required WebworkUndoStack history,
   }) async {
-    final edits = await history.group('Import calendar', () async {
+    final edits = await history.group(const WebworkCoreText('undo.importCalendarText.label'), () async {
       applyTo(
         target,
         destination: destination,
@@ -583,7 +601,7 @@ class WebworkICalImportPlan {
         webworkAnnotationDeliveryNotice(
           scope: annotations!.scope.folder,
           sectionId: edits.first.anchor,
-          label: 'Import calendar',
+          label: const WebworkCoreText('undo.importCalendarText.label'),
           error: error,
         ),
       );
@@ -606,7 +624,7 @@ class WebworkICalImportPlan {
     required String author,
     required DateTime now,
   }) async {
-    const label = 'Import calendar';
+    const label = WebworkCoreText('undo.importCalendarText.label');
     final edits = <TomAnnotationEdit>[];
     for (final event in annotatedAppointments) {
       final section = event.anchor!;
@@ -674,7 +692,7 @@ class WebworkICalImportPlan {
         for (final stored in calendars.appointmentsFromSection(section))
           incoming.remove(stored.id) ?? stored,
         ...incoming.values,
-      ], label: 'Import calendar');
+      ], label: const WebworkCoreText('undo.importCalendarText.label'));
     }
     const todos = WebworkTodoCodec();
     for (final entry in _todosElsewhere.entries) {
@@ -692,7 +710,7 @@ class WebworkICalImportPlan {
             for (final added in incoming.values) stamp.created(added),
           ],
         ),
-        label: 'Import calendar',
+        label: const WebworkCoreText('undo.importCalendarText.label'),
       );
     }
   }
@@ -717,7 +735,7 @@ class WebworkICalImportPlan {
     return codec.storeAppointmentsInSection(
       target,
       merged,
-      label: 'Import calendar',
+      label: const WebworkCoreText('undo.importCalendarText.label'),
     );
   }
 
@@ -747,7 +765,7 @@ class WebworkICalImportPlan {
           headline: headline,
           parentId: document.slotOf(target.id)?.parentId ?? document.rootId,
           index: null,
-          label: 'Import calendar',
+          label: const WebworkCoreText('undo.importCalendarText.label'),
         ),
     };
     if (section == null) return;
@@ -766,7 +784,7 @@ class WebworkICalImportPlan {
     codec.storeListInSection(
       section,
       WebworkTodoList(items: merged),
-      label: 'Import calendar',
+      label: const WebworkCoreText('undo.importCalendarText.label'),
     );
   }
 

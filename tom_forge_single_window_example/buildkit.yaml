@@ -17,20 +17,52 @@
 # - a policy (auth_policy.yaml): a `viewer` (`--role=viewer`) may only read
 #   what is tagged `edit`, so Save is shown but cannot be run.
 #
-# The standard editing actions keep the labels tom_editors_shared gives them
-# (no resource file yet, a package of the Webwork rework).
+# The standard editing actions take their labels from tom_editors_shared's
+# texts, mounted at the root under its name with the kit's other libraries.
 
 project_id: FRGSIWIE
 tom-resources:
   languages: [en]
   mounts:
+    # The kit's libraries (webwork 05d_woneb4): a pure-Dart core and widget
+    # libraries whose texts are the same wherever they are shown, each at the
+    # root under its package name (the workspace guideline i18n.md section
+    # 4.5).
+    - scope: tom_forge_core
+      package: tom_forge_core
+    - scope: tom_forge_kit
+      package: tom_forge_kit
+    - scope: tom_forge_shared_ui
+      package: tom_forge_shared_ui
+    - scope: tom_editors_shared
+      package: tom_editors_shared
     # The example's own texts: its module, its window, its tooltip for an
     # action the user may not run.
     - scope: tom_forge_single_window_example
       package: tom_forge_single_window_example
     - scope: tom_forge_yaml_editor
       package: tom_forge_yaml_editor
+    # The editor itself, below the adapter that constructs it (webwork
+    # 05d_woneb18).
+    - scope: tom_forge_yaml_editor.tom_yaml_editor
+      package: tom_yaml_editor
+    # tom_file_editors' text and `.env` editors, the find bar and the Markdown
+    # renderer, made in its package's scope at the root wherever they are
+    # shown (TomFileEditorTexts.inPackageScope, webwork 05d_woneb11).
+    - scope: tom_file_editors
+      package: tom_file_editors
+    # The widget libraries the editors and views embed (the search box, the
+    # file frame), each under its package's name at the root, where they
+    # read their words (webwork 05d_woneb14).
+    - scope: tom_ui_controls
+      package: tom_ui_controls
+    - scope: tom_file_session_ui
+      package: tom_file_session_ui
     - scope: sample.tom_forge_yaml_editor
       package: tom_forge_yaml_editor
+    # The editor itself, below the adapter that constructs it (webwork
+    # 05d_woneb18).
+    - scope: sample.tom_forge_yaml_editor.tom_yaml_editor
+      package: tom_yaml_editor
   overrides: lib/resources/overrides_{language}.json
   auth-policy: auth_policy.yaml

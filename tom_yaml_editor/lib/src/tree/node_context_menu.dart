@@ -3,6 +3,10 @@ import 'package:tom_editors_shared/tom_editors_shared.dart';
 
 import '../yaml_editor_theme.dart';
 import 'editor_trail.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
+
+import '../text/yaml_editor_texts.dart';
 
 /// Context menu actions available for map entry nodes.
 enum MapContextAction {
@@ -111,31 +115,42 @@ Future<MapContextAction?> showMapContextMenu({
   trailEvent(
     'mapContextMenu: open canAddKey=$canAddKey isReadOnly=$isReadOnly',
   );
+  final texts = YamlEditorTexts.of(context);
   final showChanging = !isReadOnly || readOnlyTooltip != null;
-  PopupMenuItem<MapContextAction> changing(
+  PopupMenuItem<MapContextAction>? changing(
     MapContextAction value,
     IconData icon,
     String label,
+    TomAuthState grade,
     Color color, {
     bool enabled = true,
   }) =>
       _menuItem(
+        texts: texts,
         value: value,
         icon: icon,
         label: label,
+        grade: grade,
         color: color,
         enabled: enabled && !isReadOnly,
         tooltip: isReadOnly ? readOnlyTooltip : null,
       );
 
-  var items = <PopupMenuEntry<MapContextAction>>[];
+  // An item graded none is null, and dropped before the menu is shown.
+  var items = <PopupMenuEntry<MapContextAction>?>[];
 
   if (canExpand) {
     items.add(
       _menuItem(
+        texts: texts,
         value: isExpanded ? MapContextAction.collapse : MapContextAction.expand,
         icon: isExpanded ? Icons.unfold_less : Icons.unfold_more,
-        label: isExpanded ? 'Collapse' : 'Expand',
+        label: isExpanded
+            ? texts.text('mapMenu.collapseMenuItem.label')
+            : texts.text('mapMenu.expandMenuItem.label'),
+        grade: isExpanded
+            ? texts.auth('mapMenu.collapseMenuItem')
+            : texts.auth('mapMenu.expandMenuItem'),
         color: theme.colors.keyColor,
       ),
     );
@@ -144,18 +159,22 @@ Future<MapContextAction?> showMapContextMenu({
   if (canExpandAll || canCollapseAll) {
     items.add(
       _menuItem(
+        texts: texts,
         value: MapContextAction.expandAll,
         icon: Icons.unfold_more,
-        label: 'Expand all',
+        label: texts.text('mapMenu.expandAllMenuItem.label'),
+        grade: texts.auth('mapMenu.expandAllMenuItem'),
         color: theme.colors.keyColor,
         enabled: canExpandAll,
       ),
     );
     items.add(
       _menuItem(
+        texts: texts,
         value: MapContextAction.collapseAll,
         icon: Icons.unfold_less,
-        label: 'Collapse all',
+        label: texts.text('mapMenu.collapseAllMenuItem.label'),
+        grade: texts.auth('mapMenu.collapseAllMenuItem'),
         color: theme.colors.keyColor,
         enabled: canCollapseAll,
       ),
@@ -173,14 +192,16 @@ Future<MapContextAction?> showMapContextMenu({
         changing(
           MapContextAction.moveUp,
           Icons.arrow_upward,
-          'Move up',
+          texts.text('mapMenu.moveUpMenuItem.label'),
+          texts.auth('mapMenu.moveUpMenuItem'),
           theme.colors.keyColor,
           enabled: canMoveUp,
         ),
         changing(
           MapContextAction.moveDown,
           Icons.arrow_downward,
-          'Move down',
+          texts.text('mapMenu.moveDownMenuItem.label'),
+          texts.auth('mapMenu.moveDownMenuItem'),
           theme.colors.keyColor,
           enabled: canMoveDown,
         ),
@@ -192,13 +213,15 @@ Future<MapContextAction?> showMapContextMenu({
       changing(
         MapContextAction.insertKeyAbove,
         Icons.arrow_upward,
-        'Insert key above',
+        texts.text('mapMenu.insertKeyAboveMenuItem.label'),
+        texts.auth('mapMenu.insertKeyAboveMenuItem'),
         theme.structureColors.addButton,
       ),
       changing(
         MapContextAction.insertKeyBelow,
         Icons.arrow_downward,
-        'Insert key below',
+        texts.text('mapMenu.insertKeyBelowMenuItem.label'),
+        texts.auth('mapMenu.insertKeyBelowMenuItem'),
         theme.structureColors.addButton,
       ),
       const PopupMenuDivider(height: 4),
@@ -209,7 +232,8 @@ Future<MapContextAction?> showMapContextMenu({
         changing(
           MapContextAction.addKey,
           Icons.add,
-          'Add key',
+          texts.text('mapMenu.addKeyMenuItem.label'),
+          texts.auth('mapMenu.addKeyMenuItem'),
           theme.structureColors.addButton,
         ),
         const PopupMenuDivider(height: 4),
@@ -221,7 +245,8 @@ Future<MapContextAction?> showMapContextMenu({
         changing(
           MapContextAction.removeKey,
           Icons.delete_outline,
-          'Remove',
+          texts.text('mapMenu.removeMenuItem.label'),
+          texts.auth('mapMenu.removeMenuItem'),
           theme.structureColors.removeButton,
         ),
       );
@@ -230,9 +255,11 @@ Future<MapContextAction?> showMapContextMenu({
 
   if (canInspect) {
     items.add(_menuItem(
+      texts: texts,
       value: MapContextAction.inspectAsYaml,
       icon: Icons.code,
-      label: 'Edit as YAML',
+      label: texts.text('mapMenu.editAsYamlMenuItem.label'),
+      grade: texts.auth('mapMenu.editAsYamlMenuItem'),
       color: theme.colors.hintColor,
     ));
   }
@@ -251,8 +278,9 @@ Future<MapContextAction?> showMapContextMenu({
     }
   }
 
-  _dropTrailingDivider(items);
-  if (items.isEmpty) return null;
+  final entries = [...items.nonNulls];
+  _dropTrailingDivider(entries);
+  if (entries.isEmpty) return null;
 
   return showMenu<MapContextAction>(
     context: context,
@@ -262,7 +290,7 @@ Future<MapContextAction?> showMapContextMenu({
       position.dx + 1,
       position.dy + 1,
     ),
-    items: items,
+    items: entries,
   );
 }
 
@@ -291,45 +319,60 @@ Future<ListContextAction?> showListContextMenu({
 }) async {
   var isFirst = currentIndex == 0;
   var isLast = currentIndex == listLength - 1;
+  final texts = YamlEditorTexts.of(context);
   final showChanging = !isReadOnly || readOnlyTooltip != null;
-  PopupMenuItem<ListContextAction> changing(
+  PopupMenuItem<ListContextAction>? changing(
     ListContextAction value,
     IconData icon,
     String label,
+    TomAuthState grade,
     Color color, {
     bool enabled = true,
   }) =>
       _menuItem(
+        texts: texts,
         value: value,
         icon: icon,
         label: label,
+        grade: grade,
         color: color,
         enabled: enabled && !isReadOnly,
         tooltip: isReadOnly ? readOnlyTooltip : null,
       );
 
-  var items = <PopupMenuEntry<ListContextAction>>[
+  // An item graded none is null, and dropped before the menu is shown.
+  var items = <PopupMenuEntry<ListContextAction>?>[
     if (canExpand)
       _menuItem(
+        texts: texts,
         value:
             isExpanded ? ListContextAction.collapse : ListContextAction.expand,
         icon: isExpanded ? Icons.unfold_less : Icons.unfold_more,
-        label: isExpanded ? 'Collapse' : 'Expand',
+        label: isExpanded
+            ? texts.text('listMenu.collapseMenuItem.label')
+            : texts.text('listMenu.expandMenuItem.label'),
+        grade: isExpanded
+            ? texts.auth('listMenu.collapseMenuItem')
+            : texts.auth('listMenu.expandMenuItem'),
         color: theme.colors.keyColor,
       ),
     if (canExpandAll || canCollapseAll)
       _menuItem(
+        texts: texts,
         value: ListContextAction.expandAll,
         icon: Icons.unfold_more,
-        label: 'Expand all',
+        label: texts.text('listMenu.expandAllMenuItem.label'),
+        grade: texts.auth('listMenu.expandAllMenuItem'),
         color: theme.colors.keyColor,
         enabled: canExpandAll,
       ),
     if (canExpandAll || canCollapseAll)
       _menuItem(
+        texts: texts,
         value: ListContextAction.collapseAll,
         icon: Icons.unfold_less,
-        label: 'Collapse all',
+        label: texts.text('listMenu.collapseAllMenuItem.label'),
+        grade: texts.auth('listMenu.collapseAllMenuItem'),
         color: theme.colors.keyColor,
         enabled: canCollapseAll,
       ),
@@ -340,28 +383,32 @@ Future<ListContextAction?> showListContextMenu({
       changing(
         ListContextAction.moveUp,
         Icons.arrow_upward,
-        'Move up',
+        texts.text('listMenu.moveUpMenuItem.label'),
+        texts.auth('listMenu.moveUpMenuItem'),
         theme.colors.keyColor,
         enabled: !isFirst,
       ),
       changing(
         ListContextAction.moveDown,
         Icons.arrow_downward,
-        'Move down',
+        texts.text('listMenu.moveDownMenuItem.label'),
+        texts.auth('listMenu.moveDownMenuItem'),
         theme.colors.keyColor,
         enabled: !isLast,
       ),
       changing(
         ListContextAction.moveToTop,
         Icons.vertical_align_top,
-        'Move to top',
+        texts.text('listMenu.moveToTopMenuItem.label'),
+        texts.auth('listMenu.moveToTopMenuItem'),
         theme.colors.keyColor,
         enabled: !isFirst,
       ),
       changing(
         ListContextAction.moveToBottom,
         Icons.vertical_align_bottom,
-        'Move to bottom',
+        texts.text('listMenu.moveToBottomMenuItem.label'),
+        texts.auth('listMenu.moveToBottomMenuItem'),
         theme.colors.keyColor,
         enabled: !isLast,
       ),
@@ -372,19 +419,22 @@ Future<ListContextAction?> showListContextMenu({
       changing(
         ListContextAction.insertAbove,
         Icons.add,
-        'Insert above',
+        texts.text('listMenu.insertAboveMenuItem.label'),
+        texts.auth('listMenu.insertAboveMenuItem'),
         theme.structureColors.addButton,
       ),
       changing(
         ListContextAction.insertBelow,
         Icons.add,
-        'Insert below',
+        texts.text('listMenu.insertBelowMenuItem.label'),
+        texts.auth('listMenu.insertBelowMenuItem'),
         theme.structureColors.addButton,
       ),
       changing(
         ListContextAction.duplicate,
         Icons.copy,
-        'Duplicate',
+        texts.text('listMenu.duplicateMenuItem.label'),
+        texts.auth('listMenu.duplicateMenuItem'),
         theme.structureColors.addButton,
       ),
 
@@ -394,7 +444,8 @@ Future<ListContextAction?> showListContextMenu({
       changing(
         ListContextAction.remove,
         Icons.delete_outline,
-        'Remove',
+        texts.text('listMenu.removeMenuItem.label'),
+        texts.auth('listMenu.removeMenuItem'),
         theme.structureColors.removeButton,
       ),
 
@@ -404,7 +455,8 @@ Future<ListContextAction?> showListContextMenu({
         changing(
           ListContextAction.addKey,
           Icons.add,
-          'Add key',
+          texts.text('listMenu.addKeyMenuItem.label'),
+          texts.auth('listMenu.addKeyMenuItem'),
           theme.structureColors.addButton,
         ),
       ],
@@ -425,8 +477,9 @@ Future<ListContextAction?> showListContextMenu({
     }
   }
 
-  _dropTrailingDivider(items);
-  if (items.isEmpty) return null;
+  final entries = [...items.nonNulls];
+  _dropTrailingDivider(entries);
+  if (entries.isEmpty) return null;
 
   return showMenu<ListContextAction>(
     context: context,
@@ -436,7 +489,7 @@ Future<ListContextAction?> showListContextMenu({
       position.dx + 1,
       position.dy + 1,
     ),
-    items: items,
+    items: entries,
   );
 }
 
@@ -477,14 +530,23 @@ void _dropTrailingDivider<T>(List<PopupMenuEntry<T>> items) {
 
 /// A menu item; [tooltip], when given, says why a disabled item may not be
 /// chosen.
-PopupMenuItem<T> _menuItem<T>({
+PopupMenuItem<T>? _menuItem<T>({
+  required TomTexts texts,
   required T value,
   required IconData icon,
   required String label,
+  TomAuthState grade = TomAuthState.full,
   Color? color,
   bool enabled = true,
   String? tooltip,
 }) {
+  // An element of the editor: left out for none, disabled under the
+  // not-permitted text below full.
+  if (!grade.isVisible) return null;
+  if (!grade.isInteractive) {
+    enabled = false;
+    tooltip = texts.text('editor.notPermittedText.label');
+  }
   final row = Row(
     children: [
       Icon(icon, size: 16, color: enabled ? color : null),

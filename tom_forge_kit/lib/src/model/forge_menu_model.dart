@@ -2,6 +2,7 @@ import '../actions/forge_action.dart';
 import '../actions/forge_action_auth.dart';
 import '../kit/forge_kit_api.dart';
 import 'forge_action_state.dart';
+import '../text/forge_kit_text.dart';
 
 /// One entry of a [ForgeMenuModel]: an action or a separator.
 sealed class ForgeMenuModelEntry {
@@ -71,14 +72,23 @@ class ForgeMenuModel {
 /// The title of the menu at [location]: `File`, `Edit`, `View`, `Go`, `Run`,
 /// `Tools`, `Help`; `Context Menu` and `Commands` for the two places that are
 /// no menu of a menu bar.
-String forgeMenuTitle(ForgeMenuLocation location) => switch (location) {
-  ForgeMenuLocation.file => 'File',
-  ForgeMenuLocation.edit => 'Edit',
-  ForgeMenuLocation.view => 'View',
-  ForgeMenuLocation.go => 'Go',
-  ForgeMenuLocation.run => 'Run',
-  ForgeMenuLocation.tools => 'Tools',
-  ForgeMenuLocation.help => 'Help',
-  ForgeMenuLocation.contextMenu => 'Context Menu',
-  ForgeMenuLocation.commandPalette => 'Commands',
-};
+///
+/// Read from the kit's texts when it is asked for, so a new language shows on
+/// the next build.
+String forgeMenuTitle(ForgeMenuLocation location) => forgeKitWords(
+  switch (location) {
+    ForgeMenuLocation.file => const ForgeKitText('menus.fileMenuItem.label'),
+    ForgeMenuLocation.edit => const ForgeKitText('menus.editMenuItem.label'),
+    ForgeMenuLocation.view => const ForgeKitText('menus.viewMenuItem.label'),
+    ForgeMenuLocation.go => const ForgeKitText('menus.goMenuItem.label'),
+    ForgeMenuLocation.run => const ForgeKitText('menus.runMenuItem.label'),
+    ForgeMenuLocation.tools => const ForgeKitText('menus.toolsMenuItem.label'),
+    ForgeMenuLocation.help => const ForgeKitText('menus.helpMenuItem.label'),
+    ForgeMenuLocation.contextMenu => const ForgeKitText(
+      'menus.contextMenuText.label',
+    ),
+    ForgeMenuLocation.commandPalette => const ForgeKitText(
+      'menus.commandsText.label',
+    ),
+  },
+);

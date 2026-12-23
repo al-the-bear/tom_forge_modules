@@ -21,6 +21,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomListTile;
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_crypto/protected_value.dart';
@@ -360,7 +361,7 @@ void main() {
       // Convert waits for it.
       expect(
         tester
-            .widget<RadioListTile<bool>>(
+            .widget<TomListTile>(
               find.byKey(const Key('webwork-save-as-key-default')),
             )
             .enabled,
@@ -685,7 +686,10 @@ void main() {
         );
         expect(d.files(moved).values.join(), contains('../../lib/x.webwork'));
         expect(document.dirty, isFalse);
-        expect(d.app.undoFor(moved)!.manager.nextUndoLabel, webworkSaveAsLabel);
+        expect(
+          d.app.undoFor(moved)!.manager.nextUndoLabel,
+          webworkResolveText(webworkSaveAsLabel),
+        );
       },
     );
   });

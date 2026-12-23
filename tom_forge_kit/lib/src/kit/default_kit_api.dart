@@ -54,6 +54,7 @@ import 'forge_editor_picker.dart';
 import 'forge_kit_api.dart';
 import 'forge_kit_modules_host.dart';
 import 'forge_state_store.dart';
+import '../text/forge_kit_text.dart';
 
 /// The [ForgeKitApi] of a host that is not the panel shell: the kit's and
 /// tom_forge_core's default services around the host's [editorHost],
@@ -519,7 +520,8 @@ class _SettingsChanged extends ChangeNotifier {
 /// to: the application itself, contributing nothing.
 class _KitEditorTypeOwner extends ForgeKitModule {
   @override
-  String get displayName => 'Application';
+  String get displayName =>
+      forgeKitWords(const ForgeKitText('modules.applicationText.label'));
 
   @override
   void activate(ForgeKitApi api) {}

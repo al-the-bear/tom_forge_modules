@@ -265,7 +265,7 @@ class MdEditorController extends ChangeNotifier {
       _setMarkdownInternal(value);
       _refreshSelectedSection();
       if (cursor != null) _cursorOffset = cursor.clamp(0, _markdown.length);
-      _pushUndoWithStates(oldMd, _markdown, 'Edit');
+      _pushUndoWithStates(oldMd, _markdown);
       notifyListeners();
     } catch (e, st) {
       MdEditorDebug.logger.error('Error setting markdown', e, st);
@@ -443,7 +443,7 @@ class MdEditorController extends ChangeNotifier {
         _recordTyping(oldMd, cursor);
       } else {
         if (cursor != null) _cursorOffset = cursor.clamp(0, _markdown.length);
-        _pushUndoWithStates(oldMd, _markdown, 'Update text');
+        _pushUndoWithStates(oldMd, _markdown);
       }
 
       eventHandlers?.onTextChanged?.call(
@@ -478,7 +478,7 @@ class MdEditorController extends ChangeNotifier {
       final oldMd = _markdown;
       section.headline = event.newHeadline;
       _rebuildMarkdown();
-      _pushUndoWithStates(oldMd, _markdown, 'Rename: ${section.headline}');
+      _pushUndoWithStates(oldMd, _markdown);
 
       eventHandlers?.onHeadlineChanged?.call(
         HeadlineChangedEvent(section: section),
@@ -526,7 +526,7 @@ class MdEditorController extends ChangeNotifier {
       final insertIdx = index.clamp(0, siblings.length);
       siblings.insert(insertIdx, section);
       _rebuildMarkdown();
-      _pushUndoWithStates(oldMd, _markdown, 'Insert: ${event.headline}');
+      _pushUndoWithStates(oldMd, _markdown);
 
       eventHandlers?.onSectionCreated?.call(
         SectionCreatedEvent(section: section),
@@ -555,7 +555,7 @@ class MdEditorController extends ChangeNotifier {
       _removeSectionFromTree(section, _document.sections);
       if (_selectedSection == section) _selectedSection = null;
       _rebuildMarkdown();
-      _pushUndoWithStates(oldMd, _markdown, 'Delete: ${section.headline}');
+      _pushUndoWithStates(oldMd, _markdown);
 
       eventHandlers?.onSectionDeleted?.call(
         SectionDeletedEvent(headline: section.headline),
@@ -597,7 +597,7 @@ class MdEditorController extends ChangeNotifier {
       final idx = event.toIndex.clamp(0, targetList.length);
       targetList.insert(idx, section);
       _rebuildMarkdown();
-      _pushUndoWithStates(oldMd, _markdown, 'Move: ${section.headline}');
+      _pushUndoWithStates(oldMd, _markdown);
 
       eventHandlers?.onSectionMoved?.call(
         SectionMovedEvent(section: section),
@@ -639,7 +639,7 @@ class MdEditorController extends ChangeNotifier {
       final oldMd = _markdown;
       section.id = newId;
       _rebuildMarkdown();
-      _pushUndoWithStates(oldMd, _markdown, 'Set ID: ${section.headline}');
+      _pushUndoWithStates(oldMd, _markdown);
       notifyListeners();
     } catch (e, st) {
       MdEditorDebug.logger.error('Error updating section ID', e, st);
@@ -660,9 +660,7 @@ class MdEditorController extends ChangeNotifier {
       _rebuildMarkdown();
       _pushUndoWithStates(
         oldMd,
-        _markdown,
-        'Update metadata: ${section.headline}',
-      );
+        _markdown);
       notifyListeners();
     } catch (e, st) {
       MdEditorDebug.logger.error('Error updating comment metadata', e, st);
@@ -701,9 +699,7 @@ class MdEditorController extends ChangeNotifier {
       _rebuildMarkdown();
       _pushUndoWithStates(
         oldMd,
-        _markdown,
-        'Merge: ${section.headline} + ${next.headline}',
-      );
+        _markdown);
       notifyListeners();
     } catch (e, st) {
       MdEditorDebug.logger.error('Error merging sections', e, st);
@@ -768,9 +764,7 @@ class MdEditorController extends ChangeNotifier {
       _rebuildMarkdown();
       _pushUndoWithStates(
         oldMd,
-        _markdown,
-        'Promote: ${section.headline}',
-      );
+        _markdown);
       notifyListeners();
     } catch (e, st) {
       MdEditorDebug.logger.error('Error promoting section', e, st);
@@ -792,9 +786,7 @@ class MdEditorController extends ChangeNotifier {
       _rebuildMarkdown();
       _pushUndoWithStates(
         oldMd,
-        _markdown,
-        'Demote: ${section.headline}',
-      );
+        _markdown);
       notifyListeners();
     } catch (e, st) {
       MdEditorDebug.logger.error('Error demoting section', e, st);
@@ -965,7 +957,7 @@ class MdEditorController extends ChangeNotifier {
           replacement +
           _markdown.substring(match.offset + match.length);
       _setMarkdownInternal(newMd);
-      _pushUndoWithStates(oldMd, _markdown, 'Replace');
+      _pushUndoWithStates(oldMd, _markdown);
       notifyListeners();
     } catch (e, st) {
       MdEditorDebug.logger.error('Error replacing match', e, st);
@@ -995,14 +987,11 @@ class MdEditorController extends ChangeNotifier {
   /// [document]'s sections in place and answers whether it changed anything;
   /// the markdown is then written from the tree. What a plugin's structural
   /// edits go through (a schema's scaffolding, `tom_md_docspecs`).
-  bool editStructure(
-    String description,
-    bool Function(MdDocument document) edit,
-  ) {
+  bool editStructure(bool Function(MdDocument document) edit) {
     final oldMd = _markdown;
     if (!edit(_document)) return false;
     _rebuildMarkdown();
-    _pushUndoWithStates(oldMd, _markdown, description);
+    _pushUndoWithStates(oldMd, _markdown);
     notifyListeners();
     return true;
   }
@@ -1081,7 +1070,7 @@ class MdEditorController extends ChangeNotifier {
 
   /// Records an operation that changed the markdown from [oldMd] to [newMd]
   /// as its own history entry — none when it changed nothing.
-  void _pushUndoWithStates(String oldMd, String newMd, String description) {
+  void _pushUndoWithStates(String oldMd, String newMd) {
     _saved.compare(newMd);
     if (oldMd == newMd) return;
     _history.flush();

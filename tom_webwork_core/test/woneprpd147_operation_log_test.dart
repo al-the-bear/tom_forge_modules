@@ -20,6 +20,8 @@ import 'package:tom_core_storage/testing.dart';
 
 import 'support/sync_devices.dart';
 
+import 'support/texts.dart';
+
 class _Device {
   _Device(this.storage, this.store, this.open, this.engine);
 
@@ -284,7 +286,7 @@ void main() {
         error: failed(const FormatException('connection reset')),
       );
       expect(socket.fields['retryable'], isTrue);
-      expect(socket.message, contains('Your changes are kept here'));
+      expect(noticeText(socket), contains('Your changes are kept here'));
 
       final missing = webworkStorageFailureNotice(
         step: WebworkStorageStep.save,

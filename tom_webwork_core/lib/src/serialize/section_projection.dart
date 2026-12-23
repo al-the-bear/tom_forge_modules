@@ -15,6 +15,7 @@ import '../model/web_embed.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'serialized_block.dart';
+import '../model/user_message.dart';
 
 /// Everything a content type may need to project one section's body.
 ///
@@ -50,7 +51,18 @@ class WebworkProjectionContext {
   /// `TomNullDiagnostics` is one: no projection should carry a null check
   /// at a report site, and forgetting to bind a sink must not change what the
   /// program does.
-  final void Function(String message) warn;
+  ///
+  /// The message is a text reference: the caller that shows the warnings
+  /// resolves it, as the visitor's own (D5 §7).
+  final void Function(ForgeText message) warn;
+
+  /// The words of a text the output itself carries (D5 §7): a marker in
+  /// place of what was not rendered, the note a printout adds. They are texts
+  /// of the reader's language, resolved with the language the export is made
+  /// in, so the caller hands the resolver in through the visitor's profile; a
+  /// projection never reads resources itself. The default shows a reference
+  /// unresolved, for a caller without texts.
+  final String Function(ForgeText text) text;
 
   /// The iframe hosts a D29 `web_embed` may show — the D3 §1.2
   /// `publishing.embedHosts` setting, [webworkDefaultEmbedHosts] when the
@@ -65,10 +77,12 @@ class WebworkProjectionContext {
     this.today,
     this.warn = _ignoreProjectionWarning,
     this.embedHosts = webworkDefaultEmbedHosts,
+    this.text = webworkUnresolvedText,
   });
 }
 
-void _ignoreProjectionWarning(String message) {}
+void _ignoreProjectionWarning(ForgeText message) {}
+
 
 /// A content type's own rendering of a section **body** into the D5 §7 IR.
 ///
@@ -156,13 +170,17 @@ List<WebworkSerializedBlock> _projectContacts(
 List<WebworkSerializedBlock> _projectLater(WebworkProjectionContext context) {
   final kind = context.section.type.name;
   context.warn(
-    'Section "${context.section.headline}" is a $kind: its entries are '
-    'printed from its view, not from its body.',
+    WebworkCoreText(
+      'print.viewOnlyMessage.text',
+      params: {'headline': context.section.headline, 'kind': kind},
+    ),
   );
   return [
     WebworkMarkerBlock(
       WebworkMarkerKind.unsupportedContent,
-      '[$kind: its entries are printed from its view]',
+      context.text(
+        WebworkCoreText('print.viewOnlyText.label', params: {'kind': kind}),
+      ),
     ),
   ];
 }
@@ -173,21 +191,25 @@ List<WebworkSerializedBlock> _projectLater(WebworkProjectionContext context) {
 List<WebworkSerializedBlock> _projectOpaque(WebworkProjectionContext context) {
   final type = context.section.typeName;
   context.warn(
-    'Section "${context.section.headline}" is of the type "$type", '
-    'which this build does not know; it is shown as a placeholder.',
+    WebworkCoreText(
+      'print.unknownTypeMessage.text',
+      params: {'headline': context.section.headline, 'type': type},
+    ),
   );
   return [
     WebworkMarkerBlock(
       WebworkMarkerKind.unsupportedContent,
-      webworkUnsupportedTypeLabel(type),
+      context.text(webworkUnsupportedTypeLabel(type)),
     ),
   ];
 }
 
 /// The placeholder text of an opaque section of [typeName] (D6 §1) — one
 /// sentence for the print, the renderer and the explorer alike.
-String webworkUnsupportedTypeLabel(String typeName) =>
-    '[unsupported section type "$typeName"]';
+ForgeText webworkUnsupportedTypeLabel(String typeName) => WebworkCoreText(
+  'print.unknownTypeText.label',
+  params: {'type': typeName},
+);
 
 /// §7: "container → its children". A container has no body of its own; its
 /// children are the visitor's traversal, not a projection.

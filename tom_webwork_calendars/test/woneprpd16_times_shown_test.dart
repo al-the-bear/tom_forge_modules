@@ -12,6 +12,8 @@ import 'package:tom_webwork_calendars/tom_webwork_calendars.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_calendar_ui/tom_calendar_ui.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart'
+    show runInScopePath;
 
 import 'support/frame.dart';
 
@@ -111,10 +113,14 @@ void main() {
     await t.pumpWidget(MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          child: TomAppointmentEditor(
-            initial: initial,
-            frame: CalendarTimeFrame.device,
-            onSubmit: (value) => saved = value,
+          // Under `tom_calendar_ui`'s scope, where the roots mount it.
+          child: runInScopePath(
+            'tom_calendar_ui',
+            () => TomAppointmentEditor(
+              initial: initial,
+              frame: CalendarTimeFrame.device,
+              onSubmit: (value) => saved = value,
+            ),
           ),
         ),
       ),

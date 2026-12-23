@@ -1,0 +1,135 @@
+{
+  "tom_forge_kit": {
+    "menus": {
+      "fileMenuItem": {
+        "label": "File"
+      },
+      "editMenuItem": {
+        "label": "Edit"
+      },
+      "viewMenuItem": {
+        "label": "View"
+      },
+      "goMenuItem": {
+        "label": "Go"
+      },
+      "runMenuItem": {
+        "label": "Run"
+      },
+      "toolsMenuItem": {
+        "label": "Tools"
+      },
+      "helpMenuItem": {
+        "label": "Help"
+      },
+      "contextMenuText": {
+        "label": "Context Menu"
+      },
+      "commandsText": {
+        "label": "Commands"
+      }
+    },
+    "openWith": {
+      "openWithMenuItem": {
+        "label": "Open With"
+      },
+      "defaultChoiceMenuItem": {
+        "label": "${editor} (default for ${key})"
+      },
+      "setDefaultMenuItem": {
+        "label": "Set default for ${key}"
+      }
+    },
+    "decorations": {
+      "modifiedTooltip": {
+        "tooltip": "Modified — unsaved changes"
+      }
+    },
+    "keybindings": {
+      "standardText": {
+        "label": "Standard"
+      },
+      "shellText": {
+        "label": "Shell"
+      },
+      "dartEditorText": {
+        "label": "Dart Editor"
+      },
+      "yamlEditorText": {
+        "label": "YAML Editor"
+      },
+      "markdownEditorText": {
+        "label": "Markdown Editor"
+      },
+      "globalText": {
+        "label": "Global"
+      }
+    },
+    "modules": {
+      "applicationText": {
+        "label": "Application"
+      },
+      "activationTimedOutMessage": {
+        "text": "Module activation timed out: ${module}"
+      },
+      "activationFailedMessage": {
+        "text": "Module failed to activate: ${module}"
+      },
+      "deactivationFailedMessage": {
+        "text": "Module threw exception during deactivation: ${module}"
+      },
+      "failedInEditorMessage": {
+        "text": "Module \"${module}\" failed while editor context is active: ${error}"
+      }
+    },
+    "output": {
+      "shellChannelText": {
+        "label": "Tom Forge Shell"
+      }
+    },
+    "textSettings": {
+      "fontSection": {
+        "title": "Font"
+      },
+      "fontFamilySelect": {
+        "label": "Font Family"
+      },
+      "fontSizeField": {
+        "label": "Size"
+      },
+      "lineHeightField": {
+        "label": "Height"
+      },
+      "indentationSection": {
+        "title": "Indentation"
+      },
+      "tabSizeField": {
+        "label": "Tab"
+      },
+      "insertSpacesSwitch": {
+        "label": "Spaces"
+      },
+      "displaySection": {
+        "title": "Display"
+      },
+      "showLineNumbersSwitch": {
+        "label": "Line numbers"
+      },
+      "wordWrapSwitch": {
+        "label": "Word wrap"
+      },
+      "highlightCurrentLineSwitch": {
+        "label": "Highlight line"
+      },
+      "showWhitespaceSwitch": {
+        "label": "Whitespace"
+      },
+      "undoSection": {
+        "title": "Undo"
+      },
+      "maxUndoHistoryField": {
+        "label": "Max undo"
+      }
+    }
+  }
+}

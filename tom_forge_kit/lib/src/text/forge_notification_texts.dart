@@ -13,9 +13,11 @@ TomAuthState forgeNotificationActionAuth(
 ) {
   if (action.isLiteral || action.fallback != null) return TomAuthState.full;
   final dot = action.key.lastIndexOf('.');
-  return dot <= 0
-      ? TomAuthState.full
-      : scope.auth(action.key.substring(0, dot));
+  if (dot <= 0) return TomAuthState.full;
+  // A library's text is graded where it is read: at the root.
+  return (action.isLibrary ? ForgeTextScope.root : scope).auth(
+    action.key.substring(0, dot),
+  );
 }
 
 /// Notifications worded by text references: the message and the action

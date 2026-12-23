@@ -33,7 +33,7 @@ class _SavingHost implements WebworkScriptHost {
   @override
   Future<WebworkScriptResult> run(WebworkScriptRun run) async {
     seen = run;
-    await run.document.runGroupAsync('Run "Save me"', () async {
+    await run.document.runGroupAsync(const ForgeText.literal('Run "Save me"'), () async {
       run.document.updateHeadline(_idRoot, 'Saved by a script');
     });
     saved = await run.save!(run.documentLocator!);

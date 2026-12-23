@@ -243,7 +243,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     final undo = _boardCodec.storeBoardInSection(
       widget.section,
       board,
-      label: label,
+      label: ForgeText.literal(label),
     );
     if (undo == null) return;
     if (notify) widget.onChanged?.call();
@@ -286,7 +286,14 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
 
   void _removeItem(WebworkSection section, String itemId) {
     if (!mounted) return;
-    webworkRemoveTodosFromSection(section, {itemId}, label: 'Move todo out');
+    webworkRemoveTodosFromSection(
+      section,
+      {itemId},
+      label: const ForgeText(
+        'tom_webwork_todos.undo.moveTodoOutText.label',
+        'Move todo out',
+      ),
+    );
     widget.onChanged?.call();
     setState(() {});
   }
@@ -362,12 +369,13 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     final section =
         widget.document.sections[choice.sectionId ?? sections.first.$1]!;
     final todos = landed(section.id);
+    final words =
+        '${transfer.isMove ? 'Move' : 'Copy'} '
+        '${todos.length == 1 ? 'todo' : '${todos.length} todos'} in';
     webworkInsertTodosIntoSection(
       section,
       todos,
-      label:
-          '${transfer.isMove ? 'Move' : 'Copy'} '
-          '${todos.length == 1 ? 'todo' : '${todos.length} todos'} in',
+      label: ForgeText.literal(words),
     );
     transfer.removeFromSource?.call();
     widget.onChanged?.call();
@@ -439,7 +447,10 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     // It joins the **history** instead: the document's recorder is the undo
     // stack, both kinds of write are recorded on it, and a group opened there
     // commits them as one entry (D2 §7).
-    const label = 'Move card';
+    const label = ForgeText(
+      'tom_webwork_todos.undo.moveCardText.label',
+      'Move card',
+    );
     final history = widget.document.recorder;
     TomAnnotationEdit? stored;
 
@@ -577,7 +588,10 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
       final edit = await index.apply(
         card.itemId!,
         (draft) => tomCopyTodoDetails(edited, draft),
-        label: 'Edit todo details',
+        label: const ForgeText(
+          'tom_webwork_todos.undo.editTodoDetailsText.label',
+          'Edit todo details',
+        ),
       );
       // An anchored todo's write lands in the annotation store, which the
       // document's recorder does not see on its own; recording it there is

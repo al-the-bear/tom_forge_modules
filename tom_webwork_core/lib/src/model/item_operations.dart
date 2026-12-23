@@ -20,6 +20,7 @@ import 'rich_text.dart';
 import 'rich_text_sets.dart';
 import 'section.dart';
 import 'store_edit.dart';
+import 'user_message.dart';
 
 const _uuid = Uuid();
 
@@ -82,7 +83,7 @@ extension WebworkItemOperations on WebworkDocument {
     String? id,
     String headline = '',
     List<String> itemTypes = const [],
-    String label = 'Create item',
+    ForgeText label = const WebworkCoreText('undo.createItemText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final newId = id ?? _uuid.v4();
@@ -109,7 +110,7 @@ extension WebworkItemOperations on WebworkDocument {
   /// then shows as missing.
   void deleteItem(
     String id, {
-    String label = 'Delete item',
+    ForgeText label = const WebworkCoreText('undo.deleteItemText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final place = _requirePlace(id);
@@ -128,7 +129,7 @@ extension WebworkItemOperations on WebworkDocument {
   void updateItem(
     String id,
     void Function(TomItem item) change, {
-    String label = 'Edit item',
+    ForgeText label = const WebworkCoreText('undo.editItemText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final place = _requirePlace(id);
@@ -150,7 +151,7 @@ extension WebworkItemOperations on WebworkDocument {
   void addItemType(
     String id,
     String type, {
-    String label = 'Add type',
+    ForgeText label = const WebworkCoreText('undo.addTypeText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final wire = _storedType(type);
@@ -170,7 +171,7 @@ extension WebworkItemOperations on WebworkDocument {
   void removeItemType(
     String id,
     String type, {
-    String label = 'Remove type',
+    ForgeText label = const WebworkCoreText('undo.removeTypeText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final wire = _storedType(type);
@@ -199,7 +200,7 @@ extension WebworkItemOperations on WebworkDocument {
     String id,
     TomItemExtension extension, {
     Object? value,
-    String label = 'Add extension',
+    ForgeText label = const WebworkCoreText('undo.addExtensionText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final place = _requirePlace(id);
@@ -241,7 +242,7 @@ extension WebworkItemOperations on WebworkDocument {
   void removeExtension(
     String id,
     TomItemExtension extension, {
-    String label = 'Remove extension',
+    ForgeText label = const WebworkCoreText('undo.removeExtensionText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final place = _requirePlace(id);
@@ -291,7 +292,7 @@ extension WebworkItemOperations on WebworkDocument {
     String id,
     WebworkRef container, {
     String? order,
-    String label = 'Add to container',
+    ForgeText label = const WebworkCoreText('undo.addToContainerText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     _requirePlace(id);
@@ -333,7 +334,7 @@ extension WebworkItemOperations on WebworkDocument {
   void removeMembership(
     String id,
     WebworkRef container, {
-    String label = 'Remove from container',
+    ForgeText label = const WebworkCoreText('undo.removeFromContainerText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final ref = container.encode();
@@ -356,7 +357,7 @@ extension WebworkItemOperations on WebworkDocument {
     String id,
     WebworkRef container,
     String? order, {
-    String label = 'Reorder',
+    ForgeText label = const WebworkCoreText('undo.reorderText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final ref = container.encode();
@@ -387,7 +388,7 @@ extension WebworkItemOperations on WebworkDocument {
   void growItem(
     String id, {
     WebworkBodyKind kind = WebworkBodyKind.md,
-    String label = 'Grow item',
+    ForgeText label = const WebworkCoreText('undo.growItemText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     if (kind != WebworkBodyKind.md && kind != WebworkBodyKind.richtext) {
@@ -435,7 +436,7 @@ extension WebworkItemOperations on WebworkDocument {
   /// this document; anything else is a [StateError]. One group.
   void shrinkItem(
     String id, {
-    String label = 'Shrink item',
+    ForgeText label = const WebworkCoreText('undo.shrinkItemText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final section = sections[id];
@@ -501,31 +502,57 @@ extension WebworkItemOperations on WebworkDocument {
     TomItemStore target, {
     String? container,
     Iterable<String> confirmLost = const [],
-    String label = 'Move item',
+    ForgeText label = const WebworkCoreText('undo.moveItemText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) async {
     if (id == rootId) {
-      throw TomItemMoveRefused('The root section cannot leave its document');
+      throw const WebworkItemMoveException(
+        WebworkCoreText('items.rootCannotLeaveMessage.text'),
+        'the root section cannot leave its document',
+      );
     }
     if (target.readOnly) throw TomStoreReadOnlyException(target.storeId);
     final record = _storeRecord(id);
     final lost = target.heldFields.lacking(record);
     if (lost.contains('body') || lost.contains('body_type')) {
-      throw TomItemMoveRefused(
-        'Item $id has a body, which ${target.storeId} cannot hold',
+      throw WebworkItemMoveException(
+        WebworkCoreText(
+          'items.bodyNotHeldMessage.text',
+          params: {'item': id, 'store': target.storeId},
+        ),
+        'item $id has a body, which ${target.storeId} cannot hold',
       );
     }
     final confirmed = confirmLost.toSet();
     if (confirmed.length != lost.length || !confirmed.containsAll(lost)) {
-      throw TomItemMoveRefused(
-        lost.isEmpty
-            ? 'Nothing is lost moving item $id; confirm no fields'
-            : 'Moving item $id to ${target.storeId} drops '
-                  '${lost.join(', ')}; confirm exactly those',
-      );
+      throw lost.isEmpty
+          ? WebworkItemMoveException(
+              WebworkCoreText(
+                'items.confirmNothingLostMessage.text',
+                params: {'item': id},
+              ),
+              'nothing is lost moving item $id; confirm no fields',
+            )
+          : WebworkItemMoveException(
+              WebworkCoreText(
+                'items.confirmFieldsLostMessage.text',
+                params: {
+                  'item': id,
+                  'store': target.storeId,
+                  'fields': lost.toList(),
+                },
+              ),
+              'moving item $id to ${target.storeId} drops ${lost.join(', ')}',
+            );
     }
     if (await target.read(id) != null) {
-      throw TomItemMoveRefused('${target.storeId} already holds an item $id');
+      throw WebworkItemMoveException(
+        WebworkCoreText(
+          'items.storeHoldsItemMessage.text',
+          params: {'item': id, 'store': target.storeId},
+        ),
+        '${target.storeId} already holds an item $id',
+      );
     }
     final map = record.toMap()..removeWhere((key, _) => lost.contains(key));
     return _inHistoryGroup(label, () async {
@@ -562,16 +589,28 @@ extension WebworkItemOperations on WebworkDocument {
     String id, {
     required String holderId,
     int? index,
-    String label = 'Move item',
+    ForgeText label = const WebworkCoreText('undo.moveItemText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) async {
     if (source.readOnly) throw TomStoreReadOnlyException(source.storeId);
     final stored = await source.read(id);
     if (stored == null) {
-      throw TomItemMoveRefused('${source.storeId} has no item $id');
+      throw WebworkItemMoveException(
+        WebworkCoreText(
+          'items.storeLacksItemMessage.text',
+          params: {'item': id, 'store': source.storeId},
+        ),
+        '${source.storeId} has no item $id',
+      );
     }
     if (_placeOf(id) != null) {
-      throw TomItemMoveRefused('The document already holds an item $id');
+      throw WebworkItemMoveException(
+        WebworkCoreText(
+          'items.documentHoldsItemMessage.text',
+          params: {'item': id},
+        ),
+        'the document already holds an item $id',
+      );
     }
     final incoming = stored.item;
     await _inHistoryGroup(label, () async {
@@ -628,7 +667,7 @@ extension WebworkItemOperations on WebworkDocument {
     TomItem record, {
     String? holderId,
     int? index,
-    String label = 'Write item',
+    ForgeText label = const WebworkCoreText('undo.writeItemText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final place = _placeOf(record.id);
@@ -668,7 +707,7 @@ extension WebworkItemOperations on WebworkDocument {
     TomItem incoming,
     String holderId,
     int? index,
-    String label,
+    ForgeText label,
     WebworkChangeOrigin origin,
   ) {
     final bodyType = incoming.bodyType;
@@ -744,7 +783,7 @@ extension WebworkItemOperations on WebworkDocument {
   }
 
   /// Runs [body] as one history entry when the document has a history.
-  Future<T> _inHistoryGroup<T>(String label, Future<T> Function() body) {
+  Future<T> _inHistoryGroup<T>(ForgeText label, Future<T> Function() body) {
     final history = recorder;
     return history == null ? body() : history.group(label, body);
   }
@@ -753,7 +792,7 @@ extension WebworkItemOperations on WebworkDocument {
     String holderId,
     int? index,
     TomItem light,
-    String label,
+    ForgeText label,
     WebworkChangeOrigin origin,
   ) {
     final holder =
@@ -778,7 +817,7 @@ extension WebworkItemOperations on WebworkDocument {
     String holderId,
     int? index,
     String id,
-    String label,
+    ForgeText label,
     WebworkChangeOrigin origin,
   ) {
     final holder =
@@ -807,7 +846,7 @@ extension WebworkItemOperations on WebworkDocument {
   /// it), writing the holder section's children.
   void _editInline(
     _ItemPlace place,
-    String label,
+    ForgeText label,
     WebworkChangeOrigin origin,
     TomItem? Function(TomItem item) change,
   ) => _replaceInline(place, label, origin, change);
@@ -816,7 +855,7 @@ extension WebworkItemOperations on WebworkDocument {
   /// to [slot] in its place.
   void _replaceInline(
     _ItemPlace place,
-    String label,
+    ForgeText label,
     WebworkChangeOrigin origin,
     TomItem? Function(TomItem item) change, {
     String? slot,
@@ -1130,10 +1169,11 @@ bool _isEmptyBody(Object? body) => switch (body) {
 String _storedType(String type) {
   final known = TomItemType.tryWire(type);
   if (known == null || known.stored) return type;
+  // Developer English: this refusal is a programming error (D2 §8.3).
   final from = switch (known) {
-    TomItemType.journalEntry => 'a membership in a journal',
-    TomItemType.mindmapNode => 'a home in or a membership of a mindmap',
-    TomItemType.email => 'the mail extension',
+    TomItemType.journalEntry => 'journal membership',
+    TomItemType.mindmapNode => 'mindmap home or membership',
+    TomItemType.email => 'mail extension',
     _ => 'other fields',
   };
   throw ArgumentError.value(

@@ -11,6 +11,14 @@
 - `resource_mounts.dart`: a composition root's `tom-resources:` mounts
   against the packages of its graph with and without a resource file
   (webwork 05d_woneb2). Takes `yaml`.
+- `webwork_texts.dart`: `installWebworkTexts` and `webworkTestText`, the
+  Webwork packages' texts resolved in a test as a root resolves them; and
+  `bin/webwork_coverage.dart`, the coverage checks run as a process for a
+  package whose test graph cannot take the testkit (`tom_webwork_core`)
+  (webwork 05d_woneb3). The carriers include the pure-Dart packages' and the
+  spreadsheets' reference types; `resource_mounts.dart` counts a pure-Dart
+  package with a resource file as one to mount. Takes `tom_forge_core` and
+  `tom_core_kernel` by path.
 
 ## 0.1.0
 

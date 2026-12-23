@@ -80,7 +80,7 @@ Future<WebworkSection?> runWebworkPromoteTodoItems(
       ScaffoldMessenger.maybeOf(context),
       kind: 'promote-refused',
       textKey: const Key('webwork-promote-refused'),
-      message: refusal.reason,
+      message: webworkResolveText(refusal.reason),
     );
     return null;
   }

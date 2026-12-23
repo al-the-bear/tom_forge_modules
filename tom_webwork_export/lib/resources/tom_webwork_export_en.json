@@ -1,0 +1,75 @@
+{
+  "tom_webwork_export": {
+    "serialize": {
+      "rootMissingMessage": {
+        "text": "Root section ${section} is not in the document"
+      },
+      "passwordExcludedMessage": {
+        "text": "Password section \"${headline}\" was excluded from the output; password sections are included only when explicitly selected."
+      },
+      "passwordExcludedText": {
+        "label": "[password section excluded]"
+      },
+      "depthLimitMessage": {
+        "text": "Embed nesting limit (${limit}) reached at ${ref}"
+      },
+      "depthLimitText": {
+        "label": "[embedded section: ${headline}]"
+      },
+      "cycleMessage": {
+        "text": "Reference cycle at ${ref}"
+      },
+      "cycleText": {
+        "label": "[cycle: ${headline}]"
+      }
+    },
+    "print": {
+      "printedText": {
+        "label": "Printed ${date}"
+      },
+      "printerTargetText": {
+        "label": "Printer (or save as PDF from there)"
+      },
+      "htmlFileTargetText": {
+        "label": "HTML file"
+      }
+    },
+    "slides": {
+      "passwordRootMessage": {
+        "text": "Password section \"${headline}\" is never presented; the deck is empty."
+      },
+      "unresolvedSkippedMessage": {
+        "text": "Slide for ${target} was skipped: its target cannot be resolved, so whether it is a summary slide is unknown."
+      }
+    },
+    "ai": {
+      "elisionNoteMessage": {
+        "text": "Note on this context: not everything the request covers is included.%{if ${elidedCount}}\n- Left out to fit the context budget (${elidedCount}): ${elided|join:', '}.%{endif}%{if ${excludedCount}}\n- Excluded because AI is switched off for the document they belong to (${excludedCount}): ${excluded|join:', '}. Do not guess at their content.%{endif}"
+      }
+    },
+    "publish": {
+      "passwordRootMessage": {
+        "text": "A password section cannot be published: a published site is public, and password sections never leave the document."
+      }
+    },
+    "export": {
+      "noPrintPathMessage": {
+        "text": "this host has no print path"
+      },
+      "noFileWriteMessage": {
+        "text": "this host cannot write files"
+      },
+      "officeMissingMessage": {
+        "text": "office export (D23) is not in this build"
+      },
+      "siteMissingMessage": {
+        "text": "static-site publishing (D29) is not in this build"
+      }
+    },
+    "toc": {
+      "unresolvedText": {
+        "label": "(unresolved reference: ${ref})"
+      }
+    }
+  }
+}

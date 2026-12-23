@@ -23,6 +23,7 @@ import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'extraction.dart';
 import 'inline.dart';
+import '../texts/structure_text.dart';
 
 /// What following a move did: the edits made, and the store write that
 /// failed, if one did.
@@ -89,7 +90,7 @@ Future<WebworkAnnotationFollow> webworkFollowExtraction(
   required WebworkExtraction extraction,
   required String author,
   required DateTime now,
-  String label = 'Extract to section',
+  ForgeText label = const WebworkStructureText('undo.extractToSectionText.label'),
 }) async {
   final document = host.document;
   final section = extraction.section;
@@ -163,7 +164,7 @@ Future<WebworkAnnotationFollow> webworkFollowInline(
   required WebworkInline result,
   required String author,
   required DateTime now,
-  String label = 'Inline section',
+  ForgeText label = const WebworkStructureText('undo.inlineSectionText.label'),
 }) async {
   if (!result.partDeleted) return const WebworkAnnotationFollow(edits: []);
 
@@ -216,13 +217,13 @@ Future<WebworkAnnotationFollow> webworkFollowInline(
 /// still on the section they were on — kept, not lost, and shown there at
 /// section level (D2 §4.2). Carries locators and a class name, never an
 /// annotation's content (D3 §7.1).
-TomDiagnosticNotice webworkAnnotationFollowNotice({
+WebworkDiagnosticNotice webworkAnnotationFollowNotice({
   required String scope,
   required String sectionId,
-  required String label,
+  required ForgeText label,
   required int moved,
   required Object error,
-}) => TomDiagnosticNotice(
+}) => WebworkDiagnosticNotice(
   operation: 'annotation.follow',
   level: TomDiagnosticLevel.error,
   fields: {
@@ -230,12 +231,16 @@ TomDiagnosticNotice webworkAnnotationFollowNotice({
     'section': sectionId,
     'error': error.runtimeType.toString(),
   },
-  message:
-      '“$label” was done, but the collaboration store refused to move '
-      'an annotation on section $sectionId in $scope: $error. '
-      '${moved == 0 ? 'No annotation was moved' : '$moved annotation${moved == 1 ? ' was' : 's were'} moved'}; '
-      'the rest are still on the section they were on, shown at section '
-      'level. Undo reverses the whole step.',
+  userMessage: WebworkStructureText(
+    'follow.refusedMessage.text',
+    params: {
+      'label': label,
+      'section': sectionId,
+      'scope': scope,
+      'error': '$error',
+      'count': moved,
+    },
+  ),
 );
 
 typedef _Target = ({String sectionId, String? blockId});
@@ -247,7 +252,7 @@ Future<WebworkAnnotationFollow> _follow(
   required bool moveAppointments,
   required String author,
   required DateTime now,
-  required String label,
+  required ForgeText label,
 }) async {
   final edits = <TomAnnotationEdit>[];
   try {

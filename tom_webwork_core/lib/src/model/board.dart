@@ -15,6 +15,7 @@ import 'document.dart';
 import 'mutation.dart';
 import 'section.dart';
 import 'item_index.dart';
+import 'user_message.dart';
 
 // ── §5.3 sort keys ────────────────────────────────────────────────────────
 
@@ -337,7 +338,7 @@ class WebworkBoardCodec {
   WebworkSectionEdit? storeBoardInSection(
     WebworkSection section,
     Board board, {
-    String label = 'Edit board',
+    ForgeText label = const WebworkCoreText('undo.editBoardText.label'),
   }) {
     if (section.type != WebworkBodyKind.kanban) {
       throw StateError(

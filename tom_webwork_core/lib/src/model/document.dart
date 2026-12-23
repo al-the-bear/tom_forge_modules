@@ -18,6 +18,7 @@ import 'preferences.dart';
 import 'ref.dart';
 import 'ref_resolver.dart';
 import 'section.dart';
+import 'user_message.dart';
 
 /// The in-memory Webwork document: a set of sections keyed by UUID plus a
 /// root pointer. Both serializations (YAML bundle and KDBX container) target
@@ -241,7 +242,7 @@ class WebworkDocument {
   /// For a group that opens and closes inside one synchronous call. One that
   /// spans an `await` is [runGroupAsync]'s, which keeps other actors' writes
   /// out.
-  WebworkMutationGroup beginGroup(String label) {
+  WebworkMutationGroup beginGroup(ForgeText label) {
     final group = WebworkMutationGroup(label);
     _openGroups.add(group);
     return group;
@@ -275,7 +276,7 @@ class WebworkDocument {
   /// looking edited. A synchronous group can restore both because nothing
   /// else wrote while it was open; [runGroupAsync] restores them when it can
   /// count that nothing else did.
-  T runGroup<T>(String label, T Function() body) {
+  T runGroup<T>(ForgeText label, T Function() body) {
     final wasDirty = _dirty;
     final unsaved = {..._unsavedSections};
     final group = beginGroup(label);
@@ -321,7 +322,7 @@ class WebworkDocument {
   /// serializes byte-identically to before it. When something else wrote in
   /// the meantime the flag is left as the rollback set it: that other write is
   /// real and unsaved, and a restored "clean" would hide it.
-  Future<T> runGroupAsync<T>(String label, Future<T> Function() body) async {
+  Future<T> runGroupAsync<T>(ForgeText label, Future<T> Function() body) async {
     final group = WebworkMutationGroup(label);
     final parent = Zone.current[_groupZone] as WebworkMutationGroup?;
     final wasDirty = _dirty;
@@ -486,7 +487,7 @@ class WebworkDocument {
   /// next attempt. So what was captured is replayed newest-first, with the
   /// capture already closed so the rollback's own inverses reach nothing, and
   /// the error propagates: the reversal either happened whole or not at all.
-  WebworkMutationGroup captureInverses(String label, void Function() body) {
+  WebworkMutationGroup captureInverses(ForgeText label, void Function() body) {
     final group = WebworkMutationGroup(label);
     final previous = _capture;
     _capture = group;
@@ -531,7 +532,7 @@ class WebworkDocument {
   /// The group is recorded after [conclude], labelled [label]; an empty one is
   /// dropped, as [endGroup] drops one.
   Future<T?> runProvisionalGroup<T extends Object>(
-    String label, {
+    ForgeText label, {
     required void Function() prepare,
     required Future<T?> Function() settle,
     void Function(T settled)? conclude,
@@ -695,6 +696,8 @@ class WebworkDocument {
   /// Returns the new section. `created`/`updated` are now (UTC). With no
   /// [content] the section gets [webworkNewSectionContent] for its type — a
   /// board its three status columns (D8 §6), every other type an empty body.
+  /// The columns' names are document data in the creator's words, so [text]
+  /// resolves them (the application's resolver; unresolved by default).
   ///
   /// **One group, whole or not at all.** The section and its slot are two
   /// steps; a parent that does not exist fails the second, and the group then
@@ -712,8 +715,9 @@ class WebworkDocument {
     int? index,
     bool embedded = false,
     String? alias,
-    String label = 'Create section',
+    ForgeText label = const WebworkCoreText('undo.createSectionText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
+    String Function(ForgeText text) text = webworkUnresolvedText,
   }) {
     if (_sections.containsKey(id)) {
       throw ArgumentError.value(
@@ -734,7 +738,7 @@ class WebworkDocument {
       headline: headline,
       type: type,
       categories: categories,
-      content: content ?? webworkNewSectionContent(type),
+      content: content ?? webworkNewSectionContent(type, text: text),
       children: children,
     );
     runGroup(label, () {
@@ -766,7 +770,7 @@ class WebworkDocument {
   /// already had lost the host's copy.
   void attachSection(
     WebworkSection section, {
-    String label = 'Add section',
+    ForgeText label = const WebworkCoreText('undo.addSectionText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     if (_sections.containsKey(section.id)) {
@@ -796,7 +800,7 @@ class WebworkDocument {
   /// half, and the one an undo of a creation needs.
   WebworkSection? detachSection(
     String id, {
-    String label = 'Remove section',
+    ForgeText label = const WebworkCoreText('undo.removeSectionText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     _refuseRoot(id, 'remove');
@@ -828,7 +832,7 @@ class WebworkDocument {
   /// something already gone has nothing to do.
   void deleteSection(
     String id, {
-    String label = 'Delete section',
+    ForgeText label = const WebworkCoreText('undo.deleteSectionText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     _refuseRoot(id, 'delete');
@@ -875,7 +879,7 @@ class WebworkDocument {
     WebworkRef ref, {
     bool embedded = false,
     String? alias,
-    String label = 'Insert child',
+    ForgeText label = const WebworkCoreText('undo.insertChildText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final parent = _requireSection(parentId);
@@ -894,7 +898,7 @@ class WebworkDocument {
   void removeChild(
     String parentId,
     int index, {
-    String label = 'Remove child',
+    ForgeText label = const WebworkCoreText('undo.removeChildText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final parent = _requireSection(parentId);
@@ -914,7 +918,7 @@ class WebworkDocument {
     int fromIndex,
     String toParentId,
     int toIndex, {
-    String label = 'Move child',
+    ForgeText label = const WebworkCoreText('undo.moveChildText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final from = _requireSection(fromParentId);
@@ -950,7 +954,7 @@ class WebworkDocument {
   void setChildren(
     String parentId,
     List<WebworkChild> children, {
-    String label = 'Edit children',
+    ForgeText label = const WebworkCoreText('undo.editChildrenText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final parent = _requireSection(parentId);
@@ -998,7 +1002,7 @@ class WebworkDocument {
   WebworkSectionEdit? updateContent(
     String id,
     Map<String, Object?> content, {
-    String label = 'Edit content',
+    ForgeText label = const WebworkCoreText('undo.editContentText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) => _updateFields(
     id,
@@ -1012,7 +1016,7 @@ class WebworkDocument {
   WebworkSectionEdit? updateHeadline(
     String id,
     String headline, {
-    String label = 'Rename section',
+    ForgeText label = const WebworkCoreText('undo.renameSectionText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) => _updateFields(
     id,
@@ -1027,7 +1031,7 @@ class WebworkDocument {
   WebworkSectionEdit? updateCategories(
     String id,
     List<String> categories, {
-    String label = 'Edit categories',
+    ForgeText label = const WebworkCoreText('undo.editCategoriesText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) => _updateFields(
     id,
@@ -1042,7 +1046,7 @@ class WebworkDocument {
   WebworkSectionEdit? updateType(
     String id,
     WebworkBodyKind type, {
-    String label = 'Change section type',
+    ForgeText label = const WebworkCoreText('undo.changeSectionTypeText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) => _updateFields(
     id,
@@ -1056,7 +1060,7 @@ class WebworkDocument {
   WebworkSectionEdit? updatePresentation(
     String id,
     WebworkPresentation? presentation, {
-    String label = 'Edit presentation',
+    ForgeText label = const WebworkCoreText('undo.editPresentationText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) => _updateFields(
     id,
@@ -1070,7 +1074,7 @@ class WebworkDocument {
   WebworkSectionEdit? updateTemplate(
     String id,
     bool template, {
-    String label = 'Edit template flag',
+    ForgeText label = const WebworkCoreText('undo.editTemplateFlagText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) => _updateFields(
     id,
@@ -1092,7 +1096,7 @@ class WebworkDocument {
   WebworkSectionEdit? updateSource(
     String id,
     String? source, {
-    String label = 'Edit source anchor',
+    ForgeText label = const WebworkCoreText('undo.editSourceAnchorText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     webworkCheckSectionSource(source);
@@ -1123,7 +1127,7 @@ class WebworkDocument {
   WebworkSectionEdit? updateRecord(
     String id,
     TomItem record, {
-    String label = 'Edit item',
+    ForgeText label = const WebworkCoreText('undo.editItemText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final section = _requireSection(id);
@@ -1244,7 +1248,7 @@ class WebworkDocument {
 
   WebworkSectionEdit? _updateFields(
     String id,
-    String label,
+    ForgeText label,
     WebworkChangeOrigin origin,
     WebworkChangeKind kind,
     void Function(WebworkSection section) apply,
@@ -1314,7 +1318,7 @@ class WebworkDocument {
   WebworkPreferencesEdit? updatePreferences(
     String group,
     Map<String, Object?>? mapping, {
-    String label = 'Edit preferences',
+    ForgeText label = const WebworkCoreText('undo.editPreferencesText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     if (!WebworkPreferences.knownGroups.contains(group)) {
@@ -1340,14 +1344,14 @@ class WebworkDocument {
   WebworkPreferencesEdit? restorePreferenceGroup(
     String group,
     Map<String, Object?>? mapping, {
-    String label = 'Edit preferences',
+    ForgeText label = const WebworkCoreText('undo.editPreferencesText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.undo,
   }) => _setPreferenceGroup(group, mapping, label, origin);
 
   WebworkPreferencesEdit? _setPreferenceGroup(
     String group,
     Map<String, Object?>? mapping,
-    String label,
+    ForgeText label,
     WebworkChangeOrigin origin,
   ) {
     final next = _preferences.withGroup(group, mapping);
@@ -1399,7 +1403,7 @@ class WebworkDocument {
   /// null and emits nothing (§8.2).
   WebworkConflictEdit? recordConflict(
     TomConflictRecord<WebworkSection> record, {
-    String label = 'Record conflict',
+    ForgeText label = const WebworkCoreText('undo.recordConflictText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.merge,
   }) {
     final held = _conflicts[record.key];
@@ -1435,7 +1439,7 @@ class WebworkDocument {
   /// document unsettled in content and settled in its record.
   WebworkConflictEdit? resolveConflict(
     String sectionId, {
-    String label = webworkResolveConflictLabel,
+    ForgeText label = webworkResolveConflictLabel,
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final removed = _conflicts.remove(sectionId);
@@ -1533,7 +1537,7 @@ class WebworkDocument {
   /// to make one document look like another would be asking for a second
   /// write path with a merge's name.
   @internal
-  void applyMerged(WebworkDocument merged, {String label = webworkMergeLabel}) {
+  void applyMerged(WebworkDocument merged, {ForgeText label = webworkMergeLabel}) {
     if (merged.rootId != rootId) {
       throw ArgumentError.value(
         merged.rootId,
@@ -1593,7 +1597,7 @@ class WebworkDocument {
   void _mergeSectionState(
     WebworkSection mine,
     WebworkSection theirs,
-    String label,
+    ForgeText label,
   ) {
     const origin = WebworkChangeOrigin.merge;
     final fields = WebworkSectionEdit.capture(section: mine, label: label);
@@ -1764,7 +1768,7 @@ void webworkCheckUniqueIds(WebworkDocument document, {String? location}) {
 WebworkSectionEdit? webworkWriteContent(
   WebworkSection section,
   Map<String, Object?> content, {
-  String label = 'Edit content',
+  ForgeText label = const WebworkCoreText('undo.editContentText.label'),
   WebworkChangeOrigin origin = WebworkChangeOrigin.user,
 }) {
   final document = section.document;
@@ -1787,7 +1791,7 @@ WebworkSectionEdit? webworkWriteContent(
 WebworkSectionEdit? webworkWriteCategories(
   WebworkSection section,
   List<String> categories, {
-  String label = 'Edit categories',
+  ForgeText label = const WebworkCoreText('undo.editCategoriesText.label'),
   WebworkChangeOrigin origin = WebworkChangeOrigin.user,
 }) {
   final document = section.document;
@@ -1814,7 +1818,7 @@ WebworkSectionEdit? webworkWriteCategories(
 WebworkChildrenEdit? webworkWriteChildren(
   WebworkSection section,
   List<WebworkChild> children, {
-  String label = 'Edit children',
+  ForgeText label = const WebworkCoreText('undo.editChildrenText.label'),
   WebworkChangeOrigin origin = WebworkChangeOrigin.user,
 }) {
   if (_sameChildren(section.children, children)) return null;
@@ -1859,7 +1863,7 @@ void webworkUndoMutation(WebworkSection section, WebworkMutation inverse) {
 
 WebworkSectionEdit? _writeDraftFields(
   WebworkSection section,
-  String label,
+  ForgeText label,
   void Function(WebworkSection section) apply,
 ) {
   final inverse = WebworkSectionEdit.capture(section: section, label: label);
@@ -1976,7 +1980,10 @@ bool _sameRecord(
   return x.id == y.id &&
       x.updated == y.updated &&
       _sameChildren(x.children, y.children) &&
-      WebworkSectionEdit.capture(section: x, label: '').matches(y);
+      WebworkSectionEdit.capture(
+        section: x,
+        label: const ForgeText.literal(''),
+      ).matches(y);
 }
 
 bool _sameChildren(List<WebworkChild> a, List<WebworkChild> b) {

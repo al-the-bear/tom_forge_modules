@@ -28,6 +28,8 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '00000000-0000-4000-8000-0000000c1071';
 const idNote = '00000000-0000-4000-8000-0000000c1072';
 const idChild = '00000000-0000-4000-8000-0000000c1073';
@@ -107,7 +109,8 @@ harness({bool readOnly = false, bool allowScriptExecution = false}) {
       ],
       invocation: allowScriptExecution
           ? webworkAgentInvocationWithScriptExecution(
-              residualRiskShown: webworkAgentResidualRiskStatement,
+              residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+              text: scriptsText,
               scope: webworkScope(allowWrite: !readOnly),
             )
           : webworkAgentInvocation(scope: webworkScope(allowWrite: !readOnly)),
@@ -867,7 +870,8 @@ class _RunningContext extends WebworkAgentToolContext {
         documents: documents,
         audit: AgentMemoryAuditLog(),
         invocation: webworkAgentInvocationWithScriptExecution(
-          residualRiskShown: webworkAgentResidualRiskStatement,
+          residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+          text: scriptsText,
         ),
       );
 

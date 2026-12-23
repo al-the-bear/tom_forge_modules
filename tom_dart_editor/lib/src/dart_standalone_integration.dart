@@ -5,6 +5,8 @@ import 'package:tom_editors_shared/tom_editors_shared.dart'
         ForgeTextSettings,
         StandardEditingActions;
 
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart';
+
 import 'dart_editor_actions.dart';
 
 /// Debug flag for DartStandaloneIntegration.
@@ -81,16 +83,24 @@ class DartStandaloneIntegration extends BaseStandaloneIntegration {
     required super.controller,
     required super.focusNode,
     ForgeTextSettings? textSettings,
-  }) : super(
+    TomTexts? texts,
+  })  : _texts = texts,
+        super(
           textSettings: textSettings ?? DartEditorDefaults.defaultSettings,
           enableAutoUndoTracking: false,
         ) {
     _log('Created DartStandaloneIntegration');
   }
 
+  /// The editor's texts, its action descriptors' words; null: the scope
+  /// they are read in.
+  final TomTexts? _texts;
+
   @override
   List<EditorActionDescriptor> get actionDescriptors => [
-        ...DartEditorActions.descriptors,
+        ...DartEditorActions.descriptorsFor(
+          _texts ?? TomTexts(TomScope.current),
+        ),
         ...StandardEditingActions.descriptors,
       ];
 }

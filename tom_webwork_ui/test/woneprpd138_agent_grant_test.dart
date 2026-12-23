@@ -75,7 +75,7 @@ void main() {
       );
       expect(
         shown.data,
-        webworkAgentResidualRiskStatement,
+        webworkResolveText(webworkAgentResidualRiskStatement),
         reason: '§5.4: shown where it is granted, in its own words',
       );
       await tester.tap(find.byKey(choice));
@@ -164,7 +164,10 @@ void main() {
         final statement = tester.widget<Text>(
           find.byKey(const Key('webwork-agent-residual-risk')),
         );
-        expect(statement.data, webworkAgentResidualRiskStatement);
+        expect(
+          statement.data,
+          webworkResolveText(webworkAgentResidualRiskStatement),
+        );
         // §5.2: consent is not a setting, so no toggle grants it — the two
         // switches are the §10 master switch and the default scope.
         expect(find.byType(Switch), findsNWidgets(2));

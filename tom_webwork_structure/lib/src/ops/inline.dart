@@ -17,6 +17,7 @@ import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'extraction.dart';
+import '../texts/structure_text.dart';
 
 /// Whether the part leaves with its content or a copy of it does.
 enum WebworkInlineMode {
@@ -30,48 +31,60 @@ enum WebworkInlineMode {
 
 /// Why a [part]-typed section cannot be inlined into a [host]-typed one, or
 /// null when it can.
-String? webworkInlineRefusal({
+ForgeText? webworkInlineRefusal({
   required WebworkBodyKind host,
   required WebworkBodyKind part,
 }) {
   if (webworkTypeWithholdsContent(host) || webworkTypeWithholdsContent(part)) {
-    return 'a password section is never inlined: protected content is not '
-        'moved between sections.';
+    return const WebworkStructureText('inline.passwordMessage.text');
   }
   if (host == WebworkBodyKind.foreign ||
       part == WebworkBodyKind.foreign) {
-    return 'a section of a type this build does not know is kept as it was '
-        'read: nothing is inlined into it or out of it.';
+    return const WebworkStructureText('inline.unknownTypeMessage.text');
   }
   if (host == part) {
     return webworkExtractionTargets(host).contains(host)
         ? null
-        : 'a ${host.name} section has no inline.';
+        : WebworkStructureText(
+            'inline.noInlineMessage.text',
+            params: {'type': host.name},
+          );
   }
   if (part == WebworkBodyKind.spreadsheet) {
-    return 'a spreadsheet inlined into a ${host.name} section would have its '
-        'formulas replaced by their values. It stays an embedded section.';
+    return WebworkStructureText(
+      'inline.spreadsheetMessage.text',
+      params: {'host': host.name},
+    );
   }
   if (host == WebworkBodyKind.script) {
-    return 'a ${part.name} section inlined into a script would put prose into '
-        'source that runs. It stays an embedded section.';
+    return WebworkStructureText(
+      'inline.intoScriptMessage.text',
+      params: {'part': part.name},
+    );
   }
   if (part == WebworkBodyKind.kanban) {
-    return 'a board holds no items of its own to inline.';
+    return const WebworkStructureText('inline.boardMessage.text');
   }
   if (!webworkExtractionTargets(part).contains(host)) {
-    return 'a ${part.name} section cannot be expressed inside a ${host.name} '
-        'section. It stays an embedded section.';
+    return WebworkStructureText(
+      'inline.notExpressibleMessage.text',
+      params: {'part': part.name, 'host': host.name},
+    );
   }
   return null;
 }
 
 /// Raised when an inline is refused. Nothing has been written.
-class WebworkInlineRefused implements Exception {
+class WebworkInlineRefused implements Exception, WebworkUserFacing {
   final WebworkBodyKind host;
   final WebworkBodyKind? part;
-  final String reason;
+
+  /// Why, for the user.
+  final ForgeText reason;
   final List<String> itemIds;
+
+  @override
+  ForgeText get userMessage => reason;
 
   const WebworkInlineRefused(
     this.host,
@@ -82,7 +95,7 @@ class WebworkInlineRefused implements Exception {
 
   @override
   String toString() =>
-      'WebworkInlineRefused(${part?.name ?? '?'} into ${host.name}): $reason';
+      'WebworkInlineRefused(${part?.name}, ${host.name}): ${reason.key}';
 }
 
 /// What an inline did.
@@ -111,7 +124,7 @@ WebworkInline webworkInlineEmbedded({
   WebworkInlineMode mode = WebworkInlineMode.move,
   bool deletePart = true,
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
-  String label = 'Inline section',
+  ForgeText label = const WebworkStructureText('undo.inlineSectionText.label'),
 }) {
   final document = host.document;
   if (document == null) {
@@ -119,23 +132,34 @@ WebworkInline webworkInlineEmbedded({
   }
   Never refuse(
     WebworkBodyKind? part,
-    String reason, {
+    ForgeText reason, {
     List<String> itemIds = const [],
   }) => throw WebworkInlineRefused(host.type, part, reason, itemIds: itemIds);
 
   if (!webworkOutgoingRefs(host).contains(ref)) {
-    refuse(null, 'the section holds no reference ${ref.encode()}.');
+    refuse(
+      null,
+      WebworkStructureText(
+        'inline.noSuchReferenceMessage.text',
+        params: {'ref': ref.encode()},
+      ),
+    );
   }
   final part = document.resolveRef(ref, resolver: resolver);
   if (part == null) {
     refuse(
       null,
-      'the reference ${ref.encode()} does not resolve, so there is nothing '
-      'to inline. Delete the reference instead.',
+      WebworkStructureText(
+        'inline.unresolvedMessage.text',
+        params: {'ref': ref.encode()},
+      ),
     );
   }
   if (part.id == host.id) {
-    refuse(part.type, 'a section cannot be inlined into itself.');
+    refuse(
+      part.type,
+      const WebworkStructureText('inline.intoItselfMessage.text'),
+    );
   }
   final refusal = webworkInlineRefusal(host: host.type, part: part.type);
   if (refusal != null) refuse(part.type, refusal);
@@ -416,7 +440,7 @@ Map<String, Object?> _intoCalendar(
 }
 
 class _Occupied implements Exception {
-  final String reason;
+  final ForgeText reason;
   final List<String> cells;
   const _Occupied(this.reason, this.cells);
 }
@@ -462,9 +486,10 @@ Map<String, Object?> _intoSheet(
   ];
   if (occupied.isNotEmpty) {
     throw _Occupied(
-      'the range would land on ${occupied.length == 1 ? 'a cell that is' : 'cells that are'} '
-      'not empty (${occupied.join(', ')}). Clear '
-      '${occupied.length == 1 ? 'it' : 'them'} first.',
+      WebworkStructureText(
+        'inline.occupiedMessage.text',
+        params: {'count': occupied.length, 'cells': occupied},
+      ),
       occupied,
     );
   }

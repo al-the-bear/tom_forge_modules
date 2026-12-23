@@ -6,6 +6,7 @@ import 'document.dart';
 import 'mutation.dart';
 import 'rich_text.dart' show WebworkEmbedResolver;
 import 'section.dart';
+import 'user_message.dart';
 
 /// The C9 `script` body (D33 §2): `content: {language, source}`, where
 /// `source` is the one designated block-scalar key of the format spec's §3.4
@@ -130,7 +131,7 @@ class WebworkScriptCodec {
   WebworkSectionEdit? storeScriptInSection(
     WebworkSection section,
     WebworkScript script, {
-    String label = 'Edit script',
+    ForgeText label = const WebworkCoreText('undo.editScriptText.label'),
   }) {
     if (section.type != WebworkBodyKind.script) {
       throw StateError(
@@ -169,6 +170,7 @@ class WebworkScriptCodec {
     WebworkScript script, {
     List<WebworkChild> children = const [],
     WebworkEmbedResolver? resolve,
+    String Function(ForgeText text) text = webworkUnresolvedText,
   }) {
     final markers = webworkScriptMarkers(script.source);
     if (markers.isEmpty) {
@@ -196,7 +198,7 @@ class WebworkScriptCodec {
       if (ref == null || unmatched.contains(marker.line)) {
         out.add(WebworkMarkerBlock(
           WebworkMarkerKind.unresolvedReference,
-          '[${webworkScriptUnmatchedMarkerLabel(marker.ref)}]',
+          '[${text(webworkScriptUnmatchedMarkerLabel(marker.ref))}]',
           ref: ref,
         ));
         continue;
@@ -213,7 +215,7 @@ class WebworkScriptCodec {
     for (final slot in mismatch.unmarkedSlots) {
       out.add(WebworkMarkerBlock(
         WebworkMarkerKind.unresolvedReference,
-        '[${webworkScriptUnmarkedSlotLabel(slot.ref)}]',
+        '[${text(webworkScriptUnmarkedSlotLabel(slot.ref))}]',
         ref: slot.ref,
       ));
     }
@@ -230,6 +232,7 @@ class WebworkScriptCodec {
         children: context.section.children,
         resolve: (ref) =>
             context.document.resolveRef(ref, resolver: context.resolver),
+        text: context.text,
       );
 
   /// The plain-text flavor of [project] — derived, never written twice.
