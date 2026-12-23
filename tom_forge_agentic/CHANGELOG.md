@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The chat view hands its grade down**: `AgentChatView` no longer wraps the
+  connection picker and the composer in an `IgnorePointer` for a read grade;
+  it passes `readOnly` and Forge's not-permitted tooltip to them, so a view
+  the user may only read greys out what changes state while scrolling,
+  selecting and copying still work. The views are constructed at the root,
+  where the hosts mount `tom_agentic_ui`.
 - **Read-only by authorization**: `PromptQueueEditor` and
   `PromptTrailEditor` draw their body through `forgeEditorBody`, so they
   follow `authorizationReadOnly` too. A read grade no longer blocks every
