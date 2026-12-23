@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # The text resources the demo installs before its first widget.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
 
   # The YAML editor library
   tom_yaml_editor:
@@ -38,6 +41,8 @@ flutter:
 
   assets:
     - assets/
+    # The assembled text resources (buildkit :tom-resources).
+    - assets/resources/
     # The Dart editor's summary pair, built by tom_dart_editor_bundler in
     # tom_dart_editor_test and copied here.
     - assets/summaries/

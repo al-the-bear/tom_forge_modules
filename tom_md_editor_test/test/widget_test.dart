@@ -17,6 +17,9 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
+    // The texts the demo assembled (buildkit :tom-resources), installed as
+    // main installs them before the first widget.
+    await tester.runAsync(installDemoTexts);
     await tester.pumpWidget(const MdEditorDemoApp());
     // WebView-backed widgets may keep scheduling frames in tests,
     // so avoid pumpAndSettle() and use a bounded pump window.
@@ -24,5 +27,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Tom Markdown Editor'), findsOneWidget);
+    // The editor's words, not their ids, once a document is open.
+    await tester.tap(find.text('Empty Document'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Document Outline'), findsOneWidget);
+    expect(find.byTooltip('Collapse All'), findsOneWidget);
   });
 }

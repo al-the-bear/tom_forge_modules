@@ -2,3 +2,19 @@
 # buildkit configuration of tom_yaml_editor_test
 
 project_id: YETEST
+
+# `tom-resources` assembles the demo's text resources
+# (assets/resources/tom_yaml_editor_test_en.json) and authorization file: the
+# YAML editor's under the scope the demo constructs it in
+# (`tom_yaml_editor`, YamlEditorTexts.inPackageScope), and the Dart editor's
+# that the `-dart` embedded editor shows (`tom_dart_editor`,
+# DartEditorTexts.inPackageScope). The texts are installed before the first
+# widget (lib/main.dart); the suite runs `buildkit :tom-resources --check`
+# (test/resource_assembly_test.dart).
+tom-resources:
+  languages: [en]
+  mounts:
+    - scope: tom_yaml_editor
+      package: tom_yaml_editor
+    - scope: tom_dart_editor
+      package: tom_dart_editor

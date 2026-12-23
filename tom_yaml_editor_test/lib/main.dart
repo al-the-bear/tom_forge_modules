@@ -2,12 +2,28 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomTextResourceProvider;
 import 'package:tom_yaml_editor/tom_yaml_editor.dart';
 
 import 'editors/editors.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await installDemoTexts();
   runApp(const YamlEditorTestApp());
+}
+
+/// Installs the texts `buildkit :tom-resources` assembled for the demo
+/// (assets/resources/, from the mounts in buildkit.yaml) before the first
+/// widget, as the applications do.
+Future<void> installDemoTexts() async {
+  final json = await rootBundle.loadString(
+    'assets/resources/tom_yaml_editor_test_en.json',
+  );
+  TomTextResourceProvider.setAppResourceProvider(
+    TomTextResourceProvider.from(jsonDecode(json) as Map<String, dynamic>),
+  );
 }
 
 /// Test application for the tom_yaml_editor component.
@@ -194,27 +210,31 @@ class _YamlEditorTestPageState extends State<YamlEditorTestPage> {
           // Left panel: YAML Schema Editor
           Expanded(
             flex: 3,
-            child: YamlSchemaEditor(
-              controller: _controller,
-              theme: _currentTheme,
-              editorRegistry: _registry,
-              readOnly: _readOnly,
-              inspectorMode: _inspectorMode,
-              errorListPosition: _errorListPosition,
-              highlightErrorRows: _highlightErrorRows,
-              onChanged: (yaml) {
-                _addLog('YAML changed (${yaml.length} chars)');
-              },
-              onValidationChanged: (errors) {
-                if (errors.isNotEmpty) {
-                  _addLog('Validation: ${errors.length} error(s)');
-                  for (var e in errors) {
-                    _addLog('  → $e');
+            // Made in tom_yaml_editor's scope, where buildkit.yaml mounts its
+            // words and grades.
+            child: YamlEditorTexts.inPackageScope(
+              () => YamlSchemaEditor(
+                controller: _controller,
+                theme: _currentTheme,
+                editorRegistry: _registry,
+                readOnly: _readOnly,
+                inspectorMode: _inspectorMode,
+                errorListPosition: _errorListPosition,
+                highlightErrorRows: _highlightErrorRows,
+                onChanged: (yaml) {
+                  _addLog('YAML changed (${yaml.length} chars)');
+                },
+                onValidationChanged: (errors) {
+                  if (errors.isNotEmpty) {
+                    _addLog('Validation: ${errors.length} error(s)');
+                    for (var e in errors) {
+                      _addLog('  → $e');
+                    }
+                  } else {
+                    _addLog('Validation: OK');
                   }
-                } else {
-                  _addLog('Validation: OK');
-                }
-              },
+                },
+              ),
             ),
           ),
 
