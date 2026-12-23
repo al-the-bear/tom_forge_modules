@@ -9,6 +9,7 @@ import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart'
 import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import '../texts/resolve_text.dart';
+import 'ai_not_configured.dart';
 
 /// The shell's half of D13: the one object every AI affordance reads its gate
 /// from, and the one place a model answer is asked for.
@@ -226,9 +227,8 @@ class WebworkAiController extends ChangeNotifier {
   /// point: the reason is on screen rather than behind a hover.
   String? get statusReason {
     if (!switchFor(null).isOn) return null;
-    final reason = unavailableReason;
-    if (reason == null || reason == llmNotConfiguredReason) return null;
-    return reason;
+    if (!_provider.isConfigured) return null;
+    return unavailableReason;
   }
 
   /// Retries the transports once, if this build can (D13 §8).
@@ -562,6 +562,7 @@ class WebworkAiController extends ChangeNotifier {
     final state = switchFor(document, locator: locator);
     if (!state.isOn) return webworkResolveText(state.reason!);
     if (isAvailable) return null;
+    if (!_provider.isConfigured) return webworkAiNotConfiguredText();
     return _provider.unavailableReason;
   }
 
