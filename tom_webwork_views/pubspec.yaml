@@ -58,7 +58,7 @@ dependencies:
   # D33 §3.6: the editor reaches `package:analyzer/src/…`, which carries no
   # compatibility promise, so the analyzer is pinned to an exact version and
   # moved only as a deliberate, tested change.
-  analyzer: 14.7.0
+  analyzer: 14.8.0
 
 dev_dependencies:
   # The board widget's texts, installed for the tests that render a board,
