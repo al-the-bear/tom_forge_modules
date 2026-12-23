@@ -553,7 +553,7 @@ packages:
     source: hosted
     version: "2.75.0"
   tom_core_kernel_base:
-    dependency: transitive
+    dependency: "direct main"
     description:
       path: "../../core/tom_core_kernel_base"
       relative: true
@@ -623,7 +623,7 @@ packages:
       path: "../../modules/tom_ui_controls"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.2.0"
   tom_undo:
     dependency: transitive
     description:
