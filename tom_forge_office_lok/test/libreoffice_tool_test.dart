@@ -109,6 +109,45 @@ void main() {
     );
   });
 
+  testWidgets('FOFF-TOOL-9: the help built for a copy gets the detector\'s '
+      'reason code and parameters, not only its developer message', (
+    tester,
+  ) async {
+    const installation = LibreOfficeInstallation(
+      state: LibreOfficeState.missing,
+      reason: 'no LibreOffice.app found',
+      reasonCode: LibreOfficeReason.noBundleFound,
+      reasonParams: {'where': 'here'},
+    );
+    final copy = ForgeLibreOfficeTool.copyOf(installation);
+    expect(
+      identical(ForgeLibreOfficeTool.installationOf(copy), installation),
+      isTrue,
+    );
+    expect(
+      ForgeLibreOfficeTool.installationOf(const ForgeToolCopy.missing()),
+      isNull,
+    );
+
+    LibreOfficeInstallation? helped;
+    final tool = ForgeLibreOfficeTool()
+      ..helpBuilder = (context, installation, checkAgain) {
+        helped = installation;
+        return const SizedBox();
+      };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) =>
+              tool.buildHelp(context, copy, checkAgain: () async {}) ??
+              const SizedBox(),
+        ),
+      ),
+    );
+    expect(helped?.reasonCode, LibreOfficeReason.noBundleFound);
+    expect(helped?.reasonParams, {'where': 'here'});
+  });
+
   test('FOFF-TOOL-3: check runs detection with the user\'s path, or a '
       'search without one', () async {
     final scratch = Directory.systemTemp.createTempSync('foff-tool-');

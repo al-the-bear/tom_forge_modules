@@ -483,15 +483,9 @@ class _MissingLibreOfficePanel extends StatelessWidget {
               : TomOfficeDetectionView(
                   installation: installation,
                   onCheckAgain: editor._checkAgain,
-                  // The view's own Choose LibreOffice… is offered only to a
-                  // user who may change the path setting with it.
-                  onChooseLibreOffice:
-                      textScope.auth(
-                            'missingLibreOffice.chooseLibreOfficeButton',
-                          ) ==
-                          TomAuthState.full
-                      ? choose
-                      : null,
+                  // The view grades its Choose LibreOffice… itself
+                  // (`tom_office_editor.detection.chooseLibreOfficeButton`).
+                  onChooseLibreOffice: choose,
                   onOpenLibreOffice: editor._openLibreOffice,
                   onOpenDownloadPage: () =>
                       editor.host.openLink(kLibreOfficeDownloadUrl),

@@ -18,6 +18,10 @@ import 'package:tom_pdf_editor/tom_pdf_editor.dart';
 
 import 'support/workspace.dart';
 
+// The component words its own not-permitted text
+// (`common.notPermittedText.label` of its package); the adapter passes none.
+const _componentTip = 'You may not change this';
+
 const _save = StandardEditingActions.saveActionId;
 const _undo = StandardEditingActions.undoActionId;
 const _redo = StandardEditingActions.redoActionId;
@@ -83,7 +87,7 @@ void main() {
   }
 
   void expectGreyed(WidgetTester tester, {required bool greyed}) {
-    final tip = forgeNotPermittedTooltip();
+    final tip = _componentTip;
     for (final key in _editingButtons) {
       final button = _under<IconButton>(tester, find.byKey(ValueKey(key)));
       if (greyed) {
@@ -109,7 +113,7 @@ void main() {
     expect(c.state, TomPdfEditorState.open);
     expect(c.isReadOnly, isTrue);
     expect(c.readOnlyReason, TomPdfReadOnlyReason.hostAsked);
-    expect(c.readOnlyTooltip, forgeNotPermittedTooltip());
+    expect(c.readOnlyTooltip, _componentTip);
     expect(editor.capabilities.isReadOnly, isTrue);
     expect(forgeEditorRefuses(editor, _undo), isTrue);
     expect(forgeEditorRefuses(editor, _copy), isFalse);

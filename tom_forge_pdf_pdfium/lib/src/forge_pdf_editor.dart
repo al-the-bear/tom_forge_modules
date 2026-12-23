@@ -25,8 +25,7 @@ import 'forge_pdf_trail.dart';
 /// host's request ([TomPdfEditorController.setReadOnly]): annotations and
 /// form fields take no edit, save, undo and redo are refused, the tool bar's
 /// tools, colours, note editing, delete, undo and redo are greyed out with
-/// the not-permitted tooltip ([forgeNotPermittedTooltip]) and [capabilities]
-/// report it. Paging, zooming, finding, selecting and copying text go on;
+/// the editor's own not-permitted text and [capabilities] report it. Paging, zooming, finding, selecting and copying text go on;
 /// unsaved edits stay and are saved once the grade ends.
 class ForgePdfEditor extends ForgeEditor implements ForgeFindTarget {
   /// An editor of [uri] over [host]; it opens the document at once.
@@ -52,12 +51,8 @@ class ForgePdfEditor extends ForgeEditor implements ForgeFindTarget {
     final readOnly = authorizationReadOnly.value;
     if (readOnly == controller.hostReadOnly) return;
     forgePdfiumTrail('pdfium: authorization read-only $readOnly');
-    unawaited(
-      controller.setReadOnly(
-        readOnly,
-        tooltip: readOnly ? forgeNotPermittedTooltip() : null,
-      ),
-    );
+    // The editor words its own not-permitted text on what it disables.
+    unawaited(controller.setReadOnly(readOnly));
   }
 
   @override

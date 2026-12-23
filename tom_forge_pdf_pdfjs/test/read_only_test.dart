@@ -16,6 +16,10 @@ import 'package:tom_pdf_pdfjs/tom_pdf_pdfjs.dart';
 
 import 'support/workspace.dart';
 
+// The component words its own not-permitted text
+// (`common.notPermittedText.label` of its package); the adapter passes none.
+const _componentTip = 'You may not change this';
+
 const _save = StandardEditingActions.saveActionId;
 const _undo = StandardEditingActions.undoActionId;
 const _redo = StandardEditingActions.redoActionId;
@@ -46,7 +50,7 @@ T _under<T extends Widget>(WidgetTester tester, Finder finder) =>
 
 void main() {
   void expectGreyed(WidgetTester tester, {required bool greyed}) {
-    final tip = forgeNotPermittedTooltip();
+    final tip = _componentTip;
     for (final key in _editingButtons) {
       final button = _under<IconButton>(tester, find.byKey(ValueKey(key)));
       if (greyed) {
@@ -78,7 +82,7 @@ void main() {
     expect(c.state, TomPdfJsState.open);
     expect(c.isReadOnly, isTrue);
     expect(page.loads.last.queryParameters['readonly'], '1');
-    expect(lastReadOnly(page), [true, forgeNotPermittedTooltip()]);
+    expect(lastReadOnly(page), [true, _componentTip]);
     expect(page.readOnly, isTrue);
     expect(js.capabilities.isReadOnly, isTrue);
     expect(forgeEditorRefuses(js, _undo), isTrue);
@@ -158,7 +162,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.isReadOnly, isTrue);
     expect(page.loads.length, loads, reason: 'the changes stay in the page');
-    expect(lastReadOnly(page), [true, forgeNotPermittedTooltip()]);
+    expect(lastReadOnly(page), [true, _componentTip]);
     expect(js.isDirty.value, isTrue);
     expect(js.isActionEnabled(_undo), isFalse);
     expect(js.isActionEnabled(_redo), isFalse);
