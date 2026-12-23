@@ -116,7 +116,7 @@ _harness({
 
 void main() {
   group('WONEQR56-1-U the source view and field 11', () {
-    test('WONEQR56-1-Ua: the anchor is in the source text, and a change to '
+    test('WONEQR56-1-U-A: the anchor is in the source text, and a change to '
         'it is refused with the model untouched', () {
       final document = _doc();
       final text = webworkSectionSourceText(document.sections[idText]!);
@@ -140,7 +140,7 @@ void main() {
       }
     });
 
-    test('WONEQR56-1-Ub: an edit to another field keeps the anchor', () {
+    test('WONEQR56-1-U-B: an edit to another field keeps the anchor', () {
       final document = _doc();
       final text = webworkSectionSourceText(document.sections[idText]!);
       webworkApplySectionSource(
@@ -175,7 +175,7 @@ void main() {
           find.byKey(Key('webwork-agent-scope-type-${type.name}')),
         );
 
-    testWidgets('WONEQR56-6-Ua: one chip per nameable type; unticking narrows '
+    testWidgets('WONEQR56-6-U-A: one chip per nameable type; unticking narrows '
         'the default scope, ticking every kind lifts the restriction', (
       tester,
     ) async {
@@ -211,7 +211,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR56-6-Ub: the last kind left cannot be unticked', (
+    testWidgets('WONEQR56-6-U-B: the last kind left cannot be unticked', (
       tester,
     ) async {
       final h = _harness(
@@ -228,7 +228,7 @@ void main() {
       expect(chip(tester, WebworkBodyKind.list).onSelected, isNotNull);
     });
 
-    testWidgets('WONEQR56-6-Uc: a narrowed default scope reaches the run — a '
+    testWidgets('WONEQR56-6-U-C: a narrowed default scope reaches the run — a '
         'type outside it is E_OUT_OF_SCOPE, and the viewer names gate 3', (
       tester,
     ) async {

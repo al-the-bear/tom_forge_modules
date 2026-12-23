@@ -166,7 +166,7 @@ void main() {
 
   group('WONEQR52-S1 save() through the owner\'s lifecycle', () {
     test(
-      'WONEQR52-S1a: a full run saves once, after it has kept its writes',
+      'WONEQR52-S1-A: a full run saves once, after it has kept its writes',
       () async {
         final document = fixture();
         final saves = <(String, String)>[];
@@ -197,7 +197,7 @@ void main() {
       },
     );
 
-    test('WONEQR52-S1b: an agent run cannot save — the run fails and rolls '
+    test('WONEQR52-S1-B: an agent run cannot save — the run fails and rolls '
         'back, and the owner\'s save is never reached', () async {
       final document = fixture();
       var saved = false;
@@ -228,7 +228,7 @@ void main() {
     });
 
     test(
-      'WONEQR52-S1c: with no save bound the call is refused in the run',
+      'WONEQR52-S1-C: with no save bound the call is refused in the run',
       () async {
         final result = await run(fixture(), '''
 void main() {
@@ -243,7 +243,7 @@ void main() {
       },
     );
 
-    test('WONEQR52-S1d: a run that asked to save and then failed saves '
+    test('WONEQR52-S1-D: a run that asked to save and then failed saves '
         'nothing', () async {
       final document = fixture();
       var saved = false;
@@ -267,7 +267,7 @@ void main() {
     });
 
     test(
-      'WONEQR52-S1e: a refused save keeps the run\'s writes and says why',
+      'WONEQR52-S1-E: a refused save keeps the run\'s writes and says why',
       () async {
         final document = fixture();
         final result = await run(document, '''
@@ -291,7 +291,7 @@ void main() {
   group(
     'WONEQR52-S2 a failed or cancelled run restores dirty and the bytes',
     () {
-      test('WONEQR52-S2a: failed, on a clean document', () async {
+      test('WONEQR52-S2-A: failed, on a clean document', () async {
         final document = fixture();
         final before = serialize(document);
         final result = await run(document, '''
@@ -308,19 +308,21 @@ void main() {
         expect(serialize(document), before);
       });
 
-      test('WONEQR52-S2b: cancelled, on a dirty document — it stays dirty with '
-          'the same unsaved set', () async {
-        final document = fixture();
-        document.updateHeadline(idShared, 'Edited before');
-        final unsaved = document.unsavedSectionIds;
-        final before = serialize(document);
-        final cancellation = TomCancellationSource();
-        final future = host.run(
-          WebworkScriptRun(
-            document: document,
-            source: WebworkScriptSource(
-              source:
-                  '''
+      test(
+        'WONEQR52-S2-B: cancelled, on a dirty document — it stays dirty with '
+        'the same unsaved set',
+        () async {
+          final document = fixture();
+          document.updateHeadline(idShared, 'Edited before');
+          final unsaved = document.unsavedSectionIds;
+          final before = serialize(document);
+          final cancellation = TomCancellationSource();
+          final future = host.run(
+            WebworkScriptRun(
+              document: document,
+              source: WebworkScriptSource(
+                source:
+                    '''
 import 'package:webwork/webwork.dart';
 
 void main() {
@@ -331,18 +333,20 @@ void main() {
   }
 }
 ''',
+              ),
+              cancellation: cancellation.token,
             ),
-            cancellation: cancellation.token,
-          ),
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 400));
-        cancellation.cancel('stop');
-        final result = await future;
-        expect(result.status, ScriptRunStatus.cancelled);
-        expect(document.dirty, isTrue);
-        expect(document.unsavedSectionIds, unsaved);
-        expect(serialize(document), before);
-      }, timeout: const Timeout(Duration(seconds: 30)));
+          );
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+          cancellation.cancel('stop');
+          final result = await future;
+          expect(result.status, ScriptRunStatus.cancelled);
+          expect(document.dirty, isTrue);
+          expect(document.unsavedSectionIds, unsaved);
+          expect(serialize(document), before);
+        },
+        timeout: const Timeout(Duration(seconds: 30)),
+      );
     },
   );
 
@@ -381,7 +385,7 @@ String main() {
   });
 
   group('WONEQR52-S5 the §2.1–§2.3 members are bridged', () {
-    test('WONEQR52-S5a: dom — documents, currentDocument, document(), '
+    test('WONEQR52-S5-A: dom — documents, currentDocument, document(), '
         'parseRef', () async {
       final result = await run(
         fixture(),
@@ -430,7 +434,7 @@ List<Object?> main() {
     });
 
     test(
-      'WONEQR52-S5b: Document — locator, version, metadata, deleteSection',
+      'WONEQR52-S5-B: Document — locator, version, metadata, deleteSection',
       () async {
         final document = fixture()..version = 4;
         final result = await run(document, '''
@@ -459,7 +463,7 @@ List<Object?> main() {
       },
     );
 
-    test('WONEQR52-S5c: Section — path, parent, effectiveCategories, '
+    test('WONEQR52-S5-C: Section — path, parent, effectiveCategories, '
         'contentAs', () async {
       final result = await run(fixture(), '''
 List<Object?> main() {
@@ -532,7 +536,7 @@ List<Object> main() {
   });
 
   group('WONEQR52-S7 ScriptContext — section, currentSheet, args', () {
-    test('WONEQR52-S7a: the invoking section, the bound sheet and the '
+    test('WONEQR52-S7-A: the invoking section, the bound sheet and the '
         'arguments are globals', () async {
       final result = await run(
         fixture(),
@@ -552,7 +556,7 @@ List<Object?> main(Object? first) {
       expect(result.value, [idScript, 'The script', idSheet, 41, 1, 'x', 'x']);
     });
 
-    test('WONEQR52-S7b: both are null when the run has none, and a sheet '
+    test('WONEQR52-S7-B: both are null when the run has none, and a sheet '
         'binding to a non-sheet fails the run', () async {
       final none = await run(fixture(), '''
 List<Object?> main() => [section, currentSheet, args.length];
@@ -570,7 +574,7 @@ void main() {}
 
   group('WONEQR52-S8 the closed block set and category names', () {
     test(
-      'WONEQR52-S8a: insertBlock with a type outside D6 §2.2 fails the run',
+      'WONEQR52-S8-A: insertBlock with a type outside D6 §2.2 fails the run',
       () async {
         final document = fixture();
         final result = await run(document, '''
@@ -585,7 +589,7 @@ void main() {
     );
 
     test(
-      'WONEQR52-S8b: setCategories with an invalid name fails the run',
+      'WONEQR52-S8-B: setCategories with an invalid name fails the run',
       () async {
         final document = fixture();
         final result = await run(document, '''

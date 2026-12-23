@@ -602,7 +602,7 @@ void main() {
 
   group('WONEQR45-2 D5 §9 — the operation ↔ model mapping', () {
     for (final row in _rows) {
-      test('WONEQR45-2m ${row.operation}: ${row.calls.join(' + ')} in one '
+      test('WONEQR45-2-M ${row.operation}: ${row.calls.join(' + ')} in one '
           'group [1004]', () {
         final d = row.document();
         final recorder = _Recorder();

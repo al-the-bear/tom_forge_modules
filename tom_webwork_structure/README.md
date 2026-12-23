@@ -69,7 +69,7 @@ document's structure across sections and documents?*
 **Structural operations (D5 §1–§5)** are functions over the D2 mutation API,
 each one undo group and each refusing before it writes anything. Which D2
 calls each one is, D5 §9's table, is asserted against what each records
-(`WONEQR45-2m`):
+(`WONEQR45-2-M`):
 
 - `webworkExtractSelection` performs the whole D5 §2 matrix. A selection is
   one of six shapes (`WebworkBlockRange`, `WebworkCellRange`,
