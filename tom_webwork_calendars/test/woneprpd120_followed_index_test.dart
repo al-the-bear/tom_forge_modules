@@ -98,7 +98,7 @@ void main() {
 
         codec.storeAppointmentsInSection(section, [
           _appointment('a1', 'Standup'),
-        ], label: 'Add appointment');
+        ], label: const ForgeText.literal('Add appointment'));
         await tester.pump();
 
         expect(find.text('Standup'), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
         codec.storeAppointmentsInSection(section, [
           _appointment('a1', 'Standup'),
           _appointment('a2', 'Lunch'),
-        ], label: 'Add appointment');
+        ], label: const ForgeText.literal('Add appointment'));
         await tester.pump();
         expect(find.text('Lunch'), findsOneWidget);
         await stack.undo();
@@ -131,7 +131,7 @@ void main() {
         await tester.pumpWidget(_host(doc.sections[idCal]!));
         codec.storeAppointmentsInSection(doc.sections[idOther]!, [
           _appointment('o1', 'Elsewhere'),
-        ], label: 'Add appointment');
+        ], label: const ForgeText.literal('Add appointment'));
         await tester.pump();
         expect(
           find.text('Elsewhere'),

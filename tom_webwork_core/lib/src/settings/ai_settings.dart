@@ -28,6 +28,7 @@ import 'package:yaml/yaml.dart' as yaml;
 import '../model/errors.dart';
 import '../model/preferences.dart';
 import 'agent_tool_settings.dart';
+import '../model/user_message.dart';
 
 /// One VS Code CLI server that answered a discovery scan.
 ///
@@ -88,14 +89,20 @@ enum WebworkAiSwitch {
   bool get isOn => this == WebworkAiSwitch.on;
 
   /// One sentence for the user, or null when nothing is off.
-  String? get reason => switch (this) {
+  ForgeText? get reason => switch (this) {
     WebworkAiSwitch.on => null,
-    WebworkAiSwitch.offBySettings => 'AI is switched off in settings.',
-    WebworkAiSwitch.offByAgentTools =>
-      'Agent tools are switched off in settings.',
-    WebworkAiSwitch.offByFolder =>
-      'AI is switched off for this folder in settings.',
-    WebworkAiSwitch.offByDocument => 'This document has AI switched off.',
+    WebworkAiSwitch.offBySettings => const WebworkCoreText(
+      'ai.offBySettingsMessage.text',
+    ),
+    WebworkAiSwitch.offByAgentTools => const WebworkCoreText(
+      'ai.offByAgentToolsMessage.text',
+    ),
+    WebworkAiSwitch.offByFolder => const WebworkCoreText(
+      'ai.offByFolderMessage.text',
+    ),
+    WebworkAiSwitch.offByDocument => const WebworkCoreText(
+      'ai.offByDocumentMessage.text',
+    ),
   };
 }
 

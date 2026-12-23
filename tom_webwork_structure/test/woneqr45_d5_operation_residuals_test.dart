@@ -19,6 +19,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '45000000-0000-4000-8000-000000000001';
 const idHost = '45000000-0000-4000-8000-000000000002';
 const idNew = '45000000-0000-4000-8000-000000000003';
@@ -120,7 +122,7 @@ class _Recorder implements WebworkMutationRecorder {
       throw UnsupportedError('no annotation is recorded in this test');
 
   @override
-  Future<T> group<T>(String label, Future<T> Function() body) => body();
+  Future<T> group<T>(ForgeText label, Future<T> Function() body) => body();
 }
 
 /// The D2 §2.3 calls behind [mutation], named as D5 §9 names them.
@@ -425,8 +427,12 @@ void main() {
         throwsA(
           isA<WebworkExtractionRefused>()
               .having((e) => e.itemIds, 'itemIds', ['A2'])
-              .having((e) => e.reason, 'reason', contains('already a part'))
-              .having((e) => e.reason, 'reason', contains('A2')),
+              .having(
+                (e) => structureText(e.reason),
+                'reason',
+                contains('already a part'),
+              )
+              .having((e) => structureText(e.reason), 'reason', contains('A2')),
         ),
       );
       expect(host.content, before);

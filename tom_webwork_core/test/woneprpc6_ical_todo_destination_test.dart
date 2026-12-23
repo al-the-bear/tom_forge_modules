@@ -107,7 +107,7 @@ void main() {
 
       expect(plan.todoTargets, isEmpty);
       expect(
-        plan.wouldWrite(const WebworkICalNewTodoSection()),
+        plan.wouldWrite(const WebworkICalNewTodoSection(headline: 'Imported tasks')),
         isTrue,
         reason: 'a document with no C3 section can still receive the tasks — '
             'the import creates one',
@@ -220,7 +220,7 @@ void main() {
       final document = documentWith();
       planFor(document).applyTo(
         document.sections[_idCalendar]!,
-        destination: const WebworkICalNewTodoSection(sectionId: _idNew),
+        destination: const WebworkICalNewTodoSection(headline: 'Imported tasks', sectionId: _idNew),
       );
 
       expect(document.sections[_idNew]!.type, WebworkBodyKind.list);
@@ -258,7 +258,7 @@ void main() {
 
       expect(
         () => plan.applyTo(draft,
-            destination: const WebworkICalNewTodoSection()),
+            destination: const WebworkICalNewTodoSection(headline: 'Imported tasks')),
         throwsStateError,
         reason: 'there is no document to create a section in — failing is '
             'better than inventing an owner',
@@ -310,7 +310,7 @@ void main() {
       final document = documentWith();
       final undo = planFor(document).applyTo(
         document.sections[_idCalendar]!,
-        destination: const WebworkICalNewTodoSection(sectionId: _idNew),
+        destination: const WebworkICalNewTodoSection(headline: 'Imported tasks', sectionId: _idNew),
       );
 
       undo!.undo(document);
@@ -369,5 +369,5 @@ class _Recorder implements WebworkMutationRecorder {
       throw UnsupportedError('no annotation is recorded in this test');
 
   @override
-  Future<T> group<T>(String label, Future<T> Function() body) => body();
+  Future<T> group<T>(ForgeText label, Future<T> Function() body) => body();
 }

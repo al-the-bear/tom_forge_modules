@@ -33,7 +33,9 @@ class MdMathBuilder extends md.BlockSyntax {
       parser.advance();
     }
 
-    final element = md.Element('math-block', [md.Text(buffer.toString().trimRight())]);
+    final element = md.Element('math-block', [
+      md.Text(buffer.toString().trimRight()),
+    ]);
     return element;
   }
 }
@@ -55,6 +57,7 @@ class MdMathBlockBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_math');
     try {
       final basic = theme.basic;
       final mathWidget = Math.tex(
@@ -64,16 +67,17 @@ class MdMathBlockBuilder extends StatelessWidget {
           fontSize: isBlock ? basic.baseFontSize * 1.2 : basic.baseFontSize,
         ),
         onErrorFallback: (err) => Text(
-          'Math error: ${err.message}',
+          // The renderer's message is a runtime text, shown as it came.
+          texts.text(
+            'renderer.mathErrorText.label',
+            params: {'message': err.message},
+          ),
           style: TextStyle(color: basic.error, fontSize: 12),
         ),
       );
 
       if (!isBlock) {
-        return GestureDetector(
-          onTap: onTap,
-          child: mathWidget,
-        );
+        return GestureDetector(onTap: onTap, child: mathWidget);
       }
 
       return GestureDetector(
@@ -88,7 +92,7 @@ class MdMathBlockBuilder extends StatelessWidget {
     } catch (e, st) {
       MdEditorDebug.logger.error('Error rendering math', e, st);
       return Text(
-        'Math render error',
+        texts.text('renderer.renderErrorText.label'),
         style: TextStyle(color: theme.basic.error),
       );
     }
@@ -103,10 +107,7 @@ bool containsBlockMath(String text) => _blockMathPattern.hasMatch(text);
 
 /// Extracts all inline math expressions from text.
 List<String> extractInlineMath(String text) {
-  return _inlineMathPattern
-      .allMatches(text)
-      .map((m) => m.group(1)!)
-      .toList();
+  return _inlineMathPattern.allMatches(text).map((m) => m.group(1)!).toList();
 }
 
 /// Extracts all block math expressions from text.

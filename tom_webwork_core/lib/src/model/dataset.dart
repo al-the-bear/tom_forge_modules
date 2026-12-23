@@ -28,6 +28,7 @@ import '../serialize/section_projection.dart';
 import '../serialize/serialized_block.dart';
 import 'ref.dart';
 import 'section.dart';
+import 'user_message.dart';
 
 /// The D25 §3.1 property types.
 ///
@@ -465,20 +466,28 @@ class WebworkDatasetCodec {
   ///
   /// `id` is not a column: a record's UUID is identity, not data, exactly as a
   /// section's is, and §8.2's table renderer shows property columns.
+  ///
+  /// [text] gives the words of a marker the output carries (D5 §7: the
+  /// caller's resolver).
   List<WebworkSerializedBlock> project(
     WebworkDataset dataset, {
     required String headline,
-    void Function(String message) warn = _ignore,
+    void Function(ForgeText message) warn = _ignore,
+    String Function(ForgeText text) text = webworkUnresolvedText,
   }) {
-    final label = headline.trim().isEmpty ? 'dataset' : '"$headline"';
+    final name = headline.trim().isEmpty ? null : headline;
 
     if (!dataset.wellFormed) {
-      warn('Dataset $label has no readable schema and was not rendered; D25 '
-          '§2.1 requires one. Its body is preserved unchanged on save.');
-      return const [
+      warn(
+        WebworkCoreText(
+          'dataset.unreadableMessage.text',
+          params: {'headline': name},
+        ),
+      );
+      return [
         WebworkMarkerBlock(
           WebworkMarkerKind.unsupportedContent,
-          '[dataset could not be read]',
+          text(const WebworkCoreText('dataset.unreadableText.label')),
         ),
       ];
     }
@@ -487,13 +496,16 @@ class WebworkDatasetCodec {
       // §2.3: the rows are materialized from the live tree by
       // `WebworkDatasetIndex` (wtwoprp23), which this build does not have. An
       // empty table here would assert "no rows" about a dataset that has them.
-      warn('Dataset $label selects its rows from the document (D25 §2.3) and '
-          'was not rendered: computing them needs the dataset index, which '
-          'this build does not have.');
-      return const [
+      warn(
+        WebworkCoreText(
+          'dataset.computedRowsMessage.text',
+          params: {'headline': name},
+        ),
+      );
+      return [
         WebworkMarkerBlock(
           WebworkMarkerKind.unsupportedContent,
-          '[dataset rows are computed and were not rendered]',
+          text(const WebworkCoreText('dataset.computedRowsText.label')),
         ),
       ];
     }
@@ -502,11 +514,12 @@ class WebworkDatasetCodec {
     if (refused.isNotEmpty) {
       // Not rendered: a row without a UUID is not a record (§2.2). Said, so a
       // table one row short is not mistaken for the whole body.
-      warn('Dataset $label: ${refused.length} '
-          'row${refused.length == 1 ? '' : 's'} without a UUID id '
-          '${refused.length == 1 ? 'was' : 'were'} not rendered — D25 §2.2 '
-          'makes a record\'s id a UUID. The body is preserved unchanged on '
-          'save.');
+      warn(
+        WebworkCoreText(
+          'dataset.rowsWithoutIdMessage.text',
+          params: {'headline': name, 'count': refused.length},
+        ),
+      );
     }
 
     final computed = dataset.computedProperties;
@@ -514,12 +527,16 @@ class WebworkDatasetCodec {
       // Omitted rather than shown empty. A declared column with blank cells
       // reads as "no values", which is false; an absent column leaves a table
       // that is internally consistent and a warning that says what is missing.
-      warn('Dataset $label: ${computed.length} computed '
-          'propert${computed.length == 1 ? 'y' : 'ies'} '
-          '(${computed.map((p) => p.name).join(', ')}) '
-          '${computed.length == 1 ? 'was' : 'were'} left out — D25 §3.1 '
-          'recomputes formula and rollup values on load, and this build has no '
-          'evaluator (wtwoprp25).');
+      warn(
+        WebworkCoreText(
+          'dataset.computedPropertiesMessage.text',
+          params: {
+            'headline': name,
+            'count': computed.length,
+            'properties': [for (final p in computed) p.name],
+          },
+        ),
+      );
     }
 
     final columns = _columnsOf(dataset);
@@ -543,6 +560,7 @@ class WebworkDatasetCodec {
         WebworkDataset.fromSection(context.section),
         headline: context.section.headline,
         warn: context.warn,
+        text: context.text,
       );
 
   /// The plain-text flavor of [project] — derived, never written twice.
@@ -591,5 +609,5 @@ class WebworkDatasetCodec {
         _ => '$value',
       };
 
-  static void _ignore(String message) {}
+  static void _ignore(ForgeText message) {}
 }

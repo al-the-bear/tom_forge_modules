@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_file_editors/tom_file_editors.dart'
-    show TomTextMarker, TomTextSource;
+    show TomFileEditorTexts, TomTextMarker, TomTextSource;
 import 'package:yaml/yaml.dart';
 
 import '../schema/schema_marker_generator.dart';
@@ -11,6 +11,10 @@ import '../text_editor/yaml_source_view.dart';
 import '../text_editor/yaml_syntax_highlighter.dart';
 import '../yaml_editor_controller.dart';
 import '../yaml_editor_theme.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
+
+import '../text/yaml_editor_texts.dart';
 
 /// The layout mode for the subtree inspector.
 enum SubtreeInspectorMode {
@@ -103,7 +107,24 @@ class SubtreeInspectorState extends State<SubtreeInspector> {
   bool get isDirty => _currentText != _originalText;
 
   /// Whether the Apply button should be enabled.
-  bool get canApply => isDirty && !_hasParseErrors && !widget.readOnly;
+  bool get canApply =>
+      isDirty &&
+      !_hasParseErrors &&
+      !widget.readOnly &&
+      _applyGrade.isInteractive;
+
+  /// The texts of the editor the inspector was opened from, taken when its
+  /// dependencies are, so a key handler or a callback reads them too.
+  late TomTexts _texts;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _texts = YamlEditorTexts.of(context);
+  }
+
+  /// Apply: an element of the editor that changes the document.
+  TomAuthState get _applyGrade => _texts.auth('inspector.applyButton');
 
   Timer? _debounceTimer;
 
@@ -301,7 +322,7 @@ class SubtreeInspectorState extends State<SubtreeInspector> {
           TextButton(
             onPressed: widget.onCancel ?? cancel,
             child: Text(
-              'Cancel',
+              _texts.text('common.cancelButton.label'),
               style: TextStyle(
                 color: theme.colors.hintColor,
                 fontSize: 12,
@@ -311,19 +332,21 @@ class SubtreeInspectorState extends State<SubtreeInspector> {
           const SizedBox(width: 4),
 
           // Apply button
-          FilledButton(
-            onPressed: canApply ? apply : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: theme.structureColors.addButton,
-              disabledBackgroundColor:
-                  theme.structureColors.addButton.withAlpha(80),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          if (_applyGrade.isVisible)
+            FilledButton(
+              onPressed: canApply ? apply : null,
+              style: FilledButton.styleFrom(
+                backgroundColor: theme.structureColors.addButton,
+                disabledBackgroundColor:
+                    theme.structureColors.addButton.withAlpha(80),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              ),
+              child: Text(
+                _texts.text('inspector.applyButton.label'),
+                style: const TextStyle(fontSize: 12),
+              ),
             ),
-            child: const Text(
-              'Apply',
-              style: TextStyle(fontSize: 12),
-            ),
-          ),
         ],
       ),
     );
@@ -383,14 +406,18 @@ class SubtreeInspectorState extends State<SubtreeInspector> {
   Widget _buildEditor() {
     // The inspector edits a scratch draft with no history of its own: the
     // text field keeps its own undo until Apply.
-    return TomTextSource(
-      text: _currentText,
-      highlighter: _highlighter,
-      markers: _markers,
-      onChanged: widget.readOnly ? null : _onTextChanged,
-      hostOwnsUndo: false,
-      readOnly: widget.readOnly,
-      style: yamlSourceStyle(widget.theme),
+    // tom_file_editors' find bar, made in its package's scope, where the hosts
+    // mount its words and grades.
+    return TomFileEditorTexts.atRoot(
+      () => TomTextSource(
+        text: _currentText,
+        highlighter: _highlighter,
+        markers: _markers,
+        onChanged: widget.readOnly ? null : _onTextChanged,
+        hostOwnsUndo: false,
+        readOnly: widget.readOnly,
+        style: yamlSourceStyle(widget.theme),
+      ),
     );
   }
 
@@ -416,7 +443,7 @@ class SubtreeInspectorState extends State<SubtreeInspector> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'YAML parse error — fix before applying',
+              _texts.text('inspector.parseErrorText.label'),
               style: TextStyle(
                 color: widget.theme.colors.errorColor,
                 fontSize: 11,

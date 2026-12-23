@@ -3,7 +3,6 @@
 library;
 
 import 'package:test/test.dart';
-import 'package:tom_forge_core/tom_forge_text.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 void main() {

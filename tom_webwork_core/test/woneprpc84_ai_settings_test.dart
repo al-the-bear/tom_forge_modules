@@ -12,6 +12,8 @@ library;
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import 'support/texts.dart';
+
 void main() {
   group('woneprpc84 the ai settings group', () {
     test('C84-1: an absent group and an unpinned group are the same thing', () {
@@ -203,7 +205,7 @@ void main() {
           expect(state.reason, isNull);
         } else {
           expect(state.reason, isNotNull);
-          expect(state.reason, isNotEmpty);
+          expect(coreText(state.reason), isNotEmpty);
         }
       }
     });

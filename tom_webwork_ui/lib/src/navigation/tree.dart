@@ -1,4 +1,5 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/resolve_text.dart';
 
 /// A node in the Explorer tree (spec_app_shell §5.1). One node per child slot
 /// in the rendered tree: a section reached from its parent through a
@@ -174,7 +175,7 @@ class WebworkTreeBuilder {
         node.children.add(
           WebworkTreeNode(
             sectionId: child.ref.sectionId,
-            headline: '(${miss.label})',
+            headline: '(${webworkResolveText(miss.label)})',
             type: null,
             depth: childDepth,
             path: List.unmodifiable(childPath),
@@ -185,7 +186,7 @@ class WebworkTreeBuilder {
             unloadedLocator: miss.reason == WebworkUnresolvedReason.notLoaded
                 ? miss.locator
                 : null,
-            unresolvedMessage: miss.message,
+            unresolvedMessage: webworkResolveText(miss.message),
           ),
         );
         continue;

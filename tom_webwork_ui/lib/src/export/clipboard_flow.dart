@@ -18,6 +18,7 @@ import 'package:tom_ui_support/tom_ui_support.dart';
 import '../shell/app_state.dart';
 import 'reference_loading.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import '../texts/resolve_text.dart';
 
 /// Copies [sectionId] (default: the active tab's section) as rich text.
 ///
@@ -60,6 +61,7 @@ Future<void> runWebworkCopyWithFormatting(
       rootId: rootId!,
       scope: scope,
       resolver: resolver,
+      text: webworkResolveText,
     ).unloadedDocuments,
   );
   if (!context.mounted) return;
@@ -69,6 +71,7 @@ Future<void> runWebworkCopyWithFormatting(
     rootId: rootId!,
     scope: scope,
     resolver: references.resolver,
+    text: webworkResolveText,
   );
   final placement = await placeOnClipboard(
     html: rendering.html,
@@ -87,7 +90,7 @@ Future<void> runWebworkCopyWithFormatting(
       TomClipboardPlacement.failed => 'Could not copy to the clipboard.',
     },
     warnings: [
-      ...rendering.warnings,
+      for (final warning in rendering.warnings) webworkResolveText(warning),
       if (references.unavailable.isNotEmpty)
         'Could not open ${references.unavailable.join(', ')}; '
             'content referenced from there was left out.',

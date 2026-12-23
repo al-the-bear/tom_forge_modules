@@ -19,6 +19,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'support/memory_annotation_store.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'a0000000-0000-4000-8000-000000000001';
 const idCalendar = 'c0000000-0000-4000-8000-000000000001';
 const idOtherCalendar = 'c0000000-0000-4000-8000-000000000002';
@@ -92,7 +94,7 @@ List<String> todoIds(WebworkDocument doc, String sectionId) => [
 ];
 
 Iterable<ICalendarWarning> lost(WebworkICalImportPlan p) =>
-    p.warnings.where((w) => w.message.contains('X-WEBWORK-SECTION'));
+    p.warnings.where((w) => coreText(w.message).contains('X-WEBWORK-SECTION'));
 
 void main() {
   late WebworkDocument doc;
@@ -242,8 +244,8 @@ void main() {
       expect(lost(p), hasLength(2));
       expect(lost(p).first.kind, ICalendarWarningKind.droppedProperty);
       expect(lost(p).first.uid, 'e@x');
-      expect(lost(p).first.message, contains(idGone));
-      expect(lost(p).first.message, contains('not in this document'));
+      expect(coreText(lost(p).first.message), contains(idGone));
+      expect(coreText(lost(p).first.message), contains('not in this document'));
     });
 
     test('WONEPRPD4-7: no collaboration store to write an annotation to', () {
@@ -256,7 +258,7 @@ void main() {
       expect(p.added.single.id, 'a@x');
       expect(p.unplacedTodos.single.todo.id, 't@x');
       expect(lost(p), hasLength(2));
-      expect(lost(p).first.message, contains('no collaboration store'));
+      expect(coreText(lost(p).first.message), contains('no collaboration store'));
     });
 
     test('WONEPRPD4-8: the report is in the plan, so it is shown before '

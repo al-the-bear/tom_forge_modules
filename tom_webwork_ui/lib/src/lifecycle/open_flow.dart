@@ -4,6 +4,7 @@ import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../texts/package_scope.dart';
+import '../texts/resolve_text.dart';
 import '../keys/key_controller.dart';
 import '../keys/key_prompt.dart';
 import '../shell/app_state.dart';
@@ -169,12 +170,20 @@ TomStorageFlows webworkStorageFlows(
   prompts: const _WebworkKeyPrompts(),
   log: (notice) => app.diagnostics.log(notice.event),
   scope: webworkPackageScope('tom_storage_ui'),
+  // The dialog reads the notice's sentence, so it gets the reader's words;
+  // the log reads only its fields.
   failure: (error, {required locator, required step}) => TomStorageFailure(
-    notice: webworkStorageFailureNotice(
-      step: WebworkStorageStep.values.byName(step.name),
-      locator: locator,
-      error: error,
-      explained: explain?.call(error),
+    notice: webworkShownNotice(
+      webworkStorageFailureNotice(
+        step: WebworkStorageStep.values.byName(step.name),
+        locator: locator,
+        error: error,
+        explained: switch (explain?.call(error)) {
+          // The host resolved its own sentence: a literal from here on.
+          final String sentence => ForgeText.literal(sentence),
+          null => null,
+        },
+      ),
     ),
     retryable: webworkStorageFailureIsRetryable(error),
   ),

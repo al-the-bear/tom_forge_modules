@@ -12,6 +12,7 @@
 library;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/structure_text.dart';
 
 /// One section an ingest creates.
 final class WebworkIngestItem {
@@ -67,7 +68,7 @@ final class WebworkIngestItem {
 List<WebworkSection> webworkIngestGroup(
   WebworkDocument document,
   List<WebworkIngestItem> items, {
-  String label = 'Import',
+  ForgeText label = const WebworkStructureText('undo.importText.label'),
   WebworkChangeOrigin origin = WebworkChangeOrigin.user,
 }) {
   for (final item in items) {

@@ -26,6 +26,8 @@ import 'encrypted_runs.dart';
 import 'run_dock.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import '../texts/resolve_text.dart';
+import '../texts/package_scope.dart';
 
 /// The binding for one agent request over the documents [app] has open.
 ///
@@ -212,6 +214,7 @@ class WebworkDockedAgentRun extends TomDockedAiRun {
             toolScope: true,
           ),
           sessionId: sessionId,
+          text: webworkResolveText,
         );
 
     final ended = await AgentRun.execute(
@@ -443,7 +446,8 @@ class _AgentRunView extends StatelessWidget {
             ),
             // D13 §12.8: the session the run is traced in. Choosing another
             // moves this run to that session's tab.
-            TomAiSessionPicker(
+            // tom_ai_trail_ui's, made in its package's scope.
+            webworkInPackageScope('tom_ai_trail_ui', () => TomAiSessionPicker(
               registry: app.aiTrail.registry,
               agent: true,
               onChanged: (id) {
@@ -457,7 +461,7 @@ class _AgentRunView extends StatelessWidget {
                   );
                 }
               },
-            ),
+            )),
             if (app.scripts.isAvailable)
               CheckboxListTile(
                 key: const Key('webwork-agent-run-allow-scripts'),

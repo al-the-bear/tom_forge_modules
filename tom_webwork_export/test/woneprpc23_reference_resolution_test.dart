@@ -21,6 +21,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRootA = 'c2300000-0000-4000-8000-00000000000a';
 const idHostA = 'c2300000-0000-4000-8000-00000000001a';
 const idRootB = 'c2300000-0000-4000-8000-00000000000b';
@@ -118,10 +120,11 @@ WebworkDocument documentC() {
     document,
     rootId ?? document.rootId,
     resolver: resolver,
+    profile: const WebworkSerializeProfile(text: exportText),
   );
   return (
     lines: const WebworkPlainTextEmitter().emit(stream.blocks),
-    warnings: stream.warnings,
+    warnings: exportTexts(stream.warnings),
     unloaded: stream.unloadedDocuments,
   );
 }

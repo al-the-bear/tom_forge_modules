@@ -1,14 +1,24 @@
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 import 'package:tom_doc_specs/tom_doc_specs.dart' as specs;
+import 'package:tom_md_editor/tom_md_editor.dart';
+
+import '../md_docspecs_texts.dart';
 
 /// Generates section templates from DocSpecs schema definitions.
 ///
 /// Used by the editor to pre-fill content when inserting new sections
 /// based on their schema type, including form fields, code blocks,
-/// and description-based placeholder text.
+/// and description-based placeholder text. The words a template inserts
+/// (the required marker, the code placeholder) are read from [texts]: the
+/// package's texts below the editor's scope ([mdDocSpecsTexts] by default).
 class SchemaTemplateHelper {
   final specs.DocSpecSchema schema;
 
-  SchemaTemplateHelper(this.schema);
+  SchemaTemplateHelper(this.schema, {TomTexts? texts})
+    : _texts = texts ?? mdDocSpecsTexts();
+
+  /// The package's texts the inserted words come from.
+  final TomTexts _texts;
 
   /// Generate template text for a section of the given type.
   ///
@@ -146,7 +156,9 @@ class SchemaTemplateHelper {
           entry.value.subsectionValidationPrompt != null) {
         final parentType = schema.sectionTypes[entry.value.sectionType];
         if (parentType?.prefix != null &&
-            parentSectionId.toLowerCase().startsWith(parentType!.prefix!.toLowerCase())) {
+            parentSectionId.toLowerCase().startsWith(
+              parentType!.prefix!.toLowerCase(),
+            )) {
           return entry.value.subsectionValidationPrompt;
         }
       }
@@ -169,9 +181,10 @@ class SchemaTemplateHelper {
       return typeDef.description ?? '';
     }
 
+    final required = _texts.word('templates.requiredMarkerText.label');
     final buffer = StringBuffer();
     for (final field in formType.fields) {
-      final marker = (field.required ?? false) ? ' (required)' : '';
+      final marker = (field.required ?? false) ? ' $required' : '';
       buffer.writeln('- ${field.fieldname}:$marker');
     }
     return buffer.toString().trimRight();
@@ -179,7 +192,8 @@ class SchemaTemplateHelper {
 
   /// Build template for code-format sections.
   String _buildCodeTemplate(String language) {
-    return '```$language\n// TODO: Add code here\n```';
+    final placeholder = _texts.word('templates.codePlaceholderText.label');
+    return '```$language\n$placeholder\n```';
   }
 
   /// Whether a format string looks like a code language specification.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 import 'package:tom_mermaid_view/tom_mermaid_view.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 
 /// Regex to detect ` ```mermaid ` code blocks.
 final mermaidBlockPattern = RegExp(
@@ -51,6 +52,7 @@ class _MdMermaidRendererState extends State<MdMermaidRenderer> {
   @override
   Widget build(BuildContext context) {
     final basic = widget.theme.basic;
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_mermaid');
     try {
       return Container(
         width: double.infinity,
@@ -63,11 +65,11 @@ class _MdMermaidRendererState extends State<MdMermaidRenderer> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildHeader(basic),
+            _buildHeader(basic, texts),
             Padding(
               padding: const EdgeInsets.all(12),
               child: _hasError
-                  ? _buildFallback(basic)
+                  ? _buildFallback(basic, texts)
                   : _buildDiagram(basic),
             ),
             if (_showSource) _buildSourcePanel(basic),
@@ -77,26 +79,29 @@ class _MdMermaidRendererState extends State<MdMermaidRenderer> {
     } catch (e, st) {
       MdEditorDebug.logger.error('Error rendering mermaid', e, st);
       return Text(
-        'Mermaid render error',
+        texts.text('renderer.renderErrorText.label'),
         style: TextStyle(color: basic.error),
       );
     }
   }
 
-  Widget _buildHeader(MdBasicTheme basic) {
+  Widget _buildHeader(MdBasicTheme basic, TomTexts texts) {
+    // The source toggle and the edit button are elements of their own.
+    final toggle = _showSource
+        ? texts.auth('renderer.hideSourceIconButton')
+        : texts.auth('renderer.showSourceIconButton');
+    final edit = texts.auth('renderer.editSourceIconButton');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: basic.border, width: 0.5),
-        ),
+        border: Border(bottom: BorderSide(color: basic.border, width: 0.5)),
       ),
       child: Row(
         children: [
           Icon(Icons.schema, size: 16, color: basic.accent),
           const SizedBox(width: 8),
           Text(
-            'Mermaid Diagram',
+            texts.text('renderer.titleText.label'),
             style: TextStyle(
               color: basic.text,
               fontWeight: FontWeight.w600,
@@ -104,23 +109,30 @@ class _MdMermaidRendererState extends State<MdMermaidRenderer> {
             ),
           ),
           const Spacer(),
-          InkWell(
-            onTap: () => setState(() => _showSource = !_showSource),
-            child: Tooltip(
-              message: _showSource ? 'Hide source' : 'Show source',
-              child: Icon(
-                _showSource ? Icons.code_off : Icons.code,
-                size: 16,
-                color: basic.textMuted,
+          if (toggle.isVisible)
+            InkWell(
+              onTap: toggle.isInteractive
+                  ? () => setState(() => _showSource = !_showSource)
+                  : null,
+              child: Tooltip(
+                message: _showSource
+                    ? texts.text('renderer.hideSourceIconButton.tooltip')
+                    : texts.text('renderer.showSourceIconButton.tooltip'),
+                child: Icon(
+                  _showSource ? Icons.code_off : Icons.code,
+                  size: 16,
+                  color: basic.textMuted,
+                ),
               ),
             ),
-          ),
-          if (widget.onEdit != null) ...[
+          if (widget.onEdit != null && edit.isVisible) ...[
             const SizedBox(width: 8),
             InkWell(
-              onTap: widget.onEdit,
+              onTap: edit.isInteractive ? widget.onEdit : null,
               child: Tooltip(
-                message: 'Edit diagram source',
+                message: edit.isInteractive
+                    ? texts.text('renderer.editSourceIconButton.tooltip')
+                    : MdEditorTexts.of(context).notPermitted,
                 child: Icon(Icons.edit, size: 16, color: basic.textMuted),
               ),
             ),
@@ -139,7 +151,7 @@ class _MdMermaidRendererState extends State<MdMermaidRenderer> {
     );
   }
 
-  Widget _buildFallback(MdBasicTheme basic) {
+  Widget _buildFallback(MdBasicTheme basic, TomTexts texts) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -147,7 +159,7 @@ class _MdMermaidRendererState extends State<MdMermaidRenderer> {
         Icon(Icons.warning_amber_rounded, size: 20, color: basic.warning),
         const SizedBox(height: 8),
         Text(
-          'Diagram rendering failed. Source shown below.',
+          texts.text('renderer.fallbackText.label'),
           style: TextStyle(color: basic.textMuted, fontSize: 12),
         ),
         const SizedBox(height: 8),

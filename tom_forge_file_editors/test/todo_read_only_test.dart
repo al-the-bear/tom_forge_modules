@@ -72,6 +72,19 @@ Future<void> _keys(WidgetTester tester, LogicalKeyboardKey key) async {
   await _settle(tester);
 }
 
+/// The [T] at or below [finder]: a key on a Tom component names the
+/// component, the Flutter widget it draws is below it.
+T _under<T extends Widget>(WidgetTester tester, Finder finder) =>
+    tester.widget<T>(
+      find
+          .descendant(
+            of: finder,
+            matching: find.byWidgetPredicate((w) => w is T),
+            matchRoot: true,
+          )
+          .first,
+    );
+
 void main() {
   testWidgets('FTE-RO-1: while authorizationReadOnly is set, editing a '
       'field, changing a status, adding, removing, archiving, moving, undo, '
@@ -145,7 +158,7 @@ void main() {
     expect(session.dirty, isTrue, reason: 'not saved');
 
     // A todo's title: read-only, not disabled (it can still be selected).
-    final title = tester.widget<TextField>(_titleOf('gx1_ajka-plant'));
+    final title = _under<TextField>(tester, _titleOf('gx1_ajka-plant'));
     expect(title.readOnly, isTrue);
     expect(title.enabled, isNot(false));
     await tester.enterText(_titleOf('gx1_ajka-plant'), 'Renamed');
@@ -156,7 +169,7 @@ void main() {
 
     // The status checkbox: greyed out as not permitted.
     const done = Key('todo-done-gx1_ajka-plant');
-    expect(tester.widget<Checkbox>(find.byKey(done)).onChanged, isNull);
+    expect(_under<Checkbox>(tester, find.byKey(done)).onChanged, isNull);
     expect(_tipped(find.byKey(done), tip), findsOneWidget);
     await tester.tap(find.byKey(done));
     await _settle(tester);
@@ -164,7 +177,10 @@ void main() {
 
     // Add todo: greyed out as not permitted.
     const add = Key('tom-todo-file-add');
-    expect(tester.widget<ButtonStyleButton>(find.byKey(add)).onPressed, isNull);
+    expect(
+      _under<ButtonStyleButton>(tester, find.byKey(add)).onPressed,
+      isNull,
+    );
     expect(_tipped(find.byKey(add), tip), findsOneWidget);
     await tester.tap(find.byKey(add));
     await _settle(tester);
@@ -180,13 +196,13 @@ void main() {
       of: find.byKey(const Key('tom-todo-file-header-quest')),
       matching: find.byType(TextField),
     );
-    expect(tester.widget<TextField>(quest).readOnly, isTrue);
+    expect(_under<TextField>(tester, quest).readOnly, isTrue);
     await tester.enterText(quest, 'other');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await _settle(tester);
     const scope = Key('tom-todo-file-header-more');
     expect(
-      tester.widget<ButtonStyleButton>(find.byKey(scope)).onPressed,
+      _under<ButtonStyleButton>(tester, find.byKey(scope)).onPressed,
       isNull,
     );
     expect(_tipped(find.byKey(scope), tip), findsOneWidget);
@@ -202,7 +218,7 @@ void main() {
       await tester.pumpAndSettle();
       final key = 'tom-todo-$kind';
       expect(
-        tester.widget<PopupMenuItem<void>>(find.byKey(Key(key))).enabled,
+        _under<PopupMenuItem<void>>(tester, find.byKey(Key(key))).enabled,
         isFalse,
         reason: key,
       );
@@ -220,13 +236,12 @@ void main() {
     await tester.tap(find.byKey(const Key('tom-todo-details')));
     await tester.pumpAndSettle();
     final detailsTitle = find.byKey(const Key('tom-todo-details-title'));
-    expect(tester.widget<TextField>(detailsTitle).readOnly, isTrue);
+    expect(_under<TextField>(tester, detailsTitle).readOnly, isTrue);
     expect(
-      tester
-          .widget<DropdownMenu<Object?>>(
-            find.byKey(const Key('tom-todo-details-status')),
-          )
-          .enabled,
+      _under<DropdownMenu<Object?>>(
+        tester,
+        find.byKey(const Key('tom-todo-details-status')),
+      ).enabled,
       isFalse,
     );
     expect(find.byKey(const Key('tom-todo-details-save')), findsNothing);
@@ -255,7 +270,7 @@ void main() {
     await tester.tap(find.text('Source'));
     await _settle(tester);
     final source = find.byKey(const Key('tom-text-source'));
-    expect(tester.widget<TextField>(source).readOnly, isTrue);
+    expect(_under<TextField>(tester, source).readOnly, isTrue);
     await tester.tap(source);
     await tester.pump();
     await _keys(tester, LogicalKeyboardKey.keyA);
@@ -272,7 +287,7 @@ void main() {
     await _settle(tester);
     expect(editor.capabilities.isReadOnly, isFalse);
     expect(editor.stateSnapshot.isEditable, isTrue);
-    expect(tester.widget<TextField>(source).readOnly, isFalse);
+    expect(_under<TextField>(tester, source).readOnly, isFalse);
     expect(editor.executeAction(_undo), isTrue);
     await _settle(tester);
     expect(session.text, _saved);

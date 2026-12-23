@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- Texts as references (webwork 05d_woneb3): `WebworkDomException(message, userMessage)`, the splice refusals, the agent tools' labels and the D35 §5.4 residual-risk statement (`webworkAgentResidualRiskStatement`) are `WebworkScriptsText` references; the grant compares the statement resolved (`webworkAgentExecutionGrant(text)`, `webworkAgentInvocationWithScriptExecution(text:)`). Coverage tests added.
+
 - The D2 §2.3 item operations in the DOM (webwork 05a_woneb2): `Document`
   answers `item(id)` and takes `createItem`, `deleteItem`, `addItemType`,
   `removeItemType`, `addExtension`, `removeExtension`, `addMembership`,

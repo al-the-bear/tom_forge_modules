@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
+
+- **Texts in the package's resource file** (webwork 05d_woneb4):
+  `ForgeConfigurationUiTexts` are `ForgeConfigurationUiText`s, entries
+  `controls.*` of `lib/resources/tom_configuration_ui_en.json` read at the
+  root under `tom_configuration_ui`; no English fallback is left.
+  **Breaking** for an application that overrode the old
+  `forge.configuration.ui.*` keys. The tiles' elements stay the
+  contributing modules' (declared there with the `forgeConfiguration*AuthId`
+  helpers), so the package has no `_auth.json`.
+- Coverage tests; the tests install the kit libraries' texts
+  (`test/support/library_texts.dart`).
 
 - **On the forms package and the kernel's base**: the tiles take
   `tom_flutter_ui_forms` and `tom_core_kernel_base` instead of

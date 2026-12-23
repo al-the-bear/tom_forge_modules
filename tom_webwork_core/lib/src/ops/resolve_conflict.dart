@@ -10,6 +10,7 @@ library;
 import '../model/document.dart';
 import '../model/mutation.dart';
 import '../model/section.dart';
+import '../model/user_message.dart';
 
 /// Makes [chosen] the live version of [sectionId] in [document] and retires
 /// the section's D1 §8.4 conflict record, as **one** undo group (D2 §7).
@@ -44,7 +45,7 @@ void webworkResolveSectionConflict(
   WebworkDocument document,
   String sectionId,
   WebworkSection? chosen, {
-  String label = webworkResolveConflictLabel,
+  ForgeText label = webworkResolveConflictLabel,
 }) {
   final version = chosen?.clone();
   document.runGroup(label, () {

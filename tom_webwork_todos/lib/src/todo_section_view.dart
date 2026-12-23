@@ -86,7 +86,7 @@ class _WebworkTodoSectionViewState extends State<WebworkTodoSectionView>
     final undo = _codec.storeListInSection(
       widget.section,
       list,
-      label: edit.label,
+      label: ForgeText.literal(edit.label),
     );
     // Null means the edit produced the body that was already there.
     if (undo == null) return;
@@ -201,13 +201,14 @@ class _WebworkTodoSectionViewState extends State<WebworkTodoSectionView>
     );
     if (choice == null || !mounted) return false;
     final n = landed.length;
+    final words =
+        '${transfer.isMove ? 'Move' : 'Copy'} '
+        '${n == 1 ? 'todo' : '$n todos'} in';
     webworkInsertTodosIntoSection(
       widget.section,
       landed,
       after: after,
-      label:
-          '${transfer.isMove ? 'Move' : 'Copy'} '
-          '${n == 1 ? 'todo' : '$n todos'} in',
+      label: ForgeText.literal(words),
     );
     transfer.removeFromSource?.call();
     widget.onChanged?.call();

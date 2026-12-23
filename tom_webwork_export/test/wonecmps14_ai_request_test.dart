@@ -7,6 +7,8 @@ import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 void main() {
   test('WONECMPS14-R1: the request carries the task as its purpose, the '
       'instruction as the user channel and the context as the system '
@@ -18,6 +20,7 @@ void main() {
       model: 'opus',
       sessionId: 'notes',
       drawsOnEncryptedDocument: true,
+      text: exportText,
     );
     expect(request.purpose, 'summarize');
     expect(request.prompt.user, 'Summarize the chapter.');
@@ -41,6 +44,7 @@ void main() {
         elidedSectionIds: ['c2', 'c3'],
         excludedSectionIds: ['c4'],
       ),
+      text: exportText,
     );
     expect(request.prompt.system, startsWith('Body.\n\n'));
     expect(request.prompt.system, contains('c4'));
@@ -79,6 +83,7 @@ void main() {
     final assembled = const WebworkAiContextAssembler().assemble(
       document,
       idRoot,
+      text: exportText,
     );
     expect(assembled.metadata.includedSectionIds, [idRoot, idChild]);
   });

@@ -11,6 +11,7 @@ library;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'html_emitter.dart';
 import 'serialize_visitor.dart';
+import '../texts/export_text.dart';
 
 /// One slide of the IR: a section's page, at its position in the deck.
 class WebworkSlide {
@@ -56,7 +57,7 @@ class WebworkSlideList {
   /// The deck-default background (§5); a slide's own overrides it.
   final String? background;
 
-  final List<String> warnings;
+  final List<ForgeText> warnings;
   final Set<String> unloadedDocuments;
 
   const WebworkSlideList({
@@ -89,6 +90,7 @@ WebworkSlideList webworkSlideList({
   WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
   WebworkSerializeVisitor? visitor,
   DateTime? today,
+  String Function(ForgeText text) text = webworkUnresolvedText,
 }) {
   final root = document.sections[rootId];
   final marker = root == null || webworkWithholdsPasswordContent(root)
@@ -103,7 +105,12 @@ WebworkSlideList webworkSlideList({
       slides: const [],
       filter: effectiveFilter,
       aspect: aspect,
-      warnings: ['Root section $rootId is not in the document'],
+      warnings: [
+        WebworkExportText(
+          'serialize.rootMissingMessage.text',
+          params: {'section': rootId},
+        ),
+      ],
     );
   }
   if (webworkWithholdsPasswordContent(root)) {
@@ -113,8 +120,10 @@ WebworkSlideList webworkSlideList({
       filter: effectiveFilter,
       aspect: aspect,
       warnings: [
-        'Password section "${root.headline}" is never presented; the deck is '
-            'empty.',
+        WebworkExportText(
+          'slides.passwordRootMessage.text',
+          params: {'headline': root.headline},
+        ),
       ],
     );
   }
@@ -126,6 +135,7 @@ WebworkSlideList webworkSlideList({
       scope: WebworkSerializeScope.subtree,
       target: WebworkSerializeTarget.presentation,
       today: today,
+      text: text,
     ),
     resolver: resolver,
   );
@@ -150,9 +160,10 @@ WebworkSlideList webworkSlideList({
     if (effectiveFilter == WebworkDeckFilter.slides) {
       if (placeholder) {
         warnings.add(
-          'Slide for ${page.ref?.encode() ?? page.sectionId} was '
-          'skipped: its target cannot be resolved, so whether it is a '
-          'summary slide is unknown.',
+          WebworkExportText(
+            'slides.unresolvedSkippedMessage.text',
+            params: {'target': page.ref?.encode() ?? page.sectionId},
+          ),
         );
         continue;
       }
@@ -186,7 +197,7 @@ class WebworkPresentationRendering {
   /// page, inline styles and no external reference of any kind.
   final String html;
   final int slideCount;
-  final List<String> warnings;
+  final List<ForgeText> warnings;
   final Set<String> unloadedDocuments;
 
   const WebworkPresentationRendering({

@@ -54,6 +54,7 @@ export 'src/browser/md_navigation_history.dart';
 
 // Widgets
 export 'src/widgets/md_editor.dart';
+export 'src/text/md_editor_texts.dart';
 export 'src/widgets/preview/md_preview_panel.dart';
 export 'src/widgets/raw_editor/md_raw_text_editor.dart';
 export 'src/widgets/tree/md_search_panel.dart';

@@ -253,7 +253,10 @@ void main() {
       final notice = _notices(h.shell).single;
       expect(notice.severity, NotificationSeverity.warning,
           reason: 'a decline is not a failed open');
-      expect(notice.message, webworkForgeDeclinedMessage(keePass));
+      expect(
+        notice.message,
+        webworkForgeDeclinedMessage(keePass, h.module.textScope),
+      );
       expect(notice.message,
           allOf(contains('passwords.webwork.kdbx'), contains('KeePass')));
       expect(

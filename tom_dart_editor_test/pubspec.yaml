@@ -18,6 +18,9 @@ dependencies:
   # generated helper registers with.
   tom_dart_analysis:
     path: ../tom_dart_analysis
+  # The text resources the demo installs before its first widget.
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
   
   # Additional dependencies for the test app
   analyzer: ^14.5.0
@@ -39,3 +42,5 @@ flutter:
   assets:
     - assets/summaries/
     - assets/summaries/dart-editor/
+    # The assembled text resources (buildkit :tom-resources).
+    - assets/resources/

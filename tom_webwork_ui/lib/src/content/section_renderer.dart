@@ -27,6 +27,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'content_view_registry.dart';
 import 'render_scope.dart';
+import '../texts/resolve_text.dart';
 
 /// A headline rendered at a scope-rebased level (§3.7).
 ///
@@ -584,8 +585,10 @@ class _WebworkEmbedViewState extends State<WebworkEmbedView> {
       return _EmbedMarker(
         key: const Key('webwork-embed-invalid'),
         icon: Icons.link_off,
-        label: webworkInvalidEmbedLabel(
-          widget.refString.isEmpty ? null : widget.refString,
+        label: webworkResolveText(
+          webworkInvalidEmbedLabel(
+            widget.refString.isEmpty ? null : widget.refString,
+          ),
         ),
         depth: widget.depth,
       );
@@ -641,15 +644,19 @@ class _WebworkEmbedViewState extends State<WebworkEmbedView> {
         WebworkUnresolvedReason.unreadablePart => Icons.error_outline,
       },
       label: switch (miss.reason) {
-        WebworkUnresolvedReason.notLoaded => 'not loaded — ${miss.label}',
-        WebworkUnresolvedReason.missingSection => 'not there — ${miss.label}',
-        WebworkUnresolvedReason.crossBackend => miss.label,
+        WebworkUnresolvedReason.notLoaded =>
+          'not loaded — ${webworkResolveText(miss.label)}',
+        WebworkUnresolvedReason.missingSection =>
+          'not there — ${webworkResolveText(miss.label)}',
+        WebworkUnresolvedReason.crossBackend => webworkResolveText(miss.label),
         // Already "could not be read": the part, line and cause are the
         // tooltip (D33 §2.5).
-        WebworkUnresolvedReason.unreadablePart => miss.label,
+        WebworkUnresolvedReason.unreadablePart => webworkResolveText(
+          miss.label,
+        ),
       },
       depth: widget.depth,
-      openLabel: '${miss.message}. Tap to try again.',
+      openLabel: '${webworkResolveText(miss.message)}. Tap to try again.',
       onOpen: _retry,
       action: Icons.refresh,
       actionKey: const Key('webwork-embed-retry'),
@@ -659,7 +666,7 @@ class _WebworkEmbedViewState extends State<WebworkEmbedView> {
     return miss.reason == WebworkUnresolvedReason.crossBackend ||
             miss.reason == WebworkUnresolvedReason.unreadablePart
         ? Tooltip(
-            message: miss.message,
+            message: webworkResolveText(miss.message),
             child: _EmbedMarker(
               key: marker.key,
               icon: marker.icon,

@@ -12,6 +12,7 @@ import 'panels/explorer_panel.dart';
 import 'panels/search_panel.dart';
 import 'panels/settings_panel.dart';
 import 'status_line.dart';
+import '../texts/package_scope.dart';
 
 /// The desktop/tablet shell (spec_app_shell §2): activity bar + collapsible
 /// side panel + editing area of 1–4 side-by-side panes with draggable
@@ -178,9 +179,13 @@ class _EditingAreaWithTrail extends StatelessWidget {
           children: [
             const Expanded(child: _EditingArea()),
             if (trail.isAvailable && trail.isOpen)
-              TomAiTrailPanel(
-                controller: trail,
-                available: constraints.maxHeight,
+              // tom_ai_trail_ui's, made in its package's scope.
+              webworkInPackageScope(
+                'tom_ai_trail_ui',
+                () => TomAiTrailPanel(
+                  controller: trail,
+                  available: constraints.maxHeight,
+                ),
               ),
           ],
         ),

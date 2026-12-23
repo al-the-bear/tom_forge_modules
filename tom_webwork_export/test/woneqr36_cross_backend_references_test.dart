@@ -12,6 +12,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idHost = '11111111-1111-4111-8111-111111111111';
 const idTarget = '22222222-2222-4222-8222-222222222222';
@@ -65,6 +67,7 @@ void main() {
         document,
         document.rootId,
         resolver: WebworkOpenDocuments({local: document}),
+        profile: const WebworkSerializeProfile(text: exportText),
       );
       final markers = stream.blocks.whereType<WebworkMarkerBlock>().toList();
       expect(markers.single.kind, WebworkMarkerKind.unresolvedReference);
@@ -73,7 +76,7 @@ void main() {
         '[reference to another storage backend: ${ref.encode()}]',
       );
       expect(stream.unloadedDocuments, isEmpty);
-      expect(stream.warnings.single, contains('storage backend'));
+      expect(exportText(stream.warnings.single), contains('storage backend'));
     });
   });
 }

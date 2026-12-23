@@ -26,6 +26,7 @@ import '../merge/merge_view.dart';
 import '../shell/app_state.dart';
 import '../shell/dialogs.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+import '../texts/resolve_text.dart';
 
 /// The serializer's warnings that the pre-save dialog did **not** already make.
 ///
@@ -251,12 +252,18 @@ Future<WebworkIntegrationResult?> _integrate(
     );
   } on WebworkIntegrationRefused catch (refused) {
     if (context.mounted) {
-      await showWebworkIntegrationRefused(context, refused.reason);
+      await showWebworkIntegrationRefused(
+        context,
+        webworkResolveText(refused.reason),
+      );
     }
     return null;
   } on WebworkReferenceRefused catch (refused) {
     if (context.mounted) {
-      await showWebworkIntegrationRefused(context, refused.reason);
+      await showWebworkIntegrationRefused(
+        context,
+        webworkResolveText(refused.reason),
+      );
     }
     return null;
   }

@@ -27,6 +27,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '00000000-0000-4000-8000-0000000056a0';
 const idNote = '00000000-0000-4000-8000-0000000056a1';
 const idTodo = '00000000-0000-4000-8000-0000000056a2';
@@ -108,7 +110,10 @@ class _FailingSink implements WebworkDomSink {
   @override
   void apply(WebworkDomCommand command) {
     if (++_seen == failAt) {
-      throw const WebworkDomException('refused by the test sink');
+      throw const WebworkDomException(
+        'refused by the test sink',
+        ForgeText.literal('refused by the test sink'),
+      );
     }
     inner.apply(command);
   }
@@ -129,7 +134,8 @@ harness({AgentScope? scope, int? failAt, bool scripts = false}) {
       audit: audit,
       invocation: scripts
           ? webworkAgentInvocationWithScriptExecution(
-              residualRiskShown: webworkAgentResidualRiskStatement,
+              residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+              text: scriptsText,
               scope: scope,
             )
           : webworkAgentInvocation(scope: scope),
@@ -204,7 +210,8 @@ void main() {
       expect(webworkScopeTypesOf(minted), {WebworkBodyKind.richtext});
       expect(minted.allowedIds, isNull);
       final granted = webworkAgentInvocationWithScriptExecution(
-        residualRiskShown: webworkAgentResidualRiskStatement,
+        residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+        text: scriptsText,
         settings: settings,
       ).scope;
       expect(webworkScopeTypesOf(granted), {WebworkBodyKind.richtext});
@@ -512,7 +519,7 @@ void main() {
     test('WONEQR56-5-A: outside a run, a call that writes three fields is one '
         'undo entry', () async {
       final h = harness();
-      final undo = WebworkUndoStack(h.document);
+      final undo = WebworkUndoStack(h.document, labelText: scriptsText);
       await webworkAgentTools.invoke(h.context, 'webwork_update_section', {
         'sectionId': idNote,
         'headline': 'New',

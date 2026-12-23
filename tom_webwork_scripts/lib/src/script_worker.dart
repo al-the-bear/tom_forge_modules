@@ -234,6 +234,10 @@ class WebworkScriptWorkerDelegate extends D4rtWorkerDelegate<Object?> {
       if (view is! WebworkSheetContentView) {
         throw WebworkDomException(
           'currentSheet names section $sheetId, which is not a spreadsheet.',
+          WebworkScriptsText(
+            'dom.notSpreadsheetMessage.text',
+            params: {'section': sheetId},
+          ),
         );
       }
       currentSheet = view;

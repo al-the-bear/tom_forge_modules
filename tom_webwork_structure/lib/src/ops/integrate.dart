@@ -12,6 +12,7 @@ library;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'reference.dart';
+import '../texts/structure_text.dart';
 
 /// How much of a source document an integration brings in (D5 §4.2 step 1).
 enum WebworkIntegrationMode {
@@ -51,8 +52,9 @@ class WebworkIntegration {
 }
 
 /// The D10 §3.4 reason a password section is kept external.
-const webworkPasswordKeptExternalReason =
-    'passwords cannot be integrated into a plaintext document';
+const webworkPasswordKeptExternalReason = WebworkStructureText(
+  'integrate.passwordKeptMessage.text',
+);
 
 /// A section an integration would have copied and did not, and why.
 class WebworkKeptExternal {
@@ -62,7 +64,7 @@ class WebworkKeptExternal {
   final String headline;
 
   /// Why, as a clause: [webworkPasswordKeptExternalReason].
-  final String reason;
+  final ForgeText reason;
 
   const WebworkKeptExternal({
     required this.sourceLocator,
@@ -72,10 +74,13 @@ class WebworkKeptExternal {
   });
 
   /// The line the dialog shows: `kept external: <reason>`.
-  String get message => 'kept external: $reason';
+  ForgeText get message => WebworkStructureText(
+    'integrate.keptExternalText.label',
+    params: {'reason': reason},
+  );
 
   @override
-  String toString() => '$sourceLocator#$sectionId ($message)';
+  String toString() => '$sourceLocator#$sectionId (${reason.key})';
 }
 
 /// What an integration did — or, from [webworkPreviewIntegration], would do.
@@ -104,12 +109,15 @@ class WebworkIntegrationResult {
 /// Raised when an integration cannot run. Nothing has been written: the
 /// whole set is planned before the first write, and the group it runs in is
 /// rolled back whole on any failure after that.
-class WebworkIntegrationRefused implements Exception {
+class WebworkIntegrationRefused implements Exception, WebworkUserFacing {
   /// The source document the refusal is about.
   final String sourceLocator;
 
   /// The reason, in a sentence a person can act on.
-  final String reason;
+  final ForgeText reason;
+
+  @override
+  ForgeText get userMessage => reason;
 
   const WebworkIntegrationRefused(this.sourceLocator, this.reason);
 
@@ -219,7 +227,7 @@ WebworkIntegrationResult webworkIntegrateReferences({
   required List<WebworkIntegration> integrations,
   required WebworkDocumentResolver resolver,
   required bool hostEncrypted,
-  String label = 'Integrate references',
+  ForgeText label = const WebworkStructureText('undo.integrateReferencesText.label'),
   WebworkChangeOrigin origin = WebworkChangeOrigin.user,
 }) {
   final plan = _plan(host, integrations, resolver, hostEncrypted);
@@ -300,13 +308,16 @@ _Plan _plan(
     if (source == null) {
       throw WebworkIntegrationRefused(
         locator,
-        '"$locator" could not be read, so nothing was integrated.',
+        WebworkStructureText(
+          'integrate.unreadableMessage.text',
+          params: {'locator': locator},
+        ),
       );
     }
     if (identical(source, host)) {
       throw WebworkIntegrationRefused(
         locator,
-        'a document cannot be integrated into itself.',
+        const WebworkStructureText('integrate.intoItselfMessage.text'),
       );
     }
     final held = referenced[locator] ?? const <String>[];
@@ -315,15 +326,19 @@ _Plan _plan(
       if (!held.contains(id)) {
         throw WebworkIntegrationRefused(
           locator,
-          'section $id is not referenced from this document, so there is '
-          'nowhere for it to go.',
+          WebworkStructureText(
+            'integrate.notReferencedMessage.text',
+            params: {'section': id},
+          ),
         );
       }
       if (!source.sections.containsKey(id)) {
         throw WebworkIntegrationRefused(
           locator,
-          'section $id is not in "$locator"; its reference is broken, and a '
-          'broken reference cannot be integrated.',
+          WebworkStructureText(
+            'integrate.brokenReferenceMessage.text',
+            params: {'section': id, 'locator': locator},
+          ),
         );
       }
     }
@@ -377,7 +392,7 @@ void _apply(
   WebworkDocument host,
   _Plan plan,
   WebworkDocumentResolver resolver,
-  String label,
+  ForgeText label,
   WebworkChangeOrigin origin,
 ) {
   final hostLocator = resolver.locatorOf(host);

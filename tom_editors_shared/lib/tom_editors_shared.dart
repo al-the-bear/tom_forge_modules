@@ -66,3 +66,4 @@ export 'src/text_editing/integrations/base_standalone_integration.dart';
 export 'src/forge_bridge/forge_document_adapter.dart';
 export 'src/forge_bridge/forge_validation_bridge.dart';
 export 'src/forge_bridge/position_converter.dart';
+export 'src/texts/editors_shared_text.dart';

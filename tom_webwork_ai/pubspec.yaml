@@ -41,3 +41,6 @@ dev_dependencies:
   # The Dart CLI the transport suites use as a stand-in executable.
   tom_test_support:
     path: ../../basics/tom_test_support
+  # The Webwork packages' texts, for a test that reads what a request says.
+  tom_webwork_testkit:
+    path: ../tom_webwork_testkit

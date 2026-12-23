@@ -283,7 +283,7 @@ void main() {
       final report = WebworkExportBackendAvailability.forPrint(
           canPrint: false, canWriteFiles: false);
       for (final line in report.targets.values) {
-        expect(find.textContaining(line.reason!), findsOneWidget,
+        expect(find.textContaining(webworkResolveText(line.reason!)), findsOneWidget,
             reason: 'S22: the reason is the report\'s, not the dialog\'s');
       }
     });

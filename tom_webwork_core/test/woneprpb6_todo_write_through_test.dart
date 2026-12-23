@@ -27,6 +27,8 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
+import 'support/texts.dart';
+
 const idTasks = 'e6a10000-0000-4a5b-8c6d-000000000001';
 const idIntro = 'e6a10000-0000-4a5b-8c6d-000000000002';
 
@@ -147,7 +149,7 @@ void main() {
       final edit = (await index.apply(
         idItemA,
         (draft) => draft.priority = TomTodoPriority.critical,
-        label: 'Set priority',
+        label: const ForgeText.literal('Set priority'),
       ))!;
       expect(storedItem(section, idItemA).priority, TomTodoPriority.critical);
 
@@ -155,7 +157,7 @@ void main() {
       // are its inline children (format 2.0), so the inverse is the children
       // edit the checklist editor emits too.
       expect(edit.contentEdit, isA<WebworkChildrenEdit>());
-      expect(edit.contentEdit!.label, 'Set priority');
+      expect(coreText(edit.contentEdit!.label), 'Set priority');
 
       await edit.undo();
       expect(
@@ -175,11 +177,11 @@ void main() {
         final edit = (await index.apply(idItemA, (draft) {
           draft.status = TomTodoStatus.inProgress;
           draft.priority = TomTodoPriority.low;
-        }, label: 'Move card'))!;
+        }, label: const ForgeText.literal('Move card')))!;
 
         expect(storedItem(section, idItemA).status, TomTodoStatus.inProgress);
         expect(storedItem(section, idItemA).priority, TomTodoPriority.low);
-        expect(edit.label, 'Move card');
+        expect(coreText(edit.label), 'Move card');
 
         await edit.undo();
         expect(storedItem(section, idItemA).status, TomTodoStatus.blocked);
@@ -431,7 +433,7 @@ void main() {
         await rebuilt.apply(
           idAnchored,
           (draft) => draft.priority = TomTodoPriority.low,
-          label: 'Set priority',
+          label: const ForgeText.literal('Set priority'),
         );
         expect(
           storedAnnotation(store, idIntro, idAnchored).item.editedBy,

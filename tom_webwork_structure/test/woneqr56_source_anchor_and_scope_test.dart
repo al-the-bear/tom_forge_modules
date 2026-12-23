@@ -60,11 +60,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
       headline: 'Release notes',
       type: WebworkBodyKind.richtext,
     ),
-    WebworkSection(
-      id: idTodo,
-      headline: 'Chores',
-      type: WebworkBodyKind.list,
-    ),
+    WebworkSection(id: idTodo, headline: 'Chores', type: WebworkBodyKind.list),
     WebworkSection(
       id: idVault,
       headline: 'Router login',
@@ -117,7 +113,7 @@ void main() {
           source: 'mail:acct/INBOX/42#2',
           parentId: idNew1,
         ),
-      ], label: 'Import mail');
+      ], label: const ForgeText.literal('Import mail'));
       expect([for (final s in created) s.id], [idNew1, idNew2]);
       expect(doc.sections[idNew1]!.source, 'mail:acct/INBOX/42');
       expect(doc.sections[idNew2]!.source, 'mail:acct/INBOX/42#2');
@@ -180,7 +176,7 @@ void main() {
       () async {
         final doc = sampleDoc();
         final undo = WebworkUndoStack(doc);
-        doc.runGroup('Triage', () {
+        doc.runGroup(const ForgeText.literal('Triage'), () {
           doc.updateHeadline(idNote, 'Triaged');
           webworkIngestGroup(doc, const [
             WebworkIngestItem(

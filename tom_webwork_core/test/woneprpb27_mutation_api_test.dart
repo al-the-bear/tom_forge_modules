@@ -40,7 +40,7 @@ class _Recorder implements WebworkMutationRecorder {
       throw UnsupportedError('no annotation is recorded in this test');
 
   @override
-  Future<T> group<T>(String label, Future<T> Function() body) => body();
+  Future<T> group<T>(ForgeText label, Future<T> Function() body) => body();
 }
 
 List<WebworkChangeEvent> observe(WebworkDocument document) {
@@ -370,7 +370,7 @@ void main() {
       final beforeRootChildren = [...doc.sections['root']!.children];
       final beforeRootModified = doc.sections['root']!.updated;
 
-      doc.runGroup('Restructure', () {
+      doc.runGroup(const ForgeText.literal('Restructure'), () {
         doc.updateHeadline('s1', 'After');
         doc.updateCategories('s1', ['+api']);
         doc.updateType('s1', WebworkBodyKind.list);
@@ -416,7 +416,7 @@ void main() {
       final recorder = _Recorder();
       doc.recorder = recorder;
 
-      doc.runGroup('Three renames', () {
+      doc.runGroup(const ForgeText.literal('Three renames'), () {
         doc.updateHeadline('s1', 'one');
         doc.updateHeadline('s1', 'two');
         doc.updateHeadline('s1', 'three');
@@ -450,7 +450,7 @@ void main() {
         final beforeModified = doc.sections['s1']!.updated;
 
         expect(
-          () => doc.runGroup<void>('Script run', () {
+          () => doc.runGroup<void>(const ForgeText.literal('Script run'), () {
             doc.updateHeadline('s1', 'Half-written');
             doc.createSection(
               id: 's2',
@@ -485,8 +485,8 @@ void main() {
         doc.recorder = recorder;
 
         expect(
-          () => doc.runGroup<void>('Outer', () {
-            doc.beginGroup('Inner never closed');
+          () => doc.runGroup<void>(const ForgeText.literal('Outer'), () {
+            doc.beginGroup(const ForgeText.literal('Inner never closed'));
             doc.updateHeadline('s1', 'x');
             throw StateError('threw inside a nested group');
           }),
@@ -506,7 +506,7 @@ void main() {
       final recorder = _Recorder();
       doc.recorder = recorder;
 
-      doc.runGroup('Nothing happened', () {});
+      doc.runGroup(const ForgeText.literal('Nothing happened'), () {});
 
       expect(recorder.recorded, isEmpty);
     });

@@ -7,6 +7,8 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '00000000-0000-4000-8000-000000001380';
 const idScript = '00000000-0000-4000-8000-000000001381';
 
@@ -71,7 +73,8 @@ void main() {
         reason: 'not approximately — the text that was shown',
       );
       final granted = webworkAgentInvocationWithScriptExecution(
-        residualRiskShown: webworkAgentResidualRiskStatement,
+        residualRiskShown: scriptsText(webworkAgentResidualRiskStatement),
+        text: scriptsText,
       );
       expect(granted.allowExecution, isTrue);
       expect(granted.origin, AgentOrigin.localAgent);
@@ -176,7 +179,7 @@ void main() {
       // A second copy on purpose: weakening the statement means editing this
       // test too, which is a reviewed act rather than a drive-by rewording.
       expect(
-        webworkAgentResidualRiskStatement,
+        scriptsText(webworkAgentResidualRiskStatement),
         'Residual risk. With script execution enabled for this action, an '
         'agent-authored script is unsandboxed code running with your full '
         'privileges. It can read and write any file your account can, '

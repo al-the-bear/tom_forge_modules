@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'forge_quick_pick_item.dart';
+import '../texts/forge_shared_ui_texts.dart';
 
 /// A VS Code-style quick-pick overlay for selecting from a list of items.
 ///
@@ -56,9 +57,11 @@ class _ForgeQuickPickOverlayState<T> extends State<ForgeQuickPickOverlay<T>> {
       } else {
         final lower = query.toLowerCase();
         _filtered = widget.items
-            .where((item) =>
-                item.label.toLowerCase().contains(lower) ||
-                (item.description?.toLowerCase().contains(lower) ?? false))
+            .where(
+              (item) =>
+                  item.label.toLowerCase().contains(lower) ||
+                  (item.description?.toLowerCase().contains(lower) ?? false),
+            )
             .toList();
       }
       _highlightIndex = 0;
@@ -111,15 +114,19 @@ class _ForgeQuickPickOverlayState<T> extends State<ForgeQuickPickOverlay<T>> {
                         }
                         if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
                           setState(() {
-                            _highlightIndex =
-                                (_highlightIndex + 1).clamp(0, _filtered.length - 1);
+                            _highlightIndex = (_highlightIndex + 1).clamp(
+                              0,
+                              _filtered.length - 1,
+                            );
                           });
                           return KeyEventResult.handled;
                         }
                         if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
                           setState(() {
-                            _highlightIndex =
-                                (_highlightIndex - 1).clamp(0, _filtered.length - 1);
+                            _highlightIndex = (_highlightIndex - 1).clamp(
+                              0,
+                              _filtered.length - 1,
+                            );
                           });
                           return KeyEventResult.handled;
                         }
@@ -142,7 +149,10 @@ class _ForgeQuickPickOverlayState<T> extends State<ForgeQuickPickOverlay<T>> {
                               onChanged: _onSearchChanged,
                               decoration: InputDecoration(
                                 hintText:
-                                    widget.placeholder ?? 'Select an item...',
+                                    widget.placeholder ??
+                                    ForgeSharedUiTexts.textScope.text(
+                                      'quickPick.itemSearchField.hint',
+                                    ),
                                 prefixIcon: const Icon(Icons.search, size: 18),
                                 isDense: true,
                                 border: OutlineInputBorder(
@@ -162,12 +172,14 @@ class _ForgeQuickPickOverlayState<T> extends State<ForgeQuickPickOverlay<T>> {
                                 ? Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: Text(
-                                      'No matching items',
+                                      ForgeSharedUiTexts.textScope.text(
+                                        'quickPick.noMatchesText.label',
+                                      ),
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.5),
-                                      ),
+                                            color: theme.colorScheme.onSurface
+                                                .withValues(alpha: 0.5),
+                                          ),
                                     ),
                                   )
                                 : ListView.builder(
@@ -244,8 +256,9 @@ class _ForgeQuickPickOverlayState<T> extends State<ForgeQuickPickOverlay<T>> {
                     Text(
                       item.description!,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface
-                            .withValues(alpha: 0.6),
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
                         fontSize: 11,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -259,8 +272,7 @@ class _ForgeQuickPickOverlayState<T> extends State<ForgeQuickPickOverlay<T>> {
                 child: Text(
                   item.detail!,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color:
-                        theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                     fontSize: 10,
                   ),
                 ),

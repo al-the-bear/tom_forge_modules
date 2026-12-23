@@ -22,6 +22,8 @@ import 'package:tom_basics/utilities.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:yaml/yaml.dart' as yaml;
 
+import 'support/texts.dart';
+
 const idRoot = 'a5500000-0000-4000-8000-000000000001';
 const idData = 'a5500000-0000-4000-8000-000000000002';
 const idText = 'a5500000-0000-4000-8000-000000000003';
@@ -298,7 +300,7 @@ void main() {
       final blocks = const WebworkDatasetCodec().project(
         dataset,
         headline: 'Clients',
-        warn: warnings.add,
+        warn: (message) => warnings.add(coreText(message)),
       );
       expect((blocks.single as WebworkTableBlock).rows.length, 2);
       expect(warnings.single, contains('2 rows without a UUID id'));

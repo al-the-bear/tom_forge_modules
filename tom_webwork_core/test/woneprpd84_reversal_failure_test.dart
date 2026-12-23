@@ -15,6 +15,8 @@ import 'package:test/test.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'd8400000-0000-4000-8000-000000000001';
 const idA = 'd8400000-0000-4000-8000-000000000002';
 const idB = 'd8400000-0000-4000-8000-000000000003';
@@ -41,7 +43,7 @@ WebworkDocument doc() => WebworkDocument(rootId: idRoot)
 /// What a merge does to a section it has decided is gone: takes it out with
 /// no user mutation recorded, so the history still holds entries about it.
 void mergeRemoves(WebworkDocument d, String id) =>
-    d.captureInverses('merge', () => d.detachSection(id));
+    d.captureInverses(const ForgeText.literal('merge'), () => d.detachSection(id));
 
 void main() {
   late WebworkDocument d;
@@ -51,7 +53,7 @@ void main() {
   setUp(() {
     d = doc();
     notices = [];
-    history = WebworkUndoStack(d, onFailure: notices.add);
+    history = WebworkUndoStack(d, onFailure: notices.add, labelText: coreText);
   });
 
   test('D84-01: an undo against a removed section keeps the entry on the '
@@ -68,8 +70,8 @@ void main() {
     final notice = notices.single;
     expect(notice.operation, 'document.reverse');
     expect(notice.level, TomDiagnosticLevel.error);
-    expect(notice.message, contains('Rename'));
-    expect(notice.message, contains('Nothing in the step was changed'));
+    expect(noticeText(notice), contains('Rename'));
+    expect(noticeText(notice), contains('Nothing in the step was changed'));
     expect(notice.fields['error'], 'ArgumentError');
     expect(notice.fields.values.join(), isNot(contains('A, revised')),
         reason: 'no section content in a finding');
@@ -77,7 +79,7 @@ void main() {
 
   test('D84-02: a composite whose older half fails puts the newer half '
       'back, so the document is as it was before the attempt [0930]', () async {
-    d.runGroup('Rename both', () {
+    d.runGroup(const ForgeText.literal('Rename both'), () {
       d.updateHeadline(idA, 'A, revised');
       d.updateHeadline(idB, 'B, revised');
     });
@@ -95,7 +97,7 @@ void main() {
 
   test('D84-03: once the section is back, the same entry undoes whole '
       '[0930]', () async {
-    d.runGroup('Rename both', () {
+    d.runGroup(const ForgeText.literal('Rename both'), () {
       d.updateHeadline(idA, 'A, revised');
       d.updateHeadline(idB, 'B, revised');
     });
@@ -105,7 +107,7 @@ void main() {
     expect(notices, hasLength(1));
 
     // The merge is reconsidered: the section returns the same way it left.
-    d.captureInverses('merge', () => d.attachSection(removed));
+    d.captureInverses(const ForgeText.literal('merge'), () => d.attachSection(removed));
     await history.undo();
 
     expect(d.sections[idA]!.headline, 'A');

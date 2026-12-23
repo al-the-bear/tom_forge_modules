@@ -3,6 +3,7 @@ import 'package:tom_forge_core/tom_forge_core.dart' show ForgeContextMenuEntry;
 import '../actions/forge_action_auth.dart';
 import '../components/forge_editor_choice.dart';
 import 'forge_editor_picker.dart';
+import '../text/forge_kit_text.dart';
 
 /// The id of the **Open With ▸** entry ([forgeOpenWithMenuEntry]).
 const String forgeOpenWithMenuId = 'forge.openWith';
@@ -75,7 +76,7 @@ ForgeContextMenuEntry? forgeOpenWithMenuEntry(
   final key = defaultScope?.$2;
   return ForgeContextMenuEntry(
     id: forgeOpenWithMenuId,
-    label: 'Open With',
+    label: forgeKitWords(const ForgeKitText('openWith.openWithMenuItem.label')),
     enabled: true,
     group: group,
     run: () async {},
@@ -84,7 +85,12 @@ ForgeContextMenuEntry? forgeOpenWithMenuEntry(
         ForgeContextMenuEntry(
           id: forgeOpenWithChoiceMenuId(choice.id),
           label: choices.isDefault(choice) && key != null
-              ? '${choice.label} (default for $key)'
+              ? forgeKitWords(
+                  ForgeKitText(
+                    'openWith.defaultChoiceMenuItem.label',
+                    params: {'editor': choice.label, 'key': key},
+                  ),
+                )
               : choice.label,
           // An editor the user may not open is listed inactive, with the
           // not-permitted tooltip as its reason.
@@ -106,7 +112,12 @@ ForgeContextMenuEntry? forgeOpenWithMenuEntry(
       if (defaultScope case (final scope, final key))
         ForgeContextMenuEntry(
           id: forgeOpenWithSetDefaultMenuId,
-          label: 'Set default for $key',
+          label: forgeKitWords(
+            ForgeKitText(
+              'openWith.setDefaultMenuItem.label',
+              params: {'key': key},
+            ),
+          ),
           enabled: true,
           group: 'default',
           run: () async {},

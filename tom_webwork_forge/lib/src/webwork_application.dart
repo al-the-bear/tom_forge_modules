@@ -23,14 +23,20 @@ const webworkApplicationId = 'webwork';
 /// as it does standalone. Forge keeps its title bar and status bar around it
 /// (D-D37-3); keys the shell does not handle reach Forge's global shortcuts.
 class WebworkApplicationView extends ForgeView {
-  WebworkApplicationView(this.state);
+  WebworkApplicationView(this.state, {ForgeTextScope? textScope})
+    : textScope = textScope ?? ForgeTextScope.library('tom_webwork_forge') {
+    title = ValueNotifier<String>(this.textScope.text('module.nameText.label'));
+  }
+
+  /// The scope the view's texts are read under: the module's.
+  final ForgeTextScope textScope;
 
   /// The session state the shell renders; null while the module is not
   /// active.
   final ValueListenable<WebworkAppState?> state;
 
   @override
-  final ValueListenable<String> title = ValueNotifier<String>('Webwork');
+  late final ValueListenable<String> title;
 
   @override
   final ValueListenable<String?> titleExtension = ValueNotifier<String?>(null);
@@ -46,7 +52,9 @@ class WebworkApplicationView extends ForgeView {
       ValueListenableBuilder<WebworkAppState?>(
         valueListenable: state,
         builder: (context, app, _) => app == null
-            ? const Center(child: Text('Webwork is not active.'))
+            ? Center(
+                child: Text(textScope.text('application.notActiveText.label')),
+              )
             : _WebworkApplicationShell(app: app),
       );
 

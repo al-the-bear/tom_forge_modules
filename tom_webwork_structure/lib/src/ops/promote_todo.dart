@@ -19,6 +19,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'extract.dart';
 import 'extraction.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import '../texts/structure_text.dart';
 
 /// The §2 matrix row: which types a todo selection may become.
 ///
@@ -45,7 +46,7 @@ WebworkExtraction webworkPromoteTodoItems({
   required String newSectionId,
   WebworkTodoExtractionTarget target = WebworkTodoExtractionTarget.todo,
   int? childIndex,
-  String label = 'Promote to section',
+  ForgeText label = const WebworkStructureText('undo.promoteToSectionText.label'),
   String Function()? newBlockId,
 }) {
   if (host.type != WebworkBodyKind.list) {
@@ -182,9 +183,10 @@ Map<String, Object?> _calendarContent(List<TomItem> items, List<String> lossy) {
     throw WebworkExtractionRefused(
       WebworkBodyKind.list,
       WebworkBodyKind.calendar,
-      'an appointment needs a date, and ${undated.length} of the selected '
-      'item${undated.length == 1 ? ' has' : 's have'} no due date. Set one '
-      'first, or promote them to a todo or text section.',
+      WebworkStructureText(
+        'promote.itemsWithoutDueMessage.text',
+        params: {'count': undated.length},
+      ),
       itemIds: undated,
     );
   }

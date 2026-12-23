@@ -1,6 +1,8 @@
 import 'package:test/test.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 
+import 'support/core_texts.dart';
+
 const _theme = ForgeChoiceSetting(
   id: 'theme',
   storage: ForgeSettingStorage('forge.appearance.themeMode'),
@@ -66,12 +68,12 @@ void main() {
         'x',
         ForgeConfigurationTexts.required,
       );
-      expect(text.resolve(), '"x": A value is required.');
+      expect(text.resolve(coreLookup), '"x": A value is required.');
       expect(
         text.resolve(
           (key) => key == ForgeConfigurationTexts.required.key
               ? 'Pflichtfeld.'
-              : null,
+              : coreLookup(key),
         ),
         '"x": Pflichtfeld.',
       );
@@ -106,7 +108,7 @@ void main() {
     test('double takes any finite number', () {
       expect(_fontSize.decode(12), 12.0);
       expect(_fontSize.decode(double.nan), isNull);
-      expect(_fontSize.validate(80).toString(), 'At most 72.0.');
+      expect(_fontSize.validate(80)!.resolve(coreLookup), 'At most 72.0.');
     });
 
     test('string: required, single line, length and pattern', () {

@@ -13,6 +13,7 @@ import '../yaml/section_codec.dart';
 import 'document.dart';
 import 'ref.dart';
 import 'section.dart';
+import 'user_message.dart';
 
 /// The MIME type of a file named [fileName], by its extension;
 /// `application/octet-stream` for one this table does not know.
@@ -102,7 +103,7 @@ WebworkSection webworkAddFileSection(
   int? index,
   String? author,
   DateTime? now,
-  String label = 'Add file',
+  ForgeText label = const WebworkCoreText('undo.addFileText.label'),
   TomObjectCeiling ceiling = const TomObjectCeiling(
     configured: tomDefaultObjectCeilingBytes,
   ),
@@ -116,7 +117,8 @@ WebworkSection webworkAddFileSection(
       bytes,
       mime: type,
       ceiling: ceiling,
-      what: 'The file "$fileName"',
+      // Named inside tom_core_storage's refusal, which words the rest.
+      what: '"$fileName"',
     );
     body = {'asset': asset.id};
   } else if (WebworkBodyTypes.isText(type)) {

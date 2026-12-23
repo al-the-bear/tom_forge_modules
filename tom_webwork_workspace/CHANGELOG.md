@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The text and `.env` file tabs, the Markdown reader and the schema cache are made in `tom_file_editors`' scope (`webworkInPackageScope`), the todo file's transfer bar in `tom_todo_ui`'s at the root, where the roots mount their words.
+
 ## 0.1.0
 
 - The quest view is Forge's `ForgeQuestView` (`tom_forge_quest_view`, a package without the panel shell, so the Workspace reaches no panel-shell package), shown by `WebworkQuestTab` in that package's scope; `WebworkQuestView`, `quest_files.dart` and their tests are gone (the quest folders are found with `forgeQuestFoldersUnder`, a folder's shape with `forgeIsQuestShaped`). The tree stays Webwork's own: why is in the README (C24).

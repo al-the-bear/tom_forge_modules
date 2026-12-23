@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- **Texts in the package's resource file** (webwork 05d_woneb4):
+  `lib/resources/tom_forge_kit_en.json`, read at the root under
+  `tom_forge_kit` (`ForgeKitText`, `forgeKitWords`): the menus' titles
+  (`forgeMenuTitle`), the Open With entries, the modified-file tooltip, the
+  key bindings' contexts, the application owner's name, the shell's output
+  channel and module failure messages, and the editors' shared text
+  settings (`ForgeEditorSettings.textGroups`, now
+  `textSettings.<setting><control>`). No English fallback is left.
+- `ForgeTextScope.library(package)`: a widget library's text scope at the
+  root, under its package name.
+- `ForgeTextScope.resolve` reads a `ForgeText.library` at the root whatever
+  its scope; `forgeNotificationActionAuth` grades one there.
+- Re-exports `ForgeProgressPhase`. Coverage tests; a
+  `test/flutter_test_config.dart` installs the kit libraries' texts.
 
 - **No preferences plugin**: `ForgeSharedPreferencesStateStore` moved to the
   package `tom_forge_kit_preferences`, and the kit no longer depends on

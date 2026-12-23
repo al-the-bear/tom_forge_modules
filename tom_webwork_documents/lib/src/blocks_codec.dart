@@ -3,6 +3,7 @@ import 'package:tom_basics/utilities.dart';
 import 'package:tom_rich_text_editor/appflowy.dart';
 import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'texts/documents_text.dart';
 
 /// Converts between the editor's in-memory [Document] and the `content` map
 /// of a Webwork `text` section (strategy §2.3 C1, point s).
@@ -78,7 +79,7 @@ class WebworkBlocksCodec {
   bool storeDocumentInSection(
     WebworkSection section,
     Document document, {
-    String label = 'Edit document',
+    ForgeText label = const WebworkDocumentsText('undo.editDocumentText.label'),
   }) =>
       webworkWriteTextBody(
         section,

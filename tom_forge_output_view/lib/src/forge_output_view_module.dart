@@ -12,6 +12,7 @@ const ForgeViewPlacementHint forgeOutputViewPlacement = ForgeViewPlacementHint(
   id: forgeOutputViewId,
   role: ForgeViewRole.messages,
   group: 'Output',
+  groupTitle: ForgeText.id('views.outputGroupText.label'),
   groupIcon: Icons.terminal,
   order: 10,
 );
@@ -38,11 +39,11 @@ class ForgeOutputViewModule extends ForgeKitModule
   ForgeOutputView? get view => _view;
 
   @override
-  String get displayName => 'Output';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {
-    _view = ForgeOutputView(channelManager: api.output);
+    _view = ForgeOutputView(channelManager: api.output, textScope: textScope);
   }
 
   @override

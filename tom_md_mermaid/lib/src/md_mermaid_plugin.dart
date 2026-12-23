@@ -3,6 +3,7 @@ import 'package:tom_md_editor/tom_md_editor.dart';
 import 'package:tom_mermaid_view/tom_mermaid_view.dart';
 
 import 'md_mermaid_overlay.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 
 /// Interface for custom graphical editors for specific Mermaid diagram types.
 ///
@@ -54,12 +55,11 @@ abstract class MdMermaidDiagramEditor {
 /// diagram type from the source and delegates to the matching custom editor
 /// if one is registered, otherwise falls back to the text overlay.
 class MdMermaidPlugin extends MdContentPlugin {
-  MdMermaidPlugin({
-    List<MdMermaidDiagramEditor>? diagramEditors,
-  }) : _diagramEditors = {
-          for (final e in diagramEditors ?? <MdMermaidDiagramEditor>[])
-            e.diagramType: e,
-        };
+  MdMermaidPlugin({List<MdMermaidDiagramEditor>? diagramEditors})
+    : _diagramEditors = {
+        for (final e in diagramEditors ?? <MdMermaidDiagramEditor>[])
+          e.diagramType: e,
+      };
 
   final Map<String, MdMermaidDiagramEditor> _diagramEditors;
 
@@ -79,7 +79,10 @@ class MdMermaidPlugin extends MdContentPlugin {
   String get id => 'mermaid';
 
   @override
-  String get displayName => 'Mermaid Diagram';
+  String get textPackage => 'tom_md_mermaid';
+
+  @override
+  String displayName(TomTexts texts) => texts.text('plugin.nameText.label');
 
   @override
   IconData get icon => Icons.schema;
@@ -97,11 +100,7 @@ class MdMermaidPlugin extends MdContentPlugin {
     MdBasicTheme theme, {
     VoidCallback? onEdit,
   }) {
-    return _MermaidPreviewWidget(
-      code: content,
-      theme: theme,
-      onEdit: onEdit,
-    );
+    return _MermaidPreviewWidget(code: content, theme: theme, onEdit: onEdit);
   }
 
   @override
@@ -140,8 +139,7 @@ class MdMermaidPlugin extends MdContentPlugin {
     if (trimmed.startsWith('graph ') || trimmed.startsWith('graph\n')) {
       return 'flowchart';
     }
-    if (trimmed.startsWith('flowchart ') ||
-        trimmed.startsWith('flowchart\n')) {
+    if (trimmed.startsWith('flowchart ') || trimmed.startsWith('flowchart\n')) {
       return 'flowchart';
     }
     if (trimmed.startsWith('sequenceDiagram')) return 'sequence';
@@ -173,6 +171,7 @@ class _MermaidPreviewWidget extends StatefulWidget {
 
   final String code;
   final MdBasicTheme theme;
+
   /// Opens the editor; `null` while the editor is read-only, when no edit
   /// button is drawn.
   final VoidCallback? onEdit;
@@ -186,6 +185,10 @@ class _MermaidPreviewWidgetState extends State<_MermaidPreviewWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_mermaid');
+    // Editing the diagram is an element of its own, which changes the
+    // document.
+    final edit = texts.auth('plugin.editIconButton');
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
       onExit: (_) => setState(() => _hovering = false),
@@ -196,8 +199,7 @@ class _MermaidPreviewWidgetState extends State<_MermaidPreviewWidget> {
             padding: EdgeInsets.all(widget.theme.blockPadding),
             decoration: BoxDecoration(
               color: widget.theme.surfaceVariant,
-              borderRadius:
-                  BorderRadius.circular(widget.theme.borderRadius),
+              borderRadius: BorderRadius.circular(widget.theme.borderRadius),
               border: Border.all(color: widget.theme.border),
             ),
             child: Column(
@@ -224,14 +226,16 @@ class _MermaidPreviewWidgetState extends State<_MermaidPreviewWidget> {
               ],
             ),
           ),
-          if (_hovering && widget.onEdit != null)
+          if (_hovering && widget.onEdit != null && edit.isVisible)
             Positioned(
               top: 4,
               right: 4,
               child: MdOverlayButton(
                 icon: Icons.edit,
-                tooltip: 'Edit diagram',
-                onTap: widget.onEdit,
+                tooltip: edit.isInteractive
+                    ? texts.text('plugin.editIconButton.tooltip')
+                    : MdEditorTexts.of(context).notPermitted,
+                onTap: edit.isInteractive ? widget.onEdit : null,
                 theme: widget.theme,
               ),
             ),

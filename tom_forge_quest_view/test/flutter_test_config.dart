@@ -18,6 +18,11 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_todo_ui',
       packageRoot: packages['tom_todo_ui']!.path,
     ),
+    // The rendered log's renderer.
+    PackageTexts.load(
+      'tom_file_editors',
+      packageRoot: packages['tom_file_editors']!.path,
+    ),
   ];
   setUp(() => installTexts({for (final t in texts) ...t.mountedAt()}));
   tearDown(clearTexts);

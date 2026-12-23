@@ -29,6 +29,8 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 
+import 'support/texts.dart';
+
 const idRoot = '44000000-0000-4000-8000-000000000001';
 const idText = '44000000-0000-4000-8000-000000000002';
 const idDiagram = '44000000-0000-4000-8000-000000000003';
@@ -408,7 +410,7 @@ void main() {
           embed('e3', 'no-hash-here'),
           embed('e4', '#'),
         ],
-      });
+      }, text: coreText);
       expect(projected, everyElement(isA<WebworkMarkerBlock>()));
       expect(
         [for (final b in projected) (b as WebworkMarkerBlock).text],

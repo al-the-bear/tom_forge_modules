@@ -9,6 +9,7 @@ library;
 
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'user_message.dart';
 
 /// One reversible write to [store]: the item [id] went from [before] to
 /// [after] (null: absent).
@@ -30,7 +31,7 @@ class WebworkStoreEdit {
   final TomStoredItem? after;
 
   /// The step's label, in the user's words.
-  final String label;
+  final ForgeText label;
 
   const WebworkStoreEdit({
     required this.store,
@@ -61,10 +62,10 @@ class WebworkStoreEdit {
 /// The D3 §7 finding for a store reversal the store **refused**: the item
 /// keeps its value there, and the document's half of the same step was put
 /// back.
-TomDiagnosticNotice webworkStoreReversalNotice({
+WebworkDiagnosticNotice webworkStoreReversalNotice({
   required WebworkStoreEdit edit,
   required Object error,
-}) => TomDiagnosticNotice(
+}) => WebworkDiagnosticNotice(
   operation: 'store.reverse',
   level: TomDiagnosticLevel.error,
   fields: {
@@ -72,10 +73,13 @@ TomDiagnosticNotice webworkStoreReversalNotice({
     'item': edit.id,
     'error': error.runtimeType.toString(),
   },
-  message:
-      '“${edit.label}” could not be reversed for item ${edit.id} in '
-      '${edit.store.storeId}: $error. Nothing in the step was changed — the '
-      'item keeps its value there and any change to the document in the same '
-      'step was put back — and it is still in the history; reversing it '
-      'again will retry.',
+  userMessage: WebworkCoreText(
+    'undo.storeReversalRefusedMessage.text',
+    params: {
+      'label': edit.label,
+      'item': edit.id,
+      'store': edit.store.storeId,
+      'error': '$error',
+    },
+  ),
 );

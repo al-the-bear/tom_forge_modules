@@ -1,8 +1,10 @@
 /// A composition root's `tom-resources:` mounts against the packages it
 /// resolves (the workspace guideline `i18n.md` § 8,
-/// `app_webwork/_agent_guidelines/i18n.md` § Scopes): every Flutter package
-/// in the root's graph that has a resource file is mounted, and the root's
-/// list of packages not mounted yet is exactly the ones without a file.
+/// `app_webwork/_agent_guidelines/i18n.md` § Scopes): every package in the
+/// root's graph that has a resource file is mounted — a Flutter package for
+/// its widgets, a pure-Dart one for the text references it hands out — and
+/// the root's list of packages not mounted yet is exactly the Flutter
+/// packages without a file (a pure-Dart package without one shows nothing).
 ///
 /// The list keeps itself honest in both directions: a package that gets its
 /// file fails the root's suite until the root mounts it, and a package listed
@@ -25,8 +27,8 @@ class WebworkResourceMounts {
   /// The packages the root's `buildkit.yaml` mounts.
   final Set<String> mounted;
 
-  /// The Flutter packages of the root's graph with
-  /// `lib/resources/<name>_en.json`, the root included.
+  /// The packages of the root's graph with `lib/resources/<name>_en.json`,
+  /// the root included.
   final Set<String> withFile;
 
   /// The Flutter packages of the root's graph without one.
@@ -52,7 +54,8 @@ class WebworkResourceMounts {
 
 /// Reads the root at [rootPath]: its `pubspec.yaml`, `pubspec.lock` and
 /// `buildkit.yaml`. A package counts when the lock resolves it by path (the
-/// workspace's own packages) and its pubspec depends on Flutter. A direct
+/// workspace's own packages) and it has a resource file or its pubspec
+/// depends on Flutter. A direct
 /// dev dependency counts too: the lock marks a package the product also
 /// takes transitively as `direct dev` when the root names it for its tests,
 /// so a root lists a test-only package with that reason.
@@ -73,10 +76,13 @@ WebworkResourceMounts webworkResourceMounts(String rootPath) {
   final withoutFile = <String>{};
   void classify(String name, String dir) {
     if (!Directory(p.join(dir, 'lib')).existsSync()) return;
-    final pubspec = File(p.join(dir, 'pubspec.yaml')).readAsStringSync();
-    if (!pubspec.contains('sdk: flutter')) return;
     final file = File(p.join(dir, 'lib', 'resources', '${name}_en.json'));
-    (file.existsSync() ? withFile : withoutFile).add(name);
+    if (file.existsSync()) {
+      withFile.add(name);
+      return;
+    }
+    final pubspec = File(p.join(dir, 'pubspec.yaml')).readAsStringSync();
+    if (pubspec.contains('sdk: flutter')) withoutFile.add(name);
   }
 
   classify(rootName, rootPath);

@@ -11,6 +11,7 @@ library;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../serialize/print_job.dart';
+import '../texts/export_text.dart';
 
 /// Metadata describing how a context was assembled (D13 §3) — what is in it,
 /// and what was left out and why.
@@ -72,21 +73,20 @@ class WebworkAiContextMetadata {
 /// One function, in core beside the metadata, so every provider says it the
 /// same way — the wording is part of what the model is told, and two
 /// providers phrasing it differently would be two prompts for one request.
-String? webworkAiElisionNote(WebworkAiContextMetadata metadata) {
+///
+/// A text reference: the request is made in the user's language, so the
+/// caller resolves it ([webworkAiRequest]'s `text`).
+ForgeText? webworkAiElisionNote(WebworkAiContextMetadata metadata) {
   if (metadata.isComplete) return null;
-  final lines = <String>[
-    'Note on this context: not everything the request covers is included.',
-    if (metadata.elidedSectionIds.isNotEmpty)
-      '- Left out to fit the context budget '
-          '(${metadata.elidedSectionIds.length}): '
-          '${metadata.elidedSectionIds.join(', ')}.',
-    if (metadata.excludedSectionIds.isNotEmpty)
-      '- Excluded because AI is switched off for the document they belong to '
-          '(${metadata.excludedSectionIds.length}): '
-          '${metadata.excludedSectionIds.join(', ')}. Do not guess at their '
-          'content.',
-  ];
-  return lines.join('\n');
+  return WebworkExportText(
+    'ai.elisionNoteMessage.text',
+    params: {
+      'elidedCount': metadata.elidedSectionIds.length,
+      'elided': metadata.elidedSectionIds,
+      'excludedCount': metadata.excludedSectionIds.length,
+      'excluded': metadata.excludedSectionIds,
+    },
+  );
 }
 
 /// The D13 §4 rule-1 check failed: a password section's page carried more
@@ -129,17 +129,20 @@ typedef WebworkContextRenderer = WebworkContextRendering Function({
   required WebworkDocument document,
   required String rootId,
   required WebworkDocumentResolver resolver,
+  String Function(ForgeText text) text,
 });
 
 WebworkContextRendering _render({
   required WebworkDocument document,
   required String rootId,
   required WebworkDocumentResolver resolver,
+  String Function(ForgeText text) text = webworkUnresolvedText,
 }) =>
     webworkRenderContext(
       document: document,
       rootId: rootId,
       resolver: resolver,
+      text: text,
     );
 
 /// Builds AI request context from the document tree (D13 §3).
@@ -171,6 +174,7 @@ class WebworkAiContextAssembler {
     String focusId, {
     WebworkDocumentResolver resolver = const WebworkNoExternalDocuments(),
     int maxContextTokens = 0,
+    String Function(ForgeText text) text = webworkUnresolvedText,
   }) {
     if (!document.sections.containsKey(focusId)) {
       return const WebworkAiAssembledContext(
@@ -195,6 +199,7 @@ class WebworkAiContextAssembler {
       document: document,
       rootId: focusId,
       resolver: resolver,
+      text: text,
     );
     _checkPasswordsAreTitlesOnly(document, rendering);
 
@@ -207,11 +212,11 @@ class WebworkAiContextAssembler {
       }
     }
 
-    final text = _join(kept);
+    final joined = _join(kept);
     return WebworkAiAssembledContext(
-      text: text,
+      text: joined,
       metadata: WebworkAiContextMetadata(
-        approxTokens: _tokens(text),
+        approxTokens: _tokens(joined),
         truncated: elided.isNotEmpty,
         includedSectionIds:
             List.unmodifiable([for (final page in kept) page.sectionId]),

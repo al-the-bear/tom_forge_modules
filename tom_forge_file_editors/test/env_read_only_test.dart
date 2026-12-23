@@ -36,6 +36,19 @@ Finder _tipped(String key, String tip) => find.ancestor(
 Finder _fieldOf(String key) =>
     find.descendant(of: find.byKey(Key(key)), matching: find.byType(TextField));
 
+/// The [T] at or below [finder]: a key on a Tom component names the
+/// component, the Flutter widget it draws is below it.
+T _under<T extends Widget>(WidgetTester tester, Finder finder) =>
+    tester.widget<T>(
+      find
+          .descendant(
+            of: finder,
+            matching: find.byWidgetPredicate((w) => w is T),
+            matchRoot: true,
+          )
+          .first,
+    );
+
 void main() {
   testWidgets('FE-RO-1: while authorizationReadOnly is set, typing, adding, '
       'removing, commenting out, undo, redo and save leave the file as it '
@@ -88,7 +101,7 @@ void main() {
     expect(session.dirty, isTrue, reason: 'not saved');
 
     // Typing a key: read-only, not disabled (it can still be selected).
-    final keyField = tester.widget<TextField>(_fieldOf('tom-env-key-A'));
+    final keyField = _under<TextField>(tester, _fieldOf('tom-env-key-A'));
     expect(keyField.readOnly, isTrue);
     expect(keyField.enabled, isNot(false));
     await tester.enterText(_fieldOf('tom-env-key-A'), 'RENAMED');
@@ -98,12 +111,14 @@ void main() {
     // Add, delete, comment out: greyed out as not permitted.
     expect(_tipped('tom-env-add', tip), findsOneWidget);
     expect(
-      tester
-          .widget<ButtonStyleButton>(find.byKey(const Key('tom-env-add')))
-          .onPressed,
+      _under<ButtonStyleButton>(
+        tester,
+        find.byKey(const Key('tom-env-add')),
+      ).onPressed,
       isNull,
     );
-    final delete = tester.widget<IconButton>(
+    final delete = _under<IconButton>(
+      tester,
       find.byKey(const Key('tom-env-delete-A')),
     );
     expect(delete.onPressed, isNull);
@@ -144,8 +159,8 @@ void main() {
     await tester.tap(find.byKey(const Key('tom-env-show-values')));
     await tester.pumpAndSettle();
     final source = find.byKey(const Key('tom-text-source'));
-    expect(tester.widget<TextField>(source).readOnly, isTrue);
-    expect(tester.widget<TextField>(source).controller!.text, _edited);
+    expect(_under<TextField>(tester, source).readOnly, isTrue);
+    expect(_under<TextField>(tester, source).controller!.text, _edited);
     await tester.enterText(source, 'x');
     await tester.tap(source);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
@@ -160,7 +175,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(editor.capabilities.isReadOnly, isFalse);
     expect(editor.stateSnapshot.isEditable, isTrue);
-    expect(tester.widget<TextField>(source).readOnly, isFalse);
+    expect(_under<TextField>(tester, source).readOnly, isFalse);
     expect(editor.executeAction(_undo), isTrue);
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
@@ -173,9 +188,10 @@ void main() {
     await tester.tap(find.text('Table'));
     await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<IconButton>(find.byKey(const Key('tom-env-delete-A')))
-          .tooltip,
+      _under<IconButton>(
+        tester,
+        find.byKey(const Key('tom-env-delete-A')),
+      ).tooltip,
       isNot(tip),
     );
     await tester.tap(find.byKey(const Key('tom-env-delete-A')));

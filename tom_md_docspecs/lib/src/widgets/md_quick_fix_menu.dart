@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
 import 'package:tom_md_editor/tom_md_editor.dart';
+
+import '../md_docspecs_texts.dart';
 
 /// Action for fixing a validation error.
 class QuickFixAction {
@@ -10,9 +13,15 @@ class QuickFixAction {
     required this.onExecute,
   });
 
-  final String label;
+  /// The menu entry's caption: the `label` of its element
+  /// (`quickFix.<name>MenuItem.label`), resolved where it is shown.
+  final ForgeText label;
   final IconData icon;
   final VoidCallback onExecute;
+
+  /// The menu entry's element id (`quickFix.<name>MenuItem`), whose grade
+  /// says whether it is shown and may be used.
+  String get elementId => label.key.substring(0, label.key.lastIndexOf('.'));
 }
 
 /// Analyzes validation errors and produces quick-fix actions.
@@ -33,11 +42,16 @@ class QuickFixAnalyzer {
     if (msg.contains('missing required') || msg.contains('not found')) {
       final typeName = _extractTypeName(error);
       if (typeName != null) {
-        fixes.add(QuickFixAction(
-          label: 'Insert $typeName section',
-          icon: Icons.add_circle_outline,
-          onExecute: onInsertSection(typeName),
-        ));
+        fixes.add(
+          QuickFixAction(
+            label: ForgeText.id(
+              'quickFix.insertSectionMenuItem.label',
+              params: {'type': typeName},
+            ),
+            icon: Icons.add_circle_outline,
+            onExecute: onInsertSection(typeName),
+          ),
+        );
       }
     }
 
@@ -45,11 +59,13 @@ class QuickFixAnalyzer {
     if (msg.contains('pattern') && msg.contains('id')) {
       final sectionId = _extractSectionId(error);
       if (sectionId != null) {
-        fixes.add(QuickFixAction(
-          label: 'Rename section ID',
-          icon: Icons.edit,
-          onExecute: onRenameId(sectionId),
-        ));
+        fixes.add(
+          QuickFixAction(
+            label: const ForgeText.id('quickFix.renameIdMenuItem.label'),
+            icon: Icons.edit,
+            onExecute: onRenameId(sectionId),
+          ),
+        );
       }
     }
 
@@ -59,11 +75,13 @@ class QuickFixAnalyzer {
         msg.contains('max')) {
       final sectionId = _extractSectionId(error);
       if (sectionId != null) {
-        fixes.add(QuickFixAction(
-          label: 'Delete section',
-          icon: Icons.delete_outline,
-          onExecute: onDeleteSection(sectionId),
-        ));
+        fixes.add(
+          QuickFixAction(
+            label: const ForgeText.id('quickFix.deleteSectionMenuItem.label'),
+            icon: Icons.delete_outline,
+            onExecute: onDeleteSection(sectionId),
+          ),
+        );
       }
     }
 
@@ -71,11 +89,13 @@ class QuickFixAnalyzer {
     if (msg.contains('too short') || msg.contains('minimum')) {
       final sectionId = _extractSectionId(error);
       if (sectionId != null) {
-        fixes.add(QuickFixAction(
-          label: 'Navigate to section',
-          icon: Icons.navigate_next,
-          onExecute: onNavigateToSection(sectionId),
-        ));
+        fixes.add(
+          QuickFixAction(
+            label: const ForgeText.id('quickFix.navigateMenuItem.label'),
+            icon: Icons.navigate_next,
+            onExecute: onNavigateToSection(sectionId),
+          ),
+        );
       }
     }
 
@@ -83,22 +103,26 @@ class QuickFixAnalyzer {
     if (msg.contains('not allowed') || msg.contains('position')) {
       final sectionId = _extractSectionId(error);
       if (sectionId != null) {
-        fixes.add(QuickFixAction(
-          label: 'Move to valid position',
-          icon: Icons.swap_vert,
-          onExecute: onMoveSection(sectionId),
-        ));
+        fixes.add(
+          QuickFixAction(
+            label: const ForgeText.id('quickFix.moveMenuItem.label'),
+            icon: Icons.swap_vert,
+            onExecute: onMoveSection(sectionId),
+          ),
+        );
       }
     }
 
     // Always add navigating to the error location.
     final sectionId = _extractSectionId(error);
     if (sectionId != null && fixes.isNotEmpty) {
-      fixes.add(QuickFixAction(
-        label: 'Go to section',
-        icon: Icons.location_on_outlined,
-        onExecute: onNavigateToSection(sectionId),
-      ));
+      fixes.add(
+        QuickFixAction(
+          label: const ForgeText.id('quickFix.goToSectionMenuItem.label'),
+          icon: Icons.location_on_outlined,
+          onExecute: onNavigateToSection(sectionId),
+        ),
+      );
     }
 
     return fixes;
@@ -136,6 +160,11 @@ class MdQuickFixMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final basic = theme.basic;
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_docspecs');
+    final shownFixes = [
+      for (final fix in fixes)
+        if (texts.auth(fix.elementId).shown) fix,
+    ];
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 280),
@@ -166,19 +195,12 @@ class MdQuickFixMenu extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  _severityIcon(),
-                  size: 14,
-                  color: _severityColor(basic),
-                ),
+                Icon(_severityIcon(), size: 14, color: _severityColor(basic)),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     error.message,
-                    style: TextStyle(
-                      color: basic.text,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: basic.text, fontSize: 12),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -186,15 +208,19 @@ class MdQuickFixMenu extends StatelessWidget {
               ],
             ),
           ),
-          if (fixes.isNotEmpty) ...[
+          if (shownFixes.isNotEmpty) ...[
             Divider(height: 1, color: basic.border),
             // Quick fix actions
-            ...fixes.map(
-              (fix) => InkWell(
-                onTap: () {
-                  Navigator.of(context).pop();
-                  fix.onExecute();
-                },
+            ...shownFixes.map((fix) {
+              final usable = texts.auth(fix.elementId).isInteractive;
+              final color = usable ? basic.accent : basic.textMuted;
+              final entry = InkWell(
+                onTap: usable
+                    ? () {
+                        Navigator.of(context).pop();
+                        fix.onExecute();
+                      }
+                    : null,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -202,20 +228,23 @@ class MdQuickFixMenu extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(fix.icon, size: 14, color: basic.accent),
+                      Icon(fix.icon, size: 14, color: color),
                       const SizedBox(width: 6),
                       Text(
-                        fix.label,
-                        style: TextStyle(
-                          color: basic.accent,
-                          fontSize: 12,
-                        ),
+                        mdDocSpecsResolve(texts, fix.label),
+                        style: TextStyle(color: color, fontSize: 12),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
+              );
+              return usable
+                  ? entry
+                  : Tooltip(
+                      message: MdEditorTexts.of(context).notPermitted,
+                      child: entry,
+                    );
+            }),
           ],
         ],
       ),

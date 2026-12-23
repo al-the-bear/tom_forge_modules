@@ -1,6 +1,22 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0
+
+- **Texts in the package's resource file** (webwork 05d_woneb4): the
+  widgets' fixed wordings (the action bar's overflow, the command list and
+  quick pick, the find bar, the error recovery and input dialogs, the
+  notification popup, the status bar's progress line) are entries of
+  `lib/resources/tom_forge_shared_ui_en.json`, read at the root under
+  `tom_forge_shared_ui` (`ForgeSharedUiTexts.textScope`, `ForgeSharedUiText`
+  for the Find action's title); the buttons, icon buttons and search fields
+  are declared in `lib/resources/tom_forge_shared_ui_auth.json` and drawn by
+  their grade (`ForgeGraded`). Through the kit's `ForgeTextScope.library`,
+  not `tom_flutter_ui`, so the kit's consumers stay free of the crypto
+  packages (tom_forge forgemods6, forgemods7).
+  **Breaking:** `ForgeCommandList.placeholder` is nullable (the library's
+  hint when null); the status bar tells a finished task by
+  `ProgressEvent.isFinished`.
+- Coverage tests and a `test/flutter_test_config.dart`.
 
 - `ForgeRightPanel(model:)` draws the kit's `ForgeRightPanelModel`: the tab
   strip (global tabs with their badges, then the active area's tabs) above

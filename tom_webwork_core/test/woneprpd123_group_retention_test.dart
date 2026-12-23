@@ -90,7 +90,7 @@ void main() {
       addTearDown(stack.dispose);
       final before = _snapshot(doc);
 
-      final group = doc.beginGroup('Run script');
+      final group = doc.beginGroup(const ForgeText.literal('Run script'));
       for (var i = 0; i < 10000; i++) {
         doc.updateContent(_id(0), {'text': 'x' * (i % 97)});
       }
@@ -118,7 +118,7 @@ void main() {
           final stack = WebworkUndoStack(doc);
           final rng = Random(seed);
           final before = _snapshot(doc);
-          doc.runGroup('Run script', () {
+          doc.runGroup(const ForgeText.literal('Run script'), () {
             for (var i = 0; i < 40; i++) {
               _step(doc, rng, i);
             }
@@ -141,7 +141,7 @@ void main() {
         final rng = Random(1000 + seed);
         final before = _snapshot(doc);
         expect(
-          () => doc.runGroup('Run script', () {
+          () => doc.runGroup(const ForgeText.literal('Run script'), () {
             for (var i = 0; i < 40; i++) {
               _step(doc, rng, i);
             }
@@ -160,9 +160,9 @@ void main() {
         final stack = WebworkUndoStack(doc);
         addTearDown(stack.dispose);
         final before = _snapshot(doc);
-        doc.runGroup('Outer', () {
+        doc.runGroup(const ForgeText.literal('Outer'), () {
           doc.updateContent(_id(1), {'text': 'outer 1'});
-          doc.runGroup('Inner', () {
+          doc.runGroup(const ForgeText.literal('Inner'), () {
             doc.updateContent(_id(1), {'text': 'inner'});
             doc.updateHeadline(_id(1), 'renamed');
           });

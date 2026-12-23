@@ -15,6 +15,7 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 import 'file_section.dart';
 import 'rich_text_sets.dart';
 import 'section.dart';
+import 'user_message.dart';
 
 /// How a D21 asset is rendered (§2.3): a raster, or an SVG.
 enum WebworkAssetKind {
@@ -93,25 +94,32 @@ Set<String> webworkReferencedAssetIds(Iterable<WebworkSection> sections) {
 /// The answer decides only how the block is **shown** — the §2.2 placeholder
 /// with its raw attributes. Nothing removes the node or rewrites its data, so
 /// a block a later build understands differently survives this one.
-String? webworkImageBlockProblem(Map<Object?, Object?> attributes) {
+ForgeText? webworkImageBlockProblem(Map<Object?, Object?> attributes) {
   final asset = attributes['asset'];
   final url = attributes['url'];
   final hasAsset = asset is String && asset.isNotEmpty;
   final hasUrl = url is String && url.isNotEmpty;
-  if (hasAsset && hasUrl) return 'it names both an asset and a URL';
-  if (!hasAsset && !hasUrl) return 'it names neither an asset nor a URL';
+  if (hasAsset && hasUrl) {
+    return const WebworkCoreText('image.assetAndUrlMessage.text');
+  }
+  if (!hasAsset && !hasUrl) {
+    return const WebworkCoreText('image.noAssetNoUrlMessage.text');
+  }
   final kind = WebworkAssetKind.tryParse(attributes['kind']);
   if (kind == null) {
-    return 'its kind "${attributes['kind']}" is neither bitmap nor vector';
+    return WebworkCoreText(
+      'image.unknownKindMessage.text',
+      params: {'kind': '${attributes['kind']}'},
+    );
   }
   if (hasAsset && !_assetIdPattern.hasMatch(asset)) {
-    return 'its asset id is not a 64-character SHA-256';
+    return const WebworkCoreText('image.badAssetIdMessage.text');
   }
   if (hasUrl && !_urlPattern.hasMatch(url)) {
-    return 'its URL is not an absolute http(s) address';
+    return const WebworkCoreText('image.badUrlMessage.text');
   }
   if (hasUrl && kind == WebworkAssetKind.vector) {
-    return 'a vector image must be an embedded asset, not a URL';
+    return const WebworkCoreText('image.vectorUrlMessage.text');
   }
   return null;
 }

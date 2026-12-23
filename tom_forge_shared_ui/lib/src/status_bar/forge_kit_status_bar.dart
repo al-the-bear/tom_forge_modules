@@ -6,6 +6,7 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 import '../forge_fixed_listenable.dart';
 import 'forge_status_bar.dart';
 import 'forge_status_item.dart';
+import '../texts/forge_shared_ui_texts.dart';
 
 /// The status bar over the kit: the [items] ([ForgeKitStatusItem]s) that
 /// apply in [state] now (`isActive(state)`), drawn by [ForgeStatusBar], with
@@ -117,10 +118,18 @@ class _ForgeKitStatusBarState extends State<ForgeKitStatusBar> {
         progress.onProgress.listen((event) {
           if (!mounted) return;
           setState(() {
-            _progressMessage =
-                event.message == 'Completed' || event.message == 'Failed'
+            final message = event.message;
+            _progressMessage = event.isFinished
                 ? null
-                : '${event.title}: ${event.message ?? '...'}';
+                : message == null
+                ? ForgeSharedUiTexts.textScope.text(
+                    'status.progressStartedMessage.text',
+                    params: {'title': event.title},
+                  )
+                : ForgeSharedUiTexts.textScope.text(
+                    'status.progressMessage.text',
+                    params: {'title': event.title, 'message': message},
+                  );
           });
         }),
       );

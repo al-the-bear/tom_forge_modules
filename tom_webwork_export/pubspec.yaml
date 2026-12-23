@@ -29,6 +29,9 @@ dependencies:
   meta: ^1.15.0
 
 dev_dependencies:
+  # The text coverage with Webwork's shared carriers (i18n_coverage_test).
+  tom_webwork_testkit:
+    path: ../tom_webwork_testkit
   lints: ^6.0.0
   test: ^1.25.6
   # What the tests build documents from: password values, sheet formulas,

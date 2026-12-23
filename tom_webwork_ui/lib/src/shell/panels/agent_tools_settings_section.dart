@@ -23,6 +23,7 @@ import '../../ai/audit_viewer.dart';
 import '../app_state.dart';
 import 'settings_scope.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import '../../texts/resolve_text.dart';
 
 class WebworkAgentToolsSettingsSection extends StatelessWidget {
   const WebworkAgentToolsSettingsSection({super.key});
@@ -282,9 +283,9 @@ class _AgentToolFieldsState extends State<_AgentToolFields> {
           const SizedBox(height: 12),
           Text('What allowing it means', style: theme.textTheme.labelLarge),
           const SizedBox(height: 4),
-          const Text(
-            webworkAgentResidualRiskStatement,
-            key: Key('webwork-agent-residual-risk'),
+          Text(
+            webworkResolveText(webworkAgentResidualRiskStatement),
+            key: const Key('webwork-agent-residual-risk'),
           ),
         ],
       ),

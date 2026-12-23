@@ -1,0 +1,80 @@
+{
+  "tom_forge_shared_ui": {
+    "commands": {
+      "commandSearchField": {
+        "hint": "Type a command"
+      },
+      "noMatchesText": {
+        "label": "No matching commands"
+      }
+    },
+    "quickPick": {
+      "itemSearchField": {
+        "hint": "Select an item..."
+      },
+      "noMatchesText": {
+        "label": "No matching items"
+      }
+    },
+    "errorRecovery": {
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "overwriteButton": {
+        "label": "Overwrite"
+      },
+      "retryButton": {
+        "label": "Retry"
+      }
+    },
+    "inputBox": {
+      "cancelButton": {
+        "label": "Cancel"
+      }
+    },
+    "notifications": {
+      "emptyText": {
+        "label": "No notifications"
+      },
+      "titleText": {
+        "label": "Notifications"
+      },
+      "clearAllTooltip": {
+        "tooltip": "Clear all"
+      }
+    },
+    "find": {
+      "findAction": {
+        "label": "Find"
+      },
+      "querySearchField": {
+        "hint": "Find"
+      },
+      "previousMatchIconButton": {
+        "tooltip": "Previous match"
+      },
+      "nextMatchIconButton": {
+        "tooltip": "Next match"
+      },
+      "closeIconButton": {
+        "tooltip": "Close"
+      },
+      "noResultsText": {
+        "label": "No results"
+      }
+    },
+    "status": {
+      "progressStartedMessage": {
+        "text": "${title}: ..."
+      },
+      "progressMessage": {
+        "text": "${title}: ${message}"
+      }
+    },
+    "overflow": {
+      "moreActionsIconButton": {
+        "tooltip": "More actions"
+      }
+    }
+  }
+}

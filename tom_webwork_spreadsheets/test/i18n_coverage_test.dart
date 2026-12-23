@@ -4,31 +4,10 @@
 // element has its type suffix and keys, parameters match, and no
 // user-visible literal is left in lib/.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_webwork_testkit/text_coverage.dart';
 
 void main() {
   test('texts and code agree', () {
-    expectWebworkTextCoverage(
-      'tom_webwork_spreadsheets',
-      allowedLiterals: const [
-        AllowedLiteral(
-          file: 'lib/src/sheet_section_view.dart',
-          text: 'Edit cell {}',
-          reason:
-              'an undo-history label, worded in code as every D2 mutation '
-              'label of the document model is; they move to text references '
-              'together with core\'s texts (webwork 05d_woneb3)',
-        ),
-        AllowedLiteral(
-          file: 'lib/src/sheet_section_view.dart',
-          text: 'Resize columns',
-          reason:
-              'an undo-history label, worded in code as every D2 mutation '
-              'label of the document model is; they move to text references '
-              'together with core\'s texts (webwork 05d_woneb3)',
-        ),
-      ],
-    );
+    expectWebworkTextCoverage('tom_webwork_spreadsheets');
   });
 }

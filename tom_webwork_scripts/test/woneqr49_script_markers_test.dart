@@ -11,6 +11,7 @@ library;
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import 'support/texts.dart';
 
 const idRoot = 'a4940000-0000-4000-8000-000000000001';
 const idHost = 'a4940000-0000-4000-8000-000000000002';
@@ -107,8 +108,12 @@ void main() {
         () => webworkSpliceScript(doc.sections[chainId(0)]!),
         throwsA(
           isA<WebworkScriptSpliceRefused>()
-              .having((e) => e.reason, 'reason', contains('S9'))
-              .having((e) => e.reason, 'reason', contains('more than 8'))
+              .having((e) => scriptsText(e.reason), 'reason', contains('S9'))
+              .having(
+                (e) => scriptsText(e.reason),
+                'reason',
+                contains('more than 8'),
+              )
               .having((e) => e.cycle, 'cycle', isEmpty),
         ),
       );

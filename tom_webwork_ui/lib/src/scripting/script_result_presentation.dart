@@ -20,6 +20,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import '../texts/resolve_text.dart';
 
 /// What the panel is showing right now (D33 §5.4 "Run state").
 enum WebworkScriptRunState {
@@ -95,7 +96,8 @@ class WebworkScriptResultPresentation {
   factory WebworkScriptResultPresentation.of(WebworkScriptResult result) {
     final record = result.record;
     final elapsed = _elapsed(record.elapsed);
-    final narrowing = record.documentNarrowingSummary;
+    final summary = record.documentNarrowingSummary;
+    final narrowing = summary == null ? null : webworkResolveText(summary);
     final error = result.error;
     final errorText = error?.message;
     final frames = error?.frames ?? const <WebworkScriptFrame>[];

@@ -21,7 +21,10 @@ ForgeKitEditorType forgeDartEditorType() {
     label: const ForgeText.id('editors.dartEditor.title'),
     description: const ForgeText.id('editors.dartEditor.description'),
     extensions: const ['dart'],
-    actionDescriptors: DartEditorActions.descriptors,
+    actionDescriptors: forgeDartEditorScoped(
+      textScope,
+      () => DartEditorActions.descriptors,
+    ),
     configuration: ForgeDartEditorConfiguration.description,
     textScope: textScope,
     create: (request) => ForgeDartEditor(

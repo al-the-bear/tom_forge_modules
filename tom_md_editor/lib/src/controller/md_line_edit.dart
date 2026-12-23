@@ -9,6 +9,8 @@
 /// so the two produce the same file.
 library;
 
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
+
 /// One guarded line edit.
 class MdLineEdit {
   const MdLineEdit({
@@ -45,10 +47,23 @@ final class MdLineEditApplied extends MdLineEditResult {
 
 /// The edit was refused, and nothing changed: [reason] says why, in a sentence
 /// a reader can act on.
+///
+/// [reason] is a text reference, an id of `tom_md_editor`'s resource file
+/// (`lineEdit.*`): whoever shows it resolves it under the scope it mounts
+/// `tom_md_editor` under (the editor's `MdEditorTexts`, or a Forge text
+/// scope there).
 final class MdLineEditRefused extends MdLineEditResult {
   const MdLineEditRefused(this.reason);
 
-  final String reason;
+  /// A review mark ([markup]) a change was to replace is not in the text
+  /// (any more); `tom_md_review` refuses with it, in this package's words.
+  MdLineEditRefused.markMissing(String markup)
+    : reason = ForgeText.id(
+        'lineEdit.markMissingMessage.text',
+        params: {'markup': markup},
+      );
+
+  final ForgeText reason;
 }
 
 final _lineBreak = RegExp(r'\r?\n');
@@ -61,15 +76,16 @@ MdLineEditResult mdApplyLineEdit(String fileText, MdLineEdit edit) {
   final end = edit.endLine;
   if (start < 0 || end < start || end > lines.length) {
     return MdLineEditRefused(
-      'Lines ${start + 1}–$end are not in the file (${lines.length} lines). '
-      'Reload the document.',
+      ForgeText.id(
+        'lineEdit.outOfRangeMessage.text',
+        params: {'first': start + 1, 'last': end, 'count': lines.length},
+      ),
     );
   }
   final current = lines.sublist(start, end).join('\n');
   if (current != edit.expected.replaceAll('\r\n', '\n')) {
     return const MdLineEditRefused(
-      'The file changed since it was shown here. Reload the document and try '
-      'again.',
+      ForgeText.id('lineEdit.changedMessage.text'),
     );
   }
   final replacement = edit.replacement

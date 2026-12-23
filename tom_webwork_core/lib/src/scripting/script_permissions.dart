@@ -22,6 +22,7 @@ import '../model/document.dart';
 import '../model/errors.dart';
 import '../model/preferences.dart';
 import '../settings/scripting_settings.dart';
+import '../model/user_message.dart';
 
 /// What role a run has. A profile *names* the role; what the run may do is a
 /// [ScriptPermissions] resolved per document at run time (§4.3.2).
@@ -307,7 +308,7 @@ class WebworkScriptPermissionsResolution {
   bool get documentNarrowed => documentWithheld.isNotEmpty;
 
   /// A neutral, one-line account of what the document withheld (§4.3.2).
-  String? get documentNarrowingSummary =>
+  ForgeText? get documentNarrowingSummary =>
       webworkDocumentNarrowingSummary(profile, documentWithheld);
 }
 
@@ -331,25 +332,29 @@ class WebworkScriptPermissionsResolution {
 /// Returns null when the document withheld nothing, so a caller renders
 /// **nothing** rather than an empty section — "this document withholds
 /// nothing" is a sentence no one needs and a panel row no one should see.
-String? webworkDocumentNarrowingSummary(
+ForgeText? webworkDocumentNarrowingSummary(
   ScriptProfile profile,
   List<String> withheld,
 ) {
   if (withheld.isEmpty) return null;
   // The words the Scripting settings use for each capability — a reader sees
   // this sentence, so it names what they would recognise, never a field.
-  final words = [for (final name in withheld) _capabilityWords[name] ?? name];
-  final list = words.length == 1
-      ? words.single
-      : '${words.sublist(0, words.length - 1).join(', ')} and ${words.last}';
-  return 'This document withholds $list for ${profile.name} scripts.';
+  return WebworkCoreText(
+    'scripting.narrowingMessage.text',
+    params: {
+      'capabilities': [
+        for (final name in withheld) _capabilityWords[name] ?? name,
+      ],
+      'profile': profile.name,
+    },
+  );
 }
 
-const _capabilityWords = {
-  'dcliBridges': 'the shell and file commands (package:tom_dcli)',
-  'agentsApi': 'the agent tools (package:webwork/agents.dart)',
-  'allowSave': 'saving the document',
-  'timeout': 'the longer time limit',
+const Map<String, Object> _capabilityWords = {
+  'dcliBridges': WebworkCoreText('scripting.dcliCapabilityText.label'),
+  'agentsApi': WebworkCoreText('scripting.agentsCapabilityText.label'),
+  'allowSave': WebworkCoreText('scripting.saveCapabilityText.label'),
+  'timeout': WebworkCoreText('scripting.timeoutCapabilityText.label'),
 };
 
 /// Resolves the permissions for one run (D32 §4.3.2).

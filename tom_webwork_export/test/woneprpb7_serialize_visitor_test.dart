@@ -33,6 +33,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'f7000000-0000-4a5b-8c6d-000000000001';
 const idText = 'f7000000-0000-4a5b-8c6d-000000000002';
 const idTodo = 'f7000000-0000-4a5b-8c6d-000000000003';
@@ -79,7 +81,9 @@ WebworkSection container(String id, String headline, List<WebworkChild> kids) =>
 List<String> serializeLines(
   WebworkDocument document,
   String rootId, {
-  WebworkSerializeProfile profile = const WebworkSerializeProfile(),
+  WebworkSerializeProfile profile = const WebworkSerializeProfile(
+    text: exportText,
+  ),
 }) => plain.emit(
   WebworkSerializeVisitor()
       .serialize(document, rootId, profile: profile)
@@ -428,7 +432,15 @@ void main() {
           ],
         },
       );
-      final lines = plain.emit(visitor.serialize(document, idTodo).blocks);
+      final lines = plain.emit(
+        visitor
+            .serialize(
+              document,
+              idTodo,
+              profile: const WebworkSerializeProfile(text: exportText),
+            )
+            .blocks,
+      );
 
       // Only the headline survives from the visitor; every other line came from
       // the table. If the visitor formatted todos itself, "Ship it" would still
@@ -443,9 +455,11 @@ void main() {
         ..remove(WebworkBodyKind.list);
 
       expect(
-        () => WebworkSerializeVisitor(
-          projections: table,
-        ).serialize(document, idTodo),
+        () => WebworkSerializeVisitor(projections: table).serialize(
+          document,
+          idTodo,
+          profile: const WebworkSerializeProfile(text: exportText),
+        ),
         throwsA(isA<StateError>()),
       );
     });
@@ -556,9 +570,13 @@ void main() {
       ]);
       final document = documentWith([a, b]);
 
-      final stream = WebworkSerializeVisitor().serialize(document, idText);
+      final stream = WebworkSerializeVisitor().serialize(
+        document,
+        idText,
+        profile: const WebworkSerializeProfile(text: exportText),
+      );
       expect(plain.emit(stream.blocks), ['# A', '## B', '[cycle: A]']);
-      expect(stream.warnings.single, contains('cycle'));
+      expect(exportText(stream.warnings.single), contains('cycle'));
     });
 
     test('an unresolved reference renders a visible marker', () {
@@ -567,12 +585,16 @@ void main() {
       ]);
       final document = documentWith([host]);
 
-      final stream = WebworkSerializeVisitor().serialize(document, idText);
+      final stream = WebworkSerializeVisitor().serialize(
+        document,
+        idText,
+        profile: const WebworkSerializeProfile(text: exportText),
+      );
       expect(plain.emit(stream.blocks), [
         '# Host',
         '[unresolved reference: #$idMissing]',
       ]);
-      expect(stream.warnings.single, contains('Unresolved'));
+      expect(exportText(stream.warnings.single), contains('Unresolved'));
     });
 
     test('embeds deeper than the nesting limit collapse to a marker', () {
@@ -601,7 +623,10 @@ void main() {
       final stream = WebworkSerializeVisitor().serialize(
         document,
         ids.first,
-        profile: const WebworkSerializeProfile(maxEmbedDepth: 2),
+        profile: const WebworkSerializeProfile(
+          maxEmbedDepth: 2,
+          text: exportText,
+        ),
       );
       expect(plain.emit(stream.blocks), [
         '# E0',
@@ -609,7 +634,7 @@ void main() {
         '### E2',
         '[embedded section: E3]',
       ]);
-      expect(stream.warnings.single, contains('nesting limit'));
+      expect(exportText(stream.warnings.single), contains('nesting limit'));
     });
   });
 
@@ -647,6 +672,7 @@ void main() {
           idText,
           profile: const WebworkSerializeProfile(
             scope: WebworkSerializeScope.thisPage,
+            text: exportText,
           ),
         ),
         ['# Page', '## Embedded'],
@@ -674,19 +700,24 @@ void main() {
       final stream = WebworkSerializeVisitor().serialize(
         documentWithPassword(),
         idRoot,
+        profile: const WebworkSerializeProfile(text: exportText),
       );
 
       expect(plain.emit(stream.blocks), [
         '# Root',
         '[password section excluded]',
       ]);
-      expect(stream.warnings.single, contains('explicitly selected'));
+      expect(
+        exportText(stream.warnings.single),
+        contains('explicitly selected'),
+      );
     });
 
     test('a password that IS the root renders its Title', () {
       final stream = WebworkSerializeVisitor().serialize(
         documentWithPassword(),
         idPassword,
+        profile: const WebworkSerializeProfile(text: exportText),
       );
 
       expect(plain.emit(stream.blocks), ['# Mail account']);
@@ -712,7 +743,11 @@ void main() {
         container(idEmbedded, 'Embedded', const []),
       ]);
 
-      final stream = WebworkSerializeVisitor().serialize(document, idText);
+      final stream = WebworkSerializeVisitor().serialize(
+        document,
+        idText,
+        profile: const WebworkSerializeProfile(text: exportText),
+      );
       final embed = stream.blocks.whereType<WebworkEmbedBlock>().single;
 
       expect(embed.ref.sectionId, idEmbedded);
@@ -729,7 +764,11 @@ void main() {
         container(idChild, 'Child', const []),
       ], rootId: idRoot);
 
-      final stream = WebworkSerializeVisitor().serialize(document, idRoot);
+      final stream = WebworkSerializeVisitor().serialize(
+        document,
+        idRoot,
+        profile: const WebworkSerializeProfile(text: exportText),
+      );
       expect(stream.pages.first.ref, isNull);
       expect(stream.pages.first.path, [idRoot]);
       expect(stream.pages.last.ref!.sectionId, idChild);
@@ -742,7 +781,13 @@ void main() {
     test('a todo list becomes disabled checkboxes, not "- [x]"', () {
       final document = documentWith([todoSection()]);
       final html = const WebworkHtmlEmitter().emit(
-        WebworkSerializeVisitor().serialize(document, idTodo).blocks,
+        WebworkSerializeVisitor()
+            .serialize(
+              document,
+              idTodo,
+              profile: const WebworkSerializeProfile(text: exportText),
+            )
+            .blocks,
       );
 
       expect(html, contains('<h1>Tasks</h1>'));
@@ -756,7 +801,13 @@ void main() {
       () {
         final document = documentWith([scriptSection()]);
         final html = const WebworkHtmlEmitter().emit(
-          WebworkSerializeVisitor().serialize(document, idScript).blocks,
+          WebworkSerializeVisitor()
+              .serialize(
+                document,
+                idScript,
+                profile: const WebworkSerializeProfile(text: exportText),
+              )
+              .blocks,
         );
 
         expect(html, contains('<pre><code class="language-dart">'));

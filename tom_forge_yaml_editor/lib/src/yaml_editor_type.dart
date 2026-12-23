@@ -19,7 +19,12 @@ ForgeKitEditorType forgeYamlEditorType() {
     label: const ForgeText.id('editors.yamlEditor.title'),
     description: const ForgeText.id('editors.yamlEditor.description'),
     extensions: const ['yaml', 'yml'],
-    actionDescriptors: YamlEditorActions.descriptors,
+    // The editor's own words, below this package's scope (where the
+    // applications mount tom_yaml_editor: `<this scope>.tom_yaml_editor`).
+    actionDescriptors: forgeYamlEditorScoped(
+      textScope,
+      () => YamlEditorActions.descriptors,
+    ),
     configuration: ForgeYamlEditorConfiguration.description,
     textScope: textScope,
     create: (request) => ForgeYamlEditor(

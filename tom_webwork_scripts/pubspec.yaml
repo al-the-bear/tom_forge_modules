@@ -84,6 +84,9 @@ dependencies:
   tom_todo_model: ^7.5.0
 
 dev_dependencies:
+  # The text coverage with Webwork's shared carriers (i18n_coverage_test).
+  tom_webwork_testkit:
+    path: ../tom_webwork_testkit
   # The protected value a password is held in.
   tom_crypto: ^1.6.1
   lints: ^6.0.0

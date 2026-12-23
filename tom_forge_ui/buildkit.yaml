@@ -11,22 +11,43 @@
 # runs `buildkit :tom-resources --check`. The files are no asset of the
 # library: an application assembles its own.
 #
-# The umbrella has no texts of its own. The views of the Webwork rework it
-# composes (tom_forge_file_explorer, tom_forge_problems_view,
-# tom_forge_output_view) have no resource file yet and no mount, and
-# tom_forge_platform_secrets' files are empty.
+# The umbrella has no texts of its own. The file explorer (a view of the
+# Webwork rework Webwork did not adopt) has no resource file yet and no
+# mount, and tom_forge_platform_secrets' files are empty.
 
 project_id: FRGUI
 natures: [tom-forge, tom-flutter]
 tom-resources:
   languages: [en]
   mounts:
+    # The kit's libraries (webwork 05d_woneb4): a pure-Dart core and widget
+    # libraries whose texts are the same wherever they are shown, each at the
+    # root under its package name (the workspace guideline i18n.md section
+    # 4.5).
+    - scope: tom_forge_core
+      package: tom_forge_core
+    - scope: tom_forge_kit
+      package: tom_forge_kit
+    - scope: tom_forge_shared_ui
+      package: tom_forge_shared_ui
+    - scope: tom_editors_shared
+      package: tom_editors_shared
+    # The Mermaid view, a widget library (the fallback's words, the same
+    # wherever a diagram is shown): at the root under its package name.
+    - scope: tom_mermaid_view
+      package: tom_mermaid_view
+    - scope: tom_configuration_ui
+      package: tom_configuration_ui
     - scope: shell
       package: tom_forge_shell
     - scope: search
       package: tom_forge_search_view
+    - scope: problems
+      package: tom_forge_problems_view
     - scope: outline
       package: tom_forge_outline_view
+    - scope: output
+      package: tom_forge_output_view
     - scope: revisions
       package: tom_forge_revision_view
     - scope: quickOpen
@@ -39,6 +60,37 @@ tom-resources:
       package: tom_forge_dart_editor
     - scope: tom_forge_yaml_editor
       package: tom_forge_yaml_editor
+    # The editor itself, below the adapter that constructs it (webwork
+    # 05d_woneb18).
+    - scope: tom_forge_yaml_editor.tom_yaml_editor
+      package: tom_yaml_editor
+    # tom_file_editors' text and `.env` editors, the find bar and the Markdown
+    # renderer, made in its package's scope at the root wherever they are
+    # shown (TomFileEditorTexts.inPackageScope, webwork 05d_woneb11).
+    - scope: tom_file_editors
+      package: tom_file_editors
+    # The widget libraries the editors and views embed (the search box, the
+    # file frame), each under its package's name at the root, where they
+    # read their words (webwork 05d_woneb14).
+    - scope: tom_ui_controls
+      package: tom_ui_controls
+    - scope: tom_file_session_ui
+      package: tom_file_session_ui
+    # The Dart editor below its adapter's scope, where the adapter
+    # constructs it (forgeDartEditorScoped, webwork 05d_woneb20).
+    - scope: tom_forge_dart_editor.tom_dart_editor
+      package: tom_dart_editor
+    # The Markdown editor below its adapter's scope, and the plugins the
+    # adapter offers below the editor's, where the adapter constructs them
+    # (forgeMdEditorScoped, webwork 05d_woneb19).
+    - scope: tom_forge_md_editor.tom_md_editor
+      package: tom_md_editor
+    - scope: tom_forge_md_editor.tom_md_editor.tom_md_mermaid
+      package: tom_md_mermaid
+    - scope: tom_forge_md_editor.tom_md_editor.tom_md_math
+      package: tom_md_math
+    - scope: tom_forge_md_editor.tom_md_editor.tom_md_docspecs
+      package: tom_md_docspecs
     - scope: tom_forge_plain_text_editor
       package: tom_forge_plain_text_editor
     - scope: tom_forge_terminal

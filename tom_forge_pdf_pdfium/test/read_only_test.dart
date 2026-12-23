@@ -32,6 +32,19 @@ const _editingButtons = [
   'pdf-redo',
 ];
 
+/// The [T] at or below [finder]: a key on a Tom component names the
+/// component, the Flutter widget it draws is below it.
+T _under<T extends Widget>(WidgetTester tester, Finder finder) =>
+    tester.widget<T>(
+      find
+          .descendant(
+            of: finder,
+            matching: find.byWidgetPredicate((w) => w is T),
+            matchRoot: true,
+          )
+          .first,
+    );
+
 void main() {
   late List<String> copied;
 
@@ -72,7 +85,7 @@ void main() {
   void expectGreyed(WidgetTester tester, {required bool greyed}) {
     final tip = forgeNotPermittedTooltip();
     for (final key in _editingButtons) {
-      final button = tester.widget<IconButton>(find.byKey(ValueKey(key)));
+      final button = _under<IconButton>(tester, find.byKey(ValueKey(key)));
       if (greyed) {
         expect(button.onPressed, isNull, reason: key);
         expect(button.tooltip, tip, reason: key);
@@ -148,7 +161,8 @@ void main() {
     expect(editor.isActionEnabled(_save), isTrue);
     expect(editor.isActionEnabled(_undo), isTrue);
     expectGreyed(tester, greyed: false);
-    final ink = tester.widget<IconButton>(
+    final ink = _under<IconButton>(
+      tester,
       find.byKey(const ValueKey('pdf-tool-ink')),
     );
     expect(ink.onPressed, isNotNull);

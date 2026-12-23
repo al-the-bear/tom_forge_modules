@@ -36,7 +36,10 @@ class WebworkTextSectionBody extends StatelessWidget {
     // Core's one walk of the body (D5 §7). It is total over the D6 §2.2 block
     // set, and what it hands over is a sealed set of blocks, so the `switch`
     // below is total too: a block added to either does not compile here.
-    final blocks = const WebworkRichTextCodec().project(data.section.content);
+    final blocks = const WebworkRichTextCodec().project(
+      data.section.content,
+      text: webworkResolveText,
+    );
     final rows = <Widget>[];
     var ordinal = 0;
     for (final block in blocks) {
@@ -158,11 +161,14 @@ class WebworkTextSectionBody extends StatelessWidget {
     // D29 §9.4: the app is not an HTML target, and wave 1 draws no live
     // embed. The degrade form — caption, link, "view online" — is the
     // same blocks every non-HTML target gets.
-    WebworkWebEmbedBlock(:final degraded) => Column(
+    final WebworkWebEmbedBlock embed => Column(
       key: const Key('webwork-block-web-embed'),
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: [for (final part in degraded) _render(context, part, 0)],
+      children: [
+        for (final part in embed.degraded(webworkResolveText))
+          _render(context, part, 0),
+      ],
     ),
     // A missing or malformed `ref` never gets here: the projection made
     // it a marker block, drawn by the arm above (D6 §3.1).

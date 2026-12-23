@@ -483,7 +483,7 @@ void main() {
       expect(
           decoded.warnings.where((w) =>
               w.kind == ICalendarWarningKind.droppedProperty &&
-              w.message.contains('SEQUENCE')),
+              '${w.message}'.contains('SEQUENCE')),
           hasLength(1));
     });
   });

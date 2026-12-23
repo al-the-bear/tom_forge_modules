@@ -8,6 +8,8 @@ import 'package:tom_core_sync/tom_core_sync.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomAuthorization;
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_core_storage/settings.dart';
@@ -34,6 +36,7 @@ import '../navigation/breadcrumb.dart';
 import '../scripting/script_actions.dart';
 import '../structure/structure_flow.dart';
 import 'created_section_notice.dart';
+import 'section_editor_grade.dart' show webworkSectionEditorGrade;
 import '../controller/workspace_controller.dart';
 import '../files/workspace_seam.dart';
 import '../keys/key_controller.dart';
@@ -55,6 +58,7 @@ import '../actions/sheet_shift_flow.dart';
 import '../structure/section_picker.dart';
 import 'panels/settings_navigator.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+import '../texts/resolve_text.dart';
 
 /// The composition root the shell widgets read from: the workspace state, the
 /// document lifecycle, the key flow, the content-view registry, and the derived
@@ -101,6 +105,91 @@ class WebworkAppState extends ChangeNotifier
   /// is set or no annotation controller is bound.
   @override
   String get authorId => annotations?.author ?? TomIdentity.unknownAuthorId;
+
+  /// Who holds each document read-only: the locators a host has set, each
+  /// with the holders that set it ([setReadOnly]).
+  final Map<String, Set<Object>> _readOnlyHolders = {};
+
+  /// Whether the user may only read the document at [locator]: its body takes
+  /// no edit, its frame offers no change, and every action that changes it
+  /// ([WebworkAction.changesDocument]) is unavailable (the workspace guideline
+  /// `ui_authorization.md` section 3, the `read` grade). Navigating,
+  /// searching, selecting and copying go on.
+  @override
+  bool isReadOnly(String? locator) =>
+      locator != null && (_readOnlyHolders[locator]?.isNotEmpty ?? false);
+
+  /// Sets or clears [holder]'s hold on the document at [locator] being
+  /// read-only. A host passes the grade it was given: Forge's editor its
+  /// `authorizationReadOnly`, one hold per editor, so a document stays
+  /// read-only while any editor showing it is graded `read`; the standalone
+  /// shell its own grade the same way. Listeners are told when the answer of
+  /// [isReadOnly] changes.
+  void setReadOnly(String locator, bool readOnly, {Object holder = _shell}) {
+    if (_setHold(locator, readOnly, holder)) notifyListeners();
+  }
+
+  /// [setReadOnly] without telling the listeners: whether [isReadOnly]
+  /// changed for [locator].
+  bool _setHold(String locator, bool readOnly, Object holder) {
+    final before = isReadOnly(locator);
+    final holders = _readOnlyHolders.putIfAbsent(locator, () => {});
+    readOnly ? holders.add(holder) : holders.remove(holder);
+    if (holders.isEmpty) _readOnlyHolders.remove(locator);
+    return isReadOnly(locator) != before;
+  }
+
+  static const Object _shell = Object();
+
+  /// The grade of [tab]'s section editor (`editors.<type>Editor`), or null
+  /// while its section is not loaded.
+  TomAuthState? tabGrade(WebworkTab tab) {
+    final section =
+        workspace.documents[tab.documentLocator]?.sections[tab.sectionId];
+    return section == null ? null : webworkSectionEditorGrade(section.type);
+  }
+
+  /// Holds [tab]'s document read-only while its editor is graded below
+  /// `full`, and lets go when it is not (the shell's own grade, one hold per
+  /// tab, as Forge's editor holds by `authorizationReadOnly`). A tab shows
+  /// it when it is built; the app re-checks every open tab when the open set
+  /// or the grades change, and drops the hold of a tab that closed.
+  void syncTabGrade(WebworkTab tab) {
+    if (_syncTabHold(tab)) notifyListeners();
+  }
+
+  bool _syncTabHold(WebworkTab tab) {
+    final grade = tabGrade(tab);
+    if (grade == null) return false;
+    return _setHold(tab.documentLocator, grade != TomAuthState.full, tab);
+  }
+
+  /// Re-checks every open section tab's grade and drops the holds of tabs
+  /// that closed or moved to another locator (Save as): whether any
+  /// document's [isReadOnly] changed.
+  bool _syncTabHolds() {
+    final open = {for (final pane in workspace.panes) ...pane.sectionTabs};
+    var changed = false;
+    for (final entry in _readOnlyHolders.entries.toList()) {
+      final stale = [
+        for (final holder in entry.value)
+          if (holder is WebworkTab &&
+              (!open.contains(holder) || holder.documentLocator != entry.key))
+            holder,
+      ];
+      for (final holder in stale) {
+        changed = _setHold(entry.key, false, holder) || changed;
+      }
+    }
+    for (final tab in open) {
+      changed = _syncTabHold(tab) || changed;
+    }
+    return changed;
+  }
+
+  void _onGradesChanged() {
+    if (_syncTabHolds()) notifyListeners();
+  }
 
   /// What "now" is and whose days the calendar surfaces read (D9 §3.2,
   /// §3.5): the calendar body opens on [CalendarClock.today], and the
@@ -560,6 +649,7 @@ class WebworkAppState extends ChangeNotifier
        device = device ?? WebworkDeviceSettingsController() {
     _followedDefaults = categoryDefaults;
     workspace.addListener(_onWorkspaceChanged);
+    TomAuthorization.addListener(_onGradesChanged);
     this.preferences.addListener(_onPreferencesChanged);
     this.sync.addListener(_onSyncChanged);
     annotations?.addListener(_onSyncChanged);
@@ -1025,6 +1115,7 @@ class WebworkAppState extends ChangeNotifier
 
   void _onWorkspaceChanged() {
     _syncIndex();
+    _syncTabHolds();
     notifyListeners();
   }
 
@@ -1148,6 +1239,9 @@ class WebworkAppState extends ChangeNotifier
           ? carried
           : WebworkUndoStack(
               document,
+              // Forge's history holds the label's words, in the user's
+              // language.
+              labelText: webworkResolveLabel,
               // An undo that could not be delivered is reported, never thrown:
               // the manager drops an entry whose undo throws, so letting a
               // failed *send* escape would cost the *act* its place in the
@@ -1343,6 +1437,7 @@ class WebworkAppState extends ChangeNotifier
     referenced.removeListener(notifyListeners);
     referenced.dispose();
     workspace.removeListener(_onWorkspaceChanged);
+    TomAuthorization.removeListener(_onGradesChanged);
     preferences.removeListener(_onPreferencesChanged);
     sync.removeListener(_onSyncChanged);
     annotations?.removeListener(_onSyncChanged);

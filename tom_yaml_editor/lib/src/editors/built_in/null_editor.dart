@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../schema/yaml_schema.dart';
 import '../../yaml_editor_theme.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
+
+import '../../text/yaml_editor_texts.dart';
 
 /// Inline editor for null scalar values.
 ///
@@ -44,6 +47,8 @@ class NullEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     var colors = theme.colors;
     var fonts = theme.fonts;
+    final texts = YamlEditorTexts.of(context);
+    final convert = texts.auth('convert.convertSelect');
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -69,10 +74,14 @@ class NullEditor extends StatelessWidget {
             ),
           ),
         ),
-        if (!readOnly && onChanged != null) ...[
+        if (!readOnly && onChanged != null && convert.isVisible) ...[
           const SizedBox(width: 6),
           PopupMenuButton<_TypeConversion>(
-            tooltip: 'Convert to type',
+            // An element of the editor that changes the document.
+            enabled: convert.isInteractive,
+            tooltip: convert.isInteractive
+                ? texts.text('convert.convertSelect.tooltip')
+                : texts.text('editor.notPermittedText.label'),
             iconSize: 16,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 0),
@@ -94,7 +103,10 @@ class NullEditor extends StatelessWidget {
                     children: [
                       Icon(c.icon, size: 14, color: colors.hintColor),
                       const SizedBox(width: 8),
-                      Text(c.label, style: const TextStyle(fontSize: 12)),
+                      Text(
+                        _label(texts, c.kind),
+                        style: const TextStyle(fontSize: 12),
+                      ),
                     ],
                   ),
                 );
@@ -114,36 +126,49 @@ class NullEditor extends StatelessWidget {
     }
     // Otherwise show all common types
     return const [
-      _TypeConversion('String', '', Icons.text_fields),
-      _TypeConversion('Integer', 0, Icons.tag),
-      _TypeConversion('Number', 0.0, Icons.looks_one),
-      _TypeConversion('Boolean', false, Icons.toggle_on_outlined),
+      _TypeConversion(_Kind.string, '', Icons.text_fields),
+      _TypeConversion(_Kind.integer, 0, Icons.tag),
+      _TypeConversion(_Kind.number, 0.0, Icons.looks_one),
+      _TypeConversion(_Kind.boolean, false, Icons.toggle_on_outlined),
     ];
   }
 
   static _TypeConversion _conversionForType(SchemaType type) {
     switch (type) {
       case SchemaType.string:
-        return const _TypeConversion('String', '', Icons.text_fields);
+        return const _TypeConversion(_Kind.string, '', Icons.text_fields);
       case SchemaType.integer:
-        return const _TypeConversion('Integer', 0, Icons.tag);
+        return const _TypeConversion(_Kind.integer, 0, Icons.tag);
       case SchemaType.number:
-        return const _TypeConversion('Number', 0.0, Icons.looks_one);
+        return const _TypeConversion(_Kind.number, 0.0, Icons.looks_one);
       case SchemaType.boolean:
         return const _TypeConversion(
-            'Boolean', false, Icons.toggle_on_outlined);
+            _Kind.boolean, false, Icons.toggle_on_outlined);
       case SchemaType.array:
-        return const _TypeConversion('List', null, Icons.list);
+        return const _TypeConversion(_Kind.list, null, Icons.list);
       case SchemaType.object:
-        return const _TypeConversion('Map', null, Icons.data_object);
+        return const _TypeConversion(_Kind.map, null, Icons.data_object);
     }
   }
 }
 
+/// The type a null value is converted to.
+enum _Kind { string, integer, number, boolean, list, map }
+
+/// [kind]'s name in the menu, from the editor's texts.
+String _label(TomTexts texts, _Kind kind) => switch (kind) {
+      _Kind.string => texts.text('convert.stringMenuItem.label'),
+      _Kind.integer => texts.text('convert.integerMenuItem.label'),
+      _Kind.number => texts.text('convert.numberMenuItem.label'),
+      _Kind.boolean => texts.text('convert.booleanMenuItem.label'),
+      _Kind.list => texts.text('convert.listMenuItem.label'),
+      _Kind.map => texts.text('convert.mapMenuItem.label'),
+    };
+
 class _TypeConversion {
-  final String label;
+  final _Kind kind;
   final Object? defaultValue;
   final IconData icon;
 
-  const _TypeConversion(this.label, this.defaultValue, this.icon);
+  const _TypeConversion(this.kind, this.defaultValue, this.icon);
 }

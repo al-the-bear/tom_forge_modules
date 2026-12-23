@@ -5,7 +5,7 @@ import '../lifecycle/close_flow.dart';
 import '../navigation/explorer_edits.dart';
 import 'app_state.dart';
 import 'panels/settings_panel.dart';
-import 'section_editor.dart';
+import 'section_editor_grade.dart';
 
 /// A dragged-tab payload: which pane and tab index it came from (§2.2).
 class WebworkTabDrag {
@@ -167,9 +167,10 @@ Widget webworkPaneTabBody(
   WebworkAppState app,
   WebworkPaneTab item,
 ) => switch (item) {
-  WebworkTab() => WebworkSectionEditor(
-    target: item.target,
-    viewMode: item.viewMode,
+  // Graded by its editor (`editors.<type>Editor`): read-only below `full`,
+  // the not-permitted text at `none`.
+  WebworkTab() => WebworkGradedSectionEditor(
+    tab: item,
     onViewMode: (mode) =>
         WebworkAppState.of(context).workspace.setViewMode(item, mode),
   ),

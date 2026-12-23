@@ -12,6 +12,8 @@ import 'package:tom_ui_testing/tom_ui_testing.dart';
 
 import 'support/demo_configuration.dart';
 
+import 'support/library_texts.dart';
+
 void main() {
   setUpAll(() async {
     await loadTomGoldenFonts();
@@ -20,7 +22,7 @@ void main() {
 
   setUp(() {
     TomTextResourceProvider.setAppResourceProvider(
-      TomTextResourceProvider.from(<String, dynamic>{}),
+      TomTextResourceProvider.from(libraryTexts()),
     );
   });
 

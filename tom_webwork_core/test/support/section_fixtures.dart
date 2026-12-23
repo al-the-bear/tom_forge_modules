@@ -50,7 +50,7 @@ WebworkSection restateSection(
     document.restoreChildren(
       WebworkChildrenEdit(
         parentId: id,
-        label: 'Restate section',
+        label: const ForgeText.literal('Restate section'),
         previousChildren: children,
         previousUpdated: stamp,
       ),
@@ -60,7 +60,7 @@ WebworkSection restateSection(
   document.restoreSectionFields(
     WebworkSectionEdit(
       sectionId: id,
-      label: 'Restate section',
+      label: const ForgeText.literal('Restate section'),
       previousHeadline: headline ?? old.headline,
       previousType: type ?? old.type,
       previousCategories: categories ?? old.categories,

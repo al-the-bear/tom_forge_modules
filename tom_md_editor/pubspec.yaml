@@ -4,7 +4,7 @@ description: >-
   navigation and comprehensive theming support; diagrams, math, DocSpecs
   schemas and reviews come as plugin packages (tom_md_mermaid, tom_md_math,
   tom_md_docspecs, tom_md_review).
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
 
@@ -29,6 +29,10 @@ dependencies:
   tom_text_highlight:
     path: ../../modules/tom_text_highlight
   # The undo stack the controller keeps its edit operations on.
+  # The editor's words and grades, read by id under the scope it is
+  # constructed in (TomTexts, TomScope, TomAuthorization).
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
   tom_forge_core:
     path: ../tom_forge_core
   # Files are read and written through the host's file system: on disk, in
@@ -37,6 +41,10 @@ dependencies:
     path: ../../basics/tom_file_system
 
 dev_dependencies:
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   tom_web_build_probe:
     path: ../tom_web_build_probe
   flutter_test:

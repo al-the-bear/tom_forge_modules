@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 import 'package:tom_doc_specs/tom_doc_specs.dart' as specs;
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 
 import 'md_docspecs_editing.dart';
+import 'md_docspecs_texts.dart';
 import 'validation/md_schema_validator.dart';
 import 'validation/schema_section_helper.dart';
 import 'validation/schema_template_helper.dart';
@@ -23,14 +25,25 @@ import 'widgets/md_validation_prompt_banner.dart';
 ///
 /// Attach it with `controller.setSchema(schema)` ([MdDocSpecsEditing]), or
 /// `controller.setSchemaSupport(MdDocSpecsSupport(schema))`.
+///
+/// The words it hands the editor (a type's tooltip, the quick fixes'
+/// captions, the inserted templates, the validator's own message) are read
+/// from [texts]: the package's texts below the editor's scope, by default
+/// those of the scope it is made in ([mdDocSpecsTexts]).
 class MdDocSpecsSupport implements MdSchemaSupport {
-  MdDocSpecsSupport(this.schema)
+  MdDocSpecsSupport(specs.DocSpecSchema schema, {TomTexts? texts})
+    : this._(schema, texts ?? mdDocSpecsTexts());
+
+  MdDocSpecsSupport._(this.schema, this.texts)
     : _sections = SchemaSectionHelper(schema),
-      _templates = SchemaTemplateHelper(schema),
-      _validator = MdSchemaValidator()..setSchema(schema);
+      _templates = SchemaTemplateHelper(schema, texts: texts),
+      _validator = MdSchemaValidator(texts: texts)..setSchema(schema);
 
   /// The schema.
   final specs.DocSpecSchema schema;
+
+  /// The package's texts: `tom_md_docspecs` below the editor's scope.
+  final TomTexts texts;
 
   final SchemaSectionHelper _sections;
   final SchemaTemplateHelper _templates;
@@ -54,7 +67,11 @@ class MdDocSpecsSupport implements MdSchemaSupport {
     final typeDef = schema.sectionTypes[typeName];
     final parts = <String>[typeName];
     if (typeDef?.description != null) parts.add(typeDef!.description!);
-    if (typeDef?.format != null) parts.add('Format: ${typeDef!.format}');
+    if (typeDef?.format case final format?) {
+      parts.add(
+        texts.word('support.formatText.label', params: {'format': format}),
+      );
+    }
     return parts.join(' — ');
   }
 
@@ -205,11 +222,14 @@ class MdDocSpecsSupport implements MdSchemaSupport {
           onMoveSection: (sectionId) =>
               onSection(sectionId, controller.moveSectionUp),
         ))
-          MdSchemaAction(
-            label: fix.label,
-            icon: fix.icon,
-            onExecute: fix.onExecute,
-          ),
+          // A quick fix graded below full is left out: the editor's menu
+          // entry ([MdSchemaAction]) has no disabled state.
+          if (texts.auth(fix.elementId).isInteractive)
+            MdSchemaAction(
+              label: mdDocSpecsResolve(texts, fix.label),
+              icon: fix.icon,
+              onExecute: fix.onExecute,
+            ),
     ];
   }
 

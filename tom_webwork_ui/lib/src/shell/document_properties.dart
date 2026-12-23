@@ -61,7 +61,15 @@ class _PropertiesDialogState extends State<_PropertiesDialog> {
       // document stating `enabled: true` narrows nothing, and "says nothing"
       // should have one representation.
       allowed ? null : const {WebworkPreferences.aiEnabledKey: false},
-      label: allowed ? 'Allow AI in this document' : 'Switch AI off here',
+      label: allowed
+          ? const ForgeText(
+              'tom_webwork_ui.undo.allowAiText.label',
+              'Allow AI in this document',
+            )
+          : const ForgeText(
+              'tom_webwork_ui.undo.switchAiOffText.label',
+              'Switch AI off here',
+            ),
     );
     setState(() {});
   }

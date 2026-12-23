@@ -11,6 +11,7 @@ import '../model/password_exclusion.dart';
 import '../model/password_fields.dart';
 import '../model/section.dart';
 import '../yaml/section_codec.dart';
+import '../model/user_message.dart';
 
 /// How the keyed merge reads a section (D1 §8.3): by its UUID, by its
 /// `updated` stamp, and by its canonical fragment.
@@ -530,7 +531,7 @@ WebworkMergeResult webworkMergeInto(
   required WebworkDocument base,
   WebworkSectionCodec codec = const WebworkSectionCodec(),
   String? locator,
-  String label = webworkMergeLabel,
+  ForgeText label = webworkMergeLabel,
 }) {
   final result = webworkMergeDocuments(
     ours,

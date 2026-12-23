@@ -7,6 +7,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../controller/workspace_controller.dart';
 import '../shell/app_state.dart';
+import '../texts/resolve_text.dart';
 
 /// Re-opens the documents [layout] remembers, through the lifecycle, lays out
 /// their tabs as they were, and then starts writing layout changes (see
@@ -37,10 +38,12 @@ Future<void> restoreWebworkWorkspace(
         opened.add(await app.lifecycle.open(locator));
         continue;
       } on TomKeyRequiredException {
-        why = 'It needs its key, and a start does not ask for one; open it to '
+        why =
+            'It needs its key, and a start does not ask for one; open it to '
             'enter the key.';
       } on TomTokenRequiredException {
-        why = 'It needs an access token, and a start does not ask for one; '
+        why =
+            'It needs an access token, and a start does not ask for one; '
             'open it to enter the token.';
       } on Exception catch (error) {
         why = _sentence(locator, error);
@@ -85,8 +88,10 @@ Future<void> restoreWebworkWorkspace(
   app.layoutPersistence.arm();
 }
 
-String _sentence(String locator, Object error) => webworkStorageFailureNotice(
-      step: WebworkStorageStep.open,
-      locator: locator,
-      error: error,
-    ).message;
+String _sentence(String locator, Object error) => webworkNoticeText(
+  webworkStorageFailureNotice(
+    step: WebworkStorageStep.open,
+    locator: locator,
+    error: error,
+  ),
+);

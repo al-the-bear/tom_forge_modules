@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../yaml_editor_controller.dart';
 import '../yaml_editor_theme.dart';
 import 'subtree_inspector.dart';
+import '../text/yaml_editor_texts.dart';
 
 /// Shows the subtree inspector as a modal dialog overlay.
 ///
@@ -27,17 +28,22 @@ Future<bool> showInspectorDialog({
   double widthFraction = 0.75,
   double heightFraction = 0.75,
 }) async {
+  // A dialog is a new route: the editor's texts go along.
+  final texts = YamlEditorTexts.of(context);
   var result = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) {
-      return _InspectorDialog(
-        controller: controller,
-        path: path,
-        theme: theme,
-        readOnly: readOnly,
-        widthFraction: widthFraction,
-        heightFraction: heightFraction,
+      return YamlEditorTexts(
+        texts: texts,
+        child: _InspectorDialog(
+          controller: controller,
+          path: path,
+          theme: theme,
+          readOnly: readOnly,
+          widthFraction: widthFraction,
+          heightFraction: heightFraction,
+        ),
       );
     },
   );

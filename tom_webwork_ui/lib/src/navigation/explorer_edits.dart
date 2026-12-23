@@ -43,7 +43,20 @@ class WebworkExplorerSlot {
 enum WebworkTreeDrop { before, inside, after }
 
 /// The label every Explorer move records — what Undo names.
-const webworkExplorerMoveLabel = 'Move section';
+const _editCategoriesLabel = ForgeText(
+  'tom_webwork_ui.undo.editCategoriesText.label',
+  'Edit categories',
+);
+
+const _deleteSectionsLabel = ForgeText(
+  'tom_webwork_ui.undo.deleteSectionsText.label',
+  'Delete sections',
+);
+
+const webworkExplorerMoveLabel = ForgeText(
+  'tom_webwork_ui.undo.moveSectionText.label',
+  'Move section',
+);
 
 /// Moves [slot] to [drop] of [target] in [document] through §2.3 `moveChild`.
 ///
@@ -213,7 +226,7 @@ int webworkEditSectionCategories(
   List<String> remove = const [],
 }) {
   var changed = 0;
-  document.runGroup('Edit categories', () {
+  document.runGroup(_editCategoriesLabel, () {
     for (final id in sectionIds) {
       final section = document.sections[id];
       // An opaque section (D6 §1) is kept as it was read: a selection that
@@ -226,7 +239,7 @@ int webworkEditSectionCategories(
       for (final name in add) {
         next = webworkCategoriesWith(next, name);
       }
-      if (document.updateCategories(id, next, label: 'Edit categories') !=
+      if (document.updateCategories(id, next, label: _editCategoriesLabel) !=
           null) {
         changed++;
       }
@@ -241,9 +254,9 @@ void webworkDeleteSections(
   WebworkDocument document,
   Iterable<String> sectionIds,
 ) {
-  document.runGroup('Delete sections', () {
+  document.runGroup(_deleteSectionsLabel, () {
     for (final id in sectionIds) {
-      document.deleteSection(id, label: 'Delete sections');
+      document.deleteSection(id, label: _deleteSectionsLabel);
     }
   });
 }

@@ -3,6 +3,7 @@ import 'package:flutter_markdown/flutter_markdown.dart'
     show MarkdownElementBuilder;
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 import 'package:tom_md_editor/tom_md_editor.dart';
 
 import 'md_inline_math.dart';
@@ -18,8 +19,12 @@ class MdMathPlugin extends MdContentPlugin {
   @override
   String get id => 'math';
 
+  /// The plugin's words are `tom_md_math`'s, read below the editor's scope.
   @override
-  String get displayName => 'Math (LaTeX)';
+  String get textPackage => 'tom_md_math';
+
+  @override
+  String displayName(TomTexts texts) => texts.text('plugin.nameText.label');
 
   @override
   IconData get icon => Icons.functions;
@@ -36,10 +41,10 @@ class MdMathPlugin extends MdContentPlugin {
 
   @override
   MdPreprocessor get preprocessor => MdPreprocessor(
-        pattern: RegExp(r'\$\$([\s\S]*?)\$\$'),
-        tagPrefix: 'math-display',
-        contentExtractor: (m) => m.group(1)!.trim(),
-      );
+    pattern: RegExp(r'\$\$([\s\S]*?)\$\$'),
+    tagPrefix: 'math-display',
+    contentExtractor: (m) => m.group(1)!.trim(),
+  );
 
   @override
   Widget? buildPreview(
@@ -97,6 +102,7 @@ class _MathPreviewWidget extends StatefulWidget {
 
   final String expression;
   final MdBasicTheme theme;
+
   /// Opens the editor; `null` while the editor is read-only, when no edit
   /// button is drawn.
   final VoidCallback? onEdit;
@@ -110,6 +116,10 @@ class _MathPreviewWidgetState extends State<_MathPreviewWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_math');
+    // Editing the expression is an element of its own, which changes the
+    // document.
+    final edit = texts.auth('plugin.editIconButton');
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
       onExit: (_) => setState(() => _hovering = false),
@@ -139,14 +149,16 @@ class _MathPreviewWidgetState extends State<_MathPreviewWidget> {
               ),
             ),
           ),
-          if (_hovering && widget.onEdit != null)
+          if (_hovering && widget.onEdit != null && edit.isVisible)
             Positioned(
               top: 4,
               right: 4,
               child: MdOverlayButton(
                 icon: Icons.edit,
-                tooltip: 'Edit math',
-                onTap: widget.onEdit,
+                tooltip: edit.isInteractive
+                    ? texts.text('plugin.editIconButton.tooltip')
+                    : MdEditorTexts.of(context).notPermitted,
+                onTap: edit.isInteractive ? widget.onEdit : null,
                 theme: widget.theme,
               ),
             ),

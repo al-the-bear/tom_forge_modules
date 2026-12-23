@@ -1,0 +1,64 @@
+{
+  "tom_forge_core": {
+    "configuration": {
+      "validation": {
+        "wrongTypeMessage": {
+          "text": "Not a valid value."
+        },
+        "minMessage": {
+          "text": "At least ${min}."
+        },
+        "maxMessage": {
+          "text": "At most ${max}."
+        },
+        "requiredMessage": {
+          "text": "A value is required."
+        },
+        "patternMessage": {
+          "text": "Does not have the expected form."
+        },
+        "maxLengthMessage": {
+          "text": "At most ${max} characters."
+        },
+        "choiceMessage": {
+          "text": "Not one of the choices."
+        },
+        "duplicateMessage": {
+          "text": "\"${item}\" is listed twice."
+        },
+        "itemMessage": {
+          "text": "\"${item}\": ${message}"
+        },
+        "multilineMessage": {
+          "text": "One line only."
+        },
+        "keyRequiredMessage": {
+          "text": "Press a key."
+        },
+        "modifierRequiredMessage": {
+          "text": "Hold a modifier key with it."
+        },
+        "chordLengthMessage": {
+          "text": "A chord of ${min} to ${max} keys."
+        },
+        "notBeforeMessage": {
+          "text": "Not before ${limit}."
+        },
+        "notAfterMessage": {
+          "text": "Not after ${limit}."
+        },
+        "noBindingMessage": {
+          "text": "Cannot be kept: the storage \"${binding}\" is not available."
+        }
+      },
+      "hook": {
+        "missingMessage": {
+          "text": "Not available here."
+        },
+        "failedMessage": {
+          "text": "Failed: ${message}"
+        }
+      }
+    }
+  }
+}

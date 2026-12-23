@@ -88,6 +88,10 @@ dependencies:
   tom_todo_model: ^7.9.0
 
 dev_dependencies:
+  # Tom Core's texts, to resolve this package's text references in its tests
+  # as a root does (test/support/texts.dart). By version: tom_build_kit
+  # already brings the published package into this graph.
+  tom_core_kernel_base: ^1.3.0
   # The seam engine the audit's rules are written in (tool/package_seams.dart).
   tom_build_base: ^2.27.0
   # The unreferenced-export audit the real-tree test runs over buildkit.yaml's

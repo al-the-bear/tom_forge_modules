@@ -40,6 +40,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'dom.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 import 'package:tom_board/tom_board.dart';
+import '../texts/scripts_text.dart';
 
 /// D32 §2.4's common base.
 ///
@@ -248,6 +249,16 @@ class WebworkTextContentView extends WebworkContentView {
         '"$type" is not a block type a script may insert. The D6 §2.2 set '
         'is closed: ${[for (final t in WebworkBlockType.values)
           if (!t.reserved) t.wire].join(', ')}.',
+        WebworkScriptsText(
+          'dom.blockTypeMessage.text',
+          params: {
+            'type': type,
+            'types': [
+              for (final t in WebworkBlockType.values)
+                if (!t.reserved) t.wire,
+            ],
+          },
+        ),
       );
     }
     final blocks = _blocks;
@@ -255,6 +266,14 @@ class WebworkTextContentView extends WebworkContentView {
       throw WebworkDomException(
         'Block index $index is out of range for section ${section.id} '
         '(length ${blocks.length}).',
+        WebworkScriptsText(
+          'dom.blockIndexMessage.text',
+          params: {
+            'index': index,
+            'section': section.id,
+            'length': blocks.length,
+          },
+        ),
       );
     }
     final data = <String, Object?>{
@@ -279,6 +298,14 @@ class WebworkTextContentView extends WebworkContentView {
       throw WebworkDomException(
         'Block index $index is out of range for section ${section.id} '
         '(length ${blocks.length}).',
+        WebworkScriptsText(
+          'dom.blockIndexMessage.text',
+          params: {
+            'index': index,
+            'section': section.id,
+            'length': blocks.length,
+          },
+        ),
       );
     }
     blocks.removeAt(index);
@@ -306,6 +333,14 @@ class WebworkTextContentView extends WebworkContentView {
       throw WebworkDomException(
         'Block index $index is out of range for section ${section.id} '
         '(length ${blocks.length}).',
+        WebworkScriptsText(
+          'dom.blockIndexMessage.text',
+          params: {
+            'index': index,
+            'section': section.id,
+            'length': blocks.length,
+          },
+        ),
       );
     }
     final block = blocks[index];
@@ -466,6 +501,10 @@ class WebworkSheetContentView extends WebworkContentView {
       throw WebworkDomException(
         'Range ($r1,$c1)-($r2,$c2) is not a rectangle with non-negative '
         'corners.',
+        WebworkScriptsText(
+          'dom.rangeMessage.text',
+          params: {'range': '($r1,$c1)-($r2,$c2)'},
+        ),
       );
     }
     return WebworkRangeHandle(this, r1, c1, r2, c2);
@@ -586,6 +625,10 @@ class WebworkTodoContentView extends WebworkContentView {
     if (list.byId(id) != null) {
       throw WebworkDomException(
         'Section ${section.id} already has a todo item with id "$id".',
+        WebworkScriptsText(
+          'dom.todoExistsMessage.text',
+          params: {'section': section.id, 'id': id},
+        ),
       );
     }
     // Created today, and completed today when it is added as completed — the
@@ -638,6 +681,10 @@ class WebworkTodoContentView extends WebworkContentView {
     if (item == null) {
       throw WebworkDomException(
         'Section ${section.id} has no todo item with id "$id".',
+        WebworkScriptsText(
+          'dom.noTodoMessage.text',
+          params: {'section': section.id, 'id': id},
+        ),
       );
     }
     if (title != null) item.headline = title;
@@ -659,6 +706,10 @@ class WebworkTodoContentView extends WebworkContentView {
     if (list.items.length == before) {
       throw WebworkDomException(
         'Section ${section.id} has no todo item with id "$id".',
+        WebworkScriptsText(
+          'dom.noTodoMessage.text',
+          params: {'section': section.id, 'id': id},
+        ),
       );
     }
     _store(list);
@@ -675,6 +726,15 @@ class WebworkTodoContentView extends WebworkContentView {
       throw WebworkDomException(
         'Todo indices ($fromIndex -> $toIndex) are out of range for section '
         '${section.id} (length ${list.items.length}).',
+        WebworkScriptsText(
+          'dom.todoIndicesMessage.text',
+          params: {
+            'from': fromIndex,
+            'to': toIndex,
+            'section': section.id,
+            'length': list.items.length,
+          },
+        ),
       );
     }
     final item = list.items.removeAt(fromIndex);
@@ -727,6 +787,14 @@ class WebworkKanbanContentView extends WebworkContentView {
       throw WebworkDomException(
         'Column index $index is out of range for section ${section.id} '
         '(length ${columns.length}).',
+        WebworkScriptsText(
+          'dom.columnIndexMessage.text',
+          params: {
+            'index': index,
+            'section': section.id,
+            'length': columns.length,
+          },
+        ),
       );
     }
     return columns[index];
@@ -760,12 +828,21 @@ class WebworkKanbanContentView extends WebworkContentView {
         'moveCard works between manual columns only; a condition column\'s '
         'membership follows its match: block, so move a card into one by '
         'editing the todo it projects.',
+        const WebworkScriptsText('dom.conditionColumnMessage.text'),
       );
     }
     if (fromIndex < 0 || fromIndex >= from.order.length) {
       throw WebworkDomException(
         'Card index $fromIndex is out of range for column $fromColumn '
         '(length ${from.order.length}).',
+        WebworkScriptsText(
+          'dom.cardIndexMessage.text',
+          params: {
+            'index': fromIndex,
+            'column': fromColumn,
+            'length': from.order.length,
+          },
+        ),
       );
     }
     final anchor = board.columns[fromColumn].order.removeAt(fromIndex);
@@ -822,6 +899,10 @@ class WebworkCalendarContentView extends WebworkContentView {
     if (appointments.any((a) => a.id == id)) {
       throw WebworkDomException(
         'Section ${section.id} already has an appointment with id "$id".',
+        WebworkScriptsText(
+          'dom.appointmentExistsMessage.text',
+          params: {'section': section.id, 'id': id},
+        ),
       );
     }
     final appointment = CalendarAppointment(
@@ -853,6 +934,10 @@ class WebworkCalendarContentView extends WebworkContentView {
     if (index < 0) {
       throw WebworkDomException(
         'Section ${section.id} has no appointment with id "$id".',
+        WebworkScriptsText(
+          'dom.noAppointmentMessage.text',
+          params: {'section': section.id, 'id': id},
+        ),
       );
     }
     final current = appointments[index];
@@ -878,6 +963,10 @@ class WebworkCalendarContentView extends WebworkContentView {
     if (appointments.length == before) {
       throw WebworkDomException(
         'Section ${section.id} has no appointment with id "$id".',
+        WebworkScriptsText(
+          'dom.noAppointmentMessage.text',
+          params: {'section': section.id, 'id': id},
+        ),
       );
     }
     _store(appointments);

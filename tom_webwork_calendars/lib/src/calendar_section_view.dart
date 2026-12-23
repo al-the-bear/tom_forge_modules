@@ -223,7 +223,11 @@ class WebworkCalendarSectionViewState
     if (widget.readOnly) return;
     final section = widget.section;
     final next = transform(_codec.appointmentsFromSection(section));
-    final undo = _codec.storeAppointmentsInSection(section, next, label: label);
+    final undo = _codec.storeAppointmentsInSection(
+      section,
+      next,
+      label: ForgeText.literal(label),
+    );
     // Null means the transform produced the list that was already stored.
     if (undo == null) return;
     widget.onChanged?.call();

@@ -5,6 +5,7 @@ import 'package:tom_editors_shared/text_types.dart'
     show ForgeTextDefaults, ForgeTextSettings;
 import 'package:tom_forge_core/tom_forge_core.dart';
 
+import '../text/forge_kit_text.dart';
 import 'forge_kit_preferences.dart';
 
 /// The [ForgeSettingBinding] of the editors' settings in the kit's
@@ -150,8 +151,9 @@ class ForgeEditorSettingBinding extends ForgeSettingBinding {
 /// The text settings are stored per editor type through the
 /// [ForgeEditorSettingBinding] (`forge.editor.textSettings` → type → field),
 /// an editor type's own options in its editor-specific configuration
-/// (`forge.editor.specificConfig` → type → key). Labels share their keys
-/// (`forge.config.editor.<field>.label`) across editor types.
+/// (`forge.editor.specificConfig` → type → key). The text settings' labels
+/// are the kit's texts ([ForgeKitText], `textSettings.<setting><control>`),
+/// shared by every editor type.
 abstract final class ForgeEditorSettings {
   static const _binding = ForgeEditorSettingBinding.bindingId;
 
@@ -170,9 +172,6 @@ abstract final class ForgeEditorSettings {
         path: [editorTypeId, key],
         binding: _binding,
       );
-
-  static ForgeText _label(String field, String text) =>
-      ForgeText('forge.config.editor.$field.label', text);
 
   /// Code fonts offered first.
   static const codeFonts = [
@@ -195,12 +194,12 @@ abstract final class ForgeEditorSettings {
     return [
       ForgeSettingsGroup(
         id: 'font',
-        title: const ForgeText('forge.config.editor.font', 'Font'),
+        title: const ForgeKitText('textSettings.fontSection.title'),
         settings: [
           ForgeFontFamilySetting(
             id: 'fontFamily',
             storage: t('fontFamily'),
-            label: _label('fontFamily', 'Font Family'),
+            label: const ForgeKitText('textSettings.fontFamilySelect.label'),
             defaultValue: ForgeTextDefaults.defaultFontFamily,
             monospace: true,
             suggestions: codeFonts,
@@ -209,7 +208,7 @@ abstract final class ForgeEditorSettings {
           ForgeDoubleSetting(
             id: 'fontSize',
             storage: t('fontSize'),
-            label: _label('fontSize', 'Size'),
+            label: const ForgeKitText('textSettings.fontSizeField.label'),
             defaultValue: ForgeTextDefaults.defaultFontSize,
             min: 1,
             max: 200,
@@ -218,7 +217,7 @@ abstract final class ForgeEditorSettings {
           ForgeDoubleSetting(
             id: 'lineHeight',
             storage: t('lineHeight'),
-            label: _label('lineHeight', 'Height'),
+            label: const ForgeKitText('textSettings.lineHeightField.label'),
             defaultValue: ForgeTextDefaults.defaultLineHeight,
             min: 0.5,
             max: 5,
@@ -228,15 +227,12 @@ abstract final class ForgeEditorSettings {
       ),
       ForgeSettingsGroup(
         id: 'indentation',
-        title: const ForgeText(
-          'forge.config.editor.indentation',
-          'Indentation',
-        ),
+        title: const ForgeKitText('textSettings.indentationSection.title'),
         settings: [
           ForgeIntSetting(
             id: 'tabSize',
             storage: t('tabSize'),
-            label: _label('tabSize', 'Tab'),
+            label: const ForgeKitText('textSettings.tabSizeField.label'),
             defaultValue: ForgeTextDefaults.defaultTabSize,
             min: 1,
             max: 16,
@@ -244,48 +240,54 @@ abstract final class ForgeEditorSettings {
           ForgeBoolSetting(
             id: 'insertSpaces',
             storage: t('insertSpaces'),
-            label: _label('insertSpaces', 'Spaces'),
+            label: const ForgeKitText('textSettings.insertSpacesSwitch.label'),
             defaultValue: true,
           ),
         ],
       ),
       ForgeSettingsGroup(
         id: 'display',
-        title: const ForgeText('forge.config.editor.display', 'Display'),
+        title: const ForgeKitText('textSettings.displaySection.title'),
         settings: [
           ForgeBoolSetting(
             id: 'showLineNumbers',
             storage: t('showLineNumbers'),
-            label: _label('showLineNumbers', 'Line numbers'),
+            label: const ForgeKitText(
+              'textSettings.showLineNumbersSwitch.label',
+            ),
             defaultValue: true,
           ),
           ForgeBoolSetting(
             id: 'wordWrap',
             storage: t('wordWrap'),
-            label: _label('wordWrap', 'Word wrap'),
+            label: const ForgeKitText('textSettings.wordWrapSwitch.label'),
             defaultValue: true,
           ),
           ForgeBoolSetting(
             id: 'highlightCurrentLine',
             storage: t('highlightCurrentLine'),
-            label: _label('highlightCurrentLine', 'Highlight line'),
+            label: const ForgeKitText(
+              'textSettings.highlightCurrentLineSwitch.label',
+            ),
             defaultValue: true,
           ),
           ForgeBoolSetting(
             id: 'showWhitespace',
             storage: t('showWhitespace'),
-            label: _label('showWhitespace', 'Whitespace'),
+            label: const ForgeKitText(
+              'textSettings.showWhitespaceSwitch.label',
+            ),
           ),
         ],
       ),
       ForgeSettingsGroup(
         id: 'undo',
-        title: const ForgeText('forge.config.editor.undo', 'Undo'),
+        title: const ForgeKitText('textSettings.undoSection.title'),
         settings: [
           ForgeIntSetting(
             id: 'maxUndoHistory',
             storage: t('maxUndoHistory'),
-            label: _label('maxUndoHistory', 'Max undo'),
+            label: const ForgeKitText('textSettings.maxUndoHistoryField.label'),
             defaultValue: ForgeTextDefaults.defaultMaxUndoHistory,
             min: 1,
           ),

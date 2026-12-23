@@ -17,6 +17,17 @@ const _modules = [
   'tom_todo_ui',
   'tom_rich_text_editor',
   'tom_forge_quest_view',
+  // The YAML and Markdown file tabs' editors, and the text and `.env`
+  // editors, find bar and renderer of tom_file_editors.
+  'tom_yaml_editor',
+  'tom_md_editor',
+  'tom_file_editors',
+  // The Webwork packages whose text references the views show, mounted
+  // under their names as every root mounts them.
+  'tom_webwork_core',
+  'tom_webwork_export',
+  'tom_webwork_structure',
+  'tom_webwork_scripts',
 ];
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {

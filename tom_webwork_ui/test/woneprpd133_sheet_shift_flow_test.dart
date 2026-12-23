@@ -53,7 +53,7 @@ class _ShiftingScriptHost implements WebworkScriptHost {
 
   @override
   Future<WebworkScriptResult> run(WebworkScriptRun run) async {
-    await run.document.runGroupAsync('Run "Tidy"', () async {
+    await run.document.runGroupAsync(const ForgeText.literal('Run "Tidy"'), () async {
       webworkRestructureSheet(run.document.sections[_idHost]!, shift);
     });
     return WebworkScriptResult(

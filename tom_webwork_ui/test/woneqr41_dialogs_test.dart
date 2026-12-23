@@ -27,6 +27,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart'
+    show TomCheckboxListTile, TomListTile;
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_crypto/protected_value.dart';
@@ -305,7 +307,7 @@ void main() {
         // Create waits for it.
         expect(
           tester
-              .widget<RadioListTile<bool>>(byKey('webwork-create-key-default'))
+              .widget<TomListTile>(byKey('webwork-create-key-default'))
               .enabled,
           isFalse,
         );
@@ -317,7 +319,7 @@ void main() {
         expect(onPressed(tester, 'webwork-create-confirm'), isNotNull);
         expect(
           tester
-              .widget<CheckboxListTile>(byKey('webwork-create-remember'))
+              .widget<TomCheckboxListTile>(byKey('webwork-create-remember'))
               .value,
           isTrue,
         );
@@ -389,15 +391,12 @@ void main() {
         await tester.tap(byKey('webwork-create-location'));
         await tester.pumpAndSettle();
 
-        expect(
-          tester.widget<Text>(byKey('webwork-create-keyfile-name')).data,
-          'none',
-        );
+        expect(shownText(tester, byKey('webwork-create-keyfile-name')), 'none');
         await tester.tap(byKey('webwork-create-keyfile'));
         await tester.pumpAndSettle();
         expect(actions.keyFilePicks, 1);
         expect(
-          tester.widget<Text>(byKey('webwork-create-keyfile-name')).data,
+          shownText(tester, byKey('webwork-create-keyfile-name')),
           'handbook.key',
         );
         await tester.tap(byKey('webwork-create-confirm'));
@@ -511,11 +510,11 @@ void main() {
         await tester.tap(byKey('q41-open'));
         await settle(tester);
 
-        expect(tester.widget<Text>(byKey('tom-key-keyfile-name')).data, 'none');
+        expect(shownText(tester, byKey('tom-key-keyfile-name')), 'none');
         await tester.tap(byKey('tom-key-keyfile'));
         await tester.pumpAndSettle();
         expect(
-          tester.widget<Text>(byKey('tom-key-keyfile-name')).data,
+          shownText(tester, byKey('tom-key-keyfile-name')),
           'handbook.key',
         );
         await tester.tap(byKey('tom-key-remember'));
@@ -554,7 +553,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(byKey('tom-key-keyfile-clear'));
       await tester.pumpAndSettle();
-      expect(tester.widget<Text>(byKey('tom-key-keyfile-name')).data, 'none');
+      expect(shownText(tester, byKey('tom-key-keyfile-name')), 'none');
       await tester.enterText(byKey('tom-key-passphrase'), 'right');
       await tester.tap(byKey('tom-key-confirm'));
       await settle(tester);
@@ -746,3 +745,11 @@ void main() {
     );
   });
 }
+
+/// The text a widget shows: its own when it is a `Text`, else the `Text` it
+/// draws (a `TomText` draws one).
+String? shownText(WidgetTester tester, Finder finder) => tester
+    .widget<Text>(
+      find.descendant(of: finder, matching: find.byType(Text), matchRoot: true),
+    )
+    .data;

@@ -39,3 +39,4 @@ export 'src/serialize/print_job.dart';
 export 'src/serialize/serialize_visitor.dart';
 export 'src/serialize/slide_list.dart';
 export 'src/toc/toc.dart';
+export 'src/texts/export_text.dart';

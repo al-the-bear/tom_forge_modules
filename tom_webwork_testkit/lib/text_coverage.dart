@@ -20,6 +20,10 @@ import 'package:tom_resource_testing/tom_resource_testing.dart';
 /// Where Webwork's code writes a text id, beside `tom_resource_testing`'s
 /// standard carriers (a widget's `tomId:`, `TomCtr.resolvePath(...)`):
 ///
+/// - `WebworkCoreText('<id>.<key>', params: {...})` and its kin in
+///   `tom_webwork_export`, `_structure`, `_scripts` and `_documents` — a
+///   `ForgeText` whose key carries the package, for a text another package
+///   shows (a refusal, a notice, an undo label);
 /// - `ForgeText.id('<id>.<key>', params: {...})` — the text reference of code
 ///   without a scope (the kit's, webwork decision 05d_woneb1), an exception's
 ///   user message, an action's title, a configuration label;
@@ -29,6 +33,11 @@ import 'package:tom_resource_testing/tom_resource_testing.dart';
 ///   (`texts`, `_texts`);
 /// - `texts.count('<id>', n)` — a count text, its forms under the id.
 const List<TextIdCarrier> webworkTextCarriers = [
+  TextIdCarrier.call(
+    r'\b[wW]ebwork(Core|Export|Structure|Scripts|Documents|Spreadsheets)Text',
+    includesKey: true,
+    paramsArgument: 'params',
+  ),
   TextIdCarrier.call(
     r'\bForgeText\.id',
     includesKey: true,
@@ -62,6 +71,9 @@ const List<TextIdCarrier> webworkAuthCarriers = [
 /// `tom_resource_testing`'s defaults (`print`, `debugPrint`, `log`, the
 /// trail calls, every `…Error` / `…Exception` constructor, keys, `Uri.`):
 ///
+/// - a named constructor of an error or exception
+///   (`ArgumentError.value(...)`, `StateError`'s kin): a developer message,
+///   as the unnamed constructors the defaults match;
 /// - `ForgeText.literal(...)` — a runtime text nothing looks up (a file name,
 ///   a model answer, script output);
 /// - `TomDiagnosticEvent(...)` — the D3 §7 log record, read by developers;
@@ -70,6 +82,7 @@ const List<TextIdCarrier> webworkAuthCarriers = [
 /// An exception's English developer message is covered by the defaults; its
 /// user message is a `ForgeText.id`, which [webworkTextCarriers] finds.
 const List<String> webworkNonUserCalls = [
+  r'(Error|Exception)\.[a-z]\w*$',
   r'^ForgeText\.literal$',
   r'^TomDiagnosticEvent$',
   r'^ErrorDescription$',

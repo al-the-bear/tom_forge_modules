@@ -10,6 +10,8 @@ import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'e5700000-0000-4000-8000-000000000001';
 const idText = 'e5700000-0000-4000-8000-000000000002';
 const idHost = 'e5700000-0000-4000-8000-000000000003';
@@ -119,9 +121,11 @@ void main() {
       expect(stored.single, invalid);
 
       final warnings = <String>[];
-      final blocks = const WebworkRichTextCodec().project({
-        'blocks': stored,
-      }, warn: warnings.add);
+      final blocks = const WebworkRichTextCodec().project(
+        {'blocks': stored},
+        warn: (w) => warnings.add(exportText(w)),
+        text: exportText,
+      );
       final marker = blocks.single as WebworkMarkerBlock;
       expect(marker.kind, WebworkMarkerKind.invalidWebEmbed);
       expect(marker.text, contains('an html embed carries a src'));
@@ -145,11 +149,12 @@ void main() {
         document: document,
         rootId: idText,
         target: WebworkBackendTarget.htmlSite,
+        text: exportText,
       );
       final embed = stream.blocks.whereType<WebworkWebEmbedBlock>().single;
       expect(embed.html, '<p>ok</p>');
       expect(embed.report.isClean, isFalse);
-      expect(stream.warnings.single, contains('sanitized again'));
+      expect(exportText(stream.warnings.single), contains('sanitized again'));
     });
   });
 
@@ -166,6 +171,7 @@ void main() {
         document: iframeDoc,
         rootId: idText,
         request: const WebworkPrintRequest(),
+        text: exportText,
       ).html;
       expect(
         html,
@@ -176,7 +182,7 @@ void main() {
         ),
       );
       expect(html, isNot(contains('<script')));
-      expect(html, isNot(contains(webworkWebEmbedOfflineNote)));
+      expect(html, isNot(contains(exportText(webworkWebEmbedOfflineNote))));
     });
 
     test('WONEQR57-3-B: the htmlSite stream carries the embed itself, the '
@@ -186,6 +192,7 @@ void main() {
             document: iframeDoc,
             rootId: idText,
             target: target,
+            text: exportText,
           ).blocks;
       expect(
         body(WebworkBackendTarget.htmlSite).whereType<WebworkWebEmbedBlock>(),
@@ -197,29 +204,42 @@ void main() {
         '# Note',
         'The talk',
         '[$youtube]($youtube)',
-        webworkWebEmbedOfflineNote,
+        exportText(webworkWebEmbedOfflineNote),
       ]);
     });
 
     test('WONEQR57-3-C: the clipboard gets the degrade form in both flavors — '
         'no live iframe even in its HTML [1005]', () {
-      final copy = webworkRenderClipboard(document: iframeDoc, rootId: idText);
+      final copy = webworkRenderClipboard(
+        document: iframeDoc,
+        rootId: idText,
+        text: exportText,
+      );
       expect(
         copy.text,
-        '# Note\nThe talk\n[$youtube]($youtube)\n$webworkWebEmbedOfflineNote',
+        '# Note\nThe talk\n[$youtube]($youtube)\n${exportText(webworkWebEmbedOfflineNote)}',
       );
       expect(copy.html, isNot(contains('<iframe')));
       expect(copy.html, contains('<a href="$youtube">$youtube</a>'));
-      expect(copy.html, contains(webworkWebEmbedOfflineNote));
+      expect(copy.html, contains(exportText(webworkWebEmbedOfflineNote)));
     });
 
     test('WONEQR57-3-D: an html embed degrades to its caption and its words; '
         'the model context gets the same [1005]', () {
-      final text = webworkRenderText(document: htmlDoc, rootId: idText).lines;
-      expect(text, ['Snippet', 'Hello web', webworkWebEmbedOfflineNote]);
+      final text = webworkRenderText(
+        document: htmlDoc,
+        rootId: idText,
+        text: exportText,
+      ).lines;
+      expect(text, [
+        'Snippet',
+        'Hello web',
+        exportText(webworkWebEmbedOfflineNote),
+      ]);
       final context = webworkRenderContext(
         document: htmlDoc,
         rootId: idText,
+        text: exportText,
       ).pages.map((page) => page.text).join('\n');
       expect(context, contains('Hello web'));
       expect(context, isNot(contains('<strong>')));
@@ -227,6 +247,7 @@ void main() {
         document: htmlDoc,
         rootId: idText,
         target: WebworkBackendTarget.htmlSite,
+        text: exportText,
       );
       expect(
         const WebworkHtmlEmitter().emit(site.blocks),
@@ -250,11 +271,16 @@ void main() {
         document: document,
         rootId: idHost,
         request: const WebworkPrintRequest(),
+        text: exportText,
       ).html;
       expect(printed, contains('<iframe src="$youtube"'));
-      final copied = webworkRenderClipboard(document: document, rootId: idHost);
+      final copied = webworkRenderClipboard(
+        document: document,
+        rootId: idHost,
+        text: exportText,
+      );
       expect(copied.html, isNot(contains('<iframe')));
-      expect(copied.text, contains(webworkWebEmbedOfflineNote));
+      expect(copied.text, contains(exportText(webworkWebEmbedOfflineNote)));
     });
 
     test('WONEQR57-3-F: a host added to publishing.embedHosts reaches the '
@@ -268,6 +294,7 @@ void main() {
             rootId: idText,
             target: WebworkBackendTarget.htmlSite,
             embedHosts: hosts,
+            text: exportText,
           ).blocks;
       expect(
         site(webworkDefaultEmbedHosts).whereType<WebworkMarkerBlock>(),
@@ -306,7 +333,7 @@ void main() {
         '[1005]', () {
       final document = documentWith(const []);
       expect(
-        webworkPublishRootRefusal(document.sections[idSecret]!),
+        exportText(webworkPublishRootRefusal(document.sections[idSecret]!)),
         contains('password section cannot be published'),
       );
     });

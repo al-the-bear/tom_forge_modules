@@ -1,0 +1,16 @@
+{
+  "tom_forge_output_view": {
+    "views": {
+      "outputView": {
+        "channelSelect": {},
+        "autoScrollOnIconButton": {},
+        "autoScrollOffIconButton": {},
+        "clearIconButton": {
+          "tags": [
+            "destructive"
+          ]
+        }
+      }
+    }
+  }
+}

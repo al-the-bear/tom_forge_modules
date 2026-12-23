@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A code field's Dart editor is made in `tom_dart_editor`'s scope at the root (`DartEditorTexts.inPackageScope`), where the hosts mount the editor's words and grades.
 - A value holding the reading notation is shown as a read view outside
   editing (`SpecNotationView`, also behind `SpecMarkdown`): divs collapsed,
   shown or compact, spans and citations as markers, dimmed or shown, by the

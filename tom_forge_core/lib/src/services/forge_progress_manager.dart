@@ -1,12 +1,44 @@
 import 'package:tom_forge_core/tom_forge_core.dart';
 
+/// Where a task stands: what a progress display words, the task's own
+/// [ProgressEvent.message] beside it.
+enum ForgeProgressPhase {
+  /// The task has started.
+  started,
+
+  /// The task reported an increment or a message.
+  running,
+
+  /// The task finished.
+  completed,
+
+  /// The task threw.
+  failed,
+}
+
 /// Event emitted during progress tracking.
 class ProgressEvent {
   final String title;
   final int? increment;
+
+  /// What the task itself reported (its own words), or null.
   final String? message;
 
-  const ProgressEvent({required this.title, this.increment, this.message});
+  /// Where the task stands.
+  final ForgeProgressPhase phase;
+
+  const ProgressEvent({
+    required this.title,
+    this.increment,
+    this.message,
+    this.phase = ForgeProgressPhase.running,
+  });
+
+  /// Whether the task is over ([ForgeProgressPhase.completed] or
+  /// [ForgeProgressPhase.failed]).
+  bool get isFinished =>
+      phase == ForgeProgressPhase.completed ||
+      phase == ForgeProgressPhase.failed;
 }
 
 /// Progress indicator management.

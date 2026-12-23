@@ -6,6 +6,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+import '../texts/resolve_text.dart';
 
 /// The shell's half of D13: the one object every AI affordance reads its gate
 /// from, and the one place a model answer is asked for.
@@ -559,7 +560,7 @@ class WebworkAiController extends ChangeNotifier {
   /// sends them to look at their editor.
   String? unavailableReasonFor(WebworkDocument? document, {String? locator}) {
     final state = switchFor(document, locator: locator);
-    if (!state.isOn) return state.reason;
+    if (!state.isOn) return webworkResolveText(state.reason!);
     if (isAvailable) return null;
     return _provider.unavailableReason;
   }

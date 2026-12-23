@@ -3,7 +3,7 @@ description: >-
   DocSpecs schemas for the Markdown editor (tom_md_editor): validation, typed
   sections, templates, forms and the schema's panels through tom_doc_specs and
   tom_doc_scanner. License: BSD-3-Clause.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
 
@@ -16,8 +16,15 @@ dependencies:
     sdk: flutter
   # The editor whose schema support (MdSchemaSupport) this package
   # implements.
+  # Its words and grades, read by id under its package's scope below the
+  # editor's (TomTexts).
+  tom_core_kernel_base:
+    path: ../../core/tom_core_kernel_base
   tom_md_editor:
     path: ../tom_md_editor
+  # ForgeText: a message of the pure-Dart helpers as a text reference.
+  tom_forge_core:
+    path: ../tom_forge_core
   # ValidationError and the editor kit's widgets.
   tom_editors_shared:
     path: ../tom_editors_shared
@@ -32,6 +39,10 @@ dependencies:
   flutter_markdown: ^0.7.6
 
 dev_dependencies:
+  # The package's texts and declarations against its code
+  # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
+  tom_resource_testing:
+    path: ../../core/tom_resource_testing
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

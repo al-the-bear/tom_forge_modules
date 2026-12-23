@@ -23,8 +23,10 @@ late Directory _dir;
 File _file(String path) => File(p.join(_dir.path, path));
 
 Future<ForgeFileSession> _open(String path) async {
-  final session =
-      ForgeFileSession(fileSystem: TomLocalFileSystem(_dir.path), path: path);
+  final session = ForgeFileSession(
+    fileSystem: TomLocalFileSystem(_dir.path),
+    path: path,
+  );
   await session.load();
   return session;
 }
@@ -48,22 +50,26 @@ void main() {
     test('WONETESTA11-R1: archive moves a completed todo, stamps it, journals '
         'its decisions, and is one undoable entry [1011]', () async {
       final session = await _open('quest/todos.garden.todo.yaml');
-      await relocator()
-          .relocate(session, 2, TomTodoRelocationKind.archive);
+      await relocator().relocate(session, 2, TomTodoRelocationKind.archive);
 
       final source = TomTodoFile.parse(
-          _file('quest/todos.garden.todo.yaml').readAsStringSync());
-      expect(source.entries.map((e) => e.id),
-          ['gx1_ajka-plant', 'gx2_ajka-water']);
+        _file('quest/todos.garden.todo.yaml').readAsStringSync(),
+      );
+      expect(source.entries.map((e) => e.id), [
+        'gx1_ajka-plant',
+        'gx2_ajka-water',
+      ]);
       expect(source.header['updated'], '2026-10-11');
       final archived = TomTodoFile.parse(
-          _file('quest/todos-archived.garden.todo.yaml').readAsStringSync());
+        _file('quest/todos-archived.garden.todo.yaml').readAsStringSync(),
+      );
       expect(archived.schemaRef, '../schemas/todo.schema.json');
       expect(archived.quest, 'garden');
-      expect(archived.entries.single.item!.workflow!.archived,
-          DateTime.utc(2026, 10, 11));
-      final journal =
-          _file('quest/decisions.garden.md').readAsStringSync();
+      expect(
+        archived.entries.single.item!.workflow!.archived,
+        DateTime.utc(2026, 10, 11),
+      );
+      final journal = _file('quest/decisions.garden.md').readAsStringSync();
       expect(journal, startsWith('# Decisions — garden\n'));
       expect(journal, contains('`gx3_ajka-harvest` — Harvest'));
       expect(journal, contains('   - **Decided:** Mornings.'));
@@ -71,29 +77,40 @@ void main() {
       expect(session.history.single.label, 'Archive `gx3_ajka-harvest`');
 
       await session.undo();
-      expect(_file('quest/todos.garden.todo.yaml').readAsStringSync(),
-          questTodoFile);
-      expect(_file('quest/todos-archived.garden.todo.yaml').existsSync(),
-          isFalse);
+      expect(
+        _file('quest/todos.garden.todo.yaml').readAsStringSync(),
+        questTodoFile,
+      );
+      expect(
+        _file('quest/todos-archived.garden.todo.yaml').existsSync(),
+        isFalse,
+      );
       expect(_file('quest/decisions.garden.md').existsSync(), isFalse);
 
       await session.redo();
-      expect(_file('quest/todos-archived.garden.todo.yaml').existsSync(),
-          isTrue);
+      expect(
+        _file('quest/todos-archived.garden.todo.yaml').existsSync(),
+        isTrue,
+      );
     });
 
     test('WONETESTA11-R2: delete moves a non-completed todo into an existing '
         'sibling, keyed by id [1011]', () async {
       _file('quest/todos-deleted.garden.todo.yaml').writeAsStringSync(
-          'quest: garden\ntodos:\n  - id: gx1_ajka-plant\n    title: Old\n'
-          '    description: d\n    status: cancelled\n');
+        'quest: garden\ntodos:\n  - id: gx1_ajka-plant\n    title: Old\n'
+        '    description: d\n    status: cancelled\n',
+      );
       final session = await _open('quest/todos.garden.todo.yaml');
       await relocator().relocate(session, 0, TomTodoRelocationKind.delete);
       final deleted = TomTodoFile.parse(
-          _file('quest/todos-deleted.garden.todo.yaml').readAsStringSync());
+        _file('quest/todos-deleted.garden.todo.yaml').readAsStringSync(),
+      );
       expect(deleted.entries, hasLength(1));
       expect(deleted.entries.single.item!.headline, 'Plant the beds');
-      expect(deleted.entries.single.item!.workflow!.deleted, DateTime.utc(2026, 10, 11));
+      expect(
+        deleted.entries.single.item!.workflow!.deleted,
+        DateTime.utc(2026, 10, 11),
+      );
       expect(_file('quest/decisions.garden.md').existsSync(), isFalse);
     });
 
@@ -101,66 +118,78 @@ void main() {
         'edits are refused before anything is written [1011]', () async {
       final session = await _open('quest/todos.garden.todo.yaml');
       expect(
-        () => relocator()
-            .relocate(session, 0, TomTodoRelocationKind.archive),
+        () => relocator().relocate(session, 0, TomTodoRelocationKind.archive),
         throwsA(isA<TomTodoRelocationRefused>()),
       );
       expect(
-        () => relocator()
-            .relocate(session, 2, TomTodoRelocationKind.delete),
+        () => relocator().relocate(session, 2, TomTodoRelocationKind.delete),
         throwsA(isA<TomTodoRelocationRefused>()),
       );
       session.edit('${session.text}# x\n', 'x');
       expect(
-        () => relocator()
-            .relocate(session, 2, TomTodoRelocationKind.archive),
+        () => relocator().relocate(session, 2, TomTodoRelocationKind.archive),
         throwsStateError,
       );
-      expect(_file('quest/todos-archived.garden.todo.yaml').existsSync(),
-          isFalse);
-      _file('quest/todos-archived.garden.todo.yaml')
-          .writeAsStringSync(questTodoFile);
+      expect(
+        _file('quest/todos-archived.garden.todo.yaml').existsSync(),
+        isFalse,
+      );
+      _file(
+        'quest/todos-archived.garden.todo.yaml',
+      ).writeAsStringSync(questTodoFile);
       final sibling = await _open('quest/todos-archived.garden.todo.yaml');
       expect(
-        () => relocator()
-            .relocate(sibling, 2, TomTodoRelocationKind.archive),
+        () => relocator().relocate(sibling, 2, TomTodoRelocationKind.archive),
         throwsA(isA<TomTodoRelocationRefused>()),
       );
     });
 
-    test('WONETESTA11-R4: an undo refuses when a file changed since [1011]',
-        () async {
-      final session = await _open('quest/todos.garden.todo.yaml');
-      await relocator()
-          .relocate(session, 2, TomTodoRelocationKind.archive);
-      _file('quest/todos-archived.garden.todo.yaml')
-          .writeAsStringSync('todos: []\n');
-      expect(session.undo, throwsA(isA<TomFileConflict>()));
-      expect(_file('quest/todos.garden.todo.yaml').readAsStringSync(),
-          isNot(questTodoFile));
-    });
+    test(
+      'WONETESTA11-R4: an undo refuses when a file changed since [1011]',
+      () async {
+        final session = await _open('quest/todos.garden.todo.yaml');
+        await relocator().relocate(session, 2, TomTodoRelocationKind.archive);
+        _file(
+          'quest/todos-archived.garden.todo.yaml',
+        ).writeAsStringSync('todos: []\n');
+        expect(session.undo, throwsA(isA<TomFileConflict>()));
+        expect(
+          _file('quest/todos.garden.todo.yaml').readAsStringSync(),
+          isNot(questTodoFile),
+        );
+      },
+    );
   });
 
   group('WONETESTA11-V validation', () {
     final validator = TomTodoFileValidator(
-      schemas: TomSchemaCache(read: (path) async {
-        final f = File(path);
-        return f.existsSync() ? f.readAsString() : null;
-      }),
+      // The schema notes are tom_file_editors' words, read in its package's
+      // scope as the workspace host makes the cache.
+      schemas: TomFileEditorTexts.inPackageScope(
+        () => TomSchemaCache(
+          read: (path) async {
+            final f = File(path);
+            return f.existsSync() ? f.readAsString() : null;
+          },
+        ),
+      ),
     );
 
     test('WONETESTA11-V1: the schema the file names is applied, and a '
         'violation lands on its todo [1011]', () async {
       final path = p.join(_dir.path, 'quest', 'todos.garden.todo.yaml');
       final ok = await validator.validate(
-          TomTodoFile.parse(questTodoFile), path);
+        TomTodoFile.parse(questTodoFile),
+        path,
+      );
       expect(ok.valid, isTrue, reason: '${ok.issues}');
       expect(ok.schemaPath, p.join(_dir.path, 'schemas', 'todo.schema.json'));
 
       final bad = questTodoFile.replaceFirst(
-          '    description: Plant the spring beds.\n', '');
-      final result =
-          await validator.validate(TomTodoFile.parse(bad), path);
+        '    description: Plant the spring beds.\n',
+        '',
+      );
+      final result = await validator.validate(TomTodoFile.parse(bad), path);
       expect(result.valid, isFalse);
       expect(result.forTodo(0), isNotEmpty);
       expect(result.forTodo(1), isEmpty);
@@ -168,9 +197,14 @@ void main() {
 
     test('WONETESTA11-V2: a duplicate id and a missing schema are reported '
         '[1011]', () async {
-      final dup = questTodoFile.replaceFirst('gx2_ajka-water', 'gx1_ajka-plant');
+      final dup = questTodoFile.replaceFirst(
+        'gx2_ajka-water',
+        'gx1_ajka-plant',
+      );
       final result = await validator.validate(
-          TomTodoFile.parse(dup), p.join(_dir.path, 'x', 'y', 'todos.todo.yaml'));
+        TomTodoFile.parse(dup),
+        p.join(_dir.path, 'x', 'y', 'todos.todo.yaml'),
+      );
       expect(result.forTodo(1).single.message, contains('also todo 1'));
       expect(result.note, contains('was not found'));
     });

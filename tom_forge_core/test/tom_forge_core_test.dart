@@ -497,7 +497,8 @@ void main() {
 
       expect(events, isNotEmpty);
       expect(events.first.title, 'Loading');
-      expect(events.first.message, 'Started');
+      expect(events.first.phase, ForgeProgressPhase.started);
+      expect(events.last.phase, ForgeProgressPhase.completed);
     });
 
     test('withProgress propagates errors', () async {

@@ -10,6 +10,7 @@
 library;
 
 import 'package:path/path.dart' as p;
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
 
 /// What kind of link it was.
 enum MdLinkType {
@@ -48,7 +49,8 @@ enum MdLinkAction {
   /// Hand the typed reference [MdResolvedLink.identifier] to the host.
   runCommand,
 
-  /// Show [MdResolvedLink.error].
+  /// Show [MdResolvedLink.error] (a text reference of `tom_md_editor`,
+  /// resolved where the editor is mounted).
   error,
 }
 
@@ -80,7 +82,7 @@ class MdResolvedLink {
   final String? identifier;
 
   /// Why the link leads nowhere.
-  final String? error;
+  final ForgeText? error;
 }
 
 /// Where a link is followed from.
@@ -170,7 +172,7 @@ class MdLinkResolver {
       return const MdResolvedLink(
         type: MdLinkType.unknown,
         action: MdLinkAction.error,
-        error: 'Empty link',
+        error: ForgeText.id('links.emptyLinkMessage.text'),
       );
     }
     if (_external.hasMatch(link)) {
@@ -215,7 +217,10 @@ class MdLinkResolver {
       return MdResolvedLink(
         type: MdLinkType.unknown,
         action: MdLinkAction.error,
-        error: 'File not found: $part',
+        error: ForgeText.id(
+          'links.fileNotFoundMessage.text',
+          params: {'path': part},
+        ),
       );
     }
     if (resolved.toLowerCase().endsWith('.md')) {

@@ -14,6 +14,7 @@ import 'editor_trail.dart';
 import 'node_actions.dart';
 import 'node_context_menu.dart';
 import 'yaml_tree_node_builder.dart';
+import '../text/yaml_editor_texts.dart';
 
 /// Payload carried by a list-item drag operation.
 class _ListDragPayload {
@@ -284,7 +285,9 @@ class _ListNodeRowState extends State<ListNodeRow> {
                 ),
                 itemsSchemaNode:
                     widget.schemaWalker?.nodeAt(_parentListPath)?.items,
-                addItemTooltip: 'Insert item below',
+                addItemTooltip: YamlEditorTexts.of(
+                  context,
+                ).text('rowActions.insertItemBelowText.label'),
                 canMoveUp: canMoveUp,
                 canMoveDown: canMoveDown,
                 onMoveUp: canMoveUp
@@ -540,6 +543,7 @@ class _ListNodeRowState extends State<ListNodeRow> {
     // No schema constraint → ask the user what type to insert.
     trailEvent('_pickInsertValue: checking mounted=${context.mounted}');
     if (!context.mounted) return null;
+    final texts = YamlEditorTexts.of(context);
     final type = await showMenu<AddKeyType>(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -553,7 +557,10 @@ class _ListNodeRowState extends State<ListNodeRow> {
             (t) => PopupMenuItem<AddKeyType>(
               value: t,
               height: 32,
-              child: Text(t.label, style: const TextStyle(fontSize: 12)),
+              child: Text(
+                t.label(texts),
+                style: const TextStyle(fontSize: 12),
+              ),
             ),
           )
           .toList(),

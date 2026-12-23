@@ -13,6 +13,8 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'e5700000-0000-4000-8000-000000000001';
 const idText = 'e5700000-0000-4000-8000-000000000002';
 const idHost = 'e5700000-0000-4000-8000-000000000003';
@@ -126,7 +128,10 @@ void main() {
     test('WONEQR57-1-B: mode is html or iframe with exactly the matching one '
         'of html/src [1005]', () {
       String? problem(Map<String, Object?> data) =>
-          webworkWebEmbedBlockProblem(data);
+          switch (webworkWebEmbedBlockProblem(data)) {
+            final ForgeText why => coreText(why),
+            null => null,
+          };
       expect(problem({'html': '<p>x</p>'}), 'it has no mode');
       expect(
         problem({'mode': 'video', 'src': youtube}),
@@ -155,7 +160,10 @@ void main() {
     test('WONEQR57-1-C: an iframe src must be https, carry no user info or '
         'port, and name a listed host exactly [1005]', () {
       String? src(String value) =>
-          webworkWebEmbedBlockProblem({'mode': 'iframe', 'src': value});
+          switch (webworkWebEmbedBlockProblem({'mode': 'iframe', 'src': value})) {
+            final ForgeText why => coreText(why),
+            null => null,
+          };
       expect(src('http://www.youtube.com/embed/x'), contains('https'));
       expect(src('javascript:alert(1)'), contains('https'));
       expect(src('https://evil.example/x'), contains('not on'));
@@ -368,16 +376,22 @@ void main() {
           WebworkSanitizationDropKind.url,
           'a',
           attribute: 'href',
-          detail: 'the scheme "javascript:" is not allowed',
+          detail: WebworkCoreText(
+            'webEmbed.schemeNotAllowedMessage.text',
+            params: {'scheme': 'javascript'},
+          ),
         ),
         const WebworkSanitizationDrop(
           WebworkSanitizationDropKind.iframeHost,
           'iframe',
-          detail: 'its host "evil.example" is not on publishing.embedHosts',
+          detail: WebworkCoreText(
+            'webEmbed.hostNotAllowedMessage.text',
+            params: {'host': 'evil.example'},
+          ),
         ),
       ]);
       expect(
-        report.messages.first,
+        coreText(report.messages.first),
         'removed <script> and everything inside it',
       );
     });

@@ -21,6 +21,7 @@ import 'package:uuid/uuid.dart';
 
 import '../shell/app_state.dart';
 import '../shell/created_section_notice.dart';
+import '../texts/resolve_text.dart';
 
 /// The human-readable heading for one warning kind.
 ///
@@ -375,8 +376,8 @@ class _ReviewDialogState extends State<_ReviewDialog> {
               const SizedBox(height: 4),
               for (final warning in entry.value)
                 _Line(warning.uid == null
-                    ? warning.message
-                    : '${warning.uid}: ${warning.message}'),
+                    ? webworkResolveLabel(warning.message)
+                    : '${warning.uid}: ${webworkResolveLabel(warning.message)}'),
             ],
           ],
         ),

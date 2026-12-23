@@ -14,6 +14,7 @@ import 'item_stores.dart';
 import 'mutation.dart';
 import 'section.dart';
 import 'section_index_target.dart';
+import 'user_message.dart';
 
 /// The property a todo's tags answer under in the D2 §6a index and the board
 /// lookup — what the D19 `tag` facet lowers onto.
@@ -33,7 +34,7 @@ const webworkTodoTagsProperty = 'tags';
 /// document's recorder already holds it either way.
 sealed class WebworkTodoEdit {
   /// A short, user-facing label — one per undo group.
-  final String label;
+  final ForgeText label;
 
   /// The todo that was written.
   final String todoId;
@@ -542,7 +543,7 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
   Future<WebworkTodoEdit?> apply(
     String todoId,
     void Function(TomItem draft) mutate, {
-    required String label,
+    required ForgeText label,
   }) {
     final entry = _requireEntry(todoId);
     final origin = entry.origin as WebworkIndexSource;
@@ -567,7 +568,7 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
   }) => apply(
     todoId,
     (draft) => draft.changeStatus(status, on: on, by: by),
-    label: 'Set status',
+    label: const WebworkCoreText('undo.setStatusText.label'),
   );
 
   TomIndexEntry<TomItem> _requireEntry(String todoId) {
@@ -581,7 +582,7 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
   Future<WebworkTodoEdit?> _writeSection(
     TomIndexEntry<TomItem> entry,
     void Function(TomItem draft) mutate,
-    String label,
+    ForgeText label,
   ) async {
     final section = _sections.where((s) => s.id == entry.ownerId).firstOrNull;
     if (section == null) {
@@ -620,7 +621,7 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
   Future<WebworkTodoEdit?> _writeCollaboration(
     TomIndexEntry<TomItem> entry,
     void Function(TomItem draft) mutate,
-    String label,
+    ForgeText label,
   ) async {
     final sidecar = _sidecar;
     if (sidecar == null) {
@@ -654,7 +655,7 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
   Future<WebworkTodoEdit?> _writeStore(
     TomIndexEntry<TomItem> entry,
     void Function(TomItem draft) mutate,
-    String label,
+    ForgeText label,
   ) async {
     final indexed = _stores.firstWhere(
       (s) => (_stored[s] ?? const []).any((i) => i.item.id == entry.id),

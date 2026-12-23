@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -5,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomTextResourceProvider;
 import 'package:tom_doc_specs/tom_doc_specs.dart';
 import 'package:tom_md_docspecs/tom_md_docspecs.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
@@ -17,7 +20,9 @@ const _kDarkMode = 'dark_mode';
 const _kShowTree = 'show_tree';
 const _kPrefixCaseStyle = 'prefix_case_style';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await installDemoTexts();
   MdEditorDebug.enabled = true;
   if (Platform.isLinux) {
     // Linux WebView defaults to software rendering in the local plugin fork.
@@ -27,6 +32,18 @@ void main() {
     );
   }
   runApp(const MdEditorDemoApp());
+}
+
+/// Installs the texts `buildkit :tom-resources` assembled for the demo
+/// (assets/resources/, from the mounts in buildkit.yaml) before the first
+/// widget, as the applications do.
+Future<void> installDemoTexts() async {
+  final json = await rootBundle.loadString(
+    'assets/resources/tom_md_editor_test_en.json',
+  );
+  TomTextResourceProvider.setAppResourceProvider(
+    TomTextResourceProvider.from(jsonDecode(json) as Map<String, dynamic>),
+  );
 }
 
 class MdEditorDemoApp extends StatelessWidget {
@@ -47,9 +64,11 @@ class MdEditorDemoApp extends StatelessWidget {
 enum TestDocument {
   demo('Demo Document', 'Comprehensive markdown feature showcase'),
   docspecs('DocSpecs Test', 'Schema validation and structured documents'),
-  schemaTest('Schema Test', 'Exercises ALL DocSpecs features for editor testing'),
-  empty('Empty Document', 'Start with a blank document'),
-  ;
+  schemaTest(
+    'Schema Test',
+    'Exercises ALL DocSpecs features for editor testing',
+  ),
+  empty('Empty Document', 'Start with a blank document');
 
   const TestDocument(this.label, this.description);
   final String label;
@@ -93,8 +112,8 @@ class DocumentPickerPage extends StatelessWidget {
       builder: (ctx) => _PreferencesDialog(
         darkMode: prefs.getBool(_kDarkMode) ?? false,
         showTree: prefs.getBool(_kShowTree) ?? true,
-        prefixCaseStyle: PrefixCaseStyle.values[
-            prefs.getInt(_kPrefixCaseStyle) ?? 0],
+        prefixCaseStyle:
+            PrefixCaseStyle.values[prefs.getInt(_kPrefixCaseStyle) ?? 0],
       ),
     );
   }
@@ -210,7 +229,9 @@ class _DocumentCard extends StatelessWidget {
       case TestDocument.demo:
         markdown = _demoMarkdown;
       case TestDocument.docspecs:
-        markdown = await rootBundle.loadString('assets/docspecs_test_document.md');
+        markdown = await rootBundle.loadString(
+          'assets/docspecs_test_document.md',
+        );
       case TestDocument.schemaTest:
         documentFilename = 'schema-test-document.sct.ds.md';
         markdown = await rootBundle.loadString('assets/$documentFilename');
@@ -309,8 +330,10 @@ class _MdEditorDemoPageState extends State<MdEditorDemoPage> {
       final entries = schemaDir.listSync();
       debugPrint('[schema] Entries in schema folder (${entries.length}):');
       for (final entry in entries) {
-        debugPrint('[schema]   ${path.basename(entry.path)} '
-            '(${entry is Directory ? "dir" : "file"})');
+        debugPrint(
+          '[schema]   ${path.basename(entry.path)} '
+          '(${entry is Directory ? "dir" : "file"})',
+        );
       }
     }
 
@@ -398,27 +421,27 @@ class _MdEditorDemoPageState extends State<MdEditorDemoPage> {
             onPressed: _showPreferences,
           ),
           const VerticalDivider(width: 16),
-          _toggle(
-            'Read-only',
-            _readOnly,
-            (v) => setState(() => _readOnly = v),
-          ),
+          _toggle('Read-only', _readOnly, (v) => setState(() => _readOnly = v)),
           const SizedBox(width: 8),
         ],
       ),
-      body: MdEditor(
-        controller: _controller,
-        theme: theme,
-        settings: settings,
-        plugins: _plugins,
-        onLinkTap: (url) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Link: $url')));
-        },
-        onSectionSelected: (section) {
-          MdEditorDebug.logger.info('Selected: ${section.headline}');
-        },
+      // Made in tom_md_editor's scope, where buildkit.yaml mounts its words
+      // and grades (its plugins' below it).
+      body: MdEditorTexts.inPackageScope(
+        () => MdEditor(
+          controller: _controller,
+          theme: theme,
+          settings: settings,
+          plugins: _plugins,
+          onLinkTap: (url) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Link: $url')));
+          },
+          onSectionSelected: (section) {
+            MdEditorDebug.logger.info('Selected: ${section.headline}');
+          },
+        ),
       ),
     );
   }
@@ -668,12 +691,14 @@ class _PreferencesDialogState extends State<_PreferencesDialog> {
     await prefs.setBool(_kShowTree, _showTree);
     await prefs.setInt(_kPrefixCaseStyle, _prefixCaseStyle.index);
     if (mounted) {
-      Navigator.of(context).pop(_PreferencesResult(
-        schemaFolderPath: _schemaFolderController.text.trim(),
-        darkMode: _darkMode,
-        showTree: _showTree,
-        prefixCaseStyle: _prefixCaseStyle,
-      ));
+      Navigator.of(context).pop(
+        _PreferencesResult(
+          schemaFolderPath: _schemaFolderController.text.trim(),
+          darkMode: _darkMode,
+          showTree: _showTree,
+          prefixCaseStyle: _prefixCaseStyle,
+        ),
+      );
     }
   }
 
@@ -787,10 +812,7 @@ class _PreferencesDialogState extends State<_PreferencesDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: _save,
-          child: const Text('Save'),
-        ),
+        FilledButton(onPressed: _save, child: const Text('Save')),
       ],
     );
   }

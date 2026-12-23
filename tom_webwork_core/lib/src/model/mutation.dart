@@ -7,6 +7,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'section.dart';
 import 'store_edit.dart';
+import 'user_message.dart';
 
 /// The inverse of one applied step of the D2 §2.3 mutation API.
 ///
@@ -25,7 +26,7 @@ sealed class WebworkMutation {
   const WebworkMutation();
 
   /// A short, user-facing label ("Rename column") — the undo entry's name.
-  String get label;
+  ForgeText get label;
 
   /// Restores the state this mutation replaced, against [document].
   ///
@@ -72,7 +73,7 @@ class WebworkSectionEdit extends WebworkMutation {
   final String sectionId;
 
   @override
-  final String label;
+  final ForgeText label;
 
   final String previousHeadline;
   final WebworkBodyKind previousType;
@@ -108,7 +109,7 @@ class WebworkSectionEdit extends WebworkMutation {
   /// Captures [section]'s current field state, to be taken *before* a write.
   factory WebworkSectionEdit.capture({
     required WebworkSection section,
-    required String label,
+    required ForgeText label,
   }) => WebworkSectionEdit(
     sectionId: section.id,
     label: label,
@@ -163,7 +164,7 @@ class WebworkChildrenEdit extends WebworkMutation {
   final String parentId;
 
   @override
-  final String label;
+  final ForgeText label;
 
   final List<WebworkChild> previousChildren;
   final DateTime previousUpdated;
@@ -178,7 +179,7 @@ class WebworkChildrenEdit extends WebworkMutation {
 
   factory WebworkChildrenEdit.capture({
     required WebworkSection parent,
-    required String label,
+    required ForgeText label,
   }) => WebworkChildrenEdit(
     parentId: parent.id,
     label: label,
@@ -211,7 +212,7 @@ class WebworkSectionAdded extends WebworkMutation {
   final String sectionId;
 
   @override
-  final String label;
+  final ForgeText label;
 
   const WebworkSectionAdded({required this.sectionId, required this.label});
 
@@ -233,7 +234,7 @@ class WebworkSectionRemoved extends WebworkMutation {
   final WebworkSection section;
 
   @override
-  final String label;
+  final ForgeText label;
 
   const WebworkSectionRemoved({required this.section, required this.label});
 
@@ -256,7 +257,7 @@ class WebworkPreferencesEdit extends WebworkMutation {
   final String group;
 
   @override
-  final String label;
+  final ForgeText label;
 
   final Map<String, Object?>? previousMapping;
 
@@ -303,7 +304,7 @@ class WebworkConflictEdit extends WebworkMutation {
   final String sectionId;
 
   @override
-  final String label;
+  final ForgeText label;
 
   final TomConflictRecord<WebworkSection>? previousRecord;
 
@@ -355,7 +356,7 @@ class WebworkConflictEdit extends WebworkMutation {
 /// 10 000 writes); with this rule both hold one previous body per section.
 class WebworkMutationGroup extends WebworkMutation {
   @override
-  final String label;
+  final ForgeText label;
 
   final List<WebworkMutation> _steps = [];
 
@@ -390,11 +391,13 @@ class WebworkMutationGroup extends WebworkMutation {
 /// The label of the one history entry a confirmed conflict resolution makes
 /// (D5 §5). Named, because it is read back: the history is asked whether an
 /// entry with this label is among the unsaved changes.
-const webworkResolveConflictLabel = 'Resolve conflict';
+const webworkResolveConflictLabel = WebworkCoreText(
+  'undo.resolveConflictText.label',
+);
 
 /// The label of the one history entry applying a merge makes (D2 §7) — a
 /// lost save race or a sync pull, folded into the open document.
-const webworkMergeLabel = 'Merge changes';
+const webworkMergeLabel = WebworkCoreText('undo.mergeChangesText.label');
 
 /// Where completed top-level mutations go.
 ///
@@ -424,7 +427,7 @@ abstract interface class WebworkMutationRecorder {
 
   /// Runs [body] so that everything it records — mutations and annotation
   /// writes — is one entry labelled [label].
-  Future<T> group<T>(String label, Future<T> Function() body);
+  Future<T> group<T>(ForgeText label, Future<T> Function() body);
 }
 
 bool _sameStrings(List<String> a, List<String> b) {

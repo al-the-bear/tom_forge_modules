@@ -16,10 +16,24 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'tom_forge_shell',
     packageRoot: '../tom_forge_shell',
   );
+  // The editor it hosts, under its package's name at the root, where it
+  // reads its words when built outside a scope of its own.
+  final editor = PackageTexts.load(
+    'tom_office_editor',
+    packageRoot: '../../modules/tom_office_editor',
+  );
+  // The install help (tom_tool_installer_ui), which the editor's detection
+  // view and the External Tools row show.
+  final installer = PackageTexts.load(
+    'tom_tool_installer_ui',
+    packageRoot: '../../modules/tom_tool_installer_ui',
+  );
   setUp(
     () => installTexts(
       mergeTexts([
         texts.mountedAt(),
+        editor.mountedAt(),
+        installer.mountedAt(),
         shell.mountedAt(''),
         shell.mountedAt('shell'),
       ]),

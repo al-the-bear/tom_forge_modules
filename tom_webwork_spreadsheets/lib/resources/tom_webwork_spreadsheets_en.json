@@ -28,6 +28,14 @@
       "okButton": {
         "label": "OK"
       }
+    },
+    "undo": {
+      "editCellText": {
+        "label": "Edit cell ${cell}"
+      },
+      "resizeColumnsText": {
+        "label": "Resize columns"
+      }
     }
   }
 }

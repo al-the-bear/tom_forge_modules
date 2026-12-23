@@ -3,6 +3,7 @@ import 'package:tom_forge_core/tom_forge_core.dart'
     show ForgeText, ForgeTextResolver;
 
 import 'forge_shortcut_key.dart';
+import '../texts/editors_shared_text.dart';
 
 /// Whether debug logging is enabled for forge_action operations.
 bool kForgeActionDebug = false;
@@ -84,7 +85,10 @@ class ForgeAction {
   String get label {
     final title = this.title;
     if (title == null) return _label;
-    return textResolver?.resolve(title) ?? title.resolve();
+    // A library's title (ForgeText.library) reads at the root without a
+    // resolver; an id needs its owner's.
+    return textResolver?.resolve(title) ??
+        (title.isLibrary ? editorsSharedWords(title) : title.resolve());
   }
 
   final String _label;

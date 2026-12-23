@@ -9,6 +9,7 @@ import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_problems_view/tom_forge_problems_view.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 /// An editor host that is no layout: it records what it is asked to open.
 class _Host implements ForgeEditorHost {
@@ -59,6 +60,8 @@ ForgeDiagnostic _diagnostic(String message, ForgeSeverity severity, int line) =>
       source: 'analyzer',
     );
 
+const _package = 'tom_forge_problems_view';
+
 void _report(ForgeKitApi api) {
   (api.diagnostics as DefaultDiagnosticManager)
       .createCollection('test')
@@ -88,7 +91,7 @@ void main() {
   setUp(() {
     host = _Host();
     api = DefaultKitApi(editorHost: host, fileSystem: TomMemoryFileSystem());
-    module = forgeProblemsViewModule();
+    module = runInScopePath(_package, forgeProblemsViewModule);
     api.registerModule(module);
   });
 
@@ -139,7 +142,7 @@ void main() {
       fileSystem: TomMemoryFileSystem(),
     );
     addTearDown(navigating.dispose);
-    final navigatingModule = forgeProblemsViewModule();
+    final navigatingModule = runInScopePath(_package, forgeProblemsViewModule);
     navigating.registerModule(navigatingModule);
     _report(navigating);
 
@@ -150,5 +153,79 @@ void main() {
 
     expect(navigating.positions, [(_uri, 2, 4)]);
     expect(host.opened, isEmpty);
+  });
+
+  test('the module and its view read their words under the package\'s '
+      'scope', () {
+    expect(module.displayName, 'Problems');
+    expect(module.view!.title.value, 'Problems');
+  });
+
+  group('grades', () {
+    testWidgets('the Errors filter graded none is not shown; the others '
+        'stay', (tester) async {
+      _report(api);
+      await withAuthGrades(
+        {'$_package.views.problemsView.errorsFilterChip': TomAuthState.none},
+        () async {
+          await _show(tester, module.view!);
+          await tester.pumpAndSettle();
+          expect(find.textContaining('Errors ('), findsNothing);
+          expect(find.textContaining('Warnings ('), findsOneWidget);
+          expect(find.text('Undefined name x'), findsOneWidget);
+        },
+      );
+    });
+
+    testWidgets('the filter field graded disabled takes no input', (
+      tester,
+    ) async {
+      _report(api);
+      await withAuthGrades(
+        {
+          '$_package.views.problemsView.filterSearchField':
+              TomAuthState.disabled,
+        },
+        () async {
+          await _show(tester, module.view!);
+          await tester.pumpAndSettle();
+          expect(
+            tester.widget<TextField>(find.byType(TextField)).enabled,
+            isFalse,
+          );
+        },
+      );
+    });
+
+    testWidgets('the regex toggle graded none is not shown', (tester) async {
+      _report(api);
+      await withAuthGrades(
+        {'$_package.views.problemsView.useRegexIconButton': TomAuthState.none},
+        () async {
+          await _show(tester, module.view!);
+          await tester.pumpAndSettle();
+          expect(find.text('.*'), findsNothing);
+          expect(find.text('Aa'), findsOneWidget);
+        },
+      );
+    });
+  });
+
+  testWidgets('mounted by a host under a nested scope, it reads its words '
+      'there', (tester) async {
+    installTexts(PackageTexts.load(_package).mountedAt('workbench.problems'));
+    final nestedApi = DefaultKitApi(
+      editorHost: host,
+      fileSystem: TomMemoryFileSystem(),
+    );
+    addTearDown(nestedApi.dispose);
+    final nested = runInScopePath(
+      'workbench.problems',
+      forgeProblemsViewModule,
+    );
+    nestedApi.registerModule(nested);
+    expect(nested.displayName, 'Problems');
+    await _show(tester, nested.view!);
+    expect(find.text('No problems detected'), findsOneWidget);
   });
 }

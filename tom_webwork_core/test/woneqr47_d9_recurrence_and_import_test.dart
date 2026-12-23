@@ -26,6 +26,8 @@ import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import 'support/texts.dart';
+
 const _ical = WebworkICalendarCodec();
 const _calendars = WebworkCalendarCodec();
 
@@ -351,7 +353,7 @@ void main() {
         plan.warnings.where(
           (w) =>
               w.kind == ICalendarWarningKind.detachedOccurrence &&
-              w.message.contains('not in this calendar'),
+              coreText(w.message).contains('not in this calendar'),
         ),
         hasLength(1),
       );
@@ -488,7 +490,7 @@ void main() {
     });
 
     test('WONEQR47-8-D: a long bounded series is capped and says so', () {
-      final lines = _calendars.plainTextLines([
+      final lines = _calendars.plainTextLines(text: coreText, [
         CalendarAppointment(
           id: 'daily',
           title: 'Daily',

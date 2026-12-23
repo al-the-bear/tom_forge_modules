@@ -14,6 +14,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const idRoot = 'b6000000-0000-4000-8000-000000000001';
 const idSheet = 'b6000000-0000-4000-8000-0000000000a1';
 const idScript = 'b6000000-0000-4000-8000-0000000000b1';
@@ -129,13 +131,17 @@ List<String> lines(
       .serialize(
         document,
         rootId,
-        profile: WebworkSerializeProfile(target: target),
+        profile: WebworkSerializeProfile(target: target, text: exportText),
       )
       .blocks,
 );
 
 WebworkSerializedStream stream(WebworkDocument document, String rootId) =>
-    WebworkSerializeVisitor().serialize(document, rootId);
+    WebworkSerializeVisitor().serialize(
+      document,
+      rootId,
+      profile: const WebworkSerializeProfile(text: exportText),
+    );
 
 int count(String haystack, String needle) => needle.allMatches(haystack).length;
 
@@ -322,11 +328,11 @@ void main() {
         '```dart',
         'a();',
         '```',
-        '[${webworkScriptUnmatchedMarkerLabel('#$idNotes')}]',
+        '[${exportText(webworkScriptUnmatchedMarkerLabel('#$idNotes'))}]',
         '```dart',
         'b();',
         '```',
-        '[${webworkScriptUnmarkedSlotLabel(WebworkRef.section(idOther))}]',
+        '[${exportText(webworkScriptUnmarkedSlotLabel(WebworkRef.section(idOther)))}]',
       ]);
       expect(
         plain.emit(s.blocks).join('\n'),
@@ -345,11 +351,11 @@ void main() {
     test('WONEQRB6-2-D: the placeholder sentences are the ones the script '
         'body draws [1005]', () {
       expect(
-        webworkScriptUnmatchedMarkerLabel('#x'),
+        exportText(webworkScriptUnmatchedMarkerLabel('#x')),
         'No embedded section is attached for this marker: #x',
       );
       expect(
-        webworkScriptUnmarkedSlotLabel(WebworkRef.section(idOther)),
+        exportText(webworkScriptUnmarkedSlotLabel(WebworkRef.section(idOther))),
         'Embedded section with no marker in the source: #$idOther',
       );
     });
@@ -428,7 +434,7 @@ void main() {
         '## Host',
         '[cycle: Budget]',
       ]);
-      expect(s.warnings.single, contains('cycle'));
+      expect(exportText(s.warnings.single), contains('cycle'));
     });
 
     test(
@@ -454,7 +460,7 @@ void main() {
         expect(out, contains('**S9**'));
         expect(out, contains('[embedded section: S10]'));
         expect(out, isNot(contains('leaf();')));
-        expect(s.warnings.single, contains('nesting limit'));
+        expect(exportText(s.warnings.single), contains('nesting limit'));
       },
     );
 
@@ -511,6 +517,7 @@ void main() {
     final page = webworkRenderContext(
       document: d,
       rootId: idSheet,
+      text: exportText,
     ).pages.single;
     expect(
       page.text,
@@ -537,11 +544,16 @@ void main() {
       document: d,
       rootId: idSheet,
       request: const WebworkPrintRequest(),
+      text: exportText,
     );
     expect(printed.html, contains('<td>↳ Notes</td>'));
     expect(printed.html, contains('</table>\n<section class="webwork-embed"'));
     expect(count(printed.html, 'note text'), 1);
-    final copied = webworkRenderClipboard(document: d, rootId: idSheet);
+    final copied = webworkRenderClipboard(
+      document: d,
+      rootId: idSheet,
+      text: exportText,
+    );
     expect(copied.text, contains('| 2 | ↳ Notes |\n| 3 |  |\n## Notes'));
     expect(copied.html, contains('</table>\n<section class="webwork-embed"'));
   });

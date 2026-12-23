@@ -53,6 +53,7 @@ export 'src/dart_text_context.dart' show DartTextContext;
 // integration.
 export 'src/dart_editor_actions.dart';
 export 'src/dart_standalone_integration.dart';
+export 'src/text/dart_editor_texts.dart';
 export 'src/editor_trail.dart' show kDartEditorDebug, trailEvent;
 
 // Theme system

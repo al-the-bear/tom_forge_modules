@@ -35,3 +35,15 @@ dart-editor-bundler:
         - dart:math
         - package:tom_dcli/dcli.dart
         - package:path/path.dart
+
+# `tom-resources` assembles the demo's text resources
+# (assets/resources/tom_dart_editor_test_en.json) and authorization file: the
+# Dart editor's under the scope the demo constructs it in (`tom_dart_editor`,
+# DartEditorTexts.inPackageScope). The texts are installed before the first
+# widget (lib/main.dart); the suite runs `buildkit :tom-resources --check`
+# (test/resource_assembly_test.dart).
+tom-resources:
+  languages: [en]
+  mounts:
+    - scope: tom_dart_editor
+      package: tom_dart_editor

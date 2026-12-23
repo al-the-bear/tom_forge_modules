@@ -11,6 +11,7 @@ import '../module/forge_kit_module.dart';
 import '../services/forge_file_decoration_manager.dart';
 import '../services/forge_module_storage.dart';
 import '../services/forge_shortcut_manager.dart';
+import '../text/forge_kit_text.dart';
 
 // ── Shortcuts ────────────────────────────────────────────────────────
 
@@ -42,14 +43,19 @@ class DefaultShortcutManager implements ForgeShortcutManager {
   /// - `yaml.*` → "YAML Editor"
   /// - `md.*` → "Markdown Editor"
   /// - Otherwise → "Global"
-  static String _inferContext(String actionId) {
-    if (actionId.startsWith('forge.edit.')) return 'Standard';
-    if (actionId.startsWith('forge.')) return 'Shell';
-    if (actionId.startsWith('dart.')) return 'Dart Editor';
-    if (actionId.startsWith('yaml.')) return 'YAML Editor';
-    if (actionId.startsWith('md.')) return 'Markdown Editor';
-    return 'Global';
-  }
+  static String _inferContext(String actionId) => forgeKitWords(
+    actionId.startsWith('forge.edit.')
+        ? const ForgeKitText('keybindings.standardText.label')
+        : actionId.startsWith('forge.')
+        ? const ForgeKitText('keybindings.shellText.label')
+        : actionId.startsWith('dart.')
+        ? const ForgeKitText('keybindings.dartEditorText.label')
+        : actionId.startsWith('yaml.')
+        ? const ForgeKitText('keybindings.yamlEditorText.label')
+        : actionId.startsWith('md.')
+        ? const ForgeKitText('keybindings.markdownEditorText.label')
+        : const ForgeKitText('keybindings.globalText.label'),
+  );
 
   // Deferred overrides — applied when the action is first registered.
   final Map<String, ForgeShortcutKey> _deferredShortcutOverrides = {};

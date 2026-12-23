@@ -1,4 +1,8 @@
 import 'package:flutter/services.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomScope, TomTexts;
+
+import '../text/md_editor_texts.dart';
 import 'package:tom_editors_shared/text_types.dart'
     show EditorActionDescriptor, ForgeAction, ForgeShortcutKey;
 
@@ -99,15 +103,21 @@ class MdEditorActions {
 
   // ── Factory methods ────────────────────────────────────────────────────
 
+  // Each factory reads its title under [texts] when given, else under the
+  // scope it is called in: the host calls it where it mounts the package.
+
   /// Creates a toggle bold action.
   static ForgeAction toggleBold({
+    TomTexts? texts,
     bool Function()? onToggle,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: toggleBoldActionId,
-      label: 'Bold',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.boldAction.label',
+      ),
       shortcut: toggleBoldShortcut,
       showInContextMenu: showInContextMenu,
       execute: onToggle ?? () => true,
@@ -117,13 +127,16 @@ class MdEditorActions {
 
   /// Creates a toggle italic action.
   static ForgeAction toggleItalic({
+    TomTexts? texts,
     bool Function()? onToggle,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: toggleItalicActionId,
-      label: 'Italic',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.italicAction.label',
+      ),
       shortcut: toggleItalicShortcut,
       showInContextMenu: showInContextMenu,
       execute: onToggle ?? () => true,
@@ -133,13 +146,16 @@ class MdEditorActions {
 
   /// Creates a toggle code action.
   static ForgeAction toggleCode({
+    TomTexts? texts,
     bool Function()? onToggle,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: toggleCodeActionId,
-      label: 'Inline Code',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.inlineCodeAction.label',
+      ),
       shortcut: toggleCodeShortcut,
       showInContextMenu: showInContextMenu,
       execute: onToggle ?? () => true,
@@ -149,13 +165,16 @@ class MdEditorActions {
 
   /// Creates an insert link action.
   static ForgeAction insertLink({
+    TomTexts? texts,
     bool Function()? onInsert,
     bool Function()? isEnabled,
     bool showInContextMenu = true,
   }) {
     return ForgeAction.editing(
       id: insertLinkActionId,
-      label: 'Insert Link',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.insertLinkAction.label',
+      ),
       shortcut: insertLinkShortcut,
       showInContextMenu: showInContextMenu,
       execute: onInsert ?? () => true,
@@ -165,13 +184,16 @@ class MdEditorActions {
 
   /// Creates an insert table action.
   static ForgeAction insertTable({
+    TomTexts? texts,
     bool Function()? onInsert,
     bool Function()? isEnabled,
     bool showInContextMenu = true,
   }) {
     return ForgeAction.editing(
       id: insertTableActionId,
-      label: 'Insert Table',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.insertTableAction.label',
+      ),
       shortcut: insertTableShortcut,
       showInContextMenu: showInContextMenu,
       execute: onInsert ?? () => true,
@@ -181,13 +203,16 @@ class MdEditorActions {
 
   /// Creates an insert heading action.
   static ForgeAction insertHeading({
+    TomTexts? texts,
     bool Function()? onInsert,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: insertHeadingActionId,
-      label: 'Insert Heading',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.insertHeadingAction.label',
+      ),
       shortcut: insertHeadingShortcut,
       showInContextMenu: showInContextMenu,
       execute: onInsert ?? () => true,
@@ -197,13 +222,16 @@ class MdEditorActions {
 
   /// Creates a toggle list action.
   static ForgeAction toggleList({
+    TomTexts? texts,
     bool Function()? onToggle,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: toggleListActionId,
-      label: 'Toggle List',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.toggleListAction.label',
+      ),
       shortcut: toggleListShortcut,
       showInContextMenu: showInContextMenu,
       execute: onToggle ?? () => true,
@@ -213,13 +241,16 @@ class MdEditorActions {
 
   /// Creates a save action.
   static ForgeAction save({
+    TomTexts? texts,
     bool Function()? onSave,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: saveActionId,
-      label: 'Save',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.saveAction.label',
+      ),
       shortcut: saveShortcut,
       showInContextMenu: showInContextMenu,
       execute: onSave ?? () => true,
@@ -229,13 +260,16 @@ class MdEditorActions {
 
   /// Creates a search action.
   static ForgeAction search({
+    TomTexts? texts,
     bool Function()? onSearch,
     bool Function()? isEnabled,
     bool showInContextMenu = false,
   }) {
     return ForgeAction.editing(
       id: searchActionId,
-      label: 'Find',
+      label: (texts ?? TomTexts(TomScope.current)).word(
+        'actions.findAction.label',
+      ),
       shortcut: searchShortcut,
       showInContextMenu: showInContextMenu,
       execute: onSearch ?? () => true,

@@ -55,9 +55,9 @@ MdLineEditResult mdDecideMark(
   final (doc, notes) = _scratch(text);
   final same = notes.listMarks().where((m) => m.markup == markup).toList();
   if (occurrence < 0 || occurrence >= same.length) {
-    return MdLineEditRefused(
-      'The mark $markup is not in the text (any more). Reload the document.',
-    );
+    // A line-edit refusal: tom_md_editor's words, where the editor is
+    // mounted (this package shows nothing of its own).
+    return MdLineEditRefused.markMissing(markup);
   }
   notes.decideMarks({
     same[occurrence].id: decision == MdMarkDecision.reject

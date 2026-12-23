@@ -25,6 +25,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+import '../texts/resolve_text.dart';
 
 /// Shows the W12 dialog and returns the integrations the user chose.
 ///
@@ -160,7 +161,7 @@ class _WebworkIntegrateDialogState extends State<WebworkIntegrateDialog> {
     final section = document.sections[id];
     if (section == null) return null;
     if (section.type == WebworkBodyKind.password && !widget.hostEncrypted) {
-      return webworkPasswordKeptExternalReason;
+      return webworkResolveText(webworkPasswordKeptExternalReason);
     }
     return null;
   }
@@ -264,7 +265,7 @@ class _WebworkIntegrateDialogState extends State<WebworkIntegrateDialog> {
                   padding: const EdgeInsets.only(left: 8, top: 2),
                   child: Text(
                     '§ ${kept.headline}  ${_shortId(kept.sectionId)} — '
-                    '${kept.message}',
+                    '${webworkResolveText(kept.message)}',
                     style: small,
                   ),
                 ),

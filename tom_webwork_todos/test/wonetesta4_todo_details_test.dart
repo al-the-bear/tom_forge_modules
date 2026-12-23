@@ -25,26 +25,29 @@ const idBoard = '22222222-2222-4222-8222-2222222222b1';
 const codec = WebworkTodoCodec();
 
 WebworkDocument documentWith({Map<String, Object?> firstItem = const {}}) {
-  final document = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-      id: idRoot,
-      headline: 'Root',
-      type: WebworkBodyKind.container,
-    ),
-  ]);
+  final document = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+    ],
+  );
   final todos = WebworkSection(
     id: idTodos,
     headline: 'Sprint',
     type: WebworkBodyKind.list,
     children: webworkInlineItems([
-        {
-          'id': 'i1',
-          'title': 'Write the spec',
-          'status': 'not-started',
-          ...firstItem,
-        },
-        {'id': 'i2', 'title': 'Review it', 'status': 'not-started'},
-      ]),
+      {
+        'id': 'i1',
+        'title': 'Write the spec',
+        'status': 'not-started',
+        ...firstItem,
+      },
+      {'id': 'i2', 'title': 'Review it', 'status': 'not-started'},
+    ]),
   );
   final board = WebworkSection(
     id: idBoard,
@@ -78,11 +81,13 @@ Future<void> pumpChecklist(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(
-    home: Scaffold(
-      body: WebworkTodoSectionView(section: document.sections[idTodos]!),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: WebworkTodoSectionView(section: document.sections[idTodos]!),
+      ),
     ),
-  ));
+  );
   await tester.pumpAndSettle();
 }
 
@@ -91,10 +96,9 @@ Future<void> openDetailsOf(WidgetTester tester, String title) async {
     of: find.widgetWithText(TextField, title),
     matching: find.byType(TomTodoRow),
   );
-  await tester.tap(find.descendant(
-    of: row,
-    matching: find.byTooltip('Todo options'),
-  ));
+  await tester.tap(
+    find.descendant(of: row, matching: find.byTooltip('Todo options')),
+  );
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('tom-todo-details')));
   await tester.pumpAndSettle();
@@ -107,6 +111,19 @@ Future<void> choose(WidgetTester tester, Key menu, String entry) async {
   await tester.pumpAndSettle();
 }
 
+/// The [T] at or below [finder]: a key on a Tom component names the
+/// component, the Flutter widget it draws is below it.
+T _under<T extends Widget>(WidgetTester tester, Finder finder) =>
+    tester.widget<T>(
+      find
+          .descendant(
+            of: finder,
+            matching: find.byWidgetPredicate((w) => w is T),
+            matchRoot: true,
+          )
+          .first,
+    );
+
 void main() {
   testWidgets('WONETESTA4-1: the row menu is Details, Promote, Delete — the '
       'facets moved to the details editor [1011]', (tester) async {
@@ -115,10 +132,9 @@ void main() {
       of: find.widgetWithText(TextField, 'Write the spec'),
       matching: find.byType(TomTodoRow),
     );
-    await tester.tap(find.descendant(
-      of: row,
-      matching: find.byTooltip('Todo options'),
-    ));
+    await tester.tap(
+      find.descendant(of: row, matching: find.byTooltip('Todo options')),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Details…'), findsOneWidget);
     expect(find.text('Promote to section…'), findsOneWidget);
@@ -158,9 +174,7 @@ void main() {
       find.byKey(const Key('tom-todo-details-add-dependency')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('tom-todo-details-add-dependency')),
-    );
+    await tester.tap(find.byKey(const Key('tom-todo-details-add-dependency')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Review it — Sprint'));
     await tester.pumpAndSettle();
@@ -195,7 +209,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('ISO-8601 duration'), findsOneWidget);
-    final save = tester.widget<FilledButton>(
+    final save = _under<FilledButton>(
+      tester,
       find.byKey(const Key('tom-todo-details-save')),
     );
     expect(save.onPressed, isNull);
@@ -218,9 +233,11 @@ void main() {
 
   testWidgets('WONETESTA4-5: a dependency whose target is not found is named '
       'and kept [1011]', (tester) async {
-    final document = documentWith(firstItem: {
-      'dependencies': ['gone'],
-    });
+    final document = documentWith(
+      firstItem: {
+        'dependencies': ['gone'],
+      },
+    );
     await pumpChecklist(tester, document);
     await openDetailsOf(tester, 'Write the spec');
     expect(find.text('Missing: gone'), findsOneWidget);
@@ -233,17 +250,22 @@ void main() {
       'dependencies [1011]', (tester) async {
     await pumpChecklist(
       tester,
-      documentWith(firstItem: {
-        'description': 'More to read',
-        'dependencies': ['i2'],
-      }),
+      documentWith(
+        firstItem: {
+          'description': 'More to read',
+          'dependencies': ['i2'],
+        },
+      ),
     );
-    expect(find.byKey(const Key('tom-todo-has-description-i1')),
-        findsOneWidget);
-    expect(find.byKey(const Key('tom-todo-has-dependencies-i1')),
-        findsOneWidget);
-    expect(find.byKey(const Key('tom-todo-has-description-i2')),
-        findsNothing);
+    expect(
+      find.byKey(const Key('tom-todo-has-description-i1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tom-todo-has-dependencies-i1')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('tom-todo-has-description-i2')), findsNothing);
   });
 
   testWidgets('WONETESTA4-7: on a phone the editor takes the whole screen '
@@ -251,7 +273,9 @@ void main() {
     await pumpChecklist(tester, documentWith(), size: const Size(390, 844));
     await openDetailsOf(tester, 'Write the spec');
     expect(
-      find.byWidgetPredicate((w) => w is Dialog && w.insetPadding == EdgeInsets.zero),
+      find.byWidgetPredicate(
+        (w) => w is Dialog && w.insetPadding == EdgeInsets.zero,
+      ),
       findsOneWidget,
     );
   });
@@ -266,25 +290,32 @@ void main() {
     final scope = WebworkRenderScope(
       document: document,
       registry: WebworkContentViewRegistry()
-        ..register(WebworkBodyKind.list.bodyType,
+        ..register(
+          WebworkBodyKind.list.bodyType,
           (context, data) => WebworkTodoSectionView(section: data.section),
         ),
       resolver: (ref) => document.resolveRef(ref),
     );
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: WebworkBoardView(
-          document: document,
-          section: document.sections[idBoard]!,
-          scope: scope,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WebworkBoardView(
+            document: document,
+            section: document.sections[idBoard]!,
+            scope: scope,
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(
-      of: find.byType(WebworkBoardView),
-      matching: find.text('Write the spec'),
-    ).first);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(WebworkBoardView),
+            matching: find.text('Write the spec'),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('webwork-board-details')));
     await tester.pumpAndSettle();
@@ -301,38 +332,44 @@ void main() {
     final document = documentWith();
     TomItem? reported;
     var reports = 0;
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: WebworkAnnotationTodoRow(
-          data: TomAnnotationTodoContext(
-            anchor: 'anchor',
-            todo: TomItem(id: 'a1', headline: 'Anchored'),
-            readOnly: false,
-            subject: document.sections[idTodos],
-            onChanged: (edited) {
-              reported = edited;
-              reports++;
-            },
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WebworkAnnotationTodoRow(
+            data: TomAnnotationTodoContext(
+              anchor: 'anchor',
+              todo: TomItem(id: 'a1', headline: 'Anchored'),
+              readOnly: false,
+              subject: document.sections[idTodos],
+              onChanged: (edited) {
+                reported = edited;
+                reports++;
+              },
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.byTooltip('Todo options'));
     await tester.pumpAndSettle();
-    expect(find.text('Delete todo'), findsNothing,
-        reason: 'the panel owns deleting an anchored todo');
+    expect(
+      find.text('Delete todo'),
+      findsNothing,
+      reason: 'the panel owns deleting an anchored todo',
+    );
     await tester.tap(find.byKey(const Key('tom-todo-details')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(
       find.byKey(const Key('tom-todo-details-add-dependency')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('tom-todo-details-add-dependency')),
-    );
+    await tester.tap(find.byKey(const Key('tom-todo-details-add-dependency')));
     await tester.pumpAndSettle();
-    expect(find.text('Write the spec — Sprint'), findsOneWidget,
-        reason: 'candidates come from the anchoring section\'s document');
+    expect(
+      find.text('Write the spec — Sprint'),
+      findsOneWidget,
+      reason: 'candidates come from the anchoring section\'s document',
+    );
     await tester.tap(find.text('Write the spec — Sprint'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tom-todo-details-save')));

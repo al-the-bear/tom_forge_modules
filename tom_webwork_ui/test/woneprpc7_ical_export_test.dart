@@ -296,7 +296,7 @@ void main() {
       if (a.id == 'standup@example.com') a.title = 'Renamed';
     }
     const WebworkCalendarCodec()
-        .storeAppointmentsInSection(calendar, renamed, label: 'Rename');
+        .storeAppointmentsInSection(calendar, renamed, label: const ForgeText.literal('Rename'));
     await t.pumpAndSettle();
 
     await exportWith(t, WebworkICalExportScope.aggregate);

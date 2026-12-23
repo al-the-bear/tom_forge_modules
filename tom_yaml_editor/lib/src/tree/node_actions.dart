@@ -4,6 +4,10 @@ import 'package:tom_editors_shared/tom_editors_shared.dart';
 
 import '../schema/yaml_schema.dart';
 import '../yaml_editor_theme.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
+
+import '../text/yaml_editor_texts.dart';
 
 /// Initial value type selected in the add-key / add-item dialog.
 ///
@@ -28,14 +32,16 @@ enum AddKeyType {
         AddKeyType.nullValue => null,
       };
 
-  String get label => switch (this) {
-        AddKeyType.string => 'String',
-        AddKeyType.boolean => 'Bool',
-        AddKeyType.integer => 'Int',
-        AddKeyType.float => 'Float',
-        AddKeyType.map => 'Map',
-        AddKeyType.list => 'List',
-        AddKeyType.nullValue => 'Null',
+  /// The type's name as the editor shows it, from [texts] (the entries
+  /// `types.*`).
+  String label(TomTexts texts) => switch (this) {
+        AddKeyType.string => texts.text('types.stringText.label'),
+        AddKeyType.boolean => texts.text('types.boolText.label'),
+        AddKeyType.integer => texts.text('types.intText.label'),
+        AddKeyType.float => texts.text('types.floatText.label'),
+        AddKeyType.map => texts.text('types.mapText.label'),
+        AddKeyType.list => texts.text('types.listText.label'),
+        AddKeyType.nullValue => texts.text('types.nullText.label'),
       };
 }
 
@@ -57,6 +63,9 @@ Future<({String key, Object? value})?> showAddKeyDialog(
   // Pass null (default) to show all schema properties (no filtering).
   List<String>? allowedKeys,
 }) async {
+  // The dialog is a new route, not below the editor: its words are read
+  // from the editor's texts here.
+  final texts = YamlEditorTexts.of(context);
   final keyCtrl = TextEditingController();
   final valCtrl = TextEditingController();
   var selectedType = AddKeyType.string;
@@ -96,13 +105,11 @@ Future<({String key, Object? value})?> showAddKeyDialog(
           switch (selectedType) {
             case AddKeyType.integer:
               if (int.tryParse(valCtrl.text) == null) {
-                return 'Must be a whole number (e.g. 0, 42, \u221242). '
-                    'Decimals and other characters are not allowed.';
+                return texts.text('addKey.wholeNumberMessage.text');
               }
             case AddKeyType.float:
               if (double.tryParse(valCtrl.text) == null) {
-                return 'Must be a number (e.g. 0.0, 3.14, \u22120.5, 1e10). '
-                    'Only digits, a dot and a leading minus are allowed.';
+                return texts.text('addKey.numberMessage.text');
               }
             default:
               break;
@@ -127,7 +134,7 @@ Future<({String key, Object? value})?> showAddKeyDialog(
         }
 
         return AlertDialog(
-          title: const Text('Add key'),
+          title: Text(texts.text('addKey.addKeyDialog.title')),
           content: SizedBox(
             width: 320,
             child: Column(
@@ -137,7 +144,7 @@ Future<({String key, Object? value})?> showAddKeyDialog(
                 // Schema suggestion chips
                 if (suggestedKeys.isNotEmpty) ...[
                   Text(
-                    'Schema suggestions:',
+                    texts.text('addKey.suggestionsText.label'),
                     style: TextStyle(
                       fontSize: 11,
                       color: Colors.grey.shade500,
@@ -170,9 +177,9 @@ Future<({String key, Object? value})?> showAddKeyDialog(
                 TextField(
                   controller: keyCtrl,
                   autofocus: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Key name',
-                    hintText: 'new-key',
+                  decoration: InputDecoration(
+                    labelText: texts.text('addKey.keyNameField.label'),
+                    hintText: texts.text('addKey.keyNameField.hint'),
                   ),
                   onChanged: onKeyChanged,
                   onSubmitted: (v) {
@@ -190,8 +197,9 @@ Future<({String key, Object? value})?> showAddKeyDialog(
                 const SizedBox(height: 16),
                 // Type dropdown
                 InputDecorator(
-                  decoration:
-                      const InputDecoration(labelText: 'Initial value type'),
+                  decoration: InputDecoration(
+                    labelText: texts.text('addKey.valueTypeField.label'),
+                  ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<AddKeyType>(
                       value: selectedType,
@@ -199,7 +207,7 @@ Future<({String key, Object? value})?> showAddKeyDialog(
                       items: AddKeyType.values
                           .map((t) => DropdownMenuItem(
                                 value: t,
-                                child: Text(t.label),
+                                child: Text(t.label(texts)),
                               ))
                           .toList(),
                       onChanged: (t) => setDs(() {
@@ -219,7 +227,7 @@ Future<({String key, Object? value})?> showAddKeyDialog(
                   TextField(
                     controller: valCtrl,
                     decoration: InputDecoration(
-                      labelText: 'Initial value',
+                      labelText: texts.text('addKey.initialValueField.label'),
                       hintText: switch (selectedType) {
                         AddKeyType.integer => '0',
                         AddKeyType.float => '0.0',
@@ -255,8 +263,10 @@ Future<({String key, Object? value})?> showAddKeyDialog(
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Text('Initial value',
-                          style: TextStyle(fontSize: 13)),
+                      Text(
+                        texts.text('addKey.initialValueField.label'),
+                        style: const TextStyle(fontSize: 13),
+                      ),
                       const Spacer(),
                       Switch(
                         value: boolValue,
@@ -271,7 +281,7 @@ Future<({String key, Object? value})?> showAddKeyDialog(
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: const Text('Cancel'),
+              child: Text(texts.text('common.cancelButton.label')),
             ),
             TextButton(
               onPressed: () {
@@ -284,7 +294,7 @@ Future<({String key, Object? value})?> showAddKeyDialog(
                 }
                 Navigator.of(dialogCtx).pop((key: k, value: computeValue()));
               },
-              child: const Text('Add'),
+              child: Text(texts.text('addKey.addButton.label')),
             ),
           ],
         );
@@ -351,7 +361,7 @@ class YamlNodeActions extends StatelessWidget {
   final VoidCallback? onAddItem;
 
   /// Tooltip used for [onAddItem] action.
-  final String addItemTooltip;
+  final String? addItemTooltip;
 
   /// Callback when a list item is added via the type-picker popup.
   ///
@@ -415,7 +425,7 @@ class YamlNodeActions extends StatelessWidget {
     this.onAdd,
     this.onAddWithType,
     this.onAddItem,
-    this.addItemTooltip = 'Add item',
+    this.addItemTooltip,
     this.onAddItemWithType,
     this.parentSchemaNode,
     this.itemsSchemaNode,
@@ -433,36 +443,54 @@ class YamlNodeActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = YamlEditorTexts.of(context);
+    final inspect = _inspectAction(texts);
     if (readOnly && readOnlyTooltip == null) {
-      return canInspect && onInspect != null
-          ? NodeActionRow(visible: visible, actions: [_inspectAction])
+      return canInspect && onInspect != null && inspect != null
+          ? NodeActionRow(visible: visible, actions: [inspect])
           : const SizedBox.shrink();
     }
 
     var actions = <NodeAction>[];
+    // An action graded none is null and left out.
+    void add(NodeAction? action) {
+      if (action != null) actions.add(action);
+    }
+
     NodeAction? pinnedRemoveAction;
 
     // An action that changes the document: disabled, saying why, while
     // read-only.
-    NodeAction changing({
+    // Each is an element of the editor ([grade]): left out for none,
+    // disabled under the not-permitted text below full.
+    NodeAction? changing({
       required IconData icon,
       required String tooltip,
+      required TomAuthState grade,
       required Color color,
       required VoidCallback? onPressed,
-    }) =>
-        NodeAction(
-          icon: icon,
-          tooltip: readOnly ? readOnlyTooltip : tooltip,
-          color: color,
-          onPressed: readOnly ? null : onPressed,
-        );
+    }) {
+      if (!grade.isVisible) return null;
+      final permitted = grade.isInteractive;
+      return NodeAction(
+        icon: icon,
+        tooltip: readOnly
+            ? readOnlyTooltip
+            : permitted
+                ? tooltip
+                : texts.text('editor.notPermittedText.label'),
+        color: color,
+        onPressed: readOnly || !permitted ? null : onPressed,
+      );
+    }
 
     // Add key button (schema suggestions and/or manual key entry fallback)
     if (theme.showAddButtons && (onAdd != null || onAddWithType != null)) {
-      actions.add(
+      add(
         changing(
           icon: Icons.add,
-          tooltip: 'Add key',
+          tooltip: texts.text('rowActions.addKeyIconButton.tooltip'),
+          grade: texts.auth('rowActions.addKeyIconButton'),
           color: theme.structureColors.addButton,
           onPressed: () => _showAddMenu(context),
         ),
@@ -472,10 +500,12 @@ class YamlNodeActions extends StatelessWidget {
     // Add list-item button (direct or type-picker)
     if (theme.showAddButtons &&
         (onAddItem != null || onAddItemWithType != null)) {
-      actions.add(
+      add(
         changing(
           icon: Icons.playlist_add,
-          tooltip: addItemTooltip,
+          tooltip: addItemTooltip ??
+              texts.text('rowActions.addItemIconButton.tooltip'),
+          grade: texts.auth('rowActions.addItemIconButton'),
           color: theme.structureColors.addButton,
           onPressed: onAddItemWithType != null
               ? () => _showAddItemTypeMenu(context)
@@ -486,10 +516,11 @@ class YamlNodeActions extends StatelessWidget {
 
     // Move-up button
     if (canMoveUp && onMoveUp != null) {
-      actions.add(
+      add(
         changing(
           icon: Icons.arrow_upward,
-          tooltip: 'Move up',
+          tooltip: texts.text('rowActions.moveUpIconButton.tooltip'),
+          grade: texts.auth('rowActions.moveUpIconButton'),
           color: theme.colors.hintColor,
           onPressed: onMoveUp,
         ),
@@ -498,10 +529,11 @@ class YamlNodeActions extends StatelessWidget {
 
     // Move-down button
     if (canMoveDown && onMoveDown != null) {
-      actions.add(
+      add(
         changing(
           icon: Icons.arrow_downward,
-          tooltip: 'Move down',
+          tooltip: texts.text('rowActions.moveDownIconButton.tooltip'),
+          grade: texts.auth('rowActions.moveDownIconButton'),
           color: theme.colors.hintColor,
           onPressed: onMoveDown,
         ),
@@ -512,19 +544,20 @@ class YamlNodeActions extends StatelessWidget {
     if (theme.showRemoveButtons && canRemove && onRemove != null) {
       final removeAction = changing(
         icon: Icons.close,
-        tooltip: 'Remove',
+        tooltip: texts.text('rowActions.removeIconButton.tooltip'),
+        grade: texts.auth('rowActions.removeIconButton'),
         color: theme.structureColors.removeButton,
         onPressed: onRemove,
       );
       if (alwaysShowRemove) {
         pinnedRemoveAction = removeAction;
       } else {
-        actions.add(removeAction);
+        add(removeAction);
       }
     }
 
     // Inspect button (the inspector is read-only while the editor is)
-    if (canInspect && onInspect != null) actions.add(_inspectAction);
+    if (canInspect && onInspect != null) add(inspect);
 
     if (actions.isEmpty && pinnedRemoveAction == null) {
       return const SizedBox.shrink();
@@ -552,12 +585,20 @@ class YamlNodeActions extends StatelessWidget {
     );
   }
 
-  NodeAction get _inspectAction => NodeAction(
-        icon: Icons.code,
-        tooltip: 'Edit as YAML',
-        color: theme.colors.hintColor,
-        onPressed: onInspect,
-      );
+  /// Edit as YAML: an element of its own; the inspector it opens is
+  /// read-only while the editor is.
+  NodeAction? _inspectAction(TomTexts texts) {
+    final grade = texts.auth('rowActions.editAsYamlIconButton');
+    if (!grade.isVisible) return null;
+    return NodeAction(
+      icon: Icons.code,
+      tooltip: grade.isInteractive
+          ? texts.text('rowActions.editAsYamlIconButton.tooltip')
+          : texts.text('editor.notPermittedText.label'),
+      color: theme.colors.hintColor,
+      onPressed: grade.isInteractive ? onInspect : null,
+    );
+  }
 
   // Always open the full add-key dialog (which shows schema-suggested keys as
   // chips alongside the free-text key field). The intermediate showMenu picker
@@ -570,6 +611,7 @@ class YamlNodeActions extends StatelessWidget {
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
     final offset = renderBox.localToGlobal(Offset.zero);
+    final texts = YamlEditorTexts.of(context);
     showMenu<AddKeyType>(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -582,7 +624,10 @@ class YamlNodeActions extends StatelessWidget {
           .map((t) => PopupMenuItem<AddKeyType>(
                 value: t,
                 height: 32,
-                child: Text(t.label, style: const TextStyle(fontSize: 12)),
+                child: Text(
+                  t.label(texts),
+                  style: const TextStyle(fontSize: 12),
+                ),
               ))
           .toList(),
     ).then((selected) {

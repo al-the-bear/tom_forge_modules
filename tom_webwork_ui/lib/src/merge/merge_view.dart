@@ -32,6 +32,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../content/content_view_registry.dart';
 import '../shell/app_state.dart';
 import '../sync/sync_controller.dart';
+import '../texts/package_scope.dart';
 
 /// Opens the merge view over the workspace's flagged conflicts.
 ///
@@ -93,18 +94,22 @@ class WebworkMergeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    return TomMergeView(
-      rows: _rows(app),
-      renderers: webworkMergeRenderers(),
-      // A caller's own conflicts have no queue to retire them, so the view
-      // remembers which it settled.
-      rememberSettled: conflicts != null,
-      needsSave: (row) => webworkResolutionNeedsSave(
-        isSectionConflict: row is _SectionScopedRow,
-        isTracked: app.sync.isTracked(row.locator),
+    // tom_sync_ui's view, made in its package's scope.
+    return webworkInPackageScope(
+      'tom_sync_ui',
+      () => TomMergeView(
+        rows: _rows(app),
+        renderers: webworkMergeRenderers(),
+        // A caller's own conflicts have no queue to retire them, so the view
+        // remembers which it settled.
+        rememberSettled: conflicts != null,
+        needsSave: (row) => webworkResolutionNeedsSave(
+          isSectionConflict: row is _SectionScopedRow,
+          isTracked: app.sync.isTracked(row.locator),
+        ),
+        onConfirm: (row, resolution) =>
+            _confirm(app, row as _ConflictRow, resolution),
       ),
-      onConfirm: (row, resolution) =>
-          _confirm(app, row as _ConflictRow, resolution),
     );
   }
 
@@ -260,7 +265,10 @@ sealed class _ConflictRow extends TomMergeRow {
     required TomSyncConflict conflict,
     WebworkDocument? document,
   }) => switch (conflict) {
-    TomMergeConflict<WebworkSection>() => _SectionRow(locator: locator, conflict: conflict),
+    TomMergeConflict<WebworkSection>() => _SectionRow(
+      locator: locator,
+      conflict: conflict,
+    ),
     TomConflictRecord<WebworkSection>() => _RecordRow(
       locator: locator,
       conflict: conflict,

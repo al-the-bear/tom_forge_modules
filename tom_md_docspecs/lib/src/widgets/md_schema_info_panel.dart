@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState, TomTexts;
 import 'package:tom_doc_specs/tom_doc_specs.dart' as specs;
 import 'package:tom_md_editor/tom_md_editor.dart';
 
@@ -28,64 +30,76 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
   @override
   Widget build(BuildContext context) {
     final basic = widget.theme.basic;
+    final texts = MdEditorTexts.forPackage(context, 'tom_md_docspecs');
+    final expandGrade = texts.auth('schemaInfo.expandButton');
+    final detailsGrade = texts.auth('schemaInfo.typeDetailsButton');
+    final notPermitted = MdEditorTexts.of(context).notPermitted;
+    final header = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Row(
+        children: [
+          Icon(Icons.schema, size: 14, color: basic.accent),
+          const SizedBox(width: 6),
+          Text(
+            widget.schema.fullId,
+            style: TextStyle(
+              color: basic.accent,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            texts.text(
+              'schemaInfo.typeCountText.label',
+              params: {'count': widget.schema.sectionTypes.length},
+            ),
+            style: TextStyle(color: basic.textMuted, fontSize: 11),
+          ),
+          if (expandGrade.isVisible) ...[
+            const SizedBox(width: 4),
+            Icon(
+              _expanded ? Icons.expand_less : Icons.expand_more,
+              size: 16,
+              color: basic.textMuted,
+            ),
+          ],
+        ],
+      ),
+    );
 
     return Container(
       decoration: BoxDecoration(
         color: basic.surface,
-        border: Border(
-          bottom: BorderSide(color: basic.border, width: 0.5),
-        ),
+        border: Border(bottom: BorderSide(color: basic.border, width: 0.5)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Header
-          InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.schema,
-                    size: 14,
-                    color: basic.accent,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    widget.schema.fullId,
-                    style: TextStyle(
-                      color: basic.accent,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${widget.schema.sectionTypes.length} types',
-                    style: TextStyle(
-                      color: basic.textMuted,
-                      fontSize: 11,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    _expanded ? Icons.expand_less : Icons.expand_more,
-                    size: 16,
-                    color: basic.textMuted,
-                  ),
-                ],
-              ),
+          // Header: a tap opens the body, unless its grade forbids it.
+          if (!expandGrade.isVisible)
+            header
+          else if (!expandGrade.isInteractive)
+            Tooltip(message: notPermitted, child: header)
+          else
+            InkWell(
+              onTap: () => setState(() => _expanded = !_expanded),
+              child: header,
             ),
-          ),
           // Body
-          if (_expanded) _buildBody(basic),
+          if (_expanded && expandGrade.isInteractive)
+            _buildBody(basic, texts, detailsGrade, notPermitted),
         ],
       ),
     );
   }
 
-  Widget _buildBody(MdBasicTheme basic) {
+  Widget _buildBody(
+    MdBasicTheme basic,
+    TomTexts texts,
+    TomAuthState detailsGrade,
+    String notPermitted,
+  ) {
     return Container(
       constraints: const BoxConstraints(maxHeight: 400),
       child: SingleChildScrollView(
@@ -94,30 +108,51 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Document structure
-            _buildSectionHeader('Document Structure', basic),
-            _buildDocumentSections(basic),
+            _buildSectionHeader(
+              texts.text('schemaInfo.documentStructureText.label'),
+              basic,
+            ),
+            _buildDocumentSections(basic, texts),
             const SizedBox(height: 8),
             // Section types
             _buildSectionHeader(
-              'Section Types (${widget.schema.sectionTypes.length})',
+              texts.text(
+                'schemaInfo.sectionTypesText.label',
+                params: {'count': widget.schema.sectionTypes.length},
+              ),
               basic,
             ),
-            ...widget.schema.sectionTypes.entries
-                .map((e) => _buildTypeDef(e.key, e.value, basic)),
+            ...widget.schema.sectionTypes.entries.map(
+              (e) => _buildTypeDef(
+                e.key,
+                e.value,
+                basic,
+                texts,
+                detailsGrade,
+                notPermitted,
+              ),
+            ),
             // Form types
             if (widget.schema.formTypes?.isNotEmpty ?? false) ...[
               const SizedBox(height: 8),
               _buildSectionHeader(
-                'Form Types (${widget.schema.formTypes!.length})',
+                texts.text(
+                  'schemaInfo.formTypesText.label',
+                  params: {'count': widget.schema.formTypes!.length},
+                ),
                 basic,
               ),
-              ...widget.schema.formTypes!.entries
-                  .map((e) => _buildFormType(e.key, e.value, basic)),
+              ...widget.schema.formTypes!.entries.map(
+                (e) => _buildFormType(e.key, e.value, basic),
+              ),
             ],
             // Custom tags
             if (widget.schema.customTags.isNotEmpty) ...[
               const SizedBox(height: 8),
-              _buildSectionHeader('Custom Tags', basic),
+              _buildSectionHeader(
+                texts.text('schemaInfo.customTagsText.label'),
+                basic,
+              ),
               _buildCustomTags(basic),
             ],
             const SizedBox(height: 8),
@@ -142,7 +177,8 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
     );
   }
 
-  Widget _buildDocumentSections(MdBasicTheme basic) {
+  Widget _buildDocumentSections(MdBasicTheme basic, TomTexts texts) {
+    final optionalLabel = texts.text('schemaInfo.optionalText.label');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: widget.schema.document.sections.entries.map((entry) {
@@ -159,10 +195,7 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
               const SizedBox(width: 4),
               Text(
                 entry.key,
-                style: TextStyle(
-                  color: basic.text,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: basic.text, fontSize: 12),
               ),
               const SizedBox(width: 4),
               Text(
@@ -175,7 +208,7 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
               ),
               if (optional)
                 Text(
-                  ' (optional)',
+                  ' $optionalLabel',
                   style: TextStyle(
                     color: basic.textMuted,
                     fontSize: 11,
@@ -193,133 +226,183 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
     String name,
     specs.SectionTypeDef typeDef,
     MdBasicTheme basic,
+    TomTexts texts,
+    TomAuthState detailsGrade,
+    String notPermitted,
   ) {
-    final isExpanded = _expandedType == name;
+    final isExpanded = _expandedType == name && detailsGrade.isInteractive;
+
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+      child: Row(
+        children: [
+          if (detailsGrade.isVisible) ...[
+            Icon(
+              isExpanded ? Icons.expand_more : Icons.chevron_right,
+              size: 14,
+              color: basic.textMuted,
+            ),
+            const SizedBox(width: 2),
+          ],
+          Text(
+            name,
+            style: TextStyle(
+              color: basic.text,
+              fontSize: 12,
+              fontFamily: basic.monoFontFamily,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          if (typeDef.prefix != null) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              decoration: BoxDecoration(
+                color: basic.accent.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(3),
+              ),
+              child: Text(
+                typeDef.prefix!,
+                style: TextStyle(
+                  color: basic.accent,
+                  fontSize: 10,
+                  fontFamily: basic.monoFontFamily,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InkWell(
-          onTap: () {
-            setState(() {
-              _expandedType = isExpanded ? null : name;
-            });
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
-            child: Row(
-              children: [
-                Icon(
-                  isExpanded ? Icons.expand_more : Icons.chevron_right,
-                  size: 14,
-                  color: basic.textMuted,
-                ),
-                const SizedBox(width: 2),
-                Text(
-                  name,
-                  style: TextStyle(
-                    color: basic.text,
-                    fontSize: 12,
-                    fontFamily: basic.monoFontFamily,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                if (typeDef.prefix != null) ...[
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: basic.accent.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                    child: Text(
-                      typeDef.prefix!,
-                      style: TextStyle(
-                        color: basic.accent,
-                        fontSize: 10,
-                        fontFamily: basic.monoFontFamily,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+        // A tap shows the type's details, unless its grade forbids it.
+        if (!detailsGrade.isVisible)
+          row
+        else if (!detailsGrade.isInteractive)
+          Tooltip(message: notPermitted, child: row)
+        else
+          InkWell(
+            onTap: () {
+              setState(() {
+                _expandedType = isExpanded ? null : name;
+              });
+            },
+            child: row,
           ),
-        ),
-        if (isExpanded) _buildTypeDetails(typeDef, basic),
+        if (isExpanded) _buildTypeDetails(typeDef, basic, texts),
       ],
     );
   }
 
-  Widget _buildTypeDetails(specs.SectionTypeDef typeDef, MdBasicTheme basic) {
+  Widget _buildTypeDetails(
+    specs.SectionTypeDef typeDef,
+    MdBasicTheme basic,
+    TomTexts texts,
+  ) {
     final details = <Widget>[];
 
     if (typeDef.description != null) {
-      details.add(_detailRow('Description', typeDef.description!, basic));
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.descriptionText.label'),
+          typeDef.description!,
+          basic,
+        ),
+      );
     }
     if (typeDef.format != null) {
-      details.add(_detailRow('Format', typeDef.format!, basic));
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.formatText.label'),
+          typeDef.format!,
+          basic,
+        ),
+      );
     }
     if (typeDef.maxCountInDocument != null) {
-      details.add(_detailRow(
-        'Max in doc',
-        typeDef.maxCountInDocument.toString(),
-        basic,
-      ));
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.maxInDocText.label'),
+          typeDef.maxCountInDocument.toString(),
+          basic,
+        ),
+      );
     }
     if (typeDef.maxSubsectionLevels != null) {
-      details.add(_detailRow(
-        'Max child levels',
-        typeDef.maxSubsectionLevels.toString(),
-        basic,
-      ));
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.maxChildLevelsText.label'),
+          typeDef.maxSubsectionLevels.toString(),
+          basic,
+        ),
+      );
     }
     if (typeDef.textRequired ?? false) {
-      var constraint = 'Required';
-      if (typeDef.minTextLength != null) {
-        constraint += ', min ${typeDef.minTextLength} chars';
-      }
-      if (typeDef.maxTextLength != null) {
-        constraint += ', max ${typeDef.maxTextLength} chars';
-      }
-      details.add(_detailRow('Text', constraint, basic));
+      final constraint = [
+        texts.text('schemaInfo.requiredText.label'),
+        if (typeDef.minTextLength case final min?)
+          texts.text('schemaInfo.minCharsText.label', params: {'count': min}),
+        if (typeDef.maxTextLength case final max?)
+          texts.text('schemaInfo.maxCharsText.label', params: {'count': max}),
+      ].join(', ');
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.textConstraintText.label'),
+          constraint,
+          basic,
+        ),
+      );
     }
     if (typeDef.patternCheckId != null) {
-      details.add(_detailRow(
-        'ID pattern',
-        typeDef.patternCheckId!.pattern,
-        basic,
-        mono: true,
-      ));
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.idPatternText.label'),
+          typeDef.patternCheckId!.pattern,
+          basic,
+          mono: true,
+        ),
+      );
     }
     if (typeDef.patternCheckText != null) {
-      details.add(_detailRow(
-        'Text pattern',
-        typeDef.patternCheckText!.pattern,
-        basic,
-        mono: true,
-      ));
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.textPatternText.label'),
+          typeDef.patternCheckText!.pattern,
+          basic,
+          mono: true,
+        ),
+      );
     }
     if (typeDef.allowedTags != null) {
-      details.add(_detailRow(
-        'Allowed tags',
-        typeDef.allowedTags!.join(', '),
-        basic,
-      ));
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.allowedTagsText.label'),
+          typeDef.allowedTags!.join(', '),
+          basic,
+        ),
+      );
     }
     if (typeDef.requiredFields != null) {
-      details.add(_detailRow(
-        'Required fields',
-        typeDef.requiredFields!.join(', '),
-        basic,
-      ));
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.requiredFieldsText.label'),
+          typeDef.requiredFields!.join(', '),
+          basic,
+        ),
+      );
     }
     if (typeDef.subsectionTypes != null) {
       final children = typeDef.subsectionTypes!.keys.join(', ');
-      details.add(_detailRow('Children', children, basic));
+      details.add(
+        _detailRow(
+          texts.text('schemaInfo.childrenText.label'),
+          children,
+          basic,
+        ),
+      );
     }
 
     return Padding(
@@ -346,10 +429,7 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
             width: 100,
             child: Text(
               label,
-              style: TextStyle(
-                color: basic.textMuted,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: basic.textMuted, fontSize: 11),
             ),
           ),
           Expanded(
@@ -372,8 +452,7 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
     specs.FormTypeDef formType,
     MdBasicTheme basic,
   ) {
-    final fields =
-        formType.fields.map((f) => f.fieldname).join(', ');
+    final fields = formType.fields.map((f) => f.fieldname).join(', ');
     return Padding(
       padding: const EdgeInsets.only(left: 8, bottom: 2),
       child: Text.rich(
@@ -389,10 +468,7 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
             ),
             TextSpan(
               text: ': $fields',
-              style: TextStyle(
-                color: basic.textMuted,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: basic.textMuted, fontSize: 11),
             ),
           ],
         ),
@@ -427,10 +503,7 @@ class _MdSchemaInfoPanelState extends State<MdSchemaInfoPanel> {
                 ),
                 TextSpan(
                   text: ': $valueStr',
-                  style: TextStyle(
-                    color: basic.textMuted,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: basic.textMuted, fontSize: 11),
                 ),
               ],
             ),

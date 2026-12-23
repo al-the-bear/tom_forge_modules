@@ -8,9 +8,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-23
+
+### Added
+
+- **Texts and authorization** through Tom Core's text resources (`tom_dart_editor_en.json`, `tom_dart_editor_auth.json`): `DartCodeEditor` captures the scope it is constructed in (`constructionScope`) and reads its words there — the tool bar's toggles and Open Reference button, the code field's hint, the parameter help and the API reference dialog. A host constructs the editor in the scope it mounts the package under (Tom Forge's adapter below its own scope, Webwork at the root; `DartEditorTexts.inPackageScope`). Analyzer messages are shown as they come.
+- **Elements and grades:** the tool bar's toggles and the Open Reference button are elements with their own grades (left out for none, inactive under the not-permitted text below full). The editor's own element `editor.dartEditor` (tagged `edit`) honours the read grade: none draws nothing, below full the editor is read-only; navigating, searching, selecting, copying and the view toggles keep working.
+- `DartEditorActions`' factories and `descriptors` read their words under the scope they are called in (`descriptorsFor(texts)` takes them explicitly); `DartStandaloneIntegration` takes the editor's texts.
 
 ### Changed
+
+- `DartCodeEditor` is no longer `const`.
 
 - `DartCodeEditor.readOnly` holds for every change: the undo and redo
   actions and keys, cut, paste, the line actions and completion change

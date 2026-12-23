@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- The grid's two undo labels are `WebworkSpreadsheetsText` references in `lib/resources/` (webwork 05d_woneb3); the coverage test checks the whole package.
+
 - The grid is `tom_sheet_ui`'s and the sheet `tom_sheet`'s (webwork
   04e_woneb6): `WebworkSheetGrid` is now `WebworkSheetSectionView`, the
   section binding and the grid's `TomSheetEditor`; `WebworkSheetCellView`,
