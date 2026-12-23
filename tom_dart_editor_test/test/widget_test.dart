@@ -15,6 +15,7 @@ void main() {
     // scheduler that is behaving exactly as designed. `runAsync` gives the pump
     // real timers, which the assertion does not count.
     await tester.runAsync(() async {
+      await installDemoTexts();
       await tester.pumpWidget(const DartAnalyzerApp());
     });
     expect(find.text('Dart Editor Test App'), findsOneWidget);

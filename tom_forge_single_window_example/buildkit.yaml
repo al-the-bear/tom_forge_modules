@@ -51,6 +51,13 @@ tom-resources:
     # shown (TomFileEditorTexts.inPackageScope, webwork 05d_woneb11).
     - scope: tom_file_editors
       package: tom_file_editors
+    # The widget libraries the editors and views embed (the search box, the
+    # file frame), each under its package's name at the root, where they
+    # read their words (webwork 05d_woneb14).
+    - scope: tom_ui_controls
+      package: tom_ui_controls
+    - scope: tom_file_session_ui
+      package: tom_file_session_ui
     - scope: sample.tom_forge_yaml_editor
       package: tom_forge_yaml_editor
     # The editor itself, below the adapter that constructs it (webwork

@@ -16,8 +16,15 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'tom_file_editors',
     packageRoot: '../../modules/tom_file_editors',
   );
+  // The file frame above it (tom_file_session_ui), read at the root.
+  final frame = PackageTexts.load(
+    'tom_file_session_ui',
+    packageRoot: '../../modules/tom_file_session_ui',
+  );
   setUp(
-    () => installTexts(mergeTexts([texts.mountedAt(), editor.mountedAt()])),
+    () => installTexts(
+      mergeTexts([texts.mountedAt(), editor.mountedAt(), frame.mountedAt()]),
+    ),
   );
   tearDown(clearTexts);
   await testMain();

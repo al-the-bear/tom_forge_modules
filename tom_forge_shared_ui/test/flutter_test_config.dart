@@ -22,6 +22,16 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_editors_shared',
       packageRoot: '../tom_editors_shared',
     ),
+    // The widget libraries it re-exports (the file frame, the controls),
+    // which read their words at the root under their names.
+    PackageTexts.load(
+      'tom_file_session_ui',
+      packageRoot: '../../modules/tom_file_session_ui',
+    ),
+    PackageTexts.load(
+      'tom_ui_controls',
+      packageRoot: '../../modules/tom_ui_controls',
+    ),
   ];
   setUp(() => installTexts({for (final t in texts) ...t.mountedAt()}));
   tearDown(clearTexts);

@@ -21,3 +21,5 @@ tom-resources:
       package: tom_md_math
     - scope: tom_md_editor.tom_md_docspecs
       package: tom_md_docspecs
+    - scope: tom_ui_controls
+      package: tom_ui_controls

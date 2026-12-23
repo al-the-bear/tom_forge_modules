@@ -19,12 +19,18 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'tom_file_editors',
     packageRoot: '../../modules/tom_file_editors',
   );
+  // The file frame above the editor (tom_file_session_ui), read at the root.
+  final frame = PackageTexts.load(
+    'tom_file_session_ui',
+    packageRoot: '../../modules/tom_file_session_ui',
+  );
   setUp(
     () => installTexts(
       mergeTexts([
         texts.mountedAt(),
         editor.mountedAt('tom_forge_yaml_editor.tom_yaml_editor'),
         fileEditors.mountedAt(),
+        frame.mountedAt(),
       ]),
     ),
   );
