@@ -186,6 +186,8 @@ List<Map<Object?, Object?>> blocksOf(WebworkSection section) => [
 ];
 
 void main() {
+  // The calendar model's words, as a root mounts them.
+  setUp(installStructureTexts);
   group('WONEPRPD13 — the matrix is total', () {
     test(
       'WONEPRPD13-1: every pair is performed or refused with its reason',

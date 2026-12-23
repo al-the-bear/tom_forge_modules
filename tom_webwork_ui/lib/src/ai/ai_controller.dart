@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart'
+    show tomAiTrailSessionErrorText;
 import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import '../texts/resolve_text.dart';
@@ -358,9 +360,7 @@ class WebworkAiController extends ChangeNotifier {
     String? locator,
   }) => webworkAiSwitchFor(
     settings: _settings,
-    folder: locator == null
-        ? null
-        : webworkAnnotationScopeFor(locator).folder,
+    folder: locator == null ? null : webworkAnnotationScopeFor(locator).folder,
     preferences: document?.preferences,
     agentTools: _agentToolSettings,
   );
@@ -610,8 +610,9 @@ class WebworkAiController extends ChangeNotifier {
   /// and §8 reserves unavailability for the gate.
   String describeFailure(Object error) => switch (error) {
     LlmTransportException(:final message) => message,
-    // D13 §12.1: refused, never queued — the sentence names the session.
-    LlmSessionBusyException(:final message) => message,
+    // D13 §12.1: refused, never queued — the sentence names the session, in
+    // the trail's words (tom_llm hands out only the session).
+    LlmSessionBusyException() => tomAiTrailSessionErrorText(error)!,
     _ =>
       'The AI request failed. The details were written to the '
           'diagnostics log.',

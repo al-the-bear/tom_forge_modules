@@ -8,7 +8,7 @@
 library;
 
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
-    show TomResourceContext, TomTimezone;
+    show TomResourceContext, TomTimezone, tomSetupTimezones;
 
 import 'time_zone/platform_time_zone_io.dart'
     if (dart.library.js_interop) 'time_zone/platform_time_zone_web.dart'
@@ -43,10 +43,16 @@ String webworkDeviceTimeZone({
 }
 
 /// Sets the reader's zone to [id], by default the device's
-/// ([webworkDeviceTimeZone]): what a root calls beside its text install,
+/// ([webworkDeviceTimeZone]): what a root awaits beside its text install,
 /// before its first widget.
-void webworkSetReaderTimeZone([String? id]) =>
-    TomResourceContext.setTimeZone(id ?? webworkDeviceTimeZone());
+///
+/// The time-zone database is set up first (`tomSetupTimezones`): embedded
+/// on a desktop or a phone, fetched in a browser, where no zone — the
+/// reader's, nor a text's `zone:` — can be read before it has arrived.
+Future<void> webworkSetReaderTimeZone([String? id]) async {
+  await tomSetupTimezones();
+  TomResourceContext.setTimeZone(id ?? webworkDeviceTimeZone());
+}
 
 /// [now] and half a year later, as local times.
 List<DateTime> _sampleInstants(DateTime now) {

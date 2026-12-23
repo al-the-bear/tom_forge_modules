@@ -51,7 +51,9 @@ LlmNodeResolver webworkDesktopNodeResolver(
               '${c.source.name}: ${c.path} → ${c.outcome.name}'
                   '${c.version == null ? '' : ' ${c.version}'}',
           ],
-          'report': resolution.report,
+          // The search's account as values (tom_llm hands out findings, not
+          // a sentence); the log is for developers.
+          'findings': [for (final f in resolution.findings) '$f'],
         },
       ),
     );
@@ -66,13 +68,14 @@ LlmNodeResolver webworkDesktopNodeResolver(
 WebworkAiTransportsFor webworkDesktopAiTransports({
   required String dataDirectory,
   required TomDiagnostics diagnostics,
-}) => (settings) => [
-  HostedCliServerAiTransport(workspaceName: settings.hostedWorkspace),
-  webworkStandaloneAiTransport(
-    appDataDirectory: dataDirectory,
-    node: webworkDesktopNodeResolver(settings, diagnostics: diagnostics),
-  ),
-];
+}) =>
+    (settings) => [
+      HostedCliServerAiTransport(workspaceName: settings.hostedWorkspace),
+      webworkStandaloneAiTransport(
+        appDataDirectory: dataDirectory,
+        node: webworkDesktopNodeResolver(settings, diagnostics: diagnostics),
+      ),
+    ];
 
 /// A desktop root's D13 wiring: the [selector] over [transportsFor]'s
 /// transports, the [sessions] (one isolate per session, §12.4), the notices

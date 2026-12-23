@@ -78,19 +78,22 @@ void main() {
     );
 
     test('WONEB16-4: set to the device\'s zone, the sync line shows the '
-        'device\'s local time', () {
-      webworkSetReaderTimeZone();
+        'device\'s local time', () async {
+      await webworkSetReaderTimeZone();
       final line = webworkSyncPresentationForDocument(status());
       expect(line.label, 'Paused until ${_localHm(at)}');
       expect(line.tooltip, contains('Last synced ${_localHm(at)}'));
     });
 
-    test('WONEB16-5: set to a named zone, the sync line shows its time', () {
-      webworkSetReaderTimeZone('Asia/Kolkata');
-      expect(
-        webworkSyncPresentationForDocument(status()).label,
-        'Paused until 19:50',
-      );
-    });
+    test(
+      'WONEB16-5: set to a named zone, the sync line shows its time',
+      () async {
+        await webworkSetReaderTimeZone('Asia/Kolkata');
+        expect(
+          webworkSyncPresentationForDocument(status()).label,
+          'Paused until 19:50',
+        );
+      },
+    );
   });
 }

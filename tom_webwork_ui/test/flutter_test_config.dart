@@ -47,6 +47,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_sync_ui',
       'tom_host_ui',
       'tom_ai_trail_ui',
+      // The calendar model under them, which says its own sentences.
+      'tom_calendar_model',
     ])
       PackageTexts.load(module, packageRoot: packages[module]!.path),
   ];

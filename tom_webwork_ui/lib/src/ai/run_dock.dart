@@ -23,13 +23,17 @@ bool webworkDockAiRun(
   TomDockedAiRun run,
 ) {
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final phone = context.findAncestorWidgetOfExactType<WebworkPhoneShell>() !=
-      null;
+  final phone =
+      context.findAncestorWidgetOfExactType<WebworkPhoneShell>() != null;
   try {
     app.aiTrail.dock(run);
   } on LlmSessionException catch (e) {
     run.dispose();
-    tomShowNotice(messenger, kind: 'ai-session', message: e.message);
+    tomShowNotice(
+      messenger,
+      kind: 'ai-session',
+      message: tomAiTrailSessionErrorText(e)!,
+    );
     return false;
   }
   // tom_ai_trail_ui's sheet, shown in its package's scope.

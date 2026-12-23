@@ -9,6 +9,7 @@ library;
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'support/texts.dart';
 
 const tokyo = CalendarTimeFrame.fixed(Duration(hours: 9));
 const berlin = CalendarTimeFrame.fixed(Duration(hours: 2));
@@ -23,6 +24,8 @@ CalendarAppointment meeting({String? createdIn = '+02:00'}) =>
     );
 
 void main() {
+  // The calendar model's words, as a root mounts them.
+  setUp(installCoreTexts);
   group('WONEPRPD16 — the created-in offset', () {
     test('WONEPRPD16-1: it is stored, in its place in the field order, and '
         'read back', () {

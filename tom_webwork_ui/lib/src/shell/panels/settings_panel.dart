@@ -26,6 +26,19 @@ library;
 
 import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
+import 'package:tom_llm/tom_llm.dart'
+    show
+        LlmNodeCandidate,
+        LlmNodeFixedPlacesEmpty,
+        LlmNodeFoundAt,
+        LlmNodeGiven,
+        LlmNodeLookOutcome,
+        LlmNodeNothingLooked,
+        LlmNodeNotOnPath,
+        LlmNodeNvmEmpty,
+        LlmNodePathEmpty,
+        LlmNodeResolution,
+        LlmNodeSource;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -1854,7 +1867,7 @@ class _AiFieldsState extends State<_AiFields> {
                       ? 'Node.js found'
                       : 'No Node.js ${found.floor} or newer found',
                 ),
-                subtitle: Text(found.report),
+                subtitle: Text(_nodeSearchReport(found)),
               ),
           ],
           // Shown only after a write was actually refused — the same rule the
@@ -2123,4 +2136,35 @@ WebworkAiSettings _withFolder(
   return inherited.enabledForFolder(folder) == allowed
       ? inherited
       : settings.withFolderEnabled(folder, allowed);
+}
+
+/// Where the Node search looked and what it found, said from the findings
+/// `tom_llm` hands out (`LlmNodeResolution.findings`). English like the rest
+/// of this panel until the shell's text migration words it.
+String _nodeSearchReport(LlmNodeResolution node) => [
+  for (final finding in node.findings)
+    switch (finding) {
+      LlmNodeFoundAt(:final candidate) => _nodeFoundAt(candidate, node.floor),
+      LlmNodePathEmpty() => 'PATH is empty',
+      LlmNodeNotOnPath(:final path) => 'no node on PATH (${path.join(':')})',
+      LlmNodeNvmEmpty() => 'nothing under ~/.nvm/versions/node',
+      LlmNodeFixedPlacesEmpty(:final places) => 'no ${places.join(' or ')}',
+      LlmNodeGiven(:final path) => '"$path", as given',
+      LlmNodeNothingLooked() => 'nothing was looked at',
+    },
+].join('; ');
+
+String _nodeFoundAt(LlmNodeCandidate c, int floor) {
+  final clause = switch (c.outcome) {
+    LlmNodeLookOutcome.absent => '"${c.path}" does not exist',
+    LlmNodeLookOutcome.notRunnable => '"${c.path}" could not be run',
+    LlmNodeLookOutcome.tooOld => '"${c.path}" is ${c.version}, below $floor',
+    LlmNodeLookOutcome.accepted =>
+      c.version == null
+          ? '"${c.path}" runs, version unknown'
+          : '"${c.path}" is ${c.version}',
+  };
+  return c.source == LlmNodeSource.setting
+      ? '$clause (the Node.js path setting)'
+      : clause;
 }

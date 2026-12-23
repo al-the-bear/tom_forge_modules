@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The Node search's diagnostics event records the search's `findings` (`tom_llm` 0.2.0 hands out values, not its English `report`) (webwork 05d_woneb17).
 - `tom_webwork_testkit` as a dev dependency: a test reads what a request's elision note says (webwork 05d_woneb3).
 
 - Licensed under the BSD 3-Clause License, like the rest of the Tom
