@@ -18,8 +18,7 @@ dependencies:
     sdk: flutter
   # The Tom components the workspace dialog and the welcome page draw their
   # texts with (TomText, TomElevatedButton, TomCheckboxListTile, ...).
-  tom_flutter_ui:
-    path: ../../core/tom_flutter_ui
+  tom_flutter_ui: ^1.20.0
   tom_forge_shell:
     path: ../tom_forge_shell
   file_picker: ^12.0.0
@@ -31,8 +30,7 @@ dependencies:
 dev_dependencies:
   # The package's texts and declarations against its code
   # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

@@ -2236,7 +2236,9 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   ];
 
   /// The view ids [views] are registered with, for the authorization
-  /// declarations (`views.<id>View`).
+  /// coverage test, which declares the element ids (`views.<id>View`)
+  /// without a module instance.
+  @visibleForTesting
   static const viewIds = [
     'explorer',
     'search',
@@ -2260,7 +2262,9 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   ];
 
   /// The id the settings panel is registered with; graded as
-  /// `configuration.<id>Panel` ([forgeConfigurationAuthId]).
+  /// `configuration.<id>Panel` ([forgeConfigurationAuthId]). Public for the
+  /// authorization coverage test.
+  @visibleForTesting
   static const settingsPanelId = 'webwork';
 
   /// The settings panel, graded under the module's scope: left out at

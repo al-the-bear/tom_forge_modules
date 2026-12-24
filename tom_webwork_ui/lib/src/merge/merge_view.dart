@@ -293,7 +293,7 @@ sealed class _ConflictRow extends TomMergeRow {
 /// can reach the view in.
 ///
 /// Both settle the same way — write the chosen version into the open document,
-/// clear the §8.4 record, retire the flag — so [_MergeViewState._confirm]
+/// clear the §8.4 record, retire the flag — so [WebworkMergeView._confirm]
 /// matches this rather than each subclass, and adding a third grade of section
 /// conflict would not give it a third branch to forget.
 sealed class _SectionScopedRow extends _ConflictRow {

@@ -14,6 +14,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
+import 'support/texts.dart';
 
 const idRoot = 'b1c2d3e4-0000-4a5b-8c6d-0000000000f1';
 const idTasks = 'b1c2d3e4-1111-4a5b-8c6d-0000000000f2';
@@ -50,8 +51,7 @@ TomItem everyField() => TomItem(
   ),
   workflow: TomItemWorkflow(
     scope: TomTodoScope(
-      project: 'tom_webwork_app',
-      projects: ['tom_webwork_ui'],
+      projects: ['tom_webwork_app', 'tom_webwork_ui'],
       module: 'shell',
       area: 'ui',
       files: ['lib/main.dart'],
@@ -101,6 +101,8 @@ TomItem onlyItem(WebworkDocument doc) =>
     codec.listFromSection(doc.sections[idTasks]!).items.single;
 
 void main() {
+  // The calendar model's words, as a root mounts them.
+  setUp(installCoreTexts);
   group('WONETESTA5-B both serializations', () {
     test('WONETESTA5-05: every field survives a save and reopen as a bundle '
         '[1011]', () async {

@@ -284,4 +284,45 @@ void main() {
       findsOneWidget,
     );
   });
+
+  group('forgeSearchRelativePath', () {
+    test('a file under a POSIX root, relative and /-separated', () {
+      expect(
+        forgeSearchRelativePath(
+          Uri.file('/w/lib/a.dart', windows: false),
+          '/w',
+          windows: false,
+        ),
+        'lib/a.dart',
+      );
+    });
+
+    test('a file under a Windows root, relative and /-separated', () {
+      expect(
+        forgeSearchRelativePath(
+          Uri.file(r'C:\w\lib\a.dart', windows: true),
+          r'C:\w',
+          windows: true,
+        ),
+        'lib/a.dart',
+      );
+    });
+
+    test('a file outside the root, or no root: its last three segments', () {
+      final uri = Uri.file('/x/y/z/lib/a.dart', windows: false);
+      expect(
+        forgeSearchRelativePath(uri, '/w', windows: false),
+        'z/lib/a.dart',
+      );
+      expect(forgeSearchRelativePath(uri, null), 'z/lib/a.dart');
+      expect(
+        forgeSearchRelativePath(
+          Uri.file('/wx/a.dart', windows: false),
+          '/w',
+          windows: false,
+        ),
+        'wx/a.dart',
+      );
+    });
+  });
 }

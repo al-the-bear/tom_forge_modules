@@ -31,14 +31,12 @@ dependencies:
   tom_forge_shell:
     path: ../tom_forge_shell
   # TomLocalFileSystem: a shell over a folder on disk gets PTY terminals.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
 
 dev_dependencies:
   # The package's texts and declarations against its code
   # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

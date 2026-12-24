@@ -18,11 +18,9 @@ dependencies:
   # Non-UI agent layer: provider/model API, prompt-queue/trail/profile models,
   # placeholder engine, and the bridge connection scan/store. This package
   # renders UI over those models only.
-  tom_core_agentic:
-    path: ../../core_extension/tom_core_agentic
+  tom_core_agentic: ^5.0.0
   # The workspace file system the agent sidecar stores read and write through.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
 
   # The agent views and controllers, re-exported from the barrel.
   tom_agentic_ui:
@@ -39,8 +37,7 @@ dependencies:
 dev_dependencies:
   # The package's texts and declarations against its code
   # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

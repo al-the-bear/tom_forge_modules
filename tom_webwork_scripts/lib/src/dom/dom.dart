@@ -197,6 +197,7 @@ class WebworkDomContext {
     this.open,
     this.save,
     this.allowSave = false,
+    this.text = webworkUnresolvedText,
   });
 
   /// Where the DOM's own document is open, or null when the owner has no
@@ -224,6 +225,14 @@ class WebworkDomContext {
   /// not one that may write storage.
   final bool allowSave;
 
+  /// The words of a text reference the DOM hands a script: what the walk
+  /// writes into expanded text for a reference it cannot expand (D5 §7, a
+  /// section that is not there, a cycle, a document not loaded). The owner's
+  /// resolver: in a script's worker the root's texts
+  /// ([webworkInstalledText]); without texts the reference unresolved
+  /// ([webworkUnresolvedText]), which still names what is missing.
+  final String Function(ForgeText text) text;
+
   /// This context for a document open under [locator] — the same lending,
   /// rooted at another document.
   WebworkDomContext at(String locator) => WebworkDomContext(
@@ -233,6 +242,7 @@ class WebworkDomContext {
     open: open,
     save: save,
     allowSave: allowSave,
+    text: text,
   );
 }
 
@@ -545,6 +555,7 @@ class WebworkDocumentHandle {
     _sink,
     _scope,
     WebworkTreePath.start(_document.rootId),
+    _context.text,
   );
 
   bool _present(WebworkSection section) => !(_scope?.hides(section) ?? false);
@@ -559,6 +570,7 @@ class WebworkDocumentHandle {
           _sink,
           _scope,
           entry.value,
+          _context.text,
         ),
   ];
 
@@ -578,6 +590,7 @@ class WebworkDocumentHandle {
       _sink,
       _scope,
       _primaryPaths(_document)[id]!,
+      _context.text,
     );
   }
 
@@ -646,6 +659,7 @@ class WebworkDocumentHandle {
           _sink,
           _scope,
           paths[section.id]!,
+          _context.text,
         ),
     ];
   }
@@ -947,12 +961,17 @@ class WebworkSectionHandle {
   /// §2.3 `path` — the `(parent, index)` chain this handle was reached by.
   final WebworkTreePath path;
 
+  /// The owner's resolver of the words the DOM hands a script
+  /// ([WebworkDomContext.text]).
+  final String Function(ForgeText text) resolveText;
+
   WebworkSectionHandle._(
     this._document,
     this.id,
     this._sink,
     this._scope,
     this.path,
+    this.resolveText,
   );
 
   WebworkSection get _section =>
@@ -1016,6 +1035,7 @@ class WebworkSectionHandle {
       _sink,
       _scope,
       above,
+      resolveText,
     );
   }
 
@@ -1284,6 +1304,7 @@ class WebworkChildSlot {
       _owner._sink,
       _scope,
       _owner.path.child(_parent.id, index),
+      _owner.resolveText,
     );
   }
 

@@ -19,8 +19,7 @@ dependencies:
   tom_dart_analysis:
     path: ../tom_dart_analysis
   # The text resources the demo installs before its first widget.
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
   
   # Additional dependencies for the test app
   analyzer: ^14.5.0

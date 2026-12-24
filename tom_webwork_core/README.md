@@ -361,8 +361,9 @@ document rather than the mutation say what the section now holds.
 `WebworkChangeEvent.isSectionScoped` answers the Scope column:
 
 <!-- change-kinds -->
+
 | Kind | Scope | `sectionId` |
-| ---- | ----- | ----------- |
+| --- | --- | --- |
 | `added` | section | the new section |
 | `removed` | section | the removed section |
 | `contentChanged` | section | the section |
@@ -370,6 +371,7 @@ document rather than the mutation say what the section now holds.
 | `childrenChanged` | section | the parent |
 | `preferencesChanged` | document | **null** |
 | `conflictsChanged` | document | the anchor section |
+
 <!-- /change-kinds -->
 
 The table is checked against events the mutation API emits
@@ -797,8 +799,10 @@ package's `lib/` from turning it into product surface. Anything else
 unreferenced is listed in the configuration's `allow:` list with its reason
 (release tooling, a package's documented API, or a surface a wave-1
 specification requires for a consumer it does not ship), and an entry that
-stops matching fails the run. `test/woneqrc9_unreferenced_exports_test.dart`
-runs it on the real tree; `tom_build_kit` runs it on planted ones.
+stops matching fails the run. `tom_webwork_build`'s
+`test/woneqrc9_unreferenced_exports_test.dart` (in app_webwork, beside the CI
+stage that runs the audit) runs it on the real tree; `tom_build_kit` runs it
+on planted ones.
 
 The package READMEs are audited the same way, by a test rather than a tool:
 `test/woneqrc10_readme_claims_test.dart` holds every API-shaped name a README
@@ -808,7 +812,7 @@ README's packages table to the package directories
 
 ```bash
 dart run tool/check_package_seams.dart           # the forty-eight boundaries
-dart run tom_build_kit:buildkit -p . :unreferenced   # every export has a consumer
+buildkit -p . :unreferenced                        # every export has a consumer
 ```
 
 Both are the `:seams` stage of the manually driven CI
@@ -1432,7 +1436,7 @@ fails a commit through (WONEQR36-B1…B5).
 **A Git-LFS pointer is refused, not delivered.** A repository is an ordinary one
 that other tools push to, and a client with the filter installed leaves ~130
 bytes of pointer where the content should be — a blank image, or a YAML parse
-error pointing nowhere near the cause. `TomLfsPointer` / 
+error pointing nowhere near the cause. `TomLfsPointer` /
 `TomLfsObjectException` name the path and the real object size. One parser
 across both backends, because the bytes are the same question wherever they came
 from; only the *remedy* differs and is supplied by the backend. Webwork ships no

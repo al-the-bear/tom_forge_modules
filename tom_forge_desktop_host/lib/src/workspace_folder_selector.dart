@@ -548,12 +548,23 @@ class _RecentFolderItem extends StatefulWidget {
   State<_RecentFolderItem> createState() => _RecentFolderItemState();
 }
 
+/// The folder name a recent workspace's tile shows: the last segment of the
+/// host path [path]. On Windows ([windows], default the host's) both `\`
+/// and `/` separate; elsewhere only `/`. A trailing separator is ignored.
+String workspaceFolderName(String path, {bool? windows}) {
+  final separators = (windows ?? Platform.isWindows)
+      ? RegExp(r'[\\/]')
+      : RegExp('/');
+  final segments = path.split(separators).where((s) => s.isNotEmpty);
+  return segments.isEmpty ? path : segments.last;
+}
+
 class _RecentFolderItemState extends State<_RecentFolderItem> {
   bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final folderName = widget.path.split('/').last;
+    final folderName = workspaceFolderName(widget.path);
     final grade = ForgeAuthGrade.narrow(
       context,
       widget.textScope.auth('quickAccess.folderTile'),

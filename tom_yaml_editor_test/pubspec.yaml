@@ -11,8 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   # The text resources the demo installs before its first widget.
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
 
   # The YAML editor library
   tom_yaml_editor:

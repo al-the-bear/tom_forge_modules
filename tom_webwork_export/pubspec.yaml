@@ -24,8 +24,7 @@ dependencies:
   # The D2 §5 search index queries through the D8 §5.2 condition evaluator.
   tom_query: ^0.2.0
   # The D13 provider port the AI request is built for.
-  tom_llm:
-    path: ../../basics/tom_llm
+  tom_llm: ^0.2.0
   meta: ^1.15.0
 
 dev_dependencies:
@@ -44,14 +43,11 @@ dev_dependencies:
     path: ../../modules/tom_sheet
   tom_calendar_model:
     path: ../../modules/tom_calendar_model
-  tom_todo_model: ^7.5.0
+  tom_todo_model: ^8.0.0
   # The stores the tests open documents in, and the sync contract some of
   # them exercise.
-  tom_core_storage:
-    path: ../../core/tom_core_storage
-  tom_kdbx_store:
-    path: ../../core_extension/tom_kdbx_store
-  tom_core_sync:
-    path: ../../core_extension/tom_core_sync
+  tom_core_storage: ^0.1.8
+  tom_kdbx_store: ^0.2.6
+  tom_core_sync: ^0.1.0
   tom_basics: ">=3.3.0"
   yaml: ^3.1.0

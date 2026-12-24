@@ -24,6 +24,13 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_webwork_core',
       packageRoot: packages['tom_webwork_core']!.path,
     ),
+    // The calendar model's words (an appointment's times, a repeat rule, the
+    // iCalendar import warnings), mounted under its name as the roots mount
+    // it.
+    PackageTexts.load(
+      'tom_calendar_model',
+      packageRoot: packages['tom_calendar_model']!.path,
+    ),
   ];
   setUp(() => installTexts({for (final t in texts) ...t.mountedAt()}));
   tearDown(clearTexts);

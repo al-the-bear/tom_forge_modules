@@ -9,8 +9,7 @@ environment:
   flutter: ">=3.10.0"
 
 dependencies:
-  tom_undo:
-    path: ../../basics/tom_undo
+  tom_undo: ^0.3.0
   flutter:
     sdk: flutter
   
@@ -22,8 +21,7 @@ dependencies:
     path: ../tom_forge_core
   # The words and grades: TomTexts under the scope the editor is
   # constructed in, and the authorization of its elements.
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
 
   # The highlighter interface the editor takes (SyntaxHighlighter,
   # TokenHighlighter); the light Dart highlighter is one.
@@ -32,8 +30,7 @@ dependencies:
 
 dev_dependencies:
   # The text and authorization coverage checks.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   tom_web_build_probe:
     path: ../tom_web_build_probe
   flutter_test:

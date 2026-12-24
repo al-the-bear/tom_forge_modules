@@ -10,8 +10,8 @@
   stands a test's in-memory file system in for a local disk.
 - `ForgePdfEditor` follows `authorizationReadOnly`: annotations and form
   fields take no edit, save, undo and redo are refused, the tool bar's
-  buttons that change the document are greyed out with
-  `forgeNotPermittedTooltip()`, `capabilities.isReadOnly` is true; finding
+  buttons that change the document are greyed out with the editor's own
+  not-permitted text (the adapter passes no tooltip), `capabilities.isReadOnly` is true; finding
   and copying go on, unsaved edits stay. Tests FPDF-RO-1, FPDF-RO-2.
 
 ## 0.1.0

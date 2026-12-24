@@ -696,10 +696,11 @@ packages:
   tom_core_kernel_base:
     dependency: "direct main"
     description:
-      path: "../../core/tom_core_kernel_base"
-      relative: true
-    source: path
-    version: "1.4.0"
+      name: tom_core_kernel_base
+      sha256: abf9b27ada08502bcc2281b955e5cd0420cae36608828eaf40b5f6112aa3320e
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.5.1"
   tom_doc_scanner:
     dependency: transitive
     description:
@@ -726,9 +727,10 @@ packages:
   tom_file_system:
     dependency: transitive
     description:
-      path: "../../basics/tom_file_system"
-      relative: true
-    source: path
+      name: tom_file_system
+      sha256: "4f47d08d7a31bb972f9d83e2680f4025325272f5b28ae87aa6cc35a52c0398c3"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.2.1"
   tom_forge_core:
     dependency: transitive
@@ -804,9 +806,10 @@ packages:
   tom_undo:
     dependency: transitive
     description:
-      path: "../../basics/tom_undo"
-      relative: true
-    source: path
+      name: tom_undo
+      sha256: "1983647daecacff0b5b7bbd049ac8b1231f42d5772fdfa57261bbeb611182860"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.3.0"
   tuple:
     dependency: transitive

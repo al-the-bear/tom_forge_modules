@@ -1838,9 +1838,9 @@ WebworkChildrenEdit? webworkWriteChildren(
 ///
 /// The owner/draft split is the same one the writers make, and for the same
 /// reason: a draft's inverse has no document to be restored *into*, and
-/// [WebworkSectionEdit.undo] resolves its target by id.
-/// [webworkUndoSectionEdit] for any inverse a writer above returns: a field
-/// edit, a children edit, or a group of them.
+/// [WebworkSectionEdit.undo] resolves its target by id. [inverse] is any
+/// inverse a writer above returns: a field edit, a children edit, or a group
+/// of them.
 void webworkUndoMutation(WebworkSection section, WebworkMutation inverse) {
   final document = section.document;
   if (document != null) {

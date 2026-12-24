@@ -26,6 +26,8 @@ library;
 
 import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
+import 'package:tom_tool_installer_ui/tom_tool_installer_ui.dart'
+    show agentSdkNodeFindingsText;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -36,6 +38,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../../collaboration/section_annotation_panel.dart';
 import '../../ai/ai_controller.dart';
+import '../../ai/ai_words.dart';
 import '../app_state.dart';
 import '../preferences_controller.dart';
 import '../shell_actions.dart';
@@ -1678,7 +1681,7 @@ class _AiFieldsState extends State<_AiFields> {
         children: [
           const Divider(height: 16),
           WebworkSettingsHeading(
-            'AI',
+            WebworkAiSettingsWords.heading(),
             trailing: ai.isDiscovering
                 ? const SizedBox(
                     key: Key('webwork-settings-ai-scanning'),
@@ -1689,18 +1692,18 @@ class _AiFieldsState extends State<_AiFields> {
                 : IconButton(
                     key: const Key('webwork-settings-ai-rescan'),
                     icon: const Icon(Icons.refresh, size: 18),
-                    tooltip: 'Look for VS Code windows again',
+                    tooltip: WebworkAiSettingsWords.rescan(),
                     onPressed: ai.refreshWorkspaces,
                   ),
           ),
           SwitchListTile(
             key: const Key('webwork-settings-ai-enabled'),
             dense: true,
-            title: const Text('Use AI'),
+            title: Text(WebworkAiSettingsWords.use()),
             subtitle: Text(
               ai.settings.enabled
-                  ? 'AI actions are offered where a backend can serve them.'
-                  : 'Every AI action is hidden, whether or not one is reachable.',
+                  ? WebworkAiSettingsWords.enabled()
+                  : WebworkAiSettingsWords.disabled(),
             ),
             value: ai.settings.enabled,
             onChanged: (value) =>
@@ -1717,8 +1720,8 @@ class _AiFieldsState extends State<_AiFields> {
               title: Text(folder),
               subtitle: Text(
                 ai.settings.folderEnabled.containsKey(folder)
-                    ? 'Rule set here.'
-                    : 'No rule here; follows the folder that contains it.',
+                    ? WebworkAiSettingsWords.folderRule()
+                    : WebworkAiSettingsWords.folderInherits(),
               ),
               value: ai.settings.enabledForFolder(folder),
               onChanged: ai.settings.enabled
@@ -1731,10 +1734,8 @@ class _AiFieldsState extends State<_AiFields> {
             key: const Key('webwork-settings-ai-any'),
             dense: true,
             value: null,
-            title: const Text('Whichever VS Code window answers'),
-            subtitle: const Text(
-              'Right when only one window runs a CLI server.',
-            ),
+            title: Text(WebworkAiSettingsWords.anyWindow()),
+            subtitle: Text(WebworkAiSettingsWords.anyWindowHint()),
           ),
           for (final identity in offered)
             RadioListTile<String?>(
@@ -1744,10 +1745,12 @@ class _AiFieldsState extends State<_AiFields> {
               title: Text(identity),
               subtitle: Text(
                 _portsFor(identity, candidates!).length > 1
-                    ? 'Answering on ports '
-                          '${_portsFor(identity, candidates).join(', ')} — two '
-                          'windows, and a pin cannot tell them apart'
-                    : 'Answering on port ${_portsFor(identity, candidates).single}',
+                    ? WebworkAiSettingsWords.ports(
+                        _portsFor(identity, candidates),
+                      )
+                    : WebworkAiSettingsWords.port(
+                        _portsFor(identity, candidates).single,
+                      ),
               ),
             ),
           if (stale)
@@ -1760,22 +1763,14 @@ class _AiFieldsState extends State<_AiFields> {
                 color: theme.colorScheme.tertiary,
               ),
               title: Text(pinned),
-              subtitle: const Text(
-                'Not answering now. Kept, because settings are often edited '
-                'with the editor closed — but AI will be unavailable until a '
-                'window reports this workspace.',
-              ),
+              subtitle: Text(WebworkAiSettingsWords.stale()),
             ),
           if (candidates != null && candidates.isEmpty)
-            const ListTile(
-              key: Key('webwork-settings-ai-none'),
+            ListTile(
+              key: const Key('webwork-settings-ai-none'),
               dense: true,
-              title: Text('No VS Code window is answering'),
-              subtitle: Text(
-                'The CLI server does not start with the editor: run the Tom '
-                'extension\'s "Start CLI Server" command in the window you want '
-                'to use, then look again.',
-              ),
+              title: Text(WebworkAiSettingsWords.noWindow()),
+              subtitle: Text(WebworkAiSettingsWords.noWindowHint()),
             ),
           // D13 §9 `ai.nodePath` (woneqrb4): the Node.js the standalone AI
           // server runs on. Absent for a build with no standalone transport —
@@ -1787,7 +1782,7 @@ class _AiFieldsState extends State<_AiFields> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: Text(
-                'Node.js for the AI server',
+                WebworkAiSettingsWords.nodeHeading(),
                 style: theme.textTheme.labelMedium,
               ),
             ),
@@ -1801,11 +1796,9 @@ class _AiFieldsState extends State<_AiFields> {
                       key: const Key('webwork-settings-ai-node'),
                       controller: _nodePath,
                       focusNode: _nodeFocus,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         isDense: true,
-                        hintText:
-                            'Found automatically: PATH, nvm, Homebrew, '
-                            '/usr/local — or a path to node',
+                        hintText: WebworkAiSettingsWords.nodeHint(),
                       ),
                       onSubmitted: (_) => _applyNodePath(),
                     ),
@@ -1814,7 +1807,7 @@ class _AiFieldsState extends State<_AiFields> {
                     IconButton(
                       key: const Key('webwork-settings-ai-node-pick'),
                       icon: const Icon(Icons.folder_open, size: 18),
-                      tooltip: 'Choose the node executable',
+                      tooltip: WebworkAiSettingsWords.nodePick(),
                       onPressed: () => _pickNodePath(executablePicker),
                     ),
                   if (ai.isDiscoveringNode)
@@ -1834,7 +1827,7 @@ class _AiFieldsState extends State<_AiFields> {
                         _applyNodePath();
                         unawaited(ai.refreshNode());
                       },
-                      child: const Text('Discover'),
+                      child: Text(WebworkAiSettingsWords.nodeDiscover()),
                     ),
                 ],
               ),
@@ -1851,10 +1844,14 @@ class _AiFieldsState extends State<_AiFields> {
                 ),
                 title: Text(
                   found.found
-                      ? 'Node.js found'
-                      : 'No Node.js ${found.floor} or newer found',
+                      ? WebworkAiSettingsWords.nodeFound()
+                      : WebworkAiSettingsWords.nodeMissing(found.floor),
                 ),
-                subtitle: Text(found.report),
+                // Where the search looked and what it found, in
+                // tom_tool_installer_ui's words.
+                subtitle: Text(
+                  agentSdkNodeFindingsText(found.findings, found.floor),
+                ),
               ),
           ],
           // Shown only after a write was actually refused — the same rule the
@@ -1867,11 +1864,8 @@ class _AiFieldsState extends State<_AiFields> {
                 Icons.warning_amber_outlined,
                 color: theme.colorScheme.tertiary,
               ),
-              title: const Text('This choice is not saved'),
-              subtitle: const Text(
-                'It applies now, but there is nowhere to keep it until this '
-                'workspace has a key for its settings file.',
-              ),
+              title: Text(WebworkAiSettingsWords.unsaved()),
+              subtitle: Text(WebworkAiSettingsWords.unsavedHint()),
             ),
         ],
       ),

@@ -78,8 +78,8 @@ WebworkDocument handbook({bool withPasswords = false}) => WebworkDocument.of(
   ],
 );
 
-/// A host: its location picker answers [target], its key-file picker answers
-/// [keyFile]. Implements the key-file seam only when [offersKeyFiles].
+/// A host: its location picker answers [target], its key-file picker (the
+/// key-file seam, always offered) answers [keyFile].
 class _Actions implements WebworkShellActions, TomKeyFilePicker {
   String? Function(WebworkCreateRequest request) target;
   final asked = <WebworkCreateRequest>[];

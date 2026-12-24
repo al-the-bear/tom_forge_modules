@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- A script's DOM hands it the reader's words (webwork scriptmarkers1): `WebworkDomContext.text` (default `webworkUnresolvedText`) resolves what the walk writes into `expandedLines` / `expandedText` (a marker for a reference it cannot expand); the host sends the installed Tom Core texts with each run (`WebworkScriptPayload.texts`), the worker installs them, and a `WebworkDomException` that ends a run reaches its error as the resolved `userMessage` (kind `WebworkDomException`). `webworkInstalledText` is the one resolver of a `ForgeText` from the installed texts. Depends on `tom_core_kernel_base`.
+- Takes `tom_todo_model ^8.0.0` and `tom_d4rt_dcli ^2.11.0` (its bridges regenerated on todo model 8), so the Webwork applications resolve on todo model 8 again (webwork todomodel8). No code named the retired `TomTodoScope.project`.
 - Texts as references (webwork 05d_woneb3): `WebworkDomException(message, userMessage)`, the splice refusals, the agent tools' labels and the D35 §5.4 residual-risk statement (`webworkAgentResidualRiskStatement`) are `WebworkScriptsText` references; the grant compares the statement resolved (`webworkAgentExecutionGrant(text)`, `webworkAgentInvocationWithScriptExecution(text:)`). Coverage tests added.
 
 - The D2 §2.3 item operations in the DOM (webwork 05a_woneb2): `Document`

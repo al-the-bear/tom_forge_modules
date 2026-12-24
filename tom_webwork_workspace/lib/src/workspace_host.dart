@@ -375,6 +375,18 @@ WebworkLocalWorkspaceHost registerWebworkWorkspace(
         // D8 §4: the roles and choices of the root's workspace — the nearest
         // one at or above the root (`tomFindTodoAgentOffers`).
         agentOffers: () => tomFindTodoAgentOffers(tab.root),
+        // A quest folder's todo file shows its reference entries as their
+        // records, read in the quests folder beside it.
+        references: switch (TomTodoQuestsFolderSource.questsFolderOf(
+          tab.path,
+        )) {
+          final folder? => TomTodoQuestsFolderSource(
+            fileSystem: host.treeFor(tab.root),
+            questsFolder: folder,
+            open: (path, id) => host.openTodo(tab.root, path, id),
+          ),
+          null => null,
+        },
       ),
     )
     ..register(

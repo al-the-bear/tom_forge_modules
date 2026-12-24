@@ -34,8 +34,7 @@ dependencies:
   tom_pdf_pdfium:
     path: ../../modules/tom_pdf_pdfium
   # The bare kit's in-memory file system.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The storage hook (TomDocumentStorage) the test modules are given.
   tom_file_session:
     path: ../../modules/tom_file_session

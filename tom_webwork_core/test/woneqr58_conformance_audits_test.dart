@@ -54,49 +54,52 @@ void main() {
   };
 
   // ─────────────────────────────────────────────────────────────────────────
-  group('WONEQR58-2a S8-A — one authoring path to the collaboration store', () {
-    test('WONEQR58-2a1: the real tree holds', () {
-      expect(auditAnnotationAuthoringPath(webworkRoot), isEmpty);
-    });
-
-    test('WONEQR58-2a2: a mutator called in a Webwork package fires, '
-        'whatever the file is called; a comment does not', () {
-      final root = fixture({
-        'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
-        ...filler('tom_webwork_ui', 20),
-        'tom_webwork_ui/lib/src/board_drop.dart':
-            'void drop(store) { store.addComment(1); }\n',
-        // A file named like the module's authoring path is no exemption:
-        // that path is the annotation module's.
-        'tom_webwork_ui/lib/src/annotation_edit.dart':
-            'void edit(store) { store.updateTodo(1); }\n',
-        'tom_webwork_ui/lib/src/notes.dart':
-            '// never call store.removeTodo( directly\nint x = 1;\n',
+  group(
+    'WONEQR58-2-A S8-A — one authoring path to the collaboration store',
+    () {
+      test('WONEQR58-2-A1: the real tree holds', () {
+        expect(auditAnnotationAuthoringPath(webworkRoot), isEmpty);
       });
-      final violations = auditAnnotationAuthoringPath(root);
-      expect(violations, hasLength(2));
-      expect({for (final v in violations) v.seam}, {'S8-A'});
-      final messages = violations.map((v) => v.message).join('\n');
-      expect(messages, contains('board_drop.dart'));
-      expect(messages, contains('addComment'));
-      expect(messages, contains('annotation_edit.dart'));
-      expect(messages, isNot(contains('notes.dart')));
-    });
 
-    test('WONEQR58-2a3: a tree too small to prove anything says so', () {
-      final root = fixture({
-        'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
-        ...filler('tom_webwork_ui', 3),
+      test('WONEQR58-2-A2: a mutator called in a Webwork package fires, '
+          'whatever the file is called; a comment does not', () {
+        final root = fixture({
+          'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
+          ...filler('tom_webwork_ui', 20),
+          'tom_webwork_ui/lib/src/board_drop.dart':
+              'void drop(store) { store.addComment(1); }\n',
+          // A file named like the module's authoring path is no exemption:
+          // that path is the annotation module's.
+          'tom_webwork_ui/lib/src/annotation_edit.dart':
+              'void edit(store) { store.updateTodo(1); }\n',
+          'tom_webwork_ui/lib/src/notes.dart':
+              '// never call store.removeTodo( directly\nint x = 1;\n',
+        });
+        final violations = auditAnnotationAuthoringPath(root);
+        expect(violations, hasLength(2));
+        expect({for (final v in violations) v.seam}, {'S8-A'});
+        final messages = violations.map((v) => v.message).join('\n');
+        expect(messages, contains('board_drop.dart'));
+        expect(messages, contains('addComment'));
+        expect(messages, contains('annotation_edit.dart'));
+        expect(messages, isNot(contains('notes.dart')));
       });
-      final violations = auditAnnotationAuthoringPath(root);
-      expect(violations, hasLength(1));
-      expect(violations.single.message, contains('proved nothing'));
-    });
-  });
+
+      test('WONEQR58-2-A3: a tree too small to prove anything says so', () {
+        final root = fixture({
+          'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),
+          ...filler('tom_webwork_ui', 3),
+        });
+        final violations = auditAnnotationAuthoringPath(root);
+        expect(violations, hasLength(1));
+        expect(violations.single.message, contains('proved nothing'));
+      });
+    },
+  );
 
   // ─────────────────────────────────────────────────────────────────────────
-  group('WONEQR58-2b S11 — a transport hook is not an entry point', () {
-    test('WONEQR58-2b1: the real tree holds', () {
+  group('WONEQR58-2-B S11 — a transport hook is not an entry point', () {
+    test('WONEQR58-2-B1: the real tree holds', () {
       expect(auditStoreTransportHooks(webworkRoot), isEmpty);
     });
 
@@ -116,7 +119,7 @@ class FolderStore extends TomAnnotationStoreBase {
 }
 ''';
 
-    test('WONEQR58-2b2: an override without @protected fires; a same-named '
+    test('WONEQR58-2-B2: an override without @protected fires; a same-named '
         'method outside a store does not', () {
       final root = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
@@ -140,7 +143,7 @@ class TomBackendMigration {
       expect(violations.single.message, contains('stores.dart'));
     });
 
-    test('WONEQR58-2b3: fewer than four hook declarations is a walk that '
+    test('WONEQR58-2-B3: fewer than four hook declarations is a walk that '
         'proved nothing', () {
       final root = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
@@ -153,7 +156,7 @@ class TomBackendMigration {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  group('WONEQR58-2c S28 — one formula catalog, several callers', () {
+  group('WONEQR58-2-C S28 — one formula catalog, several callers', () {
     const home = formulaCatalogHome;
     final catalog = {
       'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
@@ -165,16 +168,16 @@ class TomBackendMigration {
           'class FunctionCall {}\n',
     };
 
-    test('WONEQR58-2c1: the real tree holds', () {
+    test('WONEQR58-2-C1: the real tree holds', () {
       expect(auditFormulaCatalogDispatch(webworkRoot, workspaceRoot), isEmpty);
     });
 
-    test('WONEQR58-2c2: the catalog alone may branch on a name', () {
+    test('WONEQR58-2-C2: the catalog alone may branch on a name', () {
       final root = fixture(catalog);
       expect(auditFormulaCatalogDispatch(root, root), isEmpty);
     });
 
-    test('WONEQR58-2c3: a planted case \'SUM\' in a formula file fires; an '
+    test('WONEQR58-2-C3: a planted case \'SUM\' in a formula file fires; an '
         'RRULE COUNT and a comment do not', () {
       final root = fixture({
         ...catalog,
@@ -197,7 +200,7 @@ class TomBackendMigration {
       expect(violations.single.message, contains('"SUM"'));
     });
 
-    test('WONEQR58-2c4: a collapsed scope is reported', () {
+    test('WONEQR58-2-C4: a collapsed scope is reported', () {
       final root = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
         home: catalog[home]!,
@@ -207,7 +210,7 @@ class TomBackendMigration {
       expect(violations.single.message, contains('scope collapsed'));
     });
 
-    test('WONEQR58-2c5: a missing home file is reported', () {
+    test('WONEQR58-2-C5: a missing home file is reported', () {
       final root = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
         'tom_ai/modules/tom_formula/lib/src/formula_engine.dart':
@@ -224,8 +227,8 @@ class TomBackendMigration {
   // ─────────────────────────────────────────────────────────────────────────
   // WONEQR53-10-A and -10-B hold the real tree and the naming branch; these are the
   // two anti-vacuity branches nothing exercised.
-  group('WONEQR58-2d D35-2 — the script tool set is derived', () {
-    test('WONEQR58-2d1: no scripts package is a walk that proved nothing', () {
+  group('WONEQR58-2-D D35-2 — the script tool set is derived', () {
+    test('WONEQR58-2-D1: no scripts package is a walk that proved nothing', () {
       final root = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
         'tom_webwork_core/lib/core.dart': 'int x = 1;\n',
@@ -236,7 +239,7 @@ class TomBackendMigration {
       expect(violations.single.message, contains('no $interpreterHostPackage'));
     });
 
-    test('WONEQR58-2d2: a scripts package that never names the derived set '
+    test('WONEQR58-2-D2: a scripts package that never names the derived set '
         'is reported, though it names no full registry either', () {
       final root = fixture({
         '$interpreterHostPackage/pubspec.yaml': pubspec(interpreterHostPackage),
@@ -307,24 +310,27 @@ class WebworkDocument {
       expect(auditDomReach(webworkRoot), isEmpty);
     });
 
-    test('WONEQR58-4-B: the internal members are discovered from the model', () {
-      final core = p.join(webworkRoot, 'tom_webwork_core');
-      final sectionNames = internalMemberNames(
-        File(p.join(core, 'lib/src/model/section.dart')).readAsStringSync(),
-      );
-      final documentNames = internalMemberNames(
-        File(p.join(core, 'lib/src/model/document.dart')).readAsStringSync(),
-      );
-      expect(sectionNames, containsAll(['applyContent', 'applyChildren']));
-      expect(
-        documentNames,
-        containsAll(['adoptSection', 'restoreSectionFields', 'applyMerged']),
-      );
-      expect(internalMemberNames(document), [
-        'adoptSection',
-        'restoreChildren',
-      ]);
-    });
+    test(
+      'WONEQR58-4-B: the internal members are discovered from the model',
+      () {
+        final core = p.join(webworkRoot, 'tom_webwork_core');
+        final sectionNames = internalMemberNames(
+          File(p.join(core, 'lib/src/model/section.dart')).readAsStringSync(),
+        );
+        final documentNames = internalMemberNames(
+          File(p.join(core, 'lib/src/model/document.dart')).readAsStringSync(),
+        );
+        expect(sectionNames, containsAll(['applyContent', 'applyChildren']));
+        expect(
+          documentNames,
+          containsAll(['adoptSection', 'restoreSectionFields', 'applyMerged']),
+        );
+        expect(internalMemberNames(document), [
+          'adoptSection',
+          'restoreChildren',
+        ]);
+      },
+    );
 
     test('WONEQR58-4-C: negative control — a clean scripting tree passes, a '
         'storage import and a comment included', () {
@@ -507,7 +513,7 @@ bool c(settings) => settings.agentTools().allowExecution;
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  group('WONEQR58-2e every audit the command runs is run by a test', () {
+  group('WONEQR58-2-E every audit the command runs is run by a test', () {
     final source = File(
       p.join(webworkRoot, 'tom_webwork_core/tool/package_seams.dart'),
     ).readAsStringSync();
@@ -525,7 +531,7 @@ bool c(settings) => settings.agentTools().allowExecution;
       ];
     }
 
-    test('WONEQR58-2e1: the source parse sees every entry of the list', () {
+    test('WONEQR58-2-E1: the source parse sees every entry of the list', () {
       final names = listedAudits();
       expect(
         names,
@@ -535,7 +541,7 @@ bool c(settings) => settings.agentTools().allowExecution;
       expect(names.toSet(), hasLength(names.length));
     });
 
-    test('WONEQR58-2e2: the command iterates the shared list, and its count '
+    test('WONEQR58-2-E2: the command iterates the shared list, and its count '
         'word matches it', () {
       final cli = File(
         p.join(webworkRoot, 'tom_webwork_core/tool/check_package_seams.dart'),
@@ -587,7 +593,7 @@ bool c(settings) => settings.agentTools().allowExecution;
       );
     });
 
-    test('WONEQR58-2e3: each listed audit is called by some test', () {
+    test('WONEQR58-2-E3: each listed audit is called by some test', () {
       // This file is included: the parse above names the audits through a
       // pattern, never as a call, so only a real test here counts.
       final tests = [

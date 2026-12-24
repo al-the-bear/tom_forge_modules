@@ -228,25 +228,8 @@ class _SearchContentState extends State<_SearchContent> {
   }
 
   /// Make a file URI relative to the workspace root.
-  String _relativePath(Uri uri) {
-    final root = widget.workspaceRoot;
-    if (root != null) {
-      final filePath = uri.toFilePath();
-      if (filePath.startsWith(root)) {
-        var relative = filePath.substring(root.length);
-        if (relative.startsWith('/')) relative = relative.substring(1);
-        return relative;
-      }
-    }
-    // Fallback: show full path segments.
-    return uri.pathSegments.isNotEmpty
-        ? uri.pathSegments
-              .skip(
-                uri.pathSegments.length > 3 ? uri.pathSegments.length - 3 : 0,
-              )
-              .join('/')
-        : uri.path;
-  }
+  String _relativePath(Uri uri) =>
+      forgeSearchRelativePath(uri, widget.workspaceRoot);
 
   @override
   Widget build(BuildContext context) {
@@ -595,4 +578,30 @@ class _SearchContentState extends State<_SearchContent> {
       overflow: TextOverflow.ellipsis,
     );
   }
+}
+
+/// [uri] relative to the workspace [root] (a host path), `/`-separated; the
+/// last three segments when it is not under [root] or [root] is null.
+///
+/// Both sides are compared as URI paths, `/`-separated on every host: a
+/// Windows root `C:\w` and the file `file:///C:/w/lib/a.dart` give
+/// `lib/a.dart`. [windows] reads [root] as a Windows path (default: the
+/// host's convention).
+@visibleForTesting
+String forgeSearchRelativePath(Uri uri, String? root, {bool? windows}) {
+  if (root != null) {
+    final rootPath = Uri.decodeComponent(
+      Uri.directory(root, windows: windows).path,
+    );
+    final filePath = Uri.decodeComponent(uri.path);
+    if (filePath.startsWith(rootPath)) {
+      return filePath.substring(rootPath.length);
+    }
+  }
+  // Fallback: show full path segments.
+  return uri.pathSegments.isNotEmpty
+      ? uri.pathSegments
+            .skip(uri.pathSegments.length > 3 ? uri.pathSegments.length - 3 : 0)
+            .join('/')
+      : uri.path;
 }

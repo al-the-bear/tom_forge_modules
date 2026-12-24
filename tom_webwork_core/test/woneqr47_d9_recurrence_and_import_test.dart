@@ -67,6 +67,8 @@ WebworkSection _calendarIn(List<CalendarAppointment> appointments) {
 }
 
 void main() {
+  // The calendar model's words, as a root mounts them.
+  setUp(installCoreTexts);
   // -------------------------------------------------------------------------
   // (3) §6.2 — an import never aborts
   // -------------------------------------------------------------------------

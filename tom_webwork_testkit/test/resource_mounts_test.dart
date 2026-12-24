@@ -1,5 +1,9 @@
 // resource_mounts.dart: a root's mounts against the packages of its graph
 // with and without a resource file.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:tom_webwork_testkit/resource_mounts.dart';
 
@@ -44,5 +48,65 @@ void main() {
       ).findings({'pkg_b': 'no texts yet'}),
       ['pkg_d has a resource file and is not mounted in buildkit.yaml'],
     );
+  });
+
+  test('WTKMOUNT-5: a hosted tom_* package (Tom Core from pub.dev) counts, '
+      'found through the root\'s package config; other hosted packages do '
+      'not', () {
+    final dir = Directory.systemTemp.createTempSync('wtkmount5_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    void file(String path, String text) => (File(
+      p.join(dir.path, path),
+    )..createSync(recursive: true)).writeAsStringSync(text);
+    file('root/pubspec.yaml', 'name: hosted_root\n');
+    file('root/lib/hosted_root.dart', '');
+    file('root/lib/resources/hosted_root_en.json', '{}');
+    file(
+      'root/buildkit.yaml',
+      'tom-resources:\n  mounts:\n    - package: hosted_root\n',
+    );
+    file('root/pubspec.lock', """
+packages:
+  tom_hosted_ui:
+    dependency: transitive
+    description:
+      name: tom_hosted_ui
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+  other_hosted:
+    dependency: transitive
+    description:
+      name: other_hosted
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+""");
+    for (final name in ['tom_hosted_ui', 'other_hosted']) {
+      file(
+        'cache/$name-1.0.0/pubspec.yaml',
+        'name: $name\ndependencies:\n  flutter:\n    sdk: flutter\n',
+      );
+      file('cache/$name-1.0.0/lib/$name.dart', '');
+    }
+    file(
+      'root/.dart_tool/package_config.json',
+      jsonEncode({
+        'configVersion': 2,
+        'packages': [
+          for (final name in ['tom_hosted_ui', 'other_hosted'])
+            {
+              'name': name,
+              'rootUri': Directory(
+                p.join(dir.path, 'cache', '$name-1.0.0'),
+              ).uri.toString(),
+              'packageUri': 'lib/',
+            },
+        ],
+      }),
+    );
+    final mounts = webworkResourceMounts(p.join(dir.path, 'root'));
+    expect(mounts.withoutFile, {'tom_hosted_ui'});
+    expect(mounts.findings({'tom_hosted_ui': 'no texts yet'}), isEmpty);
   });
 }

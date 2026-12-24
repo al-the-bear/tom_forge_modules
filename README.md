@@ -22,8 +22,10 @@ The layers:
 3. Applications on top.
 
 The packages, their layers within this repository and the contracts between
-them: [`_agent_guidelines/platform_architecture.md`](_agent_guidelines/platform_architecture.md);
-the placement rule: [`_agent_guidelines/index.md`](_agent_guidelines/index.md).
+them are described in the repository's development guidelines
+(`_agent_guidelines/platform_architecture.md`), the placement rule in their
+index (`_agent_guidelines/index.md`); the guidelines are part of the
+repository, not of the published packages.
 
 ## License
 

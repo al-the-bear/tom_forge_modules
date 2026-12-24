@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
 # buildkit configuration of tom_specs_document_editor
 
-project_id: SPECDOCED
+project_id: SPDOCED
 natures: [tom-forge, tom-flutter]

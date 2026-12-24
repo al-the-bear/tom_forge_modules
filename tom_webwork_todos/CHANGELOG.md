@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Takes `tom_todo_model ^8.0.0`, so the Webwork applications resolve on todo model 8 again (webwork todomodel8). No code named the retired `TomTodoScope.project`.
 - The board asks `WebworkItemIndex` (`itemIndex`, webwork 05a_woneb13); `tom_query` from pub.dev.
 - Format 2.0 (webwork 05a_woneb1): the checklist writes a list's items as its
   inline children; a board edit starts from the board with its pins resolved

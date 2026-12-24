@@ -29,4 +29,5 @@ export 'src/dom/dom.dart';
 export 'src/dom/dom_command.dart';
 export 'src/dom/script_context.dart';
 export 'src/dom/script_splice.dart';
+export 'src/texts/installed_text.dart';
 export 'src/texts/scripts_text.dart';

@@ -1,6 +1,14 @@
 // A tile of the setting kinds with behaviour as a golden, light and dark:
 // a font, a group with a key binding and a chord, a tool path with its
 // state, an action, a status line, a scaled number, a date and a colour.
+//
+// macOS only: the baselines are drawn with macOS's fonts, and the glyphs
+// Roboto lacks come from its symbol face (/System/Library/Fonts/Apple
+// Symbols.ttf), which Linux and Windows do not have. The `golden` tag selects
+// or leaves them (`--tags golden`, `--exclude-tags golden`).
+@Tags(['golden'])
+@TestOn('mac-os')
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;

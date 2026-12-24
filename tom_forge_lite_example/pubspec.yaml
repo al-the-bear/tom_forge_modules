@@ -13,6 +13,8 @@ environment:
   flutter: ">=1.17.0"
 
 dependencies:
+  # The reader's time zone (tomSetReaderTimeZone) the app sets at start.
+  tom_core_kernel_base: ^1.5.1
   flutter:
     sdk: flutter
   # The panel shell: the shell API, the scaffold, panels, tabs, menus and the
@@ -39,8 +41,7 @@ dependencies:
   tom_yaml_editor:
     path: ../tom_yaml_editor
   # The workspace folder on disk (TomLocalFileSystem).
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
 
 dev_dependencies:
   flutter_test:

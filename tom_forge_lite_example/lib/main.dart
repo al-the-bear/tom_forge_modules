@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:tom_file_system/io.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart'
     show forgeInstallAuthorization, forgeInstallTextResources;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show tomSetReaderTimeZone;
 
 import 'src/lite_launch.dart';
 import 'src/lite_shell.dart';
@@ -20,6 +22,8 @@ Future<void> main(List<String> arguments) async {
   await forgeInstallTextResources(
     'assets/resources/tom_forge_lite_example_en.json',
   );
+  // The reader's zone: a time a text formats reads in the device's zone.
+  await tomSetReaderTimeZone();
   // The grades every component presents, from the same mounts: the
   // packages' defaults (the example ships no policy).
   await forgeInstallAuthorization(

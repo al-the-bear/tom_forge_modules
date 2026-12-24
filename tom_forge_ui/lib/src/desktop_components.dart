@@ -51,11 +51,14 @@ void useForgeDesktopComponents() =>
 /// registers them (`DefaultShellApi.registerModule`) and lays its panels out
 /// from the registry; the shell itself names none of them.
 List<ForgeKitModule> forgeDesktopViewModules({Uri? workspaceRootUri}) => [
-  forgeFileExplorerModule(rootUri: workspaceRootUri),
-  // The migrated views are constructed in the scopes an application mounts
-  // their texts under (`problems`, `search`, `outline`, `output`,
+  // The views are constructed in the scopes an application mounts their
+  // texts under (`explorer`, `problems`, `search`, `outline`, `output`,
   // `revisions`, `quickOpen`, `commandPalette`, as Tom Forge's buildkit.yaml
   // does).
+  forgeInScope(
+    'explorer',
+    () => forgeFileExplorerModule(rootUri: workspaceRootUri),
+  ),
   forgeInScope('problems', forgeProblemsViewModule),
   forgeInScope(
     'search',

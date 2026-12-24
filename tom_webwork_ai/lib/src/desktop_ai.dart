@@ -51,7 +51,9 @@ LlmNodeResolver webworkDesktopNodeResolver(
               '${c.source.name}: ${c.path} → ${c.outcome.name}'
                   '${c.version == null ? '' : ' ${c.version}'}',
           ],
-          'report': resolution.report,
+          // The search's account as values (tom_llm hands out findings, not
+          // a sentence); the log is for developers.
+          'findings': [for (final f in resolution.findings) '$f'],
         },
       ),
     );
@@ -66,13 +68,14 @@ LlmNodeResolver webworkDesktopNodeResolver(
 WebworkAiTransportsFor webworkDesktopAiTransports({
   required String dataDirectory,
   required TomDiagnostics diagnostics,
-}) => (settings) => [
-  HostedCliServerAiTransport(workspaceName: settings.hostedWorkspace),
-  webworkStandaloneAiTransport(
-    appDataDirectory: dataDirectory,
-    node: webworkDesktopNodeResolver(settings, diagnostics: diagnostics),
-  ),
-];
+}) =>
+    (settings) => [
+      HostedCliServerAiTransport(workspaceName: settings.hostedWorkspace),
+      webworkStandaloneAiTransport(
+        appDataDirectory: dataDirectory,
+        node: webworkDesktopNodeResolver(settings, diagnostics: diagnostics),
+      ),
+    ];
 
 /// A desktop root's D13 wiring: the [selector] over [transportsFor]'s
 /// transports, the [sessions] (one isolate per session, §12.4), the notices
@@ -104,15 +107,17 @@ class WebworkDesktopAi {
   late AgentSdkTransportSelector _selector;
   (String?, String?)? _pin;
   StreamSubscription<AgentSdkNotice>? _forward;
-  final StreamController<String> _notices = StreamController.broadcast();
+  final StreamController<Object> _notices = StreamController.broadcast();
   Future<void> _queue = Future.value();
   bool _closed = false;
 
   /// The selector now in use.
   AgentSdkTransportSelector get selector => _selector;
 
-  /// The notices as the sentences the user is shown (D13 §8).
-  Stream<String> get notices => _notices.stream;
+  /// The notices as values the shell words (D13 §8): an unavailability
+  /// episode's `LlmUnavailability`, a working transport's `AgentSdkMessage`,
+  /// or — a transport with only its own words — that sentence.
+  Stream<Object> get notices => _notices.stream;
 
   /// Whether the build configured any transport; a root without one has no
   /// trail panel (D4 §2.2).
@@ -141,8 +146,11 @@ class WebworkDesktopAi {
   /// Whether the gate is shut because the AI server is not installed.
   bool get needsInstall => _selector.needsInstall;
 
-  /// Installs the server and retries; the failure, or null.
-  Future<String?> install({void Function(String line)? onProgress}) async {
+  /// Installs the server and retries; the failure, or null. The steps and
+  /// the failure are messages `tom_tool_installer_ui` words.
+  Future<AgentSdkMessage?> install({
+    void Function(AgentSdkMessage step)? onProgress,
+  }) async {
     final outcome = await _selector.install(onProgress: onProgress);
     onChanged?.call();
     return outcome.failure;
@@ -194,7 +202,8 @@ class WebworkDesktopAi {
     _pin = (settings.hostedWorkspace, settings.nodePath);
     unawaited(_forward?.cancel());
     _forward = selector.notices.listen((notice) {
-      if (!_notices.isClosed) _notices.add(notice.message);
+      if (_notices.isClosed) return;
+      _notices.add(notice.unavailability ?? notice.selection ?? notice.message);
     });
     return selector;
   }

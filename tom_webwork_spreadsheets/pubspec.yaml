@@ -42,10 +42,8 @@ dependencies:
   tom_sheet_ui:
     path: ../../modules/tom_sheet_ui
   # Texts and authorization of the binding's own elements.
-  tom_flutter_ui:
-    path: ../../core/tom_flutter_ui
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_flutter_ui: ^1.20.0
+  tom_core_kernel_base: ^1.4.0
 
 dev_dependencies:
   # The shared text and authorization coverage (app_webwork/_agent_guidelines/i18n.md).
@@ -59,7 +57,5 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   # The package's own texts and its modules' installed in tests, and the
   # coverage checks.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_resource_testing: ^0.8.2
+  tom_test_support: ^0.10.0

@@ -17,8 +17,7 @@ dependencies:
     path: ../../tom_forge_shared_ui
   tom_forge_core:
     path: ../../tom_forge_core
-  tom_file_system:
-    path: ../../../basics/tom_file_system
+  tom_file_system: ^0.2.1
 
 dev_dependencies:
   flutter_test:

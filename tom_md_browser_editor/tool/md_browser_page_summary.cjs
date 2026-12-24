@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // What the VS Code extension's MD Browser page shows for each fixture
-// document: the page (media/markdownBrowser, its real scripts) runs in a
+// document (the component's own and the shared ones shared_documents.json
+// names): the page (media/markdownBrowser, its real scripts) runs in a
 // JSDOM as the extension's own DOM tests run it, is sent the fixture as the
 // host's `mdContent` message (and its review team, from `<name>.team.json`),
 // and what it rendered is read from the DOM and written as
@@ -82,10 +83,19 @@ function summarize(window) {
     };
 }
 
-for (const file of fs.readdirSync(fixtures).filter((f) => f.endsWith('.md')).sort()) {
+// The fixtures: the component's own `<name>.md`, and the documents of the
+// page's shared fixture set (conformance/md_browser/documents/) that
+// shared_documents.json names; each is shown as `<name>.md`.
+const shared = JSON.parse(fs.readFileSync(path.join(fixtures, 'shared_documents.json'), 'utf-8'));
+const sources = new Map(fs.readdirSync(fixtures).filter((f) => f.endsWith('.md')).map((f) => [f, path.join(fixtures, f)]));
+for (const [name, document] of Object.entries(shared.documents)) {
+    sources.set(`${name}.md`, path.resolve(fixtures, shared.sharedDocuments, document));
+}
+
+for (const file of [...sources.keys()].sort()) {
     const name = file.replace(/\.md$/, '');
     const window = page();
-    const content = transformMarkdown(fs.readFileSync(path.join(fixtures, file), 'utf-8'));
+    const content = transformMarkdown(fs.readFileSync(sources.get(file), 'utf-8'));
     send(window, { type: 'mdContent', content, filePath: path.join('/fixtures', file), relativePath: file, crlf: false });
     const teamFile = path.join(fixtures, `${name}.team.json`);
     if (fs.existsSync(teamFile)) {

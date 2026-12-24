@@ -13,10 +13,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_file_explorer/tom_forge_file_explorer.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
     show forgeContextMenuCheckKey, forgeContextMenuEntryKey;
 
 /// An editor host that is no layout: it records what it is asked to open.
+
+/// The package's name: the scope its tests construct the explorer in, where
+/// flutter_test_config.dart installs its texts.
+const _package = 'tom_forge_file_explorer';
+
+/// [build] run in the package's scope, as an application constructs the
+/// module in the scope it mounts the package's texts under.
+T _inPackage<T>(T Function() build) => runInScopePath(_package, build);
+
 class _Host implements ForgeEditorHost {
   final opened = <Uri>[];
 
@@ -153,7 +163,9 @@ void main() {
   test('the module contributes the view with its placement hint', () {
     final api = DefaultKitApi(editorHost: _Host(), fileSystem: _files());
     addTearDown(api.dispose);
-    final module = forgeFileExplorerModule(rootUri: Uri.directory('/w'));
+    final module = _inPackage(
+      () => forgeFileExplorerModule(rootUri: Uri.directory('/w')),
+    );
     api.registerModule(module);
 
     final contributed = forgeContributedViews(api.modules);
@@ -178,7 +190,7 @@ void main() {
       state: _State(),
     );
     addTearDown(api.dispose);
-    final module = forgeFileExplorerModule();
+    final module = _inPackage(forgeFileExplorerModule);
     api.registerModule(module);
     expect(module.view!.rootUri, Uri.directory('/w'));
   });
@@ -187,7 +199,9 @@ void main() {
     final host = _Host();
     final api = DefaultKitApi(editorHost: host, fileSystem: _files());
     addTearDown(api.dispose);
-    final module = forgeFileExplorerModule(rootUri: Uri.directory('/w'));
+    final module = _inPackage(
+      () => forgeFileExplorerModule(rootUri: Uri.directory('/w')),
+    );
     api.registerModule(module);
     final view = module.view!;
     expect(view.title.value, 'Explorer');
@@ -225,11 +239,13 @@ void main() {
       state: state,
     );
     addTearDown(api.dispose);
-    final view = ForgeFileExplorerView(
-      fileSystem: api.fileSystem,
-      openFile: forgeOpenFileAtOf(api),
-      rootUri: Uri.directory('/w'),
-      selection: state,
+    final view = _inPackage(
+      () => ForgeFileExplorerView(
+        fileSystem: api.fileSystem,
+        openFile: forgeOpenFileAtOf(api),
+        rootUri: Uri.directory('/w'),
+        selection: state,
+      ),
     );
 
     await _show(tester, view);
@@ -262,7 +278,9 @@ void main() {
         stateStore: store,
       );
       api.registerModule(editors);
-      api.registerModule(forgeFileExplorerModule(rootUri: Uri.directory('/w')));
+      api.registerModule(
+        _inPackage(() => forgeFileExplorerModule(rootUri: Uri.directory('/w'))),
+      );
       return api;
     }
 
@@ -363,5 +381,72 @@ void main() {
       'browser',
     );
     again.dispose();
+  });
+
+  test('the module and its view read their words under the package\'s '
+      'scope', () {
+    final api = DefaultKitApi(editorHost: _Host(), fileSystem: _files());
+    addTearDown(api.dispose);
+    final module = _inPackage(
+      () => forgeFileExplorerModule(rootUri: Uri.directory('/w')),
+    );
+    api.registerModule(module);
+    expect(module.displayName, 'Explorer');
+    expect(module.view!.title.value, 'Explorer');
+    expect(
+      forgeExplorerViewPlacement.groupTitle,
+      const ForgeText.id('views.explorerGroupText.label'),
+    );
+    expect(
+      module.textScope.resolve(forgeExplorerViewPlacement.groupTitle!),
+      'Explorer',
+    );
+  });
+
+  testWidgets('graded none, Delete is left out of the context menu; graded '
+      'disabled, Rename is shown but opens nothing', (tester) async {
+    final api = DefaultKitApi(editorHost: _Host(), fileSystem: _files());
+    addTearDown(api.dispose);
+    final module = _inPackage(
+      () => forgeFileExplorerModule(rootUri: Uri.directory('/w')),
+    );
+    api.registerModule(module);
+    await withAuthGrades(
+      const {
+        '$_package.tree.deleteMenuItem': TomAuthState.none,
+        '$_package.tree.renameMenuItem': TomAuthState.disabled,
+      },
+      () async {
+        await _show(tester, module.view!);
+        await tester.tap(find.text('README.md'), buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+        expect(find.text('Open'), findsOneWidget);
+        expect(find.text('New File...'), findsOneWidget);
+        expect(find.text('Delete'), findsNothing);
+        expect(find.text('Rename...'), findsOneWidget);
+        await tester.tap(find.text('Rename...'), warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+      },
+    );
+  });
+
+  testWidgets('mounted by a host under a nested scope, it reads its words '
+      'there', (tester) async {
+    installTexts(PackageTexts.load(_package).mountedAt('workbench.explorer'));
+    final api = DefaultKitApi(
+      editorHost: _Host(),
+      fileSystem: TomMemoryFileSystem(),
+    );
+    addTearDown(api.dispose);
+    final nested = runInScopePath(
+      'workbench.explorer',
+      () => forgeFileExplorerModule(rootUri: Uri.directory('/empty')),
+    );
+    api.registerModule(nested);
+    expect(nested.displayName, 'Explorer');
+    expect(nested.view!.title.value, 'Explorer');
+    await _show(tester, nested.view!);
+    expect(find.text('No files'), findsOneWidget);
   });
 }

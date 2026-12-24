@@ -220,6 +220,8 @@ original authors published.
 | `tom_annotations_ui` | Tom workspace, `tom_ai/modules/tom_annotations_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — the annotation panel on a section, the store controller, the backend migration and conversion panel, the undelivered-annotations indicator, the editor registry |
 | `tom_storage_ui` | Tom workspace, `tom_ai/modules/tom_storage_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — opening and saving across storage tiers: the location picker, the GitHub and git dialogs, the storage step with the access-token step and its report, save as |
 | `tom_sync_ui` | Tom workspace, `tom_ai/modules/tom_sync_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — the sync status and its indicator, the three-way merge view |
+| `tom_tool_installer` | <https://pub.dev/packages/tom_tool_installer>, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — the Agent SDK server's install and availability messages as values |
+| `tom_tool_installer_ui` | Tom workspace, `tom_ai/modules/tom_tool_installer_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — the wording of those messages and the install help |
 | `tom_calendar_ui` | Tom workspace, `tom_ai/modules/tom_calendar_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_views` — the date, time and repeat fields, the appointment editor and the calendar view |
 | `tom_rich_text_editor` | Tom workspace, `tom_ai/modules/tom_rich_text_editor`, Peter Nicolai Alexis Kyaw | BSD-3-Clause (its own files; the `appflowy_editor` fork it declares is used under MPL-2.0, see *Modified third-party work*) | `tom_webwork_documents`, `tom_webwork_ui`, `tom_webwork_workspace` — the rich-text editor, its blocks, the formatting commands and tool bar, and the Markdown file editor |
 | `tom_file_editors` | Tom workspace, `tom_ai/modules/tom_file_editors`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui`, `tom_webwork_workspace` — the text and `.env` editors, the source editor, YAML and Markdown highlighting, the schema cache and the Markdown renderer (over `markdown`, MIT `highlight` and BSL-1.0 `json_schema`) |
@@ -282,8 +284,8 @@ here. One transitive package is copyleft today:
 
 The table above is the direct set. The packages below it are listed as well,
 because Webwork reaches them by path rather than from pub.dev on the D33
-script editor's path: its undo stack, the editor kit's controls and its
-highlighter interface. Their
+script editor's path: the editor kit's controls and its highlighter
+interface. Their
 terms are
 what D33 §3.6 relies on when it says the editor's whole dependency path is under
 licences compatible with Webwork's.
@@ -295,7 +297,6 @@ or non-permissive one.
 | --- | --- | --- | --- |
 | `tom_text_highlight` | Tom workspace, `tom_ai/modules/tom_text_highlight`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_dart_editor` → `tom_editors_shared` |
 | `tom_ui_controls` | Tom workspace, `tom_ai/modules/tom_ui_controls`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_dart_editor` → `tom_editors_shared` |
-| `tom_undo` | Tom workspace, `tom_ai/basics/tom_undo`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_dart_editor` → `tom_editors_shared` |
 
 The core test that checks this file holds the table to the pubspecs in both
 directions: every package that the editor reaches **by path** and that no

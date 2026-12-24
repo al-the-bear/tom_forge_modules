@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `ForgeStatusBar` cuts items wider than the window at its right edge
+  instead of overflowing (texts differ per host: a path, a label); when the
+  items fit, left, centre and right sit as before.
+
 ## 0.2.0
 
 - **Texts in the package's resource file** (webwork 05d_woneb4): the

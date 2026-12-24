@@ -11,6 +11,7 @@
 /// that has one fails until it is taken off the list.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -53,9 +54,11 @@ class WebworkResourceMounts {
 }
 
 /// Reads the root at [rootPath]: its `pubspec.yaml`, `pubspec.lock` and
-/// `buildkit.yaml`. A package counts when the lock resolves it by path (the
-/// workspace's own packages) and it has a resource file or its pubspec
-/// depends on Flutter. A direct
+/// `buildkit.yaml`. A package counts when it is one of the workspace's own —
+/// the lock resolves it by path, or it is a `tom_*` package the lock takes
+/// from pub.dev (Tom Core and what its releases pull in), found where the
+/// root's `.dart_tool/package_config.json` puts it — and it has a resource
+/// file or its pubspec depends on Flutter. A direct
 /// dev dependency counts too: the lock marks a package the product also
 /// takes transitively as `direct dev` when the root names it for its tests,
 /// so a root lists a test-only package with that reason.
@@ -86,8 +89,14 @@ WebworkResourceMounts webworkResourceMounts(String rootPath) {
   }
 
   classify(rootName, rootPath);
+  final hosted = _hostedTomRoots(rootPath);
   for (final entry in lock.entries) {
     final info = entry.value as YamlMap;
+    if (info['source'] == 'hosted') {
+      final dir = hosted[entry.key];
+      if (dir != null) classify(entry.key as String, dir);
+      continue;
+    }
     if (info['source'] != 'path') continue;
     final path = (info['description'] as YamlMap)['path'] as String;
     classify(entry.key as String, p.normalize(p.join(rootPath, path)));
@@ -97,4 +106,21 @@ WebworkResourceMounts webworkResourceMounts(String rootPath) {
     withFile: withFile,
     withoutFile: withoutFile,
   );
+}
+
+/// The folders of the `tom_*` packages in [rootPath]'s package config, by
+/// name; empty without one (the root not resolved yet).
+Map<String, String> _hostedTomRoots(String rootPath) {
+  final config = File(p.join(rootPath, '.dart_tool', 'package_config.json'));
+  if (!config.existsSync()) return const {};
+  final packages =
+      (jsonDecode(config.readAsStringSync()) as Map)['packages'] as List;
+  return {
+    for (final package in packages.cast<Map>())
+      if ((package['name'] as String).startsWith('tom_') &&
+          Uri.parse(package['rootUri'] as String).isAbsolute)
+        package['name'] as String: Uri.parse(
+          package['rootUri'] as String,
+        ).toFilePath(),
+  };
 }

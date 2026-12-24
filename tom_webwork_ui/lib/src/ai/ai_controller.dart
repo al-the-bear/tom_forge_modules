@@ -4,9 +4,18 @@ import 'package:flutter/foundation.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart'
+    show tomAiTrailSessionErrorText;
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show AgentSdkMessage;
+import 'package:tom_tool_installer_ui/tom_tool_installer_ui.dart'
+    show agentSdkMessageText, agentSdkUnavailabilityText;
+
+import 'ai_words.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import '../texts/resolve_text.dart';
+import 'ai_not_configured.dart';
 
 /// The shell's half of D13: the one object every AI affordance reads its gate
 /// from, and the one place a model answer is asked for.
@@ -21,10 +30,13 @@ import '../texts/resolve_text.dart';
 /// truthfully, whereas a nullable controller would only push a null check into
 /// every call site on the way to the same answer.
 ///
-/// **Notices arrive as plain strings.** `AgentSdkNotice` lives in
-/// `tom_core_agentic`'s `agent_sdk.dart`, which the shell may not name, and it carries nothing but
-/// its sentence — every transport's reason is already in it. The composition
-/// root therefore maps the selector's stream down to that message. The stream is already deduplicated to one notice per episode by the
+/// **Notices arrive as values.** `AgentSdkNotice` lives in
+/// `tom_core_agentic`'s `agent_sdk.dart`, which the shell may not name, so the
+/// composition root maps the selector's stream down to the value a notice
+/// carries — an unavailability episode's `LlmUnavailability` (tom_llm), a
+/// working transport's `AgentSdkMessage` (tom_tool_installer), or a
+/// transport's own sentence — and the shell words it when it shows it
+/// (tom_tool_installer_ui). The stream is already deduplicated to one notice per episode by the
 /// selector, so the shell shows what arrives rather than deciding when an
 /// episode started — which is what keeps "once per episode, not once per
 /// rebuild" a property of the design instead of a rule the widget layer has to
@@ -53,9 +65,14 @@ class WebworkAiServerInstall {
   /// why Webwork does not ship it.
   final String explanationUrl;
 
-  /// Runs the install, reporting progress line by line. Resolves to null on
-  /// success, or to the sentence explaining the failure. Never throws.
-  final Future<String?> Function(void Function(String line) onProgress) run;
+  /// Runs the install, reporting its steps and npm's lines as messages.
+  /// Resolves to null on success, or to the message explaining the failure.
+  /// Never throws. The messages are `tom_tool_installer`'s values, worded
+  /// here by `tom_tool_installer_ui` when they are shown.
+  final Future<AgentSdkMessage?> Function(
+    void Function(AgentSdkMessage step) onProgress,
+  )
+  run;
 
   const WebworkAiServerInstall({
     required this.isNeeded,
@@ -67,7 +84,7 @@ class WebworkAiServerInstall {
 class WebworkAiController extends ChangeNotifier {
   WebworkAiController({
     LlmProvider? provider,
-    Stream<String>? notices,
+    Stream<Object>? notices,
     this.diagnostics = const TomNullDiagnostics(),
     this.discoverWorkspaces,
     this.discoverNode,
@@ -140,8 +157,9 @@ class WebworkAiController extends ChangeNotifier {
   bool _retrying = false;
   bool _disposed = false;
   bool _installing = false;
-  final List<String> _installLog = [];
-  String? _installFailure;
+  final List<AgentSdkMessage> _installLog = [];
+  AgentSdkMessage? _installFailure;
+  Object? _installCrash;
   bool _installSucceeded = false;
 
   /// Whether the user can install the AI server now: AI is switched on, the
@@ -156,12 +174,19 @@ class WebworkAiController extends ChangeNotifier {
   /// Whether an [installServer] is running.
   bool get isInstalling => _installing;
 
-  /// The install's output so far (the last 200 lines), for the notice that
-  /// shows it moving.
-  List<String> get installLog => List.unmodifiable(_installLog);
+  /// The install's output so far (the last 200 steps and npm lines), for the
+  /// notice that shows it moving; worded when read.
+  List<String> get installLog =>
+      List.unmodifiable(_installLog.map((step) => agentSdkMessageText(step)));
 
-  /// Why the last install failed, or null.
-  String? get installFailure => _installFailure;
+  /// Why the last install failed, worded when read, or null.
+  String? get installFailure {
+    if (_installCrash case final crash?) {
+      return webworkAiInstallCrashText('${crash.runtimeType}');
+    }
+    final failure = _installFailure;
+    return failure == null ? null : agentSdkMessageText(failure);
+  }
 
   /// Whether the last install finished successfully.
   bool get installSucceeded => _installSucceeded;
@@ -176,36 +201,41 @@ class WebworkAiController extends ChangeNotifier {
     if (install == null || _installing) return false;
     _installing = true;
     _installFailure = null;
+    _installCrash = null;
     _installSucceeded = false;
     _installLog.clear();
     notifyListeners();
-    String? failure;
+    AgentSdkMessage? failure;
+    Object? crash;
     try {
-      failure = await install.run((line) {
-        _installLog.add(line);
+      failure = await install.run((step) {
+        _installLog.add(step);
         if (_installLog.length > 200) _installLog.removeAt(0);
         if (!_disposed) notifyListeners();
       });
     } on Object catch (e) {
-      failure = 'The install failed unexpectedly: ${e.runtimeType}.';
+      crash = e;
     } finally {
       _installing = false;
     }
     _installFailure = failure;
-    _installSucceeded = failure == null;
+    _installCrash = crash;
+    final failed = failure != null || crash != null;
+    _installSucceeded = !failed;
     diagnostics.log(
       TomDiagnosticEvent(
-        operation: failure == null
-            ? 'ai.install.succeeded'
-            : 'ai.install.failed',
-        level: failure == null
-            ? TomDiagnosticLevel.info
-            : TomDiagnosticLevel.warn,
-        fields: {'reason': ?failure},
+        operation: failed ? 'ai.install.failed' : 'ai.install.succeeded',
+        level: failed ? TomDiagnosticLevel.warn : TomDiagnosticLevel.info,
+        // The log takes the developer form (`agentSdk.<code> (...)`), the
+        // type alone for an unexpected error (§7.1).
+        fields: {
+          'reason': ?failure?.toString(),
+          'error': ?crash?.runtimeType.toString(),
+        },
       ),
     );
     if (!_disposed) notifyListeners();
-    return failure == null;
+    return !failed;
   }
 
   /// Whether a [retry] is in flight.
@@ -224,9 +254,8 @@ class WebworkAiController extends ChangeNotifier {
   /// point: the reason is on screen rather than behind a hover.
   String? get statusReason {
     if (!switchFor(null).isOn) return null;
-    final reason = unavailableReason;
-    if (reason == null || reason == llmNotConfiguredReason) return null;
-    return reason;
+    if (!_provider.isConfigured) return null;
+    return unavailableReason;
   }
 
   /// Retries the transports once, if this build can (D13 §8).
@@ -255,8 +284,8 @@ class WebworkAiController extends ChangeNotifier {
   final TomDiagnostics diagnostics;
 
   LlmProvider _provider;
-  String? _pendingNotice;
-  StreamSubscription<String>? _noticeSubscription;
+  Object? _pendingNotice;
+  StreamSubscription<Object>? _noticeSubscription;
   WebworkAiSettings _settings;
   List<WebworkAiWorkspaceCandidate>? _candidates;
   bool _discovering = false;
@@ -358,9 +387,7 @@ class WebworkAiController extends ChangeNotifier {
     String? locator,
   }) => webworkAiSwitchFor(
     settings: _settings,
-    folder: locator == null
-        ? null
-        : webworkAnnotationScopeFor(locator).folder,
+    folder: locator == null ? null : webworkAnnotationScopeFor(locator).folder,
     preferences: document?.preferences,
     agentTools: _agentToolSettings,
   );
@@ -562,11 +589,25 @@ class WebworkAiController extends ChangeNotifier {
     final state = switchFor(document, locator: locator);
     if (!state.isOn) return webworkResolveText(state.reason!);
     if (isAvailable) return null;
+    if (!_provider.isConfigured) return webworkAiNotConfiguredText();
+    // The provider's account as values, worded here; else the far end's own
+    // words.
+    if (_provider.unavailability case final unavailability?) {
+      return agentSdkUnavailabilityText(unavailability);
+    }
     return _provider.unavailableReason;
   }
 
-  /// The message to show once, or null when there is nothing outstanding.
-  String? get pendingNotice => _pendingNotice;
+  /// The message to show once, or null when there is nothing outstanding:
+  /// the notice's value in the reader's words, worded when it is read.
+  String? get pendingNotice => switch (_pendingNotice) {
+    null => null,
+    final LlmUnavailability unavailability => agentSdkUnavailabilityText(
+      unavailability,
+    ),
+    final AgentSdkMessage message => agentSdkMessageText(message),
+    final Object notice => '$notice',
+  };
 
   /// Marks the outstanding notice as shown.
   void clearNotice() {
@@ -608,10 +649,21 @@ class WebworkAiController extends ChangeNotifier {
   ///
   /// Neither is phrased as "AI is unavailable": this is one request failing,
   /// and §8 reserves unavailability for the gate.
+  ///
+  /// A failure whose cause is a value (an `AgentSdkMessage`) is worded from
+  /// it; an `unreachable` one with no value, while the provider accounts for
+  /// its gate ([LlmProvider.unavailability]), from that account — a run that
+  /// found no transport carries only its developer form.
   String describeFailure(Object error) => switch (error) {
+    LlmTransportException(cause: final AgentSdkMessage cause) =>
+      agentSdkMessageText(cause),
+    LlmTransportException(kind: LlmErrorKind.unreachable)
+        when _provider.unavailability != null =>
+      agentSdkUnavailabilityText(_provider.unavailability!),
     LlmTransportException(:final message) => message,
-    // D13 §12.1: refused, never queued — the sentence names the session.
-    LlmSessionBusyException(:final message) => message,
+    // D13 §12.1: refused, never queued — the sentence names the session, in
+    // the trail's words (tom_llm hands out only the session).
+    LlmSessionBusyException() => tomAiTrailSessionErrorText(error)!,
     _ =>
       'The AI request failed. The details were written to the '
           'diagnostics log.',
@@ -657,24 +709,20 @@ class WebworkAiController extends ChangeNotifier {
     ),
   );
 
-  void _onNotice(String message) {
-    // The message is carried as a field rather than decomposed, and that is the
-    // one place this path differs from the D11 findings, which carry structured
-    // payloads from their producer. An `AgentSdkNotice` is a sentence and
-    // nothing else — the selector writes each transport's reason into it —
-    // so there is no structure to restore here. §7.1's redaction rule still holds by
-    // construction rather than by care: the sentence is about transport
-    // reachability, and no wave-1 transport carries a credential the shell
-    // could interpolate — the hosted one never sees a key and the standalone
-    // child inherits it from the environment.
+  void _onNotice(Object notice) {
+    // The log takes the value's developer form (`toString`). §7.1's redaction
+    // rule holds by construction rather than by care: the value is about
+    // transport reachability, and no wave-1 transport carries a credential
+    // the shell could interpolate — the hosted one never sees a key and the
+    // standalone child inherits it from the environment.
     diagnostics.log(
       TomDiagnosticEvent(
         operation: 'ai.unavailable',
         level: TomDiagnosticLevel.warn,
-        fields: {'reason': message},
+        fields: {'reason': '$notice'},
       ),
     );
-    _pendingNotice = message;
+    _pendingNotice = notice;
     notifyListeners();
   }
 

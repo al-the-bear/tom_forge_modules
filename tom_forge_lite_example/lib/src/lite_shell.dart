@@ -82,8 +82,10 @@ class LiteForgeShell {
     final shellModule = forgeInScope('shell', TomForgeShellModule.new);
     shellModule.activate(shell);
     (shell.modules as DefaultModuleRegistry).register(shellModule);
-    final explorerModule = forgeFileExplorerModule(
-      rootUri: Uri.directory(workspaceRoot),
+    // Constructed in the scope its texts are mounted under (buildkit.yaml).
+    final explorerModule = forgeInScope(
+      'explorer',
+      () => forgeFileExplorerModule(rootUri: Uri.directory(workspaceRoot)),
     );
     shell.registerModule(explorerModule);
     shell.applications.add(

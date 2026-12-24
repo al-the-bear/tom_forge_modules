@@ -113,7 +113,7 @@ void main() {
           await pump(tester);
           expect(find.text('Open Folder...'), findsNothing);
 
-          final folder = Directory.systemTemp.path.split('/').last;
+          final folder = workspaceFolderName(Directory.systemTemp.path);
           expect(find.text(folder), findsOneWidget);
           expect(find.byTooltip(forgeNotPermittedTooltip()), findsOneWidget);
           await tester.tap(find.text(folder), warnIfMissed: false);
@@ -125,6 +125,25 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
         },
+      );
+    });
+  });
+
+  group('workspaceFolderName', () {
+    test('the last segment of a POSIX path, a trailing / ignored', () {
+      expect(workspaceFolderName('/home/me/work', windows: false), 'work');
+      expect(workspaceFolderName('/home/me/work/', windows: false), 'work');
+      expect(workspaceFolderName('/', windows: false), '/');
+    });
+
+    test('a Windows path splits at \\ and /', () {
+      expect(
+        workspaceFolderName(r'C:\Users\me\AppData\Local\Temp', windows: true),
+        'Temp',
+      );
+      expect(
+        workspaceFolderName('C:/Code/al_the_bear', windows: true),
+        'al_the_bear',
       );
     });
   });

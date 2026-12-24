@@ -309,7 +309,9 @@ says why at its declaration:
   also how the index counts them. `expandedLines` / `expandedText` are the
   section as a reader sees it, embeds expanded in place, read through
   `webworkRenderText` (a fourth §8 entry point, so the DOM never walks); a
-  reference that cannot be expanded is a marker line naming it, not a gap.
+  reference that cannot be expanded is a marker line naming it, not a gap,
+  in the owner's words (`WebworkDomContext.text`): in a run, the root's texts,
+  which the host hands the worker with every run (`WebworkScriptPayload.texts`).
 - **`WebworkSheetContentView`'s row and column members are one command each.**
   `insertRow`/`deleteRow`/`insertColumn`/`deleteColumn` emit a single
   `restructureSheet` command, whose replay runs `webworkRestructureSheet` — the
@@ -335,8 +337,11 @@ natural name for a *widget* and the content-type packages own that space.
 was built over; `documents`, `document(locator, {openIfNeeded})` and `parseRef`
 reach past it. Everything past it is **lent by the DOM's owner** through a
 `WebworkDomContext` — where the document is open, which others are, a route to
-an open one (`documentAt`), an opener for one that is not (`open`), a save, and
-the resolved `allowSave`. Every member defaults to "this owner lends nothing",
+an open one (`documentAt`), an opener for one that is not (`open`), a save, the
+resolved `allowSave`, and the words of the text references it hands a script
+(`text`; without texts the reference unresolved, which still names what is
+missing). A `WebworkDomException` that ends a run reaches the run's error as
+its `userMessage` in those words, not as its developer message. Every member defaults to "this owner lends nothing",
 and the refusals are deliberate rather than nulls: a document the owner lists
 as open and lends no route to, or an `openIfNeeded` with no opener bound, is a
 `WebworkDomException`, because null means "does not resolve" and nobody checked

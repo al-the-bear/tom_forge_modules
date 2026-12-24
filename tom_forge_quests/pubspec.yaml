@@ -18,20 +18,17 @@ dependencies:
     sdk: flutter
   # The Tom components the quest applications draw their texts with
   # (TomText).
-  tom_flutter_ui:
-    path: ../../core/tom_flutter_ui
+  tom_flutter_ui: ^1.20.0
   # The quest view module's quest folder under the workspace root.
   path: ^1.9.0
   # The quest view the module contributes (ForgeQuestView), in a package of
   # its own without the panel shell; constructed in its scope (TomScope).
   tom_forge_quest_view:
     path: ../tom_forge_quest_view
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
   # The quests are the directories under <workspace>/_ai/quests/, listed
   # through the shell's file system.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The Forge kit: views, actions, dialogs, notifications, the file system.
   tom_forge_kit:
     path: ../tom_forge_kit
@@ -47,15 +44,13 @@ dependencies:
 dev_dependencies:
   # The package's texts and declarations against its code
   # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   # Restart tests run over a real .forge directory in the workspace ztmp.
   shared_preferences: ^2.2.0
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_test_support: ^0.10.0
   # The desktop components flutter_test_config.dart registers for every
   # shell the suites make: terminal, the Markdown, Dart and YAML editor
   # types, keychain, desktop host.

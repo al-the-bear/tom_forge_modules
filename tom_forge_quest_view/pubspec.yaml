@@ -23,15 +23,13 @@ dependencies:
     path: ../tom_forge_kit
   # The Tom components the view draws its texts with (TomText,
   # TomTextButton).
-  tom_flutter_ui:
-    path: ../../core/tom_flutter_ui
+  tom_flutter_ui: ^1.20.0
   # The view's file paths: the quest folder, its history/ pair and the trail
   # bucket beside it.
   path: ^1.9.0
   # The quest's files, read and watched through the application's file
   # system (TomFileSystem), which the kit does not re-export.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The Markdown: the MD Trail tab rendered (TomMarkdownRendered), the other
   # tabs as highlighted source (tomMarkdownHighlight). A tom_modules package
   # (layer 1 of the framework).
@@ -46,14 +44,12 @@ dependencies:
 dev_dependencies:
   # The package's texts and declarations against its code
   # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   # The on-disk test's folder in the workspace ztmp (tomWorkspaceZtmp).
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_test_support: ^0.10.0
 
 flutter:
   uses-material-design: true

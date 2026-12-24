@@ -203,7 +203,7 @@ void main() {
 
   group('WONEQR51-7 §5.1: generated text in todo and script bodies', () {
     test(
-      'WONEQR51-7b-todo: one item per non-blank line, one undo entry',
+      'WONEQR51-7-B-TODO: one item per non-blank line, one undo entry',
       () async {
         final d = WebworkDocument(rootId: idRoot);
         d.attachSection(
@@ -212,8 +212,8 @@ void main() {
             headline: 'Tasks',
             type: WebworkBodyKind.list,
             children: webworkInlineItems([
-                {'id': 'kept', 'title': 'Existing'},
-              ]),
+              {'id': 'kept', 'title': 'Existing'},
+            ]),
           ),
         );
         final undo = WebworkUndoStack(d);
@@ -236,7 +236,7 @@ void main() {
       },
     );
 
-    test('WONEQR51-7b-script: appended to the source and normalized, '
+    test('WONEQR51-7-B-SCRIPT: appended to the source and normalized, '
         'one undo entry', () async {
       final d = WebworkDocument(rootId: idRoot);
       d.attachSection(

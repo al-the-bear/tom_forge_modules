@@ -11,6 +11,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const tokyo = CalendarTimeFrame.fixed(Duration(hours: 9));
 const berlin = CalendarTimeFrame.fixed(Duration(hours: 2));
 
@@ -24,6 +26,8 @@ CalendarAppointment meeting({String? createdIn = '+02:00'}) =>
     );
 
 void main() {
+  // The calendar model's words, as a root mounts them.
+  setUp(installExportTexts);
   group('WONEPRPD16 — an export is the same on every machine', () {
     WebworkDocument document() => WebworkDocument(rootId: 'c')
       ..attachSection(

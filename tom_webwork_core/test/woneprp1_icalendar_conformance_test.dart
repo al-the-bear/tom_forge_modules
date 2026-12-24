@@ -45,6 +45,8 @@ String _out(String body) =>
     'END:VCALENDAR\r\n';
 
 void main() {
+  // The calendar model's words, as a root mounts them.
+  setUp(installCoreTexts);
   // ---------------------------------------------------------------------
   // Construct 5 — VTODO. swg4: 0 events, the whole component silently lost.
   // ---------------------------------------------------------------------
@@ -778,7 +780,8 @@ void main() {
             'report [1013]', () {
           final dropped = [
             for (final w in r.warnings)
-              if (w.kind == ICalendarWarningKind.droppedProperty) coreText(w.message),
+              if (w.kind == ICalendarWarningKind.droppedProperty)
+                coreText(w.message),
           ];
           for (final name in ['ATTENDEE', 'ORGANIZER', 'X-GOOGLE-CONFERENCE']) {
             expect(dropped.where((m) => m.contains(' $name ')), hasLength(1));
