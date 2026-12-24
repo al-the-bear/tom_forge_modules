@@ -151,6 +151,12 @@
               "label": "Pattern",
               "type": "String",
               "code": true
+            },
+            {
+              "name": "site",
+              "label": "Site",
+              "type": "String",
+              "url": true
             }
           ]
         },

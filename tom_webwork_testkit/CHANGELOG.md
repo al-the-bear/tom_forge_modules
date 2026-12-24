@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `installWebworkTexts` finds a package outside the repository folder (the
+  calendar model) through the package configuration of the
+  package under test (webwork 05d_woneb17).
 - Moved from `app_webwork` into `tom_forge_modules`, beside the libraries, so
   a library can take it as a dev dependency without reaching an application
   repository (LAYERS-2).

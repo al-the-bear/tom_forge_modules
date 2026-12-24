@@ -5647,22 +5647,48 @@ class SpawningTestFile {
   final List<String> through;
 }
 
-/// The `lib/` folders of the packages a `tom_webwork_*` package takes by
-/// `path:` from outside [webworkRoot] — the shared packages Webwork code moved
-/// into, whose declarations a Webwork test still calls.
+/// The `lib/` folders of the packages a `tom_webwork_*` package takes from
+/// outside [webworkRoot] — by `path:` (the shared packages Webwork code moved
+/// into), or by version for the `tom_*` packages (Tom Core and what its
+/// releases pull in, where the package config puts them) — whose
+/// declarations a Webwork test still calls.
 List<String> externalPathLibraries(String webworkRoot) {
   final root = p.normalize(p.absolute(webworkRoot));
   final found = <String>{};
   for (final pubspec in auditedPackagesIn(webworkRoot)) {
     if (!pubspec.name.startsWith('tom_webwork_')) continue;
-    for (final path in pubspec.pathDependencies.values) {
-      final dir = p.normalize(p.absolute(p.join(pubspec.directory, path)));
+    final dirs = [
+      for (final path in pubspec.pathDependencies.values)
+        p.normalize(p.absolute(p.join(pubspec.directory, path))),
+      for (final entry in _hostedTomDirs(pubspec.directory).entries)
+        if (pubspec.dependencies.contains(entry.key) &&
+            !pubspec.pathDependencies.containsKey(entry.key))
+          entry.value,
+    ];
+    for (final dir in dirs) {
       if (p.isWithin(root, dir)) continue;
       final lib = p.join(dir, 'lib');
       if (Directory(lib).existsSync()) found.add(lib);
     }
   }
   return found.toList()..sort();
+}
+
+/// The folders of the `tom_*` packages taken by version, by name, as the
+/// package at [dir] resolves them; empty before `pub get`.
+Map<String, String> _hostedTomDirs(String dir) {
+  final config = File(p.join(dir, '.dart_tool', 'package_config.json'));
+  if (!config.existsSync()) return const {};
+  final packages =
+      (jsonDecode(config.readAsStringSync()) as Map)['packages'] as List;
+  return {
+    for (final package in packages.cast<Map>())
+      if ((package['name'] as String).startsWith('tom_') &&
+          Uri.parse(package['rootUri'] as String).isAbsolute)
+        package['name'] as String: Uri.parse(
+          package['rootUri'] as String,
+        ).toFilePath(),
+  };
 }
 
 /// Every test file under a `tom_webwork_*` package that starts a child —
@@ -5954,6 +5980,10 @@ const _generatedDirectories = {
   '.idea',
   'Pods',
   '.symlinks',
+  // Test and tool output (gitignored): run records quote their findings,
+  // the AI-state folder included.
+  'testlog',
+  'ztmp',
 };
 
 /// No code, test, tool or build file in this repository names the workspace's

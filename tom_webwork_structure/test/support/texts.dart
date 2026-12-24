@@ -11,8 +11,17 @@ bool _installed = false;
 /// parameters, a string as it is.
 String structureText(Object? text) {
   if (!_installed) {
-    installWebworkTexts(['tom_webwork_core', 'tom_webwork_structure']);
+    installStructureTexts();
     _installed = true;
   }
   return webworkTestText(text);
 }
+
+/// Installs the texts this package's tests read: core's, this package's and
+/// the calendar model's (an appointment's times and repeat rule), each
+/// mounted under its name as a root mounts them.
+void installStructureTexts() => installWebworkTexts([
+  'tom_webwork_core',
+  'tom_webwork_structure',
+  'tom_calendar_model',
+]);

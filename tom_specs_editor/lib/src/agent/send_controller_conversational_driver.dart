@@ -38,7 +38,9 @@ class SendControllerConversationalDriver implements ConversationalDriver {
     await controller.send(_promptFor(context));
     if (controller.error != null) {
       return ConversationalDecision.stop(
-        reason: 'driver send failed: ${controller.error}',
+        // The failure as the user reads it: the controller's own in its
+        // package's words, any other as its message.
+        reason: 'driver send failed: ${controller.errorText}',
       );
     }
     return _parseDecision(controller.output);

@@ -27,6 +27,8 @@ import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'support/texts.dart';
+
 const _calendars = WebworkCalendarCodec();
 const _plain = WebworkPlainTextEmitter();
 
@@ -55,6 +57,8 @@ WebworkSection _calendarIn(List<CalendarAppointment> appointments) {
 }
 
 void main() {
+  // The calendar model's words, as a root mounts them.
+  setUp(installExportTexts);
   // -------------------------------------------------------------------------
   // (3) §6.2 — an import never aborts
   // -------------------------------------------------------------------------

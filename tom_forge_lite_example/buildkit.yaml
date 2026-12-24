@@ -11,9 +11,7 @@
 # A package gets its mount here when its texts move into its resource file.
 #
 # The example has no texts of its own (its name is the product's, its
-# sample files are file contents). Its file explorer (tom_forge_file_explorer,
-# a view of the Webwork rework) has no resource file yet and no mount; it
-# still shows the English in its code.
+# sample files are file contents).
 project_id: FRGLIEXA
 tom-resources:
   languages: [en]
@@ -35,6 +33,9 @@ tom-resources:
     # The panel shell: its chrome, menus, dialogs and action titles.
     - scope: shell
       package: tom_forge_shell
+    # The file explorer.
+    - scope: explorer
+      package: tom_forge_file_explorer
     # The YAML editor adapter (tom_forge forgeintl12), under its package's
     # name: its editor type is made there.
     - scope: tom_forge_yaml_editor

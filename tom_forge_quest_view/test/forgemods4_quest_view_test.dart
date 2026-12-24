@@ -547,6 +547,71 @@ void main() {
       expect(host.opened, isEmpty);
     });
 
+    testWidgets('FMODS4-R1: Todos shows a reference entry as its record of '
+        'another quest, and one whose record is deleted as a pointer', (
+      tester,
+    ) async {
+      fs = TomMemoryFileSystem(
+        seed: {
+          ..._fixture(_quest),
+          '$_quest/todos.demo.todo.yaml': '''
+quest: demo
+todos:
+  - id: qv1_ajlu-first
+    title: Read the quest view
+    description: A todo the aggregate lists.
+    status: not-started
+  - id: ox1_ajlu-prune
+    ref: orchard/ox1_ajlu-prune
+  - id: ox2_ajlu-gone
+    ref: orchard/ox2_ajlu-gone
+''',
+          '$_ws/_ai/quests/orchard/todos.orchard.todo.yaml': '''
+quest: orchard
+todos:
+  - id: ox1_ajlu-prune
+    title: Prune the trees
+    description: Before the buds open.
+    status: in-progress
+''',
+          '$_ws/_ai/quests/orchard/todos-deleted.orchard.todo.yaml': '''
+quest: orchard
+todos:
+  - id: ox2_ajlu-gone
+    title: Water the old orchard
+    description: d
+    status: cancelled
+''',
+        },
+      );
+      host = _Host();
+      api = _NavigatingApi(editorHost: host, fileSystem: fs, state: _State());
+      view = runInScopePath(
+        _scope,
+        () => ForgeQuestView.forApi(
+          api,
+          quest: _quest,
+          pollInterval: Duration.zero,
+        ),
+      );
+      await _mount(tester, view);
+      await _settle(tester);
+      await _tab(tester, ForgeQuestLogTab.todos);
+      await _settle(tester);
+      await _real(tester);
+      expect(find.text('Prune the trees'), findsOneWidget);
+      expect(
+        find.textContaining('Reference to orchard/ox1_ajlu-prune'),
+        findsOneWidget,
+      );
+      expect(find.text('orchard/ox2_ajlu-gone'), findsOneWidget);
+      expect(
+        find.textContaining('Reference to orchard/ox2_ajlu-gone, not resolved'),
+        findsOneWidget,
+      );
+      expect(find.text('Water the old orchard'), findsNothing);
+    });
+
     testWidgets('FMODS4-V3: a change made through the file system refreshes '
         'the tab; a file that appears is shown', (tester) async {
       await open(tester);

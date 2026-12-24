@@ -52,21 +52,42 @@ class ForgeStatusBar extends StatelessWidget {
       height: ForgeDimensions.statusBarHeight,
       color: shellTheme?.statusBarBackground ?? theme.colorScheme.primary,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Row(
-        children: [
-          for (final item in at(StatusBarAlignment.left))
-            _buildItem(context, item),
-          const Spacer(),
-          if (progressMessage != null) _buildProgressIndicator(context),
-          for (final item in at(StatusBarAlignment.center))
-            _buildItem(context, item),
-          const Spacer(),
-          for (final item in at(StatusBarAlignment.right))
-            _buildItem(context, item),
-        ],
+      // Why: items are as wide as their texts, which differ per host (a path,
+      // a label); when they are wider than the window the row is cut at its
+      // right edge instead of overflowing. At least the bar's width, the
+      // groups sit as before: left, centre between them, right at the end.
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const NeverScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _group([
+                  for (final item in at(StatusBarAlignment.left))
+                    _buildItem(context, item),
+                ]),
+                _group([
+                  if (progressMessage != null) _buildProgressIndicator(context),
+                  for (final item in at(StatusBarAlignment.center))
+                    _buildItem(context, item),
+                ]),
+                _group([
+                  for (final item in at(StatusBarAlignment.right))
+                    _buildItem(context, item),
+                ]),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
+
+  static Widget _group(List<Widget> children) =>
+      Row(mainAxisSize: MainAxisSize.min, children: children);
 
   Widget _buildProgressIndicator(BuildContext context) {
     final theme = Theme.of(context);

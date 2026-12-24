@@ -227,4 +227,53 @@ void main() {
       }
     });
   });
+
+  group('MdTrackedText stretch inside a line', () {
+    const alice = '{@alice 2026-12-01T10:00+01:00}';
+
+    test('TRK-STR-1: words typed after another author\'s mark, in front of '
+        '…, are marked inline: no line break, accept and reject give the '
+        'new and the old line', () {
+      const source = 'Pay by card {++ on kiosks ++}$alice\u2026 then leave.';
+      final t = MdTrackedText.parse(source, author: 'bob');
+      _type(t, t.display.indexOf('\u2026'), ' only');
+      final written = t.marked(_bob);
+      expect(written, isNot(contains('\n')));
+      // Alice's mark stays as written; Bob's change is marked inline beside
+      // it (the runtime takes the … with the word).
+      expect(
+        written,
+        'Pay by card {++ on kiosks ++}$alice'
+        '{~~ \u2026 ~> only\u2026 ~~}$_bob then leave.',
+      );
+      expect(
+        applyInlineMarksText(written, accept: true),
+        'Pay by card on kiosks only\u2026 then leave.',
+      );
+      expect(
+        applyInlineMarksText(written, accept: false),
+        'Pay by card \u2026 then leave.',
+      );
+    });
+
+    test('TRK-STR-2: the line context stops at the line: a change on the '
+        'next line is marked as before', () {
+      const source =
+          'Pay by card {++ on kiosks ++}$alice\u2026\nThe limit applies.';
+      final t = MdTrackedText.parse(source, author: 'bob');
+      _type(t, t.display.indexOf('\u2026'), ' only');
+      _type(t, t.display.indexOf('limit') + 'limit'.length, ' still');
+      final written = t.marked(_bob);
+      expect(written.split('\n'), hasLength(2));
+      expect(written.split('\n').last, 'The limit {++ still ++}$_bob applies.');
+      expect(
+        applyInlineMarksText(written, accept: true),
+        'Pay by card on kiosks only\u2026\nThe limit still applies.',
+      );
+      expect(
+        applyInlineMarksText(written, accept: false),
+        'Pay by card \u2026\nThe limit applies.',
+      );
+    });
+  });
 }

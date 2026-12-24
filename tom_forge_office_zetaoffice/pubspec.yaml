@@ -30,8 +30,7 @@ dependencies:
   tom_file_session:
     path: ../../modules/tom_file_session
   # The storage hook's file system type.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The Forge kit: the editor and module contracts, ForgeKitApi, the editor
   # host and picker. Never the shell (R9).
   tom_forge_kit:
@@ -51,8 +50,7 @@ dev_dependencies:
     sdk: flutter
   # The package's texts and declarations against its code
   # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   # Test support only: Forge's undo conformance harness and this adapter's
   # test bed (scripted page, undo subject, a panel shell over a memory file
   # system); they bring the shell to the suites, never to the adapter.

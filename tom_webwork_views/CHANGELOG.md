@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- The analyzer pin moves from 14.7.0 to 14.8.0, the version the summary bundler and the rest of the editor stack (`tom_specs_editor`, `tom_dart_analysis`) resolve, so the roots' script-editor bundles can be built again (webwork wwbundles1).
+- Takes `tom_todo_model ^8.0.0`, so the Webwork applications resolve on todo model 8 again (webwork todomodel8). No code named the retired `TomTodoScope.project`.
 - The editors are registered under their MIME types (webwork 05a_woneb14).
 - Licensed under the BSD 3-Clause License, like the rest of the Tom
   workspace (kpass3). Webwork was GPL-3.0-or-later only because it used

@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'ai_controller.dart';
+import 'ai_words.dart';
 
 /// Opens the install notice for [controller]'s server install.
 ///
@@ -50,7 +51,7 @@ class WebworkAiInstallDialog extends StatelessWidget {
       final log = controller.installLog;
       return AlertDialog(
         key: const Key('webwork-ai-install-dialog'),
-        title: const Text('Install the AI server'),
+        title: Text(WebworkAiInstallWords.title()),
         content: SizedBox(
           width: 520,
           child: SingleChildScrollView(
@@ -58,18 +59,13 @@ class WebworkAiInstallDialog extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "Webwork's AI runs on Anthropic's Claude Agent SDK. The SDK "
-                  "is proprietary software under Anthropic's terms, so "
-                  'Webwork does not ship it. Install downloads it with npm '
-                  "from the npm registry into this app's data folder — about "
-                  '280 MB, once. It needs Node.js 20 or newer, and an '
-                  'Anthropic credential to answer prompts.',
-                  key: Key('webwork-ai-install-explanation'),
+                Text(
+                  WebworkAiInstallWords.explanation(),
+                  key: const Key('webwork-ai-install-explanation'),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'What is installed, under which terms, and how to remove it:',
+                  WebworkAiInstallWords.linkLead(),
                   style: theme.textTheme.bodySmall,
                 ),
                 Row(
@@ -85,7 +81,7 @@ class WebworkAiInstallDialog extends StatelessWidget {
                     ),
                     IconButton(
                       key: const Key('webwork-ai-install-copy-link'),
-                      tooltip: 'Copy the link',
+                      tooltip: WebworkAiInstallWords.copyLink(),
                       icon: const Icon(Icons.copy, size: 16),
                       onPressed: () => Clipboard.setData(
                         ClipboardData(text: install.explanationUrl),
@@ -116,7 +112,7 @@ class WebworkAiInstallDialog extends StatelessWidget {
                 if (failure != null) ...[
                   const SizedBox(height: 12),
                   Text(
-                    'The install failed: $failure',
+                    WebworkAiInstallWords.failed(failure),
                     key: const Key('webwork-ai-install-failure'),
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
@@ -125,8 +121,10 @@ class WebworkAiInstallDialog extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     controller.isAvailable
-                        ? 'Installed. AI is available.'
-                        : 'Installed. ${controller.unavailableReason ?? ''}',
+                        ? WebworkAiInstallWords.doneAvailable()
+                        : WebworkAiInstallWords.doneUnavailable(
+                            controller.unavailableReason,
+                          ),
                     key: const Key('webwork-ai-install-done'),
                   ),
                 ],
@@ -137,7 +135,11 @@ class WebworkAiInstallDialog extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(done ? 'Close' : 'Not now'),
+            child: Text(
+              done
+                  ? WebworkAiInstallWords.close()
+                  : WebworkAiInstallWords.notNow(),
+            ),
           ),
           if (!done)
             FilledButton(
@@ -145,10 +147,10 @@ class WebworkAiInstallDialog extends StatelessWidget {
               onPressed: installing ? null : controller.installServer,
               child: Text(
                 installing
-                    ? 'Installing…'
+                    ? WebworkAiInstallWords.installing()
                     : failure != null
-                    ? 'Try again'
-                    : 'Install',
+                    ? WebworkAiInstallWords.tryAgain()
+                    : WebworkAiInstallWords.install(),
               ),
             ),
         ],

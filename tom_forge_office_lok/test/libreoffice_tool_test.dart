@@ -15,10 +15,16 @@ import 'package:tom_forge_office_lok_testing/tom_forge_office_lok_testing.dart';
 import 'package:tom_office_editor/io.dart';
 import 'package:tom_office_editor/tom_office_editor.dart';
 
-/// A detector that finds nothing and runs no process.
+/// A detector that finds nothing and runs no process, on every host.
+///
+/// Why macOS: its search is the folders given here, all empty. On Linux the
+/// detector searches the host's program folders (a host with LibreOffice
+/// installed finds it and cross-checks it by running it), on Windows it
+/// also asks the registry with `reg query`.
 TomLibreOfficeDetector _emptyDetector(String userPath, Directory scratch) =>
     TomLibreOfficeDetector(
       userPath: userPath,
+      platform: TomToolPlatform.macos,
       applicationFolders: const [],
       caskFolders: const [],
       macPortsFolders: const [],
@@ -107,6 +113,45 @@ void main() {
       ).path,
       '',
     );
+  });
+
+  testWidgets('FOFF-TOOL-9: the help built for a copy gets the detector\'s '
+      'reason code and parameters, not only its developer message', (
+    tester,
+  ) async {
+    const installation = LibreOfficeInstallation(
+      state: LibreOfficeState.missing,
+      reason: 'no LibreOffice.app found',
+      reasonCode: LibreOfficeReason.noBundleFound,
+      reasonParams: {'where': 'here'},
+    );
+    final copy = ForgeLibreOfficeTool.copyOf(installation);
+    expect(
+      identical(ForgeLibreOfficeTool.installationOf(copy), installation),
+      isTrue,
+    );
+    expect(
+      ForgeLibreOfficeTool.installationOf(const ForgeToolCopy.missing()),
+      isNull,
+    );
+
+    LibreOfficeInstallation? helped;
+    final tool = ForgeLibreOfficeTool()
+      ..helpBuilder = (context, installation, checkAgain) {
+        helped = installation;
+        return const SizedBox();
+      };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) =>
+              tool.buildHelp(context, copy, checkAgain: () async {}) ??
+              const SizedBox(),
+        ),
+      ),
+    );
+    expect(helped?.reasonCode, LibreOfficeReason.noBundleFound);
+    expect(helped?.reasonParams, {'where': 'here'});
   });
 
   test('FOFF-TOOL-3: check runs detection with the user\'s path, or a '

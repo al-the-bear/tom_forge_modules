@@ -21,7 +21,8 @@ import 'package:tom_file_editors/tom_file_editors.dart'
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_flutter_ui/tom_flutter_ui.dart' show TomText, TomTextButton;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
-import 'package:tom_todo_ui/tom_todo_ui.dart' show TomTodoAggregateView;
+import 'package:tom_todo_ui/tom_todo_ui.dart'
+    show TomTodoAggregateView, TomTodoReferenceSource;
 
 import 'quest_view_trail.dart';
 import 'forge_quest_files.dart';
@@ -352,6 +353,7 @@ class ForgeQuestViewBody extends StatefulWidget {
 class _QuestViewState extends State<ForgeQuestViewBody> {
   late final ForgeQuestViewController _controller;
   late final ForgeQuestTodoSource _todos;
+  late final TomTodoReferenceSource _references;
   final ScrollController _scroll = ScrollController();
   String? _scrolledFor;
 
@@ -367,6 +369,12 @@ class _QuestViewState extends State<ForgeQuestViewBody> {
       watch: _view.watch,
     )..start();
     _todos = ForgeQuestTodoSource(
+      fileSystem: _view.fileSystem,
+      quest: _view.quest,
+      openFile: _view.openFile,
+    );
+    // A pointer row shows its record of another quest, read beside this one.
+    _references = forgeQuestReferenceSource(
       fileSystem: _view.fileSystem,
       quest: _view.quest,
       openFile: _view.openFile,
@@ -437,6 +445,7 @@ class _QuestViewState extends State<ForgeQuestViewBody> {
       return TomTodoAggregateView(
         key: ValueKey('forge-quest-todos-${c.quest}'),
         source: _todos,
+        references: _references,
       );
     }
     if (!c.loaded) return const Center(child: CircularProgressIndicator());

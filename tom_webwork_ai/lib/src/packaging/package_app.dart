@@ -53,7 +53,9 @@ Future<int> webworkPackageDesktopApp(
     return 0;
   }
   if (!webworkDesktopPlatforms.contains(platform)) {
-    stderrSink.writeln('Unknown platform "$platform".\n\n$webworkPackageAppUsage');
+    stderrSink.writeln(
+      'Unknown platform "$platform".\n\n$webworkPackageAppUsage',
+    );
     return 2;
   }
   if (platform != Platform.operatingSystem) {
@@ -128,7 +130,8 @@ Future<int> webworkPackageDesktopApp(
       );
       stdoutSink.writeln('AI server source: $report');
     } on AgentSdkStagingException catch (e) {
-      stderrSink.writeln(e.message);
+      // A build tool: the problem's developer form.
+      stderrSink.writeln(e.problem);
       return 1;
     }
   }
@@ -137,7 +140,17 @@ Future<int> webworkPackageDesktopApp(
   // the check is what says the build carries exactly the source — no more.
   final verification = verifyAgentSdkServerSource(sourceDir: payloadDir);
   if (!verification.ok) {
+    // A build tool: the problems in their developer form, and the step a
+    // missing source means was skipped in this tool's own words.
     stderrSink.writeln('This build is not shippable:\n$verification');
+    if (verification.problems.any(
+      (p) => p.code == AgentSdkMessageCode.sourceMissing,
+    )) {
+      stderrSink.writeln(
+        'This build never ran tool/package_app.dart, so its Install button '
+        'has nothing to install from.',
+      );
+    }
     return 1;
   }
   stdoutSink.writeln('AI server source verified: $verification');

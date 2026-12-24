@@ -3,6 +3,8 @@ import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomTextResourceProvider;
 import 'package:tom_d4rt_host/tom_d4rt_host.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
@@ -300,6 +302,11 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
           saveBound: run.save != null,
           profile: run.profile,
           timeoutMs: deadline.inMilliseconds,
+          // The root's texts, so the worker hands the script the reader's
+          // words (a marker in expanded text, a refusal).
+          texts: TomTextResourceProvider.isAppResourceProviderInstalled
+              ? TomTextResourceProvider.getAppResources().resources
+              : null,
         ).toMap(),
       ),
       deadline: deadline,

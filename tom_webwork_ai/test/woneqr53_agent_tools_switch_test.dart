@@ -151,7 +151,7 @@ void main() {
   }
 
   test(
-    'WONEQR53-8-default: a provider built without the switch is on',
+    'WONEQR53-8-DEFAULT: a provider built without the switch is on',
     () async {
       final selector = AgentSdkTransportSelector([
         _Recording('hosted', transports['hosted']!),

@@ -5,7 +5,7 @@
 /// Each body type has one section editor, `editors.<type>Editor` in
 /// `tom_webwork_ui` (`lib/resources/tom_webwork_ui_auth.json`), graded where
 /// every root mounts the package. The shell holds a tab's document read-only
-/// while its editor is graded below `full` ([WebworkAppState.holdForTab]):
+/// while its editor is graded below `full` ([WebworkAppState.syncTabGrade]):
 /// `read` and `disabled` open it read-only, `none` shows the not-permitted
 /// text instead of the body.
 library;

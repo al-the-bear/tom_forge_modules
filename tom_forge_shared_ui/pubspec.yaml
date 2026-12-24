@@ -31,8 +31,7 @@ dependencies:
 dev_dependencies:
   # Grades installed for a test (withAuthGrades) and the authorization
   # coverage check.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
   # The editor contract's types (state snapshot, standard editing actions)
@@ -40,6 +39,5 @@ dev_dependencies:
   tom_editors_shared:
     path: ../tom_editors_shared
   # The in-memory file system of the bare DefaultKitApi the tests run on.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   flutter_lints: ^6.0.0

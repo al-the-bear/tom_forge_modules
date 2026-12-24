@@ -24,8 +24,7 @@ dependencies:
   # The text types and editor contracts the shell shares with its editors.
   tom_editors_shared:
     path: ../tom_editors_shared
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The editor a file opens in when no editor type takes it
   # (ForgePlainTextEditor, an adapter of the kit, layer 3).
   tom_forge_plain_text_editor:
@@ -37,11 +36,9 @@ dependencies:
   # The components the shell's chrome is drawn with: each reads its texts
   # from Tom Core's text resources by its tomId and is graded by Tom Core's
   # authorization (the workspace guidelines i18n.md and ui_authorization.md).
-  tom_flutter_ui:
-    path: ../../core/tom_flutter_ui
+  tom_flutter_ui: ^1.20.0
   # TomScope, which the shell hands its components.
-  tom_core_kernel:
-    path: ../../core/tom_core_kernel
+  tom_core_kernel: ^1.25.0
   # The preferences' default store (ForgePreferencesService): the forge.*
   # keys in shared_preferences, as they always were.
   tom_forge_kit_preferences:
@@ -54,8 +51,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   # Texts installed under scopes (installTexts, runInScopePath).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   # A shared_preferences platform the tests install, to prove that no
   # shared_preferences call is made with a store given.
   shared_preferences_platform_interface: ^2.4.0

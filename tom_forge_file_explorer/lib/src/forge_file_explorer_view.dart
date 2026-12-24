@@ -7,6 +7,7 @@ import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_file_session/tom_file_session.dart';
 import 'package:tom_file_system/tom_file_system.dart';
+import 'package:tom_flutter_ui/tom_flutter_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import 'forge_explorer_settings.dart';
@@ -107,7 +108,13 @@ class ForgeFileExplorerView extends ForgeView {
   /// Whether the explorer filters ([filter] or [filterPresets] given).
   bool get filtering => filter != null || filterPresets != null;
 
-  final _title = ValueNotifier<String>('Explorer');
+  /// The scope the explorer reads its texts and grades under: its module's
+  /// ([ForgeKitModule.textScope]), by default the current scope's.
+  final ForgeTextScope textScope;
+
+  late final _title = ValueNotifier<String>(
+    textScope.text('views.explorerView.title'),
+  );
   final _titleExtension = ValueNotifier<String?>(null);
 
   ForgeFileExplorerView({
@@ -125,7 +132,8 @@ class ForgeFileExplorerView extends ForgeView {
     this.stateStore,
     this.stateKey = forgeExplorerDefaultStateKey,
     this.walkLimit = forgeExplorerWalkLimit,
-  });
+    ForgeTextScope? textScope,
+  }) : textScope = textScope ?? ForgeTextScope();
 
   /// The view over [api] showing [rootUri]: its file system, opening files
   /// through the application's [ForgeFileNavigator] ([forgeOpenFileAtOf]),
@@ -148,6 +156,7 @@ class ForgeFileExplorerView extends ForgeView {
     Future<Uri?> Function()? pickFolder,
     String stateKey = forgeExplorerDefaultStateKey,
     int walkLimit = forgeExplorerWalkLimit,
+    ForgeTextScope? textScope,
   }) => ForgeFileExplorerView(
     fileSystem: api.fileSystem,
     openFile: forgeOpenFileAtOf(api),
@@ -165,6 +174,7 @@ class ForgeFileExplorerView extends ForgeView {
         : null,
     stateKey: stateKey,
     walkLimit: walkLimit,
+    textScope: textScope,
   );
 
   @override
@@ -257,6 +267,8 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
   bool _restoring = false;
 
   ForgeFileExplorerView get _config => widget.config;
+  ForgeTextScope get _texts => _config.textScope;
+  TomScope get _scope => _texts.scope;
   bool get _filtering => _config.filtering;
   bool get _hasHeader => _filtering || _config.rootSwitcher;
   String get _rootKey => forgeExplorerFolderPath(_root);
@@ -290,8 +302,15 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
   String get _filterLabel {
     final choice = _choice;
     final preset = _preset;
-    if (choice.rules == null) return preset?.name ?? 'No filter';
-    return preset == null ? 'Custom rules' : '${preset.name}, modified';
+    if (choice.rules == null) {
+      return preset?.name ?? _texts.text('filter.noFilterText.label');
+    }
+    return preset == null
+        ? _texts.text('filter.customRulesText.label')
+        : _texts.text(
+            'filter.modifiedPresetText.label',
+            params: {'preset': preset.name},
+          );
   }
 
   /// The host's root, then the registered ones.
@@ -365,8 +384,8 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
 
   /// Auto-expand directories to reveal [uri] in the tree.
   Future<void> _revealUri(Uri uri) async {
-    final rootPath = _root.toFilePath();
-    var filePath = uri.toFilePath();
+    final rootPath = forgeExplorerPathOf(_root);
+    var filePath = forgeExplorerPathOf(uri);
     if (!filePath.startsWith(rootPath)) return;
 
     // Build list of ancestor directories to expand.
@@ -406,7 +425,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = 'Failed to read workspace files.';
+          _errorMessage = _texts.text('tree.readFailedMessage.text');
         });
       }
     }
@@ -437,7 +456,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
         );
       } else {
         children = _sortEntries(
-          await widget.fileSystem.list(Uri.file(directoryPath)),
+          await widget.fileSystem.list(forgeExplorerUriOf(directoryPath)),
         );
       }
       if (mounted) {
@@ -514,7 +533,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
       setState(() {
         _model = null;
         _walking = false;
-        _errorMessage = 'Failed to read workspace files.';
+        _errorMessage = _texts.text('tree.readFailedMessage.text');
       });
     }
   }
@@ -533,7 +552,10 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
   Future<void> _editRules() async {
     final edited = await showDialog<ForgeFilter>(
       context: context,
-      builder: (ctx) => _RulesDialog(initial: forgeExplorerRulesText(_filter)),
+      builder: (ctx) => _RulesDialog(
+        initial: forgeExplorerRulesText(_filter),
+        textScope: _texts,
+      ),
     );
     if (edited == null || !mounted) return;
     forgeExplorerTrail(
@@ -583,10 +605,11 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     } else {
       final path = await showDialog<String>(
         context: context,
-        builder: (ctx) => const _TextPromptDialog(
-          title: 'Add Folder',
-          hintText: '/path/to/folder',
-          confirmLabel: 'Add',
+        builder: (ctx) => _TextPromptDialog(
+          dialogId: 'roots.addRootDialog',
+          fieldId: 'roots.pathField',
+          confirmId: 'roots.addButton',
+          scope: _scope,
         ),
       );
       picked = (path == null || path.trim().isEmpty)
@@ -611,9 +634,13 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     }
     if (!mounted) return;
     if (entry == null || !entry.isDirectory) {
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text('No folder at $path')));
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        TomSnackBar(
+          content: Text(
+            _texts.text('roots.noFolderMessage.text', params: {'path': path}),
+          ),
+        ),
+      );
       return;
     }
     forgeExplorerTrail('root added: $path');
@@ -731,9 +758,10 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
         children: [
           if (_config.rootSwitcher)
             Expanded(
-              child: PopupMenuButton<Object>(
+              child: TomPopupMenuButton<Object>(
                 key: const ValueKey<String>('forge-explorer-root-menu'),
-                tooltip: 'Choose the folder to show',
+                tomId: 'roots.rootSelect',
+                scope: _scope,
                 onSelected: (value) => unawaited(_onRootMenu(value)),
                 itemBuilder: (ctx) => [
                   for (final root in _roots)
@@ -756,16 +784,26 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
                       ),
                     ),
                   const PopupMenuDivider(),
-                  const PopupMenuItem<Object>(
-                    key: ValueKey<String>('forge-explorer-add-root'),
+                  TomPopupMenuItem<Object>(
+                    key: const ValueKey<String>('forge-explorer-add-root'),
+                    tomId: 'roots.addRootMenuItem',
+                    scope: _scope,
                     value: _RootAction.add,
-                    child: Text('Add folder…'),
+                    child: TomText(
+                      tomId: 'roots.addRootMenuItem',
+                      scope: _scope,
+                    ),
                   ),
                   if (_currentIsRegistered)
-                    const PopupMenuItem<Object>(
-                      key: ValueKey<String>('forge-explorer-remove-root'),
+                    TomPopupMenuItem<Object>(
+                      key: const ValueKey<String>('forge-explorer-remove-root'),
+                      tomId: 'roots.removeRootMenuItem',
+                      scope: _scope,
                       value: _RootAction.remove,
-                      child: Text('Remove from list'),
+                      child: TomText(
+                        tomId: 'roots.removeRootMenuItem',
+                        scope: _scope,
+                      ),
                     ),
                 ],
                 child: Padding(
@@ -793,9 +831,11 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
           else
             const Spacer(),
           if (_filtering)
-            PopupMenuButton<Object>(
+            TomPopupMenuButton<Object>(
               key: const ValueKey<String>('forge-explorer-filter-menu'),
-              tooltip: 'Filter: $_filterLabel',
+              tomId: 'filter.filterSelect',
+              scope: _scope,
+              params: {'filter': _filterLabel},
               onSelected: (value) => unawaited(_onFilterMenu(value)),
               itemBuilder: (ctx) => [
                 for (final preset in _presets)
@@ -809,16 +849,26 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
                     child: Text(preset.name),
                   ),
                 if (_presets.isNotEmpty) const PopupMenuDivider(),
-                const PopupMenuItem<Object>(
-                  key: ValueKey<String>('forge-explorer-edit-rules'),
+                TomPopupMenuItem<Object>(
+                  key: const ValueKey<String>('forge-explorer-edit-rules'),
+                  tomId: 'filter.editRulesMenuItem',
+                  scope: _scope,
                   value: _FilterAction.editRules,
-                  child: Text('Edit rules…'),
+                  child: TomText(
+                    tomId: 'filter.editRulesMenuItem',
+                    scope: _scope,
+                  ),
                 ),
-                CheckedPopupMenuItem<Object>(
+                TomCheckedPopupMenuItem<Object>(
                   key: const ValueKey<String>('forge-explorer-show-hidden'),
+                  tomId: 'filter.showHiddenMenuItem',
+                  scope: _scope,
                   value: _FilterAction.toggleHidden,
                   checked: _showHidden,
-                  child: const Text('Show hidden entries'),
+                  child: TomText(
+                    tomId: 'filter.showHiddenMenuItem',
+                    scope: _scope,
+                  ),
                 ),
               ],
               child: Padding(
@@ -879,33 +929,19 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (hidden > 0)
-            TextButton.icon(
-              key: const ValueKey<String>('forge-explorer-hidden-count'),
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                textStyle: small,
-              ),
-              onPressed: () => unawaited(_showHiddenList()),
-              icon: Icon(
-                _showHidden
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                size: 14,
-              ),
-              label: Text(
-                _showHidden ? '$hidden hidden, shown' : '$hidden hidden',
-              ),
-            ),
+            _showHidden
+                ? _hiddenCountButton('footer.hiddenShownButton', hidden, small)
+                : _hiddenCountButton('footer.hiddenCountButton', hidden, small),
           if (truncated)
-            Tooltip(
-              message:
-                  'The walk of this folder stopped after '
-                  '${_config.walkLimit} entries; a folder it did not finish '
-                  'is listed when you open it.',
-              child: Text(
-                'Stopped after ${_config.walkLimit} entries',
+            TomTooltip(
+              tomId: 'footer.walkStoppedTooltip',
+              scope: _scope,
+              params: {'limit': _config.walkLimit},
+              child: TomText(
                 key: const ValueKey<String>('forge-explorer-walk-stopped'),
+                tomId: 'footer.walkStoppedText',
+                scope: _scope,
+                params: {'limit': _config.walkLimit},
                 style: small?.copyWith(fontStyle: FontStyle.italic),
               ),
             ),
@@ -914,6 +950,28 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     );
   }
 
+  /// The footer's hidden count ([tomId] says whether they are shown): it
+  /// opens the list of the hidden entries.
+  Widget _hiddenCountButton(String tomId, int hidden, TextStyle? style) =>
+      TomTextButton(
+        key: const ValueKey<String>('forge-explorer-hidden-count'),
+        tomId: tomId,
+        scope: _scope,
+        params: {'count': hidden},
+        style: TextButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          textStyle: style,
+        ),
+        onPressed: () => unawaited(_showHiddenList()),
+        icon: Icon(
+          _showHidden
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
+          size: 14,
+        ),
+      );
+
   /// The hidden entries with the rule that hid each (D36 §4.2).
   Future<void> _showHiddenList() async {
     final model = _model;
@@ -921,9 +979,11 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     final walker = _walker();
     final action = await showDialog<_FilterAction>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => TomAlertDialog(
         key: const ValueKey<String>('forge-explorer-hidden-list'),
-        title: Text('${model.hiddenTotal} hidden'),
+        tomId: 'hidden.hiddenListDialog',
+        scope: _scope,
+        params: {'count': model.hiddenTotal},
         content: SizedBox(
           width: 360,
           height: 280,
@@ -933,30 +993,40 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
                 ListTile(
                   dense: true,
                   title: Text(walker.relative(h.path)),
-                  subtitle: Text(h.rule),
+                  subtitle: h.rule.isEmpty ? null : Text(h.rule),
                 ),
             ],
           ),
         ),
         actions: [
-          TextButton(
+          TomTextButton(
+            tomId: 'hidden.editRulesButton',
+            scope: _scope,
             onPressed: () => Navigator.of(ctx).pop(_FilterAction.editRules),
-            child: const Text('Edit rules…'),
           ),
-          TextButton(
-            key: const ValueKey<String>('forge-explorer-hidden-toggle'),
-            onPressed: () => Navigator.of(ctx).pop(_FilterAction.toggleHidden),
-            child: Text(_showHidden ? 'Hide them again' : 'Show them'),
-          ),
-          TextButton(
+          _showHidden
+              ? _hiddenToggleButton('hidden.hideButton', ctx)
+              : _hiddenToggleButton('hidden.showButton', ctx),
+          TomTextButton(
+            tomId: 'hidden.closeButton',
+            scope: _scope,
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
           ),
         ],
       ),
     );
     if (action != null && mounted) await _onFilterMenu(action);
   }
+
+  /// The hidden list's button that shows the hidden entries or hides them
+  /// again ([tomId]).
+  Widget _hiddenToggleButton(String tomId, BuildContext dialog) =>
+      TomTextButton(
+        key: const ValueKey<String>('forge-explorer-hidden-toggle'),
+        tomId: tomId,
+        scope: _scope,
+        onPressed: () => Navigator.of(dialog).pop(_FilterAction.toggleHidden),
+      );
 
   Widget _buildTree(BuildContext context) {
     if (_restoring || (_filtering && _walking && _model == null)) {
@@ -983,14 +1053,16 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
         return Center(
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: Text(
-              'No entries match this filter ($hidden hidden).',
+            child: TomText(
+              tomId: 'tree.noMatchText',
+              scope: _scope,
+              params: {'hidden': hidden},
               textAlign: TextAlign.center,
             ),
           ),
         );
       }
-      return const Center(child: Text('No files'));
+      return Center(child: Text(_texts.text('views.explorerView.empty')));
     }
 
     return ListView(
@@ -1009,7 +1081,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     final isExpanded = _expandedDirs.contains(path);
     final childEntries = _directoryChildren[path] ?? const <TomFileEntry>[];
     final isLoading = _loadingDirectories.contains(path);
-    final entryUri = Uri.file(path);
+    final entryUri = forgeExplorerUriOf(path);
     final isSelected = _selectedUri == entryUri;
     final isHovered = _hoveredUri == entryUri;
 
@@ -1125,8 +1197,10 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
                         ),
                       ),
                     if (hiddenInside > 0)
-                      Tooltip(
-                        message: '$hiddenInside hidden by the filter',
+                      TomTooltip(
+                        tomId: 'tree.hiddenInsideTooltip',
+                        scope: _scope,
+                        params: {'count': hiddenInside},
                         child: Padding(
                           key: ValueKey<String>(
                             'forge-explorer-hidden-in:$path',
@@ -1215,14 +1289,13 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
         position.dy,
       ),
       items: [
-        if (!isDirectory)
-          const PopupMenuItem(value: 'open', child: Text('Open')),
+        if (!isDirectory) _menuItem('tree.openMenuItem', 'open'),
         if (openWith != null) ...forgeContextMenuItems([openWith]),
-        const PopupMenuItem(value: 'rename', child: Text('Rename...')),
-        const PopupMenuItem(value: 'delete', child: Text('Delete')),
+        _menuItem('tree.renameMenuItem', 'rename'),
+        _menuItem('tree.deleteMenuItem', 'delete'),
         const PopupMenuDivider(),
-        const PopupMenuItem(value: 'newFile', child: Text('New File...')),
-        const PopupMenuItem(value: 'newFolder', child: Text('New Folder...')),
+        _menuItem('tree.newFileMenuItem', 'newFile'),
+        _menuItem('tree.newFolderMenuItem', 'newFolder'),
         if (contributed.isNotEmpty) ...[
           const PopupMenuDivider(),
           ...forgeContextMenuItems(contributed),
@@ -1256,14 +1329,33 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     }
   }
 
+  /// An entry of the explorer's own context menu: an element of its own,
+  /// graded by its id (UI authorization).
+  PopupMenuEntry<Object> _menuItem(String tomId, String value) =>
+      TomPopupMenuItem<Object>(
+        tomId: tomId,
+        scope: _scope,
+        value: value,
+        child: TomText(tomId: tomId, scope: _scope),
+      );
+
+  /// Shows [message] (a failure, worded by the caller) in a snack bar.
+  void _showFailure(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(TomSnackBar(content: Text(message)));
+  }
+
   Future<void> _showRenameDialog(TomFileEntry entry) async {
     final name = _nameForPath(_absolutePath(entry));
     final newName = await showDialog<String>(
       context: context,
       builder: (ctx) => _TextPromptDialog(
-        title: 'Rename',
-        hintText: 'New name',
-        confirmLabel: 'Rename',
+        dialogId: 'rename.renameDialog',
+        fieldId: 'rename.nameField',
+        confirmId: 'rename.renameButton',
+        scope: _scope,
         initialValue: name,
         selectBaseName: true,
       ),
@@ -1282,7 +1374,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
           fileOperations: [
             ForgeRenameFileOperation(
               oldUri: entry.uri,
-              newUri: Uri.file(newPath),
+              newUri: forgeExplorerUriOf(newPath),
             ),
           ],
         ),
@@ -1293,11 +1385,9 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
         await _loadDirectoryChildren(parentDir);
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Rename failed: $e')));
-      }
+      _showFailure(
+        _texts.text('rename.failedMessage.text', params: {'error': '$e'}),
+      );
     }
   }
 
@@ -1305,17 +1395,24 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     final name = _nameForPath(_absolutePath(entry));
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete'),
-        content: Text('Delete "$name"? This cannot be undone.'),
+      builder: (ctx) => TomAlertDialog(
+        tomId: 'delete.deleteDialog',
+        scope: _scope,
+        content: TomText(
+          tomId: 'delete.confirmText',
+          scope: _scope,
+          params: {'name': name},
+        ),
         actions: [
-          TextButton(
+          TomTextButton(
+            tomId: 'dialogs.cancelButton',
+            scope: _scope,
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
           ),
-          TextButton(
+          TomTextButton(
+            tomId: 'delete.deleteButton',
+            scope: _scope,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
           ),
         ],
       ),
@@ -1331,28 +1428,27 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
         await _loadDirectoryChildren(parentDir);
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Delete failed: $e')));
-      }
+      _showFailure(
+        _texts.text('delete.failedMessage.text', params: {'error': '$e'}),
+      );
     }
   }
 
   Future<void> _showNewFileDialog(String parentDir) async {
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => const _TextPromptDialog(
-        title: 'New File',
-        hintText: 'filename.dart',
-        confirmLabel: 'Create',
+      builder: (ctx) => _TextPromptDialog(
+        dialogId: 'newFile.newFileDialog',
+        fieldId: 'newFile.nameField',
+        confirmId: 'newFile.createButton',
+        scope: _scope,
       ),
     );
 
     if (name == null || name.isEmpty || !mounted) return;
 
     try {
-      final uri = Uri.file('$parentDir/$name');
+      final uri = forgeExplorerUriOf('$parentDir/$name');
       await widget.fileSystem.writeText(uri, '');
       if (!_filtering && _directoryChildren.containsKey(parentDir)) {
         await _loadDirectoryChildren(parentDir);
@@ -1361,21 +1457,20 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
       }
       widget.openFile(uri);
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Create file failed: $e')));
-      }
+      _showFailure(
+        _texts.text('newFile.failedMessage.text', params: {'error': '$e'}),
+      );
     }
   }
 
   Future<void> _showNewFolderDialog(String parentDir) async {
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => const _TextPromptDialog(
-        title: 'New Folder',
-        hintText: 'folder name',
-        confirmLabel: 'Create',
+      builder: (ctx) => _TextPromptDialog(
+        dialogId: 'newFolder.newFolderDialog',
+        fieldId: 'newFolder.nameField',
+        confirmId: 'newFolder.createButton',
+        scope: _scope,
       ),
     );
 
@@ -1383,7 +1478,7 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
 
     try {
       await widget.fileSystem.create(
-        Uri.file('$parentDir/$name'),
+        forgeExplorerUriOf('$parentDir/$name'),
         directory: true,
       );
       if (!_filtering && _directoryChildren.containsKey(parentDir)) {
@@ -1392,11 +1487,9 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
         await _loadEntries();
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Create folder failed: $e')));
-      }
+      _showFailure(
+        _texts.text('newFolder.failedMessage.text', params: {'error': '$e'}),
+      );
     }
   }
 
@@ -1425,7 +1518,8 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
 
   bool _isDirectoryEntry(TomFileEntry entry) => entry.isDirectory;
 
-  String _absolutePath(TomFileEntry entry) => entry.uri.toFilePath();
+  /// [entry]'s key in the tree ([forgeExplorerPathOf]).
+  String _absolutePath(TomFileEntry entry) => forgeExplorerPathOf(entry.uri);
 
   String _nameForPath(String path) {
     final parts = path.split('/').where((segment) => segment.isNotEmpty);
@@ -1460,16 +1554,20 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
 /// Pops the entered text on confirm/submit, or `null` on cancel.
 class _TextPromptDialog extends StatefulWidget {
   const _TextPromptDialog({
-    required this.title,
-    required this.hintText,
-    required this.confirmLabel,
+    required this.dialogId,
+    required this.fieldId,
+    required this.confirmId,
+    required this.scope,
     this.initialValue = '',
     this.selectBaseName = false,
   });
 
-  final String title;
-  final String hintText;
-  final String confirmLabel;
+  /// The ids of the dialog, its name field and its confirm button, read
+  /// under [scope].
+  final String dialogId;
+  final String fieldId;
+  final String confirmId;
+  final TomScope scope;
   final String initialValue;
 
   /// When true, preselects the name up to (but excluding) its last `.` so a
@@ -1510,8 +1608,9 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
+    return TomAlertDialog(
+      tomId: widget.dialogId,
+      scope: widget.scope,
       // A `Focus` wrapper submits on Enter even when the field itself does not
       // deliver an `onSubmitted` action (e.g. under a raw hardware key event),
       // matching the input-box overlay's behaviour.
@@ -1524,20 +1623,27 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
           }
           return KeyEventResult.ignored;
         },
-        child: TextField(
+        child: TomTextField(
+          tomId: widget.fieldId,
+          scope: widget.scope,
           controller: _controller,
           focusNode: _focusNode,
           autofocus: true,
-          decoration: InputDecoration(hintText: widget.hintText, isDense: true),
+          decoration: const InputDecoration(isDense: true),
           onSubmitted: (_) => _submit(),
         ),
       ),
       actions: [
-        TextButton(
+        TomTextButton(
+          tomId: 'dialogs.cancelButton',
+          scope: widget.scope,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
         ),
-        TextButton(onPressed: _submit, child: Text(widget.confirmLabel)),
+        TomTextButton(
+          tomId: widget.confirmId,
+          scope: widget.scope,
+          onPressed: _submit,
+        ),
       ],
     );
   }
@@ -1553,9 +1659,12 @@ enum _FilterAction { editRules, toggleHidden }
 /// ([forgeExplorerParseRules]); Apply pops the [ForgeFilter], refused while a
 /// line cannot be read.
 class _RulesDialog extends StatefulWidget {
-  const _RulesDialog({required this.initial});
+  const _RulesDialog({required this.initial, required this.textScope});
 
   final String initial;
+
+  /// The explorer's text scope: the dialog's words and grades.
+  final ForgeTextScope textScope;
 
   @override
   State<_RulesDialog> createState() => _RulesDialogState();
@@ -1576,24 +1685,27 @@ class _RulesDialogState extends State<_RulesDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
-      title: const Text('Filter rules'),
+    final texts = widget.textScope;
+    final scope = texts.scope;
+    return TomAlertDialog(
+      tomId: 'rules.rulesDialog',
+      scope: scope,
       content: SizedBox(
         width: 420,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'One rule per line; the last matching rule decides, an entry '
-              'no rule matches is shown. include: <glob> · exclude: <glob> · '
-              'include extensions: md, yaml · hidden: show|hide · '
-              'gitignored: show|hide · todo siblings: show|hide',
+            TomText(
+              tomId: 'rules.helpText',
+              scope: scope,
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
-            TextField(
+            TomTextField(
               key: const ValueKey<String>('forge-explorer-rules-field'),
+              tomId: 'rules.rulesField',
+              scope: scope,
               controller: _controller,
               autofocus: true,
               minLines: 6,
@@ -1612,7 +1724,7 @@ class _RulesDialogState extends State<_RulesDialog> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  problem,
+                  _ruleProblemText(texts, problem),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.error,
                   ),
@@ -1622,18 +1734,51 @@ class _RulesDialogState extends State<_RulesDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        TomTextButton(
+          tomId: 'dialogs.cancelButton',
+          scope: scope,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
         ),
-        TextButton(
+        TomTextButton(
           key: const ValueKey<String>('forge-explorer-rules-apply'),
+          tomId: 'rules.applyButton',
+          scope: scope,
           onPressed: _parsed.filter == null
               ? null
               : () => Navigator.of(context).pop(_parsed.filter),
-          child: const Text('Apply'),
         ),
       ],
     );
   }
+}
+
+/// [problem] in the explorer's words.
+String _ruleProblemText(
+  ForgeTextScope texts,
+  ForgeExplorerRuleProblem problem,
+) {
+  final line = problem.line;
+  final detail = problem.detail;
+  return switch (problem.kind) {
+    ForgeExplorerRuleProblemKind.missingColon => texts.text(
+      'rules.missingColonMessage.text',
+      params: {'line': line, 'detail': detail},
+    ),
+    ForgeExplorerRuleProblemKind.missingGlob => texts.text(
+      'rules.missingGlobMessage.text',
+      params: {'line': line},
+    ),
+    ForgeExplorerRuleProblemKind.missingExtension => texts.text(
+      'rules.missingExtensionMessage.text',
+      params: {'line': line},
+    ),
+    ForgeExplorerRuleProblemKind.switchValue => texts.text(
+      'rules.switchValueMessage.text',
+      params: {'line': line},
+    ),
+    ForgeExplorerRuleProblemKind.unknownRule => texts.text(
+      'rules.unknownRuleMessage.text',
+      params: {'line': line, 'detail': detail},
+    ),
+  };
 }

@@ -70,10 +70,10 @@ class _StreamingProvider extends LlmProvider {
 
   @override
   LlmCapabilities get capabilities => LlmCapabilities(
-        canComplete: true,
-        canEmbed: canEmbed,
-        maxContextTokens: 8000,
-      );
+    canComplete: true,
+    canEmbed: canEmbed,
+    maxContextTokens: 8000,
+  );
 
   @override
   Stream<LlmEvent> run(LlmRequest request) =>
@@ -88,9 +88,11 @@ class _StreamingProvider extends LlmProvider {
     // A subscription also ends after a stream closes; only an end before
     // the close is a cancellation.
     late final StreamController<String> controller;
-    controller = StreamController<String>(onCancel: () {
-      if (!controller.isClosed) cancels++;
-    });
+    controller = StreamController<String>(
+      onCancel: () {
+        if (!controller.isClosed) cancels++;
+      },
+    );
     live = controller;
     return controller.stream;
   }
@@ -100,72 +102,86 @@ class _StreamingProvider extends LlmProvider {
       throw UnsupportedError('embed() is not offered in wave 1');
 }
 
-WebworkSection _text(String id, String headline, String body,
-        {List<WebworkChild>? children, List<String>? categories}) =>
-    WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkBodyKind.richtext,
-      children: children,
-      categories: categories,
-      content: {
-        'format': webworkDocFormat,
-        'blocks': [
-          {
-            'type': 'paragraph',
-            'data': {
-              'delta': [
-                {'insert': body},
-              ],
-            },
-          },
-        ],
+WebworkSection _text(
+  String id,
+  String headline,
+  String body, {
+  List<WebworkChild>? children,
+  List<String>? categories,
+}) => WebworkSection(
+  id: id,
+  headline: headline,
+  type: WebworkBodyKind.richtext,
+  children: children,
+  categories: categories,
+  content: {
+    'format': webworkDocFormat,
+    'blocks': [
+      {
+        'type': 'paragraph',
+        'data': {
+          'delta': [
+            {'insert': body},
+          ],
+        },
       },
-    );
+    ],
+  },
+);
 
-WebworkDocument _handbook() => WebworkDocument.of(rootId: idRoot, sections: [
-      WebworkSection(
-        id: idRoot,
-        headline: 'Handbook',
-        type: WebworkBodyKind.container,
-        children: const [
-          WebworkChild(ref: WebworkRef(sectionId: idText)),
-          WebworkChild(ref: WebworkRef(sectionId: idTodo)),
-          WebworkChild(
-            ref: WebworkRef(
-              documentLocator: 'private.webwork',
-              sectionId: idPrivateChapter,
-            ),
+WebworkDocument _handbook() => WebworkDocument.of(
+  rootId: idRoot,
+  sections: [
+    WebworkSection(
+      id: idRoot,
+      headline: 'Handbook',
+      type: WebworkBodyKind.container,
+      children: const [
+        WebworkChild(ref: WebworkRef(sectionId: idText)),
+        WebworkChild(ref: WebworkRef(sectionId: idTodo)),
+        WebworkChild(
+          ref: WebworkRef(
+            documentLocator: 'private.webwork',
+            sectionId: idPrivateChapter,
           ),
-        ],
-      ),
-      _text(idText, 'Chapter 1', 'public body', categories: ['handbook']),
-      WebworkSection(
-        id: idTodo,
-        headline: 'Tasks',
-        type: WebworkBodyKind.list,
-        children: webworkInlineItems([
-            {'id': 'item-1', 'title': 'Draft the release note'},
-          ]),
-      ),
-    ]);
+        ),
+      ],
+    ),
+    _text(idText, 'Chapter 1', 'public body', categories: ['handbook']),
+    WebworkSection(
+      id: idTodo,
+      headline: 'Tasks',
+      type: WebworkBodyKind.list,
+      children: webworkInlineItems([
+        {'id': 'item-1', 'title': 'Draft the release note'},
+      ]),
+    ),
+  ],
+);
 
-WebworkDocument _single(String rootId, String chapterId, String headline,
-        String body, {List<String>? categories}) =>
-    WebworkDocument.of(rootId: rootId, sections: [
-      WebworkSection(
-        id: rootId,
-        headline: '$headline root',
-        type: WebworkBodyKind.container,
-        children: [WebworkChild(ref: WebworkRef(sectionId: chapterId))],
-      ),
-      _text(chapterId, headline, body, categories: categories),
-    ]);
+WebworkDocument _single(
+  String rootId,
+  String chapterId,
+  String headline,
+  String body, {
+  List<String>? categories,
+}) => WebworkDocument.of(
+  rootId: rootId,
+  sections: [
+    WebworkSection(
+      id: rootId,
+      headline: '$headline root',
+      type: WebworkBodyKind.container,
+      children: [WebworkChild(ref: WebworkRef(sectionId: chapterId))],
+    ),
+    _text(chapterId, headline, body, categories: categories),
+  ],
+);
 
 void _optOut(WebworkDocument document) => document.updatePreferences(
-      WebworkPreferences.aiGroup,
-      const {WebworkPreferences.aiEnabledKey: false},
-    );
+  WebworkPreferences.aiGroup,
+  const {WebworkPreferences.aiEnabledKey: false},
+);
 
 ({WebworkAppState app, _StreamingProvider provider}) _harness({
   TomDiagnostics diagnostics = const TomNullDiagnostics(),
@@ -199,11 +215,11 @@ void _optOut(WebworkDocument document) => document.updatePreferences(
 }
 
 Widget _host(WebworkAppState state) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(body: SafeArea(child: AiRunHost())),
-      ),
-    );
+  home: WebworkAppScope(
+    state: state,
+    child: const Scaffold(body: SafeArea(child: AiRunHost())),
+  ),
+);
 
 Future<void> _start(
   WidgetTester tester,
@@ -236,8 +252,11 @@ void main() {
         tester.widget<Text>(find.byKey(const Key('webwork-ai-streaming'))).data,
         'first line',
       );
-      expect(find.byKey(const Key('webwork-ai-apply')), findsNothing,
-          reason: 'the decision is about the whole answer');
+      expect(
+        find.byKey(const Key('webwork-ai-apply')),
+        findsNothing,
+        reason: 'the decision is about the whole answer',
+      );
 
       h.provider.live!.add('\nsecond line');
       await tester.pump();
@@ -254,8 +273,11 @@ void main() {
         'first line\nsecond line',
       );
       expect(find.byKey(const Key('webwork-ai-apply')), findsOneWidget);
-      expect(h.provider.cancels, 0,
-          reason: 'anti-vacuity for 5b: a completed stream is not cancelled');
+      expect(
+        h.provider.cancels,
+        0,
+        reason: 'anti-vacuity for 5b: a completed stream is not cancelled',
+      );
     });
 
     testWidgets('WONEQR51-5-B: Close cancels a request still in flight, writes '
@@ -270,9 +292,13 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-ai-cancel')));
       await tester.pumpAndSettle();
 
-      expect(h.provider.cancels, 1,
-          reason: 'cancelling the subscription is how a transport aborts the '
-              'remote completion');
+      expect(
+        h.provider.cancels,
+        1,
+        reason:
+            'cancelling the subscription is how a transport aborts the '
+            'remote completion',
+      );
       expect(find.byKey(const Key('webwork-ai-streaming')), findsNothing);
       expect(document.sections[idText]!.content['blocks'], hasLength(1));
       expect(document.dirty, isFalse);
@@ -291,8 +317,7 @@ void main() {
 
       // wonetestb22: the run is docked in its session's trail tab, and closing
       // the tab is the rejection the barrier used to be.
-      await tester.tap(
-          find.byKey(const Key('tom-ai-trail-tab-close-default')));
+      await tester.tap(find.byKey(const Key('tom-ai-trail-tab-close-default')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('webwork-ai-streaming')), findsNothing);
       expect(h.provider.cancels, 1);
@@ -304,8 +329,11 @@ void main() {
         'document sends none of it and names it as excluded', (tester) async {
       final h = _harness();
       final private = _single(
-          idPrivateRoot, idPrivateChapter, 'Private chapter',
-          'private-body-never-sent');
+        idPrivateRoot,
+        idPrivateChapter,
+        'Private chapter',
+        'private-body-never-sent',
+      );
       _optOut(private);
       h.app.workspace.openDocument(
         WebworkOpenDocument(locator: privateLocator, document: private),
@@ -315,23 +343,35 @@ void main() {
       await tester.pumpAndSettle();
 
       final request = h.provider.requests.single;
-      expect(request.prompt.system, contains('public body'),
-          reason: 'anti-vacuity: the walk did run over the handbook');
+      expect(
+        request.prompt.system,
+        contains('public body'),
+        reason: 'anti-vacuity: the walk did run over the handbook',
+      );
       expect(request.prompt.system, isNot(contains('private-body-never-sent')));
       expect(request.prompt.system, isNot(contains('Private chapter')));
-      expect(request.context.excludedCount, 1,
-          reason: 'WONEQR51-4: the request carries the elision metadata');
+      expect(
+        request.context.excludedCount,
+        1,
+        reason: 'WONEQR51-4: the request carries the elision metadata',
+      );
       expect(request.prompt.system, contains(idPrivateChapter));
     });
 
     testWidgets('WONEQR51-2-F: the same reference contributes when the '
         'document allows AI', (tester) async {
       final h = _harness();
-      h.app.workspace.openDocument(WebworkOpenDocument(
-        locator: privateLocator,
-        document: _single(idPrivateRoot, idPrivateChapter, 'Private chapter',
-            'private-body-never-sent'),
-      ));
+      h.app.workspace.openDocument(
+        WebworkOpenDocument(
+          locator: privateLocator,
+          document: _single(
+            idPrivateRoot,
+            idPrivateChapter,
+            'Private chapter',
+            'private-body-never-sent',
+          ),
+        ),
+      );
       h.provider.reply = 'A summary.';
       await _start(tester, h.app, idRoot, 'webwork-ai-summarize');
       await tester.pumpAndSettle();
@@ -347,27 +387,51 @@ void main() {
         'folder are offered; another folder\'s and an opted-out document\'s '
         'are not', (tester) async {
       final h = _harness();
-      void open(String where, String rootId, String chapterId, String cat,
-          {bool optOut = false}) {
-        final doc = _single(rootId, chapterId, 'Other', 'other body',
-            categories: [cat]);
+      void open(
+        String where,
+        String rootId,
+        String chapterId,
+        String cat, {
+        bool optOut = false,
+      }) {
+        final doc = _single(
+          rootId,
+          chapterId,
+          'Other',
+          'other body',
+          categories: [cat],
+        );
         if (optOut) _optOut(doc);
         h.app.workspace.openDocument(
           WebworkOpenDocument(locator: where, document: doc),
         );
       }
 
-      open('/docs/sibling.webwork', '00000000-0000-4000-8000-000000000031',
-          '00000000-0000-4000-8000-000000000032', 'from-sibling');
-      open('/elsewhere/far.webwork', '00000000-0000-4000-8000-000000000041',
-          '00000000-0000-4000-8000-000000000042', 'from-elsewhere');
-      open('/docs/closed.webwork', '00000000-0000-4000-8000-000000000051',
-          '00000000-0000-4000-8000-000000000052', 'from-opted-out',
-          optOut: true);
+      open(
+        '/docs/sibling.webwork',
+        '00000000-0000-4000-8000-000000000031',
+        '00000000-0000-4000-8000-000000000032',
+        'from-sibling',
+      );
+      open(
+        '/elsewhere/far.webwork',
+        '00000000-0000-4000-8000-000000000041',
+        '00000000-0000-4000-8000-000000000042',
+        'from-elsewhere',
+      );
+      open(
+        '/docs/closed.webwork',
+        '00000000-0000-4000-8000-000000000051',
+        '00000000-0000-4000-8000-000000000052',
+        'from-opted-out',
+        optOut: true,
+      );
       h.provider.reply = 'from-sibling, new-one';
 
-      expect(webworkCategoryVocabulary(h.app, locator),
-          ['from-sibling', 'handbook']);
+      expect(webworkCategoryVocabulary(h.app, locator), [
+        'from-sibling',
+        'handbook',
+      ]);
 
       await _start(tester, h.app, idText, 'webwork-ai-categorize');
       await tester.pumpAndSettle();
@@ -386,8 +450,10 @@ void main() {
       final document = h.app.workspace.documents[locator]!;
       await _start(tester, h.app, idTodo, 'webwork-ai-todo');
       await tester.pumpAndSettle();
-      expect(h.provider.requests.single.prompt.user,
-          contains('Task: Draft the release note'));
+      expect(
+        h.provider.requests.single.prompt.user,
+        contains('Task: Draft the release note'),
+      );
 
       await tester.tap(find.byKey(const Key('webwork-ai-apply')));
       await tester.pumpAndSettle();
@@ -406,8 +472,9 @@ void main() {
     });
 
     testWidgets('WONEQR51-10-H: an answer the user closes is a rejected '
-        'proposal — nothing written, nothing recorded, still clean',
-        (tester) async {
+        'proposal — nothing written, nothing recorded, still clean', (
+      tester,
+    ) async {
       final h = _harness();
       h.provider.reply = 'generated';
       final document = h.app.workspace.documents[locator]!..markClean();
@@ -423,8 +490,8 @@ void main() {
     });
   });
 
-  group('WONEQR51-7c §8: AI requests are never journalled', () {
-    testWidgets('WONEQR51-7c-1: a failed and a completed request leave the '
+  group('WONEQR51-7-C §8: AI requests are never journalled', () {
+    testWidgets('WONEQR51-7-C-1: a failed and a completed request leave the '
         'offline journal empty', (tester) async {
       final journal = TomMemoryCommitJournal();
       final scheduler = TomSyncScheduler();
@@ -454,14 +521,20 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-ai-cancel')));
       await tester.pumpAndSettle();
 
-      expect(h.provider.requests, hasLength(2),
-          reason: 'anti-vacuity: both requests were made');
+      expect(
+        h.provider.requests,
+        hasLength(2),
+        reason: 'anti-vacuity: both requests were made',
+      );
       final pending = await tester.runAsync(journal.pending);
-      expect(pending, isEmpty,
-          reason: 'a stale generation has no value; the user re-issues it');
+      expect(
+        pending,
+        isEmpty,
+        reason: 'a stale generation has no value; the user re-issues it',
+      );
     });
 
-    test('WONEQR51-7c-2: no AI layer names the journal', () {
+    test('WONEQR51-7-C-2: no AI layer names the journal', () {
       // The rule holds by absence, so the absence is what is pinned: neither
       // the provider package nor the shell's AI layer can reach a journal to
       // queue into.
@@ -490,8 +563,11 @@ void main() {
         settings: const WebworkAiSettings(semanticSearch: true),
       );
       addTearDown(wave1.dispose);
-      expect(wave1.canEmbed, isFalse,
-          reason: 'inert in wave 1: no provider embeds');
+      expect(
+        wave1.canEmbed,
+        isFalse,
+        reason: 'inert in wave 1: no provider embeds',
+      );
 
       final embedsOff = WebworkAiController(
         provider: _StreamingProvider(canEmbed: true),

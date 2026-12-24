@@ -32,8 +32,7 @@ dependencies:
   tom_md_browser_editor:
     path: ../tom_md_browser_editor
   # The text scope the MD Browser component is constructed under.
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
   # The code editor of code-typed fields (`@ContentType('code*')`) and its
   # summary-backed analysis; a field falls back to plain text while its host
   # has registered no summary scope.
@@ -52,8 +51,7 @@ dependencies:
     path: ../tom_forge_core
   # The file system a document and its review state are read and written
   # through (its barrel reaches no dart:io: a browser build links it).
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The structural-review state (YAML).
   yaml: ^3.1.2
   # The document's revision (sha256 of its YAML), as a readable header
@@ -70,8 +68,7 @@ dev_dependencies:
   # The package's and the MD Browser component's texts installed in the
   # tests (test/flutter_test_config.dart), the text and authorization
   # coverage checks and withAuthGrades.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   # The web build check (test/web_build_test.dart), shared by the editors.
   tom_web_build_probe:
     path: ../tom_web_build_probe

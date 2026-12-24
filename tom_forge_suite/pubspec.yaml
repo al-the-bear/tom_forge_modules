@@ -31,8 +31,7 @@ dependencies:
     path: ../tom_forge_shell
   tom_editors_shared:
     path: ../tom_editors_shared
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The views, registered as modules and placed by their hints; quick open
   # and the command palette, the overlay the shell shows.
   tom_forge_file_explorer:
@@ -96,8 +95,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   # The package's text and authorization coverage tests.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
 
 flutter:
   uses-material-design: true

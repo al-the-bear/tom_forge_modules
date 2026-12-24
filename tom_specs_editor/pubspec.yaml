@@ -45,8 +45,7 @@ dependencies:
   tom_forge_desktop_host:
     path: ../tom_forge_desktop_host
   # The local file system the raw-file editor saves through.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   tom_forge_core:
     path: ../tom_forge_core
 
@@ -95,8 +94,7 @@ dependencies:
   # `OE-3a` in `tom_specs_editor_specification.md` §22.
 
   # Non-UI agent layer: provider/model API, models, placeholder engine.
-  tom_core_agentic:
-    path: ../../core_extension/tom_core_agentic
+  tom_core_agentic: ^5.0.0
 
   # Generic TomSpecs Specification Object Model runtime: the path-keyed in-memory
   # document, the meta-model ("reflection") classes, and the document validator.

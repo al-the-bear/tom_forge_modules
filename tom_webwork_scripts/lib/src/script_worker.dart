@@ -38,6 +38,8 @@
 library;
 
 import 'package:tom_core_agentic/agent_tools.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomTextResourceProvider;
 import 'package:tom_d4rt/d4rt.dart';
 import 'package:tom_d4rt_host/tom_d4rt_host.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -109,6 +111,12 @@ class WebworkScriptPayload {
   final ScriptProfile profile;
   final int timeoutMs;
 
+  /// The root's assembled texts (the installed Tom Core text resources), or
+  /// null when the owner has none. The worker installs them, so the words the
+  /// DOM hands the script — a marker in expanded text, a refusal — are the
+  /// reader's ([webworkInstalledText]).
+  final Map<String, Object?>? texts;
+
   const WebworkScriptPayload({
     required this.snapshot,
     required this.dcliBridges,
@@ -123,6 +131,7 @@ class WebworkScriptPayload {
     this.saveBound = false,
     this.profile = ScriptProfile.full,
     this.timeoutMs = 0,
+    this.texts,
   });
 
   /// The interpreter this run must use: a registered corpus cannot be
@@ -144,6 +153,7 @@ class WebworkScriptPayload {
     'saveBound': saveBound,
     'profile': profile.name,
     'timeoutMs': timeoutMs,
+    'texts': texts,
   };
 
   static WebworkScriptPayload fromMap(Map<Object?, Object?> map) =>
@@ -161,6 +171,7 @@ class WebworkScriptPayload {
         saveBound: map['saveBound']! as bool,
         profile: ScriptProfile.values.byName(map['profile']! as String),
         timeoutMs: map['timeoutMs']! as int,
+        texts: (map['texts'] as Map?)?.cast<String, Object?>(),
       );
 }
 
@@ -180,6 +191,7 @@ class WebworkScriptWorkerDelegate extends D4rtWorkerDelegate<Object?> {
   void begin(D4rtWorkerRun run) {
     final request = WebworkScriptPayload.fromMap(run.payload);
     _payload = request;
+    _installTexts(request.texts);
     final replica = webworkDecodeDocumentSnapshot(request.snapshot);
     final sink = WebworkReplicaDomSink(
       replica,
@@ -197,6 +209,7 @@ class WebworkScriptWorkerDelegate extends D4rtWorkerDelegate<Object?> {
       locator: request.documentLocator,
       openDocuments: request.openDocuments,
       allowSave: request.allowSave,
+      text: _text,
       save: request.saveBound
           ? (_) {
               sink.apply(
@@ -219,6 +232,7 @@ class WebworkScriptWorkerDelegate extends D4rtWorkerDelegate<Object?> {
       context: WebworkDomContext(
         locator: request.documentLocator,
         openDocuments: request.openDocuments,
+        text: _text,
       ),
     );
     final dom = request.scopedDocument
@@ -290,6 +304,26 @@ class WebworkScriptWorkerDelegate extends D4rtWorkerDelegate<Object?> {
     );
   }
 
+  // Whether this isolate has texts installed for the current run: the host
+  // sends the root's texts with every run, and they are installed each time
+  // (they change when the root's language or overlay does).
+  bool _textsInstalled = false;
+
+  void _installTexts(Map<String, Object?>? texts) {
+    if (texts != null) {
+      TomTextResourceProvider.setAppResourceProvider(
+        TomTextResourceProvider.from(Map<String, dynamic>.from(texts)),
+      );
+    }
+    _textsInstalled = TomTextResourceProvider.isAppResourceProviderInstalled;
+  }
+
+  /// The words of a text reference in this run: the installed texts, or the
+  /// reference unresolved when the owner sent none.
+  String _text(ForgeText text) => _textsInstalled
+      ? webworkInstalledText(text)
+      : webworkUnresolvedText(text);
+
   @override
   Object? interpreterKey(D4rtWorkerRun run) => _payload!.bridgeSet;
 
@@ -334,6 +368,21 @@ class WebworkScriptWorkerDelegate extends D4rtWorkerDelegate<Object?> {
   /// make exactly `budget` writes and then fail for an unrelated reason.
   @override
   D4rtWorkerFailure? recognise(Object error) {
+    // A DOM refusal, raised by a bridged call (and so wrapped by the
+    // interpreter, which keeps the original) or directly: the run panel shows
+    // its own sentence in the reader's words, not its developer message.
+    final refusal = switch (error) {
+      final WebworkDomException e => e,
+      RuntimeD4rtException(originalException: final WebworkDomException e) => e,
+      _ => null,
+    };
+    if (refusal != null) {
+      return D4rtWorkerFailure(
+        _text(refusal.userMessage),
+        kind: 'WebworkDomException',
+        withFrames: error is! WebworkDomException,
+      );
+    }
     if (error is WebworkDomBudgetException) {
       // Raised into Dart code directly, outside any interpreted frame, so the
       // interpreter's last trace describes some earlier error.

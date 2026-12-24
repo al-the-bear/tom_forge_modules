@@ -3,6 +3,7 @@
 /// rules as text, one per line, for the rules dialog.
 library;
 
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:tom_file_session/tom_file_session.dart';
 
 /// The prefix of the explorer's state-store keys unless the host names
@@ -72,6 +73,51 @@ class ForgeExplorerFilterChoice {
 String forgeExplorerRulesText(ForgeFilter filter) =>
     filter.rules.map((r) => r.describe()).join('\n');
 
+/// What is wrong with a line of the rules text: the explorer words it in
+/// its own texts (the rules dialog).
+enum ForgeExplorerRuleProblemKind {
+  /// The line has no `:` ([ForgeExplorerRuleProblem.detail]: the line).
+  missingColon,
+
+  /// `include:` or `exclude:` without a glob.
+  missingGlob,
+
+  /// `include extensions:` or `exclude extensions:` without an extension.
+  missingExtension,
+
+  /// A switch that says neither `show` nor `hide`.
+  switchValue,
+
+  /// A rule name the explorer does not know ([ForgeExplorerRuleProblem.detail]:
+  /// the name).
+  unknownRule,
+}
+
+/// A line of the rules text that cannot be read: its number (from 1), what
+/// is wrong with it and the text the problem names ([detail], empty when it
+/// names none).
+@immutable
+class ForgeExplorerRuleProblem {
+  const ForgeExplorerRuleProblem(this.line, this.kind, [this.detail = '']);
+
+  final int line;
+  final ForgeExplorerRuleProblemKind kind;
+  final String detail;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ForgeExplorerRuleProblem &&
+      other.line == line &&
+      other.kind == kind &&
+      other.detail == detail;
+
+  @override
+  int get hashCode => Object.hash(line, kind, detail);
+
+  @override
+  String toString() => 'line $line: ${kind.name} $detail';
+}
+
 /// The rules of [text], one per line (blank lines and lines starting with
 /// `#` skipped), or the problems, each naming its line.
 ///
@@ -80,18 +126,23 @@ String forgeExplorerRulesText(ForgeFilter filter) =>
 /// switches `hidden: show|hide`, `gitignored: show|hide`,
 /// `todo siblings: show|hide` — and the same in the words
 /// [ForgeFilterRule.describe] uses (`hidden entries: hide`, ...).
-({ForgeFilter? filter, List<String> problems}) forgeExplorerParseRules(
-  String text,
-) {
+({ForgeFilter? filter, List<ForgeExplorerRuleProblem> problems})
+forgeExplorerParseRules(String text) {
   final rules = <ForgeFilterRule>[];
-  final problems = <String>[];
+  final problems = <ForgeExplorerRuleProblem>[];
   final lines = text.split('\n');
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i].trim();
     if (line.isEmpty || line.startsWith('#')) continue;
     final colon = line.indexOf(':');
     if (colon == -1) {
-      problems.add('Line ${i + 1}: no ":" in "$line"');
+      problems.add(
+        ForgeExplorerRuleProblem(
+          i + 1,
+          ForgeExplorerRuleProblemKind.missingColon,
+          line,
+        ),
+      );
       continue;
     }
     final head = line.substring(0, colon).trim().toLowerCase();
@@ -106,17 +157,18 @@ String forgeExplorerRulesText(ForgeFilter filter) =>
         if (e.isNotEmpty) e,
     ];
     ForgeFilterRule? rule;
-    String? problem;
+    ForgeExplorerRuleProblemKind? problem;
+    var detail = '';
     switch (head) {
       case 'include' || 'exclude':
         if (value.isEmpty) {
-          problem = 'a glob is missing';
+          problem = ForgeExplorerRuleProblemKind.missingGlob;
         } else {
           rule = ForgeGlobRule(value, include: head == 'include');
         }
       case 'include extensions' || 'exclude extensions':
         if (list().isEmpty) {
-          problem = 'no extension is given';
+          problem = ForgeExplorerRuleProblemKind.missingExtension;
         } else {
           rule = ForgeExtensionRule(
             list(),
@@ -135,12 +187,19 @@ String forgeExplorerRulesText(ForgeFilter filter) =>
         final show = switchValue();
         if (show != null) rule = ForgeTodoSiblingsRule(show: show);
       default:
-        problem = 'unknown rule "$head"';
+        problem = ForgeExplorerRuleProblemKind.unknownRule;
+        detail = head;
     }
     if (rule != null) {
       rules.add(rule);
     } else {
-      problems.add('Line ${i + 1}: ${problem ?? 'say "show" or "hide"'}');
+      problems.add(
+        ForgeExplorerRuleProblem(
+          i + 1,
+          problem ?? ForgeExplorerRuleProblemKind.switchValue,
+          detail,
+        ),
+      );
     }
   }
   return (

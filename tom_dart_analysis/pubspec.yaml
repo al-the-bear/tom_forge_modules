@@ -22,8 +22,7 @@ dependencies:
     path: ../tom_dart_editor
   # The scope the editor is constructed in (TomScope), where the Dart
   # editor inside it reads its words.
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
   # The history host the self-managed editor reports to.
   tom_editors_shared:
     path: ../tom_editors_shared
@@ -36,8 +35,7 @@ dependencies:
 dev_dependencies:
   # The coverage checks: the package has no texts and no protectable
   # element of its own.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0

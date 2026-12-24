@@ -1,0 +1,6 @@
+{
+  "sharedDocuments": "../../../../../vscode/tom_vscode_extension/conformance/md_browser/documents",
+  "documents": {
+    "large_som_document": "som/large.tomspecs.md"
+  }
+}

@@ -18,10 +18,10 @@ class _BusyProvider extends LlmProvider {
 
   @override
   LlmCapabilities get capabilities => const LlmCapabilities(
-        canComplete: true,
-        canEmbed: false,
-        maxContextTokens: 1000,
-      );
+    canComplete: true,
+    canEmbed: false,
+    maxContextTokens: 1000,
+  );
 
   @override
   Stream<LlmEvent> run(LlmRequest request) =>
@@ -38,7 +38,9 @@ void main() {
     final ai = WebworkAiController(provider: _BusyProvider(), diagnostics: log);
     addTearDown(ai.dispose);
 
-    final completion = ai.start(webworkAiRequest(task: WebworkAiTask.summarize, instruction: 'Sum up.'));
+    final completion = ai.start(
+      webworkAiRequest(task: WebworkAiTask.summarize, instruction: 'Sum up.'),
+    );
     Object? failure;
     try {
       await completion.done;
@@ -46,7 +48,10 @@ void main() {
       failure = e;
     }
     expect(failure, isA<LlmSessionBusyException>());
-    expect(ai.describeFailure(failure!), 'The default AI session is busy.');
+    expect(
+      ai.describeFailure(failure!),
+      'The session "default" already has a run.',
+    );
     final event = log.events.single;
     expect(event.operation, 'ai.request.refused');
     expect(event.level, TomDiagnosticLevel.info);

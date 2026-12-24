@@ -141,10 +141,10 @@ packages:
     dependency: transitive
     description:
       name: csv
-      sha256: "6b1177c3cc6d7b2822cb81863384c2cd23137900ec0d27712ffde153372ab5e0"
+      sha256: "76deeb963bb3cf2b17314a6f447ff845e516fb34d8096e96e0a607c1b3070023"
       url: "https://pub.dev"
     source: hosted
-    version: "8.1.0"
+    version: "8.2.0"
   cupertino_icons:
     dependency: transitive
     description:
@@ -604,10 +604,10 @@ packages:
     dependency: "direct dev"
     description:
       name: tom_analyzer_shared
-      sha256: "8c3c933b79437df0dbc56a25f304cf50e787e23641ba4b5b5059dc49b60053a6"
+      sha256: "54760020b64afb843cc64d575ee38ea461e463bd19ad0d9e615b90956aa64066"
       url: "https://pub.dev"
     source: hosted
-    version: "0.16.0"
+    version: "0.16.2"
   tom_basics:
     dependency: transitive
     description:
@@ -620,32 +620,34 @@ packages:
     dependency: transitive
     description:
       name: tom_build_base
-      sha256: "19177f27734d958a5c393c0c9b4a10c1491cc0164edd01bcd5bb69d034728186"
+      sha256: b04caafac196df76093f140e23ede48ada0e93aba00e17773cf6da1188976ef9
       url: "https://pub.dev"
     source: hosted
-    version: "2.75.0"
+    version: "2.78.0"
   tom_core_kernel:
     dependency: transitive
     description:
-      path: "../../core/tom_core_kernel"
-      relative: true
-    source: path
-    version: "1.25.0"
+      name: tom_core_kernel
+      sha256: "188160ac5257b4ccb950dff1d470639cf1626b390b22935e5c16db1852b33bfb"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.26.0"
   tom_core_kernel_base:
     dependency: "direct main"
     description:
-      path: "../../core/tom_core_kernel_base"
-      relative: true
-    source: path
-    version: "1.4.0"
+      name: tom_core_kernel_base
+      sha256: abf9b27ada08502bcc2281b955e5cd0420cae36608828eaf40b5f6112aa3320e
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.5.1"
   tom_crypto:
     dependency: transitive
     description:
       name: tom_crypto
-      sha256: "8b801e969c5319d2cdf8bc05c874e10912e97b4a1ebcdad8419ab0219fa18ba8"
+      sha256: beacae20f2d1e5b53ddd5b2b2ed9f3a949ab443fdb65ca06950217be2fafea4a
       url: "https://pub.dev"
     source: hosted
-    version: "1.14.0"
+    version: "1.15.0"
   tom_dart_analysis:
     dependency: "direct main"
     description:
@@ -699,23 +701,26 @@ packages:
   tom_file_system:
     dependency: transitive
     description:
-      path: "../../basics/tom_file_system"
-      relative: true
-    source: path
+      name: tom_file_system
+      sha256: "4f47d08d7a31bb972f9d83e2680f4025325272f5b28ae87aa6cc35a52c0398c3"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.2.1"
   tom_flutter_ui:
     dependency: transitive
     description:
-      path: "../../core/tom_flutter_ui"
-      relative: true
-    source: path
+      name: tom_flutter_ui
+      sha256: "677b119a4362e4cae9943227eb919907dbfbb175eeafe3503e8d9f78038e853f"
+      url: "https://pub.dev"
+    source: hosted
     version: "1.20.0"
   tom_flutter_ui_forms:
     dependency: transitive
     description:
-      path: "../../core/tom_flutter_ui_forms"
-      relative: true
-    source: path
+      name: tom_flutter_ui_forms
+      sha256: "307661956de9491f339391e9f7e9eabf465db17ef2d8b717de7789012522221c"
+      url: "https://pub.dev"
+    source: hosted
     version: "1.1.0"
   tom_forge_core:
     dependency: transitive
@@ -772,9 +777,10 @@ packages:
   tom_undo:
     dependency: transitive
     description:
-      path: "../../basics/tom_undo"
-      relative: true
-    source: path
+      name: tom_undo
+      sha256: "1983647daecacff0b5b7bbd049ac8b1231f42d5772fdfa57261bbeb611182860"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.3.0"
   tom_yaml_editor:
     dependency: "direct main"

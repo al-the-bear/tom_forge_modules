@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The install help and the detection view grade themselves: the module
+  passes `onInstall` and `onChooseLibreOffice` unconditionally, and the help's
+  install buttons are graded by `tom_tool_installer_ui`'s own
+  `installHelp.installButton` (the `installHelp` entry left
+  `tom_forge_office_lok_auth.json`). `LibreOfficeTool.installationOf` keeps
+  the installation behind each copy, so the help shows its reason code and
+  parameters.
 - The module passes Forge's file system through as the editor's storage
   hook: a file of a file system without local paths opens on a working copy
   (the module's `deviceFiles`, default `TomOfficeDeviceFolder.temporary()`)

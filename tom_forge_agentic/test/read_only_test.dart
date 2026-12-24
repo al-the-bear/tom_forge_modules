@@ -1,6 +1,7 @@
 // Read-only by authorization (Forge's page ui_authorization.md, "Read-only
 // editors"): the prompt queue and the prompt trail are surface editors, so
-// they follow ForgeEditor.authorizationReadOnly themselves.
+// they follow ForgeEditor.authorizationReadOnly themselves; the chat view
+// hands its view's grade to tom_agentic_ui's picker and composer.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
@@ -186,5 +187,75 @@ void main() {
       TomAuthState.full,
     );
     expect(find.textContaining('what is the queue?'), findsOneWidget);
+  });
+
+  testWidgets('FAG-RO-3: the chat view graded read takes no pointer away: '
+      'the composer and the picker grey out what changes state under the '
+      'not-permitted tooltip, the view still scrolls; graded full the '
+      'composer queues', (tester) async {
+    var seq = 0;
+    final queue = PromptQueueController(
+      coordinator: coordinator,
+      store: PromptQueueStore.resolveDefault(fs),
+      newId: () => 'q${seq++}',
+      now: () => '2026-12-08T10:00:00Z',
+    );
+    final view = AgentChatView(
+      controller: coordinator.send.connection,
+      sendController: coordinator.send,
+      queueController: queue,
+      coordinator: coordinator,
+    );
+    Future<void> pumpGraded(TomAuthState grade) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ForgeAuthGrade(
+            grade: grade,
+            child: Builder(builder: view.buildMain),
+          ),
+        ),
+      ),
+    );
+
+    await pumpGraded(TomAuthState.read);
+    // No pointer is swallowed any more: nothing above the composer ignores.
+    expect(
+      find.ancestor(
+        of: find.byType(ChatComposerPanel),
+        matching: find.byWidgetPredicate(
+          (w) => w is IgnorePointer && w.ignoring,
+        ),
+      ),
+      findsNothing,
+    );
+    // The prompt is read-only and the actions inert under Forge's tooltip.
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.readOnly, isTrue);
+    expect(
+      tester.widget<ChatComposerPanel>(find.byType(ChatComposerPanel)).readOnly,
+      isTrue,
+    );
+    expect(
+      tester
+          .widget<AgentConnectionPicker>(find.byType(AgentConnectionPicker))
+          .readOnly,
+      isTrue,
+    );
+    expect(find.byTooltip(forgeNotPermittedTooltip()), findsWidgets);
+    // Scrolling still works.
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -200),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    await pumpGraded(TomAuthState.full);
+    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isFalse);
+    await tester.enterText(find.byType(TextField), 'queue me');
+    await tester.pump();
+    await tester.tap(find.text('Add to queue'));
+    await tester.pump();
+    expect(queue.items.map((p) => p.originalText), ['queue me']);
   });
 }

@@ -26,8 +26,8 @@ import 'forge_pdfjs_trail.dart';
 /// host's request ([TomPdfJsController.setReadOnly]): the page takes no
 /// annotation or form edit, save, undo and redo are refused, the tool bar's
 /// tools, undo and redo (and pdf.js's own annotation tools in the full and
-/// integrated modes) are greyed out with the not-permitted tooltip
-/// ([forgeNotPermittedTooltip]) and [capabilities] report it. Paging,
+/// integrated modes) are greyed out with the view's own not-permitted
+/// text and [capabilities] report it. Paging,
 /// zooming, finding, selecting and copying text go on; unsaved changes stay
 /// and are saved once the grade ends.
 class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
@@ -65,12 +65,8 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
   void _applyAuthorization(TomPdfJsController c) {
     final readOnly = authorizationReadOnly.value;
     if (readOnly == c.hostReadOnly) return;
-    unawaited(
-      c.setReadOnly(
-        readOnly,
-        tooltip: readOnly ? forgeNotPermittedTooltip() : null,
-      ),
-    );
+    // The view words its own not-permitted text on what it disables.
+    unawaited(c.setReadOnly(readOnly));
   }
 
   /// The mode a new tab opens in: `full`, pdf.js's own viewer, with the

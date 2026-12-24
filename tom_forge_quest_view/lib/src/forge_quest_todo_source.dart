@@ -171,20 +171,49 @@ class ForgeQuestTodoSource implements TomTodoAggregateSource {
   bool get includeSiblings => true;
 
   @override
-  void openTodo(String path, String id) => unawaited(_open(path, id));
+  void openTodo(String path, String id) =>
+      unawaited(_openAt(tree, path, id, openFile));
+}
 
-  Future<void> _open(String path, String id) async {
-    final uri = tree.uriOf(path);
-    int? line;
-    try {
-      final lines = (await tree.readText(uri)).split('\n');
-      final pattern = RegExp('^\\s*(- )?id:\\s*[\'"]?${RegExp.escape(id)}');
-      final index = lines.indexWhere(pattern.hasMatch);
-      if (index >= 0) line = index;
-    } on Object {
-      // Opened at its start.
-    }
-    questViewTrailEvent('quest view: open todo $id in $path at ${line ?? 0}');
-    openFile(uri, line: line);
+/// The quests folder beside [quest]'s (`_ai/quests/`), for the Todos tab's
+/// reference entries: a pointer names a todo of another quest, whose record
+/// is read there ([TomTodoQuestsFolderSource]) and opened through
+/// [openFile] at the line that names it.
+TomTodoQuestsFolderSource forgeQuestReferenceSource({
+  required TomFileSystem fileSystem,
+  required String quest,
+  required ForgeOpenFileAt openFile,
+}) {
+  final trimmed = quest.endsWith('/')
+      ? quest.substring(0, quest.length - 1)
+      : quest;
+  final slash = trimmed.lastIndexOf('/');
+  return TomTodoQuestsFolderSource(
+    fileSystem: fileSystem,
+    questsFolder: slash <= 0 ? '/' : trimmed.substring(0, slash),
+    open: (path, id) => unawaited(_openAt(fileSystem, path, id, openFile)),
+  );
+}
+
+/// Opens [path] of [fileSystem] through [openFile] at the line that names
+/// todo [id] (its start when none does): a todo picked in the aggregate, a
+/// record a pointer names.
+Future<void> _openAt(
+  TomFileSystem fileSystem,
+  String path,
+  String id,
+  ForgeOpenFileAt openFile,
+) async {
+  final uri = fileSystem.uriOf(path);
+  int? line;
+  try {
+    final lines = (await fileSystem.readText(uri)).split('\n');
+    final pattern = RegExp('^\\s*(- )?id:\\s*[\'"]?${RegExp.escape(id)}');
+    final index = lines.indexWhere(pattern.hasMatch);
+    if (index >= 0) line = index;
+  } on Object {
+    // Opened at its start.
   }
+  questViewTrailEvent('quest view: open todo $id in $path at ${line ?? 0}');
+  openFile(uri, line: line);
 }

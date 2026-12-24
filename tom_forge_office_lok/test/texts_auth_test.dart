@@ -16,7 +16,8 @@ const _scope = 'tom_forge_office_lok';
 const _editor = '$_scope.editors.officeLokEditor';
 const _choose = '$_scope.missingLibreOffice.chooseLibreOfficeButton';
 const _alternative = '$_scope.missingLibreOffice.openAlternativeButton';
-const _install = '$_scope.installHelp.installButton';
+// The install help grades its install buttons itself, under its own package.
+const _install = 'tom_tool_installer_ui.installHelp.installButton';
 const _missing = LibreOfficeInstallation(state: LibreOfficeState.missing);
 
 /// A route standing in for ZetaOffice, graded by [grade].
@@ -99,8 +100,8 @@ void main() {
   });
 
   testWidgets('FOFF-AUTH-2: the panel\'s Choose LibreOffice… is left out for '
-      'none and inert for disabled; the install buttons are inert unless '
-      'the user may install', (tester) async {
+      'none and inert for disabled; the install buttons, graded by the help '
+      'itself, are inert unless the user may install', (tester) async {
     await withAuthGrades({_choose: TomAuthState.none}, () async {
       final (w, _) = await _panel(tester);
       expect(find.text('Choose LibreOffice…'), findsNothing);

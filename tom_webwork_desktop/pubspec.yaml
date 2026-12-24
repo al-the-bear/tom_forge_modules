@@ -17,11 +17,9 @@ environment:
 dependencies:
   # KDBX storage: the record store, the settings container and its groups,
   # the KDBX key binding.
-  tom_kdbx_store:
-    path: ../../core_extension/tom_kdbx_store
+  tom_kdbx_store: ^0.2.6
   # The storage port, media, cache and offline journal.
-  tom_core_storage:
-    path: ../../core/tom_core_storage
+  tom_core_storage: ^0.1.8
   # The structured diagnostics port (package:tom_basics/diagnostics.dart) and,
   # in an io build, its rolling file sink.
   tom_basics: ">=3.3.0"
@@ -54,14 +52,12 @@ dependencies:
   # Copy with formatting, the protected-clipboard binding, printing.
   tom_host_ui:
     path: ../../modules/tom_host_ui
-  tom_llm:
-    path: ../../basics/tom_llm
+  tom_llm: ^0.2.0
   # The D11 §6 issue store owns its GitHub client (it closes it on dispose), so
   # it cannot share a storage backend's, and the store factory both desktop
   # hosts call has to build one. This is the one Webwork package outside
   # `tom_webwork_core` that names the GitHub client directly.
-  tom_github_api:
-    path: ../../basics/tom_github_api
+  tom_github_api: ^1.7.0
   # The D34 §4.1 formula backends a desktop root chooses between at start-up
   # (`selectWebworkFormulaBackend`): native, and the interpreter-backed one.
   tom_formula:
@@ -69,8 +65,7 @@ dependencies:
   tom_webwork_scripts:
     path: ../tom_webwork_scripts
   # The D35 §6 audit stream a desktop root opens (`openWebworkAuditLog`).
-  tom_core_agentic:
-    path: ../../core_extension/tom_core_agentic
+  tom_core_agentic: ^5.0.0
 
 dev_dependencies:
   # The keychain plugin a test answers through its method channel; the store
@@ -81,14 +76,11 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   # The in-memory git server and a bare repository on disk, for the git
   # folder's collaboration-file test.
-  tom_git:
-    path: ../../basics/tom_git
+  tom_git: ^0.3.0
   # The D28 engine the folder's sync unit runs under, in the same test.
-  tom_core_sync:
-    path: ../../core_extension/tom_core_sync
+  tom_core_sync: ^0.1.0
   # The repository-root walk the runner check uses.
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_test_support: ^0.10.0
 
 flutter:
   uses-material-design: true

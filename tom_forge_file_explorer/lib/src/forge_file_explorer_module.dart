@@ -18,6 +18,7 @@ const ForgeViewPlacementHint forgeExplorerViewPlacement =
       id: forgeExplorerViewId,
       role: ForgeViewRole.navigation,
       group: 'Explorer',
+      groupTitle: ForgeText.id('views.explorerGroupText.label'),
       groupIcon: Icons.folder_outlined,
     );
 
@@ -95,7 +96,7 @@ class ForgeFileExplorerModule extends ForgeKitModule
   ForgeFileExplorerView? get view => _view;
 
   @override
-  String get displayName => 'Explorer';
+  String get displayName => textScope.text('module.nameText.label');
 
   @override
   void activate(ForgeKitApi api) {
@@ -115,6 +116,7 @@ class ForgeFileExplorerModule extends ForgeKitModule
       pickFolder: pickFolder,
       stateKey: stateKey,
       walkLimit: walkLimit,
+      textScope: textScope,
     );
   }
 

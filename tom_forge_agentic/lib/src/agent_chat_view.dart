@@ -91,26 +91,29 @@ class AgentChatView extends ForgeView {
           final height = available.isFinite && available > _minStackHeight
               ? available
               : _minStackHeight;
-          // The hosted composer does not narrow by a grade itself: a view the
-          // user may only read takes no input.
-          return IgnorePointer(
-            ignoring: !ForgeAuthGrade.narrow(
-              context,
-              TomAuthState.full,
-            ).isInteractive,
-            child: SingleChildScrollView(
-              child: SizedBox(height: height, child: _stack()),
-            ),
+          // A view the user may only read hands that grade to the picker and
+          // the composer, which grey out what changes state under Forge's
+          // not-permitted text; scrolling, selecting and copying still work.
+          final readOnly = !ForgeAuthGrade.narrow(
+            context,
+            TomAuthState.full,
+          ).isInteractive;
+          return SingleChildScrollView(
+            child: SizedBox(height: height, child: _stack(readOnly)),
           );
         },
       );
 
-  Widget _stack() => Column(
+  Widget _stack(bool readOnly) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             flex: 2,
-            child: AgentConnectionPicker(controller: controller),
+            child: AgentConnectionPicker(
+              controller: controller,
+              readOnly: readOnly,
+              readOnlyTooltip: forgeNotPermittedTooltip(),
+            ),
           ),
           const Divider(height: 1),
           // Composer + streamed answer.
@@ -124,6 +127,8 @@ class AgentChatView extends ForgeView {
               profiles: profiles,
               selectedProfileId: selectedProfileId,
               onProfileSelected: onProfileSelected,
+              readOnly: readOnly,
+              readOnlyTooltip: forgeNotPermittedTooltip(),
             ),
           ),
         ],

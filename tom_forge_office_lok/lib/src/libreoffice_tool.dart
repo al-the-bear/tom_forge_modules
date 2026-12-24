@@ -84,7 +84,12 @@ class ForgeLibreOfficeTool extends ForgeExternalTool {
     required Future<void> Function() checkAgain,
   }) {
     if (copy.usable) return null;
+    // The detector's own answer for this copy, with its reason code and
+    // parameters, so the help words the reason; then the last check's; a
+    // copy made elsewhere is rebuilt from its parts (its reason is then the
+    // detector's English developer message).
     final installation =
+        installationOf(copy) ??
         _installation ??
         LibreOfficeInstallation(
           state: switch (copy.state) {
@@ -115,20 +120,33 @@ class ForgeLibreOfficeTool extends ForgeExternalTool {
     return [for (final i in found) copyOf(i)];
   }
 
-  /// Detection's answer as the section shows it.
-  static ForgeToolCopy copyOf(LibreOfficeInstallation installation) =>
-      ForgeToolCopy(
-        path: installation.bundlePath ?? '',
-        state: switch (installation.state) {
-          LibreOfficeState.found => ForgeToolState.found,
-          LibreOfficeState.missing => ForgeToolState.missing,
-          LibreOfficeState.tooOld => ForgeToolState.tooOld,
-          LibreOfficeState.damaged => ForgeToolState.damaged,
-          LibreOfficeState.quarantined => ForgeToolState.quarantined,
-        },
-        version: installation.version,
-        reason: installation.reason,
-      );
+  /// The detector's answers behind the copies [copyOf] made.
+  static final Expando<LibreOfficeInstallation> _installations =
+      Expando<LibreOfficeInstallation>('libreOfficeInstallation');
+
+  /// The installation [copy] was made from by [copyOf] (its reason code and
+  /// parameters included), or null for a copy made elsewhere.
+  static LibreOfficeInstallation? installationOf(ForgeToolCopy copy) =>
+      _installations[copy];
+
+  /// Detection's answer as the section shows it; the installation stays
+  /// behind it ([installationOf]).
+  static ForgeToolCopy copyOf(LibreOfficeInstallation installation) {
+    final copy = ForgeToolCopy(
+      path: installation.bundlePath ?? '',
+      state: switch (installation.state) {
+        LibreOfficeState.found => ForgeToolState.found,
+        LibreOfficeState.missing => ForgeToolState.missing,
+        LibreOfficeState.tooOld => ForgeToolState.tooOld,
+        LibreOfficeState.damaged => ForgeToolState.damaged,
+        LibreOfficeState.quarantined => ForgeToolState.quarantined,
+      },
+      version: installation.version,
+      reason: installation.reason,
+    );
+    _installations[copy] = installation;
+    return copy;
+  }
 }
 
 /// Builds the install help for [installation] in the External Tools row;

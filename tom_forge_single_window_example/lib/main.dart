@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:tom_file_system/io.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart'
     show forgeInstallAuthorization, forgeInstallTextResources;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show tomSetReaderTimeZone;
 
 import 'src/kit_launch.dart';
 import 'src/kit_yaml_tool.dart';
@@ -31,6 +33,8 @@ Future<void> main(List<String> arguments) async {
   final launch = KitLaunch.parse(arguments)..applyTrails();
   // The texts and the grades, before the first component is made.
   await forgeInstallTextResources(kitExampleTextResources);
+  // The reader's zone: a time a text formats reads in the device's zone.
+  await tomSetReaderTimeZone();
   await forgeInstallAuthorization(
     kitExampleAuthorization,
     principal: launch.principal,

@@ -447,21 +447,24 @@ class _AgentRunView extends StatelessWidget {
             // D13 §12.8: the session the run is traced in. Choosing another
             // moves this run to that session's tab.
             // tom_ai_trail_ui's, made in its package's scope.
-            webworkInPackageScope('tom_ai_trail_ui', () => TomAiSessionPicker(
-              registry: app.aiTrail.registry,
-              agent: true,
-              onChanged: (id) {
-                try {
-                  app.aiTrail.moveDocked(run, id);
-                } on LlmSessionException catch (e) {
-                  tomShowNotice(
-                    ScaffoldMessenger.maybeOf(context),
-                    kind: 'ai-session',
-                    message: e.message,
-                  );
-                }
-              },
-            )),
+            webworkInPackageScope(
+              'tom_ai_trail_ui',
+              () => TomAiSessionPicker(
+                registry: app.aiTrail.registry,
+                agent: true,
+                onChanged: (id) {
+                  try {
+                    app.aiTrail.moveDocked(run, id);
+                  } on LlmSessionException catch (e) {
+                    tomShowNotice(
+                      ScaffoldMessenger.maybeOf(context),
+                      kind: 'ai-session',
+                      message: tomAiTrailSessionErrorText(e)!,
+                    );
+                  }
+                },
+              ),
+            ),
             if (app.scripts.isAvailable)
               CheckboxListTile(
                 key: const Key('webwork-agent-run-allow-scripts'),

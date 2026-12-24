@@ -18,8 +18,7 @@ dependencies:
   # The text types and editor contracts the kit shares with the editors.
   tom_editors_shared:
     path: ../tom_editors_shared
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The session a file kind's editor reads and saves its file through
   # (ForgeFileKindRequest, ForgeSessionFile); pure Dart.
   tom_file_session:
@@ -32,13 +31,11 @@ dependencies:
   # ForgeTextScope reads a module's texts under, and the authorization catalogue
   # (TomCatalogueAuthorization) the actions and elements are graded by: the
   # kernel's base, pure Dart, without the kernel's crypto.
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
 
 dev_dependencies:
   # The texts of the test fixtures, mounted under scopes (PackageTexts).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

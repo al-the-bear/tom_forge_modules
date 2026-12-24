@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A match's path is relative to the workspace root on Windows too
+  (`forgeSearchRelativePath` compares both as URI paths).
+
 - **Texts and UI authorization.** No English in the code: every text is
   in `lib/resources/tom_forge_search_view_en.json`, read under the module's scope (the
   module hands its `textScope` to what it constructs; widgets with fixed

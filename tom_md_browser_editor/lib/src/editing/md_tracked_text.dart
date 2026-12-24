@@ -329,28 +329,90 @@ class MdTrackedText {
   /// The text as written, every change of the author's marked by the
   /// runtime's `markChangeText` and signed with [token] (`{@alice <time>}`,
   /// or '' for none); other marks as written.
+  ///
+  /// A stretch of the author's own changes that shares its line with other
+  /// marks is marked in that line (SOM §11.9.3, rule 7): the runtime gets
+  /// the line's text written before it and the written marks after it up
+  /// to the line break or the next own stretch, checks the stretch's marks
+  /// there and never marks it with whole-line marks. A stretch is split at
+  /// its unchanged line breaks, so only its first and last lines carry that
+  /// context.
   String marked(String token) {
-    final out = StringBuffer();
+    final segments = <({bool own, List<_Unit> units, String? written})>[];
     var i = 0;
     while (i < _units.length) {
-      final u = _units[i];
-      if (u.mark < 0) {
-        var j = i;
-        while (j < _units.length && _units[j].mark < 0) {
-          j++;
-        }
-        out.write(_ownStretch(_units.sublist(i, j), token));
-        i = j;
-        continue;
-      }
+      final mark = _units[i].mark;
       var j = i;
-      while (j < _units.length && _units[j].mark == u.mark) {
+      while (j < _units.length &&
+          (mark < 0 ? _units[j].mark < 0 : _units[j].mark == mark)) {
         j++;
       }
-      out.write(_writtenMark(u.mark, _units.sublist(i, j)));
+      final units = _units.sublist(i, j);
+      segments.add(
+        mark < 0
+            ? (own: true, units: units, written: null)
+            : (own: false, units: units, written: _writtenMark(mark, units)),
+      );
       i = j;
     }
+    final out = StringBuffer();
+    for (var k = 0; k < segments.length; k++) {
+      final segment = segments[k];
+      if (!segment.own) {
+        out.write(segment.written);
+        continue;
+      }
+      final lines = _lineParts(segment.units);
+      for (var l = 0; l < lines.length; l++) {
+        if (l > 0) out.write('\n');
+        final written = out.toString();
+        out.write(
+          _ownStretch(
+            lines[l],
+            token,
+            lineBefore: l == 0
+                ? written.substring(written.lastIndexOf('\n') + 1)
+                : '',
+            lineAfter: l == lines.length - 1
+                ? _writtenAfter(segments, k + 1)
+                : '',
+          ),
+        );
+      }
+    }
     return out.toString();
+  }
+
+  /// [units] split at their unchanged line breaks (left out).
+  static List<List<_Unit>> _lineParts(List<_Unit> units) {
+    final parts = <List<_Unit>>[[]];
+    for (final u in units) {
+      if (u.char == '\n' && u.kind == MdTrackKind.plain) {
+        parts.add([]);
+      } else {
+        parts.last.add(u);
+      }
+    }
+    return parts;
+  }
+
+  /// The written marks from [segments] at [from] on, up to the next line
+  /// break or the next own stretch: the line's text after an own stretch.
+  static String _writtenAfter(
+    List<({bool own, List<_Unit> units, String? written})> segments,
+    int from,
+  ) {
+    final after = StringBuffer();
+    for (var k = from; k < segments.length && !segments[k].own; k++) {
+      final written = segments[k].written!;
+      final eol = written.indexOf('\n');
+      if (eol >= 0) {
+        after.write(written.substring(0, eol));
+        break;
+      }
+      after.write(written);
+    }
+    return after.toString();
   }
 
   /// A mark of the original, or the part of it left in [units]: as written
@@ -395,12 +457,25 @@ class MdTrackedText {
   }
 
   /// A stretch of plain text and the author's own changes: the text before
-  /// them against the text after them, marked by the runtime.
-  static String _ownStretch(List<_Unit> units, String token) {
+  /// them against the text after them, marked by the runtime in its line —
+  /// [lineBefore] and [lineAfter] are the line's text around it as written
+  /// (empty for a stretch that is a whole line, which keeps the whole-line
+  /// rules).
+  static String _ownStretch(
+    List<_Unit> units,
+    String token, {
+    String lineBefore = '',
+    String lineAfter = '',
+  }) {
     final before = _join(units, MdTrackKind.inserted);
     final after = _join(units, MdTrackKind.deleted);
     if (before == after) return after;
-    final marked = markChangeText(before, after).text;
+    final marked = markChangeText(
+      before,
+      after,
+      before: lineBefore,
+      after: lineAfter,
+    ).text;
     if (token.isEmpty) return marked;
     final code = mdCodeMask(marked);
     final out = StringBuffer();

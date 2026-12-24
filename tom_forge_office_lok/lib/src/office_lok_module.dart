@@ -412,12 +412,10 @@ class ForgeOfficeLokModule extends ForgeKitModule
     platform: installer.platform,
     tool: TomLibreOfficeTool.standard,
     routeAvailability: installer.routeAvailability,
-    // The help's install buttons run commands as the administrator: they
-    // stay inactive unless the user may run them (the help has no way to
-    // leave them out).
-    onInstall: textScope.auth('installHelp.installButton') == TomAuthState.full
-        ? (route) => install(route, alsoCheck: alsoCheck)
-        : null,
+    // The help grades its install buttons itself
+    // (`tom_tool_installer_ui.installHelp.installButton`): none leaves them
+    // out, below full they stay inactive under its not-permitted text.
+    onInstall: (route) => install(route, alsoCheck: alsoCheck),
     onOpenDownloadPage: openExternal == null ? null : _openDownloadPage,
     onCheckAgain: () => unawaited(() async {
       await checkAgain();

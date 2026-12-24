@@ -51,16 +51,14 @@ dependencies:
   tom_todo_ui:
     path: ../../modules/tom_todo_ui
   # The file system a todo file's siblings and schema are read through.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # Decoding a schema the todo-file editor reads.
   tom_basics: ">=3.3.0"
 
 dev_dependencies:
   # The package's texts and declarations against its code
   # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   # The sessions the undo suite makes (the editors take the session type
   # from the kit).
   tom_file_session:

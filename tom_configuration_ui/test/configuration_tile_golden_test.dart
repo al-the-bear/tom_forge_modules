@@ -1,6 +1,14 @@
 // A configuration tile as a golden, light and dark, with the workspace's
 // golden harness (tom_ui_testing: real fonts, failures in testlog/goldens/,
 // readable and free of machine paths before the pixels are compared).
+//
+// macOS only: the baselines are drawn with macOS's fonts, and the glyphs
+// Roboto lacks come from its symbol face (/System/Library/Fonts/Apple
+// Symbols.ttf), which Linux and Windows do not have. The `golden` tag selects
+// or leaves them (`--tags golden`, `--exclude-tags golden`).
+@Tags(['golden'])
+@TestOn('mac-os')
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

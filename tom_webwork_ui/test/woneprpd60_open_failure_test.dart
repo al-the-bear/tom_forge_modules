@@ -270,7 +270,7 @@ void main() {
   );
 
   testWidgets(
-    'WONEPRPD60-W6b: a container whose parts disagree — a section file '
+    'WONEPRPD60-W6-B: a container whose parts disagree — a section file '
     'under another section\'s id — is reported the same way [0930]',
     (tester) async {
       final r = await rig(tester);

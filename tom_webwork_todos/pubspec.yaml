@@ -20,8 +20,7 @@ dependencies:
   tom_board_ui:
     path: ../../modules/tom_board_ui
   # TomScope: the scope the board widget is constructed in.
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
   # The `match:` condition grammar and the board sort keys.
   tom_query: ^0.2.0
   # W3: the structural operations — extraction, inlining, references,
@@ -30,8 +29,7 @@ dependencies:
     path: ../tom_webwork_structure
   # Storage, and settings and secrets (settings.dart): the key port, the
   # secret-store port, device settings, identity and storage locations.
-  tom_core_storage:
-    path: ../../core/tom_core_storage
+  tom_core_storage: ^0.1.8
   flutter:
     sdk: flutter
   tom_webwork_core:
@@ -47,7 +45,7 @@ dependencies:
   uuid: ^4.0.0
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
   # latest version: every reader of todo files takes the newest fields.
-  tom_todo_model: ^7.5.0
+  tom_todo_model: ^8.0.0
   # The todo row, the details editor and the todo-file editor.
   tom_todo_ui:
     path: ../../modules/tom_todo_ui
@@ -61,7 +59,5 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   # The board widget's texts, installed for the tests that render a board,
   # found through the package configuration.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_resource_testing: ^0.8.2
+  tom_test_support: ^0.10.0

@@ -124,7 +124,9 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   /// ([forgeEditorAuthId]) under the module's scope.
   String get editorId => documentEditorId;
 
-  /// [editorId] of a document's editor.
+  /// [editorId] of a document's editor. Public for the authorization
+  /// coverage test, which declares the element ids the module grades.
+  @visibleForTesting
   static const documentEditorId = 'webwork';
 
   /// [editorId] of a section's own editor.

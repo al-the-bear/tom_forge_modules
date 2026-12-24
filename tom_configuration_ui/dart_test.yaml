@@ -1,0 +1,5 @@
+tags:
+  # Pixel comparisons against baselines in test/goldens/, drawn on macOS. The
+  # golden files run on macOS only (`@TestOn('mac-os')`); the tag selects or
+  # leaves them (`--tags golden`, `--exclude-tags golden`).
+  golden: {}

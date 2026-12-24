@@ -109,6 +109,120 @@
       "notPermittedText": {
         "label": "You may not open sections in the ${editor}."
       }
+    },
+    "ai": {
+      "notConfiguredText": {
+        "label": "AI is not configured in this build."
+      },
+      "install": {
+        "titleText": {
+          "label": "Install the AI server"
+        },
+        "explanationText": {
+          "label": "Webwork's AI runs on Anthropic's Claude Agent SDK. The SDK is proprietary software under Anthropic's terms, so Webwork does not ship it. Install downloads it with npm from the npm registry into this app's data folder — about 280 MB, once. It needs Node.js 20 or newer, and an Anthropic credential to answer prompts."
+        },
+        "linkLeadText": {
+          "label": "What is installed, under which terms, and how to remove it:"
+        },
+        "copyLinkText": {
+          "label": "Copy the link"
+        },
+        "failedText": {
+          "label": "The install failed: ${reason}"
+        },
+        "doneAvailableText": {
+          "label": "Installed. AI is available."
+        },
+        "doneUnavailableText": {
+          "label": "Installed.%{if ${reason}} ${reason}%{endif}"
+        },
+        "closeText": {
+          "label": "Close"
+        },
+        "notNowText": {
+          "label": "Not now"
+        },
+        "installingText": {
+          "label": "Installing…"
+        },
+        "tryAgainText": {
+          "label": "Try again"
+        },
+        "installText": {
+          "label": "Install"
+        },
+        "crashText": {
+          "label": "The install failed unexpectedly: ${type}."
+        }
+      },
+      "settings": {
+        "headingText": {
+          "label": "AI"
+        },
+        "rescanText": {
+          "label": "Look for VS Code windows again"
+        },
+        "useText": {
+          "label": "Use AI"
+        },
+        "enabledText": {
+          "label": "AI actions are offered where a backend can serve them."
+        },
+        "disabledText": {
+          "label": "Every AI action is hidden, whether or not one is reachable."
+        },
+        "folderRuleText": {
+          "label": "Rule set here."
+        },
+        "folderInheritsText": {
+          "label": "No rule here; follows the folder that contains it."
+        },
+        "anyWindowText": {
+          "label": "Whichever VS Code window answers"
+        },
+        "anyWindowHintText": {
+          "label": "Right when only one window runs a CLI server."
+        },
+        "portsText": {
+          "label": "Answering on ports ${ports|join} — two windows, and a pin cannot tell them apart"
+        },
+        "portText": {
+          "label": "Answering on port ${port}"
+        },
+        "staleText": {
+          "label": "Not answering now. Kept, because settings are often edited with the editor closed — but AI will be unavailable until a window reports this workspace."
+        },
+        "noWindowText": {
+          "label": "No VS Code window is answering"
+        },
+        "noWindowHintText": {
+          "label": "The CLI server does not start with the editor: run the Tom extension's \"Start CLI Server\" command in the window you want to use, then look again."
+        },
+        "nodeHeadingText": {
+          "label": "Node.js for the AI server"
+        },
+        "nodeHintText": {
+          "label": "Found automatically: PATH, nvm, Homebrew, /usr/local — or a path to node"
+        },
+        "nodePickText": {
+          "label": "Choose the node executable"
+        },
+        "nodeDiscoverText": {
+          "label": "Discover"
+        },
+        "nodeFoundText": {
+          "label": "Node.js found"
+        },
+        "nodeMissingText": {
+          "label": "No Node.js ${floor} or newer found"
+        },
+        "unsavedText": {
+          "label": "This choice is not saved"
+        },
+        "unsavedHintText": {
+          "label": "It applies now, but there is nowhere to keep it until this workspace has a key for its settings file."
+        }
+      }
     }
   }
 }

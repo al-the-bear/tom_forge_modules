@@ -496,7 +496,10 @@ Future<ForgeSuite> composeForgeSuite({
   suite
     // The views, packages of their own (CMP-2): placed by their hints.
     .._fileExplorerModule = has(ForgeSuiteModule.fileExplorer)
-        ? forgeFileExplorerModule(rootUri: appModule.workspaceRootUri)
+        ? forgeInScope(
+            'explorer',
+            () => forgeFileExplorerModule(rootUri: appModule.workspaceRootUri),
+          )
         : null
     .._problemsViewModule = has(ForgeSuiteModule.problemsView)
         ? forgeInScope('problems', forgeProblemsViewModule)

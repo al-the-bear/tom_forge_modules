@@ -1,8 +1,15 @@
 // Copyright (c) 2026 Peter Nicolai Alexis Kyaw
 // SPDX-License-Identifier: BSD-3-Clause
 
-/// The fixture documents (test/fixtures/md_browser) and how the tests show
-/// them: the view in the package's text scope, with a fixture's review team.
+/// The fixture documents and how the tests show them: the view in the
+/// package's text scope, with a fixture's review team.
+///
+/// A fixture is `<name>.md` in test/fixtures/md_browser, or a document of
+/// the MD Browser page's shared fixture set (the VS Code extension's
+/// `conformance/md_browser/documents/`, which every host of the page runs)
+/// named in `shared_documents.json` there. What only this component needs
+/// stays in its own folder: the page summaries (`<name>.page.json`) and the
+/// review teams (`<name>.team.json`).
 library;
 
 import 'dart:convert';
@@ -16,20 +23,49 @@ import 'package:tom_md_browser_editor/tom_md_browser_editor.dart';
 /// The fixture folder.
 const fixtureDir = 'test/fixtures/md_browser';
 
-/// The fixture documents' names (without `.md`), sorted.
-List<String> fixtureNames() =>
-    Directory(fixtureDir)
-        .listSync()
-        .whereType<File>()
-        .map((f) => f.uri.pathSegments.last)
-        .where((n) => n.endsWith('.md'))
-        .map((n) => n.substring(0, n.length - 3))
-        .toList()
-      ..sort();
+/// The fixtures read from the shared set: name → the document's path from
+/// the package root (`shared_documents.json`).
+final Map<String, String> sharedFixtures = () {
+  final index =
+      jsonDecode(File('$fixtureDir/shared_documents.json').readAsStringSync())
+          as Map<String, Object?>;
+  final folder = '$fixtureDir/${index['sharedDocuments']}';
+  return {
+    for (final MapEntry(:key, :value)
+        in (index['documents'] as Map<String, Object?>).entries)
+      key: '$folder/$value',
+  };
+}();
+
+/// The fixture documents' names (without `.md`), sorted: the component's
+/// own and the shared ones.
+List<String> fixtureNames() => {
+  ...Directory(fixtureDir)
+      .listSync()
+      .whereType<File>()
+      .map((f) => f.uri.pathSegments.last)
+      .where((n) => n.endsWith('.md'))
+      .map((n) => n.substring(0, n.length - 3)),
+  ...sharedFixtures.keys,
+}.toList()..sort();
+
+/// The file of fixture [name]: the shared set's document, else the
+/// component's own.
+File fixtureFile(String name) {
+  final shared = sharedFixtures[name];
+  if (shared == null) return File('$fixtureDir/$name.md');
+  final file = File(shared);
+  if (!file.existsSync()) {
+    throw StateError(
+      'fixture $name is the MD Browser page\'s shared document $shared, '
+      'which is not there: clone tom_ai/vscode beside tom_ai/modules_forge',
+    );
+  }
+  return file;
+}
 
 /// The text of fixture [name].
-String fixtureText(String name) =>
-    File('$fixtureDir/$name.md').readAsStringSync();
+String fixtureText(String name) => fixtureFile(name).readAsStringSync();
 
 /// The review team of fixture [name], or null.
 MdBrowserReviewTeam? fixtureTeam(String name) {

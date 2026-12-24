@@ -125,9 +125,9 @@ void main() {
       headline: 'Sprint',
       type: WebworkBodyKind.list,
       children: webworkInlineItems([
-          {'id': 'i1', 'title': 'Keep me here', 'status': 'not-started'},
-          {'id': 'i2', 'title': 'Promote me', 'status': 'not-started'},
-        ]),
+        {'id': 'i1', 'title': 'Keep me here', 'status': 'not-started'},
+        {'id': 'i2', 'title': 'Promote me', 'status': 'not-started'},
+      ]),
     );
     final d = document([host]);
     webworkPromoteTodoItems(
@@ -260,7 +260,7 @@ void main() {
       return d;
     }
 
-    testWidgets('WONEQR24-E5a: its own editor draws the section under the '
+    testWidgets('WONEQR24-E5-A: its own editor draws the section under the '
         "marker's line, once [1002]", (tester) async {
       await open(tester, scriptDoc(), idHost);
 
@@ -281,7 +281,7 @@ void main() {
       expect(find.byKey(const Key('webwork-embed-slots')), findsNothing);
     });
 
-    testWidgets('WONEQR24-E5b: inside a host the marker line is replaced by '
+    testWidgets('WONEQR24-E5-B: inside a host the marker line is replaced by '
         'the section, between the lines around it [1002]', (tester) async {
       await open(tester, scriptDoc(embedInText: true), idDoc);
 
@@ -355,9 +355,9 @@ void main() {
       headline: 'Sprint',
       type: WebworkBodyKind.list,
       children: webworkInlineItems([
-          {'id': 'i1', 'title': 'Keep me here', 'status': 'not-started'},
-          {'id': 'i2', 'title': 'Promote me', 'status': 'not-started'},
-        ]),
+        {'id': 'i1', 'title': 'Keep me here', 'status': 'not-started'},
+        {'id': 'i2', 'title': 'Promote me', 'status': 'not-started'},
+      ]),
     );
     final d = document([host, textSection(idDoc, 'Doc', 'Doc text')]);
     webworkPromoteTodoItems(

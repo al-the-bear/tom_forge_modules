@@ -110,7 +110,7 @@ void main() {
     );
   });
 
-  test('WONECMPS15-S3b: declaring the package and importing its agent tools '
+  test('WONECMPS15-S3-B: declaring the package and importing its agent tools '
       'is not a finding', () {
     final root = fixture({
       'tom_webwork_ai/pubspec.yaml': pubspec(
