@@ -68,6 +68,19 @@ class ForgeTodoFileEditor extends ForgeEditor {
   final DateTime Function() clock;
 
   late final _host = _ForgeTodoFileHost(this);
+
+  /// A todo file of a quest folder resolves its reference entries in the
+  /// quests folder beside it, a record opened through [openTodo]; another
+  /// file shows its pointers unresolved.
+  late final TomTodoReferenceSource? _references =
+      switch (TomTodoQuestsFolderSource.questsFolderOf(session.path)) {
+        final folder? => TomTodoQuestsFolderSource(
+          fileSystem: session.fileSystem,
+          questsFolder: folder,
+          open: openTodo,
+        ),
+        null => null,
+      };
   late final _file = ForgeSessionFile(
     session: session,
     textOf: () => session.text,
@@ -132,6 +145,7 @@ class ForgeTodoFileEditor extends ForgeEditor {
         host: _host,
         readOnly: readOnly,
         readOnlyTooltip: readOnly ? forgeNotPermittedTooltip() : null,
+        references: _references,
       ),
     ),
   );
