@@ -627,16 +627,18 @@ packages:
   tom_core_kernel:
     dependency: transitive
     description:
-      path: "../../core/tom_core_kernel"
-      relative: true
-    source: path
+      name: tom_core_kernel
+      sha256: ff5fd93ba1f869e1d481afbaeb90e37917186444fbd174a9bce970247d71e7f7
+      url: "https://pub.dev"
+    source: hosted
     version: "1.25.0"
   tom_core_kernel_base:
     dependency: "direct main"
     description:
-      path: "../../core/tom_core_kernel_base"
-      relative: true
-    source: path
+      name: tom_core_kernel_base
+      sha256: "827d9242961eaa8a5ae97b8b420298c565aa6dc3a10192dfd51671abd62a0272"
+      url: "https://pub.dev"
+    source: hosted
     version: "1.4.0"
   tom_crypto:
     dependency: transitive
@@ -699,23 +701,26 @@ packages:
   tom_file_system:
     dependency: transitive
     description:
-      path: "../../basics/tom_file_system"
-      relative: true
-    source: path
+      name: tom_file_system
+      sha256: "4f47d08d7a31bb972f9d83e2680f4025325272f5b28ae87aa6cc35a52c0398c3"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.2.1"
   tom_flutter_ui:
     dependency: transitive
     description:
-      path: "../../core/tom_flutter_ui"
-      relative: true
-    source: path
+      name: tom_flutter_ui
+      sha256: "677b119a4362e4cae9943227eb919907dbfbb175eeafe3503e8d9f78038e853f"
+      url: "https://pub.dev"
+    source: hosted
     version: "1.20.0"
   tom_flutter_ui_forms:
     dependency: transitive
     description:
-      path: "../../core/tom_flutter_ui_forms"
-      relative: true
-    source: path
+      name: tom_flutter_ui_forms
+      sha256: "307661956de9491f339391e9f7e9eabf465db17ef2d8b717de7789012522221c"
+      url: "https://pub.dev"
+    source: hosted
     version: "1.1.0"
   tom_forge_core:
     dependency: transitive
@@ -772,9 +777,10 @@ packages:
   tom_undo:
     dependency: transitive
     description:
-      path: "../../basics/tom_undo"
-      relative: true
-    source: path
+      name: tom_undo
+      sha256: "1983647daecacff0b5b7bbd049ac8b1231f42d5772fdfa57261bbeb611182860"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.3.0"
   tom_yaml_editor:
     dependency: "direct main"
