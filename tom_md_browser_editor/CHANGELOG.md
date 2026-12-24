@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.1
+
+- Track changes: a stretch of the author's own changes that shares its line
+  with another author's mark is marked in that line. `MdTrackedText.marked`
+  passes the runtime the line's text around the stretch
+  (`markChangeText(old, new, before:, after:)`, `tom_som_dart_runtime`
+  1.35.0, SOM §11.9.3 rule 7), so typing ` only` after `{++ on kiosks ++}` in
+  front of `…` is marked inline instead of with whole-line marks that wrote
+  a line break into the text. A stretch is split at its unchanged line
+  breaks; a whole line keeps the whole-line rules.
+
 ## 0.8.0
 
 - The component's embedding contract (Tom Forge EC-4): a README `## Usage`
