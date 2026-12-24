@@ -251,10 +251,14 @@ in `lib/resources/tom_md_browser_editor_auth.json`. Debug mode:
 
 ## Equivalence with the MD Browser page
 
-`tool/md_browser_page_summary.cjs` renders each fixture document of
-`test/fixtures/md_browser/` with the VS Code extension's MD Browser page (its
-own scripts in a JSDOM, after the host's heading rewrite) and writes what it
-shows; `test/fixtures_page_equivalence_test.dart` holds the component's
+`tool/md_browser_page_summary.cjs` renders each fixture document with the
+VS Code extension's MD Browser page (its own scripts in a JSDOM, after the
+host's heading rewrite) and writes what it shows beside the fixtures in
+`test/fixtures/md_browser/`. The fixtures are the component's own documents
+there and the documents of the page's shared fixture set
+(`tom_ai/vscode/tom_vscode_extension/conformance/md_browser/documents/`, run by
+every host of the page) that `shared_documents.json` names: the large SOM
+document is the shared `som/large.tomspecs.md`; `test/fixtures_page_equivalence_test.dart` holds the component's
 rendering to it. The goldens in `test/goldens/` pin the look.
 
 `tool/md_browser_edit_replay.cjs` replays the review rounds of
