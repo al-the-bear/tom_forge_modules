@@ -26,8 +26,7 @@ dependencies:
   tom_forge_shared_ui:
     path: ../tom_forge_shared_ui
   # The file tree it lists and changes (TomFileSystem, TomFileEntry).
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The filter rules, their presets and their persisted form (ForgeFilter,
   # ForgeBuiltInPresets): the rule list of Webwork's Workspace browser (D36
   # §4), one implementation for both.

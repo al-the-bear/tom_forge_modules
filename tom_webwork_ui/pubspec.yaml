@@ -21,12 +21,10 @@ dependencies:
     path: ../../modules/tom_annotations_ui
   # The text resources a root installs before its first widget
   # (webworkInstallTextResources).
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
   # The attachment view's and the drop target's texts and grades
   # (TomText, TomFilledButton, TomCtr).
-  tom_flutter_ui:
-    path: ../../core/tom_flutter_ui
+  tom_flutter_ui: ^1.20.0
   # D6 §4's formatting command set (commands.dart) and the tool bar the
   # formatting group shows.
   tom_rich_text_editor:
@@ -40,20 +38,15 @@ dependencies:
   tom_webwork_export:
     path: ../tom_webwork_export
   # The text test a file kind is decided by.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The agent tool framework (agent_tools.dart): tools, scope, invocation,
   # audit, presentations.
-  tom_core_agentic:
-    path: ../../core_extension/tom_core_agentic
-  tom_llm:
-    path: ../../basics/tom_llm
+  tom_core_agentic: ^5.0.0
+  tom_llm: ^0.2.0
   # The storage port, media, cache and offline journal.
-  tom_core_storage:
-    path: ../../core/tom_core_storage
+  tom_core_storage: ^0.1.8
   # The sync engine, scheduler and conflict vocabulary.
-  tom_core_sync:
-    path: ../../core_extension/tom_core_sync
+  tom_core_sync: ^0.1.0
   # The structured diagnostics port (package:tom_basics/diagnostics.dart) and,
   # in an io build, its rolling file sink.
   tom_basics: ">=3.3.0"
@@ -62,8 +55,7 @@ dependencies:
     path: ../../modules/tom_ai_trail_ui
   # The AI server install's messages (AgentSdkMessage) and their words, the
   # Node search's account and the AI gate's reasons.
-  tom_tool_installer:
-    path: ../../basics/tom_tool_installer
+  tom_tool_installer: ^0.4.0
   tom_tool_installer_ui:
     path: ../../modules/tom_tool_installer_ui
   # The key and token prompts, the sign-in item, the platform keychain.
@@ -124,19 +116,16 @@ dev_dependencies:
     path: ../tom_webwork_testkit
   # KDBX storage: the record store, the settings container and its groups,
   # the KDBX key binding.
-  tom_kdbx_store:
-    path: ../../core_extension/tom_kdbx_store
+  tom_kdbx_store: ^0.2.6
   # The protected value a password is held in.
   tom_crypto: ^1.6.1
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   # The roots its suites use.
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_test_support: ^0.10.0
   # The rich-text editor module's texts installed in tests: the formatting
   # group is its tool bar.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
 
 flutter:

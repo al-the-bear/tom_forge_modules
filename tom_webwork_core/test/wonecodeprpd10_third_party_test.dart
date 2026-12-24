@@ -25,6 +25,7 @@
 /// to the pubspecs in both directions.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -35,9 +36,6 @@ import 'package:tom_test_support/roots.dart';
 
 final Directory _repoRoot = tomFindRepositoryRoot();
 
-/// The pubspec of `tom_kdbx_store`, the one package that takes the KDBX
-/// library (`tom_kpasslib`, the workspace's fork of `kpasslib`), found through the `path:` dependency `tom_webwork_core`
-/// declares on it.
 /// The pubspec of `tom_rich_text_editor`, the module that pins the
 /// `appflowy_editor` fork, as `tom_webwork_documents` declares its path.
 String _richTextEditorPubspec() {
@@ -46,10 +44,26 @@ String _richTextEditorPubspec() {
   return p.normalize(p.join(documents, spec['path'] as String, 'pubspec.yaml'));
 }
 
+/// The pubspec of `tom_kdbx_store`, the one package that takes the KDBX
+/// library (`tom_kpasslib`, the workspace's fork of `kpasslib`), as
+/// `tom_webwork_core` resolves it: by its `path:` dependency, or where the
+/// package config puts the version it takes from pub.dev.
 String _kdbxStorePubspec() {
   final core = p.join(_repoRoot.path, 'tom_webwork_core');
-  final spec = _dependenciesAt(core)['tom_kdbx_store'] as YamlMap;
-  return p.normalize(p.join(core, spec['path'] as String, 'pubspec.yaml'));
+  final spec = _dependenciesAt(core)['tom_kdbx_store'];
+  if (spec is YamlMap && spec['path'] is String) {
+    return p.normalize(p.join(core, spec['path'] as String, 'pubspec.yaml'));
+  }
+  final config = jsonDecode(File(
+    p.join(core, '.dart_tool', 'package_config.json'),
+  ).readAsStringSync()) as Map;
+  final entry = (config['packages'] as List)
+      .cast<Map>()
+      .singleWhere((e) => e['name'] == 'tom_kdbx_store');
+  return p.join(
+    Uri.parse(entry['rootUri'] as String).toFilePath(),
+    'pubspec.yaml',
+  );
 }
 
 /// Webwork's packages in this repository: the `tom_webwork_*` directories.
@@ -286,8 +300,9 @@ void main() {
       );
       final direct = _directDependencies().keys.toSet();
       final reached = _editorPathPackages();
-      // Anti-vacuity: the walk reached the editor and the undo stack below it.
-      expect(reached.keys, containsAll(['tom_dart_editor', 'tom_undo']));
+      // Anti-vacuity: the walk reached the editor and the editor kit's
+      // controls below it.
+      expect(reached.keys, containsAll(['tom_dart_editor', 'tom_ui_controls']));
       final undeclared = {
         for (final name in reached.keys)
           if (!direct.contains(name) && !name.startsWith('tom_webwork_')) name,

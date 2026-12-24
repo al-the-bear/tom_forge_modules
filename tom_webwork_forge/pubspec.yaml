@@ -16,18 +16,14 @@ dependencies:
   # deletes.
   tom_formula:
     path: ../../modules/tom_formula
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # KDBX storage: the record store, the settings container and its groups,
   # the KDBX key binding.
-  tom_kdbx_store:
-    path: ../../core_extension/tom_kdbx_store
+  tom_kdbx_store: ^0.2.6
   # The storage port, media, cache and offline journal.
-  tom_core_storage:
-    path: ../../core/tom_core_storage
+  tom_core_storage: ^0.1.8
   # The sync engine, scheduler and conflict vocabulary.
-  tom_core_sync:
-    path: ../../core_extension/tom_core_sync
+  tom_core_sync: ^0.1.0
   # The structured diagnostics port (package:tom_basics/diagnostics.dart) and,
   # in an io build, its rolling file sink.
   tom_basics: ">=3.3.0"
@@ -83,10 +79,8 @@ dependencies:
     path: ../tom_webwork_scripts
   tom_webwork_workspace:
     path: ../tom_webwork_workspace
-  tom_core_agentic:
-    path: ../../core_extension/tom_core_agentic
-  tom_llm:
-    path: ../../basics/tom_llm
+  tom_core_agentic: ^5.0.0
+  tom_llm: ^0.2.0
   # The open-document actions' pickers; the version Forge itself uses.
   file_picker: ^12.0.0
   # Where a new document or a Save-as copy goes: the native save panel, which
@@ -100,8 +94,7 @@ dev_dependencies:
   tom_webwork_testkit:
     path: ../tom_webwork_testkit
   # withAuthGrades: the module's elements graded in a test.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   # The golden harness and the network wait.
   tom_ui_testing:
     path: ../../modules/tom_ui_testing
@@ -124,13 +117,11 @@ dev_dependencies:
   tom_forge_ui_testing:
     path: ../tom_forge_ui_testing
   # The repository root and the workspace scratch folder its suites use.
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_test_support: ^0.10.0
   # The offline-queue test builds the Issues store over the fake server and
   # takes the transport down mid-run by lending the client a switchable
   # `http.Client`; both are named by the test and nowhere in `lib/`.
-  tom_github_api:
-    path: ../../basics/tom_github_api
+  tom_github_api: ^1.7.0
   http: ^1.2.0
   flutter_lints: ^6.0.0
 

@@ -39,11 +39,9 @@ dependencies:
   tom_editors_shared:
     path: ../tom_editors_shared
   # The folder of the file on disk (TomLocalFileSystem).
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The principal --role signs in (TomPrincipal), graded by the policy.
-  tom_core_kernel:
-    path: ../../core/tom_core_kernel
+  tom_core_kernel: ^1.25.0
 
 dev_dependencies:
   flutter_test:
@@ -52,8 +50,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   # The text and authorization coverage tests.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
 
 flutter:
   uses-material-design: true

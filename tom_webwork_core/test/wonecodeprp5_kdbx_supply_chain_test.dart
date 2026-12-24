@@ -121,8 +121,8 @@ void main() {
         'no second KDBX implementation beside it', () {
       final packages = loadYaml(lock)['packages'] as yaml.YamlMap;
       final store = packages['tom_kdbx_store'] as yaml.YamlMap;
-      expect(store['source'], 'path',
-          reason: 'the workspace takes its own packages by path');
+      expect(store['source'], 'hosted',
+          reason: 'Webwork takes Tom Core and its extensions from pub.dev');
       final kpass = packages['tom_kpasslib'] as yaml.YamlMap;
       expect(kpass['source'], 'hosted');
       expect((kpass['description'] as yaml.YamlMap)['url'], 'https://pub.dev');

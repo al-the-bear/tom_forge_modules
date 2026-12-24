@@ -13,8 +13,8 @@
 /// **The name rule.** Every API-shaped name a `tom_webwork_*` README puts in
 /// backticks must be code that package can reach: its own `lib/`, or the
 /// `lib/` of a package it depends on (`dependencies:` entries with a `path:`,
-/// followed transitively — so Forge and `tom_github_api` count where a
-/// package builds on them). API-shaped is the rule the container's
+/// and the `tom_*` packages taken by version, followed transitively — so
+/// Forge and `tom_github_api` count where a package builds on them). API-shaped is the rule the container's
 /// `_bin/check_spec_api_references.py` uses for the specifications, so a name
 /// means the same thing in a spec, a README and the overview
 /// (`_bin/check_overview_packages.py`):
@@ -52,6 +52,7 @@
 /// overview's half of the check is the workspace script.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -142,8 +143,25 @@ class ReadmeFinding {
   String toString() => '$package/README.md:$line  $verdict  $name';
 }
 
+/// The folders of the `tom_*` packages taken by version, by name, as the
+/// package at [dir] resolves them; empty before `pub get`.
+Map<String, String> _hostedTomDirs(String dir) {
+  final config = File(p.join(dir, '.dart_tool', 'package_config.json'));
+  if (!config.existsSync()) return const {};
+  final packages =
+      (jsonDecode(config.readAsStringSync()) as Map)['packages'] as List;
+  return {
+    for (final package in packages.cast<Map>())
+      if ((package['name'] as String).startsWith('tom_') &&
+          Uri.parse(package['rootUri'] as String).isAbsolute)
+        package['name'] as String:
+            Uri.parse(package['rootUri'] as String).toFilePath(),
+  };
+}
+
 /// The packages reachable from the Webwork packages by runtime path
-/// dependency, with each one's comment-stripped `lib/` code read once.
+/// dependency (and the `tom_*` packages they take by version), with each
+/// one's comment-stripped `lib/` code read once.
 class PackageGraph {
   PackageGraph._(this._dirs, this._deps);
 
@@ -164,6 +182,12 @@ class PackageGraph {
       final runtime = {
         for (final e in pubspec.pathDependencies.entries)
           if (pubspec.runtimeDependencies.contains(e.key)) e.key: e.value,
+        // Tom Core and what its releases pull in are taken by version: their
+        // code is reached where the package config puts it.
+        for (final e in _hostedTomDirs(dir).entries)
+          if (pubspec.runtimeDependencies.contains(e.key) &&
+              !pubspec.pathDependencies.containsKey(e.key))
+            e.key: e.value,
       };
       deps[pubspec.name] = runtime.keys.toList();
       pending.addAll(runtime.values);

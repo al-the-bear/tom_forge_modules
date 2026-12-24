@@ -39,8 +39,7 @@ dependencies:
   tom_yaml_editor:
     path: ../tom_yaml_editor
   # The workspace folder on disk (TomLocalFileSystem).
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
 
 dev_dependencies:
   flutter_test:

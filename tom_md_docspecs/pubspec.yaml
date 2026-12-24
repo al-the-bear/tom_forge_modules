@@ -18,8 +18,7 @@ dependencies:
   # implements.
   # Its words and grades, read by id under its package's scope below the
   # editor's (TomTexts).
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
   tom_md_editor:
     path: ../tom_md_editor
   # ForgeText: a message of the pure-Dart helpers as a text reference.
@@ -41,8 +40,7 @@ dependencies:
 dev_dependencies:
   # The package's texts and declarations against its code
   # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

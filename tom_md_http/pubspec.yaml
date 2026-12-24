@@ -28,10 +28,8 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   # The text and authorization coverage checks and PackageTexts.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   # TomTexts: the tests resolve the failed save's text with Tom Core, as a
   # host's resolver does (tom_forge_kit, which holds ForgeTextScope, is on
   # this package's layer and may not be a dependency, PL-2).
-  tom_core_kernel:
-    path: ../../core/tom_core_kernel
+  tom_core_kernel: ^1.25.0

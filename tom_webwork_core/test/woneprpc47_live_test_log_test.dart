@@ -173,16 +173,18 @@ void main() {
     test(
         'WONEPRPC47-13: discovery follows path dependencies, because live '
         'suites move with the code they test [1026]', () {
-      // The shared packages Webwork's code moved into took their live suites
-      // with them: the GitHub client's and git's, the credential contract's,
-      // the Agent SDK transports'. Walking this repository alone dropped them
-      // from the bar with nothing failing — 30 suites became 25.
+      // The shared packages Webwork reaches by path took their live suites
+      // with them; walking this repository alone dropped them from the bar
+      // with nothing failing. Tom Core and the packages its releases pull in
+      // (tom_git, tom_core_agentic) are taken from pub.dev, so their suites
+      // are Tom Core's bar, not Webwork's.
       final groups = discoverLiveSuiteGroups(tomFindRepositoryRoot());
       final byPackage = {for (final g in groups) g.package: g};
+      expect(byPackage.keys, contains('tom_test_support'));
       expect(byPackage.keys,
-          containsAll(['tom_git', 'tom_test_support', 'tom_core_agentic']));
-      expect(byPackage['tom_git']!.suites,
-          contains('test/live_github_test.dart'));
+          isNot(anyOf(contains('tom_git'), contains('tom_core_agentic'))));
+      expect(byPackage['tom_test_support']!.suites,
+          contains('test/github_live_test.dart'));
       // Reached through more than one consumer, still one group.
       expect(groups.where((g) => g.package == 'tom_test_support'),
           hasLength(1));

@@ -22,8 +22,7 @@ dependencies:
   tom_rich_text_editor:
     path: ../../modules/tom_rich_text_editor
   # Texts of the embed plugin, read by id under its scope.
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
   tom_webwork_core:
     path: ../tom_webwork_core
   tom_webwork_ui:
@@ -44,11 +43,9 @@ dev_dependencies:
   yaml: ^3.1.0
   # KDBX storage: the record store, the settings container and its groups,
   # the KDBX key binding.
-  tom_kdbx_store:
-    path: ../../core_extension/tom_kdbx_store
+  tom_kdbx_store: ^0.2.6
   # The storage port, media, cache and offline journal.
-  tom_core_storage:
-    path: ../../core/tom_core_storage
+  tom_core_storage: ^0.1.8
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -56,8 +53,6 @@ dev_dependencies:
   tom_ui_support:
     path: ../../modules/tom_ui_support
   # The package's own texts installed in tests, and the coverage checks.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   # Where the editor module's resource file is, for the test texts.
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_test_support: ^0.10.0

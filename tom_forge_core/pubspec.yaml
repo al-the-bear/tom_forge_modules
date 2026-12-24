@@ -15,16 +15,13 @@ dependencies:
   tom_basics: ^3.3.0
   # The file-system contract the shell, its editors and the workspace edit
   # work on.
-  tom_file_system:
-    path: ../../basics/tom_file_system
+  tom_file_system: ^0.2.1
   # The stack DefaultUndoManager runs on.
-  tom_undo:
-    path: ../../basics/tom_undo
+  tom_undo: ^0.3.0
 
 dev_dependencies:
   lints: ^6.0.0
   test: ^1.25.6
   # The coverage checks of the workspace guidelines i18n.md section 7 and
   # ui_authorization.md section 8; not on pub.dev.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2

@@ -17,22 +17,17 @@ environment:
 dependencies:
   # KDBX storage: the record store, the settings container and its groups,
   # the KDBX key binding.
-  tom_kdbx_store:
-    path: ../../core_extension/tom_kdbx_store
+  tom_kdbx_store: ^0.2.6
   # The agent tool framework (agent_tools.dart): tools, scope, invocation,
   # audit, presentations.
-  tom_core_agentic:
-    path: ../../core_extension/tom_core_agentic
-  tom_llm:
-    path: ../../basics/tom_llm
+  tom_core_agentic: ^5.0.0
+  tom_llm: ^0.2.0
   # The protected value a password is held in.
   tom_crypto: ^1.6.1
   # The storage port, media, cache and offline journal.
-  tom_core_storage:
-    path: ../../core/tom_core_storage
+  tom_core_storage: ^0.1.8
   # The keyed merge, conflict records, history stores and the sync engine.
-  tom_core_sync:
-    path: ../../core_extension/tom_core_sync
+  tom_core_sync: ^0.1.0
   # The structured diagnostics port (package:tom_basics/diagnostics.dart) and,
   # in an io build, its rolling file sink.
   tom_basics: ">=3.6.0"
@@ -57,8 +52,7 @@ dependencies:
     path: ../tom_forge_core
   # The GitHub storage backend (D3 §2.3). Workspace path dependency: the git
   # data API it needs was added there rather than reimplemented here.
-  tom_github_api:
-    path: ../../basics/tom_github_api
+  tom_github_api: ^1.7.0
   uuid: ^4.0.0
   yaml: ^3.1.0
   # The index contract, the property-query evaluator and the backlink index.
@@ -91,8 +85,7 @@ dev_dependencies:
   # Tom Core's texts, to resolve this package's text references in its tests
   # as a root does (test/support/texts.dart). By path, as the calendar model
   # it depends on takes it.
-  tom_core_kernel_base:
-    path: ../../core/tom_core_kernel_base
+  tom_core_kernel_base: ^1.4.0
   # The seam engine the audit's rules are written in (tool/package_seams.dart).
   tom_build_base: ^2.27.0
   # tool/future_expectations.dart reads the suites with their types resolved:
@@ -104,8 +97,7 @@ dev_dependencies:
   # The suites hand a store a client of their own.
   http: ^1.2.0
   # The roots, the Dart CLI and the live-GitHub contract its suites use.
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_test_support: ^0.10.0
   json_schema: ^5.2.2
   lints: ^6.0.0
   test: ^1.25.6

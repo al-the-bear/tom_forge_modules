@@ -18,20 +18,17 @@ dependencies:
   yaml: ^3.1.0
   # The Dart CLI the check spawns, and the workspace scratch folder it builds
   # in.
-  tom_test_support:
-    path: ../../basics/tom_test_support
+  tom_test_support: ^0.10.0
   # The coverage checks of the workspace guidelines i18n.md and
   # ui_authorization.md, which the shared carriers (text_coverage.dart) are
   # handed to. Not on pub.dev: by path.
-  tom_resource_testing:
-    path: ../../core/tom_resource_testing
+  tom_resource_testing: ^0.8.2
   # The text references webwork_texts.dart resolves (ForgeText) and Tom
   # Core's texts it resolves them with (TomTexts), both by path as the
   # packages under test take them.
   tom_forge_core:
     path: ../tom_forge_core
-  tom_core_kernel:
-    path: ../../core/tom_core_kernel
+  tom_core_kernel: ^1.25.0
 
 dev_dependencies:
   lints: ^6.0.0
