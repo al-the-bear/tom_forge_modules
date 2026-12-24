@@ -8,6 +8,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_file_explorer/tom_forge_file_explorer.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_resource_testing/tom_resource_testing.dart';
+
+/// The package's name: the scope its tests construct the explorer in, where
+/// flutter_test_config.dart installs its texts.
+const _package = 'tom_forge_file_explorer';
+
+/// [build] run in the package's scope, as an application constructs the
+/// module in the scope it mounts the package's texts under.
+T _inPackage<T>(T Function() build) => runInScopePath(_package, build);
 
 class _Host implements ForgeEditorHost {
   @override
@@ -38,15 +47,17 @@ ForgeFileExplorerView _view(
   bool rootSwitcher = false,
   ForgeStateStore? stateStore,
   int walkLimit = forgeExplorerWalkLimit,
-}) => ForgeFileExplorerView(
-  fileSystem: files,
-  openFile: (uri, {line, column}) {},
-  rootUri: Uri.directory('/w'),
-  filter: filter,
-  filterPresets: filterPresets,
-  rootSwitcher: rootSwitcher,
-  stateStore: stateStore,
-  walkLimit: walkLimit,
+}) => _inPackage(
+  () => ForgeFileExplorerView(
+    fileSystem: files,
+    openFile: (uri, {line, column}) {},
+    rootUri: Uri.directory('/w'),
+    filter: filter,
+    filterPresets: filterPresets,
+    rootSwitcher: rootSwitcher,
+    stateStore: stateStore,
+    walkLimit: walkLimit,
+  ),
 );
 
 Future<void> _show(WidgetTester tester, ForgeView view, {Key? key}) async {
@@ -237,7 +248,12 @@ void main() {
     await tester.pumpAndSettle();
     final field = _key('forge-explorer-rules-field');
     expect(
-      tester.widget<TextField>(field).controller!.text,
+      tester
+          .widget<TextField>(
+            find.descendant(of: field, matching: find.byType(TextField)),
+          )
+          .controller!
+          .text,
       forgeExplorerRulesText(ForgeBuiltInPresets.allFiles.filter),
     );
 
@@ -245,7 +261,14 @@ void main() {
     await tester.pump();
     expect(find.textContaining('unknown rule'), findsOneWidget);
     expect(
-      tester.widget<TextButton>(_key('forge-explorer-rules-apply')).onPressed,
+      tester
+          .widget<TextButton>(
+            find.descendant(
+              of: _key('forge-explorer-rules-apply'),
+              matching: find.byType(TextButton),
+            ),
+          )
+          .onPressed,
       isNull,
     );
 
@@ -281,7 +304,10 @@ void main() {
       {'rule': 'todoSiblings', 'show': false},
     ]);
     expect(forgeExplorerParseRules('hidden: maybe').problems, [
-      'Line 1: say "show" or "hide"',
+      const ForgeExplorerRuleProblem(
+        1,
+        ForgeExplorerRuleProblemKind.switchValue,
+      ),
     ]);
   });
 
@@ -425,13 +451,17 @@ void main() {
     );
     addTearDown(api.dispose);
     final presets = ForgeBuiltInPresets.all;
-    final plain = forgeFileExplorerModule(rootUri: Uri.directory('/w'));
-    final filtering = forgeFileExplorerModule(
-      rootUri: Uri.directory('/w'),
-      filterPresets: presets,
-      rootSwitcher: true,
-      stateKey: 'second.explorer',
-      walkLimit: 10,
+    final plain = _inPackage(
+      () => forgeFileExplorerModule(rootUri: Uri.directory('/w')),
+    );
+    final filtering = _inPackage(
+      () => forgeFileExplorerModule(
+        rootUri: Uri.directory('/w'),
+        filterPresets: presets,
+        rootSwitcher: true,
+        stateKey: 'second.explorer',
+        walkLimit: 10,
+      ),
     );
     api.registerModule(plain);
     plain.activate(api);

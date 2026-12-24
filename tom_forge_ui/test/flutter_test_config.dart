@@ -57,6 +57,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
           as Map<String, dynamic>;
   final atRoot =
       const [
+            'explorer',
             'problems',
             'search',
             'outline',

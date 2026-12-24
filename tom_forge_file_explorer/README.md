@@ -16,6 +16,13 @@ navigation, group `Explorer`, order 0 (the Revisions view joins its group). The 
 panel shell: `forgeContributedPanelTabs`), or passes another hint
 (`placement:`), or builds the view itself.
 
+Its words are in `lib/resources/tom_forge_file_explorer_en.json`, its
+elements and their grades in `lib/resources/tom_forge_file_explorer_auth.json`.
+The view reads both under its module's scope: an application mounts the
+package's texts under a scope (Tom Forge: `explorer`) and constructs the
+module there (`forgeInScope('explorer', () => forgeFileExplorerModule(...))`);
+a view built by hand takes the scope as `textScope:`.
+
 ## Filter rules, the hidden count and registered roots (opt-in)
 
 With none of the options below the explorer is Tom Forge's: folders are listed as they are opened, entries whose name starts with `.` are left out, there is no header or footer. Each option is a parameter of the constructor, of `ForgeFileExplorerView.forApi` and of `forgeFileExplorerModule`:

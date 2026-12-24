@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- **Texts in its resource file, elements declared**: the explorer draws no
+  English of its own. Its words are in
+  `lib/resources/tom_forge_file_explorer_en.json` and read under its module's
+  scope (`ForgeFileExplorerView.textScope`, passed by the module and
+  `forApi`): the module's name, the Explorer tab's title (`groupTitle`), the
+  view's title and empty text, the context menu, the rename, new-file,
+  new-folder and add-folder prompts, the delete confirmation, the root
+  switcher, the filter button, the rules dialog, the hidden list and the
+  footer. Its menus, dialogs, fields and buttons are declared in
+  `_auth.json` with their own grades; rename, new file and new folder are
+  tagged `edit`, delete `edit` and `destructive`. Hosts construct the module
+  in the scope they mount its texts under (`explorer` in Tom Forge).
+- `forgeExplorerParseRules` answers its problems as
+  `ForgeExplorerRuleProblem` values (line, `ForgeExplorerRuleProblemKind`,
+  detail), which the rules dialog words; `ForgeExplorerHiddenEntry.rule` is
+  empty when no rule names the entry.
 
 - The tree lists on Windows: its keys are the URIs' paths, `/`-separated on
   every host (`forgeExplorerPathOf`, `forgeExplorerUriOf`); `toFilePath()`

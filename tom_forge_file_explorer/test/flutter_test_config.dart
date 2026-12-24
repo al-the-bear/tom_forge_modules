@@ -1,16 +1,20 @@
 // `flutter test` runs `testExecutable` before every suite of this package.
 //
-// The explorer has no texts of its own yet (a view of the Webwork rework),
-// but it shows the kit's: the Open With entries and the decorations' tooltips
-// are tom_forge_kit's. The kit's libraries are installed before each test,
-// each mounted at the root under its package name, as every application
-// mounts them (the workspace guideline i18n.md section 4.5).
+// Every test runs on the explorer's own texts
+// (lib/resources/tom_forge_file_explorer_en.json), as the workspace guideline
+// i18n.md section 7 asks: installed before each test under the package's
+// name, the scope the package's tests construct the explorer in. The
+// explorer also shows the kit's texts (the Open With entries, the
+// decorations' tooltips are tom_forge_kit's): the kit's libraries are
+// installed beside them, each mounted at the root under its package name, as
+// every application mounts them (the workspace guideline i18n.md section
+// 4.5). A test that installs texts of its own replaces them for itself.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tom_forge_kit/tom_forge_kit.dart' show forgeInstallTexts;
+import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 const _libraries = [
   'tom_forge_core',
@@ -20,15 +24,17 @@ const _libraries = [
 ];
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
-  final texts = <String, dynamic>{
+  final texts = mergeTexts([
+    PackageTexts.load('tom_forge_file_explorer').mountedAt(),
     for (final library in _libraries)
-      ...jsonDecode(
+      jsonDecode(
             File(
               '../$library/lib/resources/${library}_en.json',
             ).readAsStringSync(),
           )
           as Map<String, dynamic>,
-  };
-  setUp(() => forgeInstallTexts(texts));
+  ]);
+  setUp(() => installTexts(texts));
+  tearDown(clearTexts);
   await testMain();
 }

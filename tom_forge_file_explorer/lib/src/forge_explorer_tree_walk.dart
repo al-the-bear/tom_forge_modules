@@ -18,7 +18,8 @@ class ForgeExplorerHiddenEntry {
   /// Its absolute path.
   final String path;
 
-  /// The rule that hid it, as one line ([ForgeFilterRule.describe]).
+  /// The rule that hid it, as one line ([ForgeFilterRule.describe], the
+  /// rules text's syntax); empty when no rule names it.
   final String rule;
 
   const ForgeExplorerHiddenEntry(this.path, this.rule);
@@ -173,7 +174,7 @@ class ForgeExplorerTreeWalker {
     }
     model.hiddenIn[dir] = (model.hiddenIn[dir] ?? 0) + 1;
     model.hidden.add(
-      ForgeExplorerHiddenEntry(path, verdict.rule?.describe() ?? 'no rule'),
+      ForgeExplorerHiddenEntry(path, verdict.rule?.describe() ?? ''),
     );
     if (showHidden) {
       visible.add(entry);
