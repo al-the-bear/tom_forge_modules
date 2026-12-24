@@ -15,6 +15,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_llm/testing.dart';
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart';
 
 class _Provider extends LlmProvider {
   @override
@@ -52,20 +53,22 @@ const _url =
     'tom_webwork_ai/README.md#installing-the-ai-server';
 
 Widget _host(WebworkAiController ai) => MaterialApp(
-  home: Scaffold(body: Center(child: WebworkAiIndicator(controller: ai))),
+  home: Scaffold(
+    body: Center(child: WebworkAiIndicator(controller: ai)),
+  ),
 );
 
 void main() {
   group('woneqr26 the install notice', () {
     late _Provider provider;
     late int runs;
-    late Completer<String?> outcome;
-    late void Function(String line) progress;
+    late Completer<AgentSdkMessage?> outcome;
+    late void Function(AgentSdkMessage step) progress;
 
     WebworkAiController controller({bool needed = true}) {
       provider = _Provider();
       runs = 0;
-      outcome = Completer<String?>();
+      outcome = Completer<AgentSdkMessage?>();
       final ai = WebworkAiController(
         provider: provider,
         serverInstall: WebworkAiServerInstall(
@@ -92,11 +95,17 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-ai-indicator')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('webwork-ai-install-dialog')), findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-ai-install-dialog')),
+        findsOneWidget,
+      );
       expect(find.textContaining('proprietary'), findsOneWidget);
       expect(find.textContaining('does not ship it'), findsOneWidget);
       expect(find.text(_url), findsOneWidget);
-      expect(find.byKey(const Key('webwork-ai-install-button')), findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-ai-install-button')),
+        findsOneWidget,
+      );
       expect(runs, 0, reason: 'opening the notice must not start a download');
     });
 
@@ -111,7 +120,11 @@ void main() {
       await tester.pump();
       expect(runs, 1);
       expect(ai.isInstalling, isTrue);
-      progress('added 103 packages in 6s');
+      progress(
+        const AgentSdkMessage(AgentSdkMessageCode.npmOutput, {
+          'line': 'added 103 packages in 6s',
+        }),
+      );
       await tester.pump();
       expect(find.textContaining('added 103 packages'), findsOneWidget);
       expect(find.text('Installing…'), findsOneWidget);
@@ -138,11 +151,17 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-ai-install-button')));
       await tester.pump();
 
-      outcome.complete('npm ci failed with exit code 1');
+      outcome.complete(
+        const AgentSdkMessage(AgentSdkMessageCode.npmFailed, {
+          'exitCode': 1,
+          'tail': <String>[],
+        }),
+      );
       await tester.pumpAndSettle();
 
+      // The value, in tom_tool_installer_ui's words.
       expect(
-        find.text('The install failed: npm ci failed with exit code 1'),
+        find.text('The install failed: npm ci failed with exit code 1.'),
         findsOneWidget,
       );
       expect(find.text('Try again'), findsOneWidget);
@@ -163,9 +182,7 @@ void main() {
       );
 
       final off = controller();
-      off.adoptSettings(
-        WebworkAiSettings.defaults.copyWith(enabled: false),
-      );
+      off.adoptSettings(WebworkAiSettings.defaults.copyWith(enabled: false));
       expect(off.needsServerInstall, isFalse);
 
       final none = WebworkAiController(provider: _Provider());

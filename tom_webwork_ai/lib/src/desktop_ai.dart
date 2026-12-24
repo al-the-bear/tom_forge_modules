@@ -144,8 +144,11 @@ class WebworkDesktopAi {
   /// Whether the gate is shut because the AI server is not installed.
   bool get needsInstall => _selector.needsInstall;
 
-  /// Installs the server and retries; the failure, or null.
-  Future<String?> install({void Function(String line)? onProgress}) async {
+  /// Installs the server and retries; the failure, or null. The steps and
+  /// the failure are messages `tom_tool_installer_ui` words.
+  Future<AgentSdkMessage?> install({
+    void Function(AgentSdkMessage step)? onProgress,
+  }) async {
     final outcome = await _selector.install(onProgress: onProgress);
     onChanged?.call();
     return outcome.failure;

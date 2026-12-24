@@ -65,6 +65,8 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show AgentSdkMessage, AgentSdkMessageCode;
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
@@ -647,17 +649,17 @@ WebworkDocument taskDocument() {
         headline: 'Everything that has to happen before the release',
         type: WebworkBodyKind.list,
         children: webworkInlineItems([
-            for (var n = 0; n < tallCount; n++)
-              {
-                // Padded, so the order of the ids is the order of the numbers.
-                'id': 'task-${n.toString().padLeft(2, '0')}',
-                'title':
-                    'Task ${n + 1} — verify the replicated cluster '
-                    'recovers from a partition without operator action',
-                'status': 'not-started',
-                'priority': 'high',
-              },
-          ]),
+          for (var n = 0; n < tallCount; n++)
+            {
+              // Padded, so the order of the ids is the order of the numbers.
+              'id': 'task-${n.toString().padLeft(2, '0')}',
+              'title':
+                  'Task ${n + 1} — verify the replicated cluster '
+                  'recovers from a partition without operator action',
+              'status': 'not-started',
+              'priority': 'high',
+            },
+        ]),
       ),
     ],
   );
@@ -1549,9 +1551,16 @@ void main() {
                   'model-server-on-a-workstation',
               run: (onProgress) async {
                 for (final line in longLines) {
-                  onProgress(line);
+                  onProgress(
+                    AgentSdkMessage(AgentSdkMessageCode.npmOutput, {
+                      'line': line,
+                    }),
+                  );
                 }
-                return longReason;
+                return AgentSdkMessage(AgentSdkMessageCode.npmFailed, {
+                  'exitCode': 1,
+                  'tail': [longReason],
+                });
               },
             ),
           ),

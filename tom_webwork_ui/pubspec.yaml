@@ -60,6 +60,12 @@ dependencies:
   # The AI trail view.
   tom_ai_trail_ui:
     path: ../../modules/tom_ai_trail_ui
+  # The AI server install's messages (AgentSdkMessage) and their words, the
+  # Node search's account and the AI gate's reasons.
+  tom_tool_installer:
+    path: ../../basics/tom_tool_installer
+  tom_tool_installer_ui:
+    path: ../../modules/tom_tool_installer_ui
   # The key and token prompts, the sign-in item, the platform keychain.
   tom_credentials_ui:
     path: ../../modules/tom_credentials_ui

@@ -7,6 +7,10 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart'
     show tomAiTrailSessionErrorText;
 import 'package:tom_llm/tom_llm.dart';
+import 'package:tom_tool_installer/tom_tool_installer.dart'
+    show AgentSdkMessage;
+import 'package:tom_tool_installer_ui/tom_tool_installer_ui.dart'
+    show agentSdkMessageText, agentSdkUnavailabilityText;
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import '../texts/resolve_text.dart';
 import 'ai_not_configured.dart';
@@ -56,9 +60,14 @@ class WebworkAiServerInstall {
   /// why Webwork does not ship it.
   final String explanationUrl;
 
-  /// Runs the install, reporting progress line by line. Resolves to null on
-  /// success, or to the sentence explaining the failure. Never throws.
-  final Future<String?> Function(void Function(String line) onProgress) run;
+  /// Runs the install, reporting its steps and npm's lines as messages.
+  /// Resolves to null on success, or to the message explaining the failure.
+  /// Never throws. The messages are `tom_tool_installer`'s values, worded
+  /// here by `tom_tool_installer_ui` when they are shown.
+  final Future<AgentSdkMessage?> Function(
+    void Function(AgentSdkMessage step) onProgress,
+  )
+  run;
 
   const WebworkAiServerInstall({
     required this.isNeeded,
@@ -143,8 +152,9 @@ class WebworkAiController extends ChangeNotifier {
   bool _retrying = false;
   bool _disposed = false;
   bool _installing = false;
-  final List<String> _installLog = [];
-  String? _installFailure;
+  final List<AgentSdkMessage> _installLog = [];
+  AgentSdkMessage? _installFailure;
+  Object? _installCrash;
   bool _installSucceeded = false;
 
   /// Whether the user can install the AI server now: AI is switched on, the
@@ -159,12 +169,19 @@ class WebworkAiController extends ChangeNotifier {
   /// Whether an [installServer] is running.
   bool get isInstalling => _installing;
 
-  /// The install's output so far (the last 200 lines), for the notice that
-  /// shows it moving.
-  List<String> get installLog => List.unmodifiable(_installLog);
+  /// The install's output so far (the last 200 steps and npm lines), for the
+  /// notice that shows it moving; worded when read.
+  List<String> get installLog =>
+      List.unmodifiable(_installLog.map((step) => agentSdkMessageText(step)));
 
-  /// Why the last install failed, or null.
-  String? get installFailure => _installFailure;
+  /// Why the last install failed, worded when read, or null.
+  String? get installFailure {
+    if (_installCrash case final crash?) {
+      return 'The install failed unexpectedly: ${crash.runtimeType}.';
+    }
+    final failure = _installFailure;
+    return failure == null ? null : agentSdkMessageText(failure);
+  }
 
   /// Whether the last install finished successfully.
   bool get installSucceeded => _installSucceeded;
@@ -179,36 +196,41 @@ class WebworkAiController extends ChangeNotifier {
     if (install == null || _installing) return false;
     _installing = true;
     _installFailure = null;
+    _installCrash = null;
     _installSucceeded = false;
     _installLog.clear();
     notifyListeners();
-    String? failure;
+    AgentSdkMessage? failure;
+    Object? crash;
     try {
-      failure = await install.run((line) {
-        _installLog.add(line);
+      failure = await install.run((step) {
+        _installLog.add(step);
         if (_installLog.length > 200) _installLog.removeAt(0);
         if (!_disposed) notifyListeners();
       });
     } on Object catch (e) {
-      failure = 'The install failed unexpectedly: ${e.runtimeType}.';
+      crash = e;
     } finally {
       _installing = false;
     }
     _installFailure = failure;
-    _installSucceeded = failure == null;
+    _installCrash = crash;
+    final failed = failure != null || crash != null;
+    _installSucceeded = !failed;
     diagnostics.log(
       TomDiagnosticEvent(
-        operation: failure == null
-            ? 'ai.install.succeeded'
-            : 'ai.install.failed',
-        level: failure == null
-            ? TomDiagnosticLevel.info
-            : TomDiagnosticLevel.warn,
-        fields: {'reason': ?failure},
+        operation: failed ? 'ai.install.failed' : 'ai.install.succeeded',
+        level: failed ? TomDiagnosticLevel.warn : TomDiagnosticLevel.info,
+        // The log takes the developer form (`agentSdk.<code> (...)`), the
+        // type alone for an unexpected error (§7.1).
+        fields: {
+          'reason': ?failure?.toString(),
+          'error': ?crash?.runtimeType.toString(),
+        },
       ),
     );
     if (!_disposed) notifyListeners();
-    return failure == null;
+    return !failed;
   }
 
   /// Whether a [retry] is in flight.
@@ -563,11 +585,31 @@ class WebworkAiController extends ChangeNotifier {
     if (!state.isOn) return webworkResolveText(state.reason!);
     if (isAvailable) return null;
     if (!_provider.isConfigured) return webworkAiNotConfiguredText();
+    // The provider's account as values, worded here; else the far end's own
+    // words.
+    if (_provider.unavailability case final unavailability?) {
+      return agentSdkUnavailabilityText(unavailability);
+    }
     return _provider.unavailableReason;
   }
 
   /// The message to show once, or null when there is nothing outstanding.
-  String? get pendingNotice => _pendingNotice;
+  ///
+  /// A notice that arrives while the gate is shut reports the episode the
+  /// provider's [LlmProvider.unavailability] accounts for, so it is worded
+  /// from that, as [unavailableReason] is; a notice while the gate is open
+  /// (a transport that was reached and has something to say) is shown as it
+  /// came.
+  String? get pendingNotice {
+    final notice = _pendingNotice;
+    if (notice == null) return null;
+    if (!_provider.isAvailable) {
+      if (_provider.unavailability case final unavailability?) {
+        return agentSdkUnavailabilityText(unavailability);
+      }
+    }
+    return notice;
+  }
 
   /// Marks the outstanding notice as shown.
   void clearNotice() {

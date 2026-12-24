@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The AI gate's reasons and the server install carry values up to the shell (webwork agentsdkreasons1): `WebworkAiServerInstall.run` reports `AgentSdkMessage` steps and resolves to an `AgentSdkMessage` failure (`tom_tool_installer` 0.3.0), worded by `tom_tool_installer_ui` when the install notice shows them; `unavailableReasonFor` (and so the status line) and a notice that arrives while the gate is shut word the provider's `unavailability` (`agentSdkUnavailabilityText`), else show the far end's own sentence; the settings panel's Node search account is `agentSdkNodeFindingsText` (its own English copy is gone). New dependencies: `tom_tool_installer`, `tom_tool_installer_ui`; the suite installs `tom_tool_installer_ui`'s texts.
 - `webworkResolveText` is `tom_webwork_scripts`' `webworkInstalledText`, the one resolver a script's worker uses too (webwork scriptmarkers1).
 - Takes `tom_todo_model ^8.0.0`, so the Webwork applications resolve on todo model 8 again (webwork todomodel8). No code named the retired `TomTodoScope.project`.
 - "AI is not configured in this build" is the shell's own text (`ai.notConfiguredText`, `webworkAiNotConfiguredText`, webwork 05d_woneb22): the AI controller tells a build without AI by `LlmProvider.isConfigured`, not by comparing `tom_llm`'s sentence, which is gone. The status line stays silent for it; the disabled control's tooltip shows the text.
