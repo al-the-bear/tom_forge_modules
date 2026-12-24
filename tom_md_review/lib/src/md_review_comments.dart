@@ -1,10 +1,10 @@
-/// Reviewer comment blocks (tom_specs annot1, SOM §11.9): a blockquote whose
+/// Reviewer comment blocks (SOM §11.9): a blockquote whose
 /// first line starts with the upward arrow, `> ⬆️ **C-12** (Alexis): text`.
 /// Id and author are optional when read; written comments carry both. The
 /// block ends at the first line without `>` and holds only the comment.
 ///
 /// Ids come from the TomSpecs Dart runtime: the next comment id is the one
-/// `SpecReviewAnnotations.nextCommentId` gives the text (annot2) — or the
+/// `SpecReviewAnnotations.nextCommentId` gives the text — or the
 /// document's highest `C-<n>` after an arrow plus one, or the number a
 /// caller read from the loaded SOM document, whichever is highest — so a
 /// browser and the agents' tools never hand out the same id twice. The

@@ -12,7 +12,7 @@
 ### Legend
 
 | Symbol | Meaning |
-|--------|---------|
+| --- | --- |
 | ✅ | Covered in Forge concept |
 | 🔶 | Partially covered or different approach |
 | ❌ | Not covered — gap to evaluate |
@@ -25,7 +25,7 @@
 **What VS Code exposes to extensions:**
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `activate(context: ExtensionContext)` | Called when extension activates; receives context | `ForgeModule.activate(ForgeShellApi shell)` — shell reference provides full typed API access | ✅ |
 | `deactivate()` | Called on extension shutdown | `ForgeModule.deactivate()` | ✅ |
 | `ExtensionContext.subscriptions` | Disposable list — auto-disposed on deactivate | No equivalent — modules manage own cleanup in `deactivate()` | 🔶 |
@@ -45,7 +45,7 @@
 **What VS Code extensions expose back to VS Code:**
 
 | VS Code Mechanism | Description | Forge Equivalent | Status |
-|-------------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `package.json: activationEvents` | Declares when extension activates | Modules always activate at startup, in declaration order | 🔶 |
 | `package.json: contributes.commands` | Declares commands | `ForgeModule.actions` — list of `ForgeAction` objects (no string IDs) | ✅ |
 | `package.json: contributes.menus` | Declares menu contributions | Actions declare `ForgeMenuLocation` + `group` + `priority`; context menus via `isApplicable` callbacks | ✅ |
@@ -79,7 +79,7 @@
 ### 2. Window and Layout (`vscode.window`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `window.activeTextEditor` | Currently active text editor | `ForgeSystemState.focusedComponent` (use `is ForgeTextEditor`) + `activeEditor` | ✅ |
 | `window.visibleTextEditors` | All visible text editors | `ForgeSystemState.openEditors` (all open editors as direct references) | ✅ |
 | `window.onDidChangeActiveTextEditor` | Active editor changed | `ForgeSystemState.onFocusChanged` | ✅ |
@@ -128,7 +128,7 @@
 ### 3. Commands (`vscode.commands`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `commands.registerCommand(id, handler)` | Register a command | `ForgeAction` objects declared on modules — no string IDs, direct references | ✅ |
 | `commands.registerTextEditorCommand` | Command with guaranteed text editor | `ForgeAction` with `isEnabled: () => state.focusedComponent is ForgeTextEditor` | ✅ |
 | `commands.executeCommand(id, ...args)` | Execute a command by ID | Call `action.execute()` directly — action is a typed object reference | ✅ |
@@ -139,7 +139,7 @@
 ### 4. Workspace (`vscode.workspace`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `workspace.workspaceFolders` | Open workspace folders | `ForgeSystemState.workspaceRoot` (single root) | 🔶 |
 | `workspace.name` | Workspace name | `ForgeApplication.title` | ✅ |
 | `workspace.workspaceFile` | Multi-root workspace file URI | Not applicable — single workspace | ➖ |
@@ -178,7 +178,7 @@
 ### 5. Languages (`vscode.languages`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `languages.registerCompletionItemProvider` | Autocomplete | ❌ No language service API (editor-internal) | ❌ |
 | `languages.registerHoverProvider` | Tooltip on hover | ❌ | ❌ |
 | `languages.registerSignatureHelpProvider` | Function signature help | ❌ | ❌ |
@@ -223,7 +223,7 @@
 ### 6. Debug (`vscode.debug`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `debug.activeDebugSession` | Active debug session | ❌ No debug system | ❌ |
 | `debug.activeDebugConsole` | Active debug console | ❌ | ❌ |
 | `debug.breakpoints` | All breakpoints | ❌ | ❌ |
@@ -248,7 +248,7 @@
 ### 7. Source Control (`vscode.scm`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `scm.createSourceControl` | Register SCM provider | ❌ No SCM API | ❌ |
 | `scm.inputBox` | SCM input box (commit message) | ❌ | ❌ |
 | `SourceControl.rootUri` | SCM root | ❌ | ❌ |
@@ -263,7 +263,7 @@
 ### 8. Tasks (`vscode.tasks`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `tasks.registerTaskProvider` | Provide tasks (build, test, etc.) | ❌ No task system | ❌ |
 | `tasks.fetchTasks` | Get all available tasks | ❌ | ❌ |
 | `tasks.executeTask` | Run a task | ❌ | ❌ |
@@ -280,7 +280,7 @@
 ### 9. Tests (`vscode.tests`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `tests.createTestController` | Register test provider | ❌ No test API | ❌ |
 | `TestController.createRunProfile` | Run/debug/coverage profiles | ❌ | ❌ |
 | `TestController.createTestRun` | Start a test run | ❌ | ❌ |
@@ -292,7 +292,7 @@
 ### 10. Comments (`vscode.comments`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `comments.createCommentController` | Inline comment threads | ❌ No comment/annotation API | ❌ |
 | `CommentController.commentingRangeProvider` | Where comments can be placed | ❌ | ❌ |
 
@@ -301,7 +301,7 @@
 ### 11. Authentication (`vscode.authentication`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `authentication.getSession` | Get auth session | ❌ No authentication API | ❌ |
 | `authentication.onDidChangeSessions` | Auth session changed | ❌ | ❌ |
 | `authentication.registerAuthenticationProvider` | Custom auth provider | ❌ | ❌ |
@@ -311,7 +311,7 @@
 ### 12. Environment and Context (`vscode.env`)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `env.appName` | Application name | `ForgeEnvironment.appName` | ✅ |
 | `env.appRoot` | Installation directory | Not applicable | ➖ |
 | `env.appHost` | App host (desktop, web, codespaces) | Not applicable (desktop only initially) | ➖ |
@@ -336,7 +336,7 @@
 ### 13. Text Documents and Editors (Data Model)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `TextDocument.uri` | Document URI | `ForgeDocument.uri` / `ForgeEditor.uri` | ✅ |
 | `TextDocument.fileName` | File path | Derivable from URI | ✅ |
 | `TextDocument.languageId` | Language identifier | `ForgeDocument.languageId` | ✅ |
@@ -375,7 +375,7 @@
 ### 14. Progress and Notifications
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `window.withProgress(options, task)` | Progress indicator | `ForgeProgressManager.withProgress(title, location, task)` | ✅ |
 | `Progress.report({ increment, message })` | Update progress | `ForgeProgressReporter.report(increment, message)` | ✅ |
 | `CancellationToken` | Cancellation support | `ForgeProgressManager.withProgress(cancellable: true)` — cancellation is built in | ✅ |
@@ -388,7 +388,7 @@
 ### 15. Theming
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `window.activeColorTheme` | Current color theme | `ForgeConfig.theme` | 🔶 |
 | `window.onDidChangeActiveColorTheme` | Theme changed | `ForgeConfigManager.onDidChange` (includes theme changes) | ✅ |
 | `ColorTheme.kind` | Light / Dark / HighContrast | Derivable from Flutter `ThemeData` | 🔶 |
@@ -400,7 +400,7 @@
 ### 16. Chat and Language Models (VS Code 1.90+)
 
 | VS Code API | Description | Forge Equivalent | Status |
-|-------------|-------------|-------------------|--------|
+| --- | --- | --- | --- |
 | `lm.selectChatModels` | Access language models | ❌ No LM/AI API | ❌ |
 | `chat.createChatParticipant` | Register chat participant | ❌ | ❌ |
 | `ChatParticipant.requestHandler` | Handle chat requests | ❌ | ❌ |
@@ -416,7 +416,7 @@
 ### Legend
 
 | Symbol | Meaning |
-|--------|---------|
+| --- | --- |
 | ✅ | VS Code has equivalent |
 | 🆕 | Forge-only — no VS Code equivalent |
 | 🔶 | Similar but different in VS Code |
@@ -426,7 +426,7 @@
 ### 1. ForgeShellApi (§8.5)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | `systemState` | Real-time system state (focus, editors, selection, diagnostics, layout) | Spread across `window.*`, `workspace.*`, `languages.getDiagnostics` | 🆕 (unified) |
 | `layout` | Programmatic layout control (panels, focus, open file, open with) | `window.showTextDocument`, `commands.executeCommand('workbench.*')` | 🆕 (direct API) |
 | `statusBar` | Status bar item management | `window.createStatusBarItem` | ✅ |
@@ -452,7 +452,7 @@
 ### 2. ForgeSystemState (§10)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | `focusedComponent` | The focused component instance (any type) | `window.activeTextEditor` (editors only) | 🆕 (any component) |
 | `isFocusedComponentMain` | Main vs UI copy distinction | No equivalent (no multi-render) | 🆕 |
 | `focusedPanelLocation` | Which panel has focus | No direct equivalent | 🆕 |
@@ -489,7 +489,7 @@
 ### 3. Editor Type Hierarchy (§4.3)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | `ForgeEditor` | Base editor — URI, `canHandle`, dirty, history | `CustomEditorProvider` | 🔶 |
 | `ForgeTextEditor` | Text editor — document, selection, cursor, modification, find/replace, decorations, options, multi-cursor, visible range | `TextEditor` + `TextDocument` (less typed, no find/replace API) | ✅ |
 | `ForgeVisualEditor` | Canvas editor — element selection, viewport, zoom | Custom webview editor (no typed API) | 🆕 (typed API) |
@@ -514,7 +514,7 @@
 ### 4. Two-Phase File Resolution (§10.4)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | `canHandle(Uri uri)` → `FileHandlingResult` | Phase 1: URI-based matching (accept/reject/inspect) | `CustomEditorSelector` file globs | 🆕 (richer) |
 | `canHandleContent(Uri uri, Uint8List bytes)` | Phase 2: Content-based inspection | No equivalent | 🆕 |
 | `FileHandlingResult.inspect` | Request content inspection before deciding | No equivalent | 🆕 |
@@ -524,7 +524,7 @@
 ### 5. Multi-Application Model (§6)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | `ForgeApplication` | Named panel layout kept alive in memory | No equivalent — VS Code has one layout | 🆕 |
 | Application switching (all stay alive) | Switch without closing | `workbench.action.openRecent` (closes current) | 🆕 |
 | Shared components across applications | Same URI/type shares data state | No equivalent | 🆕 |
@@ -532,7 +532,7 @@
 ### 6. Multi-Render Components (§4.2)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | UI copies (SHIFT+drag) | Same component in multiple locations | Split editor — but same view, not configurable | 🆕 |
 | Data state sharing | All copies share one data model | Split editors share document model | ✅ |
 | Independent UI state per copy | Each copy has own scroll, cursor, selection | Split editors have independent scroll/cursor | ✅ |
@@ -541,7 +541,7 @@
 ### 7. Module System (§8)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | No sandboxing — same Dart isolate | Deep shell access, zero IPC overhead | Sandboxed extension host process | 🆕 |
 | `ForgeModule` with typed members | Editors/views as `late final` class members | `package.json` contributions (declarative, not typed) | 🆕 |
 | `ForgeModule.actions` | Action objects with imperative visibility | `contributes.commands` + `contributes.menus` (declarative when clauses) | 🆕 (imperative) |
@@ -552,7 +552,7 @@
 ### 8. Menu System (§7)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | Fixed top-level menu structure | File, Edit, View, Go, Modules, Help | VS Code has similar menus | ✅ |
 | Action-based menu population | Actions declare menu + group + priority | `contributes.menus` with `group` and `order` | ✅ |
 | Menu configurability (user can reorder/hide) | Runtime menu editor in Configuration tab | No equivalent — menus are fixed | 🆕 |
@@ -561,7 +561,7 @@
 ### 9. Two-Key Shortcut System (§11)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | Trigger key popup | Press trigger → popup → second key | No equivalent | 🆕 |
 | Shortcut editor with conflict detection | Built-in configuration view | Keyboard Shortcuts editor | ✅ |
 | Shortcut rebinding at runtime | Config tab allows rebinding | Keybinding overrides | ✅ |
@@ -569,7 +569,7 @@
 ### 10. Auto-Save and File Revisioning (§12)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | Auto-save on focus loss / idle | Configurable auto-save | `files.autoSave` setting | ✅ |
 | `.forge/` folder for revisions | File history with snapshots | No equivalent — relies on git | 🆕 |
 | Shell-routed file access (`TomFileSystem`) | All file ops through revisioning with events | `workspace.fs` (direct, no versioning) | 🆕 |
@@ -579,7 +579,7 @@
 ### 11. Configuration System (§9)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | Built-in Configuration tab (⚙, pinned) | Always-present settings panel | Settings UI (Cmd+,) | 🔶 |
 | Code-based defaults + runtime overrides | `ForgeConfig` → `.forge/config.json` | `defaultSettings` → `settings.json` | ✅ |
 | Configuration views (Menu, Shortcuts, Modules, Layout, File Types) | Dedicated editors for each area | Mixed — Settings UI, Keyboard Shortcuts, Extensions view | 🆕 (integrated) |
@@ -588,7 +588,7 @@
 ### 12. Startup Dialog (§13)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | Workspace picker at startup | Choose workspace + config directory | Welcome tab + `File > Open Folder` | 🆕 |
 | Configuration directory selection | Where .forge data lives | No equivalent | 🆕 |
 | Remembered preferences | Remember last workspace | Recent files/folders list | 🔶 |
@@ -597,7 +597,7 @@
 ### 13. Layout Control
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | `ForgeLayoutController` | Typed API: open/close/toggle panels, focus, openFile, openFileWith, split, reveal | `commands.executeCommand('workbench.action.*')` (string-based) | 🆕 (typed API) |
 | Accordeon layout in side/bottom panels | Sections with mutual exclusion, pinning | VS Code views in sidebar (simpler) | 🆕 |
 | Up to 4 middle panels | Configurable column count | Editor groups (unlimited, complex API) | 🔶 |
@@ -607,7 +607,7 @@
 ### 14. Status Bar (§15)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | `ForgeStatusBarController` | Status bar item management | `window.createStatusBarItem` | ✅ |
 | `StatusBarItem.isActive(state)` | Context-sensitive activation | `StatusBarItem.alignment` + manual show/hide | 🆕 (reactive) |
 | Reactive updates via `ValueNotifier` | Auto-update on state change | Manual `text` assignment | 🆕 (reactive) |
@@ -615,7 +615,7 @@
 ### 15. New Services (v6)
 
 | Forge API | Description | VS Code Equivalent | Status |
-|-----------|-------------|--------------------|--------|
+| --- | --- | --- | --- |
 | `ForgeSecretStorage` | Secure credential storage (platform-native Keychain/CredMan/libsecret) | `ExtensionContext.secrets` | ✅ |
 | `ForgeFileDecorationManager` | File decoration providers (badges, color, tooltip, propagation) | `window.registerFileDecorationProvider` | ✅ |
 | `ForgeVirtualDocumentManager` | Virtual doc content for custom URI schemes (computed/generated docs) | `workspace.registerTextDocumentContentProvider` | ✅ |
@@ -629,12 +629,12 @@
 
 ## Part 3 — Gap Analysis and Recommendations
 
-### All Previously Identified Critical Gaps — Now Resolved ✅
+### The Critical Gaps of the v5 Comparison — Resolved ✅
 
 All 13 gaps from the v5 comparison have been addressed in v6:
 
 | # | Gap | Resolution in v6 |
-|---|-----|-------------------|
+| --- | --- | --- |
 | 1 | Text editor decorations | `ForgeDecorationType` + `ForgeTextEditor.setDecorations()` — background, border, underline (wavy/dotted/dashed/solid), gutter icons, overview ruler, hover messages |
 | 2 | File decorations (explorer) | `ForgeFileDecorationManager.registerProvider()` — badges, color tint, tooltip, parent folder propagation |
 | 3 | Bytes for binary files | `TomFileSystem.read(uri)` — returns the bytes with their revision, completes the two-phase resolution flow |
@@ -649,10 +649,10 @@ All 13 gaps from the v5 comparison have been addressed in v6:
 | 12 | Secret storage | `ForgeSecretStorage` on `ForgeShellApi` — platform-native secure storage |
 | 13 | Programmatic search | `ForgeSearchManager` on `ForgeShellApi` — search + searchStream with regex, glob patterns, streaming results |
 
-### Previously Resolved Gaps (from v4/v5)
+### Gaps Resolved in v4 and v5
 
 | # | Gap | Resolution |
-|---|-----|------------|
+| --- | --- | --- |
 | 1 | Notification/message API | `ForgeNotificationManager` — showInformation/Warning/Error with action buttons |
 | 2 | Progress API | `ForgeProgressManager` — progress in status bar or overlay, with cancellation |
 | 3 | Quick pick / input box | `ForgeDialogManager` — showQuickPick, showInputBox |
@@ -675,7 +675,7 @@ All 13 gaps from the v5 comparison have been addressed in v6:
 These are VS Code features in domains Forge does **not currently cover**. They are intentional omissions, not missing equivalents:
 
 | # | Gap | Notes |
-|---|-----|-------|
+| --- | --- | --- |
 | 1 | Language services (completion, hover, go-to-definition, etc.) | Individual editor modules implement internally; optional shell-level `ForgeLanguageServiceRegistry` could be added |
 | 2 | Debug adapter protocol | Add with D4rt debugger integration |
 | 3 | Task system | Could add simple process runner API (terminal mgr partially covers this) |
@@ -692,7 +692,7 @@ These are VS Code features in domains Forge does **not currently cover**. They a
 ### Forge-Only Features (advantages over VS Code)
 
 | # | Feature | Value |
-|---|---------|-------|
+| --- | --- | --- |
 | 1 | **Unified system state API** | Single `ForgeSystemState` vs VS Code's scattered events across namespaces |
 | 2 | **Multi-application model** | Multiple layouts alive simultaneously — VS Code only has one |
 | 3 | **No module sandboxing** | Type-safe, same-process modules — zero IPC overhead, full API access |
@@ -722,7 +722,7 @@ These are VS Code features in domains Forge does **not currently cover**. They a
 ### Services on ForgeShellApi
 
 | Service | Declared? | API Detailed? | Notes |
-|---------|-----------|---------------|-------|
+| --- | --- | --- | --- |
 | `ForgeSystemState` | ✅ §10 | ✅ Full — all state + streams | — |
 | `ForgeLayoutController` | ✅ §10.4 | ✅ Full — open/close/toggle panels, openFile, openFileWith, split, reveal | — |
 | `ForgeStatusBarController` | ✅ §10.4 | 🔶 Minimal — just `List<StatusBarItem> get items` | Add register/remove methods |
@@ -749,7 +749,7 @@ These are VS Code features in domains Forge does **not currently cover**. They a
 ### Component Contracts
 
 | Component | Declared? | API Detailed? | Notes |
-|-----------|-----------|---------------|-------|
+| --- | --- | --- | --- |
 | `ForgeComponent` | ✅ §4.3 | ✅ Full | Base contract |
 | `ForgeEditor` | ✅ §4.3 | ✅ Full — canHandle/canHandleContent, isDirty, historyManager | Two-phase resolution |
 | `ForgeTextEditor` | ✅ §4.3 | ✅ Full — document, cursor, selection, selections (multi-cursor), visibleRange, insert/delete/replace, find, options, decorations | v6: added multi-cursor, visible range, options, decorations |
@@ -770,7 +770,7 @@ These are VS Code features in domains Forge does **not currently cover**. They a
 ### Built-In Views
 
 | View | Mentioned? | API Access? | Notes |
-|------|-----------|-------------|-------|
+| --- | --- | --- | --- |
 | Terminal | ✅ §14 | ✅ `ForgeTerminalManager` | Full API |
 | Output | ✅ §14 | ✅ `ForgeOutputChannelManager` | Full API |
 | Problems | ✅ §14 | ✅ `ForgeDiagnosticManager` | Full API |
@@ -784,7 +784,7 @@ These are VS Code features in domains Forge does **not currently cover**. They a
 ## Summary Statistics
 
 | Category | v3 Count | v5 Count | v6 Count | Change v5→v6 |
-|----------|----------|----------|----------|--------------|
+| --- | --- | --- | --- | --- |
 | VS Code API items reviewed | ~210 | ~210 | ~210 | — |
 | Covered in Forge (✅) | ~45 | ~95 | ~110 | **+15** |
 | Partially covered (🔶) | ~30 | ~20 | ~18 | -2 |

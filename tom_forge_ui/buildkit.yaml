@@ -101,3 +101,11 @@ tom-resources:
       package: tom_terminal_view
     - scope: tom_forge_desktop_host
       package: tom_forge_desktop_host
+
+checks:
+  settings:
+    docs.as-is:
+      # Forge's diagnostic codes (`ForgeErrorCodes` of tom_forge_core: SH001,
+      # SH002 for the shell, UI001, UI002 for the UI), which the feature
+      # checklist names.
+      extraCaps: [SH, UI]

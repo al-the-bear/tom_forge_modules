@@ -5,8 +5,8 @@ validates the `tom.website-editor.yaml` config (§2 of the specification) and
 resolves the `{placeholder}` templates it contains (§3). It has **no Forge or
 Flutter dependencies**, so it can be unit-tested and reused on its own.
 
-This package implements **step 1** of the implementation plan in
-`tom_website_editor_specification.md`.
+This package implements **step 1** of the website editor's implementation
+plan.
 
 ## What it provides
 
