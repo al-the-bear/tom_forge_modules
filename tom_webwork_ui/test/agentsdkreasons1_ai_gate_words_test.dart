@@ -1,4 +1,5 @@
-/// agentsdkreasons1 — the AI gate carries values up to the shell: the
+/// agentsdkreasons1, agentsdkreasons2 — the AI gate carries values up to the
+/// shell: the
 /// controller words the provider's `unavailability` (tom_tool_installer_ui),
 /// and keeps a far end's own sentence where the provider has no values.
 library;
@@ -73,18 +74,58 @@ void main() {
       expect(ai.unavailableReason, 'the editor is closed');
     });
 
-    test('AGENTSDKREASONS1-W3: a notice while the gate is shut is worded from '
-        'the unavailability, not shown in its developer form', () async {
-      final notices = StreamController<String>();
-      addTearDown(notices.close);
-      final ai = WebworkAiController(
-        provider: _Provider(unavailability: _tooOld),
-        notices: notices.stream,
-      );
+    test(
+      'AGENTSDKREASONS2-W3: a notice is the value it carries, worded: an '
+      'unavailability, a transport\'s message, or its own sentence',
+      () async {
+        final notices = StreamController<Object>();
+        addTearDown(notices.close);
+        final ai = WebworkAiController(
+          provider: _Provider(unavailability: _tooOld),
+          notices: notices.stream,
+        );
+        addTearDown(ai.dispose);
+        notices.add(_tooOld);
+        await pumpEventQueue();
+        expect(ai.pendingNotice, _tooOldWords);
+        ai.clearNotice();
+
+        notices.add(
+          const AgentSdkMessage(AgentSdkMessageCode.vsCodeWorkspaceAmbiguous, {
+            'count': 2,
+            'workspace': 'webwork',
+            'ports': [19900, 19901],
+            'port': 19900,
+          }),
+        );
+        await pumpEventQueue();
+        expect(
+          ai.pendingNotice,
+          startsWith('2 VS Code windows report the workspace "webwork"'),
+        );
+        ai.clearNotice();
+
+        notices.add('a far end\'s own words');
+        await pumpEventQueue();
+        expect(ai.pendingNotice, "a far end's own words");
+      },
+    );
+
+    test('AGENTSDKREASONS2-W4: a failed request with a value is worded from '
+        'it', () {
+      final ai = WebworkAiController(provider: _Provider());
       addTearDown(ai.dispose);
-      notices.add('AI features are unavailable: agentSdk.nodeTooOld (...).');
-      await pumpEventQueue();
-      expect(ai.pendingNotice, _tooOldWords);
+      expect(
+        ai.describeFailure(
+          const LlmTransportException(
+            LlmErrorKind.unreachable,
+            'agentSdk.noServerReachable',
+            transportId: 'standalone-node',
+            cause: AgentSdkMessage(AgentSdkMessageCode.noServerReachable),
+          ),
+        ),
+        'No AI server could be reached.',
+      );
     });
   });
 }

@@ -11,6 +11,8 @@ import 'package:tom_tool_installer/tom_tool_installer.dart'
     show AgentSdkMessage;
 import 'package:tom_tool_installer_ui/tom_tool_installer_ui.dart'
     show agentSdkMessageText, agentSdkUnavailabilityText;
+
+import 'ai_words.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 import '../texts/resolve_text.dart';
 import 'ai_not_configured.dart';
@@ -28,10 +30,13 @@ import 'ai_not_configured.dart';
 /// truthfully, whereas a nullable controller would only push a null check into
 /// every call site on the way to the same answer.
 ///
-/// **Notices arrive as plain strings.** `AgentSdkNotice` lives in
-/// `tom_core_agentic`'s `agent_sdk.dart`, which the shell may not name, and it carries nothing but
-/// its sentence — every transport's reason is already in it. The composition
-/// root therefore maps the selector's stream down to that message. The stream is already deduplicated to one notice per episode by the
+/// **Notices arrive as values.** `AgentSdkNotice` lives in
+/// `tom_core_agentic`'s `agent_sdk.dart`, which the shell may not name, so the
+/// composition root maps the selector's stream down to the value a notice
+/// carries — an unavailability episode's `LlmUnavailability` (tom_llm), a
+/// working transport's `AgentSdkMessage` (tom_tool_installer), or a
+/// transport's own sentence — and the shell words it when it shows it
+/// (tom_tool_installer_ui). The stream is already deduplicated to one notice per episode by the
 /// selector, so the shell shows what arrives rather than deciding when an
 /// episode started — which is what keeps "once per episode, not once per
 /// rebuild" a property of the design instead of a rule the widget layer has to
@@ -79,7 +84,7 @@ class WebworkAiServerInstall {
 class WebworkAiController extends ChangeNotifier {
   WebworkAiController({
     LlmProvider? provider,
-    Stream<String>? notices,
+    Stream<Object>? notices,
     this.diagnostics = const TomNullDiagnostics(),
     this.discoverWorkspaces,
     this.discoverNode,
@@ -177,7 +182,7 @@ class WebworkAiController extends ChangeNotifier {
   /// Why the last install failed, worded when read, or null.
   String? get installFailure {
     if (_installCrash case final crash?) {
-      return 'The install failed unexpectedly: ${crash.runtimeType}.';
+      return webworkAiInstallCrashText('${crash.runtimeType}');
     }
     final failure = _installFailure;
     return failure == null ? null : agentSdkMessageText(failure);
@@ -279,8 +284,8 @@ class WebworkAiController extends ChangeNotifier {
   final TomDiagnostics diagnostics;
 
   LlmProvider _provider;
-  String? _pendingNotice;
-  StreamSubscription<String>? _noticeSubscription;
+  Object? _pendingNotice;
+  StreamSubscription<Object>? _noticeSubscription;
   WebworkAiSettings _settings;
   List<WebworkAiWorkspaceCandidate>? _candidates;
   bool _discovering = false;
@@ -593,23 +598,16 @@ class WebworkAiController extends ChangeNotifier {
     return _provider.unavailableReason;
   }
 
-  /// The message to show once, or null when there is nothing outstanding.
-  ///
-  /// A notice that arrives while the gate is shut reports the episode the
-  /// provider's [LlmProvider.unavailability] accounts for, so it is worded
-  /// from that, as [unavailableReason] is; a notice while the gate is open
-  /// (a transport that was reached and has something to say) is shown as it
-  /// came.
-  String? get pendingNotice {
-    final notice = _pendingNotice;
-    if (notice == null) return null;
-    if (!_provider.isAvailable) {
-      if (_provider.unavailability case final unavailability?) {
-        return agentSdkUnavailabilityText(unavailability);
-      }
-    }
-    return notice;
-  }
+  /// The message to show once, or null when there is nothing outstanding:
+  /// the notice's value in the reader's words, worded when it is read.
+  String? get pendingNotice => switch (_pendingNotice) {
+    null => null,
+    final LlmUnavailability unavailability => agentSdkUnavailabilityText(
+      unavailability,
+    ),
+    final AgentSdkMessage message => agentSdkMessageText(message),
+    final Object notice => '$notice',
+  };
 
   /// Marks the outstanding notice as shown.
   void clearNotice() {
@@ -651,7 +649,17 @@ class WebworkAiController extends ChangeNotifier {
   ///
   /// Neither is phrased as "AI is unavailable": this is one request failing,
   /// and §8 reserves unavailability for the gate.
+  ///
+  /// A failure whose cause is a value (an `AgentSdkMessage`) is worded from
+  /// it; an `unreachable` one with no value, while the provider accounts for
+  /// its gate ([LlmProvider.unavailability]), from that account — a run that
+  /// found no transport carries only its developer form.
   String describeFailure(Object error) => switch (error) {
+    LlmTransportException(cause: final AgentSdkMessage cause) =>
+      agentSdkMessageText(cause),
+    LlmTransportException(kind: LlmErrorKind.unreachable)
+        when _provider.unavailability != null =>
+      agentSdkUnavailabilityText(_provider.unavailability!),
     LlmTransportException(:final message) => message,
     // D13 §12.1: refused, never queued — the sentence names the session, in
     // the trail's words (tom_llm hands out only the session).
@@ -701,24 +709,20 @@ class WebworkAiController extends ChangeNotifier {
     ),
   );
 
-  void _onNotice(String message) {
-    // The message is carried as a field rather than decomposed, and that is the
-    // one place this path differs from the D11 findings, which carry structured
-    // payloads from their producer. An `AgentSdkNotice` is a sentence and
-    // nothing else — the selector writes each transport's reason into it —
-    // so there is no structure to restore here. §7.1's redaction rule still holds by
-    // construction rather than by care: the sentence is about transport
-    // reachability, and no wave-1 transport carries a credential the shell
-    // could interpolate — the hosted one never sees a key and the standalone
-    // child inherits it from the environment.
+  void _onNotice(Object notice) {
+    // The log takes the value's developer form (`toString`). §7.1's redaction
+    // rule holds by construction rather than by care: the value is about
+    // transport reachability, and no wave-1 transport carries a credential
+    // the shell could interpolate — the hosted one never sees a key and the
+    // standalone child inherits it from the environment.
     diagnostics.log(
       TomDiagnosticEvent(
         operation: 'ai.unavailable',
         level: TomDiagnosticLevel.warn,
-        fields: {'reason': message},
+        fields: {'reason': '$notice'},
       ),
     );
-    _pendingNotice = message;
+    _pendingNotice = notice;
     notifyListeners();
   }
 
