@@ -21,7 +21,7 @@ dependencies:
     path: ../../modules/tom_annotations_ui
   # The text resources a root installs before its first widget
   # (webworkInstallTextResources).
-  tom_core_kernel_base: ^1.4.0
+  tom_core_kernel_base: ^1.5.1
   # The attachment view's and the drop target's texts and grades
   # (TomText, TomFilledButton, TomCtr).
   tom_flutter_ui: ^1.20.0
