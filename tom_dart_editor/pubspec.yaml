@@ -1,6 +1,6 @@
 name: tom_dart_editor
 description: A Flutter widget for editing Dart code with a light lexical syntax highlighter, code completion and diagnostics seams, error display, and comprehensive theming support. No analyzer; tom_dart_analysis brings the summary-backed analysis.
-version: 0.2.0
+version: 0.2.1
 publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
 
