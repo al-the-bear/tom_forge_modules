@@ -104,8 +104,8 @@ class WebworkKeyController {
   /// container is still opening — a key derivation and a keychain read away
   /// at start-up — and a plain replacement left that key in memory only: it
   /// opened the document for the session and was gone at the next launch,
-  /// which is the one outcome ticking "remember" exists to rule out (D3 §1.2;
-  /// woneqrb1). The alternative, withholding the option until the container
+  /// which is the one outcome ticking "remember" exists to rule out (D3 §1.2).
+  /// The alternative, withholding the option until the container
   /// is open, makes a prompt that cannot offer "remember" — which reads as a
   /// bug, in the seconds a user is most likely to meet it.
   ///

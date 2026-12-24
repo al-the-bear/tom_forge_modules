@@ -49,9 +49,9 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 /// default and lost a user's offline comments on the next restart.
 /// [storageBackends] is the **same set** `WebworkLifecycleController.backends`
 /// is given, and it is a set rather than one backend because the sidecar has to
-/// be built over the transport that can actually reach the folder (woneprpc76).
-/// This took a single `TomLocalFileSystemStorage` and resolved nothing, so a
-/// GitHub folder switched to the sidecar backend got a
+/// be built over the transport that can actually reach the folder. Over a
+/// single `TomLocalFileSystemStorage`, which resolves nothing else, a GitHub
+/// folder switched to the sidecar backend would get a
 /// `TomSidecarAnnotationStore` over a **local directory named
 /// `github:owner/repo/…`** — silently, with no warning, from a shipped UI
 /// button, and the §5 pin was then written so the next launch resolved the
@@ -189,7 +189,7 @@ Future<TomAnnotationStore> _issueStore({
 /// rather than an omission** (`woneprpc13` asked for it to be settled either
 /// way). The KDBX store takes a `TomStorage` because it needs
 /// compare-and-swap on whole bytes: a KDBX file's bytes change on every save,
-/// so a lost update cannot be detected any other way (D-WONEPRPB5-3). The
+/// so a lost update cannot be detected any other way. The
 /// plaintext sidecar takes a `TomBundleMedium` over the folder — the same medium a
 /// directory bundle is loaded through — and does not need CAS from the
 /// transport, because D28's sync unit gives the synced case a head-based CAS of

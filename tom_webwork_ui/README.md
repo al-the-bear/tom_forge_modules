@@ -88,7 +88,7 @@ more than one document at once:
   the shell supplies and a standalone rendering leaves unset; a **cycle**
   offers nothing), carries one control that opens the embedded section in a
   tab through the same callback (D6 §3.3: an embed is a view, and the section
-  is edited in its own tab), and takes the **body** from the registry — since woneprpc55 there is
+  is edited in its own tab), and takes the **body** from the registry — there is
   one type-dispatch table in the shell, not two. The registry's `readOnly` flag
   already argued the general case; `WebworkContentViewContext.depth` is the same
   position about scope, with **depth 0 meaning "as itself"** (a tab, a merge
@@ -133,8 +133,8 @@ more than one document at once:
   body draws it — `tom_webwork_passwords`' read-only D10 body in both roots —
   and the shell's fallback, reached only in a build with no such body, says
   that the build cannot open encrypted documents rather than that an editor is
-  missing (WONEQRC3-C3). The merge view's password table compares the two
-  sides' secrets by digest (`WebworkPasswordFields`), never by text (W12-59).
+  missing. The merge view's password table compares the two
+  sides' secrets by digest (`WebworkPasswordFields`), never by text.
 
   **A reference that does not resolve is a placeholder, never a gap or a
   crash** (D5 §3.3, D6 §3.1). The marker carries the raw reference and a
@@ -369,7 +369,7 @@ more than one document at once:
   failed retirement permanent, with the source unretirable and the migration
   still in the registry.
 
-  A copy **out of GitHub Issues** names its extent (D11 §5, woneqr24 item 7):
+  A copy **out of GitHub Issues** names its extent (D11 §5):
   that store holds every annotated section of the repository, so the report
   says so beside the Retire button with the section count, the confirmation
   repeats it, and the retirement is **refused**, naming the count, while the
@@ -444,8 +444,7 @@ more than one document at once:
   anchors, and an annotation on a section that has been deleted stays in the
   store and in the panel with every block anchor shown orphaned. Its lazy thread has **three
   states** a reader can tell apart — loading, could not be fetched (with Retry),
-  and arrived-and-empty — and a build never re-asks a refused load
-  (woneprpd89). The panel asks the store for its section once
+  and arrived-and-empty — and a build never re-asks a refused load. The panel asks the store for its section once
   (`loadSection`), which the GitHub Issues backend needs to find the issue at
   all — without it the panel showed an Issues-backed section as empty. The shell's Collaboration area stacks this panel over the
   read-only folder-wide index, so there is exactly one authoring path. Every
@@ -600,7 +599,7 @@ more than one document at once:
   goes once the host answers that the location was forgotten, not when a
   settings write returns — on a build that persists nothing nothing ever
   returns. The row says *Forget* and not *Delete*: nothing stored at the
-  location is touched (WONEQR36-B25, -B26).
+  location is touched.
 
 - **The protected clipboard (D3 §6)** — `WebworkAppState.protectedClipboard`,
   `tom_basics`' `TomProtectedClipboard` bound to the `preferences` group's
@@ -612,11 +611,11 @@ more than one document at once:
   `TomFlutterClipboardPort`, places plain text and recognises its value by
   comparing text; the desktop roots bind `tom_webwork_desktop`'s
   `webworkDesktopClipboardPort`, the concealed one. The D10 password body's copy
-  buttons (`tom_webwork_passwords`, woneqrc3) are its consumers; no shell
-  surface copies a protected value any other way (WONEQR36-B27). The service
+  buttons (`tom_webwork_passwords`) are its consumers; no shell
+  surface copies a protected value any other way. The service
   reports its state (`states`, `state`), and the status line's
   `WebworkClipboardClearChip` counts the pending clear down from it (D10 §5)
-  — the value itself is in neither (WONEQRC3-C1, -C2).
+  — the value itself is in neither.
 
 - **Print / export and copy-with-formatting (D5 §7/§8)** — `runWebworkPrint`
   with the W17 dialog (scope, target, three chrome switches) and
@@ -775,7 +774,7 @@ more than one document at once:
   what follows differs. A locked container offers the confirmed start-fresh
   the root supplies, which keeps the old file beside the new one unless the
   user declines; afterwards the banner says where the old file went. **Key
-  unavailable** (woneqrb9) is the device's secret store not answering the
+  unavailable** is the device's secret store not answering the
   D3 §1.4 bootstrap: the banner says the store could not be reached, that
   settings edited this session are not saved and a remembered key is kept
   only until Webwork closes, and that documents are unaffected, and it
@@ -784,7 +783,7 @@ more than one document at once:
   answers and the key opens the file, locked or unreadable when the store
   answers but the container does not, unchanged (said in a snack bar) when
   the store still cannot be asked. `retrying` disables the button while one
-  is in flight. WONEQRB9-9/10.
+  is in flight.
 - **Diagnostics (D3 §7.1)** — `WebworkDiagnosticsLog`, a port saying where
   this build's rolling log is, whether it stopped and at what level it keeps
   lines, with a request to reveal it and one to set the level. The Settings
@@ -863,7 +862,7 @@ more than one document at once:
   And the D32 §4.3.2 narrowing notice appears **only when the document withheld
   something** — the sentence is minted in `tom_webwork_core` by
   `webworkDocumentNarrowingSummary` and shown unedited, at info level with an
-  info icon rather than a warning one (D-D32-5: withholding a path is a choice
+  info icon rather than a warning one (D32: withholding a path is a choice
   the document's author made, not a fault), and an always-present empty row
   would be the one row §4.3.2 requires the eye to catch and the one the eye
   would learn to skip.
@@ -1481,7 +1480,7 @@ the view-mode field's is the menu that switches the mode. The last-save time is
 save flow, Save all, a sync push and Save as all set it. The line is **as
 tall as its one line of text** — 24 px at least, more under a larger
 text-scale setting — and every field stays single-line and ellipsizes; a
-fixed height painted scaled glyphs over the editor (woneqrc7, D4 §2.3). The
+fixed height painted scaled glyphs over the editor (D4 §2.3). The
 same floor-not-height rule sizes the phone strip (32 px) and the tab row
 (36 px).
 
@@ -1772,7 +1771,7 @@ redo, formatting, overflow — no hamburger), a compact status strip and the
 §3.2 overlay cluster. The strip is one line of text with a 32 px floor,
 growing with the text scale; in the W7 details sheet the View row's
 rendered/source control sits under the title and scrolls sideways, because
-as a trailing widget it took the whole tile at double text scale (woneqrc7).
+as a trailing widget it took the whole tile at double text scale.
 
 **The drawer** carries every activity area — Explorer, Search, Categories,
 Boards, Collaboration, Settings — each the same widget as on the desktop, plus
@@ -1867,8 +1866,6 @@ appears there verbatim, so a snippet that drifts from the API fails a test
 rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
-
-Quest context: `_ai/quests/webwork/` (D4, D5 §5, D28 §8; strategy §3.9).
 
 Status: 0.1.0 — green under `flutter test`, with no network, credential or
 device needed.

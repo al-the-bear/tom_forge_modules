@@ -47,10 +47,10 @@ import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 /// * `script` → [WebworkScriptSectionBody], the D33 §3.7 editor, which comes
 ///   from the shell rather than a content package because C9 has none;
 /// * `password` → [WebworkPasswordSectionBody], the D10 body — read-only in
-///   wave 1 (woneqrc3) — over the shell's protected clipboard, so a copy of a
+///   wave 1 — over the shell's protected clipboard, so a copy of a
 ///   field clears itself and the status line counts it down (D3 §6). It is
 ///   drawn in the section's own tab and in a merge pane; inside a host the
-///   frame draws the D10 §1 projection instead (woneqr49), whatever the
+///   frame draws the D10 §1 projection instead, whatever the
 ///   registry holds. Both roots register it: the body is KDBX-free, and the
 ///   browser root — which opens no encrypted document (D3 §5) — never reaches
 ///   it, structurally rather than by a flag here.

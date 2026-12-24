@@ -8,7 +8,7 @@
 /// Wave 1 carries one key and no settings UI: there is no authoring surface
 /// for a `web_embed` and no publish flow, so nobody needs to change the list
 /// yet. What wave 1 needs is the **value** — every render sanitizes against
-/// it — and an on-disk shape the wave-4 publish UI (wfourprp15) writes into
+/// it — and an on-disk shape the wave-4 publish UI writes into
 /// without a format change.
 library;
 

@@ -77,7 +77,7 @@ class _WebworkAuditViewerState extends State<WebworkAuditViewer> {
     // The filters and the note scroll with the entries, under a pinned title
     // row: on a phone in landscape, and at double text scale, the three
     // filters alone are taller than the dialog, and a column that pinned them
-    // above the list overflowed by exactly that (woneqrc7).
+    // above the list overflowed by exactly that.
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -184,7 +184,7 @@ class _Filter<T> extends StatelessWidget {
 
   /// The most a filter is wide. An option is a scope id or a document
   /// locator, which is as long as the user's repository paths are; a button
-  /// sized to its widest option ran 3800 px past a phone (woneqrc7). Bounded,
+  /// sized to its widest option ran 3800 px past a phone. Bounded,
   /// the selected option ellipsizes, and the open menu still shows it whole.
   static const double maxWidth = 280;
 

@@ -147,7 +147,7 @@ Future<void> runWebworkICalendarImport(
   _report(context, app, plan, destination);
 }
 
-/// Says where the tasks went, leaving the view where it is (woneprpd107).
+/// Says where the tasks went, leaving the view where it is.
 ///
 /// The rule every section-creating action follows (D4 §6.1): an import
 /// writing tasks elsewhere does not take the calendar tab away from the user

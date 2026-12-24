@@ -21,7 +21,7 @@ const webworkApplicationId = 'webwork';
 /// `preferences` group (and a device theme, when this device states one) say,
 /// `system` following the brightness Forge is drawn in — so the shell looks
 /// as it does standalone. Forge keeps its title bar and status bar around it
-/// (D-D37-3); keys the shell does not handle reach Forge's global shortcuts.
+/// (D37); keys the shell does not handle reach Forge's global shortcuts.
 class WebworkApplicationView extends ForgeView {
   WebworkApplicationView(this.state, {ForgeTextScope? textScope})
     : textScope = textScope ?? ForgeTextScope.library('tom_webwork_forge') {

@@ -611,8 +611,8 @@ class WebworkSyncController extends ChangeNotifier
     notifyListeners();
   }
 
-  /// What pressing "Sync now" would do right now (D28 §4 as amended,
-  /// woneprpd86): ask, or be refused by a wait — and which.
+  /// What pressing "Sync now" would do right now (D28 §4):
+  /// ask, or be refused by a wait — and which.
   ///
   /// The button reads this so that its state matches its effect. Per
   /// document the verdict is that document's backend's; for the workspace it

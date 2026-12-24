@@ -89,7 +89,7 @@ class WebworkExportAvailability {
   final bool available;
 
   /// Why the target is unavailable — for the warning a caller shows in place
-  /// of a link (D29 D-D29-6). Null when [available].
+  /// of a link (D29). Null when [available].
   final ForgeText? reason;
 
   const WebworkExportAvailability.available() : available = true, reason = null;

@@ -651,10 +651,10 @@ class WebworkDocument {
   /// walk from the root, children in order — which is the path the D4 §6.2
   /// breadcrumb shows and the first place the Explorer lists the section. A
   /// section reached through several `$ref` children genuinely has several
-  /// slots; the shell's tabs carry no path (D4 §2.2, woneprpd108), so the one
+  /// slots; the shell's tabs carry no path (D4 §2.2), so the one
   /// answer every "beside" action and the breadcrumb can agree on is this one.
-  /// It used to be the first slot in the section map's insertion order, which
-  /// could put an insert under a parent the breadcrumb was not naming.
+  /// The first slot in the section map's insertion order would not do: it
+  /// could put an insert under a parent the breadcrumb is not naming.
   ///
   /// A section no path from the root reaches still answers, from a scan in
   /// map order: an unreachable parent is a parent, and "no sibling possible"

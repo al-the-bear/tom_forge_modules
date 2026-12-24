@@ -144,7 +144,7 @@ class WebworkBundleStore {
       final oldFile = oldFiles[section.id];
       final oldContent = oldContents[section.id];
       if (oldFile != null && oldContent != null) {
-        // The partial changeset (woneprpb34). A section that encodes to exactly
+        // The partial changeset. A section that encodes to exactly
         // what the container already holds, under exactly the name it already
         // has, is not written — so a save costs writes proportional to the
         // *edit* rather than to the document.

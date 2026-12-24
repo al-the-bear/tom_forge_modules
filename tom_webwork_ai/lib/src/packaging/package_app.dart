@@ -76,7 +76,7 @@ Future<int> webworkPackageDesktopApp(
     // On macOS the `ai/` folder sits in `Contents/MacOS`, which codesign
     // treats as code: a `flutter build` over a bundle that already carries it
     // fails at CodeSign with "code object is not signed at all … in
-    // subcomponent … ai/package-lock.json" (measured 2026-10-05, woneqrb4).
+    // subcomponent … ai/package-lock.json" (measured 2026-10-05).
     // The staging step rewrites the folder anyway.
     final previous = webworkExecutableDirFor(platform, appDirectory: app);
     if (previous != null) {

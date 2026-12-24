@@ -6,10 +6,10 @@
 /// — the same table, and the same registered editor, that draws the section in
 /// a tab of its own.
 ///
-/// It used to be a second renderer, with its own `switch` on
-/// [WebworkSection.type]. That switch knew `text` and `todo` and answered
-/// `[spreadsheet section <uuid>]` for everything else, so a new content type
-/// had two places to be registered and one of them failed soft. The registry's
+/// It is not a second renderer with its own `switch` on
+/// [WebworkSection.type]: such a switch would know a few types and answer a
+/// placeholder for everything else, so a new content type would have two
+/// places to be registered and one of them would fail soft. The registry's
 /// own `readOnly` flag already says why that is the wrong shape: rather than
 /// grow a second, read-only renderer per content type — which drifts from the
 /// real one and is wrong exactly where it matters — the one registered builder

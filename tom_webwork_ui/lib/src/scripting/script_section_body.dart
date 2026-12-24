@@ -34,7 +34,7 @@ import '../texts/resolve_text.dart';
 /// type — the D6 editor in `tom_webwork_documents`, the grid in
 /// `tom_webwork_spreadsheets`. C9 has no Flutter package and cannot have one:
 /// `tom_webwork_scripts` is plain Dart because a run happens in a worker
-/// isolate with no Flutter binding (seam ARC5-R4). So D33's UI already lives
+/// isolate with no Flutter binding (seam `ARC5-R4`). So D33's UI already lives
 /// here — `WebworkScriptResultPanel` does — and this joins it.
 ///
 /// **It reports no D2 §4.1 block selection.** A script body is one block

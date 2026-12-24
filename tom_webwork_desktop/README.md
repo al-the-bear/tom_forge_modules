@@ -28,7 +28,7 @@ implementation.
   A container it cannot open is **reported, not absorbed**: both exits log an
   event and queue a sentence (`takeNotices`) that says the documents are
   unaffected.
-- **The same container under a passphrase, for the browser root (kpass2).**
+- **The same container under a passphrase, for the browser root.**
   A browser has no platform secret store, so D3 §1.4 makes the container's
   key a passphrase typed once per session. The browser root builds
   `WebworkAppSettings` over its own `TomKdbxSettingsContainer` (in IndexedDB,
@@ -42,7 +42,7 @@ implementation.
   passphrase or asking for one. `WebworkAppTokenSource` takes the root's
   session source and whether a token is kept beyond the session, which in a
   browser changes at unlock.
-- **A secret store that fails is a state, not a crash (woneqrb9).** The §1.4
+- **A secret store that fails is a state, not a crash.** The §1.4
   bootstrap reaches the platform keychain, and a keychain can be locked or
   denied, missing an entitlement, or behind a channel that errors. `local`
   never throws for it: the object comes back in `keyUnavailable`, one
@@ -55,9 +55,9 @@ implementation.
   but queues nothing new, because the notice is once per *episode*, not per
   attempt. **A key the user asks to remember while the store is down is kept
   for the session and reported as not saved** — the `keys` group does not
-  exist, so the key controller keeps its in-session store, the shape woneqrb1
-  gave early keys — and a successful retry's `keyStore` is adopted by the
-  root, which carries it into the container. Pinned by WONEQRB9-5..8 on the
+  exist, so the key controller keeps its in-session store, as it does for
+  early keys — and a successful retry's `keyStore` is adopted by the
+  root, which carries it into the container. The settings tests pin it on the
   mocked `flutter_secure_storage` channel.
 
   Each D3 §1.2 group — `sync`, `collaboration`, `identity`, `preferences`,
@@ -102,9 +102,9 @@ implementation.
   repository on a server through a clone under `<data>/git/`, or one in a
   folder on this computer in place — over the same tokens by host, its
   commits by the identity the host's `committer` supplies. One builder with
-  two callers, for the reason the D11 builders are: the standalone root once
-  registered two tiers and the Forge module the local filesystem alone, so a
-  `github:` document was an unrecognised address in Forge (woneqrc1). Each
+  two callers, for the reason the D11 builders are: with a list per root, a
+  tier could exist in one host and not the other — a `github:` document that
+  opens in the app would be an unrecognised address in Forge. Each
   root still states that it registers them — it calls this and hands the set
   to its lifecycle controller and its annotation factory. `WebworkDeviceCache`
   owns the cache, its policy and the controller the Settings area's cache
@@ -130,7 +130,7 @@ implementation.
   tested against the plugin's method channel in `tom_credentials_ui`
   (SECRET-STORE-1, -2): a miss is `null`, and a keychain failure surfaces as
   the `PlatformException` rather than as a miss — which the bootstrap above
-  turns into `keyUnavailable` (WONEQRB9-5..8). **On macOS it asks for the
+  turns into `keyUnavailable`. **On macOS it asks for the
   login keychain** (`MacOsOptions(usesDataProtectionKeychain: false)`). The
   plugin's default, the data-protection keychain, needs a
   `keychain-access-groups` entitlement, and Xcode refuses that entitlement on
@@ -151,8 +151,8 @@ implementation.
   This application's halves are `tom_webwork_app`'s runners: the GTK and
   Win32 `place` and the macOS `placeConcealed` / `clearIfUnchanged`. Both
   desktop hosts bind these values; a runner that does not answer the channel
-  (Tom Forge) gets the portable fallbacks (WONEPRPD23-16 holds the channel
-  name and method in all three runners).
+  (Tom Forge) gets the portable fallbacks (a test holds the channel name and
+  method in all three runners).
 
 - **What a device keeps, bound to a shell state** — `WebworkDesktopDeviceBinding`
   binds a `WebworkAppState` to a device settings file the way both desktop
@@ -267,10 +267,6 @@ appears there verbatim, so a snippet that drifts from the API fails a test
 rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
-
-Quest context: `_ai/quests/webwork/` (D3 §1 for the settings container, D5 §7
-for the clipboard, D12 §5 for why the Forge host binds the
-same container).
 
 Status: 0.1.0 — bound by both desktop hosts, the collaboration builders and
 the storage tiers included; green under `flutter test`, with no clipboard,

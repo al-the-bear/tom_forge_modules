@@ -370,8 +370,8 @@ class _WebworkIntegrateDialogState extends State<WebworkIntegrateDialog> {
           ),
           Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
           // Bounded: the button sizes to its widest mode name, which at
-          // double text scale on a phone was wider than the row left it
-          // (woneqrc7). The names are short; the bound bites only there.
+          // double text scale on a phone was wider than the row left it. The
+          // names are short; the bound bites only there.
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 140),
             child: DropdownButton<WebworkIntegrationMode>(

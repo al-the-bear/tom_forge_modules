@@ -188,7 +188,7 @@ class WebworkAiSettings {
   final bool enabled;
 
   /// D13 §9 `ai.folderEnabled`: per storage location, whether AI is allowed
-  /// for documents in folders that location covers (woneprpd109).
+  /// for documents in folders that location covers.
   ///
   /// Keyed and resolved exactly as the `collaboration` group is — longest
   /// location on a path boundary wins ([tomLongestLocationPrefix]) — so a

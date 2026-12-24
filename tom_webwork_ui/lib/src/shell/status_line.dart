@@ -29,7 +29,7 @@ import '../texts/package_scope.dart';
 /// 7. **View mode** — the active tab's mode, a menu that switches it.
 ///
 /// Every field opens a detail popover when clicked; the view-mode field's is
-/// the menu that changes it. Beside them sit the woneprpd106 background
+/// the menu that changes it. Beside them sit the background
 /// indicators — undelivered annotations (D11 §7.3) and AI (D13 §8) — each of
 /// which renders nothing while there is nothing to report, and, on a root that
 /// bound a [TomSignIn], the sign-in item (D3 §5): "Sign in", or the host
@@ -65,7 +65,7 @@ class WebworkStatusLine extends StatelessWidget {
     // A floor, not a height. The line is one line of `labelSmall` text, and
     // how tall that is belongs to the user's text-scale setting: at 2.0 a
     // 24 px bar held 22 px glyphs on a 32 px line and painted over the editor
-    // above it (woneqrc7). The fields stay single-line and ellipsize (§2.3:
+    // above it. The fields stay single-line and ellipsize (§2.3:
     // one line, two on overflow — the second is the bar growing, never a
     // field wrapping).
     // No `alignment:` — that is an `Align`, which fills whatever height it

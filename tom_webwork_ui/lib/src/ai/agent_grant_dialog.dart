@@ -31,7 +31,7 @@ Future<AgentInvocation?> showWebworkScriptExecutionGrant(
       // Title, statement and both buttons scroll together: at double text
       // scale on a phone the title and the actions alone were taller than
       // the window, and a scroll view around the statement only could not
-      // help (woneqrc7).
+      // help.
       scrollable: true,
       title: const Text('Let the agent run scripts for this action?'),
       content: Text(

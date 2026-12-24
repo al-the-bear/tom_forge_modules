@@ -158,7 +158,7 @@ class WebworkScriptCodec {
   /// §6.3). [children] are the script's slots, the authority for resolution:
   /// a marker no slot matches is the D5 §3.3 placeholder at its line, resolved
   /// never, and an embedded slot no marker places — it has no line — is the
-  /// placeholder **after** the source, in slot order (woneqr49). A region left
+  /// placeholder **after** the source, in slot order. A region left
   /// empty by a marker on the first or the last line is not emitted. The
   /// marker's own indentation is code indentation, not list depth, and does
   /// not indent the section it places.

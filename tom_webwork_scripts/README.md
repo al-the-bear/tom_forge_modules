@@ -32,7 +32,7 @@ level rather than at the pubspec, if that ever stops being true.
   `run`'s **single** result-construction point, which every ending funnels
   through: ok, failed, cancelled, timed out, unavailable. The level comes from
   the outcome; a narrowing document raises `documentWithheld` as a field but
-  **not** the level (D-D32-5 again — it is a fact, not a complaint). The line
+  **not** the level (D32 again — it is a fact, not a complaint). The line
   carries the `sourceHash`, never the program, since a script is arbitrary text
   somebody pasted into a document and a log that quoted it would be a log that
   cannot be attached to a bug report.
@@ -62,12 +62,12 @@ the shell name the DOM without linking an interpreter:
 - **`d4rt.dart`** is the interpreter side: `WebworkD4rtScriptHost`, the worker
   delegate, the bridges and the D34 formula backend. Only the composition
   roots, the Webforge module and `tom_webwork_desktop` import it; the seam
-  audit fails any other importer (ARC5-R4) and any interpreter reached from the
+  audit fails any other importer and any interpreter reached from the
   default entry point (S26).
 
 ## It is not a sandbox
 
-D-D32-5, and it is load-bearing: a resolved `ScriptPermissions` is a
+D32 decides it, and it is load-bearing: a resolved `ScriptPermissions` is a
 bridge-registration set plus two behavioural flags and a deadline. A script
 under **any** resolved set still reaches `dart:io`: the interpreter refuses it by
 default, so the host grants it to every interpreter it builds
@@ -827,8 +827,8 @@ document through `document`, and reaches nothing through `agents` it could not
 reach otherwise. What the corpus adds is the half of the surface that is not a
 DOM walk — the D2 §5 index, the D2 §6 table of contents, the cross-document
 list — in the same words an agent uses. The `agent` profile withholds it
-**solely** as the agent → script → agent recursion guard (D32 §4.3.1,
-D-D32-6), and that is the only thing the missing registration is claimed to
+**solely** as the agent → script → agent recursion guard (D32 §4.3.1),
+and that is the only thing the missing registration is claimed to
 achieve.
 
 **A script cannot start another script**, and that is structural twice over.
@@ -843,8 +843,6 @@ agent-written script is a reviewable artefact before it is a running program.
 
 License: BSD-3-Clause (see `LICENSE`). The dependency arrow
 is Webwork → Forge, never the reverse.
-
-Quest context: `_ai/quests/webwork/` (D32 §4; D33; arc §5 rule 4, seam S30).
 
 Status: 0.1.0 — green under `dart test`, which needs no network, no credential
 and no editor.

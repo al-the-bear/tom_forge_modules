@@ -240,7 +240,7 @@ class _SectionPickerState extends State<_SectionPicker> {
       // there are not — a phone in landscape, or double text scale — the
       // filter, the locator row and the checkbox alone are taller than the
       // window, so the whole content scrolls and the list is a bounded slice
-      // of it (woneqrc7). The old fixed height overflowed by the difference.
+      // of it. The old fixed height overflowed by the difference.
       content: SizedBox(
         width: 460,
         child: LayoutBuilder(

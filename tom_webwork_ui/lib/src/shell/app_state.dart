@@ -1372,7 +1372,7 @@ class WebworkAppState extends ChangeNotifier
   ///
   /// A §8.4 **record** is the one thing that can leave the document without
   /// the view: undoing a resolution re-records it and **redo** retires it again
-  /// (D2 §7, wonecodeprpd3), and a D32 script or D35 agent can resolve one
+  /// (D2 §7), and a D32 script or D35 agent can resolve one
   /// through the DOM. So a record the document no longer holds is retired here,
   /// by identity and only for its own section. That is not a second exit that
   /// can disagree with the first — the document's record set is the authority
