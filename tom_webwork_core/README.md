@@ -799,10 +799,9 @@ package's `lib/` from turning it into product surface. Anything else
 unreferenced is listed in the configuration's `allow:` list with its reason
 (release tooling, a package's documented API, or a surface a wave-1
 specification requires for a consumer it does not ship), and an entry that
-stops matching fails the run. `tom_webwork_build`'s
-`test/woneqrc9_unreferenced_exports_test.dart` (in app_webwork, beside the CI
-stage that runs the audit) runs it on the real tree; `tom_build_kit` runs it
-on planted ones.
+stops matching fails the run. The CI's `:seams` stage (`tom_webwork_build`
+in app_webwork) runs it on the real tree; `tom_build_kit`'s tests run it on
+planted ones.
 
 The package READMEs are audited the same way, by a test rather than a tool:
 `test/woneqrc10_readme_claims_test.dart` holds every API-shaped name a README
