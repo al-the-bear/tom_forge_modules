@@ -2,7 +2,7 @@
 
 Tom Forge module for editing and driving `enterprise_flutter_web` websites. It
 wraps the pure-Dart [`tom_website_editor_core`](../tom_website_editor_core)
-(config + placeholders + registry) in a [`ForgeModule`] that describes the
+(config + placeholders + registry) in a `ForgeModule` that describes the
 active-website selection, the configuration file's actions and its load
 status as configuration settings, which the forge shell shows as a tile.
 
@@ -62,7 +62,7 @@ resolved when shown (`WebsiteControlController.messageOf`).
 The module is intentionally thin — the behaviour lives in two well-tested
 layers below it, so the shell-facing glue carries almost no logic:
 
-```
+```text
 WebsiteEditorModule        (forge wiring: resolve config Uri, read via shell FS)
         │ owns
 WebsiteEditorController     (Flutter ChangeNotifier: async read + notify + flags)
@@ -508,7 +508,7 @@ flutter test
   website picker, refresh, error state, external open, reactive title
   (TWE-PREV-VIEW-01..07).
 - `test/website_control_controller_test.dart` — button availability, shell-argv
-  + cwd expansion, log-before-run echo, stdout/stderr log levels, the 0/1/2
+  - cwd expansion, log-before-run echo, stdout/stderr log levels, the 0/1/2
   exit-code mapping, `--dry-run`, unconfigured-command + resolve-error handling,
   running/stop lifecycle (TWE-CTRL-01..15), and the content-regeneration refresh
   callback (`generateContent`/`generateAll` fire `onContentRegenerated`, `build`
