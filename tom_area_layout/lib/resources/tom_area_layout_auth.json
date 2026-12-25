@@ -1,0 +1,26 @@
+{
+  "tom_area_layout": {
+    "areas": {
+      "areaListView": {},
+      "configurationTab": {},
+      "accountTab": {}
+    },
+    "panels": {
+      "leftPanel": {},
+      "bottomPanel": {},
+      "rightPanel": {}
+    },
+    "panes": {
+      "closeTabIconButton": {}
+    },
+    "actions": {
+      "toggleLeftPanelAction": {},
+      "toggleBottomPanelAction": {},
+      "toggleRightPanelAction": {},
+      "splitRightAction": {},
+      "pinSectionAction": {},
+      "hideAreaAction": {},
+      "showAreaAction": {}
+    }
+  }
+}

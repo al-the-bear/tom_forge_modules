@@ -1,0 +1,45 @@
+name: tom_area_layout
+description: >-
+  The area layout on Forge's kit: a full-screen application of areas switched from an action bar, each with its left panel of tabs, a middle panel of 1-4 panes (the kit's editor host) and a bottom panel, one right panel across areas, the harmonium, draggable separators, the icon bar and the status line drawn by Forge's shared UI, and the whole layout kept through the kit's state store. It names no application.
+  License: BSD-3-Clause.
+publish_to: none
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_forge_modules
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  # The kit: the editor host it implements (ForgeEditorHost), the editors it
+  # shows, the state store and its coalesced writer, the right panel's model,
+  # the text scope and the element grades. Never the panel shell.
+  tom_forge_kit:
+    path: ../tom_forge_kit
+  # The shared look: the action bar and status bar it draws, the right
+  # panel, the dimensions, the theme and the not-permitted presentation.
+  tom_forge_shared_ui:
+    path: ../tom_forge_shared_ui
+  # The text references its actions carry (ForgeText).
+  tom_forge_core:
+    path: ../tom_forge_core
+  # The authorization grades (TomAuthState).
+  tom_core_kernel_base: ^1.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # The texts' and authorization declarations' coverage checks, the
+  # package's texts installed in tests, grades set in tests.
+  tom_resource_testing: ^0.8.2
+  # The golden harness: real fonts, the readability and machine-path checks,
+  # failure images in testlog/goldens/.
+  tom_ui_testing:
+    path: ../../modules/tom_ui_testing
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,60 @@
+{
+  "tom_area_layout": {
+    "areas": {
+      "areaListView": {
+        "title": "Areas"
+      },
+      "configurationTab": {
+        "text": "Configuration"
+      },
+      "accountTab": {
+        "text": "Account"
+      }
+    },
+    "panels": {
+      "leftPanel": {
+        "title": "Side panel"
+      },
+      "bottomPanel": {
+        "title": "Bottom panel"
+      },
+      "rightPanel": {
+        "title": "Right panel"
+      }
+    },
+    "panes": {
+      "emptyText": {
+        "label": "Nothing is open in this area."
+      },
+      "closeTabIconButton": {
+        "tooltip": "Close"
+      },
+      "modifiedIcon": {
+        "semanticLabel": "Modified"
+      }
+    },
+    "actions": {
+      "toggleLeftPanelAction": {
+        "label": "Show or hide the side panel"
+      },
+      "toggleBottomPanelAction": {
+        "label": "Show or hide the bottom panel"
+      },
+      "toggleRightPanelAction": {
+        "label": "Show or hide the right panel"
+      },
+      "splitRightAction": {
+        "label": "Split right"
+      },
+      "pinSectionAction": {
+        "label": "Keep open"
+      },
+      "hideAreaAction": {
+        "label": "Hide ${area}"
+      },
+      "showAreaAction": {
+        "label": "Show ${area}"
+      }
+    }
+  }
+}
