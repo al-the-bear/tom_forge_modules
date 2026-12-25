@@ -100,3 +100,14 @@ unreferenced:
     - package: tom_webwork_core
       symbol: WebworkSettingsGroups.publishingSettings
       reason: "D3 §1.2 `publishing` group (D29 §9.3), a reserved store: wave-1 renders sanitize against webworkDefaultEmbedHosts and no surface authors an embed; its first reader is the wave-4 publish and authoring flow (wfourprp15), which passes the value to the renders"
+
+# `checks:` configures `buildkit :check` for this package. `docs.api-names`
+# also reads the wave-1 Webwork specifications: those settings and their
+# exceptions name the AI-state layer, which nothing in this repository may
+# (seam AI-STATE), so they are in the workspace's buildkit_master.yaml, in the
+# `scopes:` entry of this package.
+checks:
+  settings:
+    docs.api-names:
+      ownPrefixes: [Webwork]
+      calls: true

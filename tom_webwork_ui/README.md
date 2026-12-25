@@ -1098,7 +1098,7 @@ are all absent.
   entries are core's fold (`llmTrailEntries`):
   - a run header with the instruction;
   - thinking, collapsed and dimmed;
-  - the answer as Markdown (`TomTrailMarkdown`, over `package:markdown`);
+  - the answer as Markdown (`TomMarkdownBody` of `tom_file_editors`, compact);
   - each tool call as a card with its arguments, status and result;
   - notices, and a run summary of model, duration, tokens and cost.
 

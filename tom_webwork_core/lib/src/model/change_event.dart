@@ -10,7 +10,16 @@ enum WebworkChangeKind {
   removed,
   contentChanged,
   metaChanged,
+
+  /// A child slot of the section was added, removed, moved or edited, or an
+  /// inline item was added, removed or moved ([WebworkChangeEvent.itemId]
+  /// names it).
   childrenChanged,
+
+  /// An inline item's fields changed: [WebworkChangeEvent.itemId] names it,
+  /// [WebworkChangeEvent.sectionId] the section whose part holds it. The
+  /// same change on a section is [metaChanged].
+  itemChanged,
 
   /// Preferences belong to the document, not to a section, so the event
   /// carries a null [WebworkChangeEvent.sectionId] and names the affected
@@ -34,6 +43,12 @@ class WebworkChangeEvent {
   /// anchored on a section — even though no section content changed.
   final String? sectionId;
 
+  /// The inline item the event is about, held in [sectionId]'s part; null
+  /// when the event is about the section itself. Set on [WebworkChangeKind
+  /// .itemChanged] and on a [WebworkChangeKind.childrenChanged] that added,
+  /// removed or moved an inline item.
+  final String? itemId;
+
   final WebworkChangeKind kind;
   final WebworkChangeOrigin origin;
 
@@ -45,6 +60,7 @@ class WebworkChangeEvent {
     required this.kind,
     required this.origin,
     this.sectionId,
+    this.itemId,
     this.group,
   });
 
@@ -56,7 +72,9 @@ class WebworkChangeEvent {
       kind != WebworkChangeKind.conflictsChanged;
 
   @override
-  String toString() => 'WebworkChangeEvent(${kind.name}, origin: ${origin.name}'
+  String toString() =>
+      'WebworkChangeEvent(${kind.name}, origin: ${origin.name}'
       '${sectionId == null ? '' : ', section: $sectionId'}'
+      '${itemId == null ? '' : ', item: $itemId'}'
       '${group == null ? '' : ', group: $group'})';
 }
