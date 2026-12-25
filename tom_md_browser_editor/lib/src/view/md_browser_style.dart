@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Peter Nicolai Alexis Kyaw
 // SPDX-License-Identifier: BSD-3-Clause
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show SpecDocument;
@@ -149,9 +149,8 @@ class MdBrowserStyle {
       deletion: dark ? const Color(0xFFE57373) : const Color(0xFFC62828),
       deletionBackground: tint(const Color(0xFFF44336)),
       highlightBackground: tint(const Color(0xFFFFC107)),
-      searchHitBackground: const Color(
-        0xFFFFEB3B,
-      ).withValues(alpha: dark ? 0.45 : 0.6),
+      searchHitBackground: const Color(0xFFFFEB3B)
+          .withValues(alpha: dark ? 0.45 : 0.6),
       comment: scheme.tertiary,
       flash: scheme.primary.withValues(alpha: 0.35),
       open: const Color(0xFFFF9800),

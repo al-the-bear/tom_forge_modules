@@ -7,7 +7,7 @@
 /// reference that would close a cycle cannot be picked.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';

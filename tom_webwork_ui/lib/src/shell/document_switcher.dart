@@ -1,7 +1,7 @@
 /// The phone document switcher (spec_app_shell §3.2, W9).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../controller/workspace_controller.dart';
 import 'app_state.dart';

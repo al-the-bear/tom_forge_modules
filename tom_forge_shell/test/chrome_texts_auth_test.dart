@@ -4,7 +4,7 @@
 // ui_authorization.md section 3): the menu bar, the header's buttons and
 // the menu entries, with a none, a disabled and a read element, and the
 // whole chrome mounted under a nested scope.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart';

@@ -6,7 +6,7 @@
 /// core's (`WebworkTodoTransfer`); this file is the user's side of it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart' show webworkResolveText;

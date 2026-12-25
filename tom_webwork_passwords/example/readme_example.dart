@@ -6,7 +6,7 @@
 /// compile.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_host_ui/tom_host_ui.dart';

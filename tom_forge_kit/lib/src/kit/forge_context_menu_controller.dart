@@ -16,17 +16,15 @@ import '../services/forge_action_registry.dart';
 /// menu. [entriesFor] is the resolution alone, for a surface that draws its
 /// own menu and appends the contributions to it.
 class ForgeContextMenuController {
-  /// Resolves the contributions of the [modules] against the [actions];
-  /// [moreContributions], when given, adds the contributions of whatever else
+  /// Resolves the contributions of the [_modules] against the [_actions];
+  /// [_moreContributions], when given, adds the contributions of whatever else
   /// the application has active (the panel shell passes its active
   /// application's), read on every resolution.
   ForgeContextMenuController({
-    required ForgeKitModuleRegistry modules,
-    required ForgeActionRegistry actions,
-    Iterable<ForgeContextMenuContribution> Function()? moreContributions,
-  }) : _modules = modules,
-       _actions = actions,
-       _moreContributions = moreContributions;
+    required this._modules,
+    required this._actions,
+    this._moreContributions,
+  });
 
   final ForgeKitModuleRegistry _modules;
   final ForgeActionRegistry _actions;

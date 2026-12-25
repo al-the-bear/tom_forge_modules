@@ -12,7 +12,7 @@
 /// disagreed the visitor's would be the one nobody checked.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_host_ui/tom_host_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 

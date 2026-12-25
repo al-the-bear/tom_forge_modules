@@ -5,7 +5,7 @@
 // ui_authorization.md section 8).
 import 'dart:io';
 
-import 'package:flutter/material.dart' show Tooltip, ValueKey;
+import 'package:material_ui/material_ui.dart' show Tooltip, ValueKey;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';

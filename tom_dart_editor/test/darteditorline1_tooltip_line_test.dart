@@ -6,7 +6,7 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_dart_editor/tom_dart_editor.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
@@ -66,17 +66,18 @@ Future<void> _pumpWithError(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets(
-      'DARTEDITORLINE1-2: the label is the resource\'s entry, not a '
+  testWidgets('DARTEDITORLINE1-2: the label is the resource\'s entry, not a '
       'sentence in code', (tester) async {
     // The package's texts with the entry worded otherwise, standing in for
     // another language: the tooltip can only show these words if it reads
     // the entry.
-    final texts =
-        jsonDecode(jsonEncode(PackageTexts.load('tom_dart_editor').mountedAt()))
-            as Map<String, dynamic>;
+    final texts = jsonDecode(
+      jsonEncode(PackageTexts.load('tom_dart_editor').mountedAt()),
+    ) as Map<String, dynamic>;
     ((texts['tom_dart_editor'] as Map).putIfAbsent('tooltip', () => {})
-        as Map)['lineText'] = {'label': r'Zeile ${line}, Spalte ${column}'};
+        as Map)['lineText'] = {
+      'label': r'Zeile ${line}, Spalte ${column}',
+    };
     installTexts(texts);
     await _pumpWithError(tester);
 
@@ -85,8 +86,7 @@ void main() {
     expect(find.text('Line 2:3'), findsNothing);
   });
 
-  testWidgets(
-      'DARTEDITORLINE1-1: the error tooltip names the line and column '
+  testWidgets('DARTEDITORLINE1-1: the error tooltip names the line and column '
       'in the package\'s words', (tester) async {
     await _pumpWithError(tester);
 
@@ -95,4 +95,23 @@ void main() {
     // place.
     expect(find.text('Line 2:3'), findsOneWidget);
   });
+
+  testWidgets(
+    'DARTEDITORLINE1-3: a wording of the place wider than the tooltip '
+    'shortens instead of overflowing',
+    (tester) async {
+      final texts = jsonDecode(
+        jsonEncode(PackageTexts.load('tom_dart_editor').mountedAt()),
+      ) as Map<String, dynamic>;
+      ((texts['tom_dart_editor'] as Map).putIfAbsent('tooltip', () => {})
+          as Map)['lineText'] = {
+        'label': 'x' * 400,
+      };
+      installTexts(texts);
+      await _pumpWithError(tester);
+
+      expect(await _hoverLineTwo(tester), isTrue, reason: 'no tooltip opened');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

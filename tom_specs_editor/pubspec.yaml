@@ -8,11 +8,15 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.4
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
+  tom_ui_support:
+    path: ../../modules/tom_ui_support
   cupertino_icons: ^1.0.8
 
   # The Forge kit: editors, views, actions, the kit API and its services.

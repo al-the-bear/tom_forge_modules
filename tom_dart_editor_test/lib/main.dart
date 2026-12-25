@@ -1,11 +1,12 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomTextResourceProvider;
 import 'package:tom_dart_analysis/tom_dart_analysis.dart';
 import 'package:tom_dart_editor/tom_dart_editor.dart';
+import 'package:tom_ui_support/tom_ui_support.dart';
 
 import 'generated/summary_scopes.g.dart';
 
@@ -36,6 +37,9 @@ class DartAnalyzerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // Hosts the widgets still built on the in-SDK Material library and
+      // what they show in overlays (tom_ui_support).
+      builder: tomLegacyMaterialBuilder,
       title: 'Dart Code Analyzer',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(

@@ -3,7 +3,7 @@
 // actions graded under the scope the module was mounted with, in the Tools
 // menu and the shortcut menu, and refused when they are run — with the
 // tooltip in the shell's own wording and a refresh that shows a new grade.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

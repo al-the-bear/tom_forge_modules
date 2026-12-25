@@ -92,9 +92,9 @@ class DefaultSystemState
   final int maxApplicationStates;
 
   DefaultSystemState({
-    String workspaceRootPath = '/',
+    this._workspaceRootPath = '/',
     this.maxApplicationStates = 10,
-  }) : _workspaceRootPath = workspaceRootPath;
+  });
 
   // ── ForgeSystemState getters ──
 

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show StandardEditingActions;
@@ -32,6 +32,7 @@ import 'config/raw_file_module.dart';
 import 'config/specs_config_module.dart';
 import 'document/root_navigator.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+import 'package:tom_ui_support/tom_ui_support.dart';
 import 'document/spec_document_editor.dart';
 import 'spec_structure_module.dart';
 import 'specs_shell_module.dart';
@@ -470,6 +471,9 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // Hosts the widgets still built on the in-SDK Material library and
+      // what they show in overlays (tom_ui_support).
+      builder: tomLegacyMaterialBuilder,
       debugShowCheckedModeBanner: false,
       title: 'TomSpecs Editor',
       navigatorKey: _navigatorKey,

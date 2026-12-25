@@ -198,6 +198,7 @@ original authors published.
 | Package | Upstream | Licence | Used by |
 | --- | --- | --- | --- |
 | `flutter` | The Flutter SDK — <https://github.com/flutter/flutter>, the Flutter Authors | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_desktop`, `tom_webwork_documents`, `tom_webwork_forge`, `tom_webwork_passwords`, `tom_webwork_spreadsheets`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_views`, `tom_webwork_workspace` |
+| `material_ui` | <https://pub.dev/packages/material_ui> (<https://github.com/flutter/packages/tree/main/packages/material_ui>), the Flutter Authors | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_documents`, `tom_webwork_forge`, `tom_webwork_passwords`, `tom_webwork_spreadsheets`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_views`, `tom_webwork_workspace` — Flutter's Material library, a package of its own since Flutter 3.50 |
 | `tom_d4rt` | see *Modified third-party work* | MIT | `tom_webwork_scripts` |
 | `analyzer` | <https://pub.dev/packages/analyzer>, the Dart project authors | BSD-3-Clause | `tom_webwork_scripts`, `tom_webwork_views` |
 | `archive` | <https://pub.dev/packages/archive>, Brendan Duncan | MIT | `tom_webwork_core` |

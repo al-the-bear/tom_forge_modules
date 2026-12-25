@@ -1,7 +1,7 @@
 /// D36 §4: the filter editor and the preset manager.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_file_session/tom_file_session.dart';
 
 import '../workspace_browser.dart';

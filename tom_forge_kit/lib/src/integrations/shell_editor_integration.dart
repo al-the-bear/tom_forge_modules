@@ -46,12 +46,10 @@ class ShellEditorIntegration extends shared.ForgeEditorIntegration
   );
 
   ShellEditorIntegration({
-    required ForgeKitApi shellApi,
-    required String editorId,
-    required String editorTypeId,
-  }) : _shellApi = shellApi,
-       _editorId = editorId,
-       _editorTypeId = editorTypeId;
+    required this._shellApi,
+    required this._editorId,
+    required this._editorTypeId,
+  });
 
   /// The shell's binding table changes — the user rebound a key — so the
   /// editor rebuilds its key map.

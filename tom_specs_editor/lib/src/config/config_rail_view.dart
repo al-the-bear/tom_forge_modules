@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 /// The dedicated **config rail** (`tom_specs_editor_specification.md` §12, step

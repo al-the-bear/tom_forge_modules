@@ -156,6 +156,35 @@ void main() {
       );
       expect(messages(), isEmpty);
     });
+
+    test(
+        'WONEPRPD28-16: a private name of a spawning file is that library\'s '
+        'own; a test using the same private name elsewhere is no spawning '
+        'test', () {
+      repository(tests: {
+        'tom_webwork_ai/test/support/scratch.dart': '''
+Future<void> _scratch() async {
+  await SPAWN('git', const ['init']);
+}
+
+Future<void> initRepository() => _scratch();
+''',
+        'tom_webwork_app/test/rows_test.dart': '''
+class _Row {}
+
+void main() {
+  test('rows', () => _scratch());
+}
+
+Future<void> _scratch() async => _Row();
+''',
+      });
+      expect(
+        spawningTestFiles(scratch.path).map((f) => f.path),
+        isNot(contains('tom_webwork_app/test/rows_test.dart')),
+      );
+      expect(messages(), isEmpty);
+    });
   });
 
   group('woneprpd28 the rule', () {

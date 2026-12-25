@@ -5,7 +5,7 @@
 /// panel's buttons, the install help's install buttons and the two pickers.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_office_lok/tom_forge_office_lok.dart';

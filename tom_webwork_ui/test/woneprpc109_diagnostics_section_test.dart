@@ -12,7 +12,7 @@
 /// no section.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/settings.dart';

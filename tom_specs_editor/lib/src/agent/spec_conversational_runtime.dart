@@ -31,18 +31,16 @@ import 'spec_memory_plane.dart';
 /// than running a loop that has no decision-maker.
 class SpecConversationalRuntime {
   /// Binds the runtime to the shared [controller], the [memoryPlane] whose
-  /// recall augments each turn, the audited [facade] for the agent's `file_*`
-  /// surface, and the conversational [driver] (the live decision-maker; `null`
+  /// recall augments each turn, the audited [_facade] for the agent's `file_*`
+  /// surface, and the conversational [_driver] (the live decision-maker; `null`
   /// degrades).
   SpecConversationalRuntime({
     required this.controller,
     required this.memoryPlane,
-    required SpecFileFacade facade,
-    ConversationalDriver? driver,
-    int maxTurns = 8,
-  }) : _facade = facade,
-       _driver = driver,
-       _maxTurns = maxTurns;
+    required this._facade,
+    this._driver,
+    this._maxTurns = 8,
+  });
 
   /// The live document controller the agent's edits land on (one change log).
   final SpecDocumentController controller;

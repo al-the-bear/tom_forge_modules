@@ -94,7 +94,7 @@ class _PathAnchor {
 /// schema-dependent operations.
 class SpecDocumentController extends ChangeNotifier {
   SpecDocumentController({
-    required Future<SpecModel> modelFuture,
+    required this._modelFuture,
     required this.review,
     SpecDocument? document,
     this.defaultOutlineDepth = 2,
@@ -104,8 +104,7 @@ class SpecDocumentController extends ChangeNotifier {
     bool strictValidation = false,
     NotationReadingModes readingModes = const NotationReadingModes(),
     SpecDocumentTexts? texts,
-  }) : _modelFuture = modelFuture,
-       texts = texts ?? SpecDocumentTexts(),
+  }) : texts = texts ?? SpecDocumentTexts(),
        document = document ?? SpecDocument(),
        changeLog = changeLog ?? SpecChangeLog(),
        strictHeadlineEditing = ValueNotifier<bool>(strictHeadlineEditing),

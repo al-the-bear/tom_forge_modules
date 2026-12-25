@@ -7,7 +7,7 @@
 // GFM tables, math, images). These tests pin that routing decision (the
 // predicate) and verify the widget mounts the heavy panel only for rich input.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_md_browser_editor/tom_md_browser_editor.dart'
     show MdBrowserView;

@@ -20,7 +20,7 @@
 /// The wording is `webworkDocumentNarrowingSummary`'s: a layer *withholds*.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../../scripting/script_controller.dart';

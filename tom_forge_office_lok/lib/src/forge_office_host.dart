@@ -16,20 +16,18 @@ import 'forge_office_trail.dart';
 /// image*; history changes go to the editor, which tells the application.
 class ForgeOfficeHost implements TomOfficeEditorHost {
   /// A host of the file at [filePath] in the application of [api].
-  /// [launcher] answers the module's current launcher each time the editor
+  /// [_launcher] answers the module's current launcher each time the editor
   /// (re)starts a helper.
   ForgeOfficeHost({
     required this.filePath,
     required this.api,
     required this.files,
-    required TomOfficeHelperLauncher Function() launcher,
+    required this._launcher,
     this.openExternal,
     this.filePickers,
-    Future<String?> Function()? pickImage,
+    this._pickImage,
     ForgeTextScope? textScope,
-  }) : _launcher = launcher,
-       _pickImage = pickImage,
-       textScope = textScope ?? ForgeTextScope();
+  }) : textScope = textScope ?? ForgeTextScope();
 
   @override
   final String filePath;

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_file_session/tom_file_session.dart'
     show TomBinaryFiles, TomDocumentStorage;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
@@ -105,11 +105,11 @@ class ForgeOfficeLokModule extends ForgeKitModule
   ForgeOfficeLokModule({
     TomBinaryFiles? files,
     Future<LibreOfficeInstallation> Function(String userPath)? detect,
-    FutureOr<String?> Function()? libreOfficePath,
-    Future<void> Function(String path)? setLibreOfficePath,
+    this._libreOfficePath,
+    this._setLibreOfficePath,
     TomOfficeHelperLauncher Function(LibreOfficeInstallation installation)?
     launcherFor,
-    Future<String?> Function()? pickLibreOffice,
+    this._pickLibreOffice,
     this.pickImage,
     Future<void> Function()? cleanUpHelpers,
     this.preferences,
@@ -127,10 +127,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
        detect =
            detect ??
            ((userPath) => TomLibreOfficeDetector(userPath: userPath).detect()),
-       _libreOfficePath = libreOfficePath,
-       _setLibreOfficePath = setLibreOfficePath,
        launcherFor = launcherFor ?? _processLauncher,
-       _pickLibreOffice = pickLibreOffice,
        cleanUpHelpers = cleanUpHelpers ?? _cleanUpHelpers,
        libreOfficeTool = libreOfficeTool ?? ForgeLibreOfficeTool(),
        installer = installer ?? forgeLibreOfficeInstaller() {

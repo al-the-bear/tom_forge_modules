@@ -12,7 +12,7 @@
 // written out: a chip the display layer starts producing therefore fails here
 // until this tree renders it.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_som_dart_runtime/spec_display_fixture.dart';
 

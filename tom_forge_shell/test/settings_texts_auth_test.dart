@@ -3,7 +3,7 @@
 // its sections, groups and settings there (the workspace guidelines i18n.md
 // section 7 and ui_authorization.md section 3): one none, one disabled and
 // one read setting, and a group of grade none.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_configuration_ui/tom_configuration_ui.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart';

@@ -51,7 +51,7 @@ mounts `tom_md_browser_editor` (its `buildkit.yaml` `tom-resources`, `scope:
 tom_md_browser_editor`) and constructs the controller in that scope.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_md_browser_editor/tom_md_browser_editor.dart';
 

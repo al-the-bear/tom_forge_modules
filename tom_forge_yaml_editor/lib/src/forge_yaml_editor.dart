@@ -66,12 +66,11 @@ class ForgeYamlEditor extends ForgeSchemaEditor
     required this.controller,
     required ForgeKitModule module,
     ForgeKitApi? api,
-    ForgeTextEditorOptions options = const ForgeTextEditorOptions(),
+    this._options = const ForgeTextEditorOptions(),
     String? yamlSchemasPath,
     ForgeTextScope? textScope,
   }) : _module = module,
        _api = api,
-       _options = options,
        textScope = textScope ?? ForgeTextScope() {
     // Resolve schemas path: constructor arg > editor config.
     // Guard: the module may not be activated yet (tests).

@@ -5,7 +5,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_file_session/tom_file_session.dart';
 import 'package:tom_file_editors/tom_file_editors.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';

@@ -2,7 +2,7 @@
 /// shell's file system (`tom_specs_editor_specification.md` §12, E2).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart' show DefaultShellApi;
 import 'package:tom_forge_plain_text_editor/tom_forge_plain_text_editor.dart'

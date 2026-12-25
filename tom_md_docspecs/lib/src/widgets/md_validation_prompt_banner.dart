@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 
 /// Banner showing the schema's validation-prompt for the current section.
@@ -55,9 +55,7 @@ class MdValidationPromptBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: basic.accent.withValues(alpha: 0.08),
-        border: Border(
-          left: BorderSide(color: basic.accent, width: 3),
-        ),
+        border: Border(left: BorderSide(color: basic.accent, width: 3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,10 +93,7 @@ class MdValidationPromptBanner extends StatelessWidget {
       resolved = resolved.replaceAll(r'${parent.id}', parentId!);
     }
     if (sectionText != null) {
-      resolved = resolved.replaceAll(
-        r'${text}',
-        '${sectionText!.length}',
-      );
+      resolved = resolved.replaceAll(r'${text}', '${sectionText!.length}');
     }
     if (sectionLineNumber != null) {
       resolved = resolved.replaceAll(

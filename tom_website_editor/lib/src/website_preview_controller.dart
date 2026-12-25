@@ -35,18 +35,13 @@ String _sourceKey(WebsitePreviewSource source) => switch (source) {
 /// than silently producing a blank preview.
 class WebsitePreviewController extends ChangeNotifier {
   WebsitePreviewController({
-    required WebsiteEditorController editor,
+    required this._editor,
     ExternalUrlOpener? externalOpener,
-    Map<String, String> builtins = const {},
-    Map<String, String>? environment,
-    String? homeDir,
-    DateTime Function()? clock,
-  })  : _editor = editor,
-        _externalOpener = externalOpener ?? _launchInExternalBrowser,
-        _builtins = builtins,
-        _environment = environment,
-        _homeDir = homeDir,
-        _clock = clock {
+    this._builtins = const {},
+    this._environment,
+    this._homeDir,
+    this._clock,
+  })  : _externalOpener = externalOpener ?? _launchInExternalBrowser {
     _editor.addListener(_onEditorChanged);
     _recompute();
   }

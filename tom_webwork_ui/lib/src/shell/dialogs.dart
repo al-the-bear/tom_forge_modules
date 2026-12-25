@@ -12,7 +12,7 @@ library;
 
 import '../keys/key_prompt.dart';
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'status_line.dart';

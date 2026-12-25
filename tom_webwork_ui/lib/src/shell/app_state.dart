@@ -7,7 +7,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState, TomAuthorization;
 import 'package:tom_basics/diagnostics.dart';
@@ -633,10 +633,9 @@ class WebworkAppState extends ChangeNotifier
     TomAiTrailController? aiTrail,
     WebworkScriptController? scripts,
     AgentAuditLog? audit,
-    TomClipboardPort clipboardPort = const TomFlutterClipboardPort(),
+    this._clipboardPort = const TomFlutterClipboardPort(),
   }) : audit = audit ?? AgentMemoryAuditLog(),
        tokens = tokens ?? signIn,
-       _clipboardPort = clipboardPort,
        registry = registry ?? WebworkContentViewRegistry(),
        annotationEditors = annotationEditors ?? TomAnnotationEditorRegistry(),
        search = search ?? WebworkSearch(),

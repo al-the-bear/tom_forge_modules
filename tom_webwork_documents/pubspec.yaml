@@ -10,13 +10,15 @@ version: 0.2.0
 repository: https://github.com/al-the-bear/tom_app_webwork
 
 environment:
-  sdk: ^3.10.8
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   # Reading YAML back as plain values (tomYamlToPlain).
   tom_basics: ">=3.3.0"
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   # The rich-text editor, its blocks and formatting commands, and the
   # appflowy_editor fork it pins (re-exported as appflowy.dart).
   tom_rich_text_editor:

@@ -8,13 +8,14 @@ publish_to: none
 repository: https://github.com/dart-lang/sdk/tree/main/tom_editors/tom_yaml_editor
 
 environment:
-  sdk: ^3.0.0
-  flutter: ">=3.10.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   tom_undo: ^0.3.0
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
 
   # Shared editor foundation (undo, validation, tree, text editor)
   tom_editors_shared:

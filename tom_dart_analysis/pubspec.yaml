@@ -10,8 +10,8 @@ publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:
-  sdk: ^3.0.0
-  flutter: ">=3.10.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
@@ -38,6 +38,7 @@ dev_dependencies:
   tom_resource_testing: ^0.8.2
   flutter_test:
     sdk: flutter
+  material_ui: ^1.14.0
   flutter_lints: ^3.0.0
   # Path joins for building the SDK-summary fixture in registry tests.
   path: ^1.9.0

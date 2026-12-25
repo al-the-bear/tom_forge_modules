@@ -8,7 +8,7 @@
 // backing file via the injected opener. The basic preferences are a
 // configuration description (basic_preferences_configuration_test.dart).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 

@@ -7,7 +7,7 @@
 /// so a command means the same thing whichever host sends it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_rich_text_editor/toolbar.dart';
 
 import 'formatting_group.dart';

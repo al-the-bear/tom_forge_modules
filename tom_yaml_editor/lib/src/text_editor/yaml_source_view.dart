@@ -4,7 +4,7 @@
 /// the editor's action integration.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show ForgeEditorIntegration, StandardEditingActions;
 import 'package:tom_file_editors/tom_file_editors.dart'

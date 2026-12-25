@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import 'forge_outline_view.dart';

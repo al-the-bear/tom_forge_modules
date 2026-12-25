@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_file_editors/tom_file_editors.dart'
@@ -47,16 +47,13 @@ class ForgePlainTextEditor extends ForgeTextEditor
   /// Creates an editor over [session] (loading or loaded).
   ForgePlainTextEditor({
     required this.session,
-    required ForgeKitModule module,
-    ForgeKitApi? api,
-    ForgeTextEditorOptions options = const ForgeTextEditorOptions(
+    required this._module,
+    this._api,
+    this._options = const ForgeTextEditorOptions(
       fontFamily: 'monospace',
     ),
     ForgeTextScope? textScope,
-  }) : _module = module,
-       _api = api,
-       _options = options,
-       textScope = textScope ?? ForgeTextScope(),
+  }) : textScope = textScope ?? ForgeTextScope(),
        _lastText = session.text {
     _positionConverter = PositionConverter(session.text);
     _document = _PlainTextForgeDocument(session.uri, this, _positionConverter);

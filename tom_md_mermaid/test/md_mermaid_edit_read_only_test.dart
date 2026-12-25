@@ -3,7 +3,7 @@
 // read-only (MdEditorSettings.readOnly), and the preview draws no edit
 // button.
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 import 'package:tom_md_mermaid/tom_md_mermaid.dart';

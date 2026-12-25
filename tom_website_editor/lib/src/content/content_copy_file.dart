@@ -44,12 +44,11 @@ class CopyFrontMatterField {
 /// (the generator only rewrites managed regions; everything else is preserved).
 class ContentCopyFile {
   const ContentCopyFile._({
-    required String frontMatterText,
+    required this._frontMatterText,
     required this.body,
     required this.hasFrontMatter,
-    required List<CopyFrontMatterField> frontMatter,
-  })  : _frontMatterText = frontMatterText,
-        _frontMatter = frontMatter;
+    required this._frontMatter,
+  });
 
   /// The raw YAML between the `---` delimiters (no delimiters), kept verbatim so
   /// edits are line-precise and untouched lines round-trip exactly.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../specs_document_editor_texts.dart';
 import '../structure/spec_model.dart';

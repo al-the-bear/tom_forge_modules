@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';

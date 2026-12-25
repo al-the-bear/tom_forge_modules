@@ -18,9 +18,9 @@ import 'structure/spec_structure_view.dart';
 class SpecStructureModule extends ForgeModule {
   SpecStructureModule({
     Future<SpecModel>? modelFuture,
-    required ReviewStore store,
+    required this._store,
     SpecDocumentTexts? texts,
-  }) : _store = store {
+  }) {
     _view = SpecStructureView(
       modelFuture: modelFuture ?? loadSpecModelFromAsset(),
       store: _store,

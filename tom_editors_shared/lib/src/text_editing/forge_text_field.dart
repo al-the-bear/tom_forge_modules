@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'forge_editor_integration.dart';
 import 'forge_text_settings.dart';

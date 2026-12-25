@@ -76,12 +76,11 @@ class YamlEditorController extends ChangeNotifier {
   /// Creates a controller with optional initial YAML and schema.
   YamlEditorController({
     String initialYaml = '',
-    YamlSchema? schema,
+    this._schema,
     this.uri,
     int maxUndoHistory = ForgeTextDefaults.defaultMaxUndoHistory,
   })  : _document = YamlDocumentModel.parse(initialYaml),
-        _source = initialYaml,
-        _schema = schema {
+        _source = initialYaml {
     _history = ForgeTextHistory(
       ForgeTextState(initialYaml, const TextSelection.collapsed(offset: 0)),
       maxEntries: maxUndoHistory,

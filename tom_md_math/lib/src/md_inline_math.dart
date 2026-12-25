@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:tom_md_editor/tom_md_editor.dart';
+import 'package:tom_ui_support/tom_ui_support.dart';
 
 /// Inline math: matches `$...$` but not `$$`, as a [tag] element.
 class MdInlineMathSyntax extends md.InlineSyntax {
@@ -35,16 +36,18 @@ class MdInlineMathBuilder extends MarkdownElementBuilder {
     TextStyle? parentStyle,
   ) {
     final expression = element.textContent;
-    return Math.tex(
-      expression,
-      mathStyle: MathStyle.text,
-      textStyle: TextStyle(fontSize: theme.baseFontSize, color: theme.text),
-      onErrorFallback: (err) => Text(
-        '\$$expression\$',
-        style: TextStyle(
-          color: theme.error,
-          fontFamily: theme.monoFontFamily,
-          fontSize: theme.baseFontSize,
+    return TomLegacyMaterialHost(
+      child: Math.tex(
+        expression,
+        mathStyle: MathStyle.text,
+        textStyle: TextStyle(fontSize: theme.baseFontSize, color: theme.text),
+        onErrorFallback: (err) => Text(
+          '\$$expression\$',
+          style: TextStyle(
+            color: theme.error,
+            fontFamily: theme.monoFontFamily,
+            fontSize: theme.baseFontSize,
+          ),
         ),
       ),
     );

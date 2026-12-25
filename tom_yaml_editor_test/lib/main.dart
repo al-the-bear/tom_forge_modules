@@ -1,10 +1,11 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomTextResourceProvider;
 import 'package:tom_yaml_editor/tom_yaml_editor.dart';
+import 'package:tom_ui_support/tom_ui_support.dart';
 
 import 'editors/editors.dart';
 
@@ -41,6 +42,9 @@ class YamlEditorTestApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // Hosts the widgets still built on the in-SDK Material library and
+      // what they show in overlays (tom_ui_support).
+      builder: tomLegacyMaterialBuilder,
       title: 'YAML Schema Editor Test',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(useMaterial3: true),

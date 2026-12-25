@@ -13,12 +13,12 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 /// Holds the cache settings and reports changes to them.
 class WebworkCacheController extends ChangeNotifier {
   WebworkCacheController({
-    TomCacheSettings settings = const TomCacheSettings(),
+    this._settings = const TomCacheSettings(),
     this.persist,
     this.clear,
     this.heldBytes,
     this.location,
-  }) : _settings = settings;
+  });
 
   /// Where the cache is kept on this device, for the section to show (D4 §5
   /// "cache location"), or null when the root does not say.

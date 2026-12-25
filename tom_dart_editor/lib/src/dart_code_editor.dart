@@ -10,7 +10,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
@@ -80,7 +80,7 @@ class DartCodeController extends ChangeNotifier {
   DartCodeController({
     String initialCode = '',
     this.uri,
-    List<String> implicitImports = const [
+    this._implicitImports = const [
       'dart:async',
       'dart:collection',
       'dart:math',
@@ -88,7 +88,6 @@ class DartCodeController extends ChangeNotifier {
     int maxUndoHistory = ForgeTextDefaults.defaultMaxUndoHistory,
     this.historyHost,
   })  : _userCode = initialCode,
-        _implicitImports = implicitImports,
         _selection = TextSelection.collapsed(offset: initialCode.length),
         _history = historyHost == null
             ? ForgeTextHistory(
@@ -355,10 +354,9 @@ class _HighlightingTextController extends TextEditingController {
 
   _HighlightingTextController({
     required DartEditorTheme theme,
-    required SyntaxHighlighter highlighter,
+    required this._highlighter,
     String? initialText,
   })  : _syntaxTheme = _SyntaxTheme(theme),
-        _highlighter = highlighter,
         super(text: initialText);
 
   /// The highlighter; a new one highlights the text again.
@@ -3093,8 +3091,8 @@ class _ErrorTooltip extends StatelessWidget {
                 children: [
                   Icon(severityIcon, size: 16, color: severityColor),
                   const SizedBox(width: 6),
-                  // A long diagnostic code shortens instead of overflowing
-                  // the tooltip's width.
+                  // A long diagnostic code, or a long wording of the place,
+                  // shortens instead of overflowing the tooltip's width.
                   Flexible(
                     child: Text(
                       error.code,
@@ -3107,11 +3105,14 @@ class _ErrorTooltip extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    lineText,
-                    style: TextStyle(
-                      color: tooltipStyle.text.withValues(alpha: 0.6),
-                      fontSize: 11,
+                  Flexible(
+                    child: Text(
+                      lineText,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: tooltipStyle.text.withValues(alpha: 0.6),
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],

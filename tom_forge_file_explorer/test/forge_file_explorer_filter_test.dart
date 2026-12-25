@@ -3,7 +3,7 @@
 // switcher kept through the kit's state store, and the bounded walk; and,
 // with none of them configured, Tom Forge's explorer as it was.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_file_explorer/tom_forge_file_explorer.dart';

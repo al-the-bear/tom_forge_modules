@@ -89,9 +89,8 @@ class WebworkWorkspaceBrowser extends ChangeNotifier {
     this.write,
     TomFileSystem Function(String root)? treeFor,
     String? home,
-    Duration? verifyEvery = const Duration(seconds: 4),
-  })  : _verifyEvery = verifyEvery,
-        home = home ??
+    this._verifyEvery = const Duration(seconds: 4),
+  })  : home = home ??
             Platform.environment['HOME'] ??
             Platform.environment['USERPROFILE'],
         _roots = [...settings.roots],

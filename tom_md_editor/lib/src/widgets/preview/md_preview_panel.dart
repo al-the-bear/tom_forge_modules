@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -27,6 +27,8 @@ import '../../text/md_editor_texts.dart';
 import '../../utils/md_code_highlighting.dart';
 import '../dialogs/edit_section_dialog.dart';
 import '../overlays/md_code_block_overlay.dart';
+
+import 'package:tom_ui_support/tom_ui_support.dart';
 
 /// Preview panel that renders markdown as formatted content.
 ///
@@ -370,76 +372,79 @@ class _MdPreviewPanelState extends State<MdPreviewPanel> {
             contextMenuBuilder: (ctx, selectableRegionState) {
               return _buildBodyContextMenu(ctx, selectableRegionState);
             },
-            child: MarkdownBody(
-              data: processed,
-              selectable: false,
-              extensionSet: md.ExtensionSet(
-                [
-                  for (final plugin in _registry.all) ...plugin.blockSyntaxes,
-                  ...md.ExtensionSet.gitHubWeb.blockSyntaxes,
-                ],
-                [
-                  for (final plugin in _registry.all) ...plugin.inlineSyntaxes,
-                  ...md.ExtensionSet.gitHubWeb.inlineSyntaxes,
-                ],
-              ),
-              styleSheet: _buildStyleSheet(basic),
-              onTapLink: (text, href, title) {
-                _handleLinkTap(href);
-              },
-              sizedImageBuilder: (config) =>
-                  _buildImage(basic, config.uri, config.title, config.alt),
-              checkboxBuilder: (checked) {
-                final index = taskIndex++;
-                final taskGrade = _texts.auth('preview.taskCheckbox');
-                final enabled =
-                    widget.settings.enableInteractiveTaskLists &&
-                    taskGrade.usable(readOnly: widget.settings.readOnly);
-                final box = GestureDetector(
-                  onTap: enabled ? () => _toggleTaskItem(index) : null,
-                  child: Icon(
-                    checked ? Icons.check_box : Icons.check_box_outline_blank,
-                    size: 18,
-                    color: checked ? basic.success : basic.textMuted,
-                  ),
-                );
-                if (widget.settings.enableInteractiveTaskLists &&
-                    !widget.settings.readOnly &&
-                    !taskGrade.isInteractive) {
-                  return Tooltip(message: _texts.notPermitted, child: box);
-                }
-                return box;
-              },
-              builders: {
-                'pre': _CodeBlockBuilder(
-                  theme: basic,
-                  settings: widget.settings,
-                  onCopy: _copyCodeBlock,
-                  onDefaultEdit: _editCodeBlock,
-                  pluginRegistry: _registry,
-                  contentMap: contentMap,
-                  onPluginEdit: _onPluginEdit,
-                  onListReorder: _onListReorder,
-                  formSections: formSections,
-                  editorTheme: widget.theme,
-                  controller: widget.controller,
-                  texts: _texts,
+            child: TomLegacyMaterialHost(
+              child: MarkdownBody(
+                data: processed,
+                selectable: false,
+                extensionSet: md.ExtensionSet(
+                  [
+                    for (final plugin in _registry.all) ...plugin.blockSyntaxes,
+                    ...md.ExtensionSet.gitHubWeb.blockSyntaxes,
+                  ],
+                  [
+                    for (final plugin in _registry.all)
+                      ...plugin.inlineSyntaxes,
+                    ...md.ExtensionSet.gitHubWeb.inlineSyntaxes,
+                  ],
                 ),
-                for (final plugin in _registry.all)
-                  ...plugin.inlineBuilders(basic),
-                for (final level in [1, 2, 3, 4, 5, 6])
-                  'h$level': _HeadingBuilder(
-                    level: level,
+                styleSheet: _buildStyleSheet(basic),
+                onTapLink: (text, href, title) {
+                  _handleLinkTap(href);
+                },
+                sizedImageBuilder: (config) =>
+                    _buildImage(basic, config.uri, config.title, config.alt),
+                checkboxBuilder: (checked) {
+                  final index = taskIndex++;
+                  final taskGrade = _texts.auth('preview.taskCheckbox');
+                  final enabled =
+                      widget.settings.enableInteractiveTaskLists &&
+                      taskGrade.usable(readOnly: widget.settings.readOnly);
+                  final box = GestureDetector(
+                    onTap: enabled ? () => _toggleTaskItem(index) : null,
+                    child: Icon(
+                      checked ? Icons.check_box : Icons.check_box_outline_blank,
+                      size: 18,
+                      color: checked ? basic.success : basic.textMuted,
+                    ),
+                  );
+                  if (widget.settings.enableInteractiveTaskLists &&
+                      !widget.settings.readOnly &&
+                      !taskGrade.isInteractive) {
+                    return Tooltip(message: _texts.notPermitted, child: box);
+                  }
+                  return box;
+                },
+                builders: {
+                  'pre': _CodeBlockBuilder(
                     theme: basic,
+                    settings: widget.settings,
+                    onCopy: _copyCodeBlock,
+                    onDefaultEdit: _editCodeBlock,
+                    pluginRegistry: _registry,
+                    contentMap: contentMap,
+                    onPluginEdit: _onPluginEdit,
+                    onListReorder: _onListReorder,
+                    formSections: formSections,
+                    editorTheme: widget.theme,
                     controller: widget.controller,
-                    readOnly: widget.settings.readOnly,
                     texts: _texts,
-                    onTap: _onHeadingTapped,
-                    onEdit: _onHeadingEdit,
-                    onContextMenu: _onHeadingContextMenu,
-                    getValidationErrors: _getValidationErrorsForSection,
                   ),
-              },
+                  for (final plugin in _registry.all)
+                    ...plugin.inlineBuilders(basic),
+                  for (final level in [1, 2, 3, 4, 5, 6])
+                    'h$level': _HeadingBuilder(
+                      level: level,
+                      theme: basic,
+                      controller: widget.controller,
+                      readOnly: widget.settings.readOnly,
+                      texts: _texts,
+                      onTap: _onHeadingTapped,
+                      onEdit: _onHeadingEdit,
+                      onContextMenu: _onHeadingContextMenu,
+                      getValidationErrors: _getValidationErrorsForSection,
+                    ),
+                },
+              ),
             ),
           ),
         ),
@@ -2465,36 +2470,38 @@ class _DraggableListBlockState extends State<_DraggableListBlock> {
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 2),
-                            child: MarkdownBody(
-                              data: item.text,
-                              shrinkWrap: true,
-                              softLineBreak: true,
-                              styleSheet: MarkdownStyleSheet(
-                                p: TextStyle(
-                                  color: theme.text,
-                                  fontSize: theme.baseFontSize,
-                                  height: theme.lineHeight,
-                                  decoration: item.checked == true
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                  decorationColor: theme.textMuted,
+                            child: TomLegacyMaterialHost(
+                              child: MarkdownBody(
+                                data: item.text,
+                                shrinkWrap: true,
+                                softLineBreak: true,
+                                styleSheet: MarkdownStyleSheet(
+                                  p: TextStyle(
+                                    color: theme.text,
+                                    fontSize: theme.baseFontSize,
+                                    height: theme.lineHeight,
+                                    decoration: item.checked == true
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    decorationColor: theme.textMuted,
+                                  ),
+                                  strong: TextStyle(
+                                    color: theme.text,
+                                    fontSize: theme.baseFontSize,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  em: TextStyle(
+                                    color: theme.text,
+                                    fontSize: theme.baseFontSize,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                  code: theme.inlineCodeStyle,
+                                  a: TextStyle(
+                                    color: theme.linkColor,
+                                    decoration: theme.linkDecoration,
+                                  ),
+                                  blockSpacing: 4,
                                 ),
-                                strong: TextStyle(
-                                  color: theme.text,
-                                  fontSize: theme.baseFontSize,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                em: TextStyle(
-                                  color: theme.text,
-                                  fontSize: theme.baseFontSize,
-                                  fontStyle: FontStyle.italic,
-                                ),
-                                code: theme.inlineCodeStyle,
-                                a: TextStyle(
-                                  color: theme.linkColor,
-                                  decoration: theme.linkDecoration,
-                                ),
-                                blockSpacing: 4,
                               ),
                             ),
                           ),

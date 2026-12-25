@@ -92,12 +92,10 @@ class WebworkAiController extends ChangeNotifier {
     this.persistAgentToolSettings,
     this.retryAvailability,
     this.serverInstall,
-    WebworkAiSettings settings = WebworkAiSettings.defaults,
-    WebworkAgentToolSettings agentToolSettings =
+    this._settings = WebworkAiSettings.defaults,
+    this._agentToolSettings =
         WebworkAgentToolSettings.defaults,
-  }) : _provider = provider ?? const LlmUnavailableProvider(),
-       _settings = settings,
-       _agentToolSettings = agentToolSettings {
+  }) : _provider = provider ?? const LlmUnavailableProvider() {
     if (notices != null) {
       _noticeSubscription = notices.listen(_onNotice);
     }

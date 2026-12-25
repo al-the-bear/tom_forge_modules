@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_selector/file_selector.dart' show getSaveLocation;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/settings.dart';
@@ -484,28 +484,24 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     this.navigatorKey,
     TomKeyStore? keyStore,
     WebworkAppState Function(WebworkForgeHosting hosting)? createApp,
-    WebworkForgeSettingsOpener? openSettings,
+    this._openSettings,
     this.settingsLocation,
     this.dataDirectory,
     WebworkForgeStorageTiers? storageTiers,
     WebworkForgeAnnotationStores? annotationStores,
-    TomPrintHtml? printHtml,
-    TomPlaceOnClipboard? placeOnClipboard,
-    WebworkAiTransportsFor Function(TomDiagnostics diagnostics)? aiTransports,
+    this._printHtml,
+    this._placeOnClipboard,
+    this._aiTransports,
     WebworkScriptHost Function(TomDiagnostics diagnostics)? scriptHost,
     this.scriptEditor,
     this.auditLog,
     this.formulaBackend,
     this.fileDrop,
   }) : _createApp = createApp ?? webworkForgeDefaultApp,
-       _aiTransports = aiTransports,
        _scriptHostFor = scriptHost,
        _keyStore = keyStore ?? TomInMemoryKeyStore(),
-       _openSettings = openSettings,
        _storageTiers = storageTiers ?? webworkForgeStorageTiers,
-       _annotationStores = annotationStores ?? webworkForgeAnnotationStores,
-       _printHtml = printHtml,
-       _placeOnClipboard = placeOnClipboard;
+       _annotationStores = annotationStores ?? webworkForgeAnnotationStores;
 
   /// The Forge shell's navigator — the host's dialog surface (D12 §5). The
   /// key prompt is shown on it; without it a document that needs a key is

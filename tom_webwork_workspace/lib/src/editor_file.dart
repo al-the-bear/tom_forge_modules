@@ -21,18 +21,13 @@ class WebworkEditorFile<C extends ChangeNotifier> {
     required this.session,
     required this.name,
     required this.controller,
-    required String Function() textOf,
-    required void Function(String text) adopt,
-    required void Function() undo,
-    required void Function() redo,
-    required bool Function() canUndo,
-    required bool Function() canRedo,
-  })  : _textOf = textOf,
-        _adopt = adopt,
-        _undo = undo,
-        _redo = redo,
-        _canUndo = canUndo,
-        _canRedo = canRedo {
+    required this._textOf,
+    required this._adopt,
+    required this._undo,
+    required this._redo,
+    required this._canUndo,
+    required this._canRedo,
+  }) {
     controller.addListener(_onController);
     session.addListener(_onSession);
     _onSession();

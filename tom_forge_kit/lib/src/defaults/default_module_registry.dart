@@ -44,13 +44,12 @@ class DefaultKitModuleRegistry<M extends ForgeKitModule>
   static bool debugEnabled = false;
 
   DefaultKitModuleRegistry({
-    ForgeActionRegistry? actionRegistry,
-    ForgeShortcutManager? shortcutManager,
+    this._actionRegistry,
+    this._shortcutManager,
     this.diagnosticManager,
     this.notificationManager,
     this.outputManager,
-  }) : _actionRegistry = actionRegistry,
-       _shortcutManager = shortcutManager;
+  });
 
   final Map<Type, M> _modules = {};
   final Map<Type, ModuleState> _moduleStates = {};

@@ -7,11 +7,13 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.4
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   tom_specs_document_editor:
     path: ..
   # The MD Browser component's texts, installed for the reading view.

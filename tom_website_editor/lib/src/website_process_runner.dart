@@ -166,13 +166,10 @@ class DartIoWebsiteProcessRunner implements WebsiteProcessRunner {
 class _DartIoProcessHandle implements WebsiteProcessHandle {
   _DartIoProcessHandle({
     required Stream<WebsiteProcessLine> output,
-    required Future<int> exitCode,
-    required Future<Process>? Function() processFuture,
-    required bool killsProcessGroup,
-  })  : _output = output.asBroadcastStream(),
-        _exitCode = exitCode,
-        _processFuture = processFuture,
-        _killsProcessGroup = killsProcessGroup;
+    required this._exitCode,
+    required this._processFuture,
+    required this._killsProcessGroup,
+  })  : _output = output.asBroadcastStream();
 
   final Stream<WebsiteProcessLine> _output;
   final Future<int> _exitCode;

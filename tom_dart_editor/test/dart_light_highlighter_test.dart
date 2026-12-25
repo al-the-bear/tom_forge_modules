@@ -1,7 +1,7 @@
 // The light, lexical Dart highlighter (forgerestruct9): its tokens on a
 // sample, the editor highlighting with it when it is given no highlighter,
 // and `highlighterForLanguage('dart')` answering it once registered.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_dart_editor/tom_dart_editor.dart';
 import 'package:tom_text_highlight/tom_text_highlight.dart'

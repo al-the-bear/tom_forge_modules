@@ -7,7 +7,7 @@
 // all seven editors on activate (and not before); (3) the shell module hosts it
 // as the DocSpecs left panel's "Config" tab.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 

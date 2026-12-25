@@ -21,7 +21,7 @@
 /// one section type no content package owns.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'content_view_registry.dart';

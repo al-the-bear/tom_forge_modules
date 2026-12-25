@@ -12,8 +12,7 @@ import '../text/forge_kit_text.dart';
 /// invalidation events so the file explorer can update decorations in
 /// real time as editors become dirty or are saved.
 class ModifiedFileDecorationProvider implements ForgeFileDecorationProvider {
-  ModifiedFileDecorationProvider({required ForgeKitState systemState})
-    : _systemState = systemState {
+  ModifiedFileDecorationProvider({required this._systemState}) {
     _subscription = _systemState.onEditorsChanged.listen((_) {
       _changeController.add(null);
     });

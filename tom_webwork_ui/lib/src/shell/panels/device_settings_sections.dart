@@ -6,7 +6,7 @@
 /// only because the tab does.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 

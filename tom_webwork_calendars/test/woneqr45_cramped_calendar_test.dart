@@ -7,7 +7,7 @@
 /// below the grid, and the row of format buttons beside it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 import 'package:tom_webwork_calendars/tom_webwork_calendars.dart';

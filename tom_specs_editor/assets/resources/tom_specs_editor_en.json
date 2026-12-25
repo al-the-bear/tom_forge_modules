@@ -1779,6 +1779,11 @@
         "tooltip": "Open API Reference (Ctrl+R)"
       }
     },
+    "tooltip": {
+      "lineText": {
+        "label": "Line ${line}:${column}"
+      }
+    },
     "parameterHelp": {
       "closeHintText": {
         "label": "Press Esc to close, or continue typing for completions"
@@ -3189,6 +3194,11 @@
         "openReferenceButton": {
           "label": "Open Reference",
           "tooltip": "Open API Reference (Ctrl+R)"
+        }
+      },
+      "tooltip": {
+        "lineText": {
+          "label": "Line ${line}:${column}"
         }
       },
       "parameterHelp": {

@@ -11,7 +11,7 @@
 //     default and the @SectionIdPattern generator;
 //   * flipping the strict-mode notifier re-gates the fixed headers live.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';

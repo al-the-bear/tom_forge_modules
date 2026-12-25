@@ -5731,7 +5731,13 @@ List<SpawningTestFile> spawningTestFiles(String webworkRoot) {
     if (file.path.endsWith('_test.dart')) continue;
     final stripped = stripDartComments(file.readAsStringSync());
     if (_processSpawn.hasMatch(stripped)) {
-      spawners.addAll(_declaredNames(stripped));
+      // Why: a private name is its library's own; a test cannot reach a
+      // spawn through another library's `_helper`, and the same private
+      // name declared in two libraries is two declarations. The file's
+      // public names still carry every spawn a test can reach.
+      spawners.addAll(
+        _declaredNames(stripped).where((name) => !name.startsWith('_')),
+      );
     }
   }
   final naming = spawners.isEmpty

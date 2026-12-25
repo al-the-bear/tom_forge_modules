@@ -133,10 +133,9 @@ class PtyTerminal implements ForgeTerminal {
     String? shellPath,
     String? cwd,
     this.outputChannel,
-    required void Function(PtyTerminal) onDispose,
+    required this._onDispose,
     ForgeTextScope? textScope,
-  }) : _onDispose = onDispose,
-       textScope = textScope ?? ForgeTextScope() {
+  }) : textScope = textScope ?? ForgeTextScope() {
     // The session in the scope of its package's name, where the
     // application mounts its texts.
     session = forgeInScope(

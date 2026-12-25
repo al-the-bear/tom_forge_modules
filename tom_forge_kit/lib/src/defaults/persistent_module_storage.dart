@@ -85,12 +85,10 @@ class PersistentModuleStorage implements ForgeModuleStorage {
 /// A key-value store backed by a single JSON file.
 class _PersistentKeyValueStore implements ForgeKeyValueStore {
   _PersistentKeyValueStore({
-    required TomFileSystem fileSystem,
-    required Uri file,
-    required Map<String, Object?> data,
-  }) : _fileSystem = fileSystem,
-       _file = file,
-       _data = data;
+    required this._fileSystem,
+    required this._file,
+    required this._data,
+  });
 
   final TomFileSystem _fileSystem;
   final Uri _file;

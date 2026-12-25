@@ -9,7 +9,7 @@
 @Timeout(Duration(minutes: 2))
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_ui/tom_forge_ui.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart'

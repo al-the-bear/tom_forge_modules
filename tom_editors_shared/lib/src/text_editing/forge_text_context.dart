@@ -99,14 +99,12 @@ class TextEditingContextImpl implements ForgeTextContext {
 
   /// Private constructor for withValues factory.
   TextEditingContextImpl._withStaticValues({
-    required String text,
-    required List<TextSelection> selections,
+    required String this._text,
+    required List<TextSelection> this._selections,
     required bool Function() isDirty,
     required bool Function() canUndo,
     required bool Function() canRedo,
   })  : _controller = null,
-        _text = text,
-        _selections = selections,
         _isDirtyGetter = isDirty,
         _canUndoGetter = canUndo,
         _canRedoGetter = canRedo {

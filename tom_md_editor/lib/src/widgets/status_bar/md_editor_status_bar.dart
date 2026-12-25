@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 
@@ -36,9 +36,7 @@ class MdEditorStatusBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         color: basic.surfaceVariant,
-        border: Border(
-          top: BorderSide(color: basic.border, width: 0.5),
-        ),
+        border: Border(top: BorderSide(color: basic.border, width: 0.5)),
       ),
       child: Row(
         children: [
@@ -128,10 +126,7 @@ class MdEditorStatusBar extends StatelessWidget {
       final text = '${s.headline}\n${s.text}';
       chars += text.length;
       lines += '\n'.allMatches(text).length + 1;
-      words += text
-          .split(RegExp(r'\s+'))
-          .where((w) => w.isNotEmpty)
-          .length;
+      words += text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
     }
     return _DocStats(words: words, chars: chars, lines: lines);
   }

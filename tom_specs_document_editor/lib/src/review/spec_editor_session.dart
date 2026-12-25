@@ -45,9 +45,8 @@ class SpecEditorSession extends ChangeNotifier {
     this.onExternalMarkdown,
     this.onLink,
     this.documentFolder,
-    SpecEditorMode mode = SpecEditorMode.authoring,
-  }) : clock = clock ?? systemReviewTime,
-       _mode = mode {
+    this._mode = SpecEditorMode.authoring,
+  }) : clock = clock ?? systemReviewTime {
     controller.addListener(_onDocument);
   }
 
