@@ -76,7 +76,7 @@ class WebworkScriptRunScope {
 /// Grants [interpreter] what `dart:io`'s bridges ask for, under every profile.
 ///
 /// The interpreter refuses `dart:io` unless the host grants it — measured:
-/// "Access to dart:io requires FilesystemPermission" — and D-D32-5 decides
+/// "Access to dart:io requires FilesystemPermission" — and D32 decides
 /// that scripts are unrestricted **by policy**, so the host grants it rather
 /// than letting an interpreter default stand in for a decision nobody made.
 /// The four permissions are the four the `dart:io` bridges check: the files
@@ -115,7 +115,7 @@ void webworkGrantScriptPermissions(D4rt interpreter) {
 /// `import 'package:tom_dcli/dcli.dart'` fails at load with d4rt's own
 /// "Package module source not preloaded" error rather than at first use.
 ///
-/// Withholding it removes an ergonomic path, not a capability (D-D32-5): a
+/// Withholding it removes an ergonomic path, not a capability (D32): a
 /// script under any resolved set still reaches `dart:io`, because
 /// [webworkGrantScriptPermissions] grants it to every interpreter. Nothing
 /// here is a sandbox and no message derived from it may say otherwise.

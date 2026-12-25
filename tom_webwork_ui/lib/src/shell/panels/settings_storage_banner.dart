@@ -15,7 +15,7 @@
 ///   secret store and it could not answer (a locked or denied keychain, a
 ///   missing entitlement, a channel that errored), so the session runs on
 ///   in-memory settings. Recoverable by unlocking or restoring the store and
-///   pressing "Try again", which re-runs the bootstrap (woneqrb9);
+///   pressing "Try again", which re-runs the bootstrap;
 /// * **passphrase required** — the browser root: its settings container is
 ///   in browser storage under a passphrase typed once per session (D3 §1.4's
 ///   web rule, there being no platform secret store), and until it is typed

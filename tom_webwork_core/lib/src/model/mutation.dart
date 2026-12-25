@@ -341,7 +341,7 @@ class WebworkConflictEdit extends WebworkMutation {
 /// document, which is the property that lets a failed run be rolled back to
 /// the exact pre-run state without a snapshot.
 ///
-/// **A group keeps one field edit per section — the first** (woneprpd123). A
+/// **A group keeps one field edit per section — the first.** A
 /// [WebworkSectionEdit] restores every field of its section, and the steps are
 /// undone newest-first, so of all the edits a group holds for one section the
 /// one applied *last* — the first recorded — alone decides the result; the

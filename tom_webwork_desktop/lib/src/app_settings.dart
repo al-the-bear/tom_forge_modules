@@ -20,7 +20,7 @@
 /// whole session which of the states the container is in — what the Settings
 /// area leads with.
 ///
-/// **A secret store that fails is a state, not a crash (woneqrb9).** The §1.4
+/// **A secret store that fails is a state, not a crash.** The §1.4
 /// bootstrap reaches the platform keychain, and a keychain can be locked,
 /// denied, missing an entitlement, or behind a channel that errors. That is
 /// caught here, logged as `settings.key.unavailable` (the failure's type and
@@ -842,7 +842,7 @@ class WebworkAppTokenSource extends TomTokenSource
 
   /// Keeps [token] for this session **only** — never written to the
   /// container. The root calls this with a credential it was launched with
-  /// ([webworkGitHubSessionTokenEnvVar], woneqrb8): the environment
+  /// ([webworkGitHubSessionTokenEnvVar]): the environment
   /// is the user's to manage, and a token that arrived through it is not one
   /// the user asked to have remembered. It is consulted before the container,
   /// like a typed one, and [revokeToken] forgets it the same way.

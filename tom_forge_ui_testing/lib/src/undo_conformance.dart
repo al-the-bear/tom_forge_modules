@@ -1,4 +1,4 @@
-/// The undo conformance checks every Forge editor runs (wonecmpc19).
+/// The undo conformance checks every Forge editor runs.
 ///
 /// One harness, one set of checks: the history contract in
 /// `_agent_guidelines/editor_history_contract.md` stated as tests. An

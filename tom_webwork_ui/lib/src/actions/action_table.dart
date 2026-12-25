@@ -614,8 +614,8 @@ Future<void> showWebworkAnnotationsDialog(
                     ? 'Annotations'
                     : 'Annotations — ${section.headline}',
                 // Two lines: a long headline at double text scale on a phone
-                // wrapped to twelve and left the panel below no room
-                // (woneqrc7). The headline is the frame's; this is a label.
+                // wrapped to twelve and left the panel below no room. The
+                // headline is the frame's; this is a label.
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

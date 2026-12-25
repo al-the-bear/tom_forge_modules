@@ -455,7 +455,7 @@ String webworkForgeDeclinedMessage(String locator, ForgeTextScope textScope) {
 /// and carries it into the `keys` group the moment the container is open
 /// ([WebworkKeyController.adoptStore]); it does not withhold the "remember"
 /// option until then, because a prompt that cannot offer it looks like a bug
-/// in exactly the seconds a user is most likely to meet it (woneqrb1).
+/// in exactly the seconds a user is most likely to meet it.
 ///
 /// **Both wave-1 storage tiers, hosted (D3 §5, D12 §1).** A session's
 /// document store resolves locators through the set `tom_webwork_desktop`
@@ -466,7 +466,7 @@ String webworkForgeDeclinedMessage(String locator, ForgeTextScope textScope) {
 /// the standalone app, the open command's picker offers a GitHub repository
 /// beside a folder, and a token the hosted prompt is given is kept for the
 /// session and written to the container when it is open — the standalone
-/// root's decision, through the same `WebworkAppTokenSource` (woneqrc1).
+/// root's decision, through the same `WebworkAppTokenSource`.
 ///
 /// **Collaboration is one controller per session (D11, D12 §5).** On
 /// [activate] the module builds the session's document store, its D28 §9 sync
@@ -943,7 +943,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
         }
       } catch (error) {
         // A keychain that refuses is no longer this case: the bootstrap
-        // absorbs it as `keyUnavailable` (woneqrb9) and the banner offers a
+        // absorbs it as `keyUnavailable` and the banner offers a
         // retry. What still reaches here is the device file — a directory
         // that cannot be read or written — and it is reported rather than
         // absorbed, under the catalogued name for a container that would not
@@ -987,8 +987,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     }
   }
 
-  /// The banner's "Try again" over a secret store that could not be asked
-  /// (woneqrb9): the §1.4 bootstrap again and, if the store now answers, the
+  /// The banner's "Try again" over a secret store that could not be asked:
+  /// the §1.4 bootstrap again and, if the store now answers, the
   /// container read and the session state told, as [_loadSettings] tells
   /// them. The `keys` group is adopted too, so a key remembered while the
   /// store was down is carried into it. Hosted, the sentence goes to Forge's
@@ -1039,7 +1039,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     // D3 §5: every desktop tier, from the builder the standalone root calls
     // — the GitHub tier over the D3 §3 cache under the module's directory and
     // the container's `tokens` group. One set for the documents and the
-    // collaboration sidecar alike (woneprpc76).
+    // collaboration sidecar alike.
     final tiers = _storageTiers(
       WebworkForgeStorage(
         tokens: _tokens,
@@ -2322,7 +2322,7 @@ class WebworkForgeStorage {
 
 /// Builds the module's storage tiers. The desktop ones unless a test says
 /// otherwise — the same builder the standalone root calls, so the two desktop
-/// hosts cannot drift into two tier sets (woneqrc1).
+/// hosts cannot drift into two tier sets.
 typedef WebworkForgeStorageTiers =
     WebworkDesktopStorageTiers Function(WebworkForgeStorage storage);
 
@@ -2361,7 +2361,7 @@ class WebworkForgeCollaboration {
   /// Where the §7.3 and §7.1.1 queues live: the module's data directory.
   final TomBundleMedium journalMedium;
 
-  /// The same set the documents resolve through (woneprpc76).
+  /// The same set the documents resolve through.
   final List<TomStorage> storageBackends;
 
   final TomDiagnostics diagnostics;

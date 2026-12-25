@@ -406,9 +406,9 @@ matter what is asked of it. An unresolvable block id likewise yields `''` — no
 the whole section, which would quote text the user never selected.
 
 **A mutation made while a sync unit owns the container is kept** (D11
-§7.1.1). The store writes nothing while a unit owns its container, so a
-mutation used to be in memory until the unit's next push, and a process that
-ended between two ticks lost it. `TomAnnotationStoreBase.pendingJournal`
+§7.1.1). The store writes nothing while a unit owns its container, so without a
+journal a mutation would be in memory until the unit's next push, and a
+process that ended between two ticks would lose it. `TomAnnotationStoreBase.pendingJournal`
 is where it is kept: every mutator appends the operation, with its payload,
 before it returns; the unit's push completes the entries the bytes it
 committed carried, and no others; `load` replays what the queue holds onto
@@ -419,8 +419,7 @@ own**, distinct from the Issues backend's §7.3 queue
 (`TomAnnotationQueue.unpushed`), holding one file per entry named by a
 key the appending journal mints (`<queuedAt µs>-<instance>-<counter>`): the
 queue has more than one writer by construction, and a one-file queue numbered
-`max(existing) + 1` was measured losing one of two concurrent appends outright
-(woneprpd85). An append writes one new file and reads nothing; `pending()`
+`max(existing) + 1` was measured losing one of two concurrent appends outright. An append writes one new file and reads nothing; `pending()`
 lists the directory oldest-first; `complete(key)` deletes one file.
 
 **A flush is serialised, never shared.** Two `flush()` calls in flight both
@@ -431,7 +430,7 @@ each dirty section is written once, a section dirtied meanwhile is written by
 the next flush rather than dropped (sharing the first result would drop it,
 which is the opposite of `load()`'s shared walk and why that fix does not
 transfer), and a waiter behind a failed flush tries at once with the sections
-the failure left dirty, receiving its own verdict (woneprpd88).
+the failure left dirty, receiving its own verdict.
 
 The D11 §5 backend switch has its two primitives here, because both are
 transports-and-model work rather than UI: `tomMigrateAnnotations` copies one store
@@ -450,7 +449,7 @@ the container's bytes, so its per-bucket history survives — and then delete
 the live file, so §4.1 discovery no longer finds it; the issue store
 neutralises each body marker and drops the family + section labels — per issue
 through the public `retireIssue`, which the scale suite also uses to cap its
-corpus (woneprpd91). No content is destroyed — §5 asks an operator to verify a
+corpus. No content is destroyed — §5 asks an operator to verify a
 report, and a verification whose only outcome is irreversible is not a
 verification. An un-retired source is simply **inert**, since a folder's
 backend comes from the §5 pin rather than from §4.1 discovery.
@@ -458,7 +457,7 @@ backend comes from the §5 pin rather than from §4.1 discovery.
 documents hold and refuses a retirement out of GitHub Issues that carried any
 other section (`TomMigrationExtentRefused`, naming the count): an Issues
 store holds every annotated section of its repository, so retiring it would
-retire another folder's annotations too (D11 §5, woneqr24 item 7).
+retire another folder's annotations too (D11 §5).
 `tomCheckRetirementExtent` is the one check, shared with the retirement
 of a source a probe found left behind.
 
@@ -478,7 +477,7 @@ the composition root binds — the repository, the counts, and the **cause**
 have three remedies and the last changes the cost law for good. A complete
 enumeration logs nothing; the fallback it reports on was correct and silent.
 Its reconcile's thread read is **conditional** (`If-None-Match`, D11 §6.1.1):
-the request is still spent — woneprpc72 showed it cannot be skipped — but a
+the request is still spent — a live measurement showed it cannot be skipped — but a
 `304` costs no quota and carries no body, and it witnesses the thread itself
 where the issue's `updated_at` could not. The tag and the cached thread live
 per section, apart from the merge ancestor, and are dropped by the store's own
@@ -582,7 +581,7 @@ to. Past the bound the oldest entry is dropped silently, because every
 further write drops another and a notice would be permanently on.
 
 **A script creates no password section.** Wave 1 ships the password type
-read-only (D10, woneqrc14 amendment), so the DOM's `createSection` (in
+read-only (D10), so the DOM's `createSection` (in
 `tom_webwork_scripts`) refuses
 `type: password` with a `WebworkDomException` in every document and under every
 profile, before a command exists — the worker's replica and the owner's
@@ -682,7 +681,7 @@ engine they are written in — import and package graphs, entry-point rules,
 source reading, the runner — is `package:tom_build_base/seams.dart`.
 `test/woneqr58_conformance_audits_test.dart` reads that list from the
 source and fails on any audit no test calls — so an audit cannot again run only
-when somebody runs the command. **TEXTS-COVERED** makes the text and authorization coverage hold for every package: each Webwork package but the testkit and the CI has `test/i18n_coverage_test.dart` and `test/auth_coverage_test.dart` (over `tom_webwork_testkit`'s shared carriers), unless `textsNotYetCovered` lists it with the todo that writes them; an entry for a package that has them, or for none, fails, so the list only shrinks. **UTIL-HOME** keeps the shared utilities in one place: what Webwork takes from `package:tom_basics/utilities.dart` — the cancellation token, the SHA-256 helpers, the slug, the text codec, glob and gitignore matching, the YAML emitters — is declared in no `tom_webwork_*` library, bare or with the `Webwork` prefix, and the names are read from `tom_basics` itself, so a utility added there is covered the day it lands; the same holds for the shared stores, sync, settings, `tom_llm`, the `AgentSdk` names of `tom_core_agentic`'s `agent_sdk.dart`, the `Agent` names of its `agent_tools.dart` and the query names of `tom_query`; a Webwork type that extends or implements the shared type it is named after (`WebworkBacklinkIndex extends TomBacklinkIndex`) is an instance of it, not a copy. **CAL-HOME** keeps the calendar model in `tom_calendar_model`: the appointment, the recurrence subset, the occurrence transforms, the time frames, times in words, tasks and the RFC 5545 codec are declared in no `tom_webwork_*` library — bare, `Webwork`-prefixed, or with `Webwork` in place of `Calendar` — and the names are read from the package; a type that names the shared one it is called after builds on it, which is how `WebworkICalendarCodec` is Webwork's dialect over `ICalendarCodec`. **FILES-HOME** keeps the file system in one place: the file-system contract and its implementations are `tom_file_system`'s, and the editing session, the tree filter and the `.env` codec `tom_file_session`'s; they are declared in no `tom_webwork_*` library — bare, with `Webwork` in place of `Forge`, or under a name Webwork's own copy had — and the names are read from the two packages. **EDITORS-HOME** keeps the file editors in `tom_file_editors`: the text, `.env`, YAML and Markdown editors, the host interface they reach the application through, the source editor and the schema cache are declared in no `tom_webwork_*` library, bare or with `Webwork` in place of `Tom`; Webwork's host and its rich Markdown editing implement the shared interfaces, which is the design. **UI-HOME** keeps the notice queue and the golden harness in `tom_ui_support` and `tom_ui_testing`: `tomShowNotice` and the harness's fonts, comparator, known-red skipping and content, contrast, path and text-fit checks are declared in no `tom_webwork_*` library **or test**, bare or with `Webwork` in place of `Tom`, since the harness used to live in a test tree. **TOOLING-HOME** keeps the CI framework and the seam engine in `tom_build_base` (`ci.dart`, `seams.dart`) and the unreferenced-export audit in `tom_build_kit`: no `tom_webwork_*` library, tool or test declares one of their names again — bare, with `Webwork` in front, or under the name Webwork's own copy had (`parseWebworkTestCounts`, `workspaceImportClosureOf`, …); the names are read with the engine's own declaration scanner. **D4RT-HOST-HOME** keeps the resident script worker in `tom_d4rt_host` and the output transcript in `tom_basics`: the worker and its host, the interpreter pool, the parsed-program cache and output capture, and `TomOutputLine`, `TomOutputStream` and `TomOutputTranscript`, are declared in no `tom_webwork_*` library or test — bare, with `Webwork` in front, with `Webwork` in place of `D4rt`, or under the name Webwork's own copy had; and **ARC5-R4** counts `tom_d4rt_host` as an interpreter package, since it depends on `tom_d4rt`, so only `tom_webwork_scripts` may declare it. **TESTSUPPORT-HOME** keeps the shared test support beside what it supports: the roots, the Dart CLI resolver, the network wait and the live-GitHub contract in `tom_test_support`, the in-memory remote in `tom_core_storage`'s `testing.dart`, the fake provider run in `tom_llm`'s and the `WidgetTester` wait in `tom_ui_testing`'s are declared in no `tom_webwork_*` library or test — bare, with `Webwork` in place of `Tom`, or under the name Webwork's own copy had (`findWebworkRepoRoot`, `MemoryStorage`, `GitHubLiveConfig`, …). **D35-2R** keeps the D35 tool set closed: `tom_core_agentic`'s `agent_tools.dart` lets anyone construct an `AgentToolRegistry`, so Webwork constructs one, in `lib/src/agents/agent_tool_set.dart`, and derives every other set from it with `where`. **KDBX-STORE** keeps KDBX behind `tom_kdbx_store`: no Webwork package declares a KDBX library — `tom_kpasslib`, upstream `kpasslib`, or the retired `tom_kdbx` / `kdbx` — (in any dependency section, overrides included), and no file of one imports one, tests included; `tom_kdbx_store` is the one package that takes the library, under KDBX types of its own, Webwork asks it for Tom-named operations (`TomKdbxRecordStore`) and the store's types, and a test that needs another KeePass client's moves uses `package:tom_kdbx_store/testing.dart` (`TomKdbxForeignClient`). Directives are read as directives, so an import inside a string fixture is not a finding. **AGENT-SDK** keeps the AI transports behind Webwork's wiring: only `tom_webwork_ai` and the composition roots import `tom_core_agentic`'s `agent_sdk.dart` (the package itself is declared more widely, for `agent_tools.dart`), and every other package reaches AI through the `tom_llm` provider port. **REUSABLE** keeps the shared modules shareable: every package in `tom_modules` (the shared models and the Tom UI modules Webwork's reusable UI is) names no `tom_webwork_*` package and neither `kdbx` nor `appflowy_editor`, imports nothing outside itself, carries a BSD 3-Clause `LICENSE`, and — when a Webwork package depends on it — its default entry point exists and reaches neither `dart:io` nor `package:web`; test support (`tom_ui_testing`) is the one stated exemption from the last, an exemption naming no package fails, and a module only another application uses is checked for the rest only. **BROWSER-REACH** keeps the browser root free of what it never shows: `tom_webwork_web`'s package graph reaches neither the D36 Workspace browser (`tom_webwork_workspace`), the Markdown editor (`tom_md_editor`), its Mermaid view (`tom_mermaid_view`) nor any `flutter_inappwebview*` package. It is checked on the graph, not the imports, because tree-shaking drops unused code but a dependency's assets and web plugins ship anyway — a browser build that reached the Mermaid view carried `mermaid.min.js` and the webview's web plugin. The desktop roots hand the Workspace browser to `tom_webwork_desktop`'s device binding as a `WebworkDeviceWorkspace`, so that package never names it. **FORGE-REACH** keeps Webwork on Forge's kit and the repositories in their layers: no `tom_webwork_*` package but the Webforge hosts (`tom_webwork_forge`, `tom_webwork_webforge`) reaches Forge's application, umbrella or panel shell (`tom_forge_app`, `tom_forge_ui`, `tom_forge_shell`), declared or through any chain, the chain named (FORGE-REACH-1); where each library's and root's graph first enters Forge it takes only its set, `forgeReachAllowed` — the kit and the shared UI, the two layouts and the FK-7 views for every package, D33's script editor for `tom_webwork_views`, the Markdown and YAML editors and the quest view for the desktop-only `tom_webwork_workspace`, the script and YAML editors for the web root, the YAML editor for the mobile root (checked once it exists), and the web root's plus the Markdown editor and the quest view for the desktop root (FORGE-REACH-2); and it fails without `tom_webwork_forge`, `tom_webwork_app` or `tom_webwork_web` to check (FORGE-REACH-3). Its layer rule holds the three repository layers: no package of `tom_modules` reaches a library of `tom_forge_modules` or an application (LAYERS-1), no library of `tom_forge_modules` an application of `app_webwork` or `tom_forge` (LAYERS-2), no application another repository's (LAYERS-3), Webforge included: it takes Tom Forge whole from the suite library `tom_forge_suite` in `tom_forge_modules`, not from the Tom Forge application. An edge recorded in `layerExceptions` is not reported (the list is empty), and an exception that is no longer needed is itself a finding. Declared dependencies count whether linked or not. **SECTION-HOST** keeps a section independent of the shell: no section frame or body — the frame and its source view, `tom_webwork_ui`'s `lib/src/content/`, the script body and its panel, and every content-type package and `tom_webwork_views` — names `WebworkAppState` or imports `app_state.dart`; they reach the application only through `WebworkSectionEditorHost` (the render scope's `host`, or `WebworkSectionEditorHost.of` above the frame), so a section renders in any host. Beside S8 and S8-R above: **S8-A**, the same obligation for the D11
+when somebody runs the command. **TEXTS-COVERED** makes the text and authorization coverage hold for every package: each Webwork package but the testkit and the CI has `test/i18n_coverage_test.dart` and `test/auth_coverage_test.dart` (over `tom_webwork_testkit`'s shared carriers), unless `textsNotYetCovered` lists it with the todo that writes them; an entry for a package that has them, or for none, fails, so the list only shrinks. **UTIL-HOME** keeps the shared utilities in one place: what Webwork takes from `package:tom_basics/utilities.dart` — the cancellation token, the SHA-256 helpers, the slug, the text codec, glob and gitignore matching, the YAML emitters — is declared in no `tom_webwork_*` library, bare or with the `Webwork` prefix, and the names are read from `tom_basics` itself, so a utility added there is covered the day it lands; the same holds for the shared stores, sync, settings, `tom_llm`, the `AgentSdk` names of `tom_core_agentic`'s `agent_sdk.dart`, the `Agent` names of its `agent_tools.dart` and the query names of `tom_query`; a Webwork type that extends or implements the shared type it is named after (`WebworkBacklinkIndex extends TomBacklinkIndex`) is an instance of it, not a copy. **CAL-HOME** keeps the calendar model in `tom_calendar_model`: the appointment, the recurrence subset, the occurrence transforms, the time frames, times in words, tasks and the RFC 5545 codec are declared in no `tom_webwork_*` library — bare, `Webwork`-prefixed, or with `Webwork` in place of `Calendar` — and the names are read from the package; a type that names the shared one it is called after builds on it, which is how `WebworkICalendarCodec` is Webwork's dialect over `ICalendarCodec`. **FILES-HOME** keeps the file system in one place: the file-system contract and its implementations are `tom_file_system`'s, and the editing session, the tree filter and the `.env` codec `tom_file_session`'s; they are declared in no `tom_webwork_*` library — bare, with `Webwork` in place of `Forge`, or under a name Webwork's own copy had — and the names are read from the two packages. **EDITORS-HOME** keeps the file editors in `tom_file_editors`: the text, `.env`, YAML and Markdown editors, the host interface they reach the application through, the source editor and the schema cache are declared in no `tom_webwork_*` library, bare or with `Webwork` in place of `Tom`; Webwork's host and its rich Markdown editing implement the shared interfaces, which is the design. **UI-HOME** keeps the notice queue and the golden harness in `tom_ui_support` and `tom_ui_testing`: `tomShowNotice` and the harness's fonts, comparator, known-red skipping and content, contrast, path and text-fit checks are declared in no `tom_webwork_*` library **or test**, bare or with `Webwork` in place of `Tom`, since a test tree is where a harness copy would hide. **TOOLING-HOME** keeps the CI framework and the seam engine in `tom_build_base` (`ci.dart`, `seams.dart`) and the unreferenced-export audit in `tom_build_kit`: no `tom_webwork_*` library, tool or test declares one of their names again — bare, with `Webwork` in front, or under the name Webwork's own copy had (`parseWebworkTestCounts`, `workspaceImportClosureOf`, …); the names are read with the engine's own declaration scanner. **D4RT-HOST-HOME** keeps the resident script worker in `tom_d4rt_host` and the output transcript in `tom_basics`: the worker and its host, the interpreter pool, the parsed-program cache and output capture, and `TomOutputLine`, `TomOutputStream` and `TomOutputTranscript`, are declared in no `tom_webwork_*` library or test — bare, with `Webwork` in front, with `Webwork` in place of `D4rt`, or under the name Webwork's own copy had; and **`ARC5-R4`** counts `tom_d4rt_host` as an interpreter package, since it depends on `tom_d4rt`, so only `tom_webwork_scripts` may declare it. **TESTSUPPORT-HOME** keeps the shared test support beside what it supports: the roots, the Dart CLI resolver, the network wait and the live-GitHub contract in `tom_test_support`, the in-memory remote in `tom_core_storage`'s `testing.dart`, the fake provider run in `tom_llm`'s and the `WidgetTester` wait in `tom_ui_testing`'s are declared in no `tom_webwork_*` library or test — bare, with `Webwork` in place of `Tom`, or under the name Webwork's own copy had (`findWebworkRepoRoot`, `MemoryStorage`, `GitHubLiveConfig`, …). **D35-2R** keeps the D35 tool set closed: `tom_core_agentic`'s `agent_tools.dart` lets anyone construct an `AgentToolRegistry`, so Webwork constructs one, in `lib/src/agents/agent_tool_set.dart`, and derives every other set from it with `where`. **KDBX-STORE** keeps KDBX behind `tom_kdbx_store`: no Webwork package declares a KDBX library — `tom_kpasslib`, upstream `kpasslib`, or the retired `tom_kdbx` / `kdbx` — (in any dependency section, overrides included), and no file of one imports one, tests included; `tom_kdbx_store` is the one package that takes the library, under KDBX types of its own, Webwork asks it for Tom-named operations (`TomKdbxRecordStore`) and the store's types, and a test that needs another KeePass client's moves uses `package:tom_kdbx_store/testing.dart` (`TomKdbxForeignClient`). Directives are read as directives, so an import inside a string fixture is not a finding. **AGENT-SDK** keeps the AI transports behind Webwork's wiring: only `tom_webwork_ai` and the composition roots import `tom_core_agentic`'s `agent_sdk.dart` (the package itself is declared more widely, for `agent_tools.dart`), and every other package reaches AI through the `tom_llm` provider port. **REUSABLE** keeps the shared modules shareable: every package in `tom_modules` (the shared models and the Tom UI modules Webwork's reusable UI is) names no `tom_webwork_*` package and neither `kdbx` nor `appflowy_editor`, imports nothing outside itself, carries a BSD 3-Clause `LICENSE`, and — when a Webwork package depends on it — its default entry point exists and reaches neither `dart:io` nor `package:web`; test support (`tom_ui_testing`) is the one stated exemption from the last, an exemption naming no package fails, and a module only another application uses is checked for the rest only. **BROWSER-REACH** keeps the browser root free of what it never shows: `tom_webwork_web`'s package graph reaches neither the D36 Workspace browser (`tom_webwork_workspace`), the Markdown editor (`tom_md_editor`), its Mermaid view (`tom_mermaid_view`) nor any `flutter_inappwebview*` package. It is checked on the graph, not the imports, because tree-shaking drops unused code but a dependency's assets and web plugins ship anyway — a browser build that reached the Mermaid view carried `mermaid.min.js` and the webview's web plugin. The desktop roots hand the Workspace browser to `tom_webwork_desktop`'s device binding as a `WebworkDeviceWorkspace`, so that package never names it. **FORGE-REACH** keeps Webwork on Forge's kit and the repositories in their layers: no `tom_webwork_*` package but the Webforge hosts (`tom_webwork_forge`, `tom_webwork_webforge`) reaches Forge's application, umbrella or panel shell (`tom_forge_app`, `tom_forge_ui`, `tom_forge_shell`), declared or through any chain, the chain named (FORGE-REACH-1); where each library's and root's graph first enters Forge it takes only its set, `forgeReachAllowed` — the kit and the shared UI, the two layouts and the FK-7 views for every package, D33's script editor for `tom_webwork_views`, the Markdown and YAML editors and the quest view for the desktop-only `tom_webwork_workspace`, the script and YAML editors for the web root, the YAML editor for the mobile root (checked once it exists), and the web root's plus the Markdown editor and the quest view for the desktop root (FORGE-REACH-2); and it fails without `tom_webwork_forge`, `tom_webwork_app` or `tom_webwork_web` to check (FORGE-REACH-3). Its layer rule holds the three repository layers: no package of `tom_modules` reaches a library of `tom_forge_modules` or an application (LAYERS-1), no library of `tom_forge_modules` an application of `app_webwork` or `tom_forge` (LAYERS-2), no application another repository's (LAYERS-3), Webforge included: it takes Tom Forge whole from the suite library `tom_forge_suite` in `tom_forge_modules`, not from the Tom Forge application. An edge recorded in `layerExceptions` is not reported (the list is empty), and an exception that is no longer needed is itself a finding. Declared dependencies count whether linked or not. **SECTION-HOST** keeps a section independent of the shell: no section frame or body — the frame and its source view, `tom_webwork_ui`'s `lib/src/content/`, the script body and its panel, and every content-type package and `tom_webwork_views` — names `WebworkAppState` or imports `app_state.dart`; they reach the application only through `WebworkSectionEditorHost` (the render scope's `host`, or `WebworkSectionEditorHost.of` above the frame), so a section renders in any host. Beside S8 and S8-R above: **S8-A**, the same obligation for the D11
 §3 collaboration store, whose nine mutators return `Future<void>` and so leave a
 direct caller with no way back — a human-authored annotation write goes through
 `TomAnnotationEdit`, the §8.1 annotation panel and the D8 §3.3 todo
@@ -778,7 +777,7 @@ settings object, and has one spelling (`WebworkPreferences.excludedKey`, which
 exists to be rejected); and `AgentInvocation.withScriptExecution` is
 called from `tom_webwork_ui`'s grant dialog and nowhere else, so no token,
 setting or origin has a call site to arrive through (D35 §5.2, §6.7) —
-and the scripting framing vocabulary described next. `specification.webwork.docspecs.md` §6.8
+and the scripting framing vocabulary described next. Webwork's specification
 classifies all 33 integration seams as mechanical, test or prose, so a seam that
 is *not* audited says so rather than being missing.
 
@@ -799,10 +798,9 @@ package's `lib/` from turning it into product surface. Anything else
 unreferenced is listed in the configuration's `allow:` list with its reason
 (release tooling, a package's documented API, or a surface a wave-1
 specification requires for a consumer it does not ship), and an entry that
-stops matching fails the run. `tom_webwork_build`'s
-`test/woneqrc9_unreferenced_exports_test.dart` (in app_webwork, beside the CI
-stage that runs the audit) runs it on the real tree; `tom_build_kit` runs it
-on planted ones.
+stops matching fails the run. The CI's `:seams` stage (`tom_webwork_build`
+in app_webwork) runs it on the real tree; `tom_build_kit`'s tests run it on
+planted ones.
 
 The package READMEs are audited the same way, by a test rather than a tool:
 `test/woneqrc10_readme_claims_test.dart` holds every API-shaped name a README
@@ -961,8 +959,8 @@ VTODO carries each of them, like `not-started` and `blocked`, as
 `NEEDS-ACTION`). A C3 item round-trips the repeat
 fields (`repeat`, `next_repeat`, `repeat_count`) with the rest of the shared
 model; nothing in Webwork computes the next repetition. The workspace script `_bin/check_todo_model.py` holds both
-enums and the field names to `_ai/schemas/yaml/todo.schema.json`, which this
-package may not read.
+enums and the field names to the workspace todo schema (`todo.schema.json`),
+which this package may not read.
 
 ## Where a heading lands, and where an indent does (D5 §6)
 
@@ -1377,11 +1375,10 @@ decisions rather than plumbing.
 **A `TomBundleMedium` carries bytes, and text is the convenience.** `readBytes` /
 `writeBytes` are what an implementation supplies; `readString` / `writeString`
 are utf8 over them, defined once on the base class so no medium can encode a
-section file differently from another. It was a keyed *text* medium until
-woneprpc51, which left D21 §3's content-addressed assets — `assets/<id>.<ext>`,
-inside the same bundle — with nowhere to live. Nothing about the plaintext
-format changed: a section YAML is still written and read through the string
-pair and is still utf8 on disk.
+section file differently from another. A keyed *text* medium would leave
+D21 §3's content-addressed assets — `assets/<id>.<ext>`, inside the same
+bundle — with nowhere to live. A section YAML is written and read through the
+string pair and is utf8 on disk.
 
 **Every member is asynchronous, and that is what makes a save cheap.** A
 synchronous medium forced `TomStorage.readBundle` to pre-fetch the whole
@@ -1431,7 +1428,7 @@ included, so a reader sees the old container or the whole new one and never a
 mixture. `headOf`, `list` and `readBundle` never count a temp or the intent, so
 a crashed save does not move the head and turn the next save into a conflict;
 the next commit sweeps the temps. `TomLocalCommitProbe` is the seam a test
-fails a commit through (WONEQR36-B1…B5).
+fails a commit through.
 
 **A Git-LFS pointer is refused, not delivered.** A repository is an ordinary one
 that other tools push to, and a client with the filter installed leaves ~130
@@ -1590,7 +1587,7 @@ await forgetting.forget('github:acme/notes@main/docs');
 It is built **per action** over whatever the root holds then — the key store
 lives inside the settings container and arrives late. Nothing stored *at* the
 location is touched. The confirmation is the shell's
-`runWebworkForgetLocation` (WONEQR36-B6…B13).
+`runWebworkForgetLocation`.
 
 ## The clipboard auto-clear delay (D3 §6)
 
@@ -1604,7 +1601,7 @@ roaming `preferences` key `clipboardClearSeconds`
 which the shell asks at every copy. The port's bindings are `tom_host_ui`'s
 `TomFlutterClipboardPort` and `TomDesktopClipboardPort`. The D10 password
 field's copy is the first consumer; today no other surface copies a protected
-value (WONEQR36-B18).
+value.
 
 ## Sync units and container codecs (D28 §9, D11 §2)
 
@@ -1679,11 +1676,11 @@ status line reads, reports the **latest**, so "paused until" never promises a
 recovery that has not happened. "Sync now" (`syncAll`) runs through the same
 batched pass, differing in exactly three written ways: it ignores `enabled` and
 `targets`, it asks a waiting backend, and on a backend that answered it cycles
-every unit rather than the ones `needsCycle` selects. A manual pass asks a waiting backend only through a **throttle** (an instant this side chose, short, retired by an answer); through a **quota** or a **block** it asks nothing, exactly as the timer does — decision (b) of woneprpd86 — and the per-document "Sync now" (`syncOne`) runs through the same pass rather than calling the engine, which knows nothing of the wait. The shell's button reads `manualSyncAsks`/`deferralFor` so its state matches its effect. Before it consults `needsCycle` the scheduler **primes** an engine's pending count from the local journal (no request), so a commit journaled by an earlier process is delivered on the first tick instead of never. A unit whose locator no
+every unit rather than the ones `needsCycle` selects. A manual pass asks a waiting backend only through a **throttle** (an instant this side chose, short, retired by an answer); through a **quota** or a **block** it asks nothing, exactly as the timer does — and the per-document "Sync now" (`syncOne`) runs through the same pass rather than calling the engine, which knows nothing of the wait. The shell's button reads `manualSyncAsks`/`deferralFor` so its state matches its effect. Before it consults `needsCycle` the scheduler **primes** an engine's pending count from the local journal (no request), so a commit journaled by an earlier process is delivered on the first tick instead of never. A unit whose locator no
 configured backend handles is skipped by the pass rather than aborting it, and
 reports its own failure when it cycles.
 
-**The cursor is opaque, and a trigger carries nothing** (S14, D-D28-2). A head
+**The cursor is opaque, and a trigger carries nothing** (S14). A head
 is compared with the unit's last head for **equality** and nothing else — never
 parsed, never ordered — because the same loop must later run over a CalDAV
 sync-token or a relay counter as it runs over a GitHub object sha today; a
@@ -1748,7 +1745,7 @@ here rather than a string in a widget, so the resolver and the D33 §5.4 result
 panel word a narrowing identically — and so the framing-vocabulary seam has one
 place to guard. That seam bans describing a preference as *restricting*,
 *containing*, *confining* or *sandboxing* a script, because it does none of
-those (D-D32-5): a resolved permission set is a bridge-registration set plus two
+those (D32): a resolved permission set is a bridge-registration set plus two
 flags and a deadline, and a script under any of them still reaches `dart:io`,
 which the D4rt host grants to every interpreter it builds.
 The audit strips comments (so design notes may quote the words they forbid), is
@@ -1904,17 +1901,17 @@ map is **data**: nothing is interpolated into a sentence on the way in.
 | `ai.trail.write_failed` | warn | `LlmTrailFileWriter` (`tom_llm`), through `webworkTrailLog` | A session's trail file could not be written (D13 §12.6), once per episode — the trail carries on in memory: `path`, `error` (its type) |
 | `ai.unavailable` | warn | the AI controller | The §8 gate closed: `reason` |
 | `ai.transport.unmapped` | debug | the AI session manager | A far end sent a message type D13 §12.3 does not map, logged once per run by its type alone: `transport`, `type` |
-| `ai.node.resolved` | info / warn | the desktop root | The Node search the standalone transport runs on finished (woneqrb4): `executable` and `version` (null when none at or above the floor was found — then warn), `setting` (`ai.nodePath`, when set), `path` (the entries searched), `looked` (every place and its outcome), `report` (the gate's sentence fragment) |
+| `ai.node.resolved` | info / warn | the desktop root | The Node search the standalone transport runs on finished: `executable` and `version` (null when none at or above the floor was found — then warn), `setting` (`ai.nodePath`, when set), `path` (the entries searched), `looked` (every place and its outcome), `report` (the gate's sentence fragment) |
 | `settings.container.locked`, `settings.container.unreadable` | warn | the desktop root; `unreadable` also the browser root, when IndexedDB cannot be asked whether the container exists | The D3 §1.4 settings container would not open: `locator`, `reason` (the browser root: `error`, the failure's type) |
 | `settings.container.newer-version` | warn | the desktop root | The settings container was written by a newer major layout and is refused (D3 §7.2): `locator`, `found`, `supported` |
 | `settings.group.unreadable` | warn | the desktop root | One settings group could not be read: `group`, `reason` |
 | `settings.write.locked`, `settings.write.unreadable` | warn | the desktop root | A settings write was refused: `locator`, `action`, `reason` |
 | `settings.container.reset` | warn | the desktop root | A locked settings container was replaced with fresh settings, confirmed in the Settings area: `locator`, `backup` when the old file was kept |
-| `settings.passphrase.required` | info | the browser root | A returning session found its settings container in IndexedDB and was told once that it is locked until the passphrase is typed (D3 §1.4 kpass2): `locator` |
+| `settings.passphrase.required` | info | the browser root | A returning session found its settings container in IndexedDB and was told once that it is locked until the passphrase is typed (D3 §1.4): `locator` |
 | `settings.passphrase.refused` | info | the browser root, through `tom_webwork_desktop`'s `WebworkAppSettings.unlockWithPassphrase` | A typed passphrase did not open the settings container and was withdrawn: `locator` — never the passphrase |
-| `settings.key.unavailable` | warn | the desktop root | The D3 §1.4 secret store could not be asked, so the session runs on in-memory settings until the Settings area's "Try again" finds it answering (woneqrb9): `locator`, `step` (`read` / `write`), `error` (the failure's type), `code` (the platform's, when it gave one) — never the secret, and never the store's message |
-| `token.session` | info | the standalone root | A credential the process was launched with (`WEBWORK_GITHUB_TOKEN`, woneqrb8) is held for the session and never written: `host`, `source` (`environment`) |
-| `launch.open`, `launch.open.failed` | info, warn | the standalone root | A document named on the command line was opened at launch, or was not — a key or token it would have had to prompt for, or a storage failure — and the reason was said (woneqrb8): `locator` |
+| `settings.key.unavailable` | warn | the desktop root | The D3 §1.4 secret store could not be asked, so the session runs on in-memory settings until the Settings area's "Try again" finds it answering: `locator`, `step` (`read` / `write`), `error` (the failure's type), `code` (the platform's, when it gave one) — never the secret, and never the store's message |
+| `token.session` | info | the standalone root | A credential the process was launched with (`WEBWORK_GITHUB_TOKEN`) is held for the session and never written: `host`, `source` (`environment`) |
+| `launch.open`, `launch.open.failed` | info, warn | the standalone root | A document named on the command line was opened at launch, or was not — a key or token it would have had to prompt for, or a storage failure — and the reason was said: `locator` |
 
 ## Settings (D3 §1)
 
@@ -1928,7 +1925,7 @@ reached through `TomKdbxSettingsContainer` + `TomKdbxSettingsStore`.
 whether it describes the machine or the person — so there is no layered
 resolver: a key is read from its own scope or is the built-in default. A
 per-device variant of a user setting is a separate device key with its own
-name. `test/woneqr36_clipboard_and_scopes_test.dart` (WONEQR36-B19) reads both
+name. `test/woneqr36_clipboard_and_scopes_test.dart` reads both
 scopes' keys from the sources and fails on any overlap.
 `appearanceThemeMode` is that shape: this device's theme, read in place of the
 roaming `preferences.themeMode` while it is stated. `layoutKeys` names the four
@@ -1997,8 +1994,7 @@ server runs on; absent for "discover one" — `tom_llm`'s `llmDiscoverNode`, the
 over `PATH`, nvm, Homebrew and `/usr/local` that takes the first Node at or
 above `llmRequiredNodeMajorVersion`, is in the default barrel behind the
 `LlmNodeHost` port, and `LlmProcessNodeHost` /
-`llmNodeResolverFor` are the `dart:io` half behind `tom_webwork_io.dart`;
-woneqrb4). `semanticSearch` is inert in wave 1 — no wave-1
+`llmNodeResolverFor` are the `dart:io` half behind `tom_webwork_io.dart`). `semanticSearch` is inert in wave 1 — no wave-1
 provider can embed, and the shell ANDs the setting with the provider's
 `canEmbed` — and is in the group so the first provider that can embed needs no
 settings migration. Only non-default values are written. A provider's
@@ -2025,7 +2021,7 @@ documents carry their own P8 keys. `ensure()` is idempotent and writes the
 device file only when the handle changed, so a wiped keychain re-mints the
 secret without orphaning a handle a restored keychain might have brought back.
 
-A secret store that cannot be *asked* — a locked or denied keychain, a missing entitlement, a channel that errored — is a different situation from a miss, which the bootstrap handles by minting. The bootstrap raises it as `TomSecretStoreException`, naming the call that failed (`TomSecretStoreStep.read` / `.write`) and carrying the store's own exception as `cause`, so a host can tell it from a container that would not open without this package naming any platform's exception type. The desktop hosts absorb it as a settings state (`keyUnavailable`) and log its type and code (`tom_core_storage`'s SETTINGS-BOOT-4…6, and WONEQRB9-4 here).
+A secret store that cannot be *asked* — a locked or denied keychain, a missing entitlement, a channel that errored — is a different situation from a miss, which the bootstrap handles by minting. The bootstrap raises it as `TomSecretStoreException`, naming the call that failed (`TomSecretStoreStep.read` / `.write`) and carrying the store's own exception as `cause`, so a host can tell it from a container that would not open without this package naming any platform's exception type. The desktop hosts absorb it as a settings state (`keyUnavailable`) and log its type and code (`tom_core_storage`'s SETTINGS-BOOT-4…6, and the settings tests here).
 
 The **P8 key port** (`TomKeyMaterial`, `TomKeyStore`,
 `TomKeyRegistry`) is `tom_core_storage`'s, outside the shell for the same reason:
@@ -2220,11 +2216,9 @@ rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
 
-Quest context: `_ai/quests/webwork/` (D1, D2, D3, D28; strategy §2.1, §5.1).
-
 Status: 0.1.0 — green under `dart test`. The live GitHub suites run when
 `GITHUB_TEST_TOKEN` **and** `TOM_LIVE` are set and skip cleanly, naming
-both, when either is not; see `testaccounts.webwork.md`.
+both, when either is not.
 
 **Run the live suites through `dart run tool/run_live_tests.dart`.** They all
 target one repository, one hourly REST budget, one 30/minute search budget and
@@ -2241,8 +2235,8 @@ of them off one repository, but the suites together total about fifteen
 minutes, so the last to acquire outlived a `setUpAll` and was killed, twelve
 minutes in, with failures that were about scheduling and nothing else. Now a
 credentialed `dart test` over the package takes 17 s and reports each live
-suite as a skip naming both variables (woneprpd97; C80-04 and C80-05 hold the
-runner to setting it and the suites to gating on it). To run one suite
+suite as a skip naming both variables (two tests hold the runner to setting it and
+the suites to gating on it). To run one suite
 directly, set it by hand: `TOM_LIVE=1 dart test test/<suite>.dart`.
 
 A plain `dart test` with `TOM_LIVE` set by hand does not serialise them.
@@ -2262,13 +2256,13 @@ library `@Timeout`, a `Timeout.factor`, the `--timeout` flag and a per-test
 `timeout:` are all overridden for it rather than ignored; only
 `--ignore-timeouts` lifts it, and that lifts every timeout in the run. That is
 the whole of what killed two suites at exactly 12:00 under a full `dart test`
-(woneprpd98; C80-06 pins the constant to the resolved `test_api` source, so a
-release that changes it fails here rather than in a suite header). A suite
+(a test pins the constant to the resolved `test_api` source, so a release
+that changes it fails here rather than in a suite header). A suite
 therefore cannot buy itself room to wait in, and ordering the queue would not
 help either, since the suites together total about fifteen minutes.
 
-**The standing live-verification bar is spaced, not consecutive**
-(woneprpd100): **ten green full runs, each at least twenty hours after the last
+**The standing live-verification bar is spaced, not consecutive**:
+**ten green full runs, each at least twenty hours after the last
 one counted, with no red run in between.** "Ten consecutive full runs" was the
 bar before and it cannot be met: the runs trip GitHub's secondary rate limit
 on their own. Measured 2026-09-22 — one full run creates about 40 MiB of

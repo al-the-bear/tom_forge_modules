@@ -143,7 +143,7 @@ Future<WebworkSection?> runWebworkExtract(BuildContext context) async {
   if (result.opensEditor) {
     // §2 rule 1: the target holds the result but it is not yet what the user
     // will want, so its editor opens at once. The one exception to the rule
-    // every other section-creating action follows (woneprpd107, D4 §6.1) —
+    // every other section-creating action follows (D4 §6.1) —
     // and the spec's, because the next act here is to finish the section.
     app.workspace.openSection(
       locator: active.locator,

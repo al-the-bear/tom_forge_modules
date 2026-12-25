@@ -64,6 +64,7 @@ preset. It is started by hand and writes its logs to
 
 The file system underneath is checked on Linux and on Windows (under Wine) by
 `tom_file_system`'s own `tool/platform_check/run.sh`.
+
 - **`WebworkFileTabView`** — a file tab's body. Where this build registers an
   editor for the file's kind (`WebworkAppState.fileEditors`) that editor draws
   it — `registerWebworkWorkspace` registers one for every text kind — and
@@ -189,7 +190,7 @@ endings and a CRLF file is written back with CRLF. The host's Undo and Redo
 reach the controller for these tabs and the session for every other.
 
 A todo file's *Source* view is `tom_todo_ui`'s `TomTodoFileSource`, the
-one source editor over the same session. 
+one source editor over the same session.
 
 The shell names this package nowhere. It declares a host seam,
 `WebworkWorkspaceHost`, and shows the Workspace area only when a root has set
@@ -286,8 +287,6 @@ Future<void> main() async {
 The compiled form is `example/readme_example.dart`.
 
 License: BSD-3-Clause (see `LICENSE`).
-
-Quest context: `_ai/quests/webwork/` (D36, the Workspace browser).
 
 Status: 0.1.0 — green under `flutter test` over synthetic fixture trees, with
 no network, credential or device needed. Every file kind has its

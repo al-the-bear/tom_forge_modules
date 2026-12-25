@@ -152,7 +152,5 @@ rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
 
-Quest context: `_ai/quests/webwork/` (D9; strategy §2.3 C5, §5.3, §6.1).
-
 Status: 0.2.0 — green under `flutter test`, with no network, credential or
 device needed.

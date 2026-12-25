@@ -293,7 +293,7 @@ class _FrameBar extends StatelessWidget {
 
   /// Below this the row has room for the compact toggle and the AI button
   /// only, so the overflow menu is drawn only when the body registered
-  /// commands of its own (D7 §5.3, as before the D12 §3.3 actions joined it).
+  /// commands of its own (D7 §5.3).
   /// The shared actions stay reachable there from the icon bar, the
   /// Explorer's row menu and — hosted — Forge's menus.
   static const double _overflowFloor = 160;

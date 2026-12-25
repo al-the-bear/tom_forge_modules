@@ -41,7 +41,7 @@ class WebworkIconBar extends StatelessWidget {
     final item = app.workspace.activeItem;
     final fileTab = item is WebworkFileTab ? item : null;
     final host = app.workspaceHost;
-    // D4 §2.4 group 6, "per-type file actions" (woneqrc6): a bounded, NAMED
+    // D4 §2.4 group 6, "per-type file actions": a bounded, NAMED
     // set of content-type-specific actions that reach a file through the
     // host, listed in the spec, with the iCalendar pair as its only wave-1
     // members. Its rule differs from the shared groups': importing
@@ -49,7 +49,7 @@ class WebworkIconBar extends StatelessWidget {
     // spreadsheet as a calendar — is not a thing a user can mean, so a member
     // appears with the type that can mean it rather than sitting permanently
     // disabled; an affordance that is never enabled teaches nothing about
-    // when it would be. WONEQRC6-1 pins the set to exactly these two.
+    // when it would be. A test pins the set to exactly these two.
     final active = tab == null ? null : app.workspace.sectionFor(tab);
     final onCalendar = active?.type == WebworkBodyKind.calendar;
     // The export also appears with a task list, which has items to write and

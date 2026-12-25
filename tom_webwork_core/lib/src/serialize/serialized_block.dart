@@ -238,8 +238,8 @@ class WebworkHeadingBlock extends WebworkSerializedBlock {
   ///
   /// Empty is the default so that **no other projection had to change**: a type
   /// that hands over a string gets one unstyled run from [runs], and `text`
-  /// stays exactly what it always was, which is what keeps the woneprpb7
-  /// equality assertions and the search extractors untouched.
+  /// stays plain text, which keeps the projection's equality assertions and
+  /// the search extractors untouched.
   final List<WebworkInlineSpan> spans;
 
   const WebworkHeadingBlock(this.level, this.text) : spans = const [];

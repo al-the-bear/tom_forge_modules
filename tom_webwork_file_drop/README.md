@@ -55,8 +55,6 @@ rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
 
-Quest context: `_ai/quests/webwork/` (D2 §2.5; webwork 05a_woneb14).
-
 Under `flutter test` no platform plugin is registered, so there
 `webworkFileDrop` gives the tab back without a drop region (a test of the
 region sets `debugWebworkFileDropEnabled`).

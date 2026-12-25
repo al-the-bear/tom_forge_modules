@@ -125,11 +125,13 @@ Each tab in the left, right, and bottom panels contains an **accordeon** — a v
 ### 3.1 Section Header
 
 **Left/Right panels:**
+
 - Open section: title displayed horizontally, triangle icon pointing **down**
 - Collapsed section: title displayed horizontally, triangle icon pointing **right**
 - Pin icon: allows keeping multiple sections open simultaneously
 
 **Bottom panel:**
+
 - Open section: title displayed **horizontally** in a header area
 - Collapsed section: title displayed **vertically** (text flows top to bottom) as a narrow strip
 - Pin icon: same pinning behavior
@@ -667,8 +669,14 @@ PanelTabConfig(
 
 ### 6.2 Structure
 
+In code the shell is the shell API `ForgeShellApi` (tom_forge_shell); its default
+implementation `DefaultShellApi` is made with
+`DefaultShellApi.withDefaultsAndFileSystem(...)`, modules are registered with
+`registerModule` and applications added to its `applications` registry. The
+structure below is the concept's view of what that API holds.
+
 ```dart
-class TomForgeShell {
+class ForgeShellApi {
   /// The workspace root directory (selected at startup).
   final Directory workspace;
 
@@ -1135,6 +1143,7 @@ class FormEditor extends ForgeEditor {
 ```
 
 **Key differences from VS Code pattern:**
+
 - No `registerEditor('type.id', factory)` — the editor is a direct class member
 - No `shell.fileAssociations.register(pattern: '*.form.yaml', ...)` — the editor implements `canHandle(uri)` directly
 - No `componentTypeId` comparisons — use `is FormEditor` (Dart type system)
@@ -1143,7 +1152,7 @@ class FormEditor extends ForgeEditor {
 
 ### 8.4 Module Lifecycle
 
-1. Modules are declared in the `TomForgeShell` configuration as typed instances
+1. Modules are declared in the `ForgeShellApi` configuration as typed instances
 2. `activate()` is called during shell startup, in declaration order
 3. Modules can reference each other via `shell.modules.get<T>()` (type-safe)
 4. `deactivate()` is called during shell shutdown, in reverse order
@@ -1280,7 +1289,7 @@ class AutoSaveConfig {
 
 ```text
 1. Code config
-   ├─ TomForgeShell constructor receives ForgeConfig with all defaults
+   ├─ ForgeShellApi constructor receives ForgeConfig with all defaults
    ├─ Modules are instantiated (but not activated yet)
    └─ Applications are defined with layout referencing module members
 
@@ -2877,7 +2886,9 @@ void main() {
   final dartEditorModule = DartEditorModule();
   final worktrackerModule = WorktrackerModule();
 
-  final shell = TomForgeShell(
+  // The concept's shape; in code: DefaultShellApi.withDefaultsAndFileSystem,
+  // then registerModule per module and applications.add per application.
+  final shell = ForgeShellApi(
     workspace: Directory.current,
     modules: [
       shellModule,
@@ -2969,11 +2980,12 @@ void main() {
     ],
   );
 
-  runApp(TomForgeShellApp(shell: shell));
+  runApp(ForgeShellApiApp(shell: shell));
 }
 ```
 
 **Key patterns demonstrated:**
+
 - **Direct member access:** `shellModule.explorer`, `flowEditorModule.queueEditor` — typed, IDE-navigable, refactor-safe
 - **Module-provided applications:** `dartEditorModule.d4rtScriptingApplication` — modules can expose entire application layouts
 - **No string IDs anywhere** — components, views, editors are all direct Dart object references
@@ -3030,7 +3042,7 @@ tom_forge_ui/
         module_registry.dart        # Module lifecycle and type-safe cross-references
         shell_module.dart           # TomForgeShellModule — built-in views
       models/
-        application_model.dart      # TomForgeShell, ForgeApplication
+        application_model.dart      # ForgeShellApi, ForgeApplication
         layout_model.dart           # PanelConfig, TabConfig, etc.
         status_bar_model.dart       # StatusBarItem
         action_model.dart           # ForgeAction, ForgeMenuLocation
@@ -3098,7 +3110,7 @@ tom_forge_ui/
 ### 17.3 Widget Tree (Simplified)
 
 ```text
-TomForgeShellApp
+ForgeShellApiApp
  └─ MaterialApp
      └─ ForgeShell (controller: ForgeShellController)
          ├─ TitleBar
@@ -3147,7 +3159,7 @@ Per Tom Forge convention, the panel shell implements trail-based debug mode:
 - **Startup dialog** — workspace + config directory picker with preference persistence
 - `ForgeShell` widget with title bar, menu bar, status bar, panel areas
 - Resizable dividers between all panels
-- Basic `ForgeApplication` and `TomForgeShell` models
+- Basic `ForgeApplication` and `ForgeShellApi` models
 - Application dropdown (switch applications, all stay alive)
 - Middle panels with tab bar (1–4 panels, split/merge)
 - Placeholder components for testing layout

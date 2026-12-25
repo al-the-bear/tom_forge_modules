@@ -235,7 +235,7 @@ class _LocationListState extends State<_LocationList> {
                   ),
                 // An icon, like Rename beside it: as a labelled button the
                 // pair took the whole 320 px tile at double text scale,
-                // which `ListTile` refuses (woneqrc7). The label is the
+                // which `ListTile` refuses. The label is the
                 // tooltip and the confirmation dialog's own title.
                 IconButton(
                   key: Key('${widget.rowKeyPrefix}-forget-${location.locator}'),

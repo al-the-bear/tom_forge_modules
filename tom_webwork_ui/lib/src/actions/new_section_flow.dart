@@ -35,9 +35,9 @@ const webworkPasswordNeedsKdbx =
     'Passwords require an encrypted (KDBX) document';
 
 /// Why a password section cannot be created inside a KDBX document in wave 1
-/// (D10, woneqrc3/woneqrc14 amendments): the type is read-only in this
+/// (D10): the type is read-only in this
 /// version. The entry stays in the picker, disabled, so D10 §3 point 1's
-/// explainer has its place when the editing flow (wtwoprp32) enables it.
+/// explainer has its place when the editing flow enables it.
 const webworkPasswordReadOnly =
     'Passwords are read-only in this version — create the entry in TomPass or '
     'another KeePass-family app';

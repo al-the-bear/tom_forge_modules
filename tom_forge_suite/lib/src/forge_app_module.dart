@@ -192,12 +192,12 @@ class ForgeAppModule extends ForgeModule {
   ///
   /// With an editor active, the menu item runs that editor's own
   /// `forge.edit.undo` / `forge.edit.redo` through the shell's standard-action
-  /// route — the one the keystroke and the action bar take. It used to call
-  /// the shell's undo manager directly, which only reached editors that push
-  /// shadow entries into it: with any other editor focused (a tree-mode YAML
-  /// editor, a model-owning editor such as Webwork's), Edit > Undo reversed
-  /// whatever another editor had last pushed, and the document on screen did
-  /// not change. An active editor that does not offer the action leaves the
+  /// route — the one the keystroke and the action bar take. Not the shell's
+  /// undo manager: it reaches only editors that push shadow entries into it,
+  /// so with any other editor focused (a tree-mode YAML editor, a
+  /// model-owning editor such as Webwork's) Edit > Undo would reverse
+  /// whatever another editor had last pushed, and the document on screen
+  /// would not change. An active editor that does not offer the action leaves the
   /// menu item unavailable; only with no editor active does it fall back to
   /// the shell manager.
   void _buildActions() {

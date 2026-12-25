@@ -1430,7 +1430,7 @@ class _LocationTile extends StatelessWidget {
           ),
           // The label above the field, not beside it: the panel is 320 px
           // wide, and at double text scale "Container format:" alone was
-          // wider than that (woneqrc7).
+          // wider than that.
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1709,7 +1709,7 @@ class _AiFieldsState extends State<_AiFields> {
             onChanged: (value) =>
                 ai.applySettings(ai.settings.copyWith(enabled: value)),
           ),
-          // D13 §9 `ai.folderEnabled` (woneprpd109): one switch per folder of an
+          // D13 §9 `ai.folderEnabled`: one switch per folder of an
           // open document, plus any location that carries a rule, so a rule on
           // a folder that is closed now can still be seen and removed. Disabled
           // while the global switch is off — that switch already wins.
@@ -1772,7 +1772,7 @@ class _AiFieldsState extends State<_AiFields> {
               title: Text(WebworkAiSettingsWords.noWindow()),
               subtitle: Text(WebworkAiSettingsWords.noWindowHint()),
             ),
-          // D13 §9 `ai.nodePath` (woneqrb4): the Node.js the standalone AI
+          // D13 §9 `ai.nodePath`: the Node.js the standalone AI
           // server runs on. Absent for a build with no standalone transport —
           // nothing would run on it. Typeable, unlike the workspace pin: a
           // path is something a user can know, and Discover shows what the

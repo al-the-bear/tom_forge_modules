@@ -20,16 +20,16 @@ place both can depend on.
   protected clipboard — it reads from its render scope's `host`, so the bodies
   render under any host:
 
-  | Section type | Editor | From |
-  | --- | --- | --- |
-  | `text` | `WebworkDocumentEditor` at depth 0; `WebworkTextSectionBody` inside a host | `tom_webwork_documents` |
-  | `spreadsheet` | `WebworkSheetSectionView` (over `tom_sheet_ui`'s grid) | `tom_webwork_spreadsheets` |
-  | `calendar` | `WebworkCalendarSectionView` over a `WebworkEventIndex` | `tom_webwork_calendars` |
-  | `todo` | `WebworkTodoSectionView` | `tom_webwork_todos` |
-  | `kanban` | `WebworkBoardView` | `tom_webwork_todos` |
-  | `script` | `WebworkScriptSectionBody` | `tom_webwork_ui` — C9 has no Flutter package of its own |
-  | `password` | `WebworkPasswordSectionBody`, read-only in wave 1, over the shell's protected clipboard | `tom_webwork_passwords` |
-  | `container` | `WebworkContainerBody` — each child through the §3.7 frame, embedded children first, then sub-sections; registered with `placesEmbeds: true` | `tom_webwork_ui` — the container belongs to no content package |
+| Section type | Editor | From |
+| --- | --- | --- |
+| `text` | `WebworkDocumentEditor` at depth 0; `WebworkTextSectionBody` inside a host | `tom_webwork_documents` |
+| `spreadsheet` | `WebworkSheetSectionView` (over `tom_sheet_ui`'s grid) | `tom_webwork_spreadsheets` |
+| `calendar` | `WebworkCalendarSectionView` over a `WebworkEventIndex` | `tom_webwork_calendars` |
+| `todo` | `WebworkTodoSectionView` | `tom_webwork_todos` |
+| `kanban` | `WebworkBoardView` | `tom_webwork_todos` |
+| `script` | `WebworkScriptSectionBody` | `tom_webwork_ui` — C9 has no Flutter package of its own |
+| `password` | `WebworkPasswordSectionBody`, read-only in wave 1, over the shell's protected clipboard | `tom_webwork_passwords` |
+| `container` | `WebworkContainerBody` — each child through the §3.7 frame, embedded children first, then sub-sections; registered with `placesEmbeds: true` | `tom_webwork_ui` — the container belongs to no content package |
 
   Only `dataset` (wave 2) still reaches the shell's read-only fallback.
 
@@ -129,8 +129,6 @@ void main() {
 The compiled form is `example/readme_example.dart`.
 
 License: BSD-3-Clause (see `LICENSE`).
-
-Quest context: `_ai/quests/webwork/` (D4 §1.2, the content-view registry seam).
 
 Status: 0.1.0 — green under `flutter test`, with no network, credential or
 device needed.

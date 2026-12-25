@@ -142,7 +142,9 @@ class ScriptedPdfJsPage extends FakePdfJsChannel {
   /// editor is off.
   bool _editorOff = false;
 
+  // undo-stack: ok -- pdf.js keeps the annotation undo history in the viewer; the fake stands in for it, not for an editor of ours
   final _undo = <String>[];
+  // undo-stack: ok -- pdf.js keeps the annotation undo history in the viewer; the fake stands in for it, not for an editor of ours
   final _redo = <String>[];
 
   /// The annotations made since the open (or the last save), as pdf.js's

@@ -16,7 +16,7 @@ import 'section_index_target.dart';
 /// no widget tree.** It is the calendar's cross-cutting index, and the rule the
 /// product follows is that a type's model, codec and cross-cutting index live
 /// here while only the Flutter-bearing editor lives in the type package
-/// (D-WONEPRP2-1, which `WebworkItemIndex` already obeys). The D9 §6.2 export
+/// (as `WebworkItemIndex` does). The D9 §6.2 export
 /// is what made the omission matter: `tom_webwork_ui` may not name a
 /// content-type package (seam S26), so a shell-level export that needed the
 /// aggregate could only have got it by computing it a second time.

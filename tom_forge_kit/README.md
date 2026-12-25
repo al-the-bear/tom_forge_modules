@@ -152,7 +152,7 @@ implements: `read`, `write` (atomic per key, `null` removes), `keys` and
 | Store | For | Keys and values |
 | --- | --- | --- |
 | `ForgeMemoryStateStore` | the preferences (default, for the run), tests, hosts that persist elsewhere (`initial:`, `snapshot()`) | any key; documents copied as JSON |
-| `ForgeSharedPreferencesStateStore` (`tom_forge_kit_preferences`) | the preferences of an application that keeps them with shared_preferences (the panel shell's default) | the `forge.*` shared_preferences keys, each value encoded as before (bool, int, double, String, `List<String>` natively; maps and other lists as JSON text) |
+| `ForgeSharedPreferencesStateStore` (`tom_forge_kit_preferences`) | the preferences of an application that keeps them with shared_preferences (the panel shell's default) | the `forge.*` shared_preferences keys, each value stored by its type (bool, int, double, String, `List<String>` natively; maps and other lists as JSON text) |
 | `ForgeFileStateStore` | the workspace state (default) | the path under the workspace's `.forge/`; `.json` keys as two-space-indented JSON, other keys as text; atomic writes in order per file |
 
 `ForgeKitPreferences` (and the panel shell's `ForgePreferencesService`) and

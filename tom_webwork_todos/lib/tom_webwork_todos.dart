@@ -6,8 +6,8 @@
 /// `WebworkItemIndex`, the board body codec and `webworkBoardProjection` live
 /// in `tom_webwork_core`, because core's own collaboration codec and search
 /// extractor read them and cannot depend on Flutter, and because the D19/D20
-/// planners that consume the board grammar are plain-Dart (D8 §3.3,
-/// D-WONEPRP2-1). This package is scoped to exactly what needs a widget tree:
+/// planners that consume the board grammar are plain-Dart (D8 §3.3).
+/// This package is scoped to exactly what needs a widget tree:
 ///
 /// - [WebworkTodoSectionView] — the D8 §4 checklist editor of a todo
 ///   section: `tom_todo_ui`'s `TomTodoChecklist` bound to the section body,

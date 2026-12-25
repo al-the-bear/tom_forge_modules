@@ -74,7 +74,7 @@ HTML.
 The reason this cost the other eight content types nothing is one property:
 **`text` is still the plain concatenation and `spans` defaults to empty.** A
 projection that hands over a string gets one unstyled run, and the §5.2
-extractors, the D11 quote projection and the woneprpb7 equality assertions see
+extractors, the D11 quote projection and the projection's equality assertions see
 exactly what they always saw.
 
 **Adjacent identical runs merge in one place** (seam S20).
@@ -403,9 +403,6 @@ appears there verbatim, so a snippet that drifts from the API fails a test
 rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
-
-Quest context: `_ai/quests/webwork/` (D2 §5, §6; D5 §7, §8; D13 §3; D22;
-the W1…W5 module split).
 
 Status: 0.1.0 — green under `dart test`, which needs no network and no
 credential.

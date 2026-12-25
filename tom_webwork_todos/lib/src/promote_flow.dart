@@ -49,7 +49,7 @@ Future<WebworkSection?> runWebworkPromoteTodoItems(
       target: target,
     );
     onChanged?.call();
-    // The rule every section-creating action follows (woneprpd107, D4 §6.1):
+    // The rule every section-creating action follows (D4 §6.1):
     // the view stays on the list, and the notice names the new section with
     // an Open action. Silence here left the items simply gone from the list.
     if (context.mounted) {

@@ -1,4 +1,4 @@
-/// The D4 §3 status-line surface for a shut D13 §8 gate (woneprpd106).
+/// The D4 §3 status-line surface for a shut D13 §8 gate.
 ///
 /// The reason AI is unavailable existed before this and was reachable only by
 /// hovering a greyed-out button — or long-pressing one on a phone. The
@@ -16,7 +16,7 @@
 /// indicator was corrected away from. A build with no retry bound shows the
 /// reason and no action, and says so in the tooltip.
 ///
-/// **Except when the server is not installed** (woneqr26): then selecting it
+/// **Except when the server is not installed**: then selecting it
 /// opens the install notice — what Install downloads, the link explaining it,
 /// and the button — because retrying cannot fix an install nobody has run.
 library;

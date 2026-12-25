@@ -1,6 +1,6 @@
 /// The D13 §8 install notice: what Install downloads, the link to the full
 /// explanation, the button, and the install's progress and outcome
-/// (spec_ai_integration §2.3, woneqr26).
+/// (spec_ai_integration §2.3).
 ///
 /// **Why a dialog and not a button on the status line.** Install downloads
 /// Anthropic's Claude Agent SDK — proprietary software under Anthropic's terms

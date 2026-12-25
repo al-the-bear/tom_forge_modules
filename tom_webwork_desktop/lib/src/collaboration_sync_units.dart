@@ -1,6 +1,6 @@
 /// The D28 §9 sync-unit factory for a folder's collaboration container,
 /// kept free of `dart:io` so every root that keeps a collaboration file binds
-/// the same one: the desktop roots and the browser root (kpass2).
+/// the same one: the desktop roots and the browser root.
 library;
 
 import 'package:tom_core_storage/tom_core_storage.dart';
@@ -9,7 +9,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
-/// The D28 §9 sync unit for a folder's collaboration container (woneprpc65).
+/// The D28 §9 sync unit for a folder's collaboration container.
 ///
 /// A composition-root decision for the same S26 reason the store factory above
 /// is. Two of the three things a unit needs are this root's to answer and

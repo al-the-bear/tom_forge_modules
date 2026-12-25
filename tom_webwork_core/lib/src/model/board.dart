@@ -4,7 +4,7 @@
 /// The board itself — its columns, pins, projection and drop planning — is
 /// `tom_board`'s; this file reads a `kanban` section's body into a
 /// `tom_board` [Board] and writes it back in the §5.1 key order, byte for
-/// byte as before, and states Webwork's facets of the `match:` grammar.
+/// byte as it was read, and states Webwork's facets of the `match:` grammar.
 library;
 
 import 'package:tom_board/tom_board.dart';

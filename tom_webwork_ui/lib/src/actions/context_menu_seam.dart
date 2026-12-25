@@ -2,7 +2,7 @@
 // host for any module path containing `host.dart.js`
 // (flutter_tools `flutter_web_platform.dart`), so a library whose file name
 // ends in `host.dart` loads as the harness and every importer reads
-// `undefined` (woneqrc5; `tom_webwork_web/test/woneqrc5_no_host_dart_libraries_test.dart`).
+// `undefined` (`tom_webwork_web/test/woneqrc5_no_host_dart_libraries_test.dart`).
 /// The seam through which a host draws Webwork's context menus (D12 §3.3).
 ///
 /// The standalone app's bodies and Explorer draw their own menus. A host

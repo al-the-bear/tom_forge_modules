@@ -147,7 +147,7 @@ abstract interface class WebworkLocationPicker {
 
 /// A host that can put up the platform's file dialog for an executable: the
 /// Node.js the AI settings section lets a user point at (D13 §9
-/// `ai.nodePath`, woneqrb4).
+/// `ai.nodePath`).
 ///
 /// Its own interface, like `TomKeyFilePicker`, because the capability is
 /// the host's and not every host has it — the browser root has no file

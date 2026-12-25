@@ -29,7 +29,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'icalendar.dart';
 import '../model/user_message.dart';
 
-/// Where an import puts the `VTODO`s it decoded (woneprpc6).
+/// Where an import puts the `VTODO`s it decoded.
 ///
 /// The destination is chosen at **apply** time, not at compute time: the plan
 /// is what the review dialog renders, and the whole point of the review is

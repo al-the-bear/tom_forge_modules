@@ -140,7 +140,7 @@ class WebworkKdbxStore {
   /// a build that cannot interpret an entry must not be able to destroy it.
   ///
   /// **An unknown type is not enough to make an entry a non-section** (D6 §1,
-  /// D1 §6.4 as amended by woneqr44). An entry whose `webwork.content` is a
+  /// D1 §6.4). An entry whose `webwork.content` is a
   /// section fragment — a mapping whose `type` is the entry's `webwork.type`
   /// and whose `id` is the entry's UUID — is a section of a type a later build
   /// added, and loads as an **opaque section**: in the tree, drawn as a
@@ -947,7 +947,7 @@ class WebworkKdbxStore {
   // library call for mode b.
   //
   // `KdbxFile.merge` is not that contract, and the gap is measured rather than
-  // assumed (woneprpb17): it is two-way, so it cannot tell a deletion from an
+  // assumed: it is two-way, so it cannot tell a deletion from an
   // absence and lets a deletion outrank an edit (§8.3 rule 3 forbids that
   // outright); it settles genuine disagreements silently, leaving no §8.4
   // record and never raising the D5 §5 view; and it reconciles *entries*, so

@@ -189,7 +189,5 @@ rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
 
-Quest context: `_ai/quests/webwork/` (D13 §2, §4, §8; D35 §7.3, §10).
-
 Status: 0.1.0 — green under `dart test`, which needs no network, no credential
 and no editor.

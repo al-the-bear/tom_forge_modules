@@ -394,7 +394,7 @@ Future<bool> showWebworkStripWarning(
                       const SizedBox(width: 12),
                       // Flexible, a quarter of the row at most: at double
                       // text scale on a phone the id alone was wider than
-                      // the dialog (woneqrc7). The headline is what the
+                      // the dialog. The headline is what the
                       // user recognises; the id is the tie-breaker.
                       Flexible(
                         child: Text(

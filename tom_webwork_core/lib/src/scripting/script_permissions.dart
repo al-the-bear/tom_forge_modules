@@ -1,7 +1,7 @@
 /// The D32 §4.3 capability profiles, the permission set they resolve to, and
 /// the narrowing-only resolver of §4.3.2.
 ///
-/// **A permission set is not a sandbox** (D-D32-5). It is a bridge-registration
+/// **A permission set is not a sandbox** (D32). It is a bridge-registration
 /// set plus two behavioural flags and a deadline. A script under *any* resolved
 /// set still reaches `dart:io` — the D4rt host grants it to every interpreter —
 /// and withholding [ScriptPermissions.dcliBridges]
@@ -312,7 +312,7 @@ class WebworkScriptPermissionsResolution {
       webworkDocumentNarrowingSummary(profile, documentWithheld);
 }
 
-/// The **one** wording of what a document withheld (D32 §4.3.2, D-D32-5).
+/// The **one** wording of what a document withheld (D32 §4.3.2).
 ///
 /// A free function rather than a getter on either reader, because there are
 /// two: the resolution knows it at resolve time and the [ScriptRunRecord] has
