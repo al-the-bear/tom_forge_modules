@@ -1,15 +1,17 @@
 /// The editing area as D4 §2.2 persists it: the open documents, the panes
-/// with their proportions and tabs, the side panel's width (§2.1), and the
-/// phone overlay cluster's corner and arrangement (§3.2).
+/// with their proportions and tabs, and the phone overlay cluster's corner
+/// and arrangement (§3.2).
 ///
 /// Plain data with an encode/decode pair and no widgets, so the shape written
 /// to `device.webwork.yaml` is decided — and tested — in one place. Where it
 /// is written is the composition root's decision (S26): the root maps
-/// [WebworkWorkspaceLayout.sidePanelWidth] to the device file's
-/// `sidePanelWidth` key, [WebworkWorkspaceLayout.overlayCorner] and
-/// [WebworkWorkspaceLayout.overlayArrangement] to its `overlayClusterCorner`
-/// and `overlayClusterArrangement` keys (by enum name), and
-/// [WebworkWorkspaceLayout.encode] to its `workspaceLayout` key.
+/// [WebworkWorkspaceLayout.overlayCorner] and
+/// [WebworkWorkspaceLayout.overlayArrangement] to the device file's
+/// `overlayClusterCorner` and `overlayClusterArrangement` keys (by enum
+/// name), and [WebworkWorkspaceLayout.encode] into its `workspaceLayout`
+/// mapping, beside the entries of the area layout (the area on show, each
+/// area's panels and sizes; `tom_area_layout`), which the root keeps there
+/// too.
 library;
 
 import 'dart:convert';
@@ -104,9 +106,6 @@ class WebworkPaneLayout {
 
 /// The D4 §2.1/§2.2 arrangement a start restores.
 class WebworkWorkspaceLayout {
-  /// The side panel's width in logical pixels, or null for the default.
-  final double? sidePanelWidth;
-
   /// The phone overlay cluster's corner, or null for the default.
   final WebworkOverlayCorner? overlayCorner;
 
@@ -121,7 +120,6 @@ class WebworkWorkspaceLayout {
   final int activePane;
 
   const WebworkWorkspaceLayout({
-    this.sidePanelWidth,
     this.overlayCorner,
     this.overlayArrangement,
     this.documents = const [],
@@ -171,13 +169,11 @@ class WebworkWorkspaceLayout {
   /// no reason to lose the others.
   static WebworkWorkspaceLayout decode(
     Object? arrangement, {
-    double? sidePanelWidth,
     WebworkOverlayCorner? overlayCorner,
     WebworkOverlayArrangement? overlayArrangement,
   }) {
     if (arrangement is! Map) {
       return WebworkWorkspaceLayout(
-        sidePanelWidth: sidePanelWidth,
         overlayCorner: overlayCorner,
         overlayArrangement: overlayArrangement,
       );
@@ -229,7 +225,6 @@ class WebworkWorkspaceLayout {
     }
     final active = arrangement['activePane'];
     return WebworkWorkspaceLayout(
-      sidePanelWidth: sidePanelWidth,
       overlayCorner: overlayCorner,
       overlayArrangement: overlayArrangement,
       documents: documents,
@@ -243,7 +238,6 @@ class WebworkWorkspaceLayout {
 
   /// Whether [other] would be written as the same file.
   bool sameAs(WebworkWorkspaceLayout other) =>
-      sidePanelWidth == other.sidePanelWidth &&
       overlayCorner == other.overlayCorner &&
       overlayArrangement == other.overlayArrangement &&
       jsonEncode(encode()) == jsonEncode(other.encode());

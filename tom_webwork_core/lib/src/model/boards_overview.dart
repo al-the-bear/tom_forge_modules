@@ -118,9 +118,8 @@ class WebworkWorkspaceTodo {
 ///
 /// The D9 §5 "workspace-level calendar view": *"the calendar editor of a
 /// calendar section shows that section's own appointments; the workspace-level
-/// calendar view (D4 activity area) shows the full index."* D8 §9.3 is where
-/// that area lands, since `WebworkActivityArea` is closed and Boards is the
-/// panel §9 gives the cross-cutting views to.
+/// calendar view shows the full index."* Until the Calendar area exists it
+/// is in the Boards tab, the panel D8 §9 gives the cross-cutting views to.
 class WebworkWorkspaceEvent {
   final String documentLocator;
   final TomIndexEntry<CalendarAppointment> event;

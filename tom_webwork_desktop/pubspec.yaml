@@ -39,6 +39,10 @@ dependencies:
     path: ../tom_webwork_core
   # The ports this package answers: the settings-storage state the Settings
   # area leads with, and the clipboard placement the copy flow reports.
+  # The area layout's state store port (ForgeStateStore), which the device
+  # settings implement for the layout (D4 §2.7).
+  tom_forge_kit:
+    path: ../tom_forge_kit
   tom_webwork_ui:
     path: ../tom_webwork_ui
   # The roles and guideline choices of a local document's workspace (D8 §4).

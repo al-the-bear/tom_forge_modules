@@ -127,6 +127,9 @@ class TomAreaLayoutController extends ChangeNotifier
   /// The most panes a middle panel holds (D4 §2.2).
   static const maxPanes = 4;
 
+  /// The left and right panels' width before anybody drags them.
+  static const defaultSideWidth = ForgeDimensions.leftPanelDefaultWidth;
+
   /// The left and right panels' width range in logical pixels.
   static const minSideWidth = 180.0;
   static const maxSideWidth = 640.0;
@@ -755,23 +758,40 @@ class TomAreaLayoutController extends ChangeNotifier
   /// area's panels and panes (each pane's editors reopened through
   /// [editorFor]), each middle panel's own state, the right panel — and
   /// writes every change to it from then on. Without a store the layout is
-  /// kept for the run only.
+  /// kept for the run only. A later call (a host that binds its store after
+  /// starting without one) reads that store back the same way; nothing is
+  /// written while it reads.
   Future<void> restore({ForgeStateStore? store}) async {
+    if (_disposed) return;
+    _restored = false;
+    for (final listenable in _middleListeners) {
+      listenable.removeListener(_middleChanged);
+    }
+    _middleListeners.clear();
+    // What was written before goes to the store it was written for, never to
+    // the one about to be read.
+    await _writer.flushed();
+    if (_disposed) return;
     _store.target = store;
     if (store != null) {
       _readAreaBar(await _writer.read(areaBarKey));
+      if (_disposed) return;
       await _readLayout(await _writer.read(layoutKey));
+      if (_disposed) return;
     }
     for (final area in areas) {
       final middle = area.middle;
       if (middle is TomAreaCustomMiddle && middle.state != null) {
         final state = middle.state!;
         if (store == null) await state.restore(null);
+        if (_disposed) return;
         state.changes.addListener(_middleChanged);
         _middleListeners.add(state.changes);
       }
     }
     await rightPanel.restore();
+    // Disposed while the start was still reading: the application is gone.
+    if (_disposed) return;
     rightPanel.activateArea(activeArea.id);
     _activeEditor.value = activePaneOf(activeArea.id)?.activeEditor;
     _restored = true;
@@ -1052,8 +1072,11 @@ class TomAreaLayoutController extends ChangeNotifier
 
   static double _round(double value) => double.parse(value.toStringAsFixed(2));
 
+  bool _disposed = false;
+
   @override
   void dispose() {
+    _disposed = true;
     for (final listenable in _middleListeners) {
       listenable.removeListener(_middleChanged);
     }

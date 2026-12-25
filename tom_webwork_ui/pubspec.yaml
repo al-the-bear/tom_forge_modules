@@ -79,6 +79,15 @@ dependencies:
   # The sync indicator and the three-way merge view.
   tom_sync_ui:
     path: ../../modules/tom_sync_ui
+  # The area layout Webwork's desktop, web and tablet frame runs on (D4 §2):
+  # areas, the action bar, the panels, the harmonium, persistence through the
+  # kit's state store. tom_forge_kit and tom_forge_shared_ui come with it.
+  tom_area_layout:
+    path: ../tom_area_layout
+  tom_forge_kit:
+    path: ../tom_forge_kit
+  tom_forge_shared_ui:
+    path: ../tom_forge_shared_ui
   # Readable colours, the editing-surface marker, the notice queue.
   tom_ui_support:
     path: ../../modules/tom_ui_support

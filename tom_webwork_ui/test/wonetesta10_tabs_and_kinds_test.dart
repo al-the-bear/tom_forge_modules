@@ -191,8 +191,8 @@ void main() {
       final state = _state();
       addTearDown(state.dispose);
       await tester.pumpWidget(_shell(state));
-      expect(find.byKey(const Key('webwork-activity-workspace')), findsNothing);
-      expect(find.byKey(const Key('webwork-activity-explorer')), findsOneWidget);
+      expect(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.workspaceTab)), findsNothing);
+      expect(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.explorerTab)), findsOneWidget);
     });
 
     testWidgets('WONETESTA10-H2: a registered host adds the area and draws '
@@ -200,7 +200,7 @@ void main() {
       final state = _state()..workspaceHost = _StubHost();
       addTearDown(state.dispose);
       await tester.pumpWidget(_shell(state));
-      await tester.tap(find.byKey(const Key('webwork-activity-workspace')));
+      await tester.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.workspaceTab)));
       await tester.pump();
       expect(find.text('stub area'), findsOneWidget);
       state.workspace.openFile(root: '/r', path: 'notes/a.md');

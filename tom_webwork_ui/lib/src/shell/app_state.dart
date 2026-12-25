@@ -50,6 +50,7 @@ import '../sync/sync_controller.dart';
 import 'cache_controller.dart';
 import 'device_settings_controller.dart';
 import 'document_state.dart';
+import 'areas.dart';
 import 'layout_persistence.dart';
 import 'preferences_controller.dart';
 import 'panels/settings_storage_banner.dart';
@@ -539,11 +540,18 @@ class WebworkAppState extends ChangeNotifier
   /// they outlive the panel, which is rebuilt whenever the area switches.
   final WebworkExplorerController explorer = WebworkExplorerController();
 
-  /// D4 §2.1/§2.2/§3.2: writes the side panel's width, the pane arrangement
-  /// and the phone overlay cluster's corner and arrangement to device settings once the composition root binds its `write` and a
-  /// restore has armed it.
+  /// D4 §2.2/§3.2: writes the pane arrangement and the phone overlay
+  /// cluster's corner and arrangement to device settings once the
+  /// composition root binds its `write` and a restore has armed it.
   late final WebworkLayoutPersistence layoutPersistence =
       WebworkLayoutPersistence(workspace);
+
+  /// D4 §2: the area layout Webwork's frame runs on — its areas
+  /// ([webworkAreaLayout]), each area's panels and sizes, the right panel,
+  /// the action bar's order. Every root restores it
+  /// (`TomAreaLayoutController.restore`), with the device's state store
+  /// where it keeps one; the phone layout reads it too.
+  late final TomAreaLayoutController areaLayout = webworkAreaLayout(this);
 
   /// The category the Categories area filters by (D4 §2.1), or null.
   ///
@@ -1430,6 +1438,7 @@ class WebworkAppState extends ChangeNotifier
     _disposed = true;
     _workspaceHost?.changes.removeListener(notifyListeners);
     layoutPersistence.dispose();
+    areaLayout.dispose();
     settingsNavigator.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());

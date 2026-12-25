@@ -14,6 +14,7 @@ import '../controller/workspace_controller.dart';
 import '../lifecycle/close_flow.dart';
 import '../lifecycle/save_flow.dart';
 import 'app_state.dart';
+import 'areas.dart';
 import 'desktop_shell.dart';
 import 'phone_shell.dart';
 import '../texts/resolve_text.dart';
@@ -332,6 +333,11 @@ class _WebworkShellState extends State<WebworkShell> {
               _saveActive,
           const SingleActivator(LogicalKeyboardKey.keyS, meta: true):
               _saveActive,
+          // D12 §3.3: the frame's actions — the panel toggles, the areas,
+          // switching areas — checked against their grades when they run.
+          if (_app case final app?)
+            for (final action in webworkFrameActions(app))
+              ?action.shortcut: () => action.invoke(context, app),
         },
         child: Focus(
           autofocus: true,

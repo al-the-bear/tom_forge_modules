@@ -844,8 +844,27 @@ void main() {
       await tester.pump();
     });
 
-    for (final area in WebworkActivityArea.values) {
-      sweep('QR8-6-${area.name}', 'the ${area.name} activity area lays out', (
+    // Every left panel of the frame: Documents' tabs and the pinned
+    // Configuration and Account entries.
+    for (final tab in [
+      WebworkAreaIds.explorerTab,
+      WebworkAreaIds.categoriesTab,
+      WebworkAreaIds.searchTab,
+      WebworkAreaIds.workspaceTab,
+      WebworkAreaIds.boardsTab,
+      WebworkAreaIds.collaborationTab,
+    ]) {
+      sweep('QR8-6-$tab', 'the $tab tab lays out', (tester, size) async {
+        final state = buildState();
+        addTearDown(state.dispose);
+        await tester.pumpWidget(host(state));
+        populate(state);
+        webworkShowDocumentsTab(state, tab);
+        await tester.pump();
+      });
+    }
+    for (final kind in TomPinnedAreaKind.values) {
+      sweep('QR8-6-${kind.name}', 'the ${kind.name} entry lays out', (
         tester,
         size,
       ) async {
@@ -853,7 +872,7 @@ void main() {
         addTearDown(state.dispose);
         await tester.pumpWidget(host(state));
         populate(state);
-        state.workspace.setActivityArea(area);
+        state.areaLayout.showPinned(kind);
         await tester.pump();
       });
     }

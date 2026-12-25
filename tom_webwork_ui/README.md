@@ -459,8 +459,8 @@ more than one document at once:
   composition root injected, because S26 forbids this package to name
   `tom_webwork_ai` or `tom_core_agentic`'s `agent_sdk.dart`; `WebworkAiActionButton` puts the four shipped points (§5.1
   generate, §5.2 todo execution, §5.3 categorize, §5.5 summarize) on the section
-  frame bar, which is what §5 literally describes and what `WebworkActivityArea`
-  being a closed D4 §2.1 enum forbids being an area. Two kinds of "not offered"
+  frame bar, which is what §5 literally describes: the AI is not an area of
+  the D4 §2.1 registry. Two kinds of "not offered"
   are kept apart deliberately: an action the §8 gate merely has shut is
   **disabled** and returns when a transport arrives, while an action that can
   never apply is **absent** — a password section drops the whole menu, a type
@@ -1706,9 +1706,16 @@ in the active pane), and carries a **filter toggle**. The filter is
 it lapses where it is read (`effectiveCategoryFilter`) once nothing open
 carries it.
 
-**The side panel** has one draggable separator against the editing area. Its
-width is `WebworkWorkspaceController.sidePanelWidth`, clamped to 180–640 and
-drawn at most half the window (`webworkSidePanelWidth`).
+**The frame** is the area layout (`tom_area_layout`, D4 §2): Webwork's areas
+are registered by `webworkAreaLayout` (Documents, whose left panel holds the
+Explorer, Categories, Search, the Workspace browser where a root registered
+one, and the interim Boards and Collaboration tabs; Configuration and Account
+pinned), the editing area is Documents' middle panel
+(`WebworkDocumentsMiddle`), and the frame's actions of D12 §3.3 are
+`webworkFrameActions`, bound to their keys by `WebworkDesktopShell`. The left
+panel's width is the layout's, clamped to 180–640 and drawn at most half the
+window, kept with the rest of the layout in the device's `workspaceLayout`
+(`TomAreaLayoutController`, restored by the root).
 
 **One document's pane.** Given a `documentLocator`, `WebworkEditorPane` shows
 that document only: its tab row holds that document's section tabs, its body

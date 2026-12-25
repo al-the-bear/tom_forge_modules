@@ -117,18 +117,6 @@ void main() {
     });
   });
 
-  group('activity panel', () {
-    test('re-selecting the active area collapses the side panel', () {
-      final c = WebworkWorkspaceController();
-      c.setActivityArea(WebworkActivityArea.search);
-      expect(c.activityArea, WebworkActivityArea.search);
-      expect(c.sidePanelCollapsed, isFalse);
-      c.setActivityArea(WebworkActivityArea.search);
-      expect(c.sidePanelCollapsed, isTrue);
-      c.setActivityArea(WebworkActivityArea.explorer);
-      expect(c.sidePanelCollapsed, isFalse);
-    });
-  });
 
   group('view mode & dirty', () {
     test('view mode is per tab', () {

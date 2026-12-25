@@ -88,6 +88,34 @@
           "edit"
         ]
       }
+    },
+    "areas": {
+      "documentsView": {},
+      "documents": {
+        "explorerTab": {},
+        "categoriesTab": {},
+        "searchTab": {},
+        "workspaceTab": {},
+        "boardsTab": {},
+        "collaborationTab": {}
+      },
+      "configurationPanel": {},
+      "configuration": {
+        "settingsTab": {}
+      },
+      "accountPanel": {},
+      "account": {
+        "tokensTab": {}
+      },
+      "switchAreaDialog": {}
+    },
+    "actions": {
+      "showDocumentsAction": {},
+      "showConfigurationAction": {},
+      "showAccountAction": {},
+      "switchAreaAction": {},
+      "nextAreaAction": {},
+      "previousAreaAction": {}
     }
   }
 }

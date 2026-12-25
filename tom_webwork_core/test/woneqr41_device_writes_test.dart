@@ -55,7 +55,7 @@ void main() {
     expect(device.appearanceThemeMode, isNull);
   });
 
-  test('WONEQR41-B4: the layout reset clears the five layout keys and nothing '
+  test('WONEQR41-B4: the layout reset clears the six layout keys and nothing '
       'else [1003]', () async {
     final remote = TomMemoryRemote();
     final device = TomDeviceSettings(
@@ -69,6 +69,8 @@ void main() {
       ..overlayClusterCorner = 'topLeft'
       ..overlayClusterArrangement = 'row'
       ..setAiTrailPanel(open: true, height: 200)
+      ..[WebworkDeviceKeys.rightPanelLayoutsKey] = {'': <String, Object?>{}}
+      ..[WebworkDeviceKeys.areaBarKey] = {'order': ['documents']}
       ..aiTrailAutoOpen = false
       ..cacheQuotaBytes = 1 << 20
       ..appearanceThemeMode = WebworkThemeMode.light;
@@ -83,8 +85,13 @@ void main() {
       WebworkDeviceKeys.overlayClusterCornerKey,
       WebworkDeviceKeys.overlayClusterArrangementKey,
       WebworkDeviceKeys.aiTrailPanelKey,
+      WebworkDeviceKeys.rightPanelLayoutsKey,
     });
+    // The action bar's order is a preference the reset leaves alone.
     expect(await _onDisk(remote), {
+      WebworkDeviceKeys.areaBarKey: {
+        'order': ['documents'],
+      },
       WebworkDeviceKeys.aiTrailAutoOpenKey: false,
       TomDeviceSettings.cacheQuotaBytesKey: 1 << 20,
       WebworkDeviceKeys.appearanceThemeModeKey: 'light',

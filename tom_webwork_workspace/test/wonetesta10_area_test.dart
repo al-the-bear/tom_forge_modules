@@ -77,26 +77,26 @@ void main() {
   tearDown(() => root.deleteSync(recursive: true));
 
   testWidgets('WONETESTA10-A1: no registered browser, no Workspace in the '
-      'activity bar (D36 §12) [1011]', (tester) async {
+      'Documents area (D36 §12) [1011]', (tester) async {
     await _pump(tester);
-    expect(find.byKey(const Key('webwork-activity-workspace')), findsNothing);
-    expect(find.byKey(const Key('webwork-activity-explorer')), findsOneWidget);
+    expect(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.workspaceTab)), findsNothing);
+    expect(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.explorerTab)), findsOneWidget);
   });
 
-  testWidgets('WONETESTA10-A2: a registered browser puts Workspace below '
+  testWidgets('WONETESTA10-A2: a registered browser puts Workspace after '
       'Explorer; with no root the area offers nothing to add without a '
       'picker [1011]', (tester) async {
     final browser = WebworkWorkspaceBrowser();
     addTearDown(browser.dispose);
     final state = await _pump(tester, browser: browser);
     final explorer =
-        tester.getTopLeft(find.byKey(const Key('webwork-activity-explorer')));
+        tester.getTopLeft(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.explorerTab)));
     final workspace =
-        tester.getTopLeft(find.byKey(const Key('webwork-activity-workspace')));
-    expect(workspace.dy, greaterThan(explorer.dy));
-    await tester.tap(find.byKey(const Key('webwork-activity-workspace')));
+        tester.getTopLeft(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.workspaceTab)));
+    expect(workspace.dx, greaterThan(explorer.dx));
+    await tester.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.workspaceTab)));
     await tester.pump();
-    expect(state.workspace.activityArea, WebworkActivityArea.workspace);
+    expect(state.areaLayout.leftTabId, WebworkAreaIds.workspaceTab);
     expect(find.byKey(const Key('webwork-workspace-area')), findsOneWidget);
     expect(find.textContaining('No folder registered'), findsOneWidget);
     expect(find.byKey(const Key('webwork-workspace-add-first')), findsNothing);
@@ -109,7 +109,7 @@ void main() {
     addTearDown(browser.dispose);
     final state = await _pump(tester, browser: browser);
     await _real(tester, () => browser.addRoot(root.path, name: 'Fixture'));
-    state.workspace.setActivityArea(WebworkActivityArea.workspace);
+    webworkShowDocumentsTab(state, WebworkAreaIds.workspaceTab);
     await tester.pump();
 
     expect(find.byKey(const Key('webwork-workspace-row-alpha')), findsOneWidget);
@@ -136,7 +136,7 @@ void main() {
     addTearDown(browser.dispose);
     final state = await _pump(tester, browser: browser);
     await _real(tester, () => browser.addRoot(root.path));
-    state.workspace.setActivityArea(WebworkActivityArea.workspace);
+    webworkShowDocumentsTab(state, WebworkAreaIds.workspaceTab);
     await tester.pump();
     final readme = find.byKey(const Key('webwork-workspace-row-README.md'));
     await tester.tap(readme);
@@ -172,7 +172,7 @@ void main() {
     addTearDown(browser.dispose);
     final state = await _pump(tester, browser: browser);
     await _real(tester, () => browser.addRoot(root.path));
-    state.workspace.setActivityArea(WebworkActivityArea.workspace);
+    webworkShowDocumentsTab(state, WebworkAreaIds.workspaceTab);
     await tester.pump();
     expect(state.paneViews.has(webworkQuestViewId), isTrue);
 
@@ -199,7 +199,7 @@ void main() {
     addTearDown(browser.dispose);
     final state = await _pump(tester, browser: browser);
     await _real(tester, () => browser.addRoot(root.path));
-    state.workspace.setActivityArea(WebworkActivityArea.workspace);
+    webworkShowDocumentsTab(state, WebworkAreaIds.workspaceTab);
     await tester.pump();
     expect(find.text('All files'), findsOneWidget);
     final hidden = browser.model!.hiddenTotal;

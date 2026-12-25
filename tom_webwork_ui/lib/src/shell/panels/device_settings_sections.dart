@@ -193,6 +193,9 @@ class _LayoutSectionState extends State<WebworkLayoutSettingsSection> {
   Future<void> _reset(WebworkAppState app) async {
     final keeps = app.layoutPersistence.clear != null;
     app.aiTrail.resetLayout();
+    // The area layout first: its stored entries go with the keys the
+    // persistence clears, and every area's panels go back to the defaults.
+    app.areaLayout.resetLayout();
     final cleared = await app.layoutPersistence.reset();
     if (!mounted) return;
     setState(() => _outcome = !keeps

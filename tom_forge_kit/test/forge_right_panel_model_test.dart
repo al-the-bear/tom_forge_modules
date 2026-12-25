@@ -236,4 +236,14 @@ void main() {
     m.activateArea('review');
     expect(calls, 4);
   });
+
+  test('FRP-12: a model disposed while its restore reads does nothing more',
+      () async {
+    final store = ForgeMemoryStateStore();
+    final m = _model(store: store);
+    final restoring = m.restore();
+    m.dispose();
+    // Before the fix, the restore notified the disposed model and threw.
+    await restoring;
+  });
 }

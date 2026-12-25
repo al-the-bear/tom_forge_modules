@@ -31,17 +31,18 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   @visibleForTesting
   static const formulaBackendKey = 'formulaBackend';
 
-  /// D4 §2.1: how wide the desktop side panel is on this device, in logical
-  /// pixels.
-  ///
-  /// Device-scoped because it is a fact about a screen: the width that suits a
-  /// 27-inch monitor is wrong on a laptop the same user signs in on (D3 §1.1
-  /// lists window and pane layout among the device keys).
+  /// D4 §2.1: how wide the side panel was on this device, in logical
+  /// pixels, as the shell before the area layout kept it. Read once, when a
+  /// layout stored before the area layout is read (it becomes the Documents
+  /// area's left panel width), and cleared with the layout; no longer
+  /// written.
   @visibleForTesting
   static const sidePanelWidthKey = 'sidePanelWidth';
 
-  /// D4 §2.2: the editing area as it was left — which documents were open,
-  /// the panes, their proportions and their tabs — restored on the next start.
+  /// D4 §2.7: the layout as it was left — the area on show and each area's
+  /// panels and sizes (written by the area layout, `tom_area_layout`), and
+  /// the editing area: which documents were open, the panes, their
+  /// proportions and their tabs — restored on the next start.
   ///
   /// A mapping the shell owns the shape of; this class stores it verbatim, as
   /// it stores every key it does not interpret. Device-scoped as D3 §1.1's
@@ -50,10 +51,25 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   @visibleForTesting
   static const workspaceLayoutKey = 'workspaceLayout';
 
+  /// D4 §2.1, §2.7: the action bar's order and hidden areas
+  /// (`{order, hidden}`), written by the area layout.
+  ///
+  /// Device-scoped like the rest of the layout, but not one of the
+  /// [layoutKeys]: which areas a person keeps on the bar is a preference a
+  /// layout reset leaves alone.
+  @visibleForTesting
+  static const areaBarKey = 'areaBar';
+
+  /// D4 §2.7: the right panel's layout per area (the tab in front, its open
+  /// subpanels and their sizes), written by the kit's right panel model under
+  /// its store key.
+  @visibleForTesting
+  static const rightPanelLayoutsKey = 'forge.rightPanel.layouts';
+
   /// D4 §3.2: the corner the phone overlay cluster sits in on this device —
   /// one of [overlayClusterCorners].
   ///
-  /// Device-scoped for the reason [sidePanelWidthKey] is: where a thumb rests
+  /// Device-scoped because it is a fact about a screen: where a thumb rests
   /// is a fact about the hand and the handset, and the same user's tablet has
   /// no cluster at all.
   @visibleForTesting
@@ -79,8 +95,7 @@ extension WebworkDeviceKeys on TomDeviceSettings {
 
   /// D13 §12.5: the AI trail panel's `{open, height}` on this device.
   ///
-  /// Device-scoped for [sidePanelWidthKey]'s reason — a height is a fact about
-  /// a screen — and one of the [layoutKeys], since the panel is part of the
+  /// Device-scoped because a height is a fact about a screen, and one of the [layoutKeys], since the panel is part of the
   /// arrangement a layout reset puts back.
   @visibleForTesting
   static const aiTrailPanelKey = 'aiTrailPanel';
@@ -108,6 +123,7 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   static const layoutKeys = {
     sidePanelWidthKey,
     workspaceLayoutKey,
+    rightPanelLayoutsKey,
     overlayClusterCornerKey,
     overlayClusterArrangementKey,
     aiTrailPanelKey,

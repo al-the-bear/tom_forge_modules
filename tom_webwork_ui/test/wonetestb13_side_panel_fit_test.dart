@@ -21,6 +21,8 @@ import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeDimensions;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const idRoot = 'b1300000-0000-4000-8000-000000000001';
@@ -149,7 +151,7 @@ void _expectOneLine(WidgetTester tester, Finder finder) {
 }
 
 void main() {
-  const width = WebworkWorkspaceController.defaultSidePanelWidth;
+  const width = ForgeDimensions.leftPanelDefaultWidth;
 
   testWidgets('B13-1: the annotation panel is titled by the section and says '
       'its anchor on a line of its own, neither cut [1013]', (tester) async {

@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- `WebworkDeviceLayoutStore`: the area layout's state store over the device settings (webwork 06_woneb1, D4 §2.7) — the layout's entries beside the editing area's in `workspaceLayout`, a layout stored before the area layout read as the Documents area, `areaBar` and `forge.rightPanel.layouts` as keys of their own; the device binding restores the area layout before the editing area. New dependency: `tom_forge_kit`.
 - `webworkDesktopOpenExternally`: an attachment opened through a scratch copy and the platform's handler (webwork 05a_woneb14).
 - Licensed under the BSD 3-Clause License, like the rest of the Tom
   workspace (kpass3). Webwork was GPL-3.0-or-later only because it used

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A folder link in a file tab reveals the Workspace browser through the area layout's Documents tab (`webworkShowDocumentsTab`), the activity area being gone (webwork 06_woneb1).
 - **Filter presets by id**: `WorkspaceBrowser.selectPreset` takes a preset's
   id, the settings store it, and the preset menu, the filter face and the
   filter editor show `ForgeFilterPreset.label()`, the name from

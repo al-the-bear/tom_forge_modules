@@ -19,6 +19,8 @@ bool migrated(String file) =>
     file == 'lib/src/shell/section_editor_grade.dart' ||
     file == 'lib/src/ai/ai_not_configured.dart' ||
     file == 'lib/src/ai/ai_words.dart' ||
+    file == 'lib/src/shell/areas.dart' ||
+    file == 'lib/src/shell/desktop_shell.dart' ||
     file.startsWith('lib/resources/');
 
 void main() {

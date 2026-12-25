@@ -11,7 +11,7 @@ The layers:
    modules, free of Forge.
 2. **`tom_forge_modules`** (this repository): the kit itself (`tom_forge_core`,
    `tom_editors_shared`, `tom_forge_kit`, `tom_forge_shared_ui`, the panel
-   shell `tom_forge_shell`), the editors and their plugins, the adapters, the
+   shell `tom_forge_shell` and the area layout `tom_area_layout`), the editors and their plugins, the adapters, the
    views, the terminal, the quest workbench, the agentic views, the hosts, the
    full-desktop umbrella `tom_forge_ui`, the kit's examples, and every
    component that follows the kit's contracts — Webwork's libraries among

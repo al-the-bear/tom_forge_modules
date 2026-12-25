@@ -189,8 +189,8 @@ void main() {
       );
       addTearDown(custom.dispose);
       await custom.restore();
-      expect(
-        () => custom.showEditor(StubEditor(_uri('a.md'))),
+      await expectLater(
+        custom.showEditor(StubEditor(_uri('a.md'))),
         throwsStateError,
       );
     });
@@ -324,6 +324,32 @@ void main() {
       final layoutBack = next.controller.harmonium(TomAreaPanel.left, outline);
       expect(layoutBack.open, {'headings', 'figures'});
       expect(layoutBack.pinned, {'figures'});
+    });
+
+    test('AREA-16: a second restore reads the new store back and writes to '
+        'it, the middle panel followed once', () async {
+      await layout.restore();
+      stub.counter.increment();
+      final store = CountingStore(
+        initial: {
+          'workspaceLayout': {
+            'area': 'board',
+            'areas': {
+              'board': {
+                'middle': {'cards': 5},
+              },
+            },
+          },
+        },
+      );
+      await layout.restore(store: store);
+      expect(layout.activeArea.id, 'board');
+      expect(stub.counter.value, 5);
+      stub.counter.increment();
+      await layout.flushed();
+      expect(store.counts['workspaceLayout'], 1);
+      final stored = await store.read('workspaceLayout') as Map;
+      expect((stored['areas'] as Map)['board']['middle'], {'cards': 6});
     });
 
     test('AREA-15: resetting puts every area back to the defaults, keeps the '

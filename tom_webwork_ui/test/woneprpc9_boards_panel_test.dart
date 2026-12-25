@@ -189,23 +189,29 @@ Future<WebworkAppState> openBoth(
     WebworkOpenDocument(locator: locatorB, document: _documentB()),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('webwork-activity-boards')));
+  await tester.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.boardsTab)));
   await tester.pumpAndSettle();
   return built.app;
 }
 
 /// Scrolls the lazy Boards list until [key] is built: the filters take their
 /// height first, and how much depends on the font.
-Future<void> _scrollTo(WidgetTester t, String key) => t.scrollUntilVisible(
-  find.byKey(Key(key)),
-  48,
-  scrollable: find
-      .descendant(
-        of: find.byKey(const Key('webwork-boards-list')),
-        matching: find.byType(Scrollable),
-      )
-      .first,
-);
+/// Scrolls the Boards list until [key]'s row is shown whole (a row only
+/// partly shown may have its centre under the status line).
+Future<void> _scrollTo(WidgetTester t, String key) async {
+  await t.scrollUntilVisible(
+    find.byKey(Key(key)),
+    48,
+    scrollable: find
+        .descendant(
+          of: find.byKey(const Key('webwork-boards-list')),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await t.ensureVisible(find.byKey(Key(key)));
+  await t.pumpAndSettle();
+}
 
 void main() {
   testWidgets('WONEPRPC9-9: the Boards area is reachable and renders a list', (
@@ -466,7 +472,7 @@ void main() {
     final built = _buildState();
     addTearDown(built.app.dispose);
     await t.pumpWidget(_host(built.app));
-    await t.tap(find.byKey(const Key('webwork-activity-boards')));
+    await t.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.boardsTab)));
     await t.pumpAndSettle();
 
     expect(find.byKey(const Key('webwork-boards-empty')), findsOneWidget);

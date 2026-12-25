@@ -88,7 +88,7 @@ Future<WebworkAppState> _open(WidgetTester tester) async {
   app.workspace
       .openDocument(WebworkOpenDocument(locator: locator, document: _document()));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('webwork-activity-boards')));
+  await tester.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.boardsTab)));
   await tester.pumpAndSettle();
   return app;
 }

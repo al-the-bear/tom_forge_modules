@@ -21,6 +21,8 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_core_storage/testing.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeDimensions;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const _team = 'github:acme/team-notes';
@@ -289,8 +291,8 @@ void main() {
     workspace.openSection(locator: 'mem:/a.webwork', sectionId: 'r');
     workspace.openSection(
         locator: 'mem:/a.webwork', sectionId: 's', split: true);
+    rig.state.areaLayout.leftWidth = 400;
     workspace
-      ..setSidePanelWidth(400)
       ..setOverlayCorner(WebworkOverlayCorner.topLeft)
       ..setOverlayArrangement(WebworkOverlayArrangement.row);
     expect(workspace.panes, hasLength(2));
@@ -330,8 +332,7 @@ void main() {
     expect(workspace.panes.single.sectionTabs.map((t) => t.sectionId), ['r', 's']);
     expect(workspace.documents.keys, ['mem:/a.webwork'],
         reason: 'nothing is closed');
-    expect(workspace.sidePanelWidth,
-        WebworkWorkspaceController.defaultSidePanelWidth);
+    expect(rig.state.areaLayout.leftWidth, ForgeDimensions.leftPanelDefaultWidth);
     expect(workspace.overlayCorner, WebworkOverlayCorner.bottomRight);
     expect(workspace.overlayArrangement, WebworkOverlayArrangement.column);
 
@@ -561,19 +562,19 @@ void main() {
     final workspace = WebworkWorkspaceController();
     final persistence = WebworkLayoutPersistence(workspace);
     final landed = [false, true];
-    final widths = <double?>[];
+    final corners = <WebworkOverlayCorner?>[];
     persistence
       ..write = (layout) async {
-        widths.add(layout.sidePanelWidth);
+        corners.add(layout.overlayCorner);
         return landed.removeAt(0);
       }
       ..arm();
 
-    workspace.setSidePanelWidth(300);
+    workspace.setOverlayCorner(WebworkOverlayCorner.topLeft);
     expect(await persistence.flush(), isFalse);
     // Nothing changed since — but the refused write was not "written".
     expect(await persistence.flush(), isTrue);
-    expect(widths, [300, 300]);
+    expect(corners, [WebworkOverlayCorner.topLeft, WebworkOverlayCorner.topLeft]);
     persistence.dispose();
   });
 }

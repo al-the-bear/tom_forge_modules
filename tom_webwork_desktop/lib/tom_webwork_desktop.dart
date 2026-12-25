@@ -47,6 +47,7 @@ export 'src/clipboard_channel.dart';
 export 'src/collaboration_sync_units.dart';
 export 'src/device_binding.dart';
 export 'src/device_cache.dart';
+export 'src/device_layout_store.dart';
 export 'src/formula_backend.dart';
 export 'src/secret_store.dart';
 export 'src/storage_tiers.dart';

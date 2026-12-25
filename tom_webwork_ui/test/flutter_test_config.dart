@@ -54,6 +54,12 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_tool_installer_ui',
       // The calendar model under them, which says its own sentences.
       'tom_calendar_model',
+      // The area layout the frame runs on, and the Forge libraries it draws
+      // with (read at the root under their names).
+      'tom_area_layout',
+      'tom_forge_shared_ui',
+      'tom_forge_kit',
+      'tom_forge_core',
     ])
       PackageTexts.load(module, packageRoot: packages[module]!.path),
   ];

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `ForgeRightPanelModel.restore` does nothing more once the model was
+  disposed while it read: an application closed during its start no longer
+  meets a notification of a disposed model.
+
 ## 0.2.0
 
 - **Texts in the package's resource file** (webwork 05d_woneb4):

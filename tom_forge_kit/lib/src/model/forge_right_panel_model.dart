@@ -261,11 +261,13 @@ class ForgeRightPanelModel extends ChangeNotifier {
   }
 
   /// Reads the stored layouts back (a document that is not one is ignored)
-  /// and lets writes through from then on.
+  /// and lets writes through from then on. A model disposed while the read
+  /// was under way does nothing more: its application is gone.
   Future<void> restore() async {
     final writer = _writer;
     if (writer == null) return;
     final stored = await writer.read(storeKey);
+    if (_disposed) return;
     if (stored is Map) {
       for (final entry in stored.entries) {
         final layout = ForgeRightPanelLayout.fromJson(entry.value);
@@ -278,8 +280,11 @@ class ForgeRightPanelModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _disposed = false;
+
   @override
   void dispose() {
+    _disposed = true;
     for (final badge in _badges.values) {
       badge.dispose();
     }

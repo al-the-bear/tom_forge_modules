@@ -79,7 +79,7 @@ class WebworkFileTabHost implements TomFileEditorHost {
     if (entry.isDirectory &&
         webworkFileKindOf(entry.name, isDirectory: true) == null) {
       workspace.browser.revealFolder(target);
-      _app.workspace.setActivityArea(WebworkActivityArea.workspace);
+      webworkShowDocumentsTab(_app, WebworkAreaIds.workspaceTab);
       return null;
     }
     if (uri.hasFragment) {

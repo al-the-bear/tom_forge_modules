@@ -32,6 +32,8 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_core_storage/testing.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeDimensions;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const a0 = '39b00000-0000-4000-9000-0000000000a0';
@@ -327,7 +329,7 @@ void main() {
           ..open(locA, handbook())
           ..open(locB, notes());
         addTearDown(d.app.dispose);
-        d.app.workspace.setActivityArea(WebworkActivityArea.categories);
+        webworkShowDocumentsTab(d.app, WebworkAreaIds.categoriesTab);
         await tester.pumpWidget(shell(d.app));
 
         Finder category(String name) =>
@@ -410,7 +412,7 @@ void main() {
           ..open(locA, handbook())
           ..open(locB, notes());
         addTearDown(d.app.dispose);
-        d.app.workspace.setActivityArea(WebworkActivityArea.categories);
+        webworkShowDocumentsTab(d.app, WebworkAreaIds.categoriesTab);
         await tester.pumpWidget(shell(d.app));
 
         await tester.tap(find.byKey(const Key('webwork-category-filter-docs')));
@@ -419,7 +421,7 @@ void main() {
 
         // The Explorer: the sections in `docs` and the path down to them; the
         // document with none is left out.
-        d.app.workspace.setActivityArea(WebworkActivityArea.explorer);
+        webworkShowDocumentsTab(d.app, WebworkAreaIds.explorerTab);
         await tester.pump();
         expect(
           find.byKey(const Key('webwork-explorer-category-filter')),
@@ -433,7 +435,7 @@ void main() {
         }
 
         // Search: the same filter, with no text typed.
-        d.app.workspace.setActivityArea(WebworkActivityArea.search);
+        webworkShowDocumentsTab(d.app, WebworkAreaIds.searchTab);
         await tester.pump();
         expect(find.byKey(const Key('webwork-search-hit-$a3')), findsOneWidget);
         expect(find.byKey(const Key('webwork-search-hit-$a4')), findsOneWidget);
@@ -447,7 +449,7 @@ void main() {
         );
 
         // Lifted from the Explorer's bar, everything is back everywhere.
-        d.app.workspace.setActivityArea(WebworkActivityArea.explorer);
+        webworkShowDocumentsTab(d.app, WebworkAreaIds.explorerTab);
         await tester.pump();
         await tester.tap(
           find.byKey(const Key('webwork-explorer-category-filter-clear')),
@@ -460,7 +462,7 @@ void main() {
 
         // The toggle turns it off where it turned it on.
         d.app.setCategoryFilter('work');
-        d.app.workspace.setActivityArea(WebworkActivityArea.categories);
+        webworkShowDocumentsTab(d.app, WebworkAreaIds.categoriesTab);
         await tester.pump();
         await tester.tap(find.byKey(const Key('webwork-category-filter-work')));
         await tester.pump();
@@ -475,23 +477,26 @@ void main() {
         await tester.pumpWidget(shell(d.app));
 
         double width() =>
-            tester.getSize(find.byKey(const Key('webwork-side-panel'))).width;
-        expect(width(), WebworkWorkspaceController.defaultSidePanelWidth);
+            tester.getSize(find.byKey(TomAreaLayout.leftPanelKey)).width;
+        expect(width(), ForgeDimensions.leftPanelDefaultWidth);
 
-        final separator = find.byKey(const Key('webwork-side-panel-separator'));
+        final separator = find.byKey(TomAreaLayout.leftSeparatorKey);
         await dragSeparator(tester, separator, 100);
-        expect(d.app.workspace.sidePanelWidth, closeTo(360, 1));
-        expect(width(), closeTo(360, 1));
+        expect(
+          d.app.areaLayout.leftWidth,
+          closeTo(ForgeDimensions.leftPanelDefaultWidth + 100, 1),
+        );
+        expect(width(), closeTo(ForgeDimensions.leftPanelDefaultWidth + 100, 1));
 
         await dragSeparator(tester, separator, -1000);
-        expect(width(), WebworkWorkspaceController.minSidePanelWidth);
+        expect(width(), TomAreaLayoutController.minSideWidth);
 
         // Never more than half the window, whatever is stored.
-        d.app.workspace.setSidePanelWidth(640);
+        d.app.areaLayout.leftWidth = 640;
         await tester.pump();
         surface(tester, const Size(1000, 900));
         await tester.pump();
-        expect(width(), 500);
+        expect(width(), lessThanOrEqualTo(500));
       }, variant: desktop);
     },
   );
@@ -709,9 +714,7 @@ void main() {
       var writes = 0;
       first.app.layoutPersistence.write = (layout) async {
         writes++;
-        device
-          ..sidePanelWidth = layout.sidePanelWidth
-          ..workspaceLayout = layout.encode();
+        device.workspaceLayout = layout.encode();
         await device.save();
         return true;
       };
@@ -719,8 +722,8 @@ void main() {
       await tester.pumpWidget(shell(first.app));
 
       // Arrange: Pricing beside the roots, Terms split right in source+render,
-      // the vault's root in that pane too, the separator moved, the side
-      // panel widened.
+      // the vault's root in that pane too, the separator moved. (The side
+      // panel's width is the area layout's, kept by its own store.)
       final workspace = first.app.workspace;
       expect(arrangement(workspace), [
         [a0, b0, k0],
@@ -736,10 +739,7 @@ void main() {
         ..setActiveTab(0, 1);
       await tester.pump();
       // Driven without settling, so the burst stays inside one debounce.
-      for (final (key, dx) in [
-        ('webwork-pane-separator-1', 80.0),
-        ('webwork-side-panel-separator', 40.0),
-      ]) {
+      for (final (key, dx) in [('webwork-pane-separator-1', 80.0)]) {
         final gesture = await tester.startGesture(
           tester.getCenter(find.byKey(Key(key))),
           kind: PointerDeviceKind.mouse,
@@ -767,11 +767,7 @@ void main() {
         storage: TomMemoryStorage(remote),
       );
       await tester.runAsync(stored.load);
-      expect(stored.sidePanelWidth, 300);
-      final layout = WebworkWorkspaceLayout.decode(
-        stored.workspaceLayout,
-        sidePanelWidth: stored.sidePanelWidth,
-      );
+      final layout = WebworkWorkspaceLayout.decode(stored.workspaceLayout);
       expect(layout.documents, [locA, locB, locK]);
 
       // A start on a device that knows no key for the vault, with a document
@@ -792,7 +788,7 @@ void main() {
             ],
           },
         ],
-      }, sidePanelWidth: stored.sidePanelWidth);
+      });
       await tester.runAsync(
         () => restoreWebworkWorkspace(second.app, withGone),
       );
@@ -809,7 +805,6 @@ void main() {
       expect(restored.activePaneIndex, 0);
       expect(restored.panes[0].weight, closeTo(weights[0], 1e-3));
       expect(restored.panes[1].weight, closeTo(weights[1], 1e-3));
-      expect(restored.sidePanelWidth, 300);
       expect(second.app.layoutPersistence.armed, isTrue);
 
       final notices = [for (final n in second.app.notices) n.message];

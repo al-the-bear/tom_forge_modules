@@ -286,7 +286,7 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
               // D9 §5's workspace-level calendar view: "the calendar editor of
               // a calendar *section* shows that section's own appointments; the
               // workspace-level calendar view shows the full index." D8 §9.3
-              // puts that view here, `WebworkActivityArea` being closed.
+              // puts that view here until the Calendar area exists.
               if (index.events.isNotEmpty) ...[
                 const Divider(height: 1),
                 Padding(

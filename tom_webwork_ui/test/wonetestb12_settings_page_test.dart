@@ -47,7 +47,7 @@ void main() {
       'editing area and the side panel shows its contents [1013]',
       (tester) async {
     final app = await _pumpShell(tester, const Size(1600, 1000));
-    await tester.tap(find.byKey(const Key('webwork-activity-settings')));
+    await tester.tap(find.byKey(TomAreaLayout.pinnedEntryKey(TomPinnedAreaKind.configuration)));
     await tester.pumpAndSettle();
 
     expect(app.workspace.activeItem, isA<WebworkSettingsTab>());
@@ -65,13 +65,13 @@ void main() {
   testWidgets('WONETESTB12-2: a wide page lays the sections out in two '
       'columns; a narrow one in one [1013]', (tester) async {
     await _pumpShell(tester, const Size(1600, 1000));
-    await tester.tap(find.byKey(const Key('webwork-activity-settings')));
+    await tester.tap(find.byKey(TomAreaLayout.pinnedEntryKey(TomPinnedAreaKind.configuration)));
     await tester.pumpAndSettle();
     expect(_inPane(find.byKey(const Key('webwork-settings-columns-synced'))),
         findsOneWidget);
 
     await _pumpShell(tester, const Size(800, 1000));
-    await tester.tap(find.byKey(const Key('webwork-activity-settings')));
+    await tester.tap(find.byKey(TomAreaLayout.pinnedEntryKey(TomPinnedAreaKind.configuration)));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('webwork-settings-columns-synced')),
         findsNothing);
@@ -80,7 +80,7 @@ void main() {
   testWidgets('WONETESTB12-3: a contents entry switches the tab and scrolls '
       'the page to its section [1013]', (tester) async {
     final app = await _pumpShell(tester, const Size(1000, 600));
-    await tester.tap(find.byKey(const Key('webwork-activity-settings')));
+    await tester.tap(find.byKey(TomAreaLayout.pinnedEntryKey(TomPinnedAreaKind.configuration)));
     await tester.pumpAndSettle();
 
     final entry = find.byKey(const Key('webwork-settings-contents-formula'));

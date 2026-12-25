@@ -1,7 +1,7 @@
 /// What a desktop host keeps in **device** settings, bound to a shell state:
 /// the theme override (D4 §5), the AI trail panel, trail files and sessions
-/// (D13 §12.5–§12.8), the Workspace browser's roots (D36 §13) and the pane
-/// layout (D4 §2.2) — one binding both desktop roots use, the standalone app
+/// (D13 §12.5–§12.8), the Workspace browser's roots (D36 §13) and the
+/// layout (D4 §2.7) — one binding both desktop roots use, the standalone app
 /// and the Forge module, so the two cannot keep different things or keep
 /// them differently.
 library;
@@ -17,6 +17,7 @@ import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
+import 'device_layout_store.dart';
 import 'trail_directory.dart';
 
 /// Binds [app] to a device settings file.
@@ -199,19 +200,33 @@ class WebworkDesktopDeviceBinding {
     );
   }
 
-  /// D4 §2.1/§2.2/§3.2: the side panel's width, the pane and tab arrangement
-  /// and the phone overlay cluster's corner and arrangement.
+  /// D4 §2.7/§3.2: the area layout (the area on show, each area's panels,
+  /// the right panel, the action bar), the pane and tab arrangement and the
+  /// phone overlay cluster's corner and arrangement. The area layout is
+  /// restored first, then the editing area reopens its documents.
   Future<void> _restoreLayout(TomDeviceSettings? device) async {
     if (device == null) {
+      await app.areaLayout.restore();
       await restoreWebworkWorkspace(app, null);
       return;
     }
+    await app.areaLayout.restore(
+      store: WebworkDeviceLayoutStore(
+        device,
+        save: (message) => _save(device, message),
+      ),
+    );
     app.layoutPersistence.write = (layout) async {
       device
-        ..sidePanelWidth = layout.sidePanelWidth
         ..overlayClusterCorner = layout.overlayCorner?.name
         ..overlayClusterArrangement = layout.overlayArrangement?.name
-        ..workspaceLayout = layout.encode();
+        // The editing area's entries, beside the area layout's.
+        ..workspaceLayout = {
+          for (final entry in (device.workspaceLayout ?? const {}).entries)
+            if (!webworkEditingAreaEntries.contains(entry.key))
+              entry.key: entry.value,
+          ...layout.encode(),
+        };
       // A convenience: a device file that cannot be written leaves the next
       // start on the arrangement it had before.
       return _save(device, 'Record the Webwork workspace layout');
@@ -226,7 +241,6 @@ class WebworkDesktopDeviceBinding {
       app,
       WebworkWorkspaceLayout.decode(
         device.workspaceLayout,
-        sidePanelWidth: device.sidePanelWidth,
         overlayCorner: WebworkOverlayCorner.named(device.overlayClusterCorner),
         overlayArrangement: WebworkOverlayArrangement.named(
           device.overlayClusterArrangement,

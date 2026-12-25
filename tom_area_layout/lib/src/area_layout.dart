@@ -702,20 +702,30 @@ class _TabbedPanel extends StatelessWidget {
         if (tabs.length > 1 || panel == TomAreaPanel.bottom) ...[
           SizedBox(
             height: ForgeDimensions.tabBarHeight,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final tab in tabs)
-                  _PanelTabButton(
-                    key: panel == TomAreaPanel.bottom
-                        ? TomAreaLayout.bottomTabKey(tab.id)
-                        : TomAreaLayout.leftTabKey(tab.id),
-                    tab: tab,
-                    selected: tab.id == tabs[front].id,
-                    onTap: () => onSelect(tab.id),
+            child: panel == TomAreaPanel.bottom
+                ? SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final tab in tabs)
+                          if (ForgeAuthGrade.narrow(
+                            context,
+                            tab.grade?.call() ?? TomAuthState.full,
+                          ).isVisible)
+                            _PanelTabButton(
+                              key: TomAreaLayout.bottomTabKey(tab.id),
+                              tab: tab,
+                              selected: tab.id == tabs[front].id,
+                              onTap: () => onSelect(tab.id),
+                            ),
+                      ],
+                    ),
+                  )
+                : _IconTabStrip(
+                    tabs: tabs,
+                    front: tabs[front],
+                    onSelect: onSelect,
                   ),
-              ],
-            ),
           ),
           const Divider(height: 1),
         ],
@@ -756,6 +766,115 @@ class _TabbedPanel extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A side panel's tab strip: every tab an icon button (its title the
+/// tooltip), so all of them fit and stay reachable however many an area
+/// has, followed by the front tab's title.
+class _IconTabStrip extends StatelessWidget {
+  const _IconTabStrip({
+    required this.tabs,
+    required this.front,
+    required this.onSelect,
+  });
+
+  final List<TomAreaTab> tabs;
+  final TomAreaTab front;
+  final ValueChanged<String> onSelect;
+
+  /// The narrowest the front tab's title is drawn; with less room the strip
+  /// shows the icons alone.
+  static const double minTitleWidth = 60;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final icons = tabs.length * ForgeDimensions.tabBarHeight;
+        final showTitle = constraints.maxWidth - icons - 6 >= minTitleWidth;
+        final strip = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final tab in tabs)
+              if (ForgeAuthGrade.narrow(
+                context,
+                tab.grade?.call() ?? TomAuthState.full,
+              ).isVisible)
+                _IconTab(
+                  key: TomAreaLayout.leftTabKey(tab.id),
+                  tab: tab,
+                  selected: tab.id == front.id,
+                  onTap: () => onSelect(tab.id),
+                ),
+          ],
+        );
+        return Row(
+          children: [
+            // With the title shown every icon has its room; without it, a
+            // strip wider than the panel scrolls.
+            if (showTitle)
+              strip
+            else
+              Flexible(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: strip,
+                ),
+              ),
+            if (showTitle) ...[
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  front.title(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _IconTab extends StatelessWidget {
+  const _IconTab({
+    super.key,
+    required this.tab,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final TomAreaTab tab;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final grade = ForgeAuthGrade.narrow(
+      context,
+      tab.grade?.call() ?? TomAuthState.full,
+    );
+    if (!grade.isVisible) return const SizedBox.shrink();
+    return ForgeNotPermitted.grade(
+      grade: grade,
+      child: IconButton(
+        tooltip: tab.title(),
+        isSelected: selected,
+        iconSize: ForgeDimensions.iconToolbar,
+        constraints: const BoxConstraints.tightFor(
+          width: ForgeDimensions.tabBarHeight,
+          height: ForgeDimensions.tabBarHeight,
+        ),
+        padding: EdgeInsets.zero,
+        icon: Icon(tab.icon),
+        onPressed: onTap,
+      ),
     );
   }
 }

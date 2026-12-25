@@ -314,9 +314,9 @@ so the body can draw each as the D5 §3.3 placeholder; neither is removed.
 (D9 §5): *"the calendar editor of a calendar section shows that section's own
 appointments; the workspace-level calendar view shows the full index."* The two
 scopes are deliberately different, and the section editor's narrowness is a
-rule rather than an omission — D8 §9.3 is where the wide one lands, since
-`tom_webwork_ui`'s `WebworkActivityArea` is closed and Boards is the panel §9 gives the
-cross-cutting views to. A recurring appointment appears there **once**, as its
+rule rather than an omission — D8 §9.3 is where the wide one lands: until the
+Calendar area exists, Boards is the panel §9 gives the cross-cutting views
+to. A recurring appointment appears there **once**, as its
 series: expansion is a grid's business, and a list that expanded would be
 unbounded for a rule with no `COUNT`.
 

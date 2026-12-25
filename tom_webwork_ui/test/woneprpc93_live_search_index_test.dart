@@ -82,7 +82,7 @@ void main() {
           WebworkOpenDocument(locator: 'a.webwork', document: doc()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('webwork-activity-search')));
+      await tester.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.searchTab)));
       await tester.pumpAndSettle();
       await tester.enterText(
           find.byKey(const Key('webwork-search-field')), 'Pumpernickel');
@@ -112,7 +112,7 @@ void main() {
       state.workspace.openDocument(
           WebworkOpenDocument(locator: 'a.webwork', document: doc()));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('webwork-activity-search')));
+      await tester.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.searchTab)));
       await tester.pumpAndSettle();
       await tester.enterText(
           find.byKey(const Key('webwork-search-field')), 'Untouched');

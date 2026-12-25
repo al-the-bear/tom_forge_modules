@@ -170,7 +170,7 @@ void main() {
       state.workspace.openDocument(
           WebworkOpenDocument(locator: 'a.webwork', document: document));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('webwork-activity-boards')));
+      await tester.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.boardsTab)));
       await tester.pumpAndSettle();
       expect(find.text('Alpha'), findsOneWidget);
 

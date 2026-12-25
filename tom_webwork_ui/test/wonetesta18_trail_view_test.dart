@@ -214,9 +214,10 @@ void main() {
         return true;
       };
     final state = await _shell(tester, trail: c);
-    state.workspace.setActivityArea(WebworkActivityArea.settings);
+    state.areaLayout.showPinned(TomPinnedAreaKind.configuration);
     await tester.pump();
-    await tester.tap(find.text('This device'));
+    // The contents in the left panel and the page's own tab: either opens it.
+    await tester.tap(find.text('This device').first);
     await tester.pumpAndSettle();
 
     final toggle = find.byKey(const Key('webwork-settings-ai-trail-auto-open'));

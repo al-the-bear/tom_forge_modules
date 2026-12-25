@@ -719,7 +719,7 @@ void main() {
     ) async {
       final h = _harness();
       h.app.workspace.openSection(locator: locator, sectionId: idText);
-      h.app.workspace.setActivityArea(WebworkActivityArea.collaboration);
+      webworkShowDocumentsTab(h.app, WebworkAreaIds.collaborationTab);
       await pumpShell(tester, h.app);
 
       expect(find.byType(WebworkSectionAnnotationPanel), findsOneWidget);
@@ -762,7 +762,7 @@ void main() {
       tester,
     ) async {
       final h = _harness(openDocument: false);
-      h.app.workspace.setActivityArea(WebworkActivityArea.collaboration);
+      webworkShowDocumentsTab(h.app, WebworkAreaIds.collaborationTab);
       await pumpShell(tester, h.app);
 
       expect(find.byType(WebworkSectionAnnotationPanel), findsNothing);

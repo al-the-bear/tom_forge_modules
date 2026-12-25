@@ -251,6 +251,9 @@ original authors published.
 | `tom_crypto` | <https://pub.dev/packages/tom_crypto>, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_passwords` — the protected value a password is held in |
 | `tom_github_api` | Tom workspace, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_desktop` |
 | `tom_forge_core` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_forge`, `tom_webwork_testkit` — Forge's undo contract and the text reference (`ForgeText`), and the Forge shell the adapter plugs into |
+| `tom_forge_kit` | Tom Forge, `tom_ai/modules_forge/tom_forge_kit`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui`, `tom_webwork_desktop` — the kit's text scope and its state store port (`ForgeStateStore`), which the device settings implement for the area layout |
+| `tom_forge_shared_ui` | Tom Forge, `tom_ai/modules_forge/tom_forge_shared_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — Forge's shared look the frame is drawn with: dimensions, the not-permitted presentation, the right panel |
+| `tom_area_layout` | Tom Forge, `tom_ai/modules_forge/tom_area_layout`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — the area layout Webwork's frame runs on (D4 §2): the action bar, the panels, the harmonium, the layout's persistence |
 | `tom_file_system` | Tom workspace, `tom_ai/basics/tom_file_system`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_forge`, `tom_webwork_ui`, `tom_webwork_workspace` — the file system every workspace read and write goes through |
 | `tom_file_session` | Tom workspace, `tom_ai/modules/tom_file_session`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_workspace` — the per-file editing session the file editors edit through, the tree filter with its presets, and the `.env` codec |
 | `tom_forge_ui` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_forge` |

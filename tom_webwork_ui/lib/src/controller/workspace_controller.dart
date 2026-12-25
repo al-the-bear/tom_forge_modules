@@ -50,19 +50,6 @@ WebworkViewMode webworkEffectiveViewMode(
   return mode;
 }
 
-/// The fixed activity-panel areas (spec_app_shell §2.1). The set is closed in
-/// 1.0 — no plug-in areas — but a composition root may omit [workspace]
-/// (D36 §3.1): it is shown only where a root registered the Workspace browser.
-enum WebworkActivityArea {
-  explorer,
-  workspace,
-  search,
-  categories,
-  boards,
-  collaboration,
-  settings,
-}
-
 /// Layout mode, selected by the shortest window side (spec_app_shell §1.1).
 enum WebworkLayoutMode { desktop, phone }
 
@@ -213,19 +200,6 @@ class WebworkWorkspaceController extends ChangeNotifier {
   /// Maximum number of side-by-side panes (§2.2: a 5th split is refused).
   static const int maxPanes = 4;
 
-  /// The side panel's width before anybody drags it (§2.1).
-  @visibleForTesting
-  static const double defaultSidePanelWidth = 260;
-
-  /// The narrowest side panel a drag leaves: the Explorer's rows need a
-  /// headline's worth of room beside their indentation.
-  @visibleForTesting
-  static const double minSidePanelWidth = 180;
-
-  /// The widest side panel a drag makes. The shell further caps it at half the
-  /// window, so the editing area is never the smaller of the two.
-  static const double maxSidePanelWidth = 640;
-
   /// The narrowest a pane separator drag leaves a pane.
   @visibleForTesting
   static const double minPaneWidth = 96;
@@ -239,9 +213,6 @@ class WebworkWorkspaceController extends ChangeNotifier {
   final List<WebworkPane> _panes = [WebworkPane()];
 
   int _activePaneIndex = 0;
-  WebworkActivityArea _activityArea = WebworkActivityArea.explorer;
-  bool _sidePanelCollapsed = false;
-  double _sidePanelWidth = defaultSidePanelWidth;
   WebworkOverlayCorner _overlayCorner = WebworkOverlayCorner.bottomRight;
   WebworkOverlayArrangement _overlayArrangement =
       WebworkOverlayArrangement.column;
@@ -267,21 +238,6 @@ class WebworkWorkspaceController extends ChangeNotifier {
   List<WebworkPane> get panes => List.unmodifiable(_panes);
   int get activePaneIndex => _activePaneIndex;
   WebworkPane get activePane => _panes[_activePaneIndex];
-  WebworkActivityArea get activityArea => _activityArea;
-  bool get sidePanelCollapsed => _sidePanelCollapsed;
-
-  /// The side panel's width, a device setting (§2.1).
-  double get sidePanelWidth => _sidePanelWidth;
-
-  /// Sets the side panel's width, clamped to
-  /// [minSidePanelWidth]..[maxSidePanelWidth].
-  void setSidePanelWidth(double width) {
-    final next = width.clamp(minSidePanelWidth, maxSidePanelWidth).toDouble();
-    if (next == _sidePanelWidth) return;
-    _sidePanelWidth = next;
-    notifyListeners();
-  }
-
   /// The corner the phone overlay cluster sits in, a device setting (§3.2).
   /// Lower right until somebody drags it.
   WebworkOverlayCorner get overlayCorner => _overlayCorner;
@@ -754,20 +710,6 @@ class WebworkWorkspaceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- Activity panel ------------------------------------------------------
-
-  /// Selects an activity area; clicking the active area again collapses the
-  /// side panel (§2.1).
-  void setActivityArea(WebworkActivityArea area) {
-    if (_activityArea == area && !_sidePanelCollapsed) {
-      _sidePanelCollapsed = true;
-    } else {
-      _activityArea = area;
-      _sidePanelCollapsed = false;
-    }
-    notifyListeners();
-  }
-
   // --- View mode & dirty ---------------------------------------------------
 
   void setViewMode(WebworkPaneTab tab, WebworkViewMode mode) {
@@ -792,7 +734,6 @@ class WebworkWorkspaceController extends ChangeNotifier {
 
   /// The arrangement as it stands, for device settings.
   WebworkWorkspaceLayout get layout => WebworkWorkspaceLayout(
-    sidePanelWidth: _sidePanelWidth,
     overlayCorner: _overlayCorner,
     overlayArrangement: _overlayArrangement,
     documents: _documents.keys.toList(),
@@ -832,8 +773,7 @@ class WebworkWorkspaceController extends ChangeNotifier {
   ///
   /// The panes become one, holding every tab in pane order — a section open in
   /// two panes keeps one tab, the first — with the active tab still active;
-  /// the side panel goes back to [defaultSidePanelWidth] and the phone overlay
-  /// cluster to the lower right, as a column. Documents stay open, because a
+  /// the phone overlay cluster goes back to the lower right, as a column. Documents stay open, because a
   /// reset that closed them would discard unsaved work to tidy a screen.
   void resetLayout() {
     final active = activeItem;
@@ -852,7 +792,6 @@ class WebworkWorkspaceController extends ChangeNotifier {
       ..clear()
       ..add(WebworkPane(tabs: tabs, activeIndex: activeIndex));
     _activePaneIndex = 0;
-    _sidePanelWidth = defaultSidePanelWidth;
     _overlayCorner = WebworkOverlayCorner.bottomRight;
     _overlayArrangement = WebworkOverlayArrangement.column;
     notifyListeners();
@@ -880,11 +819,6 @@ class WebworkWorkspaceController extends ChangeNotifier {
   }) {
     for (final open in opened) {
       _documents[open.locator] = open;
-    }
-    if (layout.sidePanelWidth case final width?) {
-      _sidePanelWidth = width
-          .clamp(minSidePanelWidth, maxSidePanelWidth)
-          .toDouble();
     }
     if (layout.overlayCorner case final corner?) _overlayCorner = corner;
     if (layout.overlayArrangement case final arrangement?) {
