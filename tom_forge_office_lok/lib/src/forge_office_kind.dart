@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The kind of an office file, from its extension: it picks the tab icon
 /// and the native choice's label and is handed to the editor.

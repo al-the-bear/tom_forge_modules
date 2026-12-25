@@ -18,7 +18,7 @@
 /// the resolver say the same thing by construction rather than by review.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../texts/resolve_text.dart';
 
@@ -84,13 +84,13 @@ class WebworkScriptResultPresentation {
   const WebworkScriptResultPresentation({
     required this.icon,
     required this.headline,
-    required WebworkScriptTone tone,
+    required this._tone,
     this.noChangesApplied,
     this.resultText,
     this.errorText,
     this.narrowingNotice,
     this.frames = const [],
-  }) : _tone = tone;
+  });
 
   /// The one mapping from a result to what the panel says.
   factory WebworkScriptResultPresentation.of(WebworkScriptResult result) {

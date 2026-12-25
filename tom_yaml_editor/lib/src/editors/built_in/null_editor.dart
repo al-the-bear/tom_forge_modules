@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../schema/yaml_schema.dart';
 import '../../yaml_editor_theme.dart';

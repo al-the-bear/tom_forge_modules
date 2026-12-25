@@ -3,7 +3,7 @@
 // tool, by order, in a tile; each tool's check is the setting's detector,
 // its help the help panel (else where to get it), its path kept as
 // forge.tools.<id>.path.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tom_configuration_ui/tom_configuration_ui.dart';

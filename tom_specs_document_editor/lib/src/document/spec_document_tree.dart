@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show FlutterExceptionHandler;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_dart_analysis/tom_dart_analysis.dart';
 import 'package:tom_dart_editor/tom_dart_editor.dart';
 import 'package:tom_md_browser_editor/tom_md_browser_editor.dart'
@@ -252,7 +252,7 @@ class _ModeBar extends StatelessWidget {
                   selected: {session.mode},
                   onSelectionChanged: (m) => session.mode = m.first,
                 ),
-                // The per-document track-changes switch (DE4): in authoring
+                // The per-document track-changes switch: in authoring
                 // here; in review the reading view's own button is it.
                 if (session.mode == SpecEditorMode.authoring && track.isVisible)
                   FilterChip(
@@ -447,7 +447,7 @@ class _MarkdownIoBar extends StatelessWidget {
   }
 }
 
-/// The csmc9 strict-mode document-validation toggle for the top bar. When on, it
+/// The strict-mode document-validation toggle for the top bar. When on, it
 /// shows the live count of [SpecValidationError]s the runtime validator reports
 /// for the whole document; toggling it flips [SpecDocumentController.strictValidation]
 /// so the tree renders (or hides) the per-section diagnostics overlay. It
@@ -643,7 +643,7 @@ class SpecDocumentTree extends StatefulWidget {
 
   /// The editor session, or null. While its track-changes switch is on, a
   /// value typed in the tree is written as a tracked change of its reviewer
-  /// (§23.1, DE4).
+  /// (§23.1).
   final SpecEditorSession? session;
 
   @override
@@ -855,7 +855,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   SpecModel get _model => widget.model;
   ReviewStore get _store => widget.controller.review;
 
-  /// Editor strict mode (YRD9): headline editing is offered only on list-entry
+  /// Editor strict headline mode: headline editing is offered only on list-entry
   /// sections; fixed sections show their default headline read-only.
   bool get _strict => _controller.strictHeadlineEditing.value;
 
@@ -886,7 +886,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   bool _locked(String id) => _readOnly || !_grade(id).isInteractive;
 
   /// Whether a value typed in the tree is written as a tracked change now:
-  /// the session's track-changes switch is on (§23.1, DE4).
+  /// the session's track-changes switch is on (§23.1).
   bool get _tracking => widget.session?.trackChanges ?? false;
 
   /// The search hit's text to highlight in the value at [path], or null.
@@ -937,7 +937,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     );
   }
 
-  /// Writes a value edited under track changes (§23.1, DE4): through the
+  /// Writes a value edited under track changes (§23.1): through the
   /// runtime's `setMarked`, signed with the reviewer's member id, while the
   /// value holds only the reviewer's own marks; as the tracked text marks it
   /// where another author's mark (or a mark that is no change) is in it, so
@@ -969,7 +969,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     }
   }
 
-  /// The current per-section validation diagnostics (csmc9). Empty unless
+  /// The current per-section validation diagnostics. Empty unless
   /// strict-mode validation is on; recomputed in [build] on every controller
   /// change so the overlay tracks edits live.
   Map<String, List<SpecDiagnostic>> _diagnostics = const {};
@@ -1000,8 +1000,8 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   String _rootSeg(SpecRoot r) => r.sectionId ?? r.type;
   String _fieldSeg(SpecField f) => f.sectionId ?? f.name;
 
-  /// The title shown for the section at [path]: its stored headline (YRD3) when
-  /// present, else the effective default (YRD4 `@Headline` / derived name).
+  /// The title shown for the section at [path]: its stored headline when
+  /// present, else the effective default (`@Headline` / derived name).
   String _titleFor(String path) =>
       _controller.headline(path) ?? _controller.effectiveDefaultHeadline(path);
 
@@ -1048,7 +1048,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
         ?widget.session,
       ]),
       builder: (context, _) {
-        // csmc9: recompute the validation overlay for this frame. Only when
+        // Recompute the validation overlay for this frame. Only when
         // strict-mode validation is on — otherwise no diagnostics render.
         _diagnostics = _controller.strictValidation.value
             ? {
@@ -1082,7 +1082,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
                   diagnostics: _diagnosticsFor(_rootSeg(root)),
                   isHeading: true,
                   // The root is a fixed section: headline editing only in
-                  // non-strict mode (YRD9 item 2/3).
+                  // non-strict mode.
                   headlineEditable:
                       !_strict && _grade('tree.headlineField').isVisible,
                   headlineReadOnly: _locked('tree.headlineField'),
@@ -1191,7 +1191,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     help: field.help ?? field.doc,
     diagnostics: _fieldDiagnostics(field, path),
     // A field is a fixed section (its id is the model's @SectionId): its
-    // headline is editable only in non-strict mode (YRD9 item 2/3). The
+    // headline is editable only in non-strict mode. The
     // section id itself is never editable here — only list-entry ids are.
     headlineEditable: !_strict && _grade('tree.headlineField').isVisible,
     headlineReadOnly: _locked('tree.headlineField'),
@@ -1388,7 +1388,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
               diagnostics: _diagnosticsFor(itemPath),
               onRemove: () => _controller.removeListItem(itemPath),
               // A list item is a list-entry section: its headline and section
-              // id are editable in BOTH modes (YRD9 item 2). The headline
+              // id are editable in BOTH modes. The headline
               // prefills from the element class's @Headline default / stem
               // (item 4); the id from the @SectionIdPattern generator on add.
               headline: _titleFor(itemPath),
@@ -1495,7 +1495,7 @@ class _FieldBlock extends StatelessWidget {
 /// non-strict mode), optional section-id chip, and the review-state badge
 /// beside it (D5). Help text renders below.
 ///
-/// YRD9: for a fixed section the title is editable only when [headlineEditable]
+/// For a fixed section the title is editable only when [headlineEditable]
 /// is true (non-strict mode); otherwise it renders read-only. The section id of
 /// a fixed section is never editable here (it is the model's `@SectionId`) — only
 /// list-entry ids are, and those are edited by [_ListItem].
@@ -1540,7 +1540,7 @@ class _NodeHeader extends StatelessWidget {
   final String? help;
   final bool isHeading;
 
-  /// The strict-mode validation errors anchored on this section (csmc9). Empty
+  /// The strict-mode validation errors anchored on this section. Empty
   /// unless strict-mode validation is on and the runtime validator flagged this
   /// path; rendered as a badge beside the title.
   final List<SpecDiagnostic> diagnostics;
@@ -1548,10 +1548,10 @@ class _NodeHeader extends StatelessWidget {
   /// Whether the headline renders as an editable field (non-strict mode).
   final bool headlineEditable;
 
-  /// The stored headline (YRD3), or `null` when the section shows its default.
+  /// The stored headline, or `null` when the section shows its default.
   final String? headlineValue;
 
-  /// The effective default headline (YRD4), used as the field's prefill/hint.
+  /// The effective default headline, used as the field's prefill/hint.
   final String headlineDefault;
 
   /// A keystroke in the headline: the new value, the caret before and after.
@@ -1625,7 +1625,7 @@ class _NodeHeader extends StatelessWidget {
   }
 }
 
-/// The csmc9 strict-mode diagnostics badge shown beside a section's title: an
+/// The strict-mode diagnostics badge shown beside a section's title: an
 /// error icon with a count, whose tooltip lists every [SpecDiagnostic]
 /// anchored on the section (`code: message`). It is a pure read-only overlay of
 /// the runtime validator's output — one badge per offending section, so a
@@ -1674,7 +1674,7 @@ class _DiagnosticsBadge extends StatelessWidget {
 }
 
 /// A compact field on a section's header: a section's headline or a list
-/// item's section id (YRD9), on the document's history — its undo and redo
+/// item's section id, on the document's history — its undo and redo
 /// keys undo the document, never the field alone.
 ///
 /// A headline ([typing] true) is typed like a value field: each keystroke is
@@ -1912,10 +1912,10 @@ class _ListItem extends StatelessWidget {
   final VoidCallback onRemove;
 
   /// The item's effective headline (stored value, or the @Headline / stem
-  /// default) — always editable for a list-entry section (YRD9 item 2).
+  /// default) — always editable for a list-entry section.
   final String headline;
 
-  /// The item's stored section id (YRD3), or `null` while none is stored.
+  /// The item's stored section id, or `null` while none is stored.
   final String? idValue;
 
   final _TypedValue onHeadlineChanged;
@@ -1926,7 +1926,7 @@ class _ListItem extends StatelessWidget {
   final SpecDocumentController document;
   final Widget child;
 
-  /// Strict-mode validation errors anchored on this list-item section (csmc9) —
+  /// Strict-mode validation errors anchored on this list-item section —
   /// e.g. a `oneOfCaseMismatch` when the item is itself a `@OneOf` container.
   final List<SpecDiagnostic> diagnostics;
 
@@ -2507,7 +2507,7 @@ class _HighlightingController extends TextEditingController {
   }
 }
 
-/// A value edited under track changes (§23.1, DE4): what is typed is shown
+/// A value edited under track changes (§23.1): what is typed is shown
 /// as typed — added text underlined, removed text struck through, each in
 /// its author's colour — and written when the field loses the focus
 /// ([onCommit]) as the reviewer's tracked change.

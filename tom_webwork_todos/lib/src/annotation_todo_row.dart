@@ -11,7 +11,7 @@
 /// D11 §7.2 keeps deletion an explicit act, which the panel owns.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart' show WebworkSection;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';

@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# The example of tom_forge_shared_ui.
+#
+# `tom-resources` assembles the example's text resources
+# (assets/resources/tom_forge_shared_ui_example_en.json) and authorization
+# file from the libraries whose words its widgets show, each mounted at the
+# root under its package name, as every application mounts them.
+project_id: FORGESHAREDUIEX
+tom-resources:
+  languages: [en]
+  mounts:
+    - scope: tom_forge_shared_ui
+      package: tom_forge_shared_ui
+    - scope: tom_forge_kit
+      package: tom_forge_kit
+    # The built-in filter presets' names and the file session's
+    # messages (a pure-Dart library, read at the root).
+    - scope: tom_file_session
+      package: tom_file_session
+    - scope: tom_forge_core
+      package: tom_forge_core
+    - scope: tom_editors_shared
+      package: tom_editors_shared
+    - scope: tom_file_session_ui
+      package: tom_file_session_ui
+    - scope: tom_ui_controls
+      package: tom_ui_controls

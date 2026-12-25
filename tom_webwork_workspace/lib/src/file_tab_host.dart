@@ -3,7 +3,7 @@
 /// clipboard — and of the Markdown view's links into the workspace (§8.1).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_file_session/tom_file_session.dart';
 import 'package:tom_file_editors/tom_file_editors.dart';

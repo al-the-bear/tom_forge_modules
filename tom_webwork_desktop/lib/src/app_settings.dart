@@ -122,8 +122,8 @@ class WebworkAppSettings implements TomLocationRegistry {
     this.container, {
     this.device,
     this.diagnostics = const TomNullDiagnostics(),
-    TomKdbxSettingsBootstrap? bootstrap,
-  }) : _bootstrap = bootstrap;
+    this._bootstrap,
+  });
 
   /// Builds the container over the local filesystem in the app-support
   /// directory, minting or recovering its key through the D3 §1.4 bootstrap.
@@ -805,9 +805,8 @@ class WebworkAppTokenSource extends TomTokenSource
   WebworkAppTokenSource(
     this._settings, {
     TomInMemoryTokenSource? session,
-    bool Function()? keepsBeyondSession,
-  }) : _session = session ?? TomInMemoryTokenSource(),
-       _keepsBeyondSession = keepsBeyondSession;
+    this._keepsBeyondSession,
+  }) : _session = session ?? TomInMemoryTokenSource();
 
   @override
   Future<TomToken?> tokenFor(String host) async =>

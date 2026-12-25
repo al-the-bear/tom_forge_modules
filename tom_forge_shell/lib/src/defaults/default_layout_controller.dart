@@ -74,9 +74,9 @@ class DefaultLayoutController implements ForgeLayoutController {
 
   DefaultLayoutController({
     required DefaultSystemState systemState,
-    required TomFileSystem fileSystem,
-    required ForgeModuleRegistry moduleRegistry,
-    DefaultVirtualDocumentManager? virtualDocuments,
+    required this._fileSystem,
+    required this._moduleRegistry,
+    this._virtualDocuments,
     double leftSize = 250,
     double rightSize = 220,
     double bottomSize = 180,
@@ -86,9 +86,6 @@ class DefaultLayoutController implements ForgeLayoutController {
          editorTypes ?? ForgeShellComponents.registered.editorTypes,
        ),
        _systemState = systemState,
-       _fileSystem = fileSystem,
-       _moduleRegistry = moduleRegistry,
-       _virtualDocuments = virtualDocuments,
        _leftPanel = ValueNotifier(
          LayoutPanelConfig(size: leftSize, isVisible: true),
        ),

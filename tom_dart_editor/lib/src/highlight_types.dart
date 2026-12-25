@@ -3,7 +3,7 @@
 /// `tom_text_highlight` (highlight.js class names and dotted refinements).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_text_highlight/tom_text_highlight.dart' show HighlightToken;
 
 /// Token types for syntax highlighting.

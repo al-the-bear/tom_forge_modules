@@ -10,10 +10,7 @@ import 'md_document_provider.dart';
 /// final provider = AssetDocumentProvider(asset: 'assets/docs/guide.md');
 /// ```
 class AssetDocumentProvider implements MdDocumentProvider {
-  AssetDocumentProvider({
-    required this.asset,
-    AssetBundle? bundle,
-  }) : _bundle = bundle;
+  AssetDocumentProvider({required this.asset, this._bundle});
 
   /// The asset path (e.g. 'assets/docs/guide.md').
   final String asset;
@@ -22,10 +19,8 @@ class AssetDocumentProvider implements MdDocumentProvider {
   AssetBundle get _effectiveBundle => _bundle ?? rootBundle;
 
   @override
-  MdDocumentMetadata get metadata => MdDocumentMetadata(
-        path: asset,
-        title: asset.split('/').last,
-      );
+  MdDocumentMetadata get metadata =>
+      MdDocumentMetadata(path: asset, title: asset.split('/').last);
 
   @override
   bool get canSave => false;

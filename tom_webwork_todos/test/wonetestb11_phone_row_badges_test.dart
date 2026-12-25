@@ -2,7 +2,7 @@
 /// the title keeps the row; on a wide row they stay beside it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_todos/tom_webwork_todos.dart';

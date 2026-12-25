@@ -86,18 +86,13 @@ class ContentPageDocument {
 /// a resolution failure is surfaced via [error] rather than a silent blank tree.
 class WebsiteContentController extends ChangeNotifier {
   WebsiteContentController({
-    required WebsiteEditorController editor,
+    required this._editor,
     required WebsiteContentFs fileSystem,
-    Map<String, String> builtins = const {},
-    Map<String, String>? environment,
-    String? homeDir,
-    DateTime Function()? clock,
-  })  : _editor = editor,
-        _fs = fileSystem,
-        _builtins = builtins,
-        _environment = environment,
-        _homeDir = homeDir,
-        _clock = clock {
+    this._builtins = const {},
+    this._environment,
+    this._homeDir,
+    this._clock,
+  })  : _fs = fileSystem {
     _editor.addListener(_onEditorChanged);
   }
 

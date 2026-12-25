@@ -9,14 +9,15 @@ publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: ^3.10.8
-  flutter: ">=1.17.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   # The reader's time zone (tomSetReaderTimeZone) the app sets at start.
   tom_core_kernel_base: ^1.5.1
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   # The panel shell: the shell API, the scaffold, panels, tabs, menus and the
   # settings UI (it re-exports the kit).
   tom_forge_shell:

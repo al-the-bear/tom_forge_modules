@@ -10,8 +10,8 @@ version: 0.0.1
 homepage:
 
 environment:
-  sdk: ^3.10.8
-  flutter: ">=1.17.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
@@ -64,6 +64,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  material_ui: ^1.14.0
   # What the suites build shells, files and editors from directly (the
   # umbrella only re-exports them).
   shared_preferences: ^2.2.0

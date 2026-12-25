@@ -165,7 +165,7 @@ class ForgeAction {
 
   const ForgeAction({
     required this.id,
-    String label = '',
+    this._label = '',
     this.title,
     this.textResolver,
     this.authId,
@@ -179,7 +179,7 @@ class ForgeAction {
     this.defaultShortcut,
     this.showInContextMenu = false,
     this.undo,
-  }) : _label = label;
+  });
 
   /// This action with [resolver] as its [textResolver], when it has a
   /// [title] or an [authId] and no resolver yet; else this action itself.

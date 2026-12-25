@@ -28,7 +28,7 @@ enum SpecEditorMode {
 /// One open document in the full TomSpecs editor
 /// (`tom_specs_editor_specification.md` §23): its mode, its reading view,
 /// its review on the YAML form, its search, and the navigation contract a
-/// host builds its outline and review-item list on (DE10) — [reveal] an
+/// host builds its outline and review-item list on — [reveal] an
 /// item, the [readingPosition], [changed] after every edit and decision.
 /// Names no host.
 class SpecEditorSession extends ChangeNotifier {
@@ -45,9 +45,8 @@ class SpecEditorSession extends ChangeNotifier {
     this.onExternalMarkdown,
     this.onLink,
     this.documentFolder,
-    SpecEditorMode mode = SpecEditorMode.authoring,
-  }) : clock = clock ?? systemReviewTime,
-       _mode = mode {
+    this._mode = SpecEditorMode.authoring,
+  }) : clock = clock ?? systemReviewTime {
     controller.addListener(_onDocument);
   }
 
@@ -105,7 +104,7 @@ class SpecEditorSession extends ChangeNotifier {
 
   bool? _trackOverride;
 
-  /// Whether a typed edit is written as a tracked change (DE4): as switched
+  /// Whether a typed edit is written as a tracked change: as switched
   /// for this document, else as the host remembers it ([trackingMemory]
   /// under [documentKey]), else the mode's — on in review, off in authoring.
   /// In authoring the tree's value fields then edit with the changes shown
@@ -190,18 +189,18 @@ class SpecEditorSession extends ChangeNotifier {
     return _items!;
   }
 
-  /// The section in view (DE10): in review mode the reading view's; in
+  /// The section in view: in review mode the reading view's; in
   /// authoring the section last revealed.
   ValueListenable<String?> get readingPosition => _position;
 
-  /// Reported after every edit and decision (DE10).
+  /// Reported after every edit and decision.
   Stream<void> get changed => _changed.stream;
 
   void _onDocument() {
     if (!_changed.isClosed) _changed.add(null);
   }
 
-  /// Reveals the section at [path] (DE10): in review mode in the reading
+  /// Reveals the section at [path]: in review mode in the reading
   /// view, in authoring in the tree (what hides it opened).
   Future<bool> reveal(String path) async {
     specsDocumentEditorTrail('session: reveal $path');

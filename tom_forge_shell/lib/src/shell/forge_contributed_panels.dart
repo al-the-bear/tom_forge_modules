@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:tom_forge_core/tom_forge_core.dart' show ForgePanelLocation;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 

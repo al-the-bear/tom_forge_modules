@@ -17,6 +17,7 @@ import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 
 import 'package:tom_specs_editor/src/agent/agent_tools_module.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'support/review_store_support.dart';
 
 /// A class graph with a content section, a form, and a list of complex items —

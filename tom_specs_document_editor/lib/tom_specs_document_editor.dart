@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Peter Nicolai Alexis Kyaw
 // SPDX-License-Identifier: BSD-3-Clause
 
-/// The TomSpecs document editor (`tom_specs_editor_specification.md` §4.5,
-/// DE1): the model-driven editor of a `*.tomspecs.yaml` document — the
+/// The TomSpecs document editor (`tom_specs_editor_specification.md` §4.5):
+/// the model-driven editor of a `*.tomspecs.yaml` document — the
 /// document controller with its undo stack and change log, the compact tree
 /// and its field editors, the root navigator, the YAML codec, the Markdown
 /// import and export, and search through `tom_spec_engine_scripting` — free

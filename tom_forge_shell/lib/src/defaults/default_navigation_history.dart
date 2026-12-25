@@ -13,10 +13,9 @@ import 'default_system_state.dart';
 class DefaultNavigationHistory implements ForgeNavigationHistory {
   DefaultNavigationHistory({
     required DefaultSystemState systemState,
-    required DefaultLayoutController layout,
+    required this._layout,
     this.maxEntries = 50,
-  }) : _systemState = systemState,
-       _layout = layout {
+  }) : _systemState = systemState {
     _current = systemState.activeEditor;
     _currentApplicationId = systemState.activeApplication?.id;
     _bindEditorHistory(_current);

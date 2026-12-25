@@ -23,6 +23,7 @@ import 'package:tom_specs_editor/src/agent/agent_tools_module.dart';
 import 'package:tom_specs_editor/src/agent/spec_brain_runtime.dart';
 import 'package:tom_specs_editor/src/agent/spec_brain_tools.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'support/review_store_support.dart';
 
 /// A class graph with a list of complex items — enough for the default
@@ -193,24 +194,21 @@ void main() {
     expect(result.isError, isTrue);
   });
 
-  test(
-    'the runtime degrades gracefully when no live envelope resolves',
-    () async {
-      // The module's own runtime has no injected envelope; under `flutter test`
-      // the tier-2 store cannot open, so the live envelope is unresolvable and a
-      // run reports unavailable rather than running a loop it cannot persist.
-      final result = await module.brainRuntime.run(
-        goal: 'append a demo item',
-        inputs: const {'parentPath': 'D00', 'childSegment': 'D00-ITM'},
-      );
-      if (module.brainRuntime.available) {
-        expect(result['available'], isTrue);
-      } else {
-        expect(result['available'], isFalse);
-        expect(result['reason'], isNotNull);
-        // Nothing was recorded and the document was left untouched.
-        expect(module.brainRuntime.trail(), isEmpty);
-      }
-    },
-  );
+  test('the runtime degrades gracefully when no live envelope resolves', () async {
+    // The module's own runtime has no injected envelope; under `flutter test`
+    // the tier-2 store cannot open, so the live envelope is unresolvable and a
+    // run reports unavailable rather than running a loop it cannot persist.
+    final result = await module.brainRuntime.run(
+      goal: 'append a demo item',
+      inputs: const {'parentPath': 'D00', 'childSegment': 'D00-ITM'},
+    );
+    if (module.brainRuntime.available) {
+      expect(result['available'], isTrue);
+    } else {
+      expect(result['available'], isFalse);
+      expect(result['reason'], isNotNull);
+      // Nothing was recorded and the document was left untouched.
+      expect(module.brainRuntime.trail(), isEmpty);
+    }
+  });
 }

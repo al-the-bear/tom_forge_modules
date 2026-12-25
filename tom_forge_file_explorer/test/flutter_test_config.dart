@@ -8,7 +8,7 @@
 // decorations' tooltips are tom_forge_kit's): the kit's libraries are
 // installed beside them, each mounted at the root under its package name, as
 // every application mounts them (the workspace guideline i18n.md section
-// 4.5). A test that installs texts of its own replaces them for itself.
+// 4.5), and so is tom_file_session (the built-in presets' names). A test that installs texts of its own replaces them for itself.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -26,6 +26,12 @@ const _libraries = [
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final texts = mergeTexts([
     PackageTexts.load('tom_forge_file_explorer').mountedAt(),
+    // The built-in filter presets' names (tom_file_session, a library of
+    // tom_modules), mounted at the root like the kit's.
+    PackageTexts.load(
+      'tom_file_session',
+      packageRoot: '../../modules/tom_file_session',
+    ).mountedAt(),
     for (final library in _libraries)
       jsonDecode(
             File(

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_yaml_editor/tom_yaml_editor.dart';
 
 /// JSON editor stub with formatting on paste and basic brace matching.

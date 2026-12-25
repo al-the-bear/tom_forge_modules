@@ -10,6 +10,7 @@
 // edits stay inspectable in the change log.
 
 import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
 import 'package:tom_file_system/tom_file_system.dart';
@@ -19,7 +20,9 @@ import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 // duplicate QueuedPromptStatus this test never references.
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart'
     hide QueuedPromptStatus;
+
 import 'support/review_store_support.dart';
+
 import 'package:tom_specs_editor/src/document/document_editor_texts.dart';
 
 /// A trivial single-content-field model (mirrors undo_test.dart): the turn /

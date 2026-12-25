@@ -7,8 +7,8 @@ version: 0.2.0
 publish_to: none
 
 environment:
-  sdk: ^3.0.0
-  flutter: ">=3.10.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   # The tree view, split panels, search box, controls and validation markers,
@@ -22,6 +22,7 @@ dependencies:
     path: ../../modules/tom_text_highlight
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   tom_forge_core:
     path: ../tom_forge_core
   # Tom Core's texts: the library's own texts are read from the application's

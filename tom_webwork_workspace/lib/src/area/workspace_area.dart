@@ -5,7 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_ui_support/tom_ui_support.dart';
@@ -236,10 +236,10 @@ class _Header extends StatelessWidget {
                   itemBuilder: (context) => [
                     for (final preset in browser.presets)
                       CheckedPopupMenuItem(
-                        key: Key('webwork-workspace-preset-${preset.name}'),
-                        value: _ChoosePreset(preset.name),
-                        checked: preset.name == state.preset,
-                        child: Text(preset.name),
+                        key: Key('webwork-workspace-preset-${preset.id}'),
+                        value: _ChoosePreset(preset.id),
+                        checked: preset.id == state.preset,
+                        child: Text(preset.label()),
                       ),
                     const PopupMenuDivider(),
                     const PopupMenuItem(
@@ -256,8 +256,8 @@ class _Header extends StatelessWidget {
                   child: _MenuFace(
                     icon: Icons.filter_list,
                     text: state.modified
-                        ? '${browser.preset.name}, modified'
-                        : browser.preset.name,
+                        ? '${browser.preset.label()}, modified'
+                        : browser.preset.label(),
                   ),
                 ),
               ),
@@ -311,8 +311,8 @@ class _Header extends StatelessWidget {
 
   Future<void> _onPreset(BuildContext context, _PresetChoice choice) async {
     switch (choice) {
-      case _ChoosePreset(:final name):
-        await browser.selectPreset(name);
+      case _ChoosePreset(:final id):
+        await browser.selectPreset(id);
       case _SavePreset():
         final name = await _askText(context,
             title: 'Save as preset', label: 'Preset name');
@@ -415,8 +415,9 @@ sealed class _PresetChoice {
 }
 
 class _ChoosePreset extends _PresetChoice {
-  final String name;
-  const _ChoosePreset(this.name);
+  /// The preset's id ([ForgeFilterPreset.id]).
+  final String id;
+  const _ChoosePreset(this.id);
 }
 
 class _SavePreset extends _PresetChoice {

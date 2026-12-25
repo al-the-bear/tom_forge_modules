@@ -2,7 +2,7 @@
 // editors"): the prompt queue and the prompt trail are surface editors, so
 // they follow ForgeEditor.authorizationReadOnly themselves; the chat view
 // hands its view's grade to tom_agentic_ui's picker and composer.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
 import 'package:tom_file_system/tom_file_system.dart';

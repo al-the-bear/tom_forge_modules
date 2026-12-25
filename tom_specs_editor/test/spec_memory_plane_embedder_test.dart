@@ -27,7 +27,9 @@ import 'package:tom_spec_engine/memory.dart'
         EmbeddingService,
         SpecProviderEmbedder,
         Vec;
+
 import 'support/review_store_support.dart';
+
 import 'package:tom_specs_editor/src/document/document_editor_texts.dart';
 
 const _identity = EmbeddingModelIdentity(

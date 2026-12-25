@@ -109,25 +109,18 @@ const List<WebsiteCommand> canonicalWebsiteCommands = [
 /// pinned error and the process is not started (never a silent blank run).
 class WebsiteControlController extends ChangeNotifier {
   WebsiteControlController({
-    required WebsiteEditorController editor,
-    WebsiteProcessRunner runner = const DartIoWebsiteProcessRunner(),
-    Map<String, String> builtins = const {},
-    Map<String, String>? environment,
-    String? homeDir,
+    required this._editor,
+    this._runner = const DartIoWebsiteProcessRunner(),
+    this._builtins = const {},
+    this._environment,
+    this._homeDir,
     DateTime Function()? clock,
-    VoidCallback? onRebuildComplete,
-    VoidCallback? onContentRegenerated,
+    this._onRebuildComplete,
+    this._onContentRegenerated,
     ServerOutputMatcher? rebuildMatcher,
     ForgeTextScope? textScope,
   })  : textScope = textScope ?? ForgeTextScope(),
-        _editor = editor,
-        _runner = runner,
-        _builtins = builtins,
-        _environment = environment,
-        _homeDir = homeDir,
         _clock = clock ?? DateTime.now,
-        _onRebuildComplete = onRebuildComplete,
-        _onContentRegenerated = onContentRegenerated,
         _rebuildMatcher = rebuildMatcher ?? isRebuildCompleteLine {
     _editor.addListener(_onEditorChanged);
   }

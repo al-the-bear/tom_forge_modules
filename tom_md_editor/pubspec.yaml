@@ -9,13 +9,17 @@ publish_to: none
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:
-  sdk: ^3.11.0
-  flutter: ">=3.10.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   tom_undo: ^0.3.0
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
+  # Hosts the widgets still built on the in-SDK Material library.
+  tom_ui_support:
+    path: ../../modules/tom_ui_support
   markdown: ^7.2.2
   # The code-block overlay's editor; highlighted through tom_text_highlight.
   code_text_field: ^1.1.0

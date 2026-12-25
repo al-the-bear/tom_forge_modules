@@ -2,7 +2,7 @@
 /// agent run a script — and the §5.4 statement, shown where it is granted.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 
 import 'ai_controller.dart';

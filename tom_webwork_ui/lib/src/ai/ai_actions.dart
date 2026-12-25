@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';

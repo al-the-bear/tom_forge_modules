@@ -7,7 +7,7 @@
 // loading is not available under flutter_test), asserting the compact-tree
 // behaviour and the live edits routed through the shared controller.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show forgeTypingPause;

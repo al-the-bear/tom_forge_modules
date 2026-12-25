@@ -22,6 +22,8 @@ const _modules = [
   'tom_yaml_editor',
   'tom_md_editor',
   'tom_file_editors',
+  // The built-in filter presets' names and the editing session's messages.
+  'tom_file_session',
   // The Webwork packages whose text references the views show, mounted
   // under their names as every root mounts them.
   'tom_webwork_core',

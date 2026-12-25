@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/md_editor_theme.dart';
 import '../widgets/overlays/md_code_block_overlay.dart';
 import '../text/md_editor_texts.dart';
 import 'md_content_plugin.dart';
+
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 
 /// Built-in plugin for inserting code blocks via the context menu.

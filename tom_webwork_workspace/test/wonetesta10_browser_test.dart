@@ -160,7 +160,7 @@ void main() {
       final browser = WebworkWorkspaceBrowser();
       addTearDown(browser.dispose);
       await browser.addRoot(root.path);
-      await browser.selectPreset(ForgeBuiltInPresets.questFolderName);
+      await browser.selectPreset(ForgeBuiltInPresets.questFolderId);
       expect(browser.filterState.modified, isFalse);
       await browser.editFilter(
         ForgeFilter([
@@ -169,7 +169,7 @@ void main() {
         ]),
       );
       expect(browser.filterState.modified, isTrue);
-      expect(browser.preset.name, ForgeBuiltInPresets.questFolderName);
+      expect(browser.preset.id, ForgeBuiltInPresets.questFolderId);
       expect(_visible(browser.model!, ''), isNot(contains('beta')));
 
       expect(
@@ -178,16 +178,16 @@ void main() {
         reason: 'a built-in name cannot be taken',
       );
       expect(await browser.saveAsPreset('Quests without beta'), isTrue);
-      expect(browser.preset.name, 'Quests without beta');
+      expect(browser.preset.id, 'Quests without beta');
       expect(browser.filterState.modified, isFalse);
 
       expect(
         await browser.renamePreset('Quests without beta', 'No beta'),
         isTrue,
       );
-      expect(browser.preset.name, 'No beta');
+      expect(browser.preset.id, 'No beta');
       await browser.deletePreset('No beta');
-      expect(browser.preset.name, ForgeBuiltInPresets.allFilesName);
+      expect(browser.preset.id, ForgeBuiltInPresets.allFilesId);
     });
 
     test('WONETESTA10-R4: the settings survive the device file\'s form '
@@ -195,7 +195,7 @@ void main() {
       final browser = WebworkWorkspaceBrowser();
       addTearDown(browser.dispose);
       await browser.addRoot(root.path, name: 'Q');
-      await browser.selectPreset(ForgeBuiltInPresets.textFilesName);
+      await browser.selectPreset(ForgeBuiltInPresets.textFilesId);
       await browser.saveAsPreset('Mine');
       final s = browser.settings;
       final again = WebworkWorkspaceSettings.decode(
@@ -206,7 +206,7 @@ void main() {
       );
       expect(again.roots.single.name, 'Q');
       expect(again.filters[s.lastRoot]!.preset, 'Mine');
-      expect(again.presets.single.name, 'Mine');
+      expect(again.presets.single.id, 'Mine');
     });
 
     test('WONETESTA10-R5: a root whose folder is gone stays listed, marked '

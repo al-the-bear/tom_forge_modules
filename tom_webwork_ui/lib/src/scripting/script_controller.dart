@@ -34,10 +34,9 @@ class WebworkScriptController extends ChangeNotifier {
   WebworkScriptController({
     WebworkScriptHost? host,
     this.diagnostics = const TomNullDiagnostics(),
-    ScriptingPermissionSet settings = ScriptingPermissionSet.empty,
+    this._settings = ScriptingPermissionSet.empty,
     this.persistSettings,
-  }) : _host = host ?? const WebworkUnavailableScriptHost(),
-       _settings = settings;
+  }) : _host = host ?? const WebworkUnavailableScriptHost();
 
   /// Writes the D3 §1.2 `scripting` group, answering whether it landed. A
   /// callback because the shell does not decide where settings live (D3 §1.1);

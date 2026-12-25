@@ -13,6 +13,7 @@ import 'package:tom_spec_engine/agent.dart';
 import 'package:tom_specs_editor/src/agent/agent_tools_module.dart';
 import 'package:tom_specs_editor/src/agent/spec_agent_profile.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'support/review_store_support.dart';
 
 /// A minimal class graph with one content section.
@@ -122,9 +123,8 @@ void main() {
   );
 
   test('an empty guidelines doc sends no additive prompt', () async {
-    final config = (await profiles(
-      guidelinesPrompt: '',
-    )).docSpecs.buildSendConfig();
+    final config = (await profiles(guidelinesPrompt: '')).docSpecs
+        .buildSendConfig();
     expect(config.systemPrompt, isNull);
   });
 

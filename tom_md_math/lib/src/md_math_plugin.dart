@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown/flutter_markdown.dart'
     show MarkdownElementBuilder;
 import 'package:flutter_math_fork/flutter_math.dart';
@@ -8,6 +8,8 @@ import 'package:tom_md_editor/tom_md_editor.dart';
 
 import 'md_inline_math.dart';
 import 'md_math_overlay.dart';
+
+import 'package:tom_ui_support/tom_ui_support.dart';
 
 /// The plugin for rendering and editing LaTeX math ([mdMathPlugin] creates
 /// it).
@@ -132,19 +134,21 @@ class _MathPreviewWidgetState extends State<_MathPreviewWidget> {
               horizontal: widget.theme.blockPadding,
             ),
             alignment: Alignment.center,
-            child: Math.tex(
-              widget.expression.trim(),
-              mathStyle: MathStyle.display,
-              textStyle: TextStyle(
-                fontSize: widget.theme.baseFontSize * 1.2,
-                color: widget.theme.text,
-              ),
-              onErrorFallback: (err) => Text(
+            child: TomLegacyMaterialHost(
+              child: Math.tex(
                 widget.expression.trim(),
-                style: TextStyle(
-                  color: widget.theme.error,
-                  fontFamily: widget.theme.monoFontFamily,
-                  fontSize: widget.theme.baseFontSize,
+                mathStyle: MathStyle.display,
+                textStyle: TextStyle(
+                  fontSize: widget.theme.baseFontSize * 1.2,
+                  color: widget.theme.text,
+                ),
+                onErrorFallback: (err) => Text(
+                  widget.expression.trim(),
+                  style: TextStyle(
+                    color: widget.theme.error,
+                    fontFamily: widget.theme.monoFontFamily,
+                    fontSize: widget.theme.baseFontSize,
+                  ),
                 ),
               ),
             ),

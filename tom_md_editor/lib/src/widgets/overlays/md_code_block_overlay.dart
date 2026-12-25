@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:code_text_field/code_text_field.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState, TomTexts;
@@ -8,6 +8,8 @@ import '../../debug/md_editor_debug.dart';
 import '../../text/md_editor_texts.dart';
 import '../../theme/md_editor_theme.dart';
 import '../../utils/md_code_highlighting.dart';
+
+import 'package:tom_ui_support/tom_ui_support.dart';
 
 /// Overlay dialog for editing code blocks with syntax-aware controls.
 class MdCodeBlockOverlay extends StatefulWidget {
@@ -144,18 +146,20 @@ class _MdCodeBlockOverlayState extends State<MdCodeBlockOverlay> {
           child: SingleChildScrollView(
             child: CodeTheme(
               data: CodeThemeData(styles: MdCodeHighlighting.buildTheme(basic)),
-              child: CodeField(
-                controller: _codeController,
-                maxLines: null,
-                expands: false,
-                textStyle: basic.codeStyle,
-                background: basic.codeBackground,
-                lineNumberStyle: LineNumberStyle(
-                  textStyle: TextStyle(
-                    color: basic.textMuted,
-                    fontSize: basic.baseFontSize * 0.8,
+              child: TomLegacyMaterialHost(
+                child: CodeField(
+                  controller: _codeController,
+                  maxLines: null,
+                  expands: false,
+                  textStyle: basic.codeStyle,
+                  background: basic.codeBackground,
+                  lineNumberStyle: LineNumberStyle(
+                    textStyle: TextStyle(
+                      color: basic.textMuted,
+                      fontSize: basic.baseFontSize * 0.8,
+                    ),
+                    width: 44,
                   ),
-                  width: 44,
                 ),
               ),
             ),

@@ -137,10 +137,9 @@ class DefaultTerminal implements ForgeTerminal {
     this.shellPath,
     this.cwd,
     this.outputChannel,
-    required void Function(DefaultTerminal) onDispose,
+    required this._onDispose,
     ForgeTextScope? textScope,
-  }) : _onDispose = onDispose,
-       textScope = textScope ?? ForgeTextScope() {
+  }) : textScope = textScope ?? ForgeTextScope() {
     final shell = shellPath ?? (Platform.isWindows ? 'cmd.exe' : '/bin/bash');
     outputChannel?.appendLine(
       this.textScope.text(

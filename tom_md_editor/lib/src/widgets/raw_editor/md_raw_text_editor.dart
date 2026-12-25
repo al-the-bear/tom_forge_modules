@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState, TomTexts;
@@ -1318,9 +1318,8 @@ class _MdRawTextEditorState extends State<MdRawTextEditor> {
                         hintText: texts.text('sectionInsert.idField.hint'),
                         suffixIcon: Icon(
                           Icons.arrow_drop_down,
-                          color: Theme.of(
-                            ctx,
-                          ).colorScheme.onSurface.withValues(alpha: 0.5),
+                          color: Theme.of(ctx).colorScheme.onSurface
+                              .withValues(alpha: 0.5),
                         ),
                       ),
                     ),

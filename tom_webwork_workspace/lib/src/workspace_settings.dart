@@ -43,7 +43,7 @@ class WebworkRootFilterState {
 
   /// A new root's state (D36 §13).
   static const initial =
-      WebworkRootFilterState(preset: ForgeBuiltInPresets.allFilesName);
+      WebworkRootFilterState(preset: ForgeBuiltInPresets.allFilesId);
 
   bool get modified => rules != null;
 
@@ -56,9 +56,11 @@ class WebworkRootFilterState {
     if (value is! Map) return initial;
     final preset = value['preset'];
     return WebworkRootFilterState(
+      // A state stored before the built-ins had ids names one by its
+      // English name; it still selects that preset.
       preset: preset is String && preset.isNotEmpty
-          ? preset
-          : ForgeBuiltInPresets.allFilesName,
+          ? ForgeBuiltInPresets.presetIdOf(preset)
+          : ForgeBuiltInPresets.allFilesId,
       rules: value.containsKey('rules')
           ? ForgeFilter.decode(value['rules'])
           : null,

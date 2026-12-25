@@ -2,7 +2,7 @@
 /// — the tree beside the source, both editable — over the file's session.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart' show webworkInPackageScope;
 import 'package:tom_yaml_editor/tom_yaml_editor.dart';
 

@@ -9,7 +9,8 @@ version: 0.1.0
 repository: https://github.com/al-the-bear/tom_app_webwork
 
 environment:
-  sdk: ^3.10.8
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   # W3: the structural operations — extraction, inlining, references,
@@ -18,6 +19,7 @@ dependencies:
     path: ../tom_webwork_structure
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   # The grid's state manager, which the view's test hook hands out; the
   # version is the one tom_sheet_ui pins (the fork, pluto_grid_fork.yaml
   # there).
@@ -42,7 +44,7 @@ dependencies:
   tom_sheet_ui:
     path: ../../modules/tom_sheet_ui
   # Texts and authorization of the binding's own elements.
-  tom_flutter_ui: ^1.20.0
+  tom_flutter_ui: ^2.0.0
   tom_core_kernel_base: ^1.4.0
 
 dev_dependencies:

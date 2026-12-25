@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Peter Nicolai Alexis Kyaw
 // SPDX-License-Identifier: BSD-3-Clause
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
 
 import '../model/md_browser_document.dart';
@@ -56,10 +56,8 @@ Widget _badge(BuildContext context, String text, Color color) => Container(
   ),
   child: Text(
     text,
-    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-      color: color,
-      fontWeight: FontWeight.w600,
-    ),
+    style: Theme.of(context).textTheme.labelMedium
+        ?.copyWith(color: color, fontWeight: FontWeight.w600),
   ),
 );
 

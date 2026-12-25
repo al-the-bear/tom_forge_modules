@@ -4,7 +4,7 @@ import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
 import '../document/spec_document_controller.dart';
 
 /// Adapts the editor's Flutter [SpecDocumentController] to the engine's
-/// pure-Dart [SpecController] port (`llm_and_d4rt_tools.md` §3, plan step 18).
+/// pure-Dart [SpecController] port (`llm_and_d4rt_tools.md` §3).
 ///
 /// The engine's `spec` scope binds a script's document API to a
 /// [SpecController] — the minimal read + mutation surface it can depend on

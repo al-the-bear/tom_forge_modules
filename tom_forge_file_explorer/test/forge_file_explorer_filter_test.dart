@@ -3,7 +3,7 @@
 // switcher kept through the kit's state store, and the bounded walk; and,
 // with none of them configured, Tom Forge's explorer as it was.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_file_explorer/tom_forge_file_explorer.dart';
@@ -184,9 +184,15 @@ void main() {
 
     await _openFilterMenu(tester);
     for (final preset in ForgeBuiltInPresets.all) {
-      expect(_key('forge-explorer-preset:${preset.name}'), findsOneWidget);
+      expect(_key('forge-explorer-preset:${preset.id}'), findsOneWidget);
     }
-    await tester.tap(_key('forge-explorer-preset:Text files'));
+    // The built-ins' names are tom_file_session's texts.
+    for (final name in ['All files', 'Text files', 'Tom quest folder']) {
+      expect(find.text(name), findsOneWidget);
+    }
+    await tester.tap(
+      _key('forge-explorer-preset:${ForgeBuiltInPresets.textFilesId}'),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('image.png'), findsNothing);
@@ -197,7 +203,7 @@ void main() {
     // Back to All files.
     await _openFilterMenu(tester);
     await tester.tap(
-      _key('forge-explorer-preset:${ForgeBuiltInPresets.allFilesName}'),
+      _key('forge-explorer-preset:${ForgeBuiltInPresets.allFilesId}'),
     );
     await tester.pumpAndSettle();
     expect(find.text('image.png'), findsOneWidget);
@@ -350,7 +356,9 @@ void main() {
 
     // Text files for /x.
     await _openFilterMenu(tester);
-    await tester.tap(_key('forge-explorer-preset:Text files'));
+    await tester.tap(
+      _key('forge-explorer-preset:${ForgeBuiltInPresets.textFilesId}'),
+    );
     await tester.pumpAndSettle();
     expect(find.text('c.png'), findsNothing);
     await store.flushed();
@@ -393,6 +401,36 @@ void main() {
     expect(store.snapshot()['forge.view.explorer.roots'], {
       'roots': <Object?>[],
       'current': 'file:///w/',
+    });
+  });
+
+  testWidgets('a filter choice is stored by the preset\'s id, and one '
+      'stored under a built-in\'s English name before the ids still selects '
+      'it', (tester) async {
+    final files = _files({'/w/notes.md': '', '/w/image.png': ''});
+    final store = ForgeMemoryStateStore(
+      initial: {
+        '$forgeExplorerDefaultStateKey.filters': {
+          '/w': {'preset': 'Text files'},
+        },
+      },
+    );
+    await _show(
+      tester,
+      _view(files, filterPresets: ForgeBuiltInPresets.all, stateStore: store),
+    );
+    expect(find.text('notes.md'), findsOneWidget);
+    expect(find.text('image.png'), findsNothing);
+
+    await _openFilterMenu(tester);
+    await tester.tap(
+      _key('forge-explorer-preset:${ForgeBuiltInPresets.allFilesId}'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('image.png'), findsOneWidget);
+    await store.flushed();
+    expect(store.snapshot()['$forgeExplorerDefaultStateKey.filters'], {
+      '/w': {'preset': ForgeBuiltInPresets.allFilesId},
     });
   });
 

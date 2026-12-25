@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
@@ -317,8 +317,8 @@ class WebworkFrameCommand {
     required this.label,
     required this.run,
     this.enabled = true,
-    String? group,
-  }) : _group = group;
+    this._group,
+  });
 
   /// The group a menu divides by: the one given, else the part of [id]
   /// before its first `.`.

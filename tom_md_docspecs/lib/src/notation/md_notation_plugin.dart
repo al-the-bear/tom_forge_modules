@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 import 'package:tom_md_editor/tom_md_editor.dart';
 import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart';
+import 'package:tom_ui_support/tom_ui_support.dart';
 
 /// The reading notation (DocSpecs *Reading Notation*) in the Markdown
 /// preview: fenced divs as a block syntax, bracketed spans and citation shapes
@@ -238,13 +239,18 @@ class _DivBuilder extends MarkdownElementBuilder {
     final content = element.attributes['content'] ?? '';
     // Shown: the children as parsed, which flutter_markdown lays out.
     if (mode == NotationReadingMode.shown) return null;
-    final body = MarkdownBody(
-      data: content,
-      extensionSet: md.ExtensionSet(
-        [...plugin.blockSyntaxes, ...md.ExtensionSet.gitHubWeb.blockSyntaxes],
-        [...plugin.inlineSyntaxes, ...md.ExtensionSet.gitHubWeb.inlineSyntaxes],
+    final body = TomLegacyMaterialHost(
+      child: MarkdownBody(
+        data: content,
+        extensionSet: md.ExtensionSet(
+          [...plugin.blockSyntaxes, ...md.ExtensionSet.gitHubWeb.blockSyntaxes],
+          [
+            ...plugin.inlineSyntaxes,
+            ...md.ExtensionSet.gitHubWeb.inlineSyntaxes,
+          ],
+        ),
+        builders: plugin.inlineBuilders(theme),
       ),
-      builders: plugin.inlineBuilders(theme),
     );
     if (mode == NotationReadingMode.compact) {
       return DefaultTextStyle.merge(

@@ -20,10 +20,9 @@ import 'forge_system_state.dart';
 /// the active one ([middlePanelIndexOf]).
 class ForgeTabEditorHost implements ForgeEditorHost {
   ForgeTabEditorHost({
-    required ForgeLayoutController layout,
-    required ForgeSystemState systemState,
-  }) : _layout = layout,
-       _systemState = systemState;
+    required this._layout,
+    required this._systemState,
+  });
 
   final ForgeLayoutController _layout;
   final ForgeSystemState _systemState;

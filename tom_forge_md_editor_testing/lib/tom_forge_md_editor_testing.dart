@@ -9,7 +9,7 @@
 /// that drive the editor; nothing a product links depends on it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeFileSaveOutcome;
 import 'package:tom_forge_md_editor/tom_forge_md_editor.dart';

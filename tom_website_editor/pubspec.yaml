@@ -5,13 +5,14 @@ version: 0.0.1
 homepage:
 
 environment:
-  sdk: ^3.10.8
-  flutter: ">=1.17.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   tom_file_system: ^0.2.1
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   tom_website_editor_core:
     path: ../tom_website_editor_core
   # The Forge kit: the editor and view contracts, the kit API and its
@@ -37,7 +38,7 @@ dependencies:
     path: ../tom_yaml_editor
   # The Tom components every text of the views is drawn with (TomText,
   # TomIconButton, TomAlertDialog, ...), graded under the module's scope.
-  tom_flutter_ui: ^1.20.0
+  tom_flutter_ui: ^2.0.0
   # Vendored fork consumed via path across the monorepo (same as
   # tom_editors_shared); powers the embedded website preview webview (§4).
   flutter_inappwebview:

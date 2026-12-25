@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_yaml_editor/tom_yaml_editor.dart';
 
 /// Dummy Java editor used for `-java` keys.

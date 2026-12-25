@@ -1,7 +1,7 @@
 // The steps the widget test and the macOS integration test share: open the
 // file in the window, edit it in the YAML editor's text mode, undo through
 // the window's Edit menu, edit again and save with the toolbar's Save.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show StandardEditingActions;

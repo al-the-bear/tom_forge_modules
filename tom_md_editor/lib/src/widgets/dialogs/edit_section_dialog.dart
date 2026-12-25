@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState, TomTexts;
 
@@ -384,7 +384,9 @@ class _EditSectionDialogState extends State<EditSectionDialog> {
                         .toList();
                     if (unselected.isEmpty) {
                       return Text(
-                        texts.text('sectionDetails.allTagsSelectedMessage.text'),
+                        texts.text(
+                          'sectionDetails.allTagsSelectedMessage.text',
+                        ),
                         style: TextStyle(
                           fontSize: 11,
                           fontStyle: FontStyle.italic,

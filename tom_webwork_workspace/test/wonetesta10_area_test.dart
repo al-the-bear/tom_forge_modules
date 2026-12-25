@@ -206,7 +206,7 @@ void main() {
     expect(find.text('$hidden hidden'), findsOneWidget);
     await _real(
       tester,
-      () => browser.selectPreset(ForgeBuiltInPresets.questFolderName),
+      () => browser.selectPreset(ForgeBuiltInPresets.questFolderId),
     );
     expect(find.text('Tom quest folder'), findsOneWidget);
     expect(browser.model!.hiddenTotal, greaterThan(hidden));

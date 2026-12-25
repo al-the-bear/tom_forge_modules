@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show Listenable;
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 

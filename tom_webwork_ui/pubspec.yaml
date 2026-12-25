@@ -12,7 +12,8 @@ version: 0.1.0
 repository: https://github.com/al-the-bear/tom_app_webwork
 
 environment:
-  sdk: ^3.10.8
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   # The annotation panel, its controller, the migration panel, the
@@ -24,7 +25,7 @@ dependencies:
   tom_core_kernel_base: ^1.5.1
   # The attachment view's and the drop target's texts and grades
   # (TomText, TomFilledButton, TomCtr).
-  tom_flutter_ui: ^1.20.0
+  tom_flutter_ui: ^2.0.0
   # D6 §4's formatting command set (commands.dart) and the tool bar the
   # formatting group shows.
   tom_rich_text_editor:
@@ -83,6 +84,7 @@ dependencies:
     path: ../../modules/tom_ui_support
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   # Pure Dart, web-linkable, and already `tom_webwork_core`'s own generator.
   # The D11 §8 annotation panel mints the uuid of every annotation it creates;
   # routing that through the composition root would have made "write a comment"

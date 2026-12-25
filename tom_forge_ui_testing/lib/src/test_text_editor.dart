@@ -33,9 +33,8 @@ class ForgeTestTextEditor extends ForgeTextEditor {
   ForgeTestTextEditor(
     this.module, {
     ForgeTestDocument? document,
-    ForgeTextEditorOptions options = const ForgeTextEditorOptions(),
-  }) : _document = document ?? ForgeTestDocument(),
-       _options = options {
+    this._options = const ForgeTextEditorOptions(),
+  }) : _document = document ?? ForgeTestDocument() {
     _title.value = uri.pathSegments.isNotEmpty ? uri.pathSegments.last : 'Test';
   }
 

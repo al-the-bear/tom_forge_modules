@@ -27,9 +27,10 @@ typedef WebworkSectionIndexTarget = ({String id, WebworkSection? section});
 ///    question as "does this carry a section": `conflictsChanged` is
 ///    document-scoped *and* names one, because a §8.4 record is anchored on a
 ///    section while nothing about that section changed.
-///  * **`childrenChanged` moves only a list's items.** A list's items are its
-///    inline children (format spec §7.3), so an edit to them is a
-///    `childrenChanged` of the list; every other section's `children` carry
+///  * **`childrenChanged` and `itemChanged` move only a list's items.** A
+///    list's items are its inline children (format spec §7.3), so an edit to
+///    them is a `childrenChanged` (an item added, removed or moved) or an
+///    `itemChanged` (an item's fields) of the list; every other section's `children` carry
 ///    structure (D1 §3.2), and C5 appointments live in `content`. It is also
 ///    the event a large document emits most, so skipping it everywhere but on
 ///    a list is the difference between converging and re-parsing.
@@ -45,9 +46,15 @@ WebworkSectionIndexTarget? webworkSectionIndexTarget(
   final id = event.sectionId;
   if (id == null) return null;
   final section = document.sections[id];
-  if (event.kind == WebworkChangeKind.childrenChanged &&
+  if (webworkChangesInlineItems(event.kind) &&
       section?.type != WebworkBodyKind.list) {
     return null;
   }
   return (id: id, section: section);
 }
+
+/// Whether [kind] is about a section's slots or inline items rather than its
+/// own fields or body: `childrenChanged` and `itemChanged` (D2 §8.2).
+bool webworkChangesInlineItems(WebworkChangeKind kind) =>
+    kind == WebworkChangeKind.childrenChanged ||
+    kind == WebworkChangeKind.itemChanged;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_forge_agentic/tom_forge_agentic.dart'
     show PlaceholderPreview, PromptCompose;
 

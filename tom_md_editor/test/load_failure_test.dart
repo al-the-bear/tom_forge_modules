@@ -3,7 +3,7 @@
 /// so a failed load never leads to a save over the provider's document.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 

@@ -8,7 +8,7 @@ library;
 
 export 'src/script_editor.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_calendar_model/tom_calendar_model.dart' show CalendarClock;
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_webwork_calendars/tom_webwork_calendars.dart';

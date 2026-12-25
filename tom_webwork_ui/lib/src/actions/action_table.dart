@@ -20,7 +20,7 @@ library;
 
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_sheet/tom_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
@@ -75,13 +75,12 @@ class WebworkAction {
     required this.icon,
     required this.group,
     required this.focuses,
-    required String? Function(WebworkAppState app, WebworkActionFocus focus)
-    unavailable,
+    required this._unavailable,
     required this.run,
     this.sectionType,
     this.shortcut,
     this.changesDocument = true,
-  }) : _unavailable = unavailable;
+  });
 
   /// `webwork.<name>` — the Forge action id and the standalone widget key's
   /// suffix (`webwork-action-<id>`, `webwork-frame-command-<id>`,

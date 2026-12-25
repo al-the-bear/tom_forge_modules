@@ -6,7 +6,7 @@
 /// it through `run_evaluation.sh`, not on its own.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_file_session/io.dart';
 import 'package:tom_pdf_pdfjs/tom_pdf_pdfjs.dart';
 import 'package:tom_pdf_editor/tom_pdf_editor.dart';

@@ -5,11 +5,15 @@ publish_to: 'none'
 version: 0.1.0
 
 environment:
-  sdk: ^3.0.0
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
+  tom_ui_support:
+    path: ../../modules/tom_ui_support
   
   # The editor library
   tom_dart_editor:

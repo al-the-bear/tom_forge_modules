@@ -12,7 +12,7 @@ library;
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_md_editor/tom_md_editor.dart';
 import 'package:tom_file_editors/tom_file_editors.dart';

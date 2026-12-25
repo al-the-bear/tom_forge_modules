@@ -101,16 +101,13 @@ class ForgeDartEditor extends ForgeTextEditor implements ForgeEditorOfType {
 
   ForgeDartEditor({
     required this.controller,
-    required ForgeKitModule module,
-    ForgeKitApi? api,
+    required this._module,
+    this._api,
     this.errorsProvider,
-    ForgeTextEditorOptions options = const ForgeTextEditorOptions(),
+    this._options = const ForgeTextEditorOptions(),
     ForgeDartSummaryAssets summaries = ForgeDartSummaryAssets.root,
     ForgeTextScope? textScope,
-  }) : _module = module,
-       _api = api,
-       _options = options,
-       textScope = textScope ?? ForgeTextScope(),
+  }) : textScope = textScope ?? ForgeTextScope(),
        _analysisAdapter = SummaryBackedDartAnalysisAdapter(
          sdkSummaryAsset: summaries.sdkSummary,
          packageSummaryAsset: summaries.packageSummary,

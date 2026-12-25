@@ -16,7 +16,7 @@ library;
 import 'attachment.dart';
 import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import '../collaboration/block_selection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_basics/utilities.dart' show TomProtectedClipboard;
 import 'package:tom_calendar_model/tom_calendar_model.dart';

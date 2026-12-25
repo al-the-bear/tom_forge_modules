@@ -18,6 +18,10 @@ tom-resources:
   mounts:
     - scope: tom_yaml_editor
       package: tom_yaml_editor
+    # The built-in filter presets' names and the file session's
+    # messages (a pure-Dart library, read at the root).
+    - scope: tom_file_session
+      package: tom_file_session
     - scope: tom_dart_editor
       package: tom_dart_editor
     - scope: tom_file_editors

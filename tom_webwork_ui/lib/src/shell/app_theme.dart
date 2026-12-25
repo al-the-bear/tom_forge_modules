@@ -6,7 +6,7 @@
 /// would be a picture of a theme nobody ships.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The faces text falls back to, in order, for the glyphs the body font
 /// lacks — the Explorer's `⧉` `↗` `↻` badges and the editor's `●` `◯` `□`

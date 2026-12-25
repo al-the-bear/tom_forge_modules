@@ -37,7 +37,7 @@ abstract class MdDocumentProvider {
 
 /// Provider backed by a simple in-memory string.
 class StringDocumentProvider implements MdDocumentProvider {
-  StringDocumentProvider({required String markdown}) : _markdown = markdown;
+  StringDocumentProvider({required this._markdown});
 
   String _markdown;
 

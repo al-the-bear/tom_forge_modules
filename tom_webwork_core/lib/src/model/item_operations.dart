@@ -118,7 +118,14 @@ extension WebworkItemOperations on WebworkDocument {
       deleteSection(id, label: label, origin: origin);
       return;
     }
-    _editInline(place, label, origin, (_) => null);
+    _editInline(
+      place,
+      label,
+      origin,
+      (_) => null,
+      itemId: id,
+      kind: WebworkChangeKind.childrenChanged,
+    );
   }
 
   // ── editing ─────────────────────────────────────────────────────────────
@@ -139,10 +146,17 @@ extension WebworkItemOperations on WebworkDocument {
       updateRecord(id, record, label: label, origin: origin);
       return;
     }
-    _editInline(place, label, origin, (item) {
-      change(item);
-      return item;
-    });
+    _editInline(
+      place,
+      label,
+      origin,
+      (item) {
+        change(item);
+        return item;
+      },
+      itemId: id,
+      kind: WebworkChangeKind.itemChanged,
+    );
   }
 
   /// §2.3 `addItemType`: adds the **stored** type [type] (`todo`,
@@ -424,7 +438,15 @@ extension WebworkItemOperations on WebworkDocument {
       created: light.created,
     );
     runGroup(label, () {
-      _replaceInline(place, label, origin, (_) => null, slot: id);
+      _replaceInline(
+        place,
+        label,
+        origin,
+        (_) => null,
+        slot: id,
+        itemId: id,
+        kind: WebworkChangeKind.childrenChanged,
+      );
       attachSection(section, label: label, origin: origin);
     });
   }
@@ -480,7 +502,14 @@ extension WebworkItemOperations on WebworkDocument {
       detachSection(id, label: label, origin: origin);
       final parent = sections[parentId]!;
       final next = [...parent.children]..[index] = WebworkChild.inline(light);
-      setChildren(parentId, next, label: label, origin: origin);
+      setItemChildren(
+        parentId,
+        next,
+        itemId: id,
+        kind: WebworkChangeKind.childrenChanged,
+        label: label,
+        origin: origin,
+      );
     });
   }
 
@@ -696,11 +725,18 @@ extension WebworkItemOperations on WebworkDocument {
       });
       return;
     }
-    _editInline(place, label, origin, (current) {
-      final light = webworkLightItem(record);
-      light.container = record.container ?? current.container;
-      return light;
-    });
+    _editInline(
+      place,
+      label,
+      origin,
+      (current) {
+        final light = webworkLightItem(record);
+        light.container = record.container ?? current.container;
+        return light;
+      },
+      itemId: record.id,
+      kind: WebworkChangeKind.itemChanged,
+    );
   }
 
   void _insertRecord(
@@ -802,15 +838,29 @@ extension WebworkItemOperations on WebworkDocument {
       final section = sections[holderId]!;
       final next = [...section.children];
       next.insert(_at(index, next.length), WebworkChild.inline(light));
-      setChildren(holderId, next, label: label, origin: origin);
+      setItemChildren(
+        holderId,
+        next,
+        itemId: light.id,
+        kind: WebworkChangeKind.childrenChanged,
+        label: label,
+        origin: origin,
+      );
       return;
     }
-    _editInline(holder, label, origin, (parent) {
-      final children = [...?parent.container?.children];
-      children.insert(_at(index, children.length), TomItemInline(light));
-      parent.container = TomItemContainer(children: children);
-      return parent;
-    });
+    _editInline(
+      holder,
+      label,
+      origin,
+      (parent) {
+        final children = [...?parent.container?.children];
+        children.insert(_at(index, children.length), TomItemInline(light));
+        parent.container = TomItemContainer(children: children);
+        return parent;
+      },
+      itemId: light.id,
+      kind: WebworkChangeKind.childrenChanged,
+    );
   }
 
   void _insertSlot(
@@ -834,12 +884,19 @@ extension WebworkItemOperations on WebworkDocument {
       return;
     }
     webworkRefuseContainmentCycle(this, holderId, id);
-    _editInline(holder, label, origin, (parent) {
-      final children = [...?parent.container?.children];
-      children.insert(_at(index, children.length), TomItemSlot(ref: '#$id'));
-      parent.container = TomItemContainer(children: children);
-      return parent;
-    });
+    _editInline(
+      holder,
+      label,
+      origin,
+      (parent) {
+        final children = [...?parent.container?.children];
+        children.insert(_at(index, children.length), TomItemSlot(ref: '#$id'));
+        parent.container = TomItemContainer(children: children);
+        return parent;
+      },
+      itemId: holderId,
+      kind: WebworkChangeKind.childrenChanged,
+    );
   }
 
   /// Replaces the light item at [place] with [change]'s result (null removes
@@ -848,8 +905,11 @@ extension WebworkItemOperations on WebworkDocument {
     _ItemPlace place,
     ForgeText label,
     WebworkChangeOrigin origin,
-    TomItem? Function(TomItem item) change,
-  ) => _replaceInline(place, label, origin, change);
+    TomItem? Function(TomItem item) change, {
+    required String itemId,
+    required WebworkChangeKind kind,
+  }) =>
+      _replaceInline(place, label, origin, change, itemId: itemId, kind: kind);
 
   /// As [_editInline]; with [slot], the item is replaced by a reference slot
   /// to [slot] in its place.
@@ -859,10 +919,19 @@ extension WebworkItemOperations on WebworkDocument {
     WebworkChangeOrigin origin,
     TomItem? Function(TomItem item) change, {
     String? slot,
+    required String itemId,
+    required WebworkChangeKind kind,
   }) {
     final section = sections[place.sectionId]!;
     final next = _rewriteSection(section.children, place.path, change, slot);
-    setChildren(section.id, next, label: label, origin: origin);
+    setItemChildren(
+      section.id,
+      next,
+      itemId: itemId,
+      kind: kind,
+      label: label,
+      origin: origin,
+    );
   }
 }
 

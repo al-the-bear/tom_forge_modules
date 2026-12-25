@@ -435,16 +435,16 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
     return true;
   }
 
-  /// A children change on a section that is not a list: the shared filter
-  /// skips it, a list's children being its only items there — but a todo
-  /// typed `todo` sits in any section, so the change matters when the
-  /// section holds one now or held one before.
+  /// A children or inline-item change on a section that is not a list: the
+  /// shared filter skips it, a list's children being its only items there —
+  /// but a todo typed `todo` sits in any section, so the change matters when
+  /// the section holds one now or held one before.
   WebworkSectionIndexTarget? _todoChildrenTarget(
     WebworkChangeEvent event,
     WebworkDocument document,
   ) {
     final id = event.sectionId;
-    if (event.kind != WebworkChangeKind.childrenChanged || id == null) {
+    if (!webworkChangesInlineItems(event.kind) || id == null) {
       return null;
     }
     final section = document.sections[id];

@@ -2,7 +2,7 @@
 /// installed in, and the readable token pairs.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';

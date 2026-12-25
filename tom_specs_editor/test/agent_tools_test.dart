@@ -7,11 +7,13 @@
 // plus the controller/document/review side-effects.
 
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 
 import 'package:tom_specs_editor/src/agent/agent_tools_module.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'support/review_store_support.dart';
 
 /// A minimal class graph covering the writable field kinds: a content section,

@@ -16,8 +16,8 @@ import 'forge_state_store.dart';
 ///   then reads the stored value over it. Writing it after the restore
 ///   would put back a value the user never saw take effect.
 class ForgeCoalescedStateWriter {
-  /// A writer to [store], closed until [open] unless [open] is true.
-  ForgeCoalescedStateWriter(this.store, {bool open = false}) : _open = open;
+  /// A writer to [store], closed until [_open] unless [_open] is true.
+  ForgeCoalescedStateWriter(this.store, {this._open = false});
 
   /// The store written to.
   final ForgeStateStore store;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
 import 'package:tom_md_editor/tom_md_editor.dart';

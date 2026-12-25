@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -15,10 +15,15 @@ import '../model/md_search_highlight.dart';
 import 'md_browser_style.dart';
 import 'md_review_actions.dart';
 
+import 'package:tom_ui_support/tom_ui_support.dart';
+
 /// Builds the widget for an image of the document ([src] as written, [alt]
 /// its text); null: the component shows the alt text.
-typedef MdBrowserImageBuilder =
-    Widget? Function(BuildContext context, String src, String? alt);
+typedef MdBrowserImageBuilder = Widget? Function(
+  BuildContext context,
+  String src,
+  String? alt,
+);
 
 /// What was rendered, entry by entry, in document order: the component's
 /// own account of what it shows, compared with the MD Browser page's
@@ -496,11 +501,13 @@ class MdBlockRenderer {
       alignment: Alignment.center,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Math.tex(
-          tex.trim(),
-          mathStyle: MathStyle.display,
-          textStyle: body,
-          onErrorFallback: (e) => _mathError(e.message),
+        child: TomLegacyMaterialHost(
+          child: Math.tex(
+            tex.trim(),
+            mathStyle: MathStyle.display,
+            textStyle: body,
+            onErrorFallback: (e) => _mathError(e.message),
+          ),
         ),
       ),
     );
@@ -832,11 +839,13 @@ class MdBlockRenderer {
         return [
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
-            child: Math.tex(
-              e.textContent,
-              mathStyle: MathStyle.text,
-              textStyle: style,
-              onErrorFallback: (err) => _mathError(err.message),
+            child: TomLegacyMaterialHost(
+              child: Math.tex(
+                e.textContent,
+                mathStyle: MathStyle.text,
+                textStyle: style,
+                onErrorFallback: (err) => _mathError(err.message),
+              ),
             ),
           ),
         ];

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The kind of an office file ZetaOffice opens, from its extension: it picks
 /// the tab icon. The same table as the LibreOfficeKit adapter's

@@ -1,7 +1,7 @@
 // A fake module with a configuration description of every kind, the kit API
 // it registers with, and a test page that arranges the tiles itself.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_configuration_ui/tom_configuration_ui.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';

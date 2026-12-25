@@ -5,7 +5,7 @@
 /// errors are NOT suppressed here: one fails the test.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_problems_view/tom_forge_problems_view.dart';

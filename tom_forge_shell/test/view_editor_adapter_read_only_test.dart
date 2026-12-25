@@ -3,7 +3,7 @@
 // (ForgeViewEditorAdapter) is drawn as in a panel, through forgeViewBody, and
 // below `read` while the tab's authorizationReadOnly is set.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_shell/src/widgets/forge_view_editor_adapter.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart';

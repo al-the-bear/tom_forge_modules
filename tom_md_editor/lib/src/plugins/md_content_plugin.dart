@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown/flutter_markdown.dart'
     show MarkdownElementBuilder;
 import 'package:markdown/markdown.dart' as md;
 
 import '../settings/md_editor_settings.dart';
 import '../theme/md_editor_theme.dart';
+
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
 
 import '../text/md_editor_texts.dart';

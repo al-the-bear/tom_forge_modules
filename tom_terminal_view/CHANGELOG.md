@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The terminal is no longer hosted as a legacy Material widget.** The xterm
+  fork (4.0.0+tom.2) is built on `material_ui`, so `TomTerminalView` shows
+  `xterm.TerminalView` directly; the dependency on `tom_ui_support` is gone.
 - **The exit message in the package's resource file**
   (`lib/resources/tom_terminal_view_en.json`): `TomTerminalSession` reads it
   through Tom Core's `TomTexts` (`tom_core_kernel`, a new dependency), by

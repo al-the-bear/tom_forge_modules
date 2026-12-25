@@ -15,7 +15,7 @@ and the `xterm` fork it builds on, as in this package's `pubspec.yaml`. Then
 start a session and show it:
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_terminal_view/tom_terminal_view.dart';
 
 class ShellPane extends StatefulWidget {

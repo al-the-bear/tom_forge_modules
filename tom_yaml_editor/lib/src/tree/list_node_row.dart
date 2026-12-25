@@ -1,6 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 
 import '../editors/built_in/built_in_editor_factory.dart';

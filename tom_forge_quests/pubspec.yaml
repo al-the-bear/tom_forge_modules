@@ -10,15 +10,16 @@ version: 0.3.0
 publish_to: none
 
 environment:
-  sdk: ^3.10.0
-  flutter: ">=3.10.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   # The Tom components the quest applications draw their texts with
   # (TomText).
-  tom_flutter_ui: ^1.20.0
+  tom_flutter_ui: ^2.0.0
   # The quest view module's quest folder under the workspace root.
   path: ^1.9.0
   # The quest view the module contributes (ForgeQuestView), in a package of

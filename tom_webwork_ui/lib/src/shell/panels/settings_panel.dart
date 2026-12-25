@@ -30,7 +30,7 @@ import 'package:tom_tool_installer_ui/tom_tool_installer_ui.dart'
     show agentSdkNodeFindingsText;
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
