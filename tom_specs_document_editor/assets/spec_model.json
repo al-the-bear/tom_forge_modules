@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-25T12:55:39.192243Z",
+  "generatedAt": "2026-12-25T15:12:07.055541Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.25.2+65.0e152bdb",
+  "modelVersionLabel": "1.26.0+66.351503b7",
   "classCount": 1297,
   "rootCount": 15,
-  "modelHash": "6bfb857b0a2451189d2666141c9f88499d987cb4b84160dadbe99257bad35951",
+  "modelHash": "725deca6895e8f76ff05ba5ee7c2e880ee45567df19b10aa07dbcd1e0ac5712d",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -564,6 +564,14 @@
             }
           ],
           "formFields": [
+            {
+              "name": "statement",
+              "label": "Statement",
+              "hint": "The rule the criterion checks, in one or two sentences; given, when and then illustrate it with one case.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
             {
               "name": "given",
               "label": "Given (precondition/context)",
@@ -33621,7 +33629,7 @@
             {
               "name": "requirements",
               "label": "Requirements",
-              "hint": "The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.",
+              "hint": "The requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated: the Blueprint's, or the Requirements Specification's where a requirement lives only there.",
               "type": "String",
               "required": false,
               "refersTo": [
@@ -33702,6 +33710,22 @@
               "name": "userVisibleOutcome",
               "label": "User-Visible Outcome",
               "hint": "What its users notice.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "impact",
+              "label": "Impact",
+              "hint": "For a defect or an emergency: who is affected, what fails for them, and since when.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "workaround",
+              "label": "Workaround",
+              "hint": "What its users can do until the release is in production, or none.",
               "type": "String",
               "required": false,
               "multiParagraph": true
@@ -82174,9 +82198,16 @@
             {
               "name": "delivered",
               "label": "Delivered",
-              "hint": "true only when every condition below holds.",
+              "hint": "true only when every condition below holds; set at the release (R4), once it is released.",
               "type": "bool",
               "required": true
+            },
+            {
+              "name": "readyForRelease",
+              "label": "Ready for Release",
+              "hint": "true when every condition below but released holds: the record before the release (R3) says the item is ready.",
+              "type": "bool",
+              "required": false
             },
             {
               "name": "released",
@@ -82690,6 +82721,46 @@
               "hint": "The exported release change report: change_report/…",
               "type": "String",
               "required": false
+            },
+            {
+              "name": "delivers",
+              "label": "Delivers",
+              "hint": "What the release delivers, planned against delivered: the behaviour, by requirement and change item.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "requirementsDelivered",
+              "label": "Requirements Delivered",
+              "hint": "The requirements the release delivers (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated: the Blueprint's, or the Requirements Specification's where a requirement lives only there.",
+              "type": "String",
+              "required": false,
+              "multiple": true
+            },
+            {
+              "name": "artifactsDelivered",
+              "label": "Artifacts Delivered",
+              "hint": "What is handed over: code and programs, tests, guides, plans; by path.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "notDelivered",
+              "label": "Not Delivered",
+              "hint": "What was planned or specified and is not delivered, and where it goes (a later release, a candidate).",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "rollback",
+              "label": "Rollback",
+              "hint": "How the release is rolled back: back to which version, when it is decided, the steps, what happens to data, and what proves it works.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
             }
           ]
         },
@@ -275245,6 +275316,38 @@
               "hint": "ISO 8601 date of the take-in.",
               "type": "String",
               "required": false
+            },
+            {
+              "name": "changeItems",
+              "label": "Change Items",
+              "hint": "The change items taken in, qualified by their release: <version>:CHI-ITEM-<n>, comma-separated.",
+              "type": "String",
+              "required": false,
+              "multiple": true
+            },
+            {
+              "name": "how",
+              "label": "How",
+              "hint": "How they were taken in: by the take-in tool (tomspecs :spec-take-in) or by hand, and what was decided at a conflict.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "hint": "Why this release takes the other line's release in.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "amendment",
+              "label": "Amendment",
+              "hint": "What was changed in the taken-in items to fit this release, or none.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
             }
           ]
         }
@@ -293035,7 +293138,7 @@
             {
               "name": "dateTimeFormatting",
               "label": "Date/Time Formatting",
-              "hint": "intl DateFormat, custom",
+              "hint": "How dates and times are shown per locale: the patterns, 12- or 24-hour clock, the time zone shown; intl DateFormat, custom",
               "type": "String",
               "required": false
             },
