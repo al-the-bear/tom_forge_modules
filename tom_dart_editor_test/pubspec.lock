@@ -647,11 +647,18 @@ packages:
       path: "../../modules/tom_text_highlight"
       relative: true
     source: path
-    version: "0.2.0"
+    version: "0.3.0"
   tom_ui_controls:
     dependency: transitive
     description:
       path: "../../modules/tom_ui_controls"
+      relative: true
+    source: path
+    version: "0.2.0"
+  tom_ui_support:
+    dependency: "direct main"
+    description:
+      path: "../../modules/tom_ui_support"
       relative: true
     source: path
     version: "0.2.0"
