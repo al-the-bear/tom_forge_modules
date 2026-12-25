@@ -31,7 +31,7 @@ typedef MarkdownImportResult = SpecMarkdownResult;
 /// [SpecDocumentMarkdown] codec; this thin wrapper binds it to the editor's
 /// [SpecDocumentController] (its model + live document), so the controller and
 /// dialogs keep their existing API. Import is a **full overwrite** of the
-/// covered scope (IO1): [parse] stages values + a rejection report without
+/// covered scope: [parse] stages values + a rejection report without
 /// mutating the document, and the controller applies them.
 class MarkdownDocument {
   MarkdownDocument(this.controller);

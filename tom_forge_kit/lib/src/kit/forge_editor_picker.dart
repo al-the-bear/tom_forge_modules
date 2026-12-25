@@ -151,15 +151,13 @@ class ForgeEditorChoices {
 /// defaults applications kept before (`forge.files.typeDefaults`).
 class ForgeEditorPicker {
   ForgeEditorPicker({
-    required Iterable<ForgeKitModule> Function() modules,
+    required this._modules,
     required this.defaults,
-    List<ForgeKitEditorType> Function()? editorTypes,
-    ForgeKitEditorChoice Function(ForgeKitEditorType type)? choiceForType,
+    this._editorTypes,
+    this._choiceForType,
     this.fallback,
     this.onRefused,
-  }) : _modules = modules,
-       _editorTypes = editorTypes,
-       _choiceForType = choiceForType;
+  });
 
   /// Called with an item the user may not open in any editor that takes
   /// it; the host shows `forgeEditorNotPermittedMessage`. Null: nothing is

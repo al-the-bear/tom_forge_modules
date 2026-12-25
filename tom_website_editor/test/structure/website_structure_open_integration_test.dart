@@ -5,7 +5,7 @@
 // file's editor active in the shell. The widget-level seam is covered by
 // website_structure_explorer_test.dart; this test pins the end-to-end path the
 // module actually wires in the app.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart'
     show DefaultModuleRegistry, DefaultShellApi, DefaultSystemState;

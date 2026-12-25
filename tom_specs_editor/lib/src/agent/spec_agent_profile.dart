@@ -109,14 +109,12 @@ class SpecAgentProfile {
 /// (which reads the doc from the workspace).
 class SpecAgentProfiles {
   SpecAgentProfiles._({
-    required Map<String, String> prompts,
+    required this._prompts,
     required Map<String, McpServerConfig> servers,
     required Map<String, Set<AgentToolGroup>> serverToolGroups,
-    required AgentContextRegistry contexts,
-  }) : _prompts = prompts,
-       _servers = Map.unmodifiable(servers),
-       _serverToolGroups = Map.unmodifiable(serverToolGroups),
-       _contexts = contexts;
+    required this._contexts,
+  }) : _servers = Map.unmodifiable(servers),
+       _serverToolGroups = Map.unmodifiable(serverToolGroups);
 
   /// Builds the resolver over the editor's live resources, the guidelines
   /// prompt of every authored application composed up front:

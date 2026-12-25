@@ -31,7 +31,7 @@ const _open = '<!-- change-kinds -->';
 const _close = '<!-- /change-kinds -->';
 
 void main() {
-  /// One event per kind, from real mutations — the same seven the
+  /// One event per kind, from real mutations — the same eight the
   /// WONEPRPB27-8 coverage test drives, kept here rather than shared because
   /// the point is to observe them, not to assert reachability twice.
   late final Map<WebworkChangeKind, WebworkChangeEvent> emitted = _emitAll();
@@ -140,6 +140,8 @@ Map<WebworkChangeKind, WebworkChangeEvent> _emitAll() {
   doc.updateContent('s1', {'blocks': <Object?>[]});
   doc.updateHeadline('s1', 'One');
   doc.insertChild('root', null, const WebworkRef(sectionId: 's1'));
+  final item = doc.createItem('root', headline: 'Item');
+  doc.updateItem(item, (i) => i.headline = 'Renamed item');
   doc.updatePreferences(WebworkPreferences.scriptingGroup, {'profile': 'full'});
   doc.recordConflict(TomConflictRecord<WebworkSection>(key: 's1'));
   doc.deleteSection('s1');

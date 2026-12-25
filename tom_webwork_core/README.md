@@ -353,12 +353,14 @@ so a month grid wants it ~35 times in a frame. What the two share is
 `webworkSectionIndexTarget`, which answers *which* events matter and *where to
 look*: ask D2 §8.2's partition rather than testing `sectionId == null` (a
 `conflictsChanged` event is document-scoped **and** names a section), skip
-`childrenChanged` except on a list (a list's items are its inline children;
-appointments live in the body), and let the
+`childrenChanged` and `itemChanged` except on a list (a list's items are its
+inline children; appointments live in the body), and let the
 document rather than the mutation say what the section now holds.
 
 **The change kinds.** `WebworkDocument.changes` emits one of these, and
-`WebworkChangeEvent.isSectionScoped` answers the Scope column:
+`WebworkChangeEvent.isSectionScoped` answers the Scope column. An event about
+an inline item names it in `itemId`, with `sectionId` the section whose part
+holds it:
 
 <!-- change-kinds -->
 
@@ -369,6 +371,7 @@ document rather than the mutation say what the section now holds.
 | `contentChanged` | section | the section |
 | `metaChanged` | section | the section |
 | `childrenChanged` | section | the parent |
+| `itemChanged` | section | the holder |
 | `preferencesChanged` | document | **null** |
 | `conflictsChanged` | document | the anchor section |
 

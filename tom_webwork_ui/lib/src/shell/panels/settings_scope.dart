@@ -8,7 +8,7 @@
 /// under exactly one heading, so the heading's tag is the field's label.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The two D3 §1.1 scopes a setting can live in.
 /// How many lines a settings field's help text may take: enough that it is

@@ -2,7 +2,7 @@
 /// stays dirty, so a failed save is never taken for a saved document.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 

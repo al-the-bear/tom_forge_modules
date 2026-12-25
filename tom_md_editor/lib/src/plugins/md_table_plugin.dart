@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/md_editor_theme.dart';
 import '../widgets/overlays/md_table_overlay.dart';
 import 'md_content_plugin.dart';
+
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomTexts;
+
 import '../text/md_editor_texts.dart';
 
 /// Built-in plugin for rendering and editing markdown tables.

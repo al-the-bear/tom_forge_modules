@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show VoidCallback;
-import 'package:flutter/material.dart'
+import 'package:material_ui/material_ui.dart'
     show BuildContext, Icons, SelectableText, Theme, ValueKey, Widget;
 import 'package:tom_configuration_ui/tom_configuration_ui.dart'
     show ForgeConfigurationLabels;

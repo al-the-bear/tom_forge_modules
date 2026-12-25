@@ -4,7 +4,7 @@
 // SpecsShellModule: three registered applications (DocSpecs / CodeSpecs /
 // Implementation) with the 4-region layout, only DocSpecs functional.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
 import 'package:tom_file_system/tom_file_system.dart';
@@ -28,9 +28,11 @@ AgentChatModule _fakeChatModule() {
       fileSystem: workspace,
       controller: AgentConnectionController(
         service: BridgeConnectionService(
-          scanner:
-              ({required host, required minPort, required maxPort}) async =>
-                  const {19900: 'tom_agent_container'},
+          scanner: ({
+            required host,
+            required minPort,
+            required maxPort,
+          }) async => const {19900: 'tom_agent_container'},
         ),
         store: BridgeChoiceStore.resolveDefault(workspace),
       ),

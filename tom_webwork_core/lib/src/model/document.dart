@@ -956,7 +956,45 @@ class WebworkDocument {
     List<WebworkChild> children, {
     ForgeText label = const WebworkCoreText('undo.editChildrenText.label'),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
+  }) => _writeChildren(
+    parentId,
+    children,
+    label,
+    origin,
+    WebworkChangeKind.childrenChanged,
+    null,
+  );
+
+  /// [setChildren] for a write the item operations (§2.3) make on behalf of
+  /// the inline item [itemId]: the event names it (§8.2) and is [kind] —
+  /// [WebworkChangeKind.itemChanged] when only the item's fields changed,
+  /// [WebworkChangeKind.childrenChanged] when it was added, removed or moved.
+  ///
+  /// `@internal`: the item operations' write path, not an API of its own.
+  @internal
+  void setItemChildren(
+    String parentId,
+    List<WebworkChild> children, {
+    required String itemId,
+    required WebworkChangeKind kind,
+    required ForgeText label,
+    required WebworkChangeOrigin origin,
   }) {
+    if (kind != WebworkChangeKind.itemChanged &&
+        kind != WebworkChangeKind.childrenChanged) {
+      throw ArgumentError.value(kind, 'kind', 'is no kind of an item write');
+    }
+    _writeChildren(parentId, children, label, origin, kind, itemId);
+  }
+
+  void _writeChildren(
+    String parentId,
+    List<WebworkChild> children,
+    ForgeText label,
+    WebworkChangeOrigin origin,
+    WebworkChangeKind kind,
+    String? itemId,
+  ) {
     final parent = _requireSection(parentId);
     if (_sameChildren(parent.children, children)) return;
     _refuseOpaque(parent);
@@ -969,7 +1007,8 @@ class WebworkDocument {
     _emit(
       WebworkChangeEvent(
         sectionId: parentId,
-        kind: WebworkChangeKind.childrenChanged,
+        itemId: itemId,
+        kind: kind,
         origin: origin,
       ),
     );

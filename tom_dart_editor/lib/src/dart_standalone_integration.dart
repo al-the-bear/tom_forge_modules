@@ -83,9 +83,8 @@ class DartStandaloneIntegration extends BaseStandaloneIntegration {
     required super.controller,
     required super.focusNode,
     ForgeTextSettings? textSettings,
-    TomTexts? texts,
-  })  : _texts = texts,
-        super(
+    this._texts,
+  })  : super(
           textSettings: textSettings ?? DartEditorDefaults.defaultSettings,
           enableAutoUndoTracking: false,
         ) {

@@ -16,9 +16,9 @@ typedef WebsiteConfigReader = Future<String> Function();
 /// kept and the new issues are exposed for display.
 class WebsiteEditorController extends ChangeNotifier {
   WebsiteEditorController({
-    required WebsiteConfigReader configReader,
+    required this._configReader,
     this.configSource = 'tom.website-editor.yaml',
-  }) : _configReader = configReader;
+  });
 
   final WebsiteConfigReader _configReader;
 

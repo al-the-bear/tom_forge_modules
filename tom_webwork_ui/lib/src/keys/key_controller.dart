@@ -60,10 +60,9 @@ class WebworkKeyController {
 
   WebworkKeyController({
     required this.provider,
-    required TomKeyStore store,
+    required this._store,
     TomKeyRegistry? collaborationProvider,
-  })  : _store = store,
-        collaborationProvider = collaborationProvider ?? provider.newScope();
+  })  : collaborationProvider = collaborationProvider ?? provider.newScope();
 
   /// Loads the persisted default keys and per-file overrides into the
   /// registries. Call after the settings container has been opened, and again
@@ -241,8 +240,7 @@ class WebworkKeyShape {
   /// [keyFileName].
   final String? _keyFileLocator;
 
-  const WebworkKeyShape({required this.hasPassphrase, String? keyFileLocator})
-    : _keyFileLocator = keyFileLocator;
+  const WebworkKeyShape({required this.hasPassphrase, this._keyFileLocator});
 
   /// The shape of [material], or null when it states nothing.
   static WebworkKeyShape? of(TomKeyMaterial? material) {

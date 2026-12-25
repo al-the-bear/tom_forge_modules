@@ -29,7 +29,7 @@
 /// * **unreadable** — the file could not be read at all.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
 
 import '../app_state.dart';
@@ -54,20 +54,14 @@ enum WebworkSettingsStorageState {
 /// again through [onRetry].
 class WebworkSettingsStorageStatus extends ChangeNotifier {
   WebworkSettingsStorageStatus({
-    WebworkSettingsStorageState state = WebworkSettingsStorageState.writable,
+    this._state = WebworkSettingsStorageState.writable,
     this.location,
-    Future<String?> Function({required bool keepBackup})? onStartFresh,
-    Future<WebworkSettingsStorageState> Function()? onRetry,
-    Future<bool> Function(String passphrase)? onUnlock,
-    Future<bool> Function()? passphraseExists,
-    Future<String?> Function(String passphrase, {required bool keepBackup})?
-        onReplacePassphrase,
-  }) : _state = state,
-       _onReplacePassphrase = onReplacePassphrase,
-       _onStartFresh = onStartFresh,
-       _onRetry = onRetry,
-       _onUnlock = onUnlock,
-       _passphraseExists = passphraseExists;
+    this._onStartFresh,
+    this._onRetry,
+    this._onUnlock,
+    this._passphraseExists,
+    this._onReplacePassphrase,
+  });
 
   WebworkSettingsStorageState _state;
 

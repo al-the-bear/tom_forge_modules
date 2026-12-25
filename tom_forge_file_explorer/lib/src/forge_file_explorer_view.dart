@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
@@ -282,18 +282,18 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
   ForgeExplorerFilterChoice get _initialChoice {
     final given = _config.filter;
     if (given == null) {
-      return ForgeExplorerFilterChoice(preset: _presets.firstOrNull?.name);
+      return ForgeExplorerFilterChoice(preset: _presets.firstOrNull?.id);
     }
     final preset = _presets
         .where((p) => identical(p.filter, given))
         .firstOrNull;
     return preset != null
-        ? ForgeExplorerFilterChoice(preset: preset.name)
+        ? ForgeExplorerFilterChoice(preset: preset.id)
         : ForgeExplorerFilterChoice(rules: given);
   }
 
   ForgeFilterPreset? get _preset =>
-      _presets.where((p) => p.name == _choice.preset).firstOrNull;
+      _presets.where((p) => p.id == _choice.preset).firstOrNull;
 
   /// The filter in force: the edited rules, else the preset's.
   ForgeFilter get _filter =>
@@ -303,13 +303,13 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
     final choice = _choice;
     final preset = _preset;
     if (choice.rules == null) {
-      return preset?.name ?? _texts.text('filter.noFilterText.label');
+      return preset?.label() ?? _texts.text('filter.noFilterText.label');
     }
     return preset == null
         ? _texts.text('filter.customRulesText.label')
         : _texts.text(
             'filter.modifiedPresetText.label',
-            params: {'preset': preset.name},
+            params: {'preset': preset.label()},
           );
   }
 
@@ -539,10 +539,10 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
   }
 
   void _selectPreset(ForgeFilterPreset preset) {
-    forgeExplorerTrail('preset "${preset.name}" for $_rootKey');
+    forgeExplorerTrail('preset "${preset.id}" for $_rootKey');
     setState(
       () => _filterChoices[_rootKey] = ForgeExplorerFilterChoice(
-        preset: preset.name,
+        preset: preset.id,
       ),
     );
     _persistFilters();
@@ -841,12 +841,14 @@ class _FileExplorerContentState extends State<_FileExplorerContent> {
                 for (final preset in _presets)
                   CheckedPopupMenuItem<Object>(
                     key: ValueKey<String>(
-                      'forge-explorer-preset:${preset.name}',
+                      'forge-explorer-preset:${preset.id}',
                     ),
                     value: preset,
                     checked:
-                        preset.name == _choice.preset && _choice.rules == null,
-                    child: Text(preset.name),
+                        preset.id == _choice.preset && _choice.rules == null,
+                    // A built-in's name in the reader's language, from
+                    // tom_file_session's texts; a user preset's as typed.
+                    child: Text(preset.label()),
                   ),
                 if (_presets.isNotEmpty) const PopupMenuDivider(),
                 TomPopupMenuItem<Object>(

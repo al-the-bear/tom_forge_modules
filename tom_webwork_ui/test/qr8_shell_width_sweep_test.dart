@@ -52,7 +52,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_rich_text_editor/tom_rich_text_editor.dart';

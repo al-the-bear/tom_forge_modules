@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-24T19:24:47.787199Z",
+  "generatedAt": "2026-12-25T15:12:07.055541Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.25.1+64.54d8de0f",
+  "modelVersionLabel": "1.26.0+66.351503b7",
   "classCount": 1297,
   "rootCount": 15,
-  "modelHash": "15e79739ff40defd8ed2acb35f4b35948360f70a3790e4d14a9c05219610b09c",
+  "modelHash": "725deca6895e8f76ff05ba5ee7c2e880ee45567df19b10aa07dbcd1e0ac5712d",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -564,6 +564,14 @@
             }
           ],
           "formFields": [
+            {
+              "name": "statement",
+              "label": "Statement",
+              "hint": "The rule the criterion checks, in one or two sentences; given, when and then illustrate it with one case.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
             {
               "name": "given",
               "label": "Given (precondition/context)",
@@ -22928,7 +22936,7 @@
         {
           "name": "workloadShape",
           "kind": "content",
-          "doc": "Workload shape — orientation above the job list, deliberately narrative.\n\nWhat kind of batch surface this system has, in prose: mostly a nightly\nfinancial rollup with a small maintenance tail, or a continuous\nintegration-sync load, or a report factory. It is the paragraph a reader\nwants *before* thirty [scheduledJobs] entries, for the same reason an\narchitecture overview sits above a component list.\n\n**It is narrative and not a form, on purpose.** This section used to carry\nfive fixed category slots — data processing, report generation,\nnotification, maintenance, integration sync. A form of five slots each\nlabelled \"… Jobs\" *is* an inventory grouped by category, whatever the help\ntext says, so it became a second place to state which jobs exist and could\ndisagree with [scheduledJobs] — which is authoritative and is what the\nCodeSpecs generator reads. The fixed five were also a closed taxonomy with\nno basis: a system whose batch work is model retraining or index\nrebuilding had no slot. One prose field can describe any workload and\ncannot be mistaken for the inventory.\n\n[scheduledJobs] remains the only place a job comes into existence. A shape\ndescribed here that no entry there realises is a workload the\nspecification has not actually declared.",
+          "doc": "Workload shape — orientation above the job list, deliberately narrative.\n\nWhat kind of batch surface this system has, in prose: mostly a nightly\nfinancial rollup with a small maintenance tail, or a continuous\nintegration-sync load, or a report factory. It is the paragraph a reader\nwants *before* thirty [scheduledJobs] entries, for the same reason an\narchitecture overview sits above a component list.\n\n**It is narrative and not a form, on purpose.** It carries no fixed\ncategory slots (data processing, report generation, notification,\nmaintenance, integration sync). A form of such slots, each labelled\n\"… Jobs\", *is* an inventory grouped by category, whatever the help text\nsays: a second place to state which jobs exist, able to disagree with\n[scheduledJobs] — which is authoritative and is what the CodeSpecs\ngenerator reads. A fixed set of categories is also a closed taxonomy with\nno basis: a system whose batch work is model retraining or index\nrebuilding has no slot in it. One prose field can describe any workload\nand cannot be mistaken for the inventory.\n\n[scheduledJobs] remains the only place a job comes into existence. A shape\ndescribed here that no entry there realises is a workload the\nspecification has not actually declared.",
           "help": "Describe the shape of the scheduled workload in a short paragraph: what the batch surface of this system is mostly made of, and why it exists. This is orientation, not the job inventory — every job is declared individually in Scheduled Jobs (SCJOB). Do not list jobs here; a list in two places is a list that can disagree with itself.",
           "sectionId": "BJMJT",
           "standardReferences": {
@@ -24488,7 +24496,7 @@
             "kinds": [
               "CodeSpecPart.layout"
             ],
-            "note": "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+            "note": "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
           }
         }
       ],
@@ -24702,7 +24710,7 @@
             "kinds": [
               "CodeSpecPart.layout"
             ],
-            "note": "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+            "note": "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
           }
         }
       ],
@@ -33621,7 +33629,7 @@
             {
               "name": "requirements",
               "label": "Requirements",
-              "hint": "The Blueprint requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated.",
+              "hint": "The requirements it concerns (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated: the Blueprint's, or the Requirements Specification's where a requirement lives only there.",
               "type": "String",
               "required": false,
               "refersTo": [
@@ -33702,6 +33710,22 @@
               "name": "userVisibleOutcome",
               "label": "User-Visible Outcome",
               "hint": "What its users notice.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "impact",
+              "label": "Impact",
+              "hint": "For a defect or an emergency: who is affected, what fails for them, and since when.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "workaround",
+              "label": "Workaround",
+              "hint": "What its users can do until the release is in production, or none.",
               "type": "String",
               "required": false,
               "multiParagraph": true
@@ -50974,7 +50998,7 @@
             "kinds": [
               "CodeSpecPart.layout"
             ],
-            "note": "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+            "note": "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
           }
         }
       ],
@@ -61426,7 +61450,7 @@
         {
           "name": "domainEnumRegistry",
           "kind": "complex",
-          "doc": "Domain enum registry — the closed value sets the data model relies on\n(`domainEnum` home + closed-choice discriminator source, csmb3).",
+          "doc": "Domain enum registry — the closed value sets the data model relies on\n(`domainEnum` home + closed-choice discriminator source).",
           "serializationOrder": 16,
           "annotations": [
             {
@@ -61441,7 +61465,7 @@
         {
           "name": "errorCodeRegistry",
           "kind": "complex",
-          "doc": "Error code registry — the shared application error-code vocabulary\nreferenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy\n(csmb5).",
+          "doc": "Error code registry — the shared application error-code vocabulary\nreferenced by CE-VA rules, the CE-ER Result envelope, and CE-TX copy.",
           "serializationOrder": 17,
           "annotations": [
             {
@@ -61456,7 +61480,7 @@
         {
           "name": "resultEnvelope",
           "kind": "complex",
-          "doc": "Result envelope — the canonical CE-ER `codespecs_mapping.md` §7 contract.\n\nThe success-or-error `Result` envelope; CE-ER home. Realised per\napplication in `<app>_codespec_shared` — a response envelope is\napplication domain, so no framework type backs it (csmb5).",
+          "doc": "Result envelope — the canonical CE-ER `codespecs_mapping.md` §7 contract.\n\nThe success-or-error `Result` envelope; CE-ER home. Realised per\napplication in `<app>_codespec_shared` — a response envelope is\napplication domain, so no framework type backs it.",
           "serializationOrder": 18,
           "annotations": [
             {
@@ -61471,7 +61495,7 @@
         {
           "name": "messageKeyRegistry",
           "kind": "complex",
-          "doc": "Message key registry — the single author-copy-once home for user-facing\ncopy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes\n(csmb7).",
+          "doc": "Message key registry — the single author-copy-once home for user-facing\ncopy (CE-TX), referenced by CE-EL/CE-AC/CE-ER/CE-VA and `domainEnum` copy attributes.",
           "serializationOrder": 19,
           "annotations": [
             {
@@ -63583,7 +63607,7 @@
         {
           "name": "interactionCapability",
           "kind": "complex",
-          "doc": "Interaction capability (ISO/IEC 25010:2023; formerly Usability).",
+          "doc": "Interaction capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).",
           "serializationOrder": 8,
           "annotations": [
             {
@@ -66726,7 +66750,7 @@
               "DataAttributeKind.uuid",
               "DataAttributeKind.json"
             ],
-            "note": "Attribute data-type closed choice (csra4): the logical type selects its promoted options subsection (text / numeric / temporal / binary / file reference / enumeration); boolean, uuid and json carry only the common type and constraint subsections, each for the reason stated at its constant."
+            "note": "Attribute data-type closed choice: the logical type selects its promoted options subsection (text / numeric / temporal / binary / file reference / enumeration); boolean, uuid and json carry only the common type and constraint subsections, each for the reason stated at its constant."
           }
         },
         {
@@ -66736,7 +66760,7 @@
               "CodeSpecPart.dataAccess",
               "CodeSpecPart.serverApi"
             ],
-            "note": "A persisted attribute becomes a table column; a file-reference attribute becomes a file-reference column (csra10); display/label detail feeds CE-TX/CE-ST via DisplayPropertyEntry. The attribute set also types the CE-API entity wire DTO of an entity that crosses the wire (codespecs_derivation_contract.md §3.2.11)."
+            "note": "A persisted attribute becomes a table column; a file-reference attribute becomes a file-reference column; display/label detail feeds CE-TX/CE-ST via DisplayPropertyEntry. The attribute set also types the CE-API entity wire DTO of an entity that crosses the wire (codespecs_derivation_contract.md §3.2.11)."
           }
         }
       ],
@@ -66874,7 +66898,7 @@
                 "date": "A calendar date with no time of day. Shares\n[DataAttributeEntry.temporalTypeOptions] with [dateTime], but the timezone\nattribute that option set carries is inert here: a date names a day, not\nan instant, so it must not shift when read in another zone. Storing a date\nas an instant to reuse one type is the classic way to make a birthday\nmove.",
                 "dateTime": "An instant — a date together with a time of day. The kind for which the\nshared temporal timezone attribute is load-bearing: one instant renders as\ntwo different wall-clock readings in two zones, so the specification has\nto say which reading is stored (`ISO 8601-1:2019` is the representation\nauthority named on that option set).",
                 "binary": "Raw bytes held in the record itself, so what a specification constrains is\ntheir stored size — see [DataAttributeEntry.binaryTypeOptions]. Bytes held\n*outside* the record are [fileReference], which is a separate kind rather\nthan a storage mode of this one.",
-                "fileReference": "An attribute whose stored value is the **address of a stored file**, not\nthe file's content (csra10).\n\nSeparate from [binary] on the axis of *what the record holds*: a binary\nattribute holds the bytes, so its options constrain their stored size; a\nfile reference holds an address, so its options say where the file is\nfiled, which store holds it, whether it dies with the record and what may\nbe uploaded into it. Nothing in the binary option set answers any of\nthose, which is why this is a kind of its own rather than a mode of\n[binary].",
+                "fileReference": "An attribute whose stored value is the **address of a stored file**, not\nthe file's content.\n\nSeparate from [binary] on the axis of *what the record holds*: a binary\nattribute holds the bytes, so its options constrain their stored size; a\nfile reference holds an address, so its options say where the file is\nfiled, which store holds it, whether it dies with the record and what may\nbe uploaded into it. Nothing in the binary option set answers any of\nthose, which is why this is a kind of its own rather than a mode of\n[binary].",
                 "boolean": "A two-valued attribute. It binds no case because a truth value has nothing\nto constrain: no length, no precision, no range, no value set. The whole\nof its CE-DB surface is its value type (`codespecs_mapping.md` §5.13),\nwhich the discriminator itself already states.",
                 "uuid": "An attribute holding a generated unique identifier. It binds no case\nbecause a specification chooses nothing about one: the value is machine-\ngenerated rather than authored, in the same way a file reference's stored\naddress is derived and never authored (`codespecs_mapping.md` §5.13.1).\nWhether the identifier is the entity's key is the entity's identity\nattribute, not this attribute's type option.",
                 "json": "An attribute whose stored value is a structured document rather than a\nscalar. It binds no case because `codespecs_mapping.md` §5.13's attribute\nsurface carries the kind as a single flag — the substrate's\n`TomDbColumn.isJson` — with no payload beside it, and the flag follows\nfrom this constant. It deliberately carries **no schema reference**: a\nJSON payload whose shape is known is modelled as nested data entities, and\none whose shape is only *checked* is checked by a constraint\n(`DataAttributeConstraintEntry`, CE-VA), so a schema attribute here would\nbe a second home for one of those two answers.",
@@ -66900,7 +66924,7 @@
         {
           "name": "textTypeOptions",
           "kind": "form",
-          "doc": "Text-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for the `string` logical type; carries only the character\nlength and collation attributes (no numeric precision, no timezone).",
+          "doc": "Text-kind type options — a promoted `@OneOf` case.\n\nPresent only for the `string` logical type; carries only the character\nlength and collation attributes (no numeric precision, no timezone).",
           "sectionId": "DAATT-DTTX",
           "standardReferences": {
             "standards": [
@@ -66966,7 +66990,7 @@
         {
           "name": "numericTypeOptions",
           "kind": "form",
-          "doc": "Numeric-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for numeric logical types; carries only the precision and\nscale attributes (no length, collation or timezone).",
+          "doc": "Numeric-kind type options — a promoted `@OneOf` case.\n\nPresent only for numeric logical types; carries only the precision and\nscale attributes (no length, collation or timezone).",
           "sectionId": "DAATT-DTNU",
           "standardReferences": {
             "standards": [
@@ -67038,7 +67062,7 @@
         {
           "name": "temporalTypeOptions",
           "kind": "form",
-          "doc": "Temporal-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for date/time logical types; carries only the timezone\nhandling attribute.",
+          "doc": "Temporal-kind type options — a promoted `@OneOf` case.\n\nPresent only for date/time logical types; carries only the timezone\nhandling attribute.",
           "sectionId": "DAATT-DTTM",
           "standardReferences": {
             "standards": [
@@ -67103,7 +67127,7 @@
         {
           "name": "binaryTypeOptions",
           "kind": "form",
-          "doc": "Binary-kind type options — a promoted `@OneOf` case (csra4).\n\nPresent only for the `binary` logical type — the record holds the **bytes\nthemselves** — so it carries only the stored size. Separated from the text\n`length` because a byte size and a character length are different\nconstraints on different types. An attribute that holds a file's *address*\ninstead is `DataAttributeKind.fileReference` (csra10), not a storage mode\nof this one: a mode field would restate the logical type and could then\ndisagree with it.",
+          "doc": "Binary-kind type options — a promoted `@OneOf` case.\n\nPresent only for the `binary` logical type — the record holds the **bytes\nthemselves** — so it carries only the stored size. Separated from the text\n`length` because a byte size and a character length are different\nconstraints on different types. An attribute that holds a file's *address*\ninstead is `DataAttributeKind.fileReference`, not a storage mode\nof this one: a mode field would restate the logical type and could then\ndisagree with it.",
           "sectionId": "DAATT-DTBI",
           "standardReferences": {
             "standards": [
@@ -67160,7 +67184,7 @@
         {
           "name": "fileReferenceOptions",
           "kind": "form",
-          "doc": "File-reference type options — a promoted `@OneOf` case (csra10).\n\nPresent only for the `fileReference` logical type: the attribute stores\nthe **address of a stored file**, so what a specification must say is\nwhere the file is filed, which store holds it, whether it dies with its\nrecord, and what may be uploaded into it.\n\nThe address itself is never authored — it is generated when the file is\nstored, so a specification chooses only the group it is filed under. The\nvocabulary here is deliberately storage-neutral (`codespecs_mapping.md`\n§1.2): a *file store* is named, never a storage technology.\n\nTwo decisions that look like they belong here are elsewhere by design:\n**who may fetch the file** is the attribute's own access classification —\nthe address is an ordinary attribute, so its security classification\nalready governs it — and **how the file appears on screen** (a thumbnail,\na link, a download) is a screen-element concern, authored where the\nelement is.",
+          "doc": "File-reference type options — a promoted `@OneOf` case.\n\nPresent only for the `fileReference` logical type: the attribute stores\nthe **address of a stored file**, so what a specification must say is\nwhere the file is filed, which store holds it, whether it dies with its\nrecord, and what may be uploaded into it.\n\nThe address itself is never authored — it is generated when the file is\nstored, so a specification chooses only the group it is filed under. The\nvocabulary here is deliberately storage-neutral (`codespecs_mapping.md`\n§1.2): a *file store* is named, never a storage technology.\n\nTwo decisions that look like they belong here are elsewhere by design:\n**who may fetch the file** is the attribute's own access classification —\nthe address is an ordinary attribute, so its security classification\nalready governs it — and **how the file appears on screen** (a thumbnail,\na link, a download) is a screen-element concern, authored where the\nelement is.",
           "sectionId": "DAATT-DTFR",
           "standardReferences": {
             "standards": [
@@ -82174,9 +82198,16 @@
             {
               "name": "delivered",
               "label": "Delivered",
-              "hint": "true only when every condition below holds.",
+              "hint": "true only when every condition below holds; set at the release (R4), once it is released.",
               "type": "bool",
               "required": true
+            },
+            {
+              "name": "readyForRelease",
+              "label": "Ready for Release",
+              "hint": "true when every condition below but released holds: the record before the release (R3) says the item is ready.",
+              "type": "bool",
+              "required": false
             },
             {
               "name": "released",
@@ -82690,6 +82721,46 @@
               "hint": "The exported release change report: change_report/…",
               "type": "String",
               "required": false
+            },
+            {
+              "name": "delivers",
+              "label": "Delivers",
+              "hint": "What the release delivers, planned against delivered: the behaviour, by requirement and change item.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "requirementsDelivered",
+              "label": "Requirements Delivered",
+              "hint": "The requirements the release delivers (FRE-…, TERQ-…, SECRQ-…, ORRQ-…), comma-separated: the Blueprint's, or the Requirements Specification's where a requirement lives only there.",
+              "type": "String",
+              "required": false,
+              "multiple": true
+            },
+            {
+              "name": "artifactsDelivered",
+              "label": "Artifacts Delivered",
+              "hint": "What is handed over: code and programs, tests, guides, plans; by path.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "notDelivered",
+              "label": "Not Delivered",
+              "hint": "What was planned or specified and is not delivered, and where it goes (a later release, a candidate).",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "rollback",
+              "label": "Rollback",
+              "hint": "How the release is rolled back: back to which version, when it is decided, the steps, what happens to data, and what proves it works.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
             }
           ]
         },
@@ -96264,7 +96335,7 @@
     "DomainEnumEntry": {
       "name": "DomainEnumEntry",
       "sectionId": "DMENE",
-      "doc": "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source (csm-7-4): the enum\nname identifies the choice set and [values] supply the cases.",
+      "doc": "A single domain enum (form + values).\n\nOne named closed value set: its name, backing value type, default value and\nthe ordered list of members. Maps to the `domainEnum` **member kind** — the\nenum name becomes the generated enum type and each member becomes a constant\n— and doubles as a closed-choice discriminator source: the enum\nname identifies the choice set and [values] supply the cases.",
       "standardReferences": {
         "standards": [
           "ISO/IEC 11179 — metadata registries / value-domain enumerations",
@@ -96295,7 +96366,7 @@
             "kinds": [
               "CodeSpecPart.domainEnum"
             ],
-            "note": "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source (csm-7-4)."
+            "note": "A closed value set becomes a domain enum / value type: the enum name is the generated type, each value id + backing value a constant, and each member copy resolves via CE-TX. The enum also serves as the closed-choice (@OneOf) discriminator source."
           }
         }
       ],
@@ -96414,7 +96485,7 @@
     "DomainEnumRegistry": {
       "name": "DomainEnumRegistry",
       "sectionId": "DOMEN",
-      "doc": "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator (csm-7-4) can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.",
+      "doc": "7.5. Domain Enum Registry.\n\nThe first-class SOM home for the system's **domain enums** — the closed\nvalue sets the business data model relies on (order status, currency,\naccount type, …). Before this registry existed, closed value sets could\nonly be captured as free-text `@Form` hints (`dataType`/`elementType`) or\ninline option lists, so the `domainEnum` CodeSpecs member kind had no\nexpressible home and the closed-choice mechanism had no real enum to use as\na discriminator.\n\nThis registry serves **two** roles:\n\n1. **`domainEnum` home** — each [DomainEnumEntry] carries the enum's name, backing\n   type and default, and its [DomainEnumEntry.values] each carry a value id,\n   a backing value and a copy reference into the CE-TX message registry.\n2. **Closed-choice discriminator source** — because each enum is *named* and\n   exposes an *enumerable* set of value ids, a future `@OneOf`\n   discriminator can name a `DomainEnumEntry` as its source and\n   match its `@Case`s to `DomainEnumValueEntry.valueId`. This registry\n   provides that source; the `@OneOf`/`@Case` annotations themselves are a\n   separate part.",
       "detailedIn": "D03InformationModel",
       "standardReferences": {
         "standards": [
@@ -96545,7 +96616,7 @@
     "DomainEnumValueEntry": {
       "name": "DomainEnumValueEntry",
       "sectionId": "DMEVA",
-      "doc": "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry (csm-7-3) rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere (csm5 cross-cutting\nfinding #1).",
+      "doc": "A single domain-enum value (form).\n\nOne member of a [DomainEnumEntry]: a stable value id (the generated enum\nconstant and the `@Case` discriminator token), an optional backing value\n(the persisted/serialized code), and a copy reference — a message key into\nthe CE-TX message registry rather than an inline literal, so the\ndisplay label is authored once and referenced everywhere.",
       "standardReferences": {
         "standards": [
           "ISO/IEC 11179 — metadata registries / value-domain enumerations",
@@ -103544,7 +103615,7 @@
     "ErrorCodeEntry": {
       "name": "ErrorCodeEntry",
       "sectionId": "ERCEN",
-      "doc": "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry (csm-7-3). Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.",
+      "doc": "A single shared application error code (form).\n\nOne entry in the [ErrorCodeRegistry]: a stable machine `code` (the join key\nreferenced by CE-VA rules, the CE-ER error arm and CE-TX copy), a category,\na default severity, a retryable hint, an optional HTTP-status hint and a\ncopy-key reference into the CE-TX message registry. Maps to the\nCE-ER `errorResult` part — the code vocabulary the Result envelope's error\narm draws from.",
       "standardReferences": {
         "standards": [
           "ISO/IEC 11179 — metadata registries / data element definitions",
@@ -103729,7 +103800,7 @@
     "ErrorCodeRegistry": {
       "name": "ErrorCodeRegistry",
       "sectionId": "ERCRG",
-      "doc": "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (csm5 cross-cutting\nfinding #2; `codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.",
+      "doc": "7.6. Error Code Registry.\n\nThe single, shared **application error-code vocabulary** — the spine that\nCE-VA (validation), CE-ER (the Result envelope) and CE-TX (error copy) all\nreference so they never invent divergent code strings (`codespecs_mapping.md` §5.21).\n\nThis is distinct from D09's `SystemErrorCodeEntry`, which is framed as a\n*system/network/display* error catalogue (HTTP status, presentation,\nrecovery). This registry is the **application-level** error vocabulary a\nsuccess-or-error [ResultEnvelope] carries:\n\n- a CE-VA field/form rule names its \"error code on fail\" from here rather\n  than minting a literal;\n- a CE-ER [ResultEnvelope] error arm carries one of these codes;\n- CE-TX error copy is keyed by the same code, so client message and server\n  error share one source.",
       "detailedIn": "D03InformationModel",
       "standardReferences": {
         "standards": [
@@ -108014,7 +108085,7 @@
           "arguments": {
             "discriminator": "dataType",
             "noCase": [],
-            "note": "Export-field value-type closed choice (csra4): the field data type selects its promoted output subsection (numeric / temporal / boolean / enumeration / text), so a single `formatPattern` no longer has to mean both \"dd.MM.yyyy\" and \"#,##0.00\" depending on a free-text type."
+            "note": "Export-field value-type closed choice: the field data type selects its promoted output subsection (numeric / temporal / boolean / enumeration / text), so a single `formatPattern` no longer has to mean both \"dd.MM.yyyy\" and \"#,##0.00\" depending on a free-text type."
           }
         },
         {
@@ -108152,7 +108223,7 @@
         {
           "name": "numericOutput",
           "kind": "form",
-          "doc": "Numeric-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for integer and decimal fields; carries only the numeric\noutput pattern and separators.",
+          "doc": "Numeric-kind output format — a promoted `@OneOf` case.\n\nPresent only for integer and decimal fields; carries only the numeric\noutput pattern and separators.",
           "sectionId": "EFMEFN",
           "standardReferences": {
             "standards": [
@@ -108224,7 +108295,7 @@
         {
           "name": "temporalOutput",
           "kind": "form",
-          "doc": "Temporal-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for date and date-time fields; carries only the temporal\noutput pattern and timezone handling.",
+          "doc": "Temporal-kind output format — a promoted `@OneOf` case.\n\nPresent only for date and date-time fields; carries only the temporal\noutput pattern and timezone handling.",
           "sectionId": "EFMEFD",
           "standardReferences": {
             "standards": [
@@ -108296,7 +108367,7 @@
         {
           "name": "booleanOutput",
           "kind": "form",
-          "doc": "Boolean-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for boolean fields; this is the only case in which the\nemitted true/false literals are meaningful.",
+          "doc": "Boolean-kind output format — a promoted `@OneOf` case.\n\nPresent only for boolean fields; this is the only case in which the\nemitted true/false literals are meaningful.",
           "sectionId": "EFMEFB",
           "standardReferences": {
             "standards": [
@@ -108360,7 +108431,7 @@
         {
           "name": "enumerationOutput",
           "kind": "form",
-          "doc": "Enumeration-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for enumeration fields; carries which face of the value set\nis emitted and what happens to a value outside it.",
+          "doc": "Enumeration-kind output format — a promoted `@OneOf` case.\n\nPresent only for enumeration fields; carries which face of the value set\nis emitted and what happens to a value outside it.",
           "sectionId": "EFMEFE",
           "standardReferences": {
             "standards": [
@@ -108424,7 +108495,7 @@
         {
           "name": "textOutput",
           "kind": "form",
-          "doc": "Text-kind output format — a promoted `@OneOf` case (csra4).\n\nPresent only for text fields; carries the character-length truncation\nthat only a string field can have. Moved out of `inclusion`, where it sat\nbeside type-independent default and inclusion rules.",
+          "doc": "Text-kind output format — a promoted `@OneOf` case.\n\nPresent only for text fields; carries the character-length truncation\nthat only a string field can have. Moved out of `inclusion`, where it sat\nbeside type-independent default and inclusion rules.",
           "sectionId": "EFMEFT",
           "standardReferences": {
             "standards": [
@@ -134359,7 +134430,7 @@
     "InteractionCapabilityCharacteristic": {
       "name": "InteractionCapabilityCharacteristic",
       "sectionId": "INCP",
-      "doc": "11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.",
+      "doc": "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).\n\nDegree to which the product can be interacted with effectively, efficiently\nand satisfactorily by users. Re-homes the former user-bucket usability leaf\nunder the 25010:2023 spine (L34C-8). The dissolved user-quality overview\nform is preserved here so no authored content is lost.",
       "detailedIn": "D10QualityAcceptancePlan",
       "standardReferences": {
         "standards": [
@@ -153645,7 +153716,7 @@
     "MessageKeyRegistry": {
       "name": "MessageKeyRegistry",
       "sectionId": "MSGKR",
-      "doc": "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Before this registry existed, copy was\nscattered across per-field `*Resource` keys and `ValidationMessageTemplate`\nas unvalidated free text, so the \"author once, reference everywhere\"\ninvariant could not hold and the same string could diverge between the\nscreen element, the validation message and the error copy (csm5\ncross-cutting finding #1; `codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\ncsmb3 and csmb5 already modelled their `copyKey` references as plain\nmessage-key strings anticipating this registry; those keys now resolve\nagainst `MessageKeyEntry.key`.",
+      "doc": "7.8. Message Key Registry.\n\nThe single **author-copy-once, reference-everywhere** home for user-facing\ncopy — the CE-TX (`text`) part. Without one registry, copy scattered across\nper-field `*Resource` keys and `ValidationMessageTemplate` as unvalidated\nfree text could diverge between the screen element, the validation message\nand the error copy, and the \"author once, reference everywhere\" invariant\ncould not hold (`codespecs_mapping.md` §5.21).\n\nEach [MessageKeyEntry] declares a stable message key, its default (base\nlocale) copy, and any [MessageKeyEntry.localeVariants] — so a single key\nresolves to the right copy in each locale. The other CodeSpecs parts stop\ncarrying inline copy and instead reference a key here:\n\n- **CE-EL / CE-AC** element and action labels, placeholders and help copy;\n- **`domainEnum`** value labels (`DomainEnumValueEntry.copyKey`);\n- **CE-ER** error copy keyed by error code (`ErrorCodeEntry.copyKey`);\n- **CE-VA** validation-failure messages.\n\nThe domain enum registry and the error code registry hold their `copyKey`\nreferences as plain message-key strings; those keys resolve against\n`MessageKeyEntry.key`.",
       "detailedIn": "D03InformationModel",
       "standardReferences": {
         "standards": [
@@ -208361,7 +208432,7 @@
           "arguments": {
             "discriminator": "dataType",
             "noCase": [],
-            "note": "Report-column value-type closed choice (csra4): the column data type selects its promoted formatting subsection (numeric / currency / date / boolean / text), so a Date column no longer carries booleanTrueDisplay and an Integer column no longer carries currencyCode."
+            "note": "Report-column value-type closed choice: the column data type selects its promoted formatting subsection (numeric / currency / date / boolean / text), so a Date column no longer carries booleanTrueDisplay and an Integer column no longer carries currencyCode."
           }
         },
         {
@@ -208571,7 +208642,7 @@
         {
           "name": "numericFormat",
           "kind": "form",
-          "doc": "Numeric-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for integer and decimal columns; carries only the numeric\ndisplay pattern (no currency code, no boolean labels).",
+          "doc": "Numeric-kind column format — a promoted `@OneOf` case.\n\nPresent only for integer and decimal columns; carries only the numeric\ndisplay pattern (no currency code, no boolean labels).",
           "sectionId": "RECOFN",
           "standardReferences": {
             "standards": [
@@ -208643,7 +208714,7 @@
         {
           "name": "currencyFormat",
           "kind": "form",
-          "doc": "Currency-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for currency columns; this is the only case in which a\ncurrency code is meaningful.",
+          "doc": "Currency-kind column format — a promoted `@OneOf` case.\n\nPresent only for currency columns; this is the only case in which a\ncurrency code is meaningful.",
           "sectionId": "RECOFC",
           "standardReferences": {
             "standards": [
@@ -208716,7 +208787,7 @@
         {
           "name": "dateFormat",
           "kind": "form",
-          "doc": "Date-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for date columns; carries only the temporal display pattern.",
+          "doc": "Date-kind column format — a promoted `@OneOf` case.\n\nPresent only for date columns; carries only the temporal display pattern.",
           "sectionId": "RECOFD",
           "standardReferences": {
             "standards": [
@@ -208782,7 +208853,7 @@
         {
           "name": "booleanFormat",
           "kind": "form",
-          "doc": "Boolean-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for boolean columns; this is the only case in which the\ntrue/false display labels are meaningful.",
+          "doc": "Boolean-kind column format — a promoted `@OneOf` case.\n\nPresent only for boolean columns; this is the only case in which the\ntrue/false display labels are meaningful.",
           "sectionId": "RECOFB",
           "standardReferences": {
             "standards": [
@@ -208846,7 +208917,7 @@
         {
           "name": "textFormat",
           "kind": "form",
-          "doc": "Text-kind column format — a promoted `@OneOf` case (csra4).\n\nPresent only for text columns; carries only the overflow handling a\nvariable-length string column needs.",
+          "doc": "Text-kind column format — a promoted `@OneOf` case.\n\nPresent only for text columns; carries only the overflow handling a\nvariable-length string column needs.",
           "sectionId": "RECOFT",
           "standardReferences": {
             "standards": [
@@ -210826,7 +210897,7 @@
           "arguments": {
             "discriminator": "dataType",
             "noCase": [],
-            "note": "Report-filter value-type closed choice (csra4): the filter value type selects both its input control and its value bounds (text / numeric / date / boolean / select / entity-reference). This replaces the former unconstrained `dataType` + `inputType` free-text pair, in which a Date filter could be given a Multi-Select control."
+            "note": "Report-filter value-type closed choice: the filter value type selects both its input control and its value bounds (text / numeric / date / boolean / select / entity-reference). This replaces the former unconstrained `dataType` + `inputType` free-text pair, in which a Date filter could be given a Multi-Select control."
           }
         },
         {
@@ -210959,7 +211030,7 @@
         {
           "name": "textFilterOptions",
           "kind": "form",
-          "doc": "Text-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for text filters; carries the free-text control and its\nmatch semantics (no value source, no date bounds).",
+          "doc": "Text-kind filter options — a promoted `@OneOf` case.\n\nPresent only for text filters; carries the free-text control and its\nmatch semantics (no value source, no date bounds).",
           "sectionId": "RFEIT",
           "standardReferences": {
             "standards": [
@@ -211032,7 +211103,7 @@
         {
           "name": "numericFilterOptions",
           "kind": "form",
-          "doc": "Numeric-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for numeric filters; carries the numeric control and its\nvalue bounds.",
+          "doc": "Numeric-kind filter options — a promoted `@OneOf` case.\n\nPresent only for numeric filters; carries the numeric control and its\nvalue bounds.",
           "sectionId": "RFEIN",
           "standardReferences": {
             "standards": [
@@ -211111,7 +211182,7 @@
         {
           "name": "dateFilterOptions",
           "kind": "form",
-          "doc": "Temporal-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker that the former free-text `DateRange` type\nstood for — and the selectable window.",
+          "doc": "Temporal-kind filter options — a promoted `@OneOf` case.\n\nPresent only for date/date-time filters; carries the temporal control —\nincluding the range picker that the former free-text `DateRange` type\nstood for — and the selectable window.",
           "sectionId": "RFEID",
           "standardReferences": {
             "standards": [
@@ -211190,7 +211261,7 @@
         {
           "name": "booleanFilterOptions",
           "kind": "form",
-          "doc": "Boolean-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for boolean filters; carries only the two-valued control.",
+          "doc": "Boolean-kind filter options — a promoted `@OneOf` case.\n\nPresent only for boolean filters; carries only the two-valued control.",
           "sectionId": "RFEIB",
           "standardReferences": {
             "standards": [
@@ -211254,7 +211325,7 @@
         {
           "name": "selectFilterOptions",
           "kind": "form",
-          "doc": "Selection-kind filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for enumeration filters; this is the only case in which a\nvalue source, static value list, cascade parent and multi-select are\nmeaningful.",
+          "doc": "Selection-kind filter options — a promoted `@OneOf` case.\n\nPresent only for enumeration filters; this is the only case in which a\nvalue source, static value list, cascade parent and multi-select are\nmeaningful.",
           "sectionId": "RFEIS",
           "standardReferences": {
             "standards": [
@@ -211344,7 +211415,7 @@
         {
           "name": "entityFilterOptions",
           "kind": "form",
-          "doc": "Entity-reference filter options — a promoted `@OneOf` case (csra4).\n\nPresent only for entity-reference filters; carries the lookup control and\nthe entity query that backs it. Distinct from the enumeration case\nbecause the value set is resolved from an entity, not a declared list.",
+          "doc": "Entity-reference filter options — a promoted `@OneOf` case.\n\nPresent only for entity-reference filters; carries the lookup control and\nthe entity query that backs it. Distinct from the enumeration case\nbecause the value set is resolved from an entity, not a declared list.",
           "sectionId": "RFEIE",
           "standardReferences": {
             "standards": [
@@ -217472,7 +217543,7 @@
             "kinds": [
               "CodeSpecPart.layout"
             ],
-            "note": "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+            "note": "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
           }
         }
       ],
@@ -217960,7 +218031,7 @@
             "kinds": [
               "CodeSpecPart.layout"
             ],
-            "note": "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+            "note": "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
           }
         }
       ],
@@ -218161,7 +218232,7 @@
             "kinds": [
               "CodeSpecPart.layout"
             ],
-            "note": "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+            "note": "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
           }
         }
       ],
@@ -218232,7 +218303,7 @@
     "ResultEnvelope": {
       "name": "ResultEnvelope",
       "sectionId": "RSLTE",
-      "doc": "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared` (csmb4): every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.",
+      "doc": "7.7. Result Envelope.\n\nThe SOM home for the canonical **success-or-error Result envelope** (CE-ER,\nthe `codespecs_mapping.md` §7 server contract). This is the model-side\ncounterpart of the result/error envelope authored per application in\n`<app>_codespec_shared`: every application outcome — success *or*\nstructured error — is returned in a normal (2xx-transport) body as this one\nenvelope; only 5xx are transport failures.\n\nThe envelope has two arms, distinguished by an **is-success discriminator**:\n\n1. **success** — carries a value payload;\n2. **error** — carries a code (from the [ErrorCodeRegistry]), a\n   retryable/severity hint, and an optional list of field-level details\n   ([ResultFieldDetailEntry]) for input-attributable failures.",
       "detailedIn": "D03InformationModel",
       "standardReferences": {
         "standards": [
@@ -218264,7 +218335,7 @@
             "kinds": [
               "CodeSpecPart.errorResult"
             ],
-            "note": "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart (csmb4)."
+            "note": "CE-ER — the canonical codespecs_mapping.md §7 Result/ErrorResult envelope: a success arm or a structured error arm carrying a code (from the error-code registry), field-level details, and retryable/severity. Realised per application in <app>_codespec_shared; no framework counterpart."
           }
         },
         {
@@ -218398,7 +218469,7 @@
     "ResultFieldDetailEntry": {
       "name": "ResultFieldDetailEntry",
       "sectionId": "RSFDE",
-      "doc": "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope (csmb4).",
+      "doc": "A single field-level error detail (form).\n\nOne entry in a [ResultEnvelope] error arm's field-detail list: the offending\nfield path, an error code referencing the [ErrorCodeRegistry], and an\noptional default message (user copy resolves from the code via CE-TX). The\nmodel-side counterpart of the per-application field-error type authored in\n`<app>_codespec_shared` beside the envelope.",
       "standardReferences": {
         "standards": [
           "ISO 9241-143:2012 — form-based interaction and input validation",
@@ -229864,7 +229935,7 @@
         {
           "name": "workSteps",
           "kind": "list",
-          "doc": "The ordered steps the work runs in — one entry per step.\n\nThis is the structure `SCJOB-WORK` cannot carry. `workSummary` says what\nthe job achieves; these entries say in what order it gets there, as\nsections that can be addressed, conditioned and traced one at a time. It\nis the surface `codespecs_derivation_contract.md` §2.4 derives a\n**form-3b** work body from — one statement per step, in list order, each a\ncall on the job's abstract collaborator.\n\n**Optional, and empty is a real answer.** A job whose work is genuinely\none action lists no steps, and `codespecs_derivation_contract.md` §2.4's\nfallback then emits the form-3a body from `workSummary` exactly as before.\nThe list is how a job that *is* multi-step stops having to say so in a\nsentence.",
+          "doc": "The ordered steps the work runs in — one entry per step.\n\nThis is the structure `SCJOB-WORK` cannot carry. `workSummary` says what\nthe job achieves; these entries say in what order it gets there, as\nsections that can be addressed, conditioned and traced one at a time. It\nis the surface `codespecs_derivation_contract.md` §2.4 derives a\n**form-3b** work body from — one statement per step, in list order, each a\ncall on the job's abstract collaborator.\n\n**Optional, and empty is a real answer.** A job whose work is genuinely\none action lists no steps, and `codespecs_derivation_contract.md` §2.4's\nfallback then emits the form-3a body from `workSummary`.\nThe list is how a job that *is* multi-step stops having to say so in a\nsentence.",
           "help": "Add one entry per step of the work, in the order it runs. Leave the list empty for a job whose work is a single action — the Work Summary then stands alone.",
           "sectionId": "SCJOST-WORK-LST",
           "sectionIdPattern": "SCJOST-WORK-xxx",
@@ -233089,7 +233160,7 @@
         {
           "name": "elementAction",
           "kind": "complex",
-          "doc": "10.2.1.n.m.k.1. Element Action.\n\nPresent only for action-kind elements (`@OneOf` case, csmb6).",
+          "doc": "10.2.1.n.m.k.1. Element Action.\n\nPresent only for action-kind elements (`@OneOf` case).",
           "serializationOrder": 6,
           "annotations": [
             {
@@ -233116,7 +233187,7 @@
         {
           "name": "fieldSpec",
           "kind": "complex",
-          "doc": "10.2.1.n.m.k.2. Element Field Spec.\n\nPresent only for input-kind elements (`@OneOf` case, csmb6).",
+          "doc": "10.2.1.n.m.k.2. Element Field Spec.\n\nPresent only for input-kind elements (`@OneOf` case).",
           "serializationOrder": 7,
           "annotations": [
             {
@@ -233167,7 +233238,7 @@
         {
           "name": "dataDisplay",
           "kind": "complex",
-          "doc": "10.2.1.n.m.k.3. Element Data Display.\n\nPresent only for display-kind elements (`@OneOf` case, csmb6).",
+          "doc": "10.2.1.n.m.k.3. Element Data Display.\n\nPresent only for display-kind elements (`@OneOf` case).",
           "serializationOrder": 8,
           "annotations": [
             {
@@ -233499,7 +233570,7 @@
         {
           "name": "numberOptions",
           "kind": "form",
-          "doc": "Number-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for numeric field kinds; carries only numeric constraints\n(no length or option-source attributes).",
+          "doc": "Number-kind options — a promoted `@OneOf` case.\n\nPresent only for numeric field kinds; carries only numeric constraints\n(no length or option-source attributes).",
           "sectionId": "SEFSN",
           "standardReferences": {
             "standards": [
@@ -233584,7 +233655,7 @@
         {
           "name": "dateOptions",
           "kind": "form",
-          "doc": "Date-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for date/time field kinds; carries only temporal\nconstraints (no numeric precision or length attributes).",
+          "doc": "Date-kind options — a promoted `@OneOf` case.\n\nPresent only for date/time field kinds; carries only temporal\nconstraints (no numeric precision or length attributes).",
           "sectionId": "SEFSD",
           "standardReferences": {
             "standards": [
@@ -233669,7 +233740,7 @@
         {
           "name": "textOptions",
           "kind": "form",
-          "doc": "Text-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for free-text field kinds; carries only length constraints.",
+          "doc": "Text-kind options — a promoted `@OneOf` case.\n\nPresent only for free-text field kinds; carries only length constraints.",
           "sectionId": "SEFST",
           "standardReferences": {
             "standards": [
@@ -233846,7 +233917,7 @@
         {
           "name": "selectOptions",
           "kind": "form",
-          "doc": "Select-kind options — a promoted `@OneOf` case (csmb6).\n\nPresent only for the enumeration (select) field kind; carries only the\noption-source and selection-mode attributes.",
+          "doc": "Select-kind options — a promoted `@OneOf` case.\n\nPresent only for the enumeration (select) field kind; carries only the\noption-source and selection-mode attributes.",
           "sectionId": "SEFSS",
           "standardReferences": {
             "standards": [
@@ -233926,7 +233997,7 @@
         {
           "name": "fileOptions",
           "kind": "form",
-          "doc": "File-kind options — a promoted `@OneOf` case (csrb8).\n\nPresent only for the file field kind; carries what may be chosen and how\nthe chosen file is shown. The **storage group** is deliberately absent: a\nfile's group is authored once on its CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1) and derived here, so the two can never\nname different groups. So is a download affordance, which follows from the\nfield being wired for transfer and the file being stored\n(`codespecs_mapping.md` §5.18).",
+          "doc": "File-kind options — a promoted `@OneOf` case.\n\nPresent only for the file field kind; carries what may be chosen and how\nthe chosen file is shown. The **storage group** is deliberately absent: a\nfile's group is authored once on its CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1) and derived here, so the two can never\nname different groups. So is a download affordance, which follows from the\nfield being wired for transfer and the file being stored\n(`codespecs_mapping.md` §5.18).",
           "sectionId": "SEFSU",
           "standardReferences": {
             "standards": [
@@ -234636,7 +234707,7 @@
             "noCase": [
               "ScreenFieldKind.boolean"
             ],
-            "note": "Screen field type closed choice (csra4): the field type selects its type-specific constraint and presentation subsections, so a Date field no longer carries a regex pattern and a Text field no longer carries a dropdown source. Boolean binds no case: a truth value has nothing to constrain."
+            "note": "Screen field type closed choice: the field type selects its type-specific constraint and presentation subsections, so a Date field no longer carries a regex pattern and a Text field no longer carries a dropdown source. Boolean binds no case: a truth value has nothing to constrain."
           }
         },
         {
@@ -234940,7 +235011,7 @@
         {
           "name": "textConstraints",
           "kind": "form",
-          "doc": "Text-kind input constraints — a promoted `@OneOf` case (csra4).",
+          "doc": "Text-kind input constraints — a promoted `@OneOf` case.",
           "sectionId": "SCFIVT",
           "standardReferences": {
             "standards": [
@@ -235044,7 +235115,7 @@
         {
           "name": "numericConstraints",
           "kind": "form",
-          "doc": "Numeric-kind input constraints — a promoted `@OneOf` case (csra4).",
+          "doc": "Numeric-kind input constraints — a promoted `@OneOf` case.",
           "sectionId": "SCFIVN",
           "standardReferences": {
             "standards": [
@@ -235122,7 +235193,7 @@
         {
           "name": "temporalConstraints",
           "kind": "form",
-          "doc": "Temporal-kind input constraints — a promoted `@OneOf` case (csra4).\n\nKept apart from [numericConstraints] because a date boundary is expressed\nas a date or a relative expression (\"today + 30d\"), not as a number.",
+          "doc": "Temporal-kind input constraints — a promoted `@OneOf` case.\n\nKept apart from [numericConstraints] because a date boundary is expressed\nas a date or a relative expression (\"today + 30d\"), not as a number.",
           "sectionId": "SCFIVD",
           "standardReferences": {
             "standards": [
@@ -235200,7 +235271,7 @@
         {
           "name": "choiceOptions",
           "kind": "form",
-          "doc": "Choice-kind option source — a promoted `@OneOf` case (csra4).",
+          "doc": "Choice-kind option source — a promoted `@OneOf` case.",
           "sectionId": "SCFICH",
           "standardReferences": {
             "standards": [
@@ -235272,7 +235343,7 @@
         {
           "name": "fileConstraints",
           "kind": "form",
-          "doc": "File-kind input constraints — a promoted `@OneOf` case (csrb8).\n\nConstraints only. **How** the file is presented — link, dropzone or\nthumbnail — is the D09 design pass's `fileOptions`\n(`ScreenElementFieldSpec`), because a requirement names the kind of value\na user supplies and the design names the concrete control. The storage\ngroup is neither side's: it is authored on the CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1).",
+          "doc": "File-kind input constraints — a promoted `@OneOf` case.\n\nConstraints only. **How** the file is presented — link, dropzone or\nthumbnail — is the D09 design pass's `fileOptions`\n(`ScreenElementFieldSpec`), because a requirement names the kind of value\na user supplies and the design names the concrete control. The storage\ngroup is neither side's: it is authored on the CE-DB file-reference column\n(`codespecs_mapping.md` §5.13.1).",
           "sectionId": "SCFIFI",
           "standardReferences": {
             "standards": [
@@ -235776,7 +235847,7 @@
             "kinds": [
               "CodeSpecPart.layout"
             ],
-            "note": "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+            "note": "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
           }
         }
       ],
@@ -236220,7 +236291,7 @@
             "kinds": [
               "CodeSpecPart.layout"
             ],
-            "note": "CE-LO — screen/region layout (unblocked by csm-2-2 layout-node + dsb6 tom_flutter_ui basis)."
+            "note": "CE-LO — screen/region layout (built on the layout-node model and the tom_flutter_ui basis)."
           }
         }
       ],
@@ -271465,7 +271536,7 @@
         {
           "name": "interactionCapability",
           "kind": "complex",
-          "doc": "11.5. Interaction Capability (ISO/IEC 25010:2023; formerly Usability).",
+          "doc": "11.5. Interaction Capability (ISO/IEC 25010:2023; Usability in ISO/IEC 25010:2011).",
           "serializationOrder": 15,
           "annotations": [
             {
@@ -275245,6 +275316,38 @@
               "hint": "ISO 8601 date of the take-in.",
               "type": "String",
               "required": false
+            },
+            {
+              "name": "changeItems",
+              "label": "Change Items",
+              "hint": "The change items taken in, qualified by their release: <version>:CHI-ITEM-<n>, comma-separated.",
+              "type": "String",
+              "required": false,
+              "multiple": true
+            },
+            {
+              "name": "how",
+              "label": "How",
+              "hint": "How they were taken in: by the take-in tool (tomspecs :spec-take-in) or by hand, and what was decided at a conflict.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "reason",
+              "label": "Reason",
+              "hint": "Why this release takes the other line's release in.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
+            },
+            {
+              "name": "amendment",
+              "label": "Amendment",
+              "hint": "What was changed in the taken-in items to fit this release, or none.",
+              "type": "String",
+              "required": false,
+              "multiParagraph": true
             }
           ]
         }
@@ -293035,7 +293138,7 @@
             {
               "name": "dateTimeFormatting",
               "label": "Date/Time Formatting",
-              "hint": "intl DateFormat, custom",
+              "hint": "How dates and times are shown per locale: the patterns, 12- or 24-hour clock, the time zone shown; intl DateFormat, custom",
               "type": "String",
               "required": false
             },

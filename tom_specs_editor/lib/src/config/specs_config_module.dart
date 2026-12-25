@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart'
     show ForgeModule, ForgeShellApi;
@@ -32,16 +32,14 @@ import 'specs_basic_preferences_configuration.dart';
 /// stored at once through its binding.
 class SpecsConfigModule extends ForgeModule
     implements ForgeModuleExtrasProvider {
-  /// The host gives the config [specs] (their stores over its workspace) and
-  /// the editor preferences' [preferencesStore].
+  /// The host gives the config [_specs] (their stores over its workspace) and
+  /// the editor preferences' [_preferencesStore].
   SpecsConfigModule({
-    required SpecsConfigSpecs specs,
+    required this._specs,
     RawFileModule? rawFileModule,
-    required EditorPreferencesStore preferencesStore,
+    required this._preferencesStore,
     this.onPreferencesChanged,
-  }) : _specs = specs,
-       rawFileModule = rawFileModule ?? RawFileModule(),
-       _preferencesStore = preferencesStore;
+  }) : rawFileModule = rawFileModule ?? RawFileModule();
 
   final SpecsConfigSpecs _specs;
 
@@ -49,7 +47,7 @@ class SpecsConfigModule extends ForgeModule
   final RawFileModule rawFileModule;
 
   /// Notified after a basic preference is stored, with the new
-  /// [EditorPreferences], so the host can propagate live settings (e.g. YRD9
+  /// [EditorPreferences], so the host can propagate live settings (e.g. the
   /// strict headline mode into the document controller) without a restart.
   final ValueChanged<EditorPreferences>? onPreferencesChanged;
 

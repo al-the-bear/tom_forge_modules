@@ -6,7 +6,7 @@
 /// (`testing.dart`), so an app composing the editors runs the same checks.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_file_session/tom_file_session.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_file_editors_testing/tom_forge_file_editors_testing.dart';

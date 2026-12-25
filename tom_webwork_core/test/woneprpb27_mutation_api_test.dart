@@ -214,6 +214,8 @@ void main() {
           null,
           const WebworkRef(sectionId: 's1'),
         ); // childrenChanged
+        final item = doc.createItem('root', headline: 'Item');
+        doc.updateItem(item, (i) => i.headline = 'Renamed'); // itemChanged
         doc.updatePreferences(WebworkPreferences.scriptingGroup, {
           'profile': 'full',
         });

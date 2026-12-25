@@ -50,7 +50,7 @@ void main() {
   test('SCOPE-1: d4rt-flutter resolves Flutter widgets and the dart:ui types '
       'Flutter re-exports (TextDirection, Color, Offset)', () async {
     final errors = await errorsIn(SummaryScopes.d4rtFlutter, '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget label() => const Text('x', textDirection: TextDirection.ltr);
 
@@ -60,7 +60,7 @@ const Offset origin = Offset.zero;
     expect(errors, isEmpty, reason: errors.join('\n'));
 
     final broken = await errorsIn(SummaryScopes.d4rtFlutter, '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const direction = TextDirection.sideways;
 ''');

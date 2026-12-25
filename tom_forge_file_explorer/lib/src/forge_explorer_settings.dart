@@ -44,7 +44,8 @@ class ForgeExplorerRoot {
 /// One root's filter choice: the preset chosen and, when the rules were
 /// edited after choosing it, the edited rules (D36 §4.5).
 class ForgeExplorerFilterChoice {
-  /// The preset's name, or null for rules that came from no preset.
+  /// The preset's id ([ForgeFilterPreset.id]), or null for rules that came
+  /// from no preset.
   final String? preset;
 
   /// The edited rules, or null: the preset's own.
@@ -62,7 +63,9 @@ class ForgeExplorerFilterChoice {
     final preset = value['preset'];
     final rules = value['rules'];
     return ForgeExplorerFilterChoice(
-      preset: preset is String ? preset : null,
+      // A choice stored before the built-ins had ids names one by its English
+      // name; it still selects that preset.
+      preset: preset is String ? ForgeBuiltInPresets.presetIdOf(preset) : null,
       rules: rules is List ? ForgeFilter.decode(rules) : null,
     );
   }

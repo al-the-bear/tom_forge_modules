@@ -7,7 +7,7 @@
 // disabled and its capabilities report the grade. A configuration editor's
 // changing controls and a phase surface's body follow the grade too.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
@@ -23,6 +23,7 @@ import 'package:tom_specs_editor/src/config/config_specs.dart';
 import 'package:tom_specs_editor/src/document/spec_document_editor.dart';
 
 import 'support/review_store_support.dart';
+
 import 'package:tom_specs_editor/src/document/document_editor_texts.dart';
 
 const _tooltip = 'Not permitted here';
@@ -197,9 +198,9 @@ void main() {
 
     // Searching works.
     final page = await tester.runAsync(
-      () => SpecDocumentSearch(
-        controller,
-      ).search(const SpecQuery(text: 'kiosks only')),
+      () =>
+          SpecDocumentSearch(controller)
+              .search(const SpecQuery(text: 'kiosks only')),
     );
     expect([for (final m in page!.matches) m.path], ['D00/D00-QST']);
 

@@ -79,8 +79,8 @@ class ReviewEntry {
 
   /// Whether the section is collapsed (true) or held open (false) in the
   /// document editor, against the root's [collapseLevel]; null follows the
-  /// level (`tom_specs_editor_specification.md` §23.4, DE7). UI state, kept
-  /// with the review state (Q10).
+  /// level (`tom_specs_editor_specification.md` §23.4). UI state, kept
+  /// with the review state.
   bool? collapsed;
 
   /// On a root's entry: every section deeper than this level shows its

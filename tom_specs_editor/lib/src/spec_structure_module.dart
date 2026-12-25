@@ -3,6 +3,7 @@ import 'package:tom_forge_shell/tom_forge_shell.dart'
     show ForgeModule, ForgeShellApi;
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'structure/spec_structure_view.dart';
 
 /// Module contributing the structure browser + structural review
@@ -18,9 +19,9 @@ import 'structure/spec_structure_view.dart';
 class SpecStructureModule extends ForgeModule {
   SpecStructureModule({
     Future<SpecModel>? modelFuture,
-    required ReviewStore store,
+    required this._store,
     SpecDocumentTexts? texts,
-  }) : _store = store {
+  }) {
     _view = SpecStructureView(
       modelFuture: modelFuture ?? loadSpecModelFromAsset(),
       store: _store,

@@ -6,6 +6,7 @@ import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
     show DocTools, FileTools, SpecFileFacade;
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'spec_memory_plane.dart';
 
 /// The editor's **live mode-(b) agent runtime** (followup item 8,
@@ -30,7 +31,7 @@ import 'spec_memory_plane.dart';
 class SpecBrainRuntime {
   /// Binds the runtime to the shared [controller], the [memoryPlane] whose store
   /// (and [SpecMemoryPlane.scope]) the run trail records under, and the audited
-  /// [facade] the agent's `file_*` surface reads/writes through.
+  /// [_facade] the agent's `file_*` surface reads/writes through.
   ///
   /// [scope] overrides the recording scope (defaults to the plane's). [envelope]
   /// injects a session envelope (for tests); production resolves the live
@@ -38,11 +39,10 @@ class SpecBrainRuntime {
   SpecBrainRuntime({
     required this.controller,
     required this.memoryPlane,
-    required SpecFileFacade facade,
+    required this._facade,
     MemoryScope? scope,
     BrainSessionEnvelope? envelope,
-  }) : _facade = facade,
-       _scope = scope ?? memoryPlane.scope,
+  }) : _scope = scope ?? memoryPlane.scope,
        _injectedEnvelope = envelope;
 
   /// The live document controller the agent edits land on (one change log).

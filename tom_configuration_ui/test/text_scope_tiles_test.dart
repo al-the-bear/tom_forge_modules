@@ -3,7 +3,7 @@
 // shown for two modules mounted under two scopes has two wordings, and a
 // description not migrated yet (keys with English fallbacks) shows its
 // fallbacks as before.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_configuration_ui/tom_configuration_ui.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';

@@ -9,7 +9,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 
 /// Opens the viewer over [audit].

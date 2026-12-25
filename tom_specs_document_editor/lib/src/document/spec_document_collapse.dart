@@ -5,10 +5,10 @@ import '../specs_document_editor_trail.dart';
 import 'spec_document_controller.dart';
 
 /// Collapsing in the document editor (`tom_specs_editor_specification.md`
-/// §23.4, DE7): per section, per level (*collapse to level n*: every section
+/// §23.4): per section, per level (*collapse to level n*: every section
 /// deeper than n shows its headline only) and the whole document. The state
 /// is UI state, kept in the review store with the document's other review
-/// and UI state (Q10) and restored on open; it never changes the document.
+/// and UI state and restored on open; it never changes the document.
 extension SpecDocumentCollapsing on SpecDocumentController {
   /// A section's level: the root is level 0, its sections level 1, …
   static int levelOf(String path) => path.split('/').length - 1;

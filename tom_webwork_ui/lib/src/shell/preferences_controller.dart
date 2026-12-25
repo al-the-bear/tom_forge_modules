@@ -21,9 +21,9 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 /// Holds the roaming preferences and reports changes to them.
 class WebworkPreferencesController extends ChangeNotifier {
   WebworkPreferencesController({
-    WebworkRoamingPreferences preferences = WebworkRoamingPreferences.defaults,
+    this._preferences = WebworkRoamingPreferences.defaults,
     this.persist,
-  }) : _preferences = preferences;
+  });
 
   /// Writes the group to wherever this build keeps settings, answering whether
   /// it landed.

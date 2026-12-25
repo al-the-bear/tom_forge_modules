@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_agentic/tom_core_agentic.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show StandardEditingActions;
@@ -31,7 +31,10 @@ import 'config/editor_preferences.dart';
 import 'config/raw_file_module.dart';
 import 'config/specs_config_module.dart';
 import 'document/root_navigator.dart';
+
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+import 'package:tom_ui_support/tom_ui_support.dart';
+
 import 'document/spec_document_editor.dart';
 import 'spec_structure_module.dart';
 import 'specs_shell_module.dart';
@@ -176,7 +179,7 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
 
     // Editor preferences are loaded once here (from the same store the config
     // module persists to) so the document controller starts in the persisted
-    // strict/relaxed headline mode (YRD9). The store is shared with the config
+    // strict/relaxed headline mode. The store is shared with the config
     // module so a Save and the controller's live mode agree on one file.
     _preferencesStore = EditorPreferencesStore.resolveDefault(
       fileSystem,
@@ -296,7 +299,7 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
       specs: _configSpecs.withCompose(_promptComposer.compose),
       rawFileModule: _rawFileModule,
       preferencesStore: _preferencesStore,
-      // A stored basic preference can flip strict headline mode (YRD9); push it into
+      // A stored basic preference can flip strict headline mode; push it into
       // the live controller so the document editor re-gates its headline/id
       // fields without a restart.
       onPreferencesChanged: (prefs) {
@@ -470,6 +473,9 @@ class _SpecsEditorAppState extends State<SpecsEditorApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // Hosts the widgets still built on the in-SDK Material library and
+      // what they show in overlays (tom_ui_support).
+      builder: tomLegacyMaterialBuilder,
       debugShowCheckedModeBanner: false,
       title: 'TomSpecs Editor',
       navigatorKey: _navigatorKey,

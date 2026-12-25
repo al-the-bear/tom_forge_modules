@@ -97,14 +97,15 @@ class WebworkBacklinkIndex extends TomBacklinkIndex<WebworkDocument> {
 
   /// Folds one D2 §8.2 event of [document] in, and answers whether the edge
   /// set changed. A document this index does not hold, or an event that is not
-  /// about a section's slots, changes nothing: refs live in children (D1
-  /// §3.2), so a content or meta edit cannot move an edge.
+  /// about a section's slots or inline items, changes nothing: refs live in
+  /// children (D1 §3.2), so a content or meta edit cannot move an edge.
   bool applyEvent(WebworkChangeEvent event, WebworkDocument document) {
     final id = event.sectionId;
     if (!event.isSectionScoped || id == null) return false;
     return switch (event.kind) {
       WebworkChangeKind.added ||
       WebworkChangeKind.childrenChanged ||
+      WebworkChangeKind.itemChanged ||
       WebworkChangeKind.removed => refreshRecord(document, id),
       _ => false,
     };

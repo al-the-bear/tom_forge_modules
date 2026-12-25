@@ -8,12 +8,13 @@ version: 0.1.0
 publish_to: none
 
 environment:
-  sdk: ^3.10.0
-  flutter: ">=3.10.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
 
   # Non-UI agent layer: provider/model API, prompt-queue/trail/profile models,
   # placeholder engine, and the bridge connection scan/store. This package

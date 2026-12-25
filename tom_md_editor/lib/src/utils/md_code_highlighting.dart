@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_text_highlight/tom_text_highlight.dart';
 
 import '../theme/md_editor_theme.dart';

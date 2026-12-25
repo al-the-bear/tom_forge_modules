@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Filter presets by id**: the settings store a preset's id (`allFiles`,
+  `textFiles`, `questFolder` for the built-ins, the name for the user's own),
+  and the filter button and the preset menu show `ForgeFilterPreset.label()`,
+  the name from `tom_file_session`'s resource file. A stored English name
+  still selects its preset (`ForgeBuiltInPresets.presetIdOf`). Takes
+  `tom_file_session` 2.0.0.
+
 ## 0.2.0
 
 - **Texts in its resource file, elements declared**: the explorer draws no

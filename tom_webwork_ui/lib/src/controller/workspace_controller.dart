@@ -161,10 +161,10 @@ class WebworkTab extends WebworkPaneTab {
       WebworkSectionTarget(_documentLocator, sectionId);
 
   WebworkTab({
-    required String documentLocator,
+    required this._documentLocator,
     required this.sectionId,
     super.viewMode,
-  }) : _documentLocator = documentLocator;
+  });
 }
 
 /// One editor pane: an ordered tab row with an active tab (§2.2).

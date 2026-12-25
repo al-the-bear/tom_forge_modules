@@ -89,9 +89,8 @@ class WebworkWorkspaceBrowser extends ChangeNotifier {
     this.write,
     TomFileSystem Function(String root)? treeFor,
     String? home,
-    Duration? verifyEvery = const Duration(seconds: 4),
-  })  : _verifyEvery = verifyEvery,
-        home = home ??
+    this._verifyEvery = const Duration(seconds: 4),
+  })  : home = home ??
             Platform.environment['HOME'] ??
             Platform.environment['USERPROFILE'],
         _roots = [...settings.roots],
@@ -201,10 +200,10 @@ class WebworkWorkspaceBrowser extends ChangeNotifier {
       ? WebworkRootFilterState.initial
       : _filters[_currentPath] ?? WebworkRootFilterState.initial;
 
-  /// The selected preset, falling back to **All files** when its name no
+  /// The selected preset, falling back to **All files** when its id no
   /// longer exists.
   ForgeFilterPreset get preset =>
-      presets.where((p) => p.name == filterState.preset).firstOrNull ??
+      presets.where((p) => p.id == filterState.preset).firstOrNull ??
       ForgeBuiltInPresets.allFiles;
 
   /// The filter in force: the edited rules when there are some, else the
@@ -340,24 +339,25 @@ class WebworkWorkspaceBrowser extends ChangeNotifier {
 
   // --- Filter --------------------------------------------------------------
 
-  /// Chooses the preset [name] for [current], dropping any unsaved edit.
-  Future<void> selectPreset(String name) =>
-      _setFilter(WebworkRootFilterState(preset: name));
+  /// Chooses the preset [id] ([ForgeFilterPreset.id]) for [current],
+  /// dropping any unsaved edit.
+  Future<void> selectPreset(String id) =>
+      _setFilter(WebworkRootFilterState(preset: id));
 
   /// Puts [filter] in force for [current] as an unsaved edit of the preset.
   Future<void> editFilter(ForgeFilter filter) =>
-      _setFilter(WebworkRootFilterState(preset: preset.name, rules: filter));
+      _setFilter(WebworkRootFilterState(preset: preset.id, rules: filter));
 
   /// Saves the filter in force as the user preset [name] and selects it. A
-  /// built-in's name cannot be taken.
+  /// built-in's id or name cannot be taken
+  /// ([ForgeBuiltInPresets.reservesName]).
   Future<bool> saveAsPreset(String name) async {
     final trimmed = name.trim();
-    if (trimmed.isEmpty ||
-        ForgeBuiltInPresets.all.any((b) => b.name == trimmed)) {
+    if (trimmed.isEmpty || ForgeBuiltInPresets.reservesName(trimmed)) {
       return false;
     }
     final saved = ForgeFilterPreset(trimmed, filter);
-    final i = _presets.indexWhere((p) => p.name == trimmed);
+    final i = _presets.indexWhere((p) => p.id == trimmed);
     if (i == -1) {
       _presets.add(saved);
     } else {
@@ -370,7 +370,7 @@ class WebworkWorkspaceBrowser extends ChangeNotifier {
   /// Deletes the user preset [name]; roots that chose it fall back to
   /// **All files**. Built-ins cannot be deleted.
   Future<void> deletePreset(String name) async {
-    _presets.removeWhere((p) => p.name == name);
+    _presets.removeWhere((p) => p.id == name);
     for (final e in [..._filters.entries]) {
       if (e.value.preset == name) {
         _filters[e.key] = WebworkRootFilterState.initial;
@@ -383,10 +383,11 @@ class WebworkWorkspaceBrowser extends ChangeNotifier {
   /// Renames the user preset [from] to [to].
   Future<bool> renamePreset(String from, String to) async {
     final trimmed = to.trim();
-    final i = _presets.indexWhere((p) => p.name == from);
+    final i = _presets.indexWhere((p) => p.id == from);
     if (i == -1 ||
         trimmed.isEmpty ||
-        presets.any((p) => p.name == trimmed)) {
+        ForgeBuiltInPresets.reservesName(trimmed) ||
+        presets.any((p) => p.id == trimmed)) {
       return false;
     }
     _presets[i] = ForgeFilterPreset(trimmed, _presets[i].filter);

@@ -3,7 +3,7 @@
 /// are discoverable; an editable grid in a tab keeps PlutoGrid's default.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';

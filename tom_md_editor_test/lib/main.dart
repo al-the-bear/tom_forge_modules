@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,6 +13,7 @@ import 'package:tom_md_docspecs/tom_md_docspecs.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 import 'package:tom_md_math/tom_md_math.dart';
 import 'package:tom_md_mermaid/tom_md_mermaid.dart';
+import 'package:tom_ui_support/tom_ui_support.dart';
 
 /// SharedPreferences key for the schema folder path.
 const _kSchemaFolderPath = 'schema_folder_path';
@@ -52,6 +53,9 @@ class MdEditorDemoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // Hosts the widgets still built on the in-SDK Material library and
+      // what they show in overlays (tom_ui_support).
+      builder: tomLegacyMaterialBuilder,
       title: 'Tom Markdown Editor Demo',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(useMaterial3: true),

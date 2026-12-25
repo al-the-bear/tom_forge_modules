@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../actions/status_bar_item.dart';
 import '../shell/forge_status_bar_controller.dart';

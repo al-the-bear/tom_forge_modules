@@ -14,10 +14,9 @@ class DefaultStatusBarController implements ForgeStatusBarController {
   final ForgeApplicationRegistry _applications;
 
   DefaultStatusBarController({
-    required DefaultModuleRegistry registry,
-    required ForgeApplicationRegistry applications,
-  }) : _registry = registry,
-       _applications = applications;
+    required this._registry,
+    required this._applications,
+  });
 
   @override
   List<StatusBarItem> get items {

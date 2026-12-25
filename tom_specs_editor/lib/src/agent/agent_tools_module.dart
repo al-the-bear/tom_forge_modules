@@ -10,6 +10,7 @@ import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
 import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'spec_agent_tools.dart';
 import 'spec_brain_runtime.dart';
 import 'spec_brain_tools.dart';
@@ -92,18 +93,16 @@ class AgentToolsModule extends ForgeModule {
       memoryPlane: memoryPlane,
       facade: facade,
     );
-    _brainServer = SpecBrainTools(
-      brainRuntime,
-    ).buildServer(name: brainServerName);
+    _brainServer = SpecBrainTools(brainRuntime)
+        .buildServer(name: brainServerName);
     conversationalRuntime = SpecConversationalRuntime(
       controller: this.controller,
       memoryPlane: memoryPlane,
       facade: facade,
       driver: conversationalDriver,
     );
-    _converseServer = SpecConversationalTools(
-      conversationalRuntime,
-    ).buildServer(name: converseServerName);
+    _converseServer = SpecConversationalTools(conversationalRuntime)
+        .buildServer(name: converseServerName);
   }
 
   /// The MCP server name exposed to the Agent SDK.

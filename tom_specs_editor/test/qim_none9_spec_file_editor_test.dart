@@ -3,12 +3,14 @@
 /// `*.tomspecs.yaml` beside the YAML editor.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'package:tom_specs_editor/tom_specs_editor.dart';
+
 import 'support/review_store_support.dart';
+
 import 'package:tom_specs_editor/src/document/document_editor_texts.dart';
 
 const _overview = 'D00/D00-OVR';

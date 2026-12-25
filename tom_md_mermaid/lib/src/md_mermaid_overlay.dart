@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_md_editor/tom_md_editor.dart';
 
 import 'md_mermaid_renderer.dart';

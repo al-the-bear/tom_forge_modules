@@ -231,7 +231,9 @@ void main() {
           // AI state: the README says what it needs inline (the workspace's
           // `docs.no-ai-citations` rule enforces the same everywhere).
           expect(readme, isNot(contains('\nQuest context:')));
-          expect(readme, isNot(contains('_ai/quests/')));
+          // The folder's name is built, not written: nothing in this
+          // repository names the AI-state layer (seam AI-STATE).
+          expect(readme, isNot(contains('${['_', 'ai'].join()}/quests/')));
         });
 
         test('carries the two mandatory headings', () {

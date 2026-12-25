@@ -1,9 +1,26 @@
 import 'dart:async';
+import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 
-void main() => runApp(const SharedUiExampleApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await installExampleTexts();
+  runApp(const SharedUiExampleApp());
+}
+
+/// Installs the texts `buildkit :tom-resources` assembled for the example.
+Future<void> installExampleTexts() async {
+  final json = await rootBundle.loadString(
+    'assets/resources/tom_forge_shared_ui_example_en.json',
+  );
+  TomTextResourceProvider.setAppResourceProvider(
+    TomTextResourceProvider.from(jsonDecode(json) as Map<String, dynamic>),
+  );
+}
 
 /// An action bar, a panel and a status bar in Forge's look, following the
 /// platform.

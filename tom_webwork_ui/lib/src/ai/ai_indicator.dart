@@ -21,7 +21,7 @@
 /// and the button — because retrying cannot fix an install nobody has run.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'ai_controller.dart';
 import 'ai_install_dialog.dart';

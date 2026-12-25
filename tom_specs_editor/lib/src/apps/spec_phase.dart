@@ -31,10 +31,10 @@ class PhaseComponent {
 /// (`tom_specs_editor_specification.md` §1 non-goals); step 25 populates them
 /// with their phase overviews so each app presents genuine methodology content
 /// rather than a blank placeholder. CodeSpecs is code only (no separate
-/// document model — the former `tom_code_specs` package was removed); the
+/// document model and no package of its own); the
 /// Phase-4/6 surfaces are driven by the DocSpecs ↔ CodeSpecs link
-/// (`codespecs_mapping.md` §9) and remain phase-2 follow-ups — see the quest's
-/// `deferred.tom_specs.md`.
+/// (`codespecs_mapping.md` §9) and remain phase-2 work, not part of this
+/// package yet.
 @immutable
 class SpecPhase {
   const SpecPhase({

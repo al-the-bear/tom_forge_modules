@@ -7,12 +7,13 @@ version: 0.1.0
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:
-  sdk: ^3.10.8
-  flutter: ">=1.17.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   tom_forge_core:
     path: ../tom_forge_core
   # The layout-free kit the shell is built on, re-exported.
@@ -36,7 +37,7 @@ dependencies:
   # The components the shell's chrome is drawn with: each reads its texts
   # from Tom Core's text resources by its tomId and is graded by Tom Core's
   # authorization (the workspace guidelines i18n.md and ui_authorization.md).
-  tom_flutter_ui: ^1.20.0
+  tom_flutter_ui: ^2.0.0
   # TomScope, which the shell hands its components.
   tom_core_kernel: ^1.25.0
   # The preferences' default store (ForgePreferencesService): the forge.*

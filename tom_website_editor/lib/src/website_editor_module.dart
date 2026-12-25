@@ -44,8 +44,8 @@ class WebsiteEditorModule extends ForgeModule
     implements ForgeModuleExtrasProvider {
   WebsiteEditorModule({
     this.configFileName = 'tom.website-editor.yaml',
-    WebsiteProcessRunner runner = const DartIoWebsiteProcessRunner(),
-  }) : _runner = runner;
+    this._runner = const DartIoWebsiteProcessRunner(),
+  });
 
   /// Name of the config file resolved against the workspace root.
   final String configFileName;

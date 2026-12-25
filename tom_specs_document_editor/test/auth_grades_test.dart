@@ -7,7 +7,7 @@
 // takes no input. One `none`, one `disabled` and one `read` element per
 // component, graded under the package's name as an application mounts it.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState;

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Filter presets by id**: `WorkspaceBrowser.selectPreset` takes a preset's
+  id, the settings store it, and the preset menu, the filter face and the
+  filter editor show `ForgeFilterPreset.label()`, the name from
+  `tom_file_session`'s resource file. A stored English name still selects its
+  preset; saving or renaming a user preset refuses a built-in's id or name in
+  any language (`ForgeBuiltInPresets.reservesName`). Takes `tom_file_session`
+  2.0.0.
 - A quest folder's todo file shows its reference entries as their records,
   read in the quests folder beside it (`tom_todo_ui`'s
   `TomTodoQuestsFolderSource`); a record opens in its own file.

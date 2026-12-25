@@ -2,7 +2,7 @@
 // panel shell makes its terminal tab from the contributed placement.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart' show TomMemoryFileSystem;
 import 'package:tom_forge_core/tom_forge_core.dart'

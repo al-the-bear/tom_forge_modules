@@ -48,7 +48,8 @@ import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 ///
 /// The choice is per-store and permanent: provider vectors and hash vectors
 /// carry different identities and must never share one store (cosine math across
-/// identities is meaningless — `memory_specification.md` § 7.4). The plane never
+/// identities is meaningless: the vectors of two embedders live in unrelated
+/// spaces). The plane never
 /// falls back per call; a failed probe degrades the *whole store* to the hash.
 class SpecMemoryPlane {
   /// Builds the plane over the live [controller], resolving the `vec0` binaries

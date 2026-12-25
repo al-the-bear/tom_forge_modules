@@ -9,7 +9,8 @@ version: 0.1.0
 repository: https://github.com/al-the-bear/tom_app_webwork
 
 environment:
-  sdk: ^3.10.8
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   # Readable colours, the editing-surface marker, the notice queue.
@@ -19,6 +20,7 @@ dependencies:
   tom_crypto: ^1.6.1
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   tom_webwork_core:
     path: ../tom_webwork_core
   # The content-view context the body is drawn in, the editing-surface marker

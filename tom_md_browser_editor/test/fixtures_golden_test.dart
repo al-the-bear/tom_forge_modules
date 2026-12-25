@@ -10,7 +10,7 @@
 /// `flutter test --update-goldens test/fixtures_golden_test.dart`.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_md_browser_editor/tom_md_browser_editor.dart';
 

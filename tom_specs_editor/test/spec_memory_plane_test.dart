@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tom_specs_editor/src/agent/agent_tools_module.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'support/review_store_support.dart';
 
 /// A minimal class graph with one content section to recall.
@@ -123,26 +124,17 @@ void main() {
   });
 
   group('change-log-driven incremental re-index (followup item 14, D53)', () {
-    test(
-      'a post-warm edit is touched into the indexer off the edit path',
-      () async {
-        module.controller.setContent('D00/D00-OVR', 'original baseline text');
-        await module.memoryPlane.ensureWarm();
+    test('a post-warm edit is touched into the indexer off the edit path', () async {
+      module.controller.setContent('D00/D00-OVR', 'original baseline text');
+      await module.memoryPlane.ensureWarm();
 
-        // The edit records a fresh change-log entry; the plane's listener derives
-        // its path and touches the indexer synchronously (the flush is debounced).
-        module.controller.setContent(
-          'D00/D00-OVR',
-          'kubernetes operator needle',
-        );
+      // The edit records a fresh change-log entry; the plane's listener derives
+      // its path and touches the indexer synchronously (the flush is debounced).
+      module.controller.setContent('D00/D00-OVR', 'kubernetes operator needle');
 
-        expect(module.memoryPlane.indexer.hasPending, isTrue);
-        expect(
-          module.memoryPlane.indexer.pendingPaths,
-          contains('D00/D00-OVR'),
-        );
-      },
-    );
+      expect(module.memoryPlane.indexer.hasPending, isTrue);
+      expect(module.memoryPlane.indexer.pendingPaths, contains('D00/D00-OVR'));
+    });
 
     test(
       'flushing the indexer re-indexes the changed section into tier 1',

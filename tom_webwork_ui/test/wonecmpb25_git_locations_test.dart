@@ -4,7 +4,7 @@
 /// the picker's rows, and how the sync line names a git repository.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_core_storage/settings.dart';

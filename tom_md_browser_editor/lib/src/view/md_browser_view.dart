@@ -3,7 +3,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -744,9 +744,8 @@ class MdBrowserViewState extends State<MdBrowserView> {
   String _shownText(int b) {
     final doc = _shown!;
     final block = doc.blocks[b];
-    final nodes = MdBrowserDocument.parser(
-      doc.linkReferences,
-    ).parseLines(block.markdown.split('\n'));
+    final nodes = MdBrowserDocument.parser(doc.linkReferences)
+        .parseLines(block.markdown.split('\n'));
     return _flat(nodes.map(mdPlainText).join(' '));
   }
 
@@ -826,9 +825,8 @@ class MdBrowserViewState extends State<MdBrowserView> {
 
   void _notify(String message) {
     if (mounted) {
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -906,9 +904,8 @@ class MdBrowserViewState extends State<MdBrowserView> {
   Future<void> _run(Future<MdEditOutcome> edit) async {
     final message = _message(await edit);
     if (message != null && mounted) {
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -926,9 +923,8 @@ class MdBrowserViewState extends State<MdBrowserView> {
     // goes with the old text; the reason is shown on its own.
     if (outcome.problem == MdEditProblem.fileChanged) {
       if (message != null) {
-        ScaffoldMessenger.maybeOf(
-          context,
-        )?.showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text(message)));
       }
       _close();
       return null;

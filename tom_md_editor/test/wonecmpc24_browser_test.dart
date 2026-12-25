@@ -5,7 +5,7 @@
 /// (`tom_md_mermaid`, BR-8).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_file_system/tom_file_system.dart';

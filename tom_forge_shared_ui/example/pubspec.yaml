@@ -5,11 +5,14 @@ publish_to: none
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.10.8
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
+  tom_core_kernel_base: ^1.5.1
   tom_forge_shared_ui:
     path: ..
 
@@ -20,3 +23,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # The assembled text resources (buildkit :tom-resources).
+    - assets/resources/

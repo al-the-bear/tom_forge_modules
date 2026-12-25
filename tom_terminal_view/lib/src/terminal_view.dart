@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 // ignore: implementation_imports
 import 'package:xterm/src/ui/input_map.dart' show keyToTerminalKey;
@@ -6,6 +6,7 @@ import 'package:xterm/xterm.dart' as xterm;
 
 import 'terminal_session.dart';
 import 'terminal_style.dart';
+
 
 /// Shows a [TomTerminalSession] and sends what the user types to its shell.
 ///

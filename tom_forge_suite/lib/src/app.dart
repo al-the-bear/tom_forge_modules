@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart'
     show
@@ -11,6 +11,7 @@ import 'package:tom_forge_shell/tom_forge_shell.dart'
         ForgeShellScaffold,
         forgeInScope;
 import 'package:tom_forge_desktop_host/tom_forge_desktop_host.dart';
+import 'package:tom_ui_support/tom_ui_support.dart';
 
 /// Root widget for the Tom Forge IDE.
 class ForgeApp extends StatelessWidget {
@@ -45,6 +46,9 @@ class ForgeApp extends StatelessWidget {
   Widget _buildApp(ForgePreferencesService preferences) {
     final highContrast = preferences.highContrast;
     return MaterialApp(
+      // Hosts the widgets still built on the in-SDK Material library and
+      // what they show in overlays (tom_ui_support).
+      builder: tomLegacyMaterialBuilder,
       debugShowCheckedModeBanner: false,
       title: title,
       navigatorKey: navigatorKey,

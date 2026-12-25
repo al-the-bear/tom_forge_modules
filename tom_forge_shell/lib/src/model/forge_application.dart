@@ -165,7 +165,7 @@ class ForgeApplication {
 
   ForgeApplication({
     required this.id,
-    required String title,
+    required this._title,
     this.icon,
     this.layout = const PanelLayout(),
     this.workspaceFolder,
@@ -174,8 +174,7 @@ class ForgeApplication {
     this.lifecycle = ForgeApplicationLifecycle.none,
     this.contributions = const ForgeApplicationContributions(),
     this.isActive = false,
-  }) : _title = title,
-       payload = Map.unmodifiable(payload);
+  }) : payload = Map.unmodifiable(payload);
 
   /// Display title. Changed through [ForgeApplicationRegistry.rename].
   String get title => _title;
@@ -353,9 +352,8 @@ class ForgeApplicationContext {
     required this.id,
     required this.kind,
     required Map<String, Object?> payload,
-    required ForgeApplicationRegistry registry,
-  }) : payload = Map.unmodifiable(payload),
-       _registry = registry;
+    required this._registry,
+  }) : payload = Map.unmodifiable(payload);
 
   /// The application, once the registry holds it; null while the factory is
   /// still making it and after it closed.

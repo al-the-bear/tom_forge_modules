@@ -5,7 +5,7 @@
 // disabled and a read case. (Configuration tiles and settings:
 // tom_configuration_ui's auth_tiles_test.)
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tom_editors_shared/text_types.dart' show StandardEditingActions;

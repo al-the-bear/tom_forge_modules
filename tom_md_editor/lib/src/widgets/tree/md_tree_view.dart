@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomTexts, TomAuthState;
 import 'package:tom_editors_shared/tom_editors_shared.dart';
@@ -479,9 +479,8 @@ class _MdTreeViewState extends State<MdTreeView> {
                 style: TextStyle(
                   fontSize: 11,
                   fontStyle: FontStyle.italic,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.5),
+                  color: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.5),
                 ),
               ),
             ),
@@ -619,9 +618,8 @@ class _MdTreeViewState extends State<MdTreeView> {
                         countInfo,
                         style: TextStyle(
                           fontSize: 11,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.5),
+                          color: Theme.of(context).colorScheme.onSurface
+                              .withValues(alpha: 0.5),
                         ),
                       ),
                     ],
@@ -674,9 +672,8 @@ class _MdTreeViewState extends State<MdTreeView> {
                 texts.text('outline.requiredText.label'),
                 style: TextStyle(
                   fontSize: 10,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.error.withValues(alpha: 0.7),
+                  color: Theme.of(context).colorScheme.error
+                      .withValues(alpha: 0.7),
                 ),
               ),
             ),
@@ -1103,9 +1100,8 @@ class _MdTreeViewState extends State<MdTreeView> {
                       hintText: idHint,
                       suffixIcon: Icon(
                         Icons.arrow_drop_down,
-                        color: Theme.of(
-                          ctx,
-                        ).colorScheme.onSurface.withValues(alpha: 0.5),
+                        color: Theme.of(ctx).colorScheme.onSurface
+                            .withValues(alpha: 0.5),
                       ),
                     ),
                   );
@@ -1131,9 +1127,8 @@ class _MdTreeViewState extends State<MdTreeView> {
                 ),
                 style: TextStyle(
                   fontSize: 11,
-                  color: Theme.of(
-                    ctx,
-                  ).colorScheme.onSurface.withValues(alpha: 0.5),
+                  color: Theme.of(ctx).colorScheme.onSurface
+                      .withValues(alpha: 0.5),
                   fontStyle: FontStyle.italic,
                 ),
               ),

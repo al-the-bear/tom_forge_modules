@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../texts/forge_shared_ui_texts.dart';
 import '../authorization/forge_not_permitted.dart';
 

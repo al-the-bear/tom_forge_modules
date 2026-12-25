@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart';
 
 import '../controller/md_editor_controller.dart';
@@ -25,6 +25,7 @@ import 'status_bar/md_editor_status_bar.dart';
 import 'toolbar/md_editor_toolbar.dart';
 import 'tree/md_search_panel.dart';
 import 'tree/md_tree_view.dart';
+
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState, TomScope, TomTexts;
 
