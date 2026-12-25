@@ -5,6 +5,8 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show ForgeShortcutKey, forgeActionIdForKey;
 import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart' show WebworkUserFacing;
 
@@ -12,9 +14,7 @@ import '../collaboration/section_annotation_panel.dart';
 import '../ai/ai_install_dialog.dart';
 import '../controller/workspace_controller.dart';
 import '../lifecycle/close_flow.dart';
-import '../lifecycle/save_flow.dart';
 import 'app_state.dart';
-import 'areas.dart';
 import 'desktop_shell.dart';
 import 'phone_shell.dart';
 import '../texts/resolve_text.dart';
@@ -94,6 +94,8 @@ class _WebworkShellState extends State<WebworkShell> {
     _exit; // Registered for the widget's whole life.
   }
 
+  BuildContext? _flowContext() => mounted ? context : null;
+
   /// The layout's close question for a Documents tab: asked here, where the
   /// questions have a navigator.
   Future<bool> _closeGuard(WebworkPaneTab tab) =>
@@ -109,10 +111,13 @@ class _WebworkShellState extends State<WebworkShell> {
     _app?.scripts.removeListener(_onScriptsChanged);
     _app?.removeListener(_onAppChanged);
     if (_app?.tabs.closeGuard == _closeGuard) _app?.tabs.closeGuard = null;
+    if (_app?.flowContext == _flowContext) _app?.flowContext = null;
     _app = app;
     // D4 §4.5: a tab closed from its tab row asks here, where the questions
     // have a navigator.
     app.tabs.closeGuard = _closeGuard;
+    // Where a command run from the kit raises its dialogs.
+    app.flowContext = _flowContext;
     app.annotations?.addListener(_onAnnotationsChanged);
     app.ai.addListener(_onAiChanged);
     app.scripts.addListener(_onScriptsChanged);
@@ -286,69 +291,41 @@ class _WebworkShellState extends State<WebworkShell> {
     _app?.scripts.removeListener(_onScriptsChanged);
     _app?.removeListener(_onAppChanged);
     if (_app?.tabs.closeGuard == _closeGuard) _app?.tabs.closeGuard = null;
+    if (_app?.flowContext == _flowContext) _app?.flowContext = null;
     _exit.dispose();
     super.dispose();
   }
 
-  /// Runs [act] against the active tab's document, if there is one.
-  ///
-  /// The shortcut and the icon-bar button reach the same method on the same
-  /// history; the keyboard is not a second undo path, only a second way to ask
-  /// for the one that exists.
-  void _reverseActive(Future<void> Function(WebworkAppState, String) act,
-      {required bool redo}) {
+  /// D12 §3.3: a key the focused widget left unhandled runs the action the
+  /// kit's shortcut table binds it to — the frame's actions, save, the
+  /// structure commands, and undo and redo (the kit's standard editing
+  /// actions, routed to the active tab's history: the D2 §7 stack or a
+  /// file's own, D36 §6.4). A key whose action did nothing is passed on, so
+  /// a text field still copies and pastes.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     final app = _app;
-    if (app == null) return;
-    // D36 §6.4: the active tab's history, whatever its kind.
-    final item = app.tabs.activeItem;
-    final host = app.workspaceHost;
-    if (item is WebworkFileTab && host != null) {
-      unawaited(redo ? host.redo(context, item) : host.undo(context, item));
-      return;
+    if (app == null) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
     }
-    final tab = app.tabs.activeTab;
-    if (tab == null) return;
-    unawaited(act(app, tab.documentLocator));
-  }
-
-  /// D36 §6.2: Ctrl/Cmd-S saves the active tab, document or file.
-  void _saveActive() {
-    if (_app == null) return;
-    unawaited(runWebworkSave(context));
+    final key = ForgeShortcutKey.fromPressed(
+      event.logicalKey,
+      HardwareKeyboard.instance.logicalKeysPressed,
+    );
+    if (key == null) return KeyEventResult.ignored;
+    final api = app.kitApi;
+    final actionId = forgeActionIdForKey(api.shortcuts, key);
+    if (actionId == null) return KeyEventResult.ignored;
+    return api.executeAction(actionId)
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
 
   @override
-  Widget build(BuildContext context) => CallbackShortcuts(
-        // The D2 §7 history is reachable by keyboard, not only from the icon
-        // bar: an undo a user has to aim at with a mouse is one they will not
-        // use, and D32 §4.3.2's "a permission narrowing you cannot take back"
-        // is exactly the case where they are already unsettled. Both platform
-        // conventions are bound, because the shell is one build across macOS,
-        // Linux, Windows and web — and both redo spellings, since Ctrl-Y and
-        // Ctrl/Cmd-Shift-Z each own a platform.
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.keyZ, control: true):
-              () => _reverseActive((a, l) => a.undo(l), redo: false),
-          const SingleActivator(LogicalKeyboardKey.keyZ, meta: true):
-              () => _reverseActive((a, l) => a.undo(l), redo: false),
-          const SingleActivator(LogicalKeyboardKey.keyZ,
-                  control: true, shift: true):
-              () => _reverseActive((a, l) => a.redo(l), redo: true),
-          const SingleActivator(LogicalKeyboardKey.keyZ,
-                  meta: true, shift: true):
-              () => _reverseActive((a, l) => a.redo(l), redo: true),
-          const SingleActivator(LogicalKeyboardKey.keyY, control: true):
-              () => _reverseActive((a, l) => a.redo(l), redo: true),
-          const SingleActivator(LogicalKeyboardKey.keyS, control: true):
-              _saveActive,
-          const SingleActivator(LogicalKeyboardKey.keyS, meta: true):
-              _saveActive,
-          // D12 §3.3: the frame's actions — the panel toggles, the areas,
-          // switching areas — checked against their grades when they run.
-          if (_app case final app?)
-            for (final action in webworkFrameActions(app))
-              ?action.shortcut: () => action.invoke(context, app),
-        },
+  Widget build(BuildContext context) => Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _onKey,
         child: Focus(
           autofocus: true,
           child: LayoutBuilder(

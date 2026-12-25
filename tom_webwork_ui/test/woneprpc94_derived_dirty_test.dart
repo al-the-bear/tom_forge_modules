@@ -177,7 +177,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(unsavedMarkers(), findsWidgets);
 
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await tester.pumpAndSettle();
 
       expect(state.workspace.isDirty(locator), isFalse);

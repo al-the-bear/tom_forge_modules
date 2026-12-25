@@ -20,6 +20,8 @@ import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBarButton;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const idRoot = '00000000-0000-4000-8000-000000000001';
@@ -60,7 +62,7 @@ Widget host(WebworkAppState state) => MaterialApp(
 
 /// The enablement of an icon-bar button, by key.
 bool enabled(WidgetTester tester, String key) =>
-    tester.widget<IconButton>(find.byKey(Key(key))).onPressed != null;
+    tester.widget<ForgeActionBarButton>(find.byKey(Key(key))).onPressed != null;
 
 void main() {
   group('WONEPRPB28 shell — one history per document', () {
@@ -157,8 +159,8 @@ void main() {
       state.workspace.openDocument(opened('a.webwork'));
       await tester.pump();
 
-      expect(enabled(tester, 'webwork-action-undo'), isFalse);
-      expect(enabled(tester, 'webwork-action-redo'), isFalse);
+      expect(enabled(tester, 'forge.actionBar.forge.edit.undo'), isFalse);
+      expect(enabled(tester, 'forge.actionBar.forge.edit.redo'), isFalse);
     });
 
     testWidgets('WONEPRPB28-22: an edit enables undo, undoing enables redo '
@@ -173,22 +175,22 @@ void main() {
       // itself is what repaints.
       await tester.pump();
 
-      expect(enabled(tester, 'webwork-action-undo'), isTrue);
-      expect(enabled(tester, 'webwork-action-redo'), isFalse);
+      expect(enabled(tester, 'forge.actionBar.forge.edit.undo'), isTrue);
+      expect(enabled(tester, 'forge.actionBar.forge.edit.redo'), isFalse);
 
-      await tester.tap(find.byKey(const Key('webwork-action-undo')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.forge.edit.undo')));
       await tester.pumpAndSettle();
 
       expect(state.workspace.documents['a.webwork']!.root.headline, 'Root');
-      expect(enabled(tester, 'webwork-action-undo'), isFalse);
-      expect(enabled(tester, 'webwork-action-redo'), isTrue);
+      expect(enabled(tester, 'forge.actionBar.forge.edit.undo'), isFalse);
+      expect(enabled(tester, 'forge.actionBar.forge.edit.redo'), isTrue);
 
-      await tester.tap(find.byKey(const Key('webwork-action-redo')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.forge.edit.redo')));
       await tester.pumpAndSettle();
 
       expect(state.workspace.documents['a.webwork']!.root.headline, 'Edited');
-      expect(enabled(tester, 'webwork-action-undo'), isTrue);
-      expect(enabled(tester, 'webwork-action-redo'), isFalse);
+      expect(enabled(tester, 'forge.actionBar.forge.edit.undo'), isTrue);
+      expect(enabled(tester, 'forge.actionBar.forge.edit.redo'), isFalse);
     });
 
     testWidgets('WONEPRPB28-23: the keyboard reaches the same history [0810]',

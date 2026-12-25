@@ -60,6 +60,8 @@ import '../structure/section_picker.dart';
 import 'panels/settings_navigator.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 import '../texts/resolve_text.dart';
+import '../tabs/kit_api.dart';
+import '../tabs/tab_editor.dart' show WebworkTabHistory;
 import '../tabs/tabs.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart'
     show DefaultKitApi, ForgeKitApi;
@@ -564,11 +566,28 @@ class WebworkAppState extends ChangeNotifier
     areaId: WebworkAreaIds.documents,
   );
 
-  /// The kit API the layout's editors are drawn with (`ForgeEditorSurface`):
-  /// built by the composition root around [areaLayout], its state store and
-  /// its file system (`webworkKitApi`), and disposed with this state; null
-  /// draws the editors bare.
-  ForgeKitApi? kitApi;
+  /// The kit the standalone frame runs on (D4 §2, D12 §3.3): the layout's
+  /// editors are drawn with it (`ForgeEditorSurface`), the icon bar, the
+  /// keys and command search read its actions (`webworkKitActions`).
+  /// Built by the composition root around [areaLayout], its state store
+  /// and its file system (`webworkKitApi`), else here on first use with
+  /// none; disposed with this state.
+  ForgeKitApi get kitApi => _kitApi ??= webworkKitApi(this);
+  set kitApi(ForgeKitApi api) {
+    final previous = _kitApi;
+    if (previous is DefaultKitApi && !identical(previous, api)) {
+      previous.dispose();
+    }
+    _kitApi = api;
+  }
+
+  ForgeKitApi? _kitApi;
+
+  /// Where a command run from the kit (a key, command search, the icon
+  /// bar) raises its dialogs: a context below this state's scope and a
+  /// navigator, set by the shell while it is shown. Null: such a command
+  /// does nothing.
+  BuildContext? Function()? flowContext;
 
   /// The category the Categories area filters by (D4 §2.1), or null.
   ///
@@ -678,7 +697,8 @@ class WebworkAppState extends ChangeNotifier
     tabs
       ..addListener(_onTabsChanged)
       ..describeView = ((tab) => paneViews[tab.viewId]?.title(tab) ?? tab.path)
-      ..fileDirty = ((tab) => workspaceHost?.isDirty(tab) ?? false);
+      ..fileDirty = ((tab) => workspaceHost?.isDirty(tab) ?? false)
+      ..historyOf = _historyOf;
     TomAuthorization.addListener(_onGradesChanged);
     this.preferences.addListener(_onPreferencesChanged);
     this.sync.addListener(_onSyncChanged);
@@ -1149,6 +1169,30 @@ class WebworkAppState extends ChangeNotifier
     notifyListeners();
   }
 
+  /// What a tab's undo and redo act on (D2 §7, D36 §6.4): a section's
+  /// document's history, a file's through its Workspace host.
+  WebworkTabHistory? _historyOf(WebworkPaneTab tab) => switch (tab) {
+    WebworkTab() => WebworkTabHistory(
+      canUndo: () => undoFor(tab.documentLocator)?.canUndo ?? false,
+      canRedo: () => undoFor(tab.documentLocator)?.canRedo ?? false,
+      undo: () => unawaited(undo(tab.documentLocator)),
+      redo: () => unawaited(redo(tab.documentLocator)),
+    ),
+    WebworkFileTab() => WebworkTabHistory(
+      canUndo: () => workspaceHost?.canUndo(tab) ?? false,
+      canRedo: () => workspaceHost?.canRedo(tab) ?? false,
+      undo: () {
+        final context = flowContext?.call();
+        if (context != null) unawaited(workspaceHost?.undo(context, tab));
+      },
+      redo: () {
+        final context = flowContext?.call();
+        if (context != null) unawaited(workspaceHost?.redo(context, tab));
+      },
+    ),
+    _ => null,
+  };
+
   /// A tab opened, closed, moved or came to the front: the holds of the
   /// tabs' grades follow, and the shell's surfaces read the new front tab.
   void _onTabsChanged() {
@@ -1474,7 +1518,7 @@ class WebworkAppState extends ChangeNotifier
     tabs
       ..removeListener(_onTabsChanged)
       ..dispose();
-    final kit = kitApi;
+    final kit = _kitApi;
     if (kit is DefaultKitApi) kit.dispose();
     areaLayout.dispose();
     settingsNavigator.dispose();

@@ -176,6 +176,7 @@ void main() {
         'webwork.switchArea',
         'webwork.nextArea',
         'webwork.previousArea',
+        'webwork.commandSearch',
       ],
     );
   });

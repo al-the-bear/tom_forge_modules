@@ -507,9 +507,11 @@ more than one document at once:
   (`canEmbed`) needs a provider that embeds **and** `ai.semanticSearch` on; no
   wave-1 provider embeds, so it is absent.
 - **Undo / redo (D2 §7)** — `WebworkAppState.undo` / `.redo` per document
-  locator, surfaced as the icon-bar pair and as a `CallbackShortcuts` layer on
-  `WebworkShell` covering both platform spellings (Ctrl-Z / Cmd-Z, and both
-  Ctrl-Y and Ctrl/Cmd-Shift-Z for redo). A **collaboration** write joins the
+  locator, reached as the kit's standard editing actions (`forge.edit.undo`,
+  `forge.edit.redo`): the kit routes them to the active `WebworkTabEditor`,
+  whose `WebworkTabHistory` is the section's document history or the file
+  tab's host, and the icon bar's Edit group and the keys the kit binds
+  (Primary+Z, Primary+Shift+Z, and Ctrl+Y on Windows and Linux) run them. A **collaboration** write joins the
   same history: an annotation is not in the document, so it arrives through
   `WebworkUndoStack.recordAnnotation` as a second producer into the one manager
   rather than through the recorder. One manager because a user reaching for undo
@@ -690,8 +692,8 @@ more than one document at once:
   reports reach both.
 
   The standalone surfaces **render from the table**: the icon bar's Structure
-  group (`webwork-action-<id>`, present-but-disabled with the reason as the
-  tooltip) and the §3.1 phone row's overflow menu; the section frame's
+  group (`forge.actionBar.<id>`, present-but-disabled with the reason as the
+  tooltip) and the §3.1 phone row's overflow menu (`webwork-action-<id>`); the section frame's
   overflow menu (every other action applying at the tab's focus, then the
   body's own commands); the Explorer row menu (`webwork-tree-<id>`); the
   grid's cell menu and the board's card menu (`webwork-card-<id>`). Forge
@@ -703,6 +705,22 @@ more than one document at once:
   iCalendar files, merge conflicts, split and the source toggle, each with the
   hosts that offer it and why; the icon bar draws those buttons with the
   table's label and icon.
+
+  **Every entry is a kit action** (`registerWebworkKitActions`,
+  `src/actions/kit_actions.dart`): the standalone host actions, the shared
+  vocabulary, the formatting commands and the frame's actions are registered
+  in the root's kit (`WebworkAppState.kitApi`), titled by `ForgeText` ids in
+  the declaring package's scope (`webworkActionTitle`, the layout's for its
+  panel toggles) and graded by that path, their default keys bound through the
+  kit's shortcut manager. The icon bar (`webworkIconBarGroups`) is the
+  layout's `iconBarGroups`, drawn by `tom_forge_shared_ui`'s `ForgeActionBar`
+  in D4 §2.4's groups and order (file, edit, output, formatting, structure,
+  per-type file actions, sync now, view) and scrolling rather than dropping a
+  group; the source toggle and the formatting marks on now are drawn pressed.
+  `WebworkShell` turns a key into its action through the kit's bindings, and
+  `showWebworkCommandSearch` (Primary+Shift+P) lists every action with
+  `ForgeCommandList`. The phone row (`WebworkPhoneActionRow`) is the same
+  table, compact.
 
   The Structure flows need no host: each writes to a document that is already
   open. Run from a tree row they first make that row's section the active
@@ -1715,8 +1733,8 @@ carries it.
 are registered by `webworkAreaLayout` (Documents, whose left panel holds the
 Explorer, Categories, Search, the Workspace browser where a root registered
 one, and the interim Boards and Collaboration tabs; Configuration and Account
-pinned), and the frame's actions of D12 §3.3 are `webworkFrameActions`, bound
-to their keys by `WebworkShell`. The left panel's width is the layout's,
+pinned), and the frame's actions of D12 §3.3 are `webworkFrameActions`, kit
+actions bound to their keys through the kit's shortcut manager. The left panel's width is the layout's,
 clamped to 180–640 and drawn at most half the window, kept with the rest of the
 layout in the device's `workspaceLayout`.
 

@@ -86,7 +86,8 @@ void main() {
         'The active Webwork document',
       );
       expect(module.configPanels.single.title, 'Webwork');
-      // The action's element is its title's, under the module's scope.
+      // The action's element is its title's, under tom_webwork_ui's scope,
+      // the package that declares the action table.
       expect(
         module.sharedAction('webwork.extract').authPath,
         'actions.extractAction',
@@ -101,7 +102,7 @@ void main() {
           if (action.hosts.contains(WebworkActionHost.forge)) action.id,
         for (final action in webworkFormattingActions) action.id,
       ]) {
-        expect(() => webworkForgeActionTitle(id), returnsNormally, reason: id);
+        expect(() => webworkActionTitle(id), returnsNormally, reason: id);
       }
     });
   });
@@ -117,7 +118,7 @@ void main() {
       final open = h.module.openDocumentAction;
       expect(shell.isActionEnabled(open.id), isTrue);
       withAuthGrades(
-        const {'$_scope.actions.openDocumentAction': TomAuthState.none},
+        const {'tom_webwork_ui.actions.openDocumentAction': TomAuthState.none},
         () {
           final state = ForgeActionState.of(shell, open.id)!;
           expect(forgeActionListed(open), isFalse);
@@ -131,7 +132,7 @@ void main() {
         },
       );
       withAuthGrades(
-        const {'$_scope.actions.openDocumentAction': TomAuthState.disabled},
+        const {'tom_webwork_ui.actions.openDocumentAction': TomAuthState.disabled},
         () {
           final state = ForgeActionState.of(shell, open.id)!;
           expect(forgeActionListed(open), isTrue);
@@ -149,7 +150,7 @@ void main() {
       // A structure action (tagged edit) is graded the same way.
       final extract = h.module.sharedAction(webworkExtractId);
       withAuthGrades(
-        const {'$_scope.actions.extractAction': TomAuthState.read},
+        const {'tom_webwork_ui.actions.extractAction': TomAuthState.read},
         () {
           expect(forgeActionListed(extract), isTrue);
           expect(forgeActionPermitted(extract), isFalse);

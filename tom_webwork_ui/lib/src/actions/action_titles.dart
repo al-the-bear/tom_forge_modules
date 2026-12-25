@@ -1,23 +1,32 @@
-/// The titles of the `webwork.*` actions as Forge shows them (the workspace
-/// guidelines `i18n.md` and `ui_authorization.md`): one text id per action,
-/// in `lib/resources/tom_webwork_forge_en.json`, read under the module's
-/// scope, and its element (`actions.<x>Action`) the action's authorization
-/// path in `tom_webwork_forge_auth.json`.
+/// The titles of the `webwork.*` actions (D12 §3.3), as both hosts show
+/// them — the standalone shell's kit and Forge's module — in the reader's
+/// words (the workspace guidelines `i18n.md` and `ui_authorization.md`): one
+/// text id per action in `lib/resources/tom_webwork_ui_en.json`, read under
+/// this package's scope ([webworkActionTextScope]), and its element
+/// (`actions.<x>Action`) the action's authorization path in
+/// `tom_webwork_ui_auth.json`.
 ///
 /// The ids are written out here rather than built from the action ids, so
 /// the coverage checks see every one of them and a new action without a
-/// title fails [webworkForgeActionTitle] instead of reaching a menu as an id.
+/// title fails [webworkActionTitle] instead of reaching a menu as an id.
 library;
 
-import 'package:tom_forge_core/tom_forge_text.dart';
-import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show ForgeText, ForgeTextScope;
 
-/// The title Forge shows for the `webwork.*` action [id]: a shared action of
-/// [webworkActions], a host action Forge offers ([webworkHostActions]) or a
-/// formatting command ([webworkFormattingActions]).
+import '../content/attachment.dart' show webworkUiScope;
+import 'action_table.dart';
+
+/// The scope the action titles are read and graded under: a kit action's
+/// `textResolver`.
+ForgeTextScope webworkActionTextScope() => ForgeTextScope(webworkUiScope());
+
+/// The title of the `webwork.*` action [id]: a shared action of
+/// `webworkActions`, a host action (`webworkHostActions`), a formatting
+/// command (`webworkFormattingActions`) or one of the standalone frame's.
 ///
 /// Throws an [ArgumentError] for an id without a title.
-ForgeText webworkForgeActionTitle(String id) => switch (id) {
+ForgeText webworkActionTitle(String id) => switch (id) {
   // The shared vocabulary (D12 §3.3).
   webworkExtractId => const ForgeText.id('actions.extractAction.label'),
   webworkInlineId => const ForgeText.id('actions.inlineAction.label'),
@@ -52,6 +61,26 @@ ForgeText webworkForgeActionTitle(String id) => switch (id) {
     'actions.calendarAddAppointmentAction.label',
   ),
   // The host actions Forge offers.
+  'webwork.newDocument' => const ForgeText.id(
+    'actions.newDocumentAction.label',
+  ),
+  'webwork.save' => const ForgeText.id('actions.saveAction.label'),
+  'webwork.saveAs' => const ForgeText.id('actions.saveAsAction.label'),
+  'webwork.saveAll' => const ForgeText.id('actions.saveAllAction.label'),
+  'webwork.importICalendar' => const ForgeText.id(
+    'actions.importICalendarAction.label',
+  ),
+  'webwork.splitRight' => const ForgeText.id('actions.splitRightAction.label'),
+  'webwork.toggleSource' => const ForgeText.id(
+    'actions.toggleSourceAction.label',
+  ),
+  'webwork.syncNow' => const ForgeText.id('actions.syncNowAction.label'),
+  'webwork.showFormatting' => const ForgeText.id(
+    'actions.showFormattingAction.label',
+  ),
+  'webwork.commandSearch' => const ForgeText.id(
+    'actions.commandSearchAction.label',
+  ),
   'webwork.openDocument' => const ForgeText.id(
     'actions.openDocumentAction.label',
   ),
@@ -127,5 +156,5 @@ ForgeText webworkForgeActionTitle(String id) => switch (id) {
   'webwork.format.pageBreak' => const ForgeText.id(
     'actions.formatPageBreakAction.label',
   ),
-  _ => throw ArgumentError.value(id, 'id', 'no Forge title for this action'),
+  _ => throw ArgumentError.value(id, 'id', 'no title for this action'),
 };

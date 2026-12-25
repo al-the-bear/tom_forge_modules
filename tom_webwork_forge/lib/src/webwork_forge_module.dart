@@ -35,7 +35,6 @@ import 'package:tom_formula/tom_formula.dart' show CellAddress;
 import 'package:tom_llm/tom_llm.dart' show LlmTrailFileWriter;
 import 'package:uuid/uuid.dart';
 
-import 'forge_action_titles.dart';
 import 'forge_context_target.dart';
 import 'forge_diagnostics.dart';
 import 'forge_shell_actions.dart';
@@ -1617,7 +1616,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
           'contextMenu.deleteColumnText.label',
           params: {'column': CellAddress.lettersFromColumnIndex(cell.column)},
         ),
-        _ => textScope.resolve(webworkForgeActionTitle(entry.id)),
+        _ => textScope.resolve(webworkActionTitle(entry.id)),
       };
 
   /// One `ForgeAction` for a shared [WebworkAction] — generated, never written
@@ -1628,8 +1627,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// from its rendering) and the table offers the action at its focus.
   ForgeAction _generated(WebworkAction action) => ForgeAction(
     id: action.id,
-    title: webworkForgeActionTitle(action.id),
-    textResolver: textScope,
+    title: webworkActionTitle(action.id),
+    textResolver: webworkActionTextScope(),
     icon: action.icon,
     menu: switch (action.group) {
       WebworkActionGroup.create => ForgeMenuLocation.file,
@@ -1706,8 +1705,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     );
     return ForgeAction(
       id: id,
-      title: webworkForgeActionTitle(id),
-      textResolver: textScope,
+      title: webworkActionTitle(id),
+      textResolver: webworkActionTextScope(),
       icon: entry.icon,
       menu: menu,
       group: 'webwork',
@@ -2032,8 +2031,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     for (final format in webworkFormattingActions)
       ForgeAction(
         id: format.id,
-        title: webworkForgeActionTitle(format.id),
-        textResolver: textScope,
+        title: webworkActionTitle(format.id),
+        textResolver: webworkActionTextScope(),
         icon: format.icon,
         menu: ForgeMenuLocation.edit,
         group: 'webwork.format',

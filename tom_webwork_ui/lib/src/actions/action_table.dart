@@ -489,20 +489,6 @@ const List<WebworkHostAction> webworkHostActions = [
     why: 'Forge saves its tabs itself.',
   ),
   WebworkHostAction(
-    id: 'webwork.undo',
-    label: 'Undo',
-    icon: Icons.undo,
-    hosts: {WebworkActionHost.standalone},
-    why: "Forge's forge.edit.undo reaches the same D2 stack (D12 §3.1).",
-  ),
-  WebworkHostAction(
-    id: 'webwork.redo',
-    label: 'Redo',
-    icon: Icons.redo,
-    hosts: {WebworkActionHost.standalone},
-    why: "Forge's forge.edit.redo reaches the same D2 stack (D12 §3.1).",
-  ),
-  WebworkHostAction(
     id: 'webwork.print',
     label: 'Print or export',
     icon: Icons.print_outlined,

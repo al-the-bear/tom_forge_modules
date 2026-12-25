@@ -55,11 +55,23 @@ class WebworkFormattingAction {
     _ => _fixed[id]!,
   };
 
+  /// Whether the command is on in [state] — a mark of the selection, the
+  /// block type the caret is in — for a toggle on the icon bar; null for a
+  /// command that is no toggle (a link, a colour, indent, an insertion).
+  bool? selectedIn(TomRichTextState state) => switch (_fixed[id]) {
+    TomToggleMark(:final mark) => state.marks.contains(mark),
+    TomSetBlock(:final block, :final level) =>
+      state.block == block &&
+          (block != TomRichTextBlock.heading || state.headingLevel == level),
+    _ => null,
+  };
+
+  /// Whether the command is a toggle on the icon bar ([selectedIn] answers
+  /// for it).
+  bool get isToggle => _fixed[id] is TomToggleMark || _fixed[id] is TomSetBlock;
+
   /// Runs the command on [sink].
-  Future<void> run(
-    BuildContext context,
-    TomRichTextCommandSink sink,
-  ) async {
+  Future<void> run(BuildContext context, TomRichTextCommandSink sink) async {
     if (!offeredBy(sink)) return;
     final command = await this.command(context, sink.state);
     if (command != null) await sink.apply(command);
@@ -74,9 +86,7 @@ const _backgroundColorId = 'webwork.format.backgroundColor';
 final Map<String, TomRichTextCommand> _fixed = {
   for (final mark in TomRichTextMark.values)
     'webwork.format.${mark.name}': TomToggleMark(mark),
-  'webwork.format.paragraph': const TomSetBlock(
-    TomRichTextBlock.paragraph,
-  ),
+  'webwork.format.paragraph': const TomSetBlock(TomRichTextBlock.paragraph),
   for (final level in [1, 2, 3])
     'webwork.format.heading$level': TomSetBlock(
       TomRichTextBlock.heading,
@@ -89,9 +99,7 @@ final Map<String, TomRichTextCommand> _fixed = {
   'webwork.format.numberedList': const TomSetBlock(
     TomRichTextBlock.numberedList,
   ),
-  'webwork.format.todoList': const TomSetBlock(
-    TomRichTextBlock.todoList,
-  ),
+  'webwork.format.todoList': const TomSetBlock(TomRichTextBlock.todoList),
   'webwork.format.codeBlock': const TomSetBlock(TomRichTextBlock.code),
   'webwork.format.indent': const TomIndent(),
   'webwork.format.outdent': const TomOutdent(),
@@ -103,9 +111,8 @@ final Map<String, TomRichTextCommand> _fixed = {
 /// is [block] — what the toolbar's list and code buttons do.
 Future<TomRichTextCommand?> Function(BuildContext, TomRichTextState)
 _toggleBlock(TomRichTextBlock block) =>
-    (_, state) async => TomSetBlock(
-      state.block == block ? TomRichTextBlock.paragraph : block,
-    );
+    (_, state) async =>
+        TomSetBlock(state.block == block ? TomRichTextBlock.paragraph : block);
 
 /// Every formatting command, in the toolbar's order.
 final List<WebworkFormattingAction> webworkFormattingActions = [
@@ -167,14 +174,18 @@ final List<WebworkFormattingAction> webworkFormattingActions = [
     id: 'webwork.format.paragraph',
     label: 'Paragraph',
     icon: Icons.notes,
-    command: (_, _) async =>
-        const TomSetBlock(TomRichTextBlock.paragraph),
+    command: (_, _) async => const TomSetBlock(TomRichTextBlock.paragraph),
   ),
   for (final level in [1, 2, 3])
     WebworkFormattingAction(
       id: 'webwork.format.heading$level',
       label: 'Heading $level',
-      icon: Icons.title,
+      // One icon per level: three alike would read as one button repeated.
+      icon: switch (level) {
+        1 => Icons.looks_one_outlined,
+        2 => Icons.looks_two_outlined,
+        _ => Icons.looks_3_outlined,
+      },
       command: (_, _) async =>
           TomSetBlock(TomRichTextBlock.heading, level: level),
     ),

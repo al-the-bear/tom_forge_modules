@@ -99,6 +99,7 @@ class DefaultKitState
 
   /// The focus moved to [component] (null: to nothing the kit knows).
   void setFocusedComponent(ForgeComponent? component) {
+    if (_disposed) return;
     final previous = _focusedComponent;
     _focusedComponent = component;
     _onFocusChanged.add(
@@ -109,6 +110,7 @@ class DefaultKitState
   /// [editor] is the one the user works in now; it takes the focus.
   @override
   void setActiveEditor(ForgeEditor? editor) {
+    if (_disposed) return;
     _activeEditor = editor;
     if (editor != null) setFocusedComponent(editor);
   }
@@ -122,7 +124,7 @@ class DefaultKitState
 
   @override
   void addOpenEditor(ForgeEditor editor) {
-    if (_openEditors.contains(editor)) return;
+    if (_disposed || _openEditors.contains(editor)) return;
     onEditorOpened?.call(editor);
     _openEditors = [..._openEditors, editor];
     _onEditorsChanged.add(EditorListChangeEvent(opened: [editor]));
@@ -142,7 +144,7 @@ class DefaultKitState
   /// becomes active.
   @override
   void removeOpenEditor(ForgeEditor editor) {
-    if (!_openEditors.contains(editor)) return;
+    if (_disposed || !_openEditors.contains(editor)) return;
     _openEditors = [
       for (final open in _openEditors)
         if (!identical(open, editor)) open,
@@ -195,8 +197,13 @@ class DefaultKitState
     ];
   }
 
-  /// Stops following the editors and closes the streams.
+  bool _disposed = false;
+
+  /// Stops following the editors and closes the streams. A report that
+  /// arrives afterwards — an editor's surface unmounted after its kit — is
+  /// ignored.
   void dispose() {
+    _disposed = true;
     for (final MapEntry(key: editor, value: listener)
         in _dirtyListeners.entries) {
       editor.isDirty.removeListener(listener);

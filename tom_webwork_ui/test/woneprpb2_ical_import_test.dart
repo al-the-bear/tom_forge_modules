@@ -20,6 +20,8 @@ import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBarButton;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const _idRoot = '00000000-0000-4000-8000-000000000001';
@@ -148,9 +150,9 @@ List<CalendarAppointment> storedIn(WebworkAppState state) =>
 /// Walks the flow as far as the review dialog: tap import, choose the file.
 Future<void> reachReview(WidgetTester tester) async {
   // The bar scrolls, and this button sits after the formatting group.
-  await tester.ensureVisible(find.byKey(const Key('webwork-action-import-ical')));
+  await tester.ensureVisible(find.byKey(const Key('forge.actionBar.webwork.importICalendar')));
   await tester.pump();
-  await tester.tap(find.byKey(const Key('webwork-action-import-ical')));
+  await tester.tap(find.byKey(const Key('forge.actionBar.webwork.importICalendar')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('webwork-ical-source-file')));
   await tester.pumpAndSettle();
@@ -160,7 +162,7 @@ void main() {
   testWidgets('the import button appears for a calendar section', (t) async {
     await openCalendar(t, _ImportActions(_foreignIcs));
 
-    expect(find.byKey(const Key('webwork-action-import-ical')), findsOneWidget);
+    expect(find.byKey(const Key('forge.actionBar.webwork.importICalendar')), findsOneWidget);
   });
 
   testWidgets('and not for a section that cannot hold appointments',
@@ -170,7 +172,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(
-      find.byKey(const Key('webwork-action-import-ical')),
+      find.byKey(const Key('forge.actionBar.webwork.importICalendar')),
       findsNothing,
       reason: 'importing appointments into a container is not a thing a user '
           'can mean; a permanently disabled button says less than no button',
@@ -277,15 +279,15 @@ void main() {
     final before = Map<String, Object?>.from(
         state.workspace.documents[_locator]!.sections[_idCalendar]!.content);
 
-    final undoButton = find.byKey(const Key('webwork-action-undo'));
-    expect(t.widget<IconButton>(undoButton).onPressed, isNull,
+    final undoButton = find.byKey(const Key('forge.actionBar.forge.edit.undo'));
+    expect(t.widget<ForgeActionBarButton>(undoButton).onPressed, isNull,
         reason: 'nothing has been edited yet');
 
     await reachReview(t);
     await t.tap(find.byKey(const Key('webwork-ical-review-apply')));
     await t.pumpAndSettle();
 
-    expect(t.widget<IconButton>(undoButton).onPressed, isNotNull,
+    expect(t.widget<ForgeActionBarButton>(undoButton).onPressed, isNotNull,
         reason: 'the import put an entry on this document history, so the '
             'affordance that reverses it must be enabled');
 
@@ -308,9 +310,9 @@ void main() {
     final state = await openCalendar(t, _ImportActions(_foreignIcs));
 
     // The bar scrolls, and this button sits after the formatting group.
-    await t.ensureVisible(find.byKey(const Key('webwork-action-import-ical')));
+    await t.ensureVisible(find.byKey(const Key('forge.actionBar.webwork.importICalendar')));
     await t.pump();
-    await t.tap(find.byKey(const Key('webwork-action-import-ical')));
+    await t.tap(find.byKey(const Key('forge.actionBar.webwork.importICalendar')));
     await t.pumpAndSettle();
     await t.enterText(
         find.byKey(const Key('webwork-ical-source-text')), _foreignIcs);

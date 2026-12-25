@@ -290,6 +290,19 @@ void main() {
   });
 
   group('DefaultKitState', () {
+    test('ignores an editor\'s report after it was disposed: a surface '
+        'unmounted after its kit', () {
+      final state = DefaultKitState();
+      final editor = _FakeEditor(Uri.file('/a.txt'));
+      state
+        ..addOpenEditor(editor)
+        ..setActiveEditor(editor)
+        ..dispose();
+      expect(() => state.removeOpenEditor(editor), returnsNormally);
+      expect(() => state.addOpenEditor(editor), returnsNormally);
+      expect(() => state.setActiveEditor(null), returnsNormally);
+    });
+
     test('follows the unsaved state of the editors it was told about', () {
       final state = DefaultKitState();
       addTearDown(state.dispose);

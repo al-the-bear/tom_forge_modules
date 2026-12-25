@@ -17,6 +17,8 @@ import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBar;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const _idRoot = '00000000-0000-4000-8000-000000000001';
@@ -27,8 +29,8 @@ const _locator = '/docs/a.webwork';
 
 /// D4 §2.4 group 6: the only members wave 1 admits.
 const _perTypeFileActions = {
-  'webwork-action-import-ical',
-  'webwork-action-export-ical',
+  'forge.actionBar.webwork.importICalendar',
+  'forge.actionBar.webwork.exportICalendar',
 };
 
 class _NoActions implements WebworkShellActions {
@@ -107,16 +109,16 @@ Future<WebworkAppState> _open(WidgetTester t, String sectionId) async {
   return app;
 }
 
-/// Every `webwork-action-*` key the icon bar currently shows.
+/// Every `forge.actionBar.*` key the icon bar currently shows.
 Set<String> _barActions(WidgetTester t) {
-  final bar = find.byType(WebworkIconBar);
+  final bar = find.byType(ForgeActionBar);
   expect(bar, findsOneWidget);
   return {
     for (final w in t.widgetList(find.descendant(
       of: bar,
       matching: find.byWidgetPredicate((w) => w.key is ValueKey<String>),
     )))
-      if ((w.key as ValueKey<String>).value.startsWith('webwork-action-'))
+      if ((w.key as ValueKey<String>).value.startsWith('forge.actionBar.'))
         (w.key as ValueKey<String>).value,
   };
 }
@@ -147,7 +149,7 @@ void main() {
     await t.pumpAndSettle();
     final onText = _barActions(t);
 
-    expect(onTodo.difference(onText), {'webwork-action-export-ical'});
+    expect(onTodo.difference(onText), {'forge.actionBar.webwork.exportICalendar'});
   });
 
   testWidgets(
@@ -158,6 +160,6 @@ void main() {
       expect(find.byKey(Key(key)), findsNothing);
     }
     // The shared groups keep their present-but-disabled rule beside it.
-    expect(find.byKey(const Key('webwork-action-undo')), findsOneWidget);
+    expect(find.byKey(const Key('forge.actionBar.forge.edit.undo')), findsOneWidget);
   });
 }

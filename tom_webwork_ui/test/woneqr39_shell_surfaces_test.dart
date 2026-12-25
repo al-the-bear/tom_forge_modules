@@ -21,6 +21,8 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_core_storage/testing.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBar, ForgeActionBarButton;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const _root = '00000000-0000-4000-8000-0000000000a1';
@@ -99,7 +101,10 @@ class _Surfaces extends StatelessWidget {
     final tab = WebworkAppState.of(context).tabs.activeTab;
     return Column(
       children: [
-        const WebworkIconBar(),
+        ForgeActionBar(
+          groups: webworkIconBarGroups(WebworkAppState.of(context)),
+          scrolls: true,
+        ),
         Expanded(
           child: tab == null
               ? const SizedBox.shrink()
@@ -631,10 +636,10 @@ void main() {
       'it closes it [1003]',
       (tester) async {
         final (state, _, tab) = await _open(tester);
-        final toggle = find.byKey(const Key('webwork-action-toggle-source'));
+        final toggle = find.byKey(const Key('forge.actionBar.webwork.toggleSource'));
         expect(toggle, findsOneWidget);
         expect(
-          find.byKey(const Key('webwork-action-split-right')),
+          find.byKey(const Key('forge.actionBar.webwork.splitRight')),
           findsOneWidget,
           reason: 'the View group\'s other member',
         );
@@ -652,7 +657,7 @@ void main() {
         state.tabs.openSection(locator: _kdbx, sectionId: _secret);
         await tester.pump();
         expect(
-          tester.widget<IconButton>(toggle).onPressed,
+          tester.widget<ForgeActionBarButton>(toggle).onPressed,
           isNull,
           reason: 'a password section has no source view',
         );

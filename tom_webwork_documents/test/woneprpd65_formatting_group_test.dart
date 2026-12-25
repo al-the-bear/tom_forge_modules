@@ -1,5 +1,9 @@
 /// woneprpd65 — the icon bar's formatting group commands the text editor.
 ///
+/// On the desktop the group is the icon bar's formatting kit actions
+/// (`forge.actionBar.webwork.format.<command>`); on a phone it is the
+/// module's tool bar in a sheet (`tom-format-<command>`).
+///
 /// D6 §4 makes the shell icon bar's formatting group the single rich-text
 /// toolbar. These cases stand the real shell up over the real editor, put a
 /// selection into the editor, and press the group's controls. What is asserted
@@ -119,17 +123,40 @@ Future<void> select(
   await tester.pumpAndSettle();
 }
 
+/// The desktop icon bar's button of the formatting command [id]
+/// (`bulleted-list` is `webwork.format.bulletedList`).
+Finder formatButton(String id) {
+  final camel = id.replaceAllMapped(
+    RegExp('-([a-z])'),
+    (m) => m[1]!.toUpperCase(),
+  );
+  return find.byKey(Key('forge.actionBar.webwork.format.$camel'));
+}
+
+/// Presses [id]: the phone sheet's control when the sheet is open, else the
+/// desktop icon bar's button.
 Future<void> press(WidgetTester tester, String id) async {
-  await tester.tap(find.byKey(Key('tom-format-$id')));
+  final sheet = find.byKey(Key('tom-format-$id'));
+  await tester.tap(sheet.evaluate().isNotEmpty ? sheet : formatButton(id));
   await tester.pumpAndSettle();
 }
 
-IconButton control(WidgetTester tester, String id) => tester.widget<IconButton>(
-  find.descendant(
-    of: find.byKey(Key('tom-format-$id')),
-    matching: find.byType(IconButton),
-  ),
-);
+/// The desktop icon bar's button of [id]: what pressing it runs now (null
+/// while disabled) and whether it is drawn pressed.
+({VoidCallback? onPressed, bool isSelected}) control(
+  WidgetTester tester,
+  String id,
+) {
+  final button = formatButton(id);
+  final ink = tester.widget<InkWell>(
+    find.descendant(of: button, matching: find.byType(InkWell)).first,
+  );
+  final pressed = isSemantics(
+    hasToggledState: true,
+    isToggled: true,
+  ).matches(tester.getSemantics(button), {});
+  return (onPressed: ink.onTap, isSelected: pressed);
+}
 
 List<Map> blocksOf(WebworkDocument document, [String id = idText]) =>
     (document.sections[id]!.content['blocks'] as List).cast<Map>();
@@ -150,17 +177,10 @@ void main() {
     ]) {
       expect(control(tester, id).onPressed, isNull, reason: id);
     }
-    for (final id in ['block', 'text-color', 'background-color']) {
-      expect(
-        tester
-            .widget<PopupMenuButton<Object?>>(find.descendant(
-              of: find.byKey(Key('tom-format-$id')),
-              matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
-            ))
-            .enabled,
-        isFalse,
-        reason: id,
-      );
+    for (final id in [
+      'paragraph', 'heading1', 'quote', 'text-color', 'background-color', //
+    ]) {
+      expect(control(tester, id).onPressed, isNull, reason: id);
     }
   });
 
@@ -217,14 +237,12 @@ void main() {
   });
 
   testWidgets(
-      'WONEPRPD65-4: the paragraph-style menu makes a heading at the chosen '
-      'level, and back [0930]', (tester) async {
+      'WONEPRPD65-4: a heading control makes a heading at its level, and '
+      'Paragraph makes it a paragraph again [0930]', (tester) async {
     final r = await open(tester);
     await select(tester, 1, 0, 0);
 
-    await press(tester, 'block');
-    await tester.tap(find.byKey(const Key('tom-format-block-heading-3')));
-    await tester.pumpAndSettle();
+    await press(tester, 'heading3');
 
     final second = blocksOf(r.document)[1];
     expect(second['type'], 'heading');
@@ -235,9 +253,8 @@ void main() {
     expect(blocksOf(r.document).first['type'], 'paragraph',
         reason: 'only the selected block');
 
-    await press(tester, 'block');
-    await tester.tap(find.byKey(const Key('tom-format-block-paragraph')));
-    await tester.pumpAndSettle();
+    expect(control(tester, 'heading3').isSelected, isTrue);
+    await press(tester, 'paragraph');
     expect(blocksOf(r.document)[1]['type'], 'paragraph');
   });
 
@@ -275,7 +292,7 @@ void main() {
     await select(tester, 0, 0, 5);
 
     await press(tester, 'text-color');
-    await tester.tap(find.byKey(const Key('tom-format-text-color-blue')));
+    await tester.tap(find.byKey(const Key('webwork-format-color-blue')));
     await tester.pumpAndSettle();
     expect(deltaOf(blocksOf(r.document).first).first['attributes'],
         {'font_color': '#1976D2'});
@@ -286,7 +303,7 @@ void main() {
 
     await select(tester, 0, 0, 5);
     await press(tester, 'text-color');
-    await tester.tap(find.byKey(const Key('tom-format-text-color-none')));
+    await tester.tap(find.byKey(const Key('webwork-format-color-none')));
     await tester.pumpAndSettle();
     expect(deltaOf(blocksOf(r.document).first).first['attributes'],
         anyOf(isNull, isNot(contains('font_color'))));
@@ -373,9 +390,14 @@ void main() {
       'WONEPRPD65-10: on a phone the row has one Formatting button, which '
       'opens the same group as a sheet [0930]', (tester) async {
     final r = await open(tester, size: const Size(390, 800));
-    expect(find.byKey(const Key('tom-format-bold')), findsNothing);
-    final button = find.byKey(const Key('webwork-action-formatting'));
-    expect(tester.widget<IconButton>(button).onPressed, isNull,
+    expect(formatButton('bold'), findsNothing);
+    final button = find.byKey(const Key('forge.actionBar.webwork.showFormatting'));
+    expect(
+        tester
+            .widget<InkWell>(
+                find.descendant(of: button, matching: find.byType(InkWell)))
+            .onTap,
+        isNull,
         reason: 'nothing selected yet');
 
     await select(tester, 0, 0, 5);

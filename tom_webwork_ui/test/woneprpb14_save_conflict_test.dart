@@ -34,6 +34,8 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 // The key provider is KDBX-side; the documents raced here are plaintext
 // bundles, but the shell's key controller is not optional.
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBarButton;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const idRoot = '00000000-0000-4000-8000-000000000001';
@@ -133,7 +135,7 @@ void main() {
 
     expect(find.byType(WebworkMergeView), findsNothing);
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
 
     // Reached without the user asking for it: they pressed Save, so they are in
@@ -154,8 +156,8 @@ void main() {
     await tester.pumpWidget(host(state));
     await raceOnIntro(tester, state);
 
-    final button = tester.widget<IconButton>(
-      find.byKey(const Key('webwork-action-save')),
+    final button = tester.widget<ForgeActionBarButton>(
+      find.byKey(const Key('forge.actionBar.webwork.save')),
     );
     expect(button.onPressed, isNotNull);
   });
@@ -166,7 +168,7 @@ void main() {
     await tester.pumpWidget(host(state));
     await raceOnIntro(tester, state);
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
 
     // A base pane appears only when the handle carried an ancestor through the
@@ -186,7 +188,7 @@ void main() {
     await tester.pumpWidget(host(state));
     final locator = await raceOnIntro(tester, state);
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
     expect(state.sync.hasConflicts, isTrue);
 
@@ -214,7 +216,7 @@ void main() {
     mine.document.updateContent(idIntro, const {'text': 'ours'});
     await tester.pump();
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
 
     // A merge view that shows up when nothing was merged trains the user to
@@ -262,7 +264,7 @@ void main() {
     expect(find.byType(WebworkPhoneShell), findsOneWidget);
     expect(find.byType(WebworkMergeView), findsNothing);
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
 
     expect(find.byType(WebworkMergeView), findsOneWidget);
@@ -279,8 +281,8 @@ void main() {
     await tester.pumpWidget(host(state));
     await raceOnIntro(tester, state);
 
-    final save = tester.widget<IconButton>(
-      find.byKey(const Key('webwork-action-save')),
+    final save = tester.widget<ForgeActionBarButton>(
+      find.byKey(const Key('forge.actionBar.webwork.save')),
     );
     expect(save.onPressed, isNotNull);
 
@@ -311,7 +313,7 @@ void main() {
     await tester.pumpWidget(host(state));
     final locator = await raceOnIntro(tester, state);
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
     // THEIRS, deliberately — and this is the whole point of the case. The save
     // that produced the conflict did not fail: it committed the merged
@@ -353,7 +355,7 @@ void main() {
     await tester.tap(find.byKey(const Key('tom-merge-close')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
     final after = await state.lifecycle.open(locator);
     expect(after.document.sections[idIntro]!.content['text'], 'theirs');
@@ -393,7 +395,7 @@ void main() {
     await tester.pumpWidget(host(state));
     final locator = await raceOnIntro(tester, state);
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tom-merge-take-theirs')));
     await tester.pumpAndSettle();
@@ -418,7 +420,7 @@ void main() {
     await state.redo(locator);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
     state.workspace.documents[locator]!
         .updateHeadline(idIntro, 'Renamed after the save');
@@ -491,7 +493,7 @@ void main() {
     await tester.pumpWidget(host(state));
     await raceOnIntro(tester, state);
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tom-merge-needs-save')), findsOneWidget);
@@ -519,7 +521,7 @@ void main() {
     await tester.pump();
     expect(
       tester
-          .widget<IconButton>(find.byKey(const Key('webwork-action-save')))
+          .widget<ForgeActionBarButton>(find.byKey(const Key('forge.actionBar.webwork.save')))
           .onPressed,
       isNull,
       reason: 'the phone row offers a save with no document open',
@@ -530,7 +532,7 @@ void main() {
     await tester.pump();
     expect(
       tester
-          .widget<IconButton>(find.byKey(const Key('webwork-action-save')))
+          .widget<ForgeActionBarButton>(find.byKey(const Key('forge.actionBar.webwork.save')))
           .onPressed,
       isNull,
       reason: 'the icon bar offers a save with no document open',

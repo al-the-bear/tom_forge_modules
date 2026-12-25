@@ -14,13 +14,15 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_area_layout/tom_area_layout.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState;
-import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show ForgeShortcutKey, ForgeText, ForgeTextScope;
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeCommandList;
 
 import '../content/attachment.dart' show webworkUiScope;
 
@@ -208,14 +210,16 @@ void webworkShowDocumentsTab(WebworkAppState app, String tabId) {
 }
 
 /// One of the frame's actions of D12 §3.3 in the standalone frame: its id in
-/// the action table, its title and grade in the scope of the package that
-/// declares its element, its default keys and what it runs.
+/// the action table, its title in the scope of the package that declares its
+/// element (its grade is that element's), its default keys and what it runs.
+/// The kit holds it as an action (`webworkKitActions`), which is how its key
+/// and command search reach it.
 @immutable
 class WebworkFrameAction {
   const WebworkFrameAction({
     required this.id,
-    required this.label,
-    required this.grade,
+    required this.title,
+    required this.textScope,
     required this.icon,
     required this.run,
     this.shortcut,
@@ -223,15 +227,31 @@ class WebworkFrameAction {
 
   /// `webwork.<name>`.
   final String id;
-  final String Function() label;
-  final TomAuthState Function() grade;
+
+  /// Its title, an element id under [textScope] (`actions.<x>Action.label`).
+  final ForgeText title;
+
+  /// The scope of the package that declares its element.
+  final ForgeTextScope textScope;
+
   final IconData icon;
 
-  /// The default keys (Primary = Cmd on macOS, Ctrl elsewhere), or none.
-  final SingleActivator? shortcut;
+  /// The default key (Primary = Cmd on macOS, Ctrl elsewhere), or none.
+  final ForgeShortcutKey? shortcut;
 
   /// Runs it — checked again against [grade] by [invoke].
   final void Function(BuildContext context, WebworkAppState app) run;
+
+  /// Its title in the reader's words.
+  String label() => textScope.resolve(title);
+
+  /// How the user may use it now: its element's grade (a library's title
+  /// at the root, where its key already names the library).
+  TomAuthState grade() {
+    final key = title.key;
+    final scope = title.isLibrary ? ForgeTextScope.root : textScope;
+    return scope.auth(key.substring(0, key.lastIndexOf('.')));
+  }
 
   /// Runs it when its grade lets it run (D4 §2.9: an action is checked where
   /// it is shown and again when it runs); answers whether it ran.
@@ -243,16 +263,11 @@ class WebworkFrameAction {
 }
 
 /// Primary (Cmd on macOS, Ctrl elsewhere) with [key].
-SingleActivator _primary(
+ForgeShortcutKey _primary(
   LogicalKeyboardKey key, {
   bool alt = false,
   bool shift = false,
-}) {
-  final mac =
-      defaultTargetPlatform == TargetPlatform.macOS ||
-      defaultTargetPlatform == TargetPlatform.iOS;
-  return SingleActivator(key, meta: mac, control: !mac, alt: alt, shift: shift);
-}
+}) => ForgeShortcutKey(key: key, primaryModifier: true, alt: alt, shift: shift);
 
 const _digitKeys = [
   LogicalKeyboardKey.digit1,
@@ -269,9 +284,9 @@ const _digitKeys = [
 /// The frame's actions of D12 §3.3 the standalone frame offers now: the
 /// panel toggles (elements of `tom_area_layout`), one action per area and
 /// per pinned entry (the first nine areas on Primary+Alt+1 … 9 in action-bar
-/// order), and switching areas. The maximize modes are `06_woneb2`'s, Start
-/// fresh `06_woneb4`'s and quick capture `08_woneb5`'s, each landing in the
-/// table with what it does.
+/// order), switching areas, and command search. The maximize modes are
+/// `06_woneb2`'s, Start fresh `06_woneb4`'s and quick capture `08_woneb5`'s,
+/// each landing in the table with what it does.
 List<WebworkFrameAction> webworkFrameActions(WebworkAppState app) {
   final textScope = _uiTextScope();
   final layout = app.areaLayout;
@@ -279,14 +294,28 @@ List<WebworkFrameAction> webworkFrameActions(WebworkAppState app) {
   WebworkFrameAction toggle(
     String id,
     TomAreaFrameAction action,
-    SingleActivator shortcut,
+    ForgeShortcutKey shortcut,
   ) => WebworkFrameAction(
     id: id,
-    label: () => texts.resolve(action.title),
-    grade: () => action.grade,
+    title: action.title,
+    textScope: texts,
     icon: action.icon,
     shortcut: shortcut,
     run: (_, _) => action.run(layout),
+  );
+  WebworkFrameAction own(
+    String id,
+    ForgeText title,
+    IconData icon,
+    void Function(BuildContext context, WebworkAppState app) run, {
+    ForgeShortcutKey? shortcut,
+  }) => WebworkFrameAction(
+    id: id,
+    title: title,
+    textScope: textScope,
+    icon: icon,
+    shortcut: shortcut,
+    run: run,
   );
   final visible = layout.visibleAreas;
   return [
@@ -307,66 +336,104 @@ List<WebworkFrameAction> webworkFrameActions(WebworkAppState app) {
     ),
     for (final area in layout.areas)
       if (area.id == WebworkAreaIds.documents)
-        WebworkFrameAction(
-          id: 'webwork.area.${area.id}',
-          label: () => textScope.text('actions.showDocumentsAction.label'),
-          grade: () => textScope.auth('actions.showDocumentsAction'),
-          icon: area.icon,
+        own(
+          'webwork.area.${area.id}',
+          const ForgeText.id('actions.showDocumentsAction.label'),
+          area.icon,
+          (_, _) => _show(layout, area.id),
           shortcut: _areaKey(visible.indexWhere((a) => a.id == area.id)),
-          run: (_, _) => _show(layout, area.id),
         ),
-    WebworkFrameAction(
-      id: 'webwork.area.configuration',
-      label: () => textScope.text('actions.showConfigurationAction.label'),
-      grade: () => textScope.auth('actions.showConfigurationAction'),
-      icon: Icons.settings_outlined,
-      run: (_, _) {
+    own(
+      'webwork.area.configuration',
+      const ForgeText.id('actions.showConfigurationAction.label'),
+      Icons.settings_outlined,
+      (_, _) {
         if (layout.pinnedShown != TomPinnedAreaKind.configuration) {
           layout.showPinned(TomPinnedAreaKind.configuration);
         }
       },
     ),
-    WebworkFrameAction(
-      id: 'webwork.area.account',
-      label: () => textScope.text('actions.showAccountAction.label'),
-      grade: () => textScope.auth('actions.showAccountAction'),
-      icon: Icons.account_circle_outlined,
-      run: (_, _) {
+    own(
+      'webwork.area.account',
+      const ForgeText.id('actions.showAccountAction.label'),
+      Icons.account_circle_outlined,
+      (_, _) {
         if (layout.pinnedShown != TomPinnedAreaKind.account) {
           layout.showPinned(TomPinnedAreaKind.account);
         }
       },
     ),
-    WebworkFrameAction(
-      id: 'webwork.switchArea',
-      label: () => textScope.text('actions.switchAreaAction.label'),
-      grade: () => textScope.auth('actions.switchAreaAction'),
-      icon: Icons.swap_horiz,
+    own(
+      'webwork.switchArea',
+      const ForgeText.id('actions.switchAreaAction.label'),
+      Icons.swap_horiz,
+      (context, _) => unawaited(_pickArea(context, layout)),
       shortcut: _primary(LogicalKeyboardKey.keyA, alt: true),
-      run: (context, _) => unawaited(_pickArea(context, layout)),
     ),
-    WebworkFrameAction(
-      id: 'webwork.nextArea',
-      label: () => textScope.text('actions.nextAreaAction.label'),
-      grade: () => textScope.auth('actions.nextAreaAction'),
-      icon: Icons.keyboard_arrow_down,
+    own(
+      'webwork.nextArea',
+      const ForgeText.id('actions.nextAreaAction.label'),
+      Icons.keyboard_arrow_down,
+      (_, _) => _step(layout, 1),
       shortcut: _primary(LogicalKeyboardKey.pageDown, alt: true),
-      run: (_, _) => _step(layout, 1),
     ),
-    WebworkFrameAction(
-      id: 'webwork.previousArea',
-      label: () => textScope.text('actions.previousAreaAction.label'),
-      grade: () => textScope.auth('actions.previousAreaAction'),
-      icon: Icons.keyboard_arrow_up,
+    own(
+      'webwork.previousArea',
+      const ForgeText.id('actions.previousAreaAction.label'),
+      Icons.keyboard_arrow_up,
+      (_, _) => _step(layout, -1),
       shortcut: _primary(LogicalKeyboardKey.pageUp, alt: true),
-      run: (_, _) => _step(layout, -1),
+    ),
+    own(
+      'webwork.commandSearch',
+      const ForgeText.id('actions.commandSearchAction.label'),
+      Icons.search,
+      (context, app) => unawaited(showWebworkCommandSearch(context, app)),
+      shortcut: _primary(LogicalKeyboardKey.keyP, shift: true),
     ),
   ];
 }
 
-SingleActivator? _areaKey(int index) => index >= 0 && index < _digitKeys.length
+ForgeShortcutKey? _areaKey(int index) => index >= 0 && index < _digitKeys.length
     ? _primary(_digitKeys[index], alt: true)
     : null;
+
+/// D12 §3.3's command search in the standalone frame: every action of the
+/// kit, filtered as the user types, run with Enter or a click
+/// (`ForgeCommandList`); the dialog closes once one ran.
+Future<void> showWebworkCommandSearch(
+  BuildContext context,
+  WebworkAppState app,
+) => showDialog<void>(
+  context: context,
+  builder: (dialog) => Dialog(
+    key: const Key('webwork-command-search'),
+    alignment: Alignment.topCenter,
+    insetPadding: const EdgeInsets.fromLTRB(24, 64, 24, 24),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 560),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        // The list takes the height the window leaves under the filter
+        // field, so a short window (a phone on its side) scrolls the list
+        // instead of overflowing.
+        child: LayoutBuilder(
+          builder: (context, constraints) => ForgeCommandList(
+            api: app.kitApi,
+            maxHeight: (constraints.maxHeight - _commandFilterHeight).clamp(
+              48.0,
+              400.0,
+            ),
+            onRun: (_) => Navigator.of(dialog).pop(),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+/// The height of the command list's filter field with its padding.
+const double _commandFilterHeight = 64;
 
 /// Shows area [id] (also when it is the area on show: its left panel is not
 /// toggled by a command).

@@ -11,11 +11,13 @@ import '../texts/forge_shared_ui_texts.dart';
 /// A row of icon buttons in groups — Forge's title-bar action bar, and any
 /// row of actions an application beside Forge shows (Webwork's icon bar).
 ///
-/// Each button follows its item's [ForgeActionItem.enabled]; groups are set
-/// apart by a vertical divider. When the row is narrower than the buttons,
-/// those that do not fit move into an overflow menu (a `more` button at the
-/// end), in order; an unbounded row shows them all. An empty bar takes no
-/// space.
+/// Each button follows its item's [ForgeActionItem.enabled]; a toggle
+/// ([ForgeActionItem.selected]) is drawn pressed while it is on. Groups are
+/// set apart by a vertical divider. When the row is narrower than the
+/// buttons, those that do not fit move into an overflow menu (a `more`
+/// button at the end), in order; with [scrolls] the row scrolls sideways
+/// instead and every button stays in it. An unbounded row shows them all.
+/// An empty bar takes no space.
 ///
 /// It draws [ForgeActionItem]s the caller builds; [ForgeKitActionBar] draws
 /// the kit's actions with it ([kitGroups]).
@@ -24,11 +26,17 @@ class ForgeActionBar extends StatelessWidget {
     super.key,
     required this.groups,
     this.iconSize = ForgeDimensions.iconToolbar,
+    this.scrolls = false,
   });
 
   /// The groups drawn.
   final List<ForgeActionGroup> groups;
   final double iconSize;
+
+  /// Whether a row too narrow for its buttons scrolls sideways rather than
+  /// moving the rest into the overflow menu: an application's icon bar that
+  /// must not drop a group. Default false, the overflow menu.
+  final bool scrolls;
 
   /// The width of one button: the icon and its padding.
   double get buttonExtent => iconSize + 2 * _padding;
@@ -67,6 +75,13 @@ class ForgeActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final groups = this.groups.where((g) => g.items.isNotEmpty).toList();
     if (groups.isEmpty) return const SizedBox.shrink();
+    if (scrolls) {
+      return SingleChildScrollView(
+        key: const ValueKey('forge.actionBar.scroll'),
+        scrollDirection: Axis.horizontal,
+        child: _buildRow(context, groups, double.infinity),
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) =>
           _buildRow(context, groups, constraints.maxWidth),
@@ -119,35 +134,12 @@ class ForgeActionBar extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: children);
   }
 
-  Widget _buildButton(BuildContext context, ForgeActionItem item) {
-    final theme = Theme.of(context);
-    return ValueListenableBuilder<bool>(
-      key: ValueKey('forge.actionBar.${item.id}'),
-      valueListenable: item.enabled,
-      builder: (context, _, _) {
-        final isEnabled = item.isEnabled;
-        return Tooltip(
-          message: item.notPermitted
-              ? forgeNotPermittedTooltip()
-              : item.tooltip,
-          child: InkWell(
-            onTap: isEnabled ? item.onInvoke : null,
-            borderRadius: BorderRadius.circular(4),
-            child: Padding(
-              padding: const EdgeInsets.all(_padding),
-              child: Icon(
-                item.icon,
-                size: iconSize,
-                color: isEnabled
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurface.withValues(alpha: 0.3),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Widget _buildButton(BuildContext context, ForgeActionItem item) =>
+      ForgeActionBarButton(
+        key: ValueKey('forge.actionBar.${item.id}'),
+        item: item,
+        iconSize: iconSize,
+      );
 
   Widget _buildOverflow(BuildContext context, List<ForgeActionItem> items) {
     final theme = Theme.of(context);
@@ -184,6 +176,10 @@ class ForgeActionBar extends StatelessWidget {
                 Icon(item.icon, size: iconSize),
                 const SizedBox(width: 8),
                 Expanded(child: Text(item.label)),
+                if (item.selected?.value ?? false) ...[
+                  const SizedBox(width: 8),
+                  Icon(Icons.check, size: iconSize),
+                ],
                 if (item.shortcut != null) ...[
                   const SizedBox(width: 16),
                   Text(item.shortcut!, style: theme.textTheme.bodySmall),
@@ -192,6 +188,74 @@ class ForgeActionBar extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// One button of a [ForgeActionBar]: [item]'s icon, drawn pressed while a
+/// toggle is on, its label and key as the tooltip (the not-permitted text
+/// when the user may not run it), pressing it runs the item. Its key is
+/// `ValueKey('forge.actionBar.<id>')`.
+class ForgeActionBarButton extends StatelessWidget {
+  const ForgeActionBarButton({
+    super.key,
+    required this.item,
+    this.iconSize = ForgeDimensions.iconToolbar,
+  });
+
+  final ForgeActionItem item;
+  final double iconSize;
+
+  static const double _padding = 4;
+
+  /// What pressing it runs now; null while it cannot run.
+  VoidCallback? get onPressed => item.isEnabled ? item.onInvoke : null;
+
+  /// Its tooltip now.
+  String get tooltip =>
+      item.notPermitted ? forgeNotPermittedTooltip() : item.tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([item.enabled, ?item.selected]),
+      builder: (context, _) {
+        final isEnabled = item.isEnabled;
+        final selected = item.selected?.value;
+        final button = Tooltip(
+          message: tooltip,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(4),
+            child: DecoratedBox(
+              // A toggle that is on: drawn pressed, as an IconButton that is
+              // selected.
+              decoration: BoxDecoration(
+                color: selected ?? false
+                    ? theme.colorScheme.secondaryContainer
+                    : null,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(_padding),
+                child: Icon(
+                  item.icon,
+                  size: iconSize,
+                  color: !isEnabled
+                      ? theme.colorScheme.onSurface.withValues(alpha: 0.3)
+                      : selected ?? false
+                      ? theme.colorScheme.onSecondaryContainer
+                      : theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        );
+        return selected == null
+            ? button
+            : Semantics(toggled: selected, child: button);
+      },
     );
   }
 }

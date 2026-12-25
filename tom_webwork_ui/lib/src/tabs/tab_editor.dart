@@ -5,9 +5,12 @@
 /// [WebworkPlaceholderEditor] (D4 §2.7).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
+import 'package:tom_forge_kit/editor_state.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import '../content/attachment.dart' show webworkUiScope;
@@ -61,6 +64,23 @@ WebworkPaneTab? webworkTabOf(Uri uri) {
   };
 }
 
+/// The history a tab's undo and redo act on (D2 §7, D36 §6.4): its
+/// document's D2 stack, or a file's own through its Workspace host.
+@immutable
+class WebworkTabHistory {
+  const WebworkTabHistory({
+    required this.canUndo,
+    required this.canRedo,
+    required this.undo,
+    required this.redo,
+  });
+
+  final bool Function() canUndo;
+  final bool Function() canRedo;
+  final void Function() undo;
+  final void Function() redo;
+}
+
 /// One tab of the Documents area as a kit editor: [tab] says what it shows —
 /// the section editor, a file's editor through the registered Workspace
 /// host, a registered view, the Settings page — and the editor draws it as
@@ -76,6 +96,54 @@ class WebworkTabEditor extends ForgeEditor {
   final ValueNotifier<String> _title = ValueNotifier('');
   final ValueNotifier<String?> _titleExtension = ValueNotifier(null);
   final ValueNotifier<bool> _dirty = ValueNotifier(false);
+  final StreamController<void> _stateChanges =
+      StreamController<void>.broadcast();
+
+  /// What the kit's standard undo and redo (`forge.edit.undo`,
+  /// `forge.edit.redo`) act on in this tab; set by `WebworkTabs`. Null:
+  /// the tab has no history (a view, the Settings page).
+  WebworkTabHistory? history;
+
+  /// Says that what [stateSnapshot] answers may have changed (an edit, an
+  /// undo, a save), so the action bar reads it again.
+  void stateChanged() {
+    if (!_stateChanges.isClosed) _stateChanges.add(null);
+  }
+
+  @override
+  Set<String> get supportedActionIds => history == null
+      ? const {}
+      : const {
+          StandardEditingActions.undoActionId,
+          StandardEditingActions.redoActionId,
+        };
+
+  @override
+  EditorStateSnapshot get stateSnapshot => EditorStateSnapshot(
+    canUndo: history?.canUndo() ?? false,
+    canRedo: history?.canRedo() ?? false,
+  );
+
+  @override
+  Stream<void> get onStateChanged => _stateChanges.stream;
+
+  /// Undo and redo through [history]; false when there is nothing to undo
+  /// or redo, so the key goes on to whatever is above.
+  @override
+  bool executeAction(String actionId) {
+    final history = this.history;
+    if (history == null) return false;
+    switch (actionId) {
+      case StandardEditingActions.undoActionId when history.canUndo():
+        history.undo();
+        return true;
+      case StandardEditingActions.redoActionId when history.canRedo():
+        history.redo();
+        return true;
+      default:
+        return false;
+    }
+  }
 
   /// Sets what the tab row shows for it.
   void describe({required String title, String? extension, bool? dirty}) {

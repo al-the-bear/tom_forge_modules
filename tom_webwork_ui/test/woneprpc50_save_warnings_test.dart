@@ -224,7 +224,7 @@ void main() {
       // does not appear — everything shown afterwards is the serializer's.
       await openDirty(tester, state);
 
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('webwork-save-warnings')), findsOneWidget);
@@ -240,7 +240,7 @@ void main() {
       await tester.pumpWidget(host(state));
       await openDirty(tester, state);
 
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('webwork-save-warnings')), findsNothing);
@@ -257,7 +257,7 @@ void main() {
       await tester.pumpWidget(host(state));
       await openDirty(tester, state, withPassword: true, name: 'b');
 
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await tester.pumpAndSettle();
 
       // Pre-flight: names the password section, and asks.
@@ -287,7 +287,7 @@ void main() {
       final locator =
           await openDirty(tester, state, withPassword: true, name: 'c');
 
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();

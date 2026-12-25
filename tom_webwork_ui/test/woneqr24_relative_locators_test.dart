@@ -174,7 +174,7 @@ void main() {
             locator: '$root/docs/main.webwork', sectionId: idChapter);
       await tester.pumpAndSettle();
 
-      final action = find.byKey(const Key('webwork-action-webwork.insertReference'));
+      final action = find.byKey(const Key('forge.actionBar.webwork.insertReference'));
       await tester.ensureVisible(action);
       await tester.pumpAndSettle();
       await tester.tap(action);

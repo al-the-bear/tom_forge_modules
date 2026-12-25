@@ -14,7 +14,16 @@ class ForgeActionItem {
     this.enabled = const ForgeFixedListenable<bool>(true),
     this.onInvoke,
     this.notPermitted = false,
+    this.selected,
   });
+
+  /// For a toggle (bold, a source view shown beside the rendered one):
+  /// whether it is on now; the button is drawn pressed while it is. Null:
+  /// the item is a plain button.
+  final ValueListenable<bool>? selected;
+
+  /// Whether the item is a toggle.
+  bool get isToggle => selected != null;
 
   /// Whether the user sees the action but may not run it: the button is
   /// disabled and its tooltip is the not-permitted text.

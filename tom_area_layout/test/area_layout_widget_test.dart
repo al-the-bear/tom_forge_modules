@@ -10,7 +10,11 @@ import 'package:tom_area_layout/tom_area_layout.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState;
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
-    show ForgeDimensions;
+    show
+        ForgeActionBarButton,
+        ForgeActionGroup,
+        ForgeActionItem,
+        ForgeDimensions;
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 import 'support/stub_application.dart';
@@ -267,6 +271,60 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('AREAUI-17: an icon bar too wide for the window scrolls; no '
+      'group moves into an overflow menu', (tester) async {
+    final controller = TomAreaLayoutController(
+      areas: [
+        TomAreaRegistration(
+          id: 'notes',
+          title: () => 'Notes',
+          icon: Icons.note,
+        ),
+      ],
+      editorFor: (uri) async => StubEditor(uri),
+    );
+    addTearDown(controller.dispose);
+    tester.view.physicalSize = const Size(400, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await controller.restore();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TomAreaLayout(
+            controller: controller,
+            iconBarGroups: (context) => [
+              for (var g = 0; g < 4; g++)
+                ForgeActionGroup(
+                  id: 'g$g',
+                  items: [
+                    for (var i = 0; i < 6; i++)
+                      ForgeActionItem(
+                        id: 'a$g$i',
+                        icon: Icons.star,
+                        label: 'Action $g$i',
+                        onInvoke: () {},
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('forge.actionBar.scroll')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('forge.actionBar.overflow')),
+      findsNothing,
+    );
+    expect(find.byType(ForgeActionBarButton), findsNWidgets(24));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('AREAUI-16: a pane\'s tab row grows with the reader\'s text '

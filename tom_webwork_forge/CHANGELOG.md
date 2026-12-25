@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- The action titles are `tom_webwork_ui`'s (`webworkActionTitle`, `webworkActionTextScope`; webwork 06_woneb14): `webworkForgeActionTitle` and the `actions.*` entries of this package's resource files are gone, the actions graded as `tom_webwork_ui.actions.<x>Action`.
+
 - The document editor draws its document with `WebworkDocumentView`, the tab bodies the standalone shell draws, over the session's tabs (`WebworkAppState.tabs`; webwork 06_woneb13).
 
 - `ForgeWebworkEditor.documentEditorId`, `WebworkForgeModule.viewIds` and `WebworkForgeModule.settingsPanelId` are `@visibleForTesting`: the authorization coverage test's seams (webwork unrefexports1).

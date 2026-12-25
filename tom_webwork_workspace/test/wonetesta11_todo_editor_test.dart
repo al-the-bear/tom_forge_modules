@@ -152,7 +152,7 @@ void main() {
     expect(host.isDirty(tab), isTrue);
     expect(_file(_todoPath).readAsStringSync(), questTodoFile);
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await _real(tester);
     final saved = _file(_todoPath).readAsStringSync();
     expect(host.isDirty(tab), isFalse);
@@ -161,7 +161,7 @@ void main() {
     expect(file.entries[0].item!.completedDate, DateTime.utc(2026, 10, 11));
     expect(file.blockOf(1), TomTodoFile.parse(questTodoFile).blockOf(1));
 
-    await tester.tap(find.byKey(const Key('webwork-action-undo')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.forge.edit.undo')));
     await _real(tester);
     expect(host.openSessionFor(tab)!.text, questTodoFile);
     expect(host.isDirty(tab), isTrue);
@@ -307,14 +307,14 @@ void main() {
     expect(find.byKey(const Key('tom-todo-file-issue-0')), findsWidgets);
     await tester.tap(find.byKey(const Key('todo-done-gx2_ajka-water')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await _real(tester);
     expect(find.byKey(const Key('tom-todo-file-invalid')), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await _real(tester);
     final tab = state.tabs.activeItem! as WebworkFileTab;
     expect(host.isDirty(tab), isTrue);
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await _real(tester);
     await tester.tap(find.byKey(const Key('tom-todo-file-save-anyway')));
     await _real(tester);

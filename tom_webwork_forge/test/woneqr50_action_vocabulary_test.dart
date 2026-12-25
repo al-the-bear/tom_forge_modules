@@ -202,8 +202,8 @@ Future<Set<String>> _standaloneOffers(
 
   // The icon bar's Structure group.
   for (final action in webworkActionsIn(WebworkActionGroup.structure)) {
-    final button = tester.widget<IconButton>(
-      find.byKey(Key('webwork-action-${action.id}')),
+    final button = tester.widget<ForgeActionBarButton>(
+      find.byKey(Key('forge.actionBar.${action.id}')),
     );
     if (button.onPressed != null) offered.add(action.id);
   }

@@ -119,18 +119,40 @@ Future<void> select(WidgetTester tester, int block, int from, int to) async {
   await tester.pumpAndSettle();
 }
 
+/// The desktop icon bar's button of the formatting command [id]
+/// (`bulleted-list` is `webwork.format.bulletedList`).
+Finder formatButton(String id) {
+  final camel = id.replaceAllMapped(
+    RegExp('-([a-z])'),
+    (m) => m[1]!.toUpperCase(),
+  );
+  return find.byKey(Key('forge.actionBar.webwork.format.$camel'));
+}
+
+/// Presses [id]: the phone sheet's control when the sheet is open, else the
+/// desktop icon bar's button.
 Future<void> press(WidgetTester tester, String id) async {
-  await tester.tap(find.byKey(Key('tom-format-$id')));
+  final sheet = find.byKey(Key('tom-format-$id'));
+  await tester.tap(sheet.evaluate().isNotEmpty ? sheet : formatButton(id));
   await tester.pumpAndSettle();
 }
 
-IconButton control(WidgetTester tester, String id) =>
-    tester.widget<IconButton>(
-      find.descendant(
-        of: find.byKey(Key('tom-format-$id')),
-        matching: find.byType(IconButton),
-      ),
-    );
+/// The desktop icon bar's button of [id]: what pressing it runs now (null
+/// while disabled) and whether it is drawn pressed.
+({VoidCallback? onPressed, bool isSelected}) control(
+  WidgetTester tester,
+  String id,
+) {
+  final button = formatButton(id);
+  final ink = tester.widget<InkWell>(
+    find.descendant(of: button, matching: find.byType(InkWell)).first,
+  );
+  final pressed = isSemantics(
+    hasToggledState: true,
+    isToggled: true,
+  ).matches(tester.getSemantics(button), {});
+  return (onPressed: ink.onTap, isSelected: pressed);
+}
 
 List<Map> blocksOf(WebworkDocument document) =>
     (document.sections[idText]!.content['blocks'] as List).cast<Map>();

@@ -174,7 +174,7 @@ Future<void> printWith(
   WebworkSerializeScope scope = WebworkSerializeScope.subtree,
   WebworkPrintTarget target = WebworkPrintTarget.printer,
 }) async {
-  await tester.tap(find.byKey(const Key('webwork-action-print')));
+  await tester.tap(find.byKey(const Key('forge.actionBar.webwork.print')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key('webwork-print-scope-${scope.name}')));
   await tester.pumpAndSettle();
@@ -220,7 +220,7 @@ void main() {
         'WONEPRPC20-14: the chrome switches reach the rendering [0918]',
         (tester) async {
       final built = await openShell(tester);
-      await tester.tap(find.byKey(const Key('webwork-action-print')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.print')));
       await tester.pumpAndSettle();
       for (final key in const [
         'webwork-print-chrome-title',
@@ -253,7 +253,7 @@ void main() {
         'WONEPRPC20-15: a host that cannot write files offers only the printer '
         '[0918]', (tester) async {
       await openShell(tester, canWrite: false);
-      await tester.tap(find.byKey(const Key('webwork-action-print')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.print')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('webwork-print-target-printer')),
@@ -266,7 +266,7 @@ void main() {
         'WONEPRPC20-16: a host that can do neither says so instead of opening '
         'an empty dialog [0918]', (tester) async {
       await openShell(tester, canPrint: false, canWrite: false);
-      await tester.tap(find.byKey(const Key('webwork-action-print')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.print')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('webwork-print-notice')), findsOneWidget);
@@ -277,7 +277,7 @@ void main() {
         'WONEQR55-UI-5: the flow reads core\'s availability report — the '
         'notice gives the report\'s reasons [1005]', (tester) async {
       await openShell(tester, canPrint: false, canWrite: false);
-      await tester.tap(find.byKey(const Key('webwork-action-print')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.print')));
       await tester.pumpAndSettle();
 
       final report = WebworkExportBackendAvailability.forPrint(
@@ -342,7 +342,7 @@ void main() {
         'WONEPRPC20-19: both flavors are handed over, together, in one call '
         '[0918]', (tester) async {
       final built = await openShell(tester);
-      await tester.tap(find.byKey(const Key('webwork-action-copy-formatted')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.copyFormatted')));
       await tester.pumpAndSettle();
 
       // One call, because a clipboard is last-writer-wins: two placements are
@@ -365,7 +365,7 @@ void main() {
         (tester) async {
       final built = await openShell(tester);
       built.actions.placement = TomClipboardPlacement.plainTextOnly;
-      await tester.tap(find.byKey(const Key('webwork-action-copy-formatted')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.copyFormatted')));
       await tester.pumpAndSettle();
 
       // Named rather than hidden: an unformatted paste is otherwise

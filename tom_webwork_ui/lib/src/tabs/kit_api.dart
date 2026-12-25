@@ -1,6 +1,6 @@
-/// The kit API a standalone Webwork root draws its editors with (D4 §2.2):
-/// Forge's default kit around the area layout's editor host, the root's
-/// state store and its file system.
+/// The kit a standalone Webwork root runs on (D4 §2.2, §2.4): Forge's
+/// default kit around the area layout's editor host, the root's state store
+/// and its file system, holding Webwork's actions (`webworkKitActions`).
 library;
 
 import 'package:tom_file_system/tom_file_system.dart'
@@ -8,6 +8,7 @@ import 'package:tom_file_system/tom_file_system.dart'
 import 'package:tom_forge_kit/tom_forge_kit.dart'
     show DefaultKitApi, ForgeStateStore;
 
+import '../actions/kit_actions.dart';
 import '../shell/app_state.dart';
 
 /// A kit API for [app]'s editors: its area layout as the editor host,
@@ -20,8 +21,24 @@ DefaultKitApi webworkKitApi(
   WebworkAppState app, {
   TomFileSystem? fileSystem,
   ForgeStateStore? stateStore,
-}) => DefaultKitApi(
-  editorHost: app.areaLayout,
-  fileSystem: fileSystem ?? TomMemoryFileSystem(),
-  stateStore: stateStore,
-);
+}) {
+  final api = DefaultKitApi(
+    editorHost: app.areaLayout,
+    fileSystem: fileSystem ?? TomMemoryFileSystem(),
+    stateStore: stateStore,
+  );
+  registerWebworkKitActions(api, app);
+  // The editor in front of the area on show is the kit's active editor: what
+  // its standard actions (undo, redo) and the icon bar act on, also while
+  // the focus is in a panel.
+  final sink = api.state;
+  void follow() {
+    final editor = app.areaLayout.activeEditor.value;
+    if (editor != null) sink.addOpenEditor(editor);
+    sink.setActiveEditor(editor);
+  }
+
+  app.areaLayout.activeEditor.addListener(follow);
+  follow();
+  return api;
+}

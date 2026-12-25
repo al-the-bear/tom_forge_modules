@@ -215,9 +215,9 @@ Future<void> exportWith(
   WebworkICalExportScope scope,
 ) async {
   // The bar scrolls, and this button sits after the formatting group.
-  await tester.ensureVisible(find.byKey(const Key('webwork-action-export-ical')));
+  await tester.ensureVisible(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
   await tester.pump();
-  await tester.tap(find.byKey(const Key('webwork-action-export-ical')));
+  await tester.tap(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key('webwork-ical-export-scope-${scope.name}')));
   await tester.pumpAndSettle();
@@ -241,7 +241,7 @@ void main() {
   testWidgets('the export button appears for a calendar section', (t) async {
     await openCalendar(t);
 
-    expect(find.byKey(const Key('webwork-action-export-ical')), findsOneWidget);
+    expect(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')), findsOneWidget);
   });
 
   testWidgets('and not for a section that holds no appointments', (t) async {
@@ -250,7 +250,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(
-      find.byKey(const Key('webwork-action-export-ical')),
+      find.byKey(const Key('forge.actionBar.webwork.exportICalendar')),
       findsNothing,
       reason: 'exporting a text section as a calendar is not a thing a user '
           'can mean — the button follows the same appear-with-calendar rule as '
@@ -361,9 +361,9 @@ void main() {
     final built = await openCalendar(t);
 
     // The bar scrolls, and this button sits after the formatting group.
-    await t.ensureVisible(find.byKey(const Key('webwork-action-export-ical')));
+    await t.ensureVisible(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pump();
-    await t.tap(find.byKey(const Key('webwork-action-export-ical')));
+    await t.tap(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('webwork-ical-export-cancel')));
     await t.pumpAndSettle();
@@ -377,9 +377,9 @@ void main() {
     final built = await openCalendar(t);
 
     // The bar scrolls, and this button sits after the formatting group.
-    await t.ensureVisible(find.byKey(const Key('webwork-action-export-ical')));
+    await t.ensureVisible(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pump();
-    await t.tap(find.byKey(const Key('webwork-action-export-ical')));
+    await t.tap(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pumpAndSettle();
 
     // The scopes a calendar is offered, not every scope there is: the task
@@ -412,9 +412,9 @@ void main() {
     final built = await openCalendar(t, canWrite: false);
 
     // The bar scrolls, and this button sits after the formatting group.
-    await t.ensureVisible(find.byKey(const Key('webwork-action-export-ical')));
+    await t.ensureVisible(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pump();
-    await t.tap(find.byKey(const Key('webwork-action-export-ical')));
+    await t.tap(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pumpAndSettle();
 
     expect(find.byKey(const Key('webwork-ical-export-notice')), findsOneWidget);

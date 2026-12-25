@@ -151,9 +151,8 @@ void main() {
             textScope: files,
             child: Builder(
               builder: (context) {
-                seen = ForgeTextScopeWidget.of(
-                  context,
-                ).auth('actions.printAction');
+                seen = ForgeTextScopeWidget.of(context)
+                    .auth('actions.printAction');
                 return const SizedBox();
               },
             ),
@@ -193,6 +192,21 @@ void main() {
       ).withTextResolver(module.textScope);
       withAuthGrades(_grades, () {
         expect(forgeActionAuth(bound), TomAuthState.none);
+      });
+    });
+
+    test('a library\'s title is graded at the root, under the library\'s '
+        'name, whatever scope the action is bound to', () {
+      final bound = ForgeAction(
+        id: 'y',
+        title: const ForgeText.library('files', 'actions.exportAction.label'),
+        execute: (_) async => null,
+        isEnabled: () => true,
+        isVisible: () => true,
+      ).withTextResolver(module.textScope);
+      withAuthGrades(_grades, () {
+        expect(bound.authPath, 'files.actions.exportAction');
+        expect(forgeActionAuth(bound), TomAuthState.disabled);
       });
     });
 

@@ -120,6 +120,8 @@ export 'src/structure/structure_dialogs.dart';
 export 'src/structure/structure_flow.dart';
 export 'src/actions/action_focus.dart';
 export 'src/actions/action_table.dart';
+export 'src/actions/action_titles.dart';
+export 'src/actions/kit_actions.dart';
 export 'src/actions/context_menu_seam.dart';
 export 'src/actions/new_section_flow.dart';
 export 'src/shell/app_state.dart';

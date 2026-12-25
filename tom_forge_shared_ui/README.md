@@ -39,7 +39,12 @@ element out.
 | File state | the kit's `ForgeSessionFile` (an editor's controller bound to its `ForgeFileSession`) | `ForgeSessionFileFrame(file:, child:)`: the editor with the file's state above it — loading, not readable, a refusal, read-only, deleted on disk, or changed on disk with *Keep mine* / *Take theirs* |
 
 The earlier constructors stay: `ForgeActionBar(groups:)` over
-`ForgeActionGroup`s of `ForgeActionItem`s, `ForgeStatusBar` over
+`ForgeActionGroup`s of `ForgeActionItem`s (an item with `selected` is a
+toggle, drawn pressed while it is on; `scrolls: true` makes a row too narrow
+for its buttons scroll sideways instead of moving them into the overflow
+menu, for an application's icon bar that must not drop a group; each
+button is a `ForgeActionBarButton` keyed `forge.actionBar.<id>`),
+`ForgeStatusBar` over
 `ForgeStatusItem`s (visibility listenable, colour, emphasis, a widget of its
 own), `ForgeFocusIndicator` for keyboard focus, `ForgeNotificationOverlay` /
 `ForgeNotificationPopup` over a manager, `showForgeContextMenuEntries`, and
@@ -111,9 +116,17 @@ ForgeActionBar(
           enabled: hasSelection, // a ValueListenable<bool>
           onInvoke: copy,
         ),
+        ForgeActionItem(
+          id: 'bold',
+          icon: Icons.format_bold,
+          label: 'Bold',
+          selected: isBold, // a ValueListenable<bool>: a toggle
+          onInvoke: toggleBold,
+        ),
       ],
     ),
   ],
+  scrolls: true, // scroll sideways rather than overflow into a menu
 );
 
 ForgeStatusBar(

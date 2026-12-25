@@ -29,6 +29,8 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_core_storage/testing.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBarButton;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const idRoot = '38000000-0000-4000-9000-000000000001';
@@ -197,7 +199,7 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Finder get saveAsButton => find.byKey(const Key('webwork-action-save-as'));
+Finder get saveAsButton => find.byKey(const Key('forge.actionBar.webwork.saveAs'));
 Finder get dialog => find.byKey(const Key('tom-storage-save-as-dialog'));
 Finder get confirm => find.byKey(const Key('tom-storage-save-as-confirm'));
 Finder format(WebworkDocumentFormat f) =>
@@ -221,7 +223,7 @@ void main() {
       await tester.pumpWidget(host(d.app));
       expect(saveAsButton, findsOneWidget);
       expect(
-        tester.widget<IconButton>(saveAsButton).onPressed,
+        tester.widget<ForgeActionBarButton>(saveAsButton).onPressed,
         isNull,
         reason: 'no host to say where the copy goes',
       );
@@ -229,17 +231,17 @@ void main() {
       d.app.actions = _Actions((_) => null);
       d.app.tabs.setActiveTab(0, 0);
       await tester.pump();
-      expect(tester.widget<IconButton>(saveAsButton).onPressed, isNotNull);
+      expect(tester.widget<ForgeActionBarButton>(saveAsButton).onPressed, isNotNull);
 
       await tester.pumpWidget(
         MaterialApp(
           home: WebworkAppScope(
             state: d.app,
-            child: const Scaffold(body: WebworkIconBar(compact: true)),
+            child: const Scaffold(body: WebworkPhoneActionRow()),
           ),
         ),
       );
-      expect(find.byKey(const Key('webwork-action-save')), findsOneWidget);
+      expect(find.byKey(const Key('forge.actionBar.webwork.save')), findsOneWidget);
       expect(saveAsButton, findsNothing);
     });
 

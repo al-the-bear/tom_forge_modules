@@ -140,13 +140,13 @@ void main() {
         reason: 'the entry moved on the one stack');
 
     // The icon bar's redo, on the same stack.
-    await tester.tap(find.byKey(const Key('webwork-action-redo')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.forge.edit.redo')));
     await tester.pumpAndSettle();
     expect(document.root.headline, 'Edited');
     expect((stack.undoCount, stack.redoCount), (1, 0));
 
     // The icon bar's undo, then the body's Ctrl-Shift-Z.
-    await tester.tap(find.byKey(const Key('webwork-action-undo')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.forge.edit.undo')));
     await tester.pumpAndSettle();
     expect(document.root.headline, 'Root');
     expect((stack.undoCount, stack.redoCount), (0, 1));

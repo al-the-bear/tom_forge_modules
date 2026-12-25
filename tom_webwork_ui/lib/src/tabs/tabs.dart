@@ -466,6 +466,7 @@ class WebworkTabs extends ChangeNotifier {
 
   void _track(WebworkTabEditor editor) {
     _describe(editor);
+    editor.history = historyOf?.call(editor.tab);
     final tab = editor.tab;
     if (tab is WebworkTab) {
       final model = workspace.documentAt(tab.documentLocator);
@@ -511,6 +512,9 @@ class WebworkTabs extends ChangeNotifier {
 
   /// The title of a view tab, from its registered view (set by the app).
   String Function(WebworkViewTab tab)? describeView;
+
+  /// The history a tab's undo and redo act on (set by the app).
+  WebworkTabHistory? Function(WebworkPaneTab tab)? historyOf;
 
   /// A file tab's dirty mark, from the Workspace host (set by the app).
   bool Function(WebworkFileTab tab)? fileDirty;
@@ -579,6 +583,7 @@ class WebworkTabs extends ChangeNotifier {
   void refresh() {
     for (final editor in tabEditors) {
       _describe(editor);
+      editor.stateChanged();
       final tab = editor.tab;
       if (tab is WebworkFileTab && fileDirty != null) {
         editor.describe(title: editor.title.value, dirty: fileDirty!(tab));

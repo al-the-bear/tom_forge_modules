@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBar;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 Future<void> pumpBar(WidgetTester tester, {required bool compact}) async {
@@ -32,14 +34,40 @@ Future<void> pumpBar(WidgetTester tester, {required bool compact}) async {
     home: WebworkAppScope(
       state: state,
       child: Scaffold(
-        body: SafeArea(child: WebworkIconBar(compact: compact)),
+        body: SafeArea(
+          child: compact
+              ? const WebworkPhoneActionRow()
+              : Builder(
+                  builder: (context) => ForgeActionBar(
+                    groups: webworkIconBarGroups(WebworkAppState.of(context)),
+                    scrolls: true,
+                  ),
+                ),
+        ),
       ),
     ),
   ));
 }
 
-bool has(String id) =>
-    find.byKey(Key('webwork-action-$id')).evaluate().isNotEmpty;
+/// The kit action behind each of the row's buttons.
+const _ids = {
+  'new': 'webwork.newDocument',
+  'open': 'webwork.openDocument',
+  'save': 'webwork.save',
+  'undo': 'forge.edit.undo',
+  'redo': 'forge.edit.redo',
+  'print': 'webwork.print',
+  'copy-formatted': 'webwork.copyFormatted',
+};
+
+bool has(String id) => find
+    .byKey(
+      id == 'overflow'
+          ? const Key('webwork-action-overflow')
+          : Key('forge.actionBar.${_ids[id]}'),
+    )
+    .evaluate()
+    .isNotEmpty;
 
 void main() {
   testWidgets(

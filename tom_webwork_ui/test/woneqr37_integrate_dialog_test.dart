@@ -162,7 +162,7 @@ void main() {
   }
 
   Future<void> save(WidgetTester tester) async {
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     for (var i = 0; i < 20; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),

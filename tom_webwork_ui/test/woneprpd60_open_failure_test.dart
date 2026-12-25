@@ -389,7 +389,7 @@ void main() {
       r.storage.refuse = () =>
           const TomUnreachableException(locator, 'No answer');
 
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await tester.pumpAndSettle();
 
       expect(find.text('The file could not be saved'), findsOneWidget);

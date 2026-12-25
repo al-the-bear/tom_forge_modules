@@ -156,10 +156,10 @@ Future<WebworkAppState> openCalendar(
 Future<void> reachReview(WidgetTester tester) async {
   // The bar scrolls, and this button sits after the formatting group.
   await tester.ensureVisible(
-    find.byKey(const Key('webwork-action-import-ical')),
+    find.byKey(const Key('forge.actionBar.webwork.importICalendar')),
   );
   await tester.pump();
-  await tester.tap(find.byKey(const Key('webwork-action-import-ical')));
+  await tester.tap(find.byKey(const Key('forge.actionBar.webwork.importICalendar')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('webwork-ical-source-file')));
   await tester.pumpAndSettle();
@@ -195,9 +195,9 @@ void main() {
     expect(state.undoFor(_locator)!.undoCount, 1);
 
     // The import scrolled the bar to its own button; bring this one back.
-    await t.ensureVisible(find.byKey(const Key('webwork-action-undo')));
+    await t.ensureVisible(find.byKey(const Key('forge.actionBar.forge.edit.undo')));
     await t.pump();
-    await t.tap(find.byKey(const Key('webwork-action-undo')));
+    await t.tap(find.byKey(const Key('forge.actionBar.forge.edit.undo')));
     await t.pumpAndSettle();
 
     final after = state.annotationsFor(_locator)!.annotationsFor(_idText);

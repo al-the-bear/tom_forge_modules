@@ -112,7 +112,7 @@ void main() {
     mine.document.updateContent(idIntro, const {'text': 'ours'});
     await tester.pump();
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
     // The race actually happened, and the view is up; close it without
     // resolving, which is the whole premise.
@@ -225,7 +225,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tom-merge-close')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
     await reopen(tester, state, locator);
 
@@ -304,7 +304,7 @@ void main() {
     mine.document.updateContent(idIntro, const {'text': 'ours'});
     await tester.pump();
 
-    await tester.tap(find.byKey(const Key('webwork-action-save')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
     await tester.pumpAndSettle();
 
     expect(find.text('1 conflict'), findsWidgets);

@@ -63,6 +63,8 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBar;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_tool_installer/tom_tool_installer.dart'
@@ -931,12 +933,17 @@ void main() {
       await tester.pumpWidget(
         host(
           state,
-          const Column(
-            children: [
-              WebworkIconBar(),
-              Divider(height: 1),
-              WebworkIconBar(compact: true),
-            ],
+          Builder(
+            builder: (context) => Column(
+              children: [
+                ForgeActionBar(
+                  groups: webworkIconBarGroups(WebworkAppState.of(context)),
+                  scrolls: true,
+                ),
+                const Divider(height: 1),
+                const WebworkPhoneActionRow(),
+              ],
+            ),
           ),
         ),
       );
@@ -1696,6 +1703,13 @@ void main() {
           displayName: longHeadline,
         ),
         reaches: () => find.text('Keep'),
+      );
+
+      dialog(
+        'WONEB14-C1',
+        'showWebworkCommandSearch',
+        (context, app) => showWebworkCommandSearch(context, app),
+        reaches: () => find.byKey(const Key('webwork-command-search')),
       );
 
       dialog(

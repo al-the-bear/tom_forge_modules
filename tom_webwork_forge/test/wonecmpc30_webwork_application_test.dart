@@ -55,7 +55,7 @@ void main() {
       expect(
         find.descendant(
           of: wonecmpc30Application,
-          matching: find.byType(WebworkIconBar),
+          matching: find.byType(ForgeActionBar),
         ),
         findsOneWidget,
       );

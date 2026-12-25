@@ -13,6 +13,8 @@ import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBarButton;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
@@ -124,15 +126,15 @@ Future<WebworkAppState> open(
 }
 
 Future<void> press(WidgetTester t, String id) async {
-  final button = find.byKey(Key('webwork-action-$id'));
+  final button = find.byKey(Key('forge.actionBar.$id'));
   await t.ensureVisible(button);
   await t.pumpAndSettle();
   await t.tap(button);
   await t.pumpAndSettle();
 }
 
-IconButton button(WidgetTester t, String id) =>
-    t.widget<IconButton>(find.byKey(Key('webwork-action-$id')));
+ForgeActionBarButton button(WidgetTester t, String id) =>
+    t.widget<ForgeActionBarButton>(find.byKey(Key('forge.actionBar.$id')));
 
 WebworkSection section(WebworkAppState app, String id) =>
     app.workspace.documents[_locator]!.sections[id]!;
@@ -149,11 +151,11 @@ void main() {
         'webwork.insertReference',
       ];
       for (final id in ids) {
-        expect(find.byKey(Key('webwork-action-$id')), findsOneWidget);
+        expect(find.byKey(Key('forge.actionBar.$id')), findsOneWidget);
       }
       final xs = [
         for (final id in ids)
-          t.getTopLeft(find.byKey(Key('webwork-action-$id'))).dx,
+          t.getTopLeft(find.byKey(Key('forge.actionBar.$id'))).dx,
       ];
       expect(xs, [...xs]..sort());
       expect(button(t, 'webwork.extract').onPressed, isNotNull);
@@ -194,7 +196,7 @@ void main() {
       (t) async {
         await open(t, _idText, phone: true);
         expect(
-          find.byKey(const Key('webwork-action-webwork.extract')),
+          find.byKey(const Key('forge.actionBar.webwork.extract')),
           findsNothing,
         );
         await t.tap(find.byKey(const Key('webwork-action-overflow')));

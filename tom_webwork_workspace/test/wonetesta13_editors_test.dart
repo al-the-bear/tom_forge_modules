@@ -174,7 +174,7 @@ void main() {
       );
       await tester.pump();
       expect(host.isDirty(_tab(state)), isTrue);
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await _real(tester);
       expect(
         _file('notes/crlf.txt').readAsBytesSync(),
@@ -275,7 +275,7 @@ void main() {
           .join('\n');
       expect(labels, isNot(contains('hunter2')));
       expect(labels, isNot(contains('with space')));
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await _real(tester);
       expect(
         _file('app.env').readAsStringSync(),
@@ -309,10 +309,10 @@ void main() {
       );
       await tester.pump();
       expect(host.isDirty(tab), isTrue);
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await _real(tester);
       expect(_file('service.yaml').readAsStringSync(), edited);
-      await tester.tap(find.byKey(const Key('webwork-action-undo')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.forge.edit.undo')));
       await _real(tester);
       expect(file.text, yamlText);
       expect(host.isDirty(tab), isTrue);

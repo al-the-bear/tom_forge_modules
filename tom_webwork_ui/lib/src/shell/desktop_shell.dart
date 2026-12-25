@@ -12,12 +12,13 @@ import '../texts/package_scope.dart';
 /// The desktop/tablet shell (D4 §2): Webwork's frame on the area layout
 /// (`tom_area_layout`) — the action bar with Webwork's areas
 /// ([webworkAreaLayout]), each area's left, middle and bottom panels, the
-/// right panel, the icon bar above and the status line below. The frame's
-/// keys of D12 §3.3 ([webworkFrameActions]) are bound by [WebworkShell] with
-/// the shell's other keys.
+/// right panel, the icon bar above and the status line below. The keys of
+/// the frame's actions (D12 §3.3, [webworkFrameActions]) are the kit's,
+/// routed by [WebworkShell].
 ///
-/// The icon bar and the status line are Webwork's own widgets in the
-/// layout's slots until they move onto the shared action and status bars.
+/// The icon bar is the action table's groups on the shared action bar
+/// ([webworkIconBarGroups]); the status line is Webwork's own widget in the
+/// layout's slot until it moves onto the shared status bar.
 class WebworkDesktopShell extends StatelessWidget {
   const WebworkDesktopShell({super.key});
 
@@ -27,7 +28,9 @@ class WebworkDesktopShell extends StatelessWidget {
     return TomAreaLayout(
       controller: app.areaLayout,
       api: app.kitApi,
-      iconBar: const WebworkIconBar(),
+      // D4 §2.4: the icon bar is the action table's groups, drawn by the
+      // shared action bar from the kit's actions.
+      iconBarGroups: (_) => webworkIconBarGroups(app),
       statusBar: const WebworkStatusLine(),
     );
   }

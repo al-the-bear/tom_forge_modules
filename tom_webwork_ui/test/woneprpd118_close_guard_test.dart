@@ -17,6 +17,8 @@ import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeActionBarButton;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 import 'package:tom_core_storage/testing.dart';
@@ -289,7 +291,7 @@ void main() {
       final bSaves = b.saveCount;
 
       await tester.runAsync(() async {
-        await tester.tap(find.byKey(const Key('webwork-action-save-all')));
+        await tester.tap(find.byKey(const Key('forge.actionBar.webwork.saveAll')));
         await Future<void>.delayed(const Duration(milliseconds: 300));
       });
       await tester.pumpAndSettle();
@@ -297,8 +299,8 @@ void main() {
       expect(a.dirty, isFalse);
       expect(c.dirty, isFalse);
       expect(b.saveCount, bSaves, reason: 'a clean document is not saved');
-      final button = tester.widget<IconButton>(
-        find.byKey(const Key('webwork-action-save-all')),
+      final button = tester.widget<ForgeActionBarButton>(
+        find.byKey(const Key('forge.actionBar.webwork.saveAll')),
       );
       expect(
         button.onPressed,

@@ -162,7 +162,7 @@ void main() {
   }
 
   Future<void> print(WidgetTester tester) async {
-    await tester.tap(find.byKey(const Key('webwork-action-print')));
+    await tester.tap(find.byKey(const Key('forge.actionBar.webwork.print')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('webwork-print-confirm')));
     await tester.pumpAndSettle();

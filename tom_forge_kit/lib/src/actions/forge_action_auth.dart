@@ -25,8 +25,10 @@ void _print(String line) => debugPrint(line);
 /// [ForgeAction.authPath] under the scope its label is read under — the
 /// action's text resolver when that is a [ForgeTextScope] (a module's
 /// actions are bound to the module's scope, `forgeModuleActions`), else the
-/// root scope. An action without an authorization path (a literal label and
-/// no `authId`) is [TomAuthState.full].
+/// root scope. A title that is a library's text (`ForgeText.library`) is
+/// read at the root wherever it is shown, and so is its grade: its key
+/// already names the library. An action without an authorization path (a
+/// literal label and no `authId`) is [TomAuthState.full].
 ///
 /// This is the one way Forge asks about an action; read it during build, so
 /// a `TomAuthorization.refresh()` shows on the next one.
@@ -34,7 +36,10 @@ TomAuthState forgeActionAuth(ForgeAction action) {
   final path = action.authPath;
   if (path == null) return TomAuthState.full;
   final resolver = action.textResolver;
-  final scope = resolver is ForgeTextScope ? resolver : ForgeTextScope.root;
+  final atRoot = action.authId == null && (action.title?.isLibrary ?? false);
+  final scope = resolver is ForgeTextScope && !atRoot
+      ? resolver
+      : ForgeTextScope.root;
   return scope.auth(path);
 }
 

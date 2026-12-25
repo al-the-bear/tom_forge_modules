@@ -184,7 +184,7 @@ void main() {
       await tester.pump();
       expect(host.isDirty(_tab(state)), isTrue);
       expect(host.canUndo(_tab(state)), isTrue);
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await _real(tester);
       expect(
         _file('garden/windows.md').readAsStringSync(),
@@ -192,7 +192,7 @@ void main() {
         reason: 'the file keeps its line endings (D36 §6)',
       );
       expect(host.isDirty(_tab(state)), isFalse);
-      await tester.tap(find.byKey(const Key('webwork-action-undo')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.forge.edit.undo')));
       await _real(tester);
       expect(
         file.text,
@@ -241,7 +241,7 @@ void main() {
           .onChanged('# Notes\n\nA plain note.\n\n- one\n- two\n- three\n');
       await tester.pump();
       expect(host.isDirty(_tab(state)), isTrue);
-      await tester.tap(find.byKey(const Key('webwork-action-undo')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.forge.edit.undo')));
       await _real(tester);
       expect(host.isDirty(_tab(state)), isFalse);
     });
@@ -278,7 +278,7 @@ void main() {
             questDoc.replaceFirst('- [ ] Water', '- [ ] Water\n- [ ] Weed'),
           );
       await tester.pump();
-      await tester.tap(find.byKey(const Key('webwork-action-save')));
+      await tester.tap(find.byKey(const Key('forge.actionBar.webwork.save')));
       await _real(tester);
       expect(
         _file('garden/windows.md').readAsStringSync(),

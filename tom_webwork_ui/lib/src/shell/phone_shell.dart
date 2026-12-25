@@ -45,7 +45,7 @@ class WebworkPhoneShell extends StatelessWidget {
         automaticallyImplyLeading: false,
         // The end drawer would otherwise put a second ☰ in the bar.
         automaticallyImplyActions: false,
-        title: const WebworkIconBar(compact: true),
+        title: const WebworkPhoneActionRow(),
       ),
       endDrawer: const _PhoneDrawer(),
       body: Stack(
@@ -53,14 +53,10 @@ class WebworkPhoneShell extends StatelessWidget {
           Positioned.fill(
             child: switch (editor) {
               null => const Center(child: Text('Open or create a document.')),
-              final editor when api != null => ForgeEditorSurface(
+              final editor => ForgeEditorSurface(
                 key: ObjectKey(editor),
                 api: api,
                 editor: editor,
-              ),
-              final editor => KeyedSubtree(
-                key: ObjectKey(editor),
-                child: Builder(builder: editor.buildMain),
               ),
             },
           ),

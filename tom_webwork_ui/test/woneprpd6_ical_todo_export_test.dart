@@ -184,9 +184,9 @@ Future<({WebworkAppState app, _Actions actions})> open(
 
 Future<void> exportWith(WidgetTester t, WebworkICalExportScope scope) async {
   // The bar scrolls, and this button sits after the formatting group.
-  await t.ensureVisible(find.byKey(const Key('webwork-action-export-ical')));
+  await t.ensureVisible(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
   await t.pump();
-  await t.tap(find.byKey(const Key('webwork-action-export-ical')));
+  await t.tap(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
   await t.pumpAndSettle();
   await t.tap(find.byKey(Key('webwork-ical-export-scope-${scope.name}')));
   await t.pumpAndSettle();
@@ -206,9 +206,9 @@ void main() {
   ) async {
     await open(t, _idTodos);
 
-    expect(find.byKey(const Key('webwork-action-export-ical')), findsOneWidget);
+    expect(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')), findsOneWidget);
     expect(
-      find.byKey(const Key('webwork-action-import-ical')),
+      find.byKey(const Key('forge.actionBar.webwork.importICalendar')),
       findsNothing,
       reason: 'a task list has no calendar to import into',
     );
@@ -218,9 +218,9 @@ void main() {
       'neither calendar scope', (t) async {
     await open(t, _idTodos);
     // The bar scrolls, and this button sits after the formatting group.
-    await t.ensureVisible(find.byKey(const Key('webwork-action-export-ical')));
+    await t.ensureVisible(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pump();
-    await t.tap(find.byKey(const Key('webwork-action-export-ical')));
+    await t.tap(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pumpAndSettle();
 
     expect(scopeTile(WebworkICalExportScope.tasks), findsOneWidget);
@@ -233,9 +233,9 @@ void main() {
       'scope', (t) async {
     await open(t, _idCalendar);
     // The bar scrolls, and this button sits after the formatting group.
-    await t.ensureVisible(find.byKey(const Key('webwork-action-export-ical')));
+    await t.ensureVisible(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pump();
-    await t.tap(find.byKey(const Key('webwork-action-export-ical')));
+    await t.tap(find.byKey(const Key('forge.actionBar.webwork.exportICalendar')));
     await t.pumpAndSettle();
 
     expect(scopeTile(WebworkICalExportScope.section), findsOneWidget);

@@ -154,7 +154,8 @@ void main() {
         WebworkShell,
         WebworkDesktopShell,
         WebworkPhoneShell,
-        WebworkIconBar,
+        ForgeActionBar,
+        WebworkPhoneActionRow,
         WebworkStatusLine,
         WebworkOverlayCluster,
       ]) {
@@ -164,7 +165,7 @@ void main() {
       // The activity bar and side panel are private to the desktop shell;
       // their keys are what is visible of them.
       expect(find.byKey(const Key('webwork-side-panel')), findsNothing);
-      expect(find.byKey(const Key('webwork-action-save')), findsNothing,
+      expect(find.byKey(const Key('forge.actionBar.webwork.save')), findsNothing,
           reason: 'the icon bar\'s save is Forge\'s File > Save here');
     });
   });

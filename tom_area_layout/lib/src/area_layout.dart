@@ -124,7 +124,8 @@ class TomAreaLayout extends StatelessWidget {
   final Widget? iconBar;
 
   /// The icon bar's groups, drawn by [ForgeActionBar] (asked on every
-  /// build).
+  /// build). A window too narrow for them all scrolls the bar sideways
+  /// rather than dropping a group (`ForgeActionBar.scrolls`).
   final List<ForgeActionGroup> Function(BuildContext context)? iconBarGroups;
 
   /// The status line; none and no [statusItems]: no status line.
@@ -185,7 +186,10 @@ class TomAreaLayout extends StatelessWidget {
                           ? const SizedBox.shrink()
                           : Align(
                               alignment: Alignment.centerLeft,
-                              child: ForgeActionBar(groups: groups),
+                              child: ForgeActionBar(
+                                groups: groups,
+                                scrolls: true,
+                              ),
                             )),
                 ),
                 _PanelToggles(controller: controller),

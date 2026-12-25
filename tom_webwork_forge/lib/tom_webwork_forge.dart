@@ -6,7 +6,6 @@
 /// it (D12 §8).
 library;
 
-export 'src/forge_action_titles.dart';
 export 'src/forge_context_target.dart';
 export 'src/forge_diagnostics.dart';
 export 'src/forge_shell_actions.dart';
