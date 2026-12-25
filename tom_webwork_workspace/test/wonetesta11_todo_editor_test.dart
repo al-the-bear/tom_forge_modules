@@ -84,7 +84,7 @@ Future<(WebworkAppState, WebworkLocalWorkspaceHost)> _open(
     ),
   );
   await _real(tester, () => browser.addRoot(_root.path));
-  state.workspace.openFile(root: _root.path, path: path);
+  state.tabs.openFile(root: _root.path, path: path);
   await _real(tester);
   return (state, host);
 }
@@ -148,7 +148,7 @@ void main() {
     final (state, host) = await _open(tester);
     await tester.tap(find.byKey(const Key('todo-done-gx1_ajka-plant')));
     await tester.pump();
-    final tab = state.workspace.activeItem! as WebworkFileTab;
+    final tab = state.tabs.activeItem! as WebworkFileTab;
     expect(host.isDirty(tab), isTrue);
     expect(_file(_todoPath).readAsStringSync(), questTodoFile);
 
@@ -189,7 +189,7 @@ void main() {
     await tester.tap(find.byKey(const Key('tom-todo-file-add-confirm')));
     await _real(tester);
     expect(_row('gx2_ajkt-weed'), findsOneWidget);
-    final tab = state.workspace.activeItem! as WebworkFileTab;
+    final tab = state.tabs.activeItem! as WebworkFileTab;
     final text = host.openSessionFor(tab)!.text;
     expect(text, startsWith(questTodoFile));
     expect(text, contains('  - id: gx2_ajkt-weed\n    title: Weed\n'));
@@ -234,7 +234,7 @@ void main() {
     list.byId('gx1_ajka-plant')!.status = TomTodoStatus.inProgress;
     const WebworkTodoCodec().storeListInSection(todos, list);
     await _real(tester);
-    final tab = state.workspace.activeItem! as WebworkFileTab;
+    final tab = state.tabs.activeItem! as WebworkFileTab;
     final session = host.openSessionFor(tab)!;
     expect(session.history.last.label, 'Move `gx1_ajka-plant` to in-progress');
     final file = TomTodoFile.parse(session.text);
@@ -267,7 +267,7 @@ void main() {
       find.byKey(const Key('tom-todo-aggregate-row-sx1_ajka-ask')),
     );
     await _real(tester);
-    final tab = state.workspace.activeItem! as WebworkFileTab;
+    final tab = state.tabs.activeItem! as WebworkFileTab;
     expect(tab.path, 'other/session-todo.mbp.garden.todo.yaml');
     expect(_row('sx1_ajka-ask'), findsOneWidget);
   });
@@ -278,7 +278,10 @@ void main() {
     await tester.tap(find.byKey(const Key('todo-done-gx1_ajka-plant')));
     await tester.pump();
     unawaited(
-      runWebworkCloseTab(tester.element(find.byType(WebworkShell)), 0, 0),
+      runWebworkCloseTab(
+        tester.element(find.byType(WebworkShell)),
+        state.tabs.panes[0].tabs[0],
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('webwork-dirty-file')), findsOneWidget);
@@ -288,7 +291,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('webwork-dirty-discard')));
     await _real(tester);
-    expect(state.workspace.activeItem, isNull);
+    expect(state.tabs.activeItem, isNull);
     expect(_file(_todoPath).readAsStringSync(), questTodoFile);
   });
 
@@ -309,7 +312,7 @@ void main() {
     expect(find.byKey(const Key('tom-todo-file-invalid')), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await _real(tester);
-    final tab = state.workspace.activeItem! as WebworkFileTab;
+    final tab = state.tabs.activeItem! as WebworkFileTab;
     expect(host.isDirty(tab), isTrue);
     await tester.tap(find.byKey(const Key('webwork-action-save')));
     await _real(tester);

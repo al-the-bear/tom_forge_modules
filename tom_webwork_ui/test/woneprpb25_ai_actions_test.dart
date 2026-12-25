@@ -237,7 +237,7 @@ Future<void> _open(
   WebworkAppState app,
   String sectionId,
 ) async {
-  app.workspace.openSection(locator: locator, sectionId: sectionId);
+  app.tabs.openSection(locator: locator, sectionId: sectionId);
   await tester.pumpWidget(_host(app));
   await tester.pumpAndSettle();
 }
@@ -712,7 +712,7 @@ void main() {
         written.add(settings);
         return true;
       });
-      h.app.workspace.openSection(locator: locator, sectionId: idText);
+      h.app.tabs.openSection(locator: locator, sectionId: idText);
       await tester.pumpWidget(_settingsHost(h.app));
       await tester.pumpAndSettle();
 
@@ -784,7 +784,7 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-ai-insert')));
       await tester.pumpAndSettle();
 
-      expect(h.app.workspace.activeTab!.sectionId, idText,
+      expect(h.app.tabs.activeTab!.sectionId, idText,
           reason: 'the rule: the view stays where it is');
       expect(find.byKey(const Key('webwork-created-section-notice')),
           findsOneWidget);
@@ -794,7 +794,7 @@ void main() {
       final created = document.sections[idRoot]!.children[1].ref.sectionId;
       await tester.tap(find.byKey(const Key('webwork-created-section-open')));
       await tester.pumpAndSettle();
-      expect(h.app.workspace.activeTab!.sectionId, created);
+      expect(h.app.tabs.activeTab!.sectionId, created);
     });
 
     testWidgets('WONEPRPC86-2: one undo restores the document exactly',
@@ -896,7 +896,7 @@ void main() {
         tester.element(find.byType(WebworkShell)),
       ).removeCurrentSnackBar();
       await tester.pumpAndSettle();
-      h.app.workspace.openSection(locator: locator, sectionId: idText);
+      h.app.tabs.openSection(locator: locator, sectionId: idText);
       await tester.pumpAndSettle();
       expect(find.text('No AI transport is reachable.'), findsNothing);
     });

@@ -71,12 +71,57 @@ sealed class TomAreaMiddle {
 /// The layout's own 1–4 panes, each a tab row of kit editors: where
 /// [ForgeEditorHost] places the editors of this area.
 class TomAreaPanes extends TomAreaMiddle {
-  const TomAreaPanes({this.emptyState});
+  const TomAreaPanes({this.emptyState, this.drops, this.below});
 
   /// What the middle panel shows while nothing is open (create, open, a
   /// recent list); null: the layout's own empty text.
   final WidgetBuilder? emptyState;
+
+  /// What else the panes take when it is dropped on them (an item dragged
+  /// from a list of the application's); null: kit editors' tabs only.
+  final TomAreaDropHandler? drops;
+
+  /// What the middle panel shows below the panes (a panel of the
+  /// application's that belongs to the editors, e.g. an agent's trail),
+  /// given the middle panel's height; it sizes itself, the panes take the
+  /// rest. Null: nothing.
+  final Widget Function(BuildContext context, double available)? below;
 }
+
+/// Drops of the application's own kind on an area's panes: what it is
+/// [accepts], and what a drop does ([drop]) — on a pane's tab row or body
+/// ([TomAreaPaneDrop.pane]), or on its left or right edge, where a new pane
+/// is wanted ([TomAreaPaneDrop.newPaneBefore] / `newPaneAfter`).
+class TomAreaDropHandler {
+  const TomAreaDropHandler({required this.accepts, required this.drop});
+
+  /// Whether [data] is something the panes take.
+  final bool Function(Object data) accepts;
+
+  /// Handles a drop of [data] where [at] says.
+  final void Function(Object data, TomAreaPaneDrop at) drop;
+}
+
+/// Where something was dropped on an area's panes: pane [paneIndex] of area
+/// [areaId], on the pane itself or on one of its edges.
+@immutable
+class TomAreaPaneDrop {
+  const TomAreaPaneDrop({
+    required this.areaId,
+    required this.paneIndex,
+    this.edge,
+  });
+
+  final String areaId;
+  final int paneIndex;
+
+  /// Null for a drop on the pane; [TomAreaPaneEdge.left] or `right` for one
+  /// on an edge, which asks for a new pane on that side.
+  final TomAreaPaneEdge? edge;
+}
+
+/// A pane's left or right edge.
+enum TomAreaPaneEdge { left, right }
 
 /// A middle panel the application draws itself ([builder]), with the state
 /// it keeps across restarts ([state]). Editors are not placed here by the
@@ -126,6 +171,7 @@ class TomAreaRegistration {
     this.badge,
     this.grade,
     this.available,
+    this.state,
   });
 
   /// Unique among the areas: the layout and the action bar's order are keyed
@@ -153,6 +199,11 @@ class TomAreaRegistration {
 
   /// Whether the area is there now; asked during build. Null: always.
   final bool Function()? available;
+
+  /// State of the area's own kept with the layout (what an application
+  /// holds beside the panes, e.g. the documents open), restored before the
+  /// area's panes; null: none.
+  final TomAreaMiddleState? state;
 }
 
 /// The two entries pinned at the bottom of the action bar. They show in the

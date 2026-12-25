@@ -141,7 +141,7 @@ class _WebworkSearchPanelState extends State<WebworkSearchPanel> {
                     dense: true,
                     title: Text(hit.headline, overflow: TextOverflow.ellipsis),
                     subtitle: _HitDetail(hit: hit, text: query.text),
-                    onTap: () => app.workspace.openSection(
+                    onTap: () => app.tabs.openSection(
                       locator: hit.documentLocator,
                       sectionId: hit.sectionId,
                     ),

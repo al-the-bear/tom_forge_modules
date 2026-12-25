@@ -102,7 +102,7 @@ Future<WebworkAppState> _open(WidgetTester t, String sectionId) async {
   ));
   app.workspace
       .openDocument(WebworkOpenDocument(locator: _locator, document: _doc()));
-  app.workspace.openSection(locator: _locator, sectionId: sectionId);
+  app.tabs.openSection(locator: _locator, sectionId: sectionId);
   await t.pumpAndSettle();
   return app;
 }
@@ -127,7 +127,7 @@ void main() {
       'a text tab are exactly D4 §2.4 group 6', (t) async {
     final app = await _open(t, _idCalendar);
     final onCalendar = _barActions(t);
-    app.workspace.openSection(locator: _locator, sectionId: _idText);
+    app.tabs.openSection(locator: _locator, sectionId: _idText);
     await t.pumpAndSettle();
     final onText = _barActions(t);
 
@@ -143,7 +143,7 @@ void main() {
       'per type, not per calendar', (t) async {
     final app = await _open(t, _idTodo);
     final onTodo = _barActions(t);
-    app.workspace.openSection(locator: _locator, sectionId: _idText);
+    app.tabs.openSection(locator: _locator, sectionId: _idText);
     await t.pumpAndSettle();
     final onText = _barActions(t);
 

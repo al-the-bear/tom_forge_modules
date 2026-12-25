@@ -75,7 +75,7 @@ WebworkDocument _doc() => WebworkDocument.of(
   app.workspace.openDocument(
     WebworkOpenDocument(locator: _locator, document: _doc()),
   );
-  app.workspace.openSection(locator: _locator, sectionId: _idText);
+  app.tabs.openSection(locator: _locator, sectionId: _idText);
   return (
     app: app,
     editor: ForgeWebworkEditor(app: app, documentLocator: _locator),

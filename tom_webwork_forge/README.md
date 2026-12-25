@@ -306,7 +306,8 @@ settings container in the application's own app-support directory. It is a
 separate project from the standalone `tom_webwork_app`; both depend on Forge,
 never the reverse.
 
-The two hosts share `WebworkAppState` and `WebworkEditorPane`, not a fork:
+The two hosts share `WebworkAppState` and the tab bodies (`WebworkDocumentView`
+over `webworkPaneTabBody`), not a fork:
 whether a capability exists is the composition root's decision. The formula
 backend choice is the standing example — the standalone root hands its state a
 choice and the Settings area shows the section; a hosted state carries none,

@@ -181,7 +181,7 @@ Future<WebworkAppState> openTwo(
   state.workspace
     ..openDocument(WebworkOpenDocument(locator: _home, document: home))
     ..openDocument(WebworkOpenDocument(locator: _other, document: other));
-  state.workspace.openSection(locator: _home, sectionId: _idHost);
+  state.tabs.openSection(locator: _home, sectionId: _idHost);
   await tester.pumpAndSettle();
 
   final store = state.annotationsFor(_home)!;

@@ -429,7 +429,7 @@ void main() {
           ),
         ),
       );
-      app.workspace.openSection(locator: locator, sectionId: idText);
+      app.tabs.openSection(locator: locator, sectionId: idText);
       await tester.pumpAndSettle();
 
       var notified = 0;

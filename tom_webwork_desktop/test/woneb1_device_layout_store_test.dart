@@ -1,8 +1,8 @@
-/// 06_woneb1 — the area layout's state store over the device settings file
-/// (D4 §2.7): the layout's entries kept beside the editing area's in
-/// `workspaceLayout`, `areaBar` and the right panel's layouts as keys of their
-/// own, a layout stored before the area layout read as the Documents area,
-/// and the layout back after a restart.
+/// 06_woneb1, 06_woneb13 — the area layout's state store over the device
+/// settings file (D4 §2.7): the layout in `workspaceLayout`, the editing
+/// area's older entries read into its form, `areaBar` and the right panel's
+/// layouts as keys of their own, a layout stored before the area layout read
+/// as the Documents area, and the layout back after a restart.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -34,45 +34,53 @@ void main() {
 
   setUp(() => remote = TomMemoryRemote());
 
-  test('WONEB1-D1: the layout\'s entries sit beside the editing area\'s; '
-      'each writer keeps the other\'s', () async {
+  test('WONEB1-D1: the editing area\'s old entries read into the area '
+      'layout\'s form; the layout\'s write replaces them, and a write that '
+      'changes nothing is not saved', () async {
     final settings = await device();
     settings.workspaceLayout = {
       'documents': ['mem:/a.webwork'],
       'panes': <Object?>[],
       'activePane': 0,
+      'area': 'documents',
+      'areas': {
+        'documents': {
+          'left': {'width': 300},
+        },
+      },
     };
-    final store = storeOver(settings);
-    await store.write('workspaceLayout', {
-      'area': 'documents',
-      'areas': {
-        'documents': {
-          'left': {'width': 300},
-        },
+    var saves = 0;
+    final store = WebworkDeviceLayoutStore(
+      settings,
+      save: (message) async {
+        saves++;
+        await settings.save(message: message);
+        return true;
+      },
+    );
+    final read = await store.read('workspaceLayout') as Map;
+    expect(read.keys, isNot(contains('documents')));
+    expect((read['areas'] as Map)['documents'], {
+      'left': {'width': 300},
+      'state': {
+        'documents': ['mem:/a.webwork'],
       },
     });
+
+    await store.write('workspaceLayout', read);
     await store.flushed();
-
     final reread = await device();
-    expect(reread.workspaceLayout, {
-      'documents': ['mem:/a.webwork'],
-      'panes': <Object?>[],
-      'activePane': 0,
-      'area': 'documents',
-      'areas': {
-        'documents': {
-          'left': {'width': 300},
-        },
-      },
-    });
+    expect(reread.workspaceLayout, read);
+    expect(saves, 1);
 
-    // A null document removes the layout's entries only.
+    // The same document again: nothing to save.
+    await store.write('workspaceLayout', read);
+    await store.flushed();
+    expect(saves, 1);
+
+    // A null document removes the layout.
     await storeOver(reread).write('workspaceLayout', null);
-    expect(reread.workspaceLayout, {
-      'documents': ['mem:/a.webwork'],
-      'panes': <Object?>[],
-      'activePane': 0,
-    });
+    expect(reread.workspaceLayout, isNull);
   });
 
   test('WONEB1-D2: the action bar and the right panel are keys of their own',
@@ -116,9 +124,11 @@ void main() {
     expect(read['areas'], {
       'documents': {
         'left': {'width': 333.0},
+        'state': {
+          'documents': ['mem:/a.webwork'],
+        },
       },
     });
-    expect(read['documents'], ['mem:/a.webwork']);
 
     await store.write('workspaceLayout', {
       'area': 'documents',

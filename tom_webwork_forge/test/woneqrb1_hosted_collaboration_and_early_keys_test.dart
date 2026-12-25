@@ -170,7 +170,7 @@ void main() {
     await tester.runAsync(() async => _host(module, navigatorKey: navigatorKey));
     addTearDown(module.deactivate);
     final editor = (await tester.runAsync(() => module.openDocument(bundle)))!;
-    editor.app.workspace.openSection(locator: bundle, sectionId: _idText);
+    editor.app.tabs.openSection(locator: bundle, sectionId: _idText);
     await tester.runAsync(() => tester.pumpWidget(MaterialApp(
           navigatorKey: navigatorKey,
           home: Scaffold(body: Builder(builder: editor.buildMain)),

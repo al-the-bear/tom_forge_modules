@@ -88,6 +88,9 @@ dependencies:
     path: ../tom_forge_kit
   tom_forge_shared_ui:
     path: ../tom_forge_shared_ui
+  # The kit editors' file-handling answer (`FileHandlingResult`).
+  tom_forge_core:
+    path: ../tom_forge_core
   # Readable colours, the editing-surface marker, the notice queue.
   tom_ui_support:
     path: ../../modules/tom_ui_support

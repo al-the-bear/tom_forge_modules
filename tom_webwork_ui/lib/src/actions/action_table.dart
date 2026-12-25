@@ -207,7 +207,7 @@ Future<void> _structure(
   if (focus.kind == WebworkFocusKind.treeNode &&
       section != null &&
       locator != null) {
-    app.workspace.openSection(locator: locator, sectionId: section.id);
+    app.tabs.openSection(locator: locator, sectionId: section.id);
   }
   await flow(context);
 }

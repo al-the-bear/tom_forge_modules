@@ -26,7 +26,15 @@ its layout too; it never takes Forge's panel shell.
   each a tab row of kit editors (`ForgeEditor`) — drag a tab within its row,
   onto another pane, or onto a pane's left or right edge to split it; a fifth
   pane is refused; closing a pane's last tab removes the pane — or a middle
-  panel the application draws itself (`TomAreaCustomMiddle`).
+  panel the application draws itself (`TomAreaCustomMiddle`). The panes take
+  the application's own drags too (`TomAreaPanes.drops`: an item of its list
+  dropped on a pane or its edge), and a panel of the application's can sit
+  below them (`TomAreaPanes.below`).
+- **State:** each editor's own state (`ForgeEditor.saveState`) is kept with
+  its URI and handed back after the restart; an area's own state
+  (`TomAreaRegistration.state`, e.g. the documents it has open) is kept with
+  the area and restored before its panes. `removeEditor` takes out an editor
+  whose subject went away, without the close question.
 - **The editor host:** `TomAreaLayoutController` implements the kit's
   `ForgeEditorHost`. An editor goes to the area and pane its placement hint
   names (`TomAreaPlacement`), else to the active area's active pane, else to

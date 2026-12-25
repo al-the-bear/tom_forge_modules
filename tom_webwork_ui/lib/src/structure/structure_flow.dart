@@ -34,7 +34,7 @@ String _newId() => _uuid.v4();
 ({WebworkDocument document, String locator, WebworkSection section})? _active(
   WebworkAppState app,
 ) {
-  final tab = app.workspace.activeTab;
+  final tab = app.tabs.activeTab;
   if (tab == null) return null;
   final document = app.workspace.documentFor(tab);
   final section = app.workspace.sectionFor(tab);
@@ -145,7 +145,7 @@ Future<WebworkSection?> runWebworkExtract(BuildContext context) async {
     // will want, so its editor opens at once. The one exception to the rule
     // every other section-creating action follows (D4 §6.1) —
     // and the spec's, because the next act here is to finish the section.
-    app.workspace.openSection(
+    app.tabs.openSection(
       locator: active.locator,
       sectionId: result.section.id,
     );
@@ -504,7 +504,7 @@ Future<WebworkDocument?> webworkOpenForReference(
   final app = WebworkAppState.of(context);
   final already = app.workspace.documents[locator];
   if (already != null) return already;
-  final returnTo = app.workspace.activeTab;
+  final returnTo = app.tabs.activeTab;
   try {
     final open = await withWebworkKeyFlow(
       context,
@@ -516,7 +516,7 @@ Future<WebworkDocument?> webworkOpenForReference(
     // Opening reveals the document's root as a tab; the reference is being
     // inserted somewhere else, and that is where the user still is.
     if (returnTo != null) {
-      app.workspace.openSection(
+      app.tabs.openSection(
         locator: returnTo.documentLocator,
         sectionId: returnTo.sectionId,
       );

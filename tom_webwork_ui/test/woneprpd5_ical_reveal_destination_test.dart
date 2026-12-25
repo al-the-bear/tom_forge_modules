@@ -20,7 +20,7 @@ const _idTodos = '00000000-0000-4000-8000-000000000003';
 const _locator = 'a.webwork';
 
 WebworkSection? shown(WebworkAppState state) {
-  final tab = state.workspace.activeTab;
+  final tab = state.tabs.activeTab;
   return tab == null ? null : state.workspace.sectionFor(tab);
 }
 

@@ -110,7 +110,7 @@ _harness({
   app.workspace.openDocument(
     WebworkOpenDocument(locator: locator, document: document),
   );
-  app.workspace.openSection(locator: locator, sectionId: idText);
+  app.tabs.openSection(locator: locator, sectionId: idText);
   return (app: app, provider: provider, document: document);
 }
 

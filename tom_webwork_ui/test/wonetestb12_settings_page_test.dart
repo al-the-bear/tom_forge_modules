@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeMemoryStateStore;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 WebworkAppState _app() {
@@ -50,7 +51,7 @@ void main() {
     await tester.tap(find.byKey(TomAreaLayout.pinnedEntryKey(TomPinnedAreaKind.configuration)));
     await tester.pumpAndSettle();
 
-    expect(app.workspace.activeItem, isA<WebworkSettingsTab>());
+    expect(app.tabs.activeItem, isA<WebworkSettingsTab>());
     expect(find.byType(WebworkSettingsPanel), findsOneWidget);
     expect(find.byType(WebworkSettingsContents), findsOneWidget);
     expect(
@@ -109,10 +110,10 @@ void main() {
   testWidgets('WONETESTB12-4: there is one Settings page per window — '
       'opening it again reveals it [1013]', (tester) async {
     final app = await _pumpShell(tester, const Size(1600, 1000));
-    app.workspace.openSettings();
-    app.workspace.openSettings();
+    app.tabs.openSettings();
+    app.tabs.openSettings();
     await tester.pumpAndSettle();
-    final count = app.workspace.panes
+    final count = app.tabs.panes
         .expand((p) => p.tabs)
         .whereType<WebworkSettingsTab>()
         .length;
@@ -120,12 +121,23 @@ void main() {
   });
 
   test('WONETESTB12-5: the page is remembered with the layout and comes back '
-      '[1013]', () {
-    final workspace = WebworkWorkspaceController()..openSettings();
-    final decoded = WebworkWorkspaceLayout.decode(
-        jsonDecode(jsonEncode(workspace.layout.encode())));
-    final restored = WebworkWorkspaceController()..restoreLayout([], decoded);
-    expect(restored.activeItem, isA<WebworkSettingsTab>());
+      '[1013]', () async {
+    final store = ForgeMemoryStateStore();
+    final first = _app();
+    await restoreWebworkWorkspace(first, store: store);
+    first.tabs.openSettings();
+    await first.areaLayout.flushed();
+    // What the store holds survives a JSON round trip.
+    final stored = ForgeMemoryStateStore(
+      initial: {
+        'workspaceLayout': jsonDecode(
+          jsonEncode(await store.read('workspaceLayout')),
+        ),
+      },
+    );
+    final restored = _app();
+    await restoreWebworkWorkspace(restored, store: stored);
+    expect(restored.tabs.activeItem, isA<WebworkSettingsTab>());
   });
 
   testWidgets('WONETESTB12-6: on a phone the drawer opens the page full '

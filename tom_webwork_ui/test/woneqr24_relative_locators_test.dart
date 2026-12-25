@@ -169,8 +169,8 @@ void main() {
         ..openDocument(WebworkOpenDocument(
             locator: '$root/handbook.webwork', document: book))
         ..openDocument(WebworkOpenDocument(
-            locator: '$root/docs/main.webwork', document: main))
-        ..openSection(
+            locator: '$root/docs/main.webwork', document: main));
+      state.tabs.openSection(
             locator: '$root/docs/main.webwork', sectionId: idChapter);
       await tester.pumpAndSettle();
 

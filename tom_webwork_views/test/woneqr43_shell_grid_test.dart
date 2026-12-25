@@ -189,7 +189,7 @@ Future<_Shell> _pumpShell(WidgetTester tester) async {
     ..openDocument(WebworkOpenDocument(locator: _home, document: shell.home))
     ..openDocument(WebworkOpenDocument(locator: _other, document: shell.other));
   await tester.pumpAndSettle();
-  state.workspace.openSection(locator: _home, sectionId: _idSheet);
+  state.tabs.openSection(locator: _home, sectionId: _idSheet);
   await tester.pumpAndSettle();
   expect(find.byType(WebworkSheetSectionView), findsOneWidget);
   return shell;

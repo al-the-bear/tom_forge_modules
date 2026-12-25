@@ -134,7 +134,7 @@ Future<WebworkAppState> open(
   state.workspace.openDocument(
     WebworkOpenDocument(locator: locator, document: d),
   );
-  state.workspace.openSection(locator: locator, sectionId: sectionId);
+  state.tabs.openSection(locator: locator, sectionId: sectionId);
   await tester.pumpAndSettle();
   return state;
 }

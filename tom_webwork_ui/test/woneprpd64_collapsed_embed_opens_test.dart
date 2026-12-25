@@ -68,7 +68,7 @@ void main() {
     final doc = document(idRoot, [container(idRoot, 'Root'), deep]);
     state.workspace
         .openDocument(WebworkOpenDocument(locator: hostLocator, document: doc));
-    expect(state.workspace.activeTab!.sectionId, idRoot);
+    expect(state.tabs.activeTab!.sectionId, idRoot);
 
     await tester.pumpWidget(host(WebworkSectionView(
       section: deep,
@@ -84,10 +84,10 @@ void main() {
     await tester.tap(opener());
     await tester.pump();
 
-    final tab = state.workspace.activeTab!;
+    final tab = state.tabs.activeTab!;
     expect(tab.documentLocator, hostLocator);
     expect(tab.sectionId, idDeep);
-    expect(state.workspace.panes, hasLength(1),
+    expect(state.tabs.panes, hasLength(1),
         reason: 'a tab in the active pane, not a new pane');
   });
 
@@ -111,9 +111,9 @@ void main() {
     await tester.tap(opener());
     await tester.pump();
 
-    expect(state.workspace.activeTab!.documentLocator, otherLocator,
+    expect(state.tabs.activeTab!.documentLocator, otherLocator,
         reason: 'the rendering is rooted in the host; the section is not');
-    expect(state.workspace.activeTab!.sectionId, idOther);
+    expect(state.tabs.activeTab!.sectionId, idOther);
   });
 
   testWidgets(
@@ -197,7 +197,7 @@ void main() {
     await tester.tap(opener());
     await tester.pump();
 
-    expect(state.workspace.activeTab!.sectionId, idRoot);
+    expect(state.tabs.activeTab!.sectionId, idRoot);
   });
 
   testWidgets(

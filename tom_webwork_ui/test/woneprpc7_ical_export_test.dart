@@ -200,7 +200,7 @@ Future<({WebworkAppState app, _ExportActions actions})> openCalendar(
   await tester.pumpWidget(_host(built.app));
   built.app.workspace
       .openDocument(WebworkOpenDocument(locator: _locator, document: _doc()));
-  built.app.workspace.openSection(locator: _locator, sectionId: _idCalendar);
+  built.app.tabs.openSection(locator: _locator, sectionId: _idCalendar);
   await tester.pumpAndSettle();
   if (withSidecar) {
     await built.app.annotationsFor(_locator)!.addAppointment(_idText, _sidecar);
@@ -246,7 +246,7 @@ void main() {
 
   testWidgets('and not for a section that holds no appointments', (t) async {
     final built = await openCalendar(t);
-    built.app.workspace.openSection(locator: _locator, sectionId: _idText);
+    built.app.tabs.openSection(locator: _locator, sectionId: _idText);
     await t.pumpAndSettle();
 
     expect(

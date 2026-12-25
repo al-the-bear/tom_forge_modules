@@ -78,7 +78,7 @@ Future<(WebworkAppState, WebworkLocalWorkspaceHost)> _open(
     ),
   ));
   await _real(tester, () => browser.addRoot(_root.path));
-  state.workspace.openFile(root: _root.path, path: path);
+  state.tabs.openFile(root: _root.path, path: path);
   await _real(tester);
   return (state, host);
 }
@@ -115,7 +115,7 @@ void main() {
   testWidgets('WONETESTC2-F1: Tab out of an edited row writes the title as '
       'one history entry [1019]', (tester) async {
     final (state, host) = await _open(tester);
-    final tab = state.workspace.activeItem! as WebworkFileTab;
+    final tab = state.tabs.activeItem! as WebworkFileTab;
     final session = host.openSessionFor(tab)!;
 
     await tester.tap(_title('gx1_ajka-plant'));
@@ -131,7 +131,7 @@ void main() {
   testWidgets('WONETESTC2-F2: Enter then Tab is still one entry [1019]',
       (tester) async {
     final (state, host) = await _open(tester);
-    final tab = state.workspace.activeItem! as WebworkFileTab;
+    final tab = state.tabs.activeItem! as WebworkFileTab;
     final session = host.openSessionFor(tab)!;
 
     await tester.tap(_title('gx1_ajka-plant'));

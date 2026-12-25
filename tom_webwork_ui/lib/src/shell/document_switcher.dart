@@ -39,18 +39,18 @@ Future<void> showWebworkDocumentSwitcher(BuildContext context) async {
 }
 
 void _bringForward(WebworkAppState app, String locator) {
-  final ws = app.workspace;
-  final document = ws.documents[locator];
+  final document = app.workspace.documents[locator];
   if (document == null) return;
-  final pane = ws.activePane;
+  final tabs = app.tabs;
+  final pane = tabs.activePane;
   for (var i = pane.tabs.length - 1; i >= 0; i--) {
     final tab = pane.tabs[i];
     if (tab is WebworkTab && tab.documentLocator == locator) {
-      ws.setActiveTab(ws.activePaneIndex, i);
+      tabs.activateTab(tab);
       return;
     }
   }
-  ws.openSection(locator: locator, sectionId: document.rootId);
+  tabs.openSection(locator: locator, sectionId: document.rootId);
 }
 
 sealed class _Choice {
@@ -85,7 +85,7 @@ class _SwitcherSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
     final ws = app.workspace;
-    final active = ws.activeTab?.documentLocator;
+    final active = app.tabs.activeTab?.documentLocator;
     final locators = ws.openDocuments.keys.toList();
     final theme = Theme.of(context);
 

@@ -177,7 +177,7 @@ _harness({
   app.workspace.openDocument(
     WebworkOpenDocument(locator: locator, document: document),
   );
-  app.workspace.openSection(locator: locator, sectionId: idText);
+  app.tabs.openSection(locator: locator, sectionId: idText);
   return (app: app, provider: provider, document: document);
 }
 
@@ -238,7 +238,7 @@ void main() {
       h.app.workspace.openDocument(
         WebworkOpenDocument(locator: offLocator, document: _offDoc()),
       );
-      h.app.workspace.openSection(locator: locator, sectionId: idText);
+      h.app.tabs.openSection(locator: locator, sectionId: idText);
       h.provider.calls = [
         ('webwork_list_documents', const {}),
         ('webwork_find_sections', {'query': 'diary'}),

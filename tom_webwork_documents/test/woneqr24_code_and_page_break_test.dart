@@ -103,7 +103,7 @@ Future<Rig> open(
       ]);
   state.workspace
       .openDocument(WebworkOpenDocument(locator: locator, document: document));
-  state.workspace.openSection(locator: locator, sectionId: idText);
+  state.tabs.openSection(locator: locator, sectionId: idText);
   await tester.pumpAndSettle();
   return (state: state, document: document);
 }

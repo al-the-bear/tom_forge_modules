@@ -97,7 +97,7 @@ Future<({TomMemoryRemote remote, WebworkOpenDocument open})> _existingVault() as
   );
   final open = vault.open;
   app.workspace.openDocument(open);
-  app.workspace.openSection(locator: locator, sectionId: idRoot);
+  app.tabs.openSection(locator: locator, sectionId: idRoot);
   open.document.updateHeadline(idRoot, 'Handbook, revised');
   return (app: app, open: open);
 }

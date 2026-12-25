@@ -136,7 +136,7 @@ Future<Rig> open(WidgetTester tester, {bool withFar = false}) async {
   state.workspace.openDocument(
     WebworkOpenDocument(locator: locator, document: document),
   );
-  state.workspace.openSection(locator: locator, sectionId: idNote);
+  state.tabs.openSection(locator: locator, sectionId: idNote);
   await tester.pumpAndSettle();
   return (state: state, document: document);
 }

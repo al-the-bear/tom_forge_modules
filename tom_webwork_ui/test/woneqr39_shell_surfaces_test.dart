@@ -96,7 +96,7 @@ class _Surfaces extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tab = WebworkAppState.of(context).workspace.activeTab;
+    final tab = WebworkAppState.of(context).tabs.activeTab;
     return Column(
       children: [
         const WebworkIconBar(),
@@ -108,7 +108,7 @@ class _Surfaces extends StatelessWidget {
                   viewMode: tab.viewMode,
                   onViewMode: (mode) => WebworkAppState.of(
                     context,
-                  ).workspace.setViewMode(tab, mode),
+                  ).tabs.setViewMode(tab, mode),
                 ),
         ),
         const WebworkStatusLine(),
@@ -140,7 +140,7 @@ Future<(WebworkAppState, WebworkOpenDocument, WebworkTab)> _open(
   final open = WebworkOpenDocument(locator: locator, document: _document());
   await tester.pumpWidget(_host(state));
   state.workspace.openDocument(open);
-  final tab = state.workspace.openSection(
+  final tab = state.tabs.openSection(
     locator: locator,
     sectionId: sectionId,
   );
@@ -186,7 +186,7 @@ void main() {
               'inherited',
         );
 
-        state.workspace.openSection(locator: _kdbx, sectionId: _solo);
+        state.tabs.openSection(locator: _kdbx, sectionId: _solo);
         await tester.pump();
         expect(
           find.byKey(const Key('webwork-frame-category-own-solo')),
@@ -293,7 +293,7 @@ void main() {
       '[1003]',
       (tester) async {
         final (state, open, tab) = await _open(tester);
-        state.workspace.setViewMode(tab, WebworkViewMode.source);
+        state.tabs.setViewMode(tab, WebworkViewMode.source);
         await tester.pump();
 
         final section = open.document.sections[_notes]!;
@@ -316,7 +316,7 @@ void main() {
       '[1003]',
       (tester) async {
         final (state, open, tab) = await _open(tester);
-        state.workspace.setViewMode(tab, WebworkViewMode.source);
+        state.tabs.setViewMode(tab, WebworkViewMode.source);
         await tester.pump();
         final before = _editorText(tester);
 
@@ -356,7 +356,7 @@ void main() {
       'model untouched [1003]',
       (tester) async {
         final (state, open, tab) = await _open(tester);
-        state.workspace.setViewMode(tab, WebworkViewMode.source);
+        state.tabs.setViewMode(tab, WebworkViewMode.source);
         await tester.pump();
         final before = _editorText(tester);
 
@@ -419,7 +419,7 @@ void main() {
       tester,
     ) async {
       final (state, open, tab) = await _open(tester, sectionId: _secret);
-      state.workspace.setViewMode(tab, WebworkViewMode.split);
+      state.tabs.setViewMode(tab, WebworkViewMode.split);
       await tester.pump();
 
       expect(find.byType(WebworkSectionSourceView), findsNothing);
@@ -458,7 +458,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tab.viewMode, WebworkViewMode.source);
         expect(find.byType(WebworkSectionSourceView), findsOneWidget);
-        state.workspace.setViewMode(tab, WebworkViewMode.rendered);
+        state.tabs.setViewMode(tab, WebworkViewMode.rendered);
       },
     );
 
@@ -467,7 +467,7 @@ void main() {
       'pending edit is kept [1003]',
       (tester) async {
         final (state, open, tab) = await _open(tester);
-        state.workspace.setViewMode(tab, WebworkViewMode.split);
+        state.tabs.setViewMode(tab, WebworkViewMode.split);
         await tester.pump();
 
         open.document.updateHeadline(_notes, 'Renamed elsewhere');
@@ -579,7 +579,7 @@ void main() {
       );
       // A key registers without a notification of its own; the popover is
       // built from the line's next paint, which any shell change brings.
-      state.workspace.setViewMode(tab, WebworkViewMode.rendered);
+      state.tabs.setViewMode(tab, WebworkViewMode.rendered);
       await tester.pump();
       await tester.tap(find.byKey(const Key('webwork-status-key')));
       await tester.pumpAndSettle();
@@ -649,7 +649,7 @@ void main() {
         expect(tab.viewMode, WebworkViewMode.rendered);
         expect(find.byType(WebworkSectionSourceView), findsNothing);
 
-        state.workspace.openSection(locator: _kdbx, sectionId: _secret);
+        state.tabs.openSection(locator: _kdbx, sectionId: _secret);
         await tester.pump();
         expect(
           tester.widget<IconButton>(toggle).onPressed,

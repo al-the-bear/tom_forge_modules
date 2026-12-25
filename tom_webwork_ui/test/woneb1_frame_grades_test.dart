@@ -82,7 +82,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(state.areaLayout.pinnedShown, TomPinnedAreaKind.configuration);
-    expect(state.workspace.activeItem, isA<WebworkSettingsTab>());
+    expect(state.tabs.activeItem, isA<WebworkSettingsTab>());
   });
 
   testWidgets('WONEB1-F2: an area tab graded none is not built; the '

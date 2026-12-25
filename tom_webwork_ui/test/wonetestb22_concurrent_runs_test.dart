@@ -102,7 +102,7 @@ WebworkSection _text(String id, String headline) => WebworkSection(
   app.workspace.openDocument(
     WebworkOpenDocument(locator: locator, document: document),
   );
-  app.workspace.openSection(locator: locator, sectionId: idA);
+  app.tabs.openSection(locator: locator, sectionId: idA);
   return (app: app, provider: provider);
 }
 
@@ -145,7 +145,7 @@ Future<void> _twoRuns(
   await _frames(tester);
 
   // The shell stays usable: another section opens, and its menu works.
-  h.app.workspace.openSection(locator: locator, sectionId: idB);
+  h.app.tabs.openSection(locator: locator, sectionId: idB);
   await _frames(tester);
   await _menu(tester, 'webwork-ai-agent');
   await tester.enterText(

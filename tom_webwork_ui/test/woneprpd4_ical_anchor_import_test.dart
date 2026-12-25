@@ -148,7 +148,7 @@ Future<WebworkAppState> openCalendar(
   state.workspace.openDocument(
     WebworkOpenDocument(locator: _locator, document: d),
   );
-  state.workspace.openSection(locator: _locator, sectionId: _idCalendar);
+  state.tabs.openSection(locator: _locator, sectionId: _idCalendar);
   await tester.pumpAndSettle();
   return state;
 }

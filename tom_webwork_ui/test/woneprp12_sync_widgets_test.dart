@@ -303,7 +303,7 @@ void main() {
       await tester.pumpWidget(host(state));
       state.workspace.openDocument(opened(locA));
       state.workspace.openDocument(opened(locB));
-      state.workspace.openSection(locator: locB, sectionId: idIntro);
+      state.tabs.openSection(locator: locB, sectionId: idIntro);
       await tester.pump();
 
       expect(find.byKey(const Key('webwork-sync-indicator-$locB')),

@@ -27,7 +27,7 @@ class WebworkCollaborationArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    final tab = app.workspace.activeTab;
+    final tab = app.tabs.activeTab;
     if (tab == null) return const WebworkCollaborationPanel();
 
     return Column(
@@ -191,7 +191,7 @@ class _SectionRow extends StatelessWidget {
       ),
       onTap: location == null
           ? null
-          : () => app.workspace.openSection(
+          : () => app.tabs.openSection(
                 locator: location.locator,
                 sectionId: sectionId,
               ),

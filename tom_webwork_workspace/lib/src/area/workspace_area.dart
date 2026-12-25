@@ -555,7 +555,7 @@ class _Row extends StatelessWidget {
       await runWebworkOpen(context, pickLocator: (_) async => _absolute);
       return;
     }
-    app.workspace.openFile(
+    app.tabs.openFile(
       root: browser.current!.path,
       path: node.path,
       newTab: newTab,
@@ -598,7 +598,7 @@ class _Row extends StatelessWidget {
       case 'openNew':
         await _open(context, newTab: true);
       case 'quest':
-        app.workspace.openView(
+        app.tabs.openView(
           viewId: webworkQuestViewId,
           root: browser.current!.path,
           path: node.path,

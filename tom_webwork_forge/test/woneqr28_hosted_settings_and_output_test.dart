@@ -303,7 +303,7 @@ void main() {
         () => module.openDocument(bundle),
       ))!;
       expect(module.printAction.isEnabled(), isFalse, reason: 'off screen');
-      editor.app.workspace.openSection(locator: bundle, sectionId: section);
+      editor.app.tabs.openSection(locator: bundle, sectionId: section);
       await tester.pumpWidget(
         MaterialApp(home: Scaffold(body: Builder(builder: editor.buildMain))),
       );

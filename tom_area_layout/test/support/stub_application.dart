@@ -54,6 +54,16 @@ class StubEditor extends ForgeEditor {
 
   @override
   FileHandlingResult canHandle(Uri uri) => FileHandlingResult.accept;
+
+  /// The field's text, kept with the layout (empty: nothing kept).
+  @override
+  Map<String, dynamic>? saveState() =>
+      text.text.isEmpty ? null : {'text': text.text};
+
+  @override
+  void restoreState(Map<String, dynamic> state) {
+    if (state['text'] case final String value) text.text = value;
+  }
 }
 
 /// The Board area's own middle panel: a counter kept with the layout.

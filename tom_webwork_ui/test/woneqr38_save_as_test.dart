@@ -227,7 +227,7 @@ void main() {
       );
 
       d.app.actions = _Actions((_) => null);
-      d.app.workspace.setActiveTab(0, 0);
+      d.app.tabs.setActiveTab(0, 0);
       await tester.pump();
       expect(tester.widget<IconButton>(saveAsButton).onPressed, isNotNull);
 
@@ -250,7 +250,7 @@ void main() {
       await d.open(dirLoc, handbook());
       await d.open(otherLoc, other());
       // The active tab is on the other document.
-      expect(d.app.workspace.activeTab!.documentLocator, otherLoc);
+      expect(d.app.tabs.activeTab!.documentLocator, otherLoc);
       final actions = _Actions((_) => zipLoc);
       d.app.actions = actions;
       await tester.pumpWidget(host(d.app));
@@ -419,7 +419,7 @@ void main() {
       final actions = _Actions((_) => zipLoc);
       d.app.actions = actions;
       await tester.pumpWidget(host(d.app));
-      final tab = d.app.workspace.activeTab!;
+      final tab = d.app.tabs.activeTab!;
       final document = d.app.workspace.handleFor(dirLoc)!.document;
       document.updateHeadline(idIntro, 'Intro, unsaved');
       await tester.pump();
@@ -442,7 +442,7 @@ void main() {
         identical(d.app.workspace.handleFor(zipLoc)!.document, document),
         isTrue,
       );
-      expect(identical(d.app.workspace.activeTab, tab), isTrue);
+      expect(identical(d.app.tabs.activeTab, tab), isTrue);
       expect(tab.documentLocator, zipLoc);
       expect(document.dirty, isFalse);
       // The history came with it: Undo reaches the edit made before.

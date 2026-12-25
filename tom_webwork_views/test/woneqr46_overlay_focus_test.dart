@@ -84,9 +84,8 @@ void main() {
         child: const Scaffold(body: SafeArea(child: WebworkShell())),
       ),
     ));
-    state.workspace
-      ..openDocument(WebworkOpenDocument(locator: locator, document: _document()))
-      ..openSection(locator: locator, sectionId: idBoard);
+    state.workspace.openDocument(WebworkOpenDocument(locator: locator, document: _document()));
+    state.tabs.openSection(locator: locator, sectionId: idBoard);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Second task'));

@@ -352,6 +352,116 @@ void main() {
       expect((stored['areas'] as Map)['board']['middle'], {'cards': 6});
     });
 
+    test('AREA-17: an editor\'s own state is kept with its URI and given '
+        'back after a restart', () async {
+      final store = CountingStore();
+      await layout.restore(store: store);
+      final editor = (await layout.openEditorFor(_uri('a.md')))! as StubEditor;
+      editor.text.text = 'draft';
+      layout.leftWidth = 300; // a gesture that writes the layout
+      await layout.flushed();
+      final next = StubApplication();
+      addTearDown(next.dispose);
+      await next.controller.restore(store: store);
+      final back = next.controller.panesOf('notes').single.editors.single;
+      expect((back as StubEditor).text.text, 'draft');
+    });
+
+    test('AREA-18: an area\'s own state is restored before its panes and '
+        'written when it changes', () async {
+      final calls = <String>[];
+      final opened = ValueNotifier<List<String>>(const []);
+      addTearDown(opened.dispose);
+      TomAreaLayoutController make() => TomAreaLayoutController(
+        areas: [
+          TomAreaRegistration(
+            id: 'notes',
+            title: () => 'Notes',
+            icon: Icons.note,
+            state: TomAreaMiddleState(
+              save: () => opened.value,
+              restore: (state) async {
+                calls.add('state');
+                if (state is List) opened.value = state.cast<String>();
+              },
+              changes: opened,
+            ),
+          ),
+        ],
+        editorFor: (uri) async {
+          calls.add('editor');
+          return StubEditor(uri);
+        },
+      );
+      final store = CountingStore();
+      final first = make();
+      await first.restore(store: store);
+      await first.openEditorFor(_uri('a.md'));
+      opened.value = ['a.md'];
+      await first.flushed();
+      expect(
+        ((await store.read('workspaceLayout') as Map)['areas']
+            as Map)['notes']['state'],
+        ['a.md'],
+      );
+
+      // The first application is gone before the second starts.
+      first.dispose();
+      calls.clear();
+      opened.value = const [];
+      final second = make();
+      addTearDown(second.dispose);
+      await second.restore(store: store);
+      expect(calls, ['state', 'editor']);
+      expect(opened.value, ['a.md']);
+    });
+
+    test('AREA-19: removing an editor takes it out at once, without the '
+        'close question', () async {
+      var asked = 0;
+      final asking = TomAreaLayoutController(
+        areas: [
+          TomAreaRegistration(
+            id: 'notes',
+            title: () => 'Notes',
+            icon: Icons.note,
+          ),
+        ],
+        editorFor: (uri) async => StubEditor(uri),
+        confirmClose: (_) async {
+          asked++;
+          return false;
+        },
+      );
+      addTearDown(asking.dispose);
+      await asking.restore();
+      final a = (await asking.openEditorFor(_uri('a.md')))!;
+      final b = (await asking.openEditorFor(_uri('b.md')))!;
+      expect(await asking.closeEditor(b), isFalse);
+      expect(asked, 1);
+
+      expect(asking.removeEditor(b), isTrue);
+      expect(asked, 1);
+      expect(asking.panesOf('notes').single.editors, [a]);
+      expect(asking.activeEditor.value, a);
+      expect(asking.removeEditor(b), isFalse);
+    });
+
+    test('AREA-20: resetting keeps the editor in front of the active pane '
+        'in front', () async {
+      await layout.restore();
+      final a = (await layout.openEditorFor(_uri('a.md')))!;
+      final b = (await layout.openEditorFor(_uri('b.md')))!;
+      layout.splitRight(editor: b);
+      final c = (await layout.openEditorFor(_uri('c.md')))!;
+      layout.bringToFront(b);
+      layout.resetLayout();
+      final pane = layout.panesOf('notes').single;
+      expect(pane.editors, [a, b, c]);
+      expect(pane.activeEditor, b);
+      expect(layout.activeEditor.value, b);
+    });
+
     test('AREA-15: resetting puts every area back to the defaults, keeps the '
         'editors and removes the stored layout', () async {
       final store = CountingStore();

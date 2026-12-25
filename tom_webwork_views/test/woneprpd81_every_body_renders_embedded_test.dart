@@ -241,7 +241,7 @@ Future<WebworkAppState> open(WidgetTester tester, WebworkBodyKind type) async {
   state.workspace.openDocument(
     WebworkOpenDocument(locator: locator, document: doc(type)),
   );
-  state.workspace.openSection(locator: locator, sectionId: idHost);
+  state.tabs.openSection(locator: locator, sectionId: idHost);
   await tester.pumpAndSettle();
   return state;
 }

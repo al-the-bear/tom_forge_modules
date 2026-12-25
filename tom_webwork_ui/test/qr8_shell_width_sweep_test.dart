@@ -717,7 +717,7 @@ Future<TomAnnotationController> annotatedFolder(String locator) async {
 void populate(WebworkAppState state) {
   state.workspace.openDocument(opened(longLocator));
   state.workspace.openDocument(opened(otherLocator));
-  state.workspace.openSection(locator: longLocator, sectionId: idLeaf);
+  state.tabs.openSection(locator: longLocator, sectionId: idLeaf);
 }
 
 /// Hosts a button that opens [open] — the only honest way to exercise a dialog
@@ -836,7 +836,7 @@ void main() {
       addTearDown(state.dispose);
       await tester.pumpWidget(host(state));
       populate(state);
-      state.workspace.openSection(
+      state.tabs.openSection(
         locator: otherLocator,
         sectionId: idChapter,
         split: true,
@@ -1052,7 +1052,7 @@ void main() {
       addTearDown(state.dispose);
       await tester.pumpWidget(panelHost(state, size, const WebworkTocPanel()));
       state.workspace.openDocument(opened(longLocator, tallDocument()));
-      state.workspace.openSection(locator: longLocator, sectionId: tallId(0));
+      state.tabs.openSection(locator: longLocator, sectionId: tallId(0));
       await tester.pump();
 
       await driveToEnd(

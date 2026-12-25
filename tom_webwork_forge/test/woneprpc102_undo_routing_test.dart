@@ -324,7 +324,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.byType(WebworkEditorPane), findsOneWidget);
+    expect(find.byType(WebworkDocumentView), findsOneWidget);
   });
 }
 

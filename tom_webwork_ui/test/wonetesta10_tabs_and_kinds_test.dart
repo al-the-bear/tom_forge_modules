@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeMemoryStateStore;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 /// A host that draws its area and its file tabs as labels.
@@ -59,6 +60,13 @@ class _Never implements Listenable {
   @override
   void removeListener(VoidCallback listener) {}
 }
+
+/// The quest view, as a label.
+final _quest = WebworkPaneView(
+  id: 'quest',
+  title: (tab) => 'Quest ${tab.path}',
+  build: (context, tab) => Text('quest ${tab.path}'),
+);
 
 WebworkAppState _state() {
   final keys = WebworkKeyController(
@@ -121,67 +129,90 @@ void main() {
   group('WONETESTA10-L tabs', () {
     test('WONETESTA10-L1: a file opens in the active pane, a second open '
         'reveals it, newTab adds another [1011]', () {
-      final ws = WebworkWorkspaceController();
-      final a = ws.openFile(root: '/r', path: 'a.md');
-      expect(ws.activeItem, same(a));
-      expect(ws.activeTab, isNull);
-      expect(ws.openFile(root: '/r', path: 'a.md'), same(a));
-      expect(ws.activePane.tabs, hasLength(1));
-      ws.openFile(root: '/r', path: 'a.md', newTab: true);
-      expect(ws.activePane.tabs, hasLength(2));
+      final state = _state();
+      addTearDown(state.dispose);
+      final tabs = state.tabs;
+      final a = tabs.openFile(root: '/r', path: 'a.md');
+      expect(tabs.activeItem, same(a));
+      expect(tabs.activeTab, isNull);
+      expect(tabs.openFile(root: '/r', path: 'a.md'), same(a));
+      expect(tabs.activePane.tabs, hasLength(1));
+      tabs.openFile(root: '/r', path: 'a.md', newTab: true);
+      expect(tabs.activePane.tabs, hasLength(2));
       expect(a.name, 'a.md');
+      expect(tabs.editorOf(a)!.title.value, 'a.md');
     });
 
-    test('WONETESTA10-L2: section, file and view tabs survive the layout\'s '
-        'stored form [1011]', () {
-      final ws = WebworkWorkspaceController()
+    test('WONETESTA10-L2: file and view tabs survive the layout\'s stored '
+        'form, a file tab with its view mode [1011]', () async {
+      final store = ForgeMemoryStateStore();
+      final first = _state()..workspaceHost = _StubHost();
+      first.paneViews.register(_quest);
+      await restoreWebworkWorkspace(first, store: store);
+      first.tabs
         ..openFile(root: '/r', path: 'x/a.md')
         ..openView(viewId: 'quest', root: '/r', path: 'x');
-      ws.setViewMode(ws.activePane.tabs.first, WebworkViewMode.split);
-      final layout = WebworkWorkspaceLayout.decode(ws.layout.encode());
-      final tabs = layout.panes.single.tabs;
-      expect(tabs[0], isA<WebworkFileTabLayout>());
-      final file = tabs[0] as WebworkFileTabLayout;
+      first.tabs.setViewMode(
+        first.tabs.activePane.tabs.first,
+        WebworkViewMode.split,
+      );
+      await first.areaLayout.flushed();
+      first.dispose();
+
+      final second = _state()..workspaceHost = _StubHost();
+      second.paneViews.register(_quest);
+      addTearDown(second.dispose);
+      await restoreWebworkWorkspace(second, store: store);
+      final tabs = second.tabs.activePane.tabs;
+      final file = tabs[0] as WebworkFileTab;
       expect((file.root, file.path, file.viewMode),
           ('/r', 'x/a.md', WebworkViewMode.split));
-      final view = tabs[1] as WebworkViewTabLayout;
+      final view = tabs[1] as WebworkViewTab;
       expect((view.viewId, view.root, view.path), ('quest', '/r', 'x'));
     });
 
     test('WONETESTA10-L3: with no browser to say they exist, remembered file '
-        'and view tabs are dropped [1011]', () {
-      final ws = WebworkWorkspaceController();
-      ws.restoreLayout(
-        const [],
-        const WebworkWorkspaceLayout(panes: [
-          WebworkPaneLayout(weight: 1, activeIndex: 0, tabs: [
-            WebworkFileTabLayout(root: '/r', path: 'a.md'),
-            WebworkViewTabLayout(viewId: 'quest', root: '/r', path: 'q'),
-          ]),
-        ]),
+        'and view tabs are dropped [1011]', () async {
+      Map<String, Object?> remembered() => webworkMigrateEditingArea({
+        'panes': [
+          {
+            'weight': 1,
+            'active': 1,
+            'tabs': [
+              {'file': 'a.md', 'root': '/r'},
+              {'viewId': 'quest', 'root': '/r', 'folder': 'q'},
+            ],
+          },
+        ],
+      });
+      final bare = _state();
+      addTearDown(bare.dispose);
+      await restoreWebworkWorkspace(
+        bare,
+        store: ForgeMemoryStateStore(initial: {'workspaceLayout': remembered()}),
       );
-      expect(ws.activePane.tabs, isEmpty);
-      ws.restoreLayout(
-        const [],
-        const WebworkWorkspaceLayout(panes: [
-          WebworkPaneLayout(weight: 1, activeIndex: 1, tabs: [
-            WebworkFileTabLayout(root: '/r', path: 'a.md'),
-            WebworkViewTabLayout(viewId: 'quest', root: '/r', path: 'q'),
-          ]),
-        ]),
-        fileExists: (root, path) => true,
+      expect(bare.tabs.activePane.tabs, isEmpty);
+
+      final hosted = _state()..workspaceHost = _StubHost();
+      hosted.paneViews.register(_quest);
+      addTearDown(hosted.dispose);
+      await restoreWebworkWorkspace(
+        hosted,
+        store: ForgeMemoryStateStore(initial: {'workspaceLayout': remembered()}),
       );
-      expect(ws.activePane.tabs, hasLength(2));
-      expect(ws.activeItem, isA<WebworkViewTab>());
+      expect(hosted.tabs.activePane.tabs, hasLength(2));
+      expect(hosted.tabs.activeItem, isA<WebworkViewTab>());
     });
 
     test('WONETESTA10-L4: Reset pane layout keeps one tab per file [1011]', () {
-      final ws = WebworkWorkspaceController()..openFile(root: '/r', path: 'a');
-      ws.splitRight();
-      ws.openFile(root: '/r', path: 'a');
-      expect(ws.panes, hasLength(2));
-      ws.resetLayout();
-      expect(ws.panes.single.tabs, hasLength(1));
+      final state = _state();
+      addTearDown(state.dispose);
+      final tabs = state.tabs..openFile(root: '/r', path: 'a');
+      tabs.splitRight();
+      tabs.openFile(root: '/r', path: 'a');
+      expect(tabs.panes, hasLength(2));
+      tabs.resetLayout();
+      expect(tabs.panes.single.tabs, hasLength(1));
     });
   });
 
@@ -203,7 +234,7 @@ void main() {
       await tester.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.workspaceTab)));
       await tester.pump();
       expect(find.text('stub area'), findsOneWidget);
-      state.workspace.openFile(root: '/r', path: 'notes/a.md');
+      state.tabs.openFile(root: '/r', path: 'notes/a.md');
       await tester.pump();
       expect(find.text('stub file notes/a.md'), findsOneWidget);
       expect(find.text('a.md'), findsWidgets);

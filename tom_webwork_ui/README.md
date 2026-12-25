@@ -16,13 +16,18 @@ more than one document at once:
   its change stream, bound when its model is bound and released together when
   it closes. A host has one session state; the Forge adapter too, with one
   Forge editor per document over it.
-- **`WebworkWorkspaceController`** — panes and tabs. Up to **four** side-by-side
-  panes (a fifth split is refused, §2.2), each with its own tabs and its own
-  share of the width (`WebworkPane.weight`), tabs draggable between panes and
-  onto a pane's edge to split it. Its `layout` is the `WebworkWorkspaceLayout`
-  written to device settings and restored on start. Documents are held as **`WebworkOpenDocument` handles**, not
-  bare models, because the handle carries the container revision the next save
-  compares against.
+- **`WebworkWorkspaceController`** — the open documents. Documents are held as
+  **`WebworkOpenDocument` handles**, not bare models, because the handle
+  carries the container revision the next save compares against; the dirty
+  view is a projection of each document's own flag. Opening a document asks
+  for its root to be shown as a tab (`takeRevealRequests`).
+- **`WebworkTabs`** (`WebworkAppState.tabs`) — the Documents area's tabs, kit
+  editors in the area layout's panes (D4 §2.2). Up to **four** side-by-side
+  panes (a fifth split is refused), each a tab row; every tab kind — section
+  or document root, file, view, the Settings page — is a `WebworkTabEditor`
+  whose URI names it (`webworkTabUri`) and whose saved state is its view mode.
+  The tabs follow the workspace: a closed document's tabs go, a Save as moves
+  them with the model.
 - **`WebworkWorkspaceController.resolver`** — the open documents as a
   `WebworkDocumentResolver`, which is what every surface that follows a
   cross-document `$ref` is given: the Explorer tree, the breadcrumb, the §6 TOC
@@ -1710,65 +1715,53 @@ carries it.
 are registered by `webworkAreaLayout` (Documents, whose left panel holds the
 Explorer, Categories, Search, the Workspace browser where a root registered
 one, and the interim Boards and Collaboration tabs; Configuration and Account
-pinned), the editing area is Documents' middle panel
-(`WebworkDocumentsMiddle`), and the frame's actions of D12 §3.3 are
-`webworkFrameActions`, bound to their keys by `WebworkDesktopShell`. The left
-panel's width is the layout's, clamped to 180–640 and drawn at most half the
-window, kept with the rest of the layout in the device's `workspaceLayout`
-(`TomAreaLayoutController`, restored by the root).
+pinned), and the frame's actions of D12 §3.3 are `webworkFrameActions`, bound
+to their keys by `WebworkShell`. The left panel's width is the layout's,
+clamped to 180–640 and drawn at most half the window, kept with the rest of the
+layout in the device's `workspaceLayout`.
 
-**One document's pane.** Given a `documentLocator`, `WebworkEditorPane` shows
-that document only: its tab row holds that document's section tabs, its body
-the one of them last in front (`WebworkWorkspaceController.latestTabFor`, which
-the workspace records on every change), and the row offers no split. That is
-how a host that gives each document an editor of its own — Forge — renders each
-over the one session workspace; `activateTab` puts a given tab in front.
+**The Documents area's middle panel** is the layout's own panes
+(`TomAreaPanes`): its tab rows, drags and separators are the layout's
+(`ForgeEditorHost`), every tab a kit editor drawn through the kit API the root
+builds (`webworkKitApi`, `WebworkAppState.kitApi`). What Webwork adds:
 
-**Panes** carry the §2.2 drag-and-drop matrix in `WebworkEditorPane`:
+- an **Explorer row** dropped on a pane's row or body opens its section there
+  (in the open document that holds it, for a reference); on a pane's left or
+  right edge, in a new pane on that side (`TomAreaDropHandler`);
+- with nothing open, the welcome text (`WebworkWelcomePane`); the D13 §12.5
+  trail panel docked below the panes, across all of them (`WebworkTrailDock`);
+- a tab closed from its row asks the §4.5 question through the shell
+  (`WebworkTabs.closeGuard`, `webworkMayCloseTab`): the last tab of a dirty
+  document asks to save or discard, a file's host guards its own.
 
-- a tab onto a tab reorders or moves it there; onto another pane's row or body
-  moves it to the end;
-- an **Explorer row** onto a pane's row or body opens its section there (in the
-  open document that holds it, for a reference);
-- either onto a pane's **left or right edge** — a band at most 48 px, never
-  more than a fifth of the pane — opens a new pane on that side
-  (`moveTabToNewPane`, `openSection(newPaneAt:)`), taking half of the split
-  pane's width. At four panes the edges accept nothing, so the highlight moves
-  to the pane and the drop lands there.
-
-The Explorer's own reorder and these never compete: both carry a
+The Explorer's own reorder and the panes never compete: both carry a
 `WebworkExplorerSlot`, but the tree's rows take a slot only from their own
 document and only where it can move, and the panes are elsewhere on screen.
 
-**Pane separators** drag (`resizePanes`): the two panes beside one trade
-width, and neither drops below 96 px or half their combined width. Panes are
-laid out by their weights, so a split or a closed pane leaves the others'
-proportions as they were.
+**One document's tabs.** `WebworkDocumentView` shows one document: a row of its
+section tabs and the one of them last in front (`WebworkTabs.latestTabFor`),
+drawn with the same tab bodies (`webworkPaneTabBody`). That is how a host that
+gives each document an editor of its own — Forge — renders each over the one
+session's tabs.
 
-**The arrangement persists in device settings.** `WebworkLayoutPersistence`
-(`WebworkAppState.layoutPersistence`) writes the workspace's
-`WebworkWorkspaceLayout` — open documents, panes with weights and tabs, view
-modes, the active tab and pane, the side panel's width, the phone overlay
-cluster's corner and arrangement — through a `write`
-callback the composition root binds, because where device settings live is the
-root's decision. It is **inert until armed**, so the empty workspace a start
-begins with never overwrites the stored arrangement, and **debounced** (750 ms),
-so a separator drag is one write; a change that leaves the layout as written
-writes nothing. A refused write is not taken as written, so the next flush tries
-again. The desktop root maps it to the device file's `sidePanelWidth`,
-`overlayClusterCorner`, `overlayClusterArrangement` and `workspaceLayout` keys.
-The AI trail panel keeps its own key, `aiTrailPanel`, written by its controller
-rather than this writer; *Reset pane layout* clears it with these four.
-
-`restoreWebworkWorkspace` re-opens the remembered documents **through the
-lifecycle** and lays out their tabs, then arms the writer. **It never prompts**:
-a document opens only if the keys and tokens the device already holds open it;
-one that would need a key or token typed, or that cannot be opened at all, is
-skipped with a notice (`workspace.restore.skipped`) and its tabs dropped. A
-start that asked for keys to documents nobody has asked to see yet, in an
-order nobody chose, would be worse than one click in LOCATIONS. If the user
-arranged the area while the start was still reading settings, the documents
-still reopen but the user's panes are kept.
+**The arrangement persists with the area layout** (D4 §2.7). The layout keeps
+each pane's tabs as their editors' URIs with their view modes, and the
+Documents area's own state — the open documents in Explorer order
+(`webworkOpenDocumentsState`) — through the kit's state store the root binds;
+a device's older editing-area entries are read once into that form
+(`webworkMigrateEditingArea`). `restoreWebworkWorkspace` restores it: the
+documents reopen **through the lifecycle** before their tabs. **It never
+prompts**: a document opens only if the keys and tokens the device already
+holds open it; one that would need a key or token typed, or that cannot be
+opened at all, is skipped with a notice (`workspace.restore.skipped`), and its
+tabs come back as placeholders (`WebworkPlaceholderEditor`) that say why and
+offer Locate and Close — once the document is open, they are its tabs again.
+`WebworkLayoutPersistence` (`WebworkAppState.layoutPersistence`) writes the
+phone overlay cluster's corner and arrangement through a `write` callback the
+composition root binds; it is inert until armed and debounced (750 ms), and
+*Reset pane layout* (`reset`) lays the tabs out in one pane and clears the
+layout keys. The AI trail panel keeps its own key, `aiTrailPanel`, written by
+its controller.
 
 ## The phone shell (D4 §3, W6–W9)
 

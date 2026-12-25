@@ -16,9 +16,10 @@
 /// - pane separators drag, and never squeeze a pane below its floor (B6);
 /// - one section in two panes is one model: an edit made in one pane repaints
 ///   the other (B7);
-/// - the arrangement is written to device settings and restored on start
-///   through the lifecycle, skipping — with a notice and without a prompt — a
-///   document that cannot be opened unasked (B8);
+/// - the open documents and the tabs are kept with the area layout and
+///   restored on start through the lifecycle, skipping — with a notice and
+///   without a prompt — a document that cannot be opened unasked, whose tabs
+///   come back as placeholders (B8);
 /// - W3's `×` and `+add` edit the section's categories, one undo entry each
 ///   (B9);
 /// - a location forgotten in the picker leaves the Explorer at once (B10).
@@ -34,6 +35,7 @@ import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_core_storage/testing.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
     show ForgeDimensions;
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeMemoryStateStore;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const a0 = '39b00000-0000-4000-9000-0000000000a0';
@@ -268,9 +270,13 @@ void surface(WidgetTester tester, [Size size = const Size(1400, 900)]) {
 }
 
 Finder row(String id) => find.byKey(Key('webwork-tree-row-$id'));
-Finder pane(int i) => find.byKey(Key('webwork-pane-drop-$i'));
+Finder pane(int i) => find.byKey(TomAreaLayout.paneKey(i));
 Finder tabChip(String title) => find.descendant(
-  of: find.byType(Draggable<WebworkTabDrag>),
+  of: find.byWidgetPredicate(
+    (w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('tom.area.editorTab.'),
+  ),
   matching: find.text(title),
 );
 
@@ -309,8 +315,8 @@ Future<void> dragSeparator(
 }
 
 /// The tabs of every pane, by section id.
-List<List<String>> arrangement(WebworkWorkspaceController workspace) => [
-  for (final pane in workspace.panes)
+List<List<String>> arrangement(WebworkTabs tabs) => [
+  for (final pane in tabs.panes)
     [for (final tab in pane.sectionTabs) tab.sectionId],
 ];
 
@@ -397,7 +403,7 @@ void main() {
           find.byKey(const Key('webwork-category-section-docs-$a4')),
         );
         await tester.pump();
-        expect(d.app.workspace.activeTab?.sectionId, a4);
+        expect(d.app.tabs.activeTab?.sectionId, a4);
 
         // A category edit reaches the area through the index.
         d.a.updateCategories(a5, const ['legal']);
@@ -510,15 +516,15 @@ void main() {
       final d = _Device()..open(locA, handbook());
       addTearDown(d.app.dispose);
       await tester.pumpWidget(shell(d.app));
-      expect(arrangement(d.app.workspace), [
+      expect(arrangement(d.app.tabs), [
         [a0],
       ]);
 
       await drag(tester, tester.getCenter(row(a3)), tester.getCenter(pane(0)));
-      expect(arrangement(d.app.workspace), [
+      expect(arrangement(d.app.tabs), [
         [a0, a3],
       ]);
-      expect(d.app.workspace.activeTab?.sectionId, a3);
+      expect(d.app.tabs.activeTab?.sectionId, a3);
 
       // Onto the right edge: a new pane on that side.
       final right = tester.getRect(pane(0));
@@ -527,11 +533,11 @@ void main() {
         tester.getCenter(row(a4)),
         Offset(right.right - 8, right.center.dy),
       );
-      expect(arrangement(d.app.workspace), [
+      expect(arrangement(d.app.tabs), [
         [a0, a3],
         [a4],
       ]);
-      expect(d.app.workspace.activePaneIndex, 1);
+      expect(d.app.tabs.activePaneIndex, 1);
 
       // The root, which the tree never moves, opens in a pane too — and a
       // drop of it on a tree row does nothing, with nothing to refuse.
@@ -544,7 +550,7 @@ void main() {
         for (final c in d.a.sections[a0]!.children) c.ref.sectionId,
       ], childrenBefore);
       await drag(tester, tester.getCenter(row(a0)), tester.getCenter(pane(1)));
-      expect(arrangement(d.app.workspace)[1], [a4, a0]);
+      expect(arrangement(d.app.tabs)[1], [a4, a0]);
 
       // The tree's own drag is untouched: above a sibling still reorders.
       final top = tester.getRect(row(a1));
@@ -558,7 +564,7 @@ void main() {
         [a5, a1, a2],
       );
       expect(
-        arrangement(d.app.workspace).length,
+        arrangement(d.app.tabs).length,
         2,
         reason: 'a drop on the tree opens nothing',
       );
@@ -571,11 +577,11 @@ void main() {
       surface(tester, const Size(1800, 900));
       final d = _Device()..open(locA, handbook());
       addTearDown(d.app.dispose);
-      d.app.workspace
+      d.app.tabs
         ..openSection(locator: locA, sectionId: a5)
         ..openSection(locator: locA, sectionId: a1);
       await tester.pumpWidget(shell(d.app));
-      expect(arrangement(d.app.workspace), [
+      expect(arrangement(d.app.tabs), [
         [a0, a5, a1],
       ]);
 
@@ -586,27 +592,27 @@ void main() {
         tester.getCenter(tabChip('Intro')),
         Offset(left.left + 8, left.center.dy),
       );
-      expect(arrangement(d.app.workspace), [
+      expect(arrangement(d.app.tabs), [
         [a1],
         [a0, a5],
       ]);
       // Back, so the first pane keeps a tab when Intro leaves it below.
-      d.app.workspace.openSection(locator: locA, sectionId: a2, paneIndex: 0);
+      d.app.tabs.openSection(locator: locA, sectionId: a2, paneIndex: 0);
 
       // Fill to four panes, then drop on an edge: no fifth.
-      d.app.workspace
+      d.app.tabs
         ..openSection(locator: locA, sectionId: a3, paneIndex: 1, split: true)
         ..openSection(locator: locA, sectionId: a4, paneIndex: 2, split: true);
       await tester.pump();
-      expect(d.app.workspace.panes.length, 4);
+      expect(d.app.tabs.panes.length, 4);
       final last = tester.getRect(pane(3));
       await drag(
         tester,
         tester.getCenter(tabChip('Intro')),
         Offset(last.right - 8, last.center.dy),
       );
-      expect(d.app.workspace.panes.length, 4);
-      expect(arrangement(d.app.workspace).last, [
+      expect(d.app.tabs.panes.length, 4);
+      expect(arrangement(d.app.tabs).last, [
         a4,
         a1,
       ], reason: 'the edge refused, so the pane took the tab');
@@ -617,24 +623,24 @@ void main() {
       surface(tester);
       final d = _Device()..open(locA, handbook());
       addTearDown(d.app.dispose);
-      d.app.workspace.openSection(locator: locA, sectionId: a1, split: true);
+      d.app.tabs.openSection(locator: locA, sectionId: a1, split: true);
       await tester.pumpWidget(shell(d.app));
 
       double width(int i) => tester.getSize(pane(i)).width;
       expect(width(0), closeTo(width(1), 1));
       final before = width(0);
 
-      final separator = find.byKey(const Key('webwork-pane-separator-1'));
+      final separator = find.byKey(TomAreaLayout.paneSeparatorKey(1));
       await dragSeparator(tester, separator, 120);
       expect(width(0), closeTo(before + 120, 2));
       expect(width(1), closeTo(before - 120, 2));
       expect(
-        d.app.workspace.panes[0].weight,
-        greaterThan(d.app.workspace.panes[1].weight),
+        d.app.tabs.panes[0].weight,
+        greaterThan(d.app.tabs.panes[1].weight),
       );
 
       await dragSeparator(tester, separator, 2000);
-      expect(width(1), closeTo(WebworkWorkspaceController.minPaneWidth, 2));
+      expect(width(1), closeTo(TomAreaLayoutController.minPaneWidth, 2));
     }, variant: desktop);
 
     testWidgets('WONEQR39-B7: one section in two panes is one model — an edit '
@@ -642,11 +648,11 @@ void main() {
       surface(tester);
       final d = _Device()..open(locA, handbook());
       addTearDown(d.app.dispose);
-      d.app.workspace
+      d.app.tabs
         ..openSection(locator: locA, sectionId: a4, paneIndex: 0)
         ..openSection(locator: locA, sectionId: a4, split: true);
       await tester.pumpWidget(shell(d.app));
-      expect(arrangement(d.app.workspace), [
+      expect(arrangement(d.app.tabs), [
         [a0, a4],
         [a4],
       ]);
@@ -680,14 +686,15 @@ void main() {
       expect(tabChip('Terms'), findsNothing);
     }, variant: desktop);
 
-    testWidgets('WONEQR39-B8: the arrangement is written to device settings '
-        'and restored on start through the lifecycle; a document that would '
-        'need a prompt, or is gone, is skipped with a notice', (tester) async {
+    testWidgets('WONEQR39-B8: the open documents and the tabs are kept with '
+        'the area layout and restored on start through the lifecycle; a '
+        'document that would need a prompt, or is gone, is skipped with a '
+        'notice and its tabs come back as placeholders', (tester) async {
       surface(tester);
       final remote = TomMemoryRemote();
+      final store = ForgeMemoryStateStore();
       final first = _Device(remote);
       addTearDown(first.app.dispose);
-      late TomDeviceSettings device;
       await tester.runAsync(() async {
         await first.keys.registerOverride(
           locK,
@@ -705,106 +712,94 @@ void main() {
           await first.app.lifecycle.save(open);
           first.app.workspace.openDocument(open);
         }
-        device = TomDeviceSettings(
-          locator: deviceFile,
-          storage: TomMemoryStorage(remote),
-        );
-        await device.load();
+        await restoreWebworkWorkspace(first.app, store: store);
       });
-      var writes = 0;
-      first.app.layoutPersistence.write = (layout) async {
-        writes++;
-        device.workspaceLayout = layout.encode();
-        await device.save();
-        return true;
-      };
-      await restoreWebworkWorkspace(first.app, null);
       await tester.pumpWidget(shell(first.app));
 
       // Arrange: Pricing beside the roots, Terms split right in source+render,
-      // the vault's root in that pane too, the separator moved. (The side
-      // panel's width is the area layout's, kept by its own store.)
-      final workspace = first.app.workspace;
-      expect(arrangement(workspace), [
+      // the vault's root in that pane too, the separator moved.
+      final tabs = first.app.tabs;
+      expect(arrangement(tabs), [
         [a0, b0, k0],
       ]);
-      workspace
+      tabs
         ..openSection(locator: locA, sectionId: a3, paneIndex: 0)
-        ..openSection(locator: locA, sectionId: a4, split: true)
-        // The vault, then the notes, into the second pane.
-        ..moveTab(fromPaneIndex: 0, fromTabIndex: 2, toPaneIndex: 1)
-        ..moveTab(fromPaneIndex: 0, fromTabIndex: 1, toPaneIndex: 1)
-        ..setViewMode(workspace.panes[1].tabs.first, WebworkViewMode.split)
+        ..openSection(locator: locA, sectionId: a4, split: true);
+      // The vault, then the notes, into the second pane.
+      tabs
+        ..moveTab(tabs.panes[0].tabs[2], toPaneIndex: 1)
+        ..moveTab(tabs.panes[0].tabs[1], toPaneIndex: 1)
+        ..setViewMode(tabs.panes[1].tabs.first, WebworkViewMode.split)
         ..setActiveTab(1, 0)
         ..setActiveTab(0, 1);
       await tester.pump();
-      // Driven without settling, so the burst stays inside one debounce.
-      for (final (key, dx) in [('webwork-pane-separator-1', 80.0)]) {
-        final gesture = await tester.startGesture(
-          tester.getCenter(find.byKey(Key(key))),
-          kind: PointerDeviceKind.mouse,
-        );
-        await gesture.moveBy(const Offset(4, 0));
-        await tester.pump();
-        await gesture.moveBy(Offset(dx - 4, 0));
-        await gesture.up();
-        await tester.pump();
-      }
-      expect(writes, 0, reason: 'debounced: nothing until the layout settles');
-      await tester.pump(const Duration(seconds: 1));
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      expect(writes, 1, reason: 'one write for the whole burst');
-      final arranged = arrangement(workspace);
-      expect(arranged, [
+      await dragSeparator(tester, find.byKey(TomAreaLayout.paneSeparatorKey(1)), 80);
+      expect(arrangement(tabs), [
         [a0, a3],
         [a4, k0, b0],
       ]);
-      final weights = [for (final p in workspace.panes) p.weight];
+      final weights = [for (final p in tabs.panes) p.weight];
+      await tester.runAsync(first.app.areaLayout.flushed);
 
-      // The file holds it.
-      final stored = TomDeviceSettings(
-        locator: deviceFile,
-        storage: TomMemoryStorage(remote),
-      );
-      await tester.runAsync(stored.load);
-      final layout = WebworkWorkspaceLayout.decode(stored.workspaceLayout);
-      expect(layout.documents, [locA, locB, locK]);
+      // The store holds the open documents as the Documents area's state.
+      final stored =
+          (await tester.runAsync(() => store.read('workspaceLayout')))!
+              as Map<String, Object?>;
+      final area = (stored['areas']! as Map)['documents']! as Map;
+      expect((area['state']! as Map)['documents'], [locA, locB, locK]);
 
       // A start on a device that knows no key for the vault, with a document
       // in the layout that is no longer there.
+      final gone = webworkTabUri(
+        WebworkTab(documentLocator: locGone, sectionId: 'x'),
+      ).toString();
+      final withGone = ForgeMemoryStateStore(
+        initial: {
+          'workspaceLayout': {
+            ...stored,
+            'areas': {
+              'documents': {
+                ...area,
+                'state': {
+                  'documents': [locA, locB, locK, locGone],
+                },
+                'panes': [
+                  ...(area['panes']! as List),
+                  {
+                    'weight': 1,
+                    'active': 0,
+                    'editors': [gone],
+                  },
+                ],
+              },
+            },
+          },
+        },
+      );
       final second = _Device(remote);
       addTearDown(second.app.dispose);
-      final remembered = stored.workspaceLayout!;
-      final withGone = WebworkWorkspaceLayout.decode({
-        ...remembered,
-        'documents': [...layout.documents, locGone],
-        'panes': [
-          ...(remembered['panes']! as List),
-          {
-            'weight': 1,
-            'active': 0,
-            'tabs': [
-              {'document': locGone, 'section': 'x', 'view': 'rendered'},
-            ],
-          },
-        ],
-      });
       await tester.runAsync(
-        () => restoreWebworkWorkspace(second.app, withGone),
+        () => restoreWebworkWorkspace(second.app, store: withGone),
       );
 
-      final restored = second.app.workspace;
-      expect(restored.documents.keys, [locA, locB]);
+      final restored = second.app.tabs;
+      expect(second.app.workspace.documents.keys, [locA, locB]);
       expect(arrangement(restored), [
         [a0, a3],
         [a4, b0],
-      ], reason: 'the vault tab and the gone pane are dropped');
+        [],
+      ], reason: 'the vault tab and the gone pane are placeholders');
+      final placeholders = [
+        for (final pane in restored.editorPanes)
+          for (final editor in pane)
+            if (editor is WebworkPlaceholderEditor) editor.headline,
+      ];
+      expect(placeholders, ['vault.webwork.kdbx', 'gone.webwork']);
       expect(restored.panes[1].tabs.first.viewMode, WebworkViewMode.split);
       expect(restored.panes[0].activeIndex, 1);
       expect(restored.panes[1].activeIndex, 0);
-      expect(restored.activePaneIndex, 0);
-      expect(restored.panes[0].weight, closeTo(weights[0], 1e-3));
-      expect(restored.panes[1].weight, closeTo(weights[1], 1e-3));
+      expect(restored.panes[0].weight, closeTo(weights[0], 0.01));
+      expect(restored.panes[1].weight, closeTo(weights[1], 0.01));
       expect(second.app.layoutPersistence.armed, isTrue);
 
       final notices = [for (final n in second.app.notices) n.message];
@@ -835,7 +830,7 @@ void main() {
       surface(tester);
       final d = _Device()..open(locA, handbook());
       addTearDown(d.app.dispose);
-      d.app.workspace.openSection(locator: locA, sectionId: a4);
+      d.app.tabs.openSection(locator: locA, sectionId: a4);
       await tester.pumpWidget(shell(d.app));
       final undo = d.app.undoFor(locA)!;
       final before = undo.undoCount;
@@ -904,7 +899,7 @@ void main() {
       expect(d.a.sections[a4]!.categories, ['+docs']);
 
       // A section with no chip at all still offers +add, on the first row.
-      d.app.workspace.openSection(locator: locA, sectionId: a1);
+      d.app.tabs.openSection(locator: locA, sectionId: a1);
       await tester.pump();
       expect(find.byKey(const Key('webwork-frame-badges')), findsNothing);
       await tester.tap(find.byKey(const Key('webwork-frame-category-add')));

@@ -718,7 +718,7 @@ void main() {
       tester,
     ) async {
       final h = _harness();
-      h.app.workspace.openSection(locator: locator, sectionId: idText);
+      h.app.tabs.openSection(locator: locator, sectionId: idText);
       webworkShowDocumentsTab(h.app, WebworkAreaIds.collaborationTab);
       await pumpShell(tester, h.app);
 
@@ -735,7 +735,7 @@ void main() {
 
     testWidgets('the phone drawer carries the same area', (tester) async {
       final h = _harness();
-      h.app.workspace.openSection(locator: locator, sectionId: idText);
+      h.app.tabs.openSection(locator: locator, sectionId: idText);
       tester.view.physicalSize = const Size(400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

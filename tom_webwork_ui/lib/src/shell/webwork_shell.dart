@@ -94,6 +94,11 @@ class _WebworkShellState extends State<WebworkShell> {
     _exit; // Registered for the widget's whole life.
   }
 
+  /// The layout's close question for a Documents tab: asked here, where the
+  /// questions have a navigator.
+  Future<bool> _closeGuard(WebworkPaneTab tab) =>
+      mounted ? webworkMayCloseTab(context, tab) : Future.value(false);
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -103,7 +108,11 @@ class _WebworkShellState extends State<WebworkShell> {
     _app?.ai.removeListener(_onAiChanged);
     _app?.scripts.removeListener(_onScriptsChanged);
     _app?.removeListener(_onAppChanged);
+    if (_app?.tabs.closeGuard == _closeGuard) _app?.tabs.closeGuard = null;
     _app = app;
+    // D4 §4.5: a tab closed from its tab row asks here, where the questions
+    // have a navigator.
+    app.tabs.closeGuard = _closeGuard;
     app.annotations?.addListener(_onAnnotationsChanged);
     app.ai.addListener(_onAiChanged);
     app.scripts.addListener(_onScriptsChanged);
@@ -276,6 +285,7 @@ class _WebworkShellState extends State<WebworkShell> {
     _app?.ai.removeListener(_onAiChanged);
     _app?.scripts.removeListener(_onScriptsChanged);
     _app?.removeListener(_onAppChanged);
+    if (_app?.tabs.closeGuard == _closeGuard) _app?.tabs.closeGuard = null;
     _exit.dispose();
     super.dispose();
   }
@@ -290,13 +300,13 @@ class _WebworkShellState extends State<WebworkShell> {
     final app = _app;
     if (app == null) return;
     // D36 §6.4: the active tab's history, whatever its kind.
-    final item = app.workspace.activeItem;
+    final item = app.tabs.activeItem;
     final host = app.workspaceHost;
     if (item is WebworkFileTab && host != null) {
       unawaited(redo ? host.redo(context, item) : host.undo(context, item));
       return;
     }
-    final tab = app.workspace.activeTab;
+    final tab = app.tabs.activeTab;
     if (tab == null) return;
     unawaited(act(app, tab.documentLocator));
   }

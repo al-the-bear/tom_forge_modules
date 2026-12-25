@@ -60,14 +60,14 @@ class _WebworkQuestTabState extends State<WebworkQuestTab> {
     final path = p.normalize(uri.toFilePath());
     final root = widget.tab.root;
     final absoluteRoot = p.normalize(p.absolute(root));
-    final workspace = WebworkAppState.of(context).workspace;
+    final tabs = WebworkAppState.of(context).tabs;
     if (p.isWithin(absoluteRoot, path)) {
-      workspace.openFile(
+      tabs.openFile(
         root: root,
         path: p.split(p.relative(path, from: absoluteRoot)).join('/'),
       );
     } else {
-      workspace.openFile(root: p.dirname(path), path: p.basename(path));
+      tabs.openFile(root: p.dirname(path), path: p.basename(path));
     }
   }
 

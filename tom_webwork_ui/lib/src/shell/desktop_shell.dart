@@ -1,14 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
-import 'package:tom_area_layout/tom_area_layout.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
-import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
-    show ForgeDimensions;
 
 import '../content/attachment.dart' show webworkUiScope;
 import 'app_state.dart';
 import 'areas.dart';
-import 'editor_pane.dart';
 import 'icon_bar.dart';
 import 'status_line.dart';
 import '../texts/package_scope.dart';
@@ -30,92 +26,44 @@ class WebworkDesktopShell extends StatelessWidget {
     final app = WebworkAppState.of(context);
     return TomAreaLayout(
       controller: app.areaLayout,
+      api: app.kitApi,
       iconBar: const WebworkIconBar(),
       statusBar: const WebworkStatusLine(),
     );
   }
 }
 
-/// The Documents area's middle panel (D4 §2.1): the editing area with the
-/// D13 §12.5 trail panel docked below it, across every pane (D4 §2.2). The
-/// panel is absent on a root with no AI transport and no docked run, and
-/// closed until opened — by its status-line chip, or by a run starting.
-class WebworkDocumentsMiddle extends StatelessWidget {
-  const WebworkDocumentsMiddle({super.key});
+/// The D13 §12.5 trail panel docked below the Documents area's panes,
+/// across every pane (D4 §2.2). Absent on a root with no AI transport and
+/// no docked run, and closed until opened — by its status-line chip, or by a
+/// run starting.
+class WebworkTrailDock extends StatelessWidget {
+  const WebworkTrailDock({super.key, required this.available});
+
+  /// The Documents area's middle panel height: the panel never takes more
+  /// than it leaves the panes.
+  final double available;
 
   @override
   Widget build(BuildContext context) {
     final trail = WebworkAppState.of(context).aiTrail;
-    // One shape whether or not the panel shows, so the editing area keeps
-    // its state when a build with no trails gains the panel because a run
-    // started from the shell was docked (§12.5).
     return ListenableBuilder(
       listenable: trail,
-      builder: (context, _) => LayoutBuilder(
-        builder: (context, constraints) => Column(
-          children: [
-            const Expanded(child: _EditingArea()),
-            if (trail.isAvailable && trail.isOpen)
-              // tom_ai_trail_ui's, made in its package's scope.
-              webworkInPackageScope(
-                'tom_ai_trail_ui',
-                () => TomAiTrailPanel(
-                  controller: trail,
-                  available: constraints.maxHeight,
-                ),
-              ),
-          ],
-        ),
-      ),
+      builder: (context, _) => !(trail.isAvailable && trail.isOpen)
+          ? const SizedBox.shrink()
+          // tom_ai_trail_ui's, made in its package's scope.
+          : webworkInPackageScope(
+              'tom_ai_trail_ui',
+              () => TomAiTrailPanel(controller: trail, available: available),
+            ),
     );
   }
 }
 
-/// The editing area: the open panes laid out horizontally, each as wide as
-/// its share of the panes' weights, with a draggable separator between each
-/// two (§2.2).
-class _EditingArea extends StatelessWidget {
-  const _EditingArea();
-
-  @override
-  Widget build(BuildContext context) {
-    final app = WebworkAppState.of(context);
-    final panes = app.workspace.panes;
-    if (panes.every((p) => p.isEmpty)) {
-      // Still a drop target: an Explorer node dragged onto an empty editing
-      // area opens there (§2.2).
-      return const WebworkEmptyPaneTarget(child: _WelcomePane());
-    }
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width =
-            constraints.maxWidth -
-            ForgeDimensions.dividerHitTarget * (panes.length - 1);
-        return Row(
-          children: [
-            for (var i = 0; i < panes.length; i++) ...[
-              if (i > 0)
-                TomAreaSeparator(
-                  key: Key('webwork-pane-separator-$i'),
-                  direction: Axis.vertical,
-                  onDrag: (dx) => app.workspace.resizePanes(i, dx, width),
-                ),
-              Expanded(
-                // Flex is an integer; a thousand steps per unit of weight is
-                // finer than a pixel at any window size.
-                flex: (panes[i].weight * 1000).round().clamp(1, 1 << 30),
-                child: WebworkEditorPane(paneIndex: i),
-              ),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _WelcomePane extends StatelessWidget {
-  const _WelcomePane();
+/// What the Documents area shows with nothing open — still a drop target
+/// for an Explorer row (the layout's).
+class WebworkWelcomePane extends StatelessWidget {
+  const WebworkWelcomePane({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -148,8 +148,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.byType(WebworkEditorPane), findsOneWidget,
-          reason: 'the same pane the standalone shell renders');
+      expect(find.byType(WebworkDocumentView), findsOneWidget,
+          reason: 'the tab bodies the standalone shell renders');
       for (final chrome in const [
         WebworkShell,
         WebworkDesktopShell,

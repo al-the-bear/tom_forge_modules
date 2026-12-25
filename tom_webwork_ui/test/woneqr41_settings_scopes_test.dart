@@ -288,14 +288,14 @@ void main() {
     );
     workspace.openDocument(
         WebworkOpenDocument(locator: 'mem:/a.webwork', document: document));
-    workspace.openSection(locator: 'mem:/a.webwork', sectionId: 'r');
-    workspace.openSection(
+    rig.state.tabs.openSection(locator: 'mem:/a.webwork', sectionId: 'r');
+    rig.state.tabs.openSection(
         locator: 'mem:/a.webwork', sectionId: 's', split: true);
     rig.state.areaLayout.leftWidth = 400;
     workspace
       ..setOverlayCorner(WebworkOverlayCorner.topLeft)
       ..setOverlayArrangement(WebworkOverlayArrangement.row);
-    expect(workspace.panes, hasLength(2));
+    expect(rig.state.tabs.panes, hasLength(2));
 
     // The real device file, holding all four keys and one that is not layout.
     final device = TomDeviceSettings(
@@ -305,7 +305,7 @@ void main() {
     await device.load();
     device
       ..sidePanelWidth = 400
-      ..workspaceLayout = workspace.layout.encode()
+      ..workspaceLayout = rig.state.areaLayout.toJson()
       ..overlayClusterCorner = 'topLeft'
       ..overlayClusterArrangement = 'row'
       ..cacheQuotaBytes = 1 << 20;
@@ -328,8 +328,8 @@ void main() {
     await _tapVisible(
         tester, find.byKey(const Key('webwork-settings-layout-reset')));
 
-    expect(workspace.panes, hasLength(1));
-    expect(workspace.panes.single.sectionTabs.map((t) => t.sectionId), ['r', 's']);
+    expect(rig.state.tabs.panes, hasLength(1));
+    expect(rig.state.tabs.panes.single.sectionTabs.map((t) => t.sectionId), ['r', 's']);
     expect(workspace.documents.keys, ['mem:/a.webwork'],
         reason: 'nothing is closed');
     expect(rig.state.areaLayout.leftWidth, ForgeDimensions.leftPanelDefaultWidth);

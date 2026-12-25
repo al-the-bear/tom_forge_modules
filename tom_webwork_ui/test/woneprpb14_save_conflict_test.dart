@@ -512,7 +512,7 @@ void main() {
     // because the point is the AGREEMENT rather than either half.
     final state = buildState();
     addTearDown(state.dispose);
-    expect(state.workspace.activeTab, isNull);
+    expect(state.tabs.activeTab, isNull);
 
     phoneSurface(tester);
     await tester.pumpWidget(host(state));

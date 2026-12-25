@@ -57,7 +57,7 @@ class WebworkStatusLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
     final ws = app.workspace;
-    final tab = ws.activeTab;
+    final tab = app.tabs.activeTab;
     final open = tab == null ? null : ws.handleFor(tab.documentLocator);
     final section = tab == null ? null : ws.sectionFor(tab);
     final style = Theme.of(context).textTheme.labelSmall;
@@ -435,7 +435,7 @@ class _ViewModeField extends StatelessWidget {
             trailingIcon: mode == current
                 ? const Icon(Icons.check, size: 16)
                 : null,
-            onPressed: () => app.workspace.setViewMode(tab, mode),
+            onPressed: () => app.tabs.setViewMode(tab, mode),
             child: Text(mode.label),
           ),
       ],

@@ -121,9 +121,8 @@ Future<WebworkAppState> open(WidgetTester tester, String sectionId) async {
       child: const Scaffold(body: SafeArea(child: WebworkShell())),
     ),
   ));
-  state.workspace
-    ..openDocument(WebworkOpenDocument(locator: locator, document: document()))
-    ..openSection(locator: locator, sectionId: sectionId);
+  state.workspace.openDocument(WebworkOpenDocument(locator: locator, document: document()));
+  state.tabs.openSection(locator: locator, sectionId: sectionId);
   await tester.pumpAndSettle();
   return state;
 }
@@ -209,6 +208,6 @@ void main() {
     final state = await open(tester, idChapter);
     await tester.tap(frameOf(idNote));
     await tester.pumpAndSettle();
-    expect(state.workspace.activeTab!.sectionId, idNote);
+    expect(state.tabs.activeTab!.sectionId, idNote);
   });
 }

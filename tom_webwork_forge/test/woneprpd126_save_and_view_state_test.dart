@@ -159,11 +159,11 @@ void main() {
       final h = await _hosted();
       addTearDown(h.editor.dispose);
       addTearDown(h.app.dispose);
-      final ws = h.app.workspace;
+      final ws = h.app.tabs;
       ws.openSection(locator: _locator, sectionId: _idA);
       ws.openSection(locator: _locator, sectionId: _idB);
       ws.openSection(locator: _locator, sectionId: _idA);
-      final document = ws.documents[_locator]!;
+      final document = h.app.workspace.documents[_locator]!;
       final saves = document.saveCount;
 
       final state = h.editor.saveState()!;
@@ -176,7 +176,7 @@ void main() {
       expect(encoded, isNot(contains('Chapter')));
 
       while (ws.panes.first.tabs.isNotEmpty) {
-        ws.closeTab(0, 0);
+        ws.remove(ws.panes.first.tabs.first);
       }
       h.editor.restoreState(jsonDecode(encoded) as Map<String, dynamic>);
 
@@ -202,7 +202,7 @@ void main() {
         'active': 'd1260000-0000-4000-8000-00000000dead',
       });
       expect(
-        h.app.workspace.panes.first.sectionTabs.map((t) => t.sectionId),
+        h.app.tabs.panes.first.sectionTabs.map((t) => t.sectionId),
         isNot(contains('d1260000-0000-4000-8000-00000000dead')),
       );
       expect(h.app.workspace.documents[_locator]!.dirty, isFalse);

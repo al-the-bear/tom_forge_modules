@@ -8,7 +8,7 @@
 /// hard shell dependencies.
 library;
 
-// Controller (workspace state, panes, tabs).
+// Controller (workspace state: the open documents).
 export 'src/controller/workspace_controller.dart';
 export 'src/texts/package_scope.dart';
 export 'src/texts/read_only.dart';
@@ -137,7 +137,10 @@ export 'src/shell/shell_actions.dart';
 export 'src/shell/webwork_shell.dart';
 export 'src/shell/desktop_shell.dart';
 export 'src/shell/phone_shell.dart';
-export 'src/shell/editor_pane.dart';
+export 'src/tabs/tab_editor.dart';
+export 'src/tabs/document_view.dart';
+export 'src/tabs/kit_api.dart';
+export 'src/tabs/tabs.dart';
 export 'src/shell/section_editor.dart';
 export 'src/shell/section_editor_grade.dart';
 export 'src/shell/section_source_view.dart';

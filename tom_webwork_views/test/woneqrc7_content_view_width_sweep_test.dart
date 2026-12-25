@@ -488,7 +488,7 @@ Future<WebworkAppState> open(
   state.workspace.openDocument(
     WebworkOpenDocument(locator: locator, document: doc(type)),
   );
-  state.workspace.openSection(locator: locator, sectionId: sectionId);
+  state.tabs.openSection(locator: locator, sectionId: sectionId);
   await tester.pumpAndSettle();
   // Before the caller looks for its marker: a column that overflowed has
   // usually also squeezed the list its marker is in to nothing, and the

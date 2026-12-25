@@ -1,22 +1,18 @@
-/// The editing area as D4 §2.2 persists it: the open documents, the panes
-/// with their proportions and tabs, and the phone overlay cluster's corner
-/// and arrangement (§3.2).
+/// What Webwork keeps of its layout beside the area layout's own state: the
+/// phone overlay cluster's corner and arrangement (D4 §3.2), and the reading
+/// of the editing area's entries a device stored before the tabs moved into
+/// the area layout ([webworkMigrateEditingArea]).
 ///
-/// Plain data with an encode/decode pair and no widgets, so the shape written
-/// to `device.webwork.yaml` is decided — and tested — in one place. Where it
-/// is written is the composition root's decision (S26): the root maps
-/// [WebworkWorkspaceLayout.overlayCorner] and
+/// Plain data, no widgets. Where it is written is the composition root's
+/// decision (S26): the root maps [WebworkWorkspaceLayout.overlayCorner] and
 /// [WebworkWorkspaceLayout.overlayArrangement] to the device file's
 /// `overlayClusterCorner` and `overlayClusterArrangement` keys (by enum
-/// name), and [WebworkWorkspaceLayout.encode] into its `workspaceLayout`
-/// mapping, beside the entries of the area layout (the area on show, each
-/// area's panels and sizes; `tom_area_layout`), which the root keeps there
-/// too.
+/// name); the open documents and the tabs are kept by the area layout in the
+/// device's `workspaceLayout` mapping (D4 §2.7).
 library;
 
-import 'dart:convert';
-
 import 'workspace_controller.dart';
+import '../tabs/tab_editor.dart' show webworkTabUri;
 
 /// The four corners the phone overlay cluster snaps to (D4 §3.2). The names
 /// are the values of the device file's `overlayClusterCorner` key.
@@ -42,69 +38,7 @@ enum WebworkOverlayArrangement {
       values.where((a) => a.name == name).firstOrNull;
 }
 
-/// One remembered tab, by kind (D36 §5.4 adds files and views to D4 §2.2's
-/// sections).
-sealed class WebworkTabLayout {
-  const WebworkTabLayout();
-}
-
-/// A remembered section tab: the document, the section and the view mode.
-class WebworkSectionTabLayout extends WebworkTabLayout {
-  final String document;
-  final String section;
-  final WebworkViewMode viewMode;
-
-  const WebworkSectionTabLayout({
-    required this.document,
-    required this.section,
-    this.viewMode = WebworkViewMode.rendered,
-  });
-}
-
-/// A remembered file tab (D36 §5.4).
-class WebworkFileTabLayout extends WebworkTabLayout {
-  final String root;
-  final String path;
-  final WebworkViewMode viewMode;
-
-  const WebworkFileTabLayout({
-    required this.root,
-    required this.path,
-    this.viewMode = WebworkViewMode.rendered,
-  });
-}
-
-/// A remembered view tab (D36 §11).
-class WebworkViewTabLayout extends WebworkTabLayout {
-  final String viewId;
-  final String root;
-  final String path;
-
-  const WebworkViewTabLayout({
-    required this.viewId,
-    required this.root,
-    required this.path,
-  });
-}
-
-/// A remembered Settings page (D4 §5).
-class WebworkSettingsTabLayout extends WebworkTabLayout {
-  const WebworkSettingsTabLayout();
-}
-
-class WebworkPaneLayout {
-  final double weight;
-  final int activeIndex;
-  final List<WebworkTabLayout> tabs;
-
-  const WebworkPaneLayout({
-    required this.weight,
-    required this.activeIndex,
-    required this.tabs,
-  });
-}
-
-/// The D4 §2.1/§2.2 arrangement a start restores.
+/// The phone overlay cluster's place (D4 §3.2).
 class WebworkWorkspaceLayout {
   /// The phone overlay cluster's corner, or null for the default.
   final WebworkOverlayCorner? overlayCorner;
@@ -112,133 +46,106 @@ class WebworkWorkspaceLayout {
   /// The phone overlay cluster's arrangement, or null for the default.
   final WebworkOverlayArrangement? overlayArrangement;
 
-  /// Every open document, in the order the Explorer lists them — including
-  /// one with no tab, which is still open.
-  final List<String> documents;
+  const WebworkWorkspaceLayout({this.overlayCorner, this.overlayArrangement});
 
-  final List<WebworkPaneLayout> panes;
-  final int activePane;
-
-  const WebworkWorkspaceLayout({
-    this.overlayCorner,
-    this.overlayArrangement,
-    this.documents = const [],
-    this.panes = const [],
-    this.activePane = 0,
-  });
-
-  /// The `workspaceLayout` mapping. Weights are rounded to four places: they
-  /// come from a drag, and a file that changes in the twelfth digit on every
-  /// launch is a file that is never quite saved.
-  Map<String, Object?> encode() => {
-        'documents': documents,
-        'activePane': activePane,
-        'panes': [
-          for (final pane in panes)
-            {
-              'weight': double.parse(pane.weight.toStringAsFixed(4)),
-              'active': pane.activeIndex,
-              'tabs': [
-                for (final tab in pane.tabs)
-                  switch (tab) {
-                    WebworkSectionTabLayout() => {
-                        'document': tab.document,
-                        'section': tab.section,
-                        'view': tab.viewMode.name,
-                      },
-                    WebworkFileTabLayout() => {
-                        'file': tab.path,
-                        'root': tab.root,
-                        'view': tab.viewMode.name,
-                      },
-                    WebworkViewTabLayout() => {
-                        'viewId': tab.viewId,
-                        'root': tab.root,
-                        'folder': tab.path,
-                      },
-                    WebworkSettingsTabLayout() => {'settings': true},
-                  },
-              ],
-            },
-        ],
-      };
-
-  /// Reads what [encode] wrote. Anything malformed is skipped piece by piece
-  /// rather than failing the whole: this is read before the user has seen a
-  /// window, the content is reconstructible, and a tab that cannot be read is
-  /// no reason to lose the others.
-  static WebworkWorkspaceLayout decode(
-    Object? arrangement, {
-    WebworkOverlayCorner? overlayCorner,
-    WebworkOverlayArrangement? overlayArrangement,
-  }) {
-    if (arrangement is! Map) {
-      return WebworkWorkspaceLayout(
-        overlayCorner: overlayCorner,
-        overlayArrangement: overlayArrangement,
-      );
-    }
-    final documents = <String>[
-      for (final locator in _list(arrangement['documents']))
-        if (locator is String && locator.isNotEmpty) locator,
-    ];
-    final panes = <WebworkPaneLayout>[];
-    for (final pane in _list(arrangement['panes'])) {
-      if (pane is! Map) continue;
-      final weight = pane['weight'];
-      final active = pane['active'];
-      final tabs = <WebworkTabLayout>[];
-      for (final tab in _list(pane['tabs'])) {
-        if (tab is! Map) continue;
-        final view = WebworkViewMode.values
-                .where((m) => m.name == tab['view'])
-                .firstOrNull ??
-            WebworkViewMode.rendered;
-        final root = tab['root'];
-        if (tab['settings'] == true) {
-          tabs.add(const WebworkSettingsTabLayout());
-          continue;
-        }
-        switch ((tab['document'], tab['section'], tab['file'], tab['viewId'],
-            tab['folder'])) {
-          case (final String document, final String section, _, _, _):
-            tabs.add(WebworkSectionTabLayout(
-              document: document,
-              section: section,
-              viewMode: view,
-            ));
-          case (_, _, final String file, _, _) when root is String:
-            tabs.add(WebworkFileTabLayout(root: root, path: file, viewMode: view));
-          case (_, _, _, final String viewId, final String folder)
-              when root is String:
-            tabs.add(
-                WebworkViewTabLayout(viewId: viewId, root: root, path: folder));
-          default:
-            continue;
-        }
-      }
-      panes.add(WebworkPaneLayout(
-        weight: weight is num && weight > 0 ? weight.toDouble() : 1,
-        activeIndex: active is int ? active : 0,
-        tabs: tabs,
-      ));
-    }
-    final active = arrangement['activePane'];
-    return WebworkWorkspaceLayout(
-      overlayCorner: overlayCorner,
-      overlayArrangement: overlayArrangement,
-      documents: documents,
-      panes: panes,
-      activePane: active is int ? active : 0,
-    );
-  }
-
-  static List<Object?> _list(Object? value) =>
-      value is List ? value.cast<Object?>() : const [];
-
-  /// Whether [other] would be written as the same file.
+  /// Whether [other] would be written as the same settings.
   bool sameAs(WebworkWorkspaceLayout other) =>
       overlayCorner == other.overlayCorner &&
-      overlayArrangement == other.overlayArrangement &&
-      jsonEncode(encode()) == jsonEncode(other.encode());
+      overlayArrangement == other.overlayArrangement;
 }
+
+/// The entries of a `workspaceLayout` mapping a device stored before the
+/// tabs moved into the area layout: the open documents and the panes.
+const webworkEditingAreaEntries = {'documents', 'panes', 'activePane'};
+
+/// Reads the editing area's entries [stored] holds (`documents`, `panes`,
+/// `activePane`, written before the tabs were kit editors) into the area
+/// layout's form: the open documents as the Documents area's state, each
+/// remembered tab as its editor's URI with its view mode, under
+/// `areas.<area>`; the old entries are dropped, everything else is kept. A
+/// mapping without them is answered as it is. Read once: the layout writes
+/// the new form from then on.
+Map<String, Object?> webworkMigrateEditingArea(
+  Map<String, Object?> stored, {
+  String area = 'documents',
+}) {
+  if (!stored.keys.any(webworkEditingAreaEntries.contains)) return stored;
+  final areas = <String, Object?>{
+    ...?(stored['areas'] as Map?)?.cast<String, Object?>(),
+  };
+  final documents = <String>[
+    for (final locator in _list(stored['documents']))
+      if (locator is String && locator.isNotEmpty) locator,
+  ];
+  final panes = <Map<String, Object?>>[];
+  for (final pane in _list(stored['panes'])) {
+    if (pane is! Map) continue;
+    final editors = <Object?>[];
+    for (final tab in _list(pane['tabs'])) {
+      if (tab is! Map) continue;
+      final entry = _tabOf(tab);
+      if (entry == null) continue;
+      final view = WebworkViewMode.values
+          .where((m) => m.name == tab['view'])
+          .firstOrNull;
+      final uri = webworkTabUri(entry).toString();
+      editors.add(
+        view == null || view == WebworkViewMode.rendered
+            ? uri
+            : {
+                'uri': uri,
+                'state': {'view': view.name},
+              },
+      );
+    }
+    final weight = pane['weight'];
+    final active = pane['active'];
+    panes.add({
+      'weight': weight is num && weight > 0 ? weight : 1,
+      'active': active is int && active >= 0 ? active : 0,
+      'editors': editors,
+    });
+  }
+  final active = stored['activePane'];
+  areas[area] = {
+    ...?(areas[area] as Map?)?.cast<String, Object?>(),
+    'state': {'documents': documents},
+    if (panes.isNotEmpty) 'panes': panes,
+    if (panes.isNotEmpty) 'activePane': active is int ? active : 0,
+  };
+  return {
+    for (final entry in stored.entries)
+      if (!webworkEditingAreaEntries.contains(entry.key))
+        entry.key: entry.value,
+    'area': stored['area'] ?? area,
+    'areas': areas,
+  };
+}
+
+/// The tab an old pane entry names, or null for a malformed one.
+WebworkPaneTab? _tabOf(Map tab) {
+  if (tab['settings'] == true) return WebworkSettingsTab();
+  final root = tab['root'];
+  return switch ((
+    tab['document'],
+    tab['section'],
+    tab['file'],
+    tab['viewId'],
+    tab['folder'],
+  )) {
+    (final String document, final String section, _, _, _) => WebworkTab(
+      documentLocator: document,
+      sectionId: section,
+    ),
+    (_, _, final String file, _, _) when root is String => WebworkFileTab(
+      root: root,
+      path: file,
+    ),
+    (_, _, _, final String viewId, final String folder) when root is String =>
+      WebworkViewTab(viewId: viewId, root: root, path: folder),
+    _ => null,
+  };
+}
+
+List<Object?> _list(Object? value) =>
+    value is List ? value.cast<Object?>() : const [];

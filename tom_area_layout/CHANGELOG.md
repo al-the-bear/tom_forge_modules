@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- For an application's tabs as kit editors (webwork 06_woneb13): an editor's own state (`ForgeEditor.saveState`) is kept with its URI in the layout and handed back after the restart (`editorStateChanged` writes it again); an area's own state (`TomAreaRegistration.state`) is kept with the area and restored before its panes; `TomAreaPanes.drops` (`TomAreaDropHandler`, `TomAreaPaneDrop`, `TomAreaPaneEdge`) takes the application's own drags on the panes, their tab rows and edges; `TomAreaPanes.below` draws a panel of the application's under the panes; `removeEditor` takes an editor out without the close question; pane keys `paneBodyKey`, `paneEdgeKey`, `emptyPanesKey`.
+
 - The area layout on Forge's kit (Webwork D4 §2): areas registered by the
   application (`TomAreaRegistration`), switched from an action bar with
   configuration and account pinned at its bottom, hidden and reordered there;

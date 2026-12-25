@@ -353,7 +353,7 @@ void main() {
       expect(state.referenced.documents.keys, {guideAt, farAt});
       expect(state.workspace.documents.keys, [mainAt],
           reason: 'a referenced document joins the resolver, not the tabs');
-      expect(state.workspace.panes.single.tabs, hasLength(1));
+      expect(state.tabs.panes.single.tabs, hasLength(1));
     });
 
     testWidgets(
@@ -581,7 +581,7 @@ void main() {
       expect(find.byKey(const Key('webwork-sync-location-mem:/repoA')),
           findsOneWidget);
 
-      state.workspace.openSection(locator: repoB1, sectionId: idMain);
+      state.tabs.openSection(locator: repoB1, sectionId: idMain);
       await tester.pump();
       // repoB holds one document: its line would repeat the document's.
       expect(find.byKey(const Key('webwork-sync-location-mem:/repoB')),

@@ -232,19 +232,19 @@ void main() {
 
       // B was opened last: its Forge tab and its section are in front.
       expect(hosted.shell.systemState.activeEditor, same(editorB));
-      expect(app.workspace.activeTab?.documentLocator, _locatorB);
+      expect(app.tabs.activeTab?.documentLocator, _locatorB);
 
       // Activating A's Forge tab puts A's latest section in front.
       layout.openEditor(editorA, editorA.uri);
       await tester.pumpAndSettle();
       expect(hosted.module.activeEditor.value, same(editorA));
       expect(
-        app.workspace.activeTab?.target,
+        app.tabs.activeTab?.target,
         WebworkSectionTarget(_locatorA, a.root),
       );
 
       // A's editor shows A's tabs only, never B's.
-      app.workspace.openSection(locator: _locatorA, sectionId: a.text);
+      app.tabs.openSection(locator: _locatorA, sectionId: a.text);
       await tester.pumpAndSettle();
       expect(find.text('Harbour Alpha'), findsWidgets);
       final row = find.byKey(const Key('webwork-tab-row'));
@@ -255,11 +255,11 @@ void main() {
 
       // Opening B's section from the session — an Explorer row, a search hit
       // — brings B's Forge tab forward, showing that section.
-      app.workspace.openSection(locator: _locatorB, sectionId: b.text);
+      app.tabs.openSection(locator: _locatorB, sectionId: b.text);
       await tester.pumpAndSettle();
       expect(hosted.shell.systemState.activeEditor, same(editorB));
-      expect(app.workspace.latestTabFor(_locatorB)?.sectionId, b.text);
-      expect(app.workspace.latestTabFor(_locatorA)?.sectionId, a.text);
+      expect(app.tabs.latestTabFor(_locatorB)?.sectionId, b.text);
+      expect(app.tabs.latestTabFor(_locatorA)?.sectionId, a.text);
 
       // Closing B's Forge tab closes B in the session; A stays.
       layout.closeEditor(editorB);

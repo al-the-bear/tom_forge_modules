@@ -659,6 +659,23 @@ class TomAreaLayoutController extends ChangeNotifier
     return true;
   }
 
+  /// Says that [editor]'s own state (`ForgeEditor.saveState`) changed, so the
+  /// layout is written again.
+  void editorStateChanged(ForgeEditor editor) {
+    if (placementOf(editor) != null) _changed();
+  }
+
+  /// Takes [editor] out of the layout at once, without asking: for an editor
+  /// whose subject went away (its document closed), where [closeEditor]'s
+  /// question has nothing left to guard. False when it was not shown.
+  bool removeEditor(ForgeEditor editor) {
+    if (placementOf(editor) == null) return false;
+    _detach(editor);
+    _activeEditor.value = activePaneOf(activeArea.id)?.activeEditor;
+    _changed();
+    return true;
+  }
+
   @override
   void bringToFront(ForgeEditor editor) {
     final at = placementOf(editor);
@@ -781,8 +798,10 @@ class TomAreaLayoutController extends ChangeNotifier
     }
     for (final area in areas) {
       final middle = area.middle;
-      if (middle is TomAreaCustomMiddle && middle.state != null) {
-        final state = middle.state!;
+      for (final state in [
+        ?area.state,
+        if (middle is TomAreaCustomMiddle) ?middle.state,
+      ]) {
         if (store == null) await state.restore(null);
         if (_disposed) return;
         state.changes.addListener(_middleChanged);
@@ -802,9 +821,13 @@ class TomAreaLayoutController extends ChangeNotifier
   /// Every area's panels, panes and sizes back to the defaults, the right
   /// panel shown at its default width, and the stored layout removed — the
   /// next start lays the application out from the defaults too. The editors
-  /// stay open, in each area's first pane; the action bar keeps its order.
+  /// stay open, in each area's first pane, the one in front of the active
+  /// pane still in front; the action bar keeps its order.
   void resetLayout() {
     for (final state in _states.values) {
+      final front = state
+          .panes[state.activePane.clamp(0, state.panes.length - 1)]
+          .activeEditor;
       final editors = [for (final pane in state.panes) ...pane.editors];
       state
         ..leftTab = null
@@ -815,7 +838,11 @@ class TomAreaLayoutController extends ChangeNotifier
         ..bottomShown = false
         ..harmoniums.clear()
         ..panes.clear()
-        ..panes.add(TomAreaPane()..editors.addAll(editors))
+        ..panes.add(
+          TomAreaPane()
+            ..editors.addAll(editors)
+            ..active = front == null ? 0 : editors.indexOf(front),
+        )
         ..activePane = 0;
     }
     _rightWidth = ForgeDimensions.rightPanelDefaultWidth;
@@ -872,13 +899,20 @@ class TomAreaLayoutController extends ChangeNotifier
             {
               'weight': _round(pane.weight),
               'active': pane.active,
-              'editors': [for (final e in pane.editors) e.uri.toString()],
+              'editors': [
+                for (final e in pane.editors)
+                  if (e.saveState() case final state?)
+                    {'uri': e.uri.toString(), 'state': state}
+                  else
+                    e.uri.toString(),
+              ],
             },
         ],
         'activePane': state.activePane,
       },
       if (middle is TomAreaCustomMiddle && middle.state != null)
         'middle': middle.state!.save(),
+      if (area.state != null) 'state': area.state!.save(),
     };
   }
 
@@ -913,6 +947,7 @@ class TomAreaLayoutController extends ChangeNotifier
   Future<void> _readLayout(Object? stored) async {
     if (stored is! Map) {
       for (final area in areas) {
+        await area.state?.restore(null);
         final middle = area.middle;
         if (middle is TomAreaCustomMiddle) await middle.state?.restore(null);
       }
@@ -988,6 +1023,9 @@ class TomAreaLayoutController extends ChangeNotifier
         }
       }
     }
+    // The area's own state first: the panes' editors may need it (the
+    // documents they show open).
+    await area.state?.restore(json['state']);
     final middle = area.middle;
     switch (middle) {
       case TomAreaPanes():
@@ -1014,11 +1052,22 @@ class TomAreaLayoutController extends ChangeNotifier
       );
       final uris = json['editors'];
       if (uris is List) {
-        for (final text in uris) {
-          final uri = text is String ? Uri.tryParse(text) : null;
+        for (final entry in uris) {
+          // An editor is its URI, or its URI with the state it saved.
+          final (text, saved) = switch (entry) {
+            final String uri => (uri, null),
+            {'uri': final String uri, 'state': final Map state} => (
+              uri,
+              state.cast<String, dynamic>(),
+            ),
+            _ => (null, null),
+          };
+          final uri = text == null ? null : Uri.tryParse(text);
           if (uri == null) continue;
           final editor = await editorFor?.call(uri);
-          if (editor != null) pane.editors.add(editor);
+          if (editor == null) continue;
+          if (saved != null) editor.restoreState(saved);
+          pane.editors.add(editor);
         }
       }
       final front = json['active'];

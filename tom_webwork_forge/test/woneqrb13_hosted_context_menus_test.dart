@@ -168,7 +168,7 @@ class _Hosted {
       WebworkOpenDocument(locator: _locator, document: _doc()),
     )!;
     final app = module.app!;
-    app.workspace.openSection(locator: _locator, sectionId: section);
+    app.tabs.openSection(locator: _locator, sectionId: section);
     return _Hosted._(shell, module, app, editor, application, navigatorKey);
   }
 
@@ -396,7 +396,7 @@ void main() {
         containsAll([webworkExtractId, 'webwork.print']),
       );
 
-      hosted.app.workspace.openSection(locator: _locator, sectionId: _idSheet);
+      hosted.app.tabs.openSection(locator: _locator, sectionId: _idSheet);
       await tester.pumpAndSettle();
       expect(WebworkActionFocus.of(hosted.app).kind, WebworkFocusKind.cell);
       expect(hosted.editor.contextTargetAt(Offset.zero), isNull);

@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- The document editor draws its document with `WebworkDocumentView`, the tab bodies the standalone shell draws, over the session's tabs (`WebworkAppState.tabs`; webwork 06_woneb13).
+
 - `ForgeWebworkEditor.documentEditorId`, `WebworkForgeModule.viewIds` and `WebworkForgeModule.settingsPanelId` are `@visibleForTesting`: the authorization coverage test's seams (webwork unrefexports1).
 - Takes `tom_todo_model ^8.0.0`, so the Webwork applications resolve on todo model 8 again (webwork todomodel8). No code named the retired `TomTodoScope.project`.
 - Texts and authorization (webwork 05d_woneb7): `lib/resources/tom_webwork_forge_en.json` and `_auth.json`. Every `webwork.*` action Forge shows (the shared table, the host actions, the formatting group) has its title as `ForgeText.id` (`webworkForgeActionTitle`), graded as `actions.<x>Action` (tags `edit`, `export`, `destructive`). The views are graded as `views.<id>View`, the document and section editors as `editors.webworkEditor` / `editors.webworkSectionEditor` (admitted read-only or refused), the settings panel as `configuration.webworkPanel`. The status items, the file pickers' titles and the messages are texts. Both coverage tests.

@@ -83,7 +83,7 @@ Future<bool> _settle(BuildContext context, String locator) async {
   };
 }
 
-/// Closes the tab at [tabIndex] of [paneIndex], guarding the document it
+/// Closes [tab], guarding the document it
 /// shows (D4 §4.5).
 ///
 /// A tab is a view, and a document stays open in the Explorer while it has
@@ -96,35 +96,43 @@ Future<bool> _settle(BuildContext context, String locator) async {
 /// Returns whether the tab was closed.
 Future<bool> runWebworkCloseTab(
   BuildContext context,
-  int paneIndex,
-  int tabIndex,
+  WebworkPaneTab tab,
+) async {
+  final tabs = WebworkAppState.of(context).tabs;
+  // The shell asks through the layout's close question (its guard is this
+  // flow's); a host without the shell asks here.
+  if (tabs.closeGuard != null) return tabs.close(tab);
+  if (!await webworkMayCloseTab(context, tab)) return false;
+  tabs.remove(tab);
+  return true;
+}
+
+/// Whether [item] may close, asking what has to be asked: the last tab of a
+/// dirty document (save, discard — which closes the document and so its
+/// tabs — or cancel), a file's host for its unsaved work. The layout's close
+/// question for a Documents tab (`WebworkTabs.closeGuard`).
+Future<bool> webworkMayCloseTab(
+  BuildContext context,
+  WebworkPaneTab item,
 ) async {
   final app = WebworkAppState.of(context);
   final workspace = app.workspace;
-  if (paneIndex < 0 || paneIndex >= workspace.panes.length) return false;
-  final tabs = workspace.panes[paneIndex].tabs;
-  if (tabIndex < 0 || tabIndex >= tabs.length) return false;
-  final item = tabs[tabIndex];
   final WebworkTab tab;
   switch (item) {
     case WebworkTab():
       tab = item;
     case WebworkFileTab():
-      return _closeFileTab(context, app, item);
+      // D36 §6.2: a file tab's unsaved work is its host's to guard.
+      final host = app.workspaceHost;
+      return host == null || await host.mayClose(context, item);
     case WebworkViewTab() || WebworkSettingsTab():
-      workspace.closeTab(paneIndex, tabIndex);
       return true;
   }
   final locator = tab.documentLocator;
-
-  final views = workspace.panes
-      .expand((pane) => pane.sectionTabs)
+  final views = app.tabs.sectionTabs
       .where((t) => t.documentLocator == locator)
       .length;
-  if (views > 1 || !workspace.isDirty(locator)) {
-    workspace.closeTab(paneIndex, tabIndex);
-    return true;
-  }
+  if (views > 1 || !workspace.isDirty(locator)) return true;
 
   final document = workspace.documents[locator]!;
   final choice = await _ask(context, app, locator, document);
@@ -136,42 +144,8 @@ Future<bool> runWebworkCloseTab(
       workspace.closeDocument(locator);
       return true;
     case WebworkDirtyChoice.save:
-      if (await runWebworkSaveDocument(context, locator) == null) return false;
-      // Found again rather than by the indices: the save's dialogs are awaits,
-      // and the panes may have been rearranged under them.
-      final at = _find(workspace, tab);
-      if (at != null) workspace.closeTab(at.$1, at.$2);
-      return true;
+      return await runWebworkSaveDocument(context, locator) != null;
   }
-}
-
-/// D36 §6.2: a file tab's unsaved work is its host's to guard.
-Future<bool> _closeFileTab(
-  BuildContext context,
-  WebworkAppState app,
-  WebworkFileTab tab,
-) async {
-  final host = app.workspaceHost;
-  if (host != null && !await host.mayClose(context, tab)) return false;
-  // Found again rather than by index: the host's question is an await.
-  final at = _findItem(app.workspace, tab);
-  if (at != null) app.workspace.closeTab(at.$1, at.$2);
-  return true;
-}
-
-(int, int)? _find(WebworkWorkspaceController workspace, WebworkTab tab) =>
-    _findItem(workspace, tab);
-
-(int, int)? _findItem(
-  WebworkWorkspaceController workspace,
-  WebworkPaneTab tab,
-) {
-  final panes = workspace.panes;
-  for (var p = 0; p < panes.length; p++) {
-    final i = panes[p].tabs.indexOf(tab);
-    if (i != -1) return (p, i);
-  }
-  return null;
 }
 
 /// Closes the open document at [locator], guarding its unsaved changes

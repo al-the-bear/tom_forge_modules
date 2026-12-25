@@ -683,7 +683,7 @@ void main() {
           findsOneWidget);
       expect(row(a3).hitTestable(), findsNothing);
 
-      d.app.workspace.openSection(locator: locA, sectionId: a3);
+      d.app.tabs.openSection(locator: locA, sectionId: a3);
       await tester.pumpAndSettle();
 
       expect(d.app.explorer.isSelected(locA, a3), isTrue);
@@ -726,7 +726,7 @@ void main() {
       surface(tester, const Size(1600, 1100));
       final d = _Device()..open(locA, handbook());
       addTearDown(d.app.dispose);
-      d.app.workspace.openSection(locator: locA, sectionId: a3);
+      d.app.tabs.openSection(locator: locA, sectionId: a3);
       await tester.pumpWidget(shell(d.app));
       await tester.pumpAndSettle();
 
@@ -746,7 +746,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('webwork-breadcrumb-sibling-$a4')));
       await tester.pumpAndSettle();
-      expect(d.app.workspace.activeTab!.sectionId, a4);
+      expect(d.app.tabs.activeTab!.sectionId, a4);
     });
 
     testWidgets('WONEQR39-C81: a root has no sibling dropdown', (tester) async {
@@ -755,7 +755,7 @@ void main() {
       addTearDown(d.app.dispose);
       await tester.pumpWidget(shell(d.app));
       await tester.pumpAndSettle();
-      expect(d.app.workspace.activeTab!.sectionId, a0);
+      expect(d.app.tabs.activeTab!.sectionId, a0);
       expect(find.byType(WebworkSectionEditor), findsOneWidget);
       expect(find.byKey(const Key('webwork-breadcrumb-siblings')),
           findsNothing);

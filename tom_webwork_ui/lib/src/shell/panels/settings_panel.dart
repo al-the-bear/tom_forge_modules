@@ -317,7 +317,7 @@ class WebworkSettingsContents extends StatelessWidget {
 
   void _open(BuildContext context, WebworkSettingsScope scope, String? id) {
     final app = WebworkAppState.of(context);
-    app.workspace.openSettings();
+    app.tabs.openSettings();
     if (id == null) {
       app.settingsNavigator.showScope(scope);
     } else {

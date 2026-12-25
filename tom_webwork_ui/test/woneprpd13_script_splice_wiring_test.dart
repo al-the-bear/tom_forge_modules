@@ -186,7 +186,7 @@ void main() {
       state.workspace.openDocument(
         WebworkOpenDocument(locator: 'a.webwork', document: document),
       );
-      state.workspace.openSection(locator: 'a.webwork', sectionId: idScript);
+      state.tabs.openSection(locator: 'a.webwork', sectionId: idScript);
       await tester.pumpWidget(
         MaterialApp(
           home: WebworkAppScope(
@@ -222,7 +222,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        state.workspace.activeTab?.sectionId,
+        state.tabs.activeTab?.sectionId,
         idHelper,
         reason: 'the frame opened the section it was written in',
       );

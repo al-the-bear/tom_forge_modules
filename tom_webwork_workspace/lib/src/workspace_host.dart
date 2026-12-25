@@ -141,7 +141,7 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
   /// [todoId] (D36 §7.5).
   void openTodo(String root, String path, String todoId) {
     _pendingSelection[_key(root, path)] = todoId;
-    app.workspace.openFile(root: root, path: path);
+    app.tabs.openFile(root: root, path: path);
     notifyListeners();
   }
 
@@ -150,7 +150,7 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
       _pendingSelection.remove(_key(tab.root, tab.path));
 
   Iterable<WebworkFileTab> get _fileTabs => [
-    for (final pane in app.workspace.panes)
+    for (final pane in app.tabs.panes)
       for (final tab in pane.tabs)
         if (tab is WebworkFileTab) tab,
   ];

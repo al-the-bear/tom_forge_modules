@@ -195,7 +195,7 @@ void main() {
         'it performs [0930]', (tester) async {
       final h = _hosted();
       addTearDown(h.editor.dispose);
-      h.app.workspace.openSection(locator: _locator, sectionId: _idText);
+      h.app.tabs.openSection(locator: _locator, sectionId: _idText);
       final copied = _captureClipboard(tester);
       await _show(tester, h.editor);
 
@@ -231,7 +231,7 @@ void main() {
         'itself does not [0930]', (tester) async {
       final h = _hosted();
       addTearDown(h.editor.dispose);
-      h.app.workspace.openSection(locator: _locator, sectionId: _idSheet);
+      h.app.tabs.openSection(locator: _locator, sectionId: _idSheet);
       final copied = _captureClipboard(tester);
       await _show(tester, h.editor);
 
@@ -278,7 +278,7 @@ void main() {
         '[0930]', (tester) async {
       final h = _hosted();
       addTearDown(h.editor.dispose);
-      h.app.workspace.openSection(locator: _locator, sectionId: _idSecret);
+      h.app.tabs.openSection(locator: _locator, sectionId: _idSecret);
       await _show(tester, h.editor);
 
       await tester.tap(find.byKey(const Key('password-field')));

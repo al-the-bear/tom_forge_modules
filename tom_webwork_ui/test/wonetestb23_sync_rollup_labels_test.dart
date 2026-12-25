@@ -193,8 +193,8 @@ void main() {
     final b = _opened(locB);
     state.workspace
       ..openDocument(a)
-      ..openDocument(b)
-      ..openSection(locator: locA, sectionId: idIntro);
+      ..openDocument(b);
+    state.tabs.openSection(locator: locA, sectionId: idIntro);
     await tester.pump();
 
     a.document.updateHeadline(idRoot, 'Edited A');

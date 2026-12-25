@@ -74,7 +74,7 @@ WebworkAppState buildState({
   state.workspace.openDocument(
     WebworkOpenDocument(locator: 'a.webwork', document: document ?? doc()),
   );
-  state.workspace.openSection(locator: 'a.webwork', sectionId: idScript);
+  state.tabs.openSection(locator: 'a.webwork', sectionId: idScript);
   return state;
 }
 

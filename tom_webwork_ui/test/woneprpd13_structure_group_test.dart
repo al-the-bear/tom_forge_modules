@@ -118,7 +118,7 @@ Future<WebworkAppState> open(
   app.workspace.openDocument(
     WebworkOpenDocument(locator: _locator, document: _doc()),
   );
-  app.workspace.openSection(locator: _locator, sectionId: sectionId);
+  app.tabs.openSection(locator: _locator, sectionId: sectionId);
   await tester.pumpAndSettle();
   return app;
 }
@@ -248,7 +248,7 @@ void main() {
         await t.pumpAndSettle();
 
         expect(
-          app.workspace.activeTab!.sectionId,
+          app.tabs.activeTab!.sectionId,
           _idText,
           reason: 'the rule: the view stays where it is',
         );
@@ -258,7 +258,7 @@ void main() {
         )!;
         await t.tap(find.byKey(const Key('webwork-created-section-open')));
         await t.pumpAndSettle();
-        expect(app.workspace.activeTab!.sectionId, part.id);
+        expect(app.tabs.activeTab!.sectionId, part.id);
       },
     );
 
@@ -309,7 +309,7 @@ void main() {
       await t.tap(find.byKey(const Key('webwork-extract-confirm')));
       await t.pumpAndSettle();
 
-      final active = app.workspace.activeTab!;
+      final active = app.tabs.activeTab!;
       expect(section(app, active.sectionId).type, WebworkBodyKind.script);
     });
 
@@ -502,7 +502,7 @@ void main() {
       app.workspace.openDocument(
         WebworkOpenDocument(locator: 'b.webwork', document: other),
       );
-      app.workspace.openSection(locator: _locator, sectionId: _idText);
+      app.tabs.openSection(locator: _locator, sectionId: _idText);
       await t.pumpAndSettle();
       await press(t, 'webwork.insertReference');
       // The list is built lazily, so the row is scrolled to rather than

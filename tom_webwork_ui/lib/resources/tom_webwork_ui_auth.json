@@ -116,6 +116,11 @@
       "switchAreaAction": {},
       "nextAreaAction": {},
       "previousAreaAction": {}
+    },
+    "tabs": {
+      "settingsEditor": {},
+      "locateButton": {},
+      "closeButton": {}
     }
   }
 }

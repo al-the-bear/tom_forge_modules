@@ -117,7 +117,7 @@ Future<Rig> open(WidgetTester tester) async {
   state.workspace.openDocument(
     WebworkOpenDocument(locator: locator, document: document),
   );
-  state.workspace.openSection(locator: locator, sectionId: idHost);
+  state.tabs.openSection(locator: locator, sectionId: idHost);
   await tester.pumpAndSettle();
   return (state: state, document: document);
 }
@@ -178,7 +178,7 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-embed-edit-$idPart')));
       await tester.pumpAndSettle();
 
-      final tab = rig.state.workspace.activeTab!;
+      final tab = rig.state.tabs.activeTab!;
       expect(tab.sectionId, idPart);
       final editor = tester.widget<WebworkDocumentEditor>(
         find.byType(WebworkDocumentEditor),

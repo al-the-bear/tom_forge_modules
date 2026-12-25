@@ -136,7 +136,7 @@ Future<WebworkAppState> openCalendar(
   await tester.pumpWidget(host(state));
   state.workspace.openDocument(
       WebworkOpenDocument(locator: _locator, document: doc()));
-  state.workspace.openSection(locator: _locator, sectionId: _idCalendar);
+  state.tabs.openSection(locator: _locator, sectionId: _idCalendar);
   await tester.pumpAndSettle();
   return state;
 }
@@ -166,7 +166,7 @@ void main() {
   testWidgets('and not for a section that cannot hold appointments',
       (t) async {
     final state = await openCalendar(t, _ImportActions(_foreignIcs));
-    state.workspace.openSection(locator: _locator, sectionId: _idRoot);
+    state.tabs.openSection(locator: _locator, sectionId: _idRoot);
     await t.pumpAndSettle();
 
     expect(

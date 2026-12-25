@@ -41,7 +41,7 @@ void main() {
             ),
           );
           hosted.open();
-          hosted.app.workspace.openSection(
+          hosted.app.tabs.openSection(
             locator: wonecmpc30Locator,
             sectionId: wonecmpc30Text,
           );

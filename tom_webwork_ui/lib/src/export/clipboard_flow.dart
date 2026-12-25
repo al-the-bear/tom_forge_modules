@@ -31,7 +31,7 @@ Future<void> runWebworkCopyWithFormatting(
   TomPlaceOnClipboard? placeOnClipboard,
 }) async {
   final app = WebworkAppState.of(context);
-  final tab = app.workspace.activeTab;
+  final tab = app.tabs.activeTab;
   final document = tab == null ? null : app.workspace.documentFor(tab);
   final rootId = sectionId ?? tab?.sectionId;
   final section = document == null || rootId == null

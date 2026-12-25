@@ -116,7 +116,7 @@ void main() {
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(
         WebworkOpenDocument(locator: locator, document: doc()));
-    state.workspace.openSection(locator: locator, sectionId: idText);
+    state.tabs.openSection(locator: locator, sectionId: idText);
     await tester.pumpAndSettle();
 
     expect(bound?.history, isNotNull,

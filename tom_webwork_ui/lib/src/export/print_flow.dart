@@ -47,7 +47,7 @@ Future<void> runWebworkPrint(
   // dialog mounts above the scope the shell installs, so a lookup from a later
   // context finds nothing.
   final app = WebworkAppState.of(context);
-  final tab = app.workspace.activeTab;
+  final tab = app.tabs.activeTab;
   final document = tab == null ? null : app.workspace.documentFor(tab);
   final rootId = sectionId ?? tab?.sectionId;
   final section = document == null || rootId == null

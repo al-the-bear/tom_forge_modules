@@ -1,7 +1,8 @@
 /// What the D12 §3.3 action table judges an action against: where the user
 /// is, read from the shell's reports rather than from either host.
 ///
-/// Both hosts render the same `WebworkEditorPane` and the same Explorer, so
+/// Both hosts render the same tab bodies (`webworkPaneTabBody`) and the same
+/// Explorer, so
 /// the reports below come from the same widgets in both, and a focus built
 /// from them is the same object whichever host asks.
 library;
@@ -107,7 +108,7 @@ class WebworkActionFocus {
       final focus = WebworkActionFocus.treeNode(app, tree.locator, tree.node);
       if (focus.section != null) return focus;
     }
-    final tab = app.workspace.activeTab;
+    final tab = app.tabs.activeTab;
     return tab == null ? none : WebworkActionFocus.at(app, tab.target);
   }
 

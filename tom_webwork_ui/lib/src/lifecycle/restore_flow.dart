@@ -1,91 +1,134 @@
-/// D4 §2.2: the pane and tab arrangement "restore[s] on start".
+/// D4 §2.7: the open documents and their tabs "restore on start", through
+/// the area layout — the Documents area's own state reopens the documents,
+/// its panes reopen the tabs ([webworkTabEditorFor]).
 library;
 
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:tom_webwork_core/tom_webwork_core.dart'
+    show webworkStorageFailureNotice, WebworkStorageStep;
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show ForgeEditor, ForgeStateStore, ForgeTextScope;
+import 'package:tom_area_layout/tom_area_layout.dart' show TomAreaMiddleState;
 
+import '../content/attachment.dart' show webworkUiScope;
 import '../controller/workspace_controller.dart';
 import '../shell/app_state.dart';
+import '../tabs/tab_editor.dart';
 import '../texts/resolve_text.dart';
 
-/// Re-opens the documents [layout] remembers, through the lifecycle, lays out
-/// their tabs as they were, and then starts writing layout changes (see
-/// `WebworkLayoutPersistence`).
-///
-/// **A restore never prompts.** A document opens only if the keys and tokens
-/// this device already holds open it — a default key, a key remembered for the
-/// file, a stored token. One that would need a key or a token typed is
-/// skipped with a notice, as is one that cannot be opened at all (moved,
-/// deleted, offline): its tabs are dropped and the rest are restored. A start
-/// that raised a dialog per encrypted document before the window had been
-/// looked at would be asking for keys to documents nobody has asked to see,
-/// in an order nobody chose; opening the document is one click in the
-/// Explorer's LOCATIONS, and that open asks as every open does.
-///
-/// Null [layout] — a device that states none, a first start — restores
-/// nothing and arms the writer.
+/// Restores the area layout from [store] — the areas' panels, the open
+/// documents, the tabs — with the phone overlay cluster's [overlayCorner] and
+/// [overlayArrangement], and then starts writing the overlay's changes (see
+/// `WebworkLayoutPersistence`). Without a store the layout is kept for the
+/// run only.
 Future<void> restoreWebworkWorkspace(
-  WebworkAppState app,
-  WebworkWorkspaceLayout? layout,
-) async {
-  if (layout != null) {
-    final opened = <WebworkOpenDocument>[];
-    for (final locator in {...layout.documents}) {
-      if (app.workspace.handleFor(locator) != null) continue;
-      final String? why;
-      try {
-        opened.add(await app.lifecycle.open(locator));
-        continue;
-      } on TomKeyRequiredException {
-        why =
-            'It needs its key, and a start does not ask for one; open it to '
-            'enter the key.';
-      } on TomTokenRequiredException {
-        why =
-            'It needs an access token, and a start does not ask for one; '
-            'open it to enter the token.';
-      } on Exception catch (error) {
-        why = _sentence(locator, error);
-      } on StateError catch (error) {
-        why = _sentence(locator, error);
-      }
-      final notice = TomDiagnosticNotice(
-        operation: 'workspace.restore.skipped',
-        fields: {'locator': locator},
-        message: '"$locator" was not reopened. $why',
-      );
-      app.diagnostics.log(notice.event);
-      app.reportNotice(notice);
-    }
-    // D36 §5.4: a remembered file or view comes back when its root still
-    // holds it, and is dropped when the root does not — or when this root
-    // registered no Workspace browser to draw it.
-    final host = app.workspaceHost;
-    final present = <(String, String)>{};
-    if (host != null) {
-      for (final pane in layout.panes) {
-        for (final tab in pane.tabs) {
-          final (String, String)? target = switch (tab) {
-            WebworkFileTabLayout(:final root, :final path) => (root, path),
-            WebworkViewTabLayout(:final root, :final path) => (root, path),
-            _ => null,
-          };
-          if (target != null && await host.exists(target.$1, target.$2)) {
-            present.add(target);
-          }
-        }
-      }
-    }
-    app.workspace.restoreLayout(
-      opened,
-      layout,
-      fileExists: host == null
-          ? null
-          : (root, path) => present.contains((root, path)),
-    );
+  WebworkAppState app, {
+  ForgeStateStore? store,
+  WebworkOverlayCorner? overlayCorner,
+  WebworkOverlayArrangement? overlayArrangement,
+}) async {
+  if (overlayCorner != null) app.workspace.setOverlayCorner(overlayCorner);
+  if (overlayArrangement != null) {
+    app.workspace.setOverlayArrangement(overlayArrangement);
   }
+  await app.areaLayout.restore(store: store);
   app.layoutPersistence.arm();
+}
+
+/// The Documents area's own state in the layout (D4 §2.7): the open
+/// documents, in the order the Explorer lists them — one with no tab is
+/// still open.
+///
+/// **A restore never prompts.** A document reopens only if the keys and
+/// tokens this device already holds open it. One that would need a key or a
+/// token typed, or that cannot be opened at all (moved, deleted, offline), is
+/// skipped with a notice, and its tabs come back as placeholders that say why
+/// and offer to locate it ([webworkTabEditorFor]). A start that raised a
+/// dialog per encrypted document before the window had been looked at would
+/// be asking for keys to documents nobody has asked to see, in an order
+/// nobody chose.
+TomAreaMiddleState webworkOpenDocumentsState(WebworkAppState app) =>
+    TomAreaMiddleState(
+      save: () => {'documents': app.workspace.documents.keys.toList()},
+      restore: (state) async {
+        final documents = state is Map ? state['documents'] : null;
+        if (documents is! List) return;
+        for (final locator in {...documents.whereType<String>()}) {
+          await _reopen(app, locator);
+        }
+      },
+      // A write that changes nothing is not stored (the device's store).
+      changes: app.workspace,
+    );
+
+Future<void> _reopen(WebworkAppState app, String locator) async {
+  if (locator.isEmpty || app.workspace.handleFor(locator) != null) return;
+  final textScope = ForgeTextScope(webworkUiScope());
+  final String why;
+  try {
+    app.workspace.openDocument(
+      await app.lifecycle.open(locator),
+      reveal: false,
+    );
+    return;
+  } on TomKeyRequiredException {
+    why = textScope.text('tabs.needsKeyMessage.text');
+  } on TomTokenRequiredException {
+    why = textScope.text('tabs.needsTokenMessage.text');
+  } on Exception catch (error) {
+    why = _sentence(locator, error);
+  } on StateError catch (error) {
+    why = _sentence(locator, error);
+  }
+  app.tabs.notReopened[locator] = why;
+  final skipped = textScope.text(
+    'tabs.notReopenedMessage.text',
+    params: {'name': locator},
+  );
+  final notice = TomDiagnosticNotice(
+    operation: 'workspace.restore.skipped',
+    fields: {'locator': locator},
+    message: '$skipped $why',
+  );
+  app.diagnostics.log(notice.event);
+  app.reportNotice(notice);
+}
+
+/// The editor a remembered tab reopens as (D4 §2.7, D36 §5.4): the tab
+/// itself when what it shows is there — the section in an open document, the
+/// file or folder in its root, the Settings page — a placeholder when its
+/// document was not reopened, and nothing (the tab is dropped) when the
+/// section, file or view is gone or this root cannot draw it.
+Future<ForgeEditor?> webworkTabEditorFor(WebworkAppState app, Uri uri) async {
+  final tab = webworkTabOf(uri);
+  switch (tab) {
+    case null:
+      return null;
+    case WebworkTab():
+      final document = app.workspace.documentAt(tab.documentLocator);
+      if (document != null) {
+        if (!document.sections.containsKey(tab.sectionId)) return null;
+        return app.tabs.adopt(tab);
+      }
+      final why = app.tabs.notReopened[tab.documentLocator];
+      if (why == null) return null;
+      return WebworkPlaceholderEditor(
+        uri: uri,
+        reason: why,
+        headline: tab.documentLocator.split('/').last,
+      );
+    case WebworkFileTab(:final root, :final path) ||
+        WebworkViewTab(:final root, :final path):
+      final host = app.workspaceHost;
+      if (host == null || !await host.exists(root, path)) return null;
+      if (tab is WebworkViewTab && !app.paneViews.has(tab.viewId)) {
+        return null;
+      }
+      return app.tabs.adopt(tab);
+    case WebworkSettingsTab():
+      return app.tabs.adopt(tab);
+  }
 }
 
 String _sentence(String locator, Object error) => webworkNoticeText(

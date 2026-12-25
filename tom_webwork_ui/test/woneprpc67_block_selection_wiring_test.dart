@@ -126,7 +126,7 @@ WebworkAppState _harness({String? reportDuringBuild}) {
   app.workspace.openDocument(
     WebworkOpenDocument(locator: locator, document: _doc()),
   );
-  app.workspace.openSection(locator: locator, sectionId: idText);
+  app.tabs.openSection(locator: locator, sectionId: idText);
   return app;
 }
 
@@ -138,10 +138,10 @@ Widget _host(WebworkAppState app) => MaterialApp(
         width: 900,
         height: 600,
         child: WebworkSectionEditor(
-          target: app.workspace.activePane.activeTab!.target,
-          viewMode: app.workspace.activePane.activeTab!.viewMode,
-          onViewMode: (mode) => app.workspace
-              .setViewMode(app.workspace.activePane.activeTab!, mode),
+          target: app.tabs.activePane.activeTab!.target,
+          viewMode: app.tabs.activePane.activeTab!.viewMode,
+          onViewMode: (mode) => app.tabs
+              .setViewMode(app.tabs.activePane.activeTab!, mode),
         ),
       ),
     ),
@@ -220,7 +220,7 @@ void main() {
         '[0921]', (tester) async {
       final app = _harness();
       final doc = app.workspace.documentFor(
-        app.workspace.activePane.activeTab!,
+        app.tabs.activePane.activeTab!,
       )!;
       late WebworkContentViewContext embedded;
       await tester.pumpWidget(

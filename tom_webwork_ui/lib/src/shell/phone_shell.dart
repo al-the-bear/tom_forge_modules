@@ -1,6 +1,8 @@
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeEditorSurface;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../ai/ai_indicator.dart';
@@ -8,7 +10,6 @@ import '../sync/sync_status_binding.dart';
 import '../controller/workspace_controller.dart';
 import '../merge/merge_view.dart';
 import 'app_state.dart';
-import 'editor_pane.dart';
 import 'icon_bar.dart';
 import 'overlay_cluster.dart';
 import 'panels/boards_panel.dart';
@@ -33,7 +34,10 @@ class WebworkPhoneShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    final item = app.workspace.activeItem;
+    // The Documents area's editor in front (D4 §3.1): a tab or a restore's
+    // placeholder.
+    final editor = app.tabs.activeEditor;
+    final api = app.kitApi;
 
     return Scaffold(
       appBar: AppBar(
@@ -47,9 +51,18 @@ class WebworkPhoneShell extends StatelessWidget {
       body: Stack(
         children: [
           Positioned.fill(
-            child: item == null
-                ? const Center(child: Text('Open or create a document.'))
-                : webworkPaneTabBody(context, app, item),
+            child: switch (editor) {
+              null => const Center(child: Text('Open or create a document.')),
+              final editor when api != null => ForgeEditorSurface(
+                key: ObjectKey(editor),
+                api: api,
+                editor: editor,
+              ),
+              final editor => KeyedSubtree(
+                key: ObjectKey(editor),
+                child: Builder(builder: editor.buildMain),
+              ),
+            },
           ),
           const Positioned.fill(child: WebworkOverlayCluster()),
         ],
@@ -196,7 +209,7 @@ class _CompactStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    final tab = app.workspace.activeTab;
+    final tab = app.tabs.activeTab;
     final section = tab == null ? null : app.workspace.sectionFor(tab);
     final dirty = tab != null && app.workspace.isDirty(tab.documentLocator);
     // A floor, not a height: the strip is as tall as its one line of text,
@@ -302,7 +315,7 @@ class _DetailsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
     final ws = app.workspace;
-    final tab = ws.activeTab;
+    final tab = app.tabs.activeTab;
     final open = tab == null ? null : ws.handleFor(tab.documentLocator);
     if (tab == null || open == null) {
       return const Padding(
@@ -479,7 +492,7 @@ class _ViewRow extends StatelessWidget {
                 ],
                 selected: {current},
                 onSelectionChanged: (modes) =>
-                    app.workspace.setViewMode(tab, modes.single),
+                    app.tabs.setViewMode(tab, modes.single),
               ),
             ),
     );

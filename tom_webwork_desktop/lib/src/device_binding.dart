@@ -200,36 +200,21 @@ class WebworkDesktopDeviceBinding {
     );
   }
 
-  /// D4 §2.7/§3.2: the area layout (the area on show, each area's panels,
-  /// the right panel, the action bar), the pane and tab arrangement and the
-  /// phone overlay cluster's corner and arrangement. The area layout is
-  /// restored first, then the editing area reopens its documents.
+  /// D4 §2.7/§3.2: the area layout — the area on show, each area's panels,
+  /// the right panel, the action bar, the open documents and their tabs —
+  /// and the phone overlay cluster's corner and arrangement.
   Future<void> _restoreLayout(TomDeviceSettings? device) async {
     if (device == null) {
-      await app.areaLayout.restore();
-      await restoreWebworkWorkspace(app, null);
+      await restoreWebworkWorkspace(app);
       return;
     }
-    await app.areaLayout.restore(
-      store: WebworkDeviceLayoutStore(
-        device,
-        save: (message) => _save(device, message),
-      ),
-    );
     app.layoutPersistence.write = (layout) async {
       device
         ..overlayClusterCorner = layout.overlayCorner?.name
-        ..overlayClusterArrangement = layout.overlayArrangement?.name
-        // The editing area's entries, beside the area layout's.
-        ..workspaceLayout = {
-          for (final entry in (device.workspaceLayout ?? const {}).entries)
-            if (!webworkEditingAreaEntries.contains(entry.key))
-              entry.key: entry.value,
-          ...layout.encode(),
-        };
+        ..overlayClusterArrangement = layout.overlayArrangement?.name;
       // A convenience: a device file that cannot be written leaves the next
       // start on the arrangement it had before.
-      return _save(device, 'Record the Webwork workspace layout');
+      return _save(device, 'Record the Webwork overlay cluster');
     };
     // D4 §5's "Reset pane layout": the layout keys go, so the next start lays
     // the shell out from its defaults as this one now is.
@@ -239,12 +224,13 @@ class WebworkDesktopDeviceBinding {
     };
     await restoreWebworkWorkspace(
       app,
-      WebworkWorkspaceLayout.decode(
-        device.workspaceLayout,
-        overlayCorner: WebworkOverlayCorner.named(device.overlayClusterCorner),
-        overlayArrangement: WebworkOverlayArrangement.named(
-          device.overlayClusterArrangement,
-        ),
+      store: WebworkDeviceLayoutStore(
+        device,
+        save: (message) => _save(device, message),
+      ),
+      overlayCorner: WebworkOverlayCorner.named(device.overlayClusterCorner),
+      overlayArrangement: WebworkOverlayArrangement.named(
+        device.overlayClusterArrangement,
       ),
     );
   }

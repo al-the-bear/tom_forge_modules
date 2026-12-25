@@ -88,7 +88,7 @@ Future<WebworkConversionResult?> runWebworkSaveAs(
 }) async {
   // Read before the first `await`: a dialog's context sits above the scope.
   final app = WebworkAppState.of(context);
-  final from = locator ?? app.workspace.activeTab?.documentLocator;
+  final from = locator ?? app.tabs.activeTab?.documentLocator;
   if (from == null) return null;
   final open = app.workspace.handleFor(from);
   if (open == null) return null;

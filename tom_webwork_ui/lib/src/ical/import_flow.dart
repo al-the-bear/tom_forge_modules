@@ -57,7 +57,7 @@ Future<void> runWebworkICalendarImport(
   // installs inside `MaterialApp.home`, so a lookup from a later context finds
   // nothing and asserts.
   final app = WebworkAppState.of(context);
-  final tab = app.workspace.activeTab;
+  final tab = app.tabs.activeTab;
   final section = tab == null ? null : app.workspace.sectionFor(tab);
 
   if (section == null || section.type != WebworkBodyKind.calendar) {

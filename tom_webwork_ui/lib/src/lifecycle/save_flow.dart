@@ -73,12 +73,12 @@ List<String> webworkUnreportedSaveWarnings({
 /// document save would; the result is then null.
 Future<WebworkSaveResult?> runWebworkSave(BuildContext context) async {
   final app = WebworkAppState.of(context);
-  final item = app.workspace.activeItem;
+  final item = app.tabs.activeItem;
   if (item is WebworkFileTab) {
     await app.workspaceHost?.save(context, item);
     return null;
   }
-  final tab = app.workspace.activeTab;
+  final tab = app.tabs.activeTab;
   if (tab == null) return null;
   return runWebworkSaveDocument(context, tab.documentLocator);
 }

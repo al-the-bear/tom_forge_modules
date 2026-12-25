@@ -92,7 +92,7 @@ void main() {
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(
         WebworkOpenDocument(locator: locator, document: doc()));
-    state.workspace.openSection(locator: locator, sectionId: idLogin);
+    state.tabs.openSection(locator: locator, sectionId: idLogin);
     await tester.pump();
 
     expect(find.byKey(const Key('webwork-status-clipboard-clear')),
@@ -132,7 +132,7 @@ void main() {
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(
         WebworkOpenDocument(locator: locator, document: doc()));
-    state.workspace.openSection(locator: locator, sectionId: idLogin);
+    state.tabs.openSection(locator: locator, sectionId: idLogin);
     await tester.pump();
 
     await state.protectedClipboard.copy('one');
@@ -162,7 +162,7 @@ void main() {
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(
         WebworkOpenDocument(locator: locator, document: doc()));
-    state.workspace.openSection(locator: locator, sectionId: idLogin);
+    state.tabs.openSection(locator: locator, sectionId: idLogin);
     await tester.pump();
 
     expect(find.byType(WebworkFallbackSectionBody), findsOneWidget);

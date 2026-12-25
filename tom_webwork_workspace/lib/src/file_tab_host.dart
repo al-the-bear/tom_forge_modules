@@ -85,7 +85,7 @@ class WebworkFileTabHost implements TomFileEditorHost {
     if (uri.hasFragment) {
       workspace.openTodo(tab.root, target, uri.fragment);
     } else {
-      _app.workspace.openFile(root: tab.root, path: target);
+      _app.tabs.openFile(root: tab.root, path: target);
     }
     return null;
   }

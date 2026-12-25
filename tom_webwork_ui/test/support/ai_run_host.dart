@@ -13,7 +13,7 @@ class AiRunHost extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    final tab = app.workspace.activeTab;
+    final tab = app.tabs.activeTab;
     return Column(
       children: [
         Expanded(
@@ -22,7 +22,7 @@ class AiRunHost extends StatelessWidget {
               : WebworkSectionEditor(
                   target: tab.target,
                   viewMode: tab.viewMode,
-                  onViewMode: (mode) => app.workspace.setViewMode(tab, mode),
+                  onViewMode: (mode) => app.tabs.setViewMode(tab, mode),
                 ),
         ),
         // Half the window: a tall test window shows a docked run whole.

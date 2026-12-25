@@ -116,13 +116,13 @@ Future<(WebworkAppState, WebworkLocalWorkspaceHost)> _open(
     ),
   );
   await _real(tester, () => browser.addRoot(_root.path));
-  state.workspace.openFile(root: _root.path, path: path);
+  state.tabs.openFile(root: _root.path, path: path);
   await _real(tester);
   return (state, host);
 }
 
 WebworkFileTab _tab(WebworkAppState state) =>
-    state.workspace.activeItem! as WebworkFileTab;
+    state.tabs.activeItem! as WebworkFileTab;
 
 /// Every string any [Text] or [EditableText] on screen draws.
 Iterable<String> _screenText(WidgetTester tester) => [
@@ -197,7 +197,7 @@ void main() {
       expect(field.readOnly, isTrue);
       expect(find.textContaining('read-only'), findsWidgets);
 
-      state.workspace.openFile(root: _root.path, path: 'blob.bin');
+      state.tabs.openFile(root: _root.path, path: 'blob.bin');
       await _real(tester);
       expect(
         find.text(
@@ -297,7 +297,7 @@ void main() {
       final (state, host) = await _open(tester, 'service.yaml');
       expect(find.byKey(const Key('webwork-yaml-editor')), findsOneWidget);
       expect(find.byType(YamlSchemaEditor), findsOneWidget);
-      final tab = state.workspace.activeItem! as WebworkFileTab;
+      final tab = state.tabs.activeItem! as WebworkFileTab;
       final file = host.yamlFileFor(tab);
       expect(file.text, yamlText);
       expect(host.isDirty(tab), isFalse, reason: 'opening writes nothing');

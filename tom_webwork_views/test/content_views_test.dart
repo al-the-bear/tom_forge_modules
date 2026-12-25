@@ -207,7 +207,7 @@ void main() {
     addTearDown(state.dispose);
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(opened('a.webwork'));
-    state.workspace.openSection(locator: 'a.webwork', sectionId: idText);
+    state.tabs.openSection(locator: 'a.webwork', sectionId: idText);
     await tester.pump();
 
     // The registration this root shipped until woneprpc56 pointed `text` at a
@@ -231,7 +231,7 @@ void main() {
     addTearDown(state.dispose);
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(opened('a.webwork'));
-    state.workspace.openSection(locator: 'a.webwork', sectionId: idSheet);
+    state.tabs.openSection(locator: 'a.webwork', sectionId: idSheet);
     await tester.pump();
 
     expect(find.byType(WebworkSheetSectionView), findsOneWidget);
@@ -243,7 +243,7 @@ void main() {
     addTearDown(state.dispose);
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(opened('a.webwork'));
-    state.workspace.openSection(locator: 'a.webwork', sectionId: idCalendar);
+    state.tabs.openSection(locator: 'a.webwork', sectionId: idCalendar);
     await tester.pump();
 
     expect(find.byType(WebworkCalendarSectionView), findsOneWidget);
@@ -257,7 +257,7 @@ void main() {
     addTearDown(state.dispose);
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(opened('a.webwork'));
-    state.workspace.openSection(locator: 'a.webwork', sectionId: idTodo);
+    state.tabs.openSection(locator: 'a.webwork', sectionId: idTodo);
     await tester.pump();
 
     expect(find.byType(WebworkTodoSectionView), findsOneWidget);
@@ -272,7 +272,7 @@ void main() {
     addTearDown(state.dispose);
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(opened('a.webwork'));
-    state.workspace.openSection(locator: 'a.webwork', sectionId: idBoard);
+    state.tabs.openSection(locator: 'a.webwork', sectionId: idBoard);
     await tester.pump();
 
     expect(find.byType(WebworkBoardView), findsOneWidget);
@@ -291,7 +291,7 @@ void main() {
       addTearDown(state.dispose);
       await tester.pumpWidget(host(state));
       state.workspace.openDocument(opened('a.webwork'));
-      state.workspace.openSection(locator: 'a.webwork', sectionId: idBoard);
+      state.tabs.openSection(locator: 'a.webwork', sectionId: idBoard);
       await tester.pump();
 
       final board = tester.widget<WebworkBoardView>(
@@ -314,11 +314,11 @@ void main() {
     addTearDown(state.dispose);
     await tester.pumpWidget(host(state));
     state.workspace.openDocument(opened('a.webwork'));
-    final tab = state.workspace.openSection(
+    final tab = state.tabs.openSection(
       locator: 'a.webwork',
       sectionId: idText,
     );
-    state.workspace.setViewMode(tab, WebworkViewMode.source);
+    state.tabs.setViewMode(tab, WebworkViewMode.source);
     await tester.pump();
 
     // Source mode replaces the rendered document with the shell's editor

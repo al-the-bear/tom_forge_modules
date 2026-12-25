@@ -191,26 +191,26 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   @override
   ForgeComponentSizeHints get sizeHints => const ForgeComponentSizeHints();
 
-  /// The **same widget tree the standalone app renders** (§2.2): a Webwork
-  /// editor pane over the session's [WebworkAppState], showing this
+  /// The **same tab bodies the standalone app renders** (§2.2): a Webwork
+  /// document view over the session's [WebworkAppState], showing this
   /// document's section tabs and the one last in front. Forge supplies the
   /// tab, the status line and the menus, so the D4 shell chrome around the
-  /// pane is deliberately not rendered here.
+  /// view is deliberately not rendered here.
   @override
   Widget buildMain(BuildContext context) => WebworkAppScope(
     state: app,
     child: KeyedSubtree(
       key: _mainKey,
-      child: WebworkEditorPane(paneIndex: 0, documentLocator: documentLocator),
+      child: WebworkDocumentView(documentLocator: documentLocator),
     ),
   );
 
-  /// A second rendering of the same pane. Unkeyed, because a key may be in
+  /// A second rendering of the same view. Unkeyed, because a key may be in
   /// the tree once; the save runs from the main one.
   @override
   Widget buildCopy(BuildContext context) => WebworkAppScope(
     state: app,
-    child: WebworkEditorPane(paneIndex: 0, documentLocator: documentLocator),
+    child: WebworkDocumentView(documentLocator: documentLocator),
   );
 
   /// Where a save's dialogs are raised from: the main rendering's context,
@@ -302,7 +302,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   /// right-click on them is one menu, not the shell's and the body's.
   @override
   ForgeContextTarget? contextTargetAt(Offset globalPosition) {
-    final tab = app.workspace.latestTabFor(documentLocator);
+    final tab = app.tabs.latestTabFor(documentLocator);
     if (tab == null) return null;
     final focus = WebworkActionFocus.at(app, tab.target);
     if (focus.kind != WebworkFocusKind.section) return null;
@@ -465,17 +465,16 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   static const viewStateVersion = 1;
 
   /// D12 §2.2: the **view** only — which of this document's sections are open
-  /// as tabs in the pane this editor renders, and which is active. Section ids
+  /// as tabs in the view this editor renders, and which is active. Section ids
   /// and a position, never content: the content is in the container.
   @override
   Map<String, dynamic>? saveState() {
-    final pane = app.workspace.panes.first;
     final ids = [
-      for (final tab in pane.sectionTabs)
+      for (final tab in app.tabs.sectionTabs)
         if (tab.documentLocator == documentLocator) tab.sectionId,
     ];
     if (ids.isEmpty) return null;
-    final active = app.workspace.latestTabFor(documentLocator);
+    final active = app.tabs.latestTabFor(documentLocator);
     return {
       'version': viewStateVersion,
       'sections': ids,
@@ -496,7 +495,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
     final ids = (state['sections'] as List?)?.whereType<String>() ?? const [];
     for (final id in ids) {
       if (document.sections.containsKey(id)) {
-        app.workspace.openSection(
+        app.tabs.openSection(
           locator: documentLocator,
           sectionId: id,
           paneIndex: 0,
@@ -505,7 +504,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
     }
     final active = state['active'];
     if (active is String && document.sections.containsKey(active)) {
-      app.workspace.openSection(
+      app.tabs.openSection(
         locator: documentLocator,
         sectionId: active,
         paneIndex: 0,

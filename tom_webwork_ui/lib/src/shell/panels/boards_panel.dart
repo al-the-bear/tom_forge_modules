@@ -236,7 +236,7 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
                     '${board.columnCount == 1 ? '' : 's'}',
                     overflow: TextOverflow.ellipsis,
                   ),
-                  onTap: () => app.workspace.openSection(
+                  onTap: () => app.tabs.openSection(
                     locator: board.documentLocator,
                     sectionId: board.sectionId,
                   ),
@@ -277,7 +277,7 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
                       '${todo.section.headline.trim().isEmpty ? todo.sectionId : todo.section.headline} · ${todo.source.name}',
                       overflow: TextOverflow.ellipsis,
                     ),
-                    onTap: () => app.workspace.openSection(
+                    onTap: () => app.tabs.openSection(
                       locator: todo.documentLocator,
                       sectionId: todo.sectionId,
                     ),
@@ -314,7 +314,7 @@ class _WebworkBoardsPanelState extends State<WebworkBoardsPanel> {
                     // A sidecar event opens the section it is *anchored on*,
                     // which is the §5 "open-section pattern" and not a calendar
                     // section at all — the same rule the day list follows.
-                    onTap: () => app.workspace.openSection(
+                    onTap: () => app.tabs.openSection(
                       locator: event.documentLocator,
                       sectionId: event.sectionId,
                     ),

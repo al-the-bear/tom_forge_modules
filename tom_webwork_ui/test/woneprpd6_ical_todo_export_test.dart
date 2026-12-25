@@ -163,7 +163,7 @@ Future<({WebworkAppState app, _Actions actions})> open(
   app.workspace.openDocument(
     WebworkOpenDocument(locator: _locator, document: _doc()),
   );
-  app.workspace.openSection(locator: _locator, sectionId: sectionId);
+  app.tabs.openSection(locator: _locator, sectionId: sectionId);
   await tester.pumpAndSettle();
   await app
       .annotationsFor(_locator)!

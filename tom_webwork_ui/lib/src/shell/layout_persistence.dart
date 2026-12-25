@@ -1,5 +1,6 @@
-/// D4 §2.1/§2.2: the side panel's width and the editing area's arrangement
-/// are device settings, written as they change.
+/// D4 §3.2: the phone overlay cluster's corner and arrangement are device
+/// settings, written as they change; D4 §5's layout reset. The areas, the
+/// open documents and the tabs are the area layout's to keep (D4 §2.7).
 ///
 /// Where they are written is the composition root's decision (S26) — the
 /// shell may not name `device.webwork.yaml` — so this holds a [write] callback
@@ -9,8 +10,9 @@ library;
 import 'dart:async';
 
 import '../controller/workspace_controller.dart';
+import '../tabs/tabs.dart';
 
-/// Writes the workspace's layout whenever it settles on a new one.
+/// Writes the phone overlay cluster's place whenever it settles on a new one.
 ///
 /// **Inert until [arm].** A start restores the stored arrangement first, and
 /// a writer listening before then would record the empty workspace a start
@@ -24,12 +26,22 @@ import '../controller/workspace_controller.dart';
 /// writes nothing.
 class WebworkLayoutPersistence {
   final WebworkWorkspaceController workspace;
+
+  /// The tabs [reset] lays out again; null: only the overlay is reset.
+  final WebworkTabs? tabs;
   final Duration delay;
 
   WebworkLayoutPersistence(
     this.workspace, {
+    this.tabs,
     this.delay = const Duration(milliseconds: 750),
   });
+
+  /// The overlay's place as it stands.
+  WebworkWorkspaceLayout get current => WebworkWorkspaceLayout(
+    overlayCorner: workspace.overlayCorner,
+    overlayArrangement: workspace.overlayArrangement,
+  );
 
   /// Writes a layout to device settings, answering whether it landed. Null
   /// for a build that keeps no device settings, which then writes nothing.
@@ -54,14 +66,14 @@ class WebworkLayoutPersistence {
   void arm() {
     if (_armed) return;
     _armed = true;
-    _written = workspace.layout;
+    _written = current;
     workspace.addListener(_changed);
   }
 
   void _changed() {
     if (write == null) return;
     final written = _written;
-    if (written != null && workspace.layout.sameAs(written)) {
+    if (written != null && current.sameAs(written)) {
       _timer?.cancel();
       return;
     }
@@ -75,7 +87,7 @@ class WebworkLayoutPersistence {
     _timer = null;
     final writer = write;
     if (!_armed || writer == null) return false;
-    final layout = workspace.layout;
+    final layout = current;
     final written = _written;
     if (written != null && layout.sameAs(written)) return true;
     _written = layout;
@@ -88,18 +100,27 @@ class WebworkLayoutPersistence {
   }
 
   /// D4 §5's "Reset pane layout": the live arrangement back to the shell's
-  /// defaults ([WebworkWorkspaceController.resetLayout]) and the layout keys
-  /// removed from device settings, so the next start uses the defaults too.
+  /// defaults (`WebworkTabs.resetLayout`: one pane, nothing closed, the
+  /// overlay in its corner; the area layout removes its stored layout) and
+  /// the overlay keys removed from device settings, so the next start uses
+  /// the defaults too.
   ///
   /// The reset arrangement counts as written — it is what a device stating no
   /// layout restores — so nothing is written back until the user arranges
   /// something again. Answers whether the keys were removed; false on a build
   /// that keeps no device settings, where the live reset is all there is.
   Future<bool> reset() async {
-    workspace.resetLayout();
+    final tabs = this.tabs;
+    if (tabs != null) {
+      tabs.resetLayout();
+    } else {
+      workspace
+        ..setOverlayCorner(WebworkOverlayCorner.bottomRight)
+        ..setOverlayArrangement(WebworkOverlayArrangement.column);
+    }
     _timer?.cancel();
     _timer = null;
-    if (_armed) _written = workspace.layout;
+    if (_armed) _written = current;
     final clearer = clear;
     return clearer == null ? false : await clearer();
   }

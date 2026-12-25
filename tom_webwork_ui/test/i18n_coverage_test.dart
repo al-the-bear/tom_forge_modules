@@ -2,7 +2,8 @@
 // section 7) for the code that reads its texts from
 // lib/resources/tom_webwork_ui_en.json: the attachment view, the drop target
 // (D2 §2.5), the section editors' grade, the AI's "not configured" and the
-// AI install notice's and settings section's words. Every id that code names
+// AI install notice's and settings section's words, the frame's areas, and
+// the Documents area's tabs and their restore (placeholders). Every id that code names
 // is in the file, no entry is
 // unused, every element has its type suffix and keys, parameters match, and no
 // user-visible literal is left in it.
@@ -21,6 +22,8 @@ bool migrated(String file) =>
     file == 'lib/src/ai/ai_words.dart' ||
     file == 'lib/src/shell/areas.dart' ||
     file == 'lib/src/shell/desktop_shell.dart' ||
+    file.startsWith('lib/src/tabs/') ||
+    file == 'lib/src/lifecycle/restore_flow.dart' ||
     file.startsWith('lib/resources/');
 
 void main() {

@@ -3,25 +3,25 @@
 /// workspace folder.
 library;
 
+import 'dart:convert';
+
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeStateStore;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
-
-/// The entries of the `workspaceLayout` mapping that are the editing area's
-/// (`WebworkWorkspaceLayout.encode`): the open documents and the panes. The
-/// area layout's entries (the area on show, each area's panels) sit beside
-/// them; each writer keeps the other's.
-const webworkEditingAreaEntries = {'documents', 'panes', 'activePane'};
+import 'package:tom_webwork_ui/tom_webwork_ui.dart'
+    show webworkMigrateEditingArea;
 
 /// The layout's [ForgeStateStore] over [device], every write saved with
 /// [save] (answering whether it landed).
 ///
-/// - `workspaceLayout`: the area layout's entries, merged into the device's
-///   `workspaceLayout` mapping beside the editing area's
-///   ([webworkEditingAreaEntries]), which this store never touches; a null
-///   document removes only the layout's entries. A mapping stored before the
-///   area layout (the editing area alone) reads as the Documents area with
-///   the old side panel width as its left panel's.
+/// - `workspaceLayout`: the area layout's document, as the device's
+///   `workspaceLayout` mapping. A mapping stored before the area layout (the
+///   editing area alone) reads as the Documents area with the old side panel
+///   width as its left panel's; one stored before the tabs moved into the
+///   area layout (`documents`, `panes`, `activePane`) reads with them as the
+///   Documents area's open documents and panes
+///   (`webworkMigrateEditingArea`). A write that changes nothing is not
+///   saved.
 /// - every other key (`areaBar`, `forge.rightPanel.layouts`): the device key
 ///   of that name, verbatim.
 class WebworkDeviceLayoutStore implements ForgeStateStore {
@@ -47,14 +47,16 @@ class WebworkDeviceLayoutStore implements ForgeStateStore {
     final stored = device.workspaceLayout;
     if (stored == null) {
       final width = device.sidePanelWidth;
-      return width == null ? null : _migrated(const {}, width);
+      return width == null ? null : _withArea(const {}, width);
     }
-    if (stored.containsKey('areas')) return stored;
-    // Stored before the area layout: the editing area alone.
-    return _migrated(stored, device.sidePanelWidth);
+    final layout = stored.containsKey('areas')
+        ? stored
+        // Stored before the area layout: the editing area alone.
+        : _withArea(stored, device.sidePanelWidth);
+    return webworkMigrateEditingArea(layout, area: documentsArea);
   }
 
-  Map<String, Object?> _migrated(Map<String, Object?> editing, double? width) =>
+  Map<String, Object?> _withArea(Map<String, Object?> editing, double? width) =>
       {
         ...editing,
         'area': documentsArea,
@@ -68,24 +70,22 @@ class WebworkDeviceLayoutStore implements ForgeStateStore {
   @override
   Future<void> write(String key, Object? document) {
     if (key == layoutKey) {
-      final editing = {
-        for (final entry in (device.workspaceLayout ?? const {}).entries)
-          if (webworkEditingAreaEntries.contains(entry.key))
-            entry.key: entry.value,
-      };
-      final merged = {
-        ...editing,
-        if (document is Map)
-          for (final entry in document.entries)
-            if (entry.key is String &&
-                !webworkEditingAreaEntries.contains(entry.key))
-              entry.key as String: entry.value,
-      };
-      device.workspaceLayout = merged.isEmpty ? null : merged;
+      final next = document is Map
+          ? {
+              for (final entry in document.entries)
+                if (entry.key is String) entry.key as String: entry.value,
+            }
+          : null;
+      final unchanged =
+          jsonEncode(next) == jsonEncode(device.workspaceLayout) &&
+          (document == null || device.sidePanelWidth == null);
+      if (unchanged) return _last;
+      device.workspaceLayout = next == null || next.isEmpty ? null : next;
       // The width the side panel had before the area layout is the Documents
       // area's now: once the layout has written its own, the old key goes.
       if (document != null) device.sidePanelWidth = null;
     } else {
+      if (jsonEncode(device[key]) == jsonEncode(document)) return _last;
       device[key] = document;
     }
     // Writes of one key are stored in the order they were started.

@@ -163,7 +163,7 @@ Future<({WebworkAppState app, _PrintActions actions})> openShell(
   ));
   built.app.workspace
       .openDocument(WebworkOpenDocument(locator: _locator, document: _doc()));
-  built.app.workspace.openSection(locator: _locator, sectionId: openSection);
+  built.app.tabs.openSection(locator: _locator, sectionId: openSection);
   await tester.pumpAndSettle();
   return built;
 }

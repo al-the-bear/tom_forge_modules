@@ -97,7 +97,7 @@ Future<Rig> open(WidgetTester tester, {Size size = const Size(1600, 900)}) async
   final document = doc();
   state.workspace
       .openDocument(WebworkOpenDocument(locator: locator, document: document));
-  state.workspace.openSection(locator: locator, sectionId: idText);
+  state.tabs.openSection(locator: locator, sectionId: idText);
   await tester.pumpAndSettle();
   return (state: state, document: document);
 }
@@ -341,7 +341,7 @@ void main() {
     await select(tester, 0, 0, 5);
     expect(control(tester, 'bold').onPressed, isNotNull);
 
-    r.state.workspace.openSection(locator: locator, sectionId: idRoot);
+    r.state.tabs.openSection(locator: locator, sectionId: idRoot);
     await tester.pumpAndSettle();
 
     expect(control(tester, 'bold').onPressed, isNull);
@@ -359,12 +359,12 @@ void main() {
 
     // The note stays open in the first pane; the root opens beside it and is
     // the active tab.
-    r.state.workspace
+    r.state.tabs
         .openSection(locator: locator, sectionId: idRoot, split: true);
     await tester.pumpAndSettle();
     expect(find.byType(AppFlowyEditor), findsOneWidget,
         reason: 'the editor is still there, and still registered');
-    expect(r.state.workspace.activeTab!.sectionId, idRoot);
+    expect(r.state.tabs.activeTab!.sectionId, idRoot);
 
     expect(control(tester, 'bold').onPressed, isNull);
   });

@@ -78,7 +78,7 @@ void main() {
 
       // From the document's tab, the focused section opens in its own.
       final document = hosted.module.openEditors[wonecmpc31Locator]!;
-      hosted.app.workspace.openSection(
+      hosted.app.tabs.openSection(
         locator: wonecmpc31Locator,
         sectionId: wonecmpc31Notes,
       );

@@ -327,7 +327,7 @@ void main() {
         );
 
         // Edit, then save the way Forge does: its save action on the editor.
-        editor.app.workspace.openSection(locator: _locator, sectionId: _idText);
+        editor.app.tabs.openSection(locator: _locator, sectionId: _idText);
         await tester.runAsync(
           () => tester.pumpWidget(
             MaterialApp(

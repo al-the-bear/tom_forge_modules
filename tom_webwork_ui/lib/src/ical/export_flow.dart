@@ -125,7 +125,7 @@ Future<void> runWebworkICalendarExport(
   // dialog mounts above the scope the shell installs, so a lookup from a later
   // context finds nothing.
   final app = WebworkAppState.of(context);
-  final tab = app.workspace.activeTab;
+  final tab = app.tabs.activeTab;
   final section = tab == null ? null : app.workspace.sectionFor(tab);
 
   final scopes = section == null

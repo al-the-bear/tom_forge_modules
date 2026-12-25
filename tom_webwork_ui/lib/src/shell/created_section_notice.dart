@@ -50,7 +50,7 @@ void showWebworkCreatedSectionNotice(
         : SnackBarAction(
             key: const Key('webwork-created-section-open'),
             label: 'Open',
-            onPressed: () => app!.workspace
+            onPressed: () => app!.tabs
                 .openSection(locator: locator, sectionId: section.id),
           ),
   );

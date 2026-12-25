@@ -111,7 +111,7 @@ Future<void> _pump(WidgetTester tester, WebworkAppState state) async {
   await tester.pumpAndSettle();
 }
 
-int _tabsOn(WebworkAppState state, String locator) => state.workspace.panes
+int _tabsOn(WebworkAppState state, String locator) => state.tabs.panes
     .expand((p) => p.sectionTabs)
     .where((t) => t.documentLocator == locator)
     .length;
@@ -207,7 +207,7 @@ void main() {
         'nothing [0930]', (tester) async {
       final state = await tester.runAsync(() => _state([locatorA]));
       addTearDown(state!.dispose);
-      state.workspace.openSection(locator: locatorA, sectionId: idChild);
+      state.tabs.openSection(locator: locatorA, sectionId: idChild);
       await _pump(tester, state);
       state.workspace.documents[locatorA]!.updateHeadline(idChild, 'Edited');
       await tester.pumpAndSettle();

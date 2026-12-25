@@ -164,7 +164,7 @@ Future<(WebworkAppState, WebworkDocument)> _phoneShell(
       WebworkOpenDocument(locator: _plain, document: _notesDocument()),
     );
   }
-  state.workspace.openSection(locator: _kdbx, sectionId: _notes);
+  state.tabs.openSection(locator: _kdbx, sectionId: _notes);
   await tester.pump();
   expect(find.byType(WebworkPhoneShell), findsOneWidget);
   return (state, handbook);
@@ -399,18 +399,16 @@ void main() {
 
       final fresh = WebworkWorkspaceController();
       addTearDown(fresh.dispose);
-      fresh.restoreLayout(
-        const [],
-        WebworkWorkspaceLayout.decode(
-          null,
-          overlayCorner: WebworkOverlayCorner.named('topRight'),
-          overlayArrangement: WebworkOverlayArrangement.named('row'),
-        ),
-      );
+      fresh
+        ..setOverlayCorner(WebworkOverlayCorner.named('topRight')!)
+        ..setOverlayArrangement(WebworkOverlayArrangement.named('row')!);
       expect(fresh.overlayCorner, WebworkOverlayCorner.topRight);
       expect(fresh.overlayArrangement, WebworkOverlayArrangement.row);
+      final moved = WebworkLayoutPersistence(fresh).current;
       expect(
-        fresh.layout.sameAs(WebworkWorkspaceController().layout),
+        moved.sameAs(
+          WebworkLayoutPersistence(WebworkWorkspaceController()).current,
+        ),
         isFalse,
         reason: 'a moved cluster is a layout change worth writing',
       );
@@ -476,7 +474,7 @@ void main() {
       expect(_key('webwork-details-view-split'), findsNothing);
       await tester.tap(_key('webwork-details-view-source'));
       await tester.pumpAndSettle();
-      expect(state.workspace.activeTab!.viewMode, WebworkViewMode.source);
+      expect(state.tabs.activeTab!.viewMode, WebworkViewMode.source);
     });
 
     testWidgets('WONEQR40-3-B: the saved time is the last save\'s clock time', (
@@ -569,11 +567,11 @@ void main() {
         reason: 'the active document is marked',
       );
 
-      final tabs = state.workspace.activePane.tabs.length;
+      final tabs = state.tabs.activePane.tabs.length;
       await tester.tap(_key('webwork-switcher-row-$_plain'));
       await tester.pumpAndSettle();
-      expect(state.workspace.activeTab!.documentLocator, _plain);
-      expect(state.workspace.activeTab!.sectionId, _other);
+      expect(state.tabs.activeTab!.documentLocator, _plain);
+      expect(state.tabs.activeTab!.sectionId, _other);
 
       // Back to the handbook: its most recent tab comes forward (Overview,
       // not the root tab opening it made), and no tab is added either way.
@@ -581,8 +579,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(_key('webwork-switcher-row-$_kdbx'));
       await tester.pumpAndSettle();
-      expect(state.workspace.activeTab!.sectionId, _notes);
-      expect(state.workspace.activePane.tabs, hasLength(tabs));
+      expect(state.tabs.activeTab!.sectionId, _notes);
+      expect(state.tabs.activePane.tabs, hasLength(tabs));
     });
 
     testWidgets('WONEQR40-4-B: "open another document…" goes through the '

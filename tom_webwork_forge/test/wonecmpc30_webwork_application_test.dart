@@ -82,7 +82,7 @@ void main() {
       await tester.pumpAndSettle();
 
       hosted.open();
-      hosted.app.workspace.openSection(
+      hosted.app.tabs.openSection(
         locator: wonecmpc30Locator,
         sectionId: wonecmpc30Text,
       );
@@ -109,7 +109,7 @@ void main() {
       );
       hosted.shell.applications.activate(webworkApplicationId);
       await tester.pumpAndSettle();
-      expect(hosted.app.workspace.activeTab?.sectionId, wonecmpc30Text);
+      expect(hosted.app.tabs.activeTab?.sectionId, wonecmpc30Text);
 
       // Closed in the shell, so its tab goes — once a panel application is
       // shown again.
@@ -155,7 +155,7 @@ void main() {
       expect(hosted.shell.systemState.openEditors, isNot(contains(before)));
       expect(hosted.shell.systemState.openEditors, contains(after));
       expect(
-        hosted.app.workspace.latestTabFor(wonecmpc30Moved)?.documentLocator,
+        hosted.app.tabs.latestTabFor(wonecmpc30Moved)?.documentLocator,
         wonecmpc30Moved,
       );
       expect(

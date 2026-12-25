@@ -162,8 +162,8 @@ Future<(WebworkAppState, WebworkDocument, WebworkLocalWorkspaceHost)> _open(
   );
   await _real(tester, () => browser.addRoot(_root.path));
   final document = _handbook();
-  state.workspace
-    ..openDocument(WebworkOpenDocument(locator: _locator, document: document))
+  state.workspace.openDocument(WebworkOpenDocument(locator: _locator, document: document));
+  state.tabs
     ..openFile(root: _root.path, path: _todoPath)
     ..openSection(locator: _locator, sectionId: _list, split: true);
   await _real(tester);

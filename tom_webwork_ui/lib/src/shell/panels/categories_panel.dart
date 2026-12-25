@@ -213,7 +213,7 @@ class _SectionRow extends StatelessWidget {
         '${entry.type.name} · ${entry.documentLocator}',
         overflow: TextOverflow.ellipsis,
       ),
-      onTap: () => app.workspace.openSection(
+      onTap: () => app.tabs.openSection(
         locator: entry.documentLocator,
         sectionId: entry.sectionId,
       ),

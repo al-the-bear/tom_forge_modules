@@ -34,11 +34,11 @@ class WebworkIconBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
     final actions = app.actions;
-    final tab = app.workspace.activeTab;
+    final tab = app.tabs.activeTab;
     final hasActive = tab != null;
     // D36 §6.2/§6.4: Save, Undo and Redo act on the active tab whatever its
     // kind; a file tab's history and save are its host's.
-    final item = app.workspace.activeItem;
+    final item = app.tabs.activeItem;
     final fileTab = item is WebworkFileTab ? item : null;
     final host = app.workspaceHost;
     // D4 §2.4 group 6, "per-type file actions": a bounded, NAMED
@@ -296,7 +296,7 @@ class WebworkIconBar extends StatelessWidget {
                 key: const Key('webwork-action-split-right'),
                 tooltip: _host('webwork.splitRight').label,
                 icon: Icon(_host('webwork.splitRight').icon, size: 18),
-                onPressed: () => app.workspace.splitRight(),
+                onPressed: () => app.tabs.splitRight(),
               ),
               _ToggleSourceButton(tab: tab, section: active),
             ],
@@ -351,7 +351,7 @@ class _ToggleSourceButton extends StatelessWidget {
       icon: const Icon(Icons.code, size: 18),
       onPressed: tab == null || section == null || password
           ? null
-          : () => app.workspace.setViewMode(
+          : () => app.tabs.setViewMode(
                 tab,
                 showing ? WebworkViewMode.rendered : WebworkViewMode.split,
               ),

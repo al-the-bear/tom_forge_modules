@@ -60,6 +60,9 @@ import '../structure/section_picker.dart';
 import 'panels/settings_navigator.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 import '../texts/resolve_text.dart';
+import '../tabs/tabs.dart';
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show DefaultKitApi, ForgeKitApi;
 
 /// The composition root the shell widgets read from: the workspace state, the
 /// document lifecycle, the key flow, the content-view registry, and the derived
@@ -169,7 +172,7 @@ class WebworkAppState extends ChangeNotifier
   /// that closed or moved to another locator (Save as): whether any
   /// document's [isReadOnly] changed.
   bool _syncTabHolds() {
-    final open = {for (final pane in workspace.panes) ...pane.sectionTabs};
+    final open = tabs.sectionTabs.toSet();
     var changed = false;
     for (final entry in _readOnlyHolders.entries.toList()) {
       final stale = [
@@ -544,7 +547,7 @@ class WebworkAppState extends ChangeNotifier
   /// cluster's corner and arrangement to device settings once the
   /// composition root binds its `write` and a restore has armed it.
   late final WebworkLayoutPersistence layoutPersistence =
-      WebworkLayoutPersistence(workspace);
+      WebworkLayoutPersistence(workspace, tabs: tabs);
 
   /// D4 §2: the area layout Webwork's frame runs on — its areas
   /// ([webworkAreaLayout]), each area's panels and sizes, the right panel,
@@ -552,6 +555,20 @@ class WebworkAppState extends ChangeNotifier
   /// (`TomAreaLayoutController.restore`), with the device's state store
   /// where it keeps one; the phone layout reads it too.
   late final TomAreaLayoutController areaLayout = webworkAreaLayout(this);
+
+  /// D4 §2.2: the Documents area's tabs — kit editors in [areaLayout]'s
+  /// panes, following [workspace]'s open documents.
+  late final WebworkTabs tabs = WebworkTabs(
+    layout: areaLayout,
+    workspace: workspace,
+    areaId: WebworkAreaIds.documents,
+  );
+
+  /// The kit API the layout's editors are drawn with (`ForgeEditorSurface`):
+  /// built by the composition root around [areaLayout], its state store and
+  /// its file system (`webworkKitApi`), and disposed with this state; null
+  /// draws the editors bare.
+  ForgeKitApi? kitApi;
 
   /// The category the Categories area filters by (D4 §2.1), or null.
   ///
@@ -656,6 +673,12 @@ class WebworkAppState extends ChangeNotifier
        device = device ?? WebworkDeviceSettingsController() {
     _followedDefaults = categoryDefaults;
     workspace.addListener(_onWorkspaceChanged);
+    // The tabs follow the workspace from its first change on: they take the
+    // documents opened to be shown, and drop the closed ones' tabs.
+    tabs
+      ..addListener(_onTabsChanged)
+      ..describeView = ((tab) => paneViews[tab.viewId]?.title(tab) ?? tab.path)
+      ..fileDirty = ((tab) => workspaceHost?.isDirty(tab) ?? false);
     TomAuthorization.addListener(_onGradesChanged);
     this.preferences.addListener(_onPreferencesChanged);
     this.sync.addListener(_onSyncChanged);
@@ -853,7 +876,7 @@ class WebworkAppState extends ChangeNotifier
   void _openSectionInTab(WebworkSection section) {
     for (final entry in workspace.documents.entries) {
       if (identical(entry.value.sections[section.id], section)) {
-        workspace.openSection(locator: entry.key, sectionId: section.id);
+        tabs.openSection(locator: entry.key, sectionId: section.id);
         return;
       }
     }
@@ -988,7 +1011,7 @@ class WebworkAppState extends ChangeNotifier
   }
 
   @override
-  void openSection(WebworkSectionTarget target) => workspace.openSection(
+  void openSection(WebworkSectionTarget target) => tabs.openSection(
     locator: target.documentLocator,
     sectionId: target.sectionId,
   );
@@ -1122,6 +1145,14 @@ class WebworkAppState extends ChangeNotifier
 
   void _onWorkspaceChanged() {
     _syncIndex();
+    _syncTabHolds();
+    notifyListeners();
+  }
+
+  /// A tab opened, closed, moved or came to the front: the holds of the
+  /// tabs' grades follow, and the shell's surfaces read the new front tab.
+  void _onTabsChanged() {
+    if (_disposed) return;
     _syncTabHolds();
     notifyListeners();
   }
@@ -1406,7 +1437,9 @@ class WebworkAppState extends ChangeNotifier
       // document changed, and §8.2 is the only channel that says so — the
       // alternative was six call sites remembering to ask, which is the same
       // second route the index just stopped needing and fails the same silent
-      // way when a seventh surface forgets.
+      // way when a seventh surface forgets. The tabs' titles and dirty marks
+      // follow the same event.
+      tabs.refresh();
       notifyListeners();
     });
     _relayConflicts(locator, document);
@@ -1438,6 +1471,11 @@ class WebworkAppState extends ChangeNotifier
     _disposed = true;
     _workspaceHost?.changes.removeListener(notifyListeners);
     layoutPersistence.dispose();
+    tabs
+      ..removeListener(_onTabsChanged)
+      ..dispose();
+    final kit = kitApi;
+    if (kit is DefaultKitApi) kit.dispose();
     areaLayout.dispose();
     settingsNavigator.dispose();
     // A protected value must not outlive the window that copied it.

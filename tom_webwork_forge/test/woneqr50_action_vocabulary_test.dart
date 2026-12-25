@@ -252,7 +252,7 @@ Future<Set<String>> _standalone(
       ),
     ),
   );
-  app.workspace.openSection(locator: _locator, sectionId: section);
+  app.tabs.openSection(locator: _locator, sectionId: section);
   await tester.pumpAndSettle();
   await gesture(tester);
   return _standaloneOffers(tester, tree: tree);
@@ -277,7 +277,7 @@ Future<Set<String>> _forge(
   final editor = module.hostOpened(
     WebworkOpenDocument(locator: _locator, document: _doc()),
   )!;
-  module.app!.workspace.openSection(locator: _locator, sectionId: section);
+  module.app!.tabs.openSection(locator: _locator, sectionId: section);
   module.activeEditor.value = editor;
   final explorer = module.views.firstWhere(
     (v) => v.title.value == 'Webwork Explorer',
@@ -477,7 +477,7 @@ void main() {
         'row at the focused cell, as one undo entry [1005]', (tester) async {
       _size(tester);
       final app = _state();
-      app.workspace.openSection(locator: _locator, sectionId: _idSheet);
+      app.tabs.openSection(locator: _locator, sectionId: _idSheet);
       final editor = ForgeWebworkEditor(app: app, documentLocator: _locator);
       addTearDown(editor.dispose);
       addTearDown(app.dispose);
@@ -512,7 +512,7 @@ void main() {
           ),
         ),
       );
-      app.workspace.openSection(locator: _locator, sectionId: _idBoard);
+      app.tabs.openSection(locator: _locator, sectionId: _idBoard);
       await tester.pumpAndSettle();
       await _rightClickCard(tester);
       await tester.tap(find.byKey(Key('tom-board-card-move')));
@@ -539,7 +539,7 @@ void main() {
           ),
         ),
       );
-      app.workspace.openSection(locator: _locator, sectionId: _idCalendar);
+      app.tabs.openSection(locator: _locator, sectionId: _idCalendar);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('webwork-frame-overflow')));
       await tester.pumpAndSettle();
@@ -581,7 +581,7 @@ void main() {
           ),
         ),
       );
-      app.workspace.openSection(locator: _locator, sectionId: _idRoot);
+      app.tabs.openSection(locator: _locator, sectionId: _idRoot);
       await tester.pumpAndSettle();
       final text = WebworkActionFocus.treeNode(
         app,
@@ -652,7 +652,7 @@ void main() {
           ),
         ),
       );
-      app.workspace.openSection(locator: _locator, sectionId: _idText);
+      app.tabs.openSection(locator: _locator, sectionId: _idText);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('webwork-tree-row-$_idText')), findsWidgets);
       await tester.tap(
@@ -694,7 +694,7 @@ void main() {
           ),
         ),
       );
-      app.workspace.openSection(locator: _locator, sectionId: _idText);
+      app.tabs.openSection(locator: _locator, sectionId: _idText);
       await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const Key('webwork-tree-row-$_idRoot')).first,

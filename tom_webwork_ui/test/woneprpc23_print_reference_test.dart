@@ -156,8 +156,7 @@ void main() {
     for (final locator in alsoOpen) {
       app.workspace.openDocument(await app.lifecycle.open(locator));
     }
-    app.workspace
-        .openSection(locator: at('a.webwork'), sectionId: idHostA);
+    app.tabs.openSection(locator: at('a.webwork'), sectionId: idHostA);
     await tester.pumpAndSettle();
     return (app: app, actions: actions);
   }

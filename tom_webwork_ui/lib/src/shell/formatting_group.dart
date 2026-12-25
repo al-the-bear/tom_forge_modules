@@ -26,7 +26,7 @@ class WebworkFormattingGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    final tab = app.workspace.activeTab;
+    final tab = app.tabs.activeTab;
     final sink = tab == null
         ? null
         : app.richText.sinkFor(tab.documentLocator, tab.sectionId);

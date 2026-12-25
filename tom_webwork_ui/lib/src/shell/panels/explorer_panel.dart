@@ -81,7 +81,7 @@ class _WebworkExplorerPanelState extends State<WebworkExplorerPanel> {
     final docs = app.workspace.documents;
     explorer.retain(docs.keys);
 
-    final active = app.workspace.activeTab;
+    final active = app.tabs.activeTab;
     final activeDoc = active == null ? null : docs[active.documentLocator];
     if (active != null && activeDoc != null) {
       final trail = app.treeBuilder.pathTo(
@@ -411,7 +411,7 @@ class _TreeRowState extends State<_TreeRow> {
               .map((e) => e.key)
               .firstOrNull;
     if (holder == null) return;
-    app.workspace.openSection(locator: holder, sectionId: node.sectionId);
+    app.tabs.openSection(locator: holder, sectionId: node.sectionId);
   }
 
   /// The drop zone of [global], a pointer position: the top and bottom third

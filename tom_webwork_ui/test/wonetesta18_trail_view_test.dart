@@ -131,7 +131,7 @@ Future<WebworkAppState> _shell(
       ),
     ]),
   ));
-  state.workspace.openSection(locator: _locator, sectionId: _root);
+  state.tabs.openSection(locator: _locator, sectionId: _root);
   await tester.pump();
   return state;
 }
@@ -164,7 +164,7 @@ void main() {
     expect(panel, findsOneWidget);
     expect(writes, [(true, TomAiTrailController.defaultHeight)]);
     // Below the editing area, the full width of the panes.
-    final editor = tester.getRect(find.byType(WebworkEditorPane).first);
+    final editor = tester.getRect(find.byKey(TomAreaLayout.paneKey(0)));
     final rect = tester.getRect(panel);
     expect(rect.top, greaterThanOrEqualTo(editor.bottom));
     expect(rect.left, editor.left);

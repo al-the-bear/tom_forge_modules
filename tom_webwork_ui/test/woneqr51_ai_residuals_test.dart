@@ -227,7 +227,7 @@ Future<void> _start(
   String sectionId,
   String menuKey,
 ) async {
-  app.workspace.openSection(locator: locator, sectionId: sectionId);
+  app.tabs.openSection(locator: locator, sectionId: sectionId);
   await tester.pumpWidget(_host(app));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('webwork-action-ai')));

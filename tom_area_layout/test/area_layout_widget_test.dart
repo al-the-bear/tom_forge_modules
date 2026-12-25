@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tom_area_layout/tom_area_layout.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState;
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
+    show ForgeDimensions;
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 
 import 'support/stub_application.dart';
@@ -265,6 +267,183 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('AREAUI-16: a pane\'s tab row grows with the reader\'s text '
+      'scale, so a tab\'s title is never cut', (tester) async {
+    final controller = TomAreaLayoutController(
+      areas: [
+        TomAreaRegistration(
+          id: 'notes',
+          title: () => 'Notes',
+          icon: Icons.note,
+        ),
+      ],
+      editorFor: (uri) async => StubEditor(uri),
+    );
+    addTearDown(controller.dispose);
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await controller.restore();
+    final editor = (await controller.openEditorFor(
+      Uri.parse('file:///notes/a.md'),
+    ))!;
+    Future<(double, double)> rowAndTitle(double scale) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(
+            size: const Size(1200, 800),
+            textScaler: TextScaler.linear(scale),
+          ),
+          child: MaterialApp(
+            home: Scaffold(body: TomAreaLayout(controller: controller)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final tab = tester.getRect(
+        find.byKey(TomAreaLayout.editorTabKey(editor)),
+      );
+      final title = tester.getRect(
+        find.descendant(
+          of: find.byKey(TomAreaLayout.editorTabKey(editor)),
+          matching: find.text('a.md'),
+        ),
+      );
+      return (tab.height, title.height);
+    }
+
+    final (row1, title1) = await rowAndTitle(1);
+    final (row2, title2) = await rowAndTitle(2);
+    expect(row1, ForgeDimensions.tabBarHeight);
+    expect(title2, greaterThan(title1));
+    expect(row2, greaterThanOrEqualTo(title2));
+    expect(row2, greaterThan(row1));
+  });
+
+  testWidgets('AREAUI-15: what an area shows below its panes is drawn under '
+      'them across the middle panel, given its height', (tester) async {
+    double? given;
+    final controller = TomAreaLayoutController(
+      areas: [
+        TomAreaRegistration(
+          id: 'notes',
+          title: () => 'Notes',
+          icon: Icons.note,
+          middle: TomAreaPanes(
+            below: (context, available) {
+              given = available;
+              return const SizedBox(
+                key: ValueKey('below'),
+                height: 120,
+                width: double.infinity,
+              );
+            },
+          ),
+        ),
+      ],
+      editorFor: (uri) async => StubEditor(uri),
+    );
+    addTearDown(controller.dispose);
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await controller.restore();
+    await controller.openEditorFor(Uri.parse('file:///notes/a.md'));
+    controller.splitRight();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: TomAreaLayout(controller: controller)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final below = tester.getRect(find.byKey(const ValueKey('below')));
+    final middle = tester.getRect(find.byKey(TomAreaLayout.middlePanelKey));
+    final left = tester.getRect(find.byKey(TomAreaLayout.paneKey(0)));
+    final right = tester.getRect(find.byKey(TomAreaLayout.paneKey(1)));
+    expect(given, middle.height);
+    expect(below.height, 120);
+    expect(below.top, greaterThanOrEqualTo(left.bottom));
+    expect(below.left, left.left);
+    expect(below.right, right.right);
+  });
+
+  testWidgets('AREAUI-14: an application\'s own item dropped on a pane or '
+      'its edge goes to the area\'s drop handler', (tester) async {
+    final drops = <(String, int, TomAreaPaneEdge?)>[];
+    final controller = TomAreaLayoutController(
+      areas: [
+        TomAreaRegistration(
+          id: 'notes',
+          title: () => 'Notes',
+          icon: Icons.note,
+          middle: TomAreaPanes(
+            drops: TomAreaDropHandler(
+              accepts: (data) => data is String,
+              drop: (data, at) =>
+                  drops.add((data as String, at.paneIndex, at.edge)),
+            ),
+          ),
+        ),
+      ],
+      editorFor: (uri) async => StubEditor(uri),
+    );
+    addTearDown(controller.dispose);
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await controller.restore();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Row(
+            children: [
+              const Draggable<String>(
+                data: 'item',
+                feedback: Text('item'),
+                child: SizedBox(
+                  key: ValueKey('source'),
+                  width: 40,
+                  height: 40,
+                  child: Text('item'),
+                ),
+              ),
+              Expanded(child: TomAreaLayout(controller: controller)),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> dragTo(Offset target) async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const ValueKey('source'))),
+      );
+      await gesture.moveBy(const Offset(20, 20));
+      await tester.pump();
+      await gesture.moveTo(target);
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+
+    // Nothing open: the empty panes take it.
+    await dragTo(tester.getCenter(find.byKey(TomAreaLayout.emptyPanesKey)));
+    expect(drops, [('item', 0, null)]);
+
+    await controller.openEditorFor(_uri('a.md'));
+    await tester.pumpAndSettle();
+    await dragTo(tester.getCenter(find.byKey(TomAreaLayout.paneBodyKey(0))));
+    final pane = tester.getRect(find.byKey(TomAreaLayout.paneKey(0)));
+    await dragTo(Offset(pane.right - 8, pane.center.dy));
+    expect(drops, [
+      ('item', 0, null),
+      ('item', 0, null),
+      ('item', 0, TomAreaPaneEdge.right),
+    ]);
   });
 
   group('grades', () {

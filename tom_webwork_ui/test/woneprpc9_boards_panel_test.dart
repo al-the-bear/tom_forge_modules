@@ -233,7 +233,7 @@ void main() {
   ) async {
     final app = await openBoth(t);
     // The active tab is document B's root — document A is open and not showing.
-    expect(app.workspace.activeTab!.documentLocator, locatorB);
+    expect(app.tabs.activeTab!.documentLocator, locatorB);
 
     expect(
       find.byKey(const Key('webwork-boards-board-$idBoardA')),
@@ -257,7 +257,7 @@ void main() {
     await t.tap(find.byKey(const Key('webwork-boards-board-$idBoardA')));
     await t.pumpAndSettle();
 
-    final tab = app.workspace.activeTab!;
+    final tab = app.tabs.activeTab!;
     expect(
       tab.documentLocator,
       locatorA,
@@ -279,7 +279,7 @@ void main() {
     await t.tap(find.byKey(const Key('webwork-boards-todo-a-1')));
     await t.pumpAndSettle();
 
-    final tab = app.workspace.activeTab!;
+    final tab = app.tabs.activeTab!;
     expect(tab.documentLocator, locatorA);
     expect(
       tab.sectionId,
@@ -391,7 +391,7 @@ void main() {
     await t.tap(find.byKey(const Key('webwork-boards-todo-anchored-1')));
     await t.pumpAndSettle();
 
-    final tab = app.workspace.activeTab!;
+    final tab = app.tabs.activeTab!;
     expect(
       tab.sectionId,
       idTextA,
@@ -462,7 +462,7 @@ void main() {
     await t.tap(find.byKey(const Key('webwork-boards-event-retro')));
     await t.pumpAndSettle();
 
-    final tab = app.workspace.activeTab!;
+    final tab = app.tabs.activeTab!;
     expect(tab.documentLocator, locatorB);
     expect(tab.sectionId, idCalB);
   });

@@ -83,13 +83,13 @@ Future<WebworkAppState> _show(WidgetTester tester, String sectionId) async {
   addTearDown(tester.view.reset);
   final state = _state();
   addTearDown(state.dispose);
-  state.workspace.openSection(locator: _locator, sectionId: sectionId);
+  state.tabs.openSection(locator: _locator, sectionId: sectionId);
   await tester.pumpWidget(
     MaterialApp(
       home: WebworkAppScope(
         state: state,
         child: const Scaffold(
-          body: WebworkResourcesScope(child: WebworkEditorPane(paneIndex: 0)),
+          body: WebworkResourcesScope(child: WebworkDocumentView(documentLocator: _locator)),
         ),
       ),
     ),
@@ -172,10 +172,10 @@ void main() {
       'free once it closes', (tester) async {
     _grade({_richtext: TomAuthState.read});
     final state = await _show(tester, _idText);
-    state.workspace.openSection(locator: _locator, sectionId: _idSheet);
+    state.tabs.openSection(locator: _locator, sectionId: _idSheet);
     await tester.pumpAndSettle();
     // The spreadsheet tab is in front; the rich-text tab is still open.
-    final tabs = state.workspace.panes.first.tabs;
+    final tabs = state.tabs.panes.first.tabs;
     final text = tabs.indexWhere(
       (tab) => tab is WebworkTab && tab.sectionId == _idText,
     );
@@ -183,7 +183,7 @@ void main() {
     expect(state.isReadOnly(_locator), isTrue);
     expect(find.text('Budget: read-only'), findsOneWidget);
 
-    state.workspace.closeTab(0, text);
+    state.tabs.remove(state.tabs.panes[0].tabs[text]);
     await tester.pumpAndSettle();
     expect(state.isReadOnly(_locator), isFalse);
     expect(find.text('Budget: editable'), findsOneWidget);

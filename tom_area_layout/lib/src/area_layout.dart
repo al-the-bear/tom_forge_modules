@@ -151,6 +151,10 @@ class TomAreaLayout extends StatelessWidget {
   static Key bottomTabKey(String tabId) =>
       ValueKey('tom.area.bottomTab.$tabId');
   static Key paneKey(int index) => ValueKey('tom.area.pane.$index');
+  static Key paneBodyKey(int index) => ValueKey('tom.area.pane.body.$index');
+  static Key paneEdgeKey(int index, bool left) =>
+      ValueKey('tom.area.pane.edge.${left ? 'left' : 'right'}.$index');
+  static const Key emptyPanesKey = ValueKey('tom.area.panes.empty');
   static Key paneSeparatorKey(int index) =>
       ValueKey('tom.area.pane.separator.$index');
   static Key editorTabKey(ForgeEditor editor) =>
@@ -984,12 +988,27 @@ class _MiddleAndBottom extends StatelessWidget {
                           TomAreaCustomMiddle(:final builder) => Builder(
                             builder: builder,
                           ),
-                          TomAreaPanes(:final emptyState) => _PanesView(
-                            controller: controller,
-                            api: api,
-                            areaId: area.id,
-                            emptyState: emptyState,
-                          ),
+                          TomAreaPanes(
+                            :final emptyState,
+                            :final drops,
+                            :final below,
+                          ) =>
+                            LayoutBuilder(
+                              builder: (context, constraints) => Column(
+                                children: [
+                                  Expanded(
+                                    child: _PanesView(
+                                      controller: controller,
+                                      api: api,
+                                      drops: drops,
+                                      areaId: area.id,
+                                      emptyState: emptyState,
+                                    ),
+                                  ),
+                                  ?below?.call(context, constraints.maxHeight),
+                                ],
+                              ),
+                            ),
                         },
                       ),
                     ),
@@ -1053,6 +1072,40 @@ class _MiddleAndBottom extends StatelessWidget {
   }
 }
 
+/// Whether a pane takes [data]: a tab of a kit editor, or what the area's
+/// [drops] accept.
+bool _accepts(TomAreaDropHandler? drops, Object? data) =>
+    data is _EditorDrag || (data != null && (drops?.accepts(data) ?? false));
+
+/// A drop of [data] at [at]: a kit editor's tab moves there (a new pane on
+/// an edge), anything else goes to the area's [drops].
+void _dropped(
+  TomAreaLayoutController controller,
+  TomAreaDropHandler? drops,
+  Object data,
+  TomAreaPaneDrop at,
+) {
+  if (data is _EditorDrag) {
+    final edge = at.edge;
+    if (edge == null) {
+      controller.moveEditor(
+        data.editor,
+        areaId: at.areaId,
+        paneIndex: at.paneIndex,
+      );
+    } else {
+      controller.split(
+        at.paneIndex,
+        areaId: at.areaId,
+        editor: data.editor,
+        before: edge == TomAreaPaneEdge.left,
+      );
+    }
+    return;
+  }
+  drops?.drop(data, at);
+}
+
 /// What dragging a pane's tab carries.
 @immutable
 class _EditorDrag {
@@ -1068,22 +1121,27 @@ class _PanesView extends StatelessWidget {
     required this.api,
     required this.areaId,
     required this.emptyState,
+    required this.drops,
   });
 
   final TomAreaLayoutController controller;
   final ForgeKitApi? api;
   final String areaId;
   final WidgetBuilder? emptyState;
+  final TomAreaDropHandler? drops;
 
   @override
   Widget build(BuildContext context) {
     final panes = controller.panesOf(areaId);
     if (panes.every((p) => p.editors.isEmpty)) {
-      return DragTarget<_EditorDrag>(
-        onAcceptWithDetails: (details) => controller.moveEditor(
-          details.data.editor,
-          areaId: areaId,
-          paneIndex: 0,
+      return DragTarget<Object>(
+        key: TomAreaLayout.emptyPanesKey,
+        onWillAcceptWithDetails: (details) => _accepts(drops, details.data),
+        onAcceptWithDetails: (details) => _dropped(
+          controller,
+          drops,
+          details.data,
+          TomAreaPaneDrop(areaId: areaId, paneIndex: 0),
         ),
         builder: (context, _, _) =>
             emptyState?.call(context) ?? const _EmptyPanes(),
@@ -1110,6 +1168,7 @@ class _PanesView extends StatelessWidget {
                   key: TomAreaLayout.paneKey(i),
                   controller: controller,
                   api: api,
+                  drops: drops,
                   areaId: areaId,
                   index: i,
                   pane: panes[i],
@@ -1123,6 +1182,19 @@ class _PanesView extends StatelessWidget {
       },
     );
   }
+}
+
+/// A pane's tab row: [ForgeDimensions.tabBarHeight], taller when the
+/// reader's text scale makes a tab's title taller than the row leaves room
+/// for.
+double _tabRowHeight(BuildContext context) {
+  final style = Theme.of(context).textTheme.labelLarge;
+  final size = style?.fontSize ?? 14;
+  final line =
+      MediaQuery.textScalerOf(context).scale(size) * (style?.height ?? 1.43);
+  // The room around the title at scale 1, kept at every scale.
+  final around = ForgeDimensions.tabBarHeight - size * (style?.height ?? 1.43);
+  return math.max(ForgeDimensions.tabBarHeight, line + around);
 }
 
 class _EmptyPanes extends StatelessWidget {
@@ -1144,6 +1216,7 @@ class _Pane extends StatelessWidget {
     super.key,
     required this.controller,
     required this.api,
+    required this.drops,
     required this.areaId,
     required this.index,
     required this.pane,
@@ -1153,6 +1226,7 @@ class _Pane extends StatelessWidget {
 
   final TomAreaLayoutController controller;
   final ForgeKitApi? api;
+  final TomAreaDropHandler? drops;
   final String areaId;
   final int index;
   final TomAreaPane pane;
@@ -1174,12 +1248,15 @@ class _Pane extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: ForgeDimensions.tabBarHeight,
-            child: DragTarget<_EditorDrag>(
-              onAcceptWithDetails: (details) => controller.moveEditor(
-                details.data.editor,
-                areaId: areaId,
-                paneIndex: index,
+            height: _tabRowHeight(context),
+            child: DragTarget<Object>(
+              onWillAcceptWithDetails: (details) =>
+                  _accepts(drops, details.data),
+              onAcceptWithDetails: (details) => _dropped(
+                controller,
+                drops,
+                details.data,
+                TomAreaPaneDrop(areaId: areaId, paneIndex: index),
               ),
               builder: (context, _, _) => Row(
                 children: [
@@ -1232,11 +1309,15 @@ class _Pane extends StatelessWidget {
                 return Stack(
                   fit: StackFit.expand,
                   children: [
-                    DragTarget<_EditorDrag>(
-                      onAcceptWithDetails: (details) => controller.moveEditor(
-                        details.data.editor,
-                        areaId: areaId,
-                        paneIndex: index,
+                    DragTarget<Object>(
+                      key: TomAreaLayout.paneBodyKey(index),
+                      onWillAcceptWithDetails: (details) =>
+                          _accepts(drops, details.data),
+                      onAcceptWithDetails: (details) => _dropped(
+                        controller,
+                        drops,
+                        details.data,
+                        TomAreaPaneDrop(areaId: areaId, paneIndex: index),
                       ),
                       builder: (context, candidates, _) => DecoratedBox(
                         position: DecorationPosition.foreground,
@@ -1279,12 +1360,21 @@ class _Pane extends StatelessWidget {
                           width: band,
                           left: before ? 0 : null,
                           right: before ? null : 0,
-                          child: DragTarget<_EditorDrag>(
-                            onAcceptWithDetails: (details) => controller.split(
-                              index,
-                              areaId: areaId,
-                              editor: details.data.editor,
-                              before: before,
+                          child: DragTarget<Object>(
+                            key: TomAreaLayout.paneEdgeKey(index, before),
+                            onWillAcceptWithDetails: (details) =>
+                                _accepts(drops, details.data),
+                            onAcceptWithDetails: (details) => _dropped(
+                              controller,
+                              drops,
+                              details.data,
+                              TomAreaPaneDrop(
+                                areaId: areaId,
+                                paneIndex: index,
+                                edge: before
+                                    ? TomAreaPaneEdge.left
+                                    : TomAreaPaneEdge.right,
+                              ),
                             ),
                             builder: (context, candidates, _) =>
                                 candidates.isEmpty

@@ -88,7 +88,7 @@ class WebworkBreadcrumbSiblings extends StatelessWidget {
       key: const Key('webwork-breadcrumb-siblings'),
       tooltip: 'Sections beside this one',
       padding: EdgeInsets.zero,
-      onSelected: (sibling) => app.workspace.openSection(
+      onSelected: (sibling) => app.tabs.openSection(
         locator: sibling.locator,
         sectionId: sibling.section.id,
       ),

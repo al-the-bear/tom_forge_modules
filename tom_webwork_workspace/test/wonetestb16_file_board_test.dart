@@ -94,7 +94,7 @@ Future<(WebworkAppState, WebworkLocalWorkspaceHost, WebworkWorkspaceBrowser)>
 }
 
 Future<void> _openBoard(WidgetTester tester, WebworkAppState state) async {
-  state.workspace.openFile(root: _root.path, path: _todoPath);
+  state.tabs.openFile(root: _root.path, path: _todoPath);
   await _real(tester);
   await tester.tap(find.text('Board'));
   await _real(tester);
@@ -150,7 +150,7 @@ void main() {
     expect([for (final c in kept['columns']! as List) (c as Map)['name']],
         contains('Urgent'));
     expect(written.last.encodeBoards().keys, [p.normalize(absolute)]);
-    final tab = state.workspace.activeItem! as WebworkFileTab;
+    final tab = state.tabs.activeItem! as WebworkFileTab;
     final session = host.openSessionFor(tab)!;
     expect(session.text, questTodoFile,
         reason: 'the file itself is not touched by a column');
@@ -177,8 +177,7 @@ void main() {
     await _openBoard(tester, state);
     await _addColumn(tester, 'Urgent');
 
-    state.workspace.closeTab(
-        state.workspace.activePaneIndex, state.workspace.activePane.activeIndex);
+    state.tabs.remove(state.tabs.activeItem!);
     await _real(tester);
     expect(find.byType(WebworkBoardView), findsNothing);
     await _openBoard(tester, state);

@@ -112,10 +112,9 @@ void main() {
         child: const Scaffold(body: SafeArea(child: WebworkShell())),
       ),
     ));
-    state.workspace
-      ..openDocument(
-          WebworkOpenDocument(locator: locator, document: document()))
-      ..openSection(locator: locator, sectionId: idHost);
+    state.workspace.openDocument(
+          WebworkOpenDocument(locator: locator, document: document()));
+    state.tabs.openSection(locator: locator, sectionId: idHost);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 

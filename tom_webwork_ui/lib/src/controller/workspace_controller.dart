@@ -133,13 +133,17 @@ class WebworkSettingsTab extends WebworkPaneTab {
 class WebworkTab extends WebworkPaneTab {
   /// The document this tab views.
   ///
-  /// Read-only outside this library. It changes in exactly one case, D4 §4.4's
-  /// Save as, where the open document moves to a new locator and keeps its
-  /// model, its history and its tabs ([WebworkWorkspaceController.relocateDocument])
-  /// — so the tab is the same tab, with the same identity and view mode, and
-  /// not a new one that looks like it.
+  /// It changes in exactly one case, D4 §4.4's Save as, where the open
+  /// document moves to a new locator and keeps its model, its history and its
+  /// tabs ([WebworkWorkspaceController.relocateDocument], [relocateTo]) — so
+  /// the tab is the same tab, with the same identity and view mode, and not a
+  /// new one that looks like it.
   String get documentLocator => _documentLocator;
   String _documentLocator;
+
+  /// Follows the document to [locator] after Save as moved it there; called
+  /// by the tabs, which see the move.
+  void relocateTo(String locator) => _documentLocator = locator;
 
   final String sectionId;
 
@@ -154,65 +158,25 @@ class WebworkTab extends WebworkPaneTab {
   });
 }
 
-/// One editor pane: an ordered tab row with an active tab (§2.2).
-class WebworkPane {
-  final List<WebworkPaneTab> tabs;
-  int activeIndex;
-
-  /// The pane's share of the editing area's width, relative to the other
-  /// panes' — what a separator drag moves (§2.2). Equal shares by default.
-  double weight;
-
-  WebworkPane({
-    List<WebworkPaneTab>? tabs,
-    this.activeIndex = 0,
-    this.weight = 1,
-  }) : tabs = tabs ?? [];
-
-  /// The tab in front, whatever its kind.
-  WebworkPaneTab? get activeItem =>
-      (activeIndex >= 0 && activeIndex < tabs.length)
-      ? tabs[activeIndex]
-      : null;
-
-  /// The tab in front when it is a **section** tab, else null — what every
-  /// section command (format, structure, AI, print) acts on, so a file tab in
-  /// front leaves them with nothing to act on rather than a wrong target.
-  WebworkTab? get activeTab => switch (activeItem) {
-    final WebworkTab tab => tab,
-    _ => null,
-  };
-
-  /// The section tabs, in order.
-  Iterable<WebworkTab> get sectionTabs => tabs.whereType<WebworkTab>();
-
-  bool get isEmpty => tabs.isEmpty;
-}
-
-/// The multi-document workspace state model that drives the shell
-/// (spec_app_shell §2). Holds the open documents, the 1–4 editor panes with
-/// their tabs, the active pane, the activity area, and dirty tracking.
+/// The open documents of the shell (spec_app_shell §2): their handles, the
+/// dirty view over their own flags, and the phone overlay cluster's place.
+/// The tabs that show them are kit editors in the area layout's Documents
+/// panes (`WebworkTabs`).
 ///
-/// This is deliberately UI-framework-light: it extends [ChangeNotifier] but
-/// contains no widgets, so the pane/tab/drag-and-drop logic is unit-testable
-/// without a widget tree.
+/// Deliberately UI-framework-light: it extends [ChangeNotifier] but holds no
+/// widgets, so it is unit-testable without a widget tree.
 class WebworkWorkspaceController extends ChangeNotifier {
-  /// Maximum number of side-by-side panes (§2.2: a 5th split is refused).
-  static const int maxPanes = 4;
-
-  /// The narrowest a pane separator drag leaves a pane.
-  @visibleForTesting
-  static const double minPaneWidth = 96;
-
   /// Open documents by locator, as **handles** rather than bare models.
   ///
   /// The handle is what carries the container revision the next save compares
   /// against; its `document` is the one model for that container while it is
   /// open — a merge after a lost race edits it in place (D2 §7).
   final Map<String, WebworkOpenDocument> _documents = {};
-  final List<WebworkPane> _panes = [WebworkPane()];
 
-  int _activePaneIndex = 0;
+  /// The documents opened to be shown, oldest first, until the tabs take
+  /// them ([takeRevealRequests]).
+  final List<String> _revealRequests = [];
+
   WebworkOverlayCorner _overlayCorner = WebworkOverlayCorner.bottomRight;
   WebworkOverlayArrangement _overlayArrangement =
       WebworkOverlayArrangement.column;
@@ -235,9 +199,7 @@ class WebworkWorkspaceController extends ChangeNotifier {
   /// and wrong again for a resolver held across an `await` while another
   /// document opens.
   WebworkDocumentResolver get resolver => _OpenDocumentResolver(_documents);
-  List<WebworkPane> get panes => List.unmodifiable(_panes);
-  int get activePaneIndex => _activePaneIndex;
-  WebworkPane get activePane => _panes[_activePaneIndex];
+
   /// The corner the phone overlay cluster sits in, a device setting (§3.2).
   /// Lower right until somebody drags it.
   WebworkOverlayCorner get overlayCorner => _overlayCorner;
@@ -258,72 +220,6 @@ class WebworkWorkspaceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  WebworkTab? get activeTab => activePane.activeTab;
-
-  /// The tab in front of the active pane, whatever its kind.
-  WebworkPaneTab? get activeItem => activePane.activeItem;
-
-  /// The section tab of each document that was last in front, by locator —
-  /// what a host that shows one document at a time renders for it (D12 §2.2:
-  /// a Forge editor per document over the one session workspace).
-  final Map<String, WebworkTab> _latestTabs = {};
-
-  /// Records the tab in front as its document's latest on every change, so
-  /// no mutating method has to remember to.
-  @override
-  void notifyListeners() {
-    final tab = activeTab;
-    if (tab != null) _latestTabs[tab.documentLocator] = tab;
-    super.notifyListeners();
-  }
-
-  /// The section tab of [locator] that was last in front and is still open,
-  /// else its first open section tab, else null.
-  ///
-  /// By the tab's current locator, so a Save as — which moves the tabs to the
-  /// new locator — keeps the answer.
-  WebworkTab? latestTabFor(String locator) {
-    bool open(WebworkTab tab) =>
-        tab.documentLocator == locator &&
-        _panes.any((pane) => pane.tabs.any((t) => identical(t, tab)));
-    for (final tab in _latestTabs.values) {
-      if (open(tab)) return tab;
-    }
-    for (final pane in _panes) {
-      for (final tab in pane.sectionTabs) {
-        if (tab.documentLocator == locator) return tab;
-      }
-    }
-    return null;
-  }
-
-  /// Puts [tab] in front of its pane and makes that pane the active one.
-  /// False when [tab] is not open.
-  bool activateTab(WebworkTab tab) {
-    for (var p = 0; p < _panes.length; p++) {
-      final at = _panes[p].tabs.indexWhere((t) => identical(t, tab));
-      if (at == -1) continue;
-      if (_activePaneIndex == p && _panes[p].activeIndex == at) return true;
-      _panes[p].activeIndex = at;
-      _activePaneIndex = p;
-      notifyListeners();
-      return true;
-    }
-    return false;
-  }
-
-  /// Whether [locator]'s document has unsaved work.
-  ///
-  /// A **projection of the document's own flag**, never a set the shell keeps.
-  ///
-  /// A stored set would be a second change-propagation channel — which D2 §8.2
-  /// says does not exist — maintained by every mutating surface remembering to
-  /// announce itself. That failure is silent and asymmetric: a surface that
-  /// forgets loses the user's work at close time with no warning, and nothing
-  /// can catch it, because "did not call a method" has no compile-time shape.
-  ///
-  /// Derived, there is nothing to remember. The document sets its own flag on
-  /// every §2.3 mutation and the stores clear it on save.
   /// The locator [document] is open under, or null when it is not open here.
   ///
   /// By identity rather than by equality: two documents may legitimately hold
@@ -336,6 +232,12 @@ class WebworkWorkspaceController extends ChangeNotifier {
     return null;
   }
 
+  /// Whether [locator]'s document has unsaved work.
+  ///
+  /// A **projection of the document's own flag**, never a set the shell keeps:
+  /// a stored set would be a second change-propagation channel, which D2 §8.2
+  /// says does not exist. The document sets its own flag on every §2.3
+  /// mutation and the stores clear it on save.
   bool isDirty(String locator) => _documents[locator]?.document.dirty ?? false;
 
   Set<String> get dirtyDocuments => {
@@ -366,21 +268,31 @@ class WebworkWorkspaceController extends ChangeNotifier {
 
   // --- Documents -----------------------------------------------------------
 
-  /// Registers [open] and reveals its root section as a tab in the active pane.
-  /// Re-opening an already-open locator replaces the handle.
-  void openDocument(WebworkOpenDocument open) {
+  /// Registers [open] and, with [reveal], asks for its root section to be
+  /// shown as a tab ([takeRevealRequests]). Re-opening an already-open
+  /// locator replaces the handle.
+  void openDocument(WebworkOpenDocument open, {bool reveal = true}) {
     _documents[open.locator] = open;
-    openSection(locator: open.locator, sectionId: open.document.rootId);
+    if (reveal) _revealRequests.add(open.locator);
+    notifyListeners();
+  }
+
+  /// The documents opened since the last call that asked to be shown, oldest
+  /// first: the tabs take them when the workspace notifies.
+  List<String> takeRevealRequests() {
+    if (_revealRequests.isEmpty) return const [];
+    final taken = List.of(_revealRequests);
+    _revealRequests.clear();
+    return taken;
   }
 
   /// Moves the open document at [from] to [to]'s locator — D4 §4.4's Save as,
   /// whose converted copy "becomes the open document".
   ///
   /// [to] carries the **same model** as the handle it replaces (asserted), so
-  /// nothing about what the user sees changes but the name: every tab on
-  /// [from] stays where it is, in its pane, at its index, with its view mode,
-  /// and now names [to]. The Explorer keeps the document where it was in the
-  /// list. Nothing happens when [from] is not open.
+  /// nothing about what the user sees changes but the name: the tabs follow
+  /// the model to [to] (`WebworkTabs`), and the Explorer keeps the document
+  /// where it was in the list. Nothing happens when [from] is not open.
   void relocateDocument(String from, WebworkOpenDocument to) {
     final previous = _documents[from];
     if (previous == null) return;
@@ -397,323 +309,15 @@ class WebworkWorkspaceController extends ChangeNotifier {
         _documents[entry.key] = entry.value;
       }
     }
-    for (final pane in _panes) {
-      for (final tab in pane.tabs) {
-        if (tab is WebworkTab && tab._documentLocator == from) {
-          tab._documentLocator = to.locator;
-        }
-      }
-    }
     notifyListeners();
   }
 
-  /// Closes a document: drops the model and every tab referencing it. Empty
-  /// panes collapse (except the last remaining pane).
+  /// Closes a document: drops the model; its tabs go with it (`WebworkTabs`).
   void closeDocument(String locator) {
     // No dirty bookkeeping: a closed document is not in [_documents], so the
     // projection stops reporting it by virtue of the close itself.
     _documents.remove(locator);
-    _latestTabs.remove(locator);
-    for (final pane in _panes) {
-      pane.tabs.removeWhere(
-        (t) => t is WebworkTab && t.documentLocator == locator,
-      );
-      pane.activeIndex = pane.tabs.isEmpty
-          ? 0
-          : pane.activeIndex.clamp(0, pane.tabs.length - 1);
-    }
-    _pruneEmptyPanes();
-    notifyListeners();
-  }
-
-  // --- Tabs ----------------------------------------------------------------
-
-  /// Opens [sectionId] of [locator] as a tab. If a tab for that section already
-  /// exists in the target pane it is revealed instead of duplicated. When
-  /// [split] is true a new pane is created first (subject to [maxPanes]).
-  ///
-  /// [newPaneAt] opens it in a new pane inserted at that index instead — a
-  /// drop on a pane's edge (§2.2) — beside [paneIndex]. At [maxPanes] no pane
-  /// is created and the section opens in [paneIndex].
-  WebworkTab openSection({
-    required String locator,
-    required String sectionId,
-    int? paneIndex,
-    bool split = false,
-    int? newPaneAt,
-  }) {
-    var targetIndex = paneIndex ?? _activePaneIndex;
-    if (newPaneAt != null) {
-      final created = _insertPane(newPaneAt, beside: targetIndex);
-      if (created != -1) targetIndex = created;
-    } else if (split) {
-      final created = splitRight(sourcePaneIndex: targetIndex);
-      if (created != -1) targetIndex = created;
-    }
-    final pane = _panes[targetIndex];
-    final existing = pane.tabs.indexWhere(
-      (t) =>
-          t is WebworkTab &&
-          t.documentLocator == locator &&
-          t.sectionId == sectionId,
-    );
-    final WebworkTab tab;
-    if (existing != -1) {
-      tab = pane.tabs[existing] as WebworkTab;
-      pane.activeIndex = existing;
-    } else {
-      tab = WebworkTab(documentLocator: locator, sectionId: sectionId);
-      pane.tabs.add(tab);
-      pane.activeIndex = pane.tabs.length - 1;
-    }
-    _activePaneIndex = targetIndex;
-    notifyListeners();
-    return tab;
-  }
-
-  /// Opens the file [path] of [root] (D36 §3.3): in [paneIndex] (default the
-  /// active pane) — revealing the tab already showing it there — or, with
-  /// [newTab], as a fresh tab beside the others even when one shows it.
-  WebworkFileTab openFile({
-    required String root,
-    required String path,
-    int? paneIndex,
-    bool newTab = false,
-  }) {
-    final target = paneIndex ?? _activePaneIndex;
-    final pane = _panes[target];
-    final wanted = WebworkFileTab(root: root, path: path);
-    final existing = newTab
-        ? -1
-        : pane.tabs.indexWhere(
-            (t) => t is WebworkFileTab && t.sameFile(wanted),
-          );
-    final WebworkFileTab tab;
-    if (existing != -1) {
-      tab = pane.tabs[existing] as WebworkFileTab;
-      pane.activeIndex = existing;
-    } else {
-      tab = wanted;
-      pane.tabs.add(tab);
-      pane.activeIndex = pane.tabs.length - 1;
-    }
-    _activePaneIndex = target;
-    notifyListeners();
-    return tab;
-  }
-
-  /// Opens the registered view [viewId] over the folder [path] of [root]
-  /// (D36 §11), revealing the tab already showing it in the target pane.
-  WebworkViewTab openView({
-    required String viewId,
-    required String root,
-    required String path,
-    int? paneIndex,
-  }) {
-    final target = paneIndex ?? _activePaneIndex;
-    final pane = _panes[target];
-    final wanted = WebworkViewTab(viewId: viewId, root: root, path: path);
-    final existing = pane.tabs.indexWhere(
-      (t) => t is WebworkViewTab && t.sameView(wanted),
-    );
-    final WebworkViewTab tab;
-    if (existing != -1) {
-      tab = pane.tabs[existing] as WebworkViewTab;
-      pane.activeIndex = existing;
-    } else {
-      tab = wanted;
-      pane.tabs.add(tab);
-      pane.activeIndex = pane.tabs.length - 1;
-    }
-    _activePaneIndex = target;
-    notifyListeners();
-    return tab;
-  }
-
-  /// Opens the Settings page (D4 §5) in [paneIndex] (the active pane by
-  /// default), or reveals it where it is already open — there is one per
-  /// window, wherever it was put.
-  WebworkSettingsTab openSettings({int? paneIndex}) {
-    for (var p = 0; p < _panes.length; p++) {
-      final at = _panes[p].tabs.indexWhere((t) => t is WebworkSettingsTab);
-      if (at == -1) continue;
-      _panes[p].activeIndex = at;
-      _activePaneIndex = p;
-      notifyListeners();
-      return _panes[p].tabs[at] as WebworkSettingsTab;
-    }
-    final target = paneIndex ?? _activePaneIndex;
-    final pane = _panes[target];
-    final tab = WebworkSettingsTab();
-    pane.tabs.add(tab);
-    pane.activeIndex = pane.tabs.length - 1;
-    _activePaneIndex = target;
-    notifyListeners();
-    return tab;
-  }
-
-  /// Closes the tab at [tabIndex] of [paneIndex]; closing a pane's last tab
-  /// removes the pane (unless it is the only pane).
-  void closeTab(int paneIndex, int tabIndex) {
-    final pane = _panes[paneIndex];
-    if (tabIndex < 0 || tabIndex >= pane.tabs.length) return;
-    pane.tabs.removeAt(tabIndex);
-    if (pane.activeIndex >= pane.tabs.length) {
-      pane.activeIndex = pane.tabs.length - 1;
-    }
-    _pruneEmptyPanes();
-    notifyListeners();
-  }
-
-  /// Reorders a tab within one pane (drag within a tab row, §2.2).
-  void _reorderTab(int paneIndex, int from, int to) {
-    final pane = _panes[paneIndex];
-    if (from < 0 || from >= pane.tabs.length) return;
-    final tab = pane.tabs.removeAt(from);
-    final target = to.clamp(0, pane.tabs.length);
-    pane.tabs.insert(target, tab);
-    pane.activeIndex = target;
-    notifyListeners();
-  }
-
-  /// Moves a tab from one pane to another (drag onto another pane, §2.2). When
-  /// [toPaneIndex] equals [fromPaneIndex] this degrades to [_reorderTab]. Moving
-  /// the last tab out of a pane removes that pane.
-  void moveTab({
-    required int fromPaneIndex,
-    required int fromTabIndex,
-    required int toPaneIndex,
-    int? toTabIndex,
-  }) {
-    if (fromPaneIndex == toPaneIndex) {
-      _reorderTab(
-        fromPaneIndex,
-        fromTabIndex,
-        toTabIndex ?? _panes[toPaneIndex].tabs.length,
-      );
-      return;
-    }
-    final from = _panes[fromPaneIndex];
-    if (fromTabIndex < 0 || fromTabIndex >= from.tabs.length) return;
-    final tab = from.tabs.removeAt(fromTabIndex);
-    if (from.activeIndex >= from.tabs.length) {
-      from.activeIndex = from.tabs.length - 1;
-    }
-    // Removing a pane before the target shifts the target index left by one.
-    // The source pane specifically: a pane just created for this move is
-    // empty too, and is the one place the tab must not lose.
-    var target = toPaneIndex;
-    final removed = _removeIfEmpty(fromPaneIndex);
-    if (removed != -1 && removed < target) target -= 1;
-    final to = _panes[target];
-    final insertAt = (toTabIndex ?? to.tabs.length).clamp(0, to.tabs.length);
-    to.tabs.insert(insertAt, tab);
-    to.activeIndex = insertAt;
-    _activePaneIndex = target;
-    notifyListeners();
-  }
-
-  // --- Panes ---------------------------------------------------------------
-
-  /// Splits right of [sourcePaneIndex] (default active), creating an empty pane.
-  /// Returns the new pane index, or -1 when already at [maxPanes].
-  int splitRight({int? sourcePaneIndex}) {
-    final source = sourcePaneIndex ?? _activePaneIndex;
-    return _insertPane(source + 1, beside: source);
-  }
-
-  /// Inserts an empty pane at [at] and makes it active; answers its index, or
-  /// -1 when already at [maxPanes] (§2.2: a 5th split is refused).
-  ///
-  /// The new pane takes half of [beside]'s width — the pane that was split —
-  /// so every other pane keeps the width it had.
-  int _insertPane(int at, {int? beside}) {
-    if (_panes.length >= maxPanes) return -1;
-    final index = at.clamp(0, _panes.length);
-    final neighbour =
-        _panes[(beside ?? (index == 0 ? 0 : index - 1)).clamp(
-          0,
-          _panes.length - 1,
-        )];
-    final half = neighbour.weight / 2;
-    neighbour.weight = half;
-    _panes.insert(index, WebworkPane(weight: half));
-    _activePaneIndex = index;
-    notifyListeners();
-    return index;
-  }
-
-  /// Moves a tab into a new pane inserted at [at] — a tab dropped on a pane's
-  /// edge (§2.2), [beside] being the pane whose edge it was. Answers false at
-  /// [maxPanes], when nothing moves.
-  ///
-  /// A pane's only tab dropped on that pane's own edge is left alone: moving
-  /// it would empty the pane it came from, which closes, and leave the same
-  /// arrangement under a different width.
-  bool moveTabToNewPane({
-    required int fromPaneIndex,
-    required int fromTabIndex,
-    required int at,
-    int? beside,
-  }) {
-    if (_panes.length >= maxPanes) return false;
-    final from = _panes[fromPaneIndex];
-    if (fromTabIndex < 0 || fromTabIndex >= from.tabs.length) return false;
-    if (from.tabs.length == 1 &&
-        (at == fromPaneIndex || at == fromPaneIndex + 1)) {
-      return true;
-    }
-    final created = _insertPane(at, beside: beside);
-    if (created == -1) return false;
-    moveTab(
-      fromPaneIndex: fromPaneIndex >= created
-          ? fromPaneIndex + 1
-          : fromPaneIndex,
-      fromTabIndex: fromTabIndex,
-      toPaneIndex: created,
-      toTabIndex: 0,
-    );
-    return true;
-  }
-
-  /// Moves the separator in front of pane [paneIndex] by [delta] logical
-  /// pixels in an editing area [width] wide (§2.2): the panes either side of
-  /// it trade width, and neither drops below [minPaneWidth] — or half their
-  /// combined width, where the two together are narrower than that allows.
-  void resizePanes(int paneIndex, double delta, double width) {
-    if (paneIndex <= 0 || paneIndex >= _panes.length || width <= 0) return;
-    final left = _panes[paneIndex - 1];
-    final right = _panes[paneIndex];
-    final total = _panes.fold<double>(0, (sum, p) => sum + p.weight);
-    final pair = left.weight + right.weight;
-    final floor = (minPaneWidth / width * total).clamp(0, pair / 2).toDouble();
-    final next = (left.weight + delta / width * total)
-        .clamp(floor, pair - floor)
-        .toDouble();
-    if (next == left.weight) return;
-    left.weight = next;
-    right.weight = pair - next;
-    notifyListeners();
-  }
-
-  void setActivePane(int paneIndex) {
-    if (paneIndex < 0 || paneIndex >= _panes.length) return;
-    _activePaneIndex = paneIndex;
-    notifyListeners();
-  }
-
-  void setActiveTab(int paneIndex, int tabIndex) {
-    final pane = _panes[paneIndex];
-    if (tabIndex < 0 || tabIndex >= pane.tabs.length) return;
-    _activePaneIndex = paneIndex;
-    pane.activeIndex = tabIndex;
-    notifyListeners();
-  }
-
-  // --- View mode & dirty ---------------------------------------------------
-
-  void setViewMode(WebworkPaneTab tab, WebworkViewMode mode) {
-    tab.viewMode = mode;
+    _revealRequests.remove(locator);
     notifyListeners();
   }
 
@@ -722,210 +326,11 @@ class WebworkWorkspaceController extends ChangeNotifier {
   ///
   /// **Not a state change** — the store cleared `WebworkDocument.dirty` inside
   /// the save, and [isDirty] reads that. What this supplies is the one thing
-  /// the flag's clearing does not: a notification. Every other transition is
-  /// carried by the §8.2 stream, because every other transition IS a mutation;
-  /// "was persisted" is not a change to the document, so §8.2 has nothing to
-  /// say about it and there is exactly one place — the save flow — that knows.
+  /// the flag's clearing does not: a notification. "Was persisted" is not a
+  /// change to the document, so §8.2 has nothing to say about it and there is
+  /// exactly one place — the save flow — that knows.
   void documentSaved(String locator) {
     if (_documents.containsKey(locator)) notifyListeners();
-  }
-
-  // --- Persistence (§2.2) ---------------------------------------------------
-
-  /// The arrangement as it stands, for device settings.
-  WebworkWorkspaceLayout get layout => WebworkWorkspaceLayout(
-    overlayCorner: _overlayCorner,
-    overlayArrangement: _overlayArrangement,
-    documents: _documents.keys.toList(),
-    activePane: _activePaneIndex,
-    panes: [
-      for (final pane in _panes)
-        WebworkPaneLayout(
-          weight: pane.weight,
-          activeIndex: pane.activeIndex,
-          tabs: [
-            for (final tab in pane.tabs)
-              switch (tab) {
-                WebworkTab() => WebworkSectionTabLayout(
-                  document: tab.documentLocator,
-                  section: tab.sectionId,
-                  viewMode: tab.viewMode,
-                ),
-                WebworkFileTab() => WebworkFileTabLayout(
-                  root: tab.root,
-                  path: tab.path,
-                  viewMode: tab.viewMode,
-                ),
-                WebworkViewTab() => WebworkViewTabLayout(
-                  viewId: tab.viewId,
-                  root: tab.root,
-                  path: tab.path,
-                ),
-                WebworkSettingsTab() => const WebworkSettingsTabLayout(),
-              },
-          ],
-        ),
-    ],
-  );
-
-  /// D4 §5's "Reset pane layout": the arrangement back to the shell's
-  /// defaults, with nothing closed.
-  ///
-  /// The panes become one, holding every tab in pane order — a section open in
-  /// two panes keeps one tab, the first — with the active tab still active;
-  /// the phone overlay cluster goes back to the lower right, as a column. Documents stay open, because a
-  /// reset that closed them would discard unsaved work to tidy a screen.
-  void resetLayout() {
-    final active = activeItem;
-    final tabs = <WebworkPaneTab>[];
-    for (final pane in _panes) {
-      for (final tab in pane.tabs) {
-        if (!tabs.any((kept) => _sameTarget(kept, tab))) tabs.add(tab);
-      }
-    }
-    var activeIndex = 0;
-    if (active != null) {
-      final index = tabs.indexWhere((tab) => _sameTarget(tab, active));
-      if (index >= 0) activeIndex = index;
-    }
-    _panes
-      ..clear()
-      ..add(WebworkPane(tabs: tabs, activeIndex: activeIndex));
-    _activePaneIndex = 0;
-    _overlayCorner = WebworkOverlayCorner.bottomRight;
-    _overlayArrangement = WebworkOverlayArrangement.column;
-    notifyListeners();
-  }
-
-  /// Takes the documents a restore re-opened and lays out [layout]'s panes
-  /// over them (§2.2).
-  ///
-  /// A tab whose document did not re-open, or whose section the document no
-  /// longer holds, is dropped; a pane left with no tab goes with it, and the
-  /// active tab and pane follow what remains. [opened] is registered whatever
-  /// the workspace holds — but the panes are replaced only while they are
-  /// all empty: a user who opened something while the start was still
-  /// reading its settings has arranged the area already, and that wins over
-  /// the arrangement remembered from last time.
-  ///
-  /// A file or view tab is kept when [fileExists] says its target still
-  /// exists, and dropped otherwise; with no [fileExists] — a root that
-  /// registered no Workspace browser — every file and view tab is dropped,
-  /// since nothing could draw it (D36 §5.4).
-  void restoreLayout(
-    Iterable<WebworkOpenDocument> opened,
-    WebworkWorkspaceLayout layout, {
-    bool Function(String root, String path)? fileExists,
-  }) {
-    for (final open in opened) {
-      _documents[open.locator] = open;
-    }
-    if (layout.overlayCorner case final corner?) _overlayCorner = corner;
-    if (layout.overlayArrangement case final arrangement?) {
-      _overlayArrangement = arrangement;
-    }
-    if (_panes.every((pane) => pane.isEmpty)) {
-      final restored = <WebworkPane>[];
-      var activePane = 0;
-      for (var p = 0; p < layout.panes.length; p++) {
-        if (restored.length == maxPanes) break;
-        final remembered = layout.panes[p];
-        final tabs = <WebworkPaneTab>[];
-        var active = 0;
-        for (var t = 0; t < remembered.tabs.length; t++) {
-          final WebworkPaneTab? tab = switch (remembered.tabs[t]) {
-            final WebworkSectionTabLayout tab
-                when _documents[tab.document]?.document.sections.containsKey(
-                      tab.section,
-                    ) ??
-                    false =>
-              WebworkTab(
-                documentLocator: tab.document,
-                sectionId: tab.section,
-                viewMode: tab.viewMode,
-              ),
-            final WebworkFileTabLayout tab
-                when fileExists?.call(tab.root, tab.path) ?? false =>
-              WebworkFileTab(
-                root: tab.root,
-                path: tab.path,
-                viewMode: tab.viewMode,
-              ),
-            final WebworkViewTabLayout tab
-                when fileExists?.call(tab.root, tab.path) ?? false =>
-              WebworkViewTab(
-                viewId: tab.viewId,
-                root: tab.root,
-                path: tab.path,
-              ),
-            WebworkSettingsTabLayout() => WebworkSettingsTab(),
-            _ => null,
-          };
-          if (tab == null) continue;
-          if (t <= remembered.activeIndex) active = tabs.length;
-          tabs.add(tab);
-        }
-        if (tabs.isEmpty) continue;
-        if (p <= layout.activePane) activePane = restored.length;
-        restored.add(
-          WebworkPane(
-            tabs: tabs,
-            activeIndex: active.clamp(0, tabs.length - 1),
-            weight: remembered.weight,
-          ),
-        );
-      }
-      if (restored.isNotEmpty) {
-        _panes
-          ..clear()
-          ..addAll(restored);
-        _activePaneIndex = activePane.clamp(0, restored.length - 1);
-      }
-    }
-    notifyListeners();
-  }
-
-  // --- Internal ------------------------------------------------------------
-
-  /// Whether [a] and [b] show the same thing — the duplicate test of
-  /// [resetLayout].
-  static bool _sameTarget(WebworkPaneTab a, WebworkPaneTab b) =>
-      switch ((a, b)) {
-        (final WebworkTab a, final WebworkTab b) =>
-          a.documentLocator == b.documentLocator && a.sectionId == b.sectionId,
-        (final WebworkFileTab a, final WebworkFileTab b) => a.sameFile(b),
-        (final WebworkViewTab a, final WebworkViewTab b) => a.sameView(b),
-        (WebworkSettingsTab(), WebworkSettingsTab()) => true,
-        _ => false,
-      };
-
-  /// Removes the pane at [index] when it is empty and not the last pane.
-  /// Returns [index] when it was removed, -1 otherwise. Adjusts
-  /// [_activePaneIndex].
-  int _removeIfEmpty(int index) {
-    if (_panes.length <= 1 || !_panes[index].isEmpty) return -1;
-    _panes.removeAt(index);
-    if (_activePaneIndex >= _panes.length) {
-      _activePaneIndex = _panes.length - 1;
-    } else if (_activePaneIndex > index) {
-      _activePaneIndex -= 1;
-    }
-    return index;
-  }
-
-  /// Removes the first empty pane (never the last pane). Returns its former
-  /// index, or -1 if none was removed. Adjusts [_activePaneIndex].
-  int _pruneEmptyPanes() {
-    if (_panes.length <= 1) return -1;
-    final index = _panes.indexWhere((p) => p.isEmpty);
-    if (index == -1) return -1;
-    _panes.removeAt(index);
-    if (_activePaneIndex >= _panes.length) {
-      _activePaneIndex = _panes.length - 1;
-    } else if (_activePaneIndex > index) {
-      _activePaneIndex -= 1;
-    }
-    return index;
   }
 }
 

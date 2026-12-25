@@ -107,13 +107,13 @@ Future<(WebworkAppState, WebworkLocalWorkspaceHost)> _open(
     ),
   );
   await _real(tester, () => browser.addRoot(_root.path));
-  state.workspace.openFile(root: _root.path, path: path);
+  state.tabs.openFile(root: _root.path, path: path);
   await _real(tester);
   return (state, host);
 }
 
 WebworkFileTab _tab(WebworkAppState state) =>
-    state.workspace.activeItem! as WebworkFileTab;
+    state.tabs.activeItem! as WebworkFileTab;
 
 void main() {
   setUp(() {

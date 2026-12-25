@@ -79,7 +79,7 @@ class _MarkdownFileViewState extends State<WebworkMarkdownFileView> {
   }
 
   void _setView(WebworkViewMode mode) =>
-      WebworkAppState.of(context).workspace.setViewMode(_tab, mode);
+      WebworkAppState.of(context).tabs.setViewMode(_tab, mode);
 
   void _say(String text) =>
       widget.host.notice(context, text, kind: 'markdown-link');

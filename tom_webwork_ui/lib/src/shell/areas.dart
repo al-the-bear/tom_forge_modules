@@ -27,8 +27,11 @@ import '../content/attachment.dart' show webworkUiScope;
 // The layout types a root and its tests name beside Webwork's registry.
 export 'package:tom_area_layout/tom_area_layout.dart'
     show TomAreaLayout, TomAreaLayoutController, TomPinnedAreaKind;
+
 import 'app_state.dart';
-import 'desktop_shell.dart' show WebworkDocumentsMiddle;
+import '../lifecycle/restore_flow.dart';
+import '../navigation/explorer_edits.dart' show WebworkExplorerSlot;
+import 'desktop_shell.dart' show WebworkTrailDock, WebworkWelcomePane;
 import 'panels/account_settings_sections.dart';
 import 'panels/boards_panel.dart';
 import 'panels/categories_panel.dart';
@@ -115,11 +118,35 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
             builder: (_) => const WebworkCollaborationArea(),
           ),
         ],
-        middle: TomAreaCustomMiddle(
-          builder: (_) => const WebworkDocumentsMiddle(),
+        // D4 §2.2: the tabs are kit editors in the layout's panes; an
+        // Explorer row dropped on them opens there, the D13 §12.5 trail is
+        // docked below them.
+        middle: TomAreaPanes(
+          emptyState: (_) => const WebworkWelcomePane(),
+          below: (_, available) => WebworkTrailDock(available: available),
+          drops: TomAreaDropHandler(
+            accepts: (data) => _holderOf(app, data) != null,
+            drop: (data, at) {
+              final holder = _holderOf(app, data);
+              if (holder == null) return;
+              app.tabs.openSection(
+                locator: holder,
+                sectionId: (data as WebworkExplorerSlot).sectionId,
+                paneIndex: at.paneIndex,
+                newPaneAt: switch (at.edge) {
+                  null => null,
+                  TomAreaPaneEdge.left => at.paneIndex,
+                  TomAreaPaneEdge.right => at.paneIndex + 1,
+                },
+              );
+            },
+          ),
         ),
+        state: webworkOpenDocumentsState(app),
       ),
     ],
+    editorFor: (uri) => webworkTabEditorFor(app, uri),
+    confirmClose: (editor) => app.tabs.confirmClose(editor),
     configuration: TomPinnedArea(
       grade: () => textScope.auth('areas.configurationPanel'),
       tabs: [
@@ -156,10 +183,17 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
     final now = controller.pinnedShown;
     if (now == shown) return;
     shown = now;
-    if (now == TomPinnedAreaKind.configuration) app.workspace.openSettings();
+    if (now == TomPinnedAreaKind.configuration) app.tabs.openSettings();
   });
   return controller;
 }
+
+/// The open document holding the section an Explorer row stands for, or null
+/// when no open document does (an unresolved or hidden-document row).
+String? _holderOf(WebworkAppState app, Object? data) =>
+    data is WebworkExplorerSlot
+    ? app.holderOf(data.locator, data.sectionId)
+    : null;
 
 /// Shows the Documents area's left tab [tabId] (a Workspace file tab asks for
 /// the Workspace browser, a search hit for the Explorer).

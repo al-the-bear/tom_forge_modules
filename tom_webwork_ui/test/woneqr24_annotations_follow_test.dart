@@ -130,7 +130,7 @@ Future<
   final doc = _doc();
   app.workspace
       .openDocument(WebworkOpenDocument(locator: locator, document: doc));
-  app.workspace.openSection(locator: locator, sectionId: idText);
+  app.tabs.openSection(locator: locator, sectionId: idText);
   await app.annotations!.retain(locator);
   await store.addComment(idText, _comment('on-b1', 'b1'));
   await store.addComment(idText, _comment('on-section', null));

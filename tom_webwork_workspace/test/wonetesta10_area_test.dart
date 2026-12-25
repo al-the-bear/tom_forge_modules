@@ -120,10 +120,10 @@ void main() {
         find.byKey(const Key('webwork-workspace-row-alpha/notes.txt')));
     await _real(tester);
 
-    final item = state.workspace.activeItem;
+    final item = state.tabs.activeItem;
     expect(item, isA<WebworkFileTab>());
     expect((item! as WebworkFileTab).path, 'alpha/notes.txt');
-    expect(state.workspace.activeTab, isNull,
+    expect(state.tabs.activeTab, isNull,
         reason: 'a file tab is not a section tab');
     expect(find.text('notes.txt'), findsWidgets);
     expect(find.byKey(const Key('tom-text-editor')), findsOneWidget);
@@ -143,7 +143,7 @@ void main() {
     await tester.pump();
     await tester.tap(readme);
     await tester.pump();
-    expect(state.workspace.activePane.tabs, hasLength(1));
+    expect(state.tabs.activePane.tabs, hasLength(1));
     final gesture = await tester.startGesture(
       tester.getCenter(readme),
       buttons: kMiddleMouseButton,
@@ -151,7 +151,7 @@ void main() {
     );
     await gesture.up();
     await tester.pump();
-    expect(state.workspace.activePane.tabs, hasLength(2));
+    expect(state.tabs.activePane.tabs, hasLength(2));
   });
 
   testWidgets('WONETESTA10-A5: a binary file is refused with its reason '
@@ -160,7 +160,7 @@ void main() {
     addTearDown(browser.dispose);
     final state = await _pump(tester, browser: browser);
     await _real(tester, () => browser.addRoot(root.path));
-    state.workspace.openFile(root: browser.current!.path, path: 'alpha/image.png');
+    state.tabs.openFile(root: browser.current!.path, path: 'alpha/image.png');
     await _real(tester);
     expect(find.textContaining('not a text file'), findsOneWidget);
   });
@@ -181,7 +181,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open quest view'));
     await _real(tester);
-    expect(state.workspace.activeItem, isA<WebworkViewTab>());
+    expect(state.tabs.activeItem, isA<WebworkViewTab>());
     expect(find.byType(ForgeQuestViewBody), findsOneWidget);
     expect(find.text('Quest: alpha'), findsOneWidget);
 
@@ -218,24 +218,19 @@ void main() {
     addTearDown(browser.dispose);
     final state = await _pump(tester, browser: browser);
     final path = p.normalize(root.path);
-    final host = state.workspaceHost!;
-    final present = {
-      for (final file in ['README.md', 'gone.md'])
-        if (await host.exists(path, file)) file,
-    };
-    state.workspace.restoreLayout(
-      const [],
-      WebworkWorkspaceLayout(panes: [
-        WebworkPaneLayout(weight: 1, activeIndex: 0, tabs: [
-          WebworkFileTabLayout(root: path, path: 'README.md'),
-          WebworkFileTabLayout(root: path, path: 'gone.md'),
-        ]),
+    // What the area layout asks for each remembered tab when it restores.
+    final reopened = await tester.runAsync(
+      () => Future.wait([
+        for (final file in ['README.md', 'gone.md'])
+          webworkTabEditorFor(
+            state,
+            webworkTabUri(WebworkFileTab(root: path, path: file)),
+          ),
       ]),
-      fileExists: (root, file) => present.contains(file),
     );
-    final tabs = state.workspace.activePane.tabs;
-    expect(tabs, hasLength(1));
-    expect((tabs.single as WebworkFileTab).path, 'README.md');
+    expect(reopened![1], isNull);
+    final tab = (reopened[0]! as WebworkTabEditor).tab as WebworkFileTab;
+    expect(tab.path, 'README.md');
   });
 
   test('WONETESTA10-A9: the footer path keeps the folder\'s own name and '

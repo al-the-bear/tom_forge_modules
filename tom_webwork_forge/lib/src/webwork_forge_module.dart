@@ -424,7 +424,7 @@ String webworkForgeDeclinedMessage(String locator, ForgeTextScope textScope) {
 /// standalone shell's state holds — so the Explorer, Search and Boards views
 /// span all of them, as they do standalone. Forge owns the tabs (§4.2): each
 /// `ForgeWebworkEditor` renders one document of that state
-/// (`WebworkEditorPane.documentLocator`), its sections' tabs and the one last
+/// (`WebworkDocumentView`), its sections' tabs and the one last
 /// in front. The two fronts follow each other: activating a Forge tab puts its
 /// document's latest section in front of the session workspace, and opening a
 /// section of another document — from the Explorer, a search hit, a board
@@ -812,6 +812,9 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     );
     unawaited(ai.initialize());
     app.workspace.addListener(_onWorkspaceChanged);
+    // The session's front tab lives in its tabs: a section opened from the
+    // Explorer or a search hit brings its document's Forge tab forward.
+    app.tabs.addListener(_onWorkspaceChanged);
     app.addListener(_refreshStatusItems);
     _refreshStatusItems();
     shell.applications.listenable.addListener(_onApplicationsChanged);
@@ -877,6 +880,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     _appState.value = null;
     if (app != null) {
       app.workspace.removeListener(_onWorkspaceChanged);
+      app.tabs.removeListener(_onWorkspaceChanged);
       app.removeListener(_refreshStatusItems);
       _statusItems.update(null);
       _shell?.applications.listenable.removeListener(_onApplicationsChanged);
@@ -1211,7 +1215,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       _models
         ..clear()
         ..addAll(open);
-      final front = app.workspace.activeTab?.documentLocator;
+      final front = app.tabs.activeTab?.documentLocator;
       // The front document's tab last, so it is the one left active.
       for (final locator in [
         for (final locator in documents)
@@ -1257,10 +1261,10 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     // shell's own panes and tabs decide the front, and Forge's hidden tabs
     // only follow it.
     if (webwork != null && app != null && !_fullScreenActive) {
-      final front = app.workspace.activeTab;
+      final front = app.tabs.activeTab;
       if (front?.documentLocator != webwork.documentLocator) {
-        final latest = app.workspace.latestTabFor(webwork.documentLocator);
-        if (latest != null) app.workspace.activateTab(latest);
+        final latest = app.tabs.latestTabFor(webwork.documentLocator);
+        if (latest != null) app.tabs.activateTab(latest);
       }
     }
     _status.value = webwork == null

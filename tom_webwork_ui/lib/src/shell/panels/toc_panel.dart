@@ -15,7 +15,7 @@ class WebworkTocPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    final tab = app.workspace.activeTab;
+    final tab = app.tabs.activeTab;
     final doc = tab == null ? null : app.workspace.documentFor(tab);
     if (tab == null || doc == null) {
       return Center(
@@ -54,7 +54,7 @@ class WebworkTocPanel extends StatelessWidget {
             ),
             onTap: entry.unresolved
                 ? null
-                : () => app.workspace.openSection(
+                : () => app.tabs.openSection(
                       locator: tab.documentLocator,
                       sectionId: entry.sectionId,
                     ),
