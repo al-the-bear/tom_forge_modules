@@ -256,7 +256,7 @@ Future<void> showWebworkPresetManager(
                 for (final preset in browser.presets)
                   ListTile(
                     dense: true,
-                    title: Text(preset.name),
+                    title: Text(preset.label()),
                     subtitle: Text(
                       preset.builtIn
                           ? 'Built in · ${preset.filter.rules.length} rules'
@@ -274,7 +274,7 @@ Future<void> showWebworkPresetManager(
                                   final name = await _rename(context, preset);
                                   if (name != null) {
                                     await browser.renamePreset(
-                                        preset.name, name);
+                                        preset.id, name);
                                   }
                                 },
                               ),
@@ -282,7 +282,7 @@ Future<void> showWebworkPresetManager(
                                 tooltip: 'Delete',
                                 icon: const Icon(Icons.delete_outline),
                                 onPressed: () =>
-                                    browser.deletePreset(preset.name),
+                                    browser.deletePreset(preset.id),
                               ),
                             ],
                           ),
@@ -301,7 +301,8 @@ Future<void> showWebworkPresetManager(
     );
 
 Future<String?> _rename(BuildContext context, ForgeFilterPreset preset) async {
-  final controller = TextEditingController(text: preset.name);
+  // Only a user preset is renamed: its id is the name it was given.
+  final controller = TextEditingController(text: preset.id);
   try {
     final answer = await showDialog<String>(
       context: context,

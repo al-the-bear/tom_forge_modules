@@ -27,8 +27,9 @@ in the editing area like a section is.
   hidden entry is counted in the area's header, and the list of them is one
   click away, so nothing vanishes silently.
 - **Presets.** Three built in (`ForgeBuiltInPresets`) — *All files*, *Text
-  files* and *Tom quest folder* — and any number the user saves (`workspacePresets`). A root
-  remembers its preset and any unsaved edit of it (`workspaceFilters`).
+  files* and *Tom quest folder*, their shown names from `tom_file_session`'s
+  resource file — and any number the user saves (`workspacePresets`). A root
+  remembers its preset by id and any unsaved edit of it (`workspaceFilters`).
 - **File kinds.** A Webwork document (`.webwork`, `.webwork.zip`,
   `.webwork.kdbx`) opens through the shell's document lifecycle. Every other
   file opens in a file tab, whose kind — todo file, Markdown, `.env`, YAML,
