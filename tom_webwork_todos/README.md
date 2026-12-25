@@ -133,7 +133,7 @@ is scoped to exactly what needs a widget tree.
   wrap inside it — a `Wrap` placed in a `Row` is given no width and never
   wrapped, so a row with a due date, an estimate and three tags ran 450 px
   past a pane — and a single badge wider than its line ellipsizes rather
-  than overflowing (woneqrc7). A row narrower than
+  than overflowing. A row narrower than
   520 lp — a phone, the annotation panel — puts its badges on a line of their own under the title instead, so
   the title keeps the row. Each badge keeps its hue and is drawn by
   `tomTintedChip` over the theme's surface, so its text reaches WCAG AA in
@@ -299,8 +299,6 @@ appears there verbatim, so a snippet that drifts from the API fails a test
 rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
-
-Quest context: `_ai/quests/webwork/` (D8 §4 and §7; strategy §2.3 C3/C4).
 
 Status: 0.1.0 — green under `flutter test`, with no network, credential or
 device needed.

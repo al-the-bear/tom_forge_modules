@@ -25,8 +25,8 @@ const String websiteConfigDiagnosticSource = 'website-editor-config';
 /// The loader does not (yet) carry source line/column, so diagnostics are placed
 /// at the document head and the offending document path travels in [ForgeDiagnostic.code]
 /// (e.g. `websites[0].commands.build`). Callers that want inline squiggles per
-/// line can map [ForgeDiagnostic.code] to a line; precise line mapping is a
-/// tracked refinement (see `deferred.tom_forge.md`).
+/// line can map [ForgeDiagnostic.code] to a line; precise line mapping is not
+/// built yet.
 ///
 /// The messages are the core's, worded by [texts]: the website editor's text
 /// scope, which reads them below it ([websiteCoreScope]).

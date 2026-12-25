@@ -17,7 +17,7 @@ typedef WebworkUrlOpener = Future<bool> Function(Uri url);
 Future<bool> webworkOpenUrlExternally(Uri url) =>
     launcher.launchUrl(url, mode: launcher.LaunchMode.externalApplication);
 
-/// The D10 password body, **read-only** in wave 1 (woneqrc3): the §2.1 field
+/// The D10 password body, **read-only** in wave 1: the §2.1 field
 /// set drawn inside the common section frame — UserName, URL with the
 /// open-in-browser affordance and Notes in the clear, Password masked with a
 /// momentary reveal — plus the §2.2 foreign fields by name and the §5

@@ -296,7 +296,7 @@ class WebworkBoardsOverview {
       // The §6.1 aggregation, per document and with the same store — so a
       // sidecar appointment reaches this list exactly as it reaches the
       // section editor, and by the same code. The whole section list, because
-      // the index keeps the calendars itself (woneprpc64): a filter repeated
+      // the index keeps the calendars itself: a filter repeated
       // at every call site is a filter one call site will omit.
       final eventIndex =
           eventIndexFor?.call(locator) ??

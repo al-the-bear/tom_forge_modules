@@ -3,10 +3,10 @@
 /// desktop hosts.
 ///
 /// D3 §5 gives every desktop every tier, and D12 hosts the same document
-/// capabilities as the standalone app. The standalone root once registered
-/// two tiers and the Forge module the local filesystem alone, so a `github:`
-/// document opened in the app and was an unrecognised address in Forge
-/// (woneqrc1). The set is built here, by one function with two callers, for
+/// capabilities as the standalone app. With a list per root, a tier could
+/// exist in one host and not the other — a `github:` document that opens in
+/// the app would be an unrecognised address in Forge. The set is built here,
+/// by one function with two callers, for
 /// the reason the D11 builders are: a tier that exists in one desktop host's
 /// list and not the other's is a difference neither root stated.
 ///
@@ -37,8 +37,8 @@ import 'device_cache.dart';
 ///
 /// **One set**, resolved by locator, for the documents and for the D11
 /// collaboration sidecar alike: the sidecar has to be built over the
-/// transport that can reach its folder, and two lists is how it came to be
-/// built over one that could not (woneprpc76).
+/// transport that can reach its folder, and two lists would let it be built
+/// over one that cannot.
 class WebworkDesktopStorageTiers {
   const WebworkDesktopStorageTiers({
     required this.backends,

@@ -302,7 +302,7 @@ MdReleaseResult mdReleaseTextEdit(
 final RegExp _quoteLine = RegExp(r'^[ \t]*>');
 
 /// [mdReleaseTextEdit] for a line [edit] of a document whose lines are
-/// [lines] (`releaseLineEdit`, mdbrelanswer1). An answer, an option pick or a
+/// [lines] (`releaseLineEdit`). An answer, an option pick or a
 /// proposed answer is posted as the answer's lines only, not its question
 /// block, and on that fragment no question block is found, so the answer
 /// would be marked. When the first edited line is a quote line, the edit is

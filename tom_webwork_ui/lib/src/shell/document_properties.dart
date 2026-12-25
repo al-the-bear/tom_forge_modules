@@ -1,4 +1,4 @@
-/// The D4 §5.1 document-properties surface (woneprpd110).
+/// The D4 §5.1 document-properties surface.
 ///
 /// Document preferences (format §5.7 / §6.7) travel with the document, which is
 /// why they may only **narrow**: a file can arrive from anyone's repository,

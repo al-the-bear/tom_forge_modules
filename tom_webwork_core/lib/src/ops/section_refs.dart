@@ -155,7 +155,7 @@ List<WebworkRef> webworkOutgoingRefs(WebworkSection section) => [
 /// The visitor subtracts one more thing: a slot whose **placeholder** the
 /// body drew. A script's embedded slot with no marker has no line to stand
 /// at, so the script body shows it after the source as the D5 §3.3
-/// placeholder (woneqr49); it is listed here — nothing in the source places
+/// placeholder; it is listed here — nothing in the source places
 /// it — and the frame and the visitor each leave it to the body.
 ///
 /// Slot order, and a slot repeated in `children` appears once per repetition.

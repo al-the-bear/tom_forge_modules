@@ -1,4 +1,4 @@
-/// The one rule for a section an action creates (woneprpd107, D4 §6.1).
+/// The one rule for a section an action creates (D4 §6.1).
 ///
 /// **The view stays where it is, and a notice says what was created.** A
 /// section can come into being as the result of four actions — a D13 §5.5

@@ -124,7 +124,7 @@ class WebworkWorkspaceBrowser extends ChangeNotifier {
   /// The platform's watch is advisory (D36 §3.4) and, measured, not reliable
   /// enough to be the only signal. On macOS a watch can deliver nothing for
   /// its whole life — no event, no error, no end — while the machine is busy
-  /// (wonetestc1: one or two of three full workspace suite runs met one),
+  /// (one or two of three full workspace suite runs met one),
   /// because Dart's runtime does not report an FSEvents stream that never
   /// delivers; and anywhere, a change made between the walk and the watch's
   /// start is not reported. So the browser compares each entered folder's

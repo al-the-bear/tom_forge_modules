@@ -225,15 +225,13 @@ void main() {
           );
         });
 
-        test('carries a quest-context line', () {
+        test('cites no AI-state document', () {
           final readme = readmeFile.readAsStringSync();
-          expect(
-            readme,
-            contains('\nQuest context:'),
-            reason:
-                'without it a reader has no route from the package to '
-                'the specification that governs it.',
-          );
+          // A reader of the package has the package, not the workspace's
+          // AI state: the README says what it needs inline (the workspace's
+          // `docs.no-ai-citations` rule enforces the same everywhere).
+          expect(readme, isNot(contains('\nQuest context:')));
+          expect(readme, isNot(contains('_ai/quests/')));
         });
 
         test('carries the two mandatory headings', () {

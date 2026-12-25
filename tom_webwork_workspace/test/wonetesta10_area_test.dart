@@ -6,7 +6,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:tom_core_storage/settings.dart';
@@ -246,7 +246,7 @@ void main() {
       webworkShortPath('/Users/me/a/b/c/d/notes', home: '/Users/me'),
       '~/a/…/d/notes',
     );
-    expect(webworkShortPath('/srv/repos/al/x/y/z', home: '/home/alexis'),
+    expect(webworkShortPath('/srv/work/al/x/y/z', home: '/home/tester'),
         '/srv/…/y/z');
     expect(webworkShortPath(r'C:\Code\al\x\y\z'), r'C:\…\y\z');
     expect(webworkShortPath('/srv/a', home: '/srv/ab'), '/srv/a',

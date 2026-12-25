@@ -23,7 +23,7 @@ import '../texts/read_only.dart';
 /// The D13 §5 integration points wave 1 ships.
 ///
 /// **Semantic search is deliberately not a member.** §6's no-embed branch is
-/// the wave-1 branch rather than a fallback (D-WONEPRP8-5), so the affordance
+/// the wave-1 branch rather than a fallback, so the affordance
 /// must be absent — and absent is expressed by there being no enum value to
 /// build a menu item from, not by a runtime `if` that a later edit could flip.
 enum WebworkAiAction {

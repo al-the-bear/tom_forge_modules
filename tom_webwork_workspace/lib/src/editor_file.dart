@@ -1,6 +1,6 @@
 /// D36 §8, §9: a file shown in one of Forge's editors — the Markdown editor
 /// (`tom_md_editor`) or the YAML editor (`tom_yaml_editor`) — whose one
-/// history the editor's controller keeps (D-D37-6, Forge's history contract).
+/// history the editor's controller keeps (Forge's history contract).
 ///
 /// The file's [ForgeFileSession] stays what every file tab answers through:
 /// it holds the text, says whether it is dirty, saves it as splices, and
@@ -79,7 +79,7 @@ class WebworkEditorFile<C extends ChangeNotifier> {
   /// The file.
   final ForgeFileSession session;
 
-  /// The file's name, as the session's entries name it (`Edit notes.md`).
+  /// The file's name, as the session's entries name it (`Edit main.dart`).
   final String name;
 
   /// The controller keeping the file's history.

@@ -1584,6 +1584,12 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
     return null;
   }
 
+  /// Where [error] is, in the package's words (`tooltip.lineText`).
+  String _lineText(CodeError error) => _texts.text(
+        'tooltip.lineText.label',
+        params: {'line': error.line, 'column': error.column},
+      );
+
   void _showTooltip(CodeError error, Offset globalPosition) {
     _hideTooltip();
 
@@ -1592,6 +1598,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
         error: error,
         position: globalPosition,
         theme: widget.theme,
+        lineText: _lineText(error),
       ),
     );
 
@@ -1621,6 +1628,7 @@ class _DartCodeEditorState extends State<DartCodeEditor> {
         error: merged,
         position: globalPosition,
         theme: widget.theme,
+        lineText: _lineText(merged),
       ),
     );
 
@@ -3034,10 +3042,14 @@ class _ErrorTooltip extends StatelessWidget {
   final Offset position;
   final DartEditorTheme theme;
 
+  /// Where the error is, worded by the editor from its texts.
+  final String lineText;
+
   const _ErrorTooltip({
     required this.error,
     required this.position,
     required this.theme,
+    required this.lineText,
   });
 
   @override
@@ -3096,7 +3108,7 @@ class _ErrorTooltip extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Line ${error.line}:${error.column}',
+                    lineText,
                     style: TextStyle(
                       color: tooltipStyle.text.withValues(alpha: 0.6),
                       fontSize: 11,

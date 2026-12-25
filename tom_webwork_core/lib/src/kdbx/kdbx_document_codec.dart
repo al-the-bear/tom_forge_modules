@@ -48,7 +48,7 @@ class WebworkKdbxDocumentCodec extends WebworkDocumentCodec {
   /// `webwork.formatVersion`, `webwork.version`, the §8.4 `webwork.conflicts`
   /// list) lives in meta custom-data, so a save whose only change is a version
   /// bump or a conflict record is one the flag calls clean. The fork is left as
-  /// upstream shipped it (wonecodeprpd2): whether the write was needed is the
+  /// upstream shipped it: whether the write was needed is the
   /// storage CAS's question, not this codec's. Pinned by
   /// `wonecodeprpd2_kdbx_dirty_flag_test.dart`.
   @override

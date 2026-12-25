@@ -8,7 +8,7 @@
 /// absent in a build with no standalone transport: nothing would run on it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
@@ -51,11 +51,11 @@ class _PickingHost implements WebworkShellActions, WebworkExecutablePicker {
 }
 
 const _found = LlmNodeResolution(
-  executable: '/Users/alexis/.nvm/versions/node/v25.6.1/bin/node',
+  executable: '/Users/tester/.nvm/versions/node/v25.6.1/bin/node',
   version: 'v25.6.1',
   looked: [
     LlmNodeCandidate(
-      path: '/Users/alexis/.nvm/versions/node/v25.6.1/bin/node',
+      path: '/Users/tester/.nvm/versions/node/v25.6.1/bin/node',
       source: LlmNodeSource.nvm,
       outcome: LlmNodeLookOutcome.accepted,
       version: 'v25.6.1',

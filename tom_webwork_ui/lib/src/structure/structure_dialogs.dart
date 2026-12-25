@@ -23,7 +23,7 @@ Future<void> showWebworkStructureNotice(
   builder: (context) => AlertDialog(
     key: const Key('webwork-structure-notice'),
     // Eight affected items on a phone are taller than the window; the
-    // dialog scrolls rather than overflows (woneqrc7).
+    // dialog scrolls rather than overflows.
     scrollable: true,
     title: Text(title),
     content: Column(
@@ -322,8 +322,7 @@ class _ExtractDialogState extends State<_ExtractDialog> {
               key: const Key('webwork-extract-target'),
               initialValue: _target,
               // The field's width, not its widest option's: at double text
-              // scale on a phone the option was wider than the dialog
-              // (woneqrc7).
+              // scale on a phone the option was wider than the dialog.
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Becomes'),
               items: [
@@ -465,7 +464,7 @@ class _InlineDialogState extends State<_InlineDialog> {
       key: const Key('webwork-inline-dialog'),
       // The candidates, their refusal and their other sites are taller than a
       // phone; the dialog scrolls as a whole, and the list is laid out in
-      // full inside it rather than scrolling on its own (woneqrc7).
+      // full inside it rather than scrolling on its own.
       scrollable: true,
       title: const Text('Inline section'),
       content: SizedBox(

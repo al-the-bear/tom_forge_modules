@@ -122,7 +122,7 @@ class WebworkDatasetProperty {
 /// writes is [canonicalMap], the same function [toMap] answers, so a
 /// descriptor built here and one canonicalized from a body are byte-identical.
 class WebworkDatasetView {
-  /// The view's UUID (§8.3, same UUID space as sections — D-D25-2).
+  /// The view's UUID (§8.3, the same UUID space as sections).
   final String id;
   final String name;
 
@@ -139,7 +139,7 @@ class WebworkDatasetView {
   /// The grouping property of a `board` or `chart` view.
   final String? groupBy;
 
-  /// Keys this build does not know, preserved verbatim (D1 §3.4 woneprp9).
+  /// Keys this build does not know, preserved verbatim (D1 §3.4).
   final Map<String, Object?> extra;
 
   const WebworkDatasetView({
@@ -388,7 +388,7 @@ class WebworkDataset {
 /// through it: `resolveRef` is the section path every walk, embed and render
 /// takes, and a record is not a section — a record id placed in a child slot
 /// stays unresolved there, as it always was. Record and section ids share one
-/// UUID space (D-D25-2), so the two answers are disjoint by identity.
+/// UUID space (D25), so the two answers are disjoint by identity.
 class WebworkRecordRef {
   /// The reference that was resolved.
   final WebworkRef ref;
@@ -433,8 +433,8 @@ WebworkRecordRef? webworkFindRecord(
 /// The same shape the spreadsheet projection emits — one [WebworkTableBlock]
 /// with a header row — because §8.2's `table` renderer is a property-keyed
 /// spreadsheet and a flattened dataset is a flattened table. It is bound into
-/// the §7 registry beside the type it renders, per the woneprpb7 rule that the
-/// visitor owns no per-type formatting.
+/// the §7 registry beside the type it renders, because the visitor owns no
+/// per-type formatting.
 class WebworkDatasetCodec {
   const WebworkDatasetCodec();
 
@@ -494,7 +494,7 @@ class WebworkDatasetCodec {
 
     if (dataset.sectionBacked) {
       // §2.3: the rows are materialized from the live tree by
-      // `WebworkDatasetIndex` (wtwoprp23), which this build does not have. An
+      // `WebworkDatasetIndex`, which this build does not have. An
       // empty table here would assert "no rows" about a dataset that has them.
       warn(
         WebworkCoreText(

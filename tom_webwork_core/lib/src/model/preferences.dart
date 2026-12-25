@@ -59,7 +59,7 @@ class WebworkPreferences {
     return value is bool ? value : false;
   }
 
-  /// The consent flag that is not a preference (D35 §5.2, D-D32-10). Its
+  /// The consent flag that is not a preference (D35 §5.2). Its
   /// presence anywhere in a document is a rejection, never an ignore.
   static const excludedKey = 'allowScriptExecution';
 
@@ -176,7 +176,7 @@ class WebworkPreferences {
   ///
   /// Rejecting rather than ignoring is the whole point: a document that
   /// *believes* it holds the execution grant must never behave as though it
-  /// might (D35 §5.2, D-D32-10).
+  /// might (D35 §5.2).
   static void _rejectExcludedKey(
     String group,
     Map<String, Object?> mapping,

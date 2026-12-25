@@ -93,8 +93,8 @@ class WebworkSettingsHeading extends StatelessWidget {
                 if (scope != null) ...[
                   const SizedBox(width: 8),
                   // Flexible like the title: in a 320 px panel at double
-                  // text scale the tag alone was wider than the row's half
-                  // (woneqrc7). It ellipsizes before the row overflows.
+                  // text scale the tag alone was wider than the row's half. It
+                  // ellipsizes before the row overflows.
                   Flexible(
                     child: _Tag(
                       key: Key('webwork-settings-scope-${scope.name}'),

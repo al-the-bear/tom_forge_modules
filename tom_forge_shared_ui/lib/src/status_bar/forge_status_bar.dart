@@ -55,7 +55,7 @@ class ForgeStatusBar extends StatelessWidget {
       // Why: items are as wide as their texts, which differ per host (a path,
       // a label); when they are wider than the window the row is cut at its
       // right edge instead of overflowing. At least the bar's width, the
-      // groups sit as before: left, centre between them, right at the end.
+      // groups sit in their places: left, centre between them, right at the end.
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           scrollDirection: Axis.horizontal,

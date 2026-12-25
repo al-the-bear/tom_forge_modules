@@ -340,7 +340,7 @@ class WebworkDocumentStore {
   /// reproducible from the working copy, so journaling it would queue a
   /// duplicate of what the next cycle rebuilds anyway. The caller waits out the
   /// stated reset instead — the same subsumption argument the journal drain
-  /// makes (D-D28-6).
+  /// makes (D28).
   Future<String> _commit(
     TomStorage storage,
     WebworkOpenDocument open,

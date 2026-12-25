@@ -86,7 +86,7 @@ class WebworkSectionCodec {
   ///
   /// Each body-bearing type has its §7 list here: known keys in the listed
   /// order, then anything the list does not name **sorted by code point**
-  /// (§3.4's woneprp9 rule — a reader that does not know a key must still
+  /// (§3.4's rule — a reader that does not know a key must still
   /// preserve it, and insertion order would make the bytes depend on the
   /// order a writer happened to learn it). The same rule orders the item
   /// mappings §7 lists beneath a body and sorts the open mappings (`cells`, a
@@ -577,7 +577,7 @@ Object? _orderedItems(Object? items, List<String> keys) {
   ];
 }
 
-/// An open mapping (§3.4 woneprp9): every key sorted by code point, with
+/// An open mapping (§3.4): every key sorted by code point, with
 /// [nested] applied to each value.
 Object? _sortedMapping(Object? value, {Object? Function(Object?)? nested}) {
   if (value is! Map<Object?, Object?>) return value;
@@ -644,7 +644,7 @@ Map<String, Object?> _canonicalSpreadsheetBody(Map<String, Object?> content) =>
 ///   detection and merge equality all compare fragments byte-wise, so a body
 ///   that re-keyed itself between two writers would read as an edit on every
 ///   save. Keys the schema does not name are emitted **sorted by code point**,
-///   which is §3.4's woneprp9 rule for an open key set and is here for its
+///   which is §3.4's rule for an open key set and is here for its
 ///   reason: a reader that does not know a key must still preserve it, and
 ///   insertion order would make the bytes depend on the order a writer happened
 ///   to learn it.

@@ -454,7 +454,7 @@ class _Row extends StatelessWidget {
             false;
     final text = Theme.of(context).textTheme.bodyMedium?.copyWith(
           // Dimmed is said by the strike-through and the secondary colour,
-          // not by transparency, which put the name below AA (wonetestb4).
+          // not by transparency, which would put the name below AA.
           color: style.dimmed ? scheme.onSurfaceVariant : style.color,
           decoration: style.dimmed ? TextDecoration.lineThrough : null,
         );

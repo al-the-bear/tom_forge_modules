@@ -116,7 +116,7 @@ class WebworkAiController extends ChangeNotifier {
 
   /// Runs the Node search the standalone transport runs — honouring
   /// `ai.nodePath` as [settings] states it — and answers what it found, or
-  /// null when this build has no standalone transport (D13 §9, woneqrb4).
+  /// null when this build has no standalone transport (D13 §9).
   ///
   /// A callback for the S26 reason [discoverWorkspaces] is one: the search
   /// over this machine lives behind `tom_webwork_io.dart`, and which Node the
@@ -241,8 +241,7 @@ class WebworkAiController extends ChangeNotifier {
   /// Whether a [retry] is in flight.
   bool get isRetrying => _retrying;
 
-  /// What the D4 §3 status line shows about AI, or null when it shows nothing
-  /// (woneprpd106).
+  /// What the D4 §3 status line shows about AI, or null when it shows nothing.
   ///
   /// Null in three cases, each for a reason. AI is available — nothing to say.
   /// The user switched it off — their decision, which the settings section
@@ -309,9 +308,9 @@ class WebworkAiController extends ChangeNotifier {
   /// unobserved.
   /// The D13 §9 master switch is read through [switchFor] rather than from a
   /// field of its own, so there is **one** place that decides whether AI is
-  /// switched off. It used to be a free-standing bool with a setter that no
-  /// composition root ever called: the gate ANDed a constant `true`, and the
-  /// switch a user is promised did not exist. A second copy of the answer here
+  /// switched off. A free-standing bool with a setter no composition root
+  /// calls would leave the gate ANDing a constant `true`, and the switch a
+  /// user is promised would not exist. A second copy of the answer here
   /// would pass every test that asked about a document and quietly disagree
   /// about the app.
   bool get isAvailable =>
@@ -352,7 +351,7 @@ class WebworkAiController extends ChangeNotifier {
   /// Whether the §6 semantic affordance may exist at all: the provider can
   /// embed **and** the user has `ai.semanticSearch` on (D13 §9).
   ///
-  /// False for every wave-1 provider (D-WONEPRP8-5). The §6 amendment makes the
+  /// False for every wave-1 provider. The §6 amendment makes the
   /// no-embed branch *the* wave-1 branch rather than a fallback, so the correct
   /// behaviour is an absent affordance, not a present one that degrades — and
   /// the setting, which defaults off, cannot change that on its own.

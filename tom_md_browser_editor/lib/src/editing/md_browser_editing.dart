@@ -112,7 +112,7 @@ extension MdBrowserEditing on MdBrowserController {
     }
     if (release != null && !decided) {
       // Decided on the question block the edited lines fall in, not on the
-      // posted lines alone: an answer posts only its own lines (mdbrelanswer1).
+      // posted lines alone: an answer posts only its own lines.
       final marked = mdReleaseLineEdit(_lines, edit, _releaseWriterFor);
       if (marked.text == null) return _releaseRefused(marked);
       edit = MdLineEdit(

@@ -139,8 +139,5 @@ rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
 
-Quest context: `_ai/quests/webwork/` (D10 §1, §2, §5, §7–§9; strategy §2.3 C8;
-the woneqrc3 amendment for the wave-1 read-only scope).
-
 Status: 0.1.0 — green under `flutter test`, with no network, credential or
 device needed; read-only by the wave-one decision, editing in a later todo.

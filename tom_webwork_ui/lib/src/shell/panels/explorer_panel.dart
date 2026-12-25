@@ -673,7 +673,7 @@ class _TreeRowState extends State<_TreeRow> {
   ///
   /// The host commands are offered only when a host is bound — an item that
   /// can never work is worse than an absent one. Document properties (D4
-  /// §5.1, woneprpd110) need no host, so the menu always has at least that.
+  /// §5.1) need no host, so the menu always has at least that.
   ///
   /// When a host draws context menus ([WebworkAppState.contextMenuHost]) the
   /// same list is handed to it with the row's focus, and the host draws the

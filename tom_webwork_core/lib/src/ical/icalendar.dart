@@ -181,7 +181,7 @@ class WebworkICalendarCodec {
       estimate: todo.estimate,
       tags: todo.tags,
       dependencies: todo.dependencies,
-      // The workspace-schema fields (wonetesta5) — blockers, decisions,
+      // The workspace-schema fields — blockers, decisions,
       // notes, scope, references, authorship and the dates, the repetition
       // and the reminders — as one JSON value in the schema's own field
       // names, so the export stays lossless and an import of our own file

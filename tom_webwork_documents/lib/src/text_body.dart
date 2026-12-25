@@ -9,9 +9,9 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 ///
 /// **It lives here, and the §3.7 frame does not.** The frame dispatches over
 /// every section type and so belongs to none of them; this renders one type's
-/// blocks and belongs to exactly the package that owns that type. Until
-/// woneprpc55 the two were the same file in `tom_webwork_ui`, which is how the
-/// shell came to hold a second, partial type switch beside its registry.
+/// blocks and belongs to exactly the package that owns that type; one file
+/// for both would put a second, partial type switch in the shell beside its
+/// registry.
 ///
 /// Read-only by nature. `WebworkContentViewContext.readOnly` is not consulted
 /// because there is nothing here to withhold — this draws blocks and offers no
@@ -91,8 +91,8 @@ class WebworkTextSectionBody extends StatelessWidget {
           ? Container(
               key: const Key('webwork-block-quote'),
               padding: const EdgeInsets.only(left: 8),
-              // The quote bar is the scheme's primary, as in the editor
-              // (wonetestb4): a bare BorderSide is black, invisible on the
+              // The quote bar is the scheme's primary, as in the editor:
+              // a bare BorderSide is black, invisible on the
               // dark surface.
               decoration: BoxDecoration(
                 border: Border(

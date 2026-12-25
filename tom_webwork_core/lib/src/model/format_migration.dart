@@ -54,7 +54,7 @@ final class WebworkFormatMigrations {
   /// A missing step refuses the load with a [WebworkFormatException] naming
   /// both versions and [location]: a reader that cannot migrate a major
   /// cannot claim to understand it. A newer major never reaches here — the
-  /// woneqr24 gate ([WebworkFormatVersion.checkReadable]) refuses it first.
+  /// version gate ([WebworkFormatVersion.checkReadable]) refuses it first.
   WebworkMigrationPlan? planFor(String stored, {String? location}) {
     final from = WebworkFormatVersion.parse(stored, location: location).major;
     final to = WebworkFormatVersion.current.major;

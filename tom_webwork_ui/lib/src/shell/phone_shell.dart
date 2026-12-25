@@ -200,7 +200,7 @@ class _CompactStatus extends StatelessWidget {
     final section = tab == null ? null : app.workspace.sectionFor(tab);
     final dirty = tab != null && app.workspace.isDirty(tab.documentLocator);
     // A floor, not a height: the strip is as tall as its one line of text,
-    // which the user's text-scale setting decides (woneqrc7).
+    // which the user's text-scale setting decides.
     return SafeArea(
       child: Container(
         key: const Key('webwork-compact-status'),
@@ -411,7 +411,7 @@ class _DetailsSheet extends StatelessWidget {
                   : null,
             ),
             _ViewRow(tab: tab, section: section),
-            // D13 §8 (woneprpd106): the phone strip has room for an icon only,
+            // D13 §8: the phone strip has room for an icon only,
             // so the reason is read here, in the sheet that strip opens.
             if (app.ai.statusReason case final reason?)
               ListTile(
@@ -453,8 +453,8 @@ class _ViewRow extends StatelessWidget {
           );
     final toggles = section != null && section.type != WebworkBodyKind.password;
     // The control sits under the title, not beside it: as a trailing widget
-    // it took the whole tile at double text scale, which `ListTile` refuses
-    // (woneqrc7). Under the title it has the row's width, and scrolls
+    // it took the whole tile at double text scale, which `ListTile` refuses.
+    // Under the title it has the row's width, and scrolls
     // sideways where even that is not enough.
     return ListTile(
       key: const Key('webwork-details-view'),

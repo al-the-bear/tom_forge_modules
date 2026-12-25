@@ -10,7 +10,7 @@
 ///
 /// The narrowing notice states **which paths a document did not register**, and
 /// never that a script was restricted, contained or sandboxed. That is not
-/// tact: D-D32-5 says preferences are not a sandbox, and a script under any
+/// tact: D32 says preferences are not a sandbox, and a script under any
 /// resolved permission set still reaches `dart:io` — so the stronger words
 /// would name a mechanism that does not exist. The sentence itself is not
 /// written here at all; it comes from

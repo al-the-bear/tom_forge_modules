@@ -78,9 +78,8 @@ final class WebworkDocumentSyncUnit implements TomSyncUnit {
   /// every byte of it is work the remote does not have; without this it would
   /// sit `clean`, never satisfy [TomSyncEngine.needsCycle], and never
   /// reach the remote — the silent-loss failure the change stream exists to
-  /// prevent. It used to be papered over by callers reaching for
-  /// `markEdited()` by hand, which is precisely the second write path seam S8
-  /// forbids.
+  /// prevent. Callers reaching for `markEdited()` by hand instead would be
+  /// precisely the second write path seam S8 forbids.
   @override
   bool get hasLocalChanges => _hasLocalChanges || open.head == null;
 

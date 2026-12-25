@@ -83,7 +83,7 @@ denied keychain) activates the module all the same: the container object is
 there without its key, the sentence goes once to Forge's notifications, every
 hosted state's Settings panel — the module's config panel — leads with the
 state, and "Try again" re-runs the bootstrap and tells every open document
-about the container it opened (woneqrb9; WONEQRB9-13..15).
+about the container it opened.
 Without `openSettings` nothing persists, and each edit is reported "applied,
 but not saved". Nothing is ever written to Forge's configuration, module
 storage or secret store.
@@ -122,8 +122,8 @@ device cache under `dataDirectory` (`cache/`, in memory without one) and the
 container's `tokens` group; and git on a server or in a folder (D3 §2.5),
 its commits by the container's `identity`. So a `github:` document opens into a
 Forge tab, saves through Forge's save action and joins the session's sync loop
-exactly as a local one does, and the D11 store factory is given the same set
-(woneprpc76). The open command (`webwork.openDocument`) is the standalone
+exactly as a local one does, and the D11 store factory is given the same set.
+The open command (`webwork.openDocument`) is the standalone
 root's location picker on the shell's navigator, through `tom_storage_ui`'s
 `TomLocationSteps` — the registered places of every tier, then one row per
 tier: a folder (the platform's file dialogs), a GitHub repository (the shell's
@@ -414,9 +414,6 @@ appears there verbatim, so a snippet that drifts from the API fails a test
 rather than a reader.
 
 License: BSD-3-Clause (see `LICENSE`).
-
-Quest context: `_ai/quests/webwork/` (D12, the Forge integration spec; D2 §7 for
-the history it routes to; constraint 3 for the direction the dependency runs).
 
 Status: 0.1.0 — the Forge-integration surface is built and guarded: the editor, the module,
 hosted keys and settings in Webwork's own container, the session's

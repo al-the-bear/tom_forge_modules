@@ -10,7 +10,7 @@ terminals), `ForgeModule` (the kit's module contract plus the status bar
 items, settings sections and external tools the shell reads, also offered as
 module extras), `ForgeTabEditorHost` (`ForgeEditorHost` with tabs) and the
 panel shell's preferences (`ForgePreferencesService`, through a
-`ForgeStateStore`, by default shared_preferences with the keys as before:
+`ForgeStateStore`, by default shared_preferences under the `forge.*` keys:
 `tom_forge_kit_preferences`' `ForgeSharedPreferencesStateStore`, which the
 shell re-exports). It
 re-exports the kit for one release so its consumers keep compiling; a
@@ -59,9 +59,9 @@ and gives its values service two storage bindings
 - `ForgePreferencesSettingBinding` (`forge.preferences`) reads and writes
   through `ForgePreferencesService`, under its `forge.*` keys and in its
   encodings (the search configuration stays one JSON text, its file-size
-  limit in bytes, shown in MB). The service notifies as before, so the
+  limit in bytes, shown in MB). The service notifies its listeners on every change, so the
   theme, high contrast, reduce motion, the search configuration and the
-  layout dimensions are applied as they always were.
+  layout dimensions are applied at once.
 - `ForgeConfigSettingBinding` (`forge.config`) keeps the auto-save in the
   shell's `DefaultConfigManager` (`ForgeConfig.autoSave`).
 

@@ -19,7 +19,7 @@
 /// (`webworkDesktopStorageTiers`): both desktop hosts register the local
 /// filesystem and GitHub over the D3 §3 device cache, and one builder with
 /// two callers is what keeps a tier from existing in one host's list and not
-/// the other's (woneqrc1).
+/// the other's.
 ///
 /// The D34 §4.1 formula backend a desktop root chooses before its first frame
 /// (`selectWebworkFormulaBackend`, from the device's settings) and the D35 §6
@@ -29,7 +29,7 @@
 /// The settings binding and the collaboration sync-unit factory are also
 /// reachable through `portable.dart`, which needs no `dart:io`: the browser
 /// root binds the same `WebworkAppSettings` over a container in IndexedDB,
-/// unlocked by a passphrase per session (kpass2).
+/// unlocked by a passphrase per session.
 ///
 /// What is **not** here is anything a composition root decides on its own —
 /// no codec registration, no AI transport, no choice of collaboration

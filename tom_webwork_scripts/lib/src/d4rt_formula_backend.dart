@@ -131,7 +131,7 @@ BridgedClass _namespaceBridge() => BridgedClass(
           entry.key: (visitor, target, positional, named, typeArgs) =>
               _callCatalog(visitor, entry.key, entry.value, positional),
         for (final entry in formulaRangeAliases.entries)
-          // `rangeSum(r)` is `sum([r])` (D-D34-8).
+          // `rangeSum(r)` is `sum([r])` (D34).
           entry.key: (visitor, target, positional, named, typeArgs) =>
               formulaCatalog[entry.value]!([
             () => positional.isEmpty

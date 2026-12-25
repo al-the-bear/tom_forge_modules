@@ -5,7 +5,7 @@ import 'package:tom_tool_installer/io.dart'
 import 'package:tom_tool_installer/testing.dart';
 
 // The fakes are tom_tool_installer's; this package's tests and its users
-// take them from here as before.
+// take them from here, through the one import of this package.
 export 'package:tom_tool_installer/testing.dart'
     show FakeInstallHttp, FakeInstallProcess, FakeInstallStarter;
 

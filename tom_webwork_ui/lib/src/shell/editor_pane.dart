@@ -295,7 +295,7 @@ class _TabRow extends StatelessWidget {
     final app = WebworkAppState.of(context);
     final pane = app.workspace.panes[paneIndex];
     // A floor, not a height: a chip is one line of text, and at double text
-    // scale that line is taller than the 36 px the row used to be (woneqrc7).
+    // scale that line is taller than a fixed 36 px row.
     return SingleChildScrollView(
       key: const Key('webwork-tab-row'),
       scrollDirection: Axis.horizontal,
