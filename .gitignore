@@ -27,3 +27,12 @@ ztmp/
 # Retired build state (build_tom build_cleanup7): the build number lives in
 # version.versioner.dart; an old buildkit that still writes this file is ignored.
 tom_build_state.json
+
+# Flutter writes these again at every pub get: never tracked.
+**/windows/flutter/generated_plugin_registrant.cc
+**/windows/flutter/generated_plugin_registrant.h
+**/windows/flutter/generated_plugins.cmake
+**/linux/flutter/generated_plugin_registrant.cc
+**/linux/flutter/generated_plugin_registrant.h
+**/linux/flutter/generated_plugins.cmake
+**/macos/Flutter/GeneratedPluginRegistrant.swift
