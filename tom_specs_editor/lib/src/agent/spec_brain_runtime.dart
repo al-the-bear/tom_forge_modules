@@ -6,6 +6,7 @@ import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
     show DocTools, FileTools, SpecFileFacade;
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'spec_memory_plane.dart';
 
 /// The editor's **live mode-(b) agent runtime** (followup item 8,

@@ -4,6 +4,7 @@ import 'package:tom_som_dart_runtime/tom_som_dart_runtime.dart'
     show SpecStripMerge;
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'spec_document_editor.dart';
 import 'document_editor_texts.dart';
 

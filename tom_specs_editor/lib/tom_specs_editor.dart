@@ -6,5 +6,6 @@
 library;
 
 export 'src/document/spec_file_editor.dart';
+
 export 'package:tom_specs_document_editor/tom_specs_document_editor.dart'
     show SpecModel, loadSpecModelFromAsset, specModelAssetKey;

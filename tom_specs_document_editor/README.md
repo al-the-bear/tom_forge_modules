@@ -1,7 +1,7 @@
 # TomSpecs Document Editor
 
 The model-driven editor of a TomSpecs specification (`*.tomspecs.yaml`), as a
-Flutter package of its own (`tom_specs_editor_specification.md` §4.5, DE1). It
+Flutter package of its own (`tom_specs_editor_specification.md` §4.5). It
 renders a document from the TomSpecs model and edits it: the document
 controller with its undo stack and change log, the compact tree with chips for
 empty subtrees and the field editors of every field kind, the root navigator,
@@ -152,7 +152,8 @@ on every platform; `test/web_build_test.dart` builds it with dart2js.
   `onExternalMarkdown` — `SpecDocumentPane(markdownLoader:)` opens it in the
   MD Browser component in a window of its own (`showSpecMarkdownWindow`);
   any other link goes to `onLink`.
-- **Navigation contract** (DE10): `session.reveal(path)`,
+- **Navigation contract** (what a host builds its outline and review-item
+  list on): `session.reveal(path)`,
   `session.readingPosition`, `session.changed`.
 
 `test/review/review_form_equivalence_test.dart` runs the SOM conformance

@@ -16,6 +16,7 @@ import 'package:tom_specs_editor/src/specs_shell_module.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'package:tom_specs_editor/src/structure/spec_structure_view.dart';
 import 'package:tom_specs_editor/src/structure/spec_tree.dart';
+
 import 'support/review_store_support.dart';
 
 /// A minimal class graph covering the field kinds the tree renders: a content

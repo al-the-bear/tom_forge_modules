@@ -3,6 +3,7 @@ import 'package:tom_forge_shell/tom_forge_shell.dart'
     show ForgeModule, ForgeShellApi;
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
+
 import 'structure/spec_structure_view.dart';
 
 /// Module contributing the structure browser + structural review

@@ -42,7 +42,7 @@ class DocSpecsContents {
 ///
 /// **All text values are written as literal block scalars (`|2-`)** so
 /// multi-line content round-trips verbatim and the file reads cleanly without
-/// the editor (IO2/N4). The emitter is **self-verifying**: it re-parses each
+/// the editor. The emitter is **self-verifying**: it re-parses each
 /// block it produces and falls back to a JSON-quoted scalar (always valid YAML,
 /// guaranteed to round-trip) for any value a clean block can't represent —
 /// values with two or more trailing newlines, or anything the parser doesn't

@@ -29,7 +29,7 @@ class EditorPreferences {
   /// Application shown on launch: `DocSpecs` | `CodeSpecs` | `Implementation`.
   final String defaultApplication;
 
-  /// Editor "strict" mode (YRD9): when `true`, headline/id inputs are editable
+  /// Editor "strict" headline mode: when `true`, headline/id inputs are editable
   /// only on list-entry sections; fixed sections render their stored or
   /// `@Headline`-default headline read-only. When `false`, headlines are
   /// editable everywhere. Defaults to strict so every document of a given type

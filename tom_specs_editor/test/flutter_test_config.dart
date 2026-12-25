@@ -40,13 +40,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // before every test as `main` installs them before the first widget. A
   // suite that constructs the shell's module itself, outside the scope the
   // application mounts it under, reads the shell's texts at the root too.
-  final texts =
-      jsonDecode(
-            File(
-              'assets/resources/tom_specs_editor_en.json',
-            ).readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final texts = jsonDecode(
+    File('assets/resources/tom_specs_editor_en.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   setUp(
     () => forgeInstallTexts({
       ...texts['shell'] as Map<String, dynamic>,

@@ -19,7 +19,7 @@ import 'spec_editor_session.dart';
 /// The most hits a search collects.
 const kSpecSearchMaxHits = 500;
 
-/// Search in the document (`tom_specs_editor_specification.md` §23.4, DE6):
+/// Search in the document (`tom_specs_editor_specification.md` §23.4):
 /// text (substring or pattern, case-insensitive on request), section type
 /// (a section id, exact or as a prefix), model class, kind and empty state,
 /// combined. The hits form a list stepped through; each hit is revealed —

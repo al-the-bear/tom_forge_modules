@@ -25,7 +25,7 @@ enum SpecSecondaryProse {
   hidden,
 }
 
-/// What a reading view shows (`tom_specs_editor_specification.md` §23.5, DE8):
+/// What a reading view shows (`tom_specs_editor_specification.md` §23.5):
 /// never what is stored.
 @immutable
 class SpecReadingOptions {
@@ -261,7 +261,7 @@ class SpecReadingController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The path of the section in view (the reading position, DE10).
+  /// The path of the section in view (the reading position).
   ValueListenable<String?> get readingPath => _readingPath;
 
   /// The rendition as shown.
@@ -448,7 +448,7 @@ class SpecReadingController extends ChangeNotifier {
     return shown < 0 ? null : shown;
   }
 
-  /// Reveals the section at [path] (DE10): its root selected, its heading
+  /// Reveals the section at [path]: its root selected, its heading
   /// scrolled to and emphasised, the jump an entry of the history.
   Future<bool> reveal(String path) async {
     final rootSeg = path.split('/').first;

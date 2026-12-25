@@ -28,9 +28,11 @@ AgentChatModule _fakeChatModule() {
       fileSystem: workspace,
       controller: AgentConnectionController(
         service: BridgeConnectionService(
-          scanner:
-              ({required host, required minPort, required maxPort}) async =>
-                  const {19900: 'tom_agent_container'},
+          scanner: ({
+            required host,
+            required minPort,
+            required maxPort,
+          }) async => const {19900: 'tom_agent_container'},
         ),
         store: BridgeChoiceStore.resolveDefault(workspace),
       ),

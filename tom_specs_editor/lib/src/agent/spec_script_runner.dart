@@ -13,7 +13,7 @@ import 'package:tom_spec_engine_scripting/tom_spec_engine_scripting.dart'
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 /// The in-process scripting capability the agent drives over the live document
-/// (`llm_and_d4rt_tools.md` §3, §8.1, plan step 18).
+/// (`llm_and_d4rt_tools.md` §3, §8.1).
 ///
 /// It links the engine's [ScriptTools] to the editor by registering the `spec`
 /// scope against an [EngineSpecController] wrapping the live
@@ -53,8 +53,8 @@ class SpecScriptRunner {
                  // [SpecDocumentController.ensureLoaded] first.
                  model: () =>
                      controller.isModelLoaded ? controller.model : null,
-                 // The read-only `llm_and_d4rt_tools.md` §6 grep global `search`
-                 // (plan steps 7, 19; followup item 12, D97). Same lazy +
+                 // The read-only `llm_and_d4rt_tools.md` §6 grep global
+                 // `search`. Same lazy +
                  // null-tolerant contract as `model`: bound to a fresh
                  // [SpecQueryEngine] over the live (model, document) pair once
                  // the model has loaded, so a script pages the same

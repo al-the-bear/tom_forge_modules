@@ -153,7 +153,7 @@ class SpecDocumentController extends ChangeNotifier {
 
   final Future<SpecModel> _modelFuture;
 
-  /// Editor "strict" mode (YRD9): when `true`, headline/id editing is offered
+  /// Editor "strict" headline mode: when `true`, headline/id editing is offered
   /// only on list-entry sections; fixed sections show their effective default
   /// headline read-only. When `false`, headlines are editable everywhere. The
   /// document tree listens to this notifier so a preference change re-renders
@@ -161,7 +161,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// only — no document/format change of its own.
   final ValueNotifier<bool> strictHeadlineEditing;
 
-  /// Editor "strict mode" for **document validation** (csmc9): when `true`, the
+  /// Editor "strict mode" for **document validation**: when `true`, the
   /// document editor runs the canonical runtime document validator
   /// ([validateDocument]) over the live document on load and after every edit,
   /// and surfaces each [SpecValidationError] as a diagnostic badge on the
@@ -169,7 +169,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// cross-registry `danglingReference`). When `false`, no
   /// validation runs and no diagnostics show. It is a pure read-only overlay —
   /// it never blocks or mutates an edit. Distinct from [strictHeadlineEditing],
-  /// which gates headline/id *writes* (YRD9).
+  /// which gates headline/id *writes*.
   final ValueNotifier<bool> strictValidation;
 
   /// The reader's reading modes (`tom_specs_editor_specification.md` §13):
@@ -292,7 +292,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// (`@MapsTo` / `@DetailedIn`) — the N12 projection→PD binding.
   ///
   /// A projection root (e.g. `RequirementsSpecification`) aggregates the *same*
-  /// SBP00 classes the master uses. When such an aggregated class is annotated,
+  /// Solution Blueprint classes the master uses. When such an aggregated class is annotated,
   /// its unique class section id identifies the one shared underlying section
   /// regardless of which root the editor reached it through. So
   /// `RSP/functionalRequirements` and `SBP/systemOverview/requirements/
@@ -666,7 +666,7 @@ class SpecDocumentController extends ChangeNotifier {
     return meta;
   }
 
-  // --- csmc9 strict-mode document validation ---------------------------------
+  // --- strict-mode document validation ---------------------------------------
 
   /// Runs the canonical runtime document validator ([validateDocument]) over the
   /// live [document] against the resolved [model], returning every
@@ -708,7 +708,7 @@ class SpecDocumentController extends ChangeNotifier {
         ),
   ];
 
-  /// Toggles strict-mode document validation (csmc9). Notifies listeners so the
+  /// Toggles strict-mode document validation. Notifies listeners so the
   /// document tree re-renders with (or without) the diagnostics overlay; the
   /// [strictValidation] notifier itself also fires for direct listeners.
   void setStrictValidation(bool value) {
@@ -766,20 +766,20 @@ class SpecDocumentController extends ChangeNotifier {
   String? formField(String path, String field) =>
       document.formField(path, field);
 
-  // --- YRD9 headline + list-item section id ----------------------------------
+  // --- headline + list-item section id ---------------------------------------
 
   /// The stored headline at [path], or `null` when the section renders its
-  /// effective default (YRD3 store). Editors compose this with
+  /// effective default (no headline stored). Editors compose this with
   /// [effectiveDefaultHeadline] to show the current title.
   String? headline(String path) => document.headline(path);
 
   /// The effective default headline of the node at [path] — the title shown
-  /// when no headline is stored (YRD4 precedence: `@Headline` default, else the
+  /// when no headline is stored (the `@Headline` default, else the
   /// derived Title-Case name / list-item stem). Returns the empty string when
   /// [path] does not resolve.
   ///
   /// This is the *default*, not the stored value: [headline] wins over it. New
-  /// sections prefill their headline field from this (YRD9 item 4), and strict
+  /// sections prefill their headline field from this, and strict
   /// mode shows it read-only for fixed sections.
   String effectiveDefaultHeadline(String path) {
     final node = resolve(path);
@@ -804,7 +804,7 @@ class SpecDocumentController extends ChangeNotifier {
   }
 
   /// Sets the stored headline at [path]. To keep untouched documents
-  /// byte-stable (YRD3, SOM §11.7), a value equal to the
+  /// byte-stable (SOM §11.7), a value equal to the
   /// [effectiveDefaultHeadline]
   /// *clears* the stored headline rather than storing a redundant copy. Routes
   /// through the undo/dirty machinery (no change-log entry — headlines are not
@@ -823,10 +823,10 @@ class SpecDocumentController extends ChangeNotifier {
   }
 
   /// The stored section id of the list item at [itemPath], or `null` when it
-  /// carries only its positional pattern id (AA1 read path).
+  /// carries only its positional pattern id.
   String? itemSectionId(String itemPath) => document.itemSectionId(itemPath);
 
-  /// Overrides the section id of the list item at [itemPath] (AA1 criterion 5),
+  /// Overrides the section id of the list item at [itemPath],
   /// routed through undo/dirty. Returns `false` (mutating nothing) when [id] is
   /// empty, unchanged, or collides with another id in the same list — the
   /// editor re-seeds its field to the stored value on a rejected edit.
@@ -900,7 +900,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// Appends a list item at [listPath] and returns its new path.
   ///
   /// When the owning list field carries a `@SectionIdPattern`, the new item is
-  /// prefilled with a generated section id (YRD9 item 4 / AA1) built from the
+  /// prefilled with a generated section id built from the
   /// pattern, the current date, and the list's existing ids. The id is stored
   /// but editable per the editor mode; generation is skipped for lists without
   /// a pattern (they keep their positional id).
@@ -954,7 +954,7 @@ class SpecDocumentController extends ChangeNotifier {
   /// child returns its path *without* mutating the sparse store (the caller sets
   /// its value next), so it records nothing until that value is set — the no-op
   /// rule of [_commit]. This is the mutation the engine's `spec` scope binds to
-  /// (plan step 18), so a script add and a tool add land in the one change log.
+  /// (the D4rt scripting capability), so a script add and a tool add land in the one change log.
   String addChild(String parentPath, String childSegment, {String? itemId}) {
     _refuseWhileReadOnly('add $childSegment under $parentPath');
     final before = _beforeEdit();
@@ -1390,7 +1390,7 @@ class SpecDocumentController extends ChangeNotifier {
   }
 
   /// The last section a reveal asked the authoring tree to show
-  /// (`tom_specs_editor_specification.md` §23.4, DE10): the tree expands what
+  /// (`tom_specs_editor_specification.md` §23.4): the tree expands what
   /// hides it, scrolls to it and emphasises it.
   final revealRequests = ValueNotifier<SpecRevealRequest?>(null);
 
@@ -1435,7 +1435,7 @@ class SpecDocumentController extends ChangeNotifier {
   }
 
   /// Imports [text] as a **full overwrite** of the covered root scope
-  /// (`tom_specs_editor_specification.md` §15.2, IO1): the parsed values
+  /// (`tom_specs_editor_specification.md` §15.2): the parsed values
   /// replace everything under the imported root(s), applied as a single
   /// undoable step. Returns the parse report — unmapped or malformed blocks are
   /// listed in [MarkdownImportResult.rejections], never silently dropped.
@@ -1572,7 +1572,7 @@ class SpecDocumentController extends ChangeNotifier {
   String _turnIdForEdit() => _currentTurnId ?? 'u${++_editSeq}';
 
   /// The section id to prefill a new item of the list at [listPath] with, or
-  /// `null` when the list field has no `@SectionIdPattern` (YRD9 item 4 / AA1).
+  /// `null` when the list field has no `@SectionIdPattern`.
   String? _generatedItemSectionId(String listPath) {
     final field = resolve(listPath)?.field;
     final pattern = field?.sectionIdPattern;
@@ -1585,7 +1585,7 @@ class SpecDocumentController extends ChangeNotifier {
   }
 
   /// Pushes a before→after undo snapshot for a document mutation that is *not*
-  /// part of the agent change log (headline / list-item id edits, YRD9). Undo,
+  /// part of the agent change log (headline / list-item id edits). Undo,
   /// redo, and dirty tracking work exactly as for content edits; only the
   /// change-log/turn machinery is skipped. A no-op edit snapshots nothing.
   void _commitDocMutation(SpecDocumentState before, {_GestureCarets? carets}) {

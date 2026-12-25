@@ -18,6 +18,7 @@ import 'package:tom_som_dart_runtime/spec_display_fixture.dart';
 
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 import 'package:tom_specs_editor/src/structure/spec_tree.dart';
+
 import 'support/review_store_support.dart';
 
 /// Expands every collapsed node, so a chip cannot pass by being unreachable.

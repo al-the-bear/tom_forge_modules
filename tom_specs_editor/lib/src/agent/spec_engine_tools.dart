@@ -8,8 +8,7 @@ import 'package:tom_vscode_scripting_api/tom_vscode_scripting_api.dart';
 import 'package:tom_specs_document_editor/tom_specs_document_editor.dart';
 
 /// Builds the in-process MCP server exposing the **engine's**
-/// `llm_and_d4rt_tools.md` §8.2 / §8.1 tool classes (plan step 5 of
-/// `d4rt_and_llm_tools_followup.md`).
+/// `llm_and_d4rt_tools.md` §8.2 / §8.1 tool classes.
 ///
 /// Where [SpecAgentTools] exposes the editor's bespoke layer-A/B/C navigation +
 /// mutation tools, this server registers the reusable engine toolsets that live

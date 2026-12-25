@@ -9,7 +9,7 @@ import '../document/spec_document_controller.dart';
 import '../specs_document_editor_trail.dart';
 
 /// The review of a document on its YAML form (`tom_specs_editor_specification.md`
-/// §23.2, DE3): every review element read and written through the runtime's
+/// §23.2): every review element read and written through the runtime's
 /// `SpecReviewAnnotations` on the controller's document — questions and their
 /// answers, comments, inline marks and their decisions, tracked changes,
 /// conflict decisions and the end of a round. Each write is one undoable
@@ -184,7 +184,7 @@ class SpecDocumentReview {
       listMarks().where((m) => m.id == markId).firstOrNull?.path ?? '';
 
   /// Writes [text] at [path] / [field] as a tracked change against the value
-  /// there now, attributed to the review's [author] (DE4).
+  /// there now, attributed to the review's [author].
   SpecMarkedChange setMarked({
     required String path,
     String? field,

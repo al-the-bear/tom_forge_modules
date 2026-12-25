@@ -77,7 +77,8 @@ abstract final class SpecsBasicPreferencesConfiguration {
     ],
   );
 
-  /// `strictHeadlineEditing` (YRD9).
+  /// `strictHeadlineEditing`: headline and id editing only on list-entry
+  /// sections.
   static final strictHeadlineEditing = ForgeBoolSetting(
     id: 'strictHeadlineEditing',
     storage: _preference('strictHeadlineEditing'),
@@ -144,7 +145,7 @@ abstract final class SpecsBasicPreferencesConfiguration {
 
 /// The editor preferences file as a storage binding: the document
 /// [preferencesKey] is [EditorPreferences.toYaml], read from and saved to
-/// the [store] (`.tom/editor_preferences.yaml`) as before.
+/// the [store] (`.tom/editor_preferences.yaml`).
 class SpecsEditorPreferencesBinding extends ForgeSettingBinding {
   SpecsEditorPreferencesBinding(this.store, {this.onChanged});
 
