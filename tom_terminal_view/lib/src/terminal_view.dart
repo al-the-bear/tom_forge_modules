@@ -7,7 +7,6 @@ import 'package:xterm/xterm.dart' as xterm;
 import 'terminal_session.dart';
 import 'terminal_style.dart';
 
-import 'package:tom_ui_support/tom_ui_support.dart';
 
 /// Shows a [TomTerminalSession] and sends what the user types to its shell.
 ///
@@ -130,16 +129,14 @@ class _TomTerminalViewState extends State<TomTerminalView> {
         onTap: () {
           if (!_focusNode.hasFocus) _focusNode.requestFocus();
         },
-        child: TomLegacyMaterialHost(
-          child: xterm.TerminalView(
-            widget.session.terminal,
-            // Do NOT pass focusNode — let xterm create its own internal node
-            // so there is no conflict with our outer Focus.
-            autofocus: false,
-            padding: widget.padding,
-            theme: widget.style.toXtermTheme(),
-            textStyle: widget.style.toXtermTextStyle(),
-          ),
+        child: xterm.TerminalView(
+          widget.session.terminal,
+          // Do NOT pass focusNode — let xterm create its own internal node
+          // so there is no conflict with our outer Focus.
+          autofocus: false,
+          padding: widget.padding,
+          theme: widget.style.toXtermTheme(),
+          textStyle: widget.style.toXtermTextStyle(),
         ),
       ),
     );

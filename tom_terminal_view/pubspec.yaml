@@ -3,7 +3,7 @@ description: >-
   A terminal for any Flutter UI: a shell in a pseudo-terminal (flutter_pty) and the xterm widget that shows it, with plain types for the shell, working directory, environment, size, scrollback, font and colours. No Forge dependency.
   License: BSD-3-Clause.
 publish_to: none
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:
@@ -14,11 +14,8 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.14.0
-  # Hosts the widgets still built on the in-SDK Material library.
-  tom_ui_support:
-    path: ../../modules/tom_ui_support
   flutter_pty: ^0.4.2
-  # The xterm fork (al-the-bear/tom_xterm, xterm 4.0.0 + tom.1): upstream
+  # The xterm fork (al-the-bear/tom_xterm, xterm 4.0.0 + tom.2, on material_ui): upstream
   # declares equatable ^2.0.3 without importing it, which kept every app
   # here off equatable 3 and so off dcli 10.4.7. Registry:
   # _ai/quests/opensource/references.opensource.md (xterm fork).
